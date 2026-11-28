@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import { after, before, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { validateBatchData } from "../../ms-field/src/validate.mjs";
 import {
   assertStrictlyIncreasingOrder,
   avatarSortKey,
@@ -12,6 +15,7 @@ import {
 import { resetSyntheticFsdb, writeSyntheticMap } from "./fixtures/synthetic-fsdb.mjs";
 
 const SUITE = "order-batch";
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 describe("ordering and batch planner", () => {
   let fsdbRoot;
@@ -194,6 +198,66 @@ describe("ordering and batch planner", () => {
     assert.ok(units.every((unit) => unit.budgetCompliance.ok));
   });
 
+  it("splits a same-region row before its union passes one canvas edge", () => {
+    const resource = { namespace: "resource.Map", key: "foot", contentVersion: `sha256:${"c".repeat(64)}` };
+    const make = (sourceOrder, x) => ({
+      stableId: `obj:${sourceOrder}`,
+      sourceKind: "obj",
+      sourceGroup: "obj",
+      sourceOrder,
+      mapId: "230030200",
+      sortKey: 1,
+      tieKey: sourceOrder,
+      orderIndex: sourceOrder,
+      worldX: x,
+      worldY: 983,
+      flip: false,
+      opacity: 255,
+      updateClass: "static",
+      bounds: { x, y: 872, width: 801, height: 124 },
+      resource,
+      frames: [{ origin: [401, 111], width: 801, height: 124, resource }],
+      placement: {},
+    });
+    const units = planPaintUnits(
+      [make(0, -1860), make(1, -1059), make(2, -259)],
+      { mapId: "230030200", insertionPoints: [] },
+    ).filter((unit) => unit.kind === "ms-map-batch");
+    assert.deepEqual(units.map((unit) => unit.placements.length), [2, 1]);
+    assert.ok(units.every((unit) => unit.bounds.w <= 2048 && unit.bounds.h <= 2048));
+    assert.ok(units.every((unit) => unit.budgetCompliance.ok));
+    assert.deepEqual(units.flatMap((unit) => unit.placements.map((placement) => placement.placementId)), [
+      "obj:0",
+      "obj:1",
+      "obj:2",
+    ]);
+  });
+
+  it("marks a single sprite wider than one canvas edge", () => {
+    const resource = { namespace: "resource.Map", key: "wide", contentVersion: `sha256:${"d".repeat(64)}` };
+    const [unit] = planPaintUnits([{
+      stableId: "tile:wide:0",
+      sourceKind: "tile",
+      sourceGroup: "tile",
+      sourceOrder: 0,
+      mapId: "1",
+      sortKey: 0,
+      tieKey: 0,
+      orderIndex: 0,
+      worldX: 0,
+      worldY: 0,
+      flip: false,
+      opacity: 255,
+      updateClass: "static",
+      bounds: { x: 0, y: 0, width: 2100, height: 60 },
+      resource,
+      frames: [{ origin: [0, 0], width: 2100, height: 60, resource }],
+      placement: {},
+    }], { mapId: "1", insertionPoints: [] });
+    assert.equal(unit.budgetCompliance.ok, false);
+    assert.deepEqual(unit.budgetCompliance.exceeded, ["maxEdge"]);
+  });
+
   it("marks an unavoidable singleton pixel overflow explicitly", () => {
     const resource = { namespace: "resource.Map", key: "large", contentVersion: `sha256:${"f".repeat(64)}` };
     const [unit] = planPaintUnits([{
@@ -298,5 +362,28 @@ describe("ordering and batch planner", () => {
     assert.equal(objectNode.data.mode, "local-animation");
     assert.equal(objectNode.data.frames.length, 2);
     assert.deepEqual(objectNode.data.frames.map((frame) => frame.delay), [100, 120]);
+  });
+
+  it("keeps every real map batch inside one canvas edge", async () => {
+    const mapIds = ["200000100", "211000200", "230030000", "230030200"];
+    for (const mapId of mapIds) {
+      const built = await buildMapProjection({ mapId, gameRoot: repoRoot });
+      const batches = built.projection.root.children.filter((node) => node.tag === "ms-map-batch");
+      assert.ok(batches.length > 0, mapId);
+      for (const node of batches) {
+        const result = validateBatchData(node.data);
+        assert.equal(result.ok, true, `${mapId} ${node.data.batchId} ${result.code ?? ""} ${result.detail ?? ""}`);
+        assert.ok(node.data.bounds.w <= 2048, `${mapId} ${node.data.batchId} width ${node.data.bounds.w}`);
+        assert.ok(node.data.bounds.h <= 2048, `${mapId} ${node.data.batchId} height ${node.data.bounds.h}`);
+      }
+    }
+    const water = await buildMapProjection({ mapId: "230030200", gameRoot: repoRoot });
+    const feet = water.projection.root.children
+      .filter((node) => node.tag === "ms-map-batch")
+      .flatMap((node) => node.data.placements)
+      .filter((placement) => placement.provenance?.sourceOrder !== undefined)
+      .map((placement) => water.ordered.find((item) => item.stableId === placement.placementId))
+      .filter((item) => item?.placement?.l1 === "foot");
+    assert.equal(feet.length, 3);
   });
 });

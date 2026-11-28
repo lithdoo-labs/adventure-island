@@ -76,9 +76,9 @@ export const M7_7_BACK_ANIM_BUDGETS = Object.freeze({
   maxWaterMapBrowserReadyMs: 30_000,
 });
 
-/** Measured Node 2026-11-28. Repeating backs add a 32px phase margin; the 14.2M ceiling is unchanged. */
+/** Measured Node 2026-11-29. The bottom ground row is two canvases so each stays within 2048; the 14.2M ceiling is unchanged. */
 export const M7_7_MEASURED_WATER_MAP_BUDGETS = Object.freeze({
-  visualCanvases: 148,
+  visualCanvases: 149,
   totalLocalPixels: 13_662_876,
   mapResourceClosure: 190,
   fieldPlanResourceClosure: 201, // map resources plus the clothed avatar atlases

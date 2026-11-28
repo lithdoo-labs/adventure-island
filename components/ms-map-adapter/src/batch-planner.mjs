@@ -7,6 +7,9 @@
  * 2. reachable avatar insertion keys (CMS079 C-099)
  * 3. pixel / placement budgets (PRODUCT-DECISION defaults)
  * 4. optional spatial region grid
+ * 5. one field canvas edge. Region cells key off each sprite's top-left, so a
+ *    row can share a cell and still union past 2048. That edge matches
+ *    FIELD_CANVAS_LIMITS; a wider batch is rejected before it can be sliced.
  */
 
 const DEFAULT_BUDGET = Object.freeze({
@@ -14,6 +17,7 @@ const DEFAULT_BUDGET = Object.freeze({
   maxPixels: 1024 * 1024,
   maxResources: 32,
   regionSize: 2048,
+  maxEdge: 2048,
 });
 
 function isBatchable(drawable) {
@@ -103,6 +107,7 @@ function flushBatch(buffer, plans, mapId, budget) {
   if (buffer.length > budget.maxPlacements) exceeded.push("maxPlacements");
   if (pixelArea > budget.maxPixels) exceeded.push("maxPixels");
   if (resourceCount > budget.maxResources) exceeded.push("maxResources");
+  if (bounds && (bounds.w > budget.maxEdge || bounds.h > budget.maxEdge)) exceeded.push("maxEdge");
   const bandIndex = plans.filter((p) => p.kind === "ms-map-batch").length;
   const first = buffer[0];
   const last = buffer[buffer.length - 1];
@@ -151,7 +156,7 @@ function flushBatch(buffer, plans, mapId, budget) {
  */
 export function planPaintUnits(ordered, scene, budget = {}) {
   const limits = Object.freeze({ ...DEFAULT_BUDGET, ...budget });
-  for (const name of ["maxPlacements", "maxPixels", "maxResources", "regionSize"]) {
+  for (const name of ["maxPlacements", "maxPixels", "maxResources", "regionSize", "maxEdge"]) {
     if (!Number.isFinite(limits[name]) || limits[name] <= 0) {
       throw new RangeError(`${name} must be a positive finite number`);
     }
@@ -165,6 +170,7 @@ export function planPaintUnits(ordered, scene, budget = {}) {
     if (buffer.length + 1 > limits.maxPlacements) return true;
     const bounds = unionBounds([...buffer, next]);
     if (pixelsOf(bounds) > limits.maxPixels) return true;
+    if (bounds && (bounds.w > limits.maxEdge || bounds.h > limits.maxEdge)) return true;
     if (resourceKeysOf([...buffer, next]).size > limits.maxResources) return true;
     if (buffer.length > 0) {
       const prevRegion = regionId(buffer[0].bounds, limits.regionSize);

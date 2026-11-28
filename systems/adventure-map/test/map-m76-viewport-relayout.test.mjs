@@ -74,7 +74,9 @@ test("canonical FieldPlan at 1000x700 preserves M7.6 evidence and stays inside t
   assert.equal(M7_6_MEASURED_SOAK_BUDGETS.maxWaterMapTotalLocalPixelsLarge, 11_701_394,
     "M7.6 measured evidence must remain immutable after additive animation work");
   assert.equal(summary.totalLocalPixels, M7_7_MEASURED_WATER_MAP_BUDGETS.totalLocalPixels);
-  assert.equal(summary.canvasCount, M7_5_MEASURED_WATER_MAP_BUDGETS.fieldPlanVisualCanvases);
+  assert.equal(M7_5_MEASURED_WATER_MAP_BUDGETS.fieldPlanVisualCanvases, 148,
+    "M7.5 measured canvas count must remain immutable");
+  assert.equal(summary.canvasCount, M7_7_MEASURED_WATER_MAP_BUDGETS.visualCanvases);
   assert.ok(summary.totalLocalPixels <= M7_PORTAL_BUDGETS.maxWaterMapTotalCanvasPixels);
 });
 

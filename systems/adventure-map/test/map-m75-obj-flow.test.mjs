@@ -50,7 +50,9 @@ test("230030200 Obj flow stays within immutable canvas totals and additive M7.5 
     return `${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
   })));
   assert.equal(flowNodes.length, M7_5_MEASURED_WATER_MAP_BUDGETS.objFlowHosts);
-  assert.equal(summary.canvasCount, M7_5_MEASURED_WATER_MAP_BUDGETS.fieldPlanVisualCanvases);
+  assert.equal(M7_5_MEASURED_WATER_MAP_BUDGETS.fieldPlanVisualCanvases, 148,
+    "M7.5 measured canvas count must remain immutable");
+  assert.equal(summary.canvasCount, M7_7_MEASURED_WATER_MAP_BUDGETS.visualCanvases);
   assert.equal(M7_5_MEASURED_WATER_MAP_BUDGETS.totalLocalPixels, 11_701_394,
     "M7.5 measured evidence must remain immutable after additive animation work");
   assert.equal(flowFrameResources.size, M7_5_MEASURED_WATER_MAP_BUDGETS.objFlowFrameResources);

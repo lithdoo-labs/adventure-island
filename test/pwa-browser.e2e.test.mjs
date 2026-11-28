@@ -23,6 +23,7 @@ import { COLORS, FRAME_MARKERS } from "../components/cms-actor/test/synthetic-fs
 import {
   M6_PORTAL_BUDGETS,
   M7_6_VIEWPORT_BUDGETS,
+  M7_7_MEASURED_WATER_MAP_BUDGETS,
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
 } from "../systems/adventure-map/portal-budgets.mjs";
@@ -438,7 +439,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         const avatar = document.querySelector("ms-avatar");
         return scene?.diagnostics?.().state === "ready"
           && document.querySelectorAll("ms-map-back").length === 31
-          && document.querySelectorAll("ms-map-batch").length === 65
+          && document.querySelectorAll("ms-map-batch").length === 66
           && document.querySelectorAll("ms-map-object").length === 50
           && document.querySelectorAll("ms-portal-visual").length === 1
           && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 296
@@ -468,11 +469,11 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       });
       throw new Error(`water portal target did not become ready: ${cause.message}\n${JSON.stringify({ waterFailure, diagnostics }, null, 2)}`);
     }
-    await page.waitForFunction(() => {
+    await page.waitForFunction((visualCanvases) => {
       const hosts = [...document.querySelectorAll(
         "ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual, ms-avatar",
       )];
-      const inactive = hosts.length === 148 && hosts.every((host) => {
+      const inactive = hosts.length === visualCanvases && hosts.every((host) => {
         const state = host.diagnostics?.();
         return (state?.resourceActive ?? 0) === 0 && state?.paintPending !== true;
       });
@@ -486,7 +487,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         return false;
       }
       return now - prior.since >= 600;
-    }, null, { timeout: M7_PORTAL_BUDGETS.maxWaterMapBrowserTravelReadyMs });
+    }, M7_7_MEASURED_WATER_MAP_BUDGETS.visualCanvases, { timeout: M7_PORTAL_BUDGETS.maxWaterMapBrowserTravelReadyMs });
     const waterPortalReadyMs = Date.now() - waterPortalStartedAt;
     const waterBeforeInput = await page.evaluate(() => ({
       staticPaints: [...document.querySelectorAll("ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual")]
@@ -548,7 +549,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     });
     assert.equal(waterAfterInput.productState, "ready");
     assert.equal(waterAfterInput.sceneCount, 1);
-    assert.equal(waterAfterInput.visualCount, 148);
+    assert.equal(waterAfterInput.visualCount, M7_7_MEASURED_WATER_MAP_BUDGETS.visualCanvases);
     assert.equal(waterAfterInput.flyChildren, 1, "the committed water avatar must carry one real fly clip");
     assert.ok(waterAfterInput.canvasCount <= M7_PORTAL_BUDGETS.maxWaterMapVisualCanvases);
     assert.ok(waterAfterInput.maxWidth <= M7_PORTAL_BUDGETS.maxWaterMapCanvasWidth);
@@ -832,7 +833,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     await page.keyboard.up("ArrowUp");
     await page.waitForFunction(() => (
       document.querySelectorAll("ms-map-back").length === 31
-      && document.querySelectorAll("ms-map-batch").length === 65
+      && document.querySelectorAll("ms-map-batch").length === 66
       && document.querySelectorAll("ms-map-object").length === 50
       && document.querySelectorAll("ms-portal-visual").length === 1
       && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === -1777
@@ -996,9 +997,9 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 6;
     }, null, { timeout: M6_PORTAL_BUDGETS.maxBrowserTravelReadyMs });
     try {
-      await page.waitForFunction(() => {
+      await page.waitForFunction((retiredHostCount) => {
         const retired = window.__m72RetiredWater;
-        if (!retired || retired.hosts.length !== 147) return false;
+        if (!retired || retired.hosts.length !== retiredHostCount) return false;
         const currentAvatar = document.querySelector("ms-avatar");
         return retired.hosts.every((host) => !host.isConnected)
           && retired.hosts.every((host) => host.shadowRoot?.querySelector("canvas")?.width === 0)
@@ -1006,7 +1007,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
           && currentAvatar?.isConnected === true
           && currentAvatar.getAttribute("action") === "stand1"
           && currentAvatar.getAttribute("data-action") === "stand1";
-      }, null, { timeout: 5_000 });
+      }, M7_7_MEASURED_WATER_MAP_BUDGETS.visualCanvases - 1, { timeout: 5_000 });
     } catch (cause) {
       const retiredFailure = await page.evaluate(() => {
         const retired = window.__m72RetiredWater;

@@ -2,6 +2,7 @@
  * Measured M4 canonical 222000000 + avatar budgets (generous over Windows dev baselines).
  * Values are enforcement ceilings for tests, not product SLAs.
  */
+import { chooseBackCanvas } from "../src/elements.mjs";
 import { FIELD_CANVAS_LIMITS } from "../src/limits.mjs";
 
 /** Observed Node projection: 297 map paint units + 1 ms-avatar Canvas. */
@@ -33,7 +34,8 @@ export const MEASURED_MAX_CANVAS_HEIGHT = 600;
 export const MEASURED_MAX_LOCAL_CANVAS_PIXELS = 680_208;
 
 /** Sum of local width×height across every visual Canvas host at DPR 1 (excludes ms-avatar — runtime-sized). */
-export const MEASURED_TOTAL_LOCAL_PIXELS = 20_754_365;
+/** Includes the 32px phase margin on repeating backs. Viewport-sized hosts are unchanged. */
+export const MEASURED_TOTAL_LOCAL_PIXELS = 20_948_541;
 
 /** ms-field presentation code caps in-flight underlying reads (PWA rejects above 32). */
 export const RESOURCE_READ_CONCURRENCY = 8;
@@ -67,7 +69,10 @@ export function expectedLocalCanvasSize(node) {
   }
   const image = node.data?.image;
   if (node.tag === "ms-map-back" && node.data?.layout) {
-    return { width: node.data.layout.canvasWidth, height: node.data.layout.canvasHeight };
+    const layout = node.data.layout;
+    const chosen = chooseBackCanvas(layout, layout.canvasWidth, layout.canvasHeight, 1);
+    if (chosen) return { width: chosen.w, height: chosen.h };
+    return { width: layout.canvasWidth, height: layout.canvasHeight };
   }
   if (node.tag === "ms-portal-visual" && node.data?.phase === "loop") {
     const source = node.data.frames?.[0]?.image?.source;

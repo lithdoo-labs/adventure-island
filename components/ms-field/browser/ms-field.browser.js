@@ -3845,6 +3845,17 @@ function batchCanvasTiles(width, height, ratio) {
 const TILE_EDGE_BLEED_PX = 1;
 
 /**
+ * Logical pixels of already-painted tile kept outside the host on each side of
+ * a repeating axis. The host stays viewport-sized and clips. Camera and scroll
+ * motion inside this margin is a canvas translate. A full extra tile does not
+ * fit the water-map total, so the margin stays fixed and small.
+ */
+const BACK_PHASE_MARGIN_PX = 32;
+
+/** M7.1 single-canvas ceiling. A slide buffer that would pass it falls back to repainting. */
+const BACK_SLIDE_MAX_LOCAL_PIXELS = 900_000;
+
+/**
  * Grow a batch slice by `bleed` logical pixels on every side. The slice grid
  * itself stays abutted; only the canvas extends. Drop the pad when the padded
  * device canvas would pass the field budget.
@@ -4303,23 +4314,65 @@ function backTileStep(layout, axis) {
   return step > 0 ? step : 0;
 }
 
+function backAxisSlides(layout, axis) {
+  if (!layout) return false;
+  const kind = layout.kind;
+  if (axis === "x") {
+    if (!layout.tileHorizontal) return false;
+    if (layout.scroll && (kind === "scroll-horizontal" || kind === "scroll-horizontal-both")) return true;
+    return Number.isInteger(layout.parallaxRx) && layout.parallaxRx !== 0;
+  }
+  if (!layout.tileVertical) return false;
+  if (layout.scroll && (kind === "scroll-vertical" || kind === "scroll-vertical-both")) return true;
+  return Number.isInteger(layout.parallaxRy) && layout.parallaxRy !== 0;
+}
+
 /**
- * Tiled backs stay on the viewport-sized surface. One extra tile would let
- * the bitmap slide instead of repainting, but on the resolved 1028×720 water
- * map those tiles add about 2M pixels and the M7.1 total ceiling only has
- * about 0.6M of slack.
+ * Repeating backs whose anchor moves get a short margin and slide that bitmap.
+ * A full extra tile on the 1028×720 water map adds about 2M pixels, and the
+ * M7.1 total only has about 0.7M of slack, so the margin is 32px per side.
+ * Axes that do not move, and canvases that would pass 900k or the field
+ * device budget, stay on the viewport surface and repaint.
  */
 function chooseBackCanvas(layout, fallbackW, fallbackH, ratio) {
   const baseW = layout?.canvasWidth ?? fallbackW;
   const baseH = layout?.canvasHeight ?? fallbackH;
   if (!Number.isFinite(baseW) || !Number.isFinite(baseH) || baseW <= 0 || baseH <= 0) return null;
-  const deviceW = Math.round(baseW * ratio);
-  const deviceH = Math.round(baseH * ratio);
-  if (!deviceCanvasFitsBudget(deviceW, deviceH)) return null;
-  return { w: baseW, h: baseH, deviceW, deviceH, externalPhase: false };
+  const baseDeviceW = Math.round(baseW * ratio);
+  const baseDeviceH = Math.round(baseH * ratio);
+  if (!deviceCanvasFitsBudget(baseDeviceW, baseDeviceH)) return null;
+  const marginX = backAxisSlides(layout, "x") ? BACK_PHASE_MARGIN_PX : 0;
+  const marginY = backAxisSlides(layout, "y") ? BACK_PHASE_MARGIN_PX : 0;
+  if (marginX === 0 && marginY === 0) {
+    return {
+      w: baseW,
+      h: baseH,
+      deviceW: baseDeviceW,
+      deviceH: baseDeviceH,
+      externalPhase: false,
+      marginX: 0,
+      marginY: 0,
+    };
+  }
+  const w = baseW + marginX * 2;
+  const h = baseH + marginY * 2;
+  const deviceW = Math.round(w * ratio);
+  const deviceH = Math.round(h * ratio);
+  if (w * h > BACK_SLIDE_MAX_LOCAL_PIXELS || !deviceCanvasFitsBudget(deviceW, deviceH)) {
+    return {
+      w: baseW,
+      h: baseH,
+      deviceW: baseDeviceW,
+      deviceH: baseDeviceH,
+      externalPhase: false,
+      marginX: 0,
+      marginY: 0,
+    };
+  }
+  return { w, h, deviceW, deviceH, externalPhase: true, marginX, marginY };
 }
 
-function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], scrollOffsetX = 0, screenAnchorX = null, surface = null, screenAnchorY = null) {
+function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], scrollOffsetX = 0, screenAnchorX = null, surface = null, screenAnchorY = null, slide = null) {
   const source = image?.source ?? {
     x: 0,
     y: 0,
@@ -4344,8 +4397,10 @@ function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], s
   }
   const frameW = layout.frameWidth;
   const frameH = layout.frameHeight;
-  const canvasW = surface?.w ?? layout.canvasWidth;
-  const canvasH = surface?.h ?? layout.canvasHeight;
+  const marginX = Number.isInteger(slide?.x) && slide.x > 0 ? slide.x : 0;
+  const marginY = Number.isInteger(slide?.y) && slide.y > 0 ? slide.y : 0;
+  const canvasW = (surface?.w ?? layout.canvasWidth) + (surface ? 0 : marginX * 2);
+  const canvasH = (surface?.h ?? layout.canvasHeight) + (surface ? 0 : marginY * 2);
   const stepX = layout.tileStepX > 0 ? layout.tileStepX : frameW;
   const stepY = layout.tileStepY > 0 ? layout.tileStepY : frameH;
   context.clearRect(0, 0, canvasW, canvasH);
@@ -4369,15 +4424,23 @@ function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], s
   const xEnd = horiz ? (surface ? canvasW : canvasW + stepX) : frameW;
   const yStep = vert ? stepY : frameH;
   const xStep = horiz ? stepX : frameW;
+  let startX = horiz ? phaseX : 0;
+  let startY = vert ? phaseY : 0;
+  if (horiz && marginX > 0 && xStep > 0) {
+    while (startX + marginX > 0) startX -= xStep;
+  }
+  if (vert && marginY > 0 && yStep > 0) {
+    while (startY + marginY > 0) startY -= yStep;
+  }
   const [offsetX, offsetY] = offset;
   const bleedX = horiz ? TILE_EDGE_BLEED_PX : 0;
   const bleedY = vert ? TILE_EDGE_BLEED_PX : 0;
   const drawW = source.w + bleedX * 2;
   const drawH = source.h + bleedY * 2;
-  for (let y = vert ? phaseY : 0; y < yEnd; y += yStep) {
-    for (let x = horiz ? phaseX : 0; x < xEnd; x += xStep) {
-      const drawX = x + offsetX - bleedX;
-      const drawY = y + offsetY - bleedY;
+  for (let y = startY; y < yEnd; y += yStep) {
+    for (let x = startX; x < xEnd; x += xStep) {
+      const drawX = x + offsetX - bleedX + marginX;
+      const drawY = y + offsetY - bleedY + marginY;
       if (draw?.flip) {
         context.save();
         context.translate(drawX + drawW, drawY);
@@ -4526,6 +4589,8 @@ class MsMapBack extends SpikeElement {
     this._contentSignature = null;
     this._layoutSignature = null;
     this._externalPhase = false;
+    this._marginX = 0;
+    this._marginY = 0;
     this._phaseTransform = "";
     this._canvasCssW = 0;
     this._canvasCssH = 0;
@@ -4650,6 +4715,8 @@ class MsMapBack extends SpikeElement {
     this._canvas.style.transform = "";
     this._phaseTransform = "";
     this._externalPhase = false;
+    this._marginX = 0;
+    this._marginY = 0;
     this._clearCommits += 1;
   }
 
@@ -4657,6 +4724,8 @@ class MsMapBack extends SpikeElement {
     const chosen = chooseBackCanvas(layout, fallbackW, fallbackH, ratio);
     if (!chosen) return false;
     this._externalPhase = chosen.externalPhase;
+    this._marginX = chosen.marginX;
+    this._marginY = chosen.marginY;
     this._canvasCssW = chosen.w;
     this._canvasCssH = chosen.h;
     this._canvas.width = chosen.deviceW;
@@ -4785,6 +4854,11 @@ class MsMapBack extends SpikeElement {
    * clipped host. Both axes follow the screen anchor. Rate -100 keeps the
    * authored edge on the map, including a vertical repeat.
    */
+  _anchorDelta(next, painted) {
+    if (!Number.isFinite(next) || !Number.isFinite(painted)) return 0;
+    return next - painted;
+  }
+
   _syncBackPhase() {
     if (!this._canvas) return;
     if (!this._externalPhase) {
@@ -4794,25 +4868,24 @@ class MsMapBack extends SpikeElement {
       }
       return;
     }
-    const layout = this._validated?.layout ?? null;
-    const stepX = backTileStep(layout, "x");
-    const stepY = backTileStep(layout, "y");
-    const anchor = this._horizontalAnchor();
-    const anchorY = this._verticalAnchor();
-    const phaseX = stepX > 0 && Number.isFinite(anchor) ? repeatPhase(anchor, stepX) : 0;
-    const originY = Number.isFinite(layout?.tileOriginY) ? layout.tileOriginY : 0;
-    const phaseY = stepY > 0 && Number.isFinite(anchorY)
-      ? repeatPhase(anchorY, stepY)
-      : (stepY > 0 ? originPhase(originY, stepY) : 0);
-    const next = `translate(${cssPx(phaseX)}, ${cssPx(phaseY)})`;
+    const dx = this._anchorDelta(this._horizontalAnchor(), this._paintedAnchorX);
+    const dy = this._anchorDelta(this._verticalAnchor(), this._paintedAnchorY);
+    const next = `translate(${cssPx(-this._marginX + dx)}, ${cssPx(-this._marginY + dy)})`;
     if (this._phaseTransform === next) return;
     this._canvas.style.transform = next;
     this._phaseTransform = next;
   }
 
+  _phaseWithinMargin() {
+    const dx = Math.abs(this._anchorDelta(this._horizontalAnchor(), this._paintedAnchorX));
+    const dy = Math.abs(this._anchorDelta(this._verticalAnchor(), this._paintedAnchorY));
+    return dx <= this._marginX && dy <= this._marginY;
+  }
+
   _followBackPhase() {
     if (this._externalPhase) {
-      this._syncBackPhase();
+      if (this._phaseWithinMargin()) this._syncBackPhase();
+      else this._redrawBack(false);
       return;
     }
     if (this._horizontalAnchor() !== this._paintedAnchorX
@@ -4830,6 +4903,9 @@ class MsMapBack extends SpikeElement {
     const pageH = frame.image?.pageHeight ?? frame.image?.source?.h ?? 0;
     const chosen = chooseBackCanvas(layout, pageW, pageH, ratio);
     if (!chosen) return;
+    this._externalPhase = chosen.externalPhase;
+    this._marginX = chosen.marginX;
+    this._marginY = chosen.marginY;
     if (this._canvas.width !== chosen.deviceW || this._canvas.height !== chosen.deviceH) {
       this._sizeBackCanvas(layout, pageW, pageH, ratio);
     }
@@ -4840,7 +4916,9 @@ class MsMapBack extends SpikeElement {
     const anchorY = this._verticalAnchor();
     this._paintedAnchorX = anchor;
     this._paintedAnchorY = anchorY;
-    const surface = this._externalPhase ? { w: this._canvasCssW, h: this._canvasCssH } : null;
+    const slide = this._externalPhase
+      ? { x: this._marginX, y: this._marginY }
+      : null;
     paintBackTiles(
       context,
       bitmap,
@@ -4848,10 +4926,11 @@ class MsMapBack extends SpikeElement {
       layout,
       frame.draw,
       frame.offset,
-      !surface && anchor === null ? this._scrollOffsetX : 0,
-      surface ? null : anchor,
-      surface,
-      surface ? null : anchorY,
+      anchor === null ? this._scrollOffsetX : 0,
+      anchor,
+      null,
+      anchorY,
+      slide,
     );
     this._syncBackPhase();
     if (countCommit) this._paintCommits += 1;
@@ -4883,8 +4962,7 @@ class MsMapBack extends SpikeElement {
           const pixel = Math.trunc(this._scrollOffsetX);
           if (pixel !== this._scrollPixel) {
             this._scrollPixel = pixel;
-            if (this._externalPhase) this._syncBackPhase();
-            else dirty = true;
+            this._followBackPhase();
             advanced = true;
           }
         }

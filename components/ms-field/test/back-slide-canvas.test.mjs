@@ -1,9 +1,41 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chooseBackCanvas } from "../src/elements.mjs";
+import { BACK_PHASE_MARGIN_PX, chooseBackCanvas } from "../src/elements.mjs";
 import { FIELD_CANVAS_LIMITS } from "../src/limits.mjs";
 
-test("the resolved 1028×720 water back keeps the viewport canvas when one extra tile exceeds 900k", () => {
+test("a moving horizontal back gains 32px of slide margin on each side", () => {
+  const chosen = chooseBackCanvas({
+    canvasWidth: 640,
+    canvasHeight: 220,
+    tileHorizontal: true,
+    tileVertical: false,
+    parallaxRx: -20,
+    kind: "tile-horizontal",
+  }, 640, 220, 1.5);
+  assert.equal(chosen.externalPhase, true);
+  assert.equal(chosen.marginX, BACK_PHASE_MARGIN_PX);
+  assert.equal(chosen.marginY, 0);
+  assert.equal(chosen.w, 640 + BACK_PHASE_MARGIN_PX * 2);
+  assert.equal(chosen.h, 220);
+  assert.equal(chosen.deviceW, Math.round(chosen.w * 1.5));
+  assert.ok(chosen.deviceW * chosen.deviceH <= FIELD_CANVAS_LIMITS.maxCanvasPixels);
+});
+
+test("a zero-rate tiled back stays on the viewport canvas", () => {
+  const chosen = chooseBackCanvas({
+    canvasWidth: 640,
+    canvasHeight: 550,
+    tileHorizontal: true,
+    tileVertical: false,
+    parallaxRx: 0,
+    kind: "tile-horizontal",
+  }, 640, 550, 1);
+  assert.equal(chosen.externalPhase, false);
+  assert.equal(chosen.w, 640);
+  assert.equal(chosen.h, 550);
+});
+
+test("the 1028×720 water back slides by the short margin and stays under 900k", () => {
   const chosen = chooseBackCanvas({
     canvasWidth: 1028,
     canvasHeight: 720,
@@ -13,26 +45,43 @@ test("the resolved 1028×720 water back keeps the viewport canvas when one extra
     tileStepY: 99,
     tileHorizontal: true,
     tileVertical: true,
+    parallaxRx: -20,
+    parallaxRy: -20,
+    kind: "tile-both",
   }, 1028, 720, 1);
-  assert.equal(chosen.externalPhase, false);
-  assert.equal(chosen.deviceW, 1028);
-  assert.equal(chosen.deviceH, 720);
+  assert.equal(chosen.externalPhase, true);
+  assert.equal(chosen.w, 1028 + BACK_PHASE_MARGIN_PX * 2);
+  assert.equal(chosen.h, 720 + BACK_PHASE_MARGIN_PX * 2);
+  assert.ok(chosen.w * chosen.h <= 900_000);
   assert.ok(chosen.deviceW * chosen.deviceH <= FIELD_CANVAS_LIMITS.maxCanvasPixels);
 });
 
-test("a tiled back does not grow by one tile; the water-map total cannot absorb it", () => {
+test("a slide buffer that would pass 900k keeps the viewport canvas", () => {
   const chosen = chooseBackCanvas({
     canvasWidth: 1000,
-    canvasHeight: 600,
-    frameWidth: 100,
-    frameHeight: 600,
-    tileStepX: 100,
-    tileStepY: 0,
+    canvasHeight: 900,
+    tileHorizontal: true,
+    tileVertical: true,
+    parallaxRx: -20,
+    parallaxRy: -20,
+    kind: "tile-both",
+  }, 1000, 900, 1);
+  assert.equal(chosen.externalPhase, false);
+  assert.equal(chosen.w, 1000);
+  assert.equal(chosen.h, 900);
+});
+
+test("device-pixel overflow keeps the viewport canvas", () => {
+  const chosen = chooseBackCanvas({
+    canvasWidth: 480,
+    canvasHeight: 200,
     tileHorizontal: true,
     tileVertical: false,
-  }, 1000, 600, 1);
+    parallaxRx: -40,
+    kind: "tile-horizontal",
+  }, 480, 200, 4);
   assert.equal(chosen.externalPhase, false);
-  assert.equal(chosen.deviceW, 1000);
-  assert.equal(chosen.deviceH, 600);
-  assert.ok(chosen.deviceW * chosen.deviceH <= FIELD_CANVAS_LIMITS.maxCanvasPixels);
+  assert.equal(chosen.w, 480);
+  assert.equal(chosen.deviceW, 1920);
+  assert.ok(chosen.deviceW <= FIELD_CANVAS_LIMITS.maxCanvasWidth);
 });

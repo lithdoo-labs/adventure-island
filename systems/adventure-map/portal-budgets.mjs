@@ -76,10 +76,10 @@ export const M7_7_BACK_ANIM_BUDGETS = Object.freeze({
   maxWaterMapBrowserReadyMs: 30_000,
 });
 
-/** Measured Node 2026-11-24. Flow fish are one sprite, so the 1000×700 total no longer includes viewport-wide fish strips. */
+/** Measured Node 2026-11-28. Repeating backs add a 32px phase margin; the 14.2M ceiling is unchanged. */
 export const M7_7_MEASURED_WATER_MAP_BUDGETS = Object.freeze({
   visualCanvases: 148,
-  totalLocalPixels: 13_465_756,
+  totalLocalPixels: 13_662_876,
   mapResourceClosure: 190,
   fieldPlanResourceClosure: 201, // map resources plus the clothed avatar atlases
   firstFramePaintResources: 98,

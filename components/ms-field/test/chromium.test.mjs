@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test, { after, before } from "node:test";
 import { fileURLToPath } from "node:url";
+import { chooseBackCanvas } from "../src/elements.mjs";
 import { buildFieldProjection } from "../src/field-project.mjs";
 import { RESOURCE_READ_CONCURRENCY } from "../src/resource-read-pool.mjs";
 import { buildCanonicalAdventureAvatarContent } from "../../../scripts/pwa/read-adventure-fsdb.mjs";
@@ -720,7 +721,10 @@ test("M7.6 relayout during Content load cannot restore stale viewport geometry",
       hostWidth: getComputedStyle(host).width,
       canvasWidth: host.shadowRoot.querySelector("canvas").style.width,
     })));
-  const fittedWidth = (layout) => `${layout.canvasWidth}px`;
+  const fittedWidth = (layout) => {
+    const chosen = chooseBackCanvas(layout, layout.canvasWidth, layout.canvasHeight, 1);
+    return `${chosen.w}px`;
+  };
   assert.deepEqual(latestGeometry, [back, otherBack].map((child) => {
     const patch = relayout.find((node) => node.key === child.key);
     const layout = patch?.data?.set?.layout ?? child.data.layout;

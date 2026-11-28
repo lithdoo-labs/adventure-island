@@ -77,7 +77,7 @@ jobs:
           expected="$(git rev-parse HEAD:loom-realm)"
           actual="$(git -C loom-realm rev-parse HEAD)"
           test "$actual" = "$expected"
-          test "$expected" = "82e557d989cb9f8469751746f58a7fdd08fb9e85"
+          test "$expected" = "a772970705edaf428a11d45f1c294bc57fab2bc6"
           test -f loom-realm/apps/pwa/scripts/build-bundle.mjs
           test -f loom-realm/apps/pwa/scripts/run-e2e.mjs
           test -f loom-realm/packages/game-launcher-hostra/package.json

@@ -7,7 +7,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const FRAMEWORK_PIN = "82e557d989cb9f8469751746f58a7fdd08fb9e85";
+import { assertInstallShell } from "./install-shell.mjs";
+
+const FRAMEWORK_PIN = "a772970705edaf428a11d45f1c294bc57fab2bc6";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 function sha256(data) {
@@ -56,6 +58,7 @@ export async function verifyStaging({
   for (const name of ["index.html", "window.js", "session-worker.js", "worker-runner.js"]) {
     assert.ok((await readFile(join(dir, name))).length > 0, name);
   }
+  await assertInstallShell(dir);
 
   const gameSha = git(game, ["rev-parse", "HEAD"]);
   const frameworkSha = git(game, ["rev-parse", "HEAD:loom-realm"]);

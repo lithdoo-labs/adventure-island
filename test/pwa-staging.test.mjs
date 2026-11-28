@@ -33,6 +33,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { STAGING_APP_ID, STAGING_BASE_PATH, buildAdventureIslandPwaStaging } from "../scripts/pwa/build-staging.mjs";
+import { assertInstallShell } from "../scripts/pwa/install-shell.mjs";
 import { buildAdventureIslandInstallationBundle } from "../scripts/pwa/build-installation-bundle.mjs";
 import {
   AVATAR_PLAN_KEY,
@@ -358,6 +359,7 @@ test("staging orchestrates payload and generic builder with pinned arguments", a
       const facts = await lstat(path.join(stagingDir, artifact));
       assert.equal(facts.isFile(), true, `missing runtime artifact ${artifact}`);
     }
+    await assertInstallShell(stagingDir);
 
     assert.equal(summary.appId, STAGING_APP_ID);
     assert.equal(summary.basePath, STAGING_BASE_PATH);

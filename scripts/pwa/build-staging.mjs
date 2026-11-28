@@ -41,12 +41,17 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { buildAdventureIslandInstallationBundle } from "./build-installation-bundle.mjs";
+import { INSTALL_BASE_PATH, assertInstallShell, writeInstallShell } from "./install-shell.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 /** Pinned product identity — never overridable from the command line. */
 export const STAGING_APP_ID = "adventure-island";
 export const STAGING_BASE_PATH = "/pwa/adventure-island/";
+
+if (INSTALL_BASE_PATH !== STAGING_BASE_PATH) {
+  throw new Error("the install shell base path must match the pinned staging base path");
+}
 
 const GENERIC_BUILDER = join("apps", "pwa", "scripts", "build-bundle.mjs");
 const GENERIC_BUILDER_HELPERS = Object.freeze([
@@ -267,6 +272,7 @@ async function verifyStagingOutput(stagingDir, payload, payloadPath) {
       throw new Error(`the generic builder output is missing ${artifact}`);
     }
   }
+  await assertInstallShell(stagingDir);
   return { generation, bundle };
 }
 
@@ -302,7 +308,10 @@ export async function buildAdventureIslandPwaStaging({
   const payload = JSON.parse(await readFile(payloadSummary.outputFile ?? payloadPath, "utf8"));
 
   // Real generic builder with pinned arguments and the fixed staging target.
+  // The builder deletes the output directory, so the install shell is written
+  // after it and is part of the verified product.
   await runGenericBuilder({ builderScript: builder, payloadPath: payloadSummary.outputFile ?? payloadPath, stagingDir });
+  await writeInstallShell(stagingDir);
 
   // Verify the builder's real outputs.
   const verified = await verifyStagingOutput(stagingDir, payload, payloadPath);

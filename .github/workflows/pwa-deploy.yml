@@ -64,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          test "$(git rev-parse HEAD:loom-realm)" = "82e557d989cb9f8469751746f58a7fdd08fb9e85"
+          test "$(git rev-parse HEAD:loom-realm)" = "a772970705edaf428a11d45f1c294bc57fab2bc6"
           # The labs runner reuses its git directory, so origin/main can point at an
           # old diverged commit. The leading + updates only that local tracking ref.
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
@@ -83,8 +83,8 @@ jobs:
             import { readFileSync, writeFileSync } from "node:fs";
             import { join } from "node:path";
             const file = join(process.env.PWA_DATA_ROOT, "publisher", "bin", "apps.mjs");
-            const previous = "cf78172d62e355adb674a2b6c9141176fc16e6da";
-            const current = "82e557d989cb9f8469751746f58a7fdd08fb9e85";
+            const previous = "82e557d989cb9f8469751746f58a7fdd08fb9e85";
+            const current = "a772970705edaf428a11d45f1c294bc57fab2bc6";
             const text = readFileSync(file, "utf8");
             if (text.includes(current) && !text.includes(previous)) {
               console.log("publisher already accepts " + current);

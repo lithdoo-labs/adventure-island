@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName" translatable="false">Adventure Island</string>
+    <string name="providerAuthority" translatable="false">ltd.lithd.adventureisland.fileprovider</string>
+    <string name="assetStatements" translatable="false">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {
+                \"namespace\": \"web\",
+                \"site\": \"https://lithd.ltd\"
+            }
+        }]
+    </string>
+</resources>

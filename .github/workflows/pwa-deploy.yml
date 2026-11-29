@@ -56,6 +56,12 @@ jobs:
           path: dist/staging/adventure-island
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: adventure-island-twa
+          path: dist/twa
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
       - name: Publish only the artifact built from current main
         env:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -74,6 +80,10 @@ jobs:
             exit 0
           fi
           EXPECTED_SHA="$EXPECTED_SHA" node scripts/pwa/verify-staging.mjs
+          test -s "$GITHUB_WORKSPACE/dist/twa/adventure-island.apk"
+          mkdir -p "$GITHUB_WORKSPACE/dist/staging/adventure-island/twa"
+          cp "$GITHUB_WORKSPACE/dist/twa/adventure-island.apk" \
+            "$GITHUB_WORKSPACE/dist/staging/adventure-island/twa/adventure-island.apk"
           test -S /var/run/docker.sock
           publisher="$PWA_DATA_ROOT/publisher/bin/deploy.mjs"
           test -f "$publisher"
@@ -95,6 +105,17 @@ jobs:
               throw new Error("publisher apps.mjs does not contain the expected framework pin");
             }
           '
+          node scripts/pwa/ensure-twa-route.mjs \
+            --nginx "$PWA_DATA_ROOT/shared-web/nginx.conf" \
+            --apps "$PWA_DATA_ROOT/publisher/bin/apps.mjs"
+          caddy_source="$(docker inspect https-gateway --format '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}')"
+          caddy_path="$(node scripts/pwa/ensure-twa-route.mjs --print-mount "$caddy_source")"
+          if [ ! -f "$caddy_path" ]; then
+            echo "Caddyfile is not visible at $caddy_path (inspect returned $caddy_source)"
+            exit 1
+          fi
+          node scripts/pwa/ensure-twa-route.mjs --caddy "$caddy_path"
+          docker exec https-gateway caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
           # Windows excludes TCP 8706-9602 on this host, so 8787 and 8790 cannot bind.
           # 18787 is outside that range. The HTTPS gateway reaches the container
           # by Docker DNS (loomrealm-pwa-web-1), not by the host port.

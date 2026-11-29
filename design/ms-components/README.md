@@ -1,7 +1,8 @@
 # MS 组件与首阶段场景设计索引
 
-> **状态：M1–M7.8 已实现并验证本文所列组件的有界产品切片；所有新 `ms-*` 契约仍未批准、未冻结。**
+> **状态：正式 PWA 已使用 `ms-*` 有界产品实现；M1–M7.8 是有日期的历史验收切片，所有新组件契约仍未批准、未冻结。**
 > `ms-avatar` / `ms-action` 与 Field 组件已进入正式 PWA 主路径，但本文中的 attrs/data/children 仍是候选 Scene ABI；实现存在和测试通过不产生兼容性承诺。
+> 单组件草案中指向旧 `9364819…` 的 LoomRealm 链接属于历史设计参考；当前平台版本以 `HEAD:loom-realm` 为准。
 
 ## 1. 上游设计入口
 
@@ -25,7 +26,7 @@
 
 历史 [RenderNode / Scene ABI v2 探索](./RENDERNODE-ARCHITECTURE.md) 和 [旧基线审计](./RENDERNODE-BASELINE-AUDIT.md) 只用于溯源，不应覆盖当前方向。
 
-## 3. 首阶段候选组件
+## 3. 首阶段组件（候选 ABI）
 
 | 标签 | 候选必要性 | 文档 | 视觉职责 | 不拥有 |
 | --- | --- | --- | --- | --- |
@@ -40,7 +41,7 @@
 
 `ms-map-object` 和 `ms-portal-visual` 不是每条内容记录都必须创建。移动、Foothold、Camera 和 Portal travel 有业务逻辑，也不因此新增视觉 Custom Element。
 
-首阶段暂不包含 `ms-npc`、`ms-mob`、`ms-reactor`、`ms-map-animation`、`ms-world-effect`、`ms-effect-batch` 和 `ms-hud`。
+当前另外注册 `ms-viewport-frame`，用于屏幕到合法逻辑 viewport 的适配；`ms-viewport` 是脚本/模块名，不是另一个已注册标签。首阶段暂不包含 `ms-npc`、`ms-mob`、`ms-reactor`、`ms-map-animation`、`ms-world-effect`、`ms-effect-batch` 和 `ms-hud`。
 
 ## 4. 实际树与画面树
 
@@ -135,7 +136,7 @@ WebProjector 管理 Light DOM 节点、attrs、data、children 和顺序。组�
 
 | 标签 | 实验验证（M7.8 止） | 正式 ABI |
 | --- | --- | --- |
-| `ms-viewport` / `ms-viewport-frame` | 合法 frame 与 relayout soak | 未批准 |
-| `ms-scene-view` / `ms-map-*` / `ms-world-item` | 四图投影与静态失效边界 | 未批准 |
+| `ms-viewport-frame`（由 `ms-viewport` 脚本注册） | 合法 frame 与 relayout soak | 未批准 |
+| `ms-scene-view` / `ms-map-*` / `ms-world-item` | M7.8 四图预算；当前发布构建另覆盖 122 图 | 未批准 |
 | `ms-avatar` / `ms-action` | 单手装备与 locomotion 投影 | 未批准 |
 | `cms-actor` | Legacy 兼容与 import-map harness | 冻结旧契约，不传递至 `ms-*` |

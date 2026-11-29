@@ -1,6 +1,6 @@
 # World Rendering Architecture — DOM + Multi-Canvas（OpenMS-guided Draft）
 
-> **状态：讨论草案 / 非规范 / 未批准 / 未冻结 / 未实现。** 2026-11-17 设计方向更新；替换本文件之前的“单一 World Compositor + 各 Collection 注册 Renderable”候选结构。
+> **状态：历史讨论草案 / 非规范 / 未批准 / 未冻结；DOM + Multi-Canvas 已有有界实现。** 2026-11-17 设计方向更新；替换本文件之前的“单一 World Compositor + 各 Collection 注册 Renderable”候选结构。
 >
 > **本次明确的方向：统一世界排序，不统一 Canvas。** 由 Field Subsystem 产生权威视觉状态及跨对象深度顺序；LoomRealm 将 RenderNode 机械投影为 DOM；同一 World Depth Plane 内交错排列可独立叠放的 Paint Units。静态地图采用多个 Canvas 批次，Avatar/NPC/Mob/独立场景物件采用独立 Custom Element 或局部 Canvas。
 >

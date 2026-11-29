@@ -1,16 +1,16 @@
 # Adventure Island — Design Baseline Reset
 
-> **Effective date: 2026-11-17.** This document remains the baseline-status authority for this branch. The detailed design information architecture and reading path now live at [design/README.md](../../design/README.md). Earlier documents that described the legacy `cms-*` component ABI or the 2026-11-16 Product-First proposals are not the active product baseline.
+> **Historical snapshot: 2026-11-17.** This document records the Design Baseline Reset at that date; it is no longer the current branch-status authority. See [DESIGN.md](../../DESIGN.md) and [design/README.md](../../design/README.md) for the current implementation. The detailed design information architecture and reading path now live at [design/README.md](../../design/README.md). Earlier documents that described the legacy `cms-*` component ABI or the 2026-11-16 Product-First proposals are not the active product baseline.
 
 ## 1. Baseline status
 
-This branch is in a **design reset**, not a new runtime implementation phase.
+At the time of this reset, the branch was in a **design reset**, before the new runtime implementation phase.
 
 - `ms-avatar` and `ms-action` remain the only **previously preserved detailed V1 component candidates**. Six additional **stage-one discussion drafts** now cover `ms-scene-view`, `ms-map-back`, `ms-map-batch`, `ms-world-item`, `ms-map-object`, and `ms-portal-visual`; these are not newly approved or frozen component contracts.
 - The existing `ms-avatar` / `ms-action` fields, data shapes, playback semantics and parent/child relationship are preserved. All eight labels remain **unapproved, unfrozen, non-normative and unimplemented**. The stage scope is six base candidates (including `ms-action` under Avatar V1) plus two conditional candidates.
 - The [World Rendering Architecture discussion draft](../../design/ms-components/WORLD-RENDERING-ARCHITECTURE-DRAFT.md) now explores **DOM + Multi-Canvas composition**: one depth ordering contract, LoomRealm-managed Paint Unit elements, bounded static Canvas batches, and independent Avatar/NPC/Mob/Obj surfaces. It **replaces the earlier cross-component Renderable registration / single-world-compositor direction**, but remains **not** an approved Scene ABI, draw-order contract, or implementation instruction.
 - No complete Scene ABI, world draw-order contract, Camera, Movement, Portal, cross-component Renderer service or production scene root is currently approved.
-- The LoomRealm Submodule remains pinned to `93648192323bf5f57996b7b54cbae641d8a53fdb`. This cleanup does not change the gitlink or add game code to LoomRealm.
+- At this historical checkpoint the LoomRealm Submodule was pinned to `93648192323bf5f57996b7b54cbae641d8a53fdb`; current `HEAD:loom-realm` is different. This cleanup does not change the gitlink or add game code to LoomRealm.
 
 ## 2. Read these documents first
 

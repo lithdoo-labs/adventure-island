@@ -2,7 +2,7 @@
 > **契约维护：不做组件 ABI / Schema 版本管理。** 字段和行为变化直接更新本文件与实现，不设置 `formatVersion` / `schemaVersion`，不做版本协商、兼容分支或迁移。ResourceRef 的 `contentVersion` 是 LoomRealm Content 资源身份，不是组件版本。
 
 
-> 状态：PROPOSED / NON-NORMATIVE / NOT IMPLEMENTED。首阶段必需：先覆盖目标地图中实际使用的静态/基础 Back；动态和复杂视差功能按单独能力门推进。
+> 状态：PROPOSED / NON-NORMATIVE / IMPLEMENTED SLICE / ABI NOT APPROVED。首阶段必需；当前实现覆盖 Back type 0–7 和有界动态布局，CMS079 `+0x98` 方法体与像素等价性仍未取证。
 > 参见 [组件树](./FIELD-COMPONENT-TREE-DRAFT.md) 与 [World Rendering Architecture](./WORLD-RENDERING-ARCHITECTURE-DRAFT.md)。
 > 内容字段见 [FSDB 内容模型](../content/FSDB-CONTENT-MODEL.md)，OpenMS 动画/背景行为见 [开发参考](../references/OPENMS-DEVELOPMENT-REFERENCE.md)。FSDB 的 `type/rx/ry/cx/cy/front` 是内容事实；最终视差、时间和 rank 由投影及产品决策给出。
 

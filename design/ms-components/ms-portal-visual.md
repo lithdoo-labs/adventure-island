@@ -2,7 +2,7 @@
 > **契约维护：不做组件 ABI / Schema 版本管理。** 字段和行为变化直接更新本文件与实现，不设置 `formatVersion` / `schemaVersion`，不做版本协商、兼容分支或迁移。ResourceRef 的 `contentVersion` 是 LoomRealm Content 资源身份，不是组件版本。
 
 
-> 状态：PROPOSED / NON-NORMATIVE / NOT IMPLEMENTED。首阶段**仅在目标地图有可见 Portal 外观需求时启用**；Portal 触发与场景迁移功能本身**不依赖这个标签**。
+> 状态：PROPOSED / NON-NORMATIVE / IMPLEMENTED SLICE / ABI NOT APPROVED。首阶段**仅在目标地图有可见 Portal 外观需求时启用**；Portal 触发与场景迁移功能本身**不依赖这个标签**。
 > 参见 [组件树](./FIELD-COMPONENT-TREE-DRAFT.md) 与 [ms-scene-view](./ms-scene-view.md)。
 > Portal `pn/pt/x/y/tm/tn` 与 HelperFrame 来源见 [FSDB 内容模型](../content/FSDB-CONTENT-MODEL.md)；trigger、target、arrival 和 travel commit 属于 Field/Portal Subsystem，本组件只消费投影后的视觉计划。
 

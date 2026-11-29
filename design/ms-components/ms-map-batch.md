@@ -2,7 +2,7 @@
 > **契约维护：不做组件 ABI / Schema 版本管理。** 字段和行为变化直接更新本文件与实现，不设置 `formatVersion` / `schemaVersion`，不做版本协商、兼容分支或迁移。ResourceRef 的 `contentVersion` 是 LoomRealm Content 资源身份，不是组件版本。
 
 
-> 状态：PROPOSED / NON-NORMATIVE / NOT IMPLEMENTED。首阶段必需；不冻结最大 Canvas 尺寸、实际批次数量或静态 Batch Planner 算法。
+> 状态：PROPOSED / NON-NORMATIVE / IMPLEMENTED SLICE / ABI NOT APPROVED。首阶段必需；不冻结最大 Canvas 尺寸、实际批次数量或静态 Batch Planner 算法。
 > 参见 [组件树](./FIELD-COMPONENT-TREE-DRAFT.md)、[架构草案](./WORLD-RENDERING-ARCHITECTURE-DRAFT.md)。
 > placement、frame 和 source order 见 [FSDB 内容模型](../content/FSDB-CONTENT-MODEL.md)；排序和 batch 切分属于 [Field 投影管线](../architecture/FIELD-PROJECTION-PIPELINE.md)，不在本组件内执行。
 

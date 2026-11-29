@@ -1,6 +1,6 @@
 # Adventure Island 实施路线图
 
-> **状态：候选实施计划 / NOT APPROVED；状态口径于 2026-11-28 澄清。**
+> **状态：历史实施顺序 + 当前实现状态；2026-11-29 更新。路线图不批准 ABI。**
 > 本文把现有产品目标、LoomRealm 运行时边界、FSDB 内容事实和 `ms-*` 组件候选组织为可验收的落地顺序。它记录实验结果与里程碑门，不因代码存在、测试通过或里程碑完成而自动批准组件 ABI、FieldPlan ABI、业务算法或阶段范围。
 > M0–M7.7 的历史本机记录见本目录对应 Evidence 文档；当前实现已合入 `main`。除非有单独的批准记录并同步修改对应组件规范，所有新 `ms-*` 与 Field/Movement/Portal 数据形状仍按候选处理。
 
@@ -46,36 +46,15 @@ FSDB 内容事实
 - 旧 `cms-*` 冻结契约不自动传递给新 `ms-*`；本路线图范围内目前没有新 `ms-*`、FieldPlan 或 FieldState ABI 获得正式批准；
 - 后续提交或 CI 回归不会改写历史 Evidence，但会阻止“当前 HEAD 可发布/可复现”的声明，直至重新通过当前门。
 
-## 2. 当前实现基线
+## 2. 当前实现基线（2026-11-29）
 
-截至 2026-11-28，已推送实现基线位于 `main`，HEAD 为 `60f7d7ad4d3a03cf4cf4b60da42155dedf0d94c2`；M7.8 发布收口位于其上的本地未提交工作树。正式运行路径已经从旧 `cms-actor` 单角色兼容切片推进到：
+当前 `main` 的根 Game Entry 由 `base → adventure-map` 驱动，正式 PWA 使用 `ms-viewport-frame`、Field 组件和 `ms-avatar`；`cms-actor` 保留兼容回归。LoomRealm 当前 gitlink 为 `a772970705edaf428a11d45f1c294bc57fab2bc6`，不再是早期 `9364819…`。
 
-```text
-FSDB / LoomRealm database path
-  → AdventureFieldPlan + Content identity
-  → adventure-map Subsystem authority
-  → RenderNode carrier tree
-  → WebProjector
-  → ms-viewport / ms-scene-view / ms-map-* / ms-world-item / ms-avatar
-```
+`scripts/wz_fsdb/village-walk-map-ids.txt` 是发布地图清单，现含 122 个唯一 ID。构建器逐图生成 FieldPlan；M7.8 证据中的四图及 `resource.Map` 并集 397 是 2026-11-28 版本的历史切片，不是当前发布总量或当前 HEAD 全图预算。现有 Node 测试检查发布记录数，但 M7.8 逐图投影预算和 Chromium 旅行仍以原四图为重点。
 
-当前代码已经包含：
+Back type 0–7、纸娃娃、移动/Camera、Portal、局部 Canvas、全屏 PWA 和 Android TWA 构建配置均已进入主线。用户已对当前产品体验手动验证。Obj `flow=2/3` 仍由适配器标记不支持；当前内容有五条 `flow=2`，村庄地图发布门允许该明确诊断。`+0x98` 方法体及 CMS079 像素 parity 仍是来源/等价性缺口；逻辑 viewport 只支持 640×480…1280×720，原始屏幕由 frame 适配。
 
-- 四图 FieldPlan、Portal 往返、水域、Rope/Climb、Seat/drop-through 与更完整的陆地/空中 Movement；
-- `ms-viewport` 合法视口选择、Camera follow/clamp 与 viewport-local 地图呈现；
-- Back type1–4、Back `ani`、Obj flow、多 Canvas Paint Unit、宽地图分批和静态/动态失效边界；
-- 正式纸娃娃局部 Canvas、真实部件/装备组合以及 stand/walk/jump/rope/fly 等动作投影；
-- PWA bundle、staging、Service Worker、Chromium 验证与发布工作流。
-
-这些实现能力的状态并不相同：M0–M6 和 M7.1–M7.7 已有对应 Evidence；M7.7 之后加入的 viewport frame、扩展 Movement、第四图、装备和渲染优化现已纳入 **M7.8 有界发布验证切片**，但仍不等于 M7 总里程碑或 ABI 批准。
-
-### 2.1 2026-11-28 当前验证观察
-
-- 本机根测试：229 项，226 通过、0 失败、3 项因 Windows 符号链接权限跳过；另含 M7.8 `release-chromium` 1/1、本机 `integration.chromium` 20/20、canonical PWA 2/2 与 30 分钟资格 soak 1/1（import map 已由 `f3bc8116` 修复，未改 `loom-realm`）；
-- 工作区除路线图/M7.8 证据与测试外，`main` 运行时代码与已推送 HEAD 一致；M7.8 切片为本地未提交收口；
-- 已推送 `60f7d7ad` 的远端 Legacy PWA Compatibility CI（run `46042727882`）与 PWA Deploy（run `46043228866`）均全绿；本地 M7.8 新增门仍须在提交后由同一工作流复验。
-
-因此已推送基线可标记为“远端 Legacy 门通过”，本地工作树可标记为“M7.8 发布验证通过”；只有本批改动提交并由新增 CI 门复绿后，才可把两者合并为同一远端发布候选结论。
+**验证层级：** M0–M7.8 Evidence 保留原提交、日期、地图和预算的历史结论。2026-11-28 的 229 项根测试与 30 分钟 soak 不代表当前 HEAD 已通过同样的门；本轮文档修订不新增自动化发布验收。用户手动验证与自动化、远端 CI、正式 ABI 审批分别记录。
 
 ## 3. 里程碑总览
 
@@ -101,20 +80,15 @@ M7  三图闭环、13 图扩展与动态呈现
 
 ### 3.1 当前状态总表
 
-| 范围 | 实验验证 | 路线图里程碑 | 正式 ABI | 说明 |
-| --- | --- | --- | --- | --- |
-| M0 | 通过 | 完成 | 不适用/未批准新 ABI | 建立可复现基线；不批准路线图本身 |
-| M1 | 通过 | 完成 | 未批准 | 验证 DOM + Multi-Canvas 原则，不冻结标签和预算 |
-| M2 | 通过 | 完成 | 未批准 | 纯 Adapter/Projection 闭环，不冻结生产 schema |
-| M3 | 通过 | 完成 | 未批准 | 静态 Field 验收完成；当时 Avatar slot 仅为占位 |
-| M4 | 通过 | 完成 | 未批准 | `ms-avatar` / `ms-action` 产品切片完成，组件契约仍候选 |
-| M5 | 通过 | 完成 | 未批准 | 20ms tick、Camera 策略和 backlog 上限是有限 `PRODUCT-DECISION`，不是 ABI 批准 |
-| M6 | 通过 | 完成 | 未批准 | 两图 Portal 原子事务闭环，Portal/FieldPlan data 仍候选 |
-| M7.1–M7.7 | 各切片通过 | 各编号切片完成；M7 总里程碑未完成 | 未批准 | 水域、返程、Rope、Back/Obj/viewport/animation 的有界证据 |
-| M7.8 发布验证 | 本切片声明范围内通过 | M7.8 编号实验切片完成；M7 总里程碑未完成 | 未批准 | 四图 FieldPlan、ms-viewport frame、aqua link、release soak；见 [M7.8-RELEASE-VALIDATION-EVIDENCE.md](./M7.8-RELEASE-VALIDATION-EVIDENCE.md) |
-| M7 总里程碑剩余缺口 | 未取证 | 未完成 | 未批准 | `+0x98`、type5–7、flow2/3、13 图扩展、envelope 外长跑、CMS079 像素 parity |
+| 范围 | 已有证据 | 当前解释 | 正式 ABI |
+| --- | --- | --- | --- |
+| M0–M6 | 对应 Evidence 的 Node/浏览器切片 | 历史里程碑完成 | 新 `ms-*` 未批准 |
+| M7.1–M7.8 | 各编号切片按当日范围完成；M7.8 为四图发布验证 | 证据有效但不自动覆盖后续提交 | 未批准 |
+| M7.8 后 | 122 图 FieldPlan 发布构建、Back type 0–7、PWA 安装、TWA 配置；用户已手动验证产品体验 | 新增实现和人工验证；需要按当前 HEAD 另记自动化结果 | 未批准 |
+| 已知降级 | Obj `flow=2/3`，当前五条 `flow=2` 有明确诊断 | 可发布地图不等于完整视觉等价 | 未批准 |
+| 原版等价性 | CMS079 `+0x98` 方法体与逐像素 parity 未取证 | 不把产品实现升级为原版证明 | 不适用 |
 
-这里的“完成”只覆盖对应 Evidence 声明的范围。M7 子切片完成不等于 M7 总里程碑完成；任何一行“未批准”都禁止对外承诺字段稳定性或无迁移兼容性。
+“完成”必须附带切片范围、验证方式和版本。产品人工验收不等于全部旧路线图条目逐项取证；也不冻结 FieldPlan、Movement 或组件字段。
 
 ## 4. M0：可复现开发基线
 
@@ -393,7 +367,7 @@ validate trigger
 
 ## 11. M7：三图闭环与内容扩展
 
-> **状态：M7.1–M7.7 的限定实验分别验证通过，七个编号子切片分别完成；M7 总里程碑未完成；组件、FieldPlan、Movement 与动画时序 ABI 均未批准。** M7.7：13 图 scope 内 200 条 `ani=1` + `230030200` 21 宿主 → 全帧资源闭包 + renderer-local `delay` 循环；详见 [M7.7-BACK-ANIMATION-EVIDENCE.md](./M7.7-BACK-ANIMATION-EVIDENCE.md)。M7.6：`800×600`↔`1000×700` envelope → 12 Back + 11 flow Obj layout-only 失效；详见 [M7.6-VIEWPORT-RELAYOUT-EVIDENCE.md](./M7.6-VIEWPORT-RELAYOUT-EVIDENCE.md)。M7.5：`230030200` 11 条 `flow:1` 鱼 Obj → `ms-map-object` 多帧 `delay` + `rx` 滚动 + 有界水平平铺；详见 [M7.5-OBJ-FLOW-EVIDENCE.md](./M7.5-OBJ-FLOW-EVIDENCE.md)。M7.1–M7.4 证据链见同目录前述文档。
+> **历史状态：以下 §11.1–11.5 记录 M7.1–M7.8 的当时切片范围；2026-11-29 的 122 图发布实现与用户手动验证见 §2、§3.1。正式 ABI 仍未批准。** M7.7：13 图 scope 内 200 条 `ani=1` + `230030200` 21 宿主 → 全帧资源闭包 + renderer-local `delay` 循环；详见 [M7.7-BACK-ANIMATION-EVIDENCE.md](./M7.7-BACK-ANIMATION-EVIDENCE.md)。M7.6：`800×600`↔`1000×700` envelope → 12 Back + 11 flow Obj layout-only 失效；详见 [M7.6-VIEWPORT-RELAYOUT-EVIDENCE.md](./M7.6-VIEWPORT-RELAYOUT-EVIDENCE.md)。M7.5：`230030200` 11 条 `flow:1` 鱼 Obj → `ms-map-object` 多帧 `delay` + `rx` 滚动 + 有界水平平铺；详见 [M7.5-OBJ-FLOW-EVIDENCE.md](./M7.5-OBJ-FLOW-EVIDENCE.md)。M7.1–M7.4 证据链见同目录前述文档。
 
 ### 11.1 三图候选集
 
@@ -440,7 +414,7 @@ M7.8 只升级了本清单的验收状态，没有升级接口批准状态。不
 
 ### 11.5 M7.8：发布验证切片（2026-11-28）
 
-> **状态：M7.8 限定实验验证通过；M7.8 路线图编号切片完成；M7 总里程碑未完成；组件与数据 ABI 未批准。**
+> **2026-11-28 历史验收：M7.8 四图限定实验通过；此处不是当前 HEAD 的完整发布证据或 ABI 批准。**
 > 证据见 [M7.8-RELEASE-VALIDATION-EVIDENCE.md](./M7.8-RELEASE-VALIDATION-EVIDENCE.md)。
 
 #### 范围
@@ -509,15 +483,10 @@ Foothold、Rope、Seat、Camera 和 Portal travel 是业务能力，不因存在
 
 禁止以演示可见为由跳过：确定性、失败原子性、资源取消、旧回调隔离、真实 WebProjector 和 Service Worker 验证。
 
-## 15. 立即下一步
+## 15. 下一阶段交接
 
-当前实施基线已完成 **M0–M6 路线图里程碑**，分别完成 **M7.1–M7.7** 编号实验切片（见 [M7.1](./M7.1-WATER-THREE-MAP-EVIDENCE.md)–[M7.7](./M7.7-BACK-ANIMATION-EVIDENCE.md)），并完成 **M7.8 发布验证切片**（见 [M7.8](./M7.8-RELEASE-VALIDATION-EVIDENCE.md)）。**M7 总里程碑未完成；新 `ms-*`、FieldPlan、FieldState、Movement 和动画 data ABI 均未批准。**
+当前产品体验已由用户手动验证；现行实现与历史验收的差异见 §2、§3.1。结束此阶段前，应把当前 HEAD 的 CI/浏览器结果作为独立记录补上，并明确五条 `flow=2` 视觉降级是否进入下一阶段范围。`+0x98`/像素 parity 是原版证据边界，不可从手动游玩直接推断已证明。
 
-下一轮按以下顺序收口：
-
-1. `main` 的当前已推送基线 `60f7d7ad` 上，Legacy PWA Compatibility CI 与 PWA Deploy 均全绿；本地 M7.8 新增门提交后仍需远端复验；
-2. M7.8 发布验证切片已取证（见 [M7.8-RELEASE-VALIDATION-EVIDENCE.md](./M7.8-RELEASE-VALIDATION-EVIDENCE.md)）；继续将 `+0x98`、type5–7、flow2/3、13 图扩展与 envelope 外长跑列为 M7 总里程碑缺口；
-3. 30 分钟 release soak 发布资格门已于 2026-11-28 实测通过（1,805.3 秒、53,747 周期、heap proxy 21,763.3、event-loop lag 4.3ms）；ordinary CI 保持 bounded 6 周期与现有 M0–M7.7 门；
-4. 只有在单独 ABI 评审记录批准后，才同步更新 `design/ms-components/` 的候选状态；路线图或 Evidence 不单独承担 ABI 批准。
+如需正式批准 `ms-*`、FieldPlan、FieldState、Movement 等 ABI，应按 §13 单独审查并同步具体组件规范；历史 Evidence 或用户验收都不能代替该流程。既有 M3–M7.8 回归门不应降低。
 
 2026-11-18–21 的历史本机记录见 [M0-BASELINE-EVIDENCE.md](M0-BASELINE-EVIDENCE.md) 至 [M7.7-BACK-ANIMATION-EVIDENCE.md](./M7.7-BACK-ANIMATION-EVIDENCE.md)。M7.8 记录见 [M7.8-RELEASE-VALIDATION-EVIDENCE.md](./M7.8-RELEASE-VALIDATION-EVIDENCE.md)。既有 M3–M7.7 验收门保持不变；后续实现不得降低其预算断言，也不得宣称未取证的 CMS079 像素 parity。

@@ -1,6 +1,6 @@
-> **旧运行路径说明（2026-11-17）：** 本文描述的根目录 Game Entry / PWA 是 Legacy Compatibility Runtime，不是 ms-avatar/ms-action 或新 Scene 架构的实现。当前设计状态见 [Design Baseline Reset](./design-baseline/README.md)。
+> **历史切片说明：** 以下正文记录 2026-11-06 至 11-17 的 Base → Adventure Map / `cms-actor` 迁移实现，不能当作当前根入口的组件、Content API 或 gitlink 清单。当前主路径已使用 FieldPlan、`ms-*` 和 `adventure` database path；以 [DESIGN.md](../DESIGN.md)、`presentation.json` 和实际 Subsystem 为准。
 
-# 根目录统一 Game Entry（PWA 迁移阶段 3A / 4B；Base → Adventure Map 切片）
+# 根目录统一 Game Entry — 历史 PWA 迁移切片
 
 > 适用范围：仓库根目录的 canonical Game Package 入口（`game.json`、`launch.pwa.json`、
 > `launch.hostra.json`、`presentation.json`、`subsystems/`）。基线 LoomRealm submodule 固定在

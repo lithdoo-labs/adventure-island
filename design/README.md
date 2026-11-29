@@ -1,6 +1,6 @@
 # Adventure Island 设计文档
 
-> **当前状态：实现已推进至 M7.8 发布验证切片；设计契约仍非规范、未批准、未冻结。**
+> **当前状态（2026-11-29）：M7.8 历史切片后已发布 122 图村庄行走、Back type 0–7、全屏 PWA 与 Android TWA 配置；用户已手动验证产品体验。设计契约仍非规范、未批准、未冻结。**
 > 本目录是 Adventure Island 产品、架构与验收状态的统一入口。实现存在和里程碑完成不等于 ABI 批准；除非单独批准记录明确标记，否则这里的标签、字段、阶段范围和算法形状仍是候选设计。
 
 ## 1. 设计目标
@@ -12,9 +12,9 @@
 3. 人物移动、Foothold、Rope、Seat 与水陆状态；
 4. Camera 与世界到屏幕坐标转换；
 5. Portal 同图移动、跨图准备、提交和场景跳转；
-6. 从候选三图垂直切片扩展到现有 13 图内容闭包。
+6. 从历史三图、13 图验收集扩展到当前 122 图发布清单。
 
-这些是**产品设计目标**，不是“已经实现”或“已批准 ABI”的声明。当前 canonical 运行路径已完成 M0–M6 的逐级实验闭环，并完成 M7.1 水域纵剖、M7.2 真实返程与 M7.3 Rope/Climb 切片（见 [实施路线图](./roadmap/IMPLEMENTATION-ROADMAP.md)）；旧 `cms-*` 仍保留兼容用例，但任何 `ms-*` 组件 ABI 都尚未正式批准。
+这些条目描述产品目标；其中基础闭环已有实现，完整 CMS079 等价性和正式 ABI 批准是不同的验收层级。当前 canonical 运行路径已有 M0–M6 与 M7.1–M7.8 的分阶段证据，并在其后扩展了村庄行走（见 [实施路线图](./roadmap/IMPLEMENTATION-ROADMAP.md)）；旧 `cms-*` 仍保留兼容用例，但任何 `ms-*` 组件 ABI 都尚未正式批准。
 
 ## 2. 阅读路径
 
@@ -86,7 +86,7 @@ design/
 | `FSDB-FACT` | 自研内容库中实际存在的字段、记录和资源 | `content/adventure_design.md`、`content/[FSDB]adventure` |
 | `CMS079-PROVEN` | 经过逆向台账验收的原版行为 | `research/source-of-truth/claims.csv`、`evidence.csv`、`gaps.csv` |
 | `OPENMS-REFERENCE` | OpenMS/GMS083 的公开实现参考 | 固定提交 `07994de02756356e3e025e3aca9e79433898d2c8` |
-| `LOOMREALM-CONTRACT` | 固定 LoomRealm 提交已经提供的平台合同 | Gitlink `93648192323bf5f57996b7b54cbae641d8a53fdb` |
+| `LOOMREALM-CONTRACT` | 当前 LoomRealm gitlink 已提供的平台合同 | `HEAD:loom-realm`（2026-11-29 为 `a772970705edaf428a11d45f1c294bc57fab2bc6`） |
 | `PRODUCT-DECISION` | Adventure Island 自己需要批准的设计选择 | 本目录中的候选设计与后续 ADR |
 
 使用规则：
@@ -136,7 +136,7 @@ Business Custom Elements
 
 - LoomRealm RenderDomain、Render Update、Renderer Store、WebProjector 和 Content capability 已存在于固定提交。
 - CMS079 已闭合 Tile/Obj key、ordered-tree comparator、Avatar 世界插入 key、纸娃娃遮挡、Portal 到达、部分完整物理循环和世界到屏幕 Camera 公式。
-- `[FSDB]adventure` 已包含 13 张地图、地图放置记录、Avatar 结构、Avatar/Map 资源及物理配置。
+- `[FSDB]adventure` 当前发布清单包含 122 张地图；原 13 图是历史审计集。地图放置记录、Avatar 结构、资源和物理配置见内容模型。
 - 旧 `cms-actor` 已验证局部 Canvas、资源解码、动画帧和“位置更新不重绘 Avatar”这一更新分离策略。
 - M0 已复验固定 Gitlink、锁定依赖、deterministic bundle、generic PWA staging 与 canonical Service Worker E2E；M1 已通过真实 Renderer Store/WebProjector 验证 managed Light DOM、共同 world-plane、跨类型遮挡、有限 Canvas、identity 保留和静态画面无冗余重绘；M2 已对 `222000000` 建立纯 FSDB 内容闭包与 Adapter/Projection；M3 已完成静态 Field 验收（历史基线：FieldPlan 闭包 167、首帧读取 146）；M4 已接入 `ms-avatar` + `ms-action`（闭包 171、首帧读取 150）；**M5 验证通过**——Subsystem 权威固定 tick、Foothold 行走/跳跃/落地、Camera follow/clamp、FSDB 物理配置身份、玩家深度更新和局部失效边界；**M6 实验闭环完成**——222000000↔222000001 Portal 原子事务；**M7.1 实验闭环完成**——第三份 230030200 FieldPlan、四条批准 Portal 边、整图泳态、真实 FSDB `fly` 两帧、精确缺口/资源发布门，以及真实 Chromium A→B→C 和局部失效预算均已取证；**M7.2 实验切片完成**——可信 C→B 返程、B↔C 重复替换、scene epoch/key 不复用和退役载体异步隔离已取证；**M7.3 实验切片完成**——真实 RopePlan、Subsystem 权威 grab/climb/exit、`rope` 纸娃娃动作、局部失效与 Chromium B→A 返回已取证；**M7.4 实验切片完成**——`230030200` 的非零 `cx/cy` 有界重复、零步长单图、type4 本地滚动和 Camera counter-position 已取证；**M7.5 实验切片完成**——11 条 `flow:1` 鱼 Obj 的多帧、局部滚动、锚点与退役生命周期已取证；**M7.6 实验切片完成**——`800×600`↔`1000×700` envelope 内 Back/Obj viewport relayout、Content 保留与 bounded Chromium/PWA soak 已取证；**M7.7 实验切片完成**——13 图 scope 内 Back `ani` 全帧与 renderer-local `delay` 循环；**M7.8 发布验证切片完成**——四图 FieldPlan、`ms-viewport` frame、230030100 aqua link、静态失效边界、bounded release soak 与已实测 30 分钟资格门。详见 [M0](./roadmap/M0-BASELINE-EVIDENCE.md)–[M7.8](./roadmap/M7.8-RELEASE-VALIDATION-EVIDENCE.md)；里程碑完成仍不代表组件 ABI 或完整 CMS079 物理等价性批准。
 
@@ -144,9 +144,9 @@ Business Custom Elements
 
 - 完整 Scene ABI、最终标签集合和字段闭集；
 - `stack-rank` 的最终编码与静态 Batch Planner；
-- Camera 当前已批准立即居中、无 deadzone/smoothing；任何后续策略变更需重新批准；
+- Camera 的 M5 历史决定是立即居中；当前代码使用首次 snap、28px hold 和阻尼跟随。新策略的产品批准记录仍需补齐；
 - Movement 的 Rope/Seat/水域/drop-through 最终语义、CMS079 force 链和最终配置 ABI（Rope 仅完成 M7.3 实验切片）；
-- 动态 Back/Obj/Portal 的精确运行时时间语义；
+- Back type 0–7 与 Obj `flow=1` 已有产品实现；`flow=2/3` 仍诊断降级，Portal 视觉和原版时序等价性待单独取证；
 - Renderer-local scene ready/transition gate；
 - RenderClock、共享 decoded cache 和 ProjectionBatch 等跨组件能力。
 
@@ -161,7 +161,7 @@ Business Custom Elements
 
 历史文件中的 `Frozen`、`V1/V2`、`PRODUCT-READY` 或路线图状态不能覆盖本目录当前的未批准状态。
 
-## 8. 进入实现前的批准门
+## 8. 新能力与 ABI 正式批准前的核验门
 
 1. 产品阶段范围和目标地图获批；
 2. FSDB → Projection 字段映射和存在性语义获批；

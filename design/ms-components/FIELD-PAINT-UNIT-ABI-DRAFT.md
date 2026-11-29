@@ -1,6 +1,6 @@
 # Field Paint Unit ABI — Shared Definitions（Draft）
 
-> 状态：首阶段 ABI 设计草案 / NOT APPROVED / NOT IMPLEMENTED。六个新组件的共享字段规则定义于此；[ms-avatar](./ms-avatar.md) 和 [ms-action](./ms-action.md) 的组件职责与播放规则仍以各自文档为准。
+> 状态：首阶段 ABI 设计草案 / NOT APPROVED；相关组件已有有界实现，具体字段须对照当前 Validator/投影代码审查。六个新组件的共享字段规则定义于此；[ms-avatar](./ms-avatar.md) 和 [ms-action](./ms-action.md) 的组件职责与播放规则仍以各自文档为准。
 > **组件不做 Schema / ABI 版本管理**：RenderNode data 不设置 `formatVersion`、`schemaVersion` 或场景代际字段；不做版本协商、兼容分支或迁移。字段调整直接更新当前组件文档与投影实现。
 > **平台资源身份例外**：`ResourceRef.contentVersion` 是 LoomRealm `resource(namespace, key, expectedContentVersion)` 所要求的 Content 内容身份/完整性参数，不是组件 Schema 版本，不得删除。
 > 场景层级及阶段边界见 [Field Component Tree](./FIELD-COMPONENT-TREE-DRAFT.md)；OpenMS 深度证据见 [World Rendering Architecture](./WORLD-RENDERING-ARCHITECTURE-DRAFT.md)。

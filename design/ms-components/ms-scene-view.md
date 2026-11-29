@@ -2,7 +2,7 @@
 > **契约维护：不做组件 ABI / Schema 版本管理。** 字段和行为变化直接更新本文件与实现，不设置 `formatVersion` / `schemaVersion`，不做版本协商、兼容分支或迁移。ResourceRef 的 `contentVersion` 是 LoomRealm Content 资源身份，不是组件版本。
 
 
-> 状态：PROPOSED / NON-NORMATIVE / NOT IMPLEMENTED。首阶段必需；本文不是已批准的组件 ABI。
+> 状态：PROPOSED / NON-NORMATIVE / IMPLEMENTED SLICE / ABI NOT APPROVED。首阶段必需；本文不是已批准的组件 ABI。
 > 总体关系见 [首阶段组件树](./FIELD-COMPONENT-TREE-DRAFT.md)；深度和绘制原则见 [World Rendering Architecture](./WORLD-RENDERING-ARCHITECTURE-DRAFT.md)。
 > 上游权威见 [LoomRealm 架构](../architecture/LOOMREALM-RUNTIME-AND-RENDERING.md) 与 [Field 投影管线](../architecture/FIELD-PROJECTION-PIPELINE.md)：Camera 和场景生命周期属于 Field Subsystem，本组件只应用投影后的 viewport/world-plane 呈现状态。
 

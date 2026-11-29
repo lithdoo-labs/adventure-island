@@ -14,7 +14,7 @@
 
 ## 2. 当前内容范围
 
-`[FSDB]adventure` 当前包含 13 张地图：
+`[FSDB]adventure` 的原始 13 图验收集如下；当前发布清单已扩展至 `scripts/wz_fsdb/village-walk-map-ids.txt` 中的 122 图。下列统计是原始 13 图快照，不是当前全库计数：
 
 ```text
 222000000  222000001

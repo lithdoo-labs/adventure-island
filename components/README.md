@@ -1,6 +1,6 @@
-# Components — Legacy Compatibility Runtime
+# Components — 当前与兼容组件
 
-> **状态：Legacy / Non-normative for the current design baseline.** 本目录中的 `cms-*` 组件与 ABI 文档仅用于维护和复现旧 PWA 兼容运行路径。当前设计入口见 [设计基线](../docs/design-baseline/README.md)。
+> `cms-*` 文档只维持历史兼容契约；本目录还包含正式 PWA 使用的 `ms-avatar`、`ms-field`、`ms-viewport` 等实现。当前设计入口见 [design/README.md](../design/README.md)。
 
 ## 旧组件路径
 
@@ -16,10 +16,10 @@
 - [ms-avatar V1](../design/ms-components/ms-avatar.md)
 - [ms-action V1](../design/ms-components/ms-action.md)
 
-这两份文档保留其现有字段和行为作为审查基线，但尚未批准、冻结或实现。它们不继承旧 `cms-*` 的产品级 ABI。不要通过改标签名、复用旧 AvatarPlan 或把 ms-avatar 塞入旧 cms-avatar-layer 来假设迁移兼容。
+这两份文档保留候选字段与行为；组件已有实现，ABI 尚未批准或冻结。它们不继承旧 `cms-*` 的产品级 ABI。不要通过改标签名、复用旧 AvatarPlan 或把 ms-avatar 塞入旧 cms-avatar-layer 来假设迁移兼容。
 
 ## 维护规则
 
 - 旧组件只接受必要的兼容性修复；不以它们作为新功能的默认扩展点。
 - 不从旧 ABI 推导新 Scene、World Layer、Camera 或 Entity 的接口。
-- 新组件实现前先完成 [设计基线说明](../docs/design-baseline/README.md) 中的审批门和上游能力核验。
+- 新组件契约正式冻结前按 [当前设计入口](../design/README.md) 的批准门核对上游能力和实际实现。

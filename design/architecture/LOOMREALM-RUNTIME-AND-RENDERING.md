@@ -1,7 +1,7 @@
 # LoomRealm 运行时与渲染架构
 
 > **来源状态：LOOMREALM-CONTRACT + Adventure Island 集成说明。**
-> LoomRealm 固定 Gitlink：`93648192323bf5f57996b7b54cbae641d8a53fdb`。本文只解释该提交已经存在的权威、通信和投影边界；Adventure Island 的标签与字段仍是未批准候选。
+> LoomRealm 当前 Gitlink 以 `HEAD:loom-realm` 为准（2026-11-29：`a772970705edaf428a11d45f1c294bc57fab2bc6`）。本文的权威、通信和投影边界沿袭早期 `93648192323bf5f57996b7b54cbae641d8a53fdb` 审计；具体 API 须按当前 gitlink 核验。Adventure Island 的标签与字段仍是未批准候选。
 
 ## 1. 核心模型
 

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ltd.lithd.adventureisland",
+      "sha256_cert_fingerprints": [
+        "B9:3E:88:03:D4:36:05:1D:45:5C:22:55:57:7D:07:69:14:F0:FF:C2:22:6F:62:E4:6C:FF:B9:BB:4B:1A:CF:C7"
+      ]
+    }
+  }
+]

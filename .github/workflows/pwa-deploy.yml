@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          test "$(git rev-parse HEAD:loom-realm)" = "a772970705edaf428a11d45f1c294bc57fab2bc6"
+          test "$(git rev-parse HEAD:loom-realm)" = "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e"
           # The labs runner reuses its git directory, so origin/main can point at an
           # old diverged commit. The leading + updates only that local tracking ref.
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
@@ -84,6 +84,10 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist/staging/adventure-island/twa"
           cp "$GITHUB_WORKSPACE/dist/twa/adventure-island.apk" \
             "$GITHUB_WORKSPACE/dist/staging/adventure-island/twa/adventure-island.apk"
+          mkdir -p "$GITHUB_WORKSPACE/dist/staging/adventure-island/.well-known"
+          cp "$GITHUB_WORKSPACE/android/twa/assetlinks.json" \
+            "$GITHUB_WORKSPACE/dist/staging/adventure-island/.well-known/assetlinks.json"
+          test -s "$GITHUB_WORKSPACE/dist/staging/adventure-island/.well-known/assetlinks.json"
           test -S /var/run/docker.sock
           publisher="$PWA_DATA_ROOT/publisher/bin/deploy.mjs"
           test -f "$publisher"
@@ -93,8 +97,8 @@ jobs:
             import { readFileSync, writeFileSync } from "node:fs";
             import { join } from "node:path";
             const file = join(process.env.PWA_DATA_ROOT, "publisher", "bin", "apps.mjs");
-            const previous = "82e557d989cb9f8469751746f58a7fdd08fb9e85";
-            const current = "a772970705edaf428a11d45f1c294bc57fab2bc6";
+            const previous = "a772970705edaf428a11d45f1c294bc57fab2bc6";
+            const current = "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e";
             const text = readFileSync(file, "utf8");
             if (text.includes(current) && !text.includes(previous)) {
               console.log("publisher already accepts " + current);

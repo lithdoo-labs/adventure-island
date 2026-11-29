@@ -1,0 +1,10 @@
+{"action":"move","frame":"0","width":67,"height":46,"resource":"mob/9500203/move/0","properties":{"origin":[33,46],"delay":100},"bodyRectStatus":"source-absent"}
+{"action":"move","frame":"1","width":67,"height":45,"resource":"mob/9500203/move/1","properties":{"origin":[33,45],"delay":100},"bodyRectStatus":"source-absent"}
+{"action":"move","frame":"2","width":66,"height":43,"resource":"mob/9500203/move/2","properties":{"origin":[33,50],"delay":300},"bodyRectStatus":"source-absent"}
+{"action":"stand","frame":"0","width":68,"height":40,"resource":"mob/9500203/stand/0","properties":{"origin":[34,40],"delay":180},"bodyRectStatus":"source-absent"}
+{"action":"stand","frame":"1","width":68,"height":40,"resource":"mob/9500203/stand/1","properties":{"origin":[34,40],"delay":150},"bodyRectStatus":"source-absent"}
+{"action":"stand","frame":"2","width":69,"height":38,"resource":"mob/9500203/stand/2","properties":{"origin":[34,38],"delay":180},"bodyRectStatus":"source-absent"}
+{"action":"hit1","frame":"0","width":60,"height":54,"resource":"mob/9500203/hit1/0","properties":{"origin":[30,54],"delay":600},"bodyRectStatus":"source-absent"}
+{"action":"die1","frame":"0","width":69,"height":56,"resource":"mob/9500203/die1/0","properties":{"origin":[34,56],"delay":180},"bodyRectStatus":"source-absent"}
+{"action":"die1","frame":"1","width":68,"height":51,"resource":"mob/9500203/die1/1","properties":{"origin":[42,53],"delay":180},"bodyRectStatus":"source-absent"}
+{"action":"die1","frame":"2","width":66,"height":49,"resource":"mob/9500203/die1/2","properties":{"origin":[43,49],"delay":300,"a0":255,"a1":0},"bodyRectStatus":"source-absent"}

@@ -1,0 +1,36 @@
+{
+  "mobId": "9500203",
+  "name": "动物园的猪猪",
+  "artworkId": "9500203",
+  "linkChain": [
+    "9500203"
+  ],
+  "info": {
+    "bodyAttack": 0,
+    "level": 7,
+    "maxHP": 10000,
+    "maxMP": 40,
+    "speed": 0,
+    "PADamage": 0,
+    "PDDamage": 5,
+    "MADamage": 0,
+    "MDDamage": 20,
+    "acc": 40,
+    "eva": 0,
+    "exp": 10,
+    "undead": 0,
+    "pushed": 1,
+    "fs": 10.0,
+    "summonType": 1,
+    "boss": 1,
+    "removeAfter": 1800
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 7,
+  "gameplayBodyRectStatus": "source-incomplete"
+}

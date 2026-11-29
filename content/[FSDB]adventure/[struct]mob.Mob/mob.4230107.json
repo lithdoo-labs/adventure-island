@@ -1,0 +1,33 @@
+{
+  "mobId": "4230107",
+  "name": "独眼蝙蝠",
+  "artworkId": "4230107",
+  "linkChain": [
+    "4230107"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 41,
+    "maxHP": 1600,
+    "maxMP": 80,
+    "flySpeed": 0,
+    "PADamage": 130,
+    "PDDamage": 90,
+    "MADamage": 0,
+    "MDDamage": 110,
+    "acc": 160,
+    "eva": 28,
+    "exp": 95,
+    "undead": 0,
+    "pushed": 500,
+    "fs": 10.0,
+    "summonType": 1
+  },
+  "actions": [
+    "fly",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

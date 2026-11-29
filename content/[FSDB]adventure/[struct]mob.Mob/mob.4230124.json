@@ -1,0 +1,37 @@
+{
+  "mobId": "4230124",
+  "name": "小海狮",
+  "artworkId": "4230124",
+  "linkChain": [
+    "4230124"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 42,
+    "maxHP": 2300,
+    "maxMP": 150,
+    "speed": -20,
+    "PADamage": 130,
+    "PDDamage": 120,
+    "MADamage": 150,
+    "MDDamage": 160,
+    "acc": 170,
+    "eva": 20,
+    "exp": 102,
+    "undead": 0,
+    "pushed": 100,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "I2F2",
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1",
+    "attack1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

@@ -1,0 +1,48 @@
+{
+  "mobId": "8220001",
+  "name": "驮狼雪人",
+  "artworkId": "8220001",
+  "linkChain": [
+    "8220001"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 90,
+    "maxHP": 120000,
+    "maxMP": 300,
+    "speed": 0,
+    "PADamage": 450,
+    "PDDamage": 800,
+    "MADamage": 430,
+    "MDDamage": 500,
+    "acc": 195,
+    "eva": 38,
+    "exp": 5200,
+    "undead": 0,
+    "pushed": 3000,
+    "hpRecovery": 110,
+    "mpRecovery": 5,
+    "boss": 1,
+    "fs": 10.0,
+    "summonType": 1,
+    "firstAttack": 1,
+    "hpTagColor": 1,
+    "hpTagBgcolor": 5,
+    "HPgaugeHide": 1,
+    "rareItemDropLevel": 2,
+    "skill": null,
+    "mobType": 0,
+    "speak": null
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "skill1",
+    "skill2",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

@@ -1,0 +1,37 @@
+{
+  "mobId": "3210202",
+  "name": "幼蓝独角狮",
+  "artworkId": "3210202",
+  "linkChain": [
+    "3210202"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 33,
+    "maxHP": 1100,
+    "maxMP": 70,
+    "speed": 0,
+    "PADamage": 105,
+    "PDDamage": 60,
+    "MADamage": 0,
+    "MDDamage": 80,
+    "acc": 95,
+    "eva": 15,
+    "exp": 65,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "I2F3",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "jump",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

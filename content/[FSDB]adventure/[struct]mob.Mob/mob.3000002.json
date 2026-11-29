@@ -1,0 +1,39 @@
+{
+  "mobId": "3000002",
+  "name": "蝴蝶精",
+  "artworkId": "3000001",
+  "linkChain": [
+    "3000002",
+    "3000001"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 30,
+    "maxHP": 800,
+    "maxMP": 175,
+    "speed": 10,
+    "PADamage": 80,
+    "PDDamage": 85,
+    "MADamage": 0,
+    "MDDamage": 105,
+    "acc": 145,
+    "eva": 25,
+    "exp": 120,
+    "undead": 0,
+    "pushed": 300,
+    "fs": 10.0,
+    "summonType": 1,
+    "link": "3000001",
+    "mobType": 5,
+    "skill": null
+  },
+  "actions": [
+    "move",
+    "skill1",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

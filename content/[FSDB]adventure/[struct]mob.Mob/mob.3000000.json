@@ -1,0 +1,38 @@
+{
+  "mobId": "3000000",
+  "name": "石球",
+  "artworkId": "3000000",
+  "linkChain": [
+    "3000000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 30,
+    "maxHP": 900,
+    "maxMP": 50,
+    "speed": -20,
+    "PADamage": 120,
+    "PDDamage": 275,
+    "MADamage": 118,
+    "MDDamage": 85,
+    "acc": 75,
+    "eva": 12,
+    "exp": 55,
+    "undead": 0,
+    "pushed": 10,
+    "mpRecovery": 3,
+    "elemAttr": "H2L2I3",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 8
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

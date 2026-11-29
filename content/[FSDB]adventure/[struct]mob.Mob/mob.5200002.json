@@ -1,0 +1,37 @@
+{
+  "mobId": "5200002",
+  "name": "火石球",
+  "artworkId": "5200002",
+  "linkChain": [
+    "5200002"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 30,
+    "maxHP": 900,
+    "maxMP": 50,
+    "speed": -20,
+    "PADamage": 105,
+    "PDDamage": 275,
+    "MADamage": 118,
+    "MDDamage": 85,
+    "acc": 75,
+    "eva": 12,
+    "exp": 55,
+    "undead": 0,
+    "pushed": 0,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2I3",
+    "mobType": 8
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

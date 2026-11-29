@@ -1,0 +1,36 @@
+{
+  "mobId": "2230200",
+  "name": "花花青鲇鱼",
+  "artworkId": "2230200",
+  "linkChain": [
+    "2230200"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 29,
+    "maxHP": 790,
+    "maxMP": 0,
+    "speed": -60,
+    "PADamage": 110,
+    "PDDamage": 80,
+    "MADamage": 0,
+    "MDDamage": 85,
+    "acc": 75,
+    "eva": 10,
+    "exp": 58,
+    "undead": 0,
+    "pushed": 0,
+    "elemAttr": "I3S2F2",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 3
+  },
+  "actions": [
+    "stand",
+    "move",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

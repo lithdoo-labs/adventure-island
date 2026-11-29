@@ -1,0 +1,36 @@
+{
+  "mobId": "2230105",
+  "name": "小海马",
+  "artworkId": "2230105",
+  "linkChain": [
+    "2230105"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 23,
+    "maxHP": 500,
+    "maxMP": 0,
+    "speed": -30,
+    "PADamage": 85,
+    "PDDamage": 35,
+    "MADamage": 0,
+    "MDDamage": 45,
+    "acc": 55,
+    "eva": 9,
+    "exp": 42,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "S3F2",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 3
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

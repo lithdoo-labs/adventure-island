@@ -1,0 +1,39 @@
+{
+  "mobId": "9500202",
+  "name": "动物园的白狼",
+  "artworkId": "9500202",
+  "linkChain": [
+    "9500202"
+  ],
+  "info": {
+    "bodyAttack": 0,
+    "level": 58,
+    "maxHP": 10000,
+    "maxMP": 100,
+    "speed": 0,
+    "PADamage": 0,
+    "PDDamage": 200,
+    "MADamage": 0,
+    "MDDamage": 220,
+    "acc": 150,
+    "eva": 25,
+    "exp": 10,
+    "undead": 0,
+    "pushed": 1000,
+    "hpRecovery": 50,
+    "mpRecovery": 2,
+    "elemAttr": "I2F3",
+    "fs": 10.0,
+    "boss": 1,
+    "summonType": 1,
+    "removeAfter": 1800
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 8,
+  "gameplayBodyRectStatus": "source-incomplete"
+}

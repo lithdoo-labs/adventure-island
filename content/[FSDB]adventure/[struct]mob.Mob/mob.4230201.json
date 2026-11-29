@@ -1,0 +1,35 @@
+{
+  "mobId": "4230201",
+  "name": "紫刺豚",
+  "artworkId": "4230201",
+  "linkChain": [
+    "4230201"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 40,
+    "maxHP": 1910,
+    "maxMP": 130,
+    "flySpeed": -20,
+    "PADamage": 120,
+    "PDDamage": 140,
+    "MADamage": 140,
+    "MDDamage": 100,
+    "acc": 150,
+    "eva": 18,
+    "exp": 97,
+    "undead": 0,
+    "pushed": 0,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "S2F2"
+  },
+  "actions": [
+    "fly",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

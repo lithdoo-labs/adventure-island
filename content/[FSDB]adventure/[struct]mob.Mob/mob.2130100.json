@@ -1,0 +1,36 @@
+{
+  "mobId": "2130100",
+  "name": "黑斧木妖",
+  "artworkId": "2130100",
+  "linkChain": [
+    "2130100"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 22,
+    "maxHP": 550,
+    "maxMP": 40,
+    "speed": -50,
+    "PADamage": 85,
+    "PDDamage": 50,
+    "MADamage": 0,
+    "MDDamage": 20,
+    "acc": 45,
+    "eva": 7,
+    "exp": 38,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "F3",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 4
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

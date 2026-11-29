@@ -1,0 +1,41 @@
+{
+  "mobId": "8140555",
+  "name": "刺鳍鱼之屋",
+  "artworkId": "8140555",
+  "linkChain": [
+    "8140555"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 90,
+    "maxHP": 40500,
+    "maxMP": 190,
+    "speed": 0,
+    "PADamage": 410,
+    "PDDamage": 840,
+    "MADamage": 450,
+    "MDDamage": 530,
+    "acc": 196,
+    "eva": 35,
+    "exp": 0,
+    "undead": 0,
+    "pushed": 4000,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2I2L2S2",
+    "noFlip": 1,
+    "revive": null,
+    "skill": null,
+    "mobType": 3,
+    "mbookID": 7130020
+  },
+  "actions": [
+    "stand",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

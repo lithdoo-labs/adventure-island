@@ -1,0 +1,39 @@
+{
+  "mobId": "8150101",
+  "name": "尖鼻鲨鱼",
+  "artworkId": "8150101",
+  "linkChain": [
+    "8150101"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 102,
+    "maxHP": 58500,
+    "maxMP": 240,
+    "speed": -40,
+    "PADamage": 500,
+    "PDDamage": 855,
+    "MADamage": 535,
+    "MDDamage": 575,
+    "acc": 205,
+    "eva": 38,
+    "exp": 3100,
+    "undead": 0,
+    "pushed": 5500,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2I2",
+    "skill": null,
+    "mobType": 3
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

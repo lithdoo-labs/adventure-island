@@ -1,0 +1,40 @@
+{
+  "mobId": "6090003",
+  "name": "书生鬼",
+  "artworkId": "6090003",
+  "linkChain": [
+    "6090003"
+  ],
+  "info": {
+    "boss": 1,
+    "bodyAttack": 1,
+    "level": 62,
+    "maxHP": 6000,
+    "maxMP": 100,
+    "speed": -30,
+    "PADamage": 185,
+    "PDDamage": 170,
+    "MADamage": 200,
+    "MDDamage": 130,
+    "acc": 80,
+    "eva": 999,
+    "exp": 240,
+    "undead": 1,
+    "pushed": 700,
+    "fs": 10.0,
+    "summonType": 0,
+    "removeAfter": 1800,
+    "skill": null,
+    "ban": null,
+    "mobType": 7
+  },
+  "actions": [
+    "move",
+    "stand",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

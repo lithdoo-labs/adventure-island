@@ -1,0 +1,38 @@
+{
+  "mobId": "5120001",
+  "name": "红独角狮",
+  "artworkId": "5120001",
+  "linkChain": [
+    "5120001"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 53,
+    "maxHP": 4200,
+    "maxMP": 160,
+    "speed": 5,
+    "PADamage": 150,
+    "PDDamage": 170,
+    "MADamage": 175,
+    "MDDamage": 210,
+    "acc": 150,
+    "eva": 25,
+    "exp": 160,
+    "undead": 0,
+    "pushed": 500,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2I3",
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "jump",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

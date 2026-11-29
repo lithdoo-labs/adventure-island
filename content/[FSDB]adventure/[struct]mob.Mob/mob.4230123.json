@@ -1,0 +1,37 @@
+{
+  "mobId": "4230123",
+  "name": "小海象",
+  "artworkId": "4230123",
+  "linkChain": [
+    "4230123"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 43,
+    "maxHP": 2400,
+    "maxMP": 150,
+    "speed": -20,
+    "PADamage": 130,
+    "PDDamage": 140,
+    "MADamage": 155,
+    "MDDamage": 172,
+    "acc": 160,
+    "eva": 15,
+    "exp": 103,
+    "undead": 0,
+    "pushed": 100,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "L2F2",
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1",
+    "attack1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

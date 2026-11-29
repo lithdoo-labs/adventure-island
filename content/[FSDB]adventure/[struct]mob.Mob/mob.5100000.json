@@ -1,0 +1,37 @@
+{
+  "mobId": "5100000",
+  "name": "小白雪人",
+  "artworkId": "5100000",
+  "linkChain": [
+    "5100000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 50,
+    "maxHP": 3700,
+    "maxMP": 20,
+    "speed": -20,
+    "PADamage": 150,
+    "PDDamage": 170,
+    "MADamage": 0,
+    "MDDamage": 180,
+    "acc": 120,
+    "eva": 25,
+    "exp": 135,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "I2F3",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "jump",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

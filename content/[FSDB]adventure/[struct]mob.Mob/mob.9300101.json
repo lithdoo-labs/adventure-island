@@ -1,0 +1,35 @@
+{
+  "mobId": "9300101",
+  "name": "可以驯服的小浣猪",
+  "artworkId": "9300101",
+  "linkChain": [
+    "9300101"
+  ],
+  "info": {
+    "level": 70,
+    "maxHP": 200,
+    "maxMP": 50,
+    "speed": 0,
+    "PADamage": 0,
+    "PDDamage": 1999,
+    "MADamage": 0,
+    "MDDamage": 1999,
+    "acc": 0,
+    "eva": 999,
+    "exp": 0,
+    "undead": 0,
+    "pushed": 5000,
+    "fs": 10.0,
+    "summonType": 1,
+    "removeAfter": 1200,
+    "mobType": 0
+  },
+  "actions": [
+    "stand",
+    "move",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

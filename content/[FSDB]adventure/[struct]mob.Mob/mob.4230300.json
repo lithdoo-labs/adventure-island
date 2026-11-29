@@ -1,0 +1,38 @@
+{
+  "mobId": "4230300",
+  "name": "月妙",
+  "artworkId": "4230300",
+  "linkChain": [
+    "4230300"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 45,
+    "maxHP": 2600,
+    "maxMP": 170,
+    "speed": 0,
+    "PADamage": 150,
+    "PDDamage": 100,
+    "MADamage": 155,
+    "MDDamage": 180,
+    "acc": 190,
+    "eva": 20,
+    "exp": 110,
+    "undead": 0,
+    "pushed": 150,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "I2F3",
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "chase",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

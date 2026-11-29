@@ -1,0 +1,35 @@
+{
+  "mobId": "4230200",
+  "name": "蓝刺豚",
+  "artworkId": "4230200",
+  "linkChain": [
+    "4230200"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 40,
+    "maxHP": 1900,
+    "maxMP": 120,
+    "flySpeed": -20,
+    "PADamage": 100,
+    "PDDamage": 130,
+    "MADamage": 135,
+    "MDDamage": 160,
+    "acc": 150,
+    "eva": 18,
+    "exp": 95,
+    "undead": 0,
+    "pushed": 0,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "S3F2"
+  },
+  "actions": [
+    "fly",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

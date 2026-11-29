@@ -1,0 +1,15 @@
+{"action":"move","frame":"0","width":67,"height":59,"resource":"mob/6130102/move/0","properties":{"origin":[33,57],"lt":[-32,-56],"rb":[32,0],"head":[-18,-41],"delay":100},"bodyRectStatus":"source"}
+{"action":"move","frame":"1","width":73,"height":58,"resource":"mob/6130102/move/1","properties":{"origin":[35,56],"lt":[-32,-56],"rb":[32,0],"head":[-18,-41],"delay":100},"bodyRectStatus":"source"}
+{"action":"move","frame":"2","width":65,"height":58,"resource":"mob/6130102/move/2","properties":{"origin":[32,56],"lt":[-32,-56],"rb":[32,0],"head":[-18,-41],"delay":100},"bodyRectStatus":"source"}
+{"action":"stand","frame":"0","width":63,"height":56,"resource":"mob/6130102/stand/0","properties":{"origin":[31,55],"lt":[-29,-52],"rb":[30,0],"head":[-16,-42],"delay":500},"bodyRectStatus":"source"}
+{"action":"stand","frame":"1","width":63,"height":56,"resource":"mob/6130102/stand/1","properties":{"origin":[31,55],"lt":[-29,-52],"rb":[30,0],"head":[-16,-42],"delay":150},"bodyRectStatus":"source"}
+{"action":"stand","frame":"2","width":63,"height":56,"resource":"mob/6130102/stand/2","properties":{"origin":[31,55],"lt":[-29,-52],"rb":[30,0],"head":[-16,-42],"delay":150},"bodyRectStatus":"source"}
+{"action":"stand","frame":"3","width":63,"height":56,"resource":"mob/6130102/stand/3","properties":{"origin":[31,55],"lt":[-29,-52],"rb":[30,0],"head":[-16,-42],"delay":500},"bodyRectStatus":"source"}
+{"action":"stand","frame":"4","width":63,"height":56,"resource":"mob/6130102/stand/4","properties":{"origin":[31,55],"lt":[-29,-52],"rb":[30,0],"head":[-16,-42],"delay":150},"bodyRectStatus":"source"}
+{"action":"stand","frame":"5","width":63,"height":54,"resource":"mob/6130102/stand/5","properties":{"origin":[31,53],"lt":[-29,-50],"rb":[30,0],"head":[-16,-40],"delay":150},"bodyRectStatus":"source"}
+{"action":"stand","frame":"6","width":64,"height":53,"resource":"mob/6130102/stand/6","properties":{"origin":[32,52],"lt":[-29,-50],"rb":[30,0],"head":[-16,-39],"delay":300},"bodyRectStatus":"source"}
+{"action":"hit1","frame":"0","width":68,"height":68,"resource":"mob/6130102/hit1/0","properties":{"origin":[34,68],"lt":[-32,-64],"rb":[34,0],"head":[-5,-44],"delay":600},"bodyRectStatus":"source"}
+{"action":"die1","frame":"0","width":68,"height":68,"resource":"mob/6130102/die1/0","properties":{"origin":[34,68],"head":[-2,-47],"delay":150},"bodyRectStatus":"source-absent"}
+{"action":"die1","frame":"1","width":68,"height":83,"resource":"mob/6130102/die1/1","properties":{"origin":[-4,157],"head":[46,-132],"delay":150},"bodyRectStatus":"source-absent"}
+{"action":"die1","frame":"2","width":69,"height":83,"resource":"mob/6130102/die1/2","properties":{"origin":[-28,140],"head":[70,-113],"delay":150},"bodyRectStatus":"source-absent"}
+{"action":"die1","frame":"3","width":69,"height":83,"resource":"mob/6130102/die1/3","properties":{"origin":[-44,105],"head":[86,-79],"delay":300,"a0":255,"a1":0},"bodyRectStatus":"source-absent"}

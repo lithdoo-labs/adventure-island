@@ -1,0 +1,39 @@
+{
+  "mobId": "9500201",
+  "name": "动物园的白雪人",
+  "artworkId": "9500201",
+  "linkChain": [
+    "9500201"
+  ],
+  "info": {
+    "bodyAttack": 0,
+    "level": 65,
+    "maxHP": 11000,
+    "maxMP": 80,
+    "speed": -50,
+    "PADamage": 0,
+    "PDDamage": 170,
+    "MADamage": 0,
+    "MDDamage": 245,
+    "acc": 110,
+    "eva": 24,
+    "exp": 10,
+    "undead": 0,
+    "pushed": 2000,
+    "hpRecovery": 50,
+    "mpRecovery": 2,
+    "elemAttr": "I2F3",
+    "fs": 10.0,
+    "boss": 1,
+    "summonType": 1,
+    "removeAfter": 1800
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 9,
+  "gameplayBodyRectStatus": "source-incomplete"
+}

@@ -1,0 +1,40 @@
+{
+  "mobId": "9410051",
+  "name": "黑鲨鱼",
+  "artworkId": "9410051",
+  "linkChain": [
+    "9410051"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 70,
+    "maxHP": 200,
+    "maxMP": 50,
+    "speed": 0,
+    "PADamage": 0,
+    "PDDamage": 1999,
+    "MADamage": 0,
+    "MDDamage": 1999,
+    "acc": 0,
+    "eva": 999,
+    "exp": 0,
+    "undead": 0,
+    "pushed": 5000,
+    "removeAfter": 1200,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2",
+    "skill": null,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

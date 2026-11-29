@@ -1,0 +1,38 @@
+{
+  "mobId": "8142100",
+  "name": "致命乌贼怪",
+  "artworkId": "8142100",
+  "linkChain": [
+    "8142100"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 97,
+    "maxHP": 49000,
+    "maxMP": 210,
+    "speed": -70,
+    "PADamage": 445,
+    "PDDamage": 830,
+    "MADamage": 500,
+    "MDDamage": 550,
+    "acc": 203,
+    "eva": 37,
+    "exp": 2500,
+    "undead": 0,
+    "pushed": 4300,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2L2",
+    "mobType": 3
+  },
+  "actions": [
+    "stand",
+    "move",
+    "attack1",
+    "attack2",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

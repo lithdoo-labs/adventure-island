@@ -1,0 +1,40 @@
+{
+  "mobId": "7130102",
+  "name": "企鹅王与白雪人",
+  "artworkId": "7130102",
+  "linkChain": [
+    "7130102"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 78,
+    "maxHP": 20000,
+    "maxMP": 100,
+    "speed": -20,
+    "PADamage": 330,
+    "PDDamage": 600,
+    "MADamage": 365,
+    "MDDamage": 450,
+    "acc": 145,
+    "eva": 30,
+    "exp": 0,
+    "undead": 0,
+    "pushed": 2500,
+    "hpRecovery": 30,
+    "mpRecovery": 2,
+    "elemAttr": "I2F3",
+    "revive": null,
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

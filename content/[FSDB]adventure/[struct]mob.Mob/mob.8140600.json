@@ -1,0 +1,39 @@
+{
+  "mobId": "8140600",
+  "name": "骨骸鱼",
+  "artworkId": "8140600",
+  "linkChain": [
+    "8140600"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 92,
+    "maxHP": 42500,
+    "maxMP": 190,
+    "speed": -30,
+    "PADamage": 420,
+    "PDDamage": 840,
+    "MADamage": 460,
+    "MDDamage": 540,
+    "acc": 197,
+    "eva": 38,
+    "exp": 2000,
+    "undead": 1,
+    "pushed": 4200,
+    "elemAttr": "F2H3",
+    "fs": 10.0,
+    "summonType": 1,
+    "skill": null,
+    "mobType": 7
+  },
+  "actions": [
+    "stand",
+    "move",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

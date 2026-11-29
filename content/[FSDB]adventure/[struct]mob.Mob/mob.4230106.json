@@ -1,0 +1,40 @@
+{
+  "mobId": "4230106",
+  "name": "月光精灵",
+  "artworkId": "4230106",
+  "linkChain": [
+    "4230106"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 45,
+    "maxHP": 2500,
+    "maxMP": 115,
+    "speed": 5,
+    "PADamage": 140,
+    "PDDamage": 145,
+    "MADamage": 155,
+    "MDDamage": 160,
+    "acc": 165,
+    "eva": 24,
+    "exp": 105,
+    "undead": 0,
+    "pushed": 200,
+    "mpRecovery": 5,
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 5,
+    "skill": null
+  },
+  "actions": [
+    "move",
+    "stand",
+    "jump",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

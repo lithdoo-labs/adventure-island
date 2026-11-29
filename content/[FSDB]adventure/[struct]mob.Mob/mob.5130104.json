@@ -1,0 +1,38 @@
+{
+  "mobId": "5130104",
+  "name": "野狼",
+  "artworkId": "5130104",
+  "linkChain": [
+    "5130104"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 55,
+    "maxHP": 4600,
+    "maxMP": 50,
+    "speed": -10,
+    "PADamage": 165,
+    "PDDamage": 120,
+    "MADamage": 175,
+    "MDDamage": 120,
+    "acc": 100,
+    "eva": 20,
+    "exp": 170,
+    "undead": 0,
+    "pushed": 800,
+    "mpRecovery": 20,
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "jump",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

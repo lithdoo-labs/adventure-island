@@ -1,0 +1,38 @@
+{
+  "mobId": "6130201",
+  "name": "小鬼怪",
+  "artworkId": "6130201",
+  "linkChain": [
+    "6130201"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 60,
+    "maxHP": 3500,
+    "maxMP": 100,
+    "speed": -20,
+    "PADamage": 165,
+    "PDDamage": 170,
+    "MADamage": 0,
+    "MDDamage": 180,
+    "acc": 150,
+    "eva": 38,
+    "exp": 0,
+    "undead": 0,
+    "pushed": 400,
+    "elemAttr": "H3I3",
+    "fs": 10.0,
+    "summonType": 1,
+    "revive": null,
+    "mobType": 6,
+    "mbookID": 6130202
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

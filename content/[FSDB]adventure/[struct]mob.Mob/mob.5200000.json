@@ -1,0 +1,35 @@
+{
+  "mobId": "5200000",
+  "name": "小石球",
+  "artworkId": "5200000",
+  "linkChain": [
+    "5200000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 23,
+    "maxHP": 600,
+    "maxMP": 10,
+    "speed": -10,
+    "PADamage": 70,
+    "PDDamage": 30,
+    "MADamage": 0,
+    "MDDamage": 40,
+    "acc": 55,
+    "eva": 8,
+    "exp": 40,
+    "undead": 0,
+    "pushed": 0,
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 8
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

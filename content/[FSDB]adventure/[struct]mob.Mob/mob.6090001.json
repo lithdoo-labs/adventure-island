@@ -1,0 +1,39 @@
+{
+  "mobId": "6090001",
+  "name": "雪山魔女",
+  "artworkId": "6090001",
+  "linkChain": [
+    "6090001"
+  ],
+  "info": {
+    "boss": 1,
+    "bodyAttack": 1,
+    "level": 64,
+    "maxHP": 7700,
+    "maxMP": 200,
+    "speed": -50,
+    "PADamage": 177,
+    "PDDamage": 190,
+    "MADamage": 230,
+    "MDDamage": 230,
+    "acc": 140,
+    "eva": 999,
+    "exp": 250,
+    "undead": 0,
+    "pushed": 800,
+    "fs": 10.0,
+    "summonType": 0,
+    "removeAfter": 1800,
+    "skill": null,
+    "ban": null
+  },
+  "actions": [
+    "move",
+    "stand",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

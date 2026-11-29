@@ -1,0 +1,36 @@
+{
+  "mobId": "5300001",
+  "name": "小黑雪鬼",
+  "artworkId": "5300001",
+  "linkChain": [
+    "5300001"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 33,
+    "maxHP": 1100,
+    "maxMP": 60,
+    "speed": -40,
+    "PADamage": 120,
+    "PDDamage": 60,
+    "MADamage": 0,
+    "MDDamage": 80,
+    "acc": 65,
+    "eva": 15,
+    "exp": 65,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "H3",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 5
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

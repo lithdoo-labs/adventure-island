@@ -1,0 +1,36 @@
+{
+  "mobId": "3230405",
+  "name": "小海豹",
+  "artworkId": "3230405",
+  "linkChain": [
+    "3230405"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 38,
+    "maxHP": 1850,
+    "maxMP": 0,
+    "speed": 0,
+    "PADamage": 125,
+    "PDDamage": 90,
+    "MADamage": 0,
+    "MDDamage": 125,
+    "acc": 130,
+    "eva": 18,
+    "exp": 85,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "F2",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

@@ -1,0 +1,39 @@
+{
+  "mobId": "5100005",
+  "name": "虎精",
+  "artworkId": "5100005",
+  "linkChain": [
+    "5100005"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 53,
+    "maxHP": 4500,
+    "maxMP": 160,
+    "speed": -70,
+    "PADamage": 185,
+    "PDDamage": 185,
+    "MADamage": 0,
+    "MDDamage": 215,
+    "acc": 140,
+    "eva": 25,
+    "exp": 165,
+    "undead": 0,
+    "pushed": 450,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2I3",
+    "skill": null,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

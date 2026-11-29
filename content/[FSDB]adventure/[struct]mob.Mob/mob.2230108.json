@@ -1,0 +1,35 @@
+{
+  "mobId": "2230108",
+  "name": "海胆",
+  "artworkId": "2230108",
+  "linkChain": [
+    "2230108"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 22,
+    "maxHP": 400,
+    "maxMP": 0,
+    "speed": 0,
+    "PADamage": 100,
+    "PDDamage": 30,
+    "MADamage": 0,
+    "MDDamage": 30,
+    "acc": 55,
+    "eva": 7,
+    "exp": 36,
+    "undead": 0,
+    "pushed": 0,
+    "elemAttr": "F2",
+    "firstAttack": 1,
+    "summonType": 1
+  },
+  "actions": [
+    "stand",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

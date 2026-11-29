@@ -1,0 +1,41 @@
+{
+  "mobId": "5120000",
+  "name": "日光精灵",
+  "artworkId": "5120000",
+  "linkChain": [
+    "5120000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 52,
+    "maxHP": 4000,
+    "maxMP": 200,
+    "speed": -15,
+    "PADamage": 160,
+    "PDDamage": 125,
+    "MADamage": 170,
+    "MDDamage": 265,
+    "acc": 130,
+    "eva": 22,
+    "exp": 155,
+    "undead": 0,
+    "pushed": 500,
+    "mpRecovery": 5,
+    "fs": 10.0,
+    "elemAttr": "I2F2L2H2",
+    "summonType": 1,
+    "skill": null,
+    "mobType": 5
+  },
+  "actions": [
+    "move",
+    "stand",
+    "jump",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

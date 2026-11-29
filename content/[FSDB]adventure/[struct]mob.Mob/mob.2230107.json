@@ -1,0 +1,34 @@
+{
+  "mobId": "2230107",
+  "name": "独角小丑鱼",
+  "artworkId": "2230107",
+  "linkChain": [
+    "2230107"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 24,
+    "maxHP": 500,
+    "maxMP": 50,
+    "flySpeed": -15,
+    "PADamage": 95,
+    "PDDamage": 20,
+    "MADamage": 0,
+    "MDDamage": 30,
+    "acc": 50,
+    "eva": 8,
+    "exp": 45,
+    "undead": 0,
+    "pushed": 0,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "S3F2"
+  },
+  "actions": [
+    "fly",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

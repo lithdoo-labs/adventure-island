@@ -1,0 +1,39 @@
+{
+  "mobId": "8141300",
+  "name": "乌贼怪",
+  "artworkId": "8141300",
+  "linkChain": [
+    "8141300"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 94,
+    "maxHP": 46000,
+    "maxMP": 190,
+    "speed": -70,
+    "PADamage": 430,
+    "PDDamage": 830,
+    "MADamage": 485,
+    "MDDamage": 525,
+    "acc": 200,
+    "eva": 37,
+    "exp": 2200,
+    "undead": 0,
+    "pushed": 4200,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "S2F2",
+    "skill": null,
+    "mobType": 3
+  },
+  "actions": [
+    "stand",
+    "move",
+    "skill1",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

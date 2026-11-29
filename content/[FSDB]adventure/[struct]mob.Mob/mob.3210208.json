@@ -1,0 +1,35 @@
+{
+  "mobId": "3210208",
+  "name": "水老鼠",
+  "artworkId": "3210208",
+  "linkChain": [
+    "3210208"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 36,
+    "maxHP": 1400,
+    "maxMP": 0,
+    "speed": 5,
+    "PADamage": 120,
+    "PDDamage": 90,
+    "MADamage": 0,
+    "MDDamage": 85,
+    "acc": 100,
+    "eva": 18,
+    "exp": 78,
+    "undead": 0,
+    "pushed": 1,
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 8
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

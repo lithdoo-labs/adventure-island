@@ -1,0 +1,41 @@
+{
+  "mobId": "6300000",
+  "name": "白雪人",
+  "artworkId": "6300000",
+  "linkChain": [
+    "6300000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 65,
+    "maxHP": 11000,
+    "maxMP": 80,
+    "speed": -50,
+    "PADamage": 182,
+    "PDDamage": 170,
+    "MADamage": 270,
+    "MDDamage": 245,
+    "acc": 110,
+    "eva": 24,
+    "exp": 255,
+    "undead": 0,
+    "pushed": 2000,
+    "hpRecovery": 50,
+    "mpRecovery": 2,
+    "elemAttr": "I2F3",
+    "fs": 10.0,
+    "summonType": 1,
+    "skill": null,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

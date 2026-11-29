@@ -1,0 +1,39 @@
+{
+  "mobId": "3230200",
+  "name": "星光精灵",
+  "artworkId": "3230200",
+  "linkChain": [
+    "3230200"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 35,
+    "maxHP": 1300,
+    "maxMP": 100,
+    "speed": 0,
+    "PADamage": 120,
+    "PDDamage": 100,
+    "MADamage": 130,
+    "MDDamage": 100,
+    "acc": 145,
+    "eva": 21,
+    "exp": 72,
+    "undead": 0,
+    "pushed": 100,
+    "mpRecovery": 5,
+    "elemAttr": "H2",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 5
+  },
+  "actions": [
+    "move",
+    "stand",
+    "jump",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

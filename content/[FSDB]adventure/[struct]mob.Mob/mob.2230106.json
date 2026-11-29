@@ -1,0 +1,36 @@
+{
+  "mobId": "2230106",
+  "name": "大海马",
+  "artworkId": "2230106",
+  "linkChain": [
+    "2230106"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 25,
+    "maxHP": 550,
+    "maxMP": 0,
+    "speed": -20,
+    "PADamage": 95,
+    "PDDamage": 30,
+    "MADamage": 0,
+    "MDDamage": 40,
+    "acc": 50,
+    "eva": 8,
+    "exp": 42,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "S3F2",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 3
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

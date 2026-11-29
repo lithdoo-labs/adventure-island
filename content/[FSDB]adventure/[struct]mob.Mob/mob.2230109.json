@@ -1,0 +1,34 @@
+{
+  "mobId": "2230109",
+  "name": "蓝泡泡翻车鱼",
+  "artworkId": "2230109",
+  "linkChain": [
+    "2230109"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 28,
+    "maxHP": 740,
+    "maxMP": 40,
+    "flySpeed": -30,
+    "PADamage": 100,
+    "PDDamage": 35,
+    "MADamage": 0,
+    "MDDamage": 40,
+    "acc": 55,
+    "eva": 10,
+    "exp": 52,
+    "undead": 0,
+    "pushed": 0,
+    "elemAttr": "L3S3F2",
+    "fs": 10.0,
+    "summonType": 1
+  },
+  "actions": [
+    "fly",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

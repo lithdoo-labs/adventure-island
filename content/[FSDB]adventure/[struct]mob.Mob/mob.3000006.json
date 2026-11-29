@@ -1,0 +1,36 @@
+{
+  "mobId": "3000006",
+  "name": "大龙虾",
+  "artworkId": "3000006",
+  "linkChain": [
+    "3000006"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 30,
+    "maxHP": 900,
+    "maxMP": 50,
+    "speed": -20,
+    "PADamage": 100,
+    "PDDamage": 40,
+    "MADamage": 0,
+    "MDDamage": 40,
+    "acc": 65,
+    "eva": 12,
+    "exp": 55,
+    "undead": 0,
+    "pushed": 1,
+    "elemAttr": "S3F2",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 3
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

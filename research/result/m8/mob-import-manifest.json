@@ -1,0 +1,14 @@
+{
+  "source": "CMS079/Mob.wz + String.wz/Mob.img + Map.wz/Life",
+  "mapSha256": "9e0d2a0fcecac2c99ee3cb15b03c41b5617d7d0637b55fb132f0eeed27155f69",
+  "mobSha256": "6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec",
+  "stringSha256": "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510",
+  "maps": 122,
+  "mapsWithMobs": 87,
+  "placements": 2133,
+  "templates": 68,
+  "frames": 1888,
+  "resources": 1819,
+  "missingGameplayBodyRects": 39,
+  "contentSha256": "29b68fef8d3a355011f456a0984d14b17d3e7870fb2c716f90ea0df0d8900bdf"
+}

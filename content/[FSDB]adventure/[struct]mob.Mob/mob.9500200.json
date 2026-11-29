@@ -1,0 +1,38 @@
+{
+  "mobId": "9500200",
+  "name": "动物园的蝙蝠怪",
+  "artworkId": "9500200",
+  "linkChain": [
+    "9500200"
+  ],
+  "info": {
+    "bodyAttack": 0,
+    "level": 80,
+    "maxHP": 50000,
+    "maxMP": 500,
+    "speed": -20,
+    "PADamage": 0,
+    "PDDamage": 420,
+    "MADamage": 0,
+    "MDDamage": 450,
+    "acc": 150,
+    "eva": 30,
+    "exp": 0,
+    "undead": 0,
+    "pushed": 3000,
+    "hpRecovery": 100,
+    "mpRecovery": 5,
+    "elemAttr": "S1H3",
+    "boss": 1,
+    "summonType": 0,
+    "removeAfter": 1800
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 8,
+  "gameplayBodyRectStatus": "source-incomplete"
+}

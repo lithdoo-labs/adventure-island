@@ -1,0 +1,36 @@
+{
+  "mobId": "3210450",
+  "name": "潜水企鹅",
+  "artworkId": "3210450",
+  "linkChain": [
+    "3210450"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 36,
+    "maxHP": 1430,
+    "maxMP": 0,
+    "speed": 25,
+    "PADamage": 120,
+    "PDDamage": 90,
+    "MADamage": 0,
+    "MDDamage": 155,
+    "acc": 100,
+    "eva": 18,
+    "exp": 80,
+    "undead": 0,
+    "pushed": 0,
+    "elemAttr": "I2F2",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

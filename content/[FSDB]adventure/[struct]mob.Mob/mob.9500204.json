@@ -1,0 +1,36 @@
+{
+  "mobId": "9500204",
+  "name": "动物园的漂漂猪",
+  "artworkId": "9500204",
+  "linkChain": [
+    "9500204"
+  ],
+  "info": {
+    "bodyAttack": 0,
+    "level": 10,
+    "maxHP": 10000,
+    "maxMP": 45,
+    "speed": 5,
+    "PADamage": 0,
+    "PDDamage": 10,
+    "MADamage": 0,
+    "MDDamage": 30,
+    "acc": 40,
+    "eva": 2,
+    "exp": 10,
+    "undead": 0,
+    "pushed": 1,
+    "fs": 10.0,
+    "boss": 1,
+    "summonType": 1,
+    "removeAfter": 1800
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 7,
+  "gameplayBodyRectStatus": "source-incomplete"
+}

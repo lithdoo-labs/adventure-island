@@ -1,0 +1,39 @@
+{
+  "mobId": "8150100",
+  "name": "鲨鱼",
+  "artworkId": "8150100",
+  "linkChain": [
+    "8150100"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 100,
+    "maxHP": 56000,
+    "maxMP": 230,
+    "speed": -40,
+    "PADamage": 490,
+    "PDDamage": 850,
+    "MADamage": 530,
+    "MDDamage": 570,
+    "acc": 205,
+    "eva": 38,
+    "exp": 3000,
+    "undead": 0,
+    "pushed": 5500,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F2",
+    "skill": null,
+    "mobType": 3
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

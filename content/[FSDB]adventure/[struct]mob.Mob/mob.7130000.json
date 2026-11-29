@@ -1,0 +1,38 @@
+{
+  "mobId": "7130000",
+  "name": "黑色飞狮",
+  "artworkId": "7130000",
+  "linkChain": [
+    "7130000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 73,
+    "maxHP": 15500,
+    "maxMP": 240,
+    "speed": 5,
+    "PADamage": 280,
+    "PDDamage": 300,
+    "MADamage": 315,
+    "MDDamage": 320,
+    "acc": 160,
+    "eva": 28,
+    "exp": 320,
+    "undead": 0,
+    "pushed": 1200,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "S1H3",
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "jump",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

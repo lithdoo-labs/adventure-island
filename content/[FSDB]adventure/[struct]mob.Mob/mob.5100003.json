@@ -1,0 +1,35 @@
+{
+  "mobId": "5100003",
+  "name": "小虎",
+  "artworkId": "5100003",
+  "linkChain": [
+    "5100003"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 50,
+    "maxHP": 3800,
+    "maxMP": 40,
+    "speed": 0,
+    "PADamage": 170,
+    "PDDamage": 150,
+    "MADamage": 0,
+    "MDDamage": 180,
+    "acc": 100,
+    "eva": 28,
+    "exp": 140,
+    "undead": 0,
+    "pushed": 650,
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

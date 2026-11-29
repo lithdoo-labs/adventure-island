@@ -1,0 +1,40 @@
+{
+  "mobId": "5140000",
+  "name": "白狼",
+  "artworkId": "5140000",
+  "linkChain": [
+    "5140000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 58,
+    "maxHP": 5800,
+    "maxMP": 100,
+    "speed": 0,
+    "PADamage": 170,
+    "PDDamage": 200,
+    "MADamage": 205,
+    "MDDamage": 220,
+    "acc": 150,
+    "eva": 25,
+    "exp": 220,
+    "undead": 0,
+    "pushed": 1000,
+    "hpRecovery": 50,
+    "mpRecovery": 2,
+    "elemAttr": "I2F3",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "jump",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

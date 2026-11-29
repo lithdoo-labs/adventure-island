@@ -1,0 +1,34 @@
+{
+  "mobId": "3230104",
+  "name": "胖球鱼",
+  "artworkId": "3230104",
+  "linkChain": [
+    "3230104"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 32,
+    "maxHP": 1000,
+    "maxMP": 0,
+    "flySpeed": -50,
+    "PADamage": 100,
+    "PDDamage": 70,
+    "MADamage": 0,
+    "MDDamage": 80,
+    "acc": 70,
+    "eva": 14,
+    "exp": 65,
+    "undead": 0,
+    "pushed": 0,
+    "elemAttr": "F2",
+    "fs": 10.0,
+    "summonType": 1
+  },
+  "actions": [
+    "fly",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

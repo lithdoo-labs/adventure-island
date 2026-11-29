@@ -247,6 +247,7 @@ Back 不使用属性列表顺序。客户端把序号 `i` 格式化成十进制�
 | Foothold/Rope/Seat | Movement contacts、Actor depth | `ms-world-item` 最终位置/rank |
 | Portal + HelperFrame | Portal index、travel state、visual plan | `ms-portal-visual` 仅画面 |
 | avatar Part/Frame/Resource | resolved appearance/actions | `ms-avatar` / `ms-action` |
+| mob Mob/Placement/ActionFrame/Resource | 尚未接入运行时；当前只提供原始内容事实 | 待后续里程碑确定 |
 
 ## 9. 已知内容闭包边界
 
@@ -271,3 +272,18 @@ CMS079 WZ → FSDB 验证不是“全客户端无损转换”证明。现有报�
 5. 是否会把组件 ABI 反向固化进内容库；
 6. 是否有 validator、fixture 和真实内容审计；
 7. 是否需要更新 `content/adventure_design.md` 作为 FSDB 规范。
+
+## 11. M8.1 怪物源内容
+
+122 张已发布地图引用的 68 种 CMS079 怪物存于四个独立表：
+
+| FSDB namespace | 内容键 | 说明 |
+| --- | --- | --- |
+| `struct.mob.Mob` | `mob.<mobId>` | `String.wz/Mob.img` 原名、`Mob.wz/info` 原属性、画布链接链及身体框缺口计数。 |
+| `group.mob.Placement` | `map.<mapId>` | `Map.wz/life` 中 `type=m` 的原始放置行。仅有怪的 87 张地图写文件；没有该文件表示原始地图没有怪物行。 |
+| `group.mob.ActionFrame` | `mob.<mobId>` | 动作、原帧名、Canvas 原属性、尺寸、资源 key 与 `bodyRectStatus`。保留非连续帧名。 |
+| `resource.Mob` | `mob/<artworkId>/<action>/<frame>` | 解码 PNG，`link` 指向同一画布时共享资源。 |
+
+`group.mob.Placement` 的 `sourceIndex` 是原始 `life` 中混合 NPC/怪物列表的位置，不是怪物专用行号，也不是运行时刷新顺序。`bodyRectStatus=source-absent` 表示原画布没有 `lt/rb`；不能把 Canvas 尺寸或不透明像素推导的矩形当作原始游戏身体框。动物园五种怪物有 39 个这类可行动作帧，模板 `gameplayBodyRectStatus=source-incomplete`。怪物绘制、刷新、AI、接触判定、伤害和掉落尚未进入产品运行时；本表也不在当前 PWA 白名单中。
+
+逐行原始 WZ 比对、源文件哈希、生成内容哈希与验证记录见 [M8.1 证据](../../design/roadmap/M8.1-MOB-CONTENT-IMPORT-EVIDENCE.md)。

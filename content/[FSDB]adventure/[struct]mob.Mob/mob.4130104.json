@@ -1,0 +1,40 @@
+{
+  "mobId": "4130104",
+  "name": "邪恶食人花",
+  "artworkId": "4130102",
+  "linkChain": [
+    "4130104",
+    "4130102"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 47,
+    "maxHP": 2700,
+    "maxMP": 135,
+    "speed": 0,
+    "PADamage": 145,
+    "PDDamage": 170,
+    "MADamage": 165,
+    "MDDamage": 220,
+    "acc": 165,
+    "eva": 15,
+    "exp": 115,
+    "undead": 0,
+    "pushed": 300,
+    "hpRecovery": 50,
+    "mpRecovery": 2,
+    "elemAttr": "H3",
+    "summonType": 1,
+    "link": "4130102",
+    "mobType": 4
+  },
+  "actions": [
+    "regen",
+    "stand",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

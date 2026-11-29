@@ -1,0 +1,38 @@
+{
+  "mobId": "6130103",
+  "name": "企鹅王",
+  "artworkId": "6130102",
+  "linkChain": [
+    "6130103",
+    "6130102"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 60,
+    "maxHP": 7200,
+    "maxMP": 100,
+    "speed": 60,
+    "PADamage": 167,
+    "PDDamage": 210,
+    "MADamage": 0,
+    "MDDamage": 225,
+    "acc": 200,
+    "eva": 30,
+    "exp": 220,
+    "undead": 0,
+    "pushed": 1000,
+    "elemAttr": "I2F3",
+    "link": "6130102",
+    "fs": 10.0,
+    "summonType": 1,
+    "default": null
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

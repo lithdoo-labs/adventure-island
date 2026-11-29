@@ -1,0 +1,39 @@
+{
+  "mobId": "5100004",
+  "name": "三尾狐",
+  "artworkId": "5100004",
+  "linkChain": [
+    "5100004"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 56,
+    "maxHP": 4500,
+    "maxMP": 120,
+    "speed": -20,
+    "PADamage": 165,
+    "PDDamage": 150,
+    "MADamage": 180,
+    "MDDamage": 190,
+    "acc": 135,
+    "eva": 28,
+    "exp": 185,
+    "undead": 0,
+    "pushed": 500,
+    "fs": 10.0,
+    "summonType": 1,
+    "elemAttr": "F3H3",
+    "skill": null,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "attack1",
+    "skill1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

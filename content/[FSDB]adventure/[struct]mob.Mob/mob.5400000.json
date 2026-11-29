@@ -1,0 +1,36 @@
+{
+  "mobId": "5400000",
+  "name": "小企鹅王",
+  "artworkId": "5400000",
+  "linkChain": [
+    "5400000"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 35,
+    "maxHP": 1400,
+    "maxMP": 70,
+    "speed": 10,
+    "PADamage": 130,
+    "PDDamage": 110,
+    "MADamage": 0,
+    "MDDamage": 100,
+    "acc": 105,
+    "eva": 18,
+    "exp": 75,
+    "undead": 0,
+    "pushed": 1000,
+    "elemAttr": "I2F3",
+    "fs": 10.0,
+    "summonType": 1,
+    "mobType": 0
+  },
+  "actions": [
+    "move",
+    "stand",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

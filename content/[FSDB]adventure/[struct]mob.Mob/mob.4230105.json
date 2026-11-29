@@ -1,0 +1,39 @@
+{
+  "mobId": "4230105",
+  "name": "食人花",
+  "artworkId": "4230105",
+  "linkChain": [
+    "4230105"
+  ],
+  "info": {
+    "bodyAttack": 1,
+    "level": 42,
+    "maxHP": 2100,
+    "maxMP": 120,
+    "speed": 0,
+    "PADamage": 135,
+    "PDDamage": 120,
+    "MADamage": 145,
+    "MDDamage": 120,
+    "acc": 150,
+    "eva": 10,
+    "exp": 99,
+    "undead": 0,
+    "pushed": 100,
+    "hpRecovery": 30,
+    "mpRecovery": 2,
+    "elemAttr": "F3",
+    "firstAttack": 1,
+    "summonType": 1,
+    "mobType": 4
+  },
+  "actions": [
+    "regen",
+    "stand",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "missingGameplayBodyRects": 0,
+  "gameplayBodyRectStatus": "source-complete"
+}

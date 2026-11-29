@@ -1,0 +1,4 @@
+skill_id,book,branches,visual_branches,visual_branch_count,visual_canvases
+0001000,000.img,icon|iconMouseOver|iconDisabled|level,level/1/ball|level/1/hit|level/2/ball|level/2/hit|level/3/ball|level/3/hit,6,27
+1001004,100.img,icon|iconMouseOver|iconDisabled|level|finalAttack|hit|effect|CharLevel,hit|effect,2,8
+2001004,200.img,icon|iconMouseOver|iconDisabled|level|ball|hit,ball|hit,2,10

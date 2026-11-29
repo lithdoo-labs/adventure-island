@@ -110,11 +110,28 @@ jobs:
             --apps "$PWA_DATA_ROOT/publisher/bin/apps.mjs"
           caddy_source="$(docker inspect https-gateway --format '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}')"
           caddy_path="$(node scripts/pwa/ensure-twa-route.mjs --print-mount "$caddy_source")"
-          if [ ! -f "$caddy_path" ]; then
-            echo "Caddyfile is not visible at $caddy_path (inspect returned $caddy_source)"
-            exit 1
+          # The runner can read the F: data disk, but this Caddyfile lives on C:.
+          # The Docker daemon can mount it; the runner process cannot.
+          copy_caddy() {
+            docker run --rm --entrypoint cat \
+              -v "$1:/caddy/Caddyfile:ro" \
+              nginx:1.27.5-alpine /caddy/Caddyfile
+          }
+          write_caddy() {
+            docker run --rm -i --entrypoint sh \
+              -v "$1:/caddy/Caddyfile" \
+              nginx:1.27.5-alpine \
+              -c "cat > /caddy/Caddyfile"
+          }
+          if ! copy_caddy "$caddy_path" > "$RUNNER_TEMP/Caddyfile.orig"; then
+            echo "Caddyfile is not mountable at $caddy_path; trying $caddy_source"
+            caddy_path="$caddy_source"
+            copy_caddy "$caddy_path" > "$RUNNER_TEMP/Caddyfile.orig"
           fi
-          node scripts/pwa/ensure-twa-route.mjs --caddy "$caddy_path"
+          test -s "$RUNNER_TEMP/Caddyfile.orig"
+          node scripts/pwa/ensure-twa-route.mjs --caddy - \
+            < "$RUNNER_TEMP/Caddyfile.orig" > "$RUNNER_TEMP/Caddyfile.next"
+          write_caddy "$caddy_path" < "$RUNNER_TEMP/Caddyfile.next"
           docker exec https-gateway caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
           # Windows excludes TCP 8706-9602 on this host, so 8787 and 8790 cannot bind.
           # 18787 is outside that range. The HTTPS gateway reaches the container

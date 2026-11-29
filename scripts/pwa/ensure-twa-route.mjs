@@ -5,6 +5,7 @@
  * Each edit is skipped once its marker is present.
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const TWA_PUBLIC_PATH = "/twa/adventure-island.apk";
@@ -85,8 +86,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const nginx = argument("--nginx");
   const caddy = argument("--caddy");
   const apps = argument("--apps");
+  if (caddy === "-") {
+    const source = readFileSync(0, "utf8");
+    const next = ensureCaddy(source);
+    process.stdout.write(next);
+    console.error(`${next === source ? "unchanged" : "updated"} caddy`);
+  } else if (caddy) {
+    await rewrite(caddy, ensureCaddy);
+  }
   if (nginx) await rewrite(nginx, ensureNginx);
-  if (caddy) await rewrite(caddy, ensureCaddy);
   if (apps) await rewrite(apps, ensureApps);
   if (mount === null && !nginx && !caddy && !apps) {
     throw new Error("usage: ensure-twa-route.mjs --nginx <file> --caddy <file> --apps <file>");

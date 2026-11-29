@@ -38,6 +38,7 @@ test("install shell is a fullscreen app with 192 and 512 icons", async () => {
     assert.equal(manifest.id, "/pwa/adventure-island/");
     assert.deepEqual(manifest.icons.map((icon) => icon.sizes), ["192x192", "512x512"]);
     assert.ok(manifest.icons.every((icon) => icon.purpose === "any" && icon.type === "image/png"));
+    assert.match(html, /name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.json"/);
     assert.match(html, /<script type="module" src="\.\/window\.js"><\/script>/);
   } finally {

@@ -8,6 +8,8 @@
  * display is fullscreen, standalone, minimal-ui, or window-controls-overlay.
  * display fullscreen is what opens that installed app over the whole screen
  * without a second click on the in-game fullscreen button.
+ * viewport-fit=cover paints that window through the status-bar inset,
+ * so the activity window background stays behind the game.
  */
 import { deflateSync, inflateSync } from "node:zlib";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -215,7 +217,7 @@ export function installIndexHtml() {
     "<html lang=\"en\">",
     "<head>",
     "<meta charset=\"utf-8\">",
-    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">",
     `<meta name="theme-color" content="${INSTALL_THEME_COLOR}">`,
     "<meta name=\"mobile-web-app-capable\" content=\"yes\">",
     "<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">",

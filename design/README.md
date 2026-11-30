@@ -50,6 +50,8 @@
 
 ### 2.5 查看实施顺序
 
+- [M8 本地 Codex 开发交接](./roadmap/M8-LOCAL-CODEX-HANDOFF.md)：M8 相关分支、当前设计基线、本地工作区处理和可复制的启动提示词。
+- [M8.2a1：Field 呈现发布与缓存一致性](./roadmap/tasks/M8.2a1-FIELD-RENDER-PUBLISHER.md)：下一片直接实施的任务卡，包含代码入口、成功提交边界、四项行为验收和真实测试入口；状态仍为待实施。
 - [M0–M8 实施路线图](./roadmap/IMPLEMENTATION-ROADMAP.md)：保留基础客户端历史里程碑，并在 §3.2 统一维护 M8 总体设计、Mob 基础、超级变身、攻击技能、测试反馈和死亡的增量与退出条件；M5/M6 证据见 [M5-MOVEMENT-EVIDENCE.md](./roadmap/M5-MOVEMENT-EVIDENCE.md) 与 [M6-PORTAL-EVIDENCE.md](./roadmap/M6-PORTAL-EVIDENCE.md)；M7.1–M7.3 证据见 [M7.1-WATER-THREE-MAP-EVIDENCE.md](./roadmap/M7.1-WATER-THREE-MAP-EVIDENCE.md)、[M7.2-THREE-MAP-RETURN-EVIDENCE.md](./roadmap/M7.2-THREE-MAP-RETURN-EVIDENCE.md) 与 [M7.3-ROPE-CLIMB-EVIDENCE.md](./roadmap/M7.3-ROPE-CLIMB-EVIDENCE.md)（均非正式 ABI 批准）。
 
 路线图只组织实施依赖，不会自动批准产品范围、组件 ABI 或算法选择。
@@ -75,6 +77,9 @@ design/
 │  └─ OPENMS-DEVELOPMENT-REFERENCE.md
 ├─ roadmap/
 │  ├─ IMPLEMENTATION-ROADMAP.md
+│  ├─ M8-LOCAL-CODEX-HANDOFF.md
+│  ├─ tasks/
+│  │  └─ M8.2a1-FIELD-RENDER-PUBLISHER.md
 │  ├─ M0-BASELINE-EVIDENCE.md
 │  ├─ M1-SPIKE-EVIDENCE.md
 │  ├─ M2-ADAPTER-EVIDENCE.md

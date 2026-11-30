@@ -19,6 +19,12 @@ M8 已确定纳入怪物呈现、超级变身、金手指、潜龙出渊，以�
 
 M8.1 已完成怪物源内容四表导入；上述运行时和新增 Skill/Morph/字形资源仍按路线图实施。该设计更新不代表新能力已经实现、通过测试或完成原版等价恢复。
 
+## 继续开发 M8（2026-12-01）
+
+本地 Codex 从 [M8 开发交接](./design/roadmap/M8-LOCAL-CODEX-HANDOFF.md) 开始，使用 `feat/m8.2a1-field-render-publisher` 分支，先完成 [M8.2a1：Field 呈现发布与缓存一致性](./design/roadmap/tasks/M8.2a1-FIELD-RENDER-PUBLISHER.md)。交接文档包含分支角色、安全取得基线的方法、必读材料与可复制提示词；任务卡包含代码入口、四项行为验收和测试命令。
+
+M8 设计仍由 [PR #71](https://github.com/lithdoo-labs/adventure-island/pull/71) 承载，不能假定 main 已包含本轮设计。首片完成后按路线图进入 Mob 与主体基础、变身、攻击、受击和死亡。本轮只整理开发入口，未实现上述新运行时能力。
+
 ## 目录与验证
 
 | 路径 | 用途 |

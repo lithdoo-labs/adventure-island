@@ -2,6 +2,7 @@
 
 > **状态：历史讨论草案 / 非规范 / 未批准 / 未冻结；DOM + Multi-Canvas 已有有界实现。** 2026-11-17 设计方向更新；替换本文件之前的“单一 World Compositor + 各 Collection 注册 Renderable”候选结构。
 > M8 的现行候选范围、五类新增视觉组件与单个活动 Avatar/Morph 身体结构见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。本文保留历史讨论；其中首阶段数量与组件排期不作为 M8 实施清单。
+> **2026-11-30 合同纠偏：** 现行 Web Presentation v3、带 databasePath 的资源调用和恢复语义以 [共享合同](./FIELD-PAINT-UNIT-ABI-DRAFT.md) 为准。受击、技能逐行处理和形态生命周期以 [来源核对](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md) 为准；历史深度研究不授权统一 `hurt` 状态、每 cast 一次受击或形态到期清空排队攻击。
 >
 > **本次明确的方向：统一世界排序，不统一 Canvas。** 由 Field Subsystem 产生权威视觉状态及跨对象深度顺序；LoomRealm 将 RenderNode 机械投影为 DOM；同一 World Depth Plane 内交错排列可独立叠放的 Paint Units。静态地图采用多个 Canvas 批次，Avatar/NPC/Mob/独立场景物件采用独立 Custom Element 或局部 Canvas。
 >
@@ -28,18 +29,18 @@ ms-avatar 和 ms-action 已有独立组件文档；组件契约变更直接更�
 ### 1.1 不变的 LoomRealm 边界
 
 - **Subsystem 进程**：Simulation Clock、移动和 Foothold 接触、业务实体、状态生命周期、业务 Camera Intent；游戏 Render Projection 将这些权威事实与经验证的静态地图呈现事实转换为 RenderDomain/RenderNode。
-- **LoomRealm**：Render Update v1、Renderer Store、WebProjector、RenderNode identity、managed Light DOM 的创建/移动/删除，以及 Presentation Resource Client、Render Event/InputGate。
+- **LoomRealm**：Render Update v1、Renderer Store、WebProjector、RenderNode identity、managed Light DOM 的创建/移动/删除，以及 Presentation Resource Client、Render Event 与 Web Presentation v3 反向路由。旧 InputGate 路径已退役。
 - **Adventure Island 的业务 Custom Elements**：只消费呈现状态；负责局部图片/Canvas/Shadow DOM、视觉动画、资源解码和非权威缓存。不得自行模拟移动/碰撞/传送、决定业务状态，或向 LoomRealm Store 反向同步 DOM。
 - **视觉时钟**可以在 Renderer 内驱动 Sprite 帧和表现性插值，但不是 Simulation Clock，也不能以动画完成决定战斗/传送结果。
 - 不建立第二个全局 Renderable Registry、跨组件运行时协调协议、World Renderer 服务定位器、LoomRealm 尚不存在的 ProjectionBatch API。**OpenMS 的 PixiJS Container 组织是绘制排序的行为参考，不是 LoomRealm 的运行时模板。**
 
-LoomRealm 固定提交为 [93648192323bf5f57996b7b54cbae641d8a53fdb](https://github.com/lithdoo/loom-realm/tree/93648192323bf5f57996b7b54cbae641d8a53fdb)。上游 RenderNode 仍是五字段 `key / tag / attrs / data / children`。Domain zIndex 不等于游戏对象世界深度，也不保证跨 Subsystem 可任意交错叠放。
+历史研究固定于 [9364819](https://github.com/lithdoo/loom-realm/tree/93648192323bf5f57996b7b54cbae641d8a53fdb)；本轮 API 纠偏核对当前 gitlink [ab47fcb](https://github.com/lithdoo/loom-realm/tree/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e)。上游 RenderNode 仍是五字段 `key / tag / attrs / data / children`。Domain zIndex 不等于游戏对象世界深度，也不保证跨 Subsystem 可任意交错叠放。
 
 ### 1.2 组件契约维护与 LoomRealm 通道
 
-- 组件 ABI / Schema 不做版本管理：不设置 `formatVersion`、`schemaVersion` 或场景代际字段；不做版本协商、兼容分支或迁移。字段调整直接更新组件对应文档与投影实现。
-- `ResourceRef.contentVersion` 仅用于 LoomRealm Content 资源完整性读取，满足 `resource(namespace, key, expectedContentVersion)`；它不是组件版本字段，必须保留。
-- `attrs` 是 retained string map，经 Custom Element attribute lifecycle 更新；`data` 是 retained JSON object，`receiveRenderData()` 收到完整当前对象；RenderEvent 是不保证重放的瞬时消息；`emitCustomEvent()` 是受 InputGate 约束的反向输入出口。
+- 组件 ABI / Schema 不做版本管理：不设置 `formatVersion`、`schemaVersion` 或兼容分支。M8 的 sceneEpoch 是运行时隔离身份，不是 Schema 版本；按现行合同表达。字段调整直接更新组件对应文档与投影实现。
+- `ResourceRef.contentVersion` 用于 LoomRealm Content 完整性读取；当前调用是 `resource(databasePath, namespace, key, expectedContentVersion, { signal })`。三字段引用由显式应用绑定补齐逻辑数据库，不能把它误当成平台完整签名。
+- `attrs` 是 retained string map，经 Custom Element attribute lifecycle 更新；`data` 回调收到完整当前对象，但结构相等时不保证再次调用；RenderEvent 是不保证重放的瞬时消息。`emitCustomEvent()` 按 v3 的 boolean Session Events 或精确 `"top-frame"` 路径发布，来源/currentness 由平台绑定，业务校验意图。
 - 六个新场景视觉组件当前均无 incoming RenderEvent、无 outgoing `emitCustomEvent()`；Avatar 的 `action` RenderEvent 直接投递给 Avatar key，不通过 DOM 冒泡。
 
 ### 1.3 设计目标
@@ -263,13 +264,13 @@ CMS079 绘制事实 + 游戏权威 Actor/Foothold state
 | --- | --- | --- |
 | Camera 位置 | `ms-scene-view` existing attrs/data | World Plane transform；静态 Canvas 不必重绘 |
 | Player/NPC/Mob x/y | 对应 `ms-world-item` existing attrs/data | 外层 transform；内部 Canvas 保持 |
-| Player action/expression | 对应 `ms-avatar` existing attrs / RenderEvent | Avatar AnimationPlayer/局部 Canvas |
+| Player action/expression | 当前 Avatar/Morph 的 retained 播放身份、时间与支持的表情状态 | 身体局部 Canvas；M8 不靠 one-shot 恢复技能 |
 | Avatar 换装 | 现有 ms-avatar/action 的受约束更新事务 | 局部组合资源与完整帧提交 |
 | NPC 自身换帧 | Renderer-local 视觉播放 | NPC 自己的图片/Canvas |
 | Actor world depth 改变 | `ms-world-item` stack-rank | CSS stacking；必要时更新相关批次结构 |
 | 普通 Tile/Obj 不变 | 不必发布每 Tile RenderNode | 已缓存 `ms-map-batch` Canvas |
 | Region 可见集合变化 | 一次结构 replace 或现有批次数据更新 | 只增删/更新相关静态批次 |
-| 短时大量效果 | 表现事件或稳定的批次 retained 状态（需防重放规则） | 相关 effect DOM/Canvas，不全场刷新 |
+| 短时大量效果 | 需要恢复的效果与数字采用 retained 实例；emit 仅限可丢失脉冲 | 相关 effect DOM/Canvas，不全场刷新或重做伤害 |
 
 初版不得用每 Tile/每 Sprite 的 RenderNode 来增加高频 DOM/JSON 成本，也不得假设 LoomRealm WebProjector 对所有无变化节点的宿主属性都完全零写入；需要在真实负载中测量一次 Domain patch 引发的 reconcile 成本。
 
@@ -281,6 +282,8 @@ CMS079 绘制事实 + 游戏权威 Actor/Foothold state
 - RenderNode key 是同一 Domain 生命周期内的 one-shot 身份。批次拆分后不得删除旧 key 又复用旧 key；新批次有新的 identity，更新已有批次内容则在允许的同一节点 key 下更新 data。
 - Presentation Resource 使用 Content 的版本化引用，资源返回时应重新检查当前实例/场景 epoch，不能把旧地图异步图像绘制进新地图。
 - RenderEvent 是瞬态的、不保证 replay；持久可见状态必须从 retained RenderNode 恢复。组件的私有播放相位不是游戏业务权威。
+- 玩家 MISS 保护、怪物反应期限及多段逐行伤害属于 Subsystem；渲染树变化不产生受击。待显示数字在每行激活时由上游解析该目标代际的锚点，激活后独立取样，不能按数字节点数累计测试死亡。
+- 已有节点 update 与后续 replace 必须使用一致的最新投影；同身份 carrier 恢复也可能复用元素并跳过未变化 data 回调。具体补齐要求见 [Field 投影管线](../architecture/FIELD-PROJECTION-PIPELINE.md)。
 
 ## 7. 性能边界：不只追求更少 Canvas
 

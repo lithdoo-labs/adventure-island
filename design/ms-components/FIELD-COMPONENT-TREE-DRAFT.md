@@ -97,16 +97,22 @@ Mob 相对公式、现有绝对世界键和 CSS rank 是不同层次。公式必
 | 变化 | 上游所有者 | 对应投影 |
 | --- | --- | --- |
 | 人物／怪物位置与深度 | Field Runtime | world-item 坐标及 rank |
-| 身体动作、相位、受击修饰 | 主体呈现选择与权威时间 | Avatar、Morph 或 Mob 身体 |
+| 身体动作、相位、表情、颜色 | 来源条件下的动作选择及独立呈现状态 | Avatar、Morph 或 Mob 身体 |
+| 玩家保护、怪物反应期限／反冲 | Subsystem 受击状态与物理模块 | 适用的身体修饰及权威世界位置；不强制统一 hurt 动作 |
 | 形态进入／期限／退出 | 人物 FormState | 活动身体结构与当前动作 |
 | 技能施放及轨道 | SkillCastState／技能呈现定义 | 身体、效果及目标反馈实例 |
-| MISS／1..100 测试结果 | Subsystem 测试策略 | 数字、受击表现与测试生命状态 |
-| 有效受击计数与死亡 | Mob Runtime | dying 动作、显隐和移除 |
+| MISS／1..100 测试结果 | Subsystem 的可替换数值提供器 | 已记录的逐行结果与反馈计划；不重定义技能触发时序 |
+| 有效受击计数与死亡 | Mob Runtime 按被接纳的正伤害应用计数 | 第三次进入 dying；死亡动作、显隐和移除 |
+| 延迟反馈激活 | Subsystem／Projection | 同一目标代际的激活时锚点，随后固定 |
 | 资源解码与局部视觉取样 | Renderer 组件 | 只更新自身像素，不回写业务 |
 
-每个 interactionId、目标及 generation 的结果只接纳一次；技能另带 castId。一次施放对同一目标最多增加一次有效命中，MISS 不计；数字行号和特效帧数不改变这个规则。
+业务接纳区分 interaction、cast、impact、目标 generation 与真实 damageLineOrdinal；同一伤害应用重复传递不重做，同一次施放中的不同伤害行不会被吞掉。每次被接纳的正伤害应用增加一次测试计数，MISS 不计，因此一次多段施放可以触发三次死亡阈值。视觉行号、特效帧数和重复绘制不执行伤害。
 
-身体动作时间与业务迁移由上游拥有。无业务含义的效果／数字可在 Renderer 局部取样，但 Snapshot 恢复从当前投影相位开始，不能重新随机或重播已过期反馈。不能假定已有 RenderClockProvider。
+玩家 MISS 同样建立普通本地受击保护，正伤害的表情、alert、闪灰及冲量分别判断。怪物的伤害接纳与 pushed、hit1、反应期限及当前攻击独立；反应期限不免伤，攻击姿态可与反冲并存。组件树无需为这些状态分别创建业务控制组件。
+
+形态资格依赖上游能力和来源技能；金手指不能仅因 ms-morph 节点存在而放行。删除旧身体节点不自动取消仍有效的 queued shot。数字待激活计划由上游维护，各行在激活时解析同一目标代际的位置与帧几何，随后按固定世界锚点收尾；该代目标提前退役时，Loom 适配层保留计划所需的最后姿态／几何，场景退役则清理计划。组件不查找目标 DOM。完整证据与未闭合项见 [源码核对](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
+
+身体动作时间与业务迁移由上游拥有；统一调度归属不意味着将保护步进、攻击触发、数字延迟和形态到期改为同一种时间政策。无业务含义的效果／数字可在 Renderer 局部取样，但 Snapshot 恢复从当前投影相位开始，不能重新随机或重播已过期反馈。不能假定已有 RenderClockProvider。
 
 ## 7. 更新、资源与场景边界
 
@@ -125,11 +131,12 @@ Skill／Morph／字形及效果内容需要独立的目标版闭包。M8.1 已�
 1. 现有地图、Avatar、Movement、Camera、Portal 的行为与预算回归。
 2. 多个 Mob、玩家、效果、名称／数字在同一 world-plane 正确遮挡。
 3. 单个玩家宿主从 Avatar 切换 Morph 再恢复，身份、坐标和子 key 生命周期正确。
-4. 普通形态金手指拒绝无副作用；当前形态支持的动作才进入呈现。
+4. 普通形态及不满足来源技能／能力的其它 Morph 均不能放行金手指；当前身体支持且已准备的动作才进入呈现。
 5. 连续同名施放、受击、动作与独立表情不会被移动更新错误重置。
-6. MISS／多段数字／三次有效命中死亡的计数与显示分离。
+6. 玩家 MISS 保护、怪物反应期限内继续受伤、攻击中反冲均不被简化为统一 hurt 动作；逐伤害行计数和视觉反馈分离。
 7. 离屏、慢资源、断连、快照重建和跨图后不补播旧反馈。
-8. 大效果局部 bounds 正确，静态批次安全，画布／资源／拓扑预算可测。
+8. 形态到期不清空仍有效的已接纳攻击；同批剩余数字在死亡后按各自计划收尾，激活锚点不附着到新 generation。
+9. 大效果局部 bounds 正确，静态批次安全，画布／资源／拓扑预算可测。
 
 ## 9. 历史与来源
 
@@ -137,6 +144,7 @@ Skill／Morph／字形及效果内容需要独立的目标版闭包。M8.1 已�
 
 - [现行 Field 投影管线](../architecture/FIELD-PROJECTION-PIPELINE.md)
 - [共享定义](./FIELD-PAINT-UNIT-ABI-DRAFT.md)
+- [受击、技能与变身源码证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)
 - [OpenMS StreamScene 固定参考](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/rendering/stream-scene.js)
 - [OpenMS SkillForms 固定参考](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-forms.js)
 

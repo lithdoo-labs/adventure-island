@@ -44,12 +44,14 @@ M8 沿用这套定位能力，将 Avatar-only 约束扩展为明确的视觉子�
 
 普通外观、装备选择和 FormState 不依赖身体 DOM 存续。资源准备失败时不提前安装新形态。局部像素就绪是独立验收边界，不把 Domain 结构成功等同无缝像素切换。
 
+形态到期改变身体和后续技能资格，不隐含取消已经接纳的攻击或排队 shot。身体替换前投影须使用最新的玩家位置、深度、动作与形态状态；宿主不会借换形回退已有标量 update，也不根据自己是否显示 Morph 决定金手指准入。
+
 ### 2.2 身体与附属反馈
 
 M8 中名称/血条信息块、技能效果和数字使用独立世界宿主，各自按投影提供的关联、位置、排序和寿命呈现。旧“名称必须与 Actor 合成一个外部单元”的首阶段约束在 M8 由这里的明确排序关系替代。
 
 - 跟随主体的信息块由投影解析当前锚点，不查询邻居 DOM。
-- 数字通常在激活时固定世界锚点，随后依自身视觉轨迹取样。
+- 延迟数字先由上游保存待激活计划；每行激活时采样该目标代际当时的位置与当前帧几何，之后固定世界锚点，依自身视觉轨迹取样。不能把所有行在结算时一次性固定，也不能重新附着到重生目标。
 - 附身效果、命中点效果、投射物分别使用已解析的跟随位置、固定位置或运动位置。
 - 独立单元仍处于共同 world-plane，不按“全部 Mob/数字/特效”建立隔离的类别 stacking 容器。
 
@@ -77,6 +79,8 @@ Camera 只在 `ms-scene-view` 的共同 world-plane 应用一次。宿主不再�
 | 当前主体类型 | 由合法子 tag 表达 | 人物身体只能是当前选择的 Avatar 或 Morph；其余视觉类型按自身合同 |
 
 业务 entity identity、world visual identity、RenderNode key、资源 Content identity 分别独立。`sceneEpoch` 等应用关联可以体现在 key 与受控应用数据中，不要求每个节点重复保存完整业务状态，也不增加 LoomRealm 顶层字段。
+
+技能反馈可关联 castId、impactId、damageLineOrdinal 和 outcomeId 供诊断，但宿主不执行伤害接纳或去重。一次施放的多条实际伤害应用各自可能计入三次测试死亡；一条数字的创建、重连和重绘均不能产生新的应用。
 
 ### 3.3 锚点与身体修饰
 
@@ -108,6 +112,8 @@ M8 必须扩展现有 [单玩家插入计划](../../systems/adventure-map/moveme
 
 一次 Domain retained commit 不保证各 Canvas 同帧 ready。组件在 attrs 分别到达时应只对合法组合请求绘制，不能向 managed attrs 写回本地插值。WebProjector 管理 Light DOM，宿主不能自行插入、删除、重排或 adopt 受管理节点。
 
+同 generation 的 carrier replacement 可以复用宿主及其 live 子节点，结构相等的 data 不保证再次交付；局部资源恢复应使用保存的当前合法输入和当前取样时间，不等待一次额外 `receiveRenderData()` 来重建。待激活反馈所需的目标代际姿态由上游管理；业务目标提前退役时，以保留的同代最后姿态/几何完成该批次收尾，这是 Loom 适配决定，不查询新代目标。场景退役则按场景生命周期清理反馈。
+
 宿主不接收技能业务事件，也不通过 DOM 冒泡替代 RenderEvent 路由。纯瞬时视觉事件只能投递到明确 live target；需 Snapshot 恢复的技能阶段、变身和反馈必须有 retained 描述。
 
 ## 6. 失败和资源边界
@@ -124,8 +130,8 @@ M8 必须扩展现有 [单玩家插入计划](../../systems/adventure-map/moveme
 2. 多个同模板 Mob 的身份、动作实例、rank 和资源驻留独立。
 3. Avatar/Morph 往返保持人物身份、坐标和普通外观；身体 tag 替换遵守 fresh key。
 4. 同深度 Actor/效果的 tie-order 稳定；没有第二个 DOM registry。
-5. 名称跟随但不错误镜像或身体闪烁；固定数字锚点不随目标继续移动。
-6. 离屏、重连、旧回调、身体替换与跨图均恢复当前状态，不复活已删除 key 或旧反馈。
+5. 名称跟随但不错误镜像或身体闪烁；延迟数字按每行激活时的目标代际姿态定位，之后固定，不随目标继续移动。
+6. 离屏、重连、旧回调、身体替换与跨图均恢复当前状态，不依赖重复 data 回调，不复活已删除 key 或旧反馈；update 后 replace 不回退坐标、rank 或动作。
 7. 静态 batch 与独立效果交错正确，新增视觉单元与解码/Canvas 成本分别计入预算。
 
 ## 8. 参考
@@ -136,4 +142,5 @@ M8 必须扩展现有 [单玩家插入计划](../../systems/adventure-map/moveme
 - [当前世界宿主实现](../../components/ms-field/src/elements.mjs)
 - [当前 Field Validator](../../components/ms-field/src/validate.mjs)
 - [LoomRealm 运行时与身份规则](../architecture/LOOMREALM-RUNTIME-AND-RENDERING.md)
+- [M8 受击、技能与形态来源核对](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)
 - [OpenMS SkillForms](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-forms.js)

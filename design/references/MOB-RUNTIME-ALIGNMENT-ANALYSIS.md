@@ -2,13 +2,14 @@
 
 > **状态：M8.2 研究基线，2026-11-30。** 本文分析当前可获得资料中的怪物内容加载、生成、控制、动作、移动、碰撞、伤害、状态、死亡、奖励、协议与渲染链路。它不声明 Adventure Island 已实现怪物运行时，也不批准新的组件或数据 ABI。
 > **现行实施导航：** 本轮已扩展三技能、玩家 Morph、测试受击和三次死亡范围，见 [来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md) 与 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。阶段顺序仅在 [路线图 §3.2](../roadmap/IMPLEMENTATION-ROADMAP.md#32-m8-的现行实施切片) 维护；下面的来源分析和 R1–R3 结果保留其证据层级。
+> **定向复核补充：** [M8 受击、技能与变身源码证据](./M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md) 记录本轮已直接核到的 OpenMS 实现与 v62 原指令。新增结论不改写历史 Evidence；正文中的现行设计指引按该证据纠正。
 
 ## 1. 结论先行
 
 目前没有任何一个来源可以单独回答“CMS079 怪物运行时完整行为是什么”：
 
 - **CMS079 本地资料**是目标版本唯一权威。它已经闭合 122 张地图中的怪物内容来源、部分世界排序和若干相邻机制，但尚未闭合 `CMob`/MobPool 生命周期、控制权、移动包、攻击、受击、状态和死亡协议。
-- **GMS v62 重编译工程**来自相邻年代的原客户端，适合用地址、字符串和调用图寻找候选函数。当前怪物与技能阶段仍主要是匿名 `RAW-draft`，不能被描述成“已语义恢复的完整怪物源码”。
+- **GMS v62 重编译工程**来自相邻年代的原客户端，保留大量匿名 RAW 函数。它可以用于候选导航；本轮还经 lifted 原指令独立核到了玩家正负受击保护、条件性闪灰／表情／冲量及金手指的超级变身资格。局部静态证据不等于“已语义恢复的完整怪物源码”，但也不能一概降为只有导航价值。
 - **OpenMS**已经形成一套可运行的怪物工程链路，适合参考模块边界、确定性更新、服务器权威和渲染投影；但其中同时存在 GMS083 原客户端恢复行为、Cosmic 服务端参考、现代伤害规则和 OpenMS 自己的产品策略，不能整体平移为 CMS079 行为。
 
 因此，M8.2 的正确前置工作不是立即照抄某一套 AI，而是把每项行为放进以下四种结论之一：
@@ -38,8 +39,10 @@
 | `CMS079-PROVEN` | CMS079 台账中已登记并达到对应闭合状态的声明 | 可，但仍不等于 ABI 已批准 |
 | `CMS079-NAVIGATION` | CMS079 的历史任务报告、atlas、字符串或候选地址 | 不可；只用于继续取证 |
 | `FSDB-FACT` | CMS079 WZ 经审计导入后实际存在或显式缺失的数据 | 可决定内容读取，不可自动赋予运行时语义 |
-| `GMS062-RAW` | v62 匿名反编译体或 `RAW-draft`/`RAW-src` | 不可；只用于候选定位和结构假设 |
+| `GMS062-RAW` | v62 匿名反编译体或 `RAW-draft`/`RAW-src` | 不可仅凭名字、可编译状态或反编译伪变量赋予语义；需核对具体分支 |
+| `GMS062-INSTRUCTION-CHECKED` | RAW 与 lifted 指令交叉核对的局部静态结论 | 可作为明确的跨版本采纳依据；不是完整运行 parity 或 CMS079 证明 |
 | `GMS062-PARITY` | v62 工程中函数级 parity/match 结果 | 只证明 v62 自身，仍需处理 62→79 差异 |
+| `OPENMS-CODE` | 固定 OpenMS 提交中实际读取的实现及测试断言 | 可记录工程行为并显式采纳；仍须区分本地政策与原客户端归因 |
 | `OPENMS-RECOVERED` | OpenMS 文档明确追溯到其 GMS083 原客户端地址/资源的行为 | 不可直接升级为 CMS079；可指导复证 |
 | `OPENMS-SERVER-REFERENCE` | OpenMS 依据 Cosmic 等服务端资料实现的行为 | 不可作为原客户端或 CMS079 事实 |
 | `OPENMS-POLICY` | OpenMS 明确选择的 AI、时序、随机、复活或产品规则 | 不可直接采用，除非另立 `PRODUCT-DECISION` |
@@ -217,6 +220,15 @@ maxFriction, minFriction
 
 未完成第 5 项时，结论只能是 `CROSS-VERSION-HYPOTHESIS`。
 
+这里的 `CROSS-VERSION-HYPOTHESIS` 限定“映射到 CMS079”的主张，不否定已在 v62 指令中直接观察到的局部事实。2026-11-30 定向复核补充了以下证据：
+
+- `FUN_007ad352` / lifted `chunk_001eb.c`：计时非零拒绝本路径下一次受击；非正伤害写 −1500、正伤害写 +1500；表情、alert 类字段、冲量和技能专属取消分别处理。
+- `ptr_0078e9e0` / lifted `chunk_001e3.c`：正负计时每次向零推进 30，普通闪灰仅取正计时；外层调度链尚未完整闭合。
+- `FUN_0043f7b6`：Morph ID 存在时不执行普通脸部表情路径。
+- `FUN_007b9df7` / lifted `chunk_001ee.c`：金手指相关资格分支同时检查 Morph 能力及技能状态 5121003，不只是检查当前是否显示某个 Morph。
+
+固定链接、原指令地址、来源为空的冲量例外以及未恢复属性名见 [定向源码证据](./M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。本轮 RAW 中不同技能立即数被别名为相同符号的现象说明必须交叉核对；不能由匿名 C 条件直接制定整个技能族的行为。
+
 ## 6. OpenMS 内容装载链路
 
 OpenMS 的怪物数据入口主要在 [`client/tools/life-data.js`](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/tools/life-data.js) 和 [`content/src/compile-mob.js`](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/content/src/compile-mob.js)。它提供了目前三源中最完整的“内容事实 → 可执行模板”示例。
@@ -279,7 +291,7 @@ OpenMS 只把具备完整范围和 timing 的 type-0 区域攻击标为支持；
 9. 推进动作帧；
 10. 重新计算当前身体矩形。
 
-OpenMS 固定按 30ms quantum 更新，Renderer 只 `seek` 到已经决定的 action time。该“固定模拟时钟与渲染时钟分离”的架构可以直接沿用项目原则；30ms 本身仍需 CMS079 证据或 `PRODUCT-DECISION`。
+OpenMS 固定按 30ms quantum 更新，Renderer 只 `seek` 到已经决定的 action time。该“固定模拟时钟与渲染时钟分离”的架构可以沿用项目原则；30ms 的目标版本等价仍需 CMS079 证据或明确采纳。`SkillSystem` 还区分推进时间与部分到期检查用的 `wallTime`；不得把本项目现有 20ms tick、丢弃积压或浏览器帧时间自动视为全部动作、保护和形态期限的等价时钟，见 [时间证据 T1–T2](./M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
 
 ### 7.3 OpenMS 明确属于策略的常数
 
@@ -369,7 +381,7 @@ OpenMS 只有 `bodyAttack===1` 时才使用 swept body 做接触攻击；同一�
 
 - 接触检测必须消费 Subsystem 中的 gameplay body，不得消费 PNG bounds；
 - 需要定义 previous/current body 的 swept 规则和边缘包含关系；
-- 需要独立定义本地/服务器授权及重复接触保护；
+- 区分本地/服务器授权；重复本地接触保护采用已核正负受击计时语义，不把 MISS 定义成无保护；
 - `source-incomplete` 五种怪物必须 fail closed。
 
 ### 9.4 怪物被击与击退
@@ -384,7 +396,17 @@ OpenMS 将 HP 损失、动作反应和位移分开：
 - 普通 recoil 速度/制动力和 strong recoil 使用不同参数；
 - 地面和飞行分别走 foothold 标量与自由空间积分。
 
-OpenMS 文档把其中一部分追溯到 GMS083 地址，把“普通攻击 90% recoil”等另一些行为明确标为本地策略。M8.2 必须按条目复证，不能整段移植。
+OpenMS 文档把其中一部分追溯到 GMS083 地址；玩家普通本地受击 90% 反冲则明确是本地策略，不应混称怪物反应的原版概率。M8.2 逐条采纳已核行为，记录原客户端归因与本地政策，不能整段移植。
+
+### 9.5 玩家受击与逐伤害行处理的补充
+
+本轮直接核读 `OfflineField.applyHitPresentation`、`rejectsHit`、`advanceHitPresentation`，并用 v62 原指令独立确认了正负保护和条件性闪灰。玩家身体动作、表情、alert、颜色、冲量与技能专属取消是不同维度；不能用统一 `hurt` phase、统一动作优先级或“施法一律不中断”代替。
+
+`SkillAttack.resolve` 对 `shot.count` 逐行调用 `damageTarget`。因此当前 M8 的三次测试死亡应按被接受的正伤害应用计数；同一多段施放可达到三次。未播放新受击反应仍能接受正伤害。拒绝死亡后的新伤害，也不要求删除同一已生成批次尚未出现的数字。
+
+数字由 `onSkillDamageLine` 排队，到各行激活时才采样目标当时位置／当前帧几何，之后固定世界锚点。业务伤害行、展示排列和视觉回调不共用授权语义。逐行处理本身不证明原版 MISS 的跨行相关性，随机 MISS／1–100 仍是显式测试提供器。
+
+以上源入口、行区间、测试断言与局限见 [P1–P5、M1–M4、S1–S5 证据](./M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
 
 ## 10. OpenMS 状态、技能与数值公式
 
@@ -408,6 +430,8 @@ sealSkill, ambush, demon
 状态槽名称、技能 ID 集合和数值都来自 OpenMS 的 GMS083/Cosmic 内容域，不能成为 CMS079 的 schema 枚举。可借鉴的是“源效果 → 状态 slot → projected stats → expiry/DOT”四段结构，以及状态不得直接污染原始 FSDB 属性。
 
 尤其要排除 OpenMS 的伤害公式：[`combat-formulas.md`](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/docs/combat-formulas.md) 明确说明项目按用户选择采用现代公式，并有意替换恢复出的 v83 伤害方程。现代 percentage DEF、IED、final damage、现代暴击和等级缩放只能说明 OpenMS 产品行为，不能用于 CMS079 对齐。
+
+本轮点名的玩家形态需单独处理：OpenMS `SkillForms` 保留普通装备所有权，使用独立 Morph 身体并将形态描述接入移动系统；v62 的金手指资格实际检查 Morph metadata 和 5121003 技能状态。不能只切 render 图片后推断业务能力，也不能仅凭 `superman` 等名字推断无敌。`SkillForms.cancel` 未直接清除 `SkillAttack.shots`，故形态期限与已接纳攻击的生命周期必须分开，不再采用“形态结束取消所有未提交结果”。目标资源和实际消费者的未闭合项见 [F1–F5 证据](./M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
 
 ## 11. OpenMS 死亡、复活、奖励和掉落
 
@@ -512,10 +536,10 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 | 动作 timing | 帧 delay 是内容事实 | 可寻找状态机 | 固定 tick + action elapsed | 源 timing 与权威动作时间分离；tick／迁移按产品决定，不照搬数值 |
 | 玩家选怪/命中 | 玩家攻击相邻证据，Mob receiver 未闭合 | 可追踪 target receiver | rectangle/ray 分层示例 | 不让 Renderer 授权伤害 |
 | 怪物主动攻击 | WZ attack 资源不是运行时证明 | MobSkill/attack 候选 | type-0 支持链路 | 首切片关闭主动伤害 |
-| 身体接触 | `bodyAttack` 是内容字段 | 待找准入与保护 | swept body 示例 | 39 缺框模板 fail closed |
-| 受击/击退 | `pushed`/hit1 是内容字段 | 待找 CMob receiver | HP/pose/motion 分离示例 | M8 允许显式测试结果和呈现；真实碰撞／击退依能力证据决定 |
-| 状态/MobSkill | 路径和视觉候选，未闭合 runtime | loader 指纹 | slot/expiry/DOT 示例 | 玩家 Morph 按点名产品范围设计；通用 MobSkill/status/DOT 后续独立开放 |
-| 死亡/复活 | die 资源存在，实例协议未闭合 | 待找 pool remove | generation/respawn 示例 | 三次有效命中的测试死亡与呈现／移除分离；自动复活不随之开放 |
+| 身体接触 | `bodyAttack` 是内容字段 | 玩家正负保护已有局部原指令证据 | swept body 与统一受击入口 | 39 缺框模板 fail closed；MISS 保留保护，不以渲染帧重复接纳 |
+| 受击/击退 | `pushed`/hit1 是内容字段 | 玩家条件性冲量已核，CMob receiver 未闭合 | 伤害、反应期限、攻击姿态与运动分离 | 按已核行为采纳；测试数值不删减反应条件，不把期限做成免伤 |
+| 状态/MobSkill | 路径和视觉候选，未闭合 runtime | 金手指 Morph 能力＋5121003 资格已核；通用 loader 仍属指纹 | 形态、effect 与攻击队列分离 | 玩家 Morph 按点名范围设计；到期不统一清 shots，通用 MobSkill/status/DOT 后续独立开放 |
+| 死亡/复活 | die 资源存在，实例协议未闭合 | 待找 pool remove | 逐伤害行、死亡清理、generation/respawn | 三次被接受的正应用触发测试死亡；同批数字独立收尾，自动复活不随之开放 |
 | EXP/任务/掉落 | 内容字段不等于授权 | 客户端不足以证明服务端 | 事务模式示例 | M8.2 第一切片不实现 |
 | 世界排序 | 共用 key space 已证，Mob site 待分类 | 可交叉搜公式 | GMS083 depth 候选 | 普通 Mob 采用可替换产品策略；目标原版 gap 保留 |
 | 协议 opcode/grammar | server 数值有来源；Mob client binding 未闭合 | 可做相邻版本指纹 | 自有协议仅作架构示例 | 禁止照抄 task050/OpenMS wire |
@@ -526,6 +550,7 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 
 - OpenMS 的 60 px/s、2.4s attack cooldown、5s recovery、10s respawn；
 - OpenMS 的仇恨时限、确定性 seed、waypoint lease 和本地 AI；
+- OpenMS 的玩家普通本地受击 90% 反冲概率；
 - OpenMS 的现代伤害、percentage DEF、IED、final damage、暴击和 dodge 规则；
 - OpenMS/Cosmic 的技能 ID 表、状态集合、掉落和任务逻辑；
 - OpenMS 的 GMS083 depth 常数、地址和 controller 数值；
@@ -614,7 +639,9 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - DOM/Canvas/Pixi 不拥有 HP、AI、碰撞、动作迁移或复活；
 - 测试名称和 Evidence 不把产品策略写成 CMS079 parity。
 
-本轮特别要求区分 `castId`、去重后的目标结果、数字行、Hit Clip 和有效命中计数。三次死亡规则是本地测试策略；源码帧数或技能多段数字不自动增加业务次数。研究发现的未消费资源分支应进入定向核对清单，不能由组件根据路径名称猜测其语义。
+本轮特别要求区分 `castId`、`impactId`、目标 generation、真实 `damageLineOrdinal`、反馈计划与 Hit Clip。三次死亡是本地测试致死判据，按目标接受的正伤害应用计数；不能合并为每 cast-target 一次，也不能由展示数字或 Clip 帧数触发计数。反馈可包含同批次致死后仍需出现的已生成数字。研究发现的未消费资源分支进入定向核对清单，组件不能根据路径名称猜测语义。
+
+玩家保护、怪物反应和形态生命周期的状态所有权与具体验收以 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 为准；可复核源条目见 [新增源码证据](./M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。只替代数值和测试致死判据，不用统一简化行为代替缺少的实现。
 
 ## 17. 复核入口
 
@@ -626,6 +653,7 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - [M8.1 导入清单](../../research/result/m8/mob-import-manifest.json)
 - [M8.2 来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)
 - [M8.2 R3 研究记录](../roadmap/M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md)
+- [M8 受击、技能与变身源码证据](./M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)
 - [历史 Mob/Combat 导航](../../research/result/task046-mob-combat.md)
 - [需谨慎使用的历史协议报告](../../research/result/task050-mob-combat.md)
 
@@ -645,4 +673,4 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - [服务器 Field combat 权威](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/server/src/field-combat.js)
 - [怪物渲染器](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/offline-mob-renderer.js)
 
-本文的最终用途是减少误用：OpenMS 回答“一个完整工程可以怎样组织”，v62 回答“相邻原客户端可能从哪里继续找”，CMS079 台账才回答“目标版本已经证明了什么”。
+本文按行为记录 OpenMS 的实际实现、v62 的局部原指令事实及尚待导航的部分；CMS079 台账继续限定目标版本已经证明的范围。跨版本采用可以推进实现，但不能抹去版本差异，也不能把明确的原指令证据降为仅有结构参考。

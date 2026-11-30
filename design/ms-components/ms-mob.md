@@ -11,7 +11,7 @@
 | 所有者 | 持有内容 |
 | --- | --- |
 | Content / Adapter | 模板、放置源事实；解析好的动作目录、帧、origin、资源身份和可用能力 |
-| Mob Runtime | 运行实例、generation、动作及其时间、有效受击次数、死亡与移除 |
+| Mob Runtime | 运行实例、generation、逐行伤害接纳、反应期限、反冲与当前攻击、测试死亡与移除 |
 | Render Projection | 身体播放状态、世界锚点、排序、视觉实例身份 |
 | ms-mob | 当前输入的资源租用、解码、局部像素与非权威取样缓存 |
 
@@ -34,7 +34,7 @@
 
 ## 3. 动作与局部绘制
 
-- 站立、移动、受击和死亡使用同一个本体实例的动作状态。身体状态迁移由 Runtime 决定。
+- 站立、移动、攻击、受击和死亡使用同一个本体实例的已选动作。Runtime 分开维护当前攻击、反应期限和反冲；接纳正伤害不自动切换身体动作。
 - 动作帧按源 origin 对齐到已解析的主体锚点；不能以图片中心代替脚底语义。
 - 完整正 delay 动作按来源采用决策取样；M8.1 的缺 delay 动作保持冻结首帧并诊断，不使用 OpenMS 的默认时间补齐。
 - source-absent 的身体框保留缺失。局部图片边界只能用于视觉布局／裁剪，不能生成碰撞体。
@@ -43,11 +43,32 @@
 
 ## 4. 受击与死亡
 
-本体不接收“随机伤害生成”命令。上游接纳 `HitOutcome` 后，分别更新身体动作并创建数字／效果实例。
+本体不接收“随机伤害生成”命令。Subsystem 依次处理受击准入、实际伤害应用、死亡判定和非致死反应，再投影身体、数字及效果。来源与适用边界见 [受击、技能与变身证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
 
-M8 测试策略为双方 MISS 或 1..100 的整数反馈；怪物每次施放对同一目标 generation 最多计一次有效命中，MISS 不计，第三次进入死亡阶段。数字行数、Clip 帧数与命中特效数量不增加死亡计数。
+### 4.1 伤害接纳与反应分开
 
-`ms-mob` 只显示已投影的死亡动作和相位。进入不可命中状态、死亡开始时间、业务移除由 Runtime 持有；Canvas 播放结束不触发击杀、复活或奖励。
+OpenMS 的 `damageMob → receiveMobReaction → beginMobHit` 为当前采用依据；这些行为没有由本草案宣称为 CMS079 已运行验证。
+
+| 业务条件 | 上游结果 | 本体呈现 |
+| --- | --- | --- |
+| 非活动、已死亡、技能不被接纳或无敌 | 拒绝伤害应用 | 消费当前状态，不自行补反应 |
+| MISS／零伤害通过前置准入 | 名称期限和仇恨路径仍可被处理；不增加正伤害计数 | 不新启动普通 `hit1`／反冲 |
+| 正伤害低于 `pushed` | 接受伤害；未致死则不启动反应 | 保持上游已有动作 |
+| 正伤害在 `hitRemainingMs` 内 | 接受伤害；不重启反应期限 | 保持当前动作和相位，不能把期限当免伤 |
+| 正伤害但缺少 `hit1` | 接受伤害；记录缺反应动作 | 不猜造替代动作 |
+| 满足反应条件，当前未攻击 | 上游可选 `hit1` 并启动符合条件的反冲 | 按新播放身份取样 |
+| 满足反应条件，当前正在攻击 | 保留攻击姿态、进度及 pending attack，同时可启动反冲 | 攻击相位继续，世界位置由物理结果更新 |
+| 达到测试致死条件 | 进入 dying，停止目标接纳及其待触发攻击，清理反冲／反应状态 | 呈现死亡动作；不先强制播完整 `hit1` |
+
+反冲由 Subsystem 内的物理模块推进，普通／强反冲、移动类型、地形约束和动作时间来自已采纳规则；`ms-mob` 不使用局部 CSS 偏移模拟权威位移。测试数值 1..100 可能全部低于某模板的 `pushed`，验收应选择覆盖门槛两侧的明确夹具，不得为显示受击而改成每次命中都播放 `hit1`。
+
+### 4.2 测试死亡与多段技能
+
+M8 只替换数值结果提供器与致死判据：结果为 MISS 或 1..100；每次**被目标接纳的正伤害应用**使测试计数增加一次，第三次进入死亡。OpenMS 多段技能逐 damage line 调用受击入口，因此同一次施放可以完成三次有效受击。低于 `pushed` 或反应期限内未重播 `hit1` 不影响有效伤害计数。
+
+技能的业务去重身份区分 `castId / impactId / targetId / targetGeneration / damageLineOrdinal`；其它交互使用对应 interaction 身份。数字的视觉行号、Clip 帧数、重复投影及命中特效数量都不是业务触发器。MISS 采样相关性属于明确测试配置，不伪称原版逐行独立或整批共享规则。
+
+同一已生成伤害批次的剩余数字与死亡后到来的新伤害分开处理；目标死亡不要求组件清掉已经排定的反馈。`ms-mob` 只显示已投影的死亡动作和相位。进入不可命中状态、死亡开始时间、业务移除由 Runtime 持有；Canvas 播放结束不触发击杀、复活或奖励。
 
 ## 5. 更新与生命周期
 
@@ -73,17 +94,22 @@ ResourceRef 使用 `namespace/key/contentVersion`；遵守 [共享定义](./FIEL
 ## 7. 验收
 
 1. 两只同模板 Mob 共用内容身份，但动作实例、相位、色调和生命周期独立。
-2. 连续同名受击动作按新 actionInstanceId 重启；位置更新不重启动作。
+2. 只有 Runtime 决定启动新的受击动作时才更换 actionInstanceId；反应期限内的后续伤害和位置更新不重启动作。
 3. 离屏释放／恢复及 Renderer 重建后，从当前相位呈现。
-4. MISS 不触发有效命中计数；第三次有效命中只产生一次死亡迁移。
+4. MISS 不增加正伤害计数，但可更新名称／仇恨；逐伤害行累计到第三次只产生一次死亡迁移，同一多段施放可达阈值。
 5. 死亡动作结束不能自行删除业务实例；重复和旧 generation 结果不复活或重杀。
 6. 缺 delay、缺动作、缺图片和源身体框缺失各有可区分的诊断。
-7. Mob 与玩家、Obj、静态批次、效果的遮挡通过真实 WebProjector 验证。
+7. 低于 pushed、反应期限内和缺 hit1 均可继续接受正伤害；正在攻击时可保留动作与 pending attack 并反冲，致死会终止待触发攻击。
+8. Mob 与玩家、Obj、静态批次、效果的遮挡通过真实 WebProjector 验证。
 
 ## 8. 来源
 
 - [M8 来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)
 - [M8.1 内容导入记录](../roadmap/M8.1-MOB-CONTENT-IMPORT-EVIDENCE.md)
+- [受击、技能与变身源码证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)
+- [OpenMS damageMob 与反应](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/offline-mobs.js)
+- [OpenMS 技能逐行结算](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-attack.js)
+- [OpenMS 怪物反应测试](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/test/offline-mobs.test.js)
 - [OpenMS OfflineMobRenderer，固定提交](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/offline-mob-renderer.js)
 
 OpenMS 提供实例、资源与呈现分离的工程参考；具体数值、排序特例和行为不得自动升级为 CMS079 事实。

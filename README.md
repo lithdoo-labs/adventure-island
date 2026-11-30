@@ -9,11 +9,13 @@ Adventure Island 是基于 LoomRealm 的 CMS079 风格客户端项目。当前�
 - 已知边界：Obj `flow=2/3` 的独立视觉模式仍不支持；村庄地图发布门允许带明确诊断发布。原版 CMS079 `+0x98` 方法体、完整像素等价性与组件 ABI 均未获批准或取证。
 - 用户已手动验证当前产品体验。历史 M7.8 测试、预算和 30 分钟 soak 只证明对应日期与范围；最新 HEAD 的自动化发布资格应以该提交的 CI/测试结果为准。
 
-当前状态与证据边界见 [设计入口](./design/README.md) 和 [路线图](./design/roadmap/IMPLEMENTATION-ROADMAP.md)。LoomRealm 的版本以当前 `HEAD:loom-realm` gitlink 为准；本次文档更新时为 `a772970705edaf428a11d45f1c294bc57fab2bc6`。
+当前状态与证据边界见 [设计入口](./design/README.md) 和 [路线图](./design/roadmap/IMPLEMENTATION-ROADMAP.md)。LoomRealm 的版本以当前 `HEAD:loom-realm` gitlink 为准；本次文档更新时为 `ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e`。
 
 ## M8 设计范围（2026-11-30）
 
 M8 已确定纳入怪物呈现、超级变身、金手指、潜龙出渊，以及双方 MISS／随机 1–100 的测试受击反馈和怪物三次有效命中死亡。总体状态、组件关系、技能呈现、测试策略与恢复边界见 [M8 呈现运行时总体设计](./design/architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。
+
+本轮依据固定 OpenMS 实现及 GMS062 原指令补齐受击、逐行攻击和形态生命周期；只有数值提供器与三次致死判据采用测试替代。三次按被接纳的正伤害应用计数，同一多段施放可以达到三次；玩家 MISS 保护、怪物反应条件和排队攻击不由简化规则替代。来源、版本差异与待闭合项见[受击、技能与形态来源证据](./design/references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
 
 M8.1 已完成怪物源内容四表导入；上述运行时和新增 Skill/Morph/字形资源仍按路线图实施。该设计更新不代表新能力已经实现、通过测试或完成原版等价恢复。
 

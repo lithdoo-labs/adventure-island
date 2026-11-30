@@ -24,7 +24,7 @@ ms-action 是 ms-avatar 的**数据型直接子组件**。一个实例表示一�
 - 向 Subsystem 发业务完成/技能事件；
 - 解析 WZ、UOL、alias 或 CMS079 装备规则。
 
-**身体动作的选择、播放实例与权威时间归 Subsystem；父 ms-avatar 负责按投影时间取样、管理图片资源和最终绘制。** `ms-action` 只提供绘制定义，不因 Clip 末帧触发技能命中、变身到期或死亡。
+**身体动作的选择、播放实例与权威时间归 Subsystem；父 ms-avatar 负责按投影时间取样、管理图片资源和最终绘制。** `ms-action` 只提供绘制定义，不因 Clip 末帧触发技能命中、变身到期或死亡。普通受击没有必需的通用身体 `hit` Clip：受击保护、表情、alert、颜色和物理冲量分别由上游推进，只有来源要求改变身体动作时才选择相应定义，见 [受击与变身证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
 
 ## 2. RenderNode transport shape
 
@@ -135,7 +135,7 @@ interface Layer {
 
 - repeatFrom 是从 0 开始的帧索引，只能用于 suffix-loop；必须满足 1 <= repeatFrom < frames.length。当前 Clip 不用 repeatFrom=0 表示普通 loop。
 - loop 和 hold 不允许出现 repeatFrom。
-- Clip 的 playback 描述该定义的默认取样方式。M8 一次性技能/受击阶段由父 Avatar 接收 retained 播放实例及明确播放方式；它可以对同一个 Clip 执行一次完整数组取样，不能依赖 transient Event 建立必需的技能阶段。
+- Clip 的 playback 描述该定义的默认取样方式。M8 一次性技能或经来源确认的身体反应由父 Avatar 接收 retained 播放实例及明确播放方式；它可以对同一个 Clip 执行一次完整数组取样，不能依赖 transient Event 建立必需的技能阶段。
 - 一次取样使用完整帧数组，不进入 suffix-loop 的循环后缀。视觉取样到达终点不自动选择下一业务 Action。
 
 ### 3.2 Frame 语义
@@ -296,6 +296,8 @@ Clip 只验证 sprite ID 和 z 名称的语法；sprite 是否存在、z 是否�
 | 换装父子同次提交 | 真实投影回调与组合身份校验保证不提交混合帧；不假定已有 ProjectionBatch |
 | 资源慢解码 | 子组件不参与资源生命周期；权威时间不暂停，父组件取样当前阶段 |
 | 同名技能再次释放 | 新 actionInstanceId 重新取样，同一实例重复更新不重播 |
+| 攻击期间受击 | 只按上游实际身体动作更新；保护、表情和冲量不让 Clip 自行重启或覆盖攻击 |
+| MISS 后保护 | Clip 不需要新增 hurt 阶段，不因 MISS 反馈创建身体动作实例 |
 | 普通身体换成 Morph 再恢复 | 普通外观/动作定义可重新生成；新身体与动作子节点使用 fresh key |
 
 ## 10. 最终边界
@@ -312,6 +314,6 @@ Clip 只验证 sprite ID 和 z 名称的语法；sprite 是否存在、z 是否�
 - [ms-avatar](./ms-avatar.md)
 - [旧 cms-actor Avatar Model](../../components/cms-actor/src/avatar-model.mjs)
 - [旧 cms-actor 实施说明](../../components/cms-actor/IMPLEMENTATION.md)
-- [LoomRealm Web Presentation API v1](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/doc/15-contracts/web-presentation-api-v1.md)
-- [LoomRealm WebProjector](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/packages/renderer/src/internal/web-projector.ts)
+- [LoomRealm Web Presentation API v3](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/doc/15-contracts/web-presentation-api-v3.md)
+- [LoomRealm WebProjector](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/packages/renderer/src/internal/web-projector.ts)
 - [OpenMS Animation Timing](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/rendering/animation-timing.js)

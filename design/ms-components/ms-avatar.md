@@ -10,7 +10,7 @@
 
 | 所属层 | 职责 |
 | --- | --- |
-| Subsystem / Field Runtime | 拥有人物、装备、FormState、SkillCastState、动作与表情实例、Simulation Clock；选择最终姿态及转换时机 |
+| Subsystem / Field Runtime | 拥有人物、装备、FormState、SkillCastState、受击保护、alert、动作与表情实例及物理冲量；按来源条件选择姿态和转换时机 |
 | Adapter / Render Projection | 解析源内容与动作映射；生成外观、Clip、实例时间和身体修饰；选择当前身体子类型 |
 | ms-avatar | 验证组合，按投影时间求帧，读取与解码资源，执行局部布局、遮挡、颜色调制和完整帧绘制 |
 | ms-action | 保存并验证一个纸娃娃动作 Clip，向父组件提供只读定义；不播放、不下载、不绘制 |
@@ -48,11 +48,11 @@
 | 身体修饰 | `opacity`（0–255）、明确 RGB `tint`、有限的闪烁/颜色修饰及其实例时间 | 只作用纸娃娃合成，不影响独立名称、数字或效果 |
 | 组合关联 | 普通外观引用及父目录/动作定义的组合身份 | 使旧资源和不兼容的父子组合失效；不是 Schema 版本 |
 
-高频位置仍不进入 Avatar。身体和表情的播放身份也不等于 RenderNode key、Content 版本或技能伤害结果 ID。连续两次受击可以保持同一 `ms-avatar` 元素，同时投影新的表情实例身份。
+高频位置仍不进入 Avatar。身体和表情的播放身份也不等于 RenderNode key、Content 版本或技能伤害结果 ID。两次分别通过受击准入的正伤害可以保持同一 `ms-avatar` 元素，同时投影新的表情实例身份；MISS 不因此创建新的受击表情实例。
 
 ### 2.3 retained 状态与瞬时事件
 
-M8 的攻击、技能、受击与死亡阶段使用可恢复的 retained 呈现状态。旧的“技能只由 transient action Event 触发”和“不增加播放身份或 retained 技能状态”限制不再用于 M8。
+M8 的攻击、技能、受击表情／身体修饰与已定义的生命阶段使用可恢复的 retained 呈现状态；普通受击不被统一编码成身体 `hurt` 阶段。旧的“技能只由 transient action Event 触发”和“不增加播放身份或 retained 技能状态”限制不再用于 M8。
 
 若保留纯视觉瞬时事件入口，它只承载允许丢失、无需恢复的局部冲量：
 
@@ -103,7 +103,7 @@ M8 的呈现状态和组合关联按 §2.2 扩展；不能把新字段写进文�
 
 ## 4. Action 子节点与发布规则
 
-`ms-action` 定义当前普通外观可触发的有限动作集合，包括待机、移动以及本轮需要的技能/受击/死亡动作。实际源动作与“动作意图”由 Adapter 做明确映射，不假设存在名为 `hit` 的人物身体动作。
+`ms-action` 定义当前普通外观可触发的有限身体动作集合，包括待机、移动和本轮技能所需动作。受击首先独立处理保护、表情、修饰、物理和技能专属反应；只有来源确实要求身体动作切换时才纳入对应 Clip。实际源动作与“动作意图”由 Adapter 做明确映射，不假设存在名为 `hit` 的人物身体动作。
 
 - 技能准入前应准备其可达动作、表情和资源闭包；当前 Adapter 默认发布有限集合，不能把源文件有某动作当成已经发布。
 - 同一 Avatar 下动作名唯一。重名不能按 DOM 顺序任选。
@@ -118,7 +118,7 @@ M8 的呈现状态和组合关联按 §2.2 扩展；不能把新字段写进文�
 
 ### 5.1 身体实例
 
-Subsystem 先选择最终动作与播放实例，再投影给 Avatar。移动、攻击、受击或死亡的抢占关系属于人物呈现选择器；组件不根据一组业务布尔值自行裁决。
+Subsystem 先按角色状态和技能专属规则选择身体动作与播放实例，再投影给 Avatar。普通受击不自动抢占当前攻击；是否取消技能需要有对应入口证据，不能建立统一 `hurt > cast > walk` 优先级，也不能声明施法一律不受打断。组件不根据一组业务布尔值自行裁决。
 
 | 输入变化 | M8 目标行为 |
 | --- | --- |
@@ -133,7 +133,18 @@ Subsystem 先选择最终动作与播放实例，再投影给 Avatar。移动、
 
 表情具有独立实例和时间，不被身体动作重启。身体 opacity（0–255）与 RGB tint 是不同视觉量；闪烁策略必须有有限、可校验的时间参数，不能以透明度替代颜色语义。
 
-无敌判定不由闪烁结果决定。修饰只作用身体 Canvas；名称、血条、数字与特效是否采用同样修饰，由各自投影明确给出。
+受击准入和保护不由闪烁结果决定。修饰只作用身体 Canvas；名称、血条、数字与特效是否采用同样修饰，由各自投影明确给出。
+
+OpenMS 的 `applyHitPresentation` 与 062 受击／更新原指令支持以下独立状态，证据范围见 [源码核对](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)：
+
+| 已通过本地普通受击准入的结果 | 上游保护状态 | 传给身体的表现 |
+| --- | --- | --- |
+| 正伤害 | OpenMS 为 +1500 ms；非零期间阻止下一次普通本地受击 | 按独立条件请求受击表情、alert 与正计时闪灰；是否施加物理冲量由物理／抗性路径决定 |
+| MISS／非正伤害 | OpenMS 为 −1500 ms；同样提供接纳保护 | 不启动新的正伤害闪灰／表情；不清掉已有 alert／表情，也不凭 MISS 结果强制替换身体动作 |
+
+有符号计时可以用保持等价语义的应用状态表示，不要求向 Renderer 暴露原生对象偏移。闪灰计数与表情时间分别取样；062 已核对写入 ±1500 和每次向零推进 30 的原指令，原始外层调度链尚未完整追完，毫秒和固定步进映射引用 OpenMS 实现。其普通闪灰为 RGB 颜色调制，不能直接替换成透明度闪烁。
+
+OpenMS 的正伤害明确调用 `interruptChakra`，未设置统一 `hit` 身体阶段；062 也以特定技能分支进入取消处理。M8 三技能的其它打断路径须按来源补齐，不能从该入口未取消就推定所有路径均不可打断。物理冲量写入 Simulation 后投影最终世界位置，不在 Avatar 局部偏移中替代。062 的“本地非正伤害不生成普通冲量”只适用于来源非空的本地生成分支，不覆盖已经携带外部冲量的另一入口。
 
 ### 5.3 帧定位
 
@@ -145,7 +156,7 @@ Subsystem 先选择最终动作与播放实例，再投影给 Avatar。移动、
 
 身体动作、表情实例、FormState、技能阶段的权威时间属于 Subsystem。当前实现按投影 frame/elapsed 绘制；M8 继续保持这条权威边界。
 
-Renderer 可以为明确的纯视觉修饰做局部取样。局部时钟不能推进技能、命中、死亡或变身期限；不同来源时钟的绝对时间不能直接相减。若增加插值或本地采样，需定义权威取样基准、暂停和校正，并验证它不会重启 retained 实例。
+Renderer 可以为明确的纯视觉修饰做局部取样。局部时钟不能推进技能、命中、死亡或变身期限；不同来源时钟的绝对时间不能直接相减。OpenMS 的保护／闪灰固定步进、动作累计时长及形态到期是不同时间合同，不能因现有移动 tick 为 20 ms 就全部改写成同一种计时。若增加插值或本地采样，需定义权威取样基准、暂停和校正，并验证它不会重启 retained 实例。
 
 `RenderClockProvider` 仍是未落地的历史候选能力，本文不以祖先 Provider 或隐含全局 Clock 为 M8 已有基础。
 
@@ -212,7 +223,7 @@ Layer 的字段定义见 [ms-action.md](./ms-action.md)。本节固定 Painter �
 - 普通外观引用保留在人物状态，Avatar DOM 的销毁不能使装备选择丢失。
 - 同一玩家宿主只承载一个活动身体。`ms-avatar → ms-morph → ms-avatar` 每次结构重建均使用合法的新子 key；被删除的动作子 key 也不能复活。
 - 转换的身体和独立转换特效分别有自己的生命周期。特效结束不解除形态。
-- 解除时根据当前外观和当前人物姿态生成普通身体，不恢复过期的移动前姿态或旧技能覆盖。
+- 解除时根据当前普通外观和仍有效的角色／技能状态生成普通身体。形态结束与已接纳攻击生命周期分离，不能通过替换身体自动清空 queued shot；动作兼容或取消条件须在技能规则中明确，不能恢复过期的移动前姿态或猜造一次通用动作取消。
 - 新身体内容已准备不等于 Canvas 已同帧就绪；局部就绪与交接画面须在浏览器验收中单独验证。
 
 ### 8.3 首次挂载与失效
@@ -223,7 +234,7 @@ Layer 的字段定义见 [ms-action.md](./ms-action.md)。本节固定 Painter �
 
 ### 9.1 资源读取和验证
 
-ms-avatar 负责其当前纸娃娃呈现的身体 Action、表情和装备图片租约；人物装备选择与普通外观引用仍由 Subsystem 保留。它通过 LoomRealm Presentation Resource Client 按 namespace / key / contentVersion 读取完整图集页。
+ms-avatar 负责其当前纸娃娃呈现的身体 Action、表情和装备图片租约；人物装备选择与普通外观引用仍由 Subsystem 保留。它通过 LoomRealm Presentation Resource Client，在应用明确绑定的 databasePath 下按 namespace / key / contentVersion 读取完整图集页；调用签名与绑定责任见 [共享定义](./FIELD-PAINT-UNIT-ABI-DRAFT.md)。
 
 - 返回的 contentVersion 必须与请求完全一致。
 - MIME essence 必须属于 image/*。
@@ -312,10 +323,12 @@ JSON 字节测量使用有界计数器，超过预算即停止，不先构造无
 | --- | --- |
 | 当前实现对齐 | 六属性、父数据/Clip 和 Subsystem 时间链与文档一致；旧本地 one-shot 不与新 retained 路径争夺动作 |
 | 重复技能/受击 | 同名新动作或表情实例可重启；同一实例重复投影不重播 |
-| 身体/表情独立 | 移动、跳跃或施法与受击表情协作；showFace 仅影响显示 |
+| 身体/表情独立 | 移动、跳跃或施法与受击表情协作；showFace 仅影响显示；无统一 hurt 动作覆盖 |
+| MISS 与正伤害 | 两类结果都建立接纳保护；仅正伤害按条件启动闪灰／表情，MISS 不清掉已有独立状态 |
+| 技能与物理反应 | 按技能专属打断规则执行；攻击姿态不自动提供保护，外力经 Simulation 改变世界位置 |
 | 身体修饰 | opacity、tint、闪烁符合输入；名称和数字不随身体错误翻转/闪烁 |
 | 内容与组合 | 正/零/负/缺失 timing、UOL、遮挡、父子代际和缺动作均有确定结果 |
-| 换装/换形 | 同次提交、fresh key、普通外观恢复、失败保持旧业务状态、慢解码与过期结果隔离 |
+| 换装/换形 | 同次提交、fresh key、当前普通外观恢复、失败保持旧业务状态、慢解码与过期结果隔离；不得顺带取消仍有效 queued shot |
 | Snapshot/载体恢复 | 当前技能与表情阶段恢复，旧瞬时事件不补播，业务时间不随 DOM 暂停 |
 | 像素与预算 | 锚点、zOrder、slot、rotate/flip、DPR、请求/解码/缓存/Canvas 有界，局部更新不重建全场景 |
 
@@ -333,13 +346,17 @@ JSON 字节测量使用有界计数器，超过预算即停止，不先构造无
 
 - [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)
 - [Field 投影管线](../architecture/FIELD-PROJECTION-PIPELINE.md)
+- [受击、技能与变身源码证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)
+- [OpenMS 玩家受击](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/offline-field.js)
+- [062 受击原指令](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain/chunk_001eb.c#L1342-L2558)
+- [062 保护与闪灰更新](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain/chunk_001e3.c#L4962-L5029)
 - [当前 ms-avatar 实现](../../components/ms-avatar/src/ms-avatar.mjs)
 - [当前呈现属性](../../components/ms-avatar/src/presentation-attrs.mjs)
 - [当前 Avatar Plan 投影](../../components/ms-avatar/src/plan-projection.mjs)
 - [当前 Avatar Adapter](../../components/cms-actor/src/adventure-adapter.mjs)
 - [旧 cms-actor Avatar Model](../../components/cms-actor/src/avatar-model.mjs)
-- [LoomRealm Render Update](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/doc/15-contracts/render-update-v1.md)
-- [LoomRealm WebProjector](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/packages/renderer/src/internal/web-projector.ts)
+- [LoomRealm Render Update](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/doc/15-contracts/render-update-v1.md)
+- [LoomRealm WebProjector](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/packages/renderer/src/internal/web-projector.ts)
 - [OpenMS Avatar Composition](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/character/avatar-composition.js)
 - [OpenMS EntityAnimation](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/rendering/animation.js)
 - [OpenMS SkillForms](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-forms.js)

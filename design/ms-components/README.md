@@ -14,7 +14,7 @@
 6. [FSDB 内容模型](../content/FSDB-CONTENT-MODEL.md)
 7. [怪物运行时三源分析](../references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)
 
-组件消费 render-ready presentation state。FSDB/WZ 解析、业务实例、移动、形态、技能准入、测试随机、命中、死亡、Camera、世界排序和 Paint Unit 规划由上游拥有。
+组件消费 render-ready presentation state。FSDB/WZ 解析、业务实例、移动、形态、技能准入、测试随机、逐行伤害接纳、保护/反应/物理、死亡、Camera、世界排序和 Paint Unit 规划由上游拥有。行为来源与版本边界集中见[受击、技能与形态来源证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。
 
 ## 2. 阅读顺序与文档地位
 
@@ -60,9 +60,11 @@ Morph 与 Mob 可共享单 Sprite Clip 工具，Avatar 保留纸娃娃合成。�
 - `visualInstanceId`、业务 ownerRef、RenderNode key、ResourceRef、动作／施放／结果身份各有用途，不能互相替代。
 - `sceneEpoch` 是应用运行时隔离身份，可通过 key、ownerRef 或 data 关联；它不是组件 schemaVersion，也不是新增 LoomRealm 顶层字段。
 - 身体动作、形态期限与生命状态由上游时间推进。效果／数字可以做纯视觉局部取样，快照恢复以当前相位为准。
-- M8 的测试结果为 MISS 或命中；命中展示值为 1..100 整数，随机由 Subsystem 产生并可重放。
-- 同一 interactionId、目标及 generation 的结果只接纳一次；技能还关联 castId。每次技能对同一目标最多增加一次有效命中，MISS 不计，第三次进入死亡。
-- 数字行数、效果帧数和 Hit Clip 实例数不增加死亡计数。超级变身自身不产生攻击结果。
+- M8 只替换数值提供器与怪物致死判据：结果为 MISS 或 hit(1–100)，由 Subsystem 记录 seed/采样策略或脚本序列，不能冒充原版 MISS 相关性。
+- 技能按 cast/impact/目标 generation/`damageLineOrdinal` 接纳并去重；第三次被接纳的正伤害使怪物死亡，同一多段施放可以达到三次。MISS、重复应用和视觉重绘不计。
+- 玩家 MISS 有保护，怪物反应期限不免伤；身体动作、表情、保护、反冲与当前攻击独立，组件不执行这些业务判定。
+- 真实伤害行与数字显示行有明确关联，数字、效果和 Clip 的创建/重绘/完成不再次触发伤害。反馈在各行激活时采样原代际锚点，激活后独立收尾；死亡后同批剩余反馈不等于新攻击。
+- 超级变身不产生攻击结果；形态结束、新施放资格、已排队 shot 和场景退役分别处理，旧身体资源失效不自动使仍有效攻击失效。
 
 ## 6. 画面与 Canvas 原则
 

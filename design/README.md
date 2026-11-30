@@ -1,6 +1,6 @@
 # Adventure Island 设计文档
 
-> **当前状态（2026-11-29）：M7.8 历史切片后已发布 122 图村庄行走、Back type 0–7、全屏 PWA 与 Android TWA 配置；用户已手动验证产品体验。设计契约仍非规范、未批准、未冻结。**
+> **当前状态（2026-11-30）：M7.8 历史切片后已发布 122 图村庄行走、Back type 0–7、全屏 PWA 与 Android TWA 配置；M8.2 已完成来源采用决策并获准进入无战斗静态怪物呈现。设计契约仍非规范、未批准、未冻结。**
 > 本目录是 Adventure Island 产品、架构与验收状态的统一入口。实现存在和里程碑完成不等于 ABI 批准；除非单独批准记录明确标记，否则这里的标签、字段、阶段范围和算法形状仍是候选设计。
 
 ## 1. 设计目标
@@ -26,6 +26,7 @@
 
 - [LoomRealm 运行时与渲染架构](./architecture/LOOMREALM-RUNTIME-AND-RENDERING.md)：Subsystem 权威、Renderer 副本、进程/Worker 组合和通信协议。
 - [Field 内容到画面的投影管线](./architecture/FIELD-PROJECTION-PIPELINE.md)：FSDB 如何经过 Adapter 与 Subsystem 变成 RenderNode、DOM 和局部 Canvas。
+- [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：批准以 OpenMS 工程边界、GMS062 结构核对、显式产品决策和能力门开始实现；保留 CMS079 parity 缺口，但不再让其整体阻塞 M8.2a。
 
 ### 2.3 再理解输入资料
 
@@ -34,6 +35,7 @@
 - [怪物运行时三源对齐分析](./references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)：逐链路分析 CMS079、GMS v62 与 OpenMS 的怪物装载、实例、移动、战斗、状态、死亡、协议和渲染逻辑，并列出 M8.2 研究门与禁用项。
 - [M8.2 怪物运行时研究 R1 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R1-EVIDENCE.md)：登记 G42–G49、复核 EV-85 排序证据边界，并记录 fail-closed 校验与当前原始二进制阻塞。
 - [M8.2 怪物运行时研究 R2 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R2-EVIDENCE.md)：恢复目标 DLL、建立 `0x693713` 的 GMS062/OpenMS 跨版本结构指纹，并撤销旧 Mob 高位派发材料中的逐包伪 schema。
+- [M8.2 怪物运行时研究 R3 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md)：复核 OpenMS/GMS062 可回答范围、统计 22 个缺 delay 帧，并把 G42–G49 从统一研究阻塞改为产品决策、分能力门或禁用。
 - [OpenMS 开发参考](./references/OPENMS-DEVELOPMENT-REFERENCE.md)：固定提交中的场景、动画、Avatar、Camera、Movement、Portal 资料，以及可借鉴与不可提升为 CMS079 事实的边界。
 
 ### 2.4 最后阅读组件候选
@@ -58,7 +60,8 @@ design/
 │  └─ PRODUCT-GOALS.md
 ├─ architecture/
 │  ├─ LOOMREALM-RUNTIME-AND-RENDERING.md
-│  └─ FIELD-PROJECTION-PIPELINE.md
+│  ├─ FIELD-PROJECTION-PIPELINE.md
+│  └─ M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md
 ├─ content/
 │  └─ FSDB-CONTENT-MODEL.md
 ├─ references/

@@ -105,14 +105,14 @@ CLOSED-STATIC | CLOSED-RUNTIME | PARTIAL-STATIC | OPEN-STATIC | OPEN-RUNTIME | B
 
 | ID | 模块 | 问题 | 状态 | 已验证边界 / 最小验证 |
 |---|---|---|---|---|
-| G42 | Mob/Sort | Mob 插入键公式与 render holder 所属对象 | PARTIAL-STATIC | R2 以 GMS062 `FUN_005c6499` 和 OpenMS/GMS083 `0x00664e35` 收窄 CMS079 `0x693713` 为首选候选；跨版本材料仅作导航，仍须在 CMS079 内绑定构造器/vtable、pool owner、holder 与 controller/state 分支 |
-| G43 | Mob/Pool | 模板装载、实例 add/remove 与身份 | OPEN-STATIC | M8.1 只闭合内容；须恢复 CMob/MobPool 构造、object id、generation 和场景清理 |
-| G44 | Mob/Protocol | spawn/kill/control/move/damage/status 客户端 handler 与 grammar | OPEN-STATIC | `0xEE`–`0x103`/`0x2A6AB0` 只构成候选 band；task050 把同一 `0x2A6B0F` 合并读取复制给不同消息，逐包 schema 无效；须恢复真实 case→callee 后再推 grammar |
-| G45 | Mob/Movement | controller 枚举与 ground/fly/swim 状态机 | OPEN-STATIC | 通用 Physics 词汇不证明 Mob 消费；须从 Mob handler/controller 反向闭合各分支 |
-| G46 | Mob/Action | 动作选择、帧时序、攻击调度与中断 | OPEN-STATIC | WZ 动作和 delay 只属内容事实；须区分 presentation timing 与 authoritative impact |
-| G47 | Mob/Combat | 选怪、HP、受击、接触、pushed 与击退 | OPEN-STATIC | C-035/C-039 只覆盖玩家攻击相邻机制；须恢复 CMob receiver；39 帧缺框继续 fail closed |
-| G48 | Mob/Status | MobSkill 装载、状态 apply/cancel、DOT 与视觉 | OPEN-STATIC | CMS079/v62 路径形状仅作导航；须逐字段和 packet consumer 独立取证 |
-| G49 | Mob/Lifecycle | hit/death/remove/respawn、名称/血条与奖励边界 | OPEN-STATIC | die/regen/HP/EXP 字段不证明运行时；须分离死亡呈现、pool 生命周期和服务器授权 |
+| G42 | Mob/Sort | Mob 插入键公式与 render holder 所属对象 | PARTIAL-STATIC | 原版归属仍开放；R3 允许普通 grounded Mob 把 `29991` 相对公式作为可替换 `PRODUCT-DECISION`，controller3/boss/无 foothold 不随之获批 |
+| G43 | Mob/Pool | 模板装载、实例 add/remove 与身份 | OPEN-STATIC | 原版 CMob/MobPool 仍开放；M8.2a 采用模板/放置/实例/generation 分离与地图 owner 清理，不把内部形状标为 ABI |
+| G44 | Mob/Protocol | spawn/kill/control/move/damage/status 客户端 handler 与 grammar | OPEN-STATIC | task050 逐包 schema 无效；M8.2 本地权威模式保持协议禁用，只有要求 CMS079 联机兼容时才恢复真实 case→callee |
+| G45 | Mob/Movement | controller 枚举与 ground/fly/swim 状态机 | OPEN-STATIC | R3 仅采用能力家族分离；M8.2a 静止，ground/fly/jump/pursuit/swim 分别取证或产品决策，禁止搬用 OpenMS 数值 |
+| G46 | Mob/Action | 动作选择、帧时序、攻击调度与中断 | OPEN-STATIC | 1,866 帧正 delay、22 帧缺 delay；M8.2a 完整 timing 动作按源值循环，缺 timing 冻结首帧，不合成攻击或原版状态迁移 |
+| G47 | Mob/Combat | 选怪、HP、受击、接触、pushed 与击退 | OPEN-STATIC | M8.2a 全部禁用；以后逐能力批准且身体相关功能只允许 `source-complete`，39 帧缺框继续 fail closed |
+| G48 | Mob/Status | MobSkill 装载、状态 apply/cancel、DOT 与视觉 | OPEN-STATIC | M8.2a 禁用；以后可采用独立 status controller 边界，但 skill id/mask/duration/effect 仍须逐项决定 |
+| G49 | Mob/Lifecycle | hit/death/remove/respawn、名称/血条与奖励边界 | OPEN-STATIC | M8.2a 只有地图实例创建/销毁；die presentation、remove、respawn/new generation 与 reward 必须分别开放，奖励默认禁用 |
 
 ---
 

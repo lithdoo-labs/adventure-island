@@ -571,17 +571,21 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - 历史 `task049` 只把 `0xEE`–`0x103` 指向共同 band dispatcher `0x2A6AB0`；`task050` 把同一个 `0x2A6B0F` 合并读取序列复制给不同消息。该结果不能作为逐 opcode handler/grammar，相关 spawn/kill/move/status 伪代码禁止进入实现。G44 的下一步必须从 `0x2A6AB0` 恢复真实 case→callee。
 - 目标 `Shape2D.dll` 与 `Gr2D_DX8.dll` 已从原始归档按固定 SHA-256 恢复，研究测试中的 DLL 项重新通过；canonical unpacked EXE 仍缺失，不能用 packed `MapleStory.exe` 代替。
 
-### 15.4 R2 后续：跨版本指纹，而非结论搬运
+### 15.4 R3 阶段结果：实施采用决策与研究停止条件
 
-- 从 v62 `Map/Physics.img` loader、MobSkill 字符串簇向外追调用图；
-- 恢复候选 vtable、构造函数、pool 和 packet reader；
-- 在 CMS079 中用字符串、常数、COM 调用形状和 xref 独立重定位；
-- 对差异做地址无关 fingerprint，不假设同 RVA/同 offset；
-- 只有目标版本指令或运行时证据才能升级结论。
+[M8.2 R3](../roadmap/M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md) 复核了 OpenMS 实例/动作/资源/生命周期代码、GMS062 固定函数状态以及 M8.1 全部动作 timing。结论已固化为 [M8.2 来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：
 
-### 15.5 R3：运行时捕获
+- `G42`–`G49` 继续描述 CMS079 parity，不因跨版本一致而关闭；
+- M8.2a 不再等待这些缺口全部静态闭合，可用显式 `PRODUCT-DECISION` 开始无战斗静态呈现；
+- 协议、AI、combat、status、奖励和 39 帧源缺失身体框相关能力保持禁用；
+- 1,888 个动作帧中 1,866 帧有正 delay、22 帧缺 delay。完整动作按源 delay 循环，缺 timing 的动作冻结首帧并诊断，不补默认值；
+- 只有要求 CMS079 联机兼容/parity、实现与目标证据冲突、取得能直接关闭缺口的新材料或无法安全实现时，才重新开启目标静态恢复。
 
-若授权运行原客户端与兼容服务端，应采集：
+这一区分同时避免两种错误：既不把产品实现冒充 CMS079 事实，也不让原版等价研究无限期阻塞独立产品开发。
+
+### 15.5 按需取证：跨版本指纹与运行时捕获
+
+若未来明确要求 CMS079 parity 或兼容服务端，再从 v62 `Map/Physics.img` loader、MobSkill 字符串簇、候选 vtable/pool 和 packet reader 恢复调用图，并在 CMS079 中独立重定位。若授权运行原客户端与兼容服务端，应采集：
 
 - spawn/despawn/object id/controller handover；
 - 静止、巡逻、追逐、边缘、斜坡、飞行；
@@ -590,11 +594,11 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - status apply/cancel、death、remove、respawn；
 - name/HP gauge/depth 和离屏再进入。
 
-捕获必须记录客户端哈希、服务端版本、地图、怪物 ID、时间基准和原始 packet；不能用视频观感代替协议/状态证据。
+捕获必须记录客户端哈希、服务端版本、地图、怪物 ID、时间基准和原始 packet；不能用视频观感代替协议/状态证据。该捕获不再是 M8.2a 的前置条件。
 
 ## 16. 研究完成后的安全实现顺序
 
-只有上述研究形成足够闭合或明确产品决定后，才按以下顺序落地：
+R3 已形成明确产品决定，后续按以下顺序落地：
 
 1. **M8.2a 静态呈现**：读取放置/模板/动作，创建无战斗 Mob projection；动作 timing 只消费源中完整数据，缺失能力显式诊断。
 2. **M8.2b 权威实例**：Subsystem 持有实例 identity、generation、phase 和时钟；Renderer 只消费副本。
@@ -620,6 +624,8 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - [M8.0 内容审计](../roadmap/M8.0-MOB-CONTENT-AUDIT-EVIDENCE.md)
 - [M8.1 内容导入](../roadmap/M8.1-MOB-CONTENT-IMPORT-EVIDENCE.md)
 - [M8.1 导入清单](../../research/result/m8/mob-import-manifest.json)
+- [M8.2 来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)
+- [M8.2 R3 研究记录](../roadmap/M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md)
 - [历史 Mob/Combat 导航](../../research/result/task046-mob-combat.md)
 - [需谨慎使用的历史协议报告](../../research/result/task050-mob-combat.md)
 

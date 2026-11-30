@@ -1,6 +1,6 @@
 # Adventure Island 实施路线图
 
-> **状态：历史实施顺序 + 当前实现状态；2026-11-29 更新。路线图不批准 ABI。**
+> **状态：历史实施顺序 + 当前实现状态；2026-11-30 更新。路线图不批准 ABI。**
 > 本文把现有产品目标、LoomRealm 运行时边界、FSDB 内容事实和 `ms-*` 组件候选组织为可验收的落地顺序。它记录实验结果与里程碑门，不因代码存在、测试通过或里程碑完成而自动批准组件 ABI、FieldPlan ABI、业务算法或阶段范围。
 > M0–M7.7 的历史本机记录见本目录对应 Evidence 文档；当前实现已合入 `main`。除非有单独的批准记录并同步修改对应组件规范，所有新 `ms-*` 与 Field/Movement/Portal 数据形状仍按候选处理。
 
@@ -82,7 +82,7 @@ M8.0 是全量内容与证据审计，不是单图原型：当前 122 张发布�
 
 M8.1 怪物源内容切片已完成导入、验证和独立归档提交（`ce7699a1`）：122 图放置、68 种模板、动作帧和 PNG 的来源与内容闭包见 [M8.1 证据](./M8.1-MOB-CONTENT-IMPORT-EVIDENCE.md)。原始 39 帧身体框缺失保持显式；这一切片尚未接入怪物运行时或 PWA 发布白名单。
 
-M8.2 及后续怪物运行时以 CMS079 台账为目标版本权威，并可使用固定提交的 GMS v62 重编译工程定位候选原客户端调用链、使用 OpenMS 比较工程结构。两项跨版本资料都不能回填 CMS079 缺失身体框、直接决定 AI/碰撞/伤害/技能数值，或把未闭合行为标为原版事实；逐功能记录格式和升级门见[实现对齐参考](../references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)，完整链路、函数入口、禁用项和前置研究顺序见[怪物运行时三源对齐分析](../references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)。R1 已把排序、MobPool、协议、移动、动作、战斗、状态与生命周期登记为 `G42`–`G49`，范围、验证和当前二进制阻塞见 [M8.2 R1 证据](./M8.2-MOB-RUNTIME-RESEARCH-R1-EVIDENCE.md)；R2 恢复了目标 DLL、把 GMS062 `FUN_005c6499`/OpenMS GMS083 `0x00664e35` 登记为 CMS079 `0x693713` 的跨版本 Mob 排序指纹，并明确撤销 task049/050 对高位 Mob band 的逐包伪 schema，见 [M8.2 R2 证据](./M8.2-MOB-RUNTIME-RESEARCH-R2-EVIDENCE.md)。M8.2 在业务代码前继续完成 R0–R3 研究门；若目标版本证据仍不足，必须保持 capability 关闭或形成显式 `PRODUCT-DECISION`，不得把跨版本实现默认为原版行为。
+M8.2 及后续怪物运行时以 CMS079 台账为目标版本权威，并可使用固定提交的 GMS v62 重编译工程定位候选原客户端调用链、使用 OpenMS 比较工程结构。两项跨版本资料都不能回填 CMS079 缺失身体框、直接决定 AI/碰撞/伤害/技能数值，或把未闭合行为标为原版事实；逐功能记录格式和升级门见[实现对齐参考](../references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)，完整链路和来源边界见[怪物运行时三源对齐分析](../references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)。R1 已把排序、MobPool、协议、移动、动作、战斗、状态与生命周期登记为 `G42`–`G49`；R2 恢复目标 DLL、收窄排序候选并撤销旧协议伪 schema；R3 进一步确认 OpenMS/GMS062 足以支持工程边界但不能关闭 CMS079 parity，并形成 [M8.2 来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)与 [R3 证据](./M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md)。因此不再等待 G42–G49 全部静态闭合才开始业务代码：M8.2a 获准实现无战斗静态呈现；协议、combat、status、AI 和源缺失碰撞保持禁用，其他未证行为必须是可替换的显式 `PRODUCT-DECISION`。
 
 每个里程碑都必须独立形成可审查提交，保留前一阶段的回归入口。不得用后续阶段的临时实现掩盖当前阶段的验收失败。
 

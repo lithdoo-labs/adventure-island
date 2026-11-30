@@ -6,8 +6,8 @@
 
 | 文件 | 角色 | 修改规则 |
 |---|---|---|
-| `claims.csv` | 全部逆向声明（47 条）：status ∈ 7 值枚举，grade ∈ A/B/C/D/R | 结论变更必须同步 evidence + affected_documents |
-| `gaps.csv` | 全部缺口（35 条），含 verified/unresolved 范围与下一步 | 状态变更须经证据；验证器校验枚举 |
+| `claims.csv` | 全部逆向声明：status ∈ 7 值枚举，grade ∈ A/B/C/D/R | 结论变更必须同步 evidence + affected_documents |
+| `gaps.csv` | 全部缺口，含 verified/unresolved 范围与下一步 | 状态变更须经证据；验证器校验枚举 |
 | `evidence.csv` | 证据登记：源文件 + SHA-256 + 地址 + 指令/数据 + 可复现性 | 源文件必须真实在盘（验证器校验） |
 | `issue-crosswalk.csv` | Gap ID ↔ Runtime Issue ID（R-xx/R4-xx/ME-xx）↔ 报告 正式映射 | OPEN-RUNTIME gap 必须有映射（验证器校验） |
 | `documents.csv` | 文档分类：ACTIVE/HISTORICAL/SUPERSEDED/FROZEN + 过期标记 | 文档整改后更新 |

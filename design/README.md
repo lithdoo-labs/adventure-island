@@ -32,6 +32,7 @@
 - [FSDB 内容模型](./content/FSDB-CONTENT-MODEL.md)：当前 `[FSDB]adventure` 的表、资源、存在性语义和投影边界。
 - [实现对齐参考](./references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)：统一说明 CMS079 逆向台账、GMS v62 客户端重编译工程和 OpenMS 的权威顺序、固定版本、引用方式与禁止误用范围。
 - [怪物运行时三源对齐分析](./references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)：逐链路分析 CMS079、GMS v62 与 OpenMS 的怪物装载、实例、移动、战斗、状态、死亡、协议和渲染逻辑，并列出 M8.2 研究门与禁用项。
+- [M8.2 怪物运行时研究 R1 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R1-EVIDENCE.md)：登记 G42–G49、复核 EV-85 排序证据边界，并记录 fail-closed 校验与当前原始二进制阻塞。
 - [OpenMS 开发参考](./references/OPENMS-DEVELOPMENT-REFERENCE.md)：固定提交中的场景、动画、Avatar、Camera、Movement、Portal 资料，以及可借鉴与不可提升为 CMS079 事实的边界。
 
 ### 2.4 最后阅读组件候选

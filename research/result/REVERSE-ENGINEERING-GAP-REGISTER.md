@@ -101,6 +101,19 @@ CLOSED-STATIC | CLOSED-RUNTIME | PARTIAL-STATIC | OPEN-STATIC | OPEN-RUNTIME | B
 | G40 | Movement | 完整移动子分支与 decrypt 字段归属 | PARTIAL-STATIC | T1/EV-23/26；C-058/067/068/076/078/080；t085: 8 表槽位变体全图（slot4 变体 T3/T6、slot9 变体 T3/T4、T7 slot5/6 覆盖 C-089）、slot3 变体全差分（T3 游泳预处理器/T5 平台边界 rand%2 跳过，均委托 0x9BF1FA C-092）、[M+0x190] 步长表安装已证、[M+0x198] 鞋对象有界无置位普查（C-093）；余留=T3/T6 slot4 体、walk/swim/land 全序、鞋安装者 |
 | G41 | Movement | 抓绳/爬绳与座位全状态机 | CLOSED-STATIC | t080..t084 全链（C-056/057/069..073/078/079/080/081）；t085: slot14 调用点枚举闭合——flag=0 恰两处（0x965937=opcode 0xCF STAND 子命令 RNG 门控；0x948AB4=到达/包生成 0x948AA2 RNG 门控）、SIT 子命令含座位盒 x±0xA/y±0x1E 与 0x9D35F2 座位传送、上下键轴仲裁=DOWN−UP 同按抵消为零（C-090/C-091/EV-79）；运行时佐证可选 |
 
+## M8.2 怪物运行时研究缺口新增（2026-11-30）
+
+| ID | 模块 | 问题 | 状态 | 已验证边界 / 最小验证 |
+|---|---|---|---|---|
+| G42 | Mob/Sort | Mob 插入键公式与 render holder 所属对象 | PARTIAL-STATIC | EV-85/C-099 已定位 29991 候选族；须在 CMS079 中独立绑定 0x69374E/0x6C3ABD/0x7A9A0E 所属对象、holder 与 controller/state 分支 |
+| G43 | Mob/Pool | 模板装载、实例 add/remove 与身份 | OPEN-STATIC | M8.1 只闭合内容；须恢复 CMob/MobPool 构造、object id、generation 和场景清理 |
+| G44 | Mob/Protocol | spawn/kill/control/move/damage/status 客户端 handler 与 grammar | OPEN-STATIC | C-095 的 server property 数值不等于 client binding；须找到高位 dispatch 并逐 handler 绑定 |
+| G45 | Mob/Movement | controller 枚举与 ground/fly/swim 状态机 | OPEN-STATIC | 通用 Physics 词汇不证明 Mob 消费；须从 Mob handler/controller 反向闭合各分支 |
+| G46 | Mob/Action | 动作选择、帧时序、攻击调度与中断 | OPEN-STATIC | WZ 动作和 delay 只属内容事实；须区分 presentation timing 与 authoritative impact |
+| G47 | Mob/Combat | 选怪、HP、受击、接触、pushed 与击退 | OPEN-STATIC | C-035/C-039 只覆盖玩家攻击相邻机制；须恢复 CMob receiver；39 帧缺框继续 fail closed |
+| G48 | Mob/Status | MobSkill 装载、状态 apply/cancel、DOT 与视觉 | OPEN-STATIC | CMS079/v62 路径形状仅作导航；须逐字段和 packet consumer 独立取证 |
+| G49 | Mob/Lifecycle | hit/death/remove/respawn、名称/血条与奖励边界 | OPEN-STATIC | die/regen/HP/EXP 字段不证明运行时；须分离死亡呈现、pool 生命周期和服务器授权 |
+
 ---
 
 ## 台账统计（由 `research/scripts/generate_cleanroom_deliverables.py` 从 source-of-truth/gaps.csv 自动生成；`<!--GAP-STATS-AUTO-->
@@ -108,10 +121,10 @@ CLOSED-STATIC | CLOSED-RUNTIME | PARTIAL-STATIC | OPEN-STATIC | OPEN-RUNTIME | B
 |---|---|
 | CLOSED-STATIC | 25 |
 | CLOSED-RUNTIME | 0 |
-| PARTIAL-STATIC | 9 |
-| OPEN-STATIC | 6 |
+| PARTIAL-STATIC | 10 |
+| OPEN-STATIC | 13 |
 | OPEN-RUNTIME | 0 |
 | BLOCKED | 0 |
 | SUPERSEDED | 1 |
-| **总计** | **41** |
+| **总计** | **49** |
 <!--/GAP-STATS-AUTO-->

@@ -351,7 +351,8 @@ class EvidenceHashChain(unittest.TestCase):
     def test_ledger_counts_unchanged(self):
         self.assertEqual(len(_read(REPO / "research/source-of-truth/claims.csv")), 109)
         self.assertEqual(len(_read(REPO / "research/source-of-truth/evidence.csv")), 97)
-        self.assertEqual(len(_read(REPO / "research/source-of-truth/gaps.csv")), 41)
+        # M8.2 R1 registers G42..G49 without changing the historical claims/evidence counts.
+        self.assertEqual(len(_read(REPO / "research/source-of-truth/gaps.csv")), 49)
 
 
 class GeneratorSourceRegressions(unittest.TestCase):

@@ -227,7 +227,8 @@ class MatrixAndLedgerT088(unittest.TestCase):
     def test_counts(self):
         self.assertEqual(len(self.claims), 109)
         self.assertEqual(len(self.evidence), 97)
-        self.assertEqual(len(self.gaps), 41)
+        # M8.2 R1 registers G42..G49 without changing the historical claims/evidence counts.
+        self.assertEqual(len(self.gaps), 49)
 
     def test_new_claims_and_evidence(self):
         cids = {c["claim_id"] for c in self.claims}

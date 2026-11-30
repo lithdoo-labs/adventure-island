@@ -120,7 +120,8 @@ class LedgerRegressionT087(unittest.TestCase):
         # t088 update: +C-106..C-109, +EV-93..EV-97 (EV-92 fixed in place)
         self.assertEqual(len(self.claims), 109)
         self.assertEqual(len(self.evidence), 97)
-        self.assertEqual(len(self.gaps), 41)
+        # M8.2 R1 registers G42..G49 without changing the historical claims/evidence counts.
+        self.assertEqual(len(self.gaps), 49)
 
     def test_new_claims_present(self):
         ids = {c["claim_id"] for c in self.claims}

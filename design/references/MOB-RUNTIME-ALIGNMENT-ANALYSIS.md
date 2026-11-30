@@ -547,7 +547,7 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 
 ### 15.2 R1：CMS079 静态闭合
 
-优先建立新的正式 gap，而不是继续在历史报告中追加未经登记的结论：
+正式缺口已于 2026-11-30 登记为 `G42`–`G49`。后续应直接更新这些条目和对应 claim/evidence，而不是继续在历史报告中追加未经登记的结论：
 
 1. Mob template/link/action/body loader；
 2. MobPool add/remove、object id、generation；
@@ -560,6 +560,8 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 9. EV-85 sibling sites 中 Mob 世界 key 的准确分类。
 
 每个闭合项都应进入 `claims.csv`/`evidence.csv`/`gaps.csv`，不能只生成新的孤立 Markdown。
+
+其中 `G42` 保持 `PARTIAL-STATIC`：`EV-85/C-099` 已将 `29991` 常量族列为 Mob 候选，但当前正式 claim 的主体仍是 avatar 公式；在包含函数、对象 holder、controller/state 分支没有独立绑定前，不把候选常量直接升级为 CMS079 Mob 深度公式。`G43`–`G49` 保持 `OPEN-STATIC`。
 
 ### 15.3 R2：跨版本指纹，而非结论搬运
 

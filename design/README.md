@@ -30,6 +30,8 @@
 ### 2.3 再理解输入资料
 
 - [FSDB 内容模型](./content/FSDB-CONTENT-MODEL.md)：当前 `[FSDB]adventure` 的表、资源、存在性语义和投影边界。
+- [实现对齐参考](./references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)：统一说明 CMS079 逆向台账、GMS v62 客户端重编译工程和 OpenMS 的权威顺序、固定版本、引用方式与禁止误用范围。
+- [怪物运行时三源对齐分析](./references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)：逐链路分析 CMS079、GMS v62 与 OpenMS 的怪物装载、实例、移动、战斗、状态、死亡、协议和渲染逻辑，并列出 M8.2 研究门与禁用项。
 - [OpenMS 开发参考](./references/OPENMS-DEVELOPMENT-REFERENCE.md)：固定提交中的场景、动画、Avatar、Camera、Movement、Portal 资料，以及可借鉴与不可提升为 CMS079 事实的边界。
 
 ### 2.4 最后阅读组件候选
@@ -58,6 +60,8 @@ design/
 ├─ content/
 │  └─ FSDB-CONTENT-MODEL.md
 ├─ references/
+│  ├─ IMPLEMENTATION-ALIGNMENT-REFERENCE.md
+│  ├─ MOB-RUNTIME-ALIGNMENT-ANALYSIS.md
 │  └─ OPENMS-DEVELOPMENT-REFERENCE.md
 ├─ roadmap/
 │  ├─ IMPLEMENTATION-ROADMAP.md
@@ -85,6 +89,7 @@ design/
 | --- | --- | --- |
 | `FSDB-FACT` | 自研内容库中实际存在的字段、记录和资源 | `content/adventure_design.md`、`content/[FSDB]adventure` |
 | `CMS079-PROVEN` | 经过逆向台账验收的原版行为 | `research/source-of-truth/claims.csv`、`evidence.csv`、`gaps.csv` |
+| `GMS062-RECOMP-REFERENCE` | GMS v62 原客户端静态重编译/反编译工程的跨版本参考 | 固定提交 `e7e4ca75337fbb9581127614f7de8b6bfa83e4be` |
 | `OPENMS-REFERENCE` | OpenMS/GMS083 的公开实现参考 | 固定提交 `07994de02756356e3e025e3aca9e79433898d2c8` |
 | `LOOMREALM-CONTRACT` | 当前 LoomRealm gitlink 已提供的平台合同 | `HEAD:loom-realm`（2026-11-29 为 `a772970705edaf428a11d45f1c294bc57fab2bc6`） |
 | `PRODUCT-DECISION` | Adventure Island 自己需要批准的设计选择 | 本目录中的候选设计与后续 ADR |
@@ -92,6 +97,8 @@ design/
 使用规则：
 
 - OpenMS 可以证明一种实现结构可行，不能单独证明 CMS079 的数值或行为。
+- GMS v62 重编译资料可辅助定位原客户端结构和控制流，但跨版本差异及函数完成度使其不能单独证明 CMS079；`RAW-src` 也不等于行为正确。
+- GMS v62 与 OpenMS 相互吻合仍不能自动升级为 `CMS079-PROVEN`；缺少目标版本证据时只能保持 gap 或形成显式 `PRODUCT-DECISION`。
 - CMS079 逆向事实可以约束产品，但不会自动决定 DOM、Canvas 或 LoomRealm 投影形状。
 - FSDB 保存内容事实，不保存 `stack-rank`、DOM key、Canvas batch、Camera 状态或场景事务。
 - LoomRealm 只定义传输、权威和投影机制，不定义冒险岛业务字段。

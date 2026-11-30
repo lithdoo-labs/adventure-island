@@ -1,5 +1,7 @@
 # OpenMS 开发参考
 
+> 三类资料的统一权威顺序、固定版本和引用模板见[实现对齐参考](./IMPLEMENTATION-ALIGNMENT-REFERENCE.md)。本文只展开 OpenMS 专题。
+
 > **来源状态：OPENMS-REFERENCE，不是 CMS079 证明。**
 > 固定提交：`07994de02756356e3e025e3aca9e79433898d2c8`。OpenMS 为 GPL-3.0；本项目只研究公开行为和工程结构，不复制、vendor 或链接其源码。
 

@@ -105,9 +105,9 @@ CLOSED-STATIC | CLOSED-RUNTIME | PARTIAL-STATIC | OPEN-STATIC | OPEN-RUNTIME | B
 
 | ID | 模块 | 问题 | 状态 | 已验证边界 / 最小验证 |
 |---|---|---|---|---|
-| G42 | Mob/Sort | Mob 插入键公式与 render holder 所属对象 | PARTIAL-STATIC | EV-85/C-099 已定位 29991 候选族；须在 CMS079 中独立绑定 0x69374E/0x6C3ABD/0x7A9A0E 所属对象、holder 与 controller/state 分支 |
+| G42 | Mob/Sort | Mob 插入键公式与 render holder 所属对象 | PARTIAL-STATIC | R2 以 GMS062 `FUN_005c6499` 和 OpenMS/GMS083 `0x00664e35` 收窄 CMS079 `0x693713` 为首选候选；跨版本材料仅作导航，仍须在 CMS079 内绑定构造器/vtable、pool owner、holder 与 controller/state 分支 |
 | G43 | Mob/Pool | 模板装载、实例 add/remove 与身份 | OPEN-STATIC | M8.1 只闭合内容；须恢复 CMob/MobPool 构造、object id、generation 和场景清理 |
-| G44 | Mob/Protocol | spawn/kill/control/move/damage/status 客户端 handler 与 grammar | OPEN-STATIC | C-095 的 server property 数值不等于 client binding；须找到高位 dispatch 并逐 handler 绑定 |
+| G44 | Mob/Protocol | spawn/kill/control/move/damage/status 客户端 handler 与 grammar | OPEN-STATIC | `0xEE`–`0x103`/`0x2A6AB0` 只构成候选 band；task050 把同一 `0x2A6B0F` 合并读取复制给不同消息，逐包 schema 无效；须恢复真实 case→callee 后再推 grammar |
 | G45 | Mob/Movement | controller 枚举与 ground/fly/swim 状态机 | OPEN-STATIC | 通用 Physics 词汇不证明 Mob 消费；须从 Mob handler/controller 反向闭合各分支 |
 | G46 | Mob/Action | 动作选择、帧时序、攻击调度与中断 | OPEN-STATIC | WZ 动作和 delay 只属内容事实；须区分 presentation timing 与 authoritative impact |
 | G47 | Mob/Combat | 选怪、HP、受击、接触、pushed 与击退 | OPEN-STATIC | C-035/C-039 只覆盖玩家攻击相邻机制；须恢复 CMob receiver；39 帧缺框继续 fail closed |

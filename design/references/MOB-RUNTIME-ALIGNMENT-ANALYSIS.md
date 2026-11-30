@@ -563,7 +563,15 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 
 其中 `G42` 保持 `PARTIAL-STATIC`：`EV-85/C-099` 已将 `29991` 常量族列为 Mob 候选，但当前正式 claim 的主体仍是 avatar 公式；在包含函数、对象 holder、controller/state 分支没有独立绑定前，不把候选常量直接升级为 CMS079 Mob 深度公式。`G43`–`G49` 保持 `OPEN-STATIC`。
 
-### 15.3 R2：跨版本指纹，而非结论搬运
+### 15.3 R2 阶段结果：候选收窄与历史材料纠错
+
+[M8.2 R2](../roadmap/M8.2-MOB-RUNTIME-RESEARCH-R2-EVIDENCE.md) 对两个优先入口增加了可复核边界：
+
+- GMS062 `FUN_005c6499` 与 CMS079 `0x693713` 在 null-safe move holder、`[move+0x238]==3`、`0xC0041F14`、`29991` 公式、render holder `+0xB4` 消费和 `29983`–`29991` 姊妹带上形成精确结构指纹；OpenMS 的 GMS083 `0x00664e35` 又独立记录普通 Mob 的 `29991` 公式。这把 `0x693713` 收窄为 G42 首选候选，但没有 CMS079 构造器/vtable/pool 绑定，仍然只能标为跨版本导航。
+- 历史 `task049` 只把 `0xEE`–`0x103` 指向共同 band dispatcher `0x2A6AB0`；`task050` 把同一个 `0x2A6B0F` 合并读取序列复制给不同消息。该结果不能作为逐 opcode handler/grammar，相关 spawn/kill/move/status 伪代码禁止进入实现。G44 的下一步必须从 `0x2A6AB0` 恢复真实 case→callee。
+- 目标 `Shape2D.dll` 与 `Gr2D_DX8.dll` 已从原始归档按固定 SHA-256 恢复，研究测试中的 DLL 项重新通过；canonical unpacked EXE 仍缺失，不能用 packed `MapleStory.exe` 代替。
+
+### 15.4 R2 后续：跨版本指纹，而非结论搬运
 
 - 从 v62 `Map/Physics.img` loader、MobSkill 字符串簇向外追调用图；
 - 恢复候选 vtable、构造函数、pool 和 packet reader；
@@ -571,7 +579,7 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - 对差异做地址无关 fingerprint，不假设同 RVA/同 offset；
 - 只有目标版本指令或运行时证据才能升级结论。
 
-### 15.4 R3：运行时捕获
+### 15.5 R3：运行时捕获
 
 若授权运行原客户端与兼容服务端，应采集：
 

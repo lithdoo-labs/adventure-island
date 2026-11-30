@@ -1,6 +1,7 @@
 # World Rendering Architecture — DOM + Multi-Canvas（OpenMS-guided Draft）
 
 > **状态：历史讨论草案 / 非规范 / 未批准 / 未冻结；DOM + Multi-Canvas 已有有界实现。** 2026-11-17 设计方向更新；替换本文件之前的“单一 World Compositor + 各 Collection 注册 Renderable”候选结构。
+> M8 的现行候选范围、五类新增视觉组件与单个活动 Avatar/Morph 身体结构见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。本文保留历史讨论；其中首阶段数量与组件排期不作为 M8 实施清单。
 >
 > **本次明确的方向：统一世界排序，不统一 Canvas。** 由 Field Subsystem 产生权威视觉状态及跨对象深度顺序；LoomRealm 将 RenderNode 机械投影为 DOM；同一 World Depth Plane 内交错排列可独立叠放的 Paint Units。静态地图采用多个 Canvas 批次，Avatar/NPC/Mob/独立场景物件采用独立 Custom Element 或局部 Canvas。
 >
@@ -14,7 +15,7 @@
 
 ## 0. 首阶段组件树及独立文档入口
 
-当前阶段按“地图 + Back/Tile/Obj + 玩家 Avatar + Camera + Movement + Portal”三图闭环提出 **8 个 Custom Element 标签候选**，其具体树、前后遮挡关系、阶段范围及未决问题，统一参见 **[Field 首阶段组件树草案](./FIELD-COMPONENT-TREE-DRAFT.md)**。六个新组件的具体 attrs/data/children 与 ResourceRef/stack-rank 公共规则已写入 **[Field Paint Unit ABI 共享候选契约](./FIELD-PAINT-UNIT-ABI-DRAFT.md)**；各组件详情见下表。
+历史首阶段按“地图 + Back/Tile/Obj + 玩家 Avatar + Camera + Movement + Portal”三图闭环提出 **8 个 Custom Element 标签候选**。该阶段与 M8 的具体树、前后遮挡及新增类型统一参见 **[Field 组件树草案](./FIELD-COMPONENT-TREE-DRAFT.md)**。ResourceRef、世界排序及当前/目标合同的区别见 **[Field Paint Unit ABI 共享候选契约](./FIELD-PAINT-UNIT-ABI-DRAFT.md)**；本表保留首阶段讨论范围。
 
 | 基础必需标签（6 个） | 按场景需要的标签（2 个） |
 | --- | --- |

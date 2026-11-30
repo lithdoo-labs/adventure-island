@@ -1,6 +1,7 @@
 # 怪物运行时三源对齐分析：CMS079、GMS v62 重编译与 OpenMS
 
 > **状态：M8.2 研究基线，2026-11-30。** 本文分析当前可获得资料中的怪物内容加载、生成、控制、动作、移动、碰撞、伤害、状态、死亡、奖励、协议与渲染链路。它不声明 Adventure Island 已实现怪物运行时，也不批准新的组件或数据 ABI。
+> **现行实施导航：** 本轮已扩展三技能、玩家 Morph、测试受击和三次死亡范围，见 [来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md) 与 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。阶段顺序仅在 [路线图 §3.2](../roadmap/IMPLEMENTATION-ROADMAP.md#32-m8-的现行实施切片) 维护；下面的来源分析和 R1–R3 结果保留其证据层级。
 
 ## 1. 结论先行
 
@@ -502,21 +503,21 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 | 功能 | CMS079 当前状态 | GMS v62 价值 | OpenMS 价值 | M8.2 结论 |
 | --- | --- | --- | --- | --- |
 | 模板/link/动作/帧 | M8.1 强内容事实 | 可寻找 v62 loader | 完整装载和 fail-closed 示例 | 可以先做纯读取与诊断 |
-| `lt/rb` 身体框 | 1,888 帧已审计；39 帧源缺失 | 不可回填 079 内容 | 缺失返回 null | 保持缺失，相关战斗关闭 |
+| `lt/rb` 身体框 | 1,888 帧已审计；39 帧源缺失 | 不可回填 079 内容 | 缺失返回 null | 保持缺失，依赖该几何的碰撞关闭；指定目标测试另标产品策略 |
 | 放置 | 2,133 条，字段和顺序已保留 | 可寻找原 actor 构造 | placement→instance 示例 | 可建立稳定 projection identity |
-| MobPool/生成/移除 | 未闭合 | 应用于候选定位 | 共享实例+generation 示例 | 先研究，不宣称原版 |
+| MobPool/生成/移除 | 未闭合 | 应用于候选定位 | 共享实例+generation 示例 | 从首片建立本地权威实例；不宣称原版 |
 | 控制权/移动包 | 未闭合 | 重点寻找 handler/controller | 服务器权威模型 | 必须先定义 authority 边界 |
 | 地面移动 | foothold 内容已存在，Mob 算法未闭合 | Physics/控制器候选 | 连续 foothold 产品候选 | 需 CMS079 复证或产品 ADR |
 | 飞行/游泳 | 字段/资源可能存在，算法未闭合 | Physics 词汇强导航 | 完整 force/drag 示例 | 不进入第一运行切片 |
-| 动作 timing | 帧 delay 是内容事实 | 可寻找状态机 | 固定 tick + action elapsed | tick 和迁移需另证 |
+| 动作 timing | 帧 delay 是内容事实 | 可寻找状态机 | 固定 tick + action elapsed | 源 timing 与权威动作时间分离；tick／迁移按产品决定，不照搬数值 |
 | 玩家选怪/命中 | 玩家攻击相邻证据，Mob receiver 未闭合 | 可追踪 target receiver | rectangle/ray 分层示例 | 不让 Renderer 授权伤害 |
 | 怪物主动攻击 | WZ attack 资源不是运行时证明 | MobSkill/attack 候选 | type-0 支持链路 | 首切片关闭主动伤害 |
 | 身体接触 | `bodyAttack` 是内容字段 | 待找准入与保护 | swept body 示例 | 39 缺框模板 fail closed |
-| 受击/击退 | `pushed`/hit1 是内容字段 | 待找 CMob receiver | HP/pose/motion 分离示例 | 每项逐条复证 |
-| 状态/MobSkill | 路径和视觉候选，未闭合 runtime | loader 指纹 | slot/expiry/DOT 示例 | 延后，不能复制枚举/数值 |
-| 死亡/复活 | die 资源存在，实例协议未闭合 | 待找 pool remove | generation/respawn 示例 | 先分离 presentation 与 lifecycle |
+| 受击/击退 | `pushed`/hit1 是内容字段 | 待找 CMob receiver | HP/pose/motion 分离示例 | M8 允许显式测试结果和呈现；真实碰撞／击退依能力证据决定 |
+| 状态/MobSkill | 路径和视觉候选，未闭合 runtime | loader 指纹 | slot/expiry/DOT 示例 | 玩家 Morph 按点名产品范围设计；通用 MobSkill/status/DOT 后续独立开放 |
+| 死亡/复活 | die 资源存在，实例协议未闭合 | 待找 pool remove | generation/respawn 示例 | 三次有效命中的测试死亡与呈现／移除分离；自动复活不随之开放 |
 | EXP/任务/掉落 | 内容字段不等于授权 | 客户端不足以证明服务端 | 事务模式示例 | M8.2 第一切片不实现 |
-| 世界排序 | 共用 key space 已证，Mob site 待分类 | 可交叉搜公式 | GMS083 depth 候选 | 优先闭合 EV-85 Mob sibling site |
+| 世界排序 | 共用 key space 已证，Mob site 待分类 | 可交叉搜公式 | GMS083 depth 候选 | 普通 Mob 采用可替换产品策略；目标原版 gap 保留 |
 | 协议 opcode/grammar | server 数值有来源；Mob client binding 未闭合 | 可做相邻版本指纹 | 自有协议仅作架构示例 | 禁止照抄 task050/OpenMS wire |
 
 ## 14. 明确禁止直接采用的内容
@@ -533,7 +534,7 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - `task050` 的整段怪物 opcode→同一 leaf 映射；
 - PNG bounds、alpha bounds、其他版本 `lt/rb` 对 39 个源缺失帧的填补。
 
-若产品必须先行采用其中某种行为，应创建单独 ADR，标为 `PRODUCT-DECISION`，配置可替换，并用测试证明不会污染 FSDB 原始事实。
+产品先行采用的行为应在来源采用决策或专门 ADR 中标为 `PRODUCT-DECISION`，配置可替换，并用测试证明不会污染 FSDB 原始事实。本轮三技能、玩家 Morph 与测试结果范围已记录在 [现行采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)；这不构成对跨版本技能表或数值规则的整体采用。
 
 ## 15. M8.2 前置研究清单
 
@@ -573,7 +574,7 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 
 ### 15.4 R3 阶段结果：实施采用决策与研究停止条件
 
-[M8.2 R3](../roadmap/M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md) 复核了 OpenMS 实例/动作/资源/生命周期代码、GMS062 固定函数状态以及 M8.1 全部动作 timing。结论已固化为 [M8.2 来源采用决策](../architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：
+[M8.2 R3](../roadmap/M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md) 复核了 OpenMS 实例/动作/资源/生命周期代码、GMS062 固定函数状态以及 M8.1 全部动作 timing。以下记录 R3 **当时的首片范围**；现行采用决策已在本轮补充 M8 后续三技能、Morph 和测试受击范围：
 
 - `G42`–`G49` 继续描述 CMS079 parity，不因跨版本一致而关闭；
 - M8.2a 不再等待这些缺口全部静态闭合，可用显式 `PRODUCT-DECISION` 开始无战斗静态呈现；
@@ -582,6 +583,8 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 - 只有要求 CMS079 联机兼容/parity、实现与目标证据冲突、取得能直接关闭缺口的新材料或无法安全实现时，才重新开启目标静态恢复。
 
 这一区分同时避免两种错误：既不把产品实现冒充 CMS079 事实，也不让原版等价研究无限期阻塞独立产品开发。
+
+2026-11-30 的后续产品决定允许指定三技能、持续 Morph、双方 MISS／1–100 反馈及三次有效命中死亡。其输入需要定向 CMS079 Skill／String／Morph 与字形资源审计，具体状态和呈现边界见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。该扩展不改写 R3 Evidence，也不关闭 G47–G49 的原版等价缺口。
 
 ### 15.5 按需取证：跨版本指纹与运行时捕获
 
@@ -596,18 +599,13 @@ OpenMS 使用的 flying/grounded depth 常数来自其 GMS083 研究，不能直
 
 捕获必须记录客户端哈希、服务端版本、地图、怪物 ID、时间基准和原始 packet；不能用视频观感代替协议/状态证据。该捕获不再是 M8.2a 的前置条件。
 
-## 16. 研究完成后的安全实现顺序
+## 16. 研究到总体设计与实施的交接
 
-R3 已形成明确产品决定，后续按以下顺序落地：
+后续实施顺序唯一见 [实施路线图 §3.2](../roadmap/IMPLEMENTATION-ROADMAP.md#32-m8-的现行实施切片)。本文不再维护另一份 a–e 清单，也不将已进入当前 M8 范围的玩家技能、Morph、测试命中与死亡统一推迟到 M8.3+。
 
-1. **M8.2a 静态呈现**：读取放置/模板/动作，创建无战斗 Mob projection；动作 timing 只消费源中完整数据，缺失能力显式诊断。
-2. **M8.2b 权威实例**：Subsystem 持有实例 identity、generation、phase 和时钟；Renderer 只消费副本。
-3. **M8.2c 地面移动**：只开放已证明/获批的 controller，使用 foothold；飞行、跳跃、追逐分别设 capability gate。
-4. **M8.2d 身体与受击**：只对 `source-complete` 模板开放 body；先做命中表现和可重放状态，不先引入完整数值体系。
-5. **M8.2e 死亡生命周期**：分离 die action、业务 remove、respawn/new generation。
-6. **M8.3+ 战斗**：主动攻击、接触伤害、状态、MobSkill、奖励和掉落各自独立验收。
+[M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 把本研究转换为本项目的状态所有权、内容输入、视觉组件、身份／时钟、世界排序和场景生命周期。任务必须由这些决策推导，并说明其首次建立的基础与后续增加的行为；首片就建立后续沿用的实例身份与动作时间。
 
-第一实现切片必须满足：
+各实现切片必须满足：
 
 - 相同内容、初始状态、输入和模拟时钟得到相同结果；
 - 资源卸载/重载不改变业务状态；
@@ -615,6 +613,8 @@ R3 已形成明确产品决定，后续按以下顺序落地：
 - 不支持的 controller/attack/skill 产生诊断而不是猜测；
 - DOM/Canvas/Pixi 不拥有 HP、AI、碰撞、动作迁移或复活；
 - 测试名称和 Evidence 不把产品策略写成 CMS079 parity。
+
+本轮特别要求区分 `castId`、去重后的目标结果、数字行、Hit Clip 和有效命中计数。三次死亡规则是本地测试策略；源码帧数或技能多段数字不自动增加业务次数。研究发现的未消费资源分支应进入定向核对清单，不能由组件根据路径名称猜测其语义。
 
 ## 17. 复核入口
 

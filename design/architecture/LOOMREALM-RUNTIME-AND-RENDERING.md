@@ -251,12 +251,15 @@ WebProjector 管理这些 Light DOM 节点。每个 Custom Element 自己管理 
 | Actor depth | Field Subsystem projection | 更新 `stack-rank` / sibling order |
 | Camera | Field Subsystem Camera state | 更新 world-plane transform |
 | locomotion / facing | Field Subsystem | 更新 Avatar 呈现选择 |
-| Sprite frame phase | Renderer-local | 重绘局部 Canvas |
+| 身体 action 实例与逻辑 elapsed（M8 Avatar/Mob/Morph） | Subsystem 呈现投影 | 按当前帧/时间取样，不由动画完成决定业务转换 |
+| 纯视觉帧取样、Back 动画、数字上移/淡出 | Renderer-local | 重绘局部 Canvas；不改变技能结果、形态时限或生命状态 |
 | equipment selection | Field/Avatar state | 发布新 render-ready appearance |
 | decoded bitmap cache | Renderer-local | 读取 Content、复用、释放 |
 | Portal travel | Portal/Field Subsystem | 原子替换业务场景投影 |
 
 视觉时钟与 Simulation Clock 必须分离。Renderer 可以插值或播放帧，但不能推进权威 Movement。
+
+M8 的形态、技能、受击和需要恢复的反馈实例采用 retained 呈现合同，详见 [M8 总体设计](./M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。局部视觉取样不改变 R3 已采用的 action elapsed 所有权。旧 Avatar one-shot 候选不代表当前 Field 链路已经具备完整技能/表情时间线；具体差异与目标合同见 [ms-avatar](../ms-components/ms-avatar.md)。
 
 ## 9. 失败边界
 

@@ -1,12 +1,8 @@
-# ms-action — Avatar 动作数据子组件设计 V1
-> **契约维护：不做组件 ABI / Schema 版本管理。** 后续字段与行为调整直接修订本组件文档和实现，不引入 `formatVersion`、`schemaVersion`、兼容分支或迁移。文中“V1”仅用于识别当前历史设计基线，不是运行时版本字段。父级 ResourceRef 的 `contentVersion` 仍是 LoomRealm Content API 要求的资源内容身份。
+# ms-action — Avatar 动作数据子组件设计
 
-
-> **设计状态：可审查候选基线；未批准、未冻结、非现行规范。** 本文保留为 [ms-avatar](./ms-avatar.md) 的组成设计候选；字段、播放规则、父子通知和更新语义没有在本次清理中重定义。  
-> **实现状态：已有 ms-action Custom Element、Validator 和有界 WebProjector 验证；正式 ABI 与完整等价性仍未批准。** CMS079 数据与容量仍须按 ms-avatar 第 13 节验收。
-
-> **首阶段集成指引（非规范）：** 在 [Field 组件树草案](./FIELD-COMPONENT-TREE-DRAFT.md) 中，`ms-action` 仍是 `ms-avatar` 的直接子数据节点；不独立绘制、不参与世界 Canvas/DOM 深度排序。该链接不修改现有 V1 Clip 或父子接口，后续可单独审查是否需要长期保留独立标签。
-> **上游边界：** Action Clip 来自 Avatar Adapter 对 [FSDB 内容](../content/FSDB-CONTENT-MODEL.md) 的有限投影；Renderer-local 播放时间不等于 [Field Simulation](../architecture/FIELD-PROJECTION-PIPELINE.md) 时间，也不能反向决定业务动作完成。
+> **状态：2026-11-30 M8 候选合同，未冻结。** 已有动作数据组件与有界实现；本次修订明确它如何服务于 retained 技能/受击播放及普通身体恢复，不声明 M8 扩展已实现。总合同见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 与 [ms-avatar](./ms-avatar.md)。
+> **契约维护：** 字段调整同步更新文档、Validator、投影和测试，不引入 `schemaVersion`、兼容分支或协商。资源 `contentVersion` 只表示资源内容身份。
+> **组件边界：** `ms-action` 是普通纸娃娃的直接数据子节点，不绘制、不参与世界排序。Mob/Morph 的单 Sprite 动作目录可以复用取样算法，但不必使用纸娃娃 Layer 子树。
 
 ## 1. 定位与职责
 
@@ -15,7 +11,7 @@ ms-action 是 ms-avatar 的**数据型直接子组件**。一个实例表示一�
 它只负责：
 
 - 接收自己的完整 RenderNode data；
-- 验证 Clip V1 并保存当前只读快照；
+- 验证 Clip 并保存当前只读快照；
 - 在定义状态变化后通知当前直接父 Avatar；
 - 向父 Avatar 提供同步、只读的 Clip 快照。
 
@@ -28,7 +24,7 @@ ms-action 是 ms-avatar 的**数据型直接子组件**。一个实例表示一�
 - 向 Subsystem 发业务完成/技能事件；
 - 解析 WZ、UOL、alias 或 CMS079 装备规则。
 
-**所有动作时间轴、图片资源和最终绘制权均归父 ms-avatar。**
+**身体动作的选择、播放实例与权威时间归 Subsystem；父 ms-avatar 负责按投影时间取样、管理图片资源和最终绘制。** `ms-action` 只提供绘制定义，不因 Clip 末帧触发技能命中、变身到期或死亡。
 
 ## 2. RenderNode transport shape
 
@@ -83,10 +79,10 @@ ms-action 必须是一个 ms-avatar 的直接子节点。当前节点形状：
 
 ### 2.2 data 与 children
 
-- data 顶层闭集只有 clip，必须存在且通过 Clip Validator。
+- 当前实现 data 顶层闭集只有 clip，必须存在且通过 Clip Validator。M8 还需将动作定义与父目录绑定同一组合身份（§5.3）；候选字段落点须与 Validator 同步，不能假定旧代码接受额外字段。
 - receiveRenderData() 接收完整当前 data，不是局部嵌套 Patch。
 - children 必须为空；不允许在 Action 内再嵌套 Action 或 Layer RenderNode。
-- ms-action 不接收 incoming RenderEvent，也不调用 outgoing `emitCustomEvent()`；一次性 action Event 由父 ms-avatar 接收。
+- ms-action 不接收 incoming RenderEvent，也不调用 outgoing `emitCustomEvent()`；需要恢复的技能播放状态直接投影到父 Avatar。可选纯视觉冲量不得通过 Clip 通知变成业务事件。
 - 初次投影尚未收到 data 时为 pending；投影完成后仍缺少 clip 属于 invalid，不能把空壳视为有效动作。
 
 ## 3. Clip Data Schema
@@ -137,10 +133,10 @@ interface Layer {
 | hold | 从第 0 帧播放一次，结束后保持末帧 |
 | suffix-loop | 首轮播放完整帧序列；之后只循环 repeatFrom 到末帧的后缀 |
 
-- repeatFrom 是从 0 开始的帧索引，只能用于 suffix-loop；必须满足 1 <= repeatFrom < frames.length。V1 不用 repeatFrom=0 表示普通 loop。
+- repeatFrom 是从 0 开始的帧索引，只能用于 suffix-loop；必须满足 1 <= repeatFrom < frames.length。当前 Clip 不用 repeatFrom=0 表示普通 loop。
 - loop 和 hold 不允许出现 repeatFrom。
-- one-shot 不写入 Clip 的 playback 字段；父 Avatar 在收到 Event 时将任意有效 Clip 以 once 模式播放一次完整帧数组，然后结束。
-- 对 suffix-loop 的 one-shot 只播放完整数组一次，不进入后缀循环；对 loop 的 one-shot 也只播放一次。
+- Clip 的 playback 描述该定义的默认取样方式。M8 一次性技能/受击阶段由父 Avatar 接收 retained 播放实例及明确播放方式；它可以对同一个 Clip 执行一次完整数组取样，不能依赖 transient Event 建立必需的技能阶段。
+- 一次取样使用完整帧数组，不进入 suffix-loop 的循环后缀。视觉取样到达终点不自动选择下一业务 Action。
 
 ### 3.2 Frame 语义
 
@@ -151,7 +147,7 @@ interface Layer {
 - flip 是当前帧的水平镜像许可；身体原画朝左，最终镜像为 attrs.facing=right 与 frame flip 的 XOR；缺省 false。
 - showFace 只控制当前帧是否显示父级表达式 Layer，不改变表情选择或表情时间；缺省 true。
 - layers 必须是数组，可以为空；空数组表示该帧有意不绘制身体 Layer。
-- 多帧 loop 的总时长必须大于零；suffix-loop 的循环后缀总时长必须大于零。允许合法零时长帧；hold 可为零总时长，此时立即保持末帧；全零时长 one-shot 立即结束。
+- 多帧 loop 的总时长必须大于零；suffix-loop 的循环后缀总时长必须大于零。允许合法零时长帧；hold 可为零总时长，此时立即保持末帧；全零时长一次取样立即到达终点。
 
 ### 3.3 Layer 语义
 
@@ -168,7 +164,7 @@ interface Layer {
 
 ## 4. Clip 时间定位算法
 
-所有时间都以毫秒累计。父 Avatar 传入 elapsed time，Clip 不创建自己的时钟。
+所有时间以毫秒表达。父 Avatar 使用 Subsystem 投影的实例时间传入 elapsed；Clip 不创建时钟，也不记录当前是否被某个技能实例使用。
 
 设每帧时长为 d[i]，全帧总时长为 T：
 
@@ -186,7 +182,7 @@ LoomRealm WebProjector 不会把子节点的 receiveRenderData() 自动透传给
 
 ### 5.1 本地快照状态
 
-V1 内部只读快照：
+当前内部只读快照模型：
 
 ~~~ts
 type ClipSnapshot =
@@ -216,39 +212,43 @@ interface MsActionElement extends HTMLElement {
 - localRevision 只在当前 HTMLElement 生命周期内单调递增，用于父级缓存失效；它是组件内部缓存失效计数，不是 RenderNode 字段或组件 ABI 版本，也不用于换装事务。
 - 快照必须深只读；父 Avatar 不得原地修改 Clip。
 - receiveRenderData(fullData) 必须先解析并验证，再原子替换本地快照状态。
-- 新 data 无效、缺少 clip 或版本不支持时，状态变为 invalid；不得继续暴露上一份有效 Clip 冒充当前定义。
+- 新 data 无效或缺少 clip 时，状态变为 invalid；不得继续暴露上一份有效 Clip 冒充当前定义。
 - 首次尚未收到 data 时为 pending；不能把空壳或未收到 data 的子元素登记成有效动作。
 
 ### 5.2 变化通知
 
-V1 使用 Renderer 私有、非冒泡 DOM 通知：
+使用 Renderer 私有、非冒泡 DOM 通知：
 
 - 事件名：ms-action-change。
 - bubbles=false、composed=false，不携带业务 payload。
 - 在子组件完成本地快照替换后同步派发；只表示“当前定义状态已变化”，不表示可绘制，也不触发播放。
 - 父 Avatar 对当前直接子节点注册/解绑监听。收到通知只标记动作索引和组合快照 dirty；不得在通知回调中直接下载、解码或绘制。
 - MutationObserver 仅辅助发现子节点增删、移动和 attrs 变化；不能替代 Clip 私有数据通知。
-- 父 Avatar 在 Action Event 入口同步枚举当前直接子节点、读取目标快照并检查唯一性；不得依赖尚未执行的 MutationObserver。
+- 父 Avatar 在形成绘制组合快照及处理可选纯视觉冲量前，同步枚举当前直接子节点、读取目标定义并检查唯一性；不得依赖尚未执行的 MutationObserver。
 - 迟到通知只有在事件来源仍是当前直接子节点时才有效。迁移父级、删除或断连后的旧节点通知必须忽略。
 - 同一 live key 上 attrs.name 从一个已建立名称改为另一个名称属于非法改名，子组件将当前状态标记为 invalid 并通知父级；调用方必须使用 fresh key 重建节点。
 
-### 5.3 投影批次门闩
+### 5.3 组合一致性与投影边界
 
-子组件通知不能单独证明一次换装完成。父 Avatar 的 Renderer 内部投影批次门闩、开始/结束回调和失败隔离由 [ms-avatar 第 8 节](./ms-avatar.md) 定义。ms-action 不自行判断批次完成，也不把本地 revision 当事务版本。
+子组件通知只能说明该定义发生变化，不能证明整个 Avatar 子树已完成投影。现有平台没有已验证可用的 Avatar `ProjectionBatch` API；本合同不要求调用一个尚不存在的接口。
+
+M8 准备阶段应将父 sprites/zOrder 与受影响 Clip 绑定为同一可校验的组合身份，并同次 Domain 提交。该关联可以用于拒绝混合代际，但不是平台 callback 全部成功的证明，也不是 Schema 版本。具体字段落点与 Validator 同步设计。
+
+父 Avatar 在绘制前验证当前父目录、所需动作和表情快照的组合、引用与身份。`localRevision` 仍只使本地索引失效，不能充当跨组件组合身份。实际 WebProjector 的回调交错、失败与像素门闩须按 [ms-avatar §8](./ms-avatar.md) 验证；不能只延迟 microtask 就宣称事务完成。
 
 ## 6. 更新、删除与时间迁移
 
 | 输入变化 | ms-action 行为 | 父 ms-avatar 行为 |
 | --- | --- | --- |
 | 收到同名有效新 Clip | 替换只读快照，revision 增加并通知 | 保留当前播放实例 elapsed，按新 Clip 重新 seek |
-| 收到无效新 Clip | 状态变 invalid，不保留旧有效 Clip | 当前基础请求保留但不使用旧帧；one-shot 立即取消 |
+| 收到无效新 Clip | 状态变 invalid，不保留旧有效 Clip | 保留 retained 实例/时间，停止使用失效组合，不决定业务取消 |
 | Clip data 尚未首次交付 | pending | 不将该子节点视为有效 Action |
-| 子节点被删除 | 不再属于父级索引 | 基础请求保留并报告缺失；当前 one-shot 立即取消 |
+| 子节点被删除 | 不再属于父级索引 | 报告当前所需定义缺失；是否改变动作由上游投影决定 |
 | 非当前动作 Clip 更新 | 更新快照并通知 | 只更新索引，不扰动当前播放 |
 | attrs.name 原位改名 | invalid 并通知 | 旧名失效；要求 fresh key 的新节点 |
 | 子节点移动到另一个父级 | 仍只暴露自己的本地快照 | 旧父级忽略迟到通知；新父级重新验证直接子节点 |
 
-Clip 内容更新是绘制定义热更新，不是新的播放指令。同名有效 Clip 更新保留 elapsed；新 Action Event 才会重启 one-shot。
+Clip 内容更新是绘制定义更新，不是新的播放指令。同名有效 Clip 更新保留权威 elapsed；新的 `actionInstanceId` 表示新一次播放，即使动作名称不变也能重启。旧节点不能因为通知迟到而重启当前实例。
 
 ## 7. Render Update 发布语义
 
@@ -258,7 +258,7 @@ Clip 内容更新是绘制定义热更新，不是新的播放指令。同名有
 - 新增、删除、重排或改名子节点必须通过一次 RenderDomain.replace() 发布完整新树。
 - 换装若改变父级 sprites/zOrder/appearance 或影响任何 Clip 兼容性，必须将父 data、所有受影响 Clip 和必要 attrs 放入同一 Domain 的同一次原子提交；不能跨多次提交分阶段换装。
 - 初始 Snapshot 和 replace 仍携带完整当前树；子节点独立更新减少后续单 Clip 修订的更新范围，不提供自动流式加载。
-- 当前外观可触发的 Action Clip 应在 Event 前发布。Event 到达时缺失或无效即丢弃，不等待下一次 replace。
+- 技能准入前应准备当前普通身体可触发的有限动作和表情集合。M8 的 retained 呈现请求缺定义时保留上游实例身份和时间，恢复后按当前阶段取样；不能补播过期技能或伪造命中。
 
 ## 8. Validator 与容量策略
 
@@ -270,13 +270,13 @@ Clip Validator 至少拒绝：
 - 非对象 clip、空 frames、非数组 layers；
 - 非整数或负 durationMs、非法 rotate/flip/showFace/move；
 - 未知 playback mode、repeatFrom 越界、循环区间总时长为零；
-- 空/重复 layer id、缺失 sprite/z、z 不在父级 zOrder；
+- 空/重复 layer id、缺失或非法 sprite/z；
 - 非有限或超出运行配置坐标范围的 move/origin/anchor 坐标、非法 priority/tag 配对、空/重复/超长 slot token；
 - 超出当前组件运行配置的字节、帧、Layer、锚点或字符串预算。
 
-Clip 只验证 sprite ID 的语法；sprite 是否存在、source 是否落在当前父级图集页、contentVersion 和实际解码尺寸由父级组合/资源 Validator 验证。
+Clip 只验证 sprite ID 和 z 名称的语法；sprite 是否存在、z 是否在父级 zOrder、source 是否落在当前父级图集页、contentVersion 和实际解码尺寸由父级组合/资源 Validator 验证。
 
-所有容量限制必须有限且可配置；真实数值由 CMS079 V01/V03 样本和目标浏览器预算确定。旧 cms-actor 的 32 Action / 256 KiB 不是新 ABI 上限。字节计数必须有界，超限即停止验证，不先生成无界序列化字符串。
+所有容量限制必须有限且可配置；真实数值由 CMS079 内容样本、像素/性能验收和目标浏览器预算确定。旧 cms-actor 的 32 Action / 256 KiB 不是新 ABI 上限。字节计数必须有界，超限即停止验证，不先生成无界序列化字符串。
 
 ## 9. 验收矩阵
 
@@ -292,22 +292,26 @@ Clip 只验证 sprite ID 的语法；sprite 是否存在、source 是否落在�
 | 同名重复子节点 | 冲突名称 fail closed，其他动作可用 |
 | 同 key 原位改名 | invalid；fresh key 新节点才可生效 |
 | 子节点移动/删除后迟到通知 | 旧父级忽略 |
-| Clip 缺失后恢复 | 父级基础时间继续累计并 seek；one-shot 缺失则不补播 |
-| 换装父子同次提交 | 由 Avatar 投影门闩证明无混合帧 |
-| 资源慢解码 | 子组件不参与资源生命周期；父 Player 不暂停 |
+| Clip 缺失后恢复 | 依据最新上游实例与 elapsed 取样，不从零补播旧技能 |
+| 换装父子同次提交 | 真实投影回调与组合身份校验保证不提交混合帧；不假定已有 ProjectionBatch |
+| 资源慢解码 | 子组件不参与资源生命周期；权威时间不暂停，父组件取样当前阶段 |
+| 同名技能再次释放 | 新 actionInstanceId 重新取样，同一实例重复更新不重播 |
+| 普通身体换成 Morph 再恢复 | 普通外观/动作定义可重新生成；新身体与动作子节点使用 fresh key |
 
 ## 10. 最终边界
 
 - ms-action 是数据与验证单元，不是动画播放器。
-- ms-avatar 是播放、资源与绘制权威。
-- RenderNode key、Action name、Clip localRevision 和 Content contentVersion 是四种不同身份，不互相替代。
-- Clip 的 playback 描述基础播放；Event 的 once 是父 Player 的运行时覆盖模式。
-- 本文仍是可审查候选设计，尚未批准或冻结；Renderer 内部投影批次门闩、CMS079 转换正确性、容量数值和像素/性能结论仍须工程验收。
+- Subsystem 拥有播放实例与时间；ms-avatar 是局部取样、资源和绘制所有者。
+- RenderNode key、Action name、播放实例 ID、组合身份、Clip localRevision 和 Content contentVersion 各有用途，不能相互替代。
+- Clip 的 playback 描述默认取样；M8 技能的当前播放方式与阶段来自 retained 呈现状态。
+- 本文仍是可审查候选；组合一致性方案、CMS079 转换正确性、容量和像素/性能结论仍须实现验收。不得把旧 Renderer 批次提案写成已落地能力。
 
-参考：  
-- [ms-avatar V1](./ms-avatar.md)  
-- [旧 cms-actor Avatar Model](../../components/cms-actor/src/avatar-model.mjs)  
-- [旧 cms-actor 实施说明](../../components/cms-actor/IMPLEMENTATION.md)  
-- [LoomRealm Web Presentation API v1](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/doc/15-contracts/web-presentation-api-v1.md)  
-- [LoomRealm WebProjector](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/packages/renderer/src/internal/web-projector.ts)  
+参考：
+
+- [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)
+- [ms-avatar](./ms-avatar.md)
+- [旧 cms-actor Avatar Model](../../components/cms-actor/src/avatar-model.mjs)
+- [旧 cms-actor 实施说明](../../components/cms-actor/IMPLEMENTATION.md)
+- [LoomRealm Web Presentation API v1](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/doc/15-contracts/web-presentation-api-v1.md)
+- [LoomRealm WebProjector](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/packages/renderer/src/internal/web-projector.ts)
 - [OpenMS Animation Timing](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/rendering/animation-timing.js)

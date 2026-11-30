@@ -1,4 +1,5 @@
 > **归档状态（2026-11-17）：探索性架构提案 / NON-NORMATIVE。** 本文保留 Scene ABI v2、Draw List、ms-world-layer、ProjectionBatch、decoded cache、RenderClockProvider 与 Domain 拓扑的推演过程；所有方案均未获批准，不是实施指令。当前基线见 [Design Baseline Reset](../../docs/design-baseline/README.md)。
+> M8 技能、Morph、怪物及测试反馈的现行候选设计见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。本文的集中 Draw List、类型默认不建组件及旧 one-shot 推演不覆盖该现行设计。
 
 # RenderNode 总体架构与 Scene ABI v2 设计
 

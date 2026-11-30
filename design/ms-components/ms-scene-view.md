@@ -104,7 +104,9 @@ interface SceneViewData {
 
 
 
-首阶段只允许直属标签 `ms-map-back`、`ms-map-batch`、`ms-map-object`、`ms-world-item`、`ms-portal-visual`。数量依地图内容决定；`ms-world-item` 下面必须是现有 `ms-avatar`（其后才能有 `ms-action[]`）。不允许直接嵌套玩家到 `ms-map-batch`，也不为所有地图组件添加一个封闭 ms-map 父层。新增子组件必须复审并直接更新当前闭集，不做 Schema 版本协商。
+当前 Field 实现的直属标签为 `ms-map-back`、`ms-map-batch`、`ms-map-object`、`ms-world-item`、`ms-portal-visual`；其中 world-item 的现行校验只接纳 Avatar。M8 候选保留这一共同世界平面，通过 world-item 的有限视觉子类型接入 Avatar、Morph、Mob、独立效果、数字和信息块，见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)及[世界宿主合同](./ms-world-item.md)。
+
+数量由地图与当前视觉实例共同决定。玩家和其他独立视觉单元不能嵌入静态 batch，也不按类型建立隔离的集合 stacking context。候选类型落地时须同步 Validator、投影、注册与测试；不增加 Schema 版本协商。
 
 ~~~json
 {

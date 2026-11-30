@@ -11,6 +11,12 @@ Adventure Island 是基于 LoomRealm 的 CMS079 风格客户端项目。当前�
 
 当前状态与证据边界见 [设计入口](./design/README.md) 和 [路线图](./design/roadmap/IMPLEMENTATION-ROADMAP.md)。LoomRealm 的版本以当前 `HEAD:loom-realm` gitlink 为准；本次文档更新时为 `a772970705edaf428a11d45f1c294bc57fab2bc6`。
 
+## M8 设计范围（2026-11-30）
+
+M8 已确定纳入怪物呈现、超级变身、金手指、潜龙出渊，以及双方 MISS／随机 1–100 的测试受击反馈和怪物三次有效命中死亡。总体状态、组件关系、技能呈现、测试策略与恢复边界见 [M8 呈现运行时总体设计](./design/architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。
+
+M8.1 已完成怪物源内容四表导入；上述运行时和新增 Skill/Morph/字形资源仍按路线图实施。该设计更新不代表新能力已经实现、通过测试或完成原版等价恢复。
+
 ## 目录与验证
 
 | 路径 | 用途 |

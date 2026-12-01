@@ -161,6 +161,18 @@ OpenMS Camera 参数只能作为候选，不是 CMS079 证明。
 | 双向受击反馈 | 数值结果为 MISS 或 1–100；保留来源中的接纳、保护、动作/表情、反冲和反馈时序，按当前身体能力呈现。 |
 | 怪物死亡 | 第三次被接纳的正伤害应用进入死亡，随后按权威时间移除；同一多段施放可以达到三次，MISS 和视觉重绘不计。 |
 
+#### M8 固定技能键位
+
+M8 沿用当前 Controls v1 固定映射，不提供玩家自定义键位：
+
+| 逻辑按键 | 键盘 | 标准手柄 | 功能 |
+| --- | --- | --- | --- |
+| `west` | C（`KeyC`） | Xbox X / PlayStation □ | 超级变身 `5121003` 状态切换：未变身时请求进入，已处于该形态时请求解除 |
+| `east` | X（`KeyX`） | Xbox B / PlayStation ○ | 金手指 `5121004`，仅超级变身来源状态及能力准入满足时可施放 |
+| `north` | V（`KeyV`） | Xbox Y / PlayStation △ | 潜龙出渊 `5121001`，本项目决定仅超级变身状态下可施放 |
+
+这些是 Adventure Island 的固定产品绑定，不是 OpenMS、GMS062 或 CMS079 的键位事实。一次性请求只响应 `controls.event` 中非重复的按下边沿；Movement 继续消费 `controls.state`。按键只提交请求，资格与状态切换由 Subsystem 根据处理时的权威 FormState 和技能规则决定。Controls v1、手柄映射和 LoomRealm 不修改；M8.2a1 不实现这些绑定，超级变身绑定进入 M8.2b，两个攻击技能绑定进入 M8.2c。
+
 上述技能 ID 是固定 OpenMS／邻近版本资料中的核对入口，CMS079 中文名称、Skill／Morph 引用、动作和视觉分支仍需定向源审计。超级变身本身不产生攻击结果，也不预设一定存在独立的 Skill/effect 施放素材。
 
 用户采用的测试替代仅为数值提供器和怪物致死判据。Subsystem 按 `castId/impactId/targetId/generation/damageLineOrdinal` 记录真实伤害应用，同一应用重投不重复计数，不同伤害行不能被合并成一次施放。固定 seed、MISS 概率及采样策略显式记录，脚本序列可覆盖边界；这不证明原版 MISS 的逐行或整批相关性。怪物第三次被接纳正伤害致死，随机数值不再驱动另一套真实 HP 致死规则；测试血条表达剩余有效受击次数。

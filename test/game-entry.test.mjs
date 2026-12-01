@@ -521,6 +521,7 @@ test("the root shims and the raw sources must never be published as PWA executab
         "./camera-state.mjs",
         "./content-database.mjs",
         "./field-plan-model.mjs",
+        "./field-render-publisher.mjs",
         "./field-scene-runtime.mjs",
         "./foothold-collision-plan.mjs",
         "./movement-intent.mjs",

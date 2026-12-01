@@ -6,6 +6,9 @@ import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/re
 import { applySceneEpochToRenderRoot } from "../portal-scene-epoch.mjs";
 import { planCrossMapPortalCommit } from "../portal-transaction.mjs";
 import { createMovementState } from "../movement-sim.mjs";
+import { createFieldRenderPublisher } from "../field-render-publisher.mjs";
+import { applyCrossMapPortalRenderReplace } from "../portal-cross-map-commit.mjs";
+import { wrapSceneWithViewportFrame } from "../viewport-frame.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 800, height: 600 });
@@ -61,4 +64,23 @@ test("A→B→A uses distinct epoch suffixes and does not reuse consumed static 
   assert.ok(epoch1Keys.every((k) => !epoch2Keys.includes(k)));
   assert.notEqual(toB.renderRoot.key, toA.renderRoot.key);
   assert.equal(applySceneEpochToRenderRoot(mapA.root, 2).key, toA.renderRoot.key);
+
+  const domain = { update() {}, replace() {} };
+  const publisher = createFieldRenderPublisher({
+    domain,
+    initialState: { zIndex: 0, roots: [wrapSceneWithViewportFrame(mapA.root)] },
+    initialPublished: { sceneEpoch: 0, travelToken: 0 },
+  });
+  applyCrossMapPortalRenderReplace(toB, publisher, { sceneEpoch: 1, travelToken: 1 });
+  const committedB = publisher.state();
+  const publishedB = publisher.published();
+  assert.throws(() => publisher.update({
+    nodes: [{ key: mapA.root.key, attrs: { set: { visible: "false" } } }],
+  }), /Updated Render node is missing/u, "an old-scene callback cannot update the new projection");
+  assert.equal(publisher.state(), committedB);
+  assert.equal(publisher.published(), publishedB);
+
+  applyCrossMapPortalRenderReplace(toA, publisher, { sceneEpoch: 2, travelToken: 2 });
+  assert.equal(publisher.state().roots[0].children[0].key, toA.renderRoot.key);
+  assert.deepEqual(publisher.published(), { sceneEpoch: 2, travelToken: 2 });
 });

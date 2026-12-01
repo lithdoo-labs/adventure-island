@@ -24,6 +24,7 @@ import {
   contentErrorCode as portalContentErrorCode,
   evaluatePortalOnUpEdge,
   idlePortalTravelAfterFailedPrepare,
+  portalPrepareIsCurrent,
   prepareCrossMapPortalCommit,
 } from "./portal-runtime-bridge.mjs";
 import {
@@ -36,6 +37,7 @@ import {
 import { projectBackCameraUpdates } from "./back-view-projection.mjs";
 import { projectObjFlowCameraUpdates } from "./obj-flow-view-projection.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";
+import { createFieldRenderPublisher } from "./field-render-publisher.mjs";
 import { projectViewportRelayoutUpdates } from "./viewport-view-projection.mjs";
 import { assertViewportRelayoutEnvelope } from "../../components/ms-map-adapter/src/viewport-envelope.mjs";
 import {
@@ -109,6 +111,16 @@ function contentErrorCode(cause) {
   return null;
 }
 
+function hiddenPortalVisibility(children) {
+  const shown = new Map();
+  for (const child of children ?? []) {
+    if (child?.data?.phase === "sequence") {
+      shown.set(child.key, child.attrs?.visible ?? "false");
+    }
+  }
+  return shown;
+}
+
 function createAbortWait(signal) {
   let onAbort = null;
   const promise = new Promise((resolve) => {
@@ -169,24 +181,16 @@ export default defineSubsystem((scope) => ({
     let portalPrepareGeneration = 0;
     let portalPrepareAbort = null;
     let heldButtons = [];
-    let activeRenderChildren = null;
+    let renderPublisher = null;
     let projection = null;
     let fieldState = null;
     let movementState = null;
     let footholdCollisionPlan = null;
     let ropeCollisionPlan = null;
     let movementConfig = null;
-    let cameraX = null;
-    let cameraY = null;
-    let projectedWorldX = null;
-    let projectedWorldY = null;
     let movementIntent = movementIntentFromHeld([]);
     let jumpLatch = false;
-    let avatarAction = null;
-    let avatarFacing = null;
     let avatarElapsedMs = 0;
-    let avatarProjectedElapsed = "0";
-    let avatarProjectedFrame = "0";
       let avatarClockLast = null;
       let avatarClockHandle = null;
       // A climb whose Y did not change holds the current rope frame.
@@ -195,13 +199,7 @@ export default defineSubsystem((scope) => ({
     let simAccumulatorMs = 0;
     let wallClockHandle = null;
     let wallClockLast = null;
-    let currentRanks = null;
-    let projectedLayer = null;
-    let projectedPlatform = null;
       let schedulerDiscardedTicks = 0;
-      let hiddenPortalShown = new Map();
-    let projectedViewportWidth = null;
-    let projectedViewportHeight = null;
     let logicalViewport = logicalViewportFromScreen(scope.viewport.current);
     let closeResolutionEvents = () => {};
 
@@ -243,33 +241,42 @@ export default defineSubsystem((scope) => ({
       );
       fieldState = initialCamera.fieldState;
       const cam0 = initialCamera.camera;
-      cameraX = decimalAttr(cam0.cameraX);
-      cameraY = decimalAttr(cam0.cameraY);
-      if (logicalViewport) {
-        projectedViewportWidth = logicalViewport.width;
-        projectedViewportHeight = logicalViewport.height;
-      }
-      projectedWorldX = decimalAttr(fieldState.player.worldX);
-      projectedWorldY = decimalAttr(fieldState.player.worldY);
+      const initialCameraX = decimalAttr(cam0.cameraX);
+      const initialCameraY = decimalAttr(cam0.cameraY);
+      const initialWorldX = decimalAttr(fieldState.player.worldX);
+      const initialWorldY = decimalAttr(fieldState.player.worldY);
 
       const renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
-      activeRenderChildren = renderRoot.children;
-      currentRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
-      projectedLayer = fieldState.player.layer;
-      projectedPlatform = fieldState.player.zM;
+      const initialRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
 
       avatarNode = renderRoot.children
         .find((child) => child.key === ADVENTURE_PLAYER_NODE_KEY)
         ?.children?.[0] ?? null;
       const avatarAttrs = projectAvatarLocomotionAttrs(fieldState);
-      avatarFacing = avatarAttrs.facing;
-      avatarAction = avatarAttrs.action;
-      avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
-      avatarProjectedFrame = avatarAttrs["frame-index"];
-
-      domain = scope.createRenderDomain({
+      const initialDomainState = {
         zIndex: 0,
         roots: [wrapSceneWithViewportFrame(renderRoot)],
+      };
+      domain = scope.createRenderDomain(initialDomainState);
+      renderPublisher = createFieldRenderPublisher({
+        domain,
+        initialState: initialDomainState,
+        initialPublished: {
+          cameraX: initialCameraX,
+          cameraY: initialCameraY,
+          worldX: initialWorldX,
+          worldY: initialWorldY,
+          ranks: initialRanks,
+          layer: fieldState.player.layer,
+          platform: fieldState.player.zM,
+          avatarAction: avatarAttrs.action,
+          avatarFacing: avatarAttrs.facing,
+          avatarElapsed: avatarAttrs["elapsed-ms"],
+          avatarFrame: avatarAttrs["frame-index"],
+          viewportWidth: logicalViewport?.width ?? null,
+          viewportHeight: logicalViewport?.height ?? null,
+          hiddenPortals: hiddenPortalVisibility(renderRoot.children),
+        },
       });
 
       const diffAttrs = (next, current, keys) => {
@@ -296,18 +303,22 @@ export default defineSubsystem((scope) => ({
         const { width, height } = size;
         if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
         assertViewportRelayoutEnvelope(size);
-        const viewportChanged = width !== projectedViewportWidth || height !== projectedViewportHeight;
+        const published = renderPublisher.published();
+        const viewportChanged = width !== published.viewportWidth || height !== published.viewportHeight;
         const cameraProjection = applyCameraToFieldState(fieldState, size, activePlan);
         fieldState = cameraProjection.fieldState;
         const cam = cameraProjection.camera;
         const nextX = decimalAttr(cam.cameraX);
         const nextY = decimalAttr(cam.cameraY);
+        const activeRenderChildren = renderPublisher.children(sceneRootKey);
         const nodes = [];
-        const sceneChanged = diffAttrs({ "camera-x": nextX, "camera-y": nextY }, { "camera-x": cameraX, "camera-y": cameraY }, ["camera-x", "camera-y"]);
+        const sceneChanged = diffAttrs(
+          { "camera-x": nextX, "camera-y": nextY },
+          { "camera-x": published.cameraX, "camera-y": published.cameraY },
+          ["camera-x", "camera-y"],
+        );
         if (Object.keys(sceneChanged).length > 0) {
           nodes.push({ key: sceneRootKey, attrs: { set: sceneChanged } });
-          cameraX = nextX;
-          cameraY = nextY;
         }
         let relayoutChildren = activeRenderChildren;
         if (viewportChanged) {
@@ -316,56 +327,80 @@ export default defineSubsystem((scope) => ({
           if (relayoutNodes.length > 0) {
             relayoutChildren = applyProjectionPatches(activeRenderChildren, relayoutNodes);
           }
-          projectedViewportWidth = width;
-          projectedViewportHeight = height;
         }
         const backNodes = projectBackCameraUpdates(relayoutChildren, cam);
         for (const node of backNodes) nodes.push(node);
         const objFlowNodes = projectObjFlowCameraUpdates(relayoutChildren, cam);
         for (const node of objFlowNodes) nodes.push(node);
-        const attrOnlyPatches = [...backNodes, ...objFlowNodes];
-        if (attrOnlyPatches.length > 0) {
-          activeRenderChildren = applyProjectionPatches(relayoutChildren, attrOnlyPatches);
-        } else if (relayoutChildren !== activeRenderChildren) {
-          activeRenderChildren = relayoutChildren;
-        }
         if (nodes.length === 0) return;
-        domain.update({ nodes });
+        renderPublisher.update(
+          { nodes },
+          {
+            ...published,
+            cameraX: nextX,
+            cameraY: nextY,
+            viewportWidth: viewportChanged ? width : published.viewportWidth,
+            viewportHeight: viewportChanged ? height : published.viewportHeight,
+          },
+        );
       };
 
       const projectWorldPosition = () => {
         const next = projectPlayerWorldAttrs(fieldState.player);
-        const changed = diffAttrs(next, { "world-x": projectedWorldX, "world-y": projectedWorldY }, ["world-x", "world-y"]);
+        const published = renderPublisher.published();
+        const changed = diffAttrs(
+          next,
+          { "world-x": published.worldX, "world-y": published.worldY },
+          ["world-x", "world-y"],
+        );
         if (Object.keys(changed).length === 0) return;
-        domain.update({ nodes: [{ key: PLAYER_WORLD_ITEM_KEY, attrs: { set: changed } }] });
-        projectedWorldX = next["world-x"];
-        projectedWorldY = next["world-y"];
+        renderPublisher.update(
+          { nodes: [{ key: PLAYER_WORLD_ITEM_KEY, attrs: { set: changed } }] },
+          { ...published, worldX: next["world-x"], worldY: next["world-y"] },
+        );
       };
 
       const projectPlayerDepth = () => {
-        if (fieldState.player.layer === projectedLayer
-          && fieldState.player.zM === projectedPlatform) return;
-        const depth = projectPlayerDepthUpdate(activeRenderChildren, fieldState.player, currentRanks);
-        if (depth.nodes.length > 0) domain.update({ nodes: depth.nodes });
-        currentRanks = depth.nextRanks;
-        projectedLayer = fieldState.player.layer;
-        projectedPlatform = fieldState.player.zM;
+        const published = renderPublisher.published();
+        if (fieldState.player.layer === published.layer
+          && fieldState.player.zM === published.platform) return;
+        const depth = projectPlayerDepthUpdate(
+          renderPublisher.children(sceneRootKey),
+          fieldState.player,
+          published.ranks,
+        );
+        if (depth.nodes.length === 0) return;
+        renderPublisher.update(
+          { nodes: depth.nodes },
+          {
+            ...published,
+            ranks: depth.nextRanks,
+            layer: fieldState.player.layer,
+            platform: fieldState.player.zM,
+          },
+        );
       };
 
       const projectAvatarPresentation = (timingState) => {
         const attrs = projectAvatarLocomotionAttrs(fieldState, timingState);
+        const published = renderPublisher.published();
         const changed = diffAttrs(attrs, {
-          action: avatarAction,
-          facing: avatarFacing,
-          "frame-index": avatarProjectedFrame,
-          "elapsed-ms": avatarProjectedElapsed,
+          action: published.avatarAction,
+          facing: published.avatarFacing,
+          "frame-index": published.avatarFrame,
+          "elapsed-ms": published.avatarElapsed,
         }, ["action", "facing", "frame-index", "elapsed-ms"]);
-        if (attrs.action !== undefined) avatarAction = attrs.action;
-        if (attrs.facing !== undefined) avatarFacing = attrs.facing;
-        if (attrs["frame-index"] !== undefined) avatarProjectedFrame = attrs["frame-index"];
-        if (attrs["elapsed-ms"] !== undefined) avatarProjectedElapsed = attrs["elapsed-ms"];
         if (Object.keys(changed).length === 0) return;
-        domain.update({ nodes: [{ key: PLAYER_AVATAR_KEY, attrs: { set: changed } }] });
+        renderPublisher.update(
+          { nodes: [{ key: PLAYER_AVATAR_KEY, attrs: { set: changed } }] },
+          {
+            ...published,
+            avatarAction: attrs.action ?? published.avatarAction,
+            avatarFacing: attrs.facing ?? published.avatarFacing,
+            avatarFrame: attrs["frame-index"] ?? published.avatarFrame,
+            avatarElapsed: attrs["elapsed-ms"] ?? published.avatarElapsed,
+          },
+        );
       };
 
       const clearAvatarClock = () => {
@@ -376,7 +411,7 @@ export default defineSubsystem((scope) => ({
       const scheduleAvatarClock = () => {
         clearAvatarClock();
         if (closed || fatalCode !== null || domain === null) return;
-        const clip = findAvatarActionClip(avatarNode, avatarAction);
+        const clip = findAvatarActionClip(avatarNode, renderPublisher.published().avatarAction);
         if (!clip) return;
         const delay = nextClipBoundaryMs(clip, avatarElapsedMs);
         if (delay === null) return;
@@ -386,7 +421,7 @@ export default defineSubsystem((scope) => ({
 
       const syncAvatarOnActionChange = () => {
         const nextAction = projectAvatarLocomotionAttrs(fieldState).action;
-        const actionChanged = nextAction !== avatarAction;
+        const actionChanged = nextAction !== renderPublisher.published().avatarAction;
         if (actionChanged) {
           avatarElapsedMs = 0;
           avatarClockLast = null;
@@ -414,11 +449,12 @@ export default defineSubsystem((scope) => ({
           return;
         }
         avatarElapsedMs += delta;
-        const clip = findAvatarActionClip(avatarNode, avatarAction);
+        const published = renderPublisher.published();
+        const clip = findAvatarActionClip(avatarNode, published.avatarAction);
         const timing = clip
           ? presentationTimingAttrs(clip, avatarElapsedMs)
           : { "frame-index": "0", "elapsed-ms": String(Math.floor(avatarElapsedMs)) };
-        if (timing["elapsed-ms"] !== avatarProjectedElapsed || timing["frame-index"] !== avatarProjectedFrame) {
+        if (timing["elapsed-ms"] !== published.avatarElapsed || timing["frame-index"] !== published.avatarFrame) {
           projectAvatarPresentation({ clip, elapsedMs: avatarElapsedMs });
         }
         scheduleAvatarClock();
@@ -492,28 +528,23 @@ export default defineSubsystem((scope) => ({
         syncAvatarOnActionChange();
       };
 
-      const rebindHiddenPortals = (children) => {
-        hiddenPortalShown = new Map();
-        for (const child of children ?? []) {
-          if (child?.data?.phase === "sequence") {
-            hiddenPortalShown.set(child.key, child.attrs?.visible ?? "false");
-          }
-        }
-      };
-
       const projectHiddenPortals = () => {
         if (!portalIndex?.entries || !fieldState?.player) return;
+        const published = renderPublisher.published();
+        const hiddenPortals = new Map(published.hiddenPortals);
         const nodes = [];
         for (const entry of portalIndex.entries) {
           if (entry.type !== 10 && entry.type !== 11) continue;
           const key = `portal:map${portalIndex.mapId}:${entry.sourceOrder}:visual`;
-          if (!hiddenPortalShown.has(key)) continue;
+          if (!hiddenPortals.has(key)) continue;
           const visible = playerInPortalRevealBox(fieldState.player, entry) ? "true" : "false";
-          if (hiddenPortalShown.get(key) === visible) continue;
-          hiddenPortalShown.set(key, visible);
+          if (hiddenPortals.get(key) === visible) continue;
+          hiddenPortals.set(key, visible);
           nodes.push({ key, attrs: { set: { visible } } });
         }
-        if (nodes.length > 0) domain.update({ nodes });
+        if (nodes.length > 0) {
+          renderPublisher.update({ nodes }, { ...published, hiddenPortals });
+        }
       };
 
       const cancelPortalPrepare = () => {
@@ -538,9 +569,30 @@ export default defineSubsystem((scope) => ({
         const nextWorldX = decimalAttr(next.fieldState.player.worldX);
         const nextWorldY = decimalAttr(next.fieldState.player.worldY);
         const avatarAttrs = projectAvatarLocomotionAttrs(next.fieldState);
+        const nextAvatarClip = findAvatarActionClip(nextAvatarNode, avatarAttrs.action);
+        const nextAvatarDelay = nextAvatarClip === null
+          ? null
+          : nextClipBoundaryMs(nextAvatarClip, 0);
         const nextMovementIntent = movementIntentAfterPortal(heldButtons, false);
+        const committedViewport = viewportSize();
+        const nextPublished = {
+          cameraX: nextCameraX,
+          cameraY: nextCameraY,
+          worldX: nextWorldX,
+          worldY: nextWorldY,
+          ranks: nextRanks,
+          layer: next.fieldState.player.layer,
+          platform: next.fieldState.player.zM,
+          avatarAction: avatarAttrs.action,
+          avatarFacing: avatarAttrs.facing,
+          avatarElapsed: avatarAttrs["elapsed-ms"],
+          avatarFrame: avatarAttrs["frame-index"],
+          viewportWidth: committedViewport?.width ?? null,
+          viewportHeight: committedViewport?.height ?? null,
+          hiddenPortals: hiddenPortalVisibility(renderRoot.children),
+        };
 
-        applyCrossMapPortalRenderReplace(commit, domain);
+        applyCrossMapPortalRenderReplace(commit, renderPublisher, nextPublished);
 
         activePlan = next.activePlan;
         projection = next.projection;
@@ -552,34 +604,16 @@ export default defineSubsystem((scope) => ({
         movementState = next.movementState;
         sceneEpoch = next.sceneEpoch;
         sceneRootKey = next.sceneRootKey;
-        activeRenderChildren = next.activeRenderChildren;
-        rebindHiddenPortals(activeRenderChildren);
-        const committedViewport = viewportSize();
-        if (committedViewport && typeof committedViewport === "object") {
-          projectedViewportWidth = committedViewport.width;
-          projectedViewportHeight = committedViewport.height;
-        } else {
-          projectedViewportWidth = null;
-          projectedViewportHeight = null;
-        }
-        currentRanks = nextRanks;
-        projectedLayer = fieldState.player.layer;
-        projectedPlatform = fieldState.player.zM;
         avatarNode = nextAvatarNode;
-        cameraX = nextCameraX;
-        cameraY = nextCameraY;
-        projectedWorldX = nextWorldX;
-        projectedWorldY = nextWorldY;
-        avatarFacing = avatarAttrs.facing;
-        avatarAction = avatarAttrs.action;
-        avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
-        avatarProjectedFrame = avatarAttrs["frame-index"];
         avatarElapsedMs = 0;
         avatarClockLast = null;
         simAccumulatorMs = 0;
         movementIntent = nextMovementIntent;
         clearAvatarClock();
-        scheduleAvatarClock();
+        if (nextAvatarDelay !== null) {
+          avatarClockLast = Date.now();
+          avatarClockHandle = globalThis.setTimeout(tickAvatarClock, nextAvatarDelay);
+        }
         projectHiddenPortals();
       };
 
@@ -589,6 +623,7 @@ export default defineSubsystem((scope) => ({
         portalPrepareGeneration += 1;
         const generation = portalPrepareGeneration;
         const travelToken = cross.travelToken;
+        const preparedSceneEpoch = sceneEpoch;
         const abortController = new AbortController();
         portalPrepareAbort = abortController;
         const onFrameAbort = () => abortController.abort();
@@ -607,8 +642,13 @@ export default defineSubsystem((scope) => ({
               sceneEpoch,
             });
             if (closed || fatalCode !== null || frame.signal.aborted) return;
-            if (generation !== portalPrepareGeneration) return;
-            if (travelToken !== fieldState.portalTravel?.activeToken) return;
+            if (!portalPrepareIsCurrent({
+              generation,
+              activeGeneration: portalPrepareGeneration,
+              travelToken,
+              preparedSceneEpoch,
+              fieldState,
+            })) return;
             if (!prepared.ok) {
               applySafely(() => {
                 fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
@@ -627,8 +667,13 @@ export default defineSubsystem((scope) => ({
             }, ADVENTURE_FAILURE_CODES.portalSceneReplaceFailed);
           } catch (cause) {
             if (closed || fatalCode !== null || frame.signal.aborted) return;
-            if (generation !== portalPrepareGeneration) return;
-            if (travelToken !== fieldState.portalTravel?.activeToken) return;
+            if (!portalPrepareIsCurrent({
+              generation,
+              activeGeneration: portalPrepareGeneration,
+              travelToken,
+              preparedSceneEpoch,
+              fieldState,
+            })) return;
             if (portalContentErrorCode(cause) === "CONTENT_CANCELLED" || abortController.signal.aborted) {
               applySafely(() => {
                 fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
@@ -725,7 +770,6 @@ export default defineSubsystem((scope) => ({
       syncAvatarOnActionChange();
       projectWorldPosition();
       projectCamera();
-      rebindHiddenPortals(renderRoot.children);
       projectHiddenPortals();
 
       await Promise.race([abortWait.promise, fatalPromise]);

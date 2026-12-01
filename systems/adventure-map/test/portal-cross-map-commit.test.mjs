@@ -9,6 +9,8 @@ import {
   authorityAfterCrossMapReplace,
 } from "../portal-cross-map-commit.mjs";
 import { createMovementState } from "../movement-sim.mjs";
+import { createFieldRenderPublisher } from "../field-render-publisher.mjs";
+import { wrapSceneWithViewportFrame } from "../viewport-frame.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 800, height: 600 });
@@ -75,13 +77,27 @@ test("failed replace leaves consumer snapshot unchanged", async () => {
     nextSceneEpoch: 1,
   });
   let consumer = { mapId: mapA.mapId, committed: false };
-  assert.throws(() => {
-    applyCrossMapPortalRenderReplace(commit, {
+  const publisher = createFieldRenderPublisher({
+    domain: {
+      update() {},
       replace() {
         throw new TypeError("Removed RenderNode key cannot be reused");
       },
-    });
+    },
+    initialState: { zIndex: 0, roots: [wrapSceneWithViewportFrame(mapA.root)] },
+    initialPublished: { mapId: mapA.mapId, sceneEpoch: 0 },
+  });
+  const beforeState = publisher.state();
+  const beforePublished = publisher.published();
+  assert.throws(() => {
+    applyCrossMapPortalRenderReplace(
+      commit,
+      publisher,
+      { mapId: mapB.mapId, sceneEpoch: 1 },
+    );
   }, /cannot be reused/u);
+  assert.equal(publisher.state(), beforeState);
+  assert.equal(publisher.published(), beforePublished);
   assert.equal(consumer.mapId, "222000000");
   assert.equal(consumer.committed, false);
 });

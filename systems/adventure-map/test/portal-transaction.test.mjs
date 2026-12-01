@@ -9,6 +9,7 @@ import { resolveTargetPortalByName, resolveTravelTarget } from "../portal-target
 import { planCrossMapPortalCommit, planSameMapPortalCommit } from "../portal-transaction.mjs";
 import { applySceneEpochToRenderRoot } from "../portal-scene-epoch.mjs";
 import { buildArrivalMovementState } from "../portal-arrival.mjs";
+import { portalPrepareIsCurrent } from "../portal-runtime-bridge.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 800, height: 600 });
@@ -100,4 +101,24 @@ test("same-map commit keeps renderReplace false", () => {
   });
   assert.equal(commit.renderReplace, false);
   assert.equal(commit.crossMap, false);
+});
+
+test("A1-4 stale prepare generations, travel tokens, and scene epochs are rejected", () => {
+  const fieldState = Object.freeze({
+    portalTravel: Object.freeze({ activeToken: 8, sceneEpoch: 3 }),
+  });
+  assert.equal(portalPrepareIsCurrent({
+    generation: 5,
+    activeGeneration: 5,
+    travelToken: 8,
+    preparedSceneEpoch: 3,
+    fieldState,
+  }), true);
+  for (const stale of [
+    { generation: 4, activeGeneration: 5, travelToken: 8, preparedSceneEpoch: 3 },
+    { generation: 5, activeGeneration: 5, travelToken: 7, preparedSceneEpoch: 3 },
+    { generation: 5, activeGeneration: 5, travelToken: 8, preparedSceneEpoch: 2 },
+  ]) {
+    assert.equal(portalPrepareIsCurrent({ ...stale, fieldState }), false);
+  }
 });

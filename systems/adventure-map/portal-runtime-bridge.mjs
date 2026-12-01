@@ -30,6 +30,18 @@ export function bootstrapPortalState(bootstrapValue) {
   });
 }
 
+export function portalPrepareIsCurrent({
+  generation,
+  activeGeneration,
+  travelToken,
+  preparedSceneEpoch,
+  fieldState,
+}) {
+  return generation === activeGeneration
+    && travelToken === fieldState?.portalTravel?.activeToken
+    && preparedSceneEpoch === fieldState?.portalTravel?.sceneEpoch;
+}
+
 /**
  * @returns {{ type: "none" } | { type: "same-map", commit: object } | { type: "cross-map", sourcePortal: object, travelToken: number, fieldState: object }}
  */

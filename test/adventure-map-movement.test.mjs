@@ -7,6 +7,10 @@ import { PLAYER_AVATAR_KEY, PLAYER_WORLD_ITEM_KEY } from "../systems/adventure-m
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import {
+  applyProjectionPatches,
+  qualifyProjectionState,
+} from "../systems/adventure-map/render-node-patches.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const canonicalFieldPlan = (await buildCanonicalAdventureFieldPlanContent({ gameRoot: repoRoot })).plan;
@@ -16,13 +20,20 @@ function createDomainHarness() {
   const createRenderDomain = (state) => {
     const domain = {
       initialState: state,
+      state: qualifyProjectionState(state),
       updates: [],
       closed: false,
       update(update) {
         if (domain.closed) throw new Error("update after close");
         domain.updates.push(update);
+        domain.state = Object.freeze({
+          zIndex: update.zIndex ?? domain.state.zIndex,
+          roots: update.nodes === undefined
+            ? domain.state.roots
+            : applyProjectionPatches(domain.state.roots, update.nodes),
+        });
       },
-      replace() {},
+      replace(nextState) { domain.state = qualifyProjectionState(nextState); },
       emit() {},
       close() { domain.closed = true; },
     };
@@ -30,6 +41,16 @@ function createDomainHarness() {
     return domain;
   };
   return { domains, createRenderDomain };
+}
+
+function findNode(state, key) {
+  const stack = [...state.roots];
+  while (stack.length > 0) {
+    const node = stack.pop();
+    if (node.key === key) return node;
+    stack.push(...node.children);
+  }
+  return null;
 }
 
 function createPresentationEventsHarness() {
@@ -119,6 +140,13 @@ test("subsystem projects world position and camera on simulation tick without sc
       assert.equal(node.data, undefined, "movement updates must not resend retained scene data");
     }
   }
+  const initialPlayer = findNode(domain.initialState, PLAYER_WORLD_ITEM_KEY);
+  const finalPlayer = findNode(domain.state, PLAYER_WORLD_ITEM_KEY);
+  const finalScene = findNode(domain.state, FIELD_SCENE_ROOT_KEY);
+  const finalAvatar = findNode(domain.state, PLAYER_AVATAR_KEY);
+  assert.notEqual(finalPlayer.attrs["world-x"], initialPlayer.attrs["world-x"]);
+  assert.equal(finalScene.attrs["camera-x"], String(Number(finalScene.attrs["camera-x"])));
+  assert.ok(Number(finalAvatar.attrs["elapsed-ms"]) > 0);
 
   controller.abort();
   assert.deepEqual(await outcome, { type: "cancelled" });

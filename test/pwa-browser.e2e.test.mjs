@@ -872,12 +872,35 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     await page.keyboard.down("KeyC");
     await page.keyboard.up("KeyC");
     await page.waitForFunction(() => document.querySelector("ms-morph") !== null, null, { timeout: 10_000 });
+    // The portal traversal does not contractually preserve the last horizontal
+    // facing. Establish the authored attack direction through the real Controls
+    // path so Dragon Strike's east/west source rectangle is deterministic on
+    // both fast local browsers and slower hosted runners.
+    await page.keyboard.down("ArrowLeft");
+    try {
+      await page.waitForFunction(() => (
+        document.querySelector("ms-morph")?.getAttribute("facing") === "left"
+      ), null, { timeout: 10_000 });
+    } finally {
+      await page.keyboard.up("ArrowLeft");
+    }
     await page.keyboard.down("KeyV");
     await page.keyboard.up("KeyV");
-    await page.waitForFunction(() => (
-      document.querySelector('ms-effect[kind="dragon-strike"]') !== null
-      && document.querySelector("ms-combat-number") !== null
-    ), null, { timeout: 10_000 });
+    try {
+      await page.waitForFunction(() => (
+        document.querySelector('ms-effect[kind="dragon-strike"]') !== null
+        && document.querySelector("ms-combat-number") !== null
+      ), null, { timeout: 30_000 });
+    } catch (cause) {
+      const diagnostics = await page.evaluate(() => ({
+        effects: [...document.querySelectorAll("ms-effect")].map((node) => node.outerHTML),
+        numbers: [...document.querySelectorAll("ms-combat-number")].map((node) => node.outerHTML),
+        player: document.querySelector("ms-morph, ms-avatar")?.outerHTML ?? null,
+        mobs: [...document.querySelectorAll("ms-mob")].slice(0, 8).map((node) => node.outerHTML),
+        scene: document.querySelector("ms-scene-view")?.diagnostics?.() ?? null,
+      }));
+      throw new Error(`authored Mob-map V feedback did not project: ${cause.message} ${JSON.stringify(diagnostics)}`);
+    }
     await page.waitForTimeout(1_200);
     const afterDragonCount = await page.locator("ms-mob").count();
     // Dragon Strike legitimately retires every target inside its wider

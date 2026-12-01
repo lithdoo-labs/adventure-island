@@ -1,6 +1,7 @@
 /**
- * Wall-clock scheduler: fixed BUSINESS_TICK_MS with per-frame catch-up cap.
- * PRODUCT-DECISION: at most MAX_CATCH_UP_TICKS per drain; excess ticks discarded.
+ * Wall-clock adapter: Movement uses fixed BUSINESS_TICK_MS with a catch-up cap,
+ * while the returned full business elapsed time still advances Field deadlines.
+ * PRODUCT-DECISION: at most MAX_CATCH_UP_TICKS Movement steps per drain.
  */
 import { BUSINESS_TICK_MS } from "./movement-sim.mjs";
 
@@ -22,6 +23,9 @@ export function planSchedulerDrain(elapsedMs, accumulatorMs = 0) {
   return Object.freeze({
     ticksToRun,
     discardedTicks,
+    movementElapsedMs: ticksToRun * BUSINESS_TICK_MS,
+    discardedElapsedMs: discardedTicks * BUSINESS_TICK_MS,
+    businessElapsedMs: quanta * BUSINESS_TICK_MS,
     nextAccumulatorMs: nextAccumulator,
     diagnostic: discardedTicks > 0
       ? Object.freeze({ code: SCHEDULER_PURGE_DIAGNOSTIC, discardedTicks })

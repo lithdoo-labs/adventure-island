@@ -26,6 +26,11 @@ function finite(value, label) {
   return value;
 }
 
+function nullableBoolean(value, label) {
+  if (value !== null && typeof value !== "boolean") throw new TypeError(`${label} must be boolean or null`);
+  return value;
+}
+
 function validateFrame(frame, label) {
   object(frame, label);
   string(frame.frame, `${label}.frame`);
@@ -63,6 +68,23 @@ export function validateMobPlan(value, mapId = value?.mapId) {
     templates.set(id, template);
     string(template.name, `MobPlan.templates[${index}].name`);
     finite(template.pushed, `MobPlan.templates[${index}].pushed`);
+    nullableBoolean(template.bodyAttack, `MobPlan.templates[${index}].bodyAttack`);
+    nullableBoolean(template.boss, `MobPlan.templates[${index}].boss`);
+    nullableBoolean(template.noFlip, `MobPlan.templates[${index}].noFlip`);
+    nullableBoolean(template.invincible, `MobPlan.templates[${index}].invincible`);
+    nullableBoolean(template.notAttack, `MobPlan.templates[${index}].notAttack`);
+    if (!["source-absent", "unsupported-null", "source-value"].includes(template.skillRestrictionStatus)) {
+      throw new TypeError(`MobPlan.templates[${index}].skillRestrictionStatus is invalid`);
+    }
+    if (!["grounded", "flying", "unsupported"].includes(template.movementClass)) {
+      throw new TypeError(`MobPlan.templates[${index}].movementClass is invalid`);
+    }
+    if (template.movementSpeed !== null) finite(template.movementSpeed, `MobPlan.templates[${index}].movementSpeed`);
+    string(template.defaultAction, `MobPlan.templates[${index}].defaultAction`);
+    if (!Array.isArray(template.timingCompleteActions)
+      || template.timingCompleteActions.some((action) => typeof action !== "string")) {
+      throw new TypeError(`MobPlan.templates[${index}].timingCompleteActions must be strings`);
+    }
     object(template.actions, `MobPlan.templates[${index}].actions`);
     for (const [action, frames] of Object.entries(template.actions)) {
       string(action, `MobPlan template ${id} action`);
@@ -79,17 +101,29 @@ export function validateMobPlan(value, mapId = value?.mapId) {
     if (!templates.has(placement.mobId)) throw new TypeError(`Mob placement ${id} has no template`);
     finite(placement.x, `Mob placement ${id}.x`);
     finite(placement.y, `Mob placement ${id}.y`);
-    if (placement.rx0 !== undefined) finite(placement.rx0, `Mob placement ${id}.rx0`);
-    if (placement.rx1 !== undefined) finite(placement.rx1, `Mob placement ${id}.rx1`);
-    if (placement.rx0 !== undefined && placement.rx1 !== undefined && placement.rx0 > placement.rx1) {
+    finite(placement.rx0, `Mob placement ${id}.rx0`);
+    finite(placement.rx1, `Mob placement ${id}.rx1`);
+    if (placement.rx0 > placement.rx1) {
       throw new TypeError(`Mob placement ${id} patrol range is reversed`);
     }
     integer(placement.sourceIndex, `Mob placement ${id}.sourceIndex`);
     integer(placement.footholdId, `Mob placement ${id}.footholdId`);
     integer(placement.layer, `Mob placement ${id}.layer`);
     integer(placement.platform, `Mob placement ${id}.platform`);
+    const foothold = object(placement.foothold, `Mob placement ${id}.foothold`);
+    integer(foothold.id, `Mob placement ${id}.foothold.id`);
+    integer(foothold.layer, `Mob placement ${id}.foothold.layer`);
+    integer(foothold.platform, `Mob placement ${id}.foothold.platform`);
+    for (const edge of ["x1", "y1", "x2", "y2"]) finite(foothold[edge], `Mob placement ${id}.foothold.${edge}`);
+    if (foothold.id !== placement.footholdId || foothold.layer !== placement.layer
+      || foothold.platform !== placement.platform) {
+      throw new TypeError(`Mob placement ${id} foothold identity mismatch`);
+    }
     finite(placement.sortKey, `Mob placement ${id}.sortKey`);
     if (placement.facing !== "left" && placement.facing !== "right") throw new TypeError(`Mob placement ${id}.facing is invalid`);
+    if (!["source-value", "source-absent"].includes(placement.hiddenSourceStatus)) {
+      throw new TypeError(`Mob placement ${id}.hiddenSourceStatus is invalid`);
+    }
   }
   return Object.freeze(value);
 }

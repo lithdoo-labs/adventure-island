@@ -27,6 +27,44 @@ test("all 122 published maps carry the complete M8.1 Mob closure", () => {
   assert.equal(Math.max(...built.plans.map((plan) => plan.mobPlan.placements.length)), 59);
 });
 
+test("the 68-template source audit preserves flags, movement classes, footholds, timing and geometry missingness", () => {
+  const templates = new Map();
+  const placements = [];
+  for (const plan of built.plans) {
+    for (const template of plan.mobPlan.templates) templates.set(template.mobId, template);
+    placements.push(...plan.mobPlan.placements);
+  }
+  const values = [...templates.values()];
+  assert.equal(values.length, 68);
+  assert.equal(values.filter(({ movementClass }) => movementClass === "grounded").length, 62);
+  assert.equal(values.filter(({ movementClass }) => movementClass === "flying").length, 6);
+  assert.equal(values.filter(({ movementClass }) => movementClass === "unsupported").length, 0);
+  assert.equal(values.filter(({ bodyAttack }) => bodyAttack === true).length, 62);
+  assert.equal(values.filter(({ bodyAttack }) => bodyAttack === false).length, 5);
+  assert.equal(values.filter(({ bodyAttack }) => bodyAttack === null).length, 1);
+  assert.equal(values.filter(({ boss }) => boss === true).length, 8);
+  assert.equal(values.filter(({ noFlip }) => noFlip === true).length, 1);
+  assert.equal(values.filter(({ skillRestrictionStatus }) => skillRestrictionStatus === "unsupported-null").length, 16);
+  assert.equal(values.filter(({ invincible }) => invincible !== null).length, 0);
+  assert.equal(values.filter(({ notAttack }) => notAttack !== null).length, 0);
+
+  const frames = values.flatMap((template) => Object.entries(template.actions)
+    .flatMap(([action, actionFrames]) => actionFrames.map((frame) => ({ mobId: template.mobId, action, frame }))));
+  assert.equal(frames.length, 1_888);
+  assert.equal(frames.filter(({ frame }) => frame.bodyRect === null).length, 445);
+  assert.equal(frames.filter(({ frame }) => frame.delayMs === null).length, 22);
+  assert.deepEqual(frames.filter(({ action, frame }) => action === "die1" && frame.delayMs === null)
+    .map(({ mobId }) => mobId), ["3210450"]);
+
+  assert.equal(placements.length, 2_133);
+  for (const placement of placements) {
+    assert.equal(placement.foothold.id, placement.footholdId);
+    assert.equal(placement.foothold.layer, placement.layer);
+    assert.equal(placement.foothold.platform, placement.platform);
+    assert.ok(placement.rx0 <= placement.rx1);
+  }
+});
+
 test("every map-local pool has unique template/placement/runtime generations and deterministic clocks", () => {
   let runtimeCount = 0;
   let missingBodyRects = 0;

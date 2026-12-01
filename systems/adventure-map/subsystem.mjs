@@ -72,7 +72,6 @@ import {
   createMobPool,
   mobContactAtPlayer,
   projectMobWorldNodes,
-  stepMobPool,
 } from "./mob-runtime.mjs";
 import {
   applyMobContactToPlayer,
@@ -594,7 +593,6 @@ export default defineSubsystem((scope) => ({
             climbMoved = true;
           }
           fieldState = applyMovementToFieldState(fieldState, movementState);
-          stepMobPool(mobPool, 20);
           stepCombatRuntime(combatRuntime, 20, { mobPool, player: fieldState.player });
           const contactMob = combatRuntime.playerHit.protectionRemainingMs === 0
             ? mobContactAtPlayer(mobPool, fieldState.player)
@@ -604,9 +602,13 @@ export default defineSubsystem((scope) => ({
             if (contact.accepted && contact.movementState) {
               movementState = contact.movementState;
               fieldState = applyMovementToFieldState(fieldState, movementState);
+              stepCombatRuntime(combatRuntime, 0, { mobPool, player: fieldState.player });
             }
           }
         }
+      };
+
+      const publishSimulation = () => {
         projectWorldPosition();
         projectPlayerDepth();
         projectCamera();
@@ -618,14 +620,25 @@ export default defineSubsystem((scope) => ({
       const drainSimulation = (elapsedMs) => {
         const plan = planSchedulerDrain(elapsedMs, simAccumulatorMs);
         simAccumulatorMs = plan.nextAccumulatorMs;
+        if (plan.ticksToRun > 0) runSimulationTicks(plan.ticksToRun);
         if (plan.diagnostic) {
           schedulerDiscardedTicks += plan.diagnostic.discardedTicks;
           // Movement intentionally drops excess catch-up work, but source
           // action clocks, protection and FormState are elapsed-time
           // authorities and must not freeze with the discarded backlog.
-          const discardedMs = plan.diagnostic.discardedTicks * 20;
-          stepMobPool(mobPool, discardedMs);
+          const discardedMs = plan.discardedElapsedMs;
           stepCombatRuntime(combatRuntime, discardedMs, { mobPool, player: fieldState.player });
+          const contactMob = combatRuntime.playerHit.protectionRemainingMs === 0
+            ? mobContactAtPlayer(mobPool, fieldState.player)
+            : null;
+          if (contactMob !== null) {
+            const contact = applyMobContactToPlayer(combatRuntime, contactMob, movementState);
+            if (contact.accepted && contact.movementState) {
+              movementState = contact.movementState;
+              fieldState = applyMovementToFieldState(fieldState, movementState);
+              stepCombatRuntime(combatRuntime, 0, { mobPool, player: fieldState.player });
+            }
+          }
           try {
             globalThis.console?.warn?.(
               `[adventure-map] ${plan.diagnostic.code}`,
@@ -638,7 +651,7 @@ export default defineSubsystem((scope) => ({
             // Diagnostics are best-effort and never become simulation fate.
           }
         }
-        if (plan.ticksToRun > 0) runSimulationTicks(plan.ticksToRun);
+        if (plan.ticksToRun > 0 || plan.diagnostic) publishSimulation();
       };
 
       const viewportSize = () => logicalViewport;
@@ -684,7 +697,11 @@ export default defineSubsystem((scope) => ({
         // After replace succeeds, the remaining assignments are the atomic
         // authority commit and must not re-run projection or validation.
         const prepared = authorityAfterCrossMapReplace(commit);
-        const nextMobPool = createMobPool(mobPlanFromFieldPlan(prepared.activePlan), prepared.sceneEpoch);
+        const nextMobPool = createMobPool(
+          mobPlanFromFieldPlan(prepared.activePlan),
+          prepared.sceneEpoch,
+          combatRuntime.simulationTimeMs,
+        );
         let renderRoot = prepared.renderRoot;
         const preparedPlayer = renderRoot.children.find((node) => node.key === PLAYER_WORLD_ITEM_KEY);
         if (!preparedPlayer) throw new TypeError("prepared player world item is missing");

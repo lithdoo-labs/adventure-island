@@ -45,6 +45,20 @@ function chooseDefaultAction(actions) {
   return Object.keys(actions).sort()[0];
 }
 
+function optionalBoolean(info, key) {
+  return Object.hasOwn(info, key) ? Number(info[key]) === 1 : null;
+}
+
+function sourceMovement(info) {
+  if (Number.isFinite(Number(info.flySpeed)) && info.flySpeed !== null) {
+    return { movementClass: "flying", movementSpeed: Number(info.flySpeed) };
+  }
+  if (Number.isFinite(Number(info.speed)) && info.speed !== null) {
+    return { movementClass: "grounded", movementSpeed: Number(info.speed) };
+  }
+  return { movementClass: "unsupported", movementSpeed: null };
+}
+
 async function loadTemplate(fsdb, mobId, entries, sources) {
   const recordPath = join(fsdb, "[struct]mob.Mob", `mob.${mobId}.json`);
   const actionPath = join(fsdb, "[group]mob.ActionFrame", `mob.${mobId}.jsonl`);
@@ -96,13 +110,24 @@ async function loadTemplate(fsdb, mobId, entries, sources) {
     .filter(([, frames]) => frames.every((frame) => frame.delayMs !== null))
     .map(([name]) => name));
   const defaultAction = chooseDefaultAction(frozenActions);
+  const info = record.info ?? {};
+  const movement = sourceMovement(info);
   sources.push(relative(resolve(fsdb, "..", ".."), recordPath).replaceAll("\\", "/"));
   sources.push(relative(resolve(fsdb, "..", ".."), actionPath).replaceAll("\\", "/"));
   return freeze({
     mobId,
     name: String(record.name ?? mobId),
-    pushed: Number(record.info?.pushed ?? 0),
-    bodyAttack: Number(record.info?.bodyAttack ?? 0) === 1,
+    pushed: Number(info.pushed),
+    bodyAttack: optionalBoolean(info, "bodyAttack"),
+    boss: optionalBoolean(info, "boss"),
+    noFlip: optionalBoolean(info, "noFlip"),
+    invincible: optionalBoolean(info, "invincible"),
+    notAttack: optionalBoolean(info, "notAttack"),
+    skillRestrictionStatus: Object.hasOwn(info, "skill")
+      ? (info.skill === null ? "unsupported-null" : "source-value")
+      : "source-absent",
+    movementClass: movement.movementClass,
+    movementSpeed: movement.movementSpeed,
     defaultAction,
     timingCompleteActions: freeze([...completeActions].sort()),
     actions: freeze(frozenActions),
@@ -136,28 +161,48 @@ export async function buildCanonicalAdventureMobContent({ gameRoot = root, field
   const plans = new Map();
   const fieldByMap = new Map(fieldPlans.map((plan) => [plan.mapId, plan]));
   for (const [mapId, rows] of rawByMap) {
+    // A partial caller may request one canonical map. Do not fabricate
+    // foothold-derived layer/platform facts for every other map; only the
+    // supplied FieldPlan set has enough source context to build MobPlans.
+    if (!fieldByMap.has(mapId)) continue;
     const fields = footholdById(fieldByMap.get(mapId));
     const used = new Set();
     const placements = rows.map((row) => {
       const mobId = String(row.id);
       used.add(mobId);
       const foothold = fields.get(Number(row.fh));
-      const layer = Number(foothold?.layer ?? 0);
-      const platform = Number(foothold?.platform ?? row.fh ?? 0);
+      if (!foothold) {
+        throw new TypeError(`Mob placement map ${mapId} sourceIndex ${row.sourceIndex} has unknown foothold ${row.fh}`);
+      }
+      const layer = Number(foothold.layer);
+      const platform = Number(foothold.platform);
+      if (!Number.isFinite(Number(row.rx0)) || !Number.isFinite(Number(row.rx1))) {
+        throw new TypeError(`Mob placement map ${mapId} sourceIndex ${row.sourceIndex} has no authored patrol bounds`);
+      }
       return freeze({
         placementId: `mob:map${mapId}:${row.sourceIndex}`,
         sourceIndex: Number(row.sourceIndex),
         mobId,
         x: Number(row.x),
         y: Number(row.y),
-        rx0: Number.isFinite(Number(row.rx0)) ? Number(row.rx0) : Number(row.x),
-        rx1: Number.isFinite(Number(row.rx1)) ? Number(row.rx1) : Number(row.x),
-        footholdId: Number(row.fh ?? 0),
+        rx0: Number(row.rx0),
+        rx1: Number(row.rx1),
+        footholdId: Number(row.fh),
         layer,
         platform,
+        foothold: freeze({
+          id: Number(foothold.id),
+          layer,
+          platform,
+          x1: Number(foothold.x1),
+          y1: Number(foothold.y1),
+          x2: Number(foothold.x2),
+          y2: Number(foothold.y2),
+        }),
         sortKey: mobSortKey(layer, platform),
         facing: Number(row.f ?? 0) === 1 ? "left" : "right",
         hidden: Number(row.hide ?? 0) === 1,
+        hiddenSourceStatus: Object.hasOwn(row, "hide") ? "source-value" : "source-absent",
       });
     });
     const plan = freeze({

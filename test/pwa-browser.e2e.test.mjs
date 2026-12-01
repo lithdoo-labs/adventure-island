@@ -168,7 +168,19 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     await page.waitForFunction(() => document.querySelector('ms-effect[kind="gold-finger"]') !== null, null, { timeout: 10_000 });
     await page.keyboard.down("KeyV");
     await page.keyboard.up("KeyV");
-    await page.waitForFunction(() => document.querySelector('ms-effect[kind="dragon-strike"]') !== null, null, { timeout: 10_000 });
+    try {
+      await page.waitForFunction(() => document.querySelector('ms-effect[kind="dragon-strike"]') !== null, null, { timeout: 10_000 });
+    } catch (cause) {
+      const diagnostics = await page.evaluate(() => ({
+        effects: [...document.querySelectorAll("ms-effect")].map((node) => ({
+          kind: node.getAttribute("kind"), age: node.getAttribute("age-ms"), duration: node.getAttribute("duration-ms"),
+        })),
+        player: document.querySelector("ms-morph, ms-avatar")?.outerHTML ?? null,
+        scene: document.querySelector("ms-scene-view")?.diagnostics?.() ?? null,
+        errors: [...document.querySelectorAll("[data-error-code]")].map((node) => node.getAttribute("data-error-code")),
+      }));
+      throw new Error(`queued V effect did not project: ${cause.message} ${JSON.stringify(diagnostics)}`);
+    }
     await page.keyboard.down("KeyC");
     await page.keyboard.up("KeyC");
     await page.waitForFunction(() => document.querySelector("ms-avatar") !== null && document.querySelector("ms-morph") === null, null, { timeout: 10_000 });
@@ -868,6 +880,14 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     ), null, { timeout: 10_000 });
     await page.waitForTimeout(1_200);
     const afterDragonCount = await page.locator("ms-mob").count();
+    // Dragon Strike legitimately retires every target inside its wider
+    // multi-target source policy. Walk left into the next authored bodyRect
+    // before exercising Gold Finger's narrower, skill-specific rectangle.
+    await page.keyboard.down("ArrowLeft");
+    await page.waitForFunction(() => (
+      Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) <= -620
+    ), null, { timeout: 10_000 });
+    await page.keyboard.up("ArrowLeft");
     for (let attempt = 0; attempt < 4; attempt += 1) {
       if (await page.locator("ms-mob").count() < afterDragonCount) break;
       await page.keyboard.down("KeyX");
@@ -879,6 +899,13 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       await page.waitForTimeout(1_200);
     }
     assert.ok(await page.locator("ms-mob").count() < afterDragonCount, "three accepted positive lines must retire a real map Mob");
+
+    // Return to the authored west00 portal band after the combat traversal.
+    await page.keyboard.down("ArrowRight");
+    await page.waitForFunction(() => (
+      Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) >= 20
+    ), null, { timeout: 15_000 });
+    await page.keyboard.up("ArrowRight");
 
     await page.evaluate(() => {
       const hosts = [...document.querySelectorAll(

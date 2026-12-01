@@ -26,6 +26,28 @@ M8 完成全部已发布地图的怪物呈现，并加入超级变身、金手�
 - 超级变身不经过攻击结果随机器。测试血条若启用，明确表达 `remainingHits / 3`；随机值不同时驱动另一套真实 HP 归零规则。人物受击呈现不自动新增人物死亡或复活产品范围。
 - 真实数值公式、通用职业成长、通用 MobSkill/status/DOT、奖励、掉落、自动复活与 CMS079 网络协议不因这份呈现设计而自动启用；本阶段已可达的反应、动作、物理和技能条件不得因此被删成统一规则。
 
+### 1.1 M8 固定 Controls 按键绑定
+
+M8 使用当前固定 `@loomrealm-game/common-controls` Controls v1 逻辑按键，不增加用户改键、配置持久化或新的输入协议。键位是本项目已确定的产品绑定：
+
+| 逻辑按键 | 键盘物理 code | 标准手柄位置 | M8 请求 | 准入与行为 |
+| --- | --- | --- | --- | --- |
+| `west` | `KeyC`（C） | 西侧面键：Xbox X / PlayStation □（standard index 2） | 超级变身 `5121003` 状态切换 | 按下时读取当前权威 FormState：未处于该超级变身则请求进入；已处于该形态则请求解除。不是 Renderer 直接切换身体 |
+| `east` | `KeyX`（X） | 东侧面键：Xbox B / PlayStation ○（standard index 1） | 金手指 `5121004` | 仅在超级变身来源技能状态与 Morph 能力等实际准入满足时请求施放；普通形态拒绝 |
+| `north` | `KeyV`（V） | 北侧面键：Xbox Y / PlayStation △（standard index 3） | 潜龙出渊 `5121001` | 本项目产品规则：仅在超级变身状态下请求施放；这是产品决定，不宣称为 CMS079/OpenMS 已证明门槛 |
+
+输入接入规则：
+
+- 一次性变身/技能请求只消费 `controls.event` 的 `action="down"` 且 `repeat=false`；`up`、键盘重复 down 和持续 held state 都不再次触发。手柄按下边沿与键盘首次按下使用同一逻辑事件。
+- `controls.state` 继续服务 Movement 的持续方向/跳跃状态；不得从 State 刷新、重连 baseline 或每帧 held 集合重复施放技能。
+- 处理入口在当前 Adventure Map Frame 的 Controls consumer 内，按逻辑 `button` 分派请求。不得在 `ms-avatar`、`ms-morph`、`ms-effect` 中监听 DOM 键盘事件，也不得直接判断 `KeyC/KeyX/KeyV`。
+- 按键只提交业务请求。Subsystem 在处理请求时读取最新 FormState、技能来源状态、Morph 能力、资源准备和技能专属条件；按键本身不授予施放资格，不直接创建 Cast/Impact/HitOutcome。
+- West 的切换根据处理请求时的权威形态决定进入或解除。解除形态不顺带清空已接纳 shot；它们继续遵循各自的取消、目标代际和场景生命周期。
+- 同一时刻收到多个逻辑按键时，按 Controls Event 实际交付顺序处理；每个请求都针对处理时的权威状态重新检查资格。不另造“先变身再攻击”的隐式批次优先级。
+- 现有 `south` / Z 跳跃、方向键移动、`up` Portal/攀爬、`down` 下蹲/下落及 Tab 长按全屏控制保持不变。Controls v1 的固定映射、14 个逻辑按键、手柄 OR、State-before-Event 与 Frame/Activation 语义均不修改。
+
+当前状态：`presentation.json` 已加载统一 Controls 浏览器脚本，Base 已创建 `game-controls-input`，Adventure Map 已消费 `controls.state` 并处理 Portal 的 Up 边沿；West/East/North 的 M8 业务绑定尚未实现。此绑定属于 M8.2b/c 的实施内容，不属于 M8.2a1 发布一致性任务。
+
 ## 2. 研究结论到本项目决策
 
 ### 2.1 三项技能的定向核对表

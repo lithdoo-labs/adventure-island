@@ -30,6 +30,7 @@ import {
 import { assertPublishedExtraMapFieldPlanPublishable } from "../../systems/adventure-map/map-m7-publishability.mjs";
 import { FIELD_MAP_222000000 } from "../../components/ms-field/src/field-state.mjs";
 import { fieldPlanContentKey } from "../../systems/adventure-map/field-plan-keys.mjs";
+import { buildCanonicalAdventureMobContent } from "./read-adventure-mob-content.mjs";
 
 /**
  * Maps a player can walk to from 童话村 through portal types 1, 2, and 3.
@@ -178,6 +179,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
   repoRoot = canonicalRepoRoot,
   viewport = FIELD_PLAN_DEFAULT_VIEWPORT,
   mapId,
+  mobPlan = null,
 } = {}) {
   const physics = await readMovementConfig(gameRoot);
   const resolvedForEnv = mapId ?? FIELD_MAP_222000000;
@@ -234,6 +236,12 @@ export async function buildCanonicalAdventureFieldPlanContent({
     movementConfig: physics.movementConfig,
     mapEnvironment: mapEnvironmentBundle.mapEnvironment,
     portalLogicalIndex,
+    mobPlan: mobPlan ?? Object.freeze({
+      formatVersion: 1,
+      mapId: resolvedMapId,
+      templates: Object.freeze([]),
+      placements: Object.freeze([]),
+    }),
     sceneEpoch: 0,
     root: projection.root,
   }));
@@ -256,15 +264,38 @@ export async function buildCanonicalAdventureFieldPlanContent({
  * Build validated FieldPlans for every published map id.
  */
 export async function buildAllCanonicalAdventureFieldPlans(options = {}) {
-  const plans = [];
-  const entries = [];
+  const basePlans = [];
   const sources = [];
   for (const mapId of PUBLISHED_FIELD_PLAN_MAP_IDS) {
     const built = await buildCanonicalAdventureFieldPlanContent({ ...options, mapId });
-    plans.push(built.plan);
-    for (const entry of built.entries) entries.push(entry);
+    basePlans.push(built.plan);
     for (const source of built.sources) sources.push(source);
   }
+  const mobs = await buildCanonicalAdventureMobContent({
+    gameRoot: options.gameRoot ?? canonicalRepoRoot,
+    fieldPlans: basePlans,
+  });
+  const plans = [];
+  const entries = [];
+  for (const base of basePlans) {
+    const mobPlan = mobs.plans.get(base.mapId) ?? Object.freeze({
+      formatVersion: 1,
+      mapId: base.mapId,
+      templates: Object.freeze([]),
+      placements: Object.freeze([]),
+    });
+    const plan = validateFieldPlan(Object.freeze({ ...base, mobPlan }));
+    plans.push(plan);
+    entries.push(Object.freeze({
+      kind: "record",
+      namespace: FIELD_PLAN_NAMESPACE,
+      key: fieldPlanContentKey(base.mapId),
+      mime: RECORD_MIME,
+      bytes: Buffer.from(JSON.stringify(plan), "utf8"),
+    }));
+  }
+  for (const entry of mobs.entries) entries.push(entry);
+  for (const source of mobs.sources) sources.push(source);
   return Object.freeze({
     plans: Object.freeze(plans),
     entries: Object.freeze(entries),

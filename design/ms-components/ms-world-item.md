@@ -1,6 +1,6 @@
 # ms-world-item — 世界视觉定位与深度宿主
 
-> **状态：2026-11-30 M8 候选合同，未冻结。** 当前代码仍是 Avatar-only 的有界实现；本文根据 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 扩展有限视觉子类型、锚点和身份。文档更新不代表 Validator、投影或组件扩展已实现。
+> **状态：2026-12-01 M8.2 有界实现已扩展 Avatar、Morph、Mob、效果、数字和名称主体；候选合同仍未冻结或批准。** Validator、统一投影和浏览器结果见 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 > **契约维护：** 同步修订文档、Validator、投影和测试，不引入组件 Schema 版本或兼容协商。Content `contentVersion` 仍只标识资源内容。
 
 ## 1. 职责与当前实现

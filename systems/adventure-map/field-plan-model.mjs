@@ -6,6 +6,7 @@ import { validateRopeCollisionPlan } from "./rope-collision-plan.mjs";
 import { validateMapEnvironment } from "./map-environment.mjs";
 import { validateMovementConfig } from "./movement-config.mjs";
 import { validatePortalLogicalIndex } from "./portal-logical-index.mjs";
+import { validateMobPlan } from "./mob-plan-model.mjs";
 
 export const FIELD_PLAN_NAMESPACE = "struct.AdventureFieldPlan";
 export const FIELD_PLAN_KEY = "bootstrap";
@@ -59,6 +60,12 @@ export function validateFieldPlan(value) {
     throw new TypeError("AdventureFieldPlan.mapEnvironment must describe the same mapId");
   }
   validatePortalLogicalIndex(value.portalLogicalIndex, value.mapId);
+  validateMobPlan(value.mobPlan ?? Object.freeze({
+    formatVersion: 1,
+    mapId: value.mapId,
+    templates: Object.freeze([]),
+    placements: Object.freeze([]),
+  }), value.mapId);
   if (!Number.isInteger(value.sceneEpoch) || value.sceneEpoch < 0) {
     throw new TypeError("AdventureFieldPlan.sceneEpoch must be a non-negative integer");
   }

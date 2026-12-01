@@ -3,6 +3,7 @@ import {
   FIELD_INPUT_LIMITS,
   MS_ACTION_TAG,
   MS_AVATAR_TAG,
+  M8_WORLD_VISUAL_TAGS,
   FIELD_SCENE_CHILD_TAGS,
 } from "./limits.mjs";
 import { validateAvatarRenderData, validateMsActionData } from "../../ms-avatar/src/avatar-render-data.mjs";
@@ -163,6 +164,75 @@ function sourceRect(value, path) {
   const h = safeInteger(value.h, `${path}.h`, { min: 1, max: FIELD_CANVAS_LIMITS.maxCanvasHeight });
   if (!h.ok) return h;
   return valid({ x: x.value, y: y.value, w: w.value, h: h.value });
+}
+
+function boundedText(value, path, max = 256) {
+  if (typeof value !== "string" || value.length === 0 || value.length > max || /[\u0000-\u001f\u007f]/u.test(value)) {
+    return invalid("INPUT_INVALID", path, "must be bounded text without control characters");
+  }
+  return valid(value);
+}
+
+function validateM8Visual(node) {
+  const { tag, attrs, data } = node;
+  const exact = (names) => exactAttrs(attrs, names);
+  if (!plainObject(data)) return invalid("INPUT_INVALID", "data", "M8 visual data must be a plain object");
+  if (tag === "ms-mob") {
+    const attrShape = exact(["action", "facing", "frame-index", "elapsed-ms", "state"]);
+    if (!attrShape.ok) return attrShape;
+    if (!sameKeys(data, ["visualInstanceId", "templateId", "generation", "clip"])) return invalid("INPUT_INVALID", "data", "ms-mob data shape is invalid");
+    for (const [value, path] of [[data.visualInstanceId, "data.visualInstanceId"], [data.templateId, "data.templateId"], [attrs.action, "attrs.action"]]) {
+      const checked = boundedText(value, path); if (!checked.ok) return checked;
+    }
+    if (!['left', 'right'].includes(attrs.facing) || !['alive', 'dying'].includes(attrs.state)) return invalid("INPUT_INVALID", "attrs", "ms-mob facing/state is invalid");
+    for (const [value, path, max] of [[attrs['frame-index'], 'attrs.frame-index', 127], [attrs['elapsed-ms'], 'attrs.elapsed-ms', 86_400_000]]) {
+      const checked = nonNegativeDecimalInteger(value, path, max); if (!checked.ok) return checked;
+    }
+    const generation = safeInteger(data.generation, "data.generation", { min: 1 });
+    if (!generation.ok) return generation;
+    if (!plainObject(data.clip) || !sameKeys(data.clip, ["frames", "playback"])
+      || !["hold", "loop", "once"].includes(data.clip.playback)
+      || !Array.isArray(data.clip.frames) || data.clip.frames.length === 0 || data.clip.frames.length > 128) {
+      return invalid("INPUT_INVALID", "data.clip", "ms-mob clip is invalid");
+    }
+    for (const [index, frame] of data.clip.frames.entries()) {
+      const path = `data.clip.frames[${index}]`;
+      if (!plainObject(frame) || !sameKeys(frame, ["bodyRect", "delayMs", "frame", "height", "origin", "resource", "resourceMember", "width"])) return invalid("INPUT_INVALID", path, "Mob frame shape is invalid");
+      const frameName = boundedText(frame.frame, `${path}.frame`); if (!frameName.ok) return frameName;
+      const member = boundedText(frame.resourceMember, `${path}.resourceMember`); if (!member.ok) return member;
+      const width = safeInteger(frame.width, `${path}.width`, { min: 1, max: FIELD_CANVAS_LIMITS.maxCanvasWidth }); if (!width.ok) return width;
+      const height = safeInteger(frame.height, `${path}.height`, { min: 1, max: FIELD_CANVAS_LIMITS.maxCanvasHeight }); if (!height.ok) return height;
+      if (frame.width * frame.height > FIELD_CANVAS_LIMITS.maxCanvasPixels) return invalid("RESOURCE_LIMIT", path, "Mob frame exceeds the Canvas pixel budget");
+      if (!Array.isArray(frame.origin) || frame.origin.length !== 2 || !frame.origin.every(Number.isFinite)) return invalid("INPUT_INVALID", `${path}.origin`, "must be a finite pair");
+      if (frame.delayMs !== null && (!Number.isSafeInteger(frame.delayMs) || frame.delayMs <= 0 || frame.delayMs > 60_000)) return invalid("INPUT_INVALID", `${path}.delayMs`, "must be null or a bounded positive integer");
+      if (frame.bodyRect !== null) {
+        if (!plainObject(frame.bodyRect) || !sameKeys(frame.bodyRect, ["bottom", "left", "right", "top"])
+          || !Object.values(frame.bodyRect).every(Number.isFinite)) return invalid("INPUT_INVALID", `${path}.bodyRect`, "must be null or finite source geometry");
+      }
+      const resource = resourceRef(frame.resource, `${path}.resource`); if (!resource.ok) return resource;
+      if (resource.value.namespace !== "resource.MobPack") return invalid("INPUT_INVALID", `${path}.resource.namespace`, "must be resource.MobPack");
+    }
+    return valid(null);
+  }
+  const definitions = {
+    "ms-morph": { attrs: ["action", "facing", "frame-index", "elapsed-ms", "state"], data: ["evidence", "morphId", "sourceSkillId", "visualInstanceId"] },
+    "ms-effect": { attrs: ["age-ms", "duration-ms", "facing", "kind"], data: ["sceneEpoch", "visualInstanceId"] },
+    "ms-combat-number": { attrs: ["age-ms", "duration-ms", "kind"], data: ["amount", "outcomeId", "visualInstanceId"] },
+    "ms-nameplate": { attrs: ["state"], data: ["gauge", "label", "text", "visualInstanceId"] },
+  };
+  const definition = definitions[tag];
+  if (!definition) return invalid("INPUT_INVALID", "tag", "unsupported M8 visual");
+  const attrShape = exact(definition.attrs); if (!attrShape.ok) return attrShape;
+  if (!sameKeys(data, definition.data)) return invalid("INPUT_INVALID", "data", `${tag} data shape is invalid`);
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value === "string") { const checked = boundedText(value, `data.${key}`, key === "text" ? 512 : 256); if (!checked.ok) return checked; }
+    else if (!Number.isFinite(value)) return invalid("INPUT_INVALID", `data.${key}`, "must be finite");
+  }
+  for (const key of ["frame-index", "elapsed-ms", "age-ms", "duration-ms"]) {
+    if (attrs[key] !== undefined) { const checked = nonNegativeDecimalInteger(attrs[key], `attrs.${key}`, 86_400_000); if (!checked.ok) return checked; }
+  }
+  if (attrs.facing !== undefined && !["left", "right"].includes(attrs.facing)) return invalid("INPUT_INVALID", "attrs.facing", "must be left or right");
+  return valid(null);
 }
 
 export function placementDestRect(placement, item) {
@@ -715,14 +785,16 @@ function validateBackLayout(layout, path = "data.layout") {
   for (const key of ["canvasWidth", "frameWidth", "tileStepX"]) {
     const number = safeInteger(layout[key], `${path}.${key}`, {
       min: key === "tileStepX" ? 0 : 1,
-      max: FIELD_CANVAS_LIMITS.maxCanvasWidth,
+      // A sparse authored repeat step may be larger than its bounded local
+      // Canvas. Only the surface allocation is subject to the Canvas edge.
+      max: key === "tileStepX" ? FIELD_INPUT_LIMITS.maxCoordinate : FIELD_CANVAS_LIMITS.maxCanvasWidth,
     });
     if (!number.ok) return number;
   }
   for (const key of ["canvasHeight", "frameHeight", "tileStepY"]) {
     const number = safeInteger(layout[key], `${path}.${key}`, {
       min: key === "tileStepY" ? 0 : 1,
-      max: FIELD_CANVAS_LIMITS.maxCanvasHeight,
+      max: key === "tileStepY" ? FIELD_INPUT_LIMITS.maxCoordinate : FIELD_CANVAS_LIMITS.maxCanvasHeight,
     });
     if (!number.ok) return number;
   }
@@ -992,13 +1064,19 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     ranks.add(attrs.value.stackRank);
     if (actors.has(data.value.actorVisualId)) return invalid("INPUT_INVALID", "data.actorVisualId", "duplicate actor presentation id");
     actors.add(data.value.actorVisualId);
-    if (child.children.length !== 1) return invalid("INPUT_INVALID", "children", "world item must contain exactly one ms-avatar");
+    if (child.children.length !== 1) return invalid("INPUT_INVALID", "children", "world item must contain exactly one visual child");
     const avatar = child.children[0];
     const avatarShape = nodeShape(avatar);
     if (!avatarShape.ok) return avatarShape;
-    if (avatar.tag !== MS_AVATAR_TAG) return invalid("INPUT_INVALID", "tag", "ms-avatar child is required");
+    if (!M8_WORLD_VISUAL_TAGS.includes(avatar.tag)) return invalid("INPUT_INVALID", "tag", "world visual child tag is unsupported");
     if (keys.has(avatar.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
     keys.add(avatar.key);
+    if (avatar.tag !== MS_AVATAR_TAG) {
+      const visual = validateM8Visual(avatar);
+      if (!visual.ok) return visual;
+      if (avatar.children.length !== 0) return invalid("INPUT_INVALID", "children", "M8 visual children must be empty");
+      return valid(null);
+    }
     const avatarAttrs = validateAvatarAttrs(avatar.attrs);
     if (!avatarAttrs.ok) return avatarAttrs;
     const avatarData = validateAvatarData(avatar.data);

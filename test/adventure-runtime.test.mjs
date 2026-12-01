@@ -458,7 +458,7 @@ test("T2: the Map projects the static Field scene and reprojects camera on resiz
   assert.ok(initialPlayer);
   assert.equal(initialPlayer.attrs["world-y"], "243", "the first snapshot uses authoritative ground contact");
   assert.equal(playerIndex, 154, "spawn stays between the same paint units");
-  assert.equal(initialPlayer.attrs["stack-rank"], "309", "stable odd rank for that foothold slot");
+  assert.equal(initialPlayer.attrs["stack-rank"], String(playerIndex + 1), "unified world rank equals the retained sibling order");
   assert.equal(harness.eventsHarness.listeners.length, 1, "exactly one Controls consumer listener");
   assert.deepEqual(harness.eventsHarness.listeners[0].channels, ["controls.state", "controls.event"]);
 
@@ -717,8 +717,12 @@ test("M6: failed prepare keeps source movement monotonic instead of rewinding a 
   t.after(() => harness.frame.abort());
   await settle();
 
-  pressDirection(harness, "left", ["left"]);
-  pressDirection(harness, "up", ["left", "up"]);
+  // Move away from the left-side collision geometry while the target plan is
+  // preparing. A stale prepare snapshot would still rewind this rightward
+  // progress, without conflating that invariant with a legitimate wall or
+  // foothold collision response.
+  pressDirection(harness, "right", ["right"]);
+  pressDirection(harness, "up", ["right", "up"]);
   await waitFor(() => rejectTarget, "pending target FieldPlan read");
   await waitForBusinessTicks();
   rejectTarget(new Error("target plan unavailable"));
@@ -731,7 +735,7 @@ test("M6: failed prepare keeps source movement monotonic instead of rewinding a 
     .map((node) => Number(node.attrs.set["world-x"]));
   assert.ok(xs.length >= 2, `movement must continue while prepare is pending and after it fails: ${JSON.stringify(xs)}`);
   for (let index = 1; index < xs.length; index += 1) {
-    assert.ok(xs[index] <= xs[index - 1], `source movement rewound at ${xs[index - 1]} -> ${xs[index]}`);
+    assert.ok(xs[index] >= xs[index - 1], `source movement rewound at ${xs[index - 1]} -> ${xs[index]}`);
   }
   assert.equal(harness.domain().replacements.length, 0, "failed prepare never replaces the source scene");
 });

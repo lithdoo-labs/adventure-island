@@ -1,6 +1,6 @@
 # Field 组件树、M8 身体类型与世界遮挡（Design Draft）
 
-> **状态：2026-11-30 更新的候选设计；现有地图／Avatar 组件已有有界实现，M8 新组件仍待实现，ABI 未冻结。**
+> **状态：2026-12-01 候选设计已有 M8.2 有界实现与浏览器验收；ABI 仍未冻结或批准。** 实现范围与来源边界见 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 > [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 定义三项技能、变身及测试受击的范围。本文定义其与现有组件树的关系；历史 M1–M7.8 验收不自动覆盖这些增量。
 
 ## 1. 基线与本轮增量

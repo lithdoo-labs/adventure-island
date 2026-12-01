@@ -21,6 +21,14 @@ export const FIELD_INPUT_LIMITS = Object.freeze({
 
 export const MS_AVATAR_TAG = "ms-avatar";
 export const MS_ACTION_TAG = "ms-action";
+export const M8_WORLD_VISUAL_TAGS = Object.freeze([
+  "ms-avatar",
+  "ms-morph",
+  "ms-mob",
+  "ms-effect",
+  "ms-combat-number",
+  "ms-nameplate",
+]);
 
 export const FIELD_SCENE_CHILD_TAGS = Object.freeze([
   "ms-map-back",

@@ -1,6 +1,6 @@
 # M8 怪物、技能与人物变身的呈现运行时总体设计
 
-> **状态（2026-11-30）：用户已确定 M8 产品范围；本文是面向现有代码的候选实现设计。** 本次文档更新不表示组件、内容导入或游戏能力已经实现，也不冻结公开 ABI。现有代码基线为 `8a25922a43d623b718f1b6f1f8b002737ce9643c`；实际实施阶段与退出条件统一见[实施路线图](../roadmap/IMPLEMENTATION-ROADMAP.md)。
+> **状态（2026-12-01）：本文的 M8.2 产品范围已有有界实现并完成 Node/Chromium/PWA 验收；公开 ABI 仍未批准或冻结。** 实际实现、产品决定、性能和来源边界见 [M8.2 完整实施 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)，阶段与退出条件见[实施路线图](../roadmap/IMPLEMENTATION-ROADMAP.md)。
 
 本文把研究结论、现有 Field/LoomRealm 架构和指定技能连接为一套运行时设计。来源采用原则见 [M8.2 来源采用决策](./M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)；本轮逐函数、逐指令核对见[受击、技能与形态来源证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。OpenMS、GMS062 和目标 CMS079 的证据分别记录，原版等价问题继续由研究台账管理。
 
@@ -46,7 +46,7 @@ M8 使用当前固定 `@loomrealm-game/common-controls` Controls v1 逻辑按键
 - 同一时刻收到多个逻辑按键时，按 Controls Event 实际交付顺序处理；每个请求都针对处理时的权威状态重新检查资格。不另造“先变身再攻击”的隐式批次优先级。
 - 现有 `south` / Z 跳跃、方向键移动、`up` Portal/攀爬、`down` 下蹲/下落及 Tab 长按全屏控制保持不变。Controls v1 的固定映射、14 个逻辑按键、手柄 OR、State-before-Event 与 Frame/Activation 语义均不修改。
 
-当前状态：`presentation.json` 已加载统一 Controls 浏览器脚本，Base 已创建 `game-controls-input`，Adventure Map 已消费 `controls.state` 并处理 Portal 的 Up 边沿；West/East/North 的 M8 业务绑定尚未实现。此绑定属于 M8.2b/c 的实施内容，不属于 M8.2a1 发布一致性任务。
+实施状态：`presentation.json` 加载统一 Controls 浏览器脚本，Base 创建 `game-controls-input`，Adventure Map 同时消费 Movement state、Portal Up 边沿和 West/East/North 的非重复 down edge。C/X/V 的 M8.2 业务绑定已由真实 PWA E2E 验收；没有修改 Controls v1 ABI 或新增 DOM 键盘监听。
 
 ## 2. 研究结论到本项目决策
 

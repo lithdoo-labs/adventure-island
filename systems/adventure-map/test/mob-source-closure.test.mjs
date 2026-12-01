@@ -26,7 +26,14 @@ function contentDigest() {
   for (const path of tables.flatMap((table) => allFiles(join(root, table))).sort()) {
     hash.update(relative(root, path).replaceAll("\\", "/"), "utf8");
     hash.update(Buffer.from([0]));
-    hash.update(createHash("sha256").update(readFileSync(path)).digest());
+    const bytes = readFileSync(path);
+    // The importer emits canonical LF JSON/JSONL. Git may materialize those
+    // text files as CRLF on Windows, but the provenance digest must remain the
+    // same across checkout platforms; PNG resources remain byte-exact.
+    const canonical = path.endsWith(".png")
+      ? bytes
+      : Buffer.from(bytes.toString("utf8").replaceAll("\r\n", "\n"), "utf8");
+    hash.update(createHash("sha256").update(canonical).digest());
   }
   return hash.digest("hex");
 }

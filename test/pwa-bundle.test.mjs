@@ -450,6 +450,12 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
               : actorScriptBytes;
         assert.ok(bytes.equals(expected), `the published script ${entry.key} must be the pinned artifact, byte for byte`);
         assert.doesNotMatch(bytes.toString("utf8"), /(^|\n)\s*(import|export)\s*[({"'\s]/u, "ES module sources must never be published as classic scripts");
+      } else if (entry.kind === "resource" && entry.namespace === "resource.MobPack") {
+        assert.equal(entry.mime, "application/json; charset=utf-8");
+        const pack = JSON.parse(bytes.toString("utf8"));
+        assert.equal(pack.formatVersion, 1);
+        assert.ok(pack.members.length > 0);
+        for (const member of pack.members) assert.deepEqual(Buffer.from(member.body, "base64").subarray(0, 8), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
       } else if (entry.kind === "resource") {
         assert.ok(["resource.Avatar", "resource.Map"].includes(entry.namespace));
         assert.equal(entry.mime, "image/png");

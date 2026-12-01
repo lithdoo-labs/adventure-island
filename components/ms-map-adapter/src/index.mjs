@@ -26,6 +26,7 @@ export {
   tileSortKey,
   objSortKey,
   avatarSortKey,
+  mobSortKey,
   backSortKey,
   portalVisualSortKey,
   compareDrawOrder,

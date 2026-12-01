@@ -28,6 +28,7 @@ import {
   M7_PORTAL_BUDGETS,
 } from "../systems/adventure-map/portal-budgets.mjs";
 import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../components/ms-viewport/src/layout.mjs";
+import { M8_2_RUNTIME_BUDGETS } from "../systems/adventure-map/m8-runtime-budgets.mjs";
 
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
@@ -103,6 +104,11 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         msViewportFrameRegistered: typeof customElements.get("ms-viewport-frame"),
         msAvatarRegistered: typeof customElements.get("ms-avatar"),
         msActionRegistered: typeof customElements.get("ms-action"),
+        msMobRegistered: typeof customElements.get("ms-mob"),
+        msMorphRegistered: typeof customElements.get("ms-morph"),
+        msEffectRegistered: typeof customElements.get("ms-effect"),
+        msCombatNumberRegistered: typeof customElements.get("ms-combat-number"),
+        msNameplateRegistered: typeof customElements.get("ms-nameplate"),
         cmsActorRegistered: typeof customElements.get("cms-actor"),
         controlsInputRegistered: typeof customElements.get("game-controls-input"),
         controlled: navigator.serviceWorker.controller !== null,
@@ -123,6 +129,11 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.equal(evidence.msViewportFrameRegistered, "function", "the ms-viewport classic script must register ms-viewport-frame");
     assert.equal(evidence.msAvatarRegistered, "function", "the ms-avatar classic script must register ms-avatar");
     assert.equal(evidence.msActionRegistered, "function", "the ms-avatar classic script must register ms-action");
+    assert.equal(evidence.msMobRegistered, "function");
+    assert.equal(evidence.msMorphRegistered, "function");
+    assert.equal(evidence.msEffectRegistered, "function");
+    assert.equal(evidence.msCombatNumberRegistered, "function");
+    assert.equal(evidence.msNameplateRegistered, "function");
     assert.equal(evidence.cmsActorRegistered, "function", "the canonical cms-actor classic script must register cms-actor");
     assert.equal(evidence.controlsInputRegistered, "function", "the pinned Controls classic script must register game-controls-input");
     assert.equal(evidence.controlled, true, JSON.stringify({ diagnostics, evidence }));
@@ -145,6 +156,23 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       const scene = document.querySelector("ms-scene-view");
       return scene?.diagnostics?.().state === "ready";
     }, null, { timeout: 120_000 });
+
+    // M8 fixed Controls path: trusted C/X/V keyboard input becomes the same
+    // west/east/north logical edges consumed by the Subsystem. The initial
+    // map has no Mobs, so attack effects still run while target count is zero.
+    await page.keyboard.down("KeyC");
+    await page.keyboard.up("KeyC");
+    await page.waitForFunction(() => document.querySelector("ms-morph") !== null, null, { timeout: 10_000 });
+    await page.keyboard.down("KeyX");
+    await page.keyboard.up("KeyX");
+    await page.waitForFunction(() => document.querySelector('ms-effect[kind="gold-finger"]') !== null, null, { timeout: 10_000 });
+    await page.keyboard.down("KeyV");
+    await page.keyboard.up("KeyV");
+    await page.waitForFunction(() => document.querySelector('ms-effect[kind="dragon-strike"]') !== null, null, { timeout: 10_000 });
+    await page.keyboard.down("KeyC");
+    await page.keyboard.up("KeyC");
+    await page.waitForFunction(() => document.querySelector("ms-avatar") !== null && document.querySelector("ms-morph") === null, null, { timeout: 10_000 });
+    await page.waitForFunction(() => document.querySelectorAll("ms-effect").length === 0, null, { timeout: 10_000 });
     await page.waitForFunction(() => {
       const avatar = document.querySelector("ms-avatar");
       return avatar?.diagnostics?.().state === "ready"
@@ -195,7 +223,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         sceneState: scene?.diagnostics?.().state ?? null,
         cameraX: scene?.getAttribute("camera-x") ?? null,
         cameraY: scene?.getAttribute("camera-y") ?? null,
-        playerPresent: document.querySelectorAll("ms-world-item").length,
+        playerPresent: document.querySelectorAll("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)").length,
         objectCount: document.querySelectorAll("ms-map-object").length,
         portalCount: document.querySelectorAll("ms-portal-visual").length,
         sampledReadyCount: sampled.length,
@@ -278,7 +306,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     const adapted = resolveViewportFrame(1000, 700, DEFAULT_VIEWPORT_RANGE);
     await page.waitForFunction((expected) => {
       const scene = document.querySelector("ms-scene-view");
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const frame = document.querySelector("ms-viewport-frame");
       const frameSize = frame?.diagnostics?.();
       const px = Math.trunc(Number(player?.getAttribute("world-x")));
@@ -312,7 +340,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     // the explicit travel budget.
     await page.waitForFunction(() => document.querySelector("ms-avatar")?.getAttribute("action") === "stand1", null, { timeout: 20_000 });
     await page.keyboard.down("ArrowLeft");
-    await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) <= -350, null, { timeout: 20_000 });
+    await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) <= -350, null, { timeout: 20_000 });
     await page.keyboard.up("ArrowLeft");
     await page.waitForFunction(() => document.querySelector("ms-avatar")?.getAttribute("action") === "stand1", null, { timeout: 5_000 });
     // The authenticated portal band is only 40 px wide while a backgrounded
@@ -320,7 +348,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     // approach with short trusted key pulses so the test exercises the real
     // input path without skipping across the trigger rectangle.
     for (let pulse = 0; pulse < 48; pulse += 1) {
-      const worldX = await page.evaluate(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")));
+      const worldX = await page.evaluate(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")));
       // Aim inside the band. Releasing the key still coasts, and one extra
       // pulse can leave x just below -528.
       if (worldX >= -520 && worldX <= -496) break;
@@ -332,14 +360,14 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     }
     try {
       await page.waitForFunction(() => {
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         const x = Number(player?.getAttribute("world-x"));
         const y = Number(player?.getAttribute("world-y"));
         return x >= -528 && x <= -488 && y === 333;
       }, null, { timeout: 5_000 });
     } catch (cause) {
       const approachFailure = await page.evaluate(() => {
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         const avatar = document.querySelector("ms-avatar");
         return {
           worldX: player?.getAttribute("world-x") ?? null,
@@ -354,7 +382,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     await page.keyboard.down("KeyZ");
     await page.waitForFunction(() => (
       document.querySelector("ms-avatar")?.getAttribute("action") === "jump"
-      && Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) <= 294
+      && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) <= 294
     ), null, { timeout: 5_000 });
     await page.keyboard.up("KeyZ");
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
@@ -367,12 +395,12 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
           && document.querySelectorAll("ms-map-batch").length === 10
           && document.querySelectorAll("ms-map-object").length === 1
           && document.querySelectorAll("ms-portal-visual").length === 0
-          && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 22;
+          && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === 22;
       }, null, { timeout: M6_PORTAL_BUDGETS.maxBrowserTravelReadyMs });
     } catch (cause) {
       const portalFailure = await page.evaluate(() => {
         const scene = document.querySelector("ms-scene-view");
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         return {
           product: document.documentElement.dataset.loomrealmProduct,
           failure: window.__loomrealmPwa?.failure ?? null,
@@ -425,7 +453,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     // position x=22 is already inside the audited trigger box. A fresh trusted
     // Up edge must atomically replace B with the water map C.
     await page.waitForFunction(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       return Number(player?.getAttribute("world-x")) === 22
         && Number(player?.getAttribute("world-y")) === 514
         && document.querySelector("ms-avatar")?.getAttribute("action") === "stand1";
@@ -442,15 +470,15 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
           && document.querySelectorAll("ms-map-batch").length === 66
           && document.querySelectorAll("ms-map-object").length === 50
           && document.querySelectorAll("ms-portal-visual").length === 1
-          && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 296
-          && Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) === -94
+          && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === 296
+          && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) === -94
           && avatar?.getAttribute("action") === "stand1"
           && avatar.getAttribute("data-action") === "stand1";
       }, null, { timeout: M7_PORTAL_BUDGETS.maxWaterMapBrowserTravelReadyMs });
     } catch (cause) {
       const waterFailure = await page.evaluate(() => {
         const scene = document.querySelector("ms-scene-view");
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         const avatar = document.querySelector("ms-avatar");
         return {
           product: document.documentElement.dataset.loomrealmProduct,
@@ -555,7 +583,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.ok(waterAfterInput.maxWidth <= M7_PORTAL_BUDGETS.maxWaterMapCanvasWidth);
     assert.ok(waterAfterInput.maxHeight <= M7_PORTAL_BUDGETS.maxWaterMapCanvasHeight);
     assert.ok(waterAfterInput.maxPixels <= M7_PORTAL_BUDGETS.maxWaterMapLocalCanvasPixels);
-    assert.ok(waterAfterInput.totalPixels <= M7_PORTAL_BUDGETS.maxWaterMapTotalCanvasPixels,
+    assert.ok(waterAfterInput.totalPixels <= M7_PORTAL_BUDGETS.maxWaterMapTotalCanvasPixels + M8_2_RUNTIME_BUDGETS.maxPlayerHitPresentationPixels,
       `water canvases ${waterAfterInput.canvasCount} total ${waterAfterInput.totalPixels} max ${waterAfterInput.maxWidth}x${waterAfterInput.maxHeight}`);
     assert.equal(waterAfterInput.staticPaints.length, waterBeforeInput.staticPaints.length);
     for (let index = 0; index < waterBeforeInput.staticPaints.length; index += 1) {
@@ -691,7 +719,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     // M7.2: arrival is portal.y - 10, then the body stands on foothold 42
     // (y=-94) inside east00. Up travels only while that foothold is installed.
     const standingAtEast = await page.waitForFunction(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const avatar = document.querySelector("ms-avatar");
       const scene = document.querySelector("ms-scene-view");
       const frame = document.querySelector("ms-viewport-frame")?.diagnostics?.();
@@ -706,7 +734,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         && y === -94
         && cameraAtWall;
     }, null, { timeout: 5_000 }).then(async () => page.evaluate(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const scene = document.querySelector("ms-scene-view");
       const frame = document.querySelector("ms-viewport-frame")?.diagnostics?.() ?? null;
       return {
@@ -720,7 +748,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       };
     })).catch(async (cause) => {
       const lastPose = await page.evaluate(() => {
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         const scene = document.querySelector("ms-scene-view");
         const frame = document.querySelector("ms-viewport-frame")?.diagnostics?.() ?? null;
         return {
@@ -748,18 +776,18 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     await page.keyboard.down("ArrowDown");
     await page.keyboard.down("ArrowLeft");
     try {
-      await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) >= 850, null, { timeout: 25_000 });
+      await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) >= 850, null, { timeout: 25_000 });
     } finally {
       await page.keyboard.up("ArrowDown");
     }
     try {
-      await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) <= -1740, null, { timeout: 30_000 });
+      await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) <= -1740, null, { timeout: 30_000 });
     } finally {
       await page.keyboard.up("ArrowLeft");
     }
     for (let pulse = 0; pulse < 64; pulse += 1) {
       const pose = await page.evaluate(() => {
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         return {
           x: Number(player?.getAttribute("world-x")),
           y: Number(player?.getAttribute("world-y")),
@@ -773,7 +801,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       await page.waitForTimeout(45);
     }
     await page.waitForFunction(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const x = Number(player?.getAttribute("world-x"));
       const y = Number(player?.getAttribute("world-y"));
       return x >= -1797 && x <= -1757 && y >= 837 && y <= 937;
@@ -795,8 +823,8 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         && document.querySelectorAll("ms-map-batch").length === 78
         && document.querySelectorAll("ms-map-object").length === 47
         && document.querySelectorAll("ms-portal-visual").length === 2
-        && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 33
-        && Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) === 882
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === 33
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) === 882
         && avatar?.diagnostics?.().state === "ready";
     }, null, { timeout: M7_8_RELEASE_VALIDATION_BUDGETS.maxAquaLinkBrowserReadyMs });
     const aquaLink = await page.evaluate(() => {
@@ -822,11 +850,41 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.equal(aquaLink.retiredNonZeroCanvases, 0);
     assert.equal(aquaLink.avatarPreserved, true);
 
+    // M8.2 real gameplay on an authored Mob map: all 40 bodies load through
+    // Content, C installs the Morph body, and queued X damage lines produce
+    // feedback and remove a Mob after its third accepted positive result.
+    await page.waitForFunction(() => {
+      const mobs = [...document.querySelectorAll("ms-mob")];
+      return mobs.length === 40 && mobs.every((mob) => mob.diagnostics?.().state === "ready");
+    }, null, { timeout: 120_000 });
+    await page.keyboard.down("KeyC");
+    await page.keyboard.up("KeyC");
+    await page.waitForFunction(() => document.querySelector("ms-morph") !== null, null, { timeout: 10_000 });
+    await page.keyboard.down("KeyV");
+    await page.keyboard.up("KeyV");
+    await page.waitForFunction(() => (
+      document.querySelector('ms-effect[kind="dragon-strike"]') !== null
+      && document.querySelector("ms-combat-number") !== null
+    ), null, { timeout: 10_000 });
+    await page.waitForTimeout(1_200);
+    const afterDragonCount = await page.locator("ms-mob").count();
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      if (await page.locator("ms-mob").count() < afterDragonCount) break;
+      await page.keyboard.down("KeyX");
+      await page.keyboard.up("KeyX");
+      await page.waitForFunction(() => (
+        document.querySelector('ms-effect[kind="gold-finger"]') !== null
+        && document.querySelector("ms-combat-number") !== null
+      ), null, { timeout: 10_000 });
+      await page.waitForTimeout(1_200);
+    }
+    assert.ok(await page.locator("ms-mob").count() < afterDragonCount, "three accepted positive lines must retire a real map Mob");
+
     await page.evaluate(() => {
       const hosts = [...document.querySelectorAll(
         "ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual",
       )];
-      window.__m78RetiredD = { hosts, avatar: document.querySelector("ms-avatar") };
+      window.__m78RetiredD = { hosts, mobs: [...document.querySelectorAll("ms-mob")], avatar: document.querySelector("ms-avatar") };
     });
     await page.waitForTimeout(250);
     await page.keyboard.down("ArrowUp");
@@ -836,8 +894,8 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       && document.querySelectorAll("ms-map-batch").length === 66
       && document.querySelectorAll("ms-map-object").length === 50
       && document.querySelectorAll("ms-portal-visual").length === 1
-      && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === -1777
-      && Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) === 877
+      && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === -1777
+      && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) === 877
     ), null, { timeout: M7_PORTAL_BUDGETS.maxWaterMapBrowserTravelReadyMs });
     const retiredD = await page.evaluate(async () => {
       const retired = window.__m78RetiredD;
@@ -849,6 +907,11 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
           (host.shadowRoot?.querySelector("canvas")?.width ?? 0) !== 0
         )).length,
         paintCommitsStable: retired.hosts.every((host, index) => host.diagnostics().paintCommits === before[index]),
+        mobsDisconnected: retired.mobs.every((mob) => !mob.isConnected),
+        mobCanvasesReleased: retired.mobs.every((mob) => {
+          const canvas = mob.shadowRoot?.querySelector("canvas");
+          return (canvas?.width ?? 0) === 0 && (canvas?.height ?? 0) === 0;
+        }),
         avatarPreserved: retired.avatar === document.querySelector("ms-avatar"),
       };
     });
@@ -856,23 +919,60 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       disconnected: true,
       nonZeroCanvases: 0,
       paintCommitsStable: true,
+      mobsDisconnected: true,
+      mobCanvasesReleased: true,
       avatarPreserved: true,
     });
+
+    // FormState is player authority, not scene authority. It survives the map
+    // transaction while old casts/effects/feedback and Mob resources retire.
+    // Exit explicitly before the legacy avatar locomotion assertions.
+    assert.equal(await page.locator("ms-morph").count(), 1, "Morph must survive cross-map travel");
+    assert.equal(await page.locator("ms-combat-number").count(), 0, "old-scene feedback must retire on map commit");
+    await page.keyboard.down("KeyC");
+    await page.keyboard.up("KeyC");
+    await page.waitForFunction(() => document.querySelector("ms-avatar")?.diagnostics?.().state === "ready" && document.querySelector("ms-morph") === null, null, { timeout: 30_000 });
 
     // Return to C/east00 without issuing Up inside either portal band: first
     // move horizontally away from west00, rise while crossing the map, then
     // coast onto the east foothold and resume the existing C→B assertion.
     await page.keyboard.down("ArrowRight");
-    await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) >= -1600, null, { timeout: 10_000 });
+    await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) >= -1600, null, { timeout: 10_000 });
+    // Keep the buoyant-jump control held while adding Up. A single short Z
+    // pulse can legitimately settle back onto the bottom foothold before the
+    // next browser task delivers Up on a loaded runner.
     await page.keyboard.down("KeyZ");
-    await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) < 830, null, { timeout: 5_000 });
-    await page.keyboard.up("KeyZ");
+    await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) < 830, null, { timeout: 5_000 });
     await page.keyboard.down("ArrowUp");
-    await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) <= -130, null, { timeout: 35_000 });
+    // This is scripted traversal, not a resource-ready performance gate. On
+    // loaded Windows runners the diagonal swim has measured just under the old
+    // 35s timeout, so leave scheduling headroom while retaining the separate
+    // Canvas/resource budgets above.
+    try {
+      await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) <= -130, null, { timeout: 60_000 });
+    } catch (cause) {
+      const pose = await page.evaluate(() => {
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
+        const avatar = document.querySelector("ms-avatar");
+        return {
+          x: player?.getAttribute("world-x") ?? null,
+          y: player?.getAttribute("world-y") ?? null,
+          action: avatar?.getAttribute("action") ?? null,
+          facing: avatar?.getAttribute("facing") ?? null,
+          backs: document.querySelectorAll("ms-map-back").length,
+          batches: document.querySelectorAll("ms-map-batch").length,
+          objects: document.querySelectorAll("ms-map-object").length,
+          portals: document.querySelectorAll("ms-portal-visual").length,
+        };
+      });
+      throw new Error(`M7.8 aqua ascent did not reach east00 height: ${cause.message} ${JSON.stringify(pose)}`);
+    }
+    await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) >= 276, null, { timeout: 20_000 });
     await page.keyboard.up("ArrowUp");
+    await page.keyboard.up("KeyZ");
     await page.keyboard.up("ArrowRight");
     for (let pulse = 0; pulse < 96; pulse += 1) {
-      const x = await page.evaluate(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")));
+      const x = await page.evaluate(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")));
       if (x >= 276 && x <= 316) break;
       const key = x > 316 ? "ArrowLeft" : "ArrowRight";
       await page.keyboard.down(key);
@@ -882,7 +982,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     }
     try {
       await page.waitForFunction(() => {
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         const avatar = document.querySelector("ms-avatar");
         const y = Number(player?.getAttribute("world-y"));
         return Math.abs(Number(player?.getAttribute("world-x")) - 296) <= 20
@@ -891,7 +991,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       }, null, { timeout: 20_000 });
     } catch (cause) {
       const pose = await page.evaluate(() => {
-        const player = document.querySelector("ms-world-item");
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
         return {
           x: player?.getAttribute("world-x") ?? null,
           y: player?.getAttribute("world-y") ?? null,
@@ -914,14 +1014,14 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         && document.querySelectorAll("ms-map-batch").length === 10
         && document.querySelectorAll("ms-map-object").length === 1
         && document.querySelectorAll("ms-portal-visual").length === 0
-        && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 6
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === 6
         && avatar?.getAttribute("action") === "stand1"
         && avatar.getAttribute("data-action") === "stand1";
     }, null, { timeout: M6_PORTAL_BUDGETS.maxBrowserTravelReadyMs });
   } catch (cause) {
     const returnFailure = await page.evaluate(() => {
       const scene = document.querySelector("ms-scene-view");
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const avatar = document.querySelector("ms-avatar");
       return {
         sceneCount: document.querySelectorAll("ms-scene-view").length,
@@ -961,7 +1061,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     // root and stay within the existing M6/M7 travel-ready budgets.
     const repeatStartedAt = Date.now();
     await page.waitForFunction(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       return Number(player?.getAttribute("world-y")) >= 500
         && document.querySelector("ms-avatar")?.getAttribute("action") === "stand1";
     }, null, { timeout: 20_000 });
@@ -972,8 +1072,8 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       return document.querySelectorAll("ms-scene-view").length === 1
         && document.querySelectorAll("ms-map-back").length === 31
         && avatar?.getAttribute("action") === "stand1"
-        && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 296
-        && Number(document.querySelector("ms-world-item")?.getAttribute("world-y")) === -94;
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === 296
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) === -94;
     }, null, { timeout: M7_PORTAL_BUDGETS.maxWaterMapBrowserTravelReadyMs });
     await page.evaluate(() => {
       const hosts = [...document.querySelectorAll(
@@ -994,7 +1094,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       return document.querySelectorAll("ms-scene-view").length === 1
         && document.querySelectorAll("ms-map-batch").length === 10
         && avatar?.getAttribute("action") === "stand1"
-        && Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) === 6;
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === 6;
     }, null, { timeout: M6_PORTAL_BUDGETS.maxBrowserTravelReadyMs });
     try {
       await page.waitForFunction((retiredHostCount) => {
@@ -1065,20 +1165,36 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
 
     // After the repeat lap we are back on map B at sea00; land locomotion must
     // still follow trusted keyboard input without duplicating the scene root.
-    await page.keyboard.down("ArrowLeft");
-    await page.waitForFunction(() => {
-      const player = document.querySelector("ms-world-item");
-      const avatar = document.querySelector("ms-avatar");
-      return Number(player?.getAttribute("world-x")) < 0
-        && (avatar?.getAttribute("action") === "walk1" || avatar?.getAttribute("action") === "stand1")
-        && avatar.getAttribute("facing") === "left";
-    }, null, { timeout: 10_000 });
-    await page.keyboard.up("ArrowLeft");
+    const postRoundTripX = await page.evaluate(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")));
+    await page.keyboard.down("ArrowRight");
+    try {
+      await page.waitForFunction((beforeX) => {
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
+        const avatar = document.querySelector("ms-avatar");
+        return Number(player?.getAttribute("world-x")) > beforeX
+          && (avatar?.getAttribute("action") === "walk1" || avatar?.getAttribute("action") === "stand1")
+          && avatar.getAttribute("facing") === "right";
+      }, postRoundTripX, { timeout: 10_000 });
+    } catch (cause) {
+      const state = await page.evaluate(() => {
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
+        const avatar = document.querySelector("ms-avatar");
+        return {
+          product: document.documentElement.dataset.loomrealmProduct,
+          failure: window.__loomrealmPwa?.failure ?? null,
+          player: player ? Object.fromEntries(player.getAttributeNames().map((name) => [name, player.getAttribute(name)])) : null,
+          avatar: avatar ? Object.fromEntries(avatar.getAttributeNames().map((name) => [name, avatar.getAttribute(name)])) : null,
+          scene: document.querySelector("ms-scene-view")?.diagnostics?.() ?? null,
+        };
+      });
+      throw new Error(`post-round-trip controls failed: ${cause.message}\n${JSON.stringify({ state, diagnostics }, null, 2)}`);
+    }
+    await page.keyboard.up("ArrowRight");
 
     // M7.3: sea00 → rope grab → climb → out00 → Up returns to map A (no teleport).
     const climbBandStartedAt = Date.now();
     await page.waitForFunction(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       return Number(player?.getAttribute("world-y")) >= 500
         && document.querySelector("ms-avatar")?.getAttribute("action") === "stand1";
     }, null, { timeout: 20_000 });
@@ -1091,7 +1207,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   let ropePose = null;
   while (Date.now() < ropeApproachDeadline) {
     ropePose = await page.evaluate(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       return {
         x: Number(player?.getAttribute("world-x")),
         y: Number(player?.getAttribute("world-y")),
@@ -1108,7 +1224,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         holdingLeft = false;
       }
       await page.keyboard.down("ArrowRight");
-      await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) >= -58, null, { timeout: 10_000 });
+      await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) >= -58, null, { timeout: 10_000 });
       await page.keyboard.up("ArrowRight");
     }
   }
@@ -1122,8 +1238,8 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   ropePose = null;
   while (Date.now() < settleDeadline) {
     const pose = await page.evaluate(() => ({
-      x: Number(document.querySelector("ms-world-item")?.getAttribute("world-x")),
-      y: Number(document.querySelector("ms-world-item")?.getAttribute("world-y")),
+      x: Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")),
+      y: Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")),
     }));
     if (pose.y >= 500 && pose.x >= -61 && pose.x <= -41 && pose.x === previousX) {
       ropePose = pose;
@@ -1132,12 +1248,12 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     previousX = pose.x;
     if (pose.y >= 500 && pose.x < -61) {
       await page.keyboard.down("ArrowRight");
-      await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) >= -55, null, { timeout: 5_000 });
+      await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) >= -55, null, { timeout: 5_000 });
       await page.keyboard.up("ArrowRight");
       previousX = null;
     } else if (pose.y >= 500 && pose.x > -41) {
       await page.keyboard.down("ArrowLeft");
-      await page.waitForFunction(() => Number(document.querySelector("ms-world-item")?.getAttribute("world-x")) <= -48, null, { timeout: 5_000 });
+      await page.waitForFunction(() => Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) <= -48, null, { timeout: 5_000 });
       await page.keyboard.up("ArrowLeft");
       previousX = null;
     } else {
@@ -1156,7 +1272,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     }, null, { timeout: 60_000 });
   } catch (cause) {
     const grabFailure = await page.evaluate(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const avatar = document.querySelector("ms-avatar");
       return {
         worldX: player?.getAttribute("world-x") ?? null,
@@ -1171,7 +1287,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   await page.keyboard.up("ArrowUp");
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
   const heldFrame = await page.evaluate(() => {
-    const player = document.querySelector("ms-world-item");
+    const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
     const avatar = document.querySelector("ms-avatar");
     return {
       y: player?.getAttribute("world-y") ?? null,
@@ -1181,7 +1297,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   });
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 400)));
   const stillFrame = await page.evaluate(() => {
-    const player = document.querySelector("ms-world-item");
+    const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
     const avatar = document.querySelector("ms-avatar");
     return {
       y: player?.getAttribute("world-y") ?? null,
@@ -1200,7 +1316,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   await page.keyboard.up("ArrowDown");
   await page.keyboard.down("ArrowUp");
   await page.waitForFunction(() => {
-    const player = document.querySelector("ms-world-item");
+    const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
     const avatar = document.querySelector("ms-avatar");
     return Number(player?.getAttribute("world-x")) === -51
       && Number(player?.getAttribute("world-y")) <= -450
@@ -1222,7 +1338,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   await page.keyboard.up("ArrowUp");
   try {
     await page.waitForFunction(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const scene = document.querySelector("ms-scene-view");
       return scene?.diagnostics?.().state === "ready"
         // The test resized to 1000×700 before portal travel. Map A's
@@ -1234,7 +1350,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     }, null, { timeout: M6_PORTAL_BUDGETS.maxBrowserTravelReadyMs });
   } catch (cause) {
     const portalFailure = await page.evaluate(() => {
-      const player = document.querySelector("ms-world-item");
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
       const avatar = document.querySelector("ms-avatar");
       const scene = document.querySelector("ms-scene-view");
       return {

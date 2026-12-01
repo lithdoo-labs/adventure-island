@@ -819,6 +819,10 @@ export function resolveMapScene(facts) {
     insertionPoints.push(Object.freeze({
       layer,
       zM,
+      mob: avatarSortKey(layer, zM, 0) - 1,
+      effect: avatarSortKey(layer, zM, 0),
+      feedback: avatarSortKey(layer, zM, 0) + 1,
+      nameplate: avatarSortKey(layer, zM, 0) + 2,
       flag0: avatarSortKey(layer, zM, 0),
       flag1: avatarSortKey(layer, zM, 1),
     }));

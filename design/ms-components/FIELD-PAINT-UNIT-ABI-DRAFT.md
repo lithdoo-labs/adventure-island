@@ -1,6 +1,6 @@
 # Field Paint Unit 共享定义与 M8 候选合同（Draft）
 
-> **状态：2026-11-30 更新的候选合同 / NOT FROZEN。** 现有地图／Avatar 组件已有有界实现；M8 的 Mob、Morph、数字、效果和信息块尚待实现。§2.1–2.3 保留已有字段与资源约定，§2.4–2.6 定义 M8 逻辑增量；新增字段不会自动获得当前 Validator 支持。完整闭集在对应组件实现前同步收敛。
+> **状态：2026-12-01 候选合同已有 M8.2 有界实现 / NOT FROZEN。** Mob、Morph、数字、效果和信息块已接入严格 Validator、投影与浏览器验收；这不构成正式 ABI 批准。完整结果见 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 > **组件不做 Schema / ABI 版本协商**：不添加 `formatVersion`、`schemaVersion` 或兼容分支。`sceneEpoch` 是 M8 运行时隔离身份，可由 key、ownerRef 或 retained data 关联；它不是 Schema 版本，也不扩展 LoomRealm 顶层字段。字段调整同步当前文档、Validator、投影和测试。
 > **平台资源身份例外**：`ResourceRef.contentVersion` 是 LoomRealm `resource(databasePath, namespace, key, expectedContentVersion, { signal })` 所要求的 Content 内容身份/完整性参数，不是组件 Schema 版本，不得删除。三字段 ResourceRef 通过明确的应用资源绑定补齐 `databasePath`，不省略平台实际参数。
 > 场景层级见 [Field Component Tree](./FIELD-COMPONENT-TREE-DRAFT.md)，M8 范围与状态所有权见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)；OpenMS 深度参考见 [World Rendering Architecture](./WORLD-RENDERING-ARCHITECTURE-DRAFT.md)。

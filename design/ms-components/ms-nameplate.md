@@ -1,6 +1,6 @@
 # ms-nameplate — 主体名称与信息块（M8 候选）
 
-> **状态：2026-11-30 M8 设计候选；尚未实现，不构成已批准或冻结的组件 ABI。** 主体及测试生命状态见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。
+> **状态：2026-12-01 名称与测试生命信息已有 M8.2 有界实现；组件 ABI 仍未批准或冻结。** 主体及测试生命状态见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)和 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 
 ## 1. 职责与组合
 

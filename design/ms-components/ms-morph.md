@@ -1,6 +1,6 @@
 # ms-morph — 人物替代形态身体（M8 候选）
 
-> **状态：2026-11-30 M8 设计候选；尚未实现，不构成已批准或冻结的组件 ABI。** 本文落实 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 中的超级变身身体。技能 ID、Morph ID、性别映射及动作目录须由 CMS079 源内容定向核对。
+> **状态：2026-12-01 M8.2 程序化产品身体已有有界实现；组件 ABI 仍未批准或冻结。** 当前视觉是来源素材缺失时的明确 `PRODUCT-DECISION`，不宣称 CMS079 Morph 原件闭包；见 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 
 ## 1. 职责与身体类型
 

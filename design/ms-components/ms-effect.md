@@ -1,6 +1,6 @@
 # ms-effect — 独立效果呈现（M8 候选）
 
-> **状态：2026-11-30 M8 设计候选；尚未实现，不构成已批准或冻结的组件 ABI。** 与技能、变身及测试结果的关系见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。
+> **状态：2026-12-01 技能与受击的程序化产品效果已有 M8.2 有界实现；组件 ABI 仍未批准或冻结。** 当前效果不冒充 CMS079 Skill 素材；见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)和 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 
 ## 1. 职责与实例边界
 

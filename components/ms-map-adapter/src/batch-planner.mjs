@@ -92,6 +92,10 @@ function resourceKeysOf(items) {
 function collectInsertionKeys(insertionPoints) {
   const keys = new Set();
   for (const point of insertionPoints) {
+    if (Number.isFinite(point.mob)) keys.add(point.mob);
+    if (Number.isFinite(point.effect)) keys.add(point.effect);
+    if (Number.isFinite(point.feedback)) keys.add(point.feedback);
+    if (Number.isFinite(point.nameplate)) keys.add(point.nameplate);
     keys.add(point.flag0);
     keys.add(point.flag1);
   }

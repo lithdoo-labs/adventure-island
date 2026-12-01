@@ -1,6 +1,6 @@
 # ms-combat-number — 战斗数字与 MISS 呈现（M8 候选）
 
-> **状态：2026-11-30 M8 设计候选；尚未实现，不构成已批准或冻结的组件 ABI。** 测试结果合同见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。M8 首批反馈是 MISS 与 1..100 整数；回复／暴击样式并未因此自动实现。
+> **状态：2026-12-01 MISS 与 1..100 数字已有 M8.2 有界实现；组件 ABI 仍未批准或冻结。** 回复／暴击样式并未因此自动实现；测试结果合同与验收见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)及 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 
 ## 1. 实例粒度与职责
 
@@ -22,7 +22,7 @@
 | 时间 | 开始／结束或等价的当前 elapsed、延迟、视觉轨迹参数；时间基准明确 |
 | 世界锚点 | 激活时投影确定的坐标；组件不查询目标 DOM 的 bounds |
 
-上述为候选逻辑字段，完整 attrs/data 编排待实现合同确定。现有 Field Validator 尚未支持本组件。
+上述逻辑字段已由 M8.2 收敛为严格 attrs/data 闭集并进入 Field Validator；仍属于未冻结的有界实现合同。
 
 ## 3. 多段反馈与三次死亡
 

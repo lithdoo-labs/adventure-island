@@ -1,6 +1,6 @@
 # ms-mob — 怪物本体呈现（M8 候选）
 
-> **状态：2026-11-30 M8 设计候选；尚未实现，不构成已批准或冻结的组件 ABI。** 本文由 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 导出。源内容、产品策略、运行时状态和 Renderer 副本按该设计分开。
+> **状态：2026-12-01 M8.2 有界实现已通过全图、Chromium 与 PWA 验收；组件 ABI 仍未批准或冻结。** 本文由 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 导出；实现结果见 [M8.2 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
 
 ## 1. 职责与结构
 

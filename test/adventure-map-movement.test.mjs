@@ -126,7 +126,9 @@ test("subsystem projects world position and camera on simulation tick without sc
   let domain = domainHarness.domains[0];
   while (Date.now() < deadline) {
     domain = domainHarness.domains[0];
-    if (domain?.updates.some((u) => u.nodes?.some((n) => n.key === FIELD_SCENE_ROOT_KEY))) break;
+    const avatar = domain?.state ? findNode(domain.state, PLAYER_AVATAR_KEY) : null;
+    if (domain?.updates.some((u) => u.nodes?.some((n) => n.key === FIELD_SCENE_ROOT_KEY))
+      && Number(avatar?.attrs?.["elapsed-ms"] ?? 0) > 0) break;
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 

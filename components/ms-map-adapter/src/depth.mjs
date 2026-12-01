@@ -29,6 +29,15 @@ export function avatarSortKey(layer, zM, flag = 0) {
 }
 
 /**
+ * PRODUCT-DECISION (M8.2, replaceable): the checked v62/OpenMS ordinary Mob
+ * band is one unit behind the flag=0 avatar insertion point. This is not
+ * labelled CMS079-PROVEN; authored foothold layer/platform remain the inputs.
+ */
+export function mobSortKey(layer, zM) {
+  return 10 * (layer * 3000 - zM) - 0x40000000 + 29991;
+}
+
+/**
  * OPENMS-REFERENCE GMS083 Back depth (not CMS079-proven).
  * front==0 → B - 128000 + index*1000
  * front!=0 → B + 272000 + index*1000

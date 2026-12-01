@@ -11,6 +11,10 @@ import {
   M7_PORTAL_BUDGETS,
 } from "../../../systems/adventure-map/portal-budgets.mjs";
 import { summarizeProjectionCanvasBudget } from "./canonical-budgets.mjs";
+import { buildCanonicalAdventureMobContent } from "../../../scripts/pwa/read-adventure-mob-content.mjs";
+import { createMobPool, projectMobWorldNodes } from "../../../systems/adventure-map/mob-runtime.mjs";
+import { M8_2_RUNTIME_BUDGETS } from "../../../systems/adventure-map/m8-runtime-budgets.mjs";
+import { rootWithUnifiedWorld } from "../../../systems/adventure-map/world-projection.mjs";
 import {
   BEARER,
   INSTALLATION_ID,
@@ -45,6 +49,10 @@ function walkResources(node, sink) {
       if (frame?.image?.resource) sink.push(frame.image.resource);
     }
   }
+  const clipFrames = node.data?.clip?.frames;
+  if (Array.isArray(clipFrames)) {
+    for (const frame of clipFrames) if (frame?.resource) sink.push(frame.resource);
+  }
   for (const child of node.children ?? []) walkResources(child, sink);
 }
 
@@ -53,14 +61,20 @@ const FSDB_BY_NAMESPACE = (gameRoot) => Object.freeze({
   "resource.Avatar": path.join(gameRoot, "content", "[FSDB]adventure", "[resource]Avatar"),
 });
 
-async function loadResourceIndex(root, gameRoot) {
+async function loadResourceIndex(root, gameRoot, extraEntries = []) {
   const refs = [];
   walkResources(root, refs);
   const unique = new Map();
   for (const ref of refs) unique.set(`${ref.namespace}\0${ref.key}`, ref);
   const roots = FSDB_BY_NAMESPACE(gameRoot);
+  const extras = new Map(extraEntries.map((entry) => [`${entry.namespace}\0${entry.key}`, entry]));
   const index = new Map();
   for (const ref of unique.values()) {
+    const extra = extras.get(`${ref.namespace}\0${ref.key}`);
+    if (extra) {
+      index.set(`${ref.namespace}\0${ref.key}`, { bytes: extra.bytes, mime: extra.mime, contentVersion: ref.contentVersion });
+      continue;
+    }
     const fsdbRoot = roots[ref.namespace];
     if (!fsdbRoot) throw new Error(`unsupported resource namespace ${ref.namespace}`);
     const filePath = path.join(fsdbRoot, `${ref.key.split("/").join(path.sep)}.png`);
@@ -167,5 +181,75 @@ test("M7.8 aqua link 230030100 paints within release budgets and keeps static co
   assert.ok(browserBudget.maxWidth <= M7_PORTAL_BUDGETS.maxWaterMapCanvasWidth);
   assert.ok(browserBudget.maxHeight <= M7_PORTAL_BUDGETS.maxWaterMapCanvasHeight);
   t.diagnostic(`M7.8 aqua link ready ${readyMs.toFixed(1)}ms; canvases ${browserBudget.count}; total ${browserBudget.totalPixels}px`);
+  assert.deepEqual(page.__pageErrors, []);
+});
+
+test("M8.2 aqua link projects all map-local Mobs with real CMS079 PNG pixels", { timeout: 180_000 }, async (t) => {
+  const built = await buildCanonicalAdventureFieldPlanContent({ gameRoot: repoRoot, mapId: "230030100" });
+  const mobContent = await buildCanonicalAdventureMobContent({ gameRoot: repoRoot, fieldPlans: [built.plan] });
+  const mobPlan = mobContent.plans.get("230030100");
+  const pool = createMobPool(mobPlan, 0);
+  const root = rootWithUnifiedWorld(built.plan.root, projectMobWorldNodes(pool));
+  assert.equal(pool.mobs.length, 40);
+  const index = await loadResourceIndex(root, repoRoot, mobContent.entries);
+  const server = await startFieldServer({ index, scriptBytes });
+  t.after(() => server.close());
+  const prepared = await preparePresentation({
+    origin: server.origin,
+    index,
+    configPath: path.join(componentRoot, "presentation.json"),
+    scriptPath: SCRIPT_PATH,
+  });
+  const page = await openFieldPage(t, {
+    chromium, origin: server.origin, prepared, installationId: INSTALLATION_ID, bearer: BEARER,
+    viewport: { width: 1000, height: 700 },
+  });
+  await page.evaluate((opened) => window.__open(opened), root);
+  await waitFor(page, () => {
+    const mobs = [...document.querySelectorAll("ms-mob")];
+    return mobs.length === 40 && mobs.every((mob) => mob.diagnostics?.().state === "ready") && window.__resourceActive === 0;
+  }, "M8 Mob canvases ready", 150_000);
+  const evidence = await page.evaluate(() => ({
+    mobs: document.querySelectorAll("ms-mob").length,
+    nameplates: document.querySelectorAll("ms-nameplate").length,
+    paintedPixels: [...document.querySelectorAll("ms-mob")].reduce((sum, mob) => {
+      const canvas = mob.shadowRoot?.querySelector("canvas");
+      if (!canvas || canvas.width === 0 || canvas.height === 0) return sum;
+      const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let opaque = 0;
+      for (let index = 3; index < pixels.length; index += 4) if (pixels[index] > 0) opaque += 1;
+      return sum + opaque;
+    }, 0),
+    maxCanvasPixels: Math.max(...[...document.querySelectorAll("ms-mob")].map((mob) => {
+      const canvas = mob.shadowRoot?.querySelector("canvas");
+      return (canvas?.width ?? 0) * (canvas?.height ?? 0);
+    })),
+    totalCanvasPixels: [...document.querySelectorAll("ms-mob")].reduce((sum, mob) => {
+      const canvas = mob.shadowRoot?.querySelector("canvas");
+      return sum + (canvas?.width ?? 0) * (canvas?.height ?? 0);
+    }, 0),
+  }));
+  assert.deepEqual({ mobs: evidence.mobs, nameplates: evidence.nameplates }, { mobs: 40, nameplates: 40 });
+  assert.ok(evidence.paintedPixels > 0);
+  assert.ok(evidence.maxCanvasPixels <= 4_194_304);
+  assert.ok(evidence.totalCanvasPixels <= M8_2_RUNTIME_BUDGETS.maxLogicalMobPixels);
+  const reconnect = await page.evaluate(async () => {
+    const mob = document.querySelector("ms-mob");
+    const parent = mob.parentNode;
+    const before = mob.diagnostics();
+    mob.remove();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    parent.append(mob);
+    const deadline = performance.now() + 20_000;
+    while (performance.now() < deadline) {
+      const after = mob.diagnostics();
+      if (after.state === "ready" && after.paintCommits > before.paintCommits) return { before, after };
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    return { before, after: mob.diagnostics() };
+  });
+  assert.equal(reconnect.after.state, "ready");
+  assert.equal(reconnect.after.resourceReads, reconnect.before.resourceReads + 1);
+  assert.equal(reconnect.after.paintCommits, reconnect.before.paintCommits + 1);
   assert.deepEqual(page.__pageErrors, []);
 });

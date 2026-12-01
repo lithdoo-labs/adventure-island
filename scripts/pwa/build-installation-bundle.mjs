@@ -501,6 +501,57 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
     }
   }
 
+  // M8.2 Mob closure: the 1819 source PNGs are deterministically transported
+  // in one resource.MobPack per template to remain under the pinned PWA
+  // installer's 4096-entry limit. Every referenced member and pack stamp is
+  // verified here; member bytes remain the original PNG bytes.
+  const publishedMobPacks = new Map();
+  for (const entry of content) {
+    if (entry.kind !== "resource" || entry.namespace !== "resource.MobPack") continue;
+    const bytes = Buffer.from(entry.body, "base64");
+    const value = JSON.parse(bytes.toString("utf8"));
+    if (value?.formatVersion !== 1 || !Array.isArray(value.members)) throw new TypeError(`published resource.MobPack/${entry.key} is invalid`);
+    const members = new Map();
+    for (const member of value.members) {
+      if (typeof member?.key !== "string" || typeof member?.body !== "string" || Buffer.from(member.body, "base64").toString("base64") !== member.body) {
+        throw new TypeError(`published resource.MobPack/${entry.key} has an invalid member`);
+      }
+      const png = Buffer.from(member.body, "base64");
+      if (!png.subarray(0, 8).equals(PNG_SIGNATURE) || members.has(member.key)) throw new TypeError(`published resource.MobPack/${entry.key}/${member.key} is invalid`);
+      members.set(member.key, png);
+    }
+    publishedMobPacks.set(entry.key, Object.freeze({ version: `sha256:${sha256(bytes)}`, members }));
+  }
+  const referencedMobPacks = new Map();
+  for (const entry of content) {
+    if (entry.kind !== "record" || entry.namespace !== FIELD_PLAN_NAMESPACE) continue;
+    const body = validateFieldPlan(JSON.parse(Buffer.from(entry.body, "base64").toString("utf8")));
+    for (const template of body.mobPlan?.templates ?? []) {
+      for (const frames of Object.values(template.actions ?? {})) {
+        for (const frame of frames) {
+          const ref = frame.resource;
+          const previous = referencedMobPacks.get(ref.key);
+          if (previous !== undefined && previous.version !== ref.contentVersion) {
+            throw new TypeError(`contradicting resource.MobPack stamp for ${ref.key}`);
+          }
+          const referenced = previous ?? { version: ref.contentVersion, members: new Set() };
+          referenced.members.add(frame.resourceMember);
+          referencedMobPacks.set(ref.key, referenced);
+        }
+      }
+    }
+  }
+  if (publishedMobPacks.size !== referencedMobPacks.size) {
+    throw new TypeError(`published resource.MobPack keys (${publishedMobPacks.size}) do not match FieldPlan references (${referencedMobPacks.size})`);
+  }
+  for (const [key, referenced] of referencedMobPacks) {
+    const published = publishedMobPacks.get(key);
+    if (!published || published.version !== referenced.version || published.members.size !== referenced.members.size
+      || [...referenced.members].some((member) => !published.members.has(member))) {
+      throw new TypeError(`published resource.MobPack/${key} closure mismatch`);
+    }
+  }
+
   return Object.freeze({ content, plan, fieldPlan });
 }
 

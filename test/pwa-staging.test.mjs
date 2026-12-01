@@ -342,7 +342,8 @@ test("staging orchestrates payload and generic builder with pinned arguments", a
         }
         return entry.namespace === "resource.Presentation"
           || entry.namespace === "resource.Avatar"
-          || entry.namespace === "resource.Map";
+          || entry.namespace === "resource.Map"
+          || entry.namespace === "resource.MobPack";
       }),
       "no unrelated Content may enter the staged bundle",
     );

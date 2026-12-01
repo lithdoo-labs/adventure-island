@@ -67,6 +67,30 @@ import {
   projectPlayerDepthUpdate,
 } from "./movement-render-projection.mjs";
 import { applyCameraToFieldState } from "./camera-state.mjs";
+import { playerSortKey } from "../../components/ms-field/src/player-node.mjs";
+import {
+  createMobPool,
+  mobContactAtPlayer,
+  projectMobWorldNodes,
+  stepMobPool,
+} from "./mob-runtime.mjs";
+import {
+  applyMobContactToPlayer,
+  createCombatRuntime,
+  createMorphRenderNode,
+  handleM8ControlEvent,
+  isM8ControlDown,
+  projectCombatWorldNodes,
+  retireCombatScene,
+  stepCombatRuntime,
+} from "./combat-runtime.mjs";
+import {
+  cloneRenderSubtreeWithIdentity,
+  projectionUpdatesForSameTopology,
+  rootWithUnifiedWorld,
+  stateWithSceneChildren,
+  unifiedWorldChildren,
+} from "./world-projection.mjs";
 
 /** Logical Subsystem key this module implements (game.json / launch.*.json). */
 export const ADVENTURE_MAP_SUBSYSTEM_KEY = "adventure-map";
@@ -90,6 +114,15 @@ export const ADVENTURE_FAILURE_CODES = Object.freeze({
 });
 
 const WALL_CLOCK_POLL_MS = 4;
+
+function mobPlanFromFieldPlan(plan) {
+  return plan.mobPlan ?? Object.freeze({
+    formatVersion: 1,
+    mapId: plan.mapId,
+    templates: Object.freeze([]),
+    placements: Object.freeze([]),
+  });
+}
 
 function decimalAttr(value) {
   if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
@@ -159,14 +192,17 @@ export default defineSubsystem((scope) => ({
 
     let closed = false;
     let fatalCode = null;
+    let fatalCause = null;
     let resolveFatal = null;
     const fatalPromise = new Promise((resolve) => { resolveFatal = resolve; });
     const applySafely = (work, code = ADVENTURE_FAILURE_CODES.inputProjectionFailed) => {
       if (closed || fatalCode !== null) return;
       try {
         work();
-      } catch {
+      } catch (cause) {
         fatalCode = code;
+        fatalCause = cause;
+        try { globalThis.console?.error?.(`[adventure-map] ${code}`, cause); } catch { /* diagnostics are best effort */ }
         resolveFatal();
       }
     };
@@ -202,6 +238,9 @@ export default defineSubsystem((scope) => ({
       let schedulerDiscardedTicks = 0;
     let logicalViewport = logicalViewportFromScreen(scope.viewport.current);
     let closeResolutionEvents = () => {};
+    let mobPool = null;
+    let combatRuntime = null;
+    let normalAvatarTemplate = null;
 
     const abortWait = createAbortWait(frame.signal);
 
@@ -246,7 +285,14 @@ export default defineSubsystem((scope) => ({
       const initialWorldX = decimalAttr(fieldState.player.worldX);
       const initialWorldY = decimalAttr(fieldState.player.worldY);
 
-      const renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
+      let renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
+      normalAvatarTemplate = renderRoot.children
+        .find((child) => child.key === ADVENTURE_PLAYER_NODE_KEY)
+        ?.children?.[0] ?? null;
+      if (normalAvatarTemplate === null) throw new TypeError("initial player body is missing");
+      mobPool = createMobPool(mobPlanFromFieldPlan(activePlan), sceneEpoch);
+      combatRuntime = createCombatRuntime({ sceneEpoch });
+      renderRoot = rootWithUnifiedWorld(renderRoot, projectMobWorldNodes(mobPool));
       const initialRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
 
       avatarNode = renderRoot.children
@@ -345,6 +391,55 @@ export default defineSubsystem((scope) => ({
         );
       };
 
+      const projectedPlayerBody = (currentBody) => {
+        if (combatRuntime.form !== null) return createMorphRenderNode(combatRuntime, fieldState);
+        if (currentBody?.tag === "ms-avatar") return currentBody;
+        return cloneRenderSubtreeWithIdentity(
+          normalAvatarTemplate,
+          `player:adventure:normal:${combatRuntime.playerBodyInstance}`,
+        );
+      };
+
+      const publishM8Projection = () => {
+        if (mobPool === null || combatRuntime === null) return;
+        const currentScene = renderPublisher.node(sceneRootKey);
+        if (!currentScene) throw new TypeError("active scene root is missing");
+        const currentPlayer = currentScene.children.find((node) => node.key === PLAYER_WORLD_ITEM_KEY);
+        if (!currentPlayer) throw new TypeError("player world item is missing");
+        const body = projectedPlayerBody(currentPlayer.children[0]);
+        const bodyChanged = body.key !== currentPlayer.children[0]?.key || body.tag !== currentPlayer.children[0]?.tag;
+        const baseChildren = currentScene.children
+          .filter((node) => node?.data?.m8Runtime !== true)
+          .map((node) => node.key === PLAYER_WORLD_ITEM_KEY
+            ? Object.freeze({ ...node, children: Object.freeze([body]) })
+            : node);
+        const dynamicNodes = [
+          ...projectMobWorldNodes(mobPool),
+          ...projectCombatWorldNodes(combatRuntime, {
+            mobPool,
+            player: fieldState.player,
+            playerSortKey: playerSortKey(fieldState.player),
+          }),
+        ];
+        const children = unifiedWorldChildren(baseChildren, dynamicNodes);
+        const candidate = stateWithSceneChildren(renderPublisher.state(), sceneRootKey, children);
+        const updates = projectionUpdatesForSameTopology(renderPublisher.state(), candidate);
+        const published = renderPublisher.published();
+        const nextPublished = {
+          ...published,
+          ranks: new Map(children.map((child) => [child.key, child.attrs["stack-rank"]])),
+          ...(bodyChanged && body.tag === "ms-avatar" ? {
+            avatarAction: body.attrs.action,
+            avatarFacing: body.attrs.facing,
+            avatarFrame: body.attrs["frame-index"],
+            avatarElapsed: body.attrs["elapsed-ms"],
+          } : {}),
+        };
+        if (updates === null) renderPublisher.replace(candidate, nextPublished);
+        else if (updates.length > 0) renderPublisher.update({ nodes: updates }, nextPublished);
+        avatarNode = renderPublisher.node(PLAYER_WORLD_ITEM_KEY)?.children?.[0] ?? null;
+      };
+
       const projectWorldPosition = () => {
         const next = projectPlayerWorldAttrs(fieldState.player);
         const published = renderPublisher.published();
@@ -361,6 +456,10 @@ export default defineSubsystem((scope) => ({
       };
 
       const projectPlayerDepth = () => {
+        if (mobPool !== null) {
+          publishM8Projection();
+          return;
+        }
         const published = renderPublisher.published();
         if (fieldState.player.layer === published.layer
           && fieldState.player.zM === published.platform) return;
@@ -382,6 +481,7 @@ export default defineSubsystem((scope) => ({
       };
 
       const projectAvatarPresentation = (timingState) => {
+        if (avatarNode?.tag !== "ms-avatar") return;
         const attrs = projectAvatarLocomotionAttrs(fieldState, timingState);
         const published = renderPublisher.published();
         const changed = diffAttrs(attrs, {
@@ -392,7 +492,7 @@ export default defineSubsystem((scope) => ({
         }, ["action", "facing", "frame-index", "elapsed-ms"]);
         if (Object.keys(changed).length === 0) return;
         renderPublisher.update(
-          { nodes: [{ key: PLAYER_AVATAR_KEY, attrs: { set: changed } }] },
+          { nodes: [{ key: avatarNode.key, attrs: { set: changed } }] },
           {
             ...published,
             avatarAction: attrs.action ?? published.avatarAction,
@@ -411,6 +511,7 @@ export default defineSubsystem((scope) => ({
       const scheduleAvatarClock = () => {
         clearAvatarClock();
         if (closed || fatalCode !== null || domain === null) return;
+        if (avatarNode?.tag !== "ms-avatar") return;
         const clip = findAvatarActionClip(avatarNode, renderPublisher.published().avatarAction);
         if (!clip) return;
         const delay = nextClipBoundaryMs(clip, avatarElapsedMs);
@@ -420,6 +521,10 @@ export default defineSubsystem((scope) => ({
       };
 
       const syncAvatarOnActionChange = () => {
+        if (avatarNode?.tag !== "ms-avatar") {
+          clearAvatarClock();
+          return;
+        }
         const nextAction = projectAvatarLocomotionAttrs(fieldState).action;
         const actionChanged = nextAction !== renderPublisher.published().avatarAction;
         if (actionChanged) {
@@ -438,6 +543,7 @@ export default defineSubsystem((scope) => ({
       function tickAvatarClock() {
         avatarClockHandle = null;
         if (closed || fatalCode !== null || domain === null) return;
+        if (avatarNode?.tag !== "ms-avatar") return;
         const time = Date.now();
         if (avatarClockLast === null) avatarClockLast = time;
         const delta = Math.max(1, time - avatarClockLast);
@@ -488,12 +594,25 @@ export default defineSubsystem((scope) => ({
             climbMoved = true;
           }
           fieldState = applyMovementToFieldState(fieldState, movementState);
+          stepMobPool(mobPool, 20);
+          stepCombatRuntime(combatRuntime, 20, { mobPool, player: fieldState.player });
+          const contactMob = combatRuntime.playerHit.protectionRemainingMs === 0
+            ? mobContactAtPlayer(mobPool, fieldState.player)
+            : null;
+          if (contactMob !== null) {
+            const contact = applyMobContactToPlayer(combatRuntime, contactMob, movementState);
+            if (contact.accepted && contact.movementState) {
+              movementState = contact.movementState;
+              fieldState = applyMovementToFieldState(fieldState, movementState);
+            }
+          }
         }
         projectWorldPosition();
         projectPlayerDepth();
         projectCamera();
         projectHiddenPortals();
         syncAvatarOnActionChange();
+        publishM8Projection();
       };
 
       const drainSimulation = (elapsedMs) => {
@@ -501,6 +620,12 @@ export default defineSubsystem((scope) => ({
         simAccumulatorMs = plan.nextAccumulatorMs;
         if (plan.diagnostic) {
           schedulerDiscardedTicks += plan.diagnostic.discardedTicks;
+          // Movement intentionally drops excess catch-up work, but source
+          // action clocks, protection and FormState are elapsed-time
+          // authorities and must not freeze with the discarded backlog.
+          const discardedMs = plan.diagnostic.discardedTicks * 20;
+          stepMobPool(mobPool, discardedMs);
+          stepCombatRuntime(combatRuntime, discardedMs, { mobPool, player: fieldState.player });
           try {
             globalThis.console?.warn?.(
               `[adventure-map] ${plan.diagnostic.code}`,
@@ -558,8 +683,23 @@ export default defineSubsystem((scope) => ({
         // Build every value that can fail before replacing the live Render tree.
         // After replace succeeds, the remaining assignments are the atomic
         // authority commit and must not re-run projection or validation.
-        const next = authorityAfterCrossMapReplace(commit);
-        const renderRoot = next.renderRoot;
+        const prepared = authorityAfterCrossMapReplace(commit);
+        const nextMobPool = createMobPool(mobPlanFromFieldPlan(prepared.activePlan), prepared.sceneEpoch);
+        let renderRoot = prepared.renderRoot;
+        const preparedPlayer = renderRoot.children.find((node) => node.key === PLAYER_WORLD_ITEM_KEY);
+        if (!preparedPlayer) throw new TypeError("prepared player world item is missing");
+        const preparedBody = combatRuntime.form !== null
+          ? createMorphRenderNode(combatRuntime, prepared.fieldState)
+          : cloneRenderSubtreeWithIdentity(normalAvatarTemplate, `player:adventure:normal:${combatRuntime.playerBodyInstance}`);
+        const preparedBase = renderRoot.children.map((node) => node.key === PLAYER_WORLD_ITEM_KEY
+          ? Object.freeze({ ...node, children: Object.freeze([preparedBody]) })
+          : node);
+        renderRoot = Object.freeze({
+          ...renderRoot,
+          children: unifiedWorldChildren(preparedBase, projectMobWorldNodes(nextMobPool)),
+        });
+        const decoratedCommit = Object.freeze({ ...commit, renderRoot });
+        const next = authorityAfterCrossMapReplace(decoratedCommit);
         const nextRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
         const nextAvatarNode = renderRoot.children
           .find((child) => child.key === PLAYER_WORLD_ITEM_KEY)
@@ -592,7 +732,7 @@ export default defineSubsystem((scope) => ({
           hiddenPortals: hiddenPortalVisibility(renderRoot.children),
         };
 
-        applyCrossMapPortalRenderReplace(commit, renderPublisher, nextPublished);
+        applyCrossMapPortalRenderReplace(decoratedCommit, renderPublisher, nextPublished);
 
         activePlan = next.activePlan;
         projection = next.projection;
@@ -604,6 +744,8 @@ export default defineSubsystem((scope) => ({
         movementState = next.movementState;
         sceneEpoch = next.sceneEpoch;
         sceneRootKey = next.sceneRootKey;
+        mobPool = nextMobPool;
+        retireCombatScene(combatRuntime, next.sceneEpoch);
         avatarNode = nextAvatarNode;
         avatarElapsedMs = 0;
         avatarClockLast = null;
@@ -746,6 +888,12 @@ export default defineSubsystem((scope) => ({
         },
         onEvent(event) {
           applySafely(() => {
+            if (isM8ControlDown(event)) {
+              handleM8ControlEvent(combatRuntime, event, { mobPool, player: fieldState.player });
+              publishM8Projection();
+              syncAvatarOnActionChange();
+              return;
+            }
             const upEdge = controlsUpEdgeFromEvent(event);
             const portalConsumed = tryPortalTravel(upEdge);
             if (portalConsumed) {
@@ -776,7 +924,7 @@ export default defineSubsystem((scope) => ({
       if (frame.signal.aborted) return cancelled();
       return failed({
         code: fatalCode ?? ADVENTURE_FAILURE_CODES.unexpectedExit,
-        message: failureMessage(fatalCode ?? ADVENTURE_FAILURE_CODES.unexpectedExit),
+        message: failureMessage(fatalCode ?? ADVENTURE_FAILURE_CODES.unexpectedExit, fatalCause),
       });
     } catch (cause) {
       if (frame.signal.aborted) return cancelled();

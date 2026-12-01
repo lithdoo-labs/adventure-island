@@ -27,8 +27,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 test("field plans publish bootstrap, the village exit, and both aqua-road maps", async () => {
   const bundle = await buildAllCanonicalAdventureFieldPlans({ gameRoot: repoRoot });
   assert.equal(bundle.plans.length, PUBLISHED_FIELD_PLAN_MAP_IDS.length);
-  assert.equal(bundle.entries.length, PUBLISHED_FIELD_PLAN_MAP_IDS.length);
-  const keys = new Set(bundle.entries.map((entry) => entry.key));
+  const fieldRecords = bundle.entries.filter((entry) => entry.kind === "record" && entry.namespace === FIELD_PLAN_NAMESPACE);
+  assert.equal(fieldRecords.length, PUBLISHED_FIELD_PLAN_MAP_IDS.length);
+  const keys = new Set(fieldRecords.map((entry) => entry.key));
   for (const key of ["bootstrap", "map222000001", "map230030100", "map230030200"]) {
     assert.ok(keys.has(key), key);
   }

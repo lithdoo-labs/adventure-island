@@ -22,6 +22,7 @@ const sources = [
   path.join(componentRoot, "src", "portal-sequence.mjs"),
   path.join(componentRoot, "..", "ms-map-adapter", "src", "back-layout.mjs"),
   path.join(componentRoot, "src", "elements.mjs"),
+  path.join(componentRoot, "src", "m8-elements.mjs"),
 ];
 const outputPath = path.join(componentRoot, "browser", "ms-field.browser.js");
 const HEADER = `/*! ms-field browser entry (classic script; NOT an approved ABI).

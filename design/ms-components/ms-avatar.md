@@ -1,288 +1,172 @@
-# ms-avatar — 纸娃娃角色呈现组件设计 V1
-> **契约维护：不做组件 ABI / Schema 版本管理。** 后续字段与行为调整直接修订本组件文档和实现，不引入 `formatVersion`、`schemaVersion`、兼容分支或迁移。文中“V1”仅用于识别当前历史设计基线，不是运行时版本字段。`ResourceRef.contentVersion` 仍是 LoomRealm Content API 要求的资源内容身份。
+# ms-avatar — 纸娃娃角色呈现组件设计
 
+> **状态：2026-11-30 M8 候选合同；未冻结，未宣称本轮实现完成。** 本文依据 [M8 Render 与技能运行时总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md) 修订技能、受击、表情和换形边界。M4–M7.8 的既有实现与历史验收保持其原范围。
+> **契约维护：** 直接同步修订文档、Validator、投影和测试，不引入 `schemaVersion`、兼容分支或运行时协商。`ResourceRef.contentVersion` 仍是资源内容身份。
+> **实现基线：** `8a25922` 的 [ms-avatar 实现](../../components/ms-avatar/src/ms-avatar.mjs) 接收六个呈现 attrs，默认使用 Subsystem 投影的帧和 elapsed；其旧 one-shot 与本地表情循环路径尚未统一。本文的 M8 目标不代表这些扩展已经存在。
 
-> **设计状态：可审查候选基线；未批准、未冻结、非现行规范。** 本文保留当前字段、状态机、数据所有权、父子协作和失败语义作为讨论基线；不宣称它们已成为产品级公共 API。  
-> **实现状态：已有有界产品实现。** M4–M7.8 已记录真实 WebProjector、像素与性能验证；原版完整等价性和组件 ABI 仍未批准。本文中的 Renderer 内部批次能力属于待核验集成提案，不是固定 LoomRealm commit 已提供的 API。
-> 组件：**ms-avatar**；动作数据子组件：[ms-action](./ms-action.md)。旧 **cms-actor** 仅作为迁移和算法参考，不是新组件 ABI。
+## 1. 目标与职责
 
-> **首阶段集成指引（非规范）：** 在 [Field 组件树草案](./FIELD-COMPONENT-TREE-DRAFT.md) 中，本组件作为 `ms-world-item` 的直接子视觉组件，其外层世界位置和 stack-rank 不进入此处的 Avatar V1 attrs。该链接仅解释现阶段场景组合，不修改本 V1 的字段、时钟、纸娃娃算法或未解决的 ProjectionBatch 提案。
-> **内容来源边界：** `avatar.Part/PartFrame/Resource/DrawOrder/LayerSlot` 见 [FSDB 内容模型](../content/FSDB-CONTENT-MODEL.md)；Adapter 解析选择、redirect、origin/anchors、zOrder 和 slot metadata，本组件根据这些 render-ready 数据执行局部布局、遮挡与绘制，不直接查询 FSDB。OpenMS Avatar composition 只作为 [开发参考](../references/OPENMS-DEVELOPMENT-REFERENCE.md)。
-
-## 1. 目标、职责与非目标
-
-**ms-avatar** 是 Renderer 内的局部纸娃娃呈现器。它消费已经解析、验证、可绘制的角色外观数据和动作 Clip，维护本地视觉播放状态，并将当前身体帧、表情和装备合成为完整画面。
+`ms-avatar` 消费已解析的纸娃娃外观、动作 Clip 和当前呈现状态，在局部 Canvas 合成身体、装备与面部表情。世界定位由 [ms-world-item](./ms-world-item.md) 承担；超级变身的独立 Morph 身体由 [ms-morph](./ms-morph.md) 承担。
 
 | 所属层 | 职责 |
 | --- | --- |
-| Subsystem / Field Runtime | 持有角色、装备、战斗和 Simulation Clock 权威状态；决定当前基础 Action、朝向、表情及业务切换时机 |
-| 游戏侧 Adapter | 解析 CMS079 源数据；解析 UOL/alias、帧时序、插槽遮挡和部件几何；生成父级共享数据及每个 Action 的 render-ready Clip；构建真实图集 |
-| ms-avatar | 校验共享数据和父子组合；索引 ms-action；维护 Animation Player；统一读取、解码和缓存图集；布局、遮挡、变换并绘制 |
-| ms-action | 保存并验证单个动作 Clip；向父 Avatar 通知自身定义变化；不播放、不下载、不绘制 |
-| 场景 / World Renderer | 管理世界坐标、角色与地图对象的深度排序、Camera、场景批次及最终屏幕变换 |
+| Subsystem / Field Runtime | 拥有人物、装备、FormState、SkillCastState、受击保护、alert、动作与表情实例及物理冲量；按来源条件选择姿态和转换时机 |
+| Adapter / Render Projection | 解析源内容与动作映射；生成外观、Clip、实例时间和身体修饰；选择当前身体子类型 |
+| ms-avatar | 验证组合，按投影时间求帧，读取与解码资源，执行局部布局、遮挡、颜色调制和完整帧绘制 |
+| ms-action | 保存并验证一个纸娃娃动作 Clip，向父组件提供只读定义；不播放、不下载、不绘制 |
+| 世界投影 | 计算位置、Camera 和统一深度；名称、技能效果与数字有独立呈现实例 |
 
-明确不属于 ms-avatar：输入、物理、跳跃/攀爬判定、技能命中、伤害、冷却、装备合法性、Portal、地图、Camera 决策、世界深度排序、技能粒子及受击者效果。
+技能准入、命中、测试随机数、有效受击次数、死亡、冷却和形态到期都由上游决定。组件不根据动画结束提交这些结果。纸娃娃内部 zOrder/slot occlusion 与世界排序保持独立。
 
-纸娃娃内部的 zOrder / slot occlusion 与场景世界深度是两套独立规则。ms-avatar 只负责角色局部坐标系内的合成。
+## 2. RenderNode 与呈现输入
 
-## 2. LoomRealm 边界与 RenderNode 形状
+继续使用 LoomRealm 的 `key / tag / attrs / data / children` 五字段。本文的应用字段不扩展平台顶层协议。直接子节点仅为 `ms-action`；身体部件和装备不是独立 RenderNode。
 
-ms-avatar 和 ms-action 候选节点使用 LoomRealm 上游 RenderNode 五字段：**key / tag / attrs / data / children**。这是平台传输形状，不等同于旧项目级 [cms-* ABI](../../components/RENDER-NODE-ABI-V1.md)。本候选不增加 LoomRealm RenderNode、Render Update 或 RenderEvent 公共字段。
+### 2.1 当前已实现的 attrs
 
-ms-avatar 节点形状：
+`8a25922` 的 [呈现属性集合](../../components/ms-avatar/src/presentation-attrs.mjs) 和 [Field Validator](../../components/ms-field/src/validate.mjs) 包含以下六项：
 
-~~~json
-{
-  "key": "avatar:player",
-  "tag": "ms-avatar",
-  "attrs": {
-    "action": "walk1",
-    "facing": "right",
-    "expression": "default",
-    "one-shot-enabled": "true"
-  },
-  "data": {
-    "appearance": {
-      "zOrder": ["weapon", "hair", "face", "head", "body"]
-    },
-    "sprites": {
-      "pages": {},
-      "items": {}
-    },
-    "expressions": {
-      "default": {
-        "frames": [
-          { "durationMs": 0, "layers": [] }
-        ]
-      }
-    }
-  },
-  "children": []
-}
-~~~
+| 属性 | 当前输入意义 |
+| --- | --- |
+| `action` | 当前已解析身体动作名，精确匹配动作子节点 |
+| `facing` | `left` 或 `right` |
+| `expression` | 当前表情名 |
+| `one-shot-enabled` | 旧一次性动作路径的许可属性；不是技能准入状态 |
+| `frame-index` | Subsystem 投影的身体帧索引 |
+| `elapsed-ms` | Subsystem 投影的身体累计时间 |
 
-直接子节点只能是 ms-action。纸娃娃内部的身体、头、脸、头发和装备层不是 RenderNode，不各自建立 DOM 节点。
+当前 data 顶层为 `appearance / sprites / expressions`。当前六属性、数据校验和实际播放器不能与旧“四属性 + Renderer 独立技能时钟”描述混用。特别是当前默认 Subsystem clock 会停止本地 RAF，而旧 one-shot/表情代码仍有本地状态；M8 实现必须先统一这条链路。
 
-### 2.1 attrs 闭集
+### 2.2 M8 目标呈现合同
 
-V1 只接受以下四个 retained 字符串属性。属性值不做大小写折叠、trim 或隐式类型转换。
+下表定义逻辑输入，不冻结它们最终落到 attrs 或 data 的字段形状；实现时须同步更新封闭校验集合。
 
-| 属性 | 规则 | 缺省行为 |
+| 通道 | 候选逻辑内容 | 更新意义 |
 | --- | --- | --- |
-| action | 必需的非空 Action 名；精确匹配直接子节点 attrs.name | 无缺省。投影完成后仍缺失则 ACTION_MISSING，不猜测 stand1 |
-| facing | left 或 right | right |
-| expression | 非空表情名，精确匹配父级 data.expressions | default；父数据必须包含 default |
-| one-shot-enabled | 只能是字符串 true 或 false | true |
+| 身体播放 | `actionInstanceId / action / elapsedMs / frameIndex`、明确播放方式 | 同一实例继续取样；新实例即使动作同名，也表示新一次播放 |
+| 面部播放 | `expressionInstanceId / expression / elapsedMs / frameIndex` | 与身体分开取样，支持移动或施法中的受击表情 |
+| 身体修饰 | `opacity`（0–255）、明确 RGB `tint`、有限的闪烁/颜色修饰及其实例时间 | 只作用纸娃娃合成，不影响独立名称、数字或效果 |
+| 组合关联 | 普通外观引用及父目录/动作定义的组合身份 | 使旧资源和不兼容的父子组合失效；不是 Schema 版本 |
 
-- Action 名和表情名均按区分大小写的精确字符串比较，不做别名猜测。
-- 非法朝向、布尔字符串、空名称或未知 attrs 属于 INPUT_INVALID；不擅自转换成合法值。
-- skin / face / hair / equips 等原始业务选择不进入 attrs，由 Adapter 转成共享外观和 Clip。
-- 世界 x/y、世界深度不进入 Avatar attrs，由场景持有。
+高频位置仍不进入 Avatar。身体和表情的播放身份也不等于 RenderNode key、Content 版本或技能伤害结果 ID。两次分别通过受击准入的正伤害可以保持同一 `ms-avatar` 元素，同时投影新的表情实例身份；MISS 不因此创建新的受击表情实例。
 
-### 2.2 action RenderEvent
+### 2.3 retained 状态与瞬时事件
 
-一次性攻击或技能呈现使用现有 transient RenderEvent：
+M8 的攻击、技能、受击表情／身体修饰与已定义的生命阶段使用可恢复的 retained 呈现状态；普通受击不被统一编码成身体 `hurt` 阶段。旧的“技能只由 transient action Event 触发”和“不增加播放身份或 retained 技能状态”限制不再用于 M8。
 
-~~~json
-{
-  "name": "action",
-  "data": { "action": "brandish1" }
-}
-~~~
+若保留纯视觉瞬时事件入口，它只承载允许丢失、无需恢复的局部冲量：
 
-事件数据闭集为一个非空 action 字符串。事件只作用于当前精确目标 Avatar；它不是业务技能成功、命中或冷却的证明。Avatar 不调用 outgoing `emitCustomEvent()`；播放或绘制完成不向 Subsystem 回报。
+- 只作用于当前 live target，不补播旧事件；
+- 不改变 retained 身体/表情实例，不制造 SkillCast 或命中结果；
+- 不决定技能成功、结束、取消、无敌解除或形态退出；
+- 缺少有效资源或组合时可以拒绝该视觉冲量，但不得修改业务状态。
 
-- 每次有效 Event 都从第 0 帧启动一次性覆盖；同名 Event 也重启。
-- 新 Event 替换当前 one-shot；one-shot-enabled=false 优先级最高，禁用期间忽略 Event。
-- 目标 Clip 缺失、无效、重名或不能与当前共享外观组成有效组合时，立即丢弃 Event，不缓存、不等待后续 replace 补播；无效 Event 不得打断当前正在播放的有效 one-shot。只有通过校验的新 Event 才替换当前 one-shot。
-- Clip 有效但图片未下载/解码时，Event 仍在 Renderer 接收时开始计时；图片就绪时只绘制届时的当前帧。
-- Event 是 transient、可能丢失且不重放。新建组件实例只从 retained 状态恢复基础 Action，不恢复旧 one-shot。
-- 不增加 action-seq、action.cancel 或 retained 技能状态。
+`one-shot-enabled` 的现有路径需在实施时明确归并或收束，不得与新的 retained 技能播放器同时争夺当前动作。
 
-## 3. 父级共享 data
+## 3. 纸娃娃共享 data 与素材
 
-ms-avatar.data 的顶层字段闭集为 **appearance / sprites / expressions**。未知顶层字段或缺失必需字段均拒绝该份父数据；组件 data 不携带 Schema 版本字段。
+现有父级 data 的三个目录保持分工：
 
-~~~ts
-type Point = [number, number];
+| 目录 | 含义 |
+| --- | --- |
+| `appearance.zOrder` | Adapter 输出的角色内部层序，前景到背景；Painter 逆序绘制 |
+| `sprites.pages/items` | 真实图像页、逻辑小图、Content 身份及裁剪矩形 |
+| `expressions` | 已解析的表情帧和 Layer，不含业务准入或伤害规则 |
 
-interface AvatarData {
-  appearance: {
-    // 前景 → 背景；必须非空、无重复
-    zOrder: string[];
-  };
+M8 的呈现状态和组合关联按 §2.2 扩展；不能把新字段写进文档后就宣称旧 Validator 已接受。
 
-  sprites: {
-    pages: Record<string, {
-      resource: {
-        namespace: string;
-        key: string;
-        contentVersion: string;
-      };
-      width: number;
-      height: number;
-    }>;
+### 3.1 appearance 与组合关联
 
-    items: Record<string, {
-      page: string;
-      source: { x: number; y: number; w: number; h: number };
-    }>;
-  };
+- zOrder 必须非空且名称唯一；每个身体或表情 Layer 的 z 必须存在。
+- 装备、skin、hair、face 的业务选择在 Adapter 之前确定，不由组件按 ID 查 FSDB。
+- 影响 Clip 兼容性的父目录变化与受影响动作定义必须同次 Domain 提交，并绑定可校验的组合身份，见 §8。
+- 普通外观逻辑选择由人物状态保留；换成 Morph 不改写装备，也不把 Morph 假装成纸娃娃 body/head。
 
-  expressions: Record<string, {
-    frames: Array<{
-      durationMs: number;
-      layers: Layer[];
-    }>;
-  }>;
-}
-~~~
+### 3.2 sprites：图像页与逻辑小图
 
-表达式帧复用 ms-action.md 定义的 Layer 几何与资源引用字段；表达式 Layer 使用身体帧建立的锚点表，不创建新的身体锚点。
+- page 提供 `{namespace,key,contentVersion}` 与预期整页尺寸；item 提供 page ID 和页内 `source` 矩形。
+- `contentVersion` 使用 Content API 的精确内容身份。不能传私有 URL、原始 WZ 或 PNG 字节。
+- page 尺寸为正整数；source 起点非负、宽高为正，声明边界和实际解码边界都要验证。
+- 同一完整资源身份的页面尺寸声明必须一致。缓存依完整资源身份共享，不能跨版本复用。
+- 图集必须是实际像素合成结果；打包多个文件不等于图集。独立 PNG 作为一页时也使用同样的 page/item 引用。
+- 不通过 trim 或重新居中改变源小图逻辑尺寸、origin 和 anchors；若以后引入裁剪优化，必须先定义保真的坐标映射。
 
-### 3.1 appearance
+### 3.3 expressions：独立表情目录与时间
 
-V1 的 appearance 只包含共享 zOrder。它是 Adapter 从当前角色外观解析出的角色内部绘制层序，顺序为**前景到背景**；Painter 反向绘制，即背景先画、前景后画。
+表情帧沿用 `durationMs / layers`，Layer 使用当前身体帧建立的锚点。`default` 必须可解析，可以是无额外覆盖的静态帧。
 
-- zOrder 必须非空、名称唯一。
-- 每个身体或表情 Layer 的 z 必须精确出现在当前父级 zOrder。
-- V1 不在父级重复存放完整动作表、每帧几何或业务装备 ID。
-- 影响当前 Clip 兼容性的共享外观变化必须与受影响 Clip 在同一 Domain 的同一次提交发布，见第 8 节。
-
-### 3.2 sprites：图集页与逻辑小图索引
-
-图片资源由父级共享目录表达，不在 Action Clip 或 Expression Clip 中重复 Content 身份。
-
-- pages 的每个条目代表一张**真实合成的图集页**，包含完整 Content 资源身份及解码后预期的整页宽高。
-- items 的每个条目代表一个逻辑小图，指向一个 page 和页内 source 裁剪矩形。小图宽高由 source.w/h 得出，不另存重复尺寸。
-- page.width/height 必须是正整数。source.x/y 是非负整数；source.w/h 是正整数；矩形必须落在声明的页面尺寸内，解码后还要再次检查实际边界。
-- resource.contentVersion 使用 LoomRealm Content 返回的精确内容身份，格式为 sha256: 加 64 位小写十六进制字符；这是平台资源读取要求，不是组件 Schema 版本。namespace、key 必须是合法 Content 身份。
-- 同一页可以被多个动作、多个帧及表情重复引用；缓存按完整资源身份去重。
-- V1 图集打包**不旋转小图、不裁掉透明边缘、不做 trim**。图集坐标只影响 source，不改变小图逻辑尺寸、origin 或 anchors。
-- 要绘制整张页面时也使用完整页对应的 sprite item，例如 source={x:0,y:0,w:page.width,h:page.height}；Clip 不直接携带原始图片 URL 或 PNG 字节。
-
-### 3.3 expressions：独立表情时间轴
-
-每个表情由父级 expressions[name].frames 定义。帧结构使用与 Action 相同的 durationMs 和 Layer 语义；表情帧按顺序循环。单帧且 durationMs=0 表示静态表情；多帧循环总时长必须大于零。
-
-- default 是必需表情，可用一个空 Layer 的静态帧表达无额外面部覆盖。
-- 表情 Layer 通常是脸及随表情移动的脸饰；它们使用当前身体帧已经建立的锚点，不另建身体锚点表。
-- 表情只从父级共享 sprites 目录解析资源。
-- attrs.expression 名称改变时表情相位归零；同名重复投影不重启。
-- 同名表情定义更新保留已累计的 expressionElapsedMs，按新帧表重新定位。
-- 未知表情只隐藏表情层并产生 EXPRESSION_MISSING；不因此拒绝有效身体 Action，也不自动改成其他业务表情。
+- 表情实例身份决定是否是一次新的播放，重复投影同一实例不重启。
+- 同名定义更新在兼容组合内保留权威 elapsed，再定位新帧表。
+- 身体 `showFace=false` 只隐藏当前表情层，不暂停或重置表情实例。
+- 未知表情产生明确诊断；不能悄悄选择另一个业务表情。
+- Morph 没有独立脸层时，不复用普通人的脸部覆盖；其受击表现由当前形态定义决定。
 
 ## 4. Action 子节点与发布规则
 
-每个当前外观可触发的基础动作、攻击和技能动作对应一个独立 ms-action 子节点。动作定义应在 Event 到达前发布；Event 不负责创建或加载子节点。
+`ms-action` 定义当前普通外观可触发的有限身体动作集合，包括待机、移动和本轮技能所需动作。受击首先独立处理保护、表情、修饰、物理和技能专属反应；只有来源确实要求身体动作切换时才纳入对应 Clip。实际源动作与“动作意图”由 Adapter 做明确映射，不假设存在名为 `hit` 的人物身体动作。
 
-- 同一 Avatar 下 attrs.name 必须唯一。重名时仅冲突名称不可用，不能按 DOM 顺序选第一个。
-- 动作名是逻辑身份；RenderNode key 是节点身份。改名必须删除旧节点并用 fresh key 创建新节点，不能在同一个 live key 上改 attrs.name。
-- 已存在子节点的 Clip 可用 RenderDomain.update() 更新该子节点的顶层 data.clip。
-- 新增、删除、重排或改名子节点必须用一次 RenderDomain.replace() 提交完整新树。
-- 初始 Snapshot 和 replace() 仍携带完整当前树；子节点拆分不等于流式按需传输。
-- data.set 只能替换 data 顶层成员；receiveRenderData() 收到完整当前 data。不能把嵌套 clip.frames 当成 LoomRealm 原生嵌套 Patch。
-- 不同 Domain 或连续多个 Domain commit 之间不提供换装事务原子性。
+- 技能准入前应准备其可达动作、表情和资源闭包；当前 Adapter 默认发布有限集合，不能把源文件有某动作当成已经发布。
+- 同一 Avatar 下动作名唯一。重名不能按 DOM 顺序任选。
+- 动作名与节点身份分离；改名或重建使用 fresh key。
+- 已有 Clip 的数据更新走 `update()`；子节点增删/重排走 `replace()`。
+- `receiveRenderData()` 得到完整当前对象，嵌套帧表不是平台原生嵌套 Patch。
+- Snapshot/replace 携带完整当前树；子节点拆分不提供自动流式加载。
 
-详细子节点契约见 [ms-action.md](./ms-action.md)。
+纸娃娃 Clip 的字段、几何和快照通知见 [ms-action](./ms-action.md)。Mob/Morph 可共享取样工具，但使用各自已解析帧目录，不强行复用纸娃娃 Layer 合同。
 
-## 5. Animation Player：播放状态机
+## 5. 呈现取样与状态更新
 
-ms-avatar 内部只有一个 Animation Player，分别维护基础身体 Action、one-shot 覆盖和表情时间轴。它只维护视觉播放状态，不向 Subsystem 写回业务状态。
+### 5.1 身体实例
 
-### 5.1 基础 Action
+Subsystem 先按角色状态和技能专属规则选择身体动作与播放实例，再投影给 Avatar。普通受击不自动抢占当前攻击；是否取消技能需要有对应入口证据，不能建立统一 `hurt > cast > walk` 优先级，也不能声明施法一律不受打断。组件不根据一组业务布尔值自行裁决。
 
-- attrs.action 名称实际变化时，选择新基础 Action，并将其 elapsedMs 置零。
-- 同名属性重复投影不重启。
-- 没有有效 Clip 时仍保留请求；只要选定 Render Clock 正常推进且该基础 Action 未被 one-shot 覆盖，elapsedMs 继续累计。Clip 恢复后直接 seek 当前累计时间，不重播、不补画。
-- Clip 为 loop 时整段循环；hold 播至末帧后保持；suffix-loop 首轮播放完整帧序列，之后只循环 repeatFrom 至末帧的后缀。
-- 基础动作自然到达 hold 末帧只是本地视觉状态，不发送完成 Event，不自动改选其他 Action。
-
-### 5.2 one-shot 覆盖
-
-one-shot 的播放入口是 action RenderEvent。运行时覆盖模式固定为 once，不改变 Clip 保存的基础播放模式。
-
-- once 从第 0 帧依序播放每帧一次，走完整个帧数组后结束。对 loop 和 suffix-loop Clip，one-shot 只走完整数组一遍，不进入循环；对 hold Clip 也只走一遍，不永久停留。
-- one-shot 的时间起点是 Renderer 接受 Event 的时刻，不推断 Subsystem 或服务器的精确开始时刻。
-- one-shot 期间基础 Action 的 elapsedMs **冻结**；表情时间轴继续推进。
-- one-shot 自然结束后回到当时最新的 retained attrs.action。
-- 若 one-shot 期间基础 Action 名称从 A 改为 B，one-shot 不被打断；结束后 B 从 0ms 开始。若 A→B→A，仍视为发生过改选，回到 A 时也从 0ms 开始。实现必须保留“覆盖期间基础选择曾变化”的 sticky 标记，不能只比较结束时名称。
-- 若覆盖期间基础名称始终不变，结束后恢复原基础 elapsedMs。
-- 新 action Event 替换当前 one-shot，并从零开始；即使名称相同也重播。
-- one-shot-enabled=false 立即取消当前 one-shot，禁止后续 Event，恢复最新基础 Action。恢复为 true 只重新开放入口，不补播已取消或丢失的 Event。
-- false 是持续许可状态，不是瞬时取消脉冲。若 false → true 被 retained 更新合并，Renderer 只观察到最终 true，不承诺取消发生过。
-
-### 5.3 Clip 更新、删除和缺失
-
-| 变化 | 基础 Action | 当前 one-shot |
-| --- | --- | --- |
-| 同名 Clip 收到新有效定义 | 保留 elapsedMs，按新 Clip 重新 seek | 保留该次 elapsedMs，按新 Clip 的 once 时间轴 seek |
-| 新 Clip 总时长缩短，one-shot 已到期 | 不适用 | 立即结束，回到最新基础 Action |
-| 当前 one-shot 子节点删除或 Clip 无效 | 不影响 retained 基础请求 | 立即取消，不排队补播 |
-| 基础 Clip 删除或暂时无效 | 保留名称和时间；定义恢复后 seek | one-shot 覆盖期间基础时间仍冻结 |
-| 非当前 Clip 更新 | 不重启、不改变当前相位 | 不改变当前播放 |
-| 基础 attrs.action 名称变化 | 新名称从零开始 | 只更新待恢复基础选择，不打断 one-shot |
-
-Clip 缺失不等于 Clock 暂停。基础动作在未被 one-shot 覆盖时继续累计本应经过的时间；同一 Avatar 实例 DOM 断连或所选 Clock 显式暂停时才冻结。
-
-### 5.4 表情时间轴
-
-- 身体基础动作、one-shot 和表情各自定位帧。
-- one-shot 不暂停表情。
-- 身体帧 showFace=false 只隐藏当前表情层，不暂停、不重启表情 Player；重新显示时使用当下表情帧。
-- Render Clock 显式暂停和同实例 DOM 断连会同时冻结身体及表情时间。
-- 表情定义缺失或图片未就绪不改变业务表情选择。
-
-### 5.5 帧定位规则
-
-所有时间均为毫秒。Animation Player 通过累计时间直接求当前帧，不逐帧追赶：
-
-- loop：按全帧总时长取模定位。
-- hold：超过全帧总时长后固定在最后一帧。
-- suffix-loop：首轮按完整帧序列定位；首轮结束后以 repeatFrom 对应的累计时间为起点，只对后缀总时长取模。
-- once：按完整帧序列定位；累计时间达到总时长即结束。
-- 零时长帧在时间定位时跳过；loop 的全段总时长及 suffix-loop 的循环后缀总时长必须大于零。hold 可为零总时长，此时立即显示末帧；全零时长 one-shot 立即结束。
-- 大 delta 只进行一次数学定位，不循环补画遗漏帧。
-
-## 6. Render Clock 与 DOM 生命周期
-
-Simulation Clock 归 Subsystem；Render Clock 只推进视觉时间，不参与物理、技能或服务器时间判定。
-
-### 6.1 Provider 契约
-
-V1 采用最近祖先 Provider 优先，没有有效祖先时使用 Avatar 自带的本地 Render Clock。祖先查找沿 composed tree 进行，支持跨 ShadowRoot host 链；只在连接、重挂、祖先变化或 Provider 失效时重新查找，不逐帧递归查找。
-
-~~~ts
-interface RenderClock {
-  subscribe(listener: (deltaMs: number) => void): () => void;
-}
-
-interface RenderClockProvider {
-  getRenderClock(): RenderClock;
-  subscribeRenderClockInvalidated(listener: () => void): () => void;
-}
-~~~
-
-- 有效 Provider 在其生命周期内每次 getRenderClock() 必须返回同一个对象身份。
-- deltaMs 必须是有限、非负的毫秒数，表示上次有效 tick 以来未暂停的实际经过时间；不能用固定 16ms 代替真实间隔。
-- Provider 暂停时可以停止 tick，但仍然有效；Avatar 必须继续绑定该 Provider，不能启用本地 Clock 绕过暂停。
-- Provider 真正失效必须发出 invalidated 通知；Avatar 取消旧订阅，重新寻找最近 Provider，没有则回退本地 Clock。
-- 切换 Clock 只重置采样基准，保留 Action、one-shot 和表情的累计相位；不得相减不同 Clock 的绝对时间。
-- 未显式暂停时，后台 RAF 停调、掉帧或资源等待不构成暂停。下次 tick 按完整实际 delta 定位当前帧，不补画。
-- Simulation 暂停若需要同步暂停画面，必须由 Adapter/场景显式作用于 Render Clock；Avatar 不猜测。
-
-### 6.2 DOM 生命周期
-
-| 场景 | 规则 |
+| 输入变化 | M8 目标行为 |
 | --- | --- |
-| 同一元素从一个父节点移动到另一个父节点 | 解绑旧 Clock，重新寻找最近 Provider；保留所有播放相位 |
-| 同一元素暂时断连 | 停止 tick 和绘制、冻结相位、使在途 paint 失效；清理不再需要的资源读取/租约 |
-| 同一元素重新连接 | 重新绑定 Clock，从冻结相位继续；不重播基础 Action 或旧 one-shot |
-| 断连期间收到新的 retained 数据 | 重连时使用最新 attrs/data；one-shot-enabled=false 仍优先取消覆盖 |
-| Renderer 销毁旧实例并创建新实例 | 只根据 retained 状态建立基础 Action；不恢复 transient one-shot |
-| 实例最终释放 | 解除订阅、释放资源租约、丢弃本地 Player 状态 |
+| 同一动作实例、更新 elapsed/frame | 定位当前帧，不重新播放 |
+| 新实例但同名动作 | 使用新实例给出的起点/elapsed，支持重复施放 |
+| 同实例的有效 Clip 定义修订 | 校验新组合后按当前 elapsed 重新 seek |
+| 当前 Clip 缺失或失效 | 保留上游选择与时间，拒绝不合法像素；恢复后取样当前阶段 |
+| 资源晚到 | 绘制当前阶段，旧请求不能补画捕获时的帧 |
+| 动作视觉到达末帧 | 按声明播放方式显示或结束局部画面，不转换业务状态 |
 
-同一实例断连期间的墙钟时间不计入动画；已连接但浏览器后台或掉帧的时间，在 Clock 未显式暂停时仍计入。
+### 5.2 表情与身体修饰
+
+表情具有独立实例和时间，不被身体动作重启。身体 opacity（0–255）与 RGB tint 是不同视觉量；闪烁策略必须有有限、可校验的时间参数，不能以透明度替代颜色语义。
+
+受击准入和保护不由闪烁结果决定。修饰只作用身体 Canvas；名称、血条、数字与特效是否采用同样修饰，由各自投影明确给出。
+
+OpenMS 的 `applyHitPresentation` 与 062 受击／更新原指令支持以下独立状态，证据范围见 [源码核对](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)：
+
+| 已通过本地普通受击准入的结果 | 上游保护状态 | 传给身体的表现 |
+| --- | --- | --- |
+| 正伤害 | OpenMS 为 +1500 ms；非零期间阻止下一次普通本地受击 | 按独立条件请求受击表情、alert 与正计时闪灰；是否施加物理冲量由物理／抗性路径决定 |
+| MISS／非正伤害 | OpenMS 为 −1500 ms；同样提供接纳保护 | 不启动新的正伤害闪灰／表情；不清掉已有 alert／表情，也不凭 MISS 结果强制替换身体动作 |
+
+有符号计时可以用保持等价语义的应用状态表示，不要求向 Renderer 暴露原生对象偏移。闪灰计数与表情时间分别取样；062 已核对写入 ±1500 和每次向零推进 30 的原指令，原始外层调度链尚未完整追完，毫秒和固定步进映射引用 OpenMS 实现。其普通闪灰为 RGB 颜色调制，不能直接替换成透明度闪烁。
+
+OpenMS 的正伤害明确调用 `interruptChakra`，未设置统一 `hit` 身体阶段；062 也以特定技能分支进入取消处理。M8 三技能的其它打断路径须按来源补齐，不能从该入口未取消就推定所有路径均不可打断。物理冲量写入 Simulation 后投影最终世界位置，不在 Avatar 局部偏移中替代。062 的“本地非正伤害不生成普通冲量”只适用于来源非空的本地生成分支，不覆盖已经携带外部冲量的另一入口。
+
+### 5.3 帧定位
+
+保留 Clip 的确定性取样规则：`loop` 对全段取模；`hold` 超时保持末帧；`suffix-loop` 首轮完整播放后只循环后缀。M8 的一次性身体阶段可使用明确的播放方式和阶段终点，取样结束不能自动决定接下来播放什么。
+
+零时长、负值、缺失 timing 的转换按源类型和 Adapter 决策处理，不能将 Mob 的缺 delay 规则、Avatar Clip 的合法零帧和 OpenMS 的默认值合成一个通用兜底。大时间步直接定位当前帧，不逐帧补画。
+
+## 6. 时钟、断连与恢复
+
+身体动作、表情实例、FormState、技能阶段的权威时间属于 Subsystem。当前实现按投影 frame/elapsed 绘制；M8 继续保持这条权威边界。
+
+Renderer 可以为明确的纯视觉修饰做局部取样。局部时钟不能推进技能、命中、死亡或变身期限；不同来源时钟的绝对时间不能直接相减。OpenMS 的保护／闪灰固定步进、动作累计时长及形态到期是不同时间合同，不能因现有移动 tick 为 20 ms 就全部改写成同一种计时。若增加插值或本地采样，需定义权威取样基准、暂停和校正，并验证它不会重启 retained 实例。
+
+`RenderClockProvider` 仍是未落地的历史候选能力，本文不以祖先 Provider 或隐含全局 Clock 为 M8 已有基础。
+
+| 场景 | M8 目标行为 |
+| --- | --- |
+| 同一 live 元素移动/重排 | 保留 identity；以最新 retained 状态取样 |
+| 暂时断连/离屏释放 | 停止本地绘制并使旧 paint 失效；不暂停人物的权威时间 |
+| 重连或新身体元素创建 | 从当前投影恢复动作、表情和修饰阶段，不能从零重播旧技能 |
+| 载体失去连接 | 可保留最后合法像素，但不得把它当新 Patch 的权威 baseline |
+| 最终销毁 | 释放本地租约和缓存引用；普通外观与形态业务状态仍由上游持有 |
 
 ## 7. 纸娃娃布局、遮挡与变换
 
@@ -312,69 +196,45 @@ Layer 的字段定义见 [ms-action.md](./ms-action.md)。本节固定 Painter �
 
 1. 以当前身体局部原点为基准应用 frame move；只作用当前帧，不累计。
 2. 完成锚点布局。
-3. 按 frame rotate 绕身体原点顺时针旋转；V1 只接受 0°、90°、180°、270°。
+3. 按 frame rotate 绕身体原点顺时针旋转；当前 Clip 只接受 0°、90°、180°、270°。
 4. 身体原画朝左。facing=right 与 frame flip 做 XOR；结果为真时绕身体原点水平镜像整套合成，位置和像素内容同时镜像。
 5. 表情 Layer 与身体使用同一套最终变换。
 
-## 8. 换装一致性与 Renderer 投影完成门闩
+## 8. 外观、身体替换与组合一致性
 
-**Render Store 原子提交不等于 Web Component 回调原子完成。** 这是 V1 的硬约束。
+**Store 原子提交、DOM 回调完成、图像解码与像素就绪是四个不同边界。** 现有平台没有已经验证可用的 Avatar `ProjectionBatch` 开始/结束 API；M8 不把历史接口提案作为现成能力。
 
-一次换装是一个逻辑外观事务。Adapter 必须先准备并验证最终父级共享数据和所有受影响 Clip，再通过同一 Domain 的一次原子提交发布：
+### 8.1 同次提交与可验证组合
 
 | 变化 | 发布方式 |
 | --- | --- |
-| 单个动作定义独立修订，且不改变共享外观兼容关系 | 一次 RenderDomain.update() 更新对应子节点 data.clip |
-| 换装且子节点集合不变 | 一次 RenderDomain.update() 同时更新父级相关 data 顶层成员、所有受影响子 Clip 及必要 attrs |
-| 换装涉及子节点新增/删除/重排 | 一次 RenderDomain.replace() 发布完整新树 |
-| 换装同时改变基础 Action 或 one-shot 许可 | 与父子外观数据放入同一次提交 |
+| 不改变兼容关系的单 Clip 修订 | `update()` 该节点的 `data.clip` |
+| 外观与动作集合不变，但目录/Clip 内容变化 | 同次提交更新父目录、受影响 Clip 和呈现状态 |
+| 动作子节点集合变化 | `replace()` 发布候选树 |
+| 普通 Avatar 与 Morph 身体互换 | 保持玩家世界宿主，结构提交替换身体子类型并使用 fresh key |
 
-不支持跨多个 Domain 或多次提交逐步换装。未修改的 Clip 也必须重新验证与新父级 sprites/zOrder 的兼容性。
+投影准备阶段验证完整的父目录和所有受影响 Clip；组件绘制前再读取当前直接子节点快照并验证组合。父目录与 Clip 要有可检查的组合身份关联，防止相同 sprite ID 在混合代际中误配。该应用关联不是 Schema 版本，也不是平台所有 callback 已完成的证明；只延迟一个 microtask 同样不能证明完成。
 
-### 8.1 必需的 Renderer 内部投影批次接口
+实现必须基于真实 WebProjector 验证 data/attrs/children 到达顺序和失败路径。若当前组合无法证明有效，则停止提交新像素并诊断，不能靠旧装备像素伪装新外观。是否需要宿主额外通知，应由这一验证结果决定，单独实现和记录。
 
-当前 LoomRealm WebProjector 对父子元素分别尝试投递 data；结构、attrs 和各元素 data 的处理顺序虽在一次同步 reconcile 中完成，但没有向 Avatar 暴露“本轮整个子树投影已完成且相关交付成功”的信号。receiveRenderData() 抛错会被宿主报告，但不会自动重试。仅延迟一个 microtask 不能证明事务完成。
+### 8.2 变身交接
 
-V1 要求增加**仅 Renderer 内部使用**的投影批次通知，不增加 RenderNode 或 RenderEvent 公共字段：
+- 变身前准备目标 Morph 的内容、动作映射和资源；准备失败不提交新 FormState。
+- 普通外观引用保留在人物状态，Avatar DOM 的销毁不能使装备选择丢失。
+- 同一玩家宿主只承载一个活动身体。`ms-avatar → ms-morph → ms-avatar` 每次结构重建均使用合法的新子 key；被删除的动作子 key 也不能复活。
+- 转换的身体和独立转换特效分别有自己的生命周期。特效结束不解除形态。
+- 解除时根据当前普通外观和仍有效的角色／技能状态生成普通身体。形态结束与已接纳攻击生命周期分离，不能通过替换身体自动清空 queued shot；动作兼容或取消条件须在技能规则中明确，不能恢复过期的移动前姿态或猜造一次通用动作取消。
+- 新身体内容已准备不等于 Canvas 已同帧就绪；局部就绪与交接画面须在浏览器验收中单独验证。
 
-~~~ts
-interface RenderProjectionBatchResult {
-  batchId: number;
-  status: "complete" | "failed";
-}
+### 8.3 首次挂载与失效
 
-interface RenderProjectionBatchReceiver {
-  beginRenderProjectionBatch(batchId: number): void;
-  endRenderProjectionBatch(result: RenderProjectionBatchResult): void;
-}
-~~~
-
-宿主要求：
-
-1. 对受影响的每个 ms-avatar，在修改其 managed subtree 的结构、attrs、data 之前同步调用 begin。
-2. 完成本轮该 Avatar 子树的结构/attrs/data delivery attempts 后调用 end。
-3. 若该子树任何必要的结构投影、context/data callback attempt 失败，结束状态为 failed；状态按 Avatar 子树隔离，不让无关 Avatar 的错误污染本 Avatar。
-4. Avatar 在批次打开期间不得绘制、提交像素或接纳依赖该批次的 Action Event。
-5. 收到 complete 后，Avatar 同步读取当前父 data 与当前直接子节点 Clip 快照，运行组合 Validator；只有最终组合有效才关闭门闩并请求绘制。
-6. 收到 failed 时清除当前可能过期的画面、报告 PROJECTION_FAILED，拒绝该批次内的 Action Event；后续成功批次可恢复。
-7. Event 投递必须发生在前置投影批次结束之后；批次失败时 Event 丢弃，不缓存。
-
-这是 LoomRealm WebProjector/宿主的**内部集成要求**，不是已存在的能力。实现阶段必须在 LoomRealm 中落地并用真实浏览器测试；若不实现该门闩，就不能宣称 V1 换装一致性已经实现。不得用 appearance-version 或 Content contentVersion 冒充投影完成证明。
-
-### 8.2 首次挂载与局部就绪
-
-- connectedCallback() 不是 attrs、children、data 全部就绪通知。
-- Avatar 不等待全部 Action 子节点，只等待共享父 data 有效以及当前需要的基础 Action Clip 有效、唯一且兼容。
-- 其他未使用动作缺失或无效不阻塞当前动作。
-- 当前基础 Clip 暂缺时保留 retained 请求并继续累计本应经过的时间；恢复后 seek。
-- Action Event 目标 Clip 必须在事件到达时已有效；缺失即丢弃。
-- Clip 有效与图集像素已解码是两件事。像素未就绪不阻塞 Player 时间。
+`connectedCallback()` 不是数据完成通知。只有父目录、当前动作和所需表情构成有效组合时才绘制；不必等待无关动作。像素等待不会暂停权威时间。身体实例、组合身份或场景所有者变化后，旧加载/解码/paint 结果必须失效。
 
 ## 9. 图片资源、缓存与完整帧提交
 
 ### 9.1 资源读取和验证
 
-ms-avatar 是身体 Action、表情和装备图片的唯一逻辑资源所有者。它通过 LoomRealm Presentation Resource Client 按 namespace / key / contentVersion 读取完整图集页。
+ms-avatar 负责其当前纸娃娃呈现的身体 Action、表情和装备图片租约；人物装备选择与普通外观引用仍由 Subsystem 保留。它通过 LoomRealm Presentation Resource Client，在应用明确绑定的 databasePath 下按 namespace / key / contentVersion 读取完整图集页；调用签名与绑定责任见 [共享定义](./FIELD-PAINT-UNIT-ABI-DRAFT.md)。
 
 - 返回的 contentVersion 必须与请求完全一致。
 - MIME essence 必须属于 image/*。
@@ -385,15 +245,15 @@ ms-avatar 是身体 Action、表情和装备图片的唯一逻辑资源所有者
 
 ### 9.2 缓存生命周期
 
-内部模块分工固定为：
+M8 内部模块分工候选：
 
 | 模块 | 职责 |
 | --- | --- |
-| AnimationPlayer | Action/one-shot/Expression 时间轴与状态转换；不依赖网络或 Canvas |
+| PresentationSampler | 消费身体、表情和视觉修饰的 retained 播放实例与时间，求当前帧；不决定业务转换 |
 | AvatarPainter | 消费已验证的组合和当前帧；布局、遮挡、变换、Canvas 完整帧提交 |
 | AvatarResourceCache | 按完整 Content 身份共享整页读取/解码；并发、取消、pin/unpin、LRU 和释放 |
 
-- 资源缓存至少在一个 Avatar 的全部 Action/Expression 间共享；实现可进一步使用 Renderer 级共享缓存，但不能削弱租约隔离。
+- 资源缓存至少在一个 Avatar 的全部 Action/Expression 间共享。现有共享读取池可复用 immutable Content 读取；跨组件共享 decoded bitmap 仍是需要实现和测量的能力，不能写成已存在。
 - 在途读取可用 AbortController 取消；已经启动的 createImageBitmap() 不假定可以立即取消。
 - 进入解码队列前、取得解码槽位后、解码完成后均检查条目身份、abort 状态和当前引用状态；已过期的排队任务不得启动。
 - 解码并发必须有界；等待队列必须可取消。并发值由运行配置给出。
@@ -403,44 +263,31 @@ ms-avatar 是身体 Action、表情和装备图片的唯一逻辑资源所有者
 
 ### 9.3 异步绘制和完整帧提交
 
-- Player 时间推进不能等待网络、图片解码或 Canvas 绘制 Promise。
+- 权威身体/表情时间推进不能等待网络、图片解码或 Canvas 绘制 Promise。
 - 每次父 data、活动 Clip、表情或实例生命周期变化都会使旧 paint epoch 失效。
-- 资源返回时重新读取当前 Player 状态，绘制当下帧；旧异步请求不得提交它最初捕获的过期帧。
+- 资源返回时重新读取当前 retained 呈现状态，绘制当下帧；旧异步请求不得提交它最初捕获的过期帧。
 - 一帧的全部可见 Layer 资源就绪后才提交完整合成；不得先画身体、再迟到补画武器/头发造成半套外观。
 - 同一有效组合内的新帧像素尚未就绪时，可保留上一张完整提交帧，直到当前帧完整可画；若父子组合无效或外观/Clip 身份已变化，必须清除旧画面，不能把旧装备显示成新状态。
-- 同一同步任务内的多次属性、data、Event 更新可合并为一次 paint request；合并不改变 Player 时间。
+- 同一同步任务内的多次属性、data、Event 更新可合并为一次 paint request；合并不改变权威播放时间。
 - Canvas 尺寸/DPR 未变化时复用画布并显式清理；避免重复赋相同 width/height 导致清空状态。设备像素尺寸变化时才重新分配。
 - 初版使用 Shadow DOM 内部 Canvas；Canvas 不属于 RenderNode 公共输出 ABI。将来是否接入共享 Canvas、PixiJS 或 WebGL 由场景实现决定。
 
 ## 10. Validator、诊断与失败策略
 
-验证分为三个层次：
+验证分为：父级目录和呈现输入；单动作 Clip；当前父子组合；资源实际 MIME/尺寸与裁剪边界。M8 扩展需同步文档、Validator、投影和测试，不能只放宽任意字段。
 
-1. **Avatar Data Validator**：验证父级字段闭集、版本、zOrder 唯一性、page/item 引用、资源身份、source 矩形及表达式结构。
-2. **Action Clip Validator**：由 ms-action 验证 Clip 字段闭集、版本、播放模式、帧/Layer、时间值和局部容量。
-3. **Composition Validator**：绘制或接纳 Event 前验证当前父数据、目标 Clip、sprite 引用、zOrder、DOM 直接父子关系及投影批次结果；资源解码后再验证实际 MIME/尺寸/source 边界。
+| 诊断 | 处理 |
+| --- | --- |
+| `NOT_READY` / `PIXELS_PENDING` | 保留当前 retained 选择；资源就绪后取样当前阶段 |
+| `INPUT_INVALID` / `ACTION_INVALID` | 拒绝非法输入或定义，报告字段路径 |
+| `ACTION_MISSING` / `DUPLICATE_ACTION` | 当前动作不可用，不猜替代业务动作 |
+| `EXPRESSION_MISSING` | 表情层不可用，保留有效身体并报告 |
+| `APPEARANCE_INVALID` | 组合或几何关联不一致，拒绝混合像素 |
+| `CONTENT_INVALID` / `CONTENT_CONFLICT` | 拒绝版本、尺寸、MIME 或引用不一致的资源 |
+| `RESOURCE_LIMIT` | 停止超限工作，记录对应预算项 |
+| `LAYER_ANCHOR_MISSING` | 跳过无可匹配锚点的 Layer，记录来源和所需锚点 |
 
-V1 诊断码：
-
-| 诊断码 | 含义 | 行为 |
-| --- | --- | --- |
-| NOT_READY | 当前父数据或所需 Clip 尚未完成投影 | 不绘制；保留基础请求和时间规则 |
-| PROJECTION_FAILED | Renderer 投影批次内必要操作失败 | 清除旧画面，拒绝该批次 Event |
-| INPUT_INVALID | attrs 非法或未知 | 不猜测默认业务输入 |
-| ACTION_MISSING | 基础 Action 或 Event 目标不存在 | 基础保留请求；Event 丢弃 |
-| ACTION_INVALID | Clip Schema 无效 | 该 Action 不可用，不沿用旧 Clip |
-| DUPLICATE_ACTION | 同名直接子节点冲突 | 仅冲突名称不可用 |
-| EXPRESSION_MISSING | 表情名不存在 | 隐藏表情层，身体 Action 仍可用 |
-| APPEARANCE_INVALID | 父子组合、sprite/zOrder 引用或几何依赖不一致 | fail closed，清除失效组合像素 |
-| PIXELS_PENDING | Clip 有效，图片尚未就绪 | 时间继续；不画半帧 |
-| CONTENT_INVALID | MIME、尺寸、source 或资源内容无效 | 拒绝资源 |
-| CONTENT_CONFLICT | 同一资源身份版本/尺寸声明冲突 | 拒绝冲突资源，不回退旧版本 |
-| RESOURCE_LIMIT | 数据、解码或 Canvas 超出配置预算 | 拒绝超限工作并报告预算项 |
-| LAYER_ANCHOR_MISSING | 声明锚点但无法匹配 | 跳过该 Layer，报告 layer id 和所需锚点 |
-
-诊断至少包含 Avatar key、阶段、Action/Expression 名（如适用）、字段路径或 Layer id；资源错误还包含 namespace/key/contentVersion 及预期/实际摘要。相同持续错误应去重，不按每帧刷屏。
-
-无效组合不能继续显示旧像素冒充新状态；渲染错误不得改变 Subsystem 的业务动作、技能或冷却。
+诊断至少关联身体 key、动作/表情实例、组合、字段路径及资源身份。持续错误应去重。呈现失败不能重新随机伤害、增加受击计数或改变形态/技能/死亡业务状态。
 
 ## 11. CMS079 Adapter 责任
 
@@ -468,41 +315,48 @@ Renderer 不读取 WZ、不解析 UOL、不推导装备规则。Adapter 是唯�
 
 JSON 字节测量使用有界计数器，超过预算即停止，不先构造无界序列化字符串。缓存字节按解码页面估算，不把小图 source 尺寸误当整页内存。活动 pin 资源不可逐出；超出活动资源预算时明确报告 RESOURCE_LIMIT。
 
-上述配置数值由 V01/V03 的真实 CMS079 数据、目标浏览器内存和首帧成本确定。不得直接继承旧 cms-actor 的 32 Action / 256 KiB，也不得照搬 OpenMS GMS083 的动作数量。
+上述配置数值由真实 CMS079 数据、目标浏览器内存和首帧成本结合像素/性能验收确定。不得直接继承旧 cms-actor 的 32 Action / 256 KiB，也不得照搬 OpenMS GMS083 的动作数量。
 
-## 13. 实施验收与迁移门槛
+## 13. M8 实施验收
 
-设计已收口；以下是实现验收，不是尚未决定的产品行为。
+| 范围 | 必须验证的行为 |
+| --- | --- |
+| 当前实现对齐 | 六属性、父数据/Clip 和 Subsystem 时间链与文档一致；旧本地 one-shot 不与新 retained 路径争夺动作 |
+| 重复技能/受击 | 同名新动作或表情实例可重启；同一实例重复投影不重播 |
+| 身体/表情独立 | 移动、跳跃或施法与受击表情协作；showFace 仅影响显示；无统一 hurt 动作覆盖 |
+| MISS 与正伤害 | 两类结果都建立接纳保护；仅正伤害按条件启动闪灰／表情，MISS 不清掉已有独立状态 |
+| 技能与物理反应 | 按技能专属打断规则执行；攻击姿态不自动提供保护，外力经 Simulation 改变世界位置 |
+| 身体修饰 | opacity、tint、闪烁符合输入；名称和数字不随身体错误翻转/闪烁 |
+| 内容与组合 | 正/零/负/缺失 timing、UOL、遮挡、父子代际和缺动作均有确定结果 |
+| 换装/换形 | 同次提交、fresh key、当前普通外观恢复、失败保持旧业务状态、慢解码与过期结果隔离；不得顺带取消仍有效 queued shot |
+| Snapshot/载体恢复 | 当前技能与表情阶段恢复，旧瞬时事件不补播，业务时间不随 DOM 暂停 |
+| 像素与预算 | 锚点、zOrder、slot、rotate/flip、DPR、请求/解码/缓存/Canvas 有界，局部更新不重建全场景 |
 
-| ID | 验收范围 | 必须通过的内容 |
-| --- | --- | --- |
-| V01 | CMS079 数据与 Adapter | 代表性外观/动作/装备/表情；UOL/alias；正、零、负、缺失 delay；repeat 边界；islot/vslot/zmap/smap；真实 atlas 生成与 source 映射 |
-| V02 | WebProjector / 浏览器集成 | 投影批次门闩；父子 data 回调交错；首挂空壳；紧邻 Action Event；换装同次提交；replace 增删/迁移；投影失败；慢资源与过期 paint |
-| V03 | 像素、性能和资源生命周期 | 锚点、zOrder、slot occlusion、rotate/flip、表情、atlas 裁剪像素等价；请求数、解码峰值、缓存命中、首帧时间、Canvas 上限及清理 |
-| V04 | 旧组件迁移 | 新标签和 Adapter 并行接入；V01–V03 通过后迁移调用方；旧 cms-actor 与旧 ABI 不就地改写 |
+实际通过项和版本写入新的实现 Evidence；不能由本次文档修订宣称实现、CMS079 parity 或性能通过。
 
-验收通过前，不得宣称 CMS079 全面兼容、像素等价、容量达标或迁移完成。
+## 14. 边界
 
-## 14. 明确不做的 V1 扩展
-
-- 不添加 action-seq、Action completion Event 或跨新实例 one-shot 恢复。
-- 不支持跨 Domain/跨多个提交的分阶段换装事务。
-- 不让 ms-action 持有 Clock、Canvas、网络请求或图片缓存。
-- 不让 Renderer 解析 WZ 或决定业务动作优先级。
-- 不在 V1 冻结 World Renderer、共享 Canvas、PixiJS/WebGL 或场景深度 ABI。
-- 不把旧 AvatarPlanV1 直接当作新父子 RenderNode ABI。
+- 技能成功、MISS/测试伤害、三次有效受击死亡和 FormState 到期由总体设计中的上游状态负责。
+- Avatar 不拥有技能效果、伤害数字或 Morph 素材；它们有独立组件合同。
+- `ms-action` 不持有时钟、网络请求、Canvas 或位图缓存。
+- 不跨多个 Domain 拼接一次逻辑换装事务；不假定平台提供 ProjectionBatch 或共享解码缓存。
+- 播放实例身份是 M8 所需应用状态，不作为组件 Schema 版本，也不关闭任何原版等价缺口。
 
 ## 15. 参考依据
 
-- [旧 cms-actor 实施说明](../../components/cms-actor/IMPLEMENTATION.md)
+- [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)
+- [Field 投影管线](../architecture/FIELD-PROJECTION-PIPELINE.md)
+- [受击、技能与变身源码证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)
+- [OpenMS 玩家受击](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/offline-field.js)
+- [062 受击原指令](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain/chunk_001eb.c#L1342-L2558)
+- [062 保护与闪灰更新](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain/chunk_001e3.c#L4962-L5029)
+- [当前 ms-avatar 实现](../../components/ms-avatar/src/ms-avatar.mjs)
+- [当前呈现属性](../../components/ms-avatar/src/presentation-attrs.mjs)
+- [当前 Avatar Plan 投影](../../components/ms-avatar/src/plan-projection.mjs)
+- [当前 Avatar Adapter](../../components/cms-actor/src/adventure-adapter.mjs)
 - [旧 cms-actor Avatar Model](../../components/cms-actor/src/avatar-model.mjs)
-- [旧 cms-* RenderNode ABI v1（仅历史比较）](../../components/RENDER-NODE-ABI-V1.md)
-- [LoomRealm Render Update v1](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/doc/15-contracts/render-update-v1.md)
-- [LoomRealm Web Presentation API v1](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/doc/15-contracts/web-presentation-api-v1.md)
-- [LoomRealm WebProjector implementation](https://github.com/lithdoo/loom-realm/blob/93648192323bf5f57996b7b54cbae641d8a53fdb/packages/renderer/src/internal/web-projector.ts)
-- [OpenMS Avatar Visuals](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/character/avatar-visuals.js)
+- [LoomRealm Render Update](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/doc/15-contracts/render-update-v1.md)
+- [LoomRealm WebProjector](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/packages/renderer/src/internal/web-projector.ts)
 - [OpenMS Avatar Composition](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/character/avatar-composition.js)
-- [OpenMS Animation Timing](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/rendering/animation-timing.js)
 - [OpenMS EntityAnimation](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/rendering/animation.js)
-
-**当前状态声明：** 本文是 ms-avatar 的可审查设计候选，不是已批准或冻结的规范。本文描述的字段与行为在本次清理中未被重定义；实现、Renderer 内部投影批次、CMS079 事实验证和性能验收仍未完成，必须按 V01–V04 留痕，不得把设计审查状态写成实现通过。
+- [OpenMS SkillForms](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-forms.js)

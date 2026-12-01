@@ -1,7 +1,7 @@
 # FSDB 内容模型
 
 > **来源状态：FSDB-FACT + 设计边界。**
-> 本文描述当前 `content/[FSDB]adventure` 已有结构以及它怎样服务设计。详细字段仍以 `content/adventure_design.md` 和实际内容为准；本文件不把内容库提升为 Renderer ABI。
+> 本文描述当前 `content/[FSDB]adventure` 已有结构以及它怎样服务设计。§12 明确标记 M8 Skill／Morph／反馈资源的待实现内容范围，不代表已经导入。详细字段仍以 `content/adventure_design.md` 和实际内容为准；本文件不把内容库提升为 Renderer ABI。
 
 ## 1. 两层 FSDB
 
@@ -234,6 +234,7 @@ Back 不使用属性列表顺序。客户端把序号 `i` 格式化成十进制�
 - decoded ImageBitmap；
 - Renderer-local frame phase；
 - product-specific transition mask。
+- 当前 FormState、SkillCastState、测试 seed／MISS 概率／命中结果、有效受击次数与死亡阶段。
 
 这些都是运行时 projection 或 presentation 状态。
 
@@ -247,7 +248,8 @@ Back 不使用属性列表顺序。客户端把序号 `i` 格式化成十进制�
 | Foothold/Rope/Seat | Movement contacts、Actor depth | `ms-world-item` 最终位置/rank |
 | Portal + HelperFrame | Portal index、travel state、visual plan | `ms-portal-visual` 仅画面 |
 | avatar Part/Frame/Resource | resolved appearance/actions | `ms-avatar` / `ms-action` |
-| mob Mob/Placement/ActionFrame/Resource | 尚未接入运行时；当前只提供原始内容事实 | 待后续里程碑确定 |
+| mob Mob/Placement/ActionFrame/Resource | 当前已导入源事实；M8 候选输出为地图实例与动作计划 | `ms-mob`，运行时接入待实现 |
+| Skill／Morph／数字字形与独立效果（§12 待导入） | 形态动作目录、技能呈现定义、效果 Clip、字形布局 | `ms-morph`、`ms-effect`、`ms-combat-number`；均为候选 |
 
 ## 9. 已知内容闭包边界
 
@@ -287,3 +289,40 @@ CMS079 WZ → FSDB 验证不是“全客户端无损转换”证明。现有报�
 `group.mob.Placement` 的 `sourceIndex` 是原始 `life` 中混合 NPC/怪物列表的位置，不是怪物专用行号，也不是运行时刷新顺序。`bodyRectStatus=source-absent` 表示原画布没有 `lt/rb`；不能把 Canvas 尺寸或不透明像素推导的矩形当作原始游戏身体框。动物园五种怪物有 39 个这类可行动作帧，模板 `gameplayBodyRectStatus=source-incomplete`。怪物绘制、刷新、AI、接触判定、伤害和掉落尚未进入产品运行时；本表也不在当前 PWA 白名单中。
 
 逐行原始 WZ 比对、源文件哈希、生成内容哈希与验证记录见 [M8.1 证据](../../design/roadmap/M8.1-MOB-CONTENT-IMPORT-EVIDENCE.md)。
+
+## 12. M8 三技能、Morph 与反馈资源计划
+
+**本节为待实现内容合同，不是已有 FSDB namespace 清单。** M8.1 的四表、内容哈希与验收范围保持原样。新增内容完成审计、导入和打包后，应形成独立 manifest 与 Evidence；总体消费关系见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。
+
+### 12.1 定向源范围
+
+| 内容族 | 定向审计输入 | 必须保留的事实 | 候选消费产物 |
+| --- | --- | --- | --- |
+| 三个玩家技能 | CMS079 Skill／String；参考入口为超级变身 `5121003`、金手指 `5121004`、潜龙出渊 `5121001` | 原始 ID、名称、等级分支、动作名、形态引用、伤害行/触发相关源参数、link／UOL 与缺失分类 | 选定等级的执行定义与呈现输入；不含当前 cast 或随机结果 |
+| Morph 身体 | 由目标版技能引用解析的 Morph 模板 | 实际形态 ID、动作、帧、origin、delay、引用链及能力/移动源属性，记录真实消费者与未恢复字段语义 | Form/Movement 适配输入与独立形态 Sprite Clip |
+| Mob 反应与攻击条件 | 已导入 Mob/ActionFrame 及对应原件 | `pushed`、动作时长、攻击触发字段、运动类型与显式缺失；不得默认补齐 | 受击、攻击和物理模块的定义，组件只消费投影结果 |
+| 技能视觉序列 | 三技能实际可达的效果分支 | 完整分支路径、帧顺序、来源 delay／alpha／origin／位置提示及缺失情况 | 有界的 render-ready 效果 Clip 与资源引用 |
+| MISS／伤害字形 | 目标版实际使用的反馈资源族 | 字形身份、尺寸、origin、排列所需源信息、变体与缺口 | 数字组件需要的字形目录；不生成伤害数值 |
+| 名称／血条样式 | 已导入的同版名称及实际存在的样式资源 | 文本、源样式字段与缺失情况 | nameplate 内容；程序化绘制样式另标产品策略 |
+
+新表名和资源 namespace 在导入实现中确定，并同步更新 `content/adventure_design.md`；这里的内容族名称不能被客户端当作已经存在的读取路径。资源可使用应用逻辑 `namespace/key/contentVersion`，由显式数据库绑定补齐当前资源 client 所需 `databasePath`，详见[共享合同](../ms-components/FIELD-PAINT-UNIT-ABI-DRAFT.md)。Renderer 不读取原始 WZ 或沿业务表自行查技能／装备关系。
+
+### 12.2 不能省略的三技能核对
+
+- 中文名称、ID、等级选择、Morph 引用与性别形态映射以 CMS079 源记录核对；OpenMS／邻近版本的 `1001/1101` 等入口不自动成为本项目内容事实。
+- 潜龙出渊应把实际存在的 `tile` 等分支纳入清单；金手指应核对 `mob` 等目标相关分支。分支被通用提取器编译，不证明其运行时锚定、重复或播放规则已经确定；具体消费关系由技能呈现定义记录。
+- 超级变身不预设存在独立 `Skill/effect`；持续 Morph 身体与可能存在的转换效果分别核对。
+- 身体动作、形态动作、技能效果、命中效果、数字字形分属不同内容输入。怪物自身 `hit1` 帧不替代独立命中特效。
+- 核对真实伤害行数、攻击触发与显示延迟的来源；多行数字不能取代逐行伤害定义，显示延迟不承担业务命中时间。当前保护、反应期限、随机结果和测试计数属于运行时，不导入为源字段。
+- 金手指资格需要核对超级变身来源状态及 Morph 能力，不能用“有 Morph 图片”代替。源 `speed/jump/superman` 等字段按实际消费者恢复，不因名称猜无敌，也不未经核对就统一忽略。
+- 保留非连续帧名、link／UOL、缺失 delay 与缺失身体框；不能把 OpenMS 的缺省 timing、图片边界或其他版本画布当成 CMS079 源值。
+
+受击、逐行伤害、Morph 资格和反馈时序的已核对来源见[证据索引](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)；其中 OpenMS 代码事实与 GMS062 原指令不自动升级成同版内容事实。
+
+### 12.3 导入与发布完成条件
+
+1. 为三个技能固定源文件哈希、选定等级及每个可达分支，输出逐项支持／缺失／未消费诊断；Morph 和字形资源包含在同一可追踪闭包中。
+2. 逐项核对身体／Morph 动作映射、帧资源引用、origin、timing 与别名；来源缺失保留可区分的状态。
+3. 在独立输出目录生成新内容，与来源重新对账后发布；不通过修改 M8.1 manifest 掩盖其原范围。
+4. 扩展 PWA 白名单、内容包、离线缓存与资源收集；FSDB 中可读不等于当前浏览器构建已经包含。
+5. 生成新 manifest／Evidence，分别记录内容闭包和实际渲染验证。测试结果策略、形态剩余时间、数字值与有效命中计数留在运行时或测试配置，不写入源内容表。

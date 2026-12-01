@@ -1,6 +1,6 @@
 # 产品目标与阶段范围
 
-> **状态：产品目标文档仍是候选；基础客户端闭环已有实现，具体产品范围与 ABI 未整体批准。** 当前实现与验收范围见 [设计入口](../README.md) 和 [路线图](../roadmap/IMPLEMENTATION-ROADMAP.md)。
+> **状态：基础客户端闭环已有实现；2026-11-30 已确定 M8 的三技能、变身与测试受击范围，见 §3 的 M8 小节。实现设计和组件 ABI 仍为候选，新增范围尚未完成实现验收。** 当前实现与验收范围见 [设计入口](../README.md) 和 [路线图](../roadmap/IMPLEMENTATION-ROADMAP.md)。
 > 本文把当前讨论中的产品意图收敛成可审查范围，不恢复 `docs/product-first/` 中 65 项需求卡的规范地位，也不批准历史 R0–R4 路线图。
 
 ## 1. 产品愿景
@@ -30,7 +30,7 @@
 - 世界位置更新不重绘人物局部 Canvas；
 - 装备或动作计划变化不重建世界实体宿主。
 
-业务边界：外观选择和动作选择是 Subsystem/Adapter 状态；帧相位、位图缓存和局部 Canvas 是 Renderer-local presentation。
+业务边界：外观选择、动作实例和逻辑时间是 Subsystem/Adapter 状态；Renderer 负责按投影状态取样、位图缓存和局部 Canvas，不用绘制完成推进业务状态。
 
 ### 2.2 动作系统
 
@@ -38,9 +38,9 @@
 
 - stand / walk / jump；
 - prone / fly / rope / sit 等持续姿态，只有在 Movement 权威状态和素材闭包成立时启用；
-- attack 等一次性动作走瞬态 Render Event，不能成为业务完成回调。
+- attack、技能动作以及需要恢复的受击状态使用 retained 实例与时间；玩家保护、表情、闪灰和物理外力不合并成统一身体 `hurt` 动作。瞬态 Render Event 仅用于允许丢失、不需要恢复的纯视觉冲量。
 
-动作时间轴与 Simulation Clock 必须分离。Renderer 可以播放视觉帧，但不能根据“动画播完”提交移动、传送或战斗结果。
+业务动作时间与 Renderer 局部绘制调度必须分离。身体动作、独立表情和变身状态由 Subsystem 决定；Renderer 可以取样视觉帧，但不能根据“动画播完”提交移动、传送、命中或变身解除。
 
 ### 2.3 地图场景
 
@@ -148,9 +148,42 @@ OpenMS Camera 参数只能作为候选，不是 CMS079 证明。
 
 这些能力目前受到 CMS079 动态方法体和时间语义缺口约束。
 
-## 4. 明确非目标
+### M8：怪物、三技能、变身与测试受击闭环
 
-首轮基础闭环不包含：
+2026-11-30 的产品范围在已有基础客户端上增加以下能力；这是范围与测试策略决定，不代表已经实现、完成资源导入或批准 ABI。整体运行时关系见 [M8 Render 与技能运行时总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)，实施顺序由 [路线图 §3.2](../roadmap/IMPLEMENTATION-ROADMAP.md#32-m8-的现行实施切片) 统一维护。
+
+| 能力 | M8 目标 |
+| --- | --- |
+| 怪物呈现 | 使用全部已发布地图的 Mob 内容，统一实例、动作时间、世界排序和离屏资源生命周期。 |
+| 超级变身 | 接入参考技能 `5121003`，持续形态使用独立 Morph 身体；保留人物身份、位置与普通外观，支持进入、解除和恢复。 |
+| 金手指 | 接入参考技能 `5121004` 的身体动作、超级变身来源/能力准入、逐行攻击与独立效果。 |
+| 潜龙出渊 | 接入参考技能 `5121001` 的身体动作、效果和目标反馈；核对普通／Morph 动作支持与完整资源分支。 |
+| 双向受击反馈 | 数值结果为 MISS 或 1–100；保留来源中的接纳、保护、动作/表情、反冲和反馈时序，按当前身体能力呈现。 |
+| 怪物死亡 | 第三次被接纳的正伤害应用进入死亡，随后按权威时间移除；同一多段施放可以达到三次，MISS 和视觉重绘不计。 |
+
+#### M8 固定技能键位
+
+M8 沿用当前 Controls v1 固定映射，不提供玩家自定义键位：
+
+| 逻辑按键 | 键盘 | 标准手柄 | 功能 |
+| --- | --- | --- | --- |
+| `west` | C（`KeyC`） | Xbox X / PlayStation □ | 超级变身 `5121003` 状态切换：未变身时请求进入，已处于该形态时请求解除 |
+| `east` | X（`KeyX`） | Xbox B / PlayStation ○ | 金手指 `5121004`，仅超级变身来源状态及能力准入满足时可施放 |
+| `north` | V（`KeyV`） | Xbox Y / PlayStation △ | 潜龙出渊 `5121001`，本项目决定仅超级变身状态下可施放 |
+
+这些是 Adventure Island 的固定产品绑定，不是 OpenMS、GMS062 或 CMS079 的键位事实。一次性请求只响应 `controls.event` 中非重复的按下边沿；Movement 继续消费 `controls.state`。按键只提交请求，资格与状态切换由 Subsystem 根据处理时的权威 FormState 和技能规则决定。Controls v1、手柄映射和 LoomRealm 不修改；M8.2a1 不实现这些绑定，超级变身绑定进入 M8.2b，两个攻击技能绑定进入 M8.2c。
+
+上述技能 ID 是固定 OpenMS／邻近版本资料中的核对入口，CMS079 中文名称、Skill／Morph 引用、动作和视觉分支仍需定向源审计。超级变身本身不产生攻击结果，也不预设一定存在独立的 Skill/effect 施放素材。
+
+用户采用的测试替代仅为数值提供器和怪物致死判据。Subsystem 按 `castId/impactId/targetId/generation/damageLineOrdinal` 记录真实伤害应用，同一应用重投不重复计数，不同伤害行不能被合并成一次施放。固定 seed、MISS 概率及采样策略显式记录，脚本序列可覆盖边界；这不证明原版 MISS 的逐行或整批相关性。怪物第三次被接纳正伤害致死，随机数值不再驱动另一套真实 HP 致死规则；测试血条表达剩余有效受击次数。
+
+受击逻辑按[来源证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)分别实现：玩家 MISS 也建立保护，身体动作/表情/alert/冲量独立；怪物反应受 `pushed`、反应期限、当前攻击和动作资源约束，没有新反应仍可接受伤害。技能专属打断不能被统一优先级替代。
+
+玩家形态及剩余时间跨图保留，异步提交前重取最新状态；旧场景的攻击与反馈退役。形态到期改变新施放资格，但不统一取消已接纳 shot；技能明确取消、目标失效与场景退役各自处理。同一已生成批次剩余数字可在目标死亡后收尾，延迟行在激活时采样原代际锚点，呈现不重复结算。依赖身体碰撞的能力仍受源矩形完整性约束，指定目标注入不等于原版碰撞恢复。
+
+## 4. 阶段非目标
+
+以下是首轮基础闭环的历史范围，不限制 §3 已明确扩展的 M8 测试受击与死亡能力：
 
 - 服务端权威战斗；
 - damage、knockback、death；
@@ -159,6 +192,8 @@ OpenMS Camera 参数只能作为候选，不是 CMS079 证明。
 - 复制 OpenMS Pixi 运行时；
 - 把旧 `cms-*` ABI 直接改名为 `ms-*`；
 - 为了通过演示而绕过 LoomRealm 的 Subsystem/Renderer 权威边界。
+
+M8 当前不以真实伤害公式、职业数值平衡、通用 MobSkill/status/DOT、完整怪物 AI、CMS079 网络协议、自动复活、奖励或掉落作为上述呈现闭环的组成部分。特定能力以后独立扩展；测试规则始终标为 `PRODUCT-DECISION`，不关闭 CMS079 parity gap。
 
 ## 5. 产品不变量
 
@@ -182,12 +217,16 @@ OpenMS Camera 参数只能作为候选，不是 CMS079 证明。
 | Player 世界实体 | position、facing、depth、visible | `ms-world-item` |
 | 纸娃娃 | appearance、pose/action selection | `ms-avatar`、`ms-action` |
 | Portal | trigger、target、travel、commit | `ms-portal-visual` 仅画面 |
+| 怪物主体 | identity、generation、action time、life phase | `ms-world-item`、`ms-mob` |
+| 人物变身 | FormState、动作映射、进入／解除 | 稳定 `ms-world-item` 内的 `ms-avatar`／`ms-morph` 活动身体 |
+| 技能视觉 | cast identity、效果时间线与锚点 | `ms-effect`；当前身体播放实际动作 |
+| 受击与测试反馈 | 逐行接纳、玩家保护、怪物反应/物理、测试计数与独立反馈计划 | `ms-combat-number`、各身体的呈现状态、`ms-nameplate` |
 
 组件存在不等于业务能力存在。例如地图可以有不可见 Portal，Portal 业务也不能依赖 `ms-portal-visual` 是否挂载。
 
 ## 7. 产品批准清单
 
-在把候选目标转成实施需求前，至少确认：
+M8 的点名产品范围和测试规则已由本轮用户要求确定。以下清单用于把候选设计转成具体实施合同并补齐证据，不重新要求确认已授权范围：
 
 - 阶段地图和退出条件；
 - CMS079 parity 与产品自定义行为的边界；

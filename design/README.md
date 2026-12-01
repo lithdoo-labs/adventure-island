@@ -1,7 +1,7 @@
 # Adventure Island 设计文档
 
-> **当前状态（2026-11-30）：M7.8 历史切片后已发布 122 图村庄行走、Back type 0–7、全屏 PWA 与 Android TWA 配置；M8.2 已完成来源采用决策并获准进入无战斗静态怪物呈现。设计契约仍非规范、未批准、未冻结。**
-> 本目录是 Adventure Island 产品、架构与验收状态的统一入口。实现存在和里程碑完成不等于 ABI 批准；除非单独批准记录明确标记，否则这里的标签、字段、阶段范围和算法形状仍是候选设计。
+> **当前状态（2026-11-30）：M7.8 历史切片后已发布 122 图村庄行走、Back type 0–7、全屏 PWA 与 Android TWA 配置；M8.0/M8.1 完成怪物审计与四表导入，R1–R3 完成来源研究。本轮已确定 M8 三技能、人物变身、双向测试受击和三次有效命中死亡的范围；总体设计和组件合同已扩展为候选，新增运行时与资源接入尚未完成实现验收。**
+> 本目录是 Adventure Island 产品、架构与验收状态的统一入口。点名产品范围、实现存在、里程碑完成和 ABI 批准分别记录；标签、字段和算法形状仍非规范、未冻结。
 
 ## 1. 设计目标
 
@@ -12,7 +12,8 @@
 3. 人物移动、Foothold、Rope、Seat 与水陆状态；
 4. Camera 与世界到屏幕坐标转换；
 5. Portal 同图移动、跨图准备、提交和场景跳转；
-6. 从历史三图、13 图验收集扩展到当前 122 图发布清单。
+6. 从历史三图、13 图验收集扩展到当前 122 图发布清单；
+7. M8 的怪物、超级变身／金手指／潜龙出渊、人物变身和受击反馈，以及测试用怪物死亡流程。
 
 这些条目描述产品目标；其中基础闭环已有实现，完整 CMS079 等价性和正式 ABI 批准是不同的验收层级。当前 canonical 运行路径已有 M0–M6 与 M7.1–M7.8 的分阶段证据，并在其后扩展了村庄行走（见 [实施路线图](./roadmap/IMPLEMENTATION-ROADMAP.md)）；旧 `cms-*` 仍保留兼容用例，但任何 `ms-*` 组件 ABI 都尚未正式批准。
 
@@ -26,13 +27,15 @@
 
 - [LoomRealm 运行时与渲染架构](./architecture/LOOMREALM-RUNTIME-AND-RENDERING.md)：Subsystem 权威、Renderer 副本、进程/Worker 组合和通信协议。
 - [Field 内容到画面的投影管线](./architecture/FIELD-PROJECTION-PIPELINE.md)：FSDB 如何经过 Adapter 与 Subsystem 变成 RenderNode、DOM 和局部 Canvas。
-- [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：批准以 OpenMS 工程边界、GMS062 结构核对、显式产品决策和能力门开始实现；保留 CMS079 parity 缺口，但不再让其整体阻塞 M8.2a。
+- [M8 Render 与技能运行时总体设计](./architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)：研究到本项目的设计交接；统一主体、Morph、技能实例、固定 West/East/North 技能键位、MISS／随机反馈、三次死亡、世界排序及场景生命周期。
+- [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：OpenMS 实现、GMS062 已核原指令与本轮 M8 采用边界；测试替代仅限数值提供器和三次致死判据，保留 CMS079 parity 缺口。
 
 ### 2.3 再理解输入资料
 
 - [FSDB 内容模型](./content/FSDB-CONTENT-MODEL.md)：当前 `[FSDB]adventure` 的表、资源、存在性语义和投影边界。
 - [实现对齐参考](./references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)：统一说明 CMS079 逆向台账、GMS v62 客户端重编译工程和 OpenMS 的权威顺序、固定版本、引用方式与禁止误用范围。
-- [怪物运行时三源对齐分析](./references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)：逐链路分析 CMS079、GMS v62 与 OpenMS 的怪物装载、实例、移动、战斗、状态、死亡、协议和渲染逻辑，并列出 M8.2 研究门与禁用项。
+- [怪物运行时三源对齐分析](./references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)：逐链路分析 CMS079、GMS v62 与 OpenMS 的怪物装载、实例、移动、战斗、状态、死亡、协议和渲染逻辑；实施顺序统一引用现行路线图。
+- [M8 受击、技能与形态来源证据](./references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)：玩家有符号保护、怪物伤害/反应分离、逐行结算、Morph 资格与排队攻击、数字激活锚点和时间映射；区分静态证据、OpenMS 本地政策、Loom 适配与目标版本缺口。
 - [M8.2 怪物运行时研究 R1 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R1-EVIDENCE.md)：登记 G42–G49、复核 EV-85 排序证据边界，并记录 fail-closed 校验与当前原始二进制阻塞。
 - [M8.2 怪物运行时研究 R2 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R2-EVIDENCE.md)：恢复目标 DLL、建立 `0x693713` 的 GMS062/OpenMS 跨版本结构指纹，并撤销旧 Mob 高位派发材料中的逐包伪 schema。
 - [M8.2 怪物运行时研究 R3 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R3-EVIDENCE.md)：复核 OpenMS/GMS062 可回答范围、统计 22 个缺 delay 帧，并把 G42–G49 从统一研究阻塞改为产品决策、分能力门或禁用。
@@ -47,7 +50,9 @@
 
 ### 2.5 查看实施顺序
 
-- [M0–M7 实施路线图](./roadmap/IMPLEMENTATION-ROADMAP.md)：从可复现基线、真实 WebProjector spike、单图投影，到 Movement、Portal、三图闭环和 13 图扩展的候选交付顺序与退出条件；M5/M6 证据见 [M5-MOVEMENT-EVIDENCE.md](./roadmap/M5-MOVEMENT-EVIDENCE.md) 与 [M6-PORTAL-EVIDENCE.md](./roadmap/M6-PORTAL-EVIDENCE.md)；M7.1–M7.3 证据见 [M7.1-WATER-THREE-MAP-EVIDENCE.md](./roadmap/M7.1-WATER-THREE-MAP-EVIDENCE.md)、[M7.2-THREE-MAP-RETURN-EVIDENCE.md](./roadmap/M7.2-THREE-MAP-RETURN-EVIDENCE.md) 与 [M7.3-ROPE-CLIMB-EVIDENCE.md](./roadmap/M7.3-ROPE-CLIMB-EVIDENCE.md)（均非正式 ABI 批准）。
+- [M8 本地 Codex 开发交接](./roadmap/M8-LOCAL-CODEX-HANDOFF.md)：M8 相关分支、当前设计基线、本地工作区处理和可复制的启动提示词。
+- [M8.2a1：Field 呈现发布与缓存一致性](./roadmap/tasks/M8.2a1-FIELD-RENDER-PUBLISHER.md)：下一片直接实施的任务卡，包含代码入口、成功提交边界、四项行为验收和真实测试入口；状态仍为待实施。
+- [M0–M8 实施路线图](./roadmap/IMPLEMENTATION-ROADMAP.md)：保留基础客户端历史里程碑，并在 §3.2 统一维护 M8 总体设计、Mob 基础、超级变身、攻击技能、测试反馈和死亡的增量与退出条件；M5/M6 证据见 [M5-MOVEMENT-EVIDENCE.md](./roadmap/M5-MOVEMENT-EVIDENCE.md) 与 [M6-PORTAL-EVIDENCE.md](./roadmap/M6-PORTAL-EVIDENCE.md)；M7.1–M7.3 证据见 [M7.1-WATER-THREE-MAP-EVIDENCE.md](./roadmap/M7.1-WATER-THREE-MAP-EVIDENCE.md)、[M7.2-THREE-MAP-RETURN-EVIDENCE.md](./roadmap/M7.2-THREE-MAP-RETURN-EVIDENCE.md) 与 [M7.3-ROPE-CLIMB-EVIDENCE.md](./roadmap/M7.3-ROPE-CLIMB-EVIDENCE.md)（均非正式 ABI 批准）。
 
 路线图只组织实施依赖，不会自动批准产品范围、组件 ABI 或算法选择。
 
@@ -61,15 +66,20 @@ design/
 ├─ architecture/
 │  ├─ LOOMREALM-RUNTIME-AND-RENDERING.md
 │  ├─ FIELD-PROJECTION-PIPELINE.md
-│  └─ M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md
+│  ├─ M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md
+│  └─ M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md
 ├─ content/
 │  └─ FSDB-CONTENT-MODEL.md
 ├─ references/
 │  ├─ IMPLEMENTATION-ALIGNMENT-REFERENCE.md
 │  ├─ MOB-RUNTIME-ALIGNMENT-ANALYSIS.md
+│  ├─ M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md
 │  └─ OPENMS-DEVELOPMENT-REFERENCE.md
 ├─ roadmap/
 │  ├─ IMPLEMENTATION-ROADMAP.md
+│  ├─ M8-LOCAL-CODEX-HANDOFF.md
+│  ├─ tasks/
+│  │  └─ M8.2a1-FIELD-RENDER-PUBLISHER.md
 │  ├─ M0-BASELINE-EVIDENCE.md
 │  ├─ M1-SPIKE-EVIDENCE.md
 │  ├─ M2-ADAPTER-EVIDENCE.md
@@ -95,19 +105,21 @@ design/
 | `FSDB-FACT` | 自研内容库中实际存在的字段、记录和资源 | `content/adventure_design.md`、`content/[FSDB]adventure` |
 | `CMS079-PROVEN` | 经过逆向台账验收的原版行为 | `research/source-of-truth/claims.csv`、`evidence.csv`、`gaps.csv` |
 | `GMS062-RECOMP-REFERENCE` | GMS v62 原客户端静态重编译/反编译工程的跨版本参考 | 固定提交 `e7e4ca75337fbb9581127614f7de8b6bfa83e4be` |
+| `GMS062-INSTRUCTION-CHECKED` | 对指定分支已交叉检查 RAW 与 lifted 原指令；范围以证据行/地址为限 | [M8 来源证据](./references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)，不等于完整运行一致性 |
 | `OPENMS-REFERENCE` | OpenMS/GMS083 的公开实现参考 | 固定提交 `07994de02756356e3e025e3aca9e79433898d2c8` |
-| `LOOMREALM-CONTRACT` | 当前 LoomRealm gitlink 已提供的平台合同 | `HEAD:loom-realm`（2026-11-29 为 `a772970705edaf428a11d45f1c294bc57fab2bc6`） |
-| `PRODUCT-DECISION` | Adventure Island 自己需要批准的设计选择 | 本目录中的候选设计与后续 ADR |
+| `OPENMS-CODE` | 已实际阅读固定实现中的执行路径；不把其原生地址注释当作独立原版证据 | [M8 来源证据](./references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)，本地政策另行标记 |
+| `LOOMREALM-CONTRACT` | 当前 LoomRealm gitlink 已提供的平台合同 | `HEAD:loom-realm`（2026-11-30 为 `ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e`），现行 Web Presentation v3 |
+| `PRODUCT-DECISION` | Adventure Island 明确选择或待决定的产品策略；必须注明状态 | 本目录中的范围决定、候选设计与 ADR |
 
 使用规则：
 
 - OpenMS 可以证明一种实现结构可行，不能单独证明 CMS079 的数值或行为。
-- GMS v62 重编译资料可辅助定位原客户端结构和控制流，但跨版本差异及函数完成度使其不能单独证明 CMS079；`RAW-src` 也不等于行为正确。
+- GMS v62 已核原指令可以支持其具体受击/形态分支，未核部分仍作结构导航。跨版本差异及函数完成度使其不能单独证明 CMS079；`RAW-src` 不等于行为正确，立即数别名错误需用 lifted 指令交叉检查。
 - GMS v62 与 OpenMS 相互吻合仍不能自动升级为 `CMS079-PROVEN`；缺少目标版本证据时只能保持 gap 或形成显式 `PRODUCT-DECISION`。
 - CMS079 逆向事实可以约束产品，但不会自动决定 DOM、Canvas 或 LoomRealm 投影形状。
 - FSDB 保存内容事实，不保存 `stack-rank`、DOM key、Canvas batch、Camera 状态或场景事务。
 - LoomRealm 只定义传输、权威和投影机制，不定义冒险岛业务字段。
-- 产品选择必须明确标为候选，不能伪装成逆向结论。
+- 产品选择必须注明已确定范围或待决定设计，不能伪装成逆向结论；已授权的 M8 范围不等于其运行时已实现。
 
 ## 5. 架构总览
 
@@ -117,7 +129,7 @@ Content / FSDB
         │
         ▼
 Field Subsystem / Adapter
-  Simulation、Movement、Portal、Camera Intent
+  Simulation、Movement、Portal、Camera Intent、M8 主体／形态／技能状态
   解析内容、计算世界排序、构造权威 RenderDomain tree
         │
         │ Render Update v1
@@ -154,6 +166,7 @@ Business Custom Elements
 
 ### 尚未批准或仍有证据缺口
 
+- M8 新增技能／Morph／字形资源的目标版核对、内容导入、运行时实现及实际验收；当前文档更新不生成这些完成结论；
 - 完整 Scene ABI、最终标签集合和字段闭集；
 - `stack-rank` 的最终编码与静态 Batch Planner；
 - Camera 的 M5 历史决定是立即居中；当前代码使用首次 snap、28px hold 和阻尼跟随。新策略的产品批准记录仍需补齐；

@@ -1,4 +1,7 @@
 > **归档状态（2026-11-17）：探索性架构提案 / NON-NORMATIVE。** 本文保留 Scene ABI v2、Draw List、ms-world-layer、ProjectionBatch、decoded cache、RenderClockProvider 与 Domain 拓扑的推演过程；所有方案均未获批准，不是实施指令。当前基线见 [Design Baseline Reset](../../docs/design-baseline/README.md)。
+> M8 技能、Morph、怪物及测试反馈的现行候选设计见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。本文的集中 Draw List、类型默认不建组件及旧 one-shot 推演不覆盖该现行设计。
+> **2026-11-30 现行合同纠偏（不修改下文历史提案身份）：** 当前 Web Presentation API v3 已退役下文旧 InputGate 路径；资源调用必须包含 `databasePath`，即 `resource(databasePath, namespace, key, expectedContentVersion, { signal })`。三字段逻辑引用要有显式数据库绑定；共享读取不等于共享解码缓存。Frame 公共接口没有 onSuspend/onResume/activationId，carrier 恢复也不保证重新交付未变化 data。实施以 [LoomRealm 运行时](../architecture/LOOMREALM-RUNTIME-AND-RENDERING.md) 和 [共享候选合同](./FIELD-PAINT-UNIT-ABI-DRAFT.md) 为准，不能复制下文历史接口。
+> M8 的玩家保护、怪物反应、逐伤害行接纳、延迟数字锚点和形态/排队攻击独立生命周期，见 [源码核对](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。本文旧视觉 one-shot、时钟或组件划分推演不覆盖这些行为合同。
 
 # RenderNode 总体架构与 Scene ABI v2 设计
 
@@ -42,7 +45,7 @@ flowchart TB
   RS["LoomRealm Render Store"]
   WP["LoomRealm WebProjector"]
   WC["Adventure Island Web Components"]
-  IN["InputGate"]
+  IN["历史 InputGate（已退役）"]
   UI["UI / Overlay Subsystems"]
 
   CB -->|"immutable plans + LogicalResourceRef"| RP
@@ -580,7 +583,7 @@ interface LogicalResourceRefV1 {
 }
 ~~~
 
-Web Component 只能通过 WebPresentationContext.resources.resource(namespace, key, expectedContentVersion, {signal}) 读取。返回 bytes、mime、contentVersion。组件不得访问 URL、FSDB、WZ 路径、私有 Content Index、bearer token 或文件系统。
+历史提案使用不含 databasePath 的资源调用；该签名已过时。当前完整签名为 `WebPresentationContext.resources.resource(databasePath, namespace, key, expectedContentVersion, { signal })`，三字段逻辑引用须通过显式应用绑定选择数据库，详见 [共享合同](./FIELD-PAINT-UNIT-ABI-DRAFT.md)。返回 bytes、mime、contentVersion；组件不得访问私有 URL、原始 FSDB/WZ、Content Index、bearer token 或宿主文件系统。
 
 ### 11.2 两级缓存所有权
 
@@ -683,7 +686,7 @@ RenderEvent 仅用于一次性视觉脉冲，例如 ms-avatar 的 action：
 
 组件只能通过 context.emitCustomEvent() 返回 User Input v1 意图。候选事件包括 world-pointer / world-interaction-intent；payload 必须使用 InputEvent v1 schema。
 
-- InputGate 检查来源、目标身份、当前 Field generation、输入时序和速率限制。
+- 历史提案曾由 InputGate 检查来源、目标身份、当前 Field generation、输入时序和速率限制；此路径已退役，不能作为当前 v3 的实现要求。
 - Subsystem 重新检查实体是否存在、是否可交互、距离/范围/状态是否有效。
 - Component 提供的 drawId 只是候选目标，不是命中或权限证明。
 - Portal 组件不得发起地图切换；Reactor 组件不得改变 Reactor 状态；Seat 组件不得分配座位。
@@ -717,7 +720,7 @@ RenderEvent 仅用于一次性视觉脉冲，例如 ms-avatar 的 action：
 | Resource | NOT_FOUND / CONFLICT / INVALID / UNAVAILABLE / CANCELLED | 隔离到对应资源/组件；不回退 URL |
 | Drawable | 缺失 drawId、无效 source rect、绘制异常 | 跳过/清除对应 drawable 并诊断 |
 | Clock | Provider invalidated、delta 非法 | 解绑/重新发现 Provider；拒绝非法时间 |
-| Input | stale entity / invalid payload / gate closed | InputGate 拒绝，不改变权威状态 |
+| Input（历史提案） | stale entity / invalid payload / gate closed | 旧 InputGate 拒绝；当前 v3 路由见现行合同 |
 
 ms-avatar 的既有 fail-closed 规则继续生效：父子组合身份变化或无效时清除旧像素；资源尚未就绪与组合无效是不同状态，不允许半帧。
 
@@ -1103,7 +1106,7 @@ FieldRenderSnapshot 是只读投影输入示意，不是 LoomRealm RenderNode da
 | Resource | 同 ref 并发去重、lease、pin/unpin、Abort、版本冲突、MIME、尺寸、source rect、LRU 字节预算 |
 | Clock | 30/60/120Hz、真实 delta、后台 RAF stall、显式 pause、DOM disconnect、Provider 替换、大 delta |
 | Lifecycle | move/reparent、temporary disconnect/reconnect、final destroy、late resource completion |
-| Event | RenderEvent lost/no replay、stale target、one-shot replacement、InputGate rejection |
+| Event（历史提案） | RenderEvent lost/no replay、stale target、one-shot replacement、旧 InputGate rejection；M8 按现行 v3/retained 合同验收 |
 | Transition | prepare failure、replace validation failure、projection failure、fresh-key recovery、overlay shielding |
 | Platform parity | PWA / Hostra 相同脚本顺序、组件注册、RenderNode fixture、像素 golden、事件行为 |
 | Performance | node count、draw item count、payload bytes、decoded memory、decode concurrency、frame time |

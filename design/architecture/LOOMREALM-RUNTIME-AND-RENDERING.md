@@ -1,7 +1,7 @@
 # LoomRealm 运行时与渲染架构
 
 > **来源状态：LOOMREALM-CONTRACT + Adventure Island 集成说明。**
-> LoomRealm 当前 Gitlink 以 `HEAD:loom-realm` 为准（2026-11-29：`a772970705edaf428a11d45f1c294bc57fab2bc6`）。本文的权威、通信和投影边界沿袭早期 `93648192323bf5f57996b7b54cbae641d8a53fdb` 审计；具体 API 须按当前 gitlink 核验。Adventure Island 的标签与字段仍是未批准候选。
+> 本轮按 Adventure Island `8a25922` 的 Gitlink `ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e` 复核（2026-11-30）。权威与投影边界延续早期审计，资源签名、Web Presentation v3、Frame 公共能力和恢复行为以本轮固定代码为准；未来升级须重新核验。M8 新增标签与字段仍是候选，不因文档更新成为已实现能力。
 
 ## 1. 核心模型
 
@@ -16,7 +16,7 @@ LoomRealm 将业务执行、共享状态、内容访问和画面呈现拆成不�
 | Renderer | Render replica、输入生产、Web presentation | 业务权威、Simulation、Render tree authority |
 | Content | 安装内容的只读读取能力 | 业务状态与 Renderer decoded cache 策略 |
 
-Adventure Island 的 Field、Movement、Camera、Portal 和 Render Projection 应属于 Subsystem 业务域；画面组件属于 Renderer presentation。
+Adventure Island 的 Field、Movement、Camera、Portal、战斗/技能/形态状态和 Render Projection 应属于 Subsystem 业务域；画面组件属于 Renderer presentation。玩家保护与表情、怪物伤害与受击反应、逐行伤害与反馈显示的来源区别见 [M8 来源核对](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)，平台分层不允许把这些区别压成组件内的一套简化战斗逻辑。
 
 ## 2. 逻辑架构与物理部署
 
@@ -114,11 +114,15 @@ Render Update 不提供 Renderer → Subsystem Render RPC，也不让 Renderer �
 
 ### 3.4 其他通道
 
-- Input 有自己的权威和 mutation gate。
+- 游戏设备输入由业务控制组件和消费合同表达；当前 Framework 不拥有 Keyboard/Pointer/Gamepad schema，旧 InputGate、InputManager 和 Data `input.*` 已退役。
 - Viewport 有独立发布合同，不是 RenderNode DOM 测量回写。
-- Presentation custom event 有单独路由，不等于普通游戏输入。
+- Web Presentation v3 的 `emitCustomEvent()` 有单独可信路由：省略/false 为 owner-only Session Events，true 为 Session-wide，`"top-frame"` 固定接受时的精确 Frame/Activation 并经 Renderer Data `/3` 投递。平台绑定来源和 currentness，业务仍校验事件含义；channel 使用正式选项，不放入 `data.channel` 代替路由。
 - Shared State 和 Session Events 不经过 Render tree。
 - Content resource 通过 capability 读取，不在 RenderNode 中携带 URL、路径或 bearer。
+
+### 3.5 Frame 生命周期的公共边界
+
+当前 `Frame` 公共接口只有 `id`、`params`、`signal` 和 `call()`；它没有应用可直接订阅的 `onSuspend()`、`onResume()` 或 `activationId` 属性。Activation 是平台路由/currentness 语义，不能据此虚构 Field 调度 API。M8 若需要暂停或恢复，必须明确应用策略与可用控制入口，使用既有 Frame/scope signal 清理终止工作；禁止把 Renderer 断连、离屏或输入兴趣变化自动当成游戏时间暂停。
 
 ## 4. Subsystem RenderDomain
 
@@ -213,6 +217,13 @@ WebProjector 是 Store 到 DOM 的机械投影器，不是第二个场景系统�
 - Move/reparent/reorder 应移动 existing HTMLElement。
 - 组件对 managed attrs/data/children/order 只读。
 - DOM mutation、Canvas 像素或私有缓存永远不会反向同步进 Store。
+- 同 generation 的 carrier replacement 可以保留同一 live element；收到同身份 Snapshot 不等于创建新组件。未变化 data 不保证重新调用 `receiveRenderData()`，异常回调也不保证自动重试。组件必须保留当前合法输入，重连及资源恢复按当前 action/feedback identity 和年龄取样，不靠再次交付数据重播。
+
+### 6.1 Presentation Resource 的完整身份
+
+当前签名为 `resources.resource(databasePath, namespace, key, expectedContentVersion, { signal })`。应用可保留 `{ namespace, key, contentVersion }` 的轻量引用，但必须通过明确资源绑定补齐安装内逻辑数据库；调用和去重使用完整身份，不能省略 databasePath、猜默认库或跨库回退。databasePath 不授权组件读取宿主文件系统。
+
+当前共享读取池只是资源读取复用，不是全局 decoded bitmap cache。组件分别拥有绘制对象、解码租约和异步结果的有效性；消费者取消不等于底层共享请求必然终止。资源版本、数据库绑定、身体/反馈实例或 sceneEpoch 改变后，旧结果不得画入新实例。
 
 ## 7. Adventure Island 的树与视觉边界
 
@@ -251,12 +262,20 @@ WebProjector 管理这些 Light DOM 节点。每个 Custom Element 自己管理 
 | Actor depth | Field Subsystem projection | 更新 `stack-rank` / sibling order |
 | Camera | Field Subsystem Camera state | 更新 world-plane transform |
 | locomotion / facing | Field Subsystem | 更新 Avatar 呈现选择 |
-| Sprite frame phase | Renderer-local | 重绘局部 Canvas |
+| 身体 action 实例与逻辑 elapsed（M8 Avatar/Mob/Morph） | Subsystem 呈现投影 | 按当前帧/时间取样，不由动画完成决定业务转换 |
+| 玩家受击保护、技能专属打断、怪物反应与反冲 | Field 战斗/技能/物理模块 | 分别呈现动作、表情、颜色和已计算位置，不反推受击接纳 |
+| 逐行伤害应用与测试死亡计数 | Field Subsystem | 显示已确定反馈；重复数据/绘制不能重新结算 |
+| 延迟数字的激活锚点 | Subsystem 管理的反馈计划与投影 | 每行激活时取得该目标代际位置/帧几何，之后按固定锚点取样 |
+| 纯视觉帧取样、Back 动画、数字上移/淡出 | Renderer-local | 重绘局部 Canvas；不改变技能结果、形态时限或生命状态 |
 | equipment selection | Field/Avatar state | 发布新 render-ready appearance |
 | decoded bitmap cache | Renderer-local | 读取 Content、复用、释放 |
 | Portal travel | Portal/Field Subsystem | 原子替换业务场景投影 |
 
-视觉时钟与 Simulation Clock 必须分离。Renderer 可以插值或播放帧，但不能推进权威 Movement。
+视觉时钟与 Simulation Clock 必须分离。Renderer 可以插值或播放帧，但不能推进权威 Movement。Subsystem 内也要保留时间语义：动作时间、受击保护步进、攻击触发、显示延迟和效果到期不因统一调度而合并成同一计数；当前 Movement/Avatar 的时钟路径与 OpenMS 的 30 ms/到期时间需显式映射，不能把丢弃 backlog 解释成所有效果自动冻结。
+
+M8 的形态、技能、受击和需要恢复的反馈实例采用 retained 呈现合同，详见 [M8 总体设计](./M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。局部视觉取样不改变 R3 已采用的 action elapsed 所有权。旧 Avatar one-shot 候选不代表当前 Field 链路已经具备完整技能/表情时间线；具体差异与目标合同见 [ms-avatar](../ms-components/ms-avatar.md)。
+
+M8 结构变更还需补齐应用的发布一致性：已有节点标量 update 不能与用于下次 replace 的缓存树脱节；异步地图准备完成后须按提交时最新人物/形态状态重算候选，再提交树并安装对应 authority。现有代码的 token 检查不能替代这两项集成要求；具体边界和验收见 [Field 投影管线](./FIELD-PROJECTION-PIPELINE.md)。
 
 ## 9. 失败边界
 
@@ -304,3 +323,8 @@ WebProjector 管理这些 Light DOM 节点。每个 Custom Element 自己管理 
 - `loom-realm/packages/subsystem/src/internal/render-manager.ts`
 - `loom-realm/packages/renderer/src/internal/render-store.ts`
 - `loom-realm/packages/renderer/src/internal/web-projector.ts`
+- [当前 Web Presentation API v3](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/doc/15-contracts/web-presentation-api-v3.md)
+- [当前反向事件路由](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/doc/10-architecture/web-presentation-custom-event-routing.md)
+- [当前 Frame 公共接口](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/packages/subsystem/src/model.ts)
+- [当前 PresentationResourceClient](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/packages/renderer/src/internal/presentation-resource-client.ts)
+- [当前 WebProjector](https://github.com/lithdoo/loom-realm/blob/ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e/packages/renderer/src/internal/web-projector.ts)

@@ -27,7 +27,7 @@
 
 - [LoomRealm 运行时与渲染架构](./architecture/LOOMREALM-RUNTIME-AND-RENDERING.md)：Subsystem 权威、Renderer 副本、进程/Worker 组合和通信协议。
 - [Field 内容到画面的投影管线](./architecture/FIELD-PROJECTION-PIPELINE.md)：FSDB 如何经过 Adapter 与 Subsystem 变成 RenderNode、DOM 和局部 Canvas。
-- [M8 Render 与技能运行时总体设计](./architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)：研究到本项目的设计交接；统一主体、Morph、技能实例、MISS／随机反馈、三次死亡、世界排序及场景生命周期。
+- [M8 Render 与技能运行时总体设计](./architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)：研究到本项目的设计交接；统一主体、Morph、技能实例、固定 West/East/North 技能键位、MISS／随机反馈、三次死亡、世界排序及场景生命周期。
 - [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：OpenMS 实现、GMS062 已核原指令与本轮 M8 采用边界；测试替代仅限数值提供器和三次致死判据，保留 CMS079 parity 缺口。
 
 ### 2.3 再理解输入资料

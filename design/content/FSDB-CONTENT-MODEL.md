@@ -1,7 +1,7 @@
 # FSDB 内容模型
 
 > **来源状态：FSDB-FACT + 设计边界。**
-> 本文描述当前 `content/[FSDB]adventure` 已有结构以及它怎样服务设计。§12 明确标记 M8 Skill／Morph／反馈资源的待实现内容范围，不代表已经导入。详细字段仍以 `content/adventure_design.md` 和实际内容为准；本文件不把内容库提升为 Renderer ABI。
+> 本文描述当前 `content/[FSDB]adventure` 已有结构以及它怎样服务设计。M8.1 Mob 四表已由 M8.2 运行时和 PWA 消费；§12 的 CMS079 Skill／Morph／反馈原素材仍是待导入范围，当前程序化产品视觉不冒充来源内容。详细字段仍以 `content/adventure_design.md` 和实际内容为准；本文件不把内容库提升为 Renderer ABI。
 
 ## 1. 两层 FSDB
 
@@ -248,8 +248,8 @@ Back 不使用属性列表顺序。客户端把序号 `i` 格式化成十进制�
 | Foothold/Rope/Seat | Movement contacts、Actor depth | `ms-world-item` 最终位置/rank |
 | Portal + HelperFrame | Portal index、travel state、visual plan | `ms-portal-visual` 仅画面 |
 | avatar Part/Frame/Resource | resolved appearance/actions | `ms-avatar` / `ms-action` |
-| mob Mob/Placement/ActionFrame/Resource | 当前已导入源事实；M8 候选输出为地图实例与动作计划 | `ms-mob`，运行时接入待实现 |
-| Skill／Morph／数字字形与独立效果（§12 待导入） | 形态动作目录、技能呈现定义、效果 Clip、字形布局 | `ms-morph`、`ms-effect`、`ms-combat-number`；均为候选 |
+| mob Mob/Placement/ActionFrame/Resource | M8.2 按 FieldPlan 生成地图实例、generation、动作与来源矩形计划；缺失事实 fail closed | `ms-mob` / `ms-nameplate`；已接入唯一 Field Publisher |
+| Skill／Morph／数字字形与独立效果（§12 来源素材仍待导入） | 当前为明确 `PRODUCT-DECISION` 的 Form/Effect/Feedback 计划，不新增伪 FSDB 表 | `ms-morph`、`ms-effect`、`ms-combat-number`；已接入但不构成 CMS079 素材闭包 |
 
 ## 9. 已知内容闭包边界
 
@@ -286,13 +286,13 @@ CMS079 WZ → FSDB 验证不是“全客户端无损转换”证明。现有报�
 | `group.mob.ActionFrame` | `mob.<mobId>` | 动作、原帧名、Canvas 原属性、尺寸、资源 key 与 `bodyRectStatus`。保留非连续帧名。 |
 | `resource.Mob` | `mob/<artworkId>/<action>/<frame>` | 解码 PNG，`link` 指向同一画布时共享资源。 |
 
-`group.mob.Placement` 的 `sourceIndex` 是原始 `life` 中混合 NPC/怪物列表的位置，不是怪物专用行号，也不是运行时刷新顺序。`bodyRectStatus=source-absent` 表示原画布没有 `lt/rb`；不能把 Canvas 尺寸或不透明像素推导的矩形当作原始游戏身体框。动物园五种怪物有 39 个这类可行动作帧，模板 `gameplayBodyRectStatus=source-incomplete`。怪物绘制、刷新、AI、接触判定、伤害和掉落尚未进入产品运行时；本表也不在当前 PWA 白名单中。
+`group.mob.Placement` 的 `sourceIndex` 是原始 `life` 中混合 NPC/怪物列表的位置，不是怪物专用行号，也不是运行时刷新顺序。`bodyRectStatus=source-absent` 表示原画布没有 `lt/rb`；不能把 Canvas 尺寸或不透明像素推导的矩形当作原始游戏身体框。动物园五种怪物有 39 个这类可行动作帧，模板 `gameplayBodyRectStatus=source-incomplete`。M8.2 已把绘制、来源矩形接触／目标判定、测试伤害、反应和死亡接入产品运行时，并通过 `resource.MobPack` 进入 PWA 白名单；完整巡逻／追逐 AI、掉落和 EXP 仍未启用。来源缺失的身体框继续 fail closed。
 
 逐行原始 WZ 比对、源文件哈希、生成内容哈希与验证记录见 [M8.1 证据](../../design/roadmap/M8.1-MOB-CONTENT-IMPORT-EVIDENCE.md)。
 
-## 12. M8 三技能、Morph 与反馈资源计划
+## 12. M8 三技能、Morph 与反馈来源资源计划
 
-**本节为待实现内容合同，不是已有 FSDB namespace 清单。** M8.1 的四表、内容哈希与验收范围保持原样。新增内容完成审计、导入和打包后，应形成独立 manifest 与 Evidence；总体消费关系见 [M8 总体设计](../architecture/M8-RENDER-AND-SKILL-RUNTIME-DESIGN.md)。
+**本节仍是 CMS079 来源素材的待导入合同，不是已有 FSDB namespace 清单，也不是 M8.2 运行时未完成声明。** M8.2 已使用明确产品决定和已核对的 OpenMS/GMS062 行为完成可运行 Form、效果和反馈；由于目标版素材闭包缺失，它们没有被回填成新 FSDB 事实。M8.1 的四表、内容哈希与验收范围保持原样。未来来源内容完成审计、导入和打包后，应形成独立 manifest 与 Evidence；当前实现边界见 [M8.2 最终 Reconciliation Evidence](../roadmap/M8.2-RUNTIME-RECONCILIATION-EVIDENCE.md)。
 
 ### 12.1 定向源范围
 
@@ -319,7 +319,7 @@ CMS079 WZ → FSDB 验证不是“全客户端无损转换”证明。现有报�
 
 受击、逐行伤害、Morph 资格和反馈时序的已核对来源见[证据索引](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)；其中 OpenMS 代码事实与 GMS062 原指令不自动升级成同版内容事实。
 
-### 12.3 导入与发布完成条件
+### 12.3 来源素材导入与发布完成条件（M8.2 之后）
 
 1. 为三个技能固定源文件哈希、选定等级及每个可达分支，输出逐项支持／缺失／未消费诊断；Morph 和字形资源包含在同一可追踪闭包中。
 2. 逐项核对身体／Morph 动作映射、帧资源引用、origin、timing 与别名；来源缺失保留可区分的状态。

@@ -1,6 +1,6 @@
 # M8 怪物、技能与人物变身的呈现运行时总体设计
 
-> **状态（2026-12-01）：本文的 M8.2 产品范围已有有界实现并完成 Node/Chromium/PWA 验收；公开 ABI 仍未批准或冻结。** 实际实现、产品决定、性能和来源边界见 [M8.2 完整实施 Evidence](../roadmap/M8.2-COMPLETE-RUNTIME-EVIDENCE.md)，阶段与退出条件见[实施路线图](../roadmap/IMPLEMENTATION-ROADMAP.md)。
+> **状态（2026-12-01）：M8.2 已按 Architecture Reconciliation 完成统一权威、确定性时间线、全图运行时和 Node/Chromium/PWA 验收；公开 ABI 仍未批准或冻结。** 最终状态与实测见 [M8.2 Runtime Reconciliation Evidence](../roadmap/M8.2-RUNTIME-RECONCILIATION-EVIDENCE.md)，内部合同与差距矩阵见 [Reconciliation Matrix](../roadmap/M8.2-RUNTIME-RECONCILIATION-MATRIX.md)。
 
 本文把研究结论、现有 Field/LoomRealm 架构和指定技能连接为一套运行时设计。来源采用原则见 [M8.2 来源采用决策](./M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)；本轮逐函数、逐指令核对见[受击、技能与形态来源证据](../references/M8-COMBAT-AND-FORM-SOURCE-EVIDENCE.md)。OpenMS、GMS062 和目标 CMS079 的证据分别记录，原版等价问题继续由研究台账管理。
 
@@ -44,6 +44,7 @@ M8 使用当前固定 `@loomrealm-game/common-controls` Controls v1 逻辑按键
 - 按键只提交业务请求。Subsystem 在处理请求时读取最新 FormState、技能来源状态、Morph 能力、资源准备和技能专属条件；按键本身不授予施放资格，不直接创建 Cast/Impact/HitOutcome。
 - West 的切换根据处理请求时的权威形态决定进入或解除。解除形态不顺带清空已接纳 shot；它们继续遵循各自的取消、目标代际和场景生命周期。
 - 同一时刻收到多个逻辑按键时，按 Controls Event 实际交付顺序处理；每个请求都针对处理时的权威状态重新检查资格。不另造“先变身再攻击”的隐式批次优先级。
+- 动作占用期间允许一个已经完成资格检查的攻击进入 Field-owned admission queue；第二个等待输入以 `ACTION_QUEUE_FULL` 明确拒绝。排队请求不提前选择目标或消耗随机结果，前一动作结束才建立自身动作／impact 时间线；Form 解除不清除已接纳 shot，scene retirement 会清除。
 - 现有 `south` / Z 跳跃、方向键移动、`up` Portal/攀爬、`down` 下蹲/下落及 Tab 长按全屏控制保持不变。Controls v1 的固定映射、14 个逻辑按键、手柄 OR、State-before-Event 与 Frame/Activation 语义均不修改。
 
 实施状态：`presentation.json` 加载统一 Controls 浏览器脚本，Base 创建 `game-controls-input`，Adventure Map 同时消费 Movement state、Portal Up 边沿和 West/East/North 的非重复 down edge。C/X/V 的 M8.2 业务绑定已由真实 PWA E2E 验收；没有修改 Controls v1 ABI 或新增 DOM 键盘监听。
@@ -173,6 +174,7 @@ flowchart TD
 
 - 超级变身：资源与动作映射准备且施放准入通过后进入；已处于同一形态时，只有再次通过施放准入才刷新本次形态身份与时限，不叠加多个身体。
 - 金手指：检查超级变身对应的来源技能状态、形态能力、身体动作/时长及其他实际准入条件。GMS062 对应分支同时检查 Morph 能力和 `5121003` 状态，不能降为“任意 Morph”布尔值；失败时不创建已命中结果或数字，不回退成普通攻击。
+- 当前来源几何未闭合，因此目标区域是点名的 `PRODUCT-DECISION`，不是 CMS079 事实：金手指为朝向前方 X `0..320`、脚点相对 Y `-120..80`、最多 1 个；潜龙出渊为 X `0..520`、Y `-180..100`、最多 6 个。两者都要求 impact 时当前 generation 的来源 bodyRect，并按前向距离、垂直距离、sourceIndex、runtimeId 稳定排序；缺矩形或资格来源不明时 fail closed。
 - 潜龙出渊：普通/变身各自有明确动作支持表；只有经目标源对账的路径或单独声明的产品路径才开放。
 - 形态到期/取消：清理形态自身状态和资源关系，恢复普通身体，并按当前有效动作/移动状态重新投影。新施放重新检查资格；已接纳的身体动作、排队 shot 和反馈按各自已核对的生命周期推进，不能因 FormState 清理而统一清空。场景退役、目标代际失效和技能明确取消分别记录原因。
 - 玩家受击入口中的技能专属取消与形态取消是两条路径。OpenMS 的 Chakra 特例及 GMS062 的条件分支不构成三技能在所有路径下一律可打断/不可打断的证明；完整矩阵仍需逐入口核对。

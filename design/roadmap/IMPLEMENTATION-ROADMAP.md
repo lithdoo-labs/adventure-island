@@ -1,6 +1,6 @@
 # Adventure Island 实施路线图
 
-> **状态：历史实施顺序 + 当前实现状态；2026-11-30 更新。路线图不批准 ABI。**
+> **状态：历史实施顺序 + 当前实现状态；2026-12-01 M8.2 Reconciliation 更新。路线图不批准 ABI。**
 > 本文把现有产品目标、LoomRealm 运行时边界、FSDB 内容事实和 `ms-*` 组件候选组织为可验收的落地顺序。它记录实验结果与里程碑门，不因代码存在、测试通过或里程碑完成而自动批准组件 ABI、FieldPlan ABI、业务算法或阶段范围。
 > M0–M7.7 的历史本机记录见本目录对应 Evidence 文档；当前实现已合入 `main`。除非有单独的批准记录并同步修改对应组件规范，所有新 `ms-*` 与 Field/Movement/Portal 数据形状仍按候选处理。
 
@@ -96,7 +96,7 @@ M8.2 及后续运行时以 CMS079 台账为目标版本权威，同时使用固�
 | M7.1–M7.8 | 各编号切片按当日范围完成；M7.8 为四图发布验证 | 证据有效但不自动覆盖后续提交 | 未批准 |
 | M7.8 后 | 122 图 FieldPlan 发布构建、Back type 0–7、PWA 安装、TWA 配置；用户已手动验证产品体验 | 新增实现和人工验证；需要按当前 HEAD 另记自动化结果 | 未批准 |
 | M8.0／M8.1 | 全图 Mob 审计与四表内容导入已分别形成历史 Evidence | 内容供应完成；不等于怪物或三技能运行时已接入 | 未批准 |
-| M8.2 现行范围 | R1–R3 来源研究、A1 Evidence 与 [M8.2 完整实施 Evidence](./M8.2-COMPLETE-RUNTIME-EVIDENCE.md) | 指定 Mob／三技能／Morph／测试受击／死亡／场景生命周期已实现并完成 Node、Chromium 和 PWA 验收；不等于原版 parity | 未批准 |
+| M8.2 现行范围 | R1–R3 来源研究、A1 Evidence、[Reconciliation Matrix](./M8.2-RUNTIME-RECONCILIATION-MATRIX.md) 与 [最终 Reconciliation Evidence](./M8.2-RUNTIME-RECONCILIATION-EVIDENCE.md) | 单一 Field Authority、确定性时间线、全图 Mob、三技能、Morph、双方受击／反馈／死亡、跨图和 PWA 生命周期已实现并完成 Node、Chromium、Service Worker 与 soak 验收；不等于原版 parity | 未批准 |
 | 已知降级 | Obj `flow=2/3`，当前五条 `flow=2` 有明确诊断 | 可发布地图不等于完整视觉等价 | 未批准 |
 | 原版等价性 | CMS079 `+0x98` 方法体与逐像素 parity 未取证 | 不把产品实现升级为原版证明 | 不适用 |
 
@@ -104,7 +104,7 @@ M8.2 及后续运行时以 CMS079 台账为目标版本权威，同时使用固�
 
 ### 3.2 M8 的现行实施切片
 
-本节取代研究文档中的旧 a–e 实施清单。M8.0、M8.1 和 R1–R3 的历史 Evidence 不改写；M8.2a1 在前置提交完成，a2–e 随后于 2026-12-01 在同一实现分支连续完成，没有另建场景权威或按组件拆 PR。统一结果见 [M8.2 完整实施 Evidence](./M8.2-COMPLETE-RUNTIME-EVIDENCE.md)。
+本节取代研究文档中的旧 a–e 实施清单。M8.0、M8.1 和 R1–R3 的历史 Evidence 不改写；M8.2a1 在前置提交完成，a2–e 随后于 2026-12-01 在同一实现分支连续完成，没有另建场景权威或按组件拆 PR。最终 Architecture Reconciliation 结果见 [Matrix](./M8.2-RUNTIME-RECONCILIATION-MATRIX.md) 与 [Evidence](./M8.2-RUNTIME-RECONCILIATION-EVIDENCE.md)。
 
 | 阶段 | 依赖与实现增量 | 退出条件 |
 | --- | --- | --- |
@@ -122,6 +122,7 @@ M8.2a1 的发布一致性与 a2–e 共用一个 Field authority 和发布器；
 
 - Controls v1 固定映射不变：`west` = C / 标准手柄西键，`east` = X / 标准手柄东键，`north` = V / 标准手柄北键。Xbox/PlayStation 面键丝印按 Controls v1 的位置命名，不按厂商字母混淆。
 - West 按下请求切换 `5121003`：当前未处于该超级变身时请求进入，已处于时请求解除；Subsystem 在处理时读取权威 FormState。East 请求 `5121004`，受超级变身来源技能状态/Morph 能力准入约束；North 请求 `5121001`，仅超级变身状态可施放是产品决定而非来源证明。
+- 动作占用时可保留一个已完成资格检查的攻击请求；第二个等待请求明确拒绝。排队攻击不提前选择目标或取随机数，Form 解除保留已接纳 shot，scene retirement 清除旧 epoch 的等待与 impact。
 - 一次性动作只由 `controls.event` 的 `action=down, repeat=false` 触发；不由 `controls.state` 的持续 held/refresh、key up、重复 down 或 Frame 重建触发。Movement 继续消费 `controls.state`。
 - 不提供玩家改键，不修改 `@loomrealm-game/common-controls` Controls v1 ABI，不新增 DOM 键盘监听。A1 不实现技能绑定；b/c 各自完成后验证键盘与标准手柄的同一逻辑输入路径。
 
@@ -147,7 +148,7 @@ M8.2a1 的发布一致性与 a2–e 共用一个 Field authority 和发布器；
 8. 形态到期与已排队 shot 并存，新施放资格重新检查；旧攻击按明确生命周期推进。地图退役和技能特定取消独立覆盖。
 9. 离屏、Snapshot、后台恢复和跨图不重抽数值或重置期限；异步跨图提交采用提交前最新的形态/动作状态。
 10. 位置/动作标量更新后插入数字或替换身体，结构提交不得回滚旧状态；同载体复用和未变 data 不成为隐式重播入口。
-11. 按当前发布清单测量业务/视觉实例、Paint Unit、Canvas 像素、资源与异步预算；全图合计放置数不能当作单图或单批并发上限。以上均为待执行验收，来源静态阅读不记为运行时通过。
+11. 按当前发布清单测量业务/视觉实例、Paint Unit、Canvas 像素、资源与异步预算；全图合计放置数不能当作单图或单批并发上限。以上验收已在 [最终 Reconciliation Evidence](./M8.2-RUNTIME-RECONCILIATION-EVIDENCE.md) 中记录 Node、真实 Chromium、canonical Service Worker PWA 与 soak 结果；来源静态阅读仍不单独记为运行时通过。
 
 新增 Skill／Morph／字形内容的导入 Evidence 与各实现切片 Evidence 分别建立，不改写 M8.1 四表哈希或 R3 当时的后续入口。
 

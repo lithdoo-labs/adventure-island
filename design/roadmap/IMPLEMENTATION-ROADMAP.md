@@ -555,3 +555,10 @@ M8 的组件增量按 §3.2 的垂直切片集成：先扩展世界宿主与多�
 如需正式批准 `ms-*`、FieldPlan、FieldState、Movement 等 ABI，应按 §13 单独审查并同步具体组件规范；历史 Evidence 或用户验收都不能代替该流程。既有 M3–M7.8 回归门不应降低。
 
 2026-11-18–21 的历史本机记录见 [M0-BASELINE-EVIDENCE.md](M0-BASELINE-EVIDENCE.md) 至 [M7.7-BACK-ANIMATION-EVIDENCE.md](./M7.7-BACK-ANIMATION-EVIDENCE.md)。M7.8 记录见 [M7.8-RELEASE-VALIDATION-EVIDENCE.md](./M7.8-RELEASE-VALIDATION-EVIDENCE.md)。既有 M3–M7.7 验收门保持不变；后续实现不得降低其预算断言，也不得宣称未取证的 CMS079 像素 parity。
+
+
+### 15.1 M8.2 Runtime Architecture Reconciliation
+
+**下一执行入口：** [M8.2 Runtime Architecture Reconciliation & Completion Contract](./M8.2-RUNTIME-ARCHITECTURE-RECONCILIATION.md)。
+
+M8.2 当前实现已建立产品级运行闭环，但需要按既有 M8 总体设计完成一次整体架构校准：统一技能准入、Cast/Impact、目标几何、逐行结果、Mob/Player 受击与物理、权威时间线、反馈锚点、统一世界排序及场景生命周期。此工作必须作为一个完整实施任务执行，不拆成反复的单点补丁核查循环；保留 A1 Publisher、Controls v1、RenderNode v1、现有 PWA 和 M3–M7.8 验收门。ABI 仍未批准，CMS079 Morph/Skill 原素材与像素 parity 仍不得宣称完成。

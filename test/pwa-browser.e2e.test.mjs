@@ -923,30 +923,77 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     }
     assert.ok(await page.locator("ms-mob").count() < afterDragonCount, "three accepted positive lines must retire a real map Mob");
 
-    // Return to the authored west00 portal band after the combat traversal.
+    // Return to the authored east00 portal band after the combat traversal.
+    // Do not leave a loaded runner holding Right until it happens to observe
+    // x >= 20: the 40px source trigger is narrower than a delayed browser task
+    // can sample. Approach first, then converge with trusted key pulses.
     await page.keyboard.down("ArrowRight");
-    await page.waitForFunction(() => (
-      Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) >= 20
-    ), null, { timeout: 15_000 });
-    await page.keyboard.up("ArrowRight");
+    try {
+      await page.waitForFunction(() => (
+        Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) >= -80
+      ), null, { timeout: 15_000 });
+    } finally {
+      await page.keyboard.up("ArrowRight");
+    }
+    await page.waitForTimeout(250);
+    for (let pulse = 0; pulse < 96; pulse += 1) {
+      const pose = await page.evaluate(() => {
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
+        return {
+          x: Number(player?.getAttribute("world-x")),
+          y: Number(player?.getAttribute("world-y")),
+        };
+      });
+      if (pose.x >= 13 && pose.x <= 53 && pose.y >= 842 && pose.y <= 942) break;
+      const key = pose.x > 53 ? "ArrowLeft" : "ArrowRight";
+      await page.keyboard.down(key);
+      await page.waitForTimeout(30);
+      await page.keyboard.up(key);
+      await page.waitForTimeout(45);
+    }
+    await page.waitForFunction(() => {
+      const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
+      const x = Number(player?.getAttribute("world-x"));
+      const y = Number(player?.getAttribute("world-y"));
+      return x >= 13 && x <= 53 && y >= 842 && y <= 942;
+    }, null, { timeout: 10_000 });
 
     await page.evaluate(() => {
       const hosts = [...document.querySelectorAll(
         "ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual",
       )];
-      window.__m78RetiredD = { hosts, mobs: [...document.querySelectorAll("ms-mob")], avatar: document.querySelector("ms-avatar") };
+      window.__m78RetiredD = {
+        hosts,
+        mobs: [...document.querySelectorAll("ms-mob")],
+        player: document.querySelector("ms-morph, ms-avatar"),
+      };
     });
     await page.waitForTimeout(250);
     await page.keyboard.down("ArrowUp");
     await page.keyboard.up("ArrowUp");
-    await page.waitForFunction(() => (
-      document.querySelectorAll("ms-map-back").length === 31
-      && document.querySelectorAll("ms-map-batch").length === 66
-      && document.querySelectorAll("ms-map-object").length === 50
-      && document.querySelectorAll("ms-portal-visual").length === 1
-      && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === -1777
-      && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) === 877
-    ), null, { timeout: M7_PORTAL_BUDGETS.maxWaterMapBrowserTravelReadyMs });
+    try {
+      await page.waitForFunction(() => (
+        document.querySelectorAll("ms-map-back").length === 31
+        && document.querySelectorAll("ms-map-batch").length === 66
+        && document.querySelectorAll("ms-map-object").length === 50
+        && document.querySelectorAll("ms-portal-visual").length === 1
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-x")) === -1777
+        && Number(document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)")?.getAttribute("world-y")) === 877
+      ), null, { timeout: M7_PORTAL_BUDGETS.maxWaterMapBrowserTravelReadyMs });
+    } catch (cause) {
+      const diagnostics = await page.evaluate(() => {
+        const player = document.querySelector("ms-world-item:has(> ms-avatar), ms-world-item:has(> ms-morph)");
+        return {
+          player: player?.outerHTML ?? null,
+          scene: document.querySelector("ms-scene-view")?.diagnostics?.() ?? null,
+          backs: document.querySelectorAll("ms-map-back").length,
+          batches: document.querySelectorAll("ms-map-batch").length,
+          objects: document.querySelectorAll("ms-map-object").length,
+          portals: document.querySelectorAll("ms-portal-visual").length,
+        };
+      });
+      throw new Error(`M8.2 Mob-map east00 return did not commit: ${cause.message} ${JSON.stringify(diagnostics)}`);
+    }
     const retiredD = await page.evaluate(async () => {
       const retired = window.__m78RetiredD;
       const before = retired.hosts.map((host) => host.diagnostics().paintCommits);
@@ -962,7 +1009,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
           const canvas = mob.shadowRoot?.querySelector("canvas");
           return (canvas?.width ?? 0) === 0 && (canvas?.height ?? 0) === 0;
         }),
-        avatarPreserved: retired.avatar === document.querySelector("ms-avatar"),
+        playerPreserved: retired.player === document.querySelector("ms-morph, ms-avatar"),
       };
     });
     assert.deepEqual(retiredD, {
@@ -971,7 +1018,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       paintCommitsStable: true,
       mobsDisconnected: true,
       mobCanvasesReleased: true,
-      avatarPreserved: true,
+      playerPreserved: true,
     });
 
     // FormState is player authority, not scene authority. It survives the map

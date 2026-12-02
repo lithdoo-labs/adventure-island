@@ -17,10 +17,15 @@ const sources = [
   path.join(componentRoot, "..", "ms-avatar", "src", "presentation-attrs.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "compose-internal-plan.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "ms-action.mjs"),
+  path.join(componentRoot, "..", "ms-avatar", "src", "decoded-resource-owner.mjs"),
+  path.join(componentRoot, "..", "ms-avatar", "src", "paint-coordinator.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "ms-avatar.mjs"),
+  path.join(componentRoot, "..", "ms-skill-visual", "src", "limits.mjs"),
+  path.join(componentRoot, "..", "ms-skill-visual", "src", "validate.mjs"),
   path.join(componentRoot, "src", "validate.mjs"),
   path.join(componentRoot, "src", "portal-sequence.mjs"),
   path.join(componentRoot, "..", "ms-map-adapter", "src", "back-layout.mjs"),
+  path.join(componentRoot, "..", "ms-skill-visual", "src", "body-visual-lease.mjs"),
   path.join(componentRoot, "src", "elements.mjs"),
 ];
 const outputPath = path.join(componentRoot, "browser", "ms-field.browser.js");

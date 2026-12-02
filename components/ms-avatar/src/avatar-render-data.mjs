@@ -46,8 +46,20 @@ function validIdentifier(value) {
 export function validateAvatarRenderData(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new TypeError("ms-avatar data must be an object");
   for (const key of Object.keys(data)) {
-    if (key !== "appearance" && key !== "sprites" && key !== "expressions") {
+    if (key !== "appearance" && key !== "sprites" && key !== "expressions" && key !== "presentation") {
       throw new TypeError(`ms-avatar data field ${key} is not allowed`);
+    }
+  }
+  if (data.presentation !== undefined) {
+    const binding = data.presentation;
+    if (!binding || typeof binding !== "object" || Array.isArray(binding)) {
+      throw new TypeError("ms-avatar data.presentation must be an object");
+    }
+    if (typeof binding.bodyKey !== "string" || binding.bodyKey.length === 0) {
+      throw new TypeError("ms-avatar data.presentation.bodyKey is required");
+    }
+    if (!Number.isSafeInteger(binding.sceneEpoch) || binding.sceneEpoch < 0) {
+      throw new TypeError("ms-avatar data.presentation.sceneEpoch must be a non-negative integer");
     }
   }
   const appearance = data.appearance;

@@ -791,6 +791,7 @@ export function resolveMapScene(facts) {
     prev: row.prev,
     next: row.next,
     force: row.force,
+    drag: row.drag,
     forbidFallDown: row.forbidFallDown,
   })));
 

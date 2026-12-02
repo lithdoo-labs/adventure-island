@@ -1,0 +1,109 @@
+import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
+
+const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
+const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
+
+function fail(message) {
+  const error = new TypeError(message);
+  error.code = "INPUT_INVALID";
+  throw error;
+}
+
+function integer(value, label, min, max) {
+  if (!Number.isSafeInteger(value) || value < min || value > max) fail(`${label} is outside ${min}..${max}`);
+  return value;
+}
+
+function skillResourceRef(resource, label) {
+  if (!resource || typeof resource !== "object" || Array.isArray(resource)) fail(`${label} must be an object`);
+  for (const key of ["namespace", "key", "contentVersion"]) {
+    if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
+  }
+  if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
+  if (resource.namespace !== "resource.Skill") fail(`${label}.namespace must be resource.Skill`);
+}
+
+function frame(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
+  const allowed = new Set(["durationMs", "width", "height", "origin", "resource"]);
+  for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${label}.${key} is not allowed`);
+  integer(value.durationMs, `${label}.durationMs`, 0, SKILL_VISUAL_LIMITS.maxDurationMs);
+  integer(value.width, `${label}.width`, 1, SKILL_VISUAL_LIMITS.maxDimension);
+  integer(value.height, `${label}.height`, 1, SKILL_VISUAL_LIMITS.maxDimension);
+  if (value.width * value.height > SKILL_VISUAL_LIMITS.maxPixels) fail(`${label} pixel budget exceeded`);
+  if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
+  integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
+  integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
+  skillResourceRef(value.resource, `${label}.resource`);
+}
+
+function clip(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
+  if (value.sourceFacing !== "left" && value.sourceFacing !== "right") fail(`${label}.sourceFacing is invalid`);
+  const mode = value.playback?.mode;
+  if (mode !== "loop" && mode !== "hold" && mode !== "suffix-loop") fail(`${label}.playback.mode is invalid`);
+  if (!Array.isArray(value.frames) || value.frames.length === 0 || value.frames.length > SKILL_VISUAL_LIMITS.maxFrames) {
+    fail(`${label}.frames is outside the budget`);
+  }
+  value.frames.forEach((item, index) => frame(item, `${label}.frames.${index}`));
+}
+
+export function measureJsonBytes(value) {
+  return new TextEncoder().encode(JSON.stringify(value)).length;
+}
+
+export function validateMorphData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail("ms-morph data must be an object");
+  const allowed = new Set(["presentation", "actions"]);
+  for (const key of Object.keys(data)) if (!allowed.has(key)) fail(`ms-morph data.${key} is not allowed`);
+  const names = Object.keys(data.actions ?? {});
+  if (names.length === 0 || names.length > SKILL_VISUAL_LIMITS.maxActions) fail("ms-morph actions are outside the budget");
+  const resources = new Set();
+  for (const name of names) {
+    if (!ACTION_NAME.test(name)) fail(`ms-morph action ${name} is invalid`);
+    clip(data.actions[name], `actions.${name}`);
+    for (const item of data.actions[name].frames) resources.add(`${item.resource.namespace}\0${item.resource.key}\0${item.resource.contentVersion}`);
+  }
+  if (resources.size > SKILL_VISUAL_LIMITS.maxResources) fail("ms-morph resource budget exceeded");
+  if (measureJsonBytes(data) > SKILL_VISUAL_LIMITS.maxDataBytes) fail("ms-morph data budget exceeded");
+  return data;
+}
+
+export function validateEffectData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail("ms-effect data must be an object");
+  if (Object.keys(data).join() !== "clip") fail("ms-effect data must contain clip");
+  clip(data.clip, "clip");
+  if (measureJsonBytes(data) > SKILL_VISUAL_LIMITS.maxDataBytes) fail("ms-effect data budget exceeded");
+  return data;
+}
+
+export function validateMorphAttrs(attrs, data) {
+  const allowed = ["action", "facing", "frame-index", "elapsed-ms"];
+  if (!attrs || Object.keys(attrs).sort().join() !== allowed.slice().sort().join()) fail("ms-morph attrs are not the closed set");
+  if (!data.actions?.[attrs.action]) fail("ms-morph action is missing");
+  if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-morph facing is invalid");
+  const frameIndex = Number(attrs["frame-index"]);
+  const elapsed = Number(attrs["elapsed-ms"]);
+  if (!Number.isSafeInteger(frameIndex) || frameIndex < 0) fail("ms-morph frame-index is invalid");
+  if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-morph elapsed-ms is invalid");
+  if (frameIndex >= data.actions[attrs.action].frames.length) fail("ms-morph frame-index exceeds the action");
+  return { action: attrs.action, facing: attrs.facing, frameIndex, elapsedMs: elapsed };
+}
+
+export function validateEffectAttrs(attrs, data) {
+  const allowed = ["elapsed-ms", "facing", "frame-index", "stack-rank", "visible", "world-x", "world-y"];
+  if (!attrs || Object.keys(attrs).sort().join() !== allowed.join()) fail("ms-effect attrs are not the closed set");
+  if (attrs.visible !== "true" && attrs.visible !== "false") fail("ms-effect visible is invalid");
+  if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-effect facing is invalid");
+  for (const name of ["world-x", "world-y", "stack-rank"]) {
+    const value = Number(attrs[name]);
+    if (!Number.isFinite(value)) fail(`ms-effect ${name} is invalid`);
+  }
+  const frameIndex = Number(attrs["frame-index"]);
+  const elapsed = Number(attrs["elapsed-ms"]);
+  if (!Number.isSafeInteger(frameIndex) || frameIndex < 0 || frameIndex >= data.clip.frames.length) {
+    fail("ms-effect frame-index is invalid");
+  }
+  if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-effect elapsed-ms is invalid");
+  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
+}

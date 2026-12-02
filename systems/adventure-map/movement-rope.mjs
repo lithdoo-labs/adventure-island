@@ -158,7 +158,7 @@ export function stepClimbMovement(state, intent, ropeCollisionPlan, footholdColl
   if (intent.facing === "left" || intent.facing === "right") facing = intent.facing;
   const layer = climbLayer(state, rope);
 
-  if (edges.jumpPressed) {
+  if (edges.jumpPressed === true || edges.jumpHeld === true) {
     const direction = horizontalDirection(intent);
     const config = edges.movementConfig;
     if (direction !== 0 && config && Number.isFinite(config.walkSpeed) && Number.isFinite(config.jumpSpeed)) {

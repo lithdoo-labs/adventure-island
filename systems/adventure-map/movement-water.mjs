@@ -38,7 +38,7 @@ import {
   BUSINESS_TICK_MS,
   BUSINESS_TICK_S,
   findDropTarget,
-  findSupportSegment,
+  heldFootholdSupport,
   spacePlatformOf,
 } from "./movement-sim.mjs";
 
@@ -293,11 +293,8 @@ export function stepSwimMapMovement(state, intent, footholdCollisionPlan, moveme
   let prone = false;
 
   if (grounded) {
-    const support = findSupportSegment(worldX, worldY, segments, contact);
-    const onSegment = support !== null
-      && worldX >= support.minX - 1e-6
-      && worldX <= support.maxX + 1e-6;
-    if (!onSegment) {
+    const support = heldFootholdSupport(segments, contact, worldX);
+    if (support === null) {
       grounded = false;
       contact = null;
       velocityY = Math.max(velocityY, 0);

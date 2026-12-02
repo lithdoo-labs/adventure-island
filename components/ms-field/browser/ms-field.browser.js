@@ -29,6 +29,8 @@ const FIELD_INPUT_LIMITS = Object.freeze({
 
 const MS_AVATAR_TAG = "ms-avatar";
 const MS_ACTION_TAG = "ms-action";
+const MS_MORPH_TAG = "ms-morph";
+const MS_EFFECT_TAG = "ms-effect";
 
 const FIELD_SCENE_CHILD_TAGS = Object.freeze([
   "ms-map-back",
@@ -36,6 +38,7 @@ const FIELD_SCENE_CHILD_TAGS = Object.freeze([
   "ms-map-object",
   "ms-portal-visual",
   "ms-world-item",
+  "ms-effect",
 ]);
 
 /** Shared immutable Content read pool (8 concurrent reads per resource client). */
@@ -59,19 +62,39 @@ if (globalThis[RESOURCE_POOLS_SYMBOL] === undefined) {
 function resourcePool(client) {
   let pool = resourcePools.get(client);
   if (pool !== undefined) return pool;
-  pool = { active: 0, queue: [], entries: new Map() };
+  pool = { active: 0, priorityActive: 0, queue: [], entries: new Map() };
   resourcePools.set(client, pool);
   return pool;
 }
 
+const PRIORITY_READ_CONCURRENCY = 2;
+
 function pumpResourcePool(pool) {
-  while (pool.active < RESOURCE_READ_CONCURRENCY && pool.queue.length > 0) {
-    const task = pool.queue.shift();
-    pool.active += 1;
-    void task().finally(() => {
-      pool.active -= 1;
-      pumpResourcePool(pool);
-    });
+  let started = true;
+  while (started) {
+    started = false;
+    const priorityIndex = pool.priorityActive < PRIORITY_READ_CONCURRENCY
+      ? pool.queue.findIndex((task) => task.priority === true)
+      : -1;
+    if (priorityIndex !== -1) {
+      const [task] = pool.queue.splice(priorityIndex, 1);
+      pool.priorityActive += 1;
+      started = true;
+      void task.run().finally(() => {
+        pool.priorityActive -= 1;
+        pumpResourcePool(pool);
+      });
+      continue;
+    }
+    if (pool.active < RESOURCE_READ_CONCURRENCY && pool.queue.length > 0) {
+      const task = pool.queue.shift();
+      pool.active += 1;
+      started = true;
+      void task.run().finally(() => {
+        pool.active -= 1;
+        pumpResourcePool(pool);
+      });
+    }
   }
 }
 
@@ -92,7 +115,7 @@ function waitForSharedResource(promise, signal) {
   });
 }
 
-function readSharedResource(client, namespace, key, contentVersion, signal) {
+function readSharedResource(client, namespace, key, contentVersion, signal, priority = false) {
   if (client === null || typeof client !== "object" || typeof client.resource !== "function") {
     return Promise.reject(Object.assign(new Error("missing resource client"), { code: "CONTENT_UNAVAILABLE" }));
   }
@@ -108,14 +131,18 @@ function readSharedResource(client, namespace, key, contentVersion, signal) {
     });
     entry = { promise };
     pool.entries.set(identity, entry);
-    pool.queue.push(async () => {
-      try {
-        resolveEntry(await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion));
-      } catch (error) {
-        if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
-        rejectEntry(error);
-      }
-    });
+    const task = {
+      priority: priority === true,
+      run: async () => {
+        try {
+          resolveEntry(await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion));
+        } catch (error) {
+          if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
+          rejectEntry(error);
+        }
+      },
+    };
+    pool.queue.push(task);
     pumpResourcePool(pool);
   }
   return waitForSharedResource(entry.promise, signal);
@@ -762,8 +789,20 @@ function validIdentifier(value) {
 function validateAvatarRenderData(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new TypeError("ms-avatar data must be an object");
   for (const key of Object.keys(data)) {
-    if (key !== "appearance" && key !== "sprites" && key !== "expressions") {
+    if (key !== "appearance" && key !== "sprites" && key !== "expressions" && key !== "presentation") {
       throw new TypeError(`ms-avatar data field ${key} is not allowed`);
+    }
+  }
+  if (data.presentation !== undefined) {
+    const binding = data.presentation;
+    if (!binding || typeof binding !== "object" || Array.isArray(binding)) {
+      throw new TypeError("ms-avatar data.presentation must be an object");
+    }
+    if (typeof binding.bodyKey !== "string" || binding.bodyKey.length === 0) {
+      throw new TypeError("ms-avatar data.presentation.bodyKey is required");
+    }
+    if (!Number.isSafeInteger(binding.sceneEpoch) || binding.sceneEpoch < 0) {
+      throw new TypeError("ms-avatar data.presentation.sceneEpoch must be a non-negative integer");
     }
   }
   const appearance = data.appearance;
@@ -1099,6 +1138,288 @@ class MsAction extends (globalThis.HTMLElement ?? class {}) {
   }
 }
 
+/**
+ * Per-owner decoded bitmap cache shared by Avatar and skill sprites.
+ * It tracks entries, the decode queue, pins and eviction. It does not choose
+ * actions, world positions, or how a component paints an error.
+ */
+
+const BITMAP_CACHE_LIMITS = Object.freeze({ maxEntries: 64 });
+const MAX_CONCURRENT_DECODES = 8;
+
+function resourceKey(resource) {
+  return `${resource.namespace}\u0000${resource.key}\u0000${resource.contentVersion}`;
+}
+
+class DecodedResourceOwner {
+  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false }) {
+    this._isConnected = isConnected;
+    this._readResource = readResource;
+    this._covers = covers;
+    this._decodeBitmap = decodeBitmap ?? ((blob) => createImageBitmap(blob));
+    this._rememberFailures = rememberFailures;
+    this.cache = new Map();
+    this.cacheBytes = 0;
+    this.loadingCount = 0;
+    this.pendingCloseCount = 0;
+    this.pendingCloseBytes = 0;
+    this.decodeActive = 0;
+    this.decodeQueue = [];
+    this.generation = 0;
+  }
+
+  resourceKey(resource) {
+    return resourceKey(resource);
+  }
+
+  retain(usedKeys) {
+    for (const [key, entry] of [...this.cache]) {
+      if (usedKeys.has(key)) continue;
+      this.evict(key, entry);
+    }
+  }
+
+  dispose() {
+    this.generation += 1;
+    for (const [key, entry] of [...this.cache]) this.evict(key, entry);
+  }
+
+  pin(entry) {
+    entry.pins += 1;
+  }
+
+  unpin(entry) {
+    if (entry.pins > 0) entry.pins -= 1;
+    if (entry.pins === 0 && entry.evicted && !entry.closed) this._close(entry);
+  }
+
+  acquire(declared) {
+    const resource = declared.resource;
+    const cacheKey = resourceKey(resource);
+    const cached = this.cache.get(cacheKey);
+    if (cached) {
+      if (cached.failed) {
+        this.pin(cached);
+        return cached;
+      }
+      if (cached.bitmap !== null && !this._covers(declared, cached.bitmap)) {
+        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} declares ${declared.width}x${declared.height} but the cached decode of the same identity and version is ${cached.width}x${cached.height}`);
+      }
+      this.cache.delete(cacheKey);
+      this.cache.set(cacheKey, cached);
+      this.pin(cached);
+      return cached;
+    }
+
+    const controller = new AbortController();
+    const entry = {
+      bitmap: null, promise: null, pins: 0, evicted: false, closed: false, failed: false,
+      byteSize: 0, width: 0, height: 0, inCacheBytes: false, inPendingBytes: false,
+      controller, decodeJob: null,
+    };
+    this.pin(entry);
+    this.loadingCount += 1;
+    entry.promise = this._readResource(resource, controller.signal).then(async (resolved) => {
+      if (resolved.contentVersion !== resource.contentVersion) {
+        throw new Error(`CONTENT_CONFLICT ${resource.namespace}/${resource.key} expected ${resource.contentVersion} but received ${resolved.contentVersion}`);
+      }
+      if (typeof resolved.mime !== "string" || !resolved.mime.split(";")[0].trim().toLowerCase().startsWith("image/")) {
+        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} is not an image (mime ${resolved.mime})`);
+      }
+      this._assertWanted(cacheKey, entry, controller);
+      const bitmap = await this._decode(cacheKey, entry, controller, new Blob([resolved.bytes], { type: resolved.mime }));
+      if (!this._covers(declared, bitmap)) {
+        bitmap.close?.();
+        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} decoded to ${bitmap.width}x${bitmap.height} but the plan declares ${declared.width}x${declared.height}`);
+      }
+      if (!this._isConnected() || controller.signal.aborted || this.cache.get(cacheKey) !== entry) {
+        bitmap.close?.();
+        throw new DOMException("resource load cancelled or superseded", "AbortError");
+      }
+      entry.bitmap = bitmap;
+      entry.width = bitmap.width;
+      entry.height = bitmap.height;
+      entry.byteSize = bitmap.width * bitmap.height * 4;
+      this.loadingCount -= 1;
+      entry.inCacheBytes = true;
+      this.cacheBytes += entry.byteSize;
+      this._enforceBound(cacheKey);
+      return bitmap;
+    }).catch((error) => {
+      if (entry.bitmap === null && this.loadingCount > 0) this.loadingCount -= 1;
+      entry.failed = true;
+      if (!this._rememberFailures && this.cache.get(cacheKey) === entry) this.cache.delete(cacheKey);
+      if (entry.inCacheBytes) {
+        entry.inCacheBytes = false;
+        this.cacheBytes -= entry.byteSize;
+      }
+      if (error && typeof error.code === "string") {
+        throw new Error(`${error.code} ${resource.namespace}/${resource.key} (expected ${resource.contentVersion})`, { cause: error });
+      }
+      throw error;
+    });
+    this.cache.set(cacheKey, entry);
+    return entry;
+  }
+
+  evict(key, entry) {
+    this.cache.delete(key);
+    entry.evicted = true;
+    if (entry.bitmap === null && !entry.controller.signal.aborted) entry.controller.abort();
+    entry.decodeJob?.cancel();
+    if (entry.inCacheBytes) {
+      entry.inCacheBytes = false;
+      this.cacheBytes -= entry.byteSize;
+      if (this.cacheBytes < 0) this.cacheBytes = 0;
+      entry.inPendingBytes = true;
+      this.pendingCloseCount += 1;
+      this.pendingCloseBytes += entry.byteSize;
+    }
+    if (entry.pins > 0) return;
+    this._close(entry);
+  }
+
+  stats() {
+    return Object.freeze({
+      entries: Math.max(0, this.cache.size - this.loadingCount),
+      loading: Math.max(0, this.loadingCount),
+      bytes: this.cacheBytes,
+      pendingClose: this.pendingCloseCount,
+      pendingCloseBytes: this.pendingCloseBytes,
+      maxEntries: BITMAP_CACHE_LIMITS.maxEntries,
+      active: this.decodeActive,
+      queued: this.decodeQueue.length,
+      maxConcurrent: MAX_CONCURRENT_DECODES,
+    });
+  }
+
+  _assertWanted(cacheKey, entry, controller) {
+    if (!this._isConnected() || controller.signal.aborted || entry.evicted || entry.closed
+      || this.cache.get(cacheKey) !== entry) {
+      throw new DOMException("resource decode cancelled or superseded", "AbortError");
+    }
+  }
+
+  _acquireSlot(entry) {
+    if (this.decodeActive < MAX_CONCURRENT_DECODES) {
+      this.decodeActive += 1;
+      return Promise.resolve();
+    }
+    return new Promise((resolve, reject) => {
+      const job = {
+        started: false,
+        start: () => {
+          if (job.started) return;
+          job.started = true;
+          this.decodeActive += 1;
+          resolve();
+        },
+        cancel: () => {
+          if (job.started) return;
+          job.started = true;
+          const index = this.decodeQueue.indexOf(job);
+          if (index !== -1) this.decodeQueue.splice(index, 1);
+          reject(new DOMException("decode cancelled while queued", "AbortError"));
+        },
+      };
+      entry.decodeJob = job;
+      this.decodeQueue.push(job);
+    });
+  }
+
+  _releaseSlot() {
+    this.decodeActive -= 1;
+    while (this.decodeActive < MAX_CONCURRENT_DECODES && this.decodeQueue.length > 0) {
+      this.decodeQueue.shift().start();
+    }
+  }
+
+  async _decode(cacheKey, entry, controller, blob) {
+    await this._acquireSlot(entry);
+    try {
+      this._assertWanted(cacheKey, entry, controller);
+      return await this._decodeBitmap(blob);
+    } finally {
+      this._releaseSlot();
+    }
+  }
+
+  _enforceBound(latestKey) {
+    let guard = 0;
+    while (this.cache.size - this.loadingCount > BITMAP_CACHE_LIMITS.maxEntries) {
+      if (guard++ > 10_000) break;
+      let victimKey = null;
+      let pinnedVictimKey = null;
+      for (const [key, entry] of this.cache) {
+        if (key === latestKey || entry.bitmap === null || entry.failed) continue;
+        if (entry.pins > 0) {
+          if (pinnedVictimKey === null) pinnedVictimKey = key;
+          continue;
+        }
+        victimKey = key;
+        break;
+      }
+      if (victimKey === null) victimKey = pinnedVictimKey;
+      if (victimKey === null) break;
+      this.evict(victimKey, this.cache.get(victimKey));
+    }
+  }
+
+  _close(entry) {
+    if (entry.closed) return;
+    entry.closed = true;
+    entry.bitmap?.close?.();
+    if (entry.inPendingBytes) {
+      entry.inPendingBytes = false;
+      this.pendingCloseCount -= 1;
+      this.pendingCloseBytes -= entry.byteSize;
+      if (this.pendingCloseCount < 0) this.pendingCloseCount = 0;
+      if (this.pendingCloseBytes < 0) this.pendingCloseBytes = 0;
+    }
+  }
+}
+
+/**
+ * One microtask per synchronous attribute burst. A newer request invalidates
+ * an in-flight commit; elapsed-only updates never enter this path.
+ */
+function createPaintCoordinator() {
+  let scheduled = false;
+  let revision = 0;
+  let requests = 0;
+  let pending = null;
+  return {
+    get revision() {
+      return revision;
+    },
+    get requests() {
+      return requests;
+    },
+    invalidate() {
+      revision += 1;
+      pending = null;
+    },
+    request(run) {
+      requests += 1;
+      revision += 1;
+      pending = run;
+      if (scheduled) return revision;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        const execute = pending;
+        const epoch = revision;
+        if (execute === null) return;
+        execute(epoch);
+      });
+      return revision;
+    },
+    matches(epoch) {
+      return epoch === revision;
+    },
+  };
+}
+
 function actionSignature(action) {
   if (!action) return "";
   return JSON.stringify(action.frames.map((frame) => ({
@@ -1154,15 +1475,6 @@ const OBSERVED_ATTRIBUTES = [
 ];
 
 /**
- * Reuse up to 64 decoded atlas pages via LRU, without an image-byte budget.
- * Cropped sprite dimensions do not describe the memory used by whole pages.
- * Loading/decoding cancellation, pins and concurrent slots remain separate.
- */
-const BITMAP_CACHE_LIMITS = Object.freeze({
-  maxEntries: 64,
-});
-
-/**
  * Independent final compositing-canvas allocation guard for extreme anchors
  * and devicePixelRatio. Not an atlas-image decode memory budget.
  */
@@ -1172,21 +1484,6 @@ const COMPOSITE_CANVAS_LIMITS = Object.freeze({
   maxDeviceHeight: 8_192,
   maxDevicePixels: 3_145_728,
 });
-
-/**
- * Hard cap for concurrently-running bitmap decodes.
- *
- * `createImageBitmap` cannot be cancelled once started, so fetch
- * cancellation alone cannot bound decode work: a stream of plan
- * replacements whose responses all arrive could otherwise start unbounded
- * decodes. Every decode passes a pre-decode abort/identity gate; at most
- * this many decodes run at once; further decodes wait in an abort-aware
- * queue whose jobs are discarded (never started) as soon as their entry is
- * evicted by a newer plan or a disconnect. The queue length is bounded by
- * the plan's validated resource set, not treated as a memory budget: byte
- * bounds come from AvatarPlanV1 (data + per-frame decoded bytes) upstream.
- */
-const MAX_CONCURRENT_DECODES = 8;
 
 /**
  * M4 paper-doll renderer — consumes render-ready appearance/actions/sprites.
@@ -1227,13 +1524,20 @@ class MsAvatar extends HTMLElementBase {
     super();
     this._context = null;
     this._plan = null;
-    this._resourceCache = new Map();
-    this._cacheBytes = 0;        // decoded bytes of cacheable (in-map, counted) entries
-    this._loadingCount = 0;      // entries whose fetch/decode is still in flight
-    this._pendingCloseCount = 0; // evicted entries whose bitmap is still pinned
-    this._pendingCloseBytes = 0;
-    this._decodeActive = 0;      // createImageBitmap decodes currently running
-    this._decodeQueue = [];      // decode jobs waiting for a slot (abort-aware)
+    this._owner = new DecodedResourceOwner({
+      isConnected: () => this._connected === true,
+      readResource: (resource, signal) => readSharedResource(
+        this._context.resources,
+        resource.namespace,
+        resource.key,
+        resource.contentVersion,
+        signal,
+        true,
+      ),
+      covers: (declared, bitmap) => this._bitmapCoversLayer(declared, bitmap.width, bitmap.height),
+      rememberFailures: false,
+    });
+    this._paintCoordinator = createPaintCoordinator();
     this._abortController = null;
     this._paintEpoch = 0;
     this._paintPending = false;
@@ -1285,7 +1589,7 @@ class MsAvatar extends HTMLElementBase {
 
   disconnectedCallback() {
     this._connected = false;
-    this._paintEpoch += 1;
+    this._paintCoordinator.invalidate();
     this._paintPending = false;
     if (this._animationHandle) cancelAnimationFrame(this._animationHandle);
     this._animationHandle = 0;
@@ -1356,7 +1660,7 @@ class MsAvatar extends HTMLElementBase {
       this._parentData = validateAvatarRenderData(data);
       this._recomposePlanFromDom(false);
     } catch (error) {
-      this._paintEpoch += 1;
+      this._paintCoordinator.invalidate();
       this._paintPending = false;
       this._plan = null;
       this._parentData = null;
@@ -1468,18 +1772,18 @@ class MsAvatar extends HTMLElementBase {
       expressionFrame: this._expressionFrameIndex,
       contextInjected: this._context !== null,
       decode: Object.freeze({
-        active: this._decodeActive,
-        queued: this._decodeQueue.length,
+        active: this._owner.decodeActive,
+        queued: this._owner.decodeQueue.length,
         maxConcurrent: MAX_CONCURRENT_DECODES,
       }),
       cache: Object.freeze({
-        entries: Math.max(0, this._resourceCache.size - this._loadingCount),
-        loading: Math.max(0, this._loadingCount),
-        bytes: this._cacheBytes,
-        pendingClose: this._pendingCloseCount,
-        pendingCloseBytes: this._pendingCloseBytes,
+        entries: this._owner.stats().entries,
+        loading: this._owner.stats().loading,
+        bytes: this._owner.cacheBytes,
+        pendingClose: this._owner.pendingCloseCount,
+        pendingCloseBytes: this._owner.pendingCloseBytes,
         maxEntries: BITMAP_CACHE_LIMITS.maxEntries,
-        }),
+      }),
     });
   }
 
@@ -1663,28 +1967,17 @@ class MsAvatar extends HTMLElementBase {
   _requestPaint() {
     this._syncPosition();
     if (!this._connected || !this._canvas) return;
-    this._paintRequests += 1;
-    if (this._paintScheduled) return;
-    // Coalesce the burst: attribute/data/event updates from one projection
-    // reconcile arrive back-to-back in the same task; they only need ONE
-    // paint round reading the merged final state. Bumping the epoch here
-    // invalidates any in-flight round immediately, exactly like the
-    // synchronous paints this replaces.
-    this._paintScheduled = true;
-    this._paintEpoch += 1;
-    queueMicrotask(() => {
-      this._paintScheduled = false;
+    this._paintCoordinator.request(() => {
       if (!this._connected || !this._canvas) return;
       this._settleZeroDelay();
       const current = this._currentFrame();
       if (!this._context || !current) {
-        this._paintEpoch += 1;
+        this._paintCoordinator.invalidate();
         this._paintPending = false;
         this._clearCanvas();
         this._stopAnimation();
         return;
       }
-      // Pause the animation clock while a new frame is being prepared/painted.
       this._lastTick = null;
       // `_paintFrame` owns its error handling (including synchronous throws
       // from cache lookups); the safety net only fires if that handling itself
@@ -1697,10 +1990,11 @@ class MsAvatar extends HTMLElementBase {
         this._stopAnimation();
       });
     });
+    this._paintRequests = this._paintCoordinator.requests;
   }
 
   async _paintFrame(current) {
-    const epoch = ++this._paintEpoch;
+    const epoch = this._paintCoordinator.revision;
     this._paintPending = true;
     this._paintRounds += 1;
     const { actionName, frame } = current;
@@ -1729,7 +2023,7 @@ class MsAvatar extends HTMLElementBase {
       }
       // A newer paint round, a data update or a disconnect invalidates this
       // round: stale results must never overwrite the newer action.
-      if (!this._connected || epoch !== this._paintEpoch) return;
+      if (!this._connected || !this._paintCoordinator.matches(epoch)) return;
       this._drawFrame(frame, layers.map((layer, index) => ({ layer, bitmap: bitmaps[index] })), expressionLayers);
       this.setAttribute("data-render-state", "ready");
       this.removeAttribute("data-render-error");
@@ -1742,269 +2036,35 @@ class MsAvatar extends HTMLElementBase {
       // completion establishes a fresh timestamp before accumulating delay.
       this._ensureAnimationLoop(current.action, frame);
     } catch (error) {
-      if (!this._connected || epoch !== this._paintEpoch) return;
+      if (!this._connected || !this._paintCoordinator.matches(epoch)) return;
       this._paintPending = false;
       this._clearCanvas();
       this.setAttribute("data-render-state", "error");
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "Unable to load avatar resources");
       this._stopAnimation();
     } finally {
-      for (const entry of entries) this._unpinEntry(entry);
-    }
-  }
-
-  _resourceKey(resource) {
-    return `${resource.namespace}\u0000${resource.key}\u0000${resource.contentVersion}`;
-  }
-
-  /** Release entries the current plan no longer references. */
-  _pruneResourceCache(plan) {
-    const used = new Set();
-    const collect = (frames) => {
-      for (const frame of frames ?? []) {
-        for (const layer of frame.layers ?? []) used.add(this._resourceKey(layer.resource));
-      }
-    };
-    for (const action of Object.values(plan.actions)) collect(action.frames);
-    collect(plan.expression?.frames);
-    for (const [key, entry] of [...this._resourceCache]) {
-      if (used.has(key)) continue;
-      this._evictEntry(key, entry);
-    }
-  }
-
-  _disposeCache() {
-    for (const [key, entry] of [...this._resourceCache]) this._evictEntry(key, entry);
-  }
-
-  _evictEntry(key, entry) {
-    this._resourceCache.delete(key);
-    entry.evicted = true;
-    // A stale plan (or disconnect) no longer wants this identity: cancel an
-    // in-flight read NOW so delayed responses cannot accumulate unbounded
-    // loading/pinned/pending-close work behind the cacheable-tier bound.
-    // Entries still referenced by the latest plan are never evicted (pruning
-    // keeps them; the LRU bound only picks completed entries), so this never
-    // cancels a live plan's read. Completed bitmaps have no read to cancel
-    // and keep the deferred-close-on-unpin semantics.
-    if (entry.bitmap === null && !entry.controller.signal.aborted) entry.controller.abort();
-    // A queued (not yet started) decode for this entry must never start.
-    entry.decodeJob?.cancel();
-    // Accounting moves at eviction time so `_cacheBytes` is always exactly
-    // the cacheable tier, even when the close is deferred by a pin.
-    if (entry.inCacheBytes) {
-      entry.inCacheBytes = false;
-      this._cacheBytes -= entry.byteSize;
-      if (this._cacheBytes < 0) this._cacheBytes = 0;
-      entry.inPendingBytes = true;
-      this._pendingCloseCount += 1;
-      this._pendingCloseBytes += entry.byteSize;
-    }
-    if (entry.pins > 0) return; // still painting; close on last unpin
-    this._closeEntry(entry);
-  }
-
-  _closeEntry(entry) {
-    if (entry.closed) return;
-    entry.closed = true;
-    entry.bitmap?.close?.();
-    if (entry.inPendingBytes) {
-      entry.inPendingBytes = false;
-      this._pendingCloseCount -= 1;
-      this._pendingCloseBytes -= entry.byteSize;
-      if (this._pendingCloseCount < 0) this._pendingCloseCount = 0;
-      if (this._pendingCloseBytes < 0) this._pendingCloseBytes = 0;
-    }
-  }
-
-  _pinEntry(entry) {
-    entry.pins += 1;
-  }
-
-  _unpinEntry(entry) {
-    if (entry.pins > 0) entry.pins -= 1;
-    if (entry.pins === 0 && entry.evicted && !entry.closed) this._closeEntry(entry);
-  }
-
-  /** Abort/identity gate evaluated before EVERY decode start. */
-  _assertDecodeStillWanted(cacheKey, entry, controller) {
-    if (!this._connected || controller.signal.aborted || entry.evicted || entry.closed
-      || this._resourceCache.get(cacheKey) !== entry) {
-      throw new DOMException("Avatar resource decode cancelled or superseded", "AbortError");
-    }
-  }
-
-  /**
-   * Acquire one of the bounded decode slots. When all slots are busy the job
-   * queues; a queued job is spliced out and rejected (never started) as soon
-   * as its entry is evicted — see `entry.decodeJob` cancellation in
-   * `_evictEntry`.
-   */
-  _acquireDecodeSlot(entry) {
-    if (this._decodeActive < MAX_CONCURRENT_DECODES) {
-      this._decodeActive += 1;
-      return Promise.resolve();
-    }
-    return new Promise((resolve, reject) => {
-      const job = {
-        started: false,
-        start: () => {
-          if (job.started) return;
-          job.started = true;
-          this._decodeActive += 1;
-          resolve();
-        },
-        cancel: () => {
-          if (job.started) return;
-          job.started = true;
-          const index = this._decodeQueue.indexOf(job);
-          if (index !== -1) this._decodeQueue.splice(index, 1);
-          reject(new DOMException("Avatar decode cancelled while queued", "AbortError"));
-        },
-      };
-      entry.decodeJob = job;
-      this._decodeQueue.push(job);
-    });
-  }
-
-  /** Release a decode slot and hand it to the next queued job. */
-  _releaseDecodeSlot() {
-    this._decodeActive -= 1;
-    while (this._decodeActive < MAX_CONCURRENT_DECODES && this._decodeQueue.length > 0) {
-      this._decodeQueue.shift().start();
-    }
-  }
-
-  /**
-   * Run one bounded, guarded decode: acquire a slot (abort-aware queue),
-   * re-check staleness once the slot is granted (the queue wait may have
-   * straddled a plan replacement), then call the platform API. Decodes
-   * themselves cannot be cancelled; the post-decode check in the caller
-   * closes and discards bitmaps whose entry was superseded mid-decode.
-   */
-  async _decodeBitmap(cacheKey, entry, controller, blob) {
-    await this._acquireDecodeSlot(entry);
-    try {
-      this._assertDecodeStillWanted(cacheKey, entry, controller);
-      return await createImageBitmap(blob);
-    } finally {
-      this._releaseDecodeSlot();
-    }
-  }
-
-  /** Enforce only the LRU entry-count policy after a completed insert. */
-  _enforceCacheBound(latestKey) {
-    let guard = 0;
-    while (this._resourceCache.size - this._loadingCount > BITMAP_CACHE_LIMITS.maxEntries) {
-      if (guard++ > 10_000) break;
-      let victimKey = null;
-      let pinnedVictimKey = null;
-      for (const [key, entry] of this._resourceCache) {
-        if (key === latestKey) continue;
-        // Decoding entries are working set, never victims.
-        if (entry.bitmap === null) continue;
-        if (entry.pins > 0) {
-          // Prefer unpinned victims (immediate byte relief); keep the oldest
-          // pinned one as a fallback so the entry bound still holds.
-          if (pinnedVictimKey === null) pinnedVictimKey = key;
-          continue;
-        }
-        victimKey = key;
-        break;
-      }
-      if (victimKey === null) victimKey = pinnedVictimKey;
-      if (victimKey === null) break;
-      this._evictEntry(victimKey, this._resourceCache.get(victimKey));
+      for (const entry of entries) this._owner.unpin(entry);
     }
   }
 
   _getBitmapEntry(layer) {
-    const resource = layer.resource;
-    const cacheKey = this._resourceKey(resource);
-    const cached = this._resourceCache.get(cacheKey);
-    if (cached) {
-      // Cross-plan dimension consistency: the same Content identity must
-      // decode to the same pixels it did before. A new plan declaring
-      // different dimensions for a cached identity is rejected with a
-      // locatable error instead of silently painting a stretched bitmap.
-      if (cached.bitmap !== null && !this._bitmapCoversLayer(layer, cached.width, cached.height)) {
-        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} declares ${layer.width}x${layer.height} but the cached decode of the same identity and version is ${cached.width}x${cached.height}`);
-      }
-      // Refresh LRU recency.
-      this._resourceCache.delete(cacheKey);
-      this._resourceCache.set(cacheKey, cached);
-      this._pinEntry(cached);
-      return cached;
-    }
+    return this._owner.acquire(layer);
+  }
 
-    // Per-entry controller: evicting a still-decoding entry (stale plan or
-    // disconnect) cancels exactly this read without touching reads that the
-    // latest plan still needs.
-    const controller = new AbortController();
-    const entry = {
-      bitmap: null, promise: null, pins: 0, evicted: false, closed: false,
-      byteSize: 0, width: 0, height: 0, inCacheBytes: false, inPendingBytes: false,
-      controller, decodeJob: null,
+  _pruneResourceCache(plan) {
+    const used = new Set();
+    const collect = (frames) => {
+      for (const frame of frames ?? []) {
+        for (const layer of frame.layers ?? []) used.add(this._owner.resourceKey(layer.resource));
+      }
     };
-    this._pinEntry(entry);
-    this._loadingCount += 1;
-    entry.promise = readSharedResource(
-      this._context.resources,
-      resource.namespace,
-      resource.key,
-      resource.contentVersion,
-      controller.signal,
-    ).then(async (resolved) => {
-      if (resolved.contentVersion !== resource.contentVersion) {
-        throw new Error(`CONTENT_CONFLICT ${resource.namespace}/${resource.key} expected ${resource.contentVersion} but received ${resolved.contentVersion}`);
-      }
-      if (typeof resolved.mime !== "string" || !resolved.mime.split(";")[0].trim().toLowerCase().startsWith("image/")) {
-        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} is not an image (mime ${resolved.mime})`);
-      }
-      if (typeof createImageBitmap !== "function") throw new Error("createImageBitmap is not available in this browser");
-      // Pre-decode gate: the fetch has resolved, but the plan may have been
-      // replaced while the bytes were in flight (or while queued below) —
-      // never hand a superseded entry to the unabortable decode API.
-      this._assertDecodeStillWanted(cacheKey, entry, controller);
-      const bitmap = await this._decodeBitmap(cacheKey, entry, controller, new Blob([resolved.bytes], { type: resolved.mime }));
-      if (!this._bitmapCoversLayer(layer, bitmap.width, bitmap.height)) {
-        bitmap.close?.();
-        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} decoded to ${bitmap.width}x${bitmap.height} but the plan declares ${layer.width}x${layer.height}`);
-      }
-      if (!this._connected || controller.signal.aborted || this._resourceCache.get(cacheKey) !== entry) {
-        bitmap.close?.();
-        throw new DOMException("Avatar resource load cancelled or superseded", "AbortError");
-      }
-      entry.bitmap = bitmap;
-      entry.width = bitmap.width;
-      entry.height = bitmap.height;
-      entry.byteSize = bitmap.width * bitmap.height * 4;
-      this._loadingCount -= 1;
-      entry.inCacheBytes = true;
-      this._cacheBytes += entry.byteSize;
-      this._enforceCacheBound(cacheKey);
-      return bitmap;
-    }).catch((error) => {
-      // Single-shot loading decrement: the success path decrements exactly
-      // when it assigns `entry.bitmap`, and a bitmap never returns to null,
-      // so "bitmap still null" is the precise not-yet-settled condition.
-      // It must NOT also require !entry.closed: a stale decode can reject
-      // long after eviction already closed the (still-loading) entry.
-      if (entry.bitmap === null) this._loadingCount -= 1;
-      if (this._resourceCache.get(cacheKey) === entry) this._resourceCache.delete(cacheKey);
-      if (entry.inCacheBytes) {
-        entry.inCacheBytes = false;
-        this._cacheBytes -= entry.byteSize;
-      }
-      // Surface PresentationResourceClient error codes with the full logical
-      // identity so failures are locatable from the host attributes alone.
-      if (error && typeof error.code === "string") {
-        throw new Error(`${error.code} ${resource.namespace}/${resource.key} (expected ${resource.contentVersion})`, { cause: error });
-      }
-      throw error;
-    });
-    this._resourceCache.set(cacheKey, entry);
-    return entry;
+    for (const action of Object.values(plan.actions)) collect(action.frames);
+    collect(plan.expression?.frames);
+    this._owner.retain(used);
+  }
+
+  _disposeCache() {
+    this._owner.dispose();
   }
 
   _bitmapCoversLayer(layer, bitmapWidth, bitmapHeight) {
@@ -2285,6 +2345,125 @@ class MsAvatar extends HTMLElementBase {
 if (globalThis.customElements) {
   if (!customElements.get("ms-action")) customElements.define("ms-action", MsAction);
   if (!customElements.get("ms-avatar")) customElements.define("ms-avatar", MsAvatar);
+}
+
+const SKILL_VISUAL_LIMITS = Object.freeze({
+  maxDataBytes: 262144,
+  maxActions: 40,
+  maxFrames: 128,
+  maxResources: 256,
+  maxDimension: 8192,
+  maxPixels: 16_777_216,
+  maxCoordinate: 1_000_000,
+  maxDurationMs: 600_000,
+});
+
+const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
+const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
+
+function fail(message) {
+  const error = new TypeError(message);
+  error.code = "INPUT_INVALID";
+  throw error;
+}
+
+function integer(value, label, min, max) {
+  if (!Number.isSafeInteger(value) || value < min || value > max) fail(`${label} is outside ${min}..${max}`);
+  return value;
+}
+
+function skillResourceRef(resource, label) {
+  if (!resource || typeof resource !== "object" || Array.isArray(resource)) fail(`${label} must be an object`);
+  for (const key of ["namespace", "key", "contentVersion"]) {
+    if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
+  }
+  if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
+  if (resource.namespace !== "resource.Skill") fail(`${label}.namespace must be resource.Skill`);
+}
+
+function frame(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
+  const allowed = new Set(["durationMs", "width", "height", "origin", "resource"]);
+  for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${label}.${key} is not allowed`);
+  integer(value.durationMs, `${label}.durationMs`, 0, SKILL_VISUAL_LIMITS.maxDurationMs);
+  integer(value.width, `${label}.width`, 1, SKILL_VISUAL_LIMITS.maxDimension);
+  integer(value.height, `${label}.height`, 1, SKILL_VISUAL_LIMITS.maxDimension);
+  if (value.width * value.height > SKILL_VISUAL_LIMITS.maxPixels) fail(`${label} pixel budget exceeded`);
+  if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
+  integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
+  integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
+  skillResourceRef(value.resource, `${label}.resource`);
+}
+
+function clip(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
+  if (value.sourceFacing !== "left" && value.sourceFacing !== "right") fail(`${label}.sourceFacing is invalid`);
+  const mode = value.playback?.mode;
+  if (mode !== "loop" && mode !== "hold" && mode !== "suffix-loop") fail(`${label}.playback.mode is invalid`);
+  if (!Array.isArray(value.frames) || value.frames.length === 0 || value.frames.length > SKILL_VISUAL_LIMITS.maxFrames) {
+    fail(`${label}.frames is outside the budget`);
+  }
+  value.frames.forEach((item, index) => frame(item, `${label}.frames.${index}`));
+}
+
+function measureJsonBytes(value) {
+  return new TextEncoder().encode(JSON.stringify(value)).length;
+}
+
+function validateMorphData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail("ms-morph data must be an object");
+  const allowed = new Set(["presentation", "actions"]);
+  for (const key of Object.keys(data)) if (!allowed.has(key)) fail(`ms-morph data.${key} is not allowed`);
+  const names = Object.keys(data.actions ?? {});
+  if (names.length === 0 || names.length > SKILL_VISUAL_LIMITS.maxActions) fail("ms-morph actions are outside the budget");
+  const resources = new Set();
+  for (const name of names) {
+    if (!ACTION_NAME.test(name)) fail(`ms-morph action ${name} is invalid`);
+    clip(data.actions[name], `actions.${name}`);
+    for (const item of data.actions[name].frames) resources.add(`${item.resource.namespace}\0${item.resource.key}\0${item.resource.contentVersion}`);
+  }
+  if (resources.size > SKILL_VISUAL_LIMITS.maxResources) fail("ms-morph resource budget exceeded");
+  if (measureJsonBytes(data) > SKILL_VISUAL_LIMITS.maxDataBytes) fail("ms-morph data budget exceeded");
+  return data;
+}
+
+function validateEffectData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail("ms-effect data must be an object");
+  if (Object.keys(data).join() !== "clip") fail("ms-effect data must contain clip");
+  clip(data.clip, "clip");
+  if (measureJsonBytes(data) > SKILL_VISUAL_LIMITS.maxDataBytes) fail("ms-effect data budget exceeded");
+  return data;
+}
+
+function validateMorphAttrs(attrs, data) {
+  const allowed = ["action", "facing", "frame-index", "elapsed-ms"];
+  if (!attrs || Object.keys(attrs).sort().join() !== allowed.slice().sort().join()) fail("ms-morph attrs are not the closed set");
+  if (!data.actions?.[attrs.action]) fail("ms-morph action is missing");
+  if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-morph facing is invalid");
+  const frameIndex = Number(attrs["frame-index"]);
+  const elapsed = Number(attrs["elapsed-ms"]);
+  if (!Number.isSafeInteger(frameIndex) || frameIndex < 0) fail("ms-morph frame-index is invalid");
+  if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-morph elapsed-ms is invalid");
+  if (frameIndex >= data.actions[attrs.action].frames.length) fail("ms-morph frame-index exceeds the action");
+  return { action: attrs.action, facing: attrs.facing, frameIndex, elapsedMs: elapsed };
+}
+
+function validateEffectAttrs(attrs, data) {
+  const allowed = ["elapsed-ms", "facing", "frame-index", "stack-rank", "visible", "world-x", "world-y"];
+  if (!attrs || Object.keys(attrs).sort().join() !== allowed.join()) fail("ms-effect attrs are not the closed set");
+  if (attrs.visible !== "true" && attrs.visible !== "false") fail("ms-effect visible is invalid");
+  if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-effect facing is invalid");
+  for (const name of ["world-x", "world-y", "stack-rank"]) {
+    const value = Number(attrs[name]);
+    if (!Number.isFinite(value)) fail(`ms-effect ${name} is invalid`);
+  }
+  const frameIndex = Number(attrs["frame-index"]);
+  const elapsed = Number(attrs["elapsed-ms"]);
+  if (!Number.isSafeInteger(frameIndex) || frameIndex < 0 || frameIndex >= data.clip.frames.length) {
+    fail("ms-effect frame-index is invalid");
+  }
+  if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-effect elapsed-ms is invalid");
+  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
 }
 
 const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
@@ -2662,13 +2841,32 @@ function validateWorldAttrs(attrs) {
   return valid({ worldX: worldX.value, worldY: worldY.value, stackRank: rank.value, visible: visible.value });
 }
 
+function validatePresentation(value, path) {
+  if (!plainObject(value) || !sameKeys(value, ["bodyKey", "sceneEpoch"])) {
+    return invalid("INPUT_INVALID", path, "presentation must contain sceneEpoch and bodyKey");
+  }
+  if (typeof value.bodyKey !== "string" || value.bodyKey.length === 0 || value.bodyKey.length > FIELD_INPUT_LIMITS.maxIdLength) {
+    return invalid("INPUT_INVALID", `${path}.bodyKey`, "bodyKey must be a bounded non-empty string");
+  }
+  if (!Number.isSafeInteger(value.sceneEpoch) || value.sceneEpoch < 0) {
+    return invalid("INPUT_INVALID", `${path}.sceneEpoch`, "sceneEpoch must be a non-negative integer");
+  }
+  return valid({ bodyKey: value.bodyKey, sceneEpoch: value.sceneEpoch });
+}
+
 function validateWorldData(data) {
   if (!plainObject(data) || typeof data.actorVisualId !== "string" || data.anchor !== "feet") {
     return invalid("INPUT_INVALID", "data", "world item data must contain actorVisualId and anchor");
   }
   const actorVisualId = idString(data.actorVisualId, "data.actorVisualId");
   if (!actorVisualId.ok) return actorVisualId;
-  return valid({ actorVisualId: actorVisualId.value, anchor: "feet" });
+  let presentation = null;
+  if (data.presentation !== undefined) {
+    const parsed = validatePresentation(data.presentation, "data.presentation");
+    if (!parsed.ok) return parsed;
+    presentation = parsed.value;
+  }
+  return valid({ actorVisualId: actorVisualId.value, anchor: "feet", presentation });
 }
 
 function validateMarkerAttrs(attrs) {
@@ -3271,13 +3469,34 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     ranks.add(attrs.value.stackRank);
     if (actors.has(data.value.actorVisualId)) return invalid("INPUT_INVALID", "data.actorVisualId", "duplicate actor presentation id");
     actors.add(data.value.actorVisualId);
-    if (child.children.length !== 1) return invalid("INPUT_INVALID", "children", "world item must contain exactly one ms-avatar");
-    const avatar = child.children[0];
-    const avatarShape = nodeShape(avatar);
-    if (!avatarShape.ok) return avatarShape;
-    if (avatar.tag !== MS_AVATAR_TAG) return invalid("INPUT_INVALID", "tag", "ms-avatar child is required");
-    if (keys.has(avatar.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
-    keys.add(avatar.key);
+    if (child.children.length !== 1) return invalid("INPUT_INVALID", "children", "world item must contain exactly one body");
+    const body = child.children[0];
+    const bodyShape = nodeShape(body);
+    if (!bodyShape.ok) return bodyShape;
+    if (body.tag !== MS_AVATAR_TAG && body.tag !== MS_MORPH_TAG) {
+      return invalid("INPUT_INVALID", "tag", "world item body must be ms-avatar or ms-morph");
+    }
+    if (keys.has(body.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
+    keys.add(body.key);
+    const hostBinding = data.value.presentation;
+    const bodyBinding = body.data?.presentation ?? null;
+    if (Boolean(hostBinding) !== Boolean(bodyBinding)) {
+      return invalid("INPUT_INVALID", "data.presentation", "world item and body presentation bindings must both be present or both omitted");
+    }
+    if (hostBinding && (hostBinding.bodyKey !== bodyBinding.bodyKey || hostBinding.sceneEpoch !== bodyBinding.sceneEpoch || hostBinding.bodyKey !== body.key)) {
+      return invalid("INPUT_INVALID", "data.presentation", "presentation binding does not match the body");
+    }
+    if (body.tag === MS_MORPH_TAG) {
+      if (body.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-morph children must be empty");
+      try {
+        validateMorphData(body.data);
+        validateMorphAttrs(body.attrs, body.data);
+      } catch (cause) {
+        return invalid("INPUT_INVALID", "data", cause instanceof Error ? cause.message : String(cause));
+      }
+      return valid(null);
+    }
+    const avatar = body;
     const avatarAttrs = validateAvatarAttrs(avatar.attrs);
     if (!avatarAttrs.ok) return avatarAttrs;
     const avatarData = validateAvatarData(avatar.data);
@@ -3312,6 +3531,25 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     const activeAction = avatar.children.find((node) => node.attrs.name === avatarAttrs.value.action);
     if (avatarAttrs.value["frame-index"] >= activeAction.data.clip.frames.length) {
       return invalid("INPUT_INVALID", "attrs.frame-index", "frame-index exceeds the retained action clip");
+    }
+    return valid(null);
+  }
+  if (child.tag === MS_EFFECT_TAG) {
+    const attrs = validateWorldAttrs({
+      "stack-rank": child.attrs?.["stack-rank"],
+      visible: child.attrs?.visible,
+      "world-x": child.attrs?.["world-x"],
+      "world-y": child.attrs?.["world-y"],
+    });
+    if (!attrs.ok) return attrs;
+    if (child.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-effect children must be empty");
+    if (ranks.has(attrs.value.stackRank)) return invalid("DEPTH_PLAN_INVALID", "attrs.stack-rank", "stack-rank must be unique");
+    ranks.add(attrs.value.stackRank);
+    try {
+      validateEffectData(child.data);
+      validateEffectAttrs(child.attrs, child.data);
+    } catch (cause) {
+      return invalid("INPUT_INVALID", "data", cause instanceof Error ? cause.message : String(cause));
     }
     return valid(null);
   }
@@ -3668,6 +3906,96 @@ function backViewAttrsForCamera(layout, cameraX, cameraY) {
     viewX,
     viewY: layout.pinToViewportY ? cameraY : layout.worldTop + parallax,
   });
+}
+
+/**
+ * Local body handoff. The world item owns the copy. A retired token cannot
+ * bring an old snapshot back, and only a successful commit clears an error.
+ */
+const BODY_DISPLAY_GRACE_MS = 2000;
+
+class BodyVisualLease {
+  constructor() {
+    this.token = 0;
+    this.active = null;
+    this.snapshot = null;
+    this.waitStarted = null;
+    this.error = false;
+    this.hidden = false;
+    this.sceneEpoch = null;
+  }
+
+  acquire(bodyKey, presentation) {
+    if (this.error) return null;
+    if (!presentation || presentation.bodyKey !== bodyKey) return null;
+    if (this.sceneEpoch !== null && presentation.sceneEpoch !== this.sceneEpoch) {
+      this.clearScene();
+    }
+    this.sceneEpoch = presentation.sceneEpoch;
+    this.token += 1;
+    this.active = { token: this.token, bodyKey, sceneEpoch: presentation.sceneEpoch, facing: null, committed: false };
+    if (this.waitStarted === null) this.waitStarted = 0;
+    return this.active.token;
+  }
+
+  noteTime(token, elapsedInWait) {
+    if (!this.active || this.active.token !== token || this.hidden || this.error) return this.status(token);
+    if (this.active.committed) return "ready";
+    if (elapsedInWait >= BODY_DISPLAY_GRACE_MS) {
+      this.error = true;
+      this.snapshot = null;
+      return "error";
+    }
+    return this.snapshot ? "handoff" : "loading";
+  }
+
+  committed(token) {
+    if (!this.active || this.active.token !== token || this.error) return false;
+    this.active.committed = true;
+    this.snapshot = null;
+    this.waitStarted = null;
+    this.error = false;
+    return true;
+  }
+
+  release(token, snapshot) {
+    const current = this.active;
+    if (!current || current.token !== token) return "ignored";
+    this.active = null;
+    if (this.error || this.hidden || snapshot === null) return "cleared";
+    if (current.sceneEpoch !== this.sceneEpoch) return "cleared";
+    this.snapshot = snapshot;
+    return "held";
+  }
+
+  clearScene() {
+    this.active = null;
+    this.snapshot = null;
+    this.waitStarted = null;
+    this.error = false;
+    this.sceneEpoch = null;
+    this.token += 1;
+  }
+
+  hide() {
+    this.hidden = true;
+    this.snapshot = null;
+    this.waitStarted = null;
+  }
+
+  show() {
+    this.hidden = false;
+    this.waitStarted = 0;
+    this.error = false;
+  }
+
+  status(token) {
+    if (this.hidden) return "hidden";
+    if (this.error) return "error";
+    if (this.active?.token === token && this.active.committed) return "ready";
+    if (this.snapshot) return "handoff";
+    return "loading";
+  }
 }
 
 const SpikeHTMLElement = globalThis.HTMLElement ?? class {};
@@ -6239,9 +6567,89 @@ class MsWorldItem extends SpikeElement {
   _installShadow() {
     const shadow = this.attachShadow({ mode: "open" });
     this._style = document.createElement("style");
-    shadow.append(this._style, document.createElement("slot"));
-    this._style.textContent = HOST_STATIC_WORLD;
+    this._handoff = document.createElement("canvas");
+    this._status = document.createElement("div");
+    this._bodyLease = new BodyVisualLease();
+    this._leaseTimer = 0;
+    shadow.append(this._style, this._handoff, this._status, document.createElement("slot"));
+    this._style.textContent = `${HOST_STATIC_WORLD} canvas{position:absolute;image-rendering:pixelated} div{position:absolute;left:0;top:-18px;color:#fff;font:12px sans-serif;white-space:nowrap}`;
+    this._handoff.hidden = true;
+    this._status.hidden = true;
     this._writeHost(false, { worldX: 0, worldY: 0, stackRank: 1 });
+  }
+
+  _writeStatus(text) {
+    if (!this._status) return;
+    this._status.hidden = text.length === 0;
+    this._status.textContent = text;
+  }
+
+  acquireBodyVisualLease(_body, presentation) {
+    const token = this._bodyLease.acquire(presentation?.bodyKey, presentation);
+    if (token === null) return null;
+    this._armLeaseWatch(token);
+    this._writeStatus(this._bodyLease.snapshot ? "" : "角色加载中");
+    return token;
+  }
+
+  commitBodyVisualLease(token) {
+    if (!this._bodyLease.committed(token)) return;
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = 0;
+    this._handoff.hidden = true;
+    this._writeStatus("");
+  }
+
+  failBodyVisualLease(token) {
+    if (this._bodyLease.active?.token !== token) return;
+    this._bodyLease.error = true;
+    this._handoff.hidden = true;
+    this._writeStatus("角色显示失败");
+  }
+
+  releaseBodyVisualLease(token, snapshot) {
+    const outcome = this._bodyLease.release(token, snapshot?.canvas ? snapshot : null);
+    if (outcome !== "held" || !snapshot?.canvas) {
+      this._handoff.hidden = true;
+      return;
+    }
+    const source = snapshot.canvas;
+    this._handoff.width = source.width;
+    this._handoff.height = source.height;
+    this._handoff.style.left = source.style.left;
+    this._handoff.style.top = source.style.top;
+    this._handoff.style.width = source.style.width;
+    this._handoff.style.height = source.style.height;
+    this._handoff.hidden = false;
+    this._handoff.getContext("2d")?.drawImage(source, 0, 0);
+    this._writeStatus("");
+  }
+
+  _armLeaseWatch(token) {
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = setTimeout(() => {
+      const status = this._bodyLease.noteTime(token, BODY_DISPLAY_GRACE_MS);
+      if (status === "error") {
+        this._handoff.hidden = true;
+        this._writeStatus("角色显示失败");
+      }
+    }, BODY_DISPLAY_GRACE_MS);
+  }
+
+  disconnectedCallback() {
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = 0;
+    this._bodyLease?.clearScene();
+    // Reparenting this preserved element fires disconnect before the replacement
+    // body paints. The lease forgets the copy here; the canvas must go with it,
+    // or the previous body stays under the new one.
+    this._hideHandoff();
+    this._writeStatus("");
+    super.disconnectedCallback?.();
+  }
+
+  _hideHandoff() {
+    if (this._handoff) this._handoff.hidden = true;
   }
 
   _writeHost(shown, box = this._box) {
@@ -6251,7 +6659,29 @@ class MsWorldItem extends SpikeElement {
     writeHostPlacement(this._style, shown, box, "worldX", "worldY", false);
   }
 
+  _syncBodyLease() {
+    const lease = this._bodyLease;
+    if (!lease) return;
+    const binding = this._data?.presentation ?? null;
+    const epoch = binding?.sceneEpoch ?? null;
+    const bodyKey = binding?.bodyKey ?? null;
+    const activeKey = lease.active?.bodyKey ?? null;
+    const staleEpoch = lease.sceneEpoch !== null && epoch !== lease.sceneEpoch;
+    const staleBody = activeKey !== null && activeKey !== bodyKey;
+    const staleHold = lease.snapshot !== null && bodyKey !== activeKey;
+    if (!staleEpoch && !staleBody && !staleHold) {
+      if (!lease.snapshot) this._hideHandoff();
+      return;
+    }
+    lease.clearScene();
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = 0;
+    this._hideHandoff();
+    this._writeStatus("");
+  }
+
   _applyInput() {
+    this._syncBodyLease();
     if (!this._style || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);

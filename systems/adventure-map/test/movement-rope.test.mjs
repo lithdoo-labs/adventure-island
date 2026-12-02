@@ -203,6 +203,28 @@ test("releasing the key stays on the rope, and the ends follow uf", () => {
   assert.equal(leftBottom.velocityY, 0);
 });
 
+test("holding jump leaves a rope only with a horizontal direction", () => {
+  const rope = ropeSegment();
+  const state = climbState(rope, 20);
+  const stayed = stepClimbMovement(
+    state,
+    movementIntentFromHeld(["jump"]),
+    { segments: [rope] },
+    GROUND,
+    { jumpHeld: true, movementConfig: SHAFT.movementConfig },
+  );
+  assert.equal(stayed.mode, "climb");
+  const left = stepClimbMovement(
+    state,
+    movementIntentFromHeld(["jump", "left"]),
+    { segments: [rope] },
+    GROUND,
+    { jumpHeld: true, movementConfig: SHAFT.movementConfig },
+  );
+  assert.equal(left.mode, "jump");
+  assert.ok(left.velocityX < 0);
+});
+
 test("jump leaves a rope only with a horizontal direction", () => {
   const rope = ropeSegment();
   const state = climbState(rope, 20);

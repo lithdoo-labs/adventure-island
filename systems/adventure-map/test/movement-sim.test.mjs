@@ -11,6 +11,7 @@ import {
   createMovementState,
   findLandingSegment,
   stepMovement,
+  applyExternalImpulse,
   applyMovementToFieldState,
   UNCONTACTED_LAYER,
 } from "../movement-sim.mjs";
@@ -574,4 +575,99 @@ test("the physical sides stop a walk and a low friction foothold coasts farther"
   );
   assert.ok(carried.velocityX > 0);
   assert.equal(carried.grounded, true);
+});
+
+test("a held foothold keeps feet that are more than 4px off its surface", () => {
+  const floor = { layer: 1, platform: 2, id: 9, x1: 0, y1: 100, x2: 80, y2: 100, prev: 0, next: 0 };
+  const plan = { segments: [floor] };
+  const raised = {
+    ...createMovementState({ worldX: 20, worldY: 100, segments: plan.segments }),
+    worldY: 70,
+  };
+  const next = stepMovement(raised, movementIntentFromHeld([]), plan, movementConfig);
+  assert.equal(next.grounded, true);
+  assert.equal(next.worldY, 100);
+  assert.equal(next.contact.footholdId, 9);
+  assert.equal(next.locomotion, "stand");
+});
+
+test("map 222000000 walks the left slope onto foothold 302 and a stale height falls", async () => {
+  const map = await buildMapProjection({ mapId: "222000000", gameRoot: repoRoot });
+  const plan = buildFootholdCollisionPlan(map.scene.footholds);
+  let movement = createMovementState({
+    worldX: -226,
+    worldY: 243,
+    facing: "left",
+    segments: plan.segments,
+  });
+  const left = movementIntentFromHeld(["left"]);
+  for (let tick = 0; tick < 500 && movement.worldX > -771; tick += 1) {
+    movement = stepMovement(movement, left, plan, movementConfig);
+  }
+  assert.ok(movement.worldX <= -771);
+  assert.equal(movement.grounded, true);
+  assert.equal(movement.worldY, 333);
+  assert.equal(movement.contact.footholdId, 302);
+
+  const stale = {
+    ...createMovementState({
+      worldX: -92,
+      worldY: 243,
+      facing: "left",
+      segments: plan.segments,
+    }),
+    worldX: -778.875,
+    worldY: 243,
+    grounded: true,
+    mode: "stand",
+    locomotion: "stand",
+  };
+  const fallen = stepMovement(stale, movementIntentFromHeld([]), plan, movementConfig);
+  assert.ok(fallen.worldY > 243);
+  assert.notEqual(fallen.locomotion, "stand");
+
+  const airborne = createMovementState({
+    worldX: -778.875,
+    worldY: 243,
+    facing: "left",
+    segments: plan.segments,
+  });
+  assert.equal(airborne.grounded, false);
+  const dropped = stepMovement(airborne, movementIntentFromHeld([]), plan, movementConfig);
+  assert.ok(dropped.worldY > 243);
+});
+
+test("an external impulse clears ground speed and a rope, then merges", () => {
+  const segment = { layer: 0, platform: 0, id: 1, x1: -20, y1: 0, x2: 20, y2: 0 };
+  const grounded = createMovementState({
+    worldX: 0,
+    worldY: 0,
+    facing: "right",
+    segments: [segment],
+  });
+  const withRope = Object.freeze({
+    ...grounded,
+    velocityX: 40,
+    ropeContact: { id: 3 },
+    seat: { id: 1, x: 0, y: 0 },
+  });
+  const hit = applyExternalImpulse(withRope, -30, -800, null);
+  assert.equal(hit.grounded, false);
+  assert.equal(hit.ropeContact, null);
+  assert.equal(hit.seat, null);
+  assert.equal(hit.velocityX, -30);
+  assert.equal(hit.velocityY, -800);
+  const moved = applyExternalImpulse(withRope, -30, -800, movementConfig);
+  assert.ok(moved.worldY < withRope.worldY);
+  const airborne = Object.freeze({
+    ...grounded,
+    grounded: false,
+    contact: null,
+    mode: "fall",
+    velocityX: 20,
+    velocityY: 10,
+  });
+  const merged = applyExternalImpulse(airborne, -30, 4, null);
+  assert.equal(merged.velocityX, -10);
+  assert.equal(merged.velocityY, 10);
 });

@@ -15,6 +15,7 @@ const LOCOMOTION_ACTION_FALLBACK = Object.freeze({
   walk: "walk1",
   jump: "jump",
   prone: "prone",
+  sit: "sit",
   swim: "fly",
   climb: "rope",
 });
@@ -31,9 +32,7 @@ export function projectAvatarLocomotionAttrs(fieldState = null, timingState = nu
   }
   // l selects the ladder clip. A published plan that omitted ladder stays on
   // rope. The live field does not carry avatarPlanRef; the body plan includes
-  // the clip, so l === 1 uses ladder. CMS079 writes ladder2/rope2 from the
-  // same bit; those frames redirect to ladder/rope. OpenMS selects the same
-  // two action names from the ladder flag.
+  // the clip, so l === 1 uses ladder.
   const ladderPublished = planRef ? Boolean(planRef.actions?.ladder) : true;
   if (locomotion === "climb" && fieldState?.movement?.ropeContact?.l === 1 && ladderPublished) {
     action = "ladder";
@@ -65,6 +64,15 @@ export function projectPlayerWorldAttrs(player) {
   return Object.freeze({
     "world-x": decimal(player.worldX),
     "world-y": decimal(player.worldY),
+  });
+}
+
+/** Body swaps republish the world item. Keep the live feet on that copy. */
+export function withLiveWorldPlacement(worldItem, player) {
+  if (!worldItem) return worldItem;
+  return Object.freeze({
+    ...worldItem,
+    attrs: Object.freeze({ ...worldItem.attrs, ...projectPlayerWorldAttrs(player) }),
   });
 }
 

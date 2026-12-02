@@ -21,19 +21,39 @@ if (globalThis[RESOURCE_POOLS_SYMBOL] === undefined) {
 function resourcePool(client) {
   let pool = resourcePools.get(client);
   if (pool !== undefined) return pool;
-  pool = { active: 0, queue: [], entries: new Map() };
+  pool = { active: 0, priorityActive: 0, queue: [], entries: new Map() };
   resourcePools.set(client, pool);
   return pool;
 }
 
+const PRIORITY_READ_CONCURRENCY = 2;
+
 function pumpResourcePool(pool) {
-  while (pool.active < RESOURCE_READ_CONCURRENCY && pool.queue.length > 0) {
-    const task = pool.queue.shift();
-    pool.active += 1;
-    void task().finally(() => {
-      pool.active -= 1;
-      pumpResourcePool(pool);
-    });
+  let started = true;
+  while (started) {
+    started = false;
+    const priorityIndex = pool.priorityActive < PRIORITY_READ_CONCURRENCY
+      ? pool.queue.findIndex((task) => task.priority === true)
+      : -1;
+    if (priorityIndex !== -1) {
+      const [task] = pool.queue.splice(priorityIndex, 1);
+      pool.priorityActive += 1;
+      started = true;
+      void task.run().finally(() => {
+        pool.priorityActive -= 1;
+        pumpResourcePool(pool);
+      });
+      continue;
+    }
+    if (pool.active < RESOURCE_READ_CONCURRENCY && pool.queue.length > 0) {
+      const task = pool.queue.shift();
+      pool.active += 1;
+      started = true;
+      void task.run().finally(() => {
+        pool.active -= 1;
+        pumpResourcePool(pool);
+      });
+    }
   }
 }
 
@@ -54,7 +74,7 @@ function waitForSharedResource(promise, signal) {
   });
 }
 
-export function readSharedResource(client, namespace, key, contentVersion, signal) {
+export function readSharedResource(client, namespace, key, contentVersion, signal, priority = false) {
   if (client === null || typeof client !== "object" || typeof client.resource !== "function") {
     return Promise.reject(Object.assign(new Error("missing resource client"), { code: "CONTENT_UNAVAILABLE" }));
   }
@@ -70,14 +90,18 @@ export function readSharedResource(client, namespace, key, contentVersion, signa
     });
     entry = { promise };
     pool.entries.set(identity, entry);
-    pool.queue.push(async () => {
-      try {
-        resolveEntry(await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion));
-      } catch (error) {
-        if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
-        rejectEntry(error);
-      }
-    });
+    const task = {
+      priority: priority === true,
+      run: async () => {
+        try {
+          resolveEntry(await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion));
+        } catch (error) {
+          if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
+          rejectEntry(error);
+        }
+      },
+    };
+    pool.queue.push(task);
     pumpResourcePool(pool);
   }
   return waitForSharedResource(entry.promise, signal);

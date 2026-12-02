@@ -66,6 +66,7 @@ import {
 } from "./read-adventure-fsdb.mjs";
 import { collectMapResourceRefsFromFieldTree } from "./collect-field-plan-map-resources.mjs";
 import { buildCanonicalAdventureMapResourceContent } from "./read-adventure-map-resource-content.mjs";
+import { buildCanonicalAdventureSkillContent } from "./read-adventure-skill-content.mjs";
 import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
@@ -125,6 +126,10 @@ export const FIELD_SCRIPT_PATH = "components/ms-field/browser/ms-field.browser.j
 export const AVATAR_SCRIPT_KEY = "ms-avatar/ms-avatar.browser.js";
 /** Physical artifact (generated), relative to the game root. */
 export const AVATAR_SCRIPT_PATH = "components/ms-avatar/browser/ms-avatar.browser.js";
+/** Logical Content key of the skill visual classic IIFE. */
+export const SKILL_VISUAL_SCRIPT_KEY = "ms-skill-visual/ms-skill-visual.browser.js";
+/** Physical artifact (generated), relative to the game root. */
+export const SKILL_VISUAL_SCRIPT_PATH = "components/ms-skill-visual/browser/ms-skill-visual.browser.js";
 /** Logical Content key of the cms-actor classic IIFE (legacy compatibility slice). */
 export const ACTOR_SCRIPT_KEY = "cms-actor/cms-actor.browser.js";
 /** Physical artifact (generated), relative to the game root. */
@@ -133,7 +138,7 @@ export const ACTOR_SCRIPT_PATH = "components/cms-actor/browser/cms-actor.browser
 /**
  * The frozen Content-script whitelist: Content identity (kind\0namespace\0key)
  * → physical classic-script artifact. The canonical presentation registers
- * exactly the five pinned IIFEs — Controls first (it defines the
+ * exactly the pinned IIFEs — Controls first (it defines the
  * `game-controls-input` element Base projects), ms-viewport second (it owns
  * the fullscreen screen adapter), ms-avatar third (it owns
  * the M4 tags), ms-field fourth, cms-actor fifth — never the ESM
@@ -148,6 +153,7 @@ export const CONTENT_SCRIPT_SOURCE_BINDINGS = Object.freeze(
     [`resource\0resource.Presentation\0${VIEWPORT_SCRIPT_KEY}`]: VIEWPORT_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${FIELD_SCRIPT_KEY}`]: FIELD_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${AVATAR_SCRIPT_KEY}`]: AVATAR_SCRIPT_PATH,
+    [`resource\0resource.Presentation\0${SKILL_VISUAL_SCRIPT_KEY}`]: SKILL_VISUAL_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${ACTOR_SCRIPT_KEY}`]: ACTOR_SCRIPT_PATH,
   }),
 );
@@ -517,9 +523,10 @@ function compareContentEntries(left, right) {
  * Canonical Avatar plan + map 222000000 resource closure for the M3 Field PWA.
  */
 export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}) {
-  const [avatar, fieldBundle] = await Promise.all([
+  const [avatar, fieldBundle, skill] = await Promise.all([
     buildCanonicalAdventureAvatarContent({ gameRoot }),
     buildAllCanonicalAdventureFieldPlans({ gameRoot, repoRoot: root }),
+    buildCanonicalAdventureSkillContent({ gameRoot }),
   ]);
   const bootstrapPlan = fieldBundle.plans.find((plan) => plan.mapId === "222000000")
     ?? fieldBundle.plans[0];
@@ -538,10 +545,10 @@ export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}
   });
   const byIdentity = new Set();
   const entries = [];
-  for (const entry of [...avatar.entries, ...map.entries, ...field.entries]) {
+  for (const entry of [...avatar.entries, ...map.entries, ...field.entries, ...skill.entries]) {
     const identity = `${entry.kind}\0${entry.namespace}\0${entry.key}`;
     if (byIdentity.has(identity)) {
-      throw new TypeError(`duplicate Content identity while merging Avatar, map, and Field closures: ${identity}`);
+      throw new TypeError(`duplicate Content identity while merging Avatar, map, Field, and skill closures: ${identity}`);
     }
     byIdentity.add(identity);
     entries.push(entry);
@@ -551,7 +558,7 @@ export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}
     entries: Object.freeze(entries),
     plan: avatar.plan,
     fieldPlan: field.plan,
-    sources: Object.freeze([...avatar.sources, ...map.sources, ...field.sources]),
+    sources: Object.freeze([...avatar.sources, ...map.sources, ...field.sources, ...skill.sources]),
   });
 }
 

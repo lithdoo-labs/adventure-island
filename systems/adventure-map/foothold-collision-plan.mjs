@@ -25,10 +25,12 @@ export function finiteFootholdSegment(raw) {
     prev: linkId(raw.prev),
     next: linkId(raw.next),
   };
-  const conveyor = footholdScalar(raw.force, 0);
   const friction = footholdScalar(raw.drag, 1);
-  if (conveyor !== 0) segment.conveyor = conveyor;
   if (friction !== 1) segment.friction = friction;
+  if (raw.force !== undefined && raw.force !== null && raw.force !== 0 && raw.force !== false) {
+    const force = Number(raw.force);
+    if (Number.isSafeInteger(force) && force !== 0) segment.force = force;
+  }
   if (raw.forbidFallDown === 1 || raw.forbidFallDown === true) segment.forbidFallDown = true;
   return Object.freeze(segment);
 }

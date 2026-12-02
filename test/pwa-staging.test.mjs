@@ -34,7 +34,7 @@ import { fileURLToPath } from "node:url";
 
 import { STAGING_APP_ID, STAGING_BASE_PATH, buildAdventureIslandPwaStaging } from "../scripts/pwa/build-staging.mjs";
 import { assertInstallShell } from "../scripts/pwa/install-shell.mjs";
-import { buildAdventureIslandInstallationBundle } from "../scripts/pwa/build-installation-bundle.mjs";
+import { buildAdventureIslandInstallationBundle, CONTENT_SCRIPT_SOURCE_BINDINGS, buildCanonicalAdventurePwaContent } from "../scripts/pwa/build-installation-bundle.mjs";
 import {
   AVATAR_PLAN_KEY,
   AVATAR_PLAN_NAMESPACE,
@@ -43,13 +43,12 @@ import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
 } from "../systems/adventure-map/field-plan-model.mjs";
-import { buildCanonicalAdventurePwaContent } from "../scripts/pwa/build-installation-bundle.mjs";
 
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
 const stagingScriptPath = fileURLToPath(new URL("../scripts/pwa/build-staging.mjs", import.meta.url));
 const canonicalAdventure = await buildCanonicalAdventurePwaContent();
-const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + 5;
+const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + Object.keys(CONTENT_SCRIPT_SOURCE_BINDINGS).length;
 
 // Absolute sources for the fixture payload builder: esbuild resolves the
 // pinned framework workspace from the REAL repository sources, so isolated
@@ -113,6 +112,11 @@ async function makeStagingFixture() {
   await copyFile(
     fileURLToPath(new URL("components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)),
     path.join(game, "components", "ms-avatar", "browser", "ms-avatar.browser.js"),
+  );
+  await mkdir(path.join(game, "components", "ms-skill-visual", "browser"), { recursive: true });
+  await copyFile(
+    fileURLToPath(new URL("components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)),
+    path.join(game, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
   );
   await mkdir(path.join(game, "components", "cms-actor", "browser"), { recursive: true });
   await copyFile(
@@ -338,11 +342,16 @@ test("staging orchestrates payload and generic builder with pinned arguments", a
             || entry.namespace === FIELD_PLAN_NAMESPACE;
         }
         if (entry.kind === "group") {
-          return entry.namespace === "group.avatar.PartFrame" || entry.namespace === "group.avatar.Resource";
+          return entry.namespace === "group.avatar.PartFrame"
+            || entry.namespace === "group.avatar.Resource"
+            || entry.namespace === "group.skill.Level"
+            || entry.namespace === "group.skill.MorphFrame"
+            || entry.namespace === "group.skill.VisualFrame";
         }
         return entry.namespace === "resource.Presentation"
           || entry.namespace === "resource.Avatar"
-          || entry.namespace === "resource.Map";
+          || entry.namespace === "resource.Map"
+          || entry.namespace === "resource.Skill";
       }),
       "no unrelated Content may enter the staged bundle",
     );

@@ -30,13 +30,17 @@ function playerProvenance(player) {
   });
 }
 
-/** Static paint units keep even ranks. The player takes the odd rank in its depth slot. */
+/** Static paint units keep ranks on a stride of 4. The player and one effect use the open slots. */
 function staticStackRank(staticIndex) {
-  return String(2 * (staticIndex + 1));
+  return String(4 * (staticIndex + 1));
 }
 
 function playerStackRank(insertAt) {
-  return String(2 * insertAt + 1);
+  return String(4 * insertAt + 2);
+}
+
+function effectStackRank(insertAt, relation) {
+  return String(relation === "before" ? 4 * insertAt + 1 : 4 * insertAt + 3);
 }
 
 /**
@@ -44,33 +48,38 @@ function playerStackRank(insertAt) {
  * Static ranks stay fixed for a given node order, so a later depth move
  * changes only the player's rank.
  */
-export function playerStackRankPlan(children, player) {
+export function playerStackRankPlan(children, player, effect = null) {
   if (!Array.isArray(children)) throw new TypeError("children must be an array");
   const playerNode = children.find((child) => child.key === PLAYER_WORLD_ITEM_KEY);
   if (!playerNode) throw new TypeError("player world item is missing");
-  const staticChildren = children.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY);
+  const staticChildren = children.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY && child.key !== effect?.key);
   const sortKey = playerSortKey(player);
   let insertAt = staticChildren.findIndex((child) => sortKey < childSortKey(child));
   if (insertAt < 0) insertAt = staticChildren.length;
   const ordered = [];
-  for (let index = 0; index < staticChildren.length; index += 1) {
-    if (index === insertAt) {
-      ordered.push(Object.freeze({ key: playerNode.key, rank: playerStackRank(insertAt) }));
+  const pushPlayer = () => {
+    if (effect?.relation === "before") {
+      ordered.push(Object.freeze({ key: effect.key, rank: effectStackRank(insertAt, "before") }));
     }
+    ordered.push(Object.freeze({ key: playerNode.key, rank: playerStackRank(insertAt) }));
+    if (effect && effect.relation !== "before") {
+      ordered.push(Object.freeze({ key: effect.key, rank: effectStackRank(insertAt, "after") }));
+    }
+  };
+  for (let index = 0; index < staticChildren.length; index += 1) {
+    if (index === insertAt) pushPlayer();
     ordered.push(Object.freeze({
       key: staticChildren[index].key,
       rank: staticStackRank(index),
     }));
   }
-  if (insertAt === staticChildren.length) {
-    ordered.push(Object.freeze({ key: playerNode.key, rank: playerStackRank(insertAt) }));
-  }
+  if (insertAt === staticChildren.length) pushPlayer();
   return Object.freeze(ordered);
 }
 
 /** Build the first authoritative snapshot before the Domain becomes visible. */
 export function projectInitialMovementRoot(root, fieldState, camera) {
-  const rankPlan = playerStackRankPlan(root.children, fieldState.player);
+  const rankPlan = playerStackRankPlan(root.children, fieldState.player, fieldState.effectRank ?? null);
   const byKey = new Map(root.children.map((child) => [child.key, child]));
   const worldAttrs = projectPlayerWorldAttrs(fieldState.player);
   const avatarAttrs = projectAvatarLocomotionAttrs(fieldState);
@@ -125,8 +134,8 @@ export function projectInitialMovementRoot(root, fieldState, camera) {
  * never resent. A node whose rank is already the stable value is left alone,
  * so a foothold change patches the player only.
  */
-export function projectPlayerDepthUpdate(children, player, currentRanks) {
-  const plan = playerStackRankPlan(children, player);
+export function projectPlayerDepthUpdate(children, player, currentRanks, effect = null) {
+  const plan = playerStackRankPlan(children, player, effect);
   const nextRanks = new Map(plan.map(({ key, rank }) => [key, rank]));
   const nodes = [];
   for (const { key, rank } of plan) {

@@ -12,8 +12,10 @@ import { fileURLToPath } from "node:url";
 import {
   ACTOR_SCRIPT_KEY,
   AVATAR_SCRIPT_KEY,
+  CONTENT_SCRIPT_SOURCE_BINDINGS,
   CONTROLS_SCRIPT_KEY,
   FIELD_SCRIPT_KEY,
+  SKILL_VISUAL_SCRIPT_KEY,
   VIEWPORT_SCRIPT_KEY,
   buildCanonicalAdventurePwaContent,
 } from "../scripts/pwa/build-installation-bundle.mjs";
@@ -32,7 +34,7 @@ import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../components/ms-v
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
 const canonicalAdventure = await buildCanonicalAdventurePwaContent();
-const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + 5;
+const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + Object.keys(CONTENT_SCRIPT_SOURCE_BINDINGS).length;
 const FIXTURE_CONTENT_COUNT = buildCanonicalSyntheticAvatarContent().entries.length + 1;
 
 // Resolve Playwright from the exact pinned framework workspace installed by CI.
@@ -135,6 +137,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       { databasePath: "adventure", namespace: "Presentation", key: CONTROLS_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY },
+      { databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY },
     ]);

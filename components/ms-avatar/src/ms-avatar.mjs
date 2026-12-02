@@ -11,6 +11,8 @@ import {
 import { validateAvatarRenderData } from "./avatar-render-data.mjs";
 import { composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal-plan.mjs";
 import { readSharedResource } from "../../ms-field/src/resource-read-pool.mjs";
+import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "./decoded-resource-owner.mjs";
+import { createPaintCoordinator } from "./paint-coordinator.mjs";
 
 function actionSignature(action) {
   if (!action) return "";
@@ -67,15 +69,6 @@ const OBSERVED_ATTRIBUTES = [
 ];
 
 /**
- * Reuse up to 64 decoded atlas pages via LRU, without an image-byte budget.
- * Cropped sprite dimensions do not describe the memory used by whole pages.
- * Loading/decoding cancellation, pins and concurrent slots remain separate.
- */
-export const BITMAP_CACHE_LIMITS = Object.freeze({
-  maxEntries: 64,
-});
-
-/**
  * Independent final compositing-canvas allocation guard for extreme anchors
  * and devicePixelRatio. Not an atlas-image decode memory budget.
  */
@@ -85,21 +78,6 @@ export const COMPOSITE_CANVAS_LIMITS = Object.freeze({
   maxDeviceHeight: 8_192,
   maxDevicePixels: 3_145_728,
 });
-
-/**
- * Hard cap for concurrently-running bitmap decodes.
- *
- * `createImageBitmap` cannot be cancelled once started, so fetch
- * cancellation alone cannot bound decode work: a stream of plan
- * replacements whose responses all arrive could otherwise start unbounded
- * decodes. Every decode passes a pre-decode abort/identity gate; at most
- * this many decodes run at once; further decodes wait in an abort-aware
- * queue whose jobs are discarded (never started) as soon as their entry is
- * evicted by a newer plan or a disconnect. The queue length is bounded by
- * the plan's validated resource set, not treated as a memory budget: byte
- * bounds come from AvatarPlanV1 (data + per-frame decoded bytes) upstream.
- */
-export const MAX_CONCURRENT_DECODES = 8;
 
 /**
  * M4 paper-doll renderer — consumes render-ready appearance/actions/sprites.
@@ -140,13 +118,20 @@ export class MsAvatar extends HTMLElementBase {
     super();
     this._context = null;
     this._plan = null;
-    this._resourceCache = new Map();
-    this._cacheBytes = 0;        // decoded bytes of cacheable (in-map, counted) entries
-    this._loadingCount = 0;      // entries whose fetch/decode is still in flight
-    this._pendingCloseCount = 0; // evicted entries whose bitmap is still pinned
-    this._pendingCloseBytes = 0;
-    this._decodeActive = 0;      // createImageBitmap decodes currently running
-    this._decodeQueue = [];      // decode jobs waiting for a slot (abort-aware)
+    this._owner = new DecodedResourceOwner({
+      isConnected: () => this._connected === true,
+      readResource: (resource, signal) => readSharedResource(
+        this._context.resources,
+        resource.namespace,
+        resource.key,
+        resource.contentVersion,
+        signal,
+        true,
+      ),
+      covers: (declared, bitmap) => this._bitmapCoversLayer(declared, bitmap.width, bitmap.height),
+      rememberFailures: false,
+    });
+    this._paintCoordinator = createPaintCoordinator();
     this._abortController = null;
     this._paintEpoch = 0;
     this._paintPending = false;
@@ -198,7 +183,7 @@ export class MsAvatar extends HTMLElementBase {
 
   disconnectedCallback() {
     this._connected = false;
-    this._paintEpoch += 1;
+    this._paintCoordinator.invalidate();
     this._paintPending = false;
     if (this._animationHandle) cancelAnimationFrame(this._animationHandle);
     this._animationHandle = 0;
@@ -269,7 +254,7 @@ export class MsAvatar extends HTMLElementBase {
       this._parentData = validateAvatarRenderData(data);
       this._recomposePlanFromDom(false);
     } catch (error) {
-      this._paintEpoch += 1;
+      this._paintCoordinator.invalidate();
       this._paintPending = false;
       this._plan = null;
       this._parentData = null;
@@ -381,18 +366,18 @@ export class MsAvatar extends HTMLElementBase {
       expressionFrame: this._expressionFrameIndex,
       contextInjected: this._context !== null,
       decode: Object.freeze({
-        active: this._decodeActive,
-        queued: this._decodeQueue.length,
+        active: this._owner.decodeActive,
+        queued: this._owner.decodeQueue.length,
         maxConcurrent: MAX_CONCURRENT_DECODES,
       }),
       cache: Object.freeze({
-        entries: Math.max(0, this._resourceCache.size - this._loadingCount),
-        loading: Math.max(0, this._loadingCount),
-        bytes: this._cacheBytes,
-        pendingClose: this._pendingCloseCount,
-        pendingCloseBytes: this._pendingCloseBytes,
+        entries: this._owner.stats().entries,
+        loading: this._owner.stats().loading,
+        bytes: this._owner.cacheBytes,
+        pendingClose: this._owner.pendingCloseCount,
+        pendingCloseBytes: this._owner.pendingCloseBytes,
         maxEntries: BITMAP_CACHE_LIMITS.maxEntries,
-        }),
+      }),
     });
   }
 
@@ -576,28 +561,17 @@ export class MsAvatar extends HTMLElementBase {
   _requestPaint() {
     this._syncPosition();
     if (!this._connected || !this._canvas) return;
-    this._paintRequests += 1;
-    if (this._paintScheduled) return;
-    // Coalesce the burst: attribute/data/event updates from one projection
-    // reconcile arrive back-to-back in the same task; they only need ONE
-    // paint round reading the merged final state. Bumping the epoch here
-    // invalidates any in-flight round immediately, exactly like the
-    // synchronous paints this replaces.
-    this._paintScheduled = true;
-    this._paintEpoch += 1;
-    queueMicrotask(() => {
-      this._paintScheduled = false;
+    this._paintCoordinator.request(() => {
       if (!this._connected || !this._canvas) return;
       this._settleZeroDelay();
       const current = this._currentFrame();
       if (!this._context || !current) {
-        this._paintEpoch += 1;
+        this._paintCoordinator.invalidate();
         this._paintPending = false;
         this._clearCanvas();
         this._stopAnimation();
         return;
       }
-      // Pause the animation clock while a new frame is being prepared/painted.
       this._lastTick = null;
       // `_paintFrame` owns its error handling (including synchronous throws
       // from cache lookups); the safety net only fires if that handling itself
@@ -610,10 +584,11 @@ export class MsAvatar extends HTMLElementBase {
         this._stopAnimation();
       });
     });
+    this._paintRequests = this._paintCoordinator.requests;
   }
 
   async _paintFrame(current) {
-    const epoch = ++this._paintEpoch;
+    const epoch = this._paintCoordinator.revision;
     this._paintPending = true;
     this._paintRounds += 1;
     const { actionName, frame } = current;
@@ -642,7 +617,7 @@ export class MsAvatar extends HTMLElementBase {
       }
       // A newer paint round, a data update or a disconnect invalidates this
       // round: stale results must never overwrite the newer action.
-      if (!this._connected || epoch !== this._paintEpoch) return;
+      if (!this._connected || !this._paintCoordinator.matches(epoch)) return;
       this._drawFrame(frame, layers.map((layer, index) => ({ layer, bitmap: bitmaps[index] })), expressionLayers);
       this.setAttribute("data-render-state", "ready");
       this.removeAttribute("data-render-error");
@@ -655,269 +630,35 @@ export class MsAvatar extends HTMLElementBase {
       // completion establishes a fresh timestamp before accumulating delay.
       this._ensureAnimationLoop(current.action, frame);
     } catch (error) {
-      if (!this._connected || epoch !== this._paintEpoch) return;
+      if (!this._connected || !this._paintCoordinator.matches(epoch)) return;
       this._paintPending = false;
       this._clearCanvas();
       this.setAttribute("data-render-state", "error");
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "Unable to load avatar resources");
       this._stopAnimation();
     } finally {
-      for (const entry of entries) this._unpinEntry(entry);
-    }
-  }
-
-  _resourceKey(resource) {
-    return `${resource.namespace}\u0000${resource.key}\u0000${resource.contentVersion}`;
-  }
-
-  /** Release entries the current plan no longer references. */
-  _pruneResourceCache(plan) {
-    const used = new Set();
-    const collect = (frames) => {
-      for (const frame of frames ?? []) {
-        for (const layer of frame.layers ?? []) used.add(this._resourceKey(layer.resource));
-      }
-    };
-    for (const action of Object.values(plan.actions)) collect(action.frames);
-    collect(plan.expression?.frames);
-    for (const [key, entry] of [...this._resourceCache]) {
-      if (used.has(key)) continue;
-      this._evictEntry(key, entry);
-    }
-  }
-
-  _disposeCache() {
-    for (const [key, entry] of [...this._resourceCache]) this._evictEntry(key, entry);
-  }
-
-  _evictEntry(key, entry) {
-    this._resourceCache.delete(key);
-    entry.evicted = true;
-    // A stale plan (or disconnect) no longer wants this identity: cancel an
-    // in-flight read NOW so delayed responses cannot accumulate unbounded
-    // loading/pinned/pending-close work behind the cacheable-tier bound.
-    // Entries still referenced by the latest plan are never evicted (pruning
-    // keeps them; the LRU bound only picks completed entries), so this never
-    // cancels a live plan's read. Completed bitmaps have no read to cancel
-    // and keep the deferred-close-on-unpin semantics.
-    if (entry.bitmap === null && !entry.controller.signal.aborted) entry.controller.abort();
-    // A queued (not yet started) decode for this entry must never start.
-    entry.decodeJob?.cancel();
-    // Accounting moves at eviction time so `_cacheBytes` is always exactly
-    // the cacheable tier, even when the close is deferred by a pin.
-    if (entry.inCacheBytes) {
-      entry.inCacheBytes = false;
-      this._cacheBytes -= entry.byteSize;
-      if (this._cacheBytes < 0) this._cacheBytes = 0;
-      entry.inPendingBytes = true;
-      this._pendingCloseCount += 1;
-      this._pendingCloseBytes += entry.byteSize;
-    }
-    if (entry.pins > 0) return; // still painting; close on last unpin
-    this._closeEntry(entry);
-  }
-
-  _closeEntry(entry) {
-    if (entry.closed) return;
-    entry.closed = true;
-    entry.bitmap?.close?.();
-    if (entry.inPendingBytes) {
-      entry.inPendingBytes = false;
-      this._pendingCloseCount -= 1;
-      this._pendingCloseBytes -= entry.byteSize;
-      if (this._pendingCloseCount < 0) this._pendingCloseCount = 0;
-      if (this._pendingCloseBytes < 0) this._pendingCloseBytes = 0;
-    }
-  }
-
-  _pinEntry(entry) {
-    entry.pins += 1;
-  }
-
-  _unpinEntry(entry) {
-    if (entry.pins > 0) entry.pins -= 1;
-    if (entry.pins === 0 && entry.evicted && !entry.closed) this._closeEntry(entry);
-  }
-
-  /** Abort/identity gate evaluated before EVERY decode start. */
-  _assertDecodeStillWanted(cacheKey, entry, controller) {
-    if (!this._connected || controller.signal.aborted || entry.evicted || entry.closed
-      || this._resourceCache.get(cacheKey) !== entry) {
-      throw new DOMException("Avatar resource decode cancelled or superseded", "AbortError");
-    }
-  }
-
-  /**
-   * Acquire one of the bounded decode slots. When all slots are busy the job
-   * queues; a queued job is spliced out and rejected (never started) as soon
-   * as its entry is evicted — see `entry.decodeJob` cancellation in
-   * `_evictEntry`.
-   */
-  _acquireDecodeSlot(entry) {
-    if (this._decodeActive < MAX_CONCURRENT_DECODES) {
-      this._decodeActive += 1;
-      return Promise.resolve();
-    }
-    return new Promise((resolve, reject) => {
-      const job = {
-        started: false,
-        start: () => {
-          if (job.started) return;
-          job.started = true;
-          this._decodeActive += 1;
-          resolve();
-        },
-        cancel: () => {
-          if (job.started) return;
-          job.started = true;
-          const index = this._decodeQueue.indexOf(job);
-          if (index !== -1) this._decodeQueue.splice(index, 1);
-          reject(new DOMException("Avatar decode cancelled while queued", "AbortError"));
-        },
-      };
-      entry.decodeJob = job;
-      this._decodeQueue.push(job);
-    });
-  }
-
-  /** Release a decode slot and hand it to the next queued job. */
-  _releaseDecodeSlot() {
-    this._decodeActive -= 1;
-    while (this._decodeActive < MAX_CONCURRENT_DECODES && this._decodeQueue.length > 0) {
-      this._decodeQueue.shift().start();
-    }
-  }
-
-  /**
-   * Run one bounded, guarded decode: acquire a slot (abort-aware queue),
-   * re-check staleness once the slot is granted (the queue wait may have
-   * straddled a plan replacement), then call the platform API. Decodes
-   * themselves cannot be cancelled; the post-decode check in the caller
-   * closes and discards bitmaps whose entry was superseded mid-decode.
-   */
-  async _decodeBitmap(cacheKey, entry, controller, blob) {
-    await this._acquireDecodeSlot(entry);
-    try {
-      this._assertDecodeStillWanted(cacheKey, entry, controller);
-      return await createImageBitmap(blob);
-    } finally {
-      this._releaseDecodeSlot();
-    }
-  }
-
-  /** Enforce only the LRU entry-count policy after a completed insert. */
-  _enforceCacheBound(latestKey) {
-    let guard = 0;
-    while (this._resourceCache.size - this._loadingCount > BITMAP_CACHE_LIMITS.maxEntries) {
-      if (guard++ > 10_000) break;
-      let victimKey = null;
-      let pinnedVictimKey = null;
-      for (const [key, entry] of this._resourceCache) {
-        if (key === latestKey) continue;
-        // Decoding entries are working set, never victims.
-        if (entry.bitmap === null) continue;
-        if (entry.pins > 0) {
-          // Prefer unpinned victims (immediate byte relief); keep the oldest
-          // pinned one as a fallback so the entry bound still holds.
-          if (pinnedVictimKey === null) pinnedVictimKey = key;
-          continue;
-        }
-        victimKey = key;
-        break;
-      }
-      if (victimKey === null) victimKey = pinnedVictimKey;
-      if (victimKey === null) break;
-      this._evictEntry(victimKey, this._resourceCache.get(victimKey));
+      for (const entry of entries) this._owner.unpin(entry);
     }
   }
 
   _getBitmapEntry(layer) {
-    const resource = layer.resource;
-    const cacheKey = this._resourceKey(resource);
-    const cached = this._resourceCache.get(cacheKey);
-    if (cached) {
-      // Cross-plan dimension consistency: the same Content identity must
-      // decode to the same pixels it did before. A new plan declaring
-      // different dimensions for a cached identity is rejected with a
-      // locatable error instead of silently painting a stretched bitmap.
-      if (cached.bitmap !== null && !this._bitmapCoversLayer(layer, cached.width, cached.height)) {
-        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} declares ${layer.width}x${layer.height} but the cached decode of the same identity and version is ${cached.width}x${cached.height}`);
-      }
-      // Refresh LRU recency.
-      this._resourceCache.delete(cacheKey);
-      this._resourceCache.set(cacheKey, cached);
-      this._pinEntry(cached);
-      return cached;
-    }
+    return this._owner.acquire(layer);
+  }
 
-    // Per-entry controller: evicting a still-decoding entry (stale plan or
-    // disconnect) cancels exactly this read without touching reads that the
-    // latest plan still needs.
-    const controller = new AbortController();
-    const entry = {
-      bitmap: null, promise: null, pins: 0, evicted: false, closed: false,
-      byteSize: 0, width: 0, height: 0, inCacheBytes: false, inPendingBytes: false,
-      controller, decodeJob: null,
+  _pruneResourceCache(plan) {
+    const used = new Set();
+    const collect = (frames) => {
+      for (const frame of frames ?? []) {
+        for (const layer of frame.layers ?? []) used.add(this._owner.resourceKey(layer.resource));
+      }
     };
-    this._pinEntry(entry);
-    this._loadingCount += 1;
-    entry.promise = readSharedResource(
-      this._context.resources,
-      resource.namespace,
-      resource.key,
-      resource.contentVersion,
-      controller.signal,
-    ).then(async (resolved) => {
-      if (resolved.contentVersion !== resource.contentVersion) {
-        throw new Error(`CONTENT_CONFLICT ${resource.namespace}/${resource.key} expected ${resource.contentVersion} but received ${resolved.contentVersion}`);
-      }
-      if (typeof resolved.mime !== "string" || !resolved.mime.split(";")[0].trim().toLowerCase().startsWith("image/")) {
-        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} is not an image (mime ${resolved.mime})`);
-      }
-      if (typeof createImageBitmap !== "function") throw new Error("createImageBitmap is not available in this browser");
-      // Pre-decode gate: the fetch has resolved, but the plan may have been
-      // replaced while the bytes were in flight (or while queued below) —
-      // never hand a superseded entry to the unabortable decode API.
-      this._assertDecodeStillWanted(cacheKey, entry, controller);
-      const bitmap = await this._decodeBitmap(cacheKey, entry, controller, new Blob([resolved.bytes], { type: resolved.mime }));
-      if (!this._bitmapCoversLayer(layer, bitmap.width, bitmap.height)) {
-        bitmap.close?.();
-        throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} decoded to ${bitmap.width}x${bitmap.height} but the plan declares ${layer.width}x${layer.height}`);
-      }
-      if (!this._connected || controller.signal.aborted || this._resourceCache.get(cacheKey) !== entry) {
-        bitmap.close?.();
-        throw new DOMException("Avatar resource load cancelled or superseded", "AbortError");
-      }
-      entry.bitmap = bitmap;
-      entry.width = bitmap.width;
-      entry.height = bitmap.height;
-      entry.byteSize = bitmap.width * bitmap.height * 4;
-      this._loadingCount -= 1;
-      entry.inCacheBytes = true;
-      this._cacheBytes += entry.byteSize;
-      this._enforceCacheBound(cacheKey);
-      return bitmap;
-    }).catch((error) => {
-      // Single-shot loading decrement: the success path decrements exactly
-      // when it assigns `entry.bitmap`, and a bitmap never returns to null,
-      // so "bitmap still null" is the precise not-yet-settled condition.
-      // It must NOT also require !entry.closed: a stale decode can reject
-      // long after eviction already closed the (still-loading) entry.
-      if (entry.bitmap === null) this._loadingCount -= 1;
-      if (this._resourceCache.get(cacheKey) === entry) this._resourceCache.delete(cacheKey);
-      if (entry.inCacheBytes) {
-        entry.inCacheBytes = false;
-        this._cacheBytes -= entry.byteSize;
-      }
-      // Surface PresentationResourceClient error codes with the full logical
-      // identity so failures are locatable from the host attributes alone.
-      if (error && typeof error.code === "string") {
-        throw new Error(`${error.code} ${resource.namespace}/${resource.key} (expected ${resource.contentVersion})`, { cause: error });
-      }
-      throw error;
-    });
-    this._resourceCache.set(cacheKey, entry);
-    return entry;
+    for (const action of Object.values(plan.actions)) collect(action.frames);
+    collect(plan.expression?.frames);
+    this._owner.retain(used);
+  }
+
+  _disposeCache() {
+    this._owner.dispose();
   }
 
   _bitmapCoversLayer(layer, bitmapWidth, bitmapHeight) {

@@ -17,6 +17,8 @@ const sources = [
   path.join(componentRoot, "src", "avatar-render-data.mjs"),
   path.join(componentRoot, "src", "compose-internal-plan.mjs"),
   path.join(componentRoot, "src", "ms-action.mjs"),
+  path.join(componentRoot, "src", "decoded-resource-owner.mjs"),
+  path.join(componentRoot, "src", "paint-coordinator.mjs"),
   path.join(componentRoot, "src", "ms-avatar.mjs"),
 ];
 

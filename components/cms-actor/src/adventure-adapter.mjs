@@ -220,6 +220,8 @@ export async function buildAdventureAvatarPlan(content, input) {
   if (rowsFor(body, "rope").length > 0) actionNames.push("rope");
   if (rowsFor(body, "ladder").length > 0) actionNames.push("ladder");
   if (rowsFor(body, "prone").length > 0) actionNames.push("prone");
+  if (rowsFor(body, "sit").length > 0) actionNames.push("sit");
+  if (rowsFor(body, "dragonstrike").length > 0) actionNames.push("dragonstrike");
   if (typeof requestedAction === "string" && requestedAction.length > 0
     && !actionNames.includes(requestedAction)
     && rowsFor(body, requestedAction).length > 0) {

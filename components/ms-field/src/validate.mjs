@@ -3,10 +3,13 @@ import {
   FIELD_INPUT_LIMITS,
   MS_ACTION_TAG,
   MS_AVATAR_TAG,
+  MS_EFFECT_TAG,
+  MS_MORPH_TAG,
   FIELD_SCENE_CHILD_TAGS,
 } from "./limits.mjs";
 import { validateAvatarRenderData, validateMsActionData } from "../../ms-avatar/src/avatar-render-data.mjs";
 import { AVATAR_RENDER_LIMITS } from "../../ms-avatar/src/limits.mjs";
+import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "../../ms-skill-visual/src/validate.mjs";
 
 const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
 const RANK = /^[1-9][0-9]*$/;
@@ -383,13 +386,32 @@ export function validateWorldAttrs(attrs) {
   return valid({ worldX: worldX.value, worldY: worldY.value, stackRank: rank.value, visible: visible.value });
 }
 
+function validatePresentation(value, path) {
+  if (!plainObject(value) || !sameKeys(value, ["bodyKey", "sceneEpoch"])) {
+    return invalid("INPUT_INVALID", path, "presentation must contain sceneEpoch and bodyKey");
+  }
+  if (typeof value.bodyKey !== "string" || value.bodyKey.length === 0 || value.bodyKey.length > FIELD_INPUT_LIMITS.maxIdLength) {
+    return invalid("INPUT_INVALID", `${path}.bodyKey`, "bodyKey must be a bounded non-empty string");
+  }
+  if (!Number.isSafeInteger(value.sceneEpoch) || value.sceneEpoch < 0) {
+    return invalid("INPUT_INVALID", `${path}.sceneEpoch`, "sceneEpoch must be a non-negative integer");
+  }
+  return valid({ bodyKey: value.bodyKey, sceneEpoch: value.sceneEpoch });
+}
+
 export function validateWorldData(data) {
   if (!plainObject(data) || typeof data.actorVisualId !== "string" || data.anchor !== "feet") {
     return invalid("INPUT_INVALID", "data", "world item data must contain actorVisualId and anchor");
   }
   const actorVisualId = idString(data.actorVisualId, "data.actorVisualId");
   if (!actorVisualId.ok) return actorVisualId;
-  return valid({ actorVisualId: actorVisualId.value, anchor: "feet" });
+  let presentation = null;
+  if (data.presentation !== undefined) {
+    const parsed = validatePresentation(data.presentation, "data.presentation");
+    if (!parsed.ok) return parsed;
+    presentation = parsed.value;
+  }
+  return valid({ actorVisualId: actorVisualId.value, anchor: "feet", presentation });
 }
 
 export function validateMarkerAttrs(attrs) {
@@ -992,13 +1014,34 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     ranks.add(attrs.value.stackRank);
     if (actors.has(data.value.actorVisualId)) return invalid("INPUT_INVALID", "data.actorVisualId", "duplicate actor presentation id");
     actors.add(data.value.actorVisualId);
-    if (child.children.length !== 1) return invalid("INPUT_INVALID", "children", "world item must contain exactly one ms-avatar");
-    const avatar = child.children[0];
-    const avatarShape = nodeShape(avatar);
-    if (!avatarShape.ok) return avatarShape;
-    if (avatar.tag !== MS_AVATAR_TAG) return invalid("INPUT_INVALID", "tag", "ms-avatar child is required");
-    if (keys.has(avatar.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
-    keys.add(avatar.key);
+    if (child.children.length !== 1) return invalid("INPUT_INVALID", "children", "world item must contain exactly one body");
+    const body = child.children[0];
+    const bodyShape = nodeShape(body);
+    if (!bodyShape.ok) return bodyShape;
+    if (body.tag !== MS_AVATAR_TAG && body.tag !== MS_MORPH_TAG) {
+      return invalid("INPUT_INVALID", "tag", "world item body must be ms-avatar or ms-morph");
+    }
+    if (keys.has(body.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
+    keys.add(body.key);
+    const hostBinding = data.value.presentation;
+    const bodyBinding = body.data?.presentation ?? null;
+    if (Boolean(hostBinding) !== Boolean(bodyBinding)) {
+      return invalid("INPUT_INVALID", "data.presentation", "world item and body presentation bindings must both be present or both omitted");
+    }
+    if (hostBinding && (hostBinding.bodyKey !== bodyBinding.bodyKey || hostBinding.sceneEpoch !== bodyBinding.sceneEpoch || hostBinding.bodyKey !== body.key)) {
+      return invalid("INPUT_INVALID", "data.presentation", "presentation binding does not match the body");
+    }
+    if (body.tag === MS_MORPH_TAG) {
+      if (body.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-morph children must be empty");
+      try {
+        validateMorphData(body.data);
+        validateMorphAttrs(body.attrs, body.data);
+      } catch (cause) {
+        return invalid("INPUT_INVALID", "data", cause instanceof Error ? cause.message : String(cause));
+      }
+      return valid(null);
+    }
+    const avatar = body;
     const avatarAttrs = validateAvatarAttrs(avatar.attrs);
     if (!avatarAttrs.ok) return avatarAttrs;
     const avatarData = validateAvatarData(avatar.data);
@@ -1033,6 +1076,25 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     const activeAction = avatar.children.find((node) => node.attrs.name === avatarAttrs.value.action);
     if (avatarAttrs.value["frame-index"] >= activeAction.data.clip.frames.length) {
       return invalid("INPUT_INVALID", "attrs.frame-index", "frame-index exceeds the retained action clip");
+    }
+    return valid(null);
+  }
+  if (child.tag === MS_EFFECT_TAG) {
+    const attrs = validateWorldAttrs({
+      "stack-rank": child.attrs?.["stack-rank"],
+      visible: child.attrs?.visible,
+      "world-x": child.attrs?.["world-x"],
+      "world-y": child.attrs?.["world-y"],
+    });
+    if (!attrs.ok) return attrs;
+    if (child.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-effect children must be empty");
+    if (ranks.has(attrs.value.stackRank)) return invalid("DEPTH_PLAN_INVALID", "attrs.stack-rank", "stack-rank must be unique");
+    ranks.add(attrs.value.stackRank);
+    try {
+      validateEffectData(child.data);
+      validateEffectAttrs(child.attrs, child.data);
+    } catch (cause) {
+      return invalid("INPUT_INVALID", "data", cause instanceof Error ? cause.message : String(cause));
     }
     return valid(null);
   }

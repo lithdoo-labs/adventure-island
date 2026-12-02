@@ -1,0 +1,155 @@
+/**
+ * Publish the skill tables and pictures C, X, and V actually display.
+ *
+ * The groups are the repository files, byte for byte. Pictures are only the
+ * frames those three skills use: the morph locomotion and skill actions, plus
+ * the two effect clips. Hit and mob frames stay out of the installation.
+ */
+import { lstat, readFile, realpath } from "node:fs/promises";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { MORPH_ACTIONS } from "../../systems/adventure-map/skill-presentation.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const GROUP_MIME = "application/x-ndjson; charset=utf-8";
+const PNG_MIME = "image/png";
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const KEY_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/u;
+
+const GROUPS = Object.freeze([
+  Object.freeze({ namespace: "group.skill.MorphFrame", key: "morph.1001", dir: "[group]skill.MorphFrame" }),
+  Object.freeze({ namespace: "group.skill.Level", key: "skill.5121003", dir: "[group]skill.Level" }),
+  Object.freeze({ namespace: "group.skill.VisualFrame", key: "skill.5121001", dir: "[group]skill.VisualFrame" }),
+  Object.freeze({ namespace: "group.skill.VisualFrame", key: "skill.5121004", dir: "[group]skill.VisualFrame" }),
+]);
+
+function assertKey(key, label) {
+  if (typeof key !== "string" || key.length === 0) throw new TypeError(`${label} is empty`);
+  for (const segment of key.split("/")) {
+    if (!KEY_SEGMENT.test(segment)) throw new TypeError(`${label} segment "${segment}" is not allowed`);
+  }
+}
+
+function rowsFrom(bytes, label) {
+  const text = bytes.toString("utf8");
+  if (!text.endsWith("\n")) throw new TypeError(`${label} must end with a newline`);
+  return text.slice(0, -1).split("\n").map((line, index) => {
+    if (line.length === 0) throw new TypeError(`${label} row ${index} is empty`);
+    return JSON.parse(line);
+  });
+}
+
+function pngSize(bytes, label) {
+  if (bytes.length < 24 || !bytes.subarray(0, 8).equals(PNG_SIGNATURE) || bytes.subarray(12, 16).toString("ascii") !== "IHDR") {
+    throw new TypeError(`${label} is not a PNG`);
+  }
+  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+}
+
+function referencedResources(groups) {
+  const wanted = new Map();
+  for (const group of groups) {
+    for (const row of rowsFrom(group.bytes, `${group.namespace}/${group.key}`)) {
+      const used = group.namespace === "group.skill.MorphFrame"
+        ? MORPH_ACTIONS.includes(row.action)
+        : group.namespace === "group.skill.Level"
+          ? false
+          : row.path === "effect";
+      if (!used) continue;
+      if (typeof row.resource !== "string" || !Number.isInteger(row.width) || !Number.isInteger(row.height)) {
+        throw new TypeError(`${group.namespace}/${group.key} has a frame without a resource and size`);
+      }
+      const previous = wanted.get(row.resource);
+      if (previous && (previous.width !== row.width || previous.height !== row.height)) {
+        throw new TypeError(`skill resource ${row.resource} is declared at two sizes`);
+      }
+      wanted.set(row.resource, { width: row.width, height: row.height });
+    }
+  }
+  return wanted;
+}
+
+async function realDirectory(parentReal, directory, label) {
+  const facts = await lstat(directory);
+  if (facts.isSymbolicLink() || !facts.isDirectory()) {
+    throw new TypeError(`${label} must be a real directory`);
+  }
+  const directoryReal = await realpath(directory);
+  const inside = relative(parentReal, directoryReal);
+  if (inside === "" || inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside)) {
+    throw new TypeError(`${label} resolves outside the game root`);
+  }
+  return directoryReal;
+}
+
+async function readRegularFile(rootReal, lexical, label) {
+  const facts = await lstat(lexical).catch(() => null);
+  if (facts === null) throw new TypeError(`${label} is missing`);
+  if (facts.isSymbolicLink()) throw new TypeError(`${label} is a symlink`);
+  if (!facts.isFile()) throw new TypeError(`${label} is not a file`);
+  const fileReal = await realpath(lexical);
+  const inside = relative(rootReal, fileReal);
+  if (inside === "" || inside.startsWith("..") || inside.startsWith("/") || isAbsolute(inside)) {
+    throw new TypeError(`${label} resolves outside the skill library`);
+  }
+  return readFile(lexical);
+}
+
+/**
+ * @returns {{ entries: ReadonlyArray<object>, sources: ReadonlyArray<string> }}
+ */
+export async function buildCanonicalAdventureSkillContent({ gameRoot = root } = {}) {
+  const game = resolve(gameRoot);
+  const gameReal = await realpath(game);
+  const contentDirectory = join(game, "content");
+  const fsdbRoot = join(contentDirectory, "[FSDB]adventure");
+  await realDirectory(gameReal, contentDirectory, "content");
+  const fsdbReal = await realDirectory(gameReal, fsdbRoot, "adventure FSDB");
+
+  const entries = [];
+  const sources = [];
+  const groups = [];
+  for (const group of GROUPS) {
+    assertKey(group.key, group.namespace);
+    const lexical = join(fsdbRoot, group.dir, `${group.key}.jsonl`);
+    const bytes = await readRegularFile(fsdbReal, lexical, `${group.namespace}/${group.key}`);
+    const entry = Object.freeze({
+      kind: "group",
+      namespace: group.namespace,
+      key: group.key,
+      mime: GROUP_MIME,
+      bytes,
+    });
+    groups.push(entry);
+    entries.push(entry);
+    sources.push(relative(game, lexical).replaceAll("\\", "/"));
+  }
+
+  for (const [key, size] of [...referencedResources(groups).entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)) {
+    assertKey(key, "resource.Skill");
+    const segments = key.split("/");
+    const lexical = join(fsdbRoot, "[resource]Skill", ...segments.slice(0, -1), `${segments.at(-1)}.png`);
+    const bytes = await readRegularFile(fsdbReal, lexical, `resource.Skill/${key}`);
+    const [width, height] = pngSize(bytes, `resource.Skill/${key}`);
+    if (width !== size.width || height !== size.height) {
+      throw new TypeError(`resource.Skill/${key} is ${width}x${height}, but the skill frame declares ${size.width}x${size.height}`);
+    }
+    entries.push(Object.freeze({
+      kind: "resource",
+      namespace: "resource.Skill",
+      key,
+      mime: PNG_MIME,
+      bytes,
+    }));
+    sources.push(relative(game, lexical).replaceAll("\\", "/"));
+  }
+
+  entries.sort((left, right) => (left.kind < right.kind ? -1 : left.kind > right.kind ? 1
+    : left.namespace < right.namespace ? -1 : left.namespace > right.namespace ? 1
+      : left.key < right.key ? -1 : left.key > right.key ? 1 : 0));
+  return Object.freeze({
+    entries: Object.freeze(entries),
+    sources: Object.freeze(sources),
+  });
+}

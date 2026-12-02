@@ -458,7 +458,7 @@ test("T2: the Map projects the static Field scene and reprojects camera on resiz
   assert.ok(initialPlayer);
   assert.equal(initialPlayer.attrs["world-y"], "243", "the first snapshot uses authoritative ground contact");
   assert.equal(playerIndex, 154, "spawn stays between the same paint units");
-  assert.equal(initialPlayer.attrs["stack-rank"], "309", "stable odd rank for that foothold slot");
+  assert.equal(initialPlayer.attrs["stack-rank"], "618", "stable rank for that foothold slot");
   assert.equal(harness.eventsHarness.listeners.length, 1, "exactly one Controls consumer listener");
   assert.deepEqual(harness.eventsHarness.listeners[0].channels, ["controls.state", "controls.event"]);
 

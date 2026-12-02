@@ -15,6 +15,7 @@ import {
   validateWorldAttrs,
   validateWorldData,
 } from "./validate.mjs";
+import { BODY_DISPLAY_GRACE_MS, BodyVisualLease } from "../../ms-skill-visual/src/body-visual-lease.mjs";
 
 const SpikeHTMLElement = globalThis.HTMLElement ?? class {};
 
@@ -2585,9 +2586,89 @@ export class MsWorldItem extends SpikeElement {
   _installShadow() {
     const shadow = this.attachShadow({ mode: "open" });
     this._style = document.createElement("style");
-    shadow.append(this._style, document.createElement("slot"));
-    this._style.textContent = HOST_STATIC_WORLD;
+    this._handoff = document.createElement("canvas");
+    this._status = document.createElement("div");
+    this._bodyLease = new BodyVisualLease();
+    this._leaseTimer = 0;
+    shadow.append(this._style, this._handoff, this._status, document.createElement("slot"));
+    this._style.textContent = `${HOST_STATIC_WORLD} canvas{position:absolute;image-rendering:pixelated} div{position:absolute;left:0;top:-18px;color:#fff;font:12px sans-serif;white-space:nowrap}`;
+    this._handoff.hidden = true;
+    this._status.hidden = true;
     this._writeHost(false, { worldX: 0, worldY: 0, stackRank: 1 });
+  }
+
+  _writeStatus(text) {
+    if (!this._status) return;
+    this._status.hidden = text.length === 0;
+    this._status.textContent = text;
+  }
+
+  acquireBodyVisualLease(_body, presentation) {
+    const token = this._bodyLease.acquire(presentation?.bodyKey, presentation);
+    if (token === null) return null;
+    this._armLeaseWatch(token);
+    this._writeStatus(this._bodyLease.snapshot ? "" : "角色加载中");
+    return token;
+  }
+
+  commitBodyVisualLease(token) {
+    if (!this._bodyLease.committed(token)) return;
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = 0;
+    this._handoff.hidden = true;
+    this._writeStatus("");
+  }
+
+  failBodyVisualLease(token) {
+    if (this._bodyLease.active?.token !== token) return;
+    this._bodyLease.error = true;
+    this._handoff.hidden = true;
+    this._writeStatus("角色显示失败");
+  }
+
+  releaseBodyVisualLease(token, snapshot) {
+    const outcome = this._bodyLease.release(token, snapshot?.canvas ? snapshot : null);
+    if (outcome !== "held" || !snapshot?.canvas) {
+      this._handoff.hidden = true;
+      return;
+    }
+    const source = snapshot.canvas;
+    this._handoff.width = source.width;
+    this._handoff.height = source.height;
+    this._handoff.style.left = source.style.left;
+    this._handoff.style.top = source.style.top;
+    this._handoff.style.width = source.style.width;
+    this._handoff.style.height = source.style.height;
+    this._handoff.hidden = false;
+    this._handoff.getContext("2d")?.drawImage(source, 0, 0);
+    this._writeStatus("");
+  }
+
+  _armLeaseWatch(token) {
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = setTimeout(() => {
+      const status = this._bodyLease.noteTime(token, BODY_DISPLAY_GRACE_MS);
+      if (status === "error") {
+        this._handoff.hidden = true;
+        this._writeStatus("角色显示失败");
+      }
+    }, BODY_DISPLAY_GRACE_MS);
+  }
+
+  disconnectedCallback() {
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = 0;
+    this._bodyLease?.clearScene();
+    // Reparenting this preserved element fires disconnect before the replacement
+    // body paints. The lease forgets the copy here; the canvas must go with it,
+    // or the previous body stays under the new one.
+    this._hideHandoff();
+    this._writeStatus("");
+    super.disconnectedCallback?.();
+  }
+
+  _hideHandoff() {
+    if (this._handoff) this._handoff.hidden = true;
   }
 
   _writeHost(shown, box = this._box) {
@@ -2597,7 +2678,29 @@ export class MsWorldItem extends SpikeElement {
     writeHostPlacement(this._style, shown, box, "worldX", "worldY", false);
   }
 
+  _syncBodyLease() {
+    const lease = this._bodyLease;
+    if (!lease) return;
+    const binding = this._data?.presentation ?? null;
+    const epoch = binding?.sceneEpoch ?? null;
+    const bodyKey = binding?.bodyKey ?? null;
+    const activeKey = lease.active?.bodyKey ?? null;
+    const staleEpoch = lease.sceneEpoch !== null && epoch !== lease.sceneEpoch;
+    const staleBody = activeKey !== null && activeKey !== bodyKey;
+    const staleHold = lease.snapshot !== null && bodyKey !== activeKey;
+    if (!staleEpoch && !staleBody && !staleHold) {
+      if (!lease.snapshot) this._hideHandoff();
+      return;
+    }
+    lease.clearScene();
+    if (this._leaseTimer) clearTimeout(this._leaseTimer);
+    this._leaseTimer = 0;
+    this._hideHandoff();
+    this._writeStatus("");
+  }
+
   _applyInput() {
+    this._syncBodyLease();
     if (!this._style || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);

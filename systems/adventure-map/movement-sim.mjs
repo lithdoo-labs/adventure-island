@@ -65,6 +65,31 @@ function pickSupportHit(hit, segment) {
  * @param {object[]} segments
  * @param {{ layer: number, platform: number, footholdId: number } | null} [preferredContact]
  */
+/**
+ * The foothold the body is already standing on. X must lie on that segment.
+ * The 4px search is not used here: spawn and landing pick the segment, and
+ * this pointer keeps it until a jump, a drop, or the end of the segment.
+ * @param {object[]} segments
+ * @param {{ layer: number, platform: number, footholdId: number } | null} contact
+ * @param {number} worldX
+ */
+export function heldFootholdSupport(segments, contact, worldX) {
+  if (!contact) return null;
+  let segment = null;
+  for (const item of segments) {
+    if (item.id === contact.footholdId
+      && item.layer === contact.layer
+      && item.platform === contact.platform) {
+      segment = item;
+      break;
+    }
+  }
+  if (!segment) return null;
+  const hit = segmentHorizontalSpan(segment, worldX);
+  if (!hit) return null;
+  return pickSupportHit(hit, segment);
+}
+
 export function findSupportSegment(x, feetY, segments, preferredContact = null) {
   let best = null;
   for (const segment of segments) {
@@ -350,11 +375,8 @@ export function stepMovement(state, intent, footholdCollisionPlan, movementConfi
   }
 
   if (grounded) {
-    const support = findSupportSegment(worldX, worldY, segments, contact);
-    const onSegment = support !== null
-      && worldX >= support.minX - 1e-6
-      && worldX <= support.maxX + 1e-6;
-    if (!onSegment) {
+    const support = heldFootholdSupport(segments, contact, worldX);
+    if (support === null) {
       grounded = false;
       contact = null;
       mode = "fall";
@@ -566,6 +588,48 @@ function finishMovement(state, fields) {
  * @param {object} fieldState
  * @param {object} movement movement state from stepMovement/createMovementState
  */
+function mergeImpulse(current, requested) {
+  if (requested < 0 && current > requested) return Math.max(requested, requested + current);
+  if (requested > 0 && current < requested) return Math.min(requested, requested + current);
+  return current;
+}
+
+/**
+ * OpenMS applyExternalImpulse. Grounded speed is cleared before the merge.
+ * The following air sample is one business tick.
+ */
+export function applyExternalImpulse(state, velocityX, velocityY, movementConfig) {
+  if (!Number.isFinite(velocityX) || !Number.isFinite(velocityY)) {
+    throw new TypeError("external impulse must be finite");
+  }
+  const grounded = state.grounded === true && state.contact != null;
+  let vx = mergeImpulse(grounded ? 0 : state.velocityX, velocityX);
+  let vy = mergeImpulse(grounded ? 0 : state.velocityY, velocityY);
+  let worldX = state.worldX;
+  let worldY = state.worldY;
+  if (movementConfig) {
+    const air = stepAirVelocity(vx, vy, 0, movementConfig, BUSINESS_TICK_S);
+    worldX = q(worldX + ((vx + air.velocityX) * BUSINESS_TICK_S * 0.5));
+    worldY = q(worldY + ((vy + air.velocityY) * BUSINESS_TICK_S * 0.5));
+    vx = air.velocityX;
+    vy = air.velocityY;
+  }
+  return Object.freeze({
+    ...state,
+    worldX,
+    worldY,
+    velocityX: q(vx),
+    velocityY: q(vy),
+    grounded: false,
+    contact: null,
+    seat: null,
+    ropeContact: null,
+    mode: vy < 0 ? "jump" : "fall",
+    locomotion: "jump",
+    ignoredFootholdId: null,
+  });
+}
+
 export function applyMovementToFieldState(fieldState, movement) {
   const player = Object.freeze({
     ...fieldState.player,

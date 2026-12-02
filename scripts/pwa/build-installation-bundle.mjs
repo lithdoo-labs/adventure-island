@@ -64,6 +64,11 @@ import {
   AVATAR_PLAN_NAMESPACE,
   buildCanonicalAdventureAvatarContent,
 } from "./read-adventure-fsdb.mjs";
+import {
+  SKILL_PRESENTATION_PLAN_KEY,
+  SKILL_PRESENTATION_PLAN_NAMESPACE,
+  buildCanonicalAdventureSkillPresentationContent,
+} from "./read-adventure-skill-fsdb.mjs";
 import { collectMapResourceRefsFromFieldTree } from "./collect-field-plan-map-resources.mjs";
 import { buildCanonicalAdventureMapResourceContent } from "./read-adventure-map-resource-content.mjs";
 import {
@@ -77,6 +82,7 @@ import {
   measureAvatarPlanDataBytes,
   validateAvatarPlan,
 } from "../../components/cms-actor/src/avatar-model.mjs";
+import { validateSkillPresentationPlan } from "../../components/ms-skill-visual/src/validate.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -125,6 +131,10 @@ export const FIELD_SCRIPT_PATH = "components/ms-field/browser/ms-field.browser.j
 export const AVATAR_SCRIPT_KEY = "ms-avatar/ms-avatar.browser.js";
 /** Physical artifact (generated), relative to the game root. */
 export const AVATAR_SCRIPT_PATH = "components/ms-avatar/browser/ms-avatar.browser.js";
+/** Logical Content key of the pure morph/effect visual component IIFE. */
+export const SKILL_VISUAL_SCRIPT_KEY = "ms-skill-visual/ms-skill-visual.browser.js";
+/** Physical artifact (generated), relative to the game root. */
+export const SKILL_VISUAL_SCRIPT_PATH = "components/ms-skill-visual/browser/ms-skill-visual.browser.js";
 /** Logical Content key of the cms-actor classic IIFE (legacy compatibility slice). */
 export const ACTOR_SCRIPT_KEY = "cms-actor/cms-actor.browser.js";
 /** Physical artifact (generated), relative to the game root. */
@@ -133,10 +143,10 @@ export const ACTOR_SCRIPT_PATH = "components/cms-actor/browser/cms-actor.browser
 /**
  * The frozen Content-script whitelist: Content identity (kind\0namespace\0key)
  * → physical classic-script artifact. The canonical presentation registers
- * exactly the five pinned IIFEs — Controls first (it defines the
+ * exactly the six pinned IIFEs — Controls first (it defines the
  * `game-controls-input` element Base projects), ms-viewport second (it owns
  * the fullscreen screen adapter), ms-avatar third (it owns
- * the M4 tags), ms-field fourth, cms-actor fifth — never the ESM
+ * the M4 tags), skill visuals fourth, ms-field fifth, cms-actor sixth — never the ESM
  * sources (the builder rejects module syntax below) and never anything from
  * research/**, .raw/**, .work/**, glm-work/** or task/**. The Controls IIFE
  * must be the artifact built inside the fixed gitlink checkout, not a copy
@@ -148,6 +158,7 @@ export const CONTENT_SCRIPT_SOURCE_BINDINGS = Object.freeze(
     [`resource\0resource.Presentation\0${VIEWPORT_SCRIPT_KEY}`]: VIEWPORT_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${FIELD_SCRIPT_KEY}`]: FIELD_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${AVATAR_SCRIPT_KEY}`]: AVATAR_SCRIPT_PATH,
+    [`resource\0resource.Presentation\0${SKILL_VISUAL_SCRIPT_KEY}`]: SKILL_VISUAL_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${ACTOR_SCRIPT_KEY}`]: ACTOR_SCRIPT_PATH,
   }),
 );
@@ -454,6 +465,25 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
     throw new TypeError("the published bootstrap AvatarPlanV1 references no layers at all");
   }
 
+  const skillPlanEntry = byIdentity.get(`record\0${SKILL_PRESENTATION_PLAN_NAMESPACE}\0${SKILL_PRESENTATION_PLAN_KEY}`);
+  if (skillPlanEntry === undefined) {
+    throw new TypeError(`the published Content set is missing ${SKILL_PRESENTATION_PLAN_NAMESPACE}/${SKILL_PRESENTATION_PLAN_KEY}`);
+  }
+  const skillPlan = validateSkillPresentationPlan(JSON.parse(skillPlanEntry.bytes.toString("utf8")));
+  const skillFrames = [
+    ...Object.values(skillPlan.form.body.actions).flatMap((clip) => clip.frames),
+    ...Object.values(skillPlan.skills).flatMap((skill) => skill.effect.clip.frames),
+  ];
+  for (const frame of skillFrames) {
+    const published = byIdentity.get(`resource\0${frame.resource.namespace}\0${frame.resource.key}`);
+    if (published === undefined || published.contentVersion !== frame.resource.contentVersion) {
+      throw new TypeError(`the skill plan resource ${frame.resource.namespace}/${frame.resource.key} is missing or version-mismatched`);
+    }
+    if (!published.bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+      throw new TypeError(`the skill plan resource ${frame.resource.namespace}/${frame.resource.key} is not a PNG`);
+    }
+  }
+
   const fieldPlanEntry = byIdentity.get(`record\0${FIELD_PLAN_NAMESPACE}\0${FIELD_PLAN_KEY}`);
   if (fieldPlanEntry === undefined) {
     throw new TypeError(`the published Content set is missing the derived ${FIELD_PLAN_NAMESPACE}/${FIELD_PLAN_KEY} record`);
@@ -501,7 +531,7 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
     }
   }
 
-  return Object.freeze({ content, plan, fieldPlan });
+  return Object.freeze({ content, plan, skillPlan, fieldPlan });
 }
 
 function compareContentEntries(left, right) {
@@ -517,8 +547,9 @@ function compareContentEntries(left, right) {
  * Canonical Avatar plan + map 222000000 resource closure for the M3 Field PWA.
  */
 export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}) {
-  const [avatar, fieldBundle] = await Promise.all([
+  const [avatar, skillPresentation, fieldBundle] = await Promise.all([
     buildCanonicalAdventureAvatarContent({ gameRoot }),
+    buildCanonicalAdventureSkillPresentationContent({ gameRoot }),
     buildAllCanonicalAdventureFieldPlans({ gameRoot, repoRoot: root }),
   ]);
   const bootstrapPlan = fieldBundle.plans.find((plan) => plan.mapId === "222000000")
@@ -538,10 +569,10 @@ export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}
   });
   const byIdentity = new Set();
   const entries = [];
-  for (const entry of [...avatar.entries, ...map.entries, ...field.entries]) {
+  for (const entry of [...avatar.entries, ...skillPresentation.entries, ...map.entries, ...field.entries]) {
     const identity = `${entry.kind}\0${entry.namespace}\0${entry.key}`;
     if (byIdentity.has(identity)) {
-      throw new TypeError(`duplicate Content identity while merging Avatar, map, and Field closures: ${identity}`);
+      throw new TypeError(`duplicate Content identity while merging Avatar, skill presentation, map, and Field closures: ${identity}`);
     }
     byIdentity.add(identity);
     entries.push(entry);
@@ -550,8 +581,9 @@ export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}
   return Object.freeze({
     entries: Object.freeze(entries),
     plan: avatar.plan,
+    skillPlan: skillPresentation.plan,
     fieldPlan: field.plan,
-    sources: Object.freeze([...avatar.sources, ...map.sources, ...field.sources]),
+    sources: Object.freeze([...new Set([...avatar.sources, ...skillPresentation.sources, ...map.sources, ...field.sources])].sort()),
   });
 }
 

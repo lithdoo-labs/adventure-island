@@ -26,6 +26,11 @@
 
 - [LoomRealm 运行时与渲染架构](./architecture/LOOMREALM-RUNTIME-AND-RENDERING.md)：Subsystem 权威、Renderer 副本、进程/Worker 组合和通信协议。
 - [Field 内容到画面的投影管线](./architecture/FIELD-PROJECTION-PIPELINE.md)：FSDB 如何经过 Adapter 与 Subsystem 变成 RenderNode、DOM 和局部 Canvas。
+- [M8.1 第二阶段视觉组件扩展](./architecture/M8.1-VISUAL-COMPONENT-EXTENSION.md)：`ms-morph`、`ms-effect`、Validator、资源/异步生命周期、RenderNode key 和浏览器注册的实现前设计。
+- [M8.1 视觉素材与动作动画对齐复核](./architecture/M8.1-VISUAL-ASSET-AND-ACTION-AUDIT.md)：固定 WZ 重转换、全部图片闭包、33 个 Morph 动作、技能视觉分支用途和逐帧运行时门禁。
+- [M8.1 Active Body 缺口修复](./architecture/M8.1-ACTIVE-BODY-GAP-REPAIR.md)：结合 OpenMS 生命周期、LoomRealm key 规则和当前 Avatar 专用代码，给出 Morph locomotion 的事务、时钟、Validator 与文件级改造顺序。
+- **M8.1 缺口修补实现（2026-12-02）**：已发布严格的 `AdventureSkillPresentationPlan`、105 张实际引用 PNG、`ms-morph/ms-effect` 浏览器组件、fresh active-body/effect key、步长 4 排序槽、C/X/V first-press 状态机和跨图清理；公共 Render ABI 仍为候选，`5121004/hit/0` 仍需产品批准。
+- [M8.1 第三阶段视觉技能 Subsystem / Projection](./architecture/M8.1-SKILL-PRESENTATION-SUBSYSTEM-PROJECTION.md)：C/X/V 首次按下、纯视觉状态机、权威时间、效果排序、RenderDomain 事务与跨图清理的实现前设计。
 - [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：批准以 OpenMS 工程边界、GMS062 结构核对、显式产品决策和能力门开始实现；保留 CMS079 parity 缺口，但不再让其整体阻塞 M8.2a。
 
 ### 2.3 再理解输入资料
@@ -62,6 +67,7 @@ design/
 ├─ architecture/
 │  ├─ LOOMREALM-RUNTIME-AND-RENDERING.md
 │  ├─ FIELD-PROJECTION-PIPELINE.md
+│  ├─ M8.1-VISUAL-COMPONENT-EXTENSION.md
 │  └─ M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md
 ├─ content/
 │  ├─ FSDB-CONTENT-MODEL.md

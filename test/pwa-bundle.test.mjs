@@ -46,6 +46,7 @@ import {
   CONTENT_SCRIPT_SOURCE_BINDINGS,
   EXECUTABLE_SOURCE_BINDINGS,
   FIELD_SCRIPT_KEY,
+  SKILL_VISUAL_SCRIPT_KEY,
   VIEWPORT_SCRIPT_KEY,
   assertExecutableGraph,
   buildAdventureIslandInstallationBundle,
@@ -58,6 +59,10 @@ import {
   AVATAR_PLAN_NAMESPACE,
   buildCanonicalAdventureAvatarContent,
 } from "../scripts/pwa/read-adventure-fsdb.mjs";
+import {
+  SKILL_PRESENTATION_PLAN_KEY,
+  SKILL_PRESENTATION_PLAN_NAMESPACE,
+} from "../scripts/pwa/read-adventure-skill-fsdb.mjs";
 import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
@@ -96,6 +101,7 @@ const EXPECTED_PRESENTATION = Object.freeze({
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: CONTROLS_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY }),
+    Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY }),
   ]),
@@ -111,6 +117,7 @@ const expectedContentIdentities = () => [
   `resource\0resource.Presentation\0${VIEWPORT_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${FIELD_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${AVATAR_SCRIPT_KEY}`,
+  `resource\0resource.Presentation\0${SKILL_VISUAL_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${ACTOR_SCRIPT_KEY}`,
 ].sort();
 
@@ -169,6 +176,11 @@ async function makeIsolatedGameRoot() {
   await copyFile(
     path.join(repoRootPath, "components", "ms-avatar", "browser", "ms-avatar.browser.js"),
     path.join(isolatedRoot, "components", "ms-avatar", "browser", "ms-avatar.browser.js"),
+  );
+  await mkdir(path.join(isolatedRoot, "components", "ms-skill-visual", "browser"), { recursive: true });
+  await copyFile(
+    path.join(repoRootPath, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
+    path.join(isolatedRoot, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
   );
   await mkdir(path.join(isolatedRoot, "components", "cms-actor", "browser"), { recursive: true });
   await copyFile(
@@ -416,7 +428,7 @@ test("the payload schema and provenance are exact", async () => {
   }
 });
 
-test("the Content whitelist is exact: the three classic scripts plus the read-only FSDB closure and derived plans", async () => {
+test("the Content whitelist is exact: six classic scripts plus the read-only FSDB closure and derived plans", async () => {
   const temp = await makeTempDir();
   try {
     const run = runCli(["--output", path.join(temp, "bundle.json")]);
@@ -425,6 +437,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
     const fieldScriptBytes = await readFile(fileURLToPath(new URL("components/ms-field/browser/ms-field.browser.js", repoRoot)));
     const viewportScriptBytes = await readFile(fileURLToPath(new URL("components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)));
     const avatarScriptBytes = await readFile(fileURLToPath(new URL("components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)));
+    const skillVisualScriptBytes = await readFile(fileURLToPath(new URL("components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)));
     const actorScriptBytes = await readFile(fileURLToPath(new URL("components/cms-actor/browser/cms-actor.browser.js", repoRoot)));
     const controlsScriptBytes = await readFile(fileURLToPath(
       new URL("loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot),
@@ -437,7 +450,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
       const bytes = Buffer.from(entry.body, "base64");
       assert.equal(bytes.toString("base64"), entry.body, "content bodies must be canonical base64");
       if (entry.kind === "resource" && entry.namespace === "resource.Presentation") {
-        assert.ok([CONTROLS_SCRIPT_KEY, VIEWPORT_SCRIPT_KEY, FIELD_SCRIPT_KEY, AVATAR_SCRIPT_KEY, ACTOR_SCRIPT_KEY].includes(entry.key));
+        assert.ok([CONTROLS_SCRIPT_KEY, VIEWPORT_SCRIPT_KEY, FIELD_SCRIPT_KEY, AVATAR_SCRIPT_KEY, SKILL_VISUAL_SCRIPT_KEY, ACTOR_SCRIPT_KEY].includes(entry.key));
         assert.equal(entry.mime, "text/javascript; charset=utf-8");
         const expected = entry.key === CONTROLS_SCRIPT_KEY
           ? controlsScriptBytes
@@ -447,16 +460,18 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
             ? fieldScriptBytes
             : entry.key === AVATAR_SCRIPT_KEY
               ? avatarScriptBytes
+              : entry.key === SKILL_VISUAL_SCRIPT_KEY
+                ? skillVisualScriptBytes
               : actorScriptBytes;
         assert.ok(bytes.equals(expected), `the published script ${entry.key} must be the pinned artifact, byte for byte`);
         assert.doesNotMatch(bytes.toString("utf8"), /(^|\n)\s*(import|export)\s*[({"'\s]/u, "ES module sources must never be published as classic scripts");
       } else if (entry.kind === "resource") {
-        assert.ok(["resource.Avatar", "resource.Map"].includes(entry.namespace));
+        assert.ok(["resource.Avatar", "resource.Map", "resource.Skill"].includes(entry.namespace));
         assert.equal(entry.mime, "image/png");
         assert.deepEqual(bytes.subarray(1, 4), Buffer.from([0x50, 0x4e, 0x47]), "image resources must be PNGs");
       } else if (entry.kind === "record") {
         assert.ok(
-          ["struct.avatar.Part", "struct.avatar.DrawOrder", "struct.avatar.LayerSlot", AVATAR_PLAN_NAMESPACE, FIELD_PLAN_NAMESPACE].includes(entry.namespace),
+          ["struct.avatar.Part", "struct.avatar.DrawOrder", "struct.avatar.LayerSlot", AVATAR_PLAN_NAMESPACE, SKILL_PRESENTATION_PLAN_NAMESPACE, FIELD_PLAN_NAMESPACE].includes(entry.namespace),
           "records must be the FSDB part/order tables or the derived plan",
         );
         assert.ok(!entry.key.includes("/"), "record keys must be flat");
@@ -511,7 +526,11 @@ test("T4: the plan and every referenced PNG round-trip from the FINAL published 
       "the published plan must equal the adapter-derived plan",
     );
     const plan = validateAvatarPlan(JSON.parse(planBytes.toString("utf8")));
-    assert.deepEqual(Object.keys(plan.actions).sort(), ["fly", "jump", "ladder", "prone", "rope", "stand1", "walk1"], "M7.1 swim + M7.3 climb + prone actions");
+    assert.deepEqual(
+      Object.keys(plan.actions).sort(),
+      ["dragonstrike", "fly", "jump", "ladder", "prone", "rope", "sit", "stand1", "walk1"],
+      "locomotion plus M8.1 sit/dragonstrike closure",
+    );
     assert.equal(plan.actions.jump.loop, false, "jump is the one-shot action");
     assert.equal(plan.actions.fly.loop, true, "fly is the sustained swim action");
     assert.deepEqual(plan.actions.fly.frames.map((frame) => frame.delay), [300, 300]);
@@ -1335,7 +1354,7 @@ test("the artifact carries no research material or sensitive markers", async () 
     for (const input of whitelisted) {
       assert.match(
         input,
-        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|components\/(ms-field|ms-avatar|ms-viewport|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
+        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|components\/(ms-field|ms-avatar|ms-skill-visual|ms-viewport|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
         `input whitelist entry must stay canonical: ${input}`,
       );
     }

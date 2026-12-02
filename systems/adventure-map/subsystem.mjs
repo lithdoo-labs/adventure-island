@@ -63,8 +63,19 @@ import { validateMovementConfig } from "./movement-config.mjs";
 import {
   projectInitialMovementRoot,
   projectPlayerDepthUpdate,
+  skillEffectStackRank,
 } from "./movement-render-projection.mjs";
 import { applyCameraToFieldState } from "./camera-state.mjs";
+import { validateSkillPresentationPlan } from "../../components/ms-skill-visual/src/validate.mjs";
+import {
+  acceptSkillPress,
+  advanceMorphBodyElapsed,
+  advanceSkillPresentation,
+  initialSkillPresentationState,
+  morphLocomotionAction,
+  skillPressFromEvent,
+} from "./skill-presentation-state.mjs";
+import { projectSkillVisualRoot } from "./skill-render-projection.mjs";
 
 /** Logical Subsystem key this module implements (game.json / launch.*.json). */
 export const ADVENTURE_MAP_SUBSYSTEM_KEY = "adventure-map";
@@ -88,6 +99,8 @@ export const ADVENTURE_FAILURE_CODES = Object.freeze({
 });
 
 const WALL_CLOCK_POLL_MS = 4;
+const SKILL_PRESENTATION_PLAN_NAMESPACE = "struct.AdventureSkillPresentationPlan";
+const SKILL_PRESENTATION_PLAN_KEY = "bootstrap";
 
 function decimalAttr(value) {
   if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
@@ -145,6 +158,24 @@ export default defineSubsystem((scope) => ({
     }
     if (frame.signal.aborted) return cancelled();
 
+    let skillPlan = null;
+    try {
+      const skillRecord = await scope.content.record(
+        ADVENTURE_DATABASE_PATH,
+        SKILL_PRESENTATION_PLAN_NAMESPACE,
+        SKILL_PRESENTATION_PLAN_KEY,
+        { signal: frame.signal },
+      );
+      skillPlan = validateSkillPresentationPlan(skillRecord.value);
+    } catch (cause) {
+      const code = contentErrorCode(cause);
+      if (frame.signal.aborted || code === "CONTENT_CANCELLED") return cancelled();
+      // The skill presentation slice is optional at runtime: malformed or
+      // unavailable content disables C/X/V without taking Movement/Camera/
+      // Portal down with it.
+      skillPlan = null;
+    }
+
     let closed = false;
     let fatalCode = null;
     let resolveFatal = null;
@@ -192,6 +223,15 @@ export default defineSubsystem((scope) => ({
       // A climb whose Y did not change holds the current rope frame.
       let climbMoved = true;
     let avatarNode = null;
+    let avatarTemplate = null;
+    let activeBodyKey = PLAYER_AVATAR_KEY;
+    let activeEffectKey = null;
+    let activeRenderRoot = null;
+    let skillState = initialSkillPresentationState(skillPlan !== null);
+    let skillClockHandle = null;
+    let skillClockLast = null;
+    let skillBodyElapsedMs = 0;
+    let skillBodyAction = null;
     let simAccumulatorMs = 0;
     let wallClockHandle = null;
     let wallClockLast = null;
@@ -252,7 +292,22 @@ export default defineSubsystem((scope) => ({
       projectedWorldX = decimalAttr(fieldState.player.worldX);
       projectedWorldY = decimalAttr(fieldState.player.worldY);
 
-      const renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
+      let renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
+      avatarTemplate = renderRoot.children
+        .find((child) => child.key === ADVENTURE_PLAYER_NODE_KEY)
+        ?.children?.[0] ?? null;
+      if (skillPlan !== null && avatarTemplate !== null) {
+        const visual = projectSkillVisualRoot({
+          root: renderRoot,
+          state: skillState,
+          plan: skillPlan,
+          fieldState,
+          avatarTemplate,
+        });
+        renderRoot = visual.root;
+        activeBodyKey = visual.bodyKey;
+      }
+      activeRenderRoot = renderRoot;
       activeRenderChildren = renderRoot.children;
       currentRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
       projectedLayer = fieldState.player.layer;
@@ -329,6 +384,11 @@ export default defineSubsystem((scope) => ({
         } else if (relayoutChildren !== activeRenderChildren) {
           activeRenderChildren = relayoutChildren;
         }
+        activeRenderRoot = Object.freeze({
+          ...activeRenderRoot,
+          attrs: Object.freeze({ ...activeRenderRoot.attrs, "camera-x": nextX, "camera-y": nextY }),
+          children: activeRenderChildren,
+        });
         if (nodes.length === 0) return;
         domain.update({ nodes });
       };
@@ -337,7 +397,11 @@ export default defineSubsystem((scope) => ({
         const next = projectPlayerWorldAttrs(fieldState.player);
         const changed = diffAttrs(next, { "world-x": projectedWorldX, "world-y": projectedWorldY }, ["world-x", "world-y"]);
         if (Object.keys(changed).length === 0) return;
-        domain.update({ nodes: [{ key: PLAYER_WORLD_ITEM_KEY, attrs: { set: changed } }] });
+        const nodes = [{ key: PLAYER_WORLD_ITEM_KEY, attrs: { set: changed } }];
+        if (activeEffectKey !== null) nodes.push({ key: activeEffectKey, attrs: { set: changed } });
+        domain.update({ nodes });
+        activeRenderChildren = applyProjectionPatches(activeRenderChildren, nodes);
+        activeRenderRoot = Object.freeze({ ...activeRenderRoot, children: activeRenderChildren });
         projectedWorldX = next["world-x"];
         projectedWorldY = next["world-y"];
       };
@@ -346,7 +410,20 @@ export default defineSubsystem((scope) => ({
         if (fieldState.player.layer === projectedLayer
           && fieldState.player.zM === projectedPlatform) return;
         const depth = projectPlayerDepthUpdate(activeRenderChildren, fieldState.player, currentRanks);
-        if (depth.nodes.length > 0) domain.update({ nodes: depth.nodes });
+        const nodes = [...depth.nodes];
+        const playerRank = depth.nextRanks.get(PLAYER_WORLD_ITEM_KEY);
+        if (activeEffectKey !== null && skillState.sequence !== null) {
+          const effectRank = skillEffectStackRank(playerRank, skillState.sequence.paintRelation);
+          if (currentRanks.get(activeEffectKey) !== effectRank) {
+            nodes.push({ key: activeEffectKey, attrs: { set: { "stack-rank": effectRank } } });
+            depth.nextRanks.set(activeEffectKey, effectRank);
+          }
+        }
+        if (nodes.length > 0) domain.update({ nodes });
+        if (nodes.length > 0) {
+          activeRenderChildren = applyProjectionPatches(activeRenderChildren, nodes);
+          activeRenderRoot = Object.freeze({ ...activeRenderRoot, children: activeRenderChildren });
+        }
         currentRanks = depth.nextRanks;
         projectedLayer = fieldState.player.layer;
         projectedPlatform = fieldState.player.zM;
@@ -365,7 +442,7 @@ export default defineSubsystem((scope) => ({
         if (attrs["frame-index"] !== undefined) avatarProjectedFrame = attrs["frame-index"];
         if (attrs["elapsed-ms"] !== undefined) avatarProjectedElapsed = attrs["elapsed-ms"];
         if (Object.keys(changed).length === 0) return;
-        domain.update({ nodes: [{ key: PLAYER_AVATAR_KEY, attrs: { set: changed } }] });
+        domain.update({ nodes: [{ key: activeBodyKey, attrs: { set: changed } }] });
       };
 
       const clearAvatarClock = () => {
@@ -376,6 +453,7 @@ export default defineSubsystem((scope) => ({
       const scheduleAvatarClock = () => {
         clearAvatarClock();
         if (closed || fatalCode !== null || domain === null) return;
+        if (skillState.form !== "avatar" || skillState.sequence !== null) return;
         const clip = findAvatarActionClip(avatarNode, avatarAction);
         if (!clip) return;
         const delay = nextClipBoundaryMs(clip, avatarElapsedMs);
@@ -385,6 +463,7 @@ export default defineSubsystem((scope) => ({
       };
 
       const syncAvatarOnActionChange = () => {
+        if (skillState.form !== "avatar" || skillState.sequence !== null) return;
         const nextAction = projectAvatarLocomotionAttrs(fieldState).action;
         const actionChanged = nextAction !== avatarAction;
         if (actionChanged) {
@@ -422,6 +501,121 @@ export default defineSubsystem((scope) => ({
           projectAvatarPresentation({ clip, elapsedMs: avatarElapsedMs });
         }
         scheduleAvatarClock();
+      }
+
+      const clearSkillClock = () => {
+        if (skillClockHandle !== null) globalThis.clearTimeout(skillClockHandle);
+        skillClockHandle = null;
+      };
+
+      const normalSequenceClip = (state = skillState) => {
+        if (state.form !== "avatar" || state.sequence === null) return null;
+        return findAvatarActionClip(avatarTemplate, state.sequence.bodyAction);
+      };
+
+      const normalSequenceDuration = (state = skillState) => {
+        const clip = normalSequenceClip(state);
+        if (!clip) return null;
+        return clip.frames.reduce((sum, item) => sum + Math.max(0, Number(item.delay ?? 0)), 0);
+      };
+
+      const renderRootSnapshot = () => Object.freeze({
+        ...activeRenderRoot,
+        attrs: Object.freeze({
+          ...activeRenderRoot.attrs,
+          "camera-x": cameraX,
+          "camera-y": cameraY,
+        }),
+        children: activeRenderChildren,
+      });
+
+      const projectSkillVisual = (state, replace) => {
+        if (skillPlan === null || avatarTemplate === null) return;
+        const normalClip = state.form === "avatar" ? normalSequenceClip(state) : null;
+        const avatarTiming = normalClip && state.sequence
+          ? presentationTimingAttrs(normalClip, state.sequence.elapsedMs)
+          : null;
+        const visual = projectSkillVisualRoot({
+          root: renderRootSnapshot(),
+          state,
+          plan: skillPlan,
+          fieldState,
+          avatarTemplate,
+          bodyElapsedMs: skillBodyElapsedMs,
+          avatarTiming,
+        });
+        if (replace) {
+          domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(visual.root)] });
+        } else {
+          const nodes = [{ key: visual.bodyKey, attrs: { set: visual.body.attrs } }];
+          if (visual.effectKey !== null) {
+            const effect = visual.root.children.find((node) => node.key === visual.effectKey);
+            nodes.push({ key: visual.effectKey, attrs: { set: effect.attrs } });
+          }
+          domain.update({ nodes });
+        }
+        activeRenderRoot = visual.root;
+        activeRenderChildren = visual.root.children;
+        activeBodyKey = visual.bodyKey;
+        activeEffectKey = visual.effectKey;
+        avatarNode = visual.body;
+        avatarAction = visual.body.attrs.action;
+        avatarFacing = visual.body.attrs.facing;
+        avatarProjectedFrame = visual.body.attrs["frame-index"];
+        avatarProjectedElapsed = visual.body.attrs["elapsed-ms"];
+        currentRanks = new Map(activeRenderChildren.map((child) => [child.key, child.attrs["stack-rank"]]));
+      };
+
+      const replaceSkillState = (nextState) => {
+        clearAvatarClock();
+        clearSkillClock();
+        skillState = nextState;
+        avatarElapsedMs = 0;
+        avatarClockLast = null;
+        skillBodyElapsedMs = 0;
+        skillBodyAction = null;
+        projectSkillVisual(skillState, true);
+        skillClockLast = Date.now();
+        if (skillState.form === "1001" || skillState.sequence !== null) scheduleSkillClock();
+        else scheduleAvatarClock();
+      };
+
+      function scheduleSkillClock() {
+        clearSkillClock();
+        if (closed || fatalCode !== null || domain === null || skillPlan === null) return;
+        if (skillState.form !== "1001" && skillState.sequence === null) return;
+        if (skillClockLast === null) skillClockLast = Date.now();
+        skillClockHandle = globalThis.setTimeout(tickSkillClock, 20);
+      }
+
+      function tickSkillClock() {
+        skillClockHandle = null;
+        if (closed || fatalCode !== null || domain === null || skillPlan === null) return;
+        const now = Date.now();
+        if (skillClockLast === null) skillClockLast = now;
+        const delta = Math.max(1, now - skillClockLast);
+        skillClockLast = now;
+        if (skillState.sequence !== null) {
+          const next = advanceSkillPresentation(skillState, delta, normalSequenceDuration(skillState));
+          if (next.sequence === null) {
+            replaceSkillState(next);
+            return;
+          }
+          skillState = next;
+        } else {
+          const desiredAction = morphLocomotionAction(fieldState);
+          const actionChanged = desiredAction !== skillBodyAction;
+          skillBodyAction = desiredAction;
+          skillBodyElapsedMs = advanceMorphBodyElapsed(skillBodyElapsedMs, delta, {
+            actionChanged,
+            climbing: movementState?.mode === "climb",
+            moved: climbMoved,
+          });
+          if (movementState?.mode === "climb") climbMoved = false;
+        }
+        projectSkillVisual(skillState, false);
+        if (skillState.sequence !== null) skillBodyAction = avatarNode?.attrs?.action ?? null;
+        scheduleSkillClock();
       }
 
       const runSimulationTicks = (count) => {
@@ -527,8 +721,26 @@ export default defineSubsystem((scope) => ({
         // Build every value that can fail before replacing the live Render tree.
         // After replace succeeds, the remaining assignments are the atomic
         // authority commit and must not re-run projection or validation.
-        const next = authorityAfterCrossMapReplace(commit);
-        const renderRoot = next.renderRoot;
+        let next = authorityAfterCrossMapReplace(commit);
+        let renderRoot = next.renderRoot;
+        const nextAvatarTemplate = renderRoot.children
+          .find((child) => child.key === PLAYER_WORLD_ITEM_KEY)
+          ?.children?.[0] ?? null;
+        const resetSkillState = Object.freeze({
+          ...initialSkillPresentationState(skillPlan !== null),
+          generation: skillState.generation + 1,
+        });
+        if (skillPlan !== null && nextAvatarTemplate !== null) {
+          const visual = projectSkillVisualRoot({
+            root: renderRoot,
+            state: resetSkillState,
+            plan: skillPlan,
+            fieldState: next.fieldState,
+            avatarTemplate: nextAvatarTemplate,
+          });
+          renderRoot = visual.root;
+          next = Object.freeze({ ...next, renderRoot, activeRenderChildren: renderRoot.children });
+        }
         const nextRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
         const nextAvatarNode = renderRoot.children
           .find((child) => child.key === PLAYER_WORLD_ITEM_KEY)
@@ -540,7 +752,7 @@ export default defineSubsystem((scope) => ({
         const avatarAttrs = projectAvatarLocomotionAttrs(next.fieldState);
         const nextMovementIntent = movementIntentAfterPortal(heldButtons, false);
 
-        applyCrossMapPortalRenderReplace(commit, domain);
+        applyCrossMapPortalRenderReplace(Object.freeze({ ...commit, renderRoot }), domain);
 
         activePlan = next.activePlan;
         projection = next.projection;
@@ -553,6 +765,11 @@ export default defineSubsystem((scope) => ({
         sceneEpoch = next.sceneEpoch;
         sceneRootKey = next.sceneRootKey;
         activeRenderChildren = next.activeRenderChildren;
+        activeRenderRoot = renderRoot;
+        avatarTemplate = nextAvatarTemplate;
+        skillState = resetSkillState;
+        activeBodyKey = nextAvatarNode?.key ?? PLAYER_AVATAR_KEY;
+        activeEffectKey = null;
         rebindHiddenPortals(activeRenderChildren);
         const committedViewport = viewportSize();
         if (committedViewport && typeof committedViewport === "object") {
@@ -576,9 +793,13 @@ export default defineSubsystem((scope) => ({
         avatarProjectedFrame = avatarAttrs["frame-index"];
         avatarElapsedMs = 0;
         avatarClockLast = null;
+        skillBodyElapsedMs = 0;
+        skillBodyAction = null;
+        skillClockLast = null;
         simAccumulatorMs = 0;
         movementIntent = nextMovementIntent;
         clearAvatarClock();
+        clearSkillClock();
         scheduleAvatarClock();
         projectHiddenPortals();
       };
@@ -701,6 +922,12 @@ export default defineSubsystem((scope) => ({
         },
         onEvent(event) {
           applySafely(() => {
+            const skillId = skillPressFromEvent(event);
+            if (skillId !== null) {
+              const nextSkillState = acceptSkillPress(skillState, skillId, skillPlan);
+              if (nextSkillState !== skillState) replaceSkillState(nextSkillState);
+              return;
+            }
             const upEdge = controlsUpEdgeFromEvent(event);
             const portalConsumed = tryPortalTravel(upEdge);
             if (portalConsumed) {
@@ -754,6 +981,8 @@ export default defineSubsystem((scope) => ({
       closeResolutionEvents();
       if (avatarClockHandle !== null) globalThis.clearTimeout(avatarClockHandle);
       avatarClockHandle = null;
+      if (skillClockHandle !== null) globalThis.clearTimeout(skillClockHandle);
+      skillClockHandle = null;
       domain?.close();
     }
   },

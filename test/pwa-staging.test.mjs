@@ -49,7 +49,7 @@ const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
 const stagingScriptPath = fileURLToPath(new URL("../scripts/pwa/build-staging.mjs", import.meta.url));
 const canonicalAdventure = await buildCanonicalAdventurePwaContent();
-const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + 5;
+const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + 6;
 
 // Absolute sources for the fixture payload builder: esbuild resolves the
 // pinned framework workspace from the REAL repository sources, so isolated

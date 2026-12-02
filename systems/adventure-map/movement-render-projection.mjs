@@ -30,13 +30,21 @@ function playerProvenance(player) {
   });
 }
 
-/** Static paint units keep even ranks. The player takes the odd rank in its depth slot. */
+/** Four-rank stride reserves one effect slot on either side of the player. */
 function staticStackRank(staticIndex) {
-  return String(2 * (staticIndex + 1));
+  return String(4 * (staticIndex + 1));
 }
 
 function playerStackRank(insertAt) {
-  return String(2 * insertAt + 1);
+  return String(4 * insertAt + 2);
+}
+
+export function skillEffectStackRank(playerRank, paintRelation) {
+  const rank = Number(playerRank);
+  if (!Number.isInteger(rank)) throw new TypeError("playerRank must be an integer string");
+  if (paintRelation === "before-player") return String(rank - 1);
+  if (paintRelation === "after-player") return String(rank + 1);
+  throw new TypeError("paintRelation must be before-player or after-player");
 }
 
 /**
@@ -48,7 +56,8 @@ export function playerStackRankPlan(children, player) {
   if (!Array.isArray(children)) throw new TypeError("children must be an array");
   const playerNode = children.find((child) => child.key === PLAYER_WORLD_ITEM_KEY);
   if (!playerNode) throw new TypeError("player world item is missing");
-  const staticChildren = children.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY);
+  const staticChildren = children.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY
+    && !child.key.startsWith("effect:adventure:skill:"));
   const sortKey = playerSortKey(player);
   let insertAt = staticChildren.findIndex((child) => sortKey < childSortKey(child));
   if (insertAt < 0) insertAt = staticChildren.length;
@@ -127,7 +136,8 @@ export function projectInitialMovementRoot(root, fieldState, camera) {
  */
 export function projectPlayerDepthUpdate(children, player, currentRanks) {
   const plan = playerStackRankPlan(children, player);
-  const nextRanks = new Map(plan.map(({ key, rank }) => [key, rank]));
+  const nextRanks = new Map(currentRanks);
+  for (const { key, rank } of plan) nextRanks.set(key, rank);
   const nodes = [];
   for (const { key, rank } of plan) {
     if (currentRanks.get(key) === rank && key !== PLAYER_WORLD_ITEM_KEY) continue;

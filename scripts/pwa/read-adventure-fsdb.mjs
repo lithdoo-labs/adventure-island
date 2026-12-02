@@ -284,11 +284,7 @@ export async function buildCanonicalAdventureAvatarContent({
     },
   };
 
-  const plan = await buildAdventureAvatarPlan(content, {
-    parts: [...parts],
-    expression,
-    action: "dragonstrike",
-  });
+  const plan = await buildAdventureAvatarPlan(content, { parts: [...parts], expression });
   const validated = validateAvatarPlan(plan);
   const planDataBytes = measureAvatarPlanDataBytes(validated);
   if (planDataBytes > AVATAR_PLAN_DATA_BYTE_LIMIT) {

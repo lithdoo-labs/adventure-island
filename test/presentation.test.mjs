@@ -34,7 +34,6 @@ const EXPECTED_PRESENTATION = Object.freeze({
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: "controls/device-input.browser.js" }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: "ms-viewport/ms-viewport.browser.js" }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: "ms-avatar/ms-avatar.browser.js" }),
-    Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: "ms-skill-visual/ms-skill-visual.browser.js" }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: "ms-field/ms-field.browser.js" }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: "cms-actor/cms-actor.browser.js" }),
   ]),
@@ -107,7 +106,7 @@ function validatePresentationStructural(text, label) {
 // Deterministic base validation
 // ---------------------------------------------------------------------------
 
-test("the root presentation manifest registers the visual component scripts in dependency order", async () => {
+test("the root presentation manifest registers Controls, ms-avatar, ms-field, and cms-actor classic scripts in order", async () => {
   const presentation = validatePresentationStructural(
     await readText(new URL("presentation.json", repoRoot)),
     "presentation.json (root)",
@@ -120,7 +119,6 @@ test("the root presentation manifest registers the visual component scripts in d
       { databasePath: "adventure", namespace: "Presentation", key: "controls/device-input.browser.js" },
       { databasePath: "adventure", namespace: "Presentation", key: "ms-viewport/ms-viewport.browser.js" },
       { databasePath: "adventure", namespace: "Presentation", key: "ms-avatar/ms-avatar.browser.js" },
-      { databasePath: "adventure", namespace: "Presentation", key: "ms-skill-visual/ms-skill-visual.browser.js" },
       { databasePath: "adventure", namespace: "Presentation", key: "ms-field/ms-field.browser.js" },
       { databasePath: "adventure", namespace: "Presentation", key: "cms-actor/cms-actor.browser.js" },
     ],
@@ -151,12 +149,6 @@ test("the root presentation manifest registers the visual component scripts in d
   assert.ok(fieldArtifact.length > 0, "components/ms-field/browser/ms-field.browser.js must exist");
   assert.doesNotMatch(fieldArtifact, /(^|\n)\s*(import|export)\s*[({"'\s]/u, "the ms-field published entry must be a classic script, not an ES module");
   assert.match(fieldArtifact, /ms-scene-view/u, "the published entry must register the Field scene element");
-
-  const skillArtifact = await readText(new URL("components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot));
-  assert.ok(skillArtifact.length > 0, "components/ms-skill-visual/browser/ms-skill-visual.browser.js must exist");
-  assert.doesNotMatch(skillArtifact, /(^|\n)\s*(import|export)\s*[(\{"'\s]/u, "the skill visual entry must be a classic script");
-  assert.match(skillArtifact, /ms-morph/u);
-  assert.match(skillArtifact, /ms-effect/u);
 
   const actorArtifact = await readText(new URL("components/cms-actor/browser/cms-actor.browser.js", repoRoot));
   assert.ok(actorArtifact.length > 0, "components/cms-actor/browser/cms-actor.browser.js must exist");

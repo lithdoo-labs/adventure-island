@@ -17,7 +17,6 @@ const LOCOMOTION_ACTION_FALLBACK = Object.freeze({
   prone: "prone",
   swim: "fly",
   climb: "rope",
-  sit: "sit",
 });
 
 export function projectAvatarLocomotionAttrs(fieldState = null, timingState = null) {

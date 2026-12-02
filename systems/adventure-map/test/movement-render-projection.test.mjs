@@ -31,17 +31,17 @@ test("initial snapshot uses snapped authority coordinates, camera, and Foothold 
   const playerIndex = root.children.findIndex((child) => child.key === "player:adventure");
   assert.equal(player.attrs["world-y"], "243");
   assert.equal(playerIndex, 154, "spawn stays between the same paint units");
-  assert.equal(player.attrs["stack-rank"], "618", "middle rank for static slot 154");
+  assert.equal(player.attrs["stack-rank"], "309", "odd rank for static slot 154");
   assert.equal(player.data.provenance.layer, 2);
   assert.equal(player.data.provenance.zM, 8);
   let staticSeen = 0;
   for (const child of root.children) {
     if (child.key === "player:adventure") {
-      assert.equal(child.attrs["stack-rank"], String(4 * staticSeen + 2));
+      assert.equal(child.attrs["stack-rank"], String(2 * staticSeen + 1));
       continue;
     }
     staticSeen += 1;
-    assert.equal(child.attrs["stack-rank"], String(4 * staticSeen));
+    assert.equal(child.attrs["stack-rank"], String(2 * staticSeen));
   }
   assert.equal(root.attrs["camera-x"], String(camera.cameraX));
   assert.equal(root.attrs["camera-y"], String(camera.cameraY));

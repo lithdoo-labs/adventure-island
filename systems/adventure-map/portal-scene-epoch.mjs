@@ -2,6 +2,7 @@
 
 const PLAYER_PRESERVED_KEYS = new Set([
   "player:adventure",
+  "player:adventure:avatar",
 ]);
 
 /**

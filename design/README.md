@@ -29,7 +29,7 @@
 - [M8.1 第二阶段视觉组件扩展](./architecture/M8.1-VISUAL-COMPONENT-EXTENSION.md)：`ms-morph`、`ms-effect`、Validator、资源/异步生命周期、RenderNode key 和浏览器注册的实现前设计。
 - [M8.1 视觉素材与动作动画对齐复核](./architecture/M8.1-VISUAL-ASSET-AND-ACTION-AUDIT.md)：固定 WZ 重转换、全部图片闭包、33 个 Morph 动作、技能视觉分支用途和逐帧运行时门禁。
 - [M8.1 Active Body 缺口修复](./architecture/M8.1-ACTIVE-BODY-GAP-REPAIR.md)：结合 OpenMS 生命周期、LoomRealm key 规则和当前 Avatar 专用代码，给出 Morph locomotion 的事务、时钟、Validator 与文件级改造顺序。
-- **M8.1 缺口修补实现（2026-12-02）**：已发布严格的 `AdventureSkillPresentationPlan`、105 张实际引用 PNG、`ms-morph/ms-effect` 浏览器组件、fresh active-body/effect key、步长 4 排序槽、C/X/V first-press 状态机和跨图清理；公共 Render ABI 仍为候选，`5121004/hit/0` 仍需产品批准。
+- **M8.1 阶段二/三/四失败并撤销（2026-12-02）**：原视觉组件与 Subsystem/Projection 实现已撤销；静态帧闭包曾被错误提升为运行时完成证据。数据转换保留，视觉设计降回重审。原因、架构矛盾和重做门见 [M8.1 视觉设计失败复核](./architecture/M8.1-VISUAL-DESIGN-FAILURE-REVIEW.md)。
 - [M8.1 第三阶段视觉技能 Subsystem / Projection](./architecture/M8.1-SKILL-PRESENTATION-SUBSYSTEM-PROJECTION.md)：C/X/V 首次按下、纯视觉状态机、权威时间、效果排序、RenderDomain 事务与跨图清理的实现前设计。
 - [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：批准以 OpenMS 工程边界、GMS062 结构核对、显式产品决策和能力门开始实现；保留 CMS079 parity 缺口，但不再让其整体阻塞 M8.2a。
 

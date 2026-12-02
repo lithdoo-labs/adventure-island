@@ -33,7 +33,6 @@ import {
 } from "../systems/adventure-map/field-plan-model.mjs";
 import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/field-scene-runtime.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
-import { buildCanonicalAdventureSkillPresentationContent } from "../scripts/pwa/read-adventure-skill-fsdb.mjs";
 import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -43,7 +42,6 @@ const canonicalTargetFieldPlan = (await buildCanonicalAdventureFieldPlanContent(
   gameRoot: repoRootPath,
   mapId: "222000001",
 })).plan;
-const canonicalSkillPlan = (await buildCanonicalAdventureSkillPresentationContent({ gameRoot: repoRootPath })).plan;
 
 // --- Shared fakes -----------------------------------------------------------
 
@@ -143,7 +141,6 @@ function createContentHarness({
   recordError = null,
   fieldPlan = canonicalFieldPlan,
   targetFieldPlan = canonicalTargetFieldPlan,
-  skillPlan = null,
 } = {}) {
   const calls = [];
   const content = {
@@ -157,9 +154,6 @@ function createContentHarness({
       }
       if (namespace === FIELD_PLAN_NAMESPACE && key === fieldPlanContentKey(targetFieldPlan.mapId)) {
         return Object.freeze({ value: targetFieldPlan });
-      }
-      if (namespace === "struct.AdventureSkillPresentationPlan" && key === "bootstrap" && skillPlan !== null) {
-        return Object.freeze({ value: skillPlan });
       }
       throw new Error(`unexpected content record ${namespace}/${key}`);
     },
@@ -443,39 +437,6 @@ test("a missing viewport sample still opens the map scene", async (t) => {
   assert.equal(camera?.attrs?.set?.["camera-y"], "-107");
 });
 
-test("M8.1 C/X/V switches body keys, serializes the sequence, and mounts one direct effect", async () => {
-  const harness = startMapFrame({ content: createContentHarness({ skillPlan: canonicalSkillPlan }) });
-  await settle();
-  const initialScene = harness.domain().initialState.roots[0].children[0];
-  const initialBody = initialScene.children.find((node) => node.key === "player:adventure").children[0];
-  assert.equal(initialBody.tag, "ms-avatar");
-  assert.match(initialBody.key, /^player:adventure:avatar:/u);
-
-  harness.eventsHarness.dispatch("controls.event", "input.event", { action: "down", button: "west", repeat: false });
-  assert.equal(harness.domain().replacements.length, 1);
-  const morphScene = harness.domain().replacements.at(-1).roots[0].children[0];
-  const morphBody = morphScene.children.find((node) => node.key === "player:adventure").children[0];
-  assert.equal(morphBody.tag, "ms-morph");
-  assert.notEqual(morphBody.key, initialBody.key);
-
-  harness.eventsHarness.dispatch("controls.event", "input.event", { action: "down", button: "west", repeat: true });
-  harness.eventsHarness.dispatch("controls.event", "input.event", { action: "up", button: "west", repeat: false });
-  assert.equal(harness.domain().replacements.length, 1, "repeat and release are ignored");
-
-  harness.eventsHarness.dispatch("controls.event", "input.event", { action: "down", button: "east", repeat: false });
-  assert.equal(harness.domain().replacements.length, 2);
-  const skillScene = harness.domain().replacements.at(-1).roots[0].children[0];
-  const effect = skillScene.children.find((node) => node.tag === "ms-effect");
-  assert.ok(effect, "X mounts one direct effect child");
-  assert.equal(effect.data.clip.frames.length, 1, "X uses the authentic one-frame effect branch");
-  assert.equal(skillScene.children.find((node) => node.key === "player:adventure").children[0].attrs.action, "demolition");
-
-  harness.eventsHarness.dispatch("controls.event", "input.event", { action: "down", button: "north", repeat: false });
-  assert.equal(harness.domain().replacements.length, 2, "V is ignored while X is active");
-  harness.frame.abort();
-  assert.deepEqual(await harness.outcome, { type: "cancelled" });
-});
-
 test("T2: the Map projects the static Field scene and reprojects camera on resize", async (t) => {
   const harness = startMapFrame();
   t.after(() => harness.frame.abort());
@@ -497,7 +458,7 @@ test("T2: the Map projects the static Field scene and reprojects camera on resiz
   assert.ok(initialPlayer);
   assert.equal(initialPlayer.attrs["world-y"], "243", "the first snapshot uses authoritative ground contact");
   assert.equal(playerIndex, 154, "spawn stays between the same paint units");
-  assert.equal(initialPlayer.attrs["stack-rank"], "618", "four-rank stride reserves both effect slots");
+  assert.equal(initialPlayer.attrs["stack-rank"], "309", "stable odd rank for that foothold slot");
   assert.equal(harness.eventsHarness.listeners.length, 1, "exactly one Controls consumer listener");
   assert.deepEqual(harness.eventsHarness.listeners[0].channels, ["controls.state", "controls.event"]);
 

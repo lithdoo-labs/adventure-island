@@ -14,7 +14,6 @@ import {
   AVATAR_SCRIPT_KEY,
   CONTROLS_SCRIPT_KEY,
   FIELD_SCRIPT_KEY,
-  SKILL_VISUAL_SCRIPT_KEY,
   VIEWPORT_SCRIPT_KEY,
   buildCanonicalAdventurePwaContent,
 } from "../scripts/pwa/build-installation-bundle.mjs";
@@ -33,7 +32,7 @@ import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../components/ms-v
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
 const canonicalAdventure = await buildCanonicalAdventurePwaContent();
-const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + 6;
+const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + 5;
 const FIXTURE_CONTENT_COUNT = buildCanonicalSyntheticAvatarContent().entries.length + 1;
 
 // Resolve Playwright from the exact pinned framework workspace installed by CI.
@@ -104,8 +103,6 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         msViewportFrameRegistered: typeof customElements.get("ms-viewport-frame"),
         msAvatarRegistered: typeof customElements.get("ms-avatar"),
         msActionRegistered: typeof customElements.get("ms-action"),
-        msMorphRegistered: typeof customElements.get("ms-morph"),
-        msEffectRegistered: typeof customElements.get("ms-effect"),
         cmsActorRegistered: typeof customElements.get("cms-actor"),
         controlsInputRegistered: typeof customElements.get("game-controls-input"),
         controlled: navigator.serviceWorker.controller !== null,
@@ -126,8 +123,6 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.equal(evidence.msViewportFrameRegistered, "function", "the ms-viewport classic script must register ms-viewport-frame");
     assert.equal(evidence.msAvatarRegistered, "function", "the ms-avatar classic script must register ms-avatar");
     assert.equal(evidence.msActionRegistered, "function", "the ms-avatar classic script must register ms-action");
-    assert.equal(evidence.msMorphRegistered, "function", "the skill visual script must register ms-morph");
-    assert.equal(evidence.msEffectRegistered, "function", "the skill visual script must register ms-effect");
     assert.equal(evidence.cmsActorRegistered, "function", "the canonical cms-actor classic script must register cms-actor");
     assert.equal(evidence.controlsInputRegistered, "function", "the pinned Controls classic script must register game-controls-input");
     assert.equal(evidence.controlled, true, JSON.stringify({ diagnostics, evidence }));
@@ -140,7 +135,6 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       { databasePath: "adventure", namespace: "Presentation", key: CONTROLS_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY },
-      { databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY },
     ]);

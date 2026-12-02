@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$"
+    },
+    "hasFrames": {
+      "type": "boolean"
+    },
+    "properties": {
+      "type": "object",
+      "properties": {
+        "z": {
+          "type": "string"
+        },
+        "hitAfter": {
+          "type": "integer"
+        },
+        "pos": {
+          "type": "integer"
+        },
+        "repeat": {
+          "type": "integer"
+        },
+        "effectDistance": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "path",
+    "hasFrames",
+    "properties",
+    "source"
+  ],
+  "additionalProperties": false
+}

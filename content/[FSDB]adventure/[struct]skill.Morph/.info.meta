@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "morphId": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "info": {
+      "type": "object",
+      "properties": {
+        "morphEffect": {
+          "type": "integer"
+        },
+        "superman": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "morphEffect",
+        "superman"
+      ],
+      "additionalProperties": false
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "morphId",
+    "source",
+    "info",
+    "actions"
+  ],
+  "additionalProperties": false
+}

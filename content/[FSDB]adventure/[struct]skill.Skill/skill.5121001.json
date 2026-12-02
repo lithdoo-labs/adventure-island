@@ -1,0 +1,68 @@
+{
+  "skillId": "5121001",
+  "name": "潜龙出渊",
+  "description": "召唤沉睡的龙，给与多数的敌人伤害。",
+  "sources": {
+    "skill": "Skill.wz/512.img/skill/5121001",
+    "text": "String.wz/Skill.img/5121001"
+  },
+  "properties": {
+    "masterLevel": 10
+  },
+  "actions": [
+    "dragonstrike"
+  ],
+  "requirements": [],
+  "icons": {
+    "icon": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121001/icon",
+      "source": "Skill.wz/512.img/skill/5121001/icon"
+    },
+    "iconMouseOver": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121001/iconMouseOver",
+      "source": "Skill.wz/512.img/skill/5121001/iconMouseOver"
+    },
+    "iconDisabled": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121001/iconDisabled",
+      "source": "Skill.wz/512.img/skill/5121001/iconDisabled"
+    }
+  },
+  "visualNodes": [
+    "effect",
+    "hit/0",
+    "hit/1",
+    "hit/2",
+    "tile",
+    "tile/0",
+    "tile/1",
+    "tile/2",
+    "tile/3"
+  ]
+}

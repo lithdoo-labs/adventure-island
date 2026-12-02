@@ -1,0 +1,20 @@
+{
+  "source": "CMS079/Skill.wz + Morph.wz + String.wz/Skill.img",
+  "importer": "scripts/wz_fsdb/import_skill_content.py@1",
+  "skillSha256": "c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f",
+  "morphSha256": "e9461b90aae1a46e1f41b527a1232974408b8bbb802a5df36868df10f24efe90",
+  "stringSha256": "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510",
+  "skills": 3,
+  "levels": 80,
+  "strings": 86,
+  "skillCanvases": 143,
+  "visualNodes": 12,
+  "visualFrames": 134,
+  "morphs": 1,
+  "morphActions": 33,
+  "morphFrames": 239,
+  "uolFrames": 9,
+  "missingMorphBounds": 3,
+  "resources": 373,
+  "contentSha256": "7784126d1c274821636b7aeaae58072de2a5c1c3a30f65054fade11116689b7d"
+}

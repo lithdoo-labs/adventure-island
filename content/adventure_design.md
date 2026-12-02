@@ -2,7 +2,7 @@
 
 > 状态：正在设计。这是我们自己的内容库，不是 CMS WZ 的直接转换结果。  
 > [cms_design.md](cms_design.md) 只说明客户端数据如何落成转换库。转换库是导入来源，游戏读取的是本文里的表。  
-> 现在写完的是纸娃娃和地图。技能，以及其余数据和资源，都继续记在本文，各自成章。
+> 纸娃娃和地图已经写完；M8.1 技能源转换闭包已正式导入并通过真实 FSDB 读取验证。其余数据和资源继续记在本文，各自成章。
 
 ## 1. 库
 
@@ -14,14 +14,14 @@
 | `[group]` | `{键}.jsonl`，每行一个 JSON 对象 | `.info.meta`、`.desc.meta` |
 | `[resource]` | `{路径}.{扩展名}` | 表根目录 `.desc.meta` |
 
-键是单个 NameSegment，编号保留前导零。名字里的前缀用点号分段，点号不放在开头或结尾。声音的字节进 `[resource]音`。纸娃娃的图不进 `[resource]图`，进独立的 `[resource]Avatar`。地图的图进 `[resource]Map`。技能和其余章的资源以后再定。运行时投影不入库。
+键是单个 NameSegment，编号保留前导零。名字里的前缀用点号分段，点号不放在开头或结尾。声音的字节进 `[resource]音`。纸娃娃的图不进 `[resource]图`，进独立的 `[resource]Avatar`。地图的图进 `[resource]Map`。技能画布进 `[resource]Skill`。其余章的资源以后再定。运行时投影不入库。
 
 自研的表名、记录键和资源名都带章节前缀，避免和转换库的 `Look`、`Map` 或以后的其他章撞名。纸娃娃的前缀是 `avatar`。部件再接 `part`，装备再接 `equip`，例如 `avatar.part.body.00002000`、`avatar.equip.cap.01002913`。地图的前缀是 `map`，例如 `map.100000000`、`map.back.grassySoil`。技能再用自己的前缀。源数据里的姿势名、图集名和绘制层名字保持原样，不加前缀。
 
 | 章 | 状态 |
 |---|---|
 | 纸娃娃 | 已写 |
-| 技能 | 未写 |
+| 技能 | M8.1 源闭包已导入并验证；运行时 Adapter 尚未实现 |
 | 地图 | 已写 |
 | 其余数据和资源 | 未写 |
 
@@ -234,7 +234,29 @@
 
 ## 3. 技能
 
-未写。技能数据、技能皮肤和施法画面在这一章设计。
+M8.1 先导入 `5121001`、`5121003`、`5121004` 和由超级变身等级行解析出的 Morph `1001`。固定输入、逐节点清单、发布边界和验证计数见 [M8.1 技能 WZ → FSDB 数据范围](../design/content/M8.1-SKILL-FSDB-DATA-SCOPE.md)。
+
+### 3.1 表
+
+| 表 | 键 | 内容 |
+|---|---|---|
+| `[struct]skill.Skill` | `skill.5121001` 等 | 技能身份、文本、根属性、前置技能、动作、图标和视觉分支清单 |
+| `[group]skill.Level` | `skill.5121001` 等 | 一行一级，保留全部 WZ 字段和 `String.wz` 的等级文字 |
+| `[group]skill.VisualNode` | `skill.5121001` 等 | 一行一个直接含帧或自身标量的视觉节点，例如 `tile/effectDistance`、`mob/pos` |
+| `[group]skill.VisualFrame` | `skill.5121001` 等 | `effect/hit/tile/mob` 的原帧名、顺序、尺寸、属性、资源和来源 |
+| `[struct]skill.Morph` | `morph.1001` | Morph `info`、动作清单、UOL 与缺失计数 |
+| `[group]skill.MorphFrame` | `morph.1001` | 动作帧、`origin/delay/head/lt/rb` 的存在性、资源和 UOL 解析信息 |
+| `[resource]Skill` | `skill/...`、`morph/...` | 解码 PNG；只按显式 UOL 共享资源 |
+
+完整源表保留三个技能的 80 条等级行、143 张技能 Canvas 和 Morph 的 33 个动作、239 个源帧。战斗数值、`hit/tile/mob` 入库不等于运行时已经支持战斗；M8.1 Adapter 只消费人物动作、Morph 身体和批准的独立效果。
+
+### 3.2 存在性与投影边界
+
+- 缺少 `head/lt/rb/delay` 等字段时不补默认值；源帧名和源顺序都保留。
+- UOL 行保留源路径、链接值和 resolved source；不按相同像素自动合并不同来源。
+- 视觉节点自己的标量进 `skill.VisualNode`，Canvas 属性进 `skill.VisualFrame`；不把父节点属性复制到第一帧。
+- Skill/Morph FSDB 不保存当前形态、播放相位、世界坐标、视觉实例、目标或命中结果。
+- 原始 WZ 与通用 `[FSDB]cms` 不进入运行时。构建期 Adapter 从本章内容生成 M8.1 presentation plan。
 
 ## 4. 地图
 

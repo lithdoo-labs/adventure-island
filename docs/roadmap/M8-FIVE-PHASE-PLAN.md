@@ -6,6 +6,14 @@
 
 将人物技能展示、怪物行为和战斗能力拆分为五个依次交付、独立验收的功能阶段。前一阶段完成验收后，再进入下一阶段。
 
+## 还原资料与访问规则
+
+五个阶段统一遵循[实现对齐参考](../../design/references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)：CMS079 `research/source-of-truth` 是目标版本结论权威；固定 GMS v62 重编译研究工程用于定位候选原客户端调用链；固定 OpenMS 用于比较公开实现和工程结构。跨版本资料一致也不能自动替代 CMS079 证据。
+
+当前工作站的只读入口为 `.work/references/openms`、`.work/references/maplestory-v62-decomp`、`.work/task-001/extracted/冒险岛online` 和 `.work/m8-wz/冒险岛online`。这些路径均不进入运行时、不提交 Git；原始 EXE/DLL/WZ 不执行、不修改。历史 Linux `/shared/CMS079` 和不可用的 `E:\...` 路径不作为当前访问入口。
+
+已删除的 `feat/m8.2-complete-runtime` 及其代码、测试、文档和派生输出不作为任何阶段的参考。所有功能从当前计划、当前组件合同和上述三类固定来源重新取证与实现。
+
 ## 阶段划分
 
 ### M8.1 人物技能释放展示
@@ -18,7 +26,7 @@
 | 金手指 | `5121004` | X | 人物技能动作及金手指特效 |
 | 潜龙出渊 | `5121001` | V | 人物技能动作及潜龙出渊特效 |
 
-按键沿用废弃 M8 分支的 Controls v1 逻辑映射：
+本计划把以下 Controls v1 映射定义为新的 `PRODUCT-DECISION`，实现时接入当前 Controls 逻辑事件，不读取或迁移废弃 M8 分支的输入代码：
 
 | 逻辑按键 | 键盘 | Xbox 手柄 | PlayStation 手柄 |
 | --- | --- | --- | --- |
@@ -42,7 +50,9 @@
 
 本阶段只实现技能释放展示和形态视觉切换，不实现攻击判定、目标选择、伤害、命中反馈或怪物受击。
 
-旧分支中的动作时长、命中延迟、伤害行数等 Combat Runtime 参数不作为本阶段需求，也不直接迁移旧实现代码。
+废弃分支中的动作时长、命中延迟、伤害行数等 Combat Runtime 参数不作为本阶段需求，也不得作为取值参考。动画帧、origin、delay、Morph 关联和显式缺失必须从当前 CMS079 原始只读输入重新提取并形成新的 Evidence。
+
+M8.1 的第一步是完成并验证 WZ → Adventure FSDB 源转换闭包，再进入 Adapter 和运行时。所需表、精确节点/帧计数、运行时白名单与失败门见 [M8.1 技能 WZ → FSDB 数据范围](../../design/content/M8.1-SKILL-FSDB-DATA-SCOPE.md)。源表会保留战斗字段和未使用视觉分支，但第一阶段投影不得消费它们。
 
 ### M8.2 怪物地图巡逻
 

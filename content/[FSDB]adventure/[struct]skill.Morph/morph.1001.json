@@ -1,0 +1,43 @@
+{
+  "morphId": "1001",
+  "source": "Morph.wz/1001.img",
+  "info": {
+    "morphEffect": 0,
+    "superman": 1
+  },
+  "actions": [
+    "walk",
+    "stand",
+    "alert",
+    "stabO1",
+    "stabO2",
+    "proneStab",
+    "prone",
+    "fly",
+    "jump",
+    "sit",
+    "ladder",
+    "rope",
+    "shockwave",
+    "demolition",
+    "snatch",
+    "alert2",
+    "alert3",
+    "alert4",
+    "timeleap",
+    "eburster",
+    "edrain",
+    "ladder2",
+    "rope2",
+    "somersault",
+    "doublefire",
+    "backspin",
+    "doubleupper",
+    "screw",
+    "dragonstrike",
+    "eorb",
+    "fist",
+    "recovery",
+    "straight"
+  ]
+}

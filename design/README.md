@@ -31,7 +31,8 @@
 ### 2.3 再理解输入资料
 
 - [FSDB 内容模型](./content/FSDB-CONTENT-MODEL.md)：当前 `[FSDB]adventure` 的表、资源、存在性语义和投影边界。
-- [实现对齐参考](./references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)：统一说明 CMS079 逆向台账、GMS v62 客户端重编译工程和 OpenMS 的权威顺序、固定版本、引用方式与禁止误用范围。
+- [M8.1 技能 WZ → FSDB 数据范围](./content/M8.1-SKILL-FSDB-DATA-SCOPE.md)：三个技能、Morph `1001` 的完整源转换闭包、发布白名单和验证门。
+- [实现对齐参考](./references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)：统一说明 CMS079 逆向台账、GMS v62 客户端重编译工程和 OpenMS 的权威顺序、固定版本、在线/本机访问入口、引用方式与禁止误用范围。
 - [怪物运行时三源对齐分析](./references/MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)：逐链路分析 CMS079、GMS v62 与 OpenMS 的怪物装载、实例、移动、战斗、状态、死亡、协议和渲染逻辑，并列出 M8.2 研究门与禁用项。
 - [M8.2 怪物运行时研究 R1 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R1-EVIDENCE.md)：登记 G42–G49、复核 EV-85 排序证据边界，并记录 fail-closed 校验与当前原始二进制阻塞。
 - [M8.2 怪物运行时研究 R2 记录](./roadmap/M8.2-MOB-RUNTIME-RESEARCH-R2-EVIDENCE.md)：恢复目标 DLL、建立 `0x693713` 的 GMS062/OpenMS 跨版本结构指纹，并撤销旧 Mob 高位派发材料中的逐包伪 schema。
@@ -63,7 +64,8 @@ design/
 │  ├─ FIELD-PROJECTION-PIPELINE.md
 │  └─ M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md
 ├─ content/
-│  └─ FSDB-CONTENT-MODEL.md
+│  ├─ FSDB-CONTENT-MODEL.md
+│  └─ M8.1-SKILL-FSDB-DATA-SCOPE.md
 ├─ references/
 │  ├─ IMPLEMENTATION-ALIGNMENT-REFERENCE.md
 │  ├─ MOB-RUNTIME-ALIGNMENT-ANALYSIS.md

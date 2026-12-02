@@ -12,7 +12,101 @@
 
 固定提交是复核边界。后续上游变更必须先单独审计，再更新本文件；不得在设计或代码注释中只引用会漂移的 `main`。
 
-## 2. 权威顺序与冲突处理
+## 2. 实测访问入口（2026-12-02）
+
+本节区分“公开固定入口”“当前工作站只读检出”和“仓库内权威资料”。本机绝对路径不是产品 ABI；可复现文档和代码注释应优先写仓库相对路径与固定 commit。外部仓库只能放在 gitignored 的 `.work/references/`，不得作为 submodule、vendor 目录或运行时依赖提交。
+
+### 2.1 OpenMS 逆向资料与实现代码
+
+公开固定入口：
+
+- 源码固定提交：[`tensorfish/openms@07994de`](https://github.com/tensorfish/openms/tree/07994de02756356e3e025e3aca9e79433898d2c8)；
+- 原客户端/Ghidra 证据页：固定源码 [`docs/client-evidence.md`](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/docs/client-evidence.md)；渲染站点入口为 [`docs.openms.dev/client/client-evidence`](https://docs.openms.dev/client/client-evidence)。固定源码用于复核，站点可能随 `main` 更新；
+- 实现专题入口：仓库内 `client/src/rendering/`、`client/src/physics/`、`client/src/world/`、`client/src/character/`；详细固定文件见 [OpenMS 开发参考](./OPENMS-DEVELOPMENT-REFERENCE.md)；
+- 许可证：固定提交中的 [`LICENSE`](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/LICENSE)，GPL-3.0。
+
+当前 Windows 工作站已经存在 detached、干净的只读检出：
+
+```text
+.work/references/openms
+HEAD = 07994de02756356e3e025e3aca9e79433898d2c8
+origin = https://github.com/tensorfish/openms.git
+```
+
+主要本地入口为 `.work/references/openms/docs/client-evidence.md`、`.work/references/openms/docs/ghidra-physics-motion/`、`.work/references/openms/docs/ghidra-quests/` 和 `.work/references/openms/client/src/`。证据页提到的 `ghidra-client/` 原始日志目录不在当前固定公开检出中，因此不能把它列为本地可访问输入。若本地检出缺失，只允许恢复固定提交：
+
+```powershell
+git clone --filter=blob:none https://github.com/tensorfish/openms.git .work/references/openms
+git -C .work/references/openms switch --detach 07994de02756356e3e025e3aca9e79433898d2c8
+```
+
+### 2.2 GMS v62 客户端重编译研究工程
+
+公开固定入口：
+
+- 源码固定提交：[`colemancda/MapleStory-v62-Decomp@e7e4ca7`](https://github.com/colemancda/MapleStory-v62-Decomp/tree/e7e4ca75337fbb9581127614f7de8b6bfa83e4be)；
+- 工程/输入哈希说明：[`README.md`](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/README.md)；
+- 函数状态：[`PROGRESS.csv`](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/PROGRESS.csv)；
+- 重编译层级与计划：[`PLAN.md`](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/PLAN.md)；
+- 行为比对方法：[`docs/PARITY.md`](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/docs/PARITY.md)。
+
+当前 Windows 工作站已经存在 detached、干净的只读检出：
+
+```text
+.work/references/maplestory-v62-decomp
+HEAD = e7e4ca75337fbb9581127614f7de8b6bfa83e4be
+origin = https://github.com/colemancda/MapleStory-v62-Decomp.git
+```
+
+主要本地入口为 `README.md`、`PROGRESS.csv`、`PLAN.md`、`docs/SURVEY.md`、`docs/PARITY.md`、`src/lifted/` 与 `tools/ghidra/`。若本地检出缺失，只允许恢复固定提交：
+
+```powershell
+git clone --filter=blob:none https://github.com/colemancda/MapleStory-v62-Decomp.git .work/references/maplestory-v62-decomp
+git -C .work/references/maplestory-v62-decomp switch --detach e7e4ca75337fbb9581127614f7de8b6bfa83e4be
+```
+
+固定提交根目录没有 `LICENSE` 或 `COPYING`。因此本文称其为“公开可读的重编译研究工程”，不把“GitHub 可访问”误写成已经明确授权的开源许可证；只允许阅读、建立文件/地址级引用和独立实现，不复制、vendor、链接或发布其派生代码。
+
+### 2.3 CMS079 当前逆向资料
+
+仓库内的权威入口始终是 [`research/source-of-truth`](../../research/source-of-truth/README.md)。实现者应先读取 `claims.csv`、`evidence.csv`、`gaps.csv`、`issue-crosswalk.csv` 和 `documents.csv`，再按其中登记的文档进入 `research/result/` 或 `research/task/`。`research/result/` 的单篇报告不能绕过台账自行升级结论。
+
+当前 Windows 工作站实测存在以下 gitignored、只读输入：
+
+```text
+.work/task-001/extracted/冒险岛online/
+  MapleStory.exe + 目标 DLL；MapleStory.exe SHA-256
+  5d280cf1c5663e925104736e73e5715a5a529d25420babf410cc411b37940f4d
+
+.work/m8-wz/冒险岛online/
+  Map.wz, Mob.wz, Morph.wz, Skill.wz, String.wz, TamingMob.wz
+  Skill.wz SHA-256 = c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f
+  Morph.wz SHA-256 = e9461b90aae1a46e1f41b527a1232974408b8bbb802a5df36868df10f24efe90
+  String.wz SHA-256 = 76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510
+```
+
+`MapleStory.exe`、DLL、WZ 与启动器只能作为静态只读输入；禁止执行、修改或提交。M8.1 的三个技能先从 `.work/m8-wz/冒险岛online/Skill.wz`、`Morph.wz` 和 `String.wz` 重新提取，并把源文件哈希、WZ 节点路径、显式缺失、帧顺序、origin 与 delay 写入新的 Evidence；不得读取已删除 M8 分支的派生代码或把旧输出当作权威。
+
+[`docs/cms079-shared-inventory.md`](../../docs/cms079-shared-inventory.md) 中 `/shared/CMS079/...` 是 2026-11-04 Linux runner 的历史只读路径，当前 Windows 工作站不存在该挂载。`research/README.md` 曾记录的 `E:\ghidra-projects`、`E:\t055-decompiled` 与 `E:\vm-store` 在当前工作站也不存在；它们只能按历史报告中的来源身份引用，不能写成当前可访问入口。
+
+### 2.4 可达性验证与失败处理
+
+开始研究前先运行：
+
+```powershell
+git -C .work/references/openms rev-parse HEAD
+git -C .work/references/maplestory-v62-decomp rev-parse HEAD
+git -C .work/references/openms status --short --branch
+git -C .work/references/maplestory-v62-decomp status --short --branch
+Test-Path -LiteralPath '.work/task-001/extracted/冒险岛online/MapleStory.exe'
+Test-Path -LiteralPath '.work/m8-wz/冒险岛online/Skill.wz'
+Test-Path -LiteralPath '.work/m8-wz/冒险岛online/Morph.wz'
+Test-Path -LiteralPath '.work/m8-wz/冒险岛online/String.wz'
+```
+
+commit 不一致、检出有修改、原始输入缺失或哈希不符时，必须停止该来源的提升使用并记录 `SOURCE-UNAVAILABLE`/`SOURCE-MISMATCH`；不得自动退回浮动 `main`、搜索结果摘要、旧分支输出或第三方镜像。
+
+## 3. 权威顺序与冲突处理
 
 实现某项行为时按以下顺序取证：
 
@@ -24,7 +118,7 @@
 
 证据和实现承担不同职责：目标版本证据回答“原版做了什么”，LoomRealm 合同回答“权威状态如何传输和投影”，产品决策回答“证据不完整时本项目选择什么”。
 
-## 3. GMS v62 客户端重编译工程的使用边界
+## 4. GMS v62 客户端重编译工程的使用边界
 
 固定提交 `e7e4ca75337fbb9581127614f7de8b6bfa83e4be` 将 GMS v62 EXE 和 Wizet DLL 的静态提升代码、Ghidra 工程、工作清单与 parity harness 公开出来，并在 README 中固定原始输入文件哈希。它是原客户端派生的研究材料，比服务端模拟器更适合辅助定位客户端怪物、场景、输入、网络和渲染控制流。
 
@@ -50,7 +144,7 @@
 - [重编译计划与验证层级](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/PLAN.md)
 - [Parity harness 说明](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/docs/PARITY.md)
 
-## 4. OpenMS 的使用边界
+## 5. OpenMS 的使用边界
 
 OpenMS 固定在 `07994de02756356e3e025e3aca9e79433898d2c8`，对应 GMS083 相关的公开实现。它适合回答“一个可运行客户端如何拆分模块和更新状态”，不适合回答“CMS079 原版的精确行为是什么”。场景排序、动画对象复用、Camera、固定步长、Portal 事务等专题入口与具体禁用项见 [OpenMS 开发参考](./OPENMS-DEVELOPMENT-REFERENCE.md)。
 
@@ -60,7 +154,7 @@ OpenMS 固定在 `07994de02756356e3e025e3aca9e79433898d2c8`，对应 GMS083 相�
 - 只把结构和工程经验标为 `OPENMS-REFERENCE`；任何数值都必须另有 CMS079 证据，或明确标为 `PRODUCT-DECISION`；
 - OpenMS 使用 GPL-3.0。本项目不复制、vendor 或链接其源码，只研究公开行为和工程结构。
 
-## 5. CMS079 当前逆向资料的使用边界
+## 6. CMS079 当前逆向资料的使用边界
 
 `research/source-of-truth` 是 CMS079 逆向结论的唯一权威基线：
 
@@ -76,7 +170,7 @@ OpenMS 固定在 `07994de02756356e3e025e3aca9e79433898d2c8`，对应 GMS083 相�
 
 原始客户端、WZ 和其他专有文件继续留在 gitignored 工作目录；仓库只提交允许发布的派生台账、脚本、清单和独立实现。
 
-## 6. 功能实现的引用模板
+## 7. 功能实现的引用模板
 
 每个新的行为切片在设计、Evidence 或 PR 说明中至少记录：
 
@@ -92,7 +186,7 @@ OPENMS-REFERENCE：<commit；文件/函数；仅在使用时填写>
 
 若没有 CMS079 闭合证据，`采用结论` 不得填写 `CMS079-PROVEN`。若实现临时采用跨版本行为，必须有单独开关或清晰替换边界，不能污染 FSDB 源事实。
 
-## 7. M8 怪物阶段的对齐重点
+## 8. M8 怪物阶段的对齐重点
 
 怪物全链路的逐项分析、函数入口、证据边界、禁用清单和研究门统一见[怪物运行时三源对齐分析](./MOB-RUNTIME-ALIGNMENT-ANALYSIS.md)。本节只保留使用顺序；实现或取证不得跳过该专题中的来源分类。
 

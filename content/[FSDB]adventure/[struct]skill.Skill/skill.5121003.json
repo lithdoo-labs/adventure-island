@@ -1,0 +1,61 @@
+{
+  "skillId": "5121003",
+  "name": "超级变身",
+  "description": "在120秒内保持超人变形状态。\\n限制使用技能 : 双弹射击和橡木伪装都无法使用。\\n必要技能 : #c变身 20级以上#",
+  "sources": {
+    "skill": "Skill.wz/512.img/skill/5121003",
+    "text": "String.wz/Skill.img/5121003"
+  },
+  "properties": {
+    "invisible": 1
+  },
+  "actions": [],
+  "requirements": [
+    {
+      "skillId": "5111005",
+      "level": 20
+    }
+  ],
+  "icons": {
+    "icon": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121003/icon",
+      "source": "Skill.wz/512.img/skill/5121003/icon"
+    },
+    "iconMouseOver": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121003/iconMouseOver",
+      "source": "Skill.wz/512.img/skill/5121003/iconMouseOver"
+    },
+    "iconDisabled": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121003/iconDisabled",
+      "source": "Skill.wz/512.img/skill/5121003/iconDisabled"
+    }
+  },
+  "visualNodes": []
+}

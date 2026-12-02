@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "level": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "properties": {
+      "type": "object",
+      "properties": {
+        "attackCount": {
+          "type": "integer"
+        },
+        "cooltime": {
+          "type": "integer"
+        },
+        "damage": {
+          "type": "integer"
+        },
+        "hs": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jump": {
+          "type": "integer"
+        },
+        "lt": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "mdd": {
+          "type": "integer"
+        },
+        "mobCount": {
+          "type": "integer"
+        },
+        "morph": {
+          "type": "integer"
+        },
+        "mpCon": {
+          "type": "integer"
+        },
+        "pdd": {
+          "type": "integer"
+        },
+        "rb": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "speed": {
+          "type": "integer"
+        },
+        "str": {
+          "type": "integer"
+        },
+        "time": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "textSource": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "level",
+    "properties",
+    "text",
+    "source",
+    "textSource"
+  ],
+  "additionalProperties": false
+}

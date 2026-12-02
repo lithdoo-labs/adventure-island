@@ -26,6 +26,29 @@ python scripts/wz_fsdb/convert_cms.py --scope phase1 --wz-root <wz-root> --wzpy 
 
 `--scope all` walks every package. `--only Map.wz,String.wz` limits the run. This handoff does not ask for another full conversion.
 
+### M8.1 skill slice
+
+`import_skill_content.py` is the narrow, reproducible importer for skills `5121001`, `5121003`, `5121004` and their referenced Morph `1001`. It reads the three pinned CMS079 archives directly, verifies their SHA-256 values, and refuses a tracked or non-empty output directory.
+
+From the repository root, run it into a new staging directory:
+
+```powershell
+python scripts/wz_fsdb/import_skill_content.py `
+  --skill-wz '.work/m8-wz/冒险岛online/Skill.wz' `
+  --morph-wz '.work/m8-wz/冒险岛online/Morph.wz' `
+  --string-wz '.work/m8-wz/冒险岛online/String.wz' `
+  --wzpy-root '.work/tools/wz-python' `
+  --out '.work/m81-skill-fsdb-staging-<unique-run-id>'
+```
+
+Only promote the seven generated table/resource directories after the importer prints the fixed closure counts and the manifest digest matches the staged bytes. Keep `skill-import-manifest.json` as the conversion evidence; do not copy raw WZ files into the repository. Validate the published result with:
+
+```powershell
+node --test systems/adventure-map/test/skill-source-closure.test.mjs
+```
+
+The test closes every table row and resource reference, checks all 373 PNG signatures and dimensions, recomputes the content digest, and performs real LoomRealm FSDB record/group/resource reads.
+
 ## Back row order
 
 The client loads `back/<i>` by the decimal child name and uses `i` as the depth index. `children()` follows the WZ property list, and that order is not the index. `convert_cms.py` writes `group.map.Back` in name order, and only when the names are exactly `0..n-1` with no leading zeros. Gaps, duplicates, padding, or a non-numeric name abort the map. Do not catch that error and emit property-list order instead.

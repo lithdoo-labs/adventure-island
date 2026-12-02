@@ -1,0 +1,9 @@
+{"path":"effect","hasFrames":true,"properties":{"z":"-1"},"source":"Skill.wz/512.img/skill/5121001/effect"}
+{"path":"hit/0","hasFrames":true,"properties":{"hitAfter":840,"pos":1},"source":"Skill.wz/512.img/skill/5121001/hit/0"}
+{"path":"hit/1","hasFrames":true,"properties":{"hitAfter":960,"pos":1},"source":"Skill.wz/512.img/skill/5121001/hit/1"}
+{"path":"hit/2","hasFrames":true,"properties":{"hitAfter":1080,"pos":1},"source":"Skill.wz/512.img/skill/5121001/hit/2"}
+{"path":"tile","hasFrames":false,"properties":{"effectDistance":200},"source":"Skill.wz/512.img/skill/5121001/tile"}
+{"path":"tile/0","hasFrames":true,"properties":{},"source":"Skill.wz/512.img/skill/5121001/tile/0"}
+{"path":"tile/1","hasFrames":true,"properties":{},"source":"Skill.wz/512.img/skill/5121001/tile/1"}
+{"path":"tile/2","hasFrames":true,"properties":{},"source":"Skill.wz/512.img/skill/5121001/tile/2"}
+{"path":"tile/3","hasFrames":true,"properties":{},"source":"Skill.wz/512.img/skill/5121001/tile/3"}

@@ -1,0 +1,67 @@
+{
+  "skillId": "5121004",
+  "name": "金手指",
+  "description": "超越极限的快速攻击，给一个敌人带来大的伤害，只能在超级变身状态下使用，具有眩晕效果。只有在 #c超级变身# 状态下才可以使用.\\n必要技能 : #c超级变身 1级以上#",
+  "sources": {
+    "skill": "Skill.wz/512.img/skill/5121004",
+    "text": "String.wz/Skill.img/5121004"
+  },
+  "properties": {
+    "invisible": 1
+  },
+  "actions": [
+    "demolition"
+  ],
+  "requirements": [
+    {
+      "skillId": "5121003",
+      "level": 1
+    }
+  ],
+  "icons": {
+    "icon": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121004/icon",
+      "source": "Skill.wz/512.img/skill/5121004/icon"
+    },
+    "iconMouseOver": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121004/iconMouseOver",
+      "source": "Skill.wz/512.img/skill/5121004/iconMouseOver"
+    },
+    "iconDisabled": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121004/iconDisabled",
+      "source": "Skill.wz/512.img/skill/5121004/iconDisabled"
+    }
+  },
+  "visualNodes": [
+    "effect",
+    "hit/0",
+    "mob"
+  ]
+}

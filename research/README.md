@@ -52,19 +52,26 @@
 | 地图数据 | 4,259 maps / 18,339 portals / 359,124 footholds |
 | Physics.img 字段 | 20（全部命名） |
 
-## 语料位置（不在 Git 内，但在本机）
+## 语料位置与当前可达性（不在 Git 内）
 
-| 资产 | 路径 | 说明 |
-|---|---|---|
-| 客户端样本 | `.work/task-001/extracted/冒险岛online/` | SHA-256 `5d280cf1…` |
-| 游戏体镜像 | `.work/task-036/game-image-unpacked.bin` | 10.3MB, RVA==offset, base 0x400000 |
-| Ghidra 反编译 | `E:\ghidra-projects\decompiled_v2.csv` | 52,326 函数, 35.5MB 伪代码 |
-| Ghidra 项目 | `E:\ghidra-projects\` | Ghidra 项目文件, 可重新打开 |
-| 服务端 JAR | `.work/task-002/server/079V5/dist/江浩079.jar` | 861 类 |
-| 服务端反编译 | `E:\t055-decompiled\` | 364 Java 源文件 |
-| 服务端 WZ XML | `.work/task-002/server/079V5/wz/` | XML 格式 WZ 数据 |
-| 物化捕获 | `.work/task-053/captures/t053-mat.elf` | 1.74GB 内存 ELF |
-| VM 存储 | `E:\vm-store\` | QEMU 虚拟机 (junction 回链到 .work) |
+以下状态于 2026-12-02 在当前 Windows 工作站实测；历史报告中的路径只证明当时的研究环境，不保证在每台机器存在。
+
+当前可访问：
+
+- CMS079 客户端 EXE/DLL 样本：`.work/task-001/extracted/冒险岛online/`。`MapleStory.exe` SHA-256 为 `5d280cf1c5663e925104736e73e5715a5a529d25420babf410cc411b37940f4d`；该目录当前不含 WZ。
+- M8 所需 CMS079 WZ 子集：`.work/m8-wz/冒险岛online/`，当前包含 `Map.wz`、`Mob.wz`、`Morph.wz`、`Skill.wz`、`String.wz` 和 `TamingMob.wz`。M8.1 直接输入 `Skill.wz` SHA-256 为 `c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f`，`Morph.wz` SHA-256 为 `e9461b90aae1a46e1f41b527a1232974408b8bbb802a5df36868df10f24efe90`，`String.wz` SHA-256 为 `76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510`。
+- OpenMS 固定只读检出：`.work/references/openms/`，detached HEAD `07994de02756356e3e025e3aca9e79433898d2c8`。
+- GMS v62 重编译研究工程固定只读检出：`.work/references/maplestory-v62-decomp/`，detached HEAD `e7e4ca75337fbb9581127614f7de8b6bfa83e4be`。
+
+当前工作站未发现：
+
+- `.work/task-036/game-image-unpacked.bin`；
+- `.work/task-002/server/079V5/`；
+- `.work/task-053/captures/t053-mat.elf`；
+- `E:\ghidra-projects\`、`E:\t055-decompiled\`、`E:\vm-store\`；
+- 历史 Linux runner 的 `/shared/CMS079/` 挂载。
+
+缺失的原始语料不能用旧分支输出、搜索摘要或跨版本资料代替。需要复现旧报告时，应按该报告记录的哈希和环境恢复独立只读输入；未恢复前保持 `SOURCE-UNAVAILABLE`。
 
 ## 使用边界
 

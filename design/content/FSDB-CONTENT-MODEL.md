@@ -248,6 +248,7 @@ Back 不使用属性列表顺序。客户端把序号 `i` 格式化成十进制�
 | Portal + HelperFrame | Portal index、travel state、visual plan | `ms-portal-visual` 仅画面 |
 | avatar Part/Frame/Resource | resolved appearance/actions | `ms-avatar` / `ms-action` |
 | mob Mob/Placement/ActionFrame/Resource | 尚未接入运行时；当前只提供原始内容事实 | 待后续里程碑确定 |
+| skill Skill/Level/VisualNode/VisualFrame/Morph/MorphFrame/Resource | SkillPresentationPlan、形态动作和独立效果 Clip；战斗字段不投影 | `ms-avatar` / `ms-morph` / `ms-effect` 候选 |
 
 ## 9. 已知内容闭包边界
 
@@ -287,3 +288,17 @@ CMS079 WZ → FSDB 验证不是“全客户端无损转换”证明。现有报�
 `group.mob.Placement` 的 `sourceIndex` 是原始 `life` 中混合 NPC/怪物列表的位置，不是怪物专用行号，也不是运行时刷新顺序。`bodyRectStatus=source-absent` 表示原画布没有 `lt/rb`；不能把 Canvas 尺寸或不透明像素推导的矩形当作原始游戏身体框。动物园五种怪物有 39 个这类可行动作帧，模板 `gameplayBodyRectStatus=source-incomplete`。怪物绘制、刷新、AI、接触判定、伤害和掉落尚未进入产品运行时；本表也不在当前 PWA 白名单中。
 
 逐行原始 WZ 比对、源文件哈希、生成内容哈希与验证记录见 [M8.1 证据](../../design/roadmap/M8.1-MOB-CONTENT-IMPORT-EVIDENCE.md)。
+
+## 12. 当前 M8.1 人物技能源内容
+
+新五阶段计划中的 M8.1 与上节历史怪物内容切片同名，但范围不同。人物技能阶段已新增：
+
+- `struct.skill.Skill`；
+- `group.skill.Level`；
+- `group.skill.VisualNode`；
+- `group.skill.VisualFrame`；
+- `struct.skill.Morph`；
+- `group.skill.MorphFrame`；
+- `resource.Skill`。
+
+固定源清单、精确计数、缺失/UOL 语义、运行时白名单和退出条件见 [M8.1 技能 WZ → FSDB 数据范围](./M8.1-SKILL-FSDB-DATA-SCOPE.md)。六张表与 `resource.Skill` 已物化到 `content/[FSDB]adventure`，并由转换 manifest、逐行闭包测试、PNG 校验和 LoomRealm FSDB 读取共同验证。运行时 Adapter 与 `SkillPresentationPlan` 尚未实现，不能把“源数据已发布”写成“技能功能已完成”。

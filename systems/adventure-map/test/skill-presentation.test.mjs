@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   admitSkill,
+  attackClipAtSpeed,
   advancePresentation,
   allocateBodyKey,
   applyAdmission,
@@ -39,7 +40,7 @@ test("smoke and fade start after both paints, finish independently, and never bl
   const built = smokePlan();
   applyAdmission(state, { accepted: true, skillId: "5121003" }, built, { facing: "right", locomotion: "walk" });
   const effectKey = state.transformEffect.key;
-  assert.equal(state.sequence, null);
+  assert.equal(state.activeCast, null);
   assert.equal(state.transformEffect.name, "Transform");
   assert.equal(state.transformEffect.facing, "right");
   markPresentationBodyReady(state, { bodyKey: state.activeBody.key, sceneEpoch: 3 });
@@ -87,9 +88,9 @@ test("manual cancellation, expiry on a rope, rapid toggles and failed smoke use 
 test("body swaps clear one-shot actions and fade independently of locomotion in both directions", () => {
   const state = createPresentationState(1);
   assert.equal(displayedBodyOpacity(state), 255);
-  state.sequence = { body: { action: "attack" } };
+  state.activeCast = { body: { action: "attack" } };
   assert.equal(setPresentationBody(state, "morph", "1001"), true);
-  assert.equal(state.sequence, null);
+  assert.equal(state.activeCast, null);
   assert.equal(displayedBodyOpacity(state), 0);
   advancePresentation(state, { deltaMs: 1000 });
   assert.equal(displayedBodyOpacity(state), 0, "cold decoding cannot consume the fade");
@@ -112,10 +113,10 @@ test("body swaps clear one-shot actions and fade independently of locomotion in 
   assert.equal(displayedBodyOpacity(state), 255);
   assert.equal(state.bodyFade, null);
   state.morphRemainingMs = 30;
-  state.sequence = { body: { action: "attack" } };
+  state.activeCast = { body: { action: "attack" } };
   assert.equal(tickMorph(state, 30), true);
   assert.equal(state.activeBody.kind, "avatar");
-  assert.equal(state.sequence, null);
+  assert.equal(state.activeCast, null);
   assert.equal(displayedBodyOpacity(state), 0);
   markPresentationBodyReady(state, ready());
   advancePresentation(state, { deltaMs: 500 });
@@ -138,14 +139,17 @@ function row(action, index, delay = 150) {
     frame: String(index),
     width: 4,
     height: 4,
-    properties: { origin: [1, 2], delay: delay ?? (action === "dragonstrike" ? 720 : 150) },
+    properties: { origin: [1, 2], delay: delay ?? (action === "snatch" ? 720 : 150) },
     resource: `morph/1001/${action}/${index}`,
   };
 }
 
 function plan() {
-  const morphFrames = ["stand", "walk", "jump", "prone", "fly", "sit", "ladder", "rope", "dragonstrike", "demolition"]
-    .flatMap((action) => [row(action, 0, action === "jump" ? 90 : 150), row(action, 1, action === "jump" ? 600000 : 150)]);
+  const morphFrames = ["stand", "walk", "jump", "prone", "fly", "sit", "ladder", "rope", "snatch", "demolition"]
+    .flatMap((action) => action === "snatch"
+      ? Array.from({ length: 11 }, (_, i) => row(action, i, 90))
+      : action === "demolition" ? Array.from({ length: 11 }, (_, i) => row(action, i, i === 3 ? 1620 : 150))
+      : [row(action, 0, action === "jump" ? 90 : 150), row(action, 1, action === "jump" ? 600000 : 150)]);
   const effect = (skillId, count, delay) => Array.from({ length: count }, (_, index) => ({
     path: "effect",
     frame: String(index),
@@ -156,10 +160,106 @@ function plan() {
   }));
   return buildSkillPresentationPlan({
     morphFrames,
-    effectFrames: { 5121001: effect("5121001", 2, 960), 5121004: effect("5121004", 1, 60) },
+    effectFrames: { 5121005: effect("5121005", 10, 90).map((frame, i) => ({ ...frame, properties: { ...frame.properties, delay: i === 0 ? 270 : 90 } })), 5121004: effect("5121004", 1, 60) },
     contentVersionFor: () => version,
   });
 }
+
+function cast(state, built, button, overrides = {}) {
+  const admission = admitSkill(state, { button, plan: built, locomotion: "stand", facing: "right", ...overrides });
+  applyAdmission(state, admission, built);
+  return admission;
+}
+
+test("attack admission requires the exact form and prepared clips; ground/field/repeat policies are explicit", () => {
+  const built = plan(), state = createPresentationState(2);
+  assert.equal(cast(state, built, "north").code, "requires-super-transform");
+  cast(state, built, "west");
+  state.activeBody.morphId = "1000";
+  assert.equal(cast(state, built, "east").code, "requires-super-transform");
+  state.activeBody.morphId = "1001";
+  assert.equal(cast(state, built, "north", { repeat: true }).code, "repeat");
+  assert.equal(cast(state, built, "north", { locomotion: "climb" }).code, "climb");
+  for (const locomotion of ["jump", "fall", "swim", "sit"]) {
+    assert.equal(cast(state, built, "north", { locomotion }).code, "ground-only");
+  }
+  assert.equal(cast(state, built, "north", { fieldLimit: 2 }).code, "field-limit");
+  assert.equal(cast(state, { ...built, effects: {} }, "north").code, "missing-plan");
+  assert.equal(cast(state, built, "east", { fieldLimit: 2 }).accepted, true);
+  assert.equal(cast(state, built, "west").code, "busy");
+});
+
+test("snatch body ends before its tail; demolition can start while that tail retains its own facing and clock", () => {
+  const built = plan(), state = createPresentationState(2);
+  cast(state, built, "west");
+  const key = state.activeBody.key, fade = state.bodyFade;
+  assert.equal(cast(state, built, "north").accepted, true);
+  assert.equal(state.activeCast.body.action, "snatch");
+  assert.equal(state.activeBody.key, key);
+  assert.equal(state.bodyFade, fade, "attack must not restart the morph fade");
+  assert.equal(state.reuseDeadlineBySkill["5121005"], 1490, "explicit provisional body+500 policy");
+  advancePresentation(state, { deltaMs: 269 });
+  assert.equal(presentationPhase(state, { locomotion: "stand", plan: built }).effects[0].timing["frame-index"], "0");
+  advancePresentation(state, { deltaMs: 1 });
+  assert.equal(presentationPhase(state, { locomotion: "stand", plan: built }).effects[0].timing["frame-index"], "1");
+  advancePresentation(state, { deltaMs: 730 });
+  assert.equal(state.activeCast, null);
+  assert.equal(state.locomotionElapsedMs, 10, "late advance preserves post-body remainder");
+  assert.equal(cast(state, built, "north").code, "reuse");
+  const tailKey = state.effects[0].key;
+  assert.equal(cast(state, built, "east", { facing: "left" }).accepted, true);
+  assert.equal(state.effects.length, 2);
+  assert.equal(state.effects[0].key, tailKey);
+  assert.equal(state.effects[0].facing, "right");
+  assert.equal(state.activeCast.facing, "left");
+  advancePresentation(state, { deltaMs: 60 });
+  assert.deepEqual(state.effects.map((effect) => effect.key), [tailKey]);
+  advancePresentation(state, { deltaMs: 20 });
+  assert.equal(state.effects.length, 0);
+  assert.equal(state.activeCast.body.action, "demolition");
+});
+
+test("demolition's long small-frame phase is not held back by paints, effects, or eight invented hit clips", () => {
+  const built = plan(), state = createPresentationState(1);
+  cast(state, built, "west");
+  cast(state, built, "east");
+  const phase = () => presentationPhase(state, { locomotion: "walk", plan: built });
+  advancePresentation(state, { deltaMs: 450 });
+  assert.equal(phase().frameIndex, 3);
+  assert.equal(state.effects.length, 0);
+  advancePresentation(state, { deltaMs: 1619 });
+  assert.equal(phase().frameIndex, 3);
+  advancePresentation(state, { deltaMs: 1 });
+  assert.equal(phase().frameIndex, 4);
+  advancePresentation(state, { deltaMs: 1051 });
+  assert.equal(state.activeCast, null);
+  assert.equal(phase().action, "walk");
+  assert.equal(state.locomotionElapsedMs, 1);
+  assert.equal(cast(state, built, "east").code, "reuse");
+  advancePresentation(state, { deltaMs: 899 });
+  assert.equal(cast(state, built, "east").accepted, true);
+  state.morphRemainingMs = 1;
+  tickMorph(state, 1, { plan: built });
+  assert.equal(state.activeCast, null);
+  assert.deepEqual(state.effects, []);
+  assert.equal(state.activeBody.kind, "avatar");
+  const deadline = state.reuseDeadlineBySkill["5121004"];
+  cast(state, built, "west");
+  assert.equal(state.reuseDeadlineBySkill["5121004"], deadline, "form toggles cannot bypass reuse");
+  assert.equal(cast(state, built, "east").code, "reuse");
+  const nextMap = createPresentationState(2);
+  assert.equal(nextMap.activeCast, null);
+  assert.deepEqual(nextMap.effects, []);
+});
+
+test("attack speed scales each body frame with truncation and never mutates source durations", () => {
+  const source = plan().morph.actions.snatch;
+  const scaled = attackClipAtSpeed(source, 3);
+  assert.equal(scaled.frames[0].durationMs, 73);
+  assert.equal(scaled.frames.reduce((sum, frame) => sum + frame.durationMs, 0), 803);
+  assert.equal(source.frames[0].durationMs, 90);
+  assert.throws(() => attackClipAtSpeed(source, 11), /2..10/);
+});
 
 test("walk timing returns to frame 0 at 900ms and a facing change is not a new body", () => {
   const built = plan();
@@ -170,19 +270,6 @@ test("walk timing returns to frame 0 at 900ms and a facing change is not a new b
   const before = state.activeBody.key;
   advancePresentation(state, { deltaMs: 1 });
   assert.equal(state.activeBody.key, before);
-});
-
-test("north and east do not cast, and the morph body keeps its key", () => {
-  const built = plan();
-  const state = createPresentationState(2);
-  applyAdmission(state, admitSkill(state, { button: "west", locomotion: "stand", plan: built }), built);
-  const north = admitSkill(state, { button: "north", locomotion: "stand", plan: built });
-  const east = admitSkill(state, { button: "east", locomotion: "stand", plan: built });
-  assert.equal(north.code, "unbound");
-  assert.equal(east.code, "unbound");
-  assert.equal(state.sequence, null);
-  assert.equal(state.activeBody.kind, "morph");
-  assert.equal(state.activeBody.key, `${MORPH_BODY_KEY}:e2:b2`);
 });
 
 test("climb refuses morph in both directions", () => {
@@ -317,10 +404,10 @@ test("one action mapper keeps morph stand apart from avatar stand1", () => {
     locomotion: "stand",
     ropeLadder: false,
     avatarAction: "stand1",
-    skillAction: "dragonstrike",
-  }), "dragonstrike");
-  const locked = movementIntentDuringSkillBody(movementIntentFromHeld(["left", "south"]));
+    skillAction: "snatch",
+  }), "snatch");
+  const locked = movementIntentDuringSkillBody(movementIntentFromHeld(["left", "south"]), "right");
   assert.equal(locked.left, false);
   assert.equal(locked.jump, false);
-  assert.equal(locked.facing, "left");
+  assert.equal(locked.facing, "right");
 });

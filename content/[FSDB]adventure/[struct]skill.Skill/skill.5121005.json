@@ -1,0 +1,67 @@
+{
+  "skillId": "5121005",
+  "name": "索命",
+  "description": "给与远距离怪物伤害，并身体向前移动，只能在超级变身状态下使用。只有在 #c超级变身# 状态下使用。\\n必要技能 : #c超级变身 1级以上#",
+  "sources": {
+    "skill": "Skill.wz/512.img/skill/5121005",
+    "text": "String.wz/Skill.img/5121005"
+  },
+  "properties": {
+    "invisible": 1
+  },
+  "actions": [
+    "snatch"
+  ],
+  "requirements": [
+    {
+      "skillId": "5121003",
+      "level": 1
+    }
+  ],
+  "icons": {
+    "icon": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121005/icon",
+      "source": "Skill.wz/512.img/skill/5121005/icon"
+    },
+    "iconMouseOver": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121005/iconMouseOver",
+      "source": "Skill.wz/512.img/skill/5121005/iconMouseOver"
+    },
+    "iconDisabled": {
+      "width": 32,
+      "height": 32,
+      "properties": {
+        "origin": [
+          0,
+          32
+        ],
+        "z": 0
+      },
+      "resource": "skill/5121005/iconDisabled",
+      "source": "Skill.wz/512.img/skill/5121005/iconDisabled"
+    }
+  },
+  "visualNodes": [
+    "effect",
+    "hit/0",
+    "mob"
+  ]
+}

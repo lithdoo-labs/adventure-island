@@ -97,6 +97,7 @@ const EXPECTED_PRESENTATION = Object.freeze({
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: CONTROLS_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY }),
+    Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY }),
   ]),
@@ -461,7 +462,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
         assert.ok(bytes.equals(expected), `the published script ${entry.key} must be the pinned artifact, byte for byte`);
         assert.doesNotMatch(bytes.toString("utf8"), /(^|\n)\s*(import|export)\s*[({"'\s]/u, "ES module sources must never be published as classic scripts");
       } else if (entry.kind === "resource") {
-        assert.ok(["resource.Avatar", "resource.Map", "resource.Skill"].includes(entry.namespace));
+        assert.ok(["resource.Avatar", "resource.Map", "resource.Skill", "resource.Effect"].includes(entry.namespace));
         assert.equal(entry.mime, "image/png");
         assert.deepEqual(bytes.subarray(1, 4), Buffer.from([0x50, 0x4e, 0x47]), "image resources must be PNGs");
       } else if (entry.kind === "record") {
@@ -474,7 +475,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
         JSON.parse(bytes.toString("utf8"));
       } else {
         assert.equal(entry.kind, "group");
-        assert.ok(["group.avatar.PartFrame", "group.avatar.Resource", "group.skill.Level", "group.skill.MorphFrame", "group.skill.VisualFrame"].includes(entry.namespace), "groups must be the FSDB frame/resource tables");
+        assert.ok(["group.avatar.PartFrame", "group.avatar.Resource", "group.skill.Level", "group.skill.MorphFrame", "group.skill.VisualFrame", "group.effect.Frame"].includes(entry.namespace), "groups must be the FSDB frame/resource tables");
         assert.ok(!entry.key.includes("/"), "group keys must be flat");
         assert.equal(entry.mime, "application/x-ndjson; charset=utf-8");
         for (const line of bytes.toString("utf8").split(/\r?\n/u)) {

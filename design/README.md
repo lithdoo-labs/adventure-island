@@ -27,12 +27,13 @@
 - [LoomRealm 运行时与渲染架构](./architecture/LOOMREALM-RUNTIME-AND-RENDERING.md)：Subsystem 权威、Renderer 副本、进程/Worker 组合和通信协议。
 - [Field 内容到画面的投影管线](./architecture/FIELD-PROJECTION-PIPELINE.md)：FSDB 如何经过 Adapter 与 Subsystem 变成 RenderNode、DOM 和局部 Canvas。
 - [M8.1 第二阶段视觉组件扩展](./architecture/M8.1-VISUAL-COMPONENT-EXTENSION.md)：`ms-morph`、`ms-effect`、Validator、资源/异步生命周期、RenderNode key 和浏览器注册的实现前设计。
-- **[M8.1 视觉运行时修订合同](./architecture/M8.1-VISUAL-RUNTIME-CONTRACT.md)**：失败复核后的当前设计入口；确定共享 Avatar 代码、快照提交、局部换身交接、单一时间、技能双阶段与错误分类。其余 M8.1 文档按职责引用，阶段二/三仍未实现、未验收。
+- **[M8.1 视觉运行时修订合同](./architecture/M8.1-VISUAL-RUNTIME-CONTRACT.md)**：组件资源、提交、交接与错误合同；2026-12-03修订§7，区分身体占用、效果和再次施放。当前已有C/变身烟雾及X金手指、V索命施放表现；目标战斗仍关闭。
 - [M8.1 视觉素材与动作动画对齐复核](./architecture/M8.1-VISUAL-ASSET-AND-ACTION-AUDIT.md)：固定 WZ 重转换、全部图片闭包、33 个 Morph 动作、技能视觉分支用途和逐帧运行时门禁。
 - [M8.1 Active Body 缺口修复](./architecture/M8.1-ACTIVE-BODY-GAP-REPAIR.md)：结合 OpenMS 生命周期、LoomRealm key 规则和当前 Avatar 专用代码，给出 Morph locomotion 的事务、时钟、Validator 与文件级改造顺序。
-- **M8.1 阶段二/三/四失败并撤销（2026-12-02）**：原视觉组件与 Subsystem/Projection 实现已撤销；静态帧闭包曾被错误提升为运行时完成证据。数据转换保留，视觉设计降回重审。原因、架构矛盾和重做门见 [M8.1 视觉设计失败复核](./architecture/M8.1-VISUAL-DESIGN-FAILURE-REVIEW.md)。
+- **M8.1 早期阶段二/三/四失败并撤销（2026-12-02历史事件）**：静态帧闭包曾被错误提升为运行时完成证据；不代表后续恢复的C/烟雾实现也被撤销。原因、架构矛盾和重做门见 [M8.1 视觉设计失败复核](./architecture/M8.1-VISUAL-DESIGN-FAILURE-REVIEW.md)。
 - [M8.1 视觉重做详细设计报告](./architecture/M8.1-VISUAL-REBUILD-DESIGN-REPORT.md)：结合现场问题和当前源码，分析复用、属性快照、资源所有权、冷切换、完整动作、技能双阶段与事务缺口，给出最小扩展及必要验证；本轮只修订文档，未恢复实现或运行测试。
-- [M8.1 第三阶段视觉技能 Subsystem / Projection](./architecture/M8.1-SKILL-PRESENTATION-SUBSYSTEM-PROJECTION.md)：C/X/V 首次按下、纯视觉状态机、权威时间、效果排序、RenderDomain 事务与跨图清理的实现前设计。
+- **[M8.1 索命与金手指重新调研](./architecture/M8.1-SNATCH-DEMOLITION-ALIGNMENT.md)**：2026-12-03将V改为索命5121005；079源提取、062指令分支、OpenMS差异、内容增量和业务/Render适配边界。索命已正式增量导入，X/V施放表现已接通；§9记录产品采用规则。
+- [M8.1 第三阶段视觉技能 Subsystem / Projection](./architecture/M8.1-SKILL-PRESENTATION-SUBSYSTEM-PROJECTION.md)：C变身、X金手指、V索命；身体占用、再施放、效果与未来命中分离的设计和实施边界。
 - [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：批准以 OpenMS 工程边界、GMS062 结构核对、显式产品决策和能力门开始实现；保留 CMS079 parity 缺口，但不再让其整体阻塞 M8.2a。
 
 ### 2.3 再理解输入资料

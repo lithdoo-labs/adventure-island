@@ -21,15 +21,15 @@ export function movementIntentFromHeldForState(held = []) {
   return Object.freeze({ left, right, jump, up, down, facing });
 }
 
-/** Skill body clears axes and new jumps. Facing stays. Physics still steps. */
-export function movementIntentDuringSkillBody(intent) {
+/** Skill body clears axes/jumps and fixes cast facing. Physics still steps. */
+export function movementIntentDuringSkillBody(_intent, capturedFacing) {
   return Object.freeze({
     left: false,
     right: false,
     up: false,
     down: false,
     jump: false,
-    facing: intent?.facing ?? null,
+    facing: capturedFacing ?? null,
   });
 }
 

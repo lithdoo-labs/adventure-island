@@ -13,8 +13,8 @@ test("the published skill closure includes the transform smoke and exactly the s
     "group.effect.Frame/basic.TransformOnLadder",
     "group.skill.Level/skill.5121003",
     "group.skill.MorphFrame/morph.1001",
-    "group.skill.VisualFrame/skill.5121001",
     "group.skill.VisualFrame/skill.5121004",
+    "group.skill.VisualFrame/skill.5121005",
   ]);
   const resources = new Map(built.entries.filter((entry) => entry.kind === "resource").map((entry) => [`${entry.namespace}/${entry.key}`, entry]));
   assert.equal(resources.size + groups.length, built.entries.length);
@@ -24,7 +24,7 @@ test("the published skill closure includes the transform smoke and exactly the s
   const morph = groupRows("morph.1001");
   const plan = buildSkillPresentationPlan({
     morphFrames: morph,
-    effectFrames: { 5121001: groupRows("skill.5121001"), 5121004: groupRows("skill.5121004") },
+    effectFrames: { 5121005: groupRows("skill.5121005"), 5121004: groupRows("skill.5121004") },
     transformFrames: { Transform: groupRows("basic.Transform"), TransformOnLadder: groupRows("basic.TransformOnLadder") },
     morphStats: { timeMs: level.properties.time * 1000, speed: level.properties.speed, jump: level.properties.jump },
     contentVersionFor: (key, namespace = "resource.Skill") => {

@@ -22,7 +22,7 @@ const GROUPS = Object.freeze([
   Object.freeze({ namespace: "group.effect.Frame", key: "basic.TransformOnLadder", dir: "[group]effect.Frame" }),
   Object.freeze({ namespace: "group.skill.MorphFrame", key: "morph.1001", dir: "[group]skill.MorphFrame" }),
   Object.freeze({ namespace: "group.skill.Level", key: "skill.5121003", dir: "[group]skill.Level" }),
-  Object.freeze({ namespace: "group.skill.VisualFrame", key: "skill.5121001", dir: "[group]skill.VisualFrame" }),
+  Object.freeze({ namespace: "group.skill.VisualFrame", key: "skill.5121005", dir: "[group]skill.VisualFrame" }),
   Object.freeze({ namespace: "group.skill.VisualFrame", key: "skill.5121004", dir: "[group]skill.VisualFrame" }),
 ]);
 

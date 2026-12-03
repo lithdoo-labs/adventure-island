@@ -36,6 +36,7 @@ import {
 } from "./avatar-locomotion.mjs";
 import {
   admitSkill,
+  SKILL_BY_BUTTON,
   advancePresentation,
   applyAdmission,
   createPresentationState,
@@ -407,7 +408,7 @@ export default defineSubsystem((scope) => ({
           fieldState.player,
           currentRanks,
           effectChildren.map((child) => ({ key: child.key,
-            relation: child.key === presentation.sequence?.effect?.key ? presentation.sequence.effect.relation : "after" })),
+            relation: presentation.effects.find((effect) => effect.key === child.key)?.relation ?? "after" })),
         );
         if (depth.nodes.length > 0) updateProjection(depth.nodes);
         currentRanks = depth.nextRanks;
@@ -418,14 +419,15 @@ export default defineSubsystem((scope) => ({
       const publishPresentation = () => {
         const locomotionAttrs = projectAvatarLocomotionAttrs(fieldState, {
           clip: findAvatarActionClip(avatarTemplate, projectAvatarLocomotionAttrs(fieldState).action),
-          elapsedMs: presentation.sequence?.body ? 0 : presentation.locomotionElapsedMs,
+          elapsedMs: presentation.activeCast?.body ? 0 : presentation.locomotionElapsedMs,
         });
         const phase = presentationPhase(presentation, {
           locomotion: fieldState.player.locomotion,
           avatarAction: locomotionAttrs.action,
-          avatarClip: presentation.sequence?.body?.clip ?? findAvatarActionClip(avatarTemplate, locomotionAttrs.action),
+          avatarClip: presentation.activeCast?.body?.clip ?? findAvatarActionClip(avatarTemplate, locomotionAttrs.action),
           plan: skillPlan,
         });
+        const bodyFacing = phase.facing ?? locomotionAttrs.facing;
         const worldItem = activeRenderChildren.find((child) => child.key === PLAYER_WORLD_ITEM_KEY);
         const currentBody = worldItem?.children?.[0] ?? null;
         const currentEffects = activeRenderChildren.filter((child) => child.tag === "ms-effect");
@@ -437,7 +439,7 @@ export default defineSubsystem((scope) => ({
             ? morphRenderNode({
               key: presentation.activeBody.key,
               action: phase.action,
-              facing: locomotionAttrs.facing,
+              facing: bodyFacing,
               timing: phase.timing,
               actions: skillPlan.morph.actions,
               sceneEpoch: presentation.sceneEpoch,
@@ -448,7 +450,7 @@ export default defineSubsystem((scope) => ({
               attrs: {
                 ...restored.attrs,
                 action: phase.action ?? restored.attrs.action,
-                facing: locomotionAttrs.facing,
+                facing: bodyFacing,
                 opacity: phase.opacity,
                 "frame-index": phase.timing["frame-index"],
                 "elapsed-ms": phase.timing["elapsed-ms"],
@@ -507,12 +509,12 @@ export default defineSubsystem((scope) => ({
           locomotion: fieldState.player.locomotion,
           ropeLadder: false,
           avatarAction: locomotionAttrs.action,
-          skillAction: presentation.sequence?.body?.action ?? null,
+          skillAction: presentation.activeCast?.body?.action ?? null,
         });
         const changed = diffAttrs({
           action,
           opacity: phase.opacity,
-          facing: locomotionAttrs.facing,
+          facing: bodyFacing,
           "frame-index": timing["frame-index"],
           "elapsed-ms": timing["elapsed-ms"],
         }, {
@@ -524,10 +526,10 @@ export default defineSubsystem((scope) => ({
         }, ["action", "facing", "frame-index", "elapsed-ms", "opacity"]);
         avatarProjectedOpacity = phase.opacity;
         avatarAction = action;
-        avatarFacing = locomotionAttrs.facing;
+        avatarFacing = bodyFacing;
         avatarProjectedFrame = timing["frame-index"];
         avatarProjectedElapsed = timing["elapsed-ms"];
-        avatarElapsedMs = presentation.sequence?.body ? presentation.sequence.elapsedMs : presentation.locomotionElapsedMs;
+        avatarElapsedMs = presentation.activeCast?.body ? presentation.activeCast.elapsedMs : presentation.locomotionElapsedMs;
         const presentationUpdates = [];
         if (!structural && Object.keys(changed).length > 0) {
           presentationUpdates.push({ key: bodyKey, attrs: { set: changed } });
@@ -557,11 +559,11 @@ export default defineSubsystem((scope) => ({
       const runSimulationTicks = (count) => {
         let poseAction = avatarAction;
         for (let index = 0; index < count; index += 1) {
-          const sequenceActive = presentation.sequence != null;
+          const sequenceActive = presentation.activeCast != null;
           if (sequenceActive) jumpLatch = false;
           const jumpPressed = sequenceActive ? false : jumpLatch;
           if (jumpPressed) jumpLatch = false;
-          const intent = sequenceActive ? movementIntentDuringSkillBody(movementIntent) : movementIntent;
+          const intent = sequenceActive ? movementIntentDuringSkillBody(movementIntent, presentation.activeCast.facing) : movementIntent;
           const previousMode = movementState.mode;
           const previousY = movementState.worldY;
           const stepConfig = scaledMovementConfig(movementConfig, presentation);
@@ -588,11 +590,11 @@ export default defineSubsystem((scope) => ({
             avatarAction: projectAvatarLocomotionAttrs(fieldState).action,
             skillAction: null,
           });
-          if (presentation.sequence == null && locomotionName !== poseAction) {
+          if (presentation.activeCast == null && locomotionName !== poseAction) {
             presentation.locomotionElapsedMs = 0;
             poseAction = locomotionName;
           }
-          const climbing = movementState.mode === "climb" && presentation.sequence == null;
+          const climbing = movementState.mode === "climb" && presentation.activeCast == null;
           if (climbing) {
             advancePresentation(presentation, {
               deltaMs: BUSINESS_TICK_MS,
@@ -606,7 +608,7 @@ export default defineSubsystem((scope) => ({
             plan: skillPlan, locomotion: fieldState.player.locomotion,
             facing: projectAvatarLocomotionAttrs(fieldState).facing,
           });
-          if (!presentation.sequence?.body) poseAction = locomotionName;
+          if (!presentation.activeCast?.body) poseAction = locomotionName;
         }
         projectionBatch = [];
         try {
@@ -834,13 +836,13 @@ export default defineSubsystem((scope) => ({
 
       const onWallClock = () => {
         if (closed || fatalCode !== null) return;
-        const now = Date.now();
+        const now = performance.now();
         const elapsed = wallClockLast === null ? WALL_CLOCK_POLL_MS : Math.max(0, now - wallClockLast);
         wallClockLast = now;
         applySafely(() => drainSimulation(elapsed), ADVENTURE_FAILURE_CODES.simulationFailed);
       };
 
-      wallClockLast = Date.now();
+      wallClockLast = performance.now();
       wallClockHandle = globalThis.setInterval(onWallClock, WALL_CLOCK_POLL_MS);
 
       unsubscribeViewport = scope.viewport.subscribe(
@@ -882,12 +884,17 @@ export default defineSubsystem((scope) => ({
         },
         onEvent(event) {
           applySafely(() => {
-            if (event?.action === "down" && event.repeat !== true && event.button === "west") {
+            if (event?.action === "down" && event.repeat !== true && SKILL_BY_BUTTON[event.button]) {
+              // Settle elapsed ticks before admission, not after the next key.
+              onWallClock();
+              if (closed || fatalCode !== null) return;
               const admission = admitSkill(presentation, {
                 button: event.button,
                 repeat: false,
                 locomotion: fieldState.player.locomotion,
                 plan: skillPlan,
+                facing: projectAvatarLocomotionAttrs(fieldState).facing,
+                fieldLimit: activePlan.mapEnvironment?.fieldLimit ?? 0,
               });
               if (admission.accepted) {
                 applyAdmission(presentation, admission, skillPlan, {
@@ -898,6 +905,7 @@ export default defineSubsystem((scope) => ({
                 return;
               }
             }
+            if (presentation.activeCast) return;
             const upEdge = controlsUpEdgeFromEvent(event);
             const portalConsumed = tryPortalTravel(upEdge);
             if (portalConsumed) {

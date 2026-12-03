@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 REPO = Path(__file__).resolve().parents[2]
-SKILL_IDS = ("5121001", "5121003", "5121004")
+SKILL_IDS = ("5121001", "5121003", "5121004", "5121005")
 EXPECTED_SKILL_SHA256 = "c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f"
 EXPECTED_MORPH_SHA256 = "e9461b90aae1a46e1f41b527a1232974408b8bbb802a5df36868df10f24efe90"
 EXPECTED_STRING_SHA256 = "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510"
@@ -68,6 +68,16 @@ EXPECTED_VISUAL_PROPERTIES = {
     "5121003": {},
     "5121004": {"effect": {}, "hit/0": {"pos": 1}, "mob": {"pos": 2, "repeat": 1}},
 }
+# CMS079 5121005 was independently audited before extending this fixed slice.
+EXPECTED_ROOTS["5121005"] = {"icon", "iconMouseOver", "iconDisabled", "level", "effect", "hit", "mob", "action", "req", "invisible"}
+EXPECTED_LEVEL_FIELDS["5121005"] = {"hs", "mpCon", "damage", "mobCount", "time", "lt", "rb"}
+EXPECTED_LEVELS["5121005"] = 30
+EXPECTED_ACTIONS["5121005"] = ["snatch"]
+EXPECTED_REQUIREMENTS["5121005"] = [{"skillId": "5121003", "level": 1}]
+EXPECTED_PROPERTIES["5121005"] = {"invisible": 1}
+EXPECTED_VISUAL_NODES["5121005"] = {"effect": 10, "hit/0": 3, "mob": 3}
+EXPECTED_VISUAL_PROPERTIES["5121005"] = {"effect": {}, "hit/0": {"pos": 4}, "mob": {"pos": 2, "repeat": 1}}
+
 EXPECTED_MORPH_ACTIONS = {
     "walk": 6, "stand": 30, "alert": 6, "stabO1": 2, "stabO2": 2,
     "proneStab": 2, "prone": 6, "fly": 6, "jump": 5, "sit": 6,
@@ -559,15 +569,15 @@ def main() -> None:
             "effectResources": sum(library == "Effect" for library, key in resources),
             "effectSequences": len(effect_groups), "effectFrames": sum(map(len, effect_groups.values())),
         }
-        expected_counts = {"skills": 3, "levels": 80, "strings": 86, "skillCanvases": 143,
-                           "visualNodes": 12, "visualFrames": 134, "morphs": 1, "morphActions": 33,
-                           "morphFrames": 239, "uolFrames": 9, "missingMorphBounds": 3, "resources": 387,
-                           "skillResources": 373, "effectResources": 14, "effectSequences": 2, "effectFrames": 14}
+        expected_counts = {"skills": 4, "levels": 110, "strings": 118, "skillCanvases": 162,
+                           "visualNodes": 15, "visualFrames": 150, "morphs": 1, "morphActions": 33,
+                           "morphFrames": 239, "uolFrames": 9, "missingMorphBounds": 3, "resources": 406,
+                           "skillResources": 392, "effectResources": 14, "effectSequences": 2, "effectFrames": 14}
         if counts != expected_counts:
             raise ValueError(f"fixed source closure count mismatch: {counts}")
         manifest = {
             "source": "CMS079/Skill.wz + Morph.wz + String.wz/Skill.img + Effect.wz/BasicEff.img",
-            "importer": "scripts/wz_fsdb/import_skill_content.py@2",
+            "importer": "scripts/wz_fsdb/import_skill_content.py@3",
             "skillSha256": EXPECTED_SKILL_SHA256, "morphSha256": EXPECTED_MORPH_SHA256,
             "stringSha256": EXPECTED_STRING_SHA256, "effectSha256": EXPECTED_EFFECT_SHA256, **counts,
             "skillContentSha256": content_digest(out, [table for table in TABLES

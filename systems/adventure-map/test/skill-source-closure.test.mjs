@@ -8,7 +8,7 @@ import { listFsdbEntries, openFsdb, openFsdbObject } from "../../../loom-realm/p
 
 const root = resolve(fileURLToPath(new URL("../../../content/[FSDB]adventure/", import.meta.url)));
 const manifest = JSON.parse(readFileSync(
-  new URL("../../../research/result/m8/skill-import-manifest.json", import.meta.url), "utf8",
+  new URL("../../../research/result/m8/skill-import-manifest-snatch.json", import.meta.url), "utf8",
 ));
 const tables = [
   "[struct]skill.Skill",
@@ -21,9 +21,9 @@ const tables = [
   "[group]effect.Frame",
   "[resource]Effect",
 ];
-const expectedLevels = { "5121001": 30, "5121003": 20, "5121004": 30 };
-const expectedVisualNodes = { "5121001": 9, "5121003": 0, "5121004": 3 };
-const expectedVisualFrames = { "5121001": 107, "5121003": 0, "5121004": 27 };
+const expectedLevels = { "5121001": 30, "5121003": 20, "5121004": 30, "5121005": 30 };
+const expectedVisualNodes = { "5121001": 9, "5121003": 0, "5121004": 3, "5121005": 3 };
+const expectedVisualFrames = { "5121001": 107, "5121003": 0, "5121004": 27, "5121005": 16 };
 
 function rows(file) {
   const text = readFileSync(file, "utf8");
@@ -76,9 +76,9 @@ test("published CMS079 M8.1 skill source tables close over every converted text,
     missingMorphBounds: manifest.missingMorphBounds,
     resources: manifest.resources,
   }, {
-    skills: 3, levels: 80, strings: 86, skillCanvases: 143,
-    visualNodes: 12, visualFrames: 134, morphs: 1, morphActions: 33,
-    morphFrames: 239, uolFrames: 9, missingMorphBounds: 3, resources: 387,
+    skills: 4, levels: 110, strings: 118, skillCanvases: 162,
+    visualNodes: 15, visualFrames: 150, morphs: 1, morphActions: 33,
+    morphFrames: 239, uolFrames: 9, missingMorphBounds: 3, resources: 406,
   });
 
   for (const table of tables.filter((name) => !name.startsWith("[resource]"))) {
@@ -140,10 +140,10 @@ test("published CMS079 M8.1 skill source tables close over every converted text,
     visualNodeCount += nodes.length;
     visualFrameCount += frames.length;
   }
-  assert.equal(levelCount, 80);
-  assert.equal(stringCount, 86);
-  assert.equal(visualNodeCount, 12);
-  assert.equal(visualFrameCount, 134);
+  assert.equal(levelCount, 110);
+  assert.equal(stringCount, 118);
+  assert.equal(visualNodeCount, 15);
+  assert.equal(visualFrameCount, 150);
 
   const dragonNodes = rows(join(root, "[group]skill.VisualNode", "skill.5121001.jsonl"));
   assert.deepEqual(dragonNodes.find((row) => row.path === "effect").properties, { z: "-1" });
@@ -172,15 +172,15 @@ test("published CMS079 M8.1 skill source tables close over every converted text,
     ["demolition/1", "demolition/2", "demolition/3"]);
   for (const frame of morphFrames) resources.set(frame.resource, [frame.width, frame.height]);
 
-  assert.equal(resources.size, 373);
+  assert.equal(resources.size, 392);
   const pngFiles = allFiles(join(root, "[resource]Skill")).filter((path) => path.endsWith(".png"));
-  assert.equal(pngFiles.length, 373);
+  assert.equal(pngFiles.length, 392);
   for (const [resource, dimensions] of resources) {
     assert.deepEqual(pngDimensions(join(root, "[resource]Skill", `${resource}.png`)), dimensions,
       `PNG dimensions differ for ${resource}`);
   }
   assert.equal(manifest.contentSha256, contentDigest());
-  assert.equal(manifest.skillResources, 373);
+  assert.equal(manifest.skillResources, 392);
   assert.equal(manifest.effectResources, 14);
   assert.equal(allFiles(join(root, "[resource]Effect")).filter((file) => file.endsWith(".png")).length, 14);
   for (const name of ["Transform", "TransformOnLadder"]) {

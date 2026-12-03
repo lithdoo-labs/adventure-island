@@ -513,8 +513,7 @@ test("the root shims and the raw sources must never be published as PWA executab
     [
       "systems/adventure-map/subsystem.mjs",
       [
-        "../../components/ms-avatar/src/presentation-attrs.mjs",
-        "../../components/ms-avatar/src/presentation-timing.mjs",
+        "../../components/ms-avatar/src/body-presentation.mjs",
         "../../components/ms-map-adapter/src/viewport-envelope.mjs",
         "./avatar-locomotion.mjs",
         "./back-view-projection.mjs",
@@ -536,6 +535,7 @@ test("the root shims and the raw sources must never be published as PWA executab
         "./render-node-patches.mjs",
         "./rope-collision-plan.mjs",
         "./simulation-scheduler.mjs",
+        "./skill-presentation.mjs",
         "./viewport-frame.mjs",
         "./viewport-view-projection.mjs",
         "@loomrealm-game/common-controls/subsystem",

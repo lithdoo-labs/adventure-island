@@ -1,0 +1,2668 @@
+{
+  "date": "2026-12-03",
+  "scope": "CMS079 source content facts only; not FSDB publication or runtime proof",
+  "source": {
+    "Skill.wz": {
+      "sha256": "c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f",
+      "version": 79,
+      "readerRegion": "EMS"
+    },
+    "String.wz": {
+      "sha256": "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510",
+      "version": 79,
+      "readerRegion": "EMS"
+    },
+    "Morph.wz": {
+      "sha256": "e9461b90aae1a46e1f41b527a1232974408b8bbb802a5df36868df10f24efe90",
+      "version": 79,
+      "readerRegion": "EMS"
+    }
+  },
+  "skill": {
+    "type": "SubProperty",
+    "children": {
+      "icon": {
+        "type": "Canvas",
+        "width": 32,
+        "height": 32,
+        "metadata": {
+          "origin": {
+            "type": "Vector",
+            "value": [
+              0,
+              32
+            ]
+          },
+          "z": {
+            "type": "Int",
+            "value": 0
+          }
+        }
+      },
+      "iconMouseOver": {
+        "type": "Canvas",
+        "width": 32,
+        "height": 32,
+        "metadata": {
+          "origin": {
+            "type": "Vector",
+            "value": [
+              0,
+              32
+            ]
+          },
+          "z": {
+            "type": "Int",
+            "value": 0
+          }
+        }
+      },
+      "iconDisabled": {
+        "type": "Canvas",
+        "width": 32,
+        "height": 32,
+        "metadata": {
+          "origin": {
+            "type": "Vector",
+            "value": [
+              0,
+              32
+            ]
+          },
+          "z": {
+            "type": "Int",
+            "value": 0
+          }
+        }
+      },
+      "level": {
+        "type": "SubProperty",
+        "children": {
+          "1": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h1"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 11
+              },
+              "damage": {
+                "type": "Int",
+                "value": 210
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 2
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "2": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h2"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 12
+              },
+              "damage": {
+                "type": "Int",
+                "value": 220
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 2
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "3": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h3"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 13
+              },
+              "damage": {
+                "type": "Int",
+                "value": 230
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 2
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "4": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h4"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 14
+              },
+              "damage": {
+                "type": "Int",
+                "value": 240
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 2
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "5": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h5"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 15
+              },
+              "damage": {
+                "type": "Int",
+                "value": 250
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 2
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "6": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h6"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 16
+              },
+              "damage": {
+                "type": "Int",
+                "value": 260
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 2
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "7": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h7"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 17
+              },
+              "damage": {
+                "type": "Int",
+                "value": 270
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 3
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "8": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h8"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 18
+              },
+              "damage": {
+                "type": "Int",
+                "value": 280
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 3
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "9": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h9"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 19
+              },
+              "damage": {
+                "type": "Int",
+                "value": 290
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 3
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "10": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h10"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 20
+              },
+              "damage": {
+                "type": "Int",
+                "value": 300
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 3
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "11": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h11"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 21
+              },
+              "damage": {
+                "type": "Int",
+                "value": 360
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 3
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "12": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h12"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 22
+              },
+              "damage": {
+                "type": "Int",
+                "value": 370
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 3
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "13": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h13"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 23
+              },
+              "damage": {
+                "type": "Int",
+                "value": 380
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 4
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "14": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h14"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 24
+              },
+              "damage": {
+                "type": "Int",
+                "value": 390
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 4
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "15": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h15"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 25
+              },
+              "damage": {
+                "type": "Int",
+                "value": 400
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 4
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "16": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h16"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 26
+              },
+              "damage": {
+                "type": "Int",
+                "value": 410
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 4
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "17": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h17"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 27
+              },
+              "damage": {
+                "type": "Int",
+                "value": 420
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 4
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "18": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h18"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 28
+              },
+              "damage": {
+                "type": "Int",
+                "value": 430
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 4
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "19": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h19"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 29
+              },
+              "damage": {
+                "type": "Int",
+                "value": 440
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 5
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "20": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h20"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 30
+              },
+              "damage": {
+                "type": "Int",
+                "value": 450
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 5
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "21": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h21"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 31
+              },
+              "damage": {
+                "type": "Int",
+                "value": 510
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 5
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "22": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h22"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 32
+              },
+              "damage": {
+                "type": "Int",
+                "value": 520
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 5
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "23": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h23"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 33
+              },
+              "damage": {
+                "type": "Int",
+                "value": 530
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 5
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "24": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h24"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 34
+              },
+              "damage": {
+                "type": "Int",
+                "value": 540
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 5
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "25": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h25"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 35
+              },
+              "damage": {
+                "type": "Int",
+                "value": 550
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 6
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "26": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h26"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 36
+              },
+              "damage": {
+                "type": "Int",
+                "value": 560
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 6
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "27": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h27"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 37
+              },
+              "damage": {
+                "type": "Int",
+                "value": 570
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 6
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "28": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h28"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 38
+              },
+              "damage": {
+                "type": "Int",
+                "value": 580
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 6
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "29": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h29"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 39
+              },
+              "damage": {
+                "type": "Int",
+                "value": 590
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 6
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          },
+          "30": {
+            "type": "SubProperty",
+            "children": {
+              "hs": {
+                "type": "String",
+                "value": "h30"
+              },
+              "mpCon": {
+                "type": "Int",
+                "value": 40
+              },
+              "damage": {
+                "type": "Int",
+                "value": 600
+              },
+              "mobCount": {
+                "type": "Int",
+                "value": 6
+              },
+              "time": {
+                "type": "Int",
+                "value": 1
+              },
+              "lt": {
+                "type": "Vector",
+                "value": [
+                  -300,
+                  -100
+                ]
+              },
+              "rb": {
+                "type": "Vector",
+                "value": [
+                  -50,
+                  15
+                ]
+              }
+            }
+          }
+        }
+      },
+      "effect": {
+        "type": "SubProperty",
+        "children": {
+          "0": {
+            "type": "Canvas",
+            "width": 1,
+            "height": 1,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  0,
+                  0
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 270
+              }
+            }
+          },
+          "1": {
+            "type": "Canvas",
+            "width": 278,
+            "height": 77,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  188,
+                  66
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "2": {
+            "type": "Canvas",
+            "width": 373,
+            "height": 75,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  352,
+                  57
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "3": {
+            "type": "Canvas",
+            "width": 407,
+            "height": 67,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  396,
+                  49
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "4": {
+            "type": "Canvas",
+            "width": 394,
+            "height": 55,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  399,
+                  38
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "5": {
+            "type": "Canvas",
+            "width": 378,
+            "height": 63,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  383,
+                  42
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "6": {
+            "type": "Canvas",
+            "width": 318,
+            "height": 66,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  329,
+                  43
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "7": {
+            "type": "Canvas",
+            "width": 259,
+            "height": 47,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  262,
+                  47
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "8": {
+            "type": "Canvas",
+            "width": 253,
+            "height": 46,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  255,
+                  44
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          },
+          "9": {
+            "type": "Canvas",
+            "width": 132,
+            "height": 38,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  181,
+                  42
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 90
+              }
+            }
+          }
+        }
+      },
+      "hit": {
+        "type": "SubProperty",
+        "children": {
+          "0": {
+            "type": "SubProperty",
+            "children": {
+              "0": {
+                "type": "Canvas",
+                "width": 40,
+                "height": 44,
+                "metadata": {
+                  "origin": {
+                    "type": "Vector",
+                    "value": [
+                      20,
+                      22
+                    ]
+                  },
+                  "delay": {
+                    "type": "Int",
+                    "value": 90
+                  }
+                }
+              },
+              "1": {
+                "type": "Canvas",
+                "width": 51,
+                "height": 50,
+                "metadata": {
+                  "origin": {
+                    "type": "Vector",
+                    "value": [
+                      25,
+                      25
+                    ]
+                  },
+                  "delay": {
+                    "type": "Int",
+                    "value": 90
+                  }
+                }
+              },
+              "2": {
+                "type": "Canvas",
+                "width": 34,
+                "height": 35,
+                "metadata": {
+                  "origin": {
+                    "type": "Vector",
+                    "value": [
+                      17,
+                      17
+                    ]
+                  },
+                  "delay": {
+                    "type": "Int",
+                    "value": 90
+                  }
+                }
+              },
+              "pos": {
+                "type": "Int",
+                "value": 4
+              }
+            }
+          }
+        }
+      },
+      "mob": {
+        "type": "SubProperty",
+        "children": {
+          "0": {
+            "type": "Canvas",
+            "width": 66,
+            "height": 18,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  33,
+                  9
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 100
+              }
+            }
+          },
+          "1": {
+            "type": "Canvas",
+            "width": 58,
+            "height": 17,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  29,
+                  9
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 100
+              }
+            }
+          },
+          "2": {
+            "type": "Canvas",
+            "width": 58,
+            "height": 17,
+            "metadata": {
+              "origin": {
+                "type": "Vector",
+                "value": [
+                  28,
+                  9
+                ]
+              },
+              "delay": {
+                "type": "Int",
+                "value": 100
+              }
+            }
+          },
+          "pos": {
+            "type": "Int",
+            "value": 2
+          },
+          "repeat": {
+            "type": "Int",
+            "value": 1
+          }
+        }
+      },
+      "action": {
+        "type": "SubProperty",
+        "children": {
+          "0": {
+            "type": "String",
+            "value": "snatch"
+          }
+        }
+      },
+      "req": {
+        "type": "SubProperty",
+        "children": {
+          "5121003": {
+            "type": "Int",
+            "value": 1
+          }
+        }
+      },
+      "invisible": {
+        "type": "Int",
+        "value": 1
+      }
+    }
+  },
+  "canvases": [
+    {
+      "source": "Skill.wz/512.img/skill/5121005/icon",
+      "resolvedPath": "512.img/skill/5121005/icon",
+      "uolChain": [],
+      "width": 32,
+      "height": 32,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "4878a96e025e3a3d1b47c7fb1a12949758ce217b407035ea0e5a938fc04ee0d5",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            0,
+            32
+          ]
+        },
+        "z": {
+          "type": "Int",
+          "value": 0
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/iconMouseOver",
+      "resolvedPath": "512.img/skill/5121005/iconMouseOver",
+      "uolChain": [],
+      "width": 32,
+      "height": 32,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "485c3d99b0981490e4d2d1d80f06fe28135810162b2596266b529a70523f83a0",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            0,
+            32
+          ]
+        },
+        "z": {
+          "type": "Int",
+          "value": 0
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/iconDisabled",
+      "resolvedPath": "512.img/skill/5121005/iconDisabled",
+      "uolChain": [],
+      "width": 32,
+      "height": 32,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "f7e8eed9f92c97833f4dd29fc7ee45501d25ba81e780ac1d839150f39bd0ac5f",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            0,
+            32
+          ]
+        },
+        "z": {
+          "type": "Int",
+          "value": 0
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/0",
+      "resolvedPath": "512.img/skill/5121005/effect/0",
+      "uolChain": [],
+      "width": 1,
+      "height": 1,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "8e00d1c0c8ffe94540e534e256d4589be3e3865dc0559a732697aef38a364e83",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            0,
+            0
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 270
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/1",
+      "resolvedPath": "512.img/skill/5121005/effect/1",
+      "uolChain": [],
+      "width": 278,
+      "height": 77,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "e9845ac993d77a9b0c0901f8947441a839069535b30a7b59997cbaf5f77ed153",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            188,
+            66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/2",
+      "resolvedPath": "512.img/skill/5121005/effect/2",
+      "uolChain": [],
+      "width": 373,
+      "height": 75,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "5d394038b23d46d066f5cbd2ebf52fc9a795d12f25c9c47940e9e5dd3a36993f",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            352,
+            57
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/3",
+      "resolvedPath": "512.img/skill/5121005/effect/3",
+      "uolChain": [],
+      "width": 407,
+      "height": 67,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "f71991b01c4441dc1c2251485efad0d5bd13d0aa1b48dfa02f7955b64c6a9fe2",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            396,
+            49
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/4",
+      "resolvedPath": "512.img/skill/5121005/effect/4",
+      "uolChain": [],
+      "width": 394,
+      "height": 55,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "b8dc309fcd51f856f0888f44d3d59eb12b64be50c805429f01c6e22ec91140cf",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            399,
+            38
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/5",
+      "resolvedPath": "512.img/skill/5121005/effect/5",
+      "uolChain": [],
+      "width": 378,
+      "height": 63,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "1f030ddb7c2636fd206cc7c030e24e388e458ee321b574cda19c9b682796b383",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            383,
+            42
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/6",
+      "resolvedPath": "512.img/skill/5121005/effect/6",
+      "uolChain": [],
+      "width": 318,
+      "height": 66,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "897aa2f068ed20e3be77bbddad7387dd44a474df459e2f346bd40d5f78a39f65",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            329,
+            43
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/7",
+      "resolvedPath": "512.img/skill/5121005/effect/7",
+      "uolChain": [],
+      "width": 259,
+      "height": 47,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "1fc86e3ecbb0293c5f2b799af1dda067dbb6fe7c734fd18579200264b384446f",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            262,
+            47
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/8",
+      "resolvedPath": "512.img/skill/5121005/effect/8",
+      "uolChain": [],
+      "width": 253,
+      "height": 46,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "6bbc8f9413124682f1a696f14867014a8eed2f59cc23e906652853741a691629",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            255,
+            44
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/effect/9",
+      "resolvedPath": "512.img/skill/5121005/effect/9",
+      "uolChain": [],
+      "width": 132,
+      "height": 38,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "100105467d106d20c53f3bb602456ef2610816f2dbfb0d1dc5a7047d318894cb",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            181,
+            42
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/hit/0/0",
+      "resolvedPath": "512.img/skill/5121005/hit/0/0",
+      "uolChain": [],
+      "width": 40,
+      "height": 44,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "5d5822a6e68cc59f81e432ec5bde30aee818ece973a801d629d6a3f005372586",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            20,
+            22
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/hit/0/1",
+      "resolvedPath": "512.img/skill/5121005/hit/0/1",
+      "uolChain": [],
+      "width": 51,
+      "height": 50,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "8f3c6f43d90e1afa6926a8047522a3cd84c65d2cc3118689bdc87c67b5f9d813",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            25,
+            25
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/hit/0/2",
+      "resolvedPath": "512.img/skill/5121005/hit/0/2",
+      "uolChain": [],
+      "width": 34,
+      "height": 35,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "d22f41fe4c82c86728230e28b3016cbf8b0c3e0c172bb933e16ed5db3ac517ba",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            17,
+            17
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/mob/0",
+      "resolvedPath": "512.img/skill/5121005/mob/0",
+      "uolChain": [],
+      "width": 66,
+      "height": 18,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "be407aea226f49b413fbe030a5567d9ab6bf5240f94d36a35c24bea5da2e7a8e",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            33,
+            9
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 100
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/mob/1",
+      "resolvedPath": "512.img/skill/5121005/mob/1",
+      "uolChain": [],
+      "width": 58,
+      "height": 17,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "e010770a81b84ef2331803d28050354485865c49f5be007061fcdc499b06e34f",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            29,
+            9
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 100
+        }
+      }
+    },
+    {
+      "source": "Skill.wz/512.img/skill/5121005/mob/2",
+      "resolvedPath": "512.img/skill/5121005/mob/2",
+      "uolChain": [],
+      "width": 58,
+      "height": 17,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "29ccfe31bad0176ecb62515e8d61d73506fcbf7cdfabc875e9af21abed3a7e4e",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            28,
+            9
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 100
+        }
+      }
+    }
+  ],
+  "text": {
+    "type": "SubProperty",
+    "children": {
+      "name": {
+        "type": "String",
+        "value": "索命"
+      },
+      "desc": {
+        "type": "String",
+        "value": "给与远距离怪物伤害，并身体向前移动，只能在超级变身状态下使用。只有在 #c超级变身# 状态下使用。\\n必要技能 : #c超级变身 1级以上#"
+      },
+      "h1": {
+        "type": "String",
+        "value": "消耗MP 11 , 伤害 210%, 2只 攻击"
+      },
+      "h2": {
+        "type": "String",
+        "value": "消耗MP 12 , 伤害 220%, 2只 攻击"
+      },
+      "h3": {
+        "type": "String",
+        "value": "消耗MP 13 , 伤害 230%, 2只 攻击"
+      },
+      "h4": {
+        "type": "String",
+        "value": "消耗MP 14 , 伤害 240%, 2只 攻击"
+      },
+      "h5": {
+        "type": "String",
+        "value": "消耗MP 15 , 伤害 250%, 2只 攻击"
+      },
+      "h6": {
+        "type": "String",
+        "value": "消耗MP 16 , 伤害 260%, 2只 攻击"
+      },
+      "h7": {
+        "type": "String",
+        "value": "消耗MP 17 , 伤害 270%, 3只 攻击"
+      },
+      "h8": {
+        "type": "String",
+        "value": "消耗MP 18 , 伤害 280%, 3只 攻击"
+      },
+      "h9": {
+        "type": "String",
+        "value": "消耗MP 19 , 伤害 290%, 3只 攻击"
+      },
+      "h10": {
+        "type": "String",
+        "value": "消耗MP 20 , 伤害 300%, 3只 攻击"
+      },
+      "h11": {
+        "type": "String",
+        "value": "消耗MP 21 , 伤害 360%, 3只 攻击"
+      },
+      "h12": {
+        "type": "String",
+        "value": "消耗MP 22 , 伤害 370%, 3只 攻击"
+      },
+      "h13": {
+        "type": "String",
+        "value": "消耗MP 23 , 伤害 380%, 4只 攻击"
+      },
+      "h14": {
+        "type": "String",
+        "value": "消耗MP 24 , 伤害 390%, 4只 攻击"
+      },
+      "h15": {
+        "type": "String",
+        "value": "消耗MP 25 , 伤害 400%, 4只 攻击"
+      },
+      "h16": {
+        "type": "String",
+        "value": "消耗MP 26 , 伤害 410%, 4只 攻击"
+      },
+      "h17": {
+        "type": "String",
+        "value": "消耗MP 27 , 伤害 420%, 4只 攻击"
+      },
+      "h18": {
+        "type": "String",
+        "value": "消耗MP 28 , 伤害 430%, 4只 攻击"
+      },
+      "h19": {
+        "type": "String",
+        "value": "消耗MP 29 , 伤害 440%, 5只 攻击"
+      },
+      "h20": {
+        "type": "String",
+        "value": "消耗MP 30 , 伤害 450%, 5只 攻击"
+      },
+      "h21": {
+        "type": "String",
+        "value": "消耗MP 31 , 伤害 510%, 5只 攻击"
+      },
+      "h22": {
+        "type": "String",
+        "value": "消耗MP 32 , 伤害 520%, 5只 攻击"
+      },
+      "h23": {
+        "type": "String",
+        "value": "消耗MP 33 , 伤害 530%, 5只 攻击"
+      },
+      "h24": {
+        "type": "String",
+        "value": "消耗MP 34 , 伤害 540%, 5只 攻击"
+      },
+      "h25": {
+        "type": "String",
+        "value": "消耗MP 35 , 伤害 550%, 6只 攻击"
+      },
+      "h26": {
+        "type": "String",
+        "value": "消耗MP 36 , 伤害 560%, 6只 攻击"
+      },
+      "h27": {
+        "type": "String",
+        "value": "消耗MP 37 , 伤害 570%, 6只 攻击"
+      },
+      "h28": {
+        "type": "String",
+        "value": "消耗MP 38 , 伤害 580%, 6只 攻击"
+      },
+      "h29": {
+        "type": "String",
+        "value": "消耗MP 39 , 伤害 590%, 6只 攻击"
+      },
+      "h30": {
+        "type": "String",
+        "value": "消耗MP 40 , 伤害 600%, 6只 攻击"
+      }
+    }
+  },
+  "morphInfo": {
+    "type": "SubProperty",
+    "children": {
+      "morphEffect": {
+        "type": "Int",
+        "value": 0
+      },
+      "superman": {
+        "type": "Int",
+        "value": 1
+      }
+    }
+  },
+  "snatch": [
+    {
+      "source": "Morph.wz/1001.img/snatch/0",
+      "resolvedPath": "1001.img/snatch/0",
+      "uolChain": [],
+      "width": 86,
+      "height": 126,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "6aff5a496a109b5ea8df89b7236e323ae2af83dec3b3f728692863d9254a4be6",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            30,
+            113
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -8,
+            -65
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            15,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            6,
+            -73
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/1",
+      "resolvedPath": "1001.img/snatch/1",
+      "uolChain": [],
+      "width": 85,
+      "height": 125,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "39de95b4742ffb0e07d06278c637590f30553d064d8f9797b8a04e0a35606225",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            29,
+            112
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -7,
+            -65
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            16,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            7,
+            -73
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/2",
+      "resolvedPath": "1001.img/snatch/2",
+      "uolChain": [],
+      "width": 86,
+      "height": 123,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "e05c953bf18b1d1d30c2703153b9a83bf81091ced8c95a8695cb440950f1740d",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            28,
+            110
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -6,
+            -65
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            17,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            8,
+            -73
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/3",
+      "resolvedPath": "1001.img/snatch/3",
+      "uolChain": [],
+      "width": 85,
+      "height": 121,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "d13e9008d4e400d29b7877596656ca44143293525acd7eeb59c45490edb7c749",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            56,
+            107
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/4",
+      "resolvedPath": "1001.img/snatch/4",
+      "uolChain": [],
+      "width": 85,
+      "height": 113,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "9a5fe7c292b364f29042d999dc6c98678632b7d2b3cf34610c30429a759b52e3",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            57,
+            100
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/5",
+      "resolvedPath": "1001.img/snatch/5",
+      "uolChain": [],
+      "width": 84,
+      "height": 113,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "df2e3d2f3b14eb21c318bd25b30e06f9deaa84746df81448582067ca5a2a80a7",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            56,
+            100
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/6",
+      "resolvedPath": "1001.img/snatch/6",
+      "uolChain": [],
+      "width": 86,
+      "height": 118,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "9488af6c64b3e459341c137be68202c8476d542ce9d83c0b2fd0986580f828f3",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            56,
+            105
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/7",
+      "resolvedPath": "1001.img/snatch/7",
+      "uolChain": [],
+      "width": 85,
+      "height": 117,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "e1e4545c767496d8c5a83c5077d9b1da59bed250125ef1e5962cef4a023d633b",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            56,
+            104
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/8",
+      "resolvedPath": "1001.img/snatch/8",
+      "uolChain": [],
+      "width": 86,
+      "height": 115,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "603e207b857678f9b224594000ac817e0bfd3fd680a46c3bf5ac332994c48a34",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            57,
+            102
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/9",
+      "resolvedPath": "1001.img/snatch/9",
+      "uolChain": [],
+      "width": 85,
+      "height": 119,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "97d05d5854a5ff794d8acb456f069808ecc28bcc35684b690ef41f6f40101dd6",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            57,
+            106
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    },
+    {
+      "source": "Morph.wz/1001.img/snatch/10",
+      "resolvedPath": "1001.img/snatch/10",
+      "uolChain": [],
+      "width": 85,
+      "height": 113,
+      "format": 1,
+      "format2": 0,
+      "pixelSha256Rgba": "076a544b6e83c74cbb0dbeb9970d90b631e823cfdb85aab5b979e996e4a91ab1",
+      "metadata": {
+        "origin": {
+          "type": "Vector",
+          "value": [
+            57,
+            100
+          ]
+        },
+        "lt": {
+          "type": "Vector",
+          "value": [
+            -32,
+            -56
+          ]
+        },
+        "rb": {
+          "type": "Vector",
+          "value": [
+            18,
+            0
+          ]
+        },
+        "head": {
+          "type": "Vector",
+          "value": [
+            -21,
+            -66
+          ]
+        },
+        "delay": {
+          "type": "Int",
+          "value": 90
+        }
+      }
+    }
+  ]
+}

@@ -114,7 +114,13 @@ test("subsystem projects world position and camera on simulation tick without sc
   assert.ok(keys.has(PLAYER_WORLD_ITEM_KEY) || domain.updates.some((u) => u.nodes?.some((n) => n.key === PLAYER_WORLD_ITEM_KEY)));
   assert.ok(domain.updates.some((u) => u.nodes?.some((n) => n.key === FIELD_SCENE_ROOT_KEY)));
   assert.ok(domain.updates.some((u) => u.nodes?.some((n) => n.key === PLAYER_AVATAR_KEY)));
+  assert.ok(domain.updates.some((update) => {
+    const sampleKeys = new Set(update.nodes.map((node) => node.key));
+    return sampleKeys.has(PLAYER_WORLD_ITEM_KEY) && sampleKeys.has(FIELD_SCENE_ROOT_KEY)
+      && sampleKeys.has(PLAYER_AVATAR_KEY);
+  }), "moving body and camera must be submitted in one presentation sample");
   for (const update of domain.updates) {
+    assert.equal(new Set(update.nodes.map((node) => node.key)).size, update.nodes.length, "merged samples contain each node only once");
     for (const node of update.nodes ?? []) {
       assert.equal(node.data, undefined, "movement updates must not resend retained scene data");
     }

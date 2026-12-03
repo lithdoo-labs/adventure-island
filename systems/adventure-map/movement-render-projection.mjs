@@ -30,7 +30,7 @@ function playerProvenance(player) {
   });
 }
 
-/** Static paint units keep ranks on a stride of 4. The player and one effect use the open slots. */
+/** Static ranks stay fixed; effects share the before/after slots in stable DOM order. */
 function staticStackRank(staticIndex) {
   return String(4 * (staticIndex + 1));
 }
@@ -52,18 +52,20 @@ export function playerStackRankPlan(children, player, effect = null) {
   if (!Array.isArray(children)) throw new TypeError("children must be an array");
   const playerNode = children.find((child) => child.key === PLAYER_WORLD_ITEM_KEY);
   if (!playerNode) throw new TypeError("player world item is missing");
-  const staticChildren = children.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY && child.key !== effect?.key);
+  const effects = Array.isArray(effect) ? effect : effect ? [effect] : [];
+  const effectKeys = new Set(effects.map((item) => item.key));
+  const staticChildren = children.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY && !effectKeys.has(child.key));
   const sortKey = playerSortKey(player);
   let insertAt = staticChildren.findIndex((child) => sortKey < childSortKey(child));
   if (insertAt < 0) insertAt = staticChildren.length;
   const ordered = [];
   const pushPlayer = () => {
-    if (effect?.relation === "before") {
-      ordered.push(Object.freeze({ key: effect.key, rank: effectStackRank(insertAt, "before") }));
+    for (const item of effects.filter((item) => item.relation === "before")) {
+      ordered.push(Object.freeze({ key: item.key, rank: effectStackRank(insertAt, "before") }));
     }
     ordered.push(Object.freeze({ key: playerNode.key, rank: playerStackRank(insertAt) }));
-    if (effect && effect.relation !== "before") {
-      ordered.push(Object.freeze({ key: effect.key, rank: effectStackRank(insertAt, "after") }));
+    for (const item of effects.filter((item) => item.relation !== "before")) {
+      ordered.push(Object.freeze({ key: item.key, rank: effectStackRank(insertAt, "after") }));
     }
   };
   for (let index = 0; index < staticChildren.length; index += 1) {

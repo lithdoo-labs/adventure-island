@@ -483,15 +483,16 @@ test("T2: the Map projects the static Field scene and reprojects camera on resiz
     harness.domain().updates.length > updatesBeforeInput,
     "the fixed business clock projects locomotion/facing from authoritative Movement",
   );
-  const avatarUpdate = harness.domain().updates.find((update) => update.nodes?.[0]?.key === "player:adventure:avatar");
+  const avatarUpdate = harness.domain().updates.flatMap((update) => update.nodes ?? [])
+    .find((node) => node.key === "player:adventure:avatar");
   assert.ok(avatarUpdate, "controls input must update the nested ms-avatar node");
   harness.eventsHarness.dispatch("controls.state", "input.state", { down: [] });
   await waitForBusinessTicks();
   pressDirection(harness, "south");
   await waitForBusinessTicks();
-  assert.ok(harness.domain().updates.some((update) => (
-    update.nodes?.[0]?.key === "player:adventure:avatar"
-      && update.nodes[0].attrs?.set?.action === "jump"
+  assert.ok(harness.domain().updates.flatMap((update) => update.nodes ?? []).some((node) => (
+    node.key === "player:adventure:avatar"
+      && node.attrs?.set?.action === "jump"
   )), "south must select the projected jump action");
 
   harness.eventsHarness.dispatch("controls.state", "input.state", { down: [] });

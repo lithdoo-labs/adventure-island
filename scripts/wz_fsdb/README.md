@@ -28,7 +28,7 @@ python scripts/wz_fsdb/convert_cms.py --scope phase1 --wz-root <wz-root> --wzpy 
 
 ### M8.1 skill slice
 
-`import_skill_content.py` is the narrow, reproducible importer for skills `5121001`, `5121003`, `5121004` and their referenced Morph `1001`. It reads the three pinned CMS079 archives directly, verifies their SHA-256 values, and refuses a tracked or non-empty output directory.
+`import_skill_content.py` is the narrow, reproducible importer for skills `5121001`, `5121003`, `5121004`, their referenced Morph `1001`, and `Effect.wz/BasicEff.img/Transform` / `TransformOnLadder`. It reads four pinned CMS079 archives directly, verifies their SHA-256 values, and refuses an output inside the repository content tree or a non-empty output directory.
 
 From the repository root, run it into a new staging directory:
 
@@ -37,17 +37,30 @@ python scripts/wz_fsdb/import_skill_content.py `
   --skill-wz '.work/m8-wz/冒险岛online/Skill.wz' `
   --morph-wz '.work/m8-wz/冒险岛online/Morph.wz' `
   --string-wz '.work/m8-wz/冒险岛online/String.wz' `
+  --effect-wz '.work/m8-wz/冒险岛online/Effect.wz' `
   --wzpy-root '.work/tools/wz-python' `
   --out '.work/m81-skill-fsdb-staging-<unique-run-id>'
 ```
 
-Only promote the seven generated table/resource directories after the importer prints the fixed closure counts and the manifest digest matches the staged bytes. Keep `skill-import-manifest.json` as the conversion evidence; do not copy raw WZ files into the repository. Validate the published result with:
+Version 2 generates nine table/resource directories. The original seven remain byte-identical; the two additions are `[group]effect.Frame` (keys `basic.Transform`, `basic.TransformOnLadder`) and `[resource]Effect` (keys `BasicEff/Transform/0` through `6`, and the corresponding ladder sequence). Both sequences preserve seven frames with their original origin and 100ms delay. The PNGs are original-size RGBA with no trimming or pixel-based deduplication. Triggering, following, facing and sound rules belong to the runtime, not these source tables.
+
+The manifest records 373 Skill resources, 14 Effect resources and 387 total resources. `skillContentSha256` retains the old seven-directory digest; `contentSha256` covers all nine directories. Only promote generated directories after validating the staged bytes. Keep `skill-import-manifest.json` as the conversion evidence; do not copy raw WZ files into the repository. The importer does not promote content or rebuild the PWA.
+
+Run the real-source acceptance (requires the same WZ parser and Pillow as the importer):
+
+```powershell
+$env:WZ_IMPORT_SOURCE_ROOT = 'D:/Coding/data-store/.mxd_resource/wz_files'
+$env:WZ_IMPORT_PARSER_ROOT = '.work/tools/wz-python'
+python -m unittest discover -s test -p test_skill_content_import.py -v
+```
+
+This runs two independent imports, compares every emitted byte, checks the old tables against the published baseline, compares all 14 smoke PNGs against decoded WZ pixels, and rejects a mismatched Effect archive before writing output. Without `WZ_IMPORT_SOURCE_ROOT`, it explicitly skips the real-source acceptance. The existing published skill baseline can still be checked with:
 
 ```powershell
 node --test systems/adventure-map/test/skill-source-closure.test.mjs
 ```
 
-The test closes every table row and resource reference, checks all 373 PNG signatures and dimensions, recomputes the content digest, and performs real LoomRealm FSDB record/group/resource reads.
+The Node test covers all nine published directories, the combined manifest digest, 373 Skill PNGs, 14 Effect PNGs, and real LoomRealm FSDB reads. `test/skill-pwa-content.test.mjs` separately checks that the PWA includes both smoke groups and exactly their `resource.Effect` references alongside the selected skill resources.
 
 ## Back row order
 

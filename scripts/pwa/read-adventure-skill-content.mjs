@@ -18,6 +18,8 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 const KEY_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/u;
 
 const GROUPS = Object.freeze([
+  Object.freeze({ namespace: "group.effect.Frame", key: "basic.Transform", dir: "[group]effect.Frame" }),
+  Object.freeze({ namespace: "group.effect.Frame", key: "basic.TransformOnLadder", dir: "[group]effect.Frame" }),
   Object.freeze({ namespace: "group.skill.MorphFrame", key: "morph.1001", dir: "[group]skill.MorphFrame" }),
   Object.freeze({ namespace: "group.skill.Level", key: "skill.5121003", dir: "[group]skill.Level" }),
   Object.freeze({ namespace: "group.skill.VisualFrame", key: "skill.5121001", dir: "[group]skill.VisualFrame" }),
@@ -55,16 +57,18 @@ function referencedResources(groups) {
         ? MORPH_ACTIONS.includes(row.action)
         : group.namespace === "group.skill.Level"
           ? false
-          : row.path === "effect";
+          : group.namespace === "group.effect.Frame" || row.path === "effect";
       if (!used) continue;
       if (typeof row.resource !== "string" || !Number.isInteger(row.width) || !Number.isInteger(row.height)) {
         throw new TypeError(`${group.namespace}/${group.key} has a frame without a resource and size`);
       }
-      const previous = wanted.get(row.resource);
+      const library = group.namespace === "group.effect.Frame" ? "Effect" : "Skill";
+      const identity = `${library}/${row.resource}`;
+      const previous = wanted.get(identity);
       if (previous && (previous.width !== row.width || previous.height !== row.height)) {
         throw new TypeError(`skill resource ${row.resource} is declared at two sizes`);
       }
-      wanted.set(row.resource, { width: row.width, height: row.height });
+      wanted.set(identity, { library, key: row.resource, width: row.width, height: row.height });
     }
   }
   return wanted;
@@ -126,18 +130,20 @@ export async function buildCanonicalAdventureSkillContent({ gameRoot = root } = 
     sources.push(relative(game, lexical).replaceAll("\\", "/"));
   }
 
-  for (const [key, size] of [...referencedResources(groups).entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)) {
-    assertKey(key, "resource.Skill");
+  for (const [, size] of [...referencedResources(groups).entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)) {
+    const { key, library } = size;
+    const namespace = `resource.${library}`;
+    assertKey(key, namespace);
     const segments = key.split("/");
-    const lexical = join(fsdbRoot, "[resource]Skill", ...segments.slice(0, -1), `${segments.at(-1)}.png`);
-    const bytes = await readRegularFile(fsdbReal, lexical, `resource.Skill/${key}`);
-    const [width, height] = pngSize(bytes, `resource.Skill/${key}`);
+    const lexical = join(fsdbRoot, `[resource]${library}`, ...segments.slice(0, -1), `${segments.at(-1)}.png`);
+    const bytes = await readRegularFile(fsdbReal, lexical, `${namespace}/${key}`);
+    const [width, height] = pngSize(bytes, `${namespace}/${key}`);
     if (width !== size.width || height !== size.height) {
-      throw new TypeError(`resource.Skill/${key} is ${width}x${height}, but the skill frame declares ${size.width}x${size.height}`);
+      throw new TypeError(`${namespace}/${key} is ${width}x${height}, but the frame declares ${size.width}x${size.height}`);
     }
     entries.push(Object.freeze({
       kind: "resource",
-      namespace: "resource.Skill",
+      namespace,
       key,
       mime: PNG_MIME,
       bytes,

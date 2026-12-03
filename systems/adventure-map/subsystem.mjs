@@ -43,12 +43,15 @@ import {
   displayedBodyAction,
   effectRenderNode,
   loadSkillPresentationPlan,
+  markPresentationBodyReady,
+  markTransformEffectReady,
   morphRenderNode,
   presentationPhase,
   rekeyAvatarNode,
   scaledMovementConfig,
   tickMorph,
 } from "./skill-presentation.mjs";
+import { BODY_READY_CHANNEL, BODY_READY_EVENT, EFFECT_READY_CHANNEL, EFFECT_READY_EVENT, EFFECT_FAILED_EVENT } from "../../components/ms-avatar/src/body-presentation.mjs";
 import { projectBackCameraUpdates } from "./back-view-projection.mjs";
 import { projectObjFlowCameraUpdates } from "./obj-flow-view-projection.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";
@@ -202,6 +205,7 @@ export default defineSubsystem((scope) => ({
       let avatarElapsedMs = 0;
       let avatarProjectedElapsed = "0";
       let avatarProjectedFrame = "0";
+      let avatarProjectedOpacity = "255";
       let presentation = createPresentationState(0);
       let skillPlan = null;
       let avatarTemplate = null;
@@ -297,6 +301,25 @@ export default defineSubsystem((scope) => ({
         roots: [wrapSceneWithViewportFrame(renderRoot)],
       });
 
+      // A moving body, its effects and the camera describe one presentation
+      // sample. Submit their attribute changes together so they cannot queue
+      // separate full-scene projections ahead of resource/decode completions.
+      let projectionBatch = null;
+      const flushProjectionBatch = () => {
+        if (!projectionBatch?.length) return;
+        const byKey = new Map();
+        for (const node of projectionBatch) {
+          const previous = byKey.get(node.key);
+          byKey.set(node.key, { key: node.key, attrs: { set: { ...previous?.attrs.set, ...node.attrs.set } } });
+        }
+        projectionBatch.length = 0;
+        domain.update({ nodes: [...byKey.values()] });
+      };
+      const updateProjection = (nodes) => {
+        if (projectionBatch) projectionBatch.push(...nodes);
+        else domain.update({ nodes });
+      };
+
       const diffAttrs = (next, current, keys) => {
         const changed = {};
         for (const key of keys) {
@@ -355,7 +378,7 @@ export default defineSubsystem((scope) => ({
           activeRenderChildren = relayoutChildren;
         }
         if (nodes.length === 0) return;
-        domain.update({ nodes });
+        updateProjection(nodes);
       };
 
       const projectWorldPosition = () => {
@@ -370,7 +393,7 @@ export default defineSubsystem((scope) => ({
         }
         const changed = diffAttrs(next, { "world-x": projectedWorldX, "world-y": projectedWorldY }, ["world-x", "world-y"]);
         if (Object.keys(changed).length === 0) return;
-        domain.update({ nodes: [{ key: PLAYER_WORLD_ITEM_KEY, attrs: { set: changed } }] });
+        updateProjection([{ key: PLAYER_WORLD_ITEM_KEY, attrs: { set: changed } }]);
         projectedWorldX = next["world-x"];
         projectedWorldY = next["world-y"];
       };
@@ -378,14 +401,15 @@ export default defineSubsystem((scope) => ({
       const projectPlayerDepth = () => {
         if (fieldState.player.layer === projectedLayer
           && fieldState.player.zM === projectedPlatform) return;
-        const effectChild = activeRenderChildren.find((child) => child.tag === "ms-effect");
+        const effectChildren = activeRenderChildren.filter((child) => child.tag === "ms-effect");
         const depth = projectPlayerDepthUpdate(
           activeRenderChildren,
           fieldState.player,
           currentRanks,
-          effectChild ? { key: effectChild.key, relation: presentation.sequence?.effect?.relation ?? "after" } : null,
+          effectChildren.map((child) => ({ key: child.key,
+            relation: child.key === presentation.sequence?.effect?.key ? presentation.sequence.effect.relation : "after" })),
         );
-        if (depth.nodes.length > 0) domain.update({ nodes: depth.nodes });
+        if (depth.nodes.length > 0) updateProjection(depth.nodes);
         currentRanks = depth.nextRanks;
         projectedLayer = fieldState.player.layer;
         projectedPlatform = fieldState.player.zM;
@@ -404,9 +428,9 @@ export default defineSubsystem((scope) => ({
         });
         const worldItem = activeRenderChildren.find((child) => child.key === PLAYER_WORLD_ITEM_KEY);
         const currentBody = worldItem?.children?.[0] ?? null;
-        const currentEffect = activeRenderChildren.find((child) => child.tag === "ms-effect") ?? null;
+        const currentEffects = activeRenderChildren.filter((child) => child.tag === "ms-effect");
         const structural = currentBody?.key !== presentation.activeBody.key
-          || (currentEffect?.key ?? null) !== (phase.effect?.key ?? null);
+          || currentEffects.map((effect) => effect.key).sort().join() !== phase.effects.map((effect) => effect.key).sort().join();
         if (structural) {
           const restored = rekeyAvatarNode(avatarTemplate, presentation.activeBody.key);
           const body = presentation.activeBody.kind === "morph"
@@ -417,6 +441,7 @@ export default defineSubsystem((scope) => ({
               timing: phase.timing,
               actions: skillPlan.morph.actions,
               sceneEpoch: presentation.sceneEpoch,
+              opacity: phase.opacity,
             })
             : {
               ...restored,
@@ -424,6 +449,7 @@ export default defineSubsystem((scope) => ({
                 ...restored.attrs,
                 action: phase.action ?? restored.attrs.action,
                 facing: locomotionAttrs.facing,
+                opacity: phase.opacity,
                 "frame-index": phase.timing["frame-index"],
                 "elapsed-ms": phase.timing["elapsed-ms"],
               },
@@ -444,19 +470,19 @@ export default defineSubsystem((scope) => ({
             children: [body],
           };
           const withoutEffect = activeRenderChildren.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY && child.tag !== "ms-effect");
-          const effect = phase.effect
-            ? effectRenderNode({
-              key: phase.effect.key,
+          const effects = phase.effects.map((effect) => effectRenderNode({
+              key: effect.key,
               worldX: fieldState.player.worldX,
               worldY: fieldState.player.worldY,
               rank: "1",
-              facing: locomotionAttrs.facing,
-              timing: phase.effect.timing,
-              clip: phase.effect.clip,
-            })
-            : null;
-          const assembled = effect ? [...withoutEffect, withBody, effect] : [...withoutEffect, withBody];
-          const ranked = playerStackRankPlan(assembled, fieldState.player, effect && { key: effect.key, relation: phase.effect.relation });
+              facing: effect.facing ?? locomotionAttrs.facing,
+              timing: effect.timing,
+              clip: effect.clip,
+              presentation: effect.presentation,
+              visible: effect.visible ?? true,
+            }));
+          const assembled = [...withoutEffect, withBody, ...effects];
+          const ranked = playerStackRankPlan(assembled, fieldState.player, phase.effects);
           const byKey = new Map(assembled.map((child) => [child.key, child]));
           const children = ranked.map(({ key, rank }) => {
             const child = byKey.get(key);
@@ -468,6 +494,7 @@ export default defineSubsystem((scope) => ({
             attrs: { ...projection.root.attrs, "camera-x": cameraX, "camera-y": cameraY },
             children,
           };
+          flushProjectionBatch();
           domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(scene)] });
           activeRenderChildren = children;
           currentRanks = new Map(children.map((child) => [child.key, child.attrs["stack-rank"]]));
@@ -484,37 +511,43 @@ export default defineSubsystem((scope) => ({
         });
         const changed = diffAttrs({
           action,
+          opacity: phase.opacity,
           facing: locomotionAttrs.facing,
           "frame-index": timing["frame-index"],
           "elapsed-ms": timing["elapsed-ms"],
         }, {
           action: avatarAction,
+          opacity: avatarProjectedOpacity,
           facing: avatarFacing,
           "frame-index": avatarProjectedFrame,
           "elapsed-ms": avatarProjectedElapsed,
-        }, ["action", "facing", "frame-index", "elapsed-ms"]);
+        }, ["action", "facing", "frame-index", "elapsed-ms", "opacity"]);
+        avatarProjectedOpacity = phase.opacity;
         avatarAction = action;
         avatarFacing = locomotionAttrs.facing;
         avatarProjectedFrame = timing["frame-index"];
         avatarProjectedElapsed = timing["elapsed-ms"];
         avatarElapsedMs = presentation.sequence?.body ? presentation.sequence.elapsedMs : presentation.locomotionElapsedMs;
+        const presentationUpdates = [];
         if (!structural && Object.keys(changed).length > 0) {
-          domain.update({ nodes: [{ key: bodyKey, attrs: { set: changed } }] });
+          presentationUpdates.push({ key: bodyKey, attrs: { set: changed } });
         }
-        if (!structural && phase.effect) {
-          domain.update({ nodes: [{
-            key: phase.effect.key,
+        if (!structural) for (const effect of phase.effects) {
+          presentationUpdates.push({
+            key: effect.key,
             attrs: {
               set: {
                 "world-x": String(fieldState.player.worldX),
                 "world-y": String(fieldState.player.worldY),
-                facing: locomotionAttrs.facing,
-                "frame-index": phase.effect.timing["frame-index"],
-                "elapsed-ms": phase.effect.timing["elapsed-ms"],
+                facing: effect.facing ?? locomotionAttrs.facing,
+                visible: String(effect.visible ?? true),
+                "frame-index": effect.timing["frame-index"],
+                "elapsed-ms": effect.timing["elapsed-ms"],
               },
             },
-          }] });
+          });
         }
+        if (presentationUpdates.length > 0) updateProjection(presentationUpdates);
       };
 
       const syncAvatarOnActionChange = () => {
@@ -548,7 +581,6 @@ export default defineSubsystem((scope) => ({
             },
           );
           fieldState = applyMovementToFieldState(fieldState, movementState);
-          tickMorph(presentation, BUSINESS_TICK_MS);
           const locomotionName = displayedBodyAction({
             kind: presentation.activeBody.kind,
             locomotion: fieldState.player.locomotion,
@@ -562,19 +594,31 @@ export default defineSubsystem((scope) => ({
           }
           const climbing = movementState.mode === "climb" && presentation.sequence == null;
           if (climbing) {
-            if (previousMode === "climb" && movementState.worldY !== previousY) {
-              advancePresentation(presentation, { climbStepMs: BUSINESS_TICK_MS, climbing: true });
-            }
+            advancePresentation(presentation, {
+              deltaMs: BUSINESS_TICK_MS,
+              climbStepMs: previousMode === "climb" && movementState.worldY !== previousY ? BUSINESS_TICK_MS : 0,
+              climbing: true,
+            });
           } else {
             advancePresentation(presentation, { deltaMs: BUSINESS_TICK_MS, climbing: false });
           }
+          tickMorph(presentation, BUSINESS_TICK_MS, {
+            plan: skillPlan, locomotion: fieldState.player.locomotion,
+            facing: projectAvatarLocomotionAttrs(fieldState).facing,
+          });
           if (!presentation.sequence?.body) poseAction = locomotionName;
         }
-        projectWorldPosition();
-        projectPlayerDepth();
-        projectCamera();
-        projectHiddenPortals();
-        publishPresentation();
+        projectionBatch = [];
+        try {
+          projectWorldPosition();
+          projectPlayerDepth();
+          projectCamera();
+          projectHiddenPortals();
+          publishPresentation();
+          flushProjectionBatch();
+        } finally {
+          projectionBatch = null;
+        }
       };
 
       const drainSimulation = (elapsedMs) => {
@@ -630,7 +674,7 @@ export default defineSubsystem((scope) => ({
           hiddenPortalShown.set(key, visible);
           nodes.push({ key, attrs: { set: { visible } } });
         }
-        if (nodes.length > 0) domain.update({ nodes });
+        if (nodes.length > 0) updateProjection(nodes);
       };
 
       const cancelPortalPrepare = () => {
@@ -806,9 +850,21 @@ export default defineSubsystem((scope) => ({
         ),
       );
       const resolutionSubscription = await scope.events.subscribe(
-        [VIEWPORT_RESOLUTION_CHANNEL],
+        [VIEWPORT_RESOLUTION_CHANNEL, BODY_READY_CHANNEL, EFFECT_READY_CHANNEL],
         (event) => applySafely(
-          () => adoptLogicalViewport(logicalViewportFromResolutionEvent(event)),
+          () => {
+            if (event.channel === EFFECT_READY_CHANNEL && [EFFECT_READY_EVENT, EFFECT_FAILED_EVENT].includes(event.type)) {
+              const binding = event.payload?.data;
+              if (event.payload?.targetKey === binding?.effectKey) markTransformEffectReady(presentation, binding, event.type === EFFECT_FAILED_EVENT);
+              return;
+            }
+            if (event.channel === BODY_READY_CHANNEL && event.type === BODY_READY_EVENT) {
+              const binding = event.payload?.data;
+              if (event.payload?.targetKey === binding?.bodyKey) markPresentationBodyReady(presentation, binding);
+              return;
+            }
+            adoptLogicalViewport(logicalViewportFromResolutionEvent(event));
+          },
           ADVENTURE_FAILURE_CODES.viewportProjectionFailed,
         ),
       );
@@ -834,7 +890,10 @@ export default defineSubsystem((scope) => ({
                 plan: skillPlan,
               });
               if (admission.accepted) {
-                applyAdmission(presentation, admission, skillPlan);
+                applyAdmission(presentation, admission, skillPlan, {
+                  locomotion: fieldState.player.locomotion,
+                  facing: projectAvatarLocomotionAttrs(fieldState).facing,
+                });
                 publishPresentation();
                 return;
               }

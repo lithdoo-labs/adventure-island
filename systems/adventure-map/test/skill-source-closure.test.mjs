@@ -18,6 +18,8 @@ const tables = [
   "[struct]skill.Morph",
   "[group]skill.MorphFrame",
   "[resource]Skill",
+  "[group]effect.Frame",
+  "[resource]Effect",
 ];
 const expectedLevels = { "5121001": 30, "5121003": 20, "5121004": 30 };
 const expectedVisualNodes = { "5121001": 9, "5121003": 0, "5121004": 3 };
@@ -76,7 +78,7 @@ test("published CMS079 M8.1 skill source tables close over every converted text,
   }, {
     skills: 3, levels: 80, strings: 86, skillCanvases: 143,
     visualNodes: 12, visualFrames: 134, morphs: 1, morphActions: 33,
-    morphFrames: 239, uolFrames: 9, missingMorphBounds: 3, resources: 373,
+    morphFrames: 239, uolFrames: 9, missingMorphBounds: 3, resources: 387,
   });
 
   for (const table of tables.filter((name) => !name.startsWith("[resource]"))) {
@@ -178,6 +180,15 @@ test("published CMS079 M8.1 skill source tables close over every converted text,
       `PNG dimensions differ for ${resource}`);
   }
   assert.equal(manifest.contentSha256, contentDigest());
+  assert.equal(manifest.skillResources, 373);
+  assert.equal(manifest.effectResources, 14);
+  assert.equal(allFiles(join(root, "[resource]Effect")).filter((file) => file.endsWith(".png")).length, 14);
+  for (const name of ["Transform", "TransformOnLadder"]) {
+    const smoke = rows(join(root, "[group]effect.Frame", `basic.${name}.jsonl`));
+    assert.deepEqual(smoke.map((row) => row.frame), ["0", "1", "2", "3", "4", "5", "6"]);
+    assert.equal(smoke.reduce((sum, row) => sum + row.properties.delay, 0), 700);
+    for (const row of smoke) assert.deepEqual(pngDimensions(join(root, "[resource]Effect", `${row.resource}.png`)), [row.width, row.height]);
+  }
 });
 
 test("LoomRealm FSDB indexes the new skill records, groups, metadata, and a canonical Morph resource", async () => {
@@ -204,6 +215,14 @@ test("LoomRealm FSDB indexes the new skill records, groups, metadata, and a cano
     assert.equal(nodes.length, 3);
     const image = await read("resource", "Skill", "morph/1001/stand/0");
     assert.equal(image.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    for (const name of ["Transform", "TransformOnLadder"]) {
+      const smoke = (await read("group", "effect.Frame", `basic.${name}`)).toString("utf8").trim().split("\n").map(JSON.parse);
+      for (const row of smoke) {
+        const png = await read("resource", "Effect", row.resource);
+        assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [row.width, row.height]);
+      }
+    }
   } finally {
     await db.close();
   }

@@ -16,6 +16,11 @@ export const MORPH_ACTIONS = Object.freeze([
 export const AVATAR_BODY_KEY = "player:adventure:avatar";
 export const MORPH_BODY_KEY = "player:adventure:morph";
 
+// GMS062 CAvatar::SetMorph (00444e82): rebuild the new body, then fade its
+// layers from zero to their normal opacity over 500ms. This is not an action.
+export const MORPH_BODY_FADE_MS = 500;
+export const TRANSFORM_EFFECT_NAMES = Object.freeze(["Transform", "TransformOnLadder"]);
+
 const MORPH_STAT_MIN = 80;
 const MORPH_STAT_BASE = 100;
 const MORPH_SPEED_CAP = 140;
@@ -68,6 +73,9 @@ export function createPresentationState(sceneEpoch = 0) {
     effectSerial: 0,
     sequenceSerial: 0,
     activeBody: { kind: "avatar", morphId: null, key: AVATAR_BODY_KEY },
+    bodyOpacity: 255,
+    bodyFade: null,
+    transformEffect: null,
     locomotionElapsedMs: 0,
     morphRemainingMs: 0,
     morphSpeedBonus: 0,
@@ -102,18 +110,55 @@ export function allocateBodyKey(state, kind) {
   return `${prefix}:e${epoch}:b${state.bodySerial}`;
 }
 
+export function displayedBodyOpacity(state) {
+  const fade = state.bodyFade;
+  return fade ? Math.round(fade.targetOpacity * fade.elapsedMs / fade.durationMs) : state.bodyOpacity;
+}
+
+/** Reapplying the same form leaves its body, action and fade intact. */
+export function setPresentationBody(state, kind, morphId = null, { plan, locomotion, facing = "left" } = {}) {
+  if (state.activeBody.kind === kind && state.activeBody.morphId === morphId) return false;
+  state.activeBody = { kind, morphId, key: allocateBodyKey(state, kind) };
+  state.sequence = null;
+  state.locomotionElapsedMs = 0;
+  state.bodyFade = { ready: false, elapsedMs: 0, durationMs: MORPH_BODY_FADE_MS, targetOpacity: state.bodyOpacity };
+  // The web climb anchor uses the ladder-origin sequence; selection is frozen
+  // at creation, as is facing. Subsequent motion only updates its world origin.
+  const name = locomotion === "climb" ? "TransformOnLadder" : "Transform";
+  const effect = plan?.transformEffects?.[name];
+  state.transformEffect = effect ? {
+    ...effect, name, facing, ready: false, elapsedMs: 0,
+    key: `player:adventure:transform:e${state.sceneEpoch}:fx${++state.effectSerial}`,
+  } : null;
+  state.revision += 1;
+  return true;
+}
+
+/** Ignore late or duplicate paint acknowledgements from replaced bodies/maps. */
+export function markPresentationBodyReady(state, binding) {
+  if (!state.bodyFade || state.bodyFade.ready || binding?.bodyKey !== state.activeBody.key
+    || binding.sceneEpoch !== state.sceneEpoch) return false;
+  state.bodyFade.ready = true;
+  return true;
+}
+
+export function markTransformEffectReady(state, binding, failed = false) {
+  const effect = state.transformEffect;
+  if (!effect || binding?.effectKey !== effect.key || binding.sceneEpoch !== state.sceneEpoch) return false;
+  if (failed) state.transformEffect = null; // A failed cosmetic must not hide the new body forever.
+  else effect.ready = true;
+  return true;
+}
+
 /** Subtract one physics tick. At zero the form ends and any skill sequence ends with it. */
-export function tickMorph(state, deltaMs) {
+export function tickMorph(state, deltaMs, context) {
   if (state.activeBody.kind !== "morph") return false;
   const delta = Math.max(0, Math.floor(deltaMs));
   state.morphRemainingMs = Math.max(0, state.morphRemainingMs - delta);
   if (state.morphRemainingMs > 0) return false;
   state.morphSpeedBonus = 0;
   state.morphJumpBonus = 0;
-  state.activeBody = { kind: "avatar", morphId: null, key: allocateBodyKey(state, "avatar") };
-  state.sequence = null;
-  state.locomotionElapsedMs = 0;
-  state.revision += 1;
+  setPresentationBody(state, "avatar", null, context);
   return true;
 }
 
@@ -140,26 +185,21 @@ export function admitSkill(state, request) {
   return reject("unbound");
 }
 
-export function applyAdmission(state, admission, plan) {
+export function applyAdmission(state, admission, plan, context = {}) {
   if (!admission.accepted) return state;
   if (admission.skillId !== "5121003") return state;
   if (state.activeBody.kind === "morph") {
     state.morphRemainingMs = 0;
     state.morphSpeedBonus = 0;
     state.morphJumpBonus = 0;
-    state.sequence = null;
-    state.locomotionElapsedMs = 0;
-    state.activeBody = { kind: "avatar", morphId: null, key: allocateBodyKey(state, "avatar") };
-    state.revision += 1;
+    setPresentationBody(state, "avatar", null, { ...context, plan });
     return state;
   }
   const stats = plan?.morph?.stats ?? { timeMs: 120000, speed: 40, jump: 20 };
   state.morphSpeedBonus = stats.speed;
   state.morphJumpBonus = stats.jump;
   state.morphRemainingMs = stats.timeMs;
-  state.activeBody = { kind: "morph", morphId: "1001", key: allocateBodyKey(state, "morph") };
-  state.locomotionElapsedMs = 0;
-  state.revision += 1;
+  setPresentationBody(state, "morph", "1001", { ...context, plan });
   return state;
 }
 
@@ -170,6 +210,16 @@ export function applyAdmission(state, admission, plan) {
 export function advancePresentation(state, { deltaMs = 0, climbStepMs = 0, climbing = false } = {}) {
   const delta = Math.max(0, Math.floor(deltaMs));
   const climbStep = Math.max(0, Math.floor(climbStepMs));
+  const effectReady = !state.transformEffect || state.transformEffect.ready;
+  const bodyReady = !state.bodyFade || state.bodyFade.ready;
+  if (state.transformEffect?.ready && bodyReady) {
+    state.transformEffect.elapsedMs += delta;
+    if (state.transformEffect.elapsedMs >= state.transformEffect.durationMs) state.transformEffect = null;
+  }
+  if (state.bodyFade?.ready && effectReady) {
+    state.bodyFade.elapsedMs = Math.min(state.bodyFade.durationMs, state.bodyFade.elapsedMs + delta);
+    if (state.bodyFade.elapsedMs === state.bodyFade.durationMs) state.bodyFade = null;
+  }
   if (state.sequence) {
     const sequence = state.sequence;
     const nextElapsed = sequence.elapsedMs + delta;
@@ -226,13 +276,25 @@ export function presentationPhase(state, { locomotion, avatarClip, avatarAction,
     : (state.activeBody.kind === "morph" ? plan?.morph?.actions?.[action] : avatarClip);
   const timing = clip ? presentationTimingAttrs(clip, elapsed) : { "frame-index": "0", "elapsed-ms": String(elapsed) };
   const sought = clip ? seekClipPresentation(clip, elapsed) : { frameIndex: 0 };
+  const effects = [];
+  if (state.sequence?.effect) effects.push({
+    ...state.sequence.effect, timing: presentationTimingAttrs(state.sequence.effect.clip, state.sequence.elapsedMs),
+  });
+  if (state.transformEffect) effects.push({
+    ...state.transformEffect,
+    visible: state.transformEffect.ready && (!state.bodyFade || state.bodyFade.ready),
+    presentation: { sceneEpoch: state.sceneEpoch, effectKey: state.transformEffect.key },
+    timing: presentationTimingAttrs(state.transformEffect.clip, state.transformEffect.elapsedMs),
+  });
   return Object.freeze({
     bodyKey: state.activeBody.key,
     bodyKind: state.activeBody.kind,
+    opacity: String(displayedBodyOpacity(state)),
     action,
     elapsedMs: elapsed,
     frameIndex: sought.frameIndex,
     timing,
+    effects: Object.freeze(effects),
     effect: state.sequence?.effect
       ? Object.freeze({
         key: state.sequence.effect.key,
@@ -244,13 +306,14 @@ export function presentationPhase(state, { locomotion, avatarClip, avatarAction,
   });
 }
 
-export function morphRenderNode({ key, action, facing, timing, actions, sceneEpoch }) {
+export function morphRenderNode({ key, action, facing, timing, actions, sceneEpoch, opacity = "255" }) {
   return Object.freeze({
     key,
     tag: "ms-morph",
     attrs: Object.freeze({
       action,
       facing,
+      opacity,
       "frame-index": timing["frame-index"],
       "elapsed-ms": timing["elapsed-ms"],
     }),
@@ -262,7 +325,7 @@ export function morphRenderNode({ key, action, facing, timing, actions, sceneEpo
   });
 }
 
-export function effectRenderNode({ key, worldX, worldY, rank, facing, timing, clip }) {
+export function effectRenderNode({ key, worldX, worldY, rank, facing, timing, clip, visible = true, presentation }) {
   return Object.freeze({
     key,
     tag: "ms-effect",
@@ -270,12 +333,12 @@ export function effectRenderNode({ key, worldX, worldY, rank, facing, timing, cl
       "world-x": String(worldX),
       "world-y": String(worldY),
       "stack-rank": String(rank),
-      visible: "true",
+      visible: String(visible),
       facing,
       "frame-index": timing["frame-index"],
       "elapsed-ms": timing["elapsed-ms"],
     }),
-    data: Object.freeze({ clip }),
+    data: Object.freeze({ clip, ...(presentation ? { presentation } : {}) }),
     children: Object.freeze([]),
   });
 }
@@ -326,7 +389,7 @@ export function crossMapBodyRoot(root, liveBodyKey, nextSceneEpoch) {
   return { ...root, children };
 }
 
-export function frameFromRow(row, contentVersion) {
+export function frameFromRow(row, contentVersion, namespace = "resource.Skill") {
   const origin = row.properties?.origin ?? [0, 0];
   return Object.freeze({
     durationMs: Number(row.properties?.delay ?? 0),
@@ -334,14 +397,14 @@ export function frameFromRow(row, contentVersion) {
     height: row.height,
     origin: Object.freeze([origin[0], origin[1]]),
     resource: Object.freeze({
-      namespace: "resource.Skill",
+      namespace,
       key: row.resource,
       contentVersion,
     }),
   });
 }
 
-export function buildSkillPresentationPlan({ morphFrames, effectFrames, contentVersionFor, morphStats = null }) {
+export function buildSkillPresentationPlan({ morphFrames, effectFrames, contentVersionFor, morphStats = null, transformFrames = null }) {
   const actions = {};
   for (const name of MORPH_ACTIONS) {
     const rows = morphFrames
@@ -374,9 +437,22 @@ export function buildSkillPresentationPlan({ morphFrames, effectFrames, contentV
     });
   }
   const stats = morphStats ?? Object.freeze({ timeMs: 120000, speed: 40, jump: 20 });
+  const transformEffects = {};
+  if (transformFrames) for (const name of TRANSFORM_EFFECT_NAMES) {
+    const rows = [...(transformFrames[name] ?? [])].sort((a, b) => Number(a.frame) - Number(b.frame));
+    if (rows.length !== 7 || rows.some((row, index) => row.frame !== String(index))) {
+      throw new TypeError(`transform effect ${name} must contain frames 0..6`);
+    }
+    const frames = Object.freeze(rows.map((row) => frameFromRow(row, contentVersionFor(row.resource, "resource.Effect"), "resource.Effect")));
+    transformEffects[name] = Object.freeze({
+      relation: "after", durationMs: clipDuration({ frames }),
+      clip: Object.freeze({ sourceFacing: SOURCE_FACING, playback: Object.freeze({ mode: "hold" }), frames }),
+    });
+  }
   return Object.freeze({
     morph: Object.freeze({ id: "1001", stats, actions: Object.freeze(actions) }),
     effects: Object.freeze(effects),
+    transformEffects: Object.freeze(transformEffects),
     avatarActions: Object.freeze({}),
   });
 }
@@ -388,25 +464,34 @@ export async function loadSkillPresentationPlan(content, signal) {
   const morphStats = morphStatsFromLevelRows(level.rows);
   const dragon = await content.group(database, "group.skill.VisualFrame", "skill.5121001", { signal });
   const gold = await content.group(database, "group.skill.VisualFrame", "skill.5121004", { signal });
+  const transformFrames = {};
+  for (const name of TRANSFORM_EFFECT_NAMES) {
+    transformFrames[name] = (await content.group(database, "group.effect.Frame", `basic.${name}`, { signal })).rows;
+  }
   const versions = new Map();
-  const contentVersionFor = async (key) => {
-    if (!versions.has(key)) {
-      const resource = await content.resource(database, "resource.Skill", key, { signal });
+  const contentVersionFor = async (key, namespace = "resource.Skill") => {
+    const identity = `${namespace}/${key}`;
+    if (!versions.has(identity)) {
+      const resource = await content.resource(database, namespace, key, { signal });
       if (typeof resource?.contentVersion !== "string") {
-        throw new TypeError(`resource.Skill/${key} did not return contentVersion`);
+        throw new TypeError(`${namespace}/${key} did not return contentVersion`);
       }
-      versions.set(key, resource.contentVersion);
+      versions.set(identity, resource.contentVersion);
     }
-    return versions.get(key);
+    return versions.get(identity);
   };
   const keys = new Set();
   for (const row of morph.rows) if (MORPH_ACTIONS.includes(row.action)) keys.add(row.resource);
   for (const row of [...dragon.rows, ...gold.rows]) if (row.path === "effect") keys.add(row.resource);
   for (const key of keys) await contentVersionFor(key);
+  for (const rows of Object.values(transformFrames)) {
+    for (const row of rows) await contentVersionFor(row.resource, "resource.Effect");
+  }
   return buildSkillPresentationPlan({
     morphFrames: morph.rows,
     effectFrames: { 5121001: dragon.rows, 5121004: gold.rows },
-    contentVersionFor: (key) => versions.get(key),
+    contentVersionFor: (key, namespace = "resource.Skill") => versions.get(`${namespace}/${key}`),
     morphStats,
+    transformFrames,
   });
 }

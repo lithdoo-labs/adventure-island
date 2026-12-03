@@ -10,11 +10,15 @@ import {
   createPresentationState,
   crossMapBodyRoot,
   displayedBodyAction,
+  displayedBodyOpacity,
   MORPH_BODY_KEY,
   movementCoefficient,
+  markPresentationBodyReady,
+  markTransformEffectReady,
   nextPresentationDelay,
   presentationPhase,
   scaledMovementConfig,
+  setPresentationBody,
   tickMorph,
 } from "../skill-presentation.mjs";
 import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../movement-intent.mjs";
@@ -22,6 +26,111 @@ import { DecodedResourceOwner } from "../../../components/ms-avatar/src/decoded-
 import { createPaintCoordinator } from "../../../components/ms-avatar/src/paint-coordinator.mjs";
 
 const version = `sha256:${"cd".repeat(32)}`;
+
+function smokePlan() {
+  const clip = { sourceFacing: "left", playback: { mode: "hold" },
+    frames: Array.from({ length: 7 }, () => ({ durationMs: 100 })) };
+  const effect = { clip, durationMs: 700, relation: "after" };
+  return { ...plan(), transformEffects: { Transform: effect, TransformOnLadder: effect } };
+}
+
+test("smoke and fade start after both paints, finish independently, and never block locomotion", () => {
+  const state = createPresentationState(3);
+  const built = smokePlan();
+  applyAdmission(state, { accepted: true, skillId: "5121003" }, built, { facing: "right", locomotion: "walk" });
+  const effectKey = state.transformEffect.key;
+  assert.equal(state.sequence, null);
+  assert.equal(state.transformEffect.name, "Transform");
+  assert.equal(state.transformEffect.facing, "right");
+  markPresentationBodyReady(state, { bodyKey: state.activeBody.key, sceneEpoch: 3 });
+  advancePresentation(state, { deltaMs: 1000 });
+  assert.equal(state.transformEffect.elapsedMs, 0);
+  assert.equal(displayedBodyOpacity(state), 0);
+  assert.equal(state.locomotionElapsedMs, 1000);
+  assert.equal(markTransformEffectReady(state, { effectKey: "retired", sceneEpoch: 3 }), false);
+  markTransformEffectReady(state, { effectKey, sceneEpoch: 3 });
+  advancePresentation(state, { deltaMs: 500 });
+  assert.equal(displayedBodyOpacity(state), 255);
+  assert.equal(state.transformEffect.elapsedMs, 500);
+  const phase = presentationPhase(state, { locomotion: "walk", plan: built });
+  assert.equal(phase.effects[0].timing["frame-index"], "5");
+  advancePresentation(state, { deltaMs: 199, climbing: true });
+  assert.equal(state.transformEffect.elapsedMs, 699);
+  advancePresentation(state, { deltaMs: 1, climbing: true });
+  assert.equal(state.transformEffect, null);
+  assert.equal(state.activeBody.kind, "morph");
+});
+
+test("manual cancellation, expiry on a rope, rapid toggles and failed smoke use isolated instances", () => {
+  const state = createPresentationState(4);
+  const built = smokePlan();
+  const toggle = () => applyAdmission(state, { accepted: true, skillId: "5121003" }, built);
+  toggle();
+  const first = state.transformEffect.key;
+  toggle();
+  assert.equal(state.activeBody.kind, "avatar");
+  assert.notEqual(state.transformEffect.key, first);
+  assert.equal(markTransformEffectReady(state, { effectKey: first, sceneEpoch: 4 }), false);
+  toggle();
+  state.morphRemainingMs = 20;
+  tickMorph(state, 20, { plan: built, locomotion: "climb", facing: "left" });
+  assert.equal(state.activeBody.kind, "avatar");
+  assert.equal(state.transformEffect.name, "TransformOnLadder");
+  markPresentationBodyReady(state, { bodyKey: state.activeBody.key, sceneEpoch: 4 });
+  markTransformEffectReady(state, { effectKey: state.transformEffect.key, sceneEpoch: 4 }, true);
+  advancePresentation(state, { deltaMs: 500, climbing: true });
+  assert.equal(state.transformEffect, null);
+  assert.equal(displayedBodyOpacity(state), 255);
+  assert.equal(createPresentationState(5).transformEffect, null);
+});
+
+test("body swaps clear one-shot actions and fade independently of locomotion in both directions", () => {
+  const state = createPresentationState(1);
+  assert.equal(displayedBodyOpacity(state), 255);
+  state.sequence = { body: { action: "attack" } };
+  assert.equal(setPresentationBody(state, "morph", "1001"), true);
+  assert.equal(state.sequence, null);
+  assert.equal(displayedBodyOpacity(state), 0);
+  advancePresentation(state, { deltaMs: 1000 });
+  assert.equal(displayedBodyOpacity(state), 0, "cold decoding cannot consume the fade");
+  state.locomotionElapsedMs = 0;
+  const ready = () => ({ sceneEpoch: state.sceneEpoch, bodyKey: state.activeBody.key });
+  assert.equal(markPresentationBodyReady(state, { ...ready(), sceneEpoch: 0 }), false);
+  assert.equal(markPresentationBodyReady(state, { ...ready(), bodyKey: "retired" }), false);
+  assert.equal(markPresentationBodyReady(state, ready()), true);
+  advancePresentation(state, { deltaMs: 250 });
+  assert.equal(displayedBodyOpacity(state), 128);
+  assert.equal(markPresentationBodyReady(state, ready()), false);
+  assert.equal(state.locomotionElapsedMs, 250);
+  const key = state.activeBody.key;
+  assert.equal(setPresentationBody(state, "morph", "1001"), false);
+  assert.equal(state.activeBody.key, key);
+  assert.equal(displayedBodyOpacity(state), 128);
+  // A paused climbing pose must not pause the fade clock.
+  advancePresentation(state, { deltaMs: 250, climbing: true, climbStepMs: 0 });
+  assert.equal(state.locomotionElapsedMs, 250);
+  assert.equal(displayedBodyOpacity(state), 255);
+  assert.equal(state.bodyFade, null);
+  state.morphRemainingMs = 30;
+  state.sequence = { body: { action: "attack" } };
+  assert.equal(tickMorph(state, 30), true);
+  assert.equal(state.activeBody.kind, "avatar");
+  assert.equal(state.sequence, null);
+  assert.equal(displayedBodyOpacity(state), 0);
+  markPresentationBodyReady(state, ready());
+  advancePresentation(state, { deltaMs: 500 });
+  assert.equal(displayedBodyOpacity(state), 255);
+  // Rapid toggles cancel the old fade and keep the intended opacity target.
+  state.bodyOpacity = 180;
+  setPresentationBody(state, "morph", "1001");
+  markPresentationBodyReady(state, ready());
+  advancePresentation(state, { deltaMs: 100 });
+  setPresentationBody(state, "avatar");
+  assert.equal(displayedBodyOpacity(state), 0);
+  markPresentationBodyReady(state, ready());
+  advancePresentation(state, { deltaMs: 500 });
+  assert.equal(displayedBodyOpacity(state), 180);
+});
 
 function row(action, index, delay = 150) {
   return {

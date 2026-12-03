@@ -13,6 +13,7 @@ import { composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal
 import { readSharedResource } from "../../ms-field/src/resource-read-pool.mjs";
 import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "./decoded-resource-owner.mjs";
 import { createPaintCoordinator } from "./paint-coordinator.mjs";
+import { publishBodyReady } from "./body-presentation.mjs";
 
 function actionSignature(action) {
   if (!action) return "";
@@ -60,6 +61,7 @@ function expressionSignature(expression) {
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
 const OBSERVED_ATTRIBUTES = [
+  "opacity",
   "action",
   "facing",
   "expression",
@@ -195,6 +197,10 @@ export class MsAvatar extends HTMLElementBase {
 
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
+    if (name === "opacity") {
+      this._syncOpacity();
+      return;
+    }
     if (name === "action" && newValue !== oldValue) {
       this._retainedAction = newValue ?? this._retainedAction;
       this._fallbackAction = null;
@@ -383,6 +389,14 @@ export class MsAvatar extends HTMLElementBase {
 
   _syncPosition() {
     // World position is owned by ms-world-item; avatar only offsets its local canvas.
+    this._syncOpacity();
+  }
+
+  _syncOpacity() {
+    if (!this._canvas) return;
+    const opacity = this._readNumberAttribute("opacity", 255);
+    // Composite body only; do not fade the world item, effects or status text.
+    this._canvas.style.opacity = String(Math.min(255, Math.max(0, opacity)) / 255);
   }
 
   _readNumberAttribute(name, fallback) {
@@ -620,6 +634,7 @@ export class MsAvatar extends HTMLElementBase {
       if (!this._connected || !this._paintCoordinator.matches(epoch)) return;
       this._drawFrame(frame, layers.map((layer, index) => ({ layer, bitmap: bitmaps[index] })), expressionLayers);
       this.setAttribute("data-render-state", "ready");
+      publishBodyReady(this, this._parentData?.presentation);
       this.removeAttribute("data-render-error");
       this.setAttribute("data-action", actionName);
       this.setAttribute("data-frame", String(this._frameIndex));

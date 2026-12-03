@@ -1,8 +1,8 @@
 """Import the audited CMS079 M8.1 skill slice into Adventure FSDB.
 
-The importer accepts only the fixed Skill.wz, Morph.wz, and String.wz inputs.
-It writes a new, empty staging root; callers validate and promote the six table
-directories separately. It never infers combat behavior from visual branches.
+The importer accepts only the fixed Skill.wz, Morph.wz, String.wz, and Effect.wz
+inputs. It writes a new, empty staging root; callers validate and promote the
+table directories separately. It never infers combat behavior from visuals.
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import hashlib
 import json
 import sys
 from collections.abc import Iterable
+from contextlib import ExitStack
 from pathlib import Path
 
 
@@ -19,6 +20,13 @@ SKILL_IDS = ("5121001", "5121003", "5121004")
 EXPECTED_SKILL_SHA256 = "c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f"
 EXPECTED_MORPH_SHA256 = "e9461b90aae1a46e1f41b527a1232974408b8bbb802a5df36868df10f24efe90"
 EXPECTED_STRING_SHA256 = "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510"
+EXPECTED_EFFECT_SHA256 = "46702f06c45a3198c36d810aabc4241ad267ee30346f541b76d802b64078ad82"
+
+EXPECTED_EFFECT_SIZES = [(50, 56), (96, 98), (95, 94), (96, 85), (101, 84), (105, 85), (108, 89)]
+EXPECTED_EFFECT_ORIGINS = {
+    "Transform": [[30, 59], [50, 88], [51, 85], [57, 78], [62, 78], [64, 80], [63, 83]],
+    "TransformOnLadder": [[23, 61], [43, 90], [44, 87], [50, 80], [55, 80], [57, 82], [56, 85]],
+}
 
 EXPECTED_ROOTS = {
     "5121001": {"icon", "iconMouseOver", "iconDisabled", "level", "effect", "hit", "tile", "action", "masterLevel"},
@@ -87,6 +95,8 @@ TABLES = {
     "[struct]skill.Morph": "CMS079 Morph 定义、info 原字段和动作目录。",
     "[group]skill.MorphFrame": "Morph 动作帧、原属性、显式 UOL、解析目标和资源 key。",
     "[resource]Skill": "CMS079 M8.1 技能与 Morph 解码 PNG；仅显式 UOL 共享资源。",
+    "[group]effect.Frame": "CMS079 BasicEff 变身烟雾原始帧、origin、delay、尺寸、资源 key 和来源；不定义触发与跟随规则。",
+    "[resource]Effect": "CMS079 Effect.wz 白名单序列的原尺寸 RGBA PNG；不裁透明边、不按像素去重。",
 }
 
 VEC2 = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
@@ -108,6 +118,11 @@ ICON = strict_object({"width": {"type": "integer", "minimum": 1}, "height": {"ty
                      ("width", "height", "properties", "resource", "source"))
 
 SCHEMAS = {
+    "[group]effect.Frame": {"$schema": "https://json-schema.org/draft/2020-12/schema", **strict_object({
+        "frame": {"type": "string", "pattern": r"^(0|[1-9][0-9]*)$"},
+        "width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1},
+        "properties": CANVAS_PROPERTIES, "resource": RESOURCE, "source": SOURCE,
+    }, ("frame", "width", "height", "properties", "resource", "source"))},
     "[struct]skill.Skill": {"$schema": "https://json-schema.org/draft/2020-12/schema", **strict_object({
         "skillId": {"type": "string", "pattern": r"^[0-9]{7}$"}, "name": {"type": "string", "minLength": 1},
         "description": {"type": "string"},
@@ -177,9 +192,9 @@ def write_rows(path: Path, rows: list[dict]) -> None:
                     encoding="utf-8", newline="\n")
 
 
-def content_digest(root: Path) -> str:
+def content_digest(root: Path, tables: Iterable[str] = TABLES) -> str:
     result = hashlib.sha256()
-    files = [path for table in TABLES for path in (root / table).rglob("*")
+    files = [path for table in tables for path in (root / table).rglob("*")
              if not (path.is_dir() and not path.is_symlink())]
     for path in sorted(files, key=lambda item: item.relative_to(root).as_posix().encode("utf-8")):
         if not path.is_file() or path.is_symlink():
@@ -188,11 +203,35 @@ def content_digest(root: Path) -> str:
     return result.hexdigest()
 
 
+def collect_transform_effects(root, publish_canvas) -> dict[str, list[dict]]:
+    """Import only the audited BasicEff sequences, preserving the WZ frame order."""
+    groups = {}
+    for name, origins in EXPECTED_EFFECT_ORIGINS.items():
+        node = root.child(name)
+        if node is None:
+            raise ValueError(f"missing Effect.wz/BasicEff.img/{name}")
+        frames = list(node.children())
+        if [frame.name for frame in frames] != [str(i) for i in range(len(origins))]:
+            raise ValueError(f"unexpected Effect frame inventory: {name}")
+        rows = []
+        for index, frame in enumerate(frames):
+            source = f"Effect.wz/BasicEff.img/{name}/{frame.name}"
+            row = publish_canvas(frame, source, f"BasicEff/{name}/{frame.name}", resource_library="Effect")
+            if "uol" in row or row["properties"] != {"origin": origins[index], "delay": 100}:
+                raise ValueError(f"unexpected Effect properties or UOL: {source}")
+            if (row["width"], row["height"]) != EXPECTED_EFFECT_SIZES[index]:
+                raise ValueError(f"unexpected Effect dimensions: {source}")
+            rows.append({"frame": frame.name, **row})
+        groups[f"basic.{name}"] = rows
+    return groups
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skill-wz", type=Path, required=True)
     parser.add_argument("--morph-wz", type=Path, required=True)
     parser.add_argument("--string-wz", type=Path, required=True)
+    parser.add_argument("--effect-wz", type=Path, required=True)
     parser.add_argument("--wzpy-root", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="New, empty staging root")
     args = parser.parse_args()
@@ -209,7 +248,8 @@ def main() -> None:
         raise ValueError(f"output must be an empty directory: {out}")
     for path, expected, label in ((args.skill_wz, EXPECTED_SKILL_SHA256, "Skill.wz"),
                                   (args.morph_wz, EXPECTED_MORPH_SHA256, "Morph.wz"),
-                                  (args.string_wz, EXPECTED_STRING_SHA256, "String.wz")):
+                                  (args.string_wz, EXPECTED_STRING_SHA256, "String.wz"),
+                                  (args.effect_wz, EXPECTED_EFFECT_SHA256, "Effect.wz")):
         if digest(path) != expected:
             raise ValueError(f"{label} differs from the audited CMS079 source")
 
@@ -257,9 +297,12 @@ def main() -> None:
                 raise ValueError(f"unresolved UOL: {node_path(node)}")
         return current, chain
 
-    resources: dict[str, tuple[int, int, str]] = {}
+    resources: dict[tuple[str, str], tuple[int, int, str]] = {}
 
-    def publish_canvas(source_node, source: str, resource: str, resolved_resource: str | None = None) -> dict:
+    def publish_canvas(source_node, source: str, resource: str, resolved_resource: str | None = None,
+                       *, resource_library: str = "Skill") -> dict:
+        if resource_library not in {"Skill", "Effect"}:
+            raise ValueError(f"unsupported resource library: {resource_library}")
         canvas, chain = resolve_uol(source_node)
         if not isinstance(canvas, WzCanvasProperty) or canvas.width < 1 or canvas.height < 1 or not canvas.has_pixels():
             raise ValueError(f"invalid Canvas: {source}")
@@ -270,15 +313,16 @@ def main() -> None:
                 raise ValueError(f"decoded dimensions differ: {source}")
             pixel_hash = hashlib.sha256(image.tobytes()).hexdigest()
             key = resolved_resource or resource
-            current = resources.get(key)
+            resource_identity = (resource_library, key)
+            current = resources.get(resource_identity)
             identity = (canvas.width, canvas.height, pixel_hash)
             if current is None:
-                target = out / "[resource]Skill" / f"{key}.png"
+                target = out / f"[resource]{resource_library}" / f"{key}.png"
                 target.parent.mkdir(parents=True, exist_ok=True)
                 image.save(target, format="PNG", compress_level=1)
-                resources[key] = identity
+                resources[resource_identity] = identity
             elif current != identity:
-                raise ValueError(f"resource identity collision: {key}")
+                raise ValueError(f"resource identity collision: {resource_library}/{key}")
         finally:
             image.close()
         row = {"width": canvas.width, "height": canvas.height, "properties": properties,
@@ -287,14 +331,20 @@ def main() -> None:
             if len(chain) != 1:
                 raise ValueError(f"unexpected multi-hop UOL in fixed slice: {source}")
             row["uol"] = chain[0]
-            row["resolvedSource"] = "Morph.wz/" + node_path(canvas)
+            row["resolvedSource"] = source.split("/", 1)[0] + "/" + node_path(canvas)
         return row
 
-    skill_wz = WzFile.open(str(args.skill_wz), region="EMS")
-    morph_wz = WzFile.open(str(args.morph_wz), region="EMS")
-    string_wz = WzFile.open(str(args.string_wz), region="EMS")
-    try:
-        if {skill_wz.version, morph_wz.version, string_wz.version} != {79}:
+    with ExitStack() as stack:
+        def open_wz(path):
+            wz = WzFile.open(str(path), region="EMS")
+            stack.callback(wz.close)
+            return wz
+
+        skill_wz = open_wz(args.skill_wz)
+        morph_wz = open_wz(args.morph_wz)
+        string_wz = open_wz(args.string_wz)
+        effect_wz = open_wz(args.effect_wz)
+        if {skill_wz.version, morph_wz.version, string_wz.version, effect_wz.version} != {79}:
             raise ValueError("expected EMS WZ version 79")
         skill_images = [(path, image) for path, image in skill_wz.root.walk_images() if path == "512.img"]
         text_images = [(path, image) for path, image in string_wz.root.walk_images() if path == "Skill.img"]
@@ -477,6 +527,11 @@ def main() -> None:
         morph_record = {"morphId": morph_id, "source": f"Morph.wz/{morph_id}.img",
                         "info": scalar_properties(info_node), "actions": [node.name for node in action_nodes]}
 
+        effect_images = [image for path, image in effect_wz.root.walk_images() if path == "BasicEff.img"]
+        if len(effect_images) != 1:
+            raise ValueError("expected exactly one Effect.wz/BasicEff.img")
+        effect_groups = collect_transform_effects(effect_images[0].parse(), publish_canvas)
+
         for skill_id in SKILL_IDS:
             write_json(out / "[struct]skill.Skill" / f"skill.{skill_id}.json", skill_records[skill_id])
             write_rows(out / "[group]skill.Level" / f"skill.{skill_id}.jsonl", level_groups[skill_id])
@@ -485,6 +540,8 @@ def main() -> None:
                 write_rows(out / "[group]skill.VisualFrame" / f"skill.{skill_id}.jsonl", visual_groups[skill_id])
         write_json(out / "[struct]skill.Morph" / f"morph.{morph_id}.json", morph_record)
         write_rows(out / "[group]skill.MorphFrame" / f"morph.{morph_id}.jsonl", morph_frames)
+        for key, rows in effect_groups.items():
+            write_rows(out / "[group]effect.Frame" / f"{key}.jsonl", rows)
         for table, description in TABLES.items():
             folder = out / table
             folder.mkdir(parents=True, exist_ok=True)
@@ -498,25 +555,27 @@ def main() -> None:
             "visualNodes": sum(map(len, visual_node_groups.values())), "visualFrames": sum(map(len, visual_groups.values())),
             "morphs": 1, "morphActions": len(action_nodes), "morphFrames": len(morph_frames),
             "uolFrames": len(found_uols), "missingMorphBounds": len(missing_bounds), "resources": len(resources),
+            "skillResources": sum(library == "Skill" for library, key in resources),
+            "effectResources": sum(library == "Effect" for library, key in resources),
+            "effectSequences": len(effect_groups), "effectFrames": sum(map(len, effect_groups.values())),
         }
         expected_counts = {"skills": 3, "levels": 80, "strings": 86, "skillCanvases": 143,
                            "visualNodes": 12, "visualFrames": 134, "morphs": 1, "morphActions": 33,
-                           "morphFrames": 239, "uolFrames": 9, "missingMorphBounds": 3, "resources": 373}
+                           "morphFrames": 239, "uolFrames": 9, "missingMorphBounds": 3, "resources": 387,
+                           "skillResources": 373, "effectResources": 14, "effectSequences": 2, "effectFrames": 14}
         if counts != expected_counts:
             raise ValueError(f"fixed source closure count mismatch: {counts}")
         manifest = {
-            "source": "CMS079/Skill.wz + Morph.wz + String.wz/Skill.img",
-            "importer": "scripts/wz_fsdb/import_skill_content.py@1",
+            "source": "CMS079/Skill.wz + Morph.wz + String.wz/Skill.img + Effect.wz/BasicEff.img",
+            "importer": "scripts/wz_fsdb/import_skill_content.py@2",
             "skillSha256": EXPECTED_SKILL_SHA256, "morphSha256": EXPECTED_MORPH_SHA256,
-            "stringSha256": EXPECTED_STRING_SHA256, **counts,
+            "stringSha256": EXPECTED_STRING_SHA256, "effectSha256": EXPECTED_EFFECT_SHA256, **counts,
+            "skillContentSha256": content_digest(out, [table for table in TABLES
+                                                       if table not in {"[group]effect.Frame", "[resource]Effect"}]),
             "contentSha256": content_digest(out),
         }
         write_json(out / "skill-import-manifest.json", manifest)
         print(json.dumps(manifest, ensure_ascii=False))
-    finally:
-        string_wz.close()
-        morph_wz.close()
-        skill_wz.close()
 
 
 if __name__ == "__main__":

@@ -1,9 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BodyVisualLease, BODY_DISPLAY_GRACE_MS } from "../src/body-visual-lease.mjs";
-import { validateEffectData, validateMorphData } from "../src/validate.mjs";
+import { validateEffectData, validateMorphData, validateMorphAttrs } from "../src/validate.mjs";
 
 const version = `sha256:${"ab".repeat(32)}`;
+
+test("body opacity is an optional 0..255 display attribute", () => {
+  const data = { actions: { stand: { frames: [frame()] } } };
+  const attrs = { action: "stand", facing: "left", "frame-index": "0", "elapsed-ms": "0" };
+  assert.equal(validateMorphAttrs(attrs, data).opacity, 255);
+  for (const value of [0, 128, 255]) {
+    assert.equal(validateMorphAttrs({ ...attrs, opacity: String(value) }, data).opacity, value);
+  }
+  for (const value of ["", "-1", "256", "NaN", "0.5"]) {
+    assert.throws(() => validateMorphAttrs({ ...attrs, opacity: value }, data), /opacity/);
+  }
+});
 
 function frame(width = 2, height = 2) {
   return {
@@ -28,6 +40,15 @@ test("morph data accepts a 1x1 frame and rejects an unknown field", () => {
 test("effect data keeps the clip closed", () => {
   assert.equal(validateEffectData({ clip: { sourceFacing: "left", playback: { mode: "hold" }, frames: [frame()] } }).clip.frames.length, 1);
   assert.throws(() => validateEffectData({ clip: { sourceFacing: "left", playback: { mode: "hold" }, frames: [frame()] }, actorKey: "nope" }), /clip/);
+});
+
+test("Effect resources are accepted for effects only and readiness bindings remain closed", () => {
+  const smoke = frame();
+  smoke.resource = { ...smoke.resource, namespace: "resource.Effect", key: "BasicEff/Transform/0" };
+  const clip = { sourceFacing: "left", playback: { mode: "hold" }, frames: [smoke] };
+  assert.equal(validateEffectData({ clip, presentation: { effectKey: "smoke:1", sceneEpoch: 1 } }).clip, clip);
+  assert.throws(() => validateMorphData({ actions: { stand: clip } }), /namespace/);
+  assert.throws(() => validateEffectData({ clip, presentation: { bodyKey: "wrong", sceneEpoch: 1 } }), /presentation/);
 });
 
 test("a retired body token cannot restore an old snapshot", () => {

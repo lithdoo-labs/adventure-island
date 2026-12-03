@@ -1297,6 +1297,35 @@ function createPaintCoordinator() {
   };
 }
 
+/** A body can be decoded asynchronously; its fade starts after its first paint. */
+const BODY_READY_CHANNEL = "adventure.body";
+const BODY_READY_EVENT = "body.ready";
+const EFFECT_READY_CHANNEL = "adventure.effect";
+const EFFECT_READY_EVENT = "effect.ready";
+const EFFECT_FAILED_EVENT = "effect.failed";
+
+function publishEffectState(host, binding, failed = false) {
+  if (!binding || typeof host._context?.emitCustomEvent !== "function") return;
+  const event = failed ? EFFECT_FAILED_EVENT : EFFECT_READY_EVENT;
+  if (host._effectEvent === event && host._effectEventKey === binding.effectKey) return;
+  host._context.emitCustomEvent(event, {
+    effectKey: binding.effectKey, sceneEpoch: binding.sceneEpoch,
+  }, { broadcast: false, channel: EFFECT_READY_CHANNEL });
+  host._effectEvent = event;
+  host._effectEventKey = binding.effectKey;
+}
+
+function publishBodyReady(host, binding) {
+  if (!binding || typeof host._context?.emitCustomEvent !== "function") return;
+  if (host._readyBodyKey === binding.bodyKey && host._readySceneEpoch === binding.sceneEpoch) return;
+  host._context.emitCustomEvent(BODY_READY_EVENT, {
+    bodyKey: binding.bodyKey,
+    sceneEpoch: binding.sceneEpoch,
+  }, { broadcast: false, channel: BODY_READY_CHANNEL });
+  host._readyBodyKey = binding.bodyKey;
+  host._readySceneEpoch = binding.sceneEpoch;
+}
+
 function actionSignature(action) {
   if (!action) return "";
   return JSON.stringify(action.frames.map((frame) => ({
@@ -1343,6 +1372,7 @@ function expressionSignature(expression) {
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
 const OBSERVED_ATTRIBUTES = [
+  "opacity",
   "action",
   "facing",
   "expression",
@@ -1478,6 +1508,10 @@ class MsAvatar extends HTMLElementBase {
 
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
+    if (name === "opacity") {
+      this._syncOpacity();
+      return;
+    }
     if (name === "action" && newValue !== oldValue) {
       this._retainedAction = newValue ?? this._retainedAction;
       this._fallbackAction = null;
@@ -1666,6 +1700,14 @@ class MsAvatar extends HTMLElementBase {
 
   _syncPosition() {
     // World position is owned by ms-world-item; avatar only offsets its local canvas.
+    this._syncOpacity();
+  }
+
+  _syncOpacity() {
+    if (!this._canvas) return;
+    const opacity = this._readNumberAttribute("opacity", 255);
+    // Composite body only; do not fade the world item, effects or status text.
+    this._canvas.style.opacity = String(Math.min(255, Math.max(0, opacity)) / 255);
   }
 
   _readNumberAttribute(name, fallback) {
@@ -1903,6 +1945,7 @@ class MsAvatar extends HTMLElementBase {
       if (!this._connected || !this._paintCoordinator.matches(epoch)) return;
       this._drawFrame(frame, layers.map((layer, index) => ({ layer, bitmap: bitmaps[index] })), expressionLayers);
       this.setAttribute("data-render-state", "ready");
+      publishBodyReady(this, this._parentData?.presentation);
       this.removeAttribute("data-render-error");
       this.setAttribute("data-action", actionName);
       this.setAttribute("data-frame", String(this._frameIndex));

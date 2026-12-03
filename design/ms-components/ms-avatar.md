@@ -90,7 +90,7 @@ V1 只接受以下四个 retained 字符串属性。属性值不做大小写折�
 }
 ~~~
 
-事件数据闭集为一个非空 action 字符串。事件只作用于当前精确目标 Avatar；它不是业务技能成功、命中或冷却的证明。Avatar 不调用 outgoing `emitCustomEvent()`；播放或绘制完成不向 Subsystem 回报。
+事件数据闭集为一个非空 action 字符串。事件只作用于当前精确目标 Avatar；它不是业务技能成功、命中或冷却的证明。动作播放完成不向 Subsystem 回报；变身身体首次绘制的专用通知见 2.3。
 
 - 每次有效 Event 都从第 0 帧启动一次性覆盖；同名 Event 也重启。
 - 新 Event 替换当前 one-shot；one-shot-enabled=false 优先级最高，禁用期间忽略 Event。
@@ -98,6 +98,20 @@ V1 只接受以下四个 retained 字符串属性。属性值不做大小写折�
 - Clip 有效但图片未下载/解码时，Event 仍在 Renderer 接收时开始计时；图片就绪时只绘制届时的当前帧。
 - Event 是 transient、可能丢失且不重放。新建组件实例只从 retained 状态恢复基础 Action，不恢复旧 one-shot。
 - 不增加 action-seq、action.cancel 或 retained 技能状态。
+
+### 2.3 当前变身身体渐变适配（GMS062）
+
+`ms-avatar` 和 `ms-morph` 增加可选的 `opacity` 显示属性，取值为 0–255 的整数字符串，缺省为 255。透明度只作用于身体合成 canvas，不影响世界坐标、特效或加载提示。更新该属性不读取图片、不重新合成身体、不重启动作。
+
+当前 Morph 1001 的进入、手动取消和到期还原共用身体切换路径：清除一次性动作、保留实时世界位置，并让新身体在 500ms 内从透明恢复到正常透明度。相同身体状态重复应用不重建节点，也不重播渐变。依据为 GMS062 `FUN_00444e82`；未接入的 Morph 1002 特例不在此适配范围内。
+
+浏览器图片读取是异步的。新身体首次成功绘制后通过现有 `emitCustomEvent` 发布一次 `adventure.body` / `body.ready`，载荷为 `{ bodyKey, sceneEpoch }`，`broadcast: false`。Subsystem 校验事件目标、身体 key 和地图 epoch，只为当前等待中的身体启动渐变；重复通知和已替换身体的迟到通知无效。这是显示就绪通知，不改变变身持续时间、移动或技能准入。渐变由 Subsystem 独立计时，停在绳梯上也继续推进；Render 核心协议不增加字段。
+
+变身烟雾使用独立 `transformEffect` 状态，进入、手动取消和到期还原均创建新实例。`ms-effect` 预解码整个七帧 Clip，首次绘制后发布 `adventure.effect` / `effect.ready`，载荷为 `{ effectKey, sceneEpoch }`；身体与烟雾都就绪后共同开始显示，身体 500ms 渐显、烟雾按源帧 delay 播放 700ms，各自结束。资源失败发布 `effect.failed` 并移除该烟雾，避免阻塞身体显示。初次进入地图不播放烟雾，换图清理实例，迟到通知不能复活旧实例。
+
+烟雾位于场景世界平面，`world-x/world-y` 每次投影取角色实时坐标，组件通过 shadow stylesheet 应用位置和相对层级。它不参与身体透明度，也不进入技能动作序列；朝向在创建时确定。当前网页攀爬锚点选择 `TransformOnLadder` 的 origin，其余状态使用 `Transform`。这是当前适配策略；062 中选择两种资源的原始条件与攀爬状态的精确对应仍需继续核实。
+
+同一模拟采样中的角色位置、身体帧、烟雾帧、深度和镜头属性合并为一次 Render update，同一节点的属性补丁合并后只提交一次。结构变更前先提交已有补丁，避免移除节点后再更新旧实例；不改变物理步进或输入规则。这样也避免多个全场景投影排队拖慢首次资源解码。
 
 ## 3. 父级共享 data
 

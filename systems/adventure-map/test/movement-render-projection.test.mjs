@@ -8,9 +8,28 @@ import { playerSortKey } from "../../../components/ms-field/src/player-node.mjs"
 import {
   projectInitialMovementRoot,
   projectPlayerDepthUpdate,
+  playerStackRankPlan,
 } from "../movement-render-projection.mjs";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+
+test("multiple player effects keep their relative slots without changing static ranks", () => {
+  const player = { layer: 2, zM: 8 };
+  const sortKey = playerSortKey(player);
+  const nodes = [
+    { key: "static:a", data: { depthInterval: { min: sortKey - 1 } } },
+    { key: "player:adventure", data: {} },
+    { key: "static:b", data: { depthInterval: { min: sortKey + 1 } } },
+  ];
+  const initial = new Map(playerStackRankPlan(nodes, player).map((item) => [item.key, item.rank]));
+  const effects = [{ key: "attack", relation: "before" }, { key: "smoke", relation: "after" }];
+  const ranked = playerStackRankPlan([...nodes, ...effects], player, effects);
+  assert.deepEqual(ranked.map((item) => item.key), ["static:a", "attack", "player:adventure", "smoke", "static:b"]);
+  for (const item of ranked.filter((item) => item.key.startsWith("static:"))) assert.equal(item.rank, initial.get(item.key));
+  const withoutSmoke = playerStackRankPlan([...nodes, effects[0]], player, [effects[0]]);
+  assert.ok(withoutSmoke.some((item) => item.key === "attack"));
+  assert.ok(!withoutSmoke.some((item) => item.key === "smoke"));
+});
 
 test("initial snapshot uses snapped authority coordinates, camera, and Foothold depth", async () => {
   const { plan } = await buildCanonicalAdventureFieldPlanContent({ gameRoot: repoRoot });

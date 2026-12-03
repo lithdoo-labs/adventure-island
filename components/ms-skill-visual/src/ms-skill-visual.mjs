@@ -1,6 +1,7 @@
 import { readSharedResource } from "../../ms-field/src/resource-read-pool.mjs";
 import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
 import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
+import { publishBodyReady, publishEffectState } from "../../ms-avatar/src/body-presentation.mjs";
 import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "./validate.mjs";
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
@@ -44,6 +45,7 @@ class SkillSprite extends HTMLElementBase {
     if (typeof this.attachShadow === "function") {
       const shadow = this.attachShadow({ mode: "open" });
       const style = document.createElement("style");
+      this._style = style;
       style.textContent = ":host{display:block;position:absolute;width:0;height:0;overflow:visible;pointer-events:none}canvas{position:absolute;image-rendering:pixelated}";
       this._canvas = document.createElement("canvas");
       this._stage = document.createElement("canvas");
@@ -53,6 +55,8 @@ class SkillSprite extends HTMLElementBase {
 
   connectedCallback() {
     this._connected = true;
+    this._syncOpacity();
+    this._placeHost();
     this._schedule();
   }
 
@@ -67,6 +71,7 @@ class SkillSprite extends HTMLElementBase {
       this._leaseHost = null;
     }
     this._owner.dispose();
+    this._effectPreparation = null;
   }
 
   receiveRenderContext(context) {
@@ -96,6 +101,10 @@ class SkillSprite extends HTMLElementBase {
 
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
+    if (name === "opacity") {
+      this._syncOpacity();
+      return;
+    }
     if (name === "elapsed-ms") {
       this.setAttribute("data-elapsed-ms", newValue ?? "");
       return;
@@ -119,7 +128,40 @@ class SkillSprite extends HTMLElementBase {
   _placeHost() {
     if (!this._canvas || this._kind !== "effect") return;
     const visible = this.getAttribute("visible") !== "false";
-    this._canvas.style.display = visible ? "block" : "none";
+    const display = visible ? "block" : "none";
+    if (this._canvas.style.display !== display) this._canvas.style.display = display;
+    // Keep layout in the shadow stylesheet: Render owns the host attribute set.
+    const rule = Array.from(this._style?.sheet?.cssRules ?? []).find((item) => item.selectorText === ":host");
+    if (!rule) return;
+    for (const [attribute, property, suffix] of [["world-x", "left", "px"], ["world-y", "top", "px"], ["stack-rank", "z-index", ""]]) {
+      const value = Number(this.getAttribute(attribute));
+      const cssValue = `${value}${suffix}`;
+      if (Number.isFinite(value) && rule.style.getPropertyValue(property) !== cssValue) rule.style.setProperty(property, cssValue);
+    }
+  }
+
+  _prepareEffect() {
+    if (this._kind !== "effect" || !this._data?.presentation) return Promise.resolve();
+    if (this._effectPreparation?.data === this._data) return this._effectPreparation.promise;
+    const entries = [];
+    const promise = (async () => {
+      try {
+        for (const frame of this._data.clip.frames) entries.push(this._owner.acquire(frame));
+        await Promise.all(entries.map((entry) => entry.promise));
+      } finally {
+        for (const entry of entries) this._owner.unpin(entry);
+      }
+    })();
+    this._effectPreparation = { data: this._data, promise };
+    return promise;
+  }
+
+  _syncOpacity() {
+    if (!this._canvas || this._kind !== "morph") return;
+    const raw = this.getAttribute("opacity");
+    const value = raw === null || raw.trim() === "" ? 255 : Number(raw);
+    const opacity = Number.isFinite(value) ? Math.min(255, Math.max(0, value)) : 255;
+    this._canvas.style.opacity = String(opacity / 255);
   }
 
   _schedule() {
@@ -135,6 +177,7 @@ class SkillSprite extends HTMLElementBase {
         facing: this.getAttribute("facing"),
         "frame-index": this.getAttribute("frame-index"),
         "elapsed-ms": this.getAttribute("elapsed-ms"),
+        opacity: this.getAttribute("opacity") ?? "255",
       }, this._data);
       const action = this._data.actions[attrs.action];
       return { frame: action.frames[attrs.frameIndex], facing: attrs.facing, sourceFacing: action.sourceFacing, action: attrs.action };
@@ -168,12 +211,14 @@ class SkillSprite extends HTMLElementBase {
     if (this._kind === "morph") this._ensureLease();
     const entry = this._owner.acquire(selection.frame);
     this.setAttribute("data-render-state", this._hasPaint ? "loading" : "loading");
-    entry.promise.then((bitmap) => {
+    Promise.all([entry.promise, this._prepareEffect()]).then(([bitmap]) => {
       this._owner.unpin(entry);
       if (!this._coordinator.matches(epoch) || !this._connected) return;
       this._draw(selection, bitmap);
       this._hasPaint = true;
       this.setAttribute("data-render-state", "ready");
+      if (this._kind === "morph") publishBodyReady(this, this._data?.presentation);
+      else publishEffectState(this, this._data?.presentation);
       this.removeAttribute("data-render-error");
       if (this._kind === "morph" && this._leaseToken !== null) {
         this.parentElement?.commitBodyVisualLease?.(this._leaseToken);
@@ -183,6 +228,7 @@ class SkillSprite extends HTMLElementBase {
       if (!this._coordinator.matches(epoch) || !this._connected) return;
       this.setAttribute("data-render-state", this._hasPaint ? "stale" : "error");
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "resource");
+      if (this._kind === "effect") publishEffectState(this, this._data?.presentation, true);
       if (this._kind === "morph" && this._leaseToken !== null) {
         this.parentElement?.failBodyVisualLease?.(this._leaseToken);
       }
@@ -229,7 +275,7 @@ class SkillSprite extends HTMLElementBase {
 
 export class MsMorph extends SkillSprite {
   static get observedAttributes() {
-    return ["action", "facing", "frame-index", "elapsed-ms"];
+    return ["action", "facing", "frame-index", "elapsed-ms", "opacity"];
   }
 
   constructor() {

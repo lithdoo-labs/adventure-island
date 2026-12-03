@@ -1,4 +1,6 @@
 /** Pure Movement -> RenderNode projection helpers (no simulation or DOM). */
+import { staticWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey } from "../../components/ms-map-adapter/src/world-order.mjs";
+import { planWorldRanks } from "./world-rank-plan.mjs";
 import { playerSortKey } from "../../components/ms-field/src/player-node.mjs";
 import {
   PLAYER_AVATAR_KEY,
@@ -30,53 +32,30 @@ function playerProvenance(player) {
   });
 }
 
-/** Static ranks stay fixed; effects share the before/after slots in stable DOM order. */
-function staticStackRank(staticIndex) {
-  return String(4 * (staticIndex + 1));
-}
-
-function playerStackRank(insertAt) {
-  return String(4 * insertAt + 2);
-}
-
-function effectStackRank(insertAt, relation) {
-  return String(relation === "before" ? 4 * insertAt + 1 : 4 * insertAt + 3);
-}
-
-/**
- * Place the player among static nodes by sort key.
- * Static ranks stay fixed for a given node order, so a later depth move
- * changes only the player's rank.
- */
-export function playerStackRankPlan(children, player, effect = null) {
+/** Compatibility adapter for the existing player-only runtime; Mob uses WorldDepthPlan. */
+export function playerStackRankPlan(children, player, effect = null, minimumCapacity = 0) {
   if (!Array.isArray(children)) throw new TypeError("children must be an array");
-  const playerNode = children.find((child) => child.key === PLAYER_WORLD_ITEM_KEY);
-  if (!playerNode) throw new TypeError("player world item is missing");
+  if (!children.some((n) => n.key === PLAYER_WORLD_ITEM_KEY)) throw new TypeError("player world item is missing");
   const effects = Array.isArray(effect) ? effect : effect ? [effect] : [];
   const effectKeys = new Set(effects.map((item) => item.key));
-  const staticChildren = children.filter((child) => child.key !== PLAYER_WORLD_ITEM_KEY && !effectKeys.has(child.key));
-  const sortKey = playerSortKey(player);
-  let insertAt = staticChildren.findIndex((child) => sortKey < childSortKey(child));
-  if (insertAt < 0) insertAt = staticChildren.length;
-  const ordered = [];
-  const pushPlayer = () => {
-    for (const item of effects.filter((item) => item.relation === "before")) {
-      ordered.push(Object.freeze({ key: item.key, rank: effectStackRank(insertAt, "before") }));
-    }
-    ordered.push(Object.freeze({ key: playerNode.key, rank: playerStackRank(insertAt) }));
-    for (const item of effects.filter((item) => item.relation !== "before")) {
-      ordered.push(Object.freeze({ key: item.key, rank: effectStackRank(insertAt, "after") }));
-    }
-  };
-  for (let index = 0; index < staticChildren.length; index += 1) {
-    if (index === insertAt) pushPlayer();
-    ordered.push(Object.freeze({
-      key: staticChildren[index].key,
-      rank: staticStackRank(index),
-    }));
-  }
-  if (insertAt === staticChildren.length) pushPlayer();
-  return Object.freeze(ordered);
+  const statics = children.filter((n) => n.key !== PLAYER_WORLD_ITEM_KEY && !effectKeys.has(n.key));
+  const staticUnits = statics.map((n, index) => {
+    const primary = childSortKey(n), last = n.data?.depthInterval?.max ?? primary;
+    const make = (sortKey) => staticWorldOrderKey({ sortKey, sourceOrder: index, tieKey: index, stableId: n.key });
+    return { key: n.key, firstOrderKey: make(primary), lastOrderKey: make(last) };
+  });
+  // A retained static rank exposes the previous spacing. Explicit capacity also
+  // covers scenes without static units and structural replacement candidates.
+  const firstRank = Number(statics[0]?.attrs?.["stack-rank"]);
+  const inferred = firstRank - 1;
+  if (inferred >= 4 && Number.isInteger(Math.log2(inferred))) minimumCapacity = Math.max(minimumCapacity, inferred);
+  const owner = playerWorldOrderKey({ layer: player.layer ?? 0, zM: player.zM ?? 0, controllerFlag: player.controllerFlag });
+  const dynamics = [{ key: PLAYER_WORLD_ITEM_KEY, orderKey: owner }, ...effects.map((item) => ({
+    key: item.key, orderKey: attachedEffectOrderKey(owner, { relation: item.relation,
+      castSerial: item.orderSerial, componentIndex: item.componentIndex ?? 0 }),
+  }))];
+  const plan = planWorldRanks({ staticUnits, dynamics, minimumCapacity });
+  return Object.freeze(Object.assign(plan.orderedKeys.map((key) => Object.freeze({ key, rank: plan.ranks[key] })), { capacity: plan.capacity }));
 }
 
 /** Build the first authoritative snapshot before the Domain becomes visible. */
@@ -136,8 +115,8 @@ export function projectInitialMovementRoot(root, fieldState, camera) {
  * never resent. A node whose rank is already the stable value is left alone,
  * so a foothold change patches the player only.
  */
-export function projectPlayerDepthUpdate(children, player, currentRanks, effect = null) {
-  const plan = playerStackRankPlan(children, player, effect);
+export function projectPlayerDepthUpdate(children, player, currentRanks, effect = null, minimumCapacity = 0) {
+  const plan = playerStackRankPlan(children, player, effect, minimumCapacity);
   const nextRanks = new Map(plan.map(({ key, rank }) => [key, rank]));
   const nodes = [];
   for (const { key, rank } of plan) {
@@ -148,5 +127,5 @@ export function projectPlayerDepthUpdate(children, player, currentRanks, effect 
     }
     nodes.push(node);
   }
-  return Object.freeze({ nodes: Object.freeze(nodes), nextRanks });
+  return Object.freeze({ nodes: Object.freeze(nodes), nextRanks, capacity: plan.capacity });
 }

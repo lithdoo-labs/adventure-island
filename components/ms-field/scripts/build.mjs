@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const componentRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sources = [
   path.join(componentRoot, "..", "..", "systems", "adventure-map", "content-database.mjs"),
+  path.join(componentRoot, "..", "ms-mob", "src", "limits.mjs"),
   path.join(componentRoot, "src", "limits.mjs"),
   path.join(componentRoot, "src", "resource-read-pool.mjs"),
   path.join(componentRoot, "src", "render-resource-service.mjs"),
@@ -25,6 +26,7 @@ const sources = [
   path.join(componentRoot, "..", "ms-avatar", "src", "ms-avatar.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "limits.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "validate.mjs"),
+  path.join(componentRoot, "..", "ms-mob", "src", "validate.mjs"),
   path.join(componentRoot, "src", "validate.mjs"),
   path.join(componentRoot, "src", "portal-sequence.mjs"),
   path.join(componentRoot, "..", "ms-map-adapter", "src", "back-layout.mjs"),
@@ -41,6 +43,7 @@ function stripModuleSyntax(source) {
     .replace(/\r\n/g, "\n")
     .replace(/^import\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];\s*$/gm, "")
     .replace(/^import\s+[\s\S]*?\s+from\s*["'][^"']+["'];\s*$/gm, "")
+    .replace(/^export\s+\{[^}]*\}\s+from\s*["'][^"']+["'];\s*$/gm, "")
     .replace(/^export\s+\{[\s\S]*?\};\s*$/gm, "")
     .replace(/^export\s+(?=(const|function|class|async)\b)/gm, "");
 }

@@ -3,6 +3,13 @@ import test from "node:test";
 import { BACK_PHASE_MARGIN_PX, chooseBackCanvas } from "../src/elements.mjs";
 import { FIELD_CANVAS_LIMITS } from "../src/limits.mjs";
 
+test("large repeat spacing does not enlarge the backing canvas", () => {
+  const layout = { canvasWidth: 800, canvasHeight: 600, tileHorizontal: true, tileVertical: true,
+    parallaxRx: -20, parallaxRy: -20, kind: "tile-both" };
+  assert.deepEqual(chooseBackCanvas({ ...layout, tileStepX: 50_000, tileStepY: 100_000 }, 800, 600, 1),
+    chooseBackCanvas({ ...layout, tileStepX: 100, tileStepY: 100 }, 800, 600, 1));
+});
+
 test("a moving horizontal back gains 32px of slide margin on each side", () => {
   const chosen = chooseBackCanvas({
     canvasWidth: 640,

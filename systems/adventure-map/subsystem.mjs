@@ -1,3 +1,6 @@
+import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map-session.mjs";
+import { planCrossMapPortalCommit } from "./portal-transaction.mjs";
+import { stableChildren } from "./world-rank-plan.mjs";
 /**
  * Adventure Map Subsystem — authoritative Movement + Camera (M5) on the unified
  * Controls channel provided by Base's `game-controls-input`.
@@ -167,14 +170,16 @@ export default defineSubsystem((scope) => ({
 
     let closed = false;
     let fatalCode = null;
+    let fatalCause;
     let resolveFatal = null;
     const fatalPromise = new Promise((resolve) => { resolveFatal = resolve; });
     const applySafely = (work, code = ADVENTURE_FAILURE_CODES.inputProjectionFailed) => {
       if (closed || fatalCode !== null) return;
       try {
         work();
-      } catch {
+      } catch (cause) {
         fatalCode = code;
+        fatalCause = cause;
         resolveFatal();
       }
     };
@@ -184,6 +189,7 @@ export default defineSubsystem((scope) => ({
     let unsubscribeViewport = null;
     let consumer = null;
     let activePlan = null;
+    let mapSession = null;
     let portalIndex = null;
     let sceneEpoch = 0;
     let sceneRootKey = FIELD_SCENE_ROOT_KEY;
@@ -217,6 +223,8 @@ export default defineSubsystem((scope) => ({
     let wallClockHandle = null;
     let wallClockLast = null;
     let currentRanks = null;
+    let currentRankCapacity = 4;
+    let projectedControllerFlag = false;
     let projectedLayer = null;
     let projectedPlatform = null;
       let schedulerDiscardedTicks = 0;
@@ -273,11 +281,18 @@ export default defineSubsystem((scope) => ({
       projectedWorldX = decimalAttr(fieldState.player.worldX);
       projectedWorldY = decimalAttr(fieldState.player.worldY);
 
-      const renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
+      let renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
+      let initialMapCandidate = null;
+      if (activePlan.mobPlan) {
+        mapSession = createMapSession(frame.params?.mapStateCache ?? MAP_SESSION_DEFAULT_CONFIG);
+        initialMapCandidate = mapSession.prepare(activePlan, renderRoot, fieldState.player, sceneEpoch, performance.now());
+        renderRoot = initialMapCandidate.renderRoot;
+      }
       activeRenderChildren = renderRoot.children;
       currentRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
       projectedLayer = fieldState.player.layer;
       projectedPlatform = fieldState.player.zM;
+      projectedControllerFlag = Boolean(fieldState.player.controllerFlag);
 
       avatarNode = renderRoot.children
         .find((child) => child.key === ADVENTURE_PLAYER_NODE_KEY)
@@ -310,6 +325,8 @@ export default defineSubsystem((scope) => ({
         roots: [wrapSceneWithViewportFrame(renderRoot)],
       });
 
+      if (initialMapCandidate) mapSession.publish(initialMapCandidate, () => {});
+
       // A moving body, its effects and the camera describe one presentation
       // sample. Submit their attribute changes together so they cannot queue
       // separate full-scene projections ahead of resource/decode completions.
@@ -319,7 +336,8 @@ export default defineSubsystem((scope) => ({
         const byKey = new Map();
         for (const node of projectionBatch) {
           const previous = byKey.get(node.key);
-          byKey.set(node.key, { key: node.key, attrs: { set: { ...previous?.attrs.set, ...node.attrs.set } } });
+          byKey.set(node.key, { key: node.key, attrs: { set: { ...previous?.attrs?.set, ...node.attrs?.set } },
+            ...(previous?.data || node.data ? { data: { set: { ...previous?.data?.set, ...node.data?.set } } } : {}) });
         }
         projectionBatch.length = 0;
         domain.update({ nodes: [...byKey.values()] });
@@ -408,20 +426,34 @@ export default defineSubsystem((scope) => ({
       };
 
       const projectPlayerDepth = () => {
+        if (mapSession) {
+          const effects = activeRenderChildren.filter((n) => n.tag === "ms-effect").map((n) => ({ key: n.key,
+            relation: presentation.effects.find((e) => e.key === n.key)?.relation ?? "after", orderSerial: Number(n.key.match(/:fx(\d+)$/u)?.[1]) }));
+          const nodes = mapSession.project(fieldState.player, effects);
+          if (nodes.length) { updateProjection(nodes); activeRenderChildren = applyProjectionPatches(activeRenderChildren, nodes); }
+          currentRanks = new Map(Object.entries(mapSession.active.ranks.ranks));
+          currentRankCapacity = mapSession.active.ranks.capacity;
+          return;
+        }
         if (fieldState.player.layer === projectedLayer
-          && fieldState.player.zM === projectedPlatform) return;
+          && fieldState.player.zM === projectedPlatform
+          && Boolean(fieldState.player.controllerFlag) === projectedControllerFlag) return;
         const effectChildren = activeRenderChildren.filter((child) => child.tag === "ms-effect");
         const depth = projectPlayerDepthUpdate(
           activeRenderChildren,
           fieldState.player,
           currentRanks,
           effectChildren.map((child) => ({ key: child.key,
-            relation: presentation.effects.find((effect) => effect.key === child.key)?.relation ?? "after" })),
+            relation: presentation.effects.find((effect) => effect.key === child.key)?.relation ?? "after",
+            orderSerial: Number(child.key.match(/:fx(\d+)$/u)?.[1]) })),
+          currentRankCapacity,
         );
         if (depth.nodes.length > 0) updateProjection(depth.nodes);
         currentRanks = depth.nextRanks;
+        currentRankCapacity = depth.capacity;
         projectedLayer = fieldState.player.layer;
         projectedPlatform = fieldState.player.zM;
+        projectedControllerFlag = Boolean(fieldState.player.controllerFlag);
       };
 
       const publishPresentation = () => {
@@ -492,12 +524,16 @@ export default defineSubsystem((scope) => ({
               visible: effect.visible ?? true,
             }));
           const assembled = [...withoutEffect, withBody, ...effects];
-          const ranked = playerStackRankPlan(assembled, fieldState.player, phase.effects);
+          const ranked = mapSession ? mapSession.rank(assembled, fieldState.player, phase.effects)
+            : playerStackRankPlan(assembled, fieldState.player, phase.effects, currentRankCapacity);
           const byKey = new Map(assembled.map((child) => [child.key, child]));
-          const children = ranked.map(({ key, rank }) => {
+          const rankedChildren = ranked.map(({ key, rank }) => {
             const child = byKey.get(key);
             return { ...child, attrs: { ...child.attrs, "stack-rank": rank } };
           });
+          const previousKeys = new Set(activeRenderChildren.map((child) => child.key));
+          const children = stableChildren(activeRenderChildren, new Map(rankedChildren.map((child) => [child.key, child])),
+            assembled.filter((child) => !previousKeys.has(child.key)).map((child) => child.key));
           const scene = {
             ...projection.root,
             key: sceneRootKey,
@@ -507,6 +543,7 @@ export default defineSubsystem((scope) => ({
           flushProjectionBatch();
           domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(scene)] });
           activeRenderChildren = children;
+          currentRankCapacity = ranked.capacity;
           currentRanks = new Map(children.map((child) => [child.key, child.attrs["stack-rank"]]));
           avatarNode = body;
         }
@@ -591,6 +628,7 @@ export default defineSubsystem((scope) => ({
             },
           );
           fieldState = applyMovementToFieldState(fieldState, movementState);
+          mapSession?.tick();
           const locomotionName = displayedBodyAction({
             kind: presentation.activeBody.kind,
             locomotion: fieldState.player.locomotion,
@@ -677,7 +715,7 @@ export default defineSubsystem((scope) => ({
         const nodes = [];
         for (const entry of portalIndex.entries) {
           if (entry.type !== 10 && entry.type !== 11) continue;
-          const key = `portal:map${portalIndex.mapId}:${entry.sourceOrder}:visual`;
+          const key = `portal:map${portalIndex.mapId}:${entry.sourceOrder}:visual${sceneEpoch ? `:e${sceneEpoch}` : ""}`;
           if (!hiddenPortalShown.has(key)) continue;
           const visible = playerInPortalRevealBox(fieldState.player, entry) ? "true" : "false";
           if (hiddenPortalShown.get(key) === visible) continue;
@@ -704,7 +742,9 @@ export default defineSubsystem((scope) => ({
           presentation.activeBody?.key ?? null,
           commit.sceneEpoch,
         );
-        const applied = retargetedRoot === commit.renderRoot ? commit : { ...commit, renderRoot: retargetedRoot };
+        const mapCandidate = mapSession?.prepare(commit.activePlan, retargetedRoot, commit.fieldState.player, commit.sceneEpoch, performance.now());
+        const targetRoot = mapCandidate?.renderRoot ?? retargetedRoot;
+        const applied = { ...commit, renderRoot: targetRoot };
         const next = authorityAfterCrossMapReplace(applied);
         const renderRoot = next.renderRoot;
         const nextRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
@@ -718,7 +758,13 @@ export default defineSubsystem((scope) => ({
         const avatarAttrs = projectAvatarLocomotionAttrs(next.fieldState);
         const nextMovementIntent = movementIntentAfterPortal(heldButtons, false);
 
-        applyCrossMapPortalRenderReplace(applied, domain);
+        const nextPresentation = createPresentationState(next.sceneEpoch);
+        nextPresentation.activeBody = { kind: "avatar", morphId: null, key: nextAvatarNode?.key ?? PLAYER_AVATAR_KEY };
+        const nextHiddenPortals = new Map(renderRoot.children.filter((child) => child?.data?.phase === "sequence")
+          .map((child) => [child.key, child.attrs?.visible ?? "false"]));
+        const committedViewport = viewportSize();
+        if (mapCandidate) mapSession.publish(mapCandidate, () => applyCrossMapPortalRenderReplace(applied, domain));
+        else applyCrossMapPortalRenderReplace(applied, domain);
 
         activePlan = next.activePlan;
         projection = next.projection;
@@ -731,8 +777,7 @@ export default defineSubsystem((scope) => ({
         sceneEpoch = next.sceneEpoch;
         sceneRootKey = next.sceneRootKey;
         activeRenderChildren = next.activeRenderChildren;
-        rebindHiddenPortals(activeRenderChildren);
-        const committedViewport = viewportSize();
+        hiddenPortalShown = nextHiddenPortals;
         if (committedViewport && typeof committedViewport === "object") {
           projectedViewportWidth = committedViewport.width;
           projectedViewportHeight = committedViewport.height;
@@ -741,8 +786,10 @@ export default defineSubsystem((scope) => ({
           projectedViewportHeight = null;
         }
         currentRanks = nextRanks;
+        currentRankCapacity = mapSession?.active.ranks.capacity ?? 4;
         projectedLayer = fieldState.player.layer;
         projectedPlatform = fieldState.player.zM;
+        projectedControllerFlag = Boolean(fieldState.player.controllerFlag);
         avatarNode = nextAvatarNode;
         cameraX = nextCameraX;
         cameraY = nextCameraY;
@@ -753,13 +800,10 @@ export default defineSubsystem((scope) => ({
         avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
         avatarProjectedFrame = avatarAttrs["frame-index"];
         avatarElapsedMs = 0;
-        presentation = createPresentationState(next.sceneEpoch);
-        presentation.activeBody = { kind: "avatar", morphId: null, key: nextAvatarNode?.key ?? PLAYER_AVATAR_KEY };
+        presentation = nextPresentation;
         avatarTemplate = nextAvatarNode ?? avatarTemplate;
         simAccumulatorMs = 0;
         movementIntent = nextMovementIntent;
-        publishPresentation();
-        projectHiddenPortals();
       };
 
       const startCrossMapPortalPrepare = (cross) => {
@@ -784,19 +828,29 @@ export default defineSubsystem((scope) => ({
               viewport: viewportSize(),
               travelToken,
               sceneEpoch,
+              deferCommit: true, prepareGeneration: generation,
+              sourceInstanceGeneration: mapSession?.active.runtime.instanceGeneration ?? null,
             });
             if (closed || fatalCode !== null || frame.signal.aborted) return;
             if (generation !== portalPrepareGeneration) return;
             if (travelToken !== fieldState.portalTravel?.activeToken) return;
             if (!prepared.ok) {
               applySafely(() => {
-                fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
+                fieldState = idlePortalTravelAfterFailedPrepare(fieldState, prepared.code);
               });
               return;
             }
             applySafely(() => {
               try {
-                applyCrossMapPortalCommit(prepared.commit);
+                const ticket = prepared.ticket;
+                if (ticket.sourceMapId !== activePlan.mapId || ticket.prepareGeneration !== generation
+                  || ticket.sourceInstanceGeneration !== (mapSession?.active.runtime.instanceGeneration ?? null)) return;
+                onWallClock();
+                if (fatalCode !== null) return;
+                const commit = planCrossMapPortalCommit({ sourcePlan: activePlan, targetPlan: ticket.targetPlan,
+                  fieldState, movementState, sourcePortal: ticket.sourcePortal, targetPortal: ticket.targetPortal,
+                  viewport: viewportSize(), travelToken, nextSceneEpoch: mapSession ? mapSession.nextEpoch() : sceneEpoch + 1 });
+                applyCrossMapPortalCommit(commit);
               } catch (cause) {
                 // replace failed before the authority commit. Preserve the
                 // current source-map movement state and only clear travel.
@@ -814,9 +868,7 @@ export default defineSubsystem((scope) => ({
               });
               return;
             }
-            applySafely(() => {
-              fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
-            });
+            applySafely(() => { throw cause; }, ADVENTURE_FAILURE_CODES.portalSceneReplaceFailed);
           } finally {
             frame.signal.removeEventListener("abort", onFrameAbort);
             if (portalPrepareAbort === abortController) portalPrepareAbort = null;
@@ -847,7 +899,7 @@ export default defineSubsystem((scope) => ({
         const now = performance.now();
         const elapsed = wallClockLast === null ? WALL_CLOCK_POLL_MS : Math.max(0, now - wallClockLast);
         wallClockLast = now;
-        applySafely(() => drainSimulation(elapsed), ADVENTURE_FAILURE_CODES.simulationFailed);
+        applySafely(() => { drainSimulation(elapsed); mapSession?.cleanup(now); }, ADVENTURE_FAILURE_CODES.simulationFailed);
       };
 
       wallClockLast = performance.now();
@@ -945,7 +997,7 @@ export default defineSubsystem((scope) => ({
       if (frame.signal.aborted) return cancelled();
       return failed({
         code: fatalCode ?? ADVENTURE_FAILURE_CODES.unexpectedExit,
-        message: failureMessage(fatalCode ?? ADVENTURE_FAILURE_CODES.unexpectedExit),
+        message: failureMessage(fatalCode ?? ADVENTURE_FAILURE_CODES.unexpectedExit, fatalCause),
       });
     } catch (cause) {
       if (frame.signal.aborted) return cancelled();
@@ -967,6 +1019,7 @@ export default defineSubsystem((scope) => ({
       closeResolutionEvents();
       domain?.close();
       skillResourceDomain?.close();
+      mapSession?.close(performance.now());
     }
   },
 }));

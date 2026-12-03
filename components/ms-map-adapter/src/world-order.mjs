@@ -1,0 +1,42 @@
+/** M8.2 PRODUCT-DECISION total world order. Browser-safe; no DOM or locale sorting. */
+import { DEPTH_BASE, avatarSortKey } from "./depth.mjs";
+
+const fields = ["primary", "lane", "sourceOrder", "kindOrder", "stableOwnerId", "attachmentOrder", "effectOrder"];
+export function validateWorldOrderKey(key) {
+  if (!key || Object.keys(key).length !== fields.length || !fields.every((f) => Object.hasOwn(key, f))) throw new TypeError("invalid world order fields");
+  for (const f of ["primary", "sourceOrder"]) if (!Number.isSafeInteger(key[f])) throw new TypeError(`invalid world order ${f}`);
+  if (key.sourceOrder < 0 || ![0, 1].includes(key.lane) || ![0, 1].includes(key.kindOrder)
+    || ![-1, 0, 1].includes(key.attachmentOrder)) throw new TypeError("invalid world order lane/kind/attachment");
+  if (typeof key.stableOwnerId !== "string" || !key.stableOwnerId || key.stableOwnerId.length > 256) throw new TypeError("invalid world owner");
+  if (!Array.isArray(key.effectOrder) || key.effectOrder.length !== 2
+    || !key.effectOrder.every((n) => Number.isSafeInteger(n) && n >= 0)) throw new TypeError("invalid effect order");
+  return key;
+}
+function make(primary, lane, sourceOrder, kindOrder, stableOwnerId, attachmentOrder = 0, effectOrder = [0, 0]) {
+  return Object.freeze(validateWorldOrderKey({ primary, lane, sourceOrder, kindOrder, stableOwnerId,
+    attachmentOrder, effectOrder: Object.freeze([...effectOrder]) }));
+}
+export function compareWorldOrder(a, b) {
+  for (const field of fields.slice(0, -1)) {
+    if (a[field] !== b[field]) return a[field] < b[field] ? -1 : 1;
+  }
+  for (let i = 0; i < 2; i++) if (a.effectOrder[i] !== b.effectOrder[i]) return a.effectOrder[i] < b.effectOrder[i] ? -1 : 1;
+  return 0;
+}
+export function staticWorldOrderKey(drawable) {
+  if (drawable.tieKey !== drawable.sourceOrder) throw new TypeError("static tieKey must preserve sourceOrder");
+  return make(drawable.sortKey, 0, drawable.sourceOrder, 0, drawable.stableId);
+}
+export function mobWorldOrderKey(placement, anchor = placement.depthAnchor) {
+  return make(DEPTH_BASE + 29991 + 10 * (anchor.layer * 3000 - anchor.platform), 0, placement.sourceOrder, 1, placement.placementId);
+}
+export function playerWorldOrderKey(player) {
+  return make(avatarSortKey(player.layer, player.zM, player.controllerFlag), 1, 0, 0, "player:adventure");
+}
+export function attachedEffectOrderKey(owner, { relation, castSerial, componentIndex = 0 }) {
+  validateWorldOrderKey(owner);
+  if (owner.attachmentOrder !== 0 || owner.effectOrder.some((n) => n !== 0)
+    || !["before", "after"].includes(relation)) throw new TypeError("effect requires a body owner and explicit relation");
+  return make(owner.primary, owner.lane, owner.sourceOrder, owner.kindOrder, owner.stableOwnerId,
+    relation === "before" ? -1 : 1, [castSerial, componentIndex]);
+}

@@ -1,6 +1,7 @@
 import { ContentReadError } from "@loomrealm/subsystem";
 import { ADVENTURE_DATABASE_PATH } from "./content-database.mjs";
 import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "./field-plan-model.mjs";
+import { validateFieldTree } from "../../components/ms-field/src/validate.mjs";
 import { fieldPlanRecordKeyForMap } from "./field-plan-keys.mjs";
 import { sceneRootKeyFromPlan } from "./field-scene-runtime.mjs";
 import { mapEnvironmentIsSwim } from "./map-environment.mjs";
@@ -98,6 +99,9 @@ export async function prepareCrossMapPortalCommit({
   viewport,
   travelToken,
   sceneEpoch,
+  deferCommit = false,
+  prepareGeneration = 0,
+  sourceInstanceGeneration = null,
 }) {
   const targetMapId = String(sourcePortal.targetMap);
   const content = scope.content ?? scope;
@@ -113,15 +117,27 @@ export async function prepareCrossMapPortalCommit({
     if (signal.aborted || contentErrorCode(cause) === "CONTENT_CANCELLED") {
       return Object.freeze({ ok: false, code: "PORTAL_PREPARE_CANCELLED" });
     }
+    if (contentErrorCode(cause)) return Object.freeze({ ok: false, kind: "rejected", code: contentErrorCode(cause), travelToken });
     throw cause;
   }
   if (signal.aborted) return Object.freeze({ ok: false, code: "PORTAL_PREPARE_CANCELLED" });
-  const targetPlan = validateFieldPlan(record.value);
+  let targetPlan;
+  try { targetPlan = validateFieldPlan(record.value); }
+  catch (cause) {
+    if (cause instanceof TypeError || cause?.name === "MobContractError") return Object.freeze({ ok: false, kind: "rejected", code: "PORTAL_TARGET_PLAN_INVALID", travelToken });
+    throw cause;
+  }
   if (targetPlan.mapId !== targetMapId) {
     return Object.freeze({ ok: false, code: "PORTAL_PREPARE_MAP_MISMATCH" });
   }
+  if (sourcePlan.mobPlan && !targetPlan.mobPlan) return Object.freeze({ ok: false, kind: "rejected", code: "PORTAL_TARGET_MOB_PLAN_MISSING", travelToken });
+  if (sourcePlan.mobPlan && !validateFieldTree(targetPlan.root).ok) return Object.freeze({ ok: false, kind: "rejected", code: "PORTAL_TARGET_TREE_INVALID", travelToken });
   const resolution = resolveTravelTarget(sourcePortal, targetPlan.portalLogicalIndex);
   if (!resolution.ok) return Object.freeze({ ok: false, code: resolution.code });
+  if (deferCommit) return Object.freeze({ ok: true, travelToken, ticket: Object.freeze({
+    travelToken, prepareGeneration, sourceMapId: sourcePlan.mapId, sourceInstanceGeneration,
+    targetPlan, sourcePortal, targetPortal: resolution.portal,
+  }) });
   const nextEpoch = (sceneEpoch ?? 0) + 1;
   const commit = planCrossMapPortalCommit({
     sourcePlan,
@@ -137,12 +153,13 @@ export async function prepareCrossMapPortalCommit({
   return Object.freeze({ ok: true, commit, travelToken });
 }
 
-export function idlePortalTravelAfterFailedPrepare(fieldState) {
+export function idlePortalTravelAfterFailedPrepare(fieldState, code) {
   return Object.freeze({
     ...fieldState,
     portalTravel: Object.freeze({
       ...fieldState.portalTravel,
       phase: "idle",
+      ...(code ? { lastRejectionCode: code } : {}),
     }),
   });
 }

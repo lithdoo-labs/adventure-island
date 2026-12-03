@@ -12,6 +12,8 @@
  *    FIELD_CANVAS_LIMITS; a wider batch is rejected before it can be sliced.
  */
 
+import { compareWorldOrder, staticWorldOrderKey, validateWorldOrderKey } from "./world-order.mjs";
+
 const DEFAULT_BUDGET = Object.freeze({
   maxPlacements: 256,
   maxPixels: 1024 * 1024,
@@ -154,7 +156,9 @@ function flushBatch(buffer, plans, mapId, budget) {
  * @param {object} scene ResolvedMapScene (for insertionPoints)
  * @param {object} [budget]
  */
-export function planPaintUnits(ordered, scene, budget = {}) {
+export function planPaintUnits(ordered, scene, budget = {}, { worldInsertionKeys } = {}) {
+  if (worldInsertionKeys !== undefined && !Array.isArray(worldInsertionKeys)) throw new TypeError("world insertion keys must be an array");
+  const fullKeys = worldInsertionKeys?.map(validateWorldOrderKey);
   const limits = Object.freeze({ ...DEFAULT_BUDGET, ...budget });
   for (const name of ["maxPlacements", "maxPixels", "maxResources", "regionSize", "maxEdge"]) {
     if (!Number.isFinite(limits[name]) || limits[name] <= 0) {
@@ -204,7 +208,9 @@ export function planPaintUnits(ordered, scene, budget = {}) {
     if (batchBuffer.length > 0) {
       const prev = batchBuffer[batchBuffer.length - 1];
       const splitKey = insertionBoundary(prev.sortKey, drawable.sortKey, insertionKeys);
-      if (splitKey !== null || wouldBreakBudget(batchBuffer, drawable)) {
+      const fullBoundary = fullKeys?.some((key) => compareWorldOrder(staticWorldOrderKey(prev), key) < 0
+        && compareWorldOrder(key, staticWorldOrderKey(drawable)) < 0);
+      if (splitKey !== null || fullBoundary || wouldBreakBudget(batchBuffer, drawable)) {
         flushBatch(batchBuffer, plans, mapId, limits);
       }
     }
@@ -216,6 +222,10 @@ export function planPaintUnits(ordered, scene, budget = {}) {
   const ranked = plans.map((plan, index) => Object.freeze({
     ...plan,
     stackRank: index + 1,
+    ...(fullKeys ? {
+      firstOrderKey: staticWorldOrderKey(plan.placements ? { ...plan.placements[0], stableId: plan.placements[0].placementId } : plan.drawable),
+      lastOrderKey: staticWorldOrderKey(plan.placements ? { ...plan.placements.at(-1), stableId: plan.placements.at(-1).placementId } : plan.drawable),
+    } : {}),
   }));
 
   return Object.freeze(ranked);

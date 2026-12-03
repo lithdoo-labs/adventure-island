@@ -1,4 +1,4 @@
-import { collectRenderResources } from "../../ms-field/src/render-preparation.mjs";
+import { collectRenderResources, renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
 import { acquireSkillResourceLease } from "./skill-resource-cache.mjs";
 import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
 import { publishBodyReady, publishEffectState } from "../../ms-avatar/src/body-presentation.mjs";
@@ -43,13 +43,14 @@ class SkillSprite extends HTMLElementBase {
       error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
   }
 
-  cancelRenderPreparation() {
+  cancelRenderPreparation({ suspend = false, token } = {}) {
+    if (suspend) this._renderSuspension = token;
     this._coordinator.invalidate();
     this._resources?.close(); this._resources = null; this._owner = null;
     this._effectPreparation = null;
   }
 
-  retryRenderPreparation() { this._retainResources(); this._schedule(); }
+  retryRenderPreparation() { this._renderSuspension = null; this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule(); }
 
   connectedCallback() {
     this._connected = true;
@@ -105,6 +106,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _retainResources() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._connected || !this._context || !this._data) return;
     this._resources ??= acquireSkillResourceLease(this._context.resources);
     this._resources.retain(this._kind === "morph"
@@ -180,6 +182,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _schedule() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._connected) return;
     this._coordinator.request((epoch) => this._paint(epoch));
   }
@@ -210,6 +213,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _paint(epoch) {
+    if (renderPreparationSuspended(this)) return;
     let selection;
     try {
       selection = this._selection();

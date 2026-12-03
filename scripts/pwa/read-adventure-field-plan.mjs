@@ -30,6 +30,12 @@ import {
 import { assertPublishedExtraMapFieldPlanPublishable } from "../../systems/adventure-map/map-m7-publishability.mjs";
 import { FIELD_MAP_222000000 } from "../../components/ms-field/src/field-state.mjs";
 import { fieldPlanContentKey } from "../../systems/adventure-map/field-plan-keys.mjs";
+import { reachableMobOrderKeys } from "../../systems/adventure-map/world-depth-plan.mjs";
+import { buildWorldDepthPlan } from "../../systems/adventure-map/world-depth-plan-build.mjs";
+import { UNCONTACTED_LAYER } from "../../systems/adventure-map/movement-sim.mjs";
+import { playerWorldOrderKey } from "../../components/ms-map-adapter/src/world-order.mjs";
+import { projectionHash } from "../../components/ms-map-adapter/src/hash.mjs";
+import { buildCanonicalAdventureMapSimulationPlanContent } from "./read-adventure-map-simulation-plan.mjs";
 
 /**
  * Maps a player can walk to from 童话村 through portal types 1, 2, and 3.
@@ -178,6 +184,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
   repoRoot = canonicalRepoRoot,
   viewport = FIELD_PLAN_DEFAULT_VIEWPORT,
   mapId,
+  mobPlan,
 } = {}) {
   const physics = await readMovementConfig(gameRoot);
   const resolvedForEnv = mapId ?? FIELD_MAP_222000000;
@@ -186,6 +193,8 @@ export async function buildCanonicalAdventureFieldPlanContent({
     gameRoot: repoRoot,
     viewport,
     mapId,
+    worldInsertionKeys: mobPlan ? [...Object.values(reachableMobOrderKeys(mobPlan)).flat(),
+      ...[false, true].map((controllerFlag) => playerWorldOrderKey({ layer: UNCONTACTED_LAYER, zM: 0, controllerFlag }))] : undefined,
   });
   if (resolvedForEnv !== projection.fieldState.mapId) {
     throw new TypeError("map environment mapId does not match projected fieldState.mapId");
@@ -222,9 +231,12 @@ export async function buildCanonicalAdventureFieldPlanContent({
     projection.map.scene.portals,
     publishedTargets,
   );
+  const worldDepthPlan = mobPlan ? buildWorldDepthPlan({ mobPlan, mapProjection: projection.map,
+    extraPlayerPoints: [{ layer: projection.fieldState.player.layer, zM: projection.fieldState.player.zM },
+      { layer: 0, zM: 0 }, { layer: UNCONTACTED_LAYER, zM: 0 }] }) : null;
   const plan = validateFieldPlan(Object.freeze({
     mapId: resolvedMapId,
-    hash: projection.hash,
+    hash: mobPlan ? projectionHash({ fieldHash: projection.hash, mobPlan, worldDepthPlan }) : projection.hash,
     mapProjectionHash: projection.map.projection.hash,
     sourceBounds,
     effectiveBounds,
@@ -236,6 +248,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
     portalLogicalIndex,
     sceneEpoch: 0,
     root: projection.root,
+    ...(mobPlan ? { mobPlan, worldDepthPlan } : {}),
   }));
   const recordKey = fieldPlanContentKey(resolvedMapId ?? mapId ?? FIELD_MAP_222000000);
   const bytes = Buffer.from(JSON.stringify(plan), "utf8");
@@ -256,17 +269,26 @@ export async function buildCanonicalAdventureFieldPlanContent({
  * Build validated FieldPlans for every published map id.
  */
 export async function buildAllCanonicalAdventureFieldPlans(options = {}) {
+  const { includeMobs = false, ...fieldOptions } = options;
+  const mobResources = new Map();
   const plans = [];
   const entries = [];
   const sources = [];
   for (const mapId of PUBLISHED_FIELD_PLAN_MAP_IDS) {
-    const built = await buildCanonicalAdventureFieldPlanContent({ ...options, mapId });
+    const mob = includeMobs ? await buildCanonicalAdventureMapSimulationPlanContent({ gameRoot: fieldOptions.gameRoot, mapId, includeResources: true }) : null;
+    const built = await buildCanonicalAdventureFieldPlanContent({ ...fieldOptions, mapId, ...(mob ? { mobPlan: mob.plan } : {}) });
+    for (const resource of mob?.resources ?? []) {
+      const previous = mobResources.get(resource.key);
+      if (previous && !previous.bytes.equals(resource.bytes)) throw new TypeError("conflicting Mob resource versions");
+      mobResources.set(resource.key, resource);
+    }
     plans.push(built.plan);
     for (const entry of built.entries) entries.push(entry);
     for (const source of built.sources) sources.push(source);
   }
   return Object.freeze({
     plans: Object.freeze(plans),
+    mobResources: Object.freeze([...mobResources.values()]),
     entries: Object.freeze(entries),
     sources: Object.freeze([...new Set(sources)]),
   });

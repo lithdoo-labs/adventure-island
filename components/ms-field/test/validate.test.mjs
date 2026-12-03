@@ -10,8 +10,14 @@ test("field tree validator rejects broken stack-ranks", async () => {
   await writeSyntheticMap({ suiteId });
   const projection = await buildFieldProjection({ mapId: "900000001", fsdbRoot, paintUnitCap: 4 });
   const broken = structuredClone(projection.root);
-  broken.children[0].attrs["stack-rank"] = "99";
+  broken.children[0].attrs["stack-rank"] = broken.children[1].attrs["stack-rank"];
   assert.equal(validateFieldTree(broken).ok, false);
+  const sparse = structuredClone(projection.root);
+  sparse.children.forEach((child, index) => { child.attrs["stack-rank"] = String((index + 1) * 10); });
+  sparse.children.reverse();
+  assert.equal(validateFieldTree(sparse).ok, true, "DOM order need not match bounded unique ranks");
+  sparse.children[0].attrs["stack-rank"] = "2147483647";
+  assert.equal(validateFieldTree(sparse).ok, false);
 });
 
 test("Back layout validator rejects forged surfaces and zero-step repetition", async () => {
@@ -27,6 +33,13 @@ test("Back layout validator rejects forged surfaces and zero-step repetition", a
   const oversized = structuredClone(back.data);
   oversized.layout.canvasWidth = 10_000;
   assert.equal(validateBackData(oversized).ok, false);
+
+  const wideSpacing = structuredClone(back.data);
+  wideSpacing.layout.tileStepX = 50_000;
+  assert.equal(validateBackData(wideSpacing).ok, true, "repeat distance is not a Canvas allocation");
+  assert.equal(wideSpacing.layout.canvasWidth, back.data.layout.canvasWidth);
+  wideSpacing.layout.tileStepX = 1_000_001;
+  assert.equal(validateBackData(wideSpacing).ok, false, "repeat distance still has a finite coordinate bound");
 
   const zeroStepRepeat = structuredClone(back.data);
   zeroStepRepeat.layout.tileStepX = 0;

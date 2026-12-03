@@ -474,6 +474,38 @@ function collectRenderResources(data) {
   return result;
 }
 
+/** Called before any scene-owned read/paint, including nodes added during error. */
+function renderPreparationSuspended(node) {
+  const root = node.closest?.("ms-scene-view");
+  const status = node.closest?.("ms-viewport-frame")?.getScenePreparationStatus?.(root);
+  if (status?.state === "error") {
+    if (node._renderSuspension !== status.token) node.cancelRenderPreparation?.({ suspend: true, token: status.token });
+    return true;
+  }
+  if (node._renderSuspension && node._renderSuspension !== status?.token) node._renderSuspension = null;
+  return Boolean(node._renderSuspension);
+}
+
+/** Lower bound only: actual PNG size and other live owners remain service checks. */
+function preflightRenderResources(declarations, maxBytes) {
+  const physical = new Map();
+  for (const d of declarations) {
+    const r = d.resource;
+    if (!r || !Number.isSafeInteger(d.width) || d.width < 1 || !Number.isSafeInteger(d.height) || d.height < 1) throw new TypeError("invalid scene image declaration");
+    const key = `${r.namespace}\0${r.key}\0${r.contentVersion}`;
+    const prior = physical.get(key) ?? { width: 0, height: 0, exact: null };
+    const exact = d.exactSize !== false;
+    if (exact && prior.exact && (prior.exact.width !== d.width || prior.exact.height !== d.height)) throw new TypeError("conflicting scene image sizes");
+    if (exact) prior.exact = d;
+    prior.width = Math.max(prior.width, d.width); prior.height = Math.max(prior.height, d.height);
+    if (prior.exact && (prior.width > prior.exact.width || prior.height > prior.exact.height)) throw new TypeError("scene image does not cover declared extent");
+    physical.set(key, prior);
+  }
+  const bytes = [...physical.values()].reduce((sum, d) => sum + d.width * d.height * 4, 0);
+  if (!Number.isSafeInteger(bytes) || bytes > maxBytes) throw new RangeError("RESOURCE_LIMIT scene image lower bound exceeds decoded budget");
+  return { images: physical.size, bytes };
+}
+
 /**
  * Per-component entries and paint pins used by Avatar and skill sprites.
  * Production entries lease shared images; the local decoder remains available
@@ -1094,7 +1126,10 @@ class MsSkillResources extends SkillResourcesHTMLElement {
     this._lease?.close(); this._lease = null; this._signature = null;
   }
 
-  retryRenderPreparation() { this._prepare(); }
+  retryRenderPreparation() {
+    if (this.getAttribute("data-resource-state") !== "error") return;
+    this.cancelRenderPreparation(); this._prepare();
+  }
 
   connectedCallback() { this._connected = true; this._prepare(); }
   disconnectedCallback() {
@@ -1141,6 +1176,7 @@ class MsSkillResources extends SkillResourcesHTMLElement {
       if (generation === this._generation && this._connected) this.setAttribute("data-resource-state", "ready");
     }).catch((error) => {
       if (generation !== this._generation || !this._connected) return;
+      this._lease?.close(); this._lease = null;
       this.setAttribute("data-resource-state", "error");
       this.setAttribute("data-resource-error", error.message);
     });
@@ -1189,13 +1225,14 @@ class SkillSprite extends HTMLElementBase {
       error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
   }
 
-  cancelRenderPreparation() {
+  cancelRenderPreparation({ suspend = false, token } = {}) {
+    if (suspend) this._renderSuspension = token;
     this._coordinator.invalidate();
     this._resources?.close(); this._resources = null; this._owner = null;
     this._effectPreparation = null;
   }
 
-  retryRenderPreparation() { this._retainResources(); this._schedule(); }
+  retryRenderPreparation() { this._renderSuspension = null; this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule(); }
 
   connectedCallback() {
     this._connected = true;
@@ -1251,6 +1288,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _retainResources() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._connected || !this._context || !this._data) return;
     this._resources ??= acquireSkillResourceLease(this._context.resources);
     this._resources.retain(this._kind === "morph"
@@ -1326,6 +1364,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _schedule() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._connected) return;
     this._coordinator.request((epoch) => this._paint(epoch));
   }
@@ -1356,6 +1395,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _paint(epoch) {
+    if (renderPreparationSuspended(this)) return;
     let selection;
     try {
       selection = this._selection();

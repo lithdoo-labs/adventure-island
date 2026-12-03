@@ -6,6 +6,9 @@ import { validateRopeCollisionPlan } from "./rope-collision-plan.mjs";
 import { validateMapEnvironment } from "./map-environment.mjs";
 import { validateMovementConfig } from "./movement-config.mjs";
 import { validatePortalLogicalIndex } from "./portal-logical-index.mjs";
+import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
+import { validateWorldDepthPlan } from "./world-depth-plan.mjs";
+import { UNCONTACTED_LAYER } from "./movement-sim.mjs";
 
 export const FIELD_PLAN_NAMESPACE = "struct.AdventureFieldPlan";
 export const FIELD_PLAN_KEY = "bootstrap";
@@ -61,6 +64,19 @@ export function validateFieldPlan(value) {
   validatePortalLogicalIndex(value.portalLogicalIndex, value.mapId);
   if (!Number.isInteger(value.sceneEpoch) || value.sceneEpoch < 0) {
     throw new TypeError("AdventureFieldPlan.sceneEpoch must be a non-negative integer");
+  }
+  if (value.mobPlan !== undefined || value.worldDepthPlan !== undefined) {
+    const mob = validateMapSimulationPlan(value.mobPlan);
+    if (mob.mapId !== value.mapId || mob.mapEnvironment.swim !== mapEnvironment.swim
+      || mob.mapEnvironment.contentVersion !== mapEnvironment.source.contentVersion
+      || mob.footholdCollisionPlan.hash !== value.footholdCollisionPlan.hash
+      || ["left", "right", "top", "bottom"].some((key) => mob.worldBounds[key] !== value.sourceBounds[key])) {
+      throw new TypeError("Mob plan does not match its FieldPlan");
+    }
+    validateWorldDepthPlan(value.worldDepthPlan, mob, { root, mapProjectionHash: value.mapProjectionHash,
+      playerPoints: [...value.footholdCollisionPlan.segments.map((s) => ({ layer: s.layer, zM: s.platform })),
+        ...value.ropeCollisionPlan.segments.map((s) => ({ layer: s.page, zM: 0 })), value.fieldState.player,
+        { layer: 0, zM: 0 }, { layer: UNCONTACTED_LAYER, zM: 0 }] });
   }
   return Object.freeze(value);
 }

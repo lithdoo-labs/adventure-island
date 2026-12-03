@@ -153,6 +153,7 @@ export function setPresentationBody(state, kind, morphId = null, { plan, locomot
   state.transformEffect = effect ? {
     ...effect, name, facing, ready: false, elapsedMs: 0,
     key: `player:adventure:transform:e${state.sceneEpoch}:fx${++state.effectSerial}`,
+    orderSerial: state.effectSerial,
   } : null;
   state.revision += 1;
   return true;
@@ -236,7 +237,7 @@ export function applyAdmission(state, admission, plan, context = {}) {
     state.reuseDeadlineBySkill[admission.skillId] = state.elapsedMs + durationMs + spec.extraReuseMs;
     state.effects.push({ ...plan.effects[admission.skillId], skillId: admission.skillId,
       elapsedMs: 0, facing: admission.facing,
-      key: `player:adventure:skill:e${state.sceneEpoch}:fx${++state.effectSerial}` });
+      key: `player:adventure:skill:e${state.sceneEpoch}:fx${++state.effectSerial}`, orderSerial: state.effectSerial });
     state.revision += 1;
     return state;
   }

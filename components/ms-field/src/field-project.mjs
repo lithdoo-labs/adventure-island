@@ -7,6 +7,7 @@ import { projectionHash, canonicalJson } from "../../ms-map-adapter/src/hash.mjs
 import { cameraForViewport } from "./camera.mjs";
 import { createStaticFieldState } from "./field-state.mjs";
 import { createPlayerWorldItem, playerSortKey } from "./player-node.mjs";
+import { playerWorldOrderKey } from "../../ms-map-adapter/src/world-order.mjs";
 
 function decimalAttr(value) {
   if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
@@ -84,6 +85,8 @@ export async function buildFieldProjection(options = {}) {
     fsdbRoot: options.fsdbRoot,
     budget: options.budget,
     viewport,
+    worldInsertionKeys: options.worldInsertionKeys === undefined ? undefined : [...options.worldInsertionKeys,
+      ...[fieldState.player, { layer: 0, zM: 0 }].flatMap((player) => [false, true].map((controllerFlag) => playerWorldOrderKey({ ...player, controllerFlag })))],
   });
 
   let children = map.projection.root.children;

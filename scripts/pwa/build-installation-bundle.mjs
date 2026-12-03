@@ -127,6 +127,9 @@ export const AVATAR_SCRIPT_KEY = "ms-avatar/ms-avatar.browser.js";
 /** Physical artifact (generated), relative to the game root. */
 export const AVATAR_SCRIPT_PATH = "components/ms-avatar/browser/ms-avatar.browser.js";
 /** Logical Content key of the skill visual classic IIFE. */
+export const MOB_SCRIPT_KEY = "ms-mob/ms-mob.browser.js";
+export const MOB_SCRIPT_PATH = "components/ms-mob/browser/ms-mob.browser.js";
+
 export const SKILL_VISUAL_SCRIPT_KEY = "ms-skill-visual/ms-skill-visual.browser.js";
 /** Physical artifact (generated), relative to the game root. */
 export const SKILL_VISUAL_SCRIPT_PATH = "components/ms-skill-visual/browser/ms-skill-visual.browser.js";
@@ -154,6 +157,7 @@ export const CONTENT_SCRIPT_SOURCE_BINDINGS = Object.freeze(
     [`resource\0resource.Presentation\0${FIELD_SCRIPT_KEY}`]: FIELD_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${AVATAR_SCRIPT_KEY}`]: AVATAR_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${SKILL_VISUAL_SCRIPT_KEY}`]: SKILL_VISUAL_SCRIPT_PATH,
+    [`resource\0resource.Presentation\0${MOB_SCRIPT_KEY}`]: MOB_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${ACTOR_SCRIPT_KEY}`]: ACTOR_SCRIPT_PATH,
   }),
 );
@@ -484,10 +488,12 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
     }
   }
   const extraFieldPlanRoots = [];
+  const allFieldPlans = [fieldPlan];
   for (const entry of content) {
     if (entry.kind !== "record" || entry.namespace !== FIELD_PLAN_NAMESPACE || entry.key === FIELD_PLAN_KEY) continue;
     const body = JSON.parse(Buffer.from(entry.body, "base64").toString("utf8"));
     validateFieldPlan(body);
+    allFieldPlans.push(body);
     extraFieldPlanRoots.push(body.root);
   }
   const fieldRefs = collectMapResourceRefsFromFieldTree(fieldPlan.root, extraFieldPlanRoots);
@@ -505,6 +511,24 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
         `published resource.Map/${ref.key} is ${publishedVersion ?? "missing"} but the FieldPlan stamps ${ref.contentVersion}`,
       );
     }
+  }
+
+  const mobRefs = new Map();
+  for (const mapPlan of allFieldPlans) {
+    if (!mapPlan.mobPlan || !mapPlan.worldDepthPlan) throw new TypeError("published FieldPlan is missing Mob/depth plans");
+    for (const template of mapPlan.mobPlan.templates) for (const action of Object.values(template.actions)) for (const frame of action.frames) {
+      const prior = mobRefs.get(frame.resource.key);
+      if (prior && (prior.width !== frame.width || prior.height !== frame.height || prior.resource.contentVersion !== frame.resource.contentVersion)) throw new TypeError("conflicting published Mob image declarations");
+      mobRefs.set(frame.resource.key, frame);
+    }
+  }
+  const images = content.filter((entry) => entry.kind === "resource" && entry.namespace === "resource.Mob");
+  if (images.length !== mobRefs.size) throw new TypeError("published Mob resource closure differs from admitted plans");
+  for (const image of images) {
+    const frame = mobRefs.get(image.key), bytes = Buffer.from(image.body, "base64");
+    if (!frame || image.mime !== "image/png" || bytes.length < 24 || !bytes.subarray(0, 8).equals(PNG_SIGNATURE)
+      || `sha256:${sha256(bytes)}` !== frame.resource.contentVersion
+      || bytes.readUInt32BE(16) !== frame.width || bytes.readUInt32BE(20) !== frame.height) throw new TypeError(`published Mob resource mismatch: ${image.key}`);
   }
 
   return Object.freeze({ content, plan, fieldPlan });
@@ -525,7 +549,7 @@ function compareContentEntries(left, right) {
 export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}) {
   const [avatar, fieldBundle, skill] = await Promise.all([
     buildCanonicalAdventureAvatarContent({ gameRoot }),
-    buildAllCanonicalAdventureFieldPlans({ gameRoot, repoRoot: root }),
+    buildAllCanonicalAdventureFieldPlans({ gameRoot, repoRoot: root, includeMobs: true }),
     buildCanonicalAdventureSkillContent({ gameRoot }),
   ]);
   const bootstrapPlan = fieldBundle.plans.find((plan) => plan.mapId === "222000000")
@@ -545,7 +569,7 @@ export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}
   });
   const byIdentity = new Set();
   const entries = [];
-  for (const entry of [...avatar.entries, ...map.entries, ...field.entries, ...skill.entries]) {
+  for (const entry of [...avatar.entries, ...map.entries, ...field.entries, ...skill.entries, ...fieldBundle.mobResources]) {
     const identity = `${entry.kind}\0${entry.namespace}\0${entry.key}`;
     if (byIdentity.has(identity)) {
       throw new TypeError(`duplicate Content identity while merging Avatar, map, Field, and skill closures: ${identity}`);

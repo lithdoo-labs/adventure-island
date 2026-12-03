@@ -381,13 +381,14 @@ function createSessionEventHarness() {
   };
 }
 
-function startMapFrame({ content, viewport, events, sessionEvents, domains, failOnAttr } = {}) {
+function startMapFrame({ content, viewport, events, sessionEvents, domains, failOnAttr, params } = {}) {
   const domainHarness = domains ?? createDomainHarness({ failOnAttr });
   const viewportHarness = viewport ?? createViewportHarness();
   const eventsHarness = events ?? createPresentationEventsHarness();
   const sessionHarness = sessionEvents ?? createSessionEventHarness();
   const contentHarness = content ?? createContentHarness();
   const frame = createFrame();
+  if (params !== undefined) frame.params = params;
   const scope = Object.freeze({
     signal: new AbortController().signal,
     state: Object.freeze({ read() { throw new Error("no state"); }, subscribe() { throw new Error("no state"); } }),
@@ -401,7 +402,7 @@ function startMapFrame({ content, viewport, events, sessionEvents, domains, fail
     frame,
     outcome: mapSubsystem(scope).frame(frame),
     domains: domainHarness.domains,
-    domain: () => domainHarness.domains[0],
+    domain: () => domainHarness.domains.find((domain) => domain.initialState.roots[0].tag === "ms-viewport-frame"),
     viewportHarness,
     eventsHarness,
     sessionHarness,
@@ -447,7 +448,7 @@ test("skill preparation is published before the first cast and stays outside mov
   const harness = startMapFrame({ content });
   t.after(() => harness.frame.abort());
   await waitFor(() => harness.domains.length === 2, "skill resource domain");
-  const preparation = harness.domains[1];
+  const preparation = harness.domains[0];
   assert.equal(preparation.initialState.roots[0].tag, "ms-skill-resources");
   assert.ok(preparation.initialState.roots[0].data.resources.length > 64);
   pressDirection(harness, "west", []);
@@ -480,7 +481,7 @@ test("T2: the Map projects the static Field scene and reprojects camera on resiz
   assert.ok(initialPlayer);
   assert.equal(initialPlayer.attrs["world-y"], "243", "the first snapshot uses authoritative ground contact");
   assert.equal(playerIndex, 154, "spawn stays between the same paint units");
-  assert.equal(initialPlayer.attrs["stack-rank"], "618", "stable rank for that foothold slot");
+  assert.equal(initialPlayer.attrs["stack-rank"], "771", "stable rank for that foothold slot");
   assert.equal(harness.eventsHarness.listeners.length, 1, "exactly one Controls consumer listener");
   assert.deepEqual(harness.eventsHarness.listeners[0].channels, ["controls.state", "controls.event"]);
 
@@ -744,7 +745,7 @@ test("M6: failed prepare keeps source movement monotonic instead of rewinding a 
   pressDirection(harness, "up", ["left", "up"]);
   await waitFor(() => rejectTarget, "pending target FieldPlan read");
   await waitForBusinessTicks();
-  rejectTarget(new Error("target plan unavailable"));
+  rejectTarget(Object.assign(new Error("target plan unavailable"), { name: "ContentReadError", code: "CONTENT_UNAVAILABLE" }));
   await settle();
   await waitForBusinessTicks();
 
@@ -850,4 +851,111 @@ test("T3: a Viewport projection failure uses its own stable code", async () => {
   assert.equal(harness.domain().closed, true);
   assert.equal(harness.viewportHarness.unsubscribeCount, 1);
   assert.equal(harness.eventsHarness.listeners[0].closed, true);
+});
+
+
+async function mobTravelPlans() {
+  const { buildCanonicalAdventureMapSimulationPlanContent } = await import("../scripts/pwa/read-adventure-map-simulation-plan.mjs");
+  const { createMovementStateForMap } = await import("../systems/adventure-map/movement-step.mjs");
+  const ids = ["222010000", "222010001"], plans = [];
+  for (let i = 0; i < ids.length; i++) {
+    const { plan: mobPlan } = await buildCanonicalAdventureMapSimulationPlanContent({ mapId: ids[i] });
+    const { plan } = await buildCanonicalAdventureFieldPlanContent({ mapId: ids[i], mobPlan });
+    const m = createMovementStateForMap({ ...plan.fieldState.player, platform: plan.fieldState.player.zM,
+      mapEnvironment: plan.mapEnvironment, segments: plan.footholdCollisionPlan.segments });
+    plans.push({ ...plan, portalLogicalIndex: { formatVersion: 1, mapId: ids[i], entries: [{ sourceOrder: 0,
+      name: "test", type: 3, x: m.worldX, y: m.worldY + 10, targetMap: Number(ids[1 - i]), targetName: "test", enabled: true }] } });
+  }
+  return plans;
+}
+
+test("M8.2: published bootstrap portal to the original shaft stays active", async (t) => {
+  const { buildCanonicalAdventureMapSimulationPlanContent: buildMob } = await import("../scripts/pwa/read-adventure-map-simulation-plan.mjs");
+  const plans = [];
+  for (const mapId of ["222000000", "222000001"]) {
+    const { plan: mobPlan } = await buildMob({ mapId });
+    plans.push((await buildCanonicalAdventureFieldPlanContent({ mapId, mobPlan })).plan);
+  }
+  const h = startMapFrame({ content: createContentHarness({ fieldPlan: fieldPlanAtPortal(plans[0]), targetFieldPlan: plans[1] }) });
+  t.after(() => h.frame.abort()); await waitFor(() => h.domain(), "published bootstrap scene");
+  pressDirection(h, "up", ["up"]);
+  await waitFor(() => h.domain().closed || h.domain().replacements.length, "original shaft commit");
+  if (h.domain().closed) assert.fail(JSON.stringify(await h.outcome));
+  await waitForBusinessTicks();
+  if (h.domain().closed) assert.fail(JSON.stringify(await h.outcome));
+  assert.equal(h.domain().replacements[0].roots[0].children[0].data.mapId, "222000001");
+});
+
+test("M8.2: live Subsystem patrols current Mob population and restores A-B-A with fresh render keys", async (t) => {
+  const [a, b] = await mobTravelPlans(); let releaseTarget;
+  const content = { record: async (_db, _ns, key) => {
+    if (key === FIELD_PLAN_KEY || key === fieldPlanContentKey(a.mapId)) return { value: a };
+    if (key === fieldPlanContentKey(b.mapId)) return new Promise((resolve) => { releaseTarget = () => resolve({ value: b }); });
+    throw new Error("unexpected read");
+  } };
+  const h = startMapFrame({ content, params: { mapStateCache: { maxInactiveMaps: 2, inactiveTtlMs: 10000 } } });
+  t.after(() => h.frame.abort()); await waitFor(() => h.domain(), "Mob scene");
+  const first = h.domain().initialState.roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
+  assert.equal(first.length, a.mobPlan.placements.length);
+  await waitForBusinessTicks(); pressDirection(h, "up"); await waitFor(() => releaseTarget, "deferred Mob target");
+  await waitForBusinessTicks();
+  assert.equal(h.domain().replacements.length, 0);
+  assert.ok(h.domain().updates.flatMap((u) => u.nodes).some((n) => n.key === first[0].key));
+  releaseTarget(); await waitFor(() => h.domain().replacements.length === 1, "Mob cross-map commit");
+  const departure = Object.fromEntries(first.map((n) => [n.key, { ...n.attrs }]));
+  for (const n of h.domain().updates.flatMap((u) => u.nodes)) if (departure[n.key]) Object.assign(departure[n.key], n.attrs?.set);
+  const readsBeforeReturn = h.domain().updates.length;
+  await waitForBusinessTicks(); pressDirection(h, "up", []); pressDirection(h, "up", ["up"]);
+  await waitFor(() => h.domain().replacements.length === 2, "Mob cached return");
+  const returned = h.domain().replacements[1].roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
+  assert.equal(returned.length, first.length);
+  for (let i = 0; i < first.length; i++) {
+    assert.notEqual(returned[i].key, first[i].key);
+    assert.equal(returned[i].attrs["world-x"], departure[first[i].key]["world-x"]);
+    assert.equal(returned[i].attrs["world-y"], departure[first[i].key]["world-y"]);
+  }
+  assert.ok(h.domain().updates.slice(readsBeforeReturn).flatMap((u) => u.nodes).every((n) => !departure[n.key]));
+  assert.ok(h.domain().updates.flatMap((u) => u.nodes).filter((n) => n.key.startsWith("mob:")).every((n) => !n.data));
+  h.frame.abort(); assert.deepEqual(await h.outcome, { type: "cancelled" });
+});
+
+test("M8.2: malformed target is rejected while unexpected prepare exceptions terminate the Frame", async (t) => {
+  const [a, b] = await mobTravelPlans(); let failure = "invalid";
+  const content = { record: async (_db, _ns, key) => {
+    if (key === FIELD_PLAN_KEY) return { value: a };
+    if (failure === "invalid") return { value: { ...b, mobPlan: undefined } };
+    throw new Error("unexpected programmer failure");
+  } };
+  const h = startMapFrame({ content }); t.after(() => h.frame.abort());
+  await waitFor(() => h.domain(), "Mob scene"); pressDirection(h, "up"); await settle(); await waitForBusinessTicks();
+  assert.equal(h.domain().closed, false); assert.equal(h.domain().replacements.length, 0);
+  failure = "fatal"; pressDirection(h, "up", []); pressDirection(h, "up", ["up"]);
+  const outcome = await h.outcome;
+  assert.equal(outcome.type, "failed"); assert.equal(h.domain().closed, true);
+});
+
+test("M8.2: a skill body replacement preserves the latest Mob pose and animation phase", async (t) => {
+  const [a] = await mobTravelPlans();
+  const { buildCanonicalAdventureSkillContent } = await import("../scripts/pwa/read-adventure-skill-content.mjs");
+  const { entries } = await buildCanonicalAdventureSkillContent();
+  const content = createContentHarness({ fieldPlan: a });
+  content.group = async (_database, namespace, key) => ({ rows: entries.find((entry) => entry.namespace === namespace && entry.key === key)
+    .bytes.toString("utf8").trim().split("\n").map((row) => JSON.parse(row)) });
+  content.resource = async () => ({ contentVersion: "sha256:" + "c".repeat(64) });
+  const h = startMapFrame({ content }); t.after(() => h.frame.abort());
+  await waitFor(() => h.domains.length === 2, "Mob and skill scene");
+  const mobs = h.domain().initialState.roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
+  await waitForBusinessTicks();
+  pressDirection(h, "west", []);
+  assert.ok(h.domain().replacements.length, "skill swaps the player body");
+  const latest = new Map(mobs.flatMap((n) => [n, n.children[0]]).map((n) => [n.key, { ...n.attrs }]));
+  for (const n of h.domain().updates.flatMap((u) => u.nodes)) if (latest.has(n.key)) Object.assign(latest.get(n.key), n.attrs?.set);
+  const replaced = h.domain().replacements.at(-1).roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
+  assert.equal(replaced.length, mobs.length);
+  assert.ok(mobs.some((n) => latest.get(n.children[0].key)["elapsed-ms"] !== n.children[0].attrs["elapsed-ms"]), "phase has advanced before replacement");
+  for (const n of replaced.flatMap((n) => [n, n.children[0]])) {
+    const expected = { ...latest.get(n.key) }, actual = { ...n.attrs };
+    delete expected["stack-rank"]; delete actual["stack-rank"];
+    assert.deepEqual(actual, expected, n.key);
+  }
 });

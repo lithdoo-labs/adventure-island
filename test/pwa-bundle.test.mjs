@@ -47,6 +47,7 @@ import {
   EXECUTABLE_SOURCE_BINDINGS,
   FIELD_SCRIPT_KEY,
   SKILL_VISUAL_SCRIPT_KEY,
+  MOB_SCRIPT_KEY,
   VIEWPORT_SCRIPT_KEY,
   assertExecutableGraph,
   buildAdventureIslandInstallationBundle,
@@ -98,6 +99,7 @@ const EXPECTED_PRESENTATION = Object.freeze({
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY }),
+    Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: MOB_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY }),
   ]),
@@ -114,6 +116,7 @@ const expectedContentIdentities = () => [
   `resource\0resource.Presentation\0${FIELD_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${AVATAR_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${SKILL_VISUAL_SCRIPT_KEY}`,
+  `resource\0resource.Presentation\0${MOB_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${ACTOR_SCRIPT_KEY}`,
 ].sort();
 
@@ -433,6 +436,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
     const fieldScriptBytes = await readFile(fileURLToPath(new URL("components/ms-field/browser/ms-field.browser.js", repoRoot)));
     const viewportScriptBytes = await readFile(fileURLToPath(new URL("components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)));
     const avatarScriptBytes = await readFile(fileURLToPath(new URL("components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)));
+    const mobScriptBytes = await readFile(fileURLToPath(new URL("components/ms-mob/browser/ms-mob.browser.js", repoRoot)));
     const skillScriptBytes = await readFile(fileURLToPath(new URL("components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)));
     const actorScriptBytes = await readFile(fileURLToPath(new URL("components/cms-actor/browser/cms-actor.browser.js", repoRoot)));
     const controlsScriptBytes = await readFile(fileURLToPath(
@@ -446,7 +450,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
       const bytes = Buffer.from(entry.body, "base64");
       assert.equal(bytes.toString("base64"), entry.body, "content bodies must be canonical base64");
       if (entry.kind === "resource" && entry.namespace === "resource.Presentation") {
-        assert.ok([CONTROLS_SCRIPT_KEY, VIEWPORT_SCRIPT_KEY, FIELD_SCRIPT_KEY, AVATAR_SCRIPT_KEY, SKILL_VISUAL_SCRIPT_KEY, ACTOR_SCRIPT_KEY].includes(entry.key));
+        assert.ok([CONTROLS_SCRIPT_KEY, VIEWPORT_SCRIPT_KEY, FIELD_SCRIPT_KEY, AVATAR_SCRIPT_KEY, SKILL_VISUAL_SCRIPT_KEY, MOB_SCRIPT_KEY, ACTOR_SCRIPT_KEY].includes(entry.key));
         assert.equal(entry.mime, "text/javascript; charset=utf-8");
         const expected = entry.key === CONTROLS_SCRIPT_KEY
           ? controlsScriptBytes
@@ -456,13 +460,15 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
             ? fieldScriptBytes
             : entry.key === AVATAR_SCRIPT_KEY
               ? avatarScriptBytes
+              : entry.key === MOB_SCRIPT_KEY
+                ? mobScriptBytes
               : entry.key === SKILL_VISUAL_SCRIPT_KEY
                 ? skillScriptBytes
                 : actorScriptBytes;
         assert.ok(bytes.equals(expected), `the published script ${entry.key} must be the pinned artifact, byte for byte`);
         assert.doesNotMatch(bytes.toString("utf8"), /(^|\n)\s*(import|export)\s*[({"'\s]/u, "ES module sources must never be published as classic scripts");
       } else if (entry.kind === "resource") {
-        assert.ok(["resource.Avatar", "resource.Map", "resource.Skill", "resource.Effect"].includes(entry.namespace));
+        assert.ok(["resource.Avatar", "resource.Map", "resource.Skill", "resource.Effect", "resource.Mob"].includes(entry.namespace));
         assert.equal(entry.mime, "image/png");
         assert.deepEqual(bytes.subarray(1, 4), Buffer.from([0x50, 0x4e, 0x47]), "image resources must be PNGs");
       } else if (entry.kind === "record") {

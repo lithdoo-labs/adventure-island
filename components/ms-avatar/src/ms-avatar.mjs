@@ -1,4 +1,4 @@
-import { collectRenderResources } from "../../ms-field/src/render-preparation.mjs";
+import { collectRenderResources, renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
 import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
 import {
   formatSkippedLayers,
@@ -176,9 +176,12 @@ export class MsAvatar extends HTMLElementBase {
       error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
   }
 
-  cancelRenderPreparation() { this._paintCoordinator.invalidate(); this._owner.dispose(); }
+  cancelRenderPreparation({ suspend = false, token } = {}) {
+    if (suspend) this._renderSuspension = token;
+    this._paintCoordinator.invalidate(); this._paintPending = false; this._stopAnimation(); this._owner.dispose();
+  }
 
-  retryRenderPreparation() { this._requestPaint(); }
+  retryRenderPreparation() { this._renderSuspension = null; this.setAttribute("data-render-state", "loading"); this._requestPaint(); }
 
   connectedCallback() {
     this._connected = true;
@@ -580,10 +583,11 @@ export class MsAvatar extends HTMLElementBase {
   }
 
   _requestPaint() {
+    if (renderPreparationSuspended(this)) return;
     this._syncPosition();
     if (!this._connected || !this._canvas) return;
     this._paintCoordinator.request(() => {
-      if (!this._connected || !this._canvas) return;
+      if (!this._connected || !this._canvas || renderPreparationSuspended(this)) return;
       this._settleZeroDelay();
       const current = this._currentFrame();
       if (!this._context || !current) {

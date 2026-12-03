@@ -24,7 +24,10 @@ export class MsSkillResources extends SkillResourcesHTMLElement {
     this._lease?.close(); this._lease = null; this._signature = null;
   }
 
-  retryRenderPreparation() { this._prepare(); }
+  retryRenderPreparation() {
+    if (this.getAttribute("data-resource-state") !== "error") return;
+    this.cancelRenderPreparation(); this._prepare();
+  }
 
   connectedCallback() { this._connected = true; this._prepare(); }
   disconnectedCallback() {
@@ -71,6 +74,7 @@ export class MsSkillResources extends SkillResourcesHTMLElement {
       if (generation === this._generation && this._connected) this.setAttribute("data-resource-state", "ready");
     }).catch((error) => {
       if (generation !== this._generation || !this._connected) return;
+      this._lease?.close(); this._lease = null;
       this.setAttribute("data-resource-state", "error");
       this.setAttribute("data-resource-error", error.message);
     });

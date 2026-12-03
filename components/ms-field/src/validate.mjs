@@ -5,11 +5,13 @@ import {
   MS_AVATAR_TAG,
   MS_EFFECT_TAG,
   MS_MORPH_TAG,
+  MS_MOB_TAG,
   FIELD_SCENE_CHILD_TAGS,
 } from "./limits.mjs";
 import { validateAvatarRenderData, validateMsActionData } from "../../ms-avatar/src/avatar-render-data.mjs";
 import { AVATAR_RENDER_LIMITS } from "../../ms-avatar/src/limits.mjs";
 import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "../../ms-skill-visual/src/validate.mjs";
+import { MobRenderInputError, validateMobData, validateMobAttrs } from "../../ms-mob/src/validate.mjs";
 
 const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
 const RANK = /^[1-9][0-9]*$/;
@@ -400,7 +402,7 @@ function validatePresentation(value, path) {
 }
 
 export function validateWorldData(data) {
-  if (!plainObject(data) || typeof data.actorVisualId !== "string" || data.anchor !== "feet") {
+  if (!plainObject(data) || typeof data.actorVisualId !== "string" || !["feet", "origin"].includes(data.anchor)) {
     return invalid("INPUT_INVALID", "data", "world item data must contain actorVisualId and anchor");
   }
   const actorVisualId = idString(data.actorVisualId, "data.actorVisualId");
@@ -411,7 +413,10 @@ export function validateWorldData(data) {
     if (!parsed.ok) return parsed;
     presentation = parsed.value;
   }
-  return valid({ actorVisualId: actorVisualId.value, anchor: "feet", presentation });
+  if (data.anchor === "origin" && (!presentation || !sameKeys(data, ["actorVisualId", "anchor", "presentation"]))) {
+    return invalid("INPUT_INVALID", "data", "origin host requires exactly actorVisualId, anchor and presentation");
+  }
+  return valid({ actorVisualId: actorVisualId.value, anchor: data.anchor, presentation });
 }
 
 export function validateMarkerAttrs(attrs) {
@@ -737,14 +742,14 @@ function validateBackLayout(layout, path = "data.layout") {
   for (const key of ["canvasWidth", "frameWidth", "tileStepX"]) {
     const number = safeInteger(layout[key], `${path}.${key}`, {
       min: key === "tileStepX" ? 0 : 1,
-      max: FIELD_CANVAS_LIMITS.maxCanvasWidth,
+      max: key === "tileStepX" ? FIELD_INPUT_LIMITS.maxCoordinate : FIELD_CANVAS_LIMITS.maxCanvasWidth,
     });
     if (!number.ok) return number;
   }
   for (const key of ["canvasHeight", "frameHeight", "tileStepY"]) {
     const number = safeInteger(layout[key], `${path}.${key}`, {
       min: key === "tileStepY" ? 0 : 1,
-      max: FIELD_CANVAS_LIMITS.maxCanvasHeight,
+      max: key === "tileStepY" ? FIELD_INPUT_LIMITS.maxCoordinate : FIELD_CANVAS_LIMITS.maxCanvasHeight,
     });
     if (!number.ok) return number;
   }
@@ -1018,8 +1023,11 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     const body = child.children[0];
     const bodyShape = nodeShape(body);
     if (!bodyShape.ok) return bodyShape;
-    if (body.tag !== MS_AVATAR_TAG && body.tag !== MS_MORPH_TAG) {
-      return invalid("INPUT_INVALID", "tag", "world item body must be ms-avatar or ms-morph");
+    if (![MS_AVATAR_TAG, MS_MORPH_TAG, MS_MOB_TAG].includes(body.tag)) {
+      return invalid("INPUT_INVALID", "tag", "world item body must be ms-avatar, ms-morph or ms-mob");
+    }
+    if (data.value.anchor !== (body.tag === MS_MOB_TAG ? "origin" : "feet")) {
+      return invalid("INPUT_INVALID", "data.anchor", "body type does not match host anchor");
     }
     if (keys.has(body.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
     keys.add(body.key);
@@ -1030,6 +1038,17 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     }
     if (hostBinding && (hostBinding.bodyKey !== bodyBinding.bodyKey || hostBinding.sceneEpoch !== bodyBinding.sceneEpoch || hostBinding.bodyKey !== body.key)) {
       return invalid("INPUT_INVALID", "data.presentation", "presentation binding does not match the body");
+    }
+    if (body.tag === MS_MOB_TAG) {
+      if (body.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-mob children must be empty");
+      try {
+        validateMobData(body.data);
+        validateMobAttrs(body.attrs, body.data);
+      } catch (cause) {
+        if (!(cause instanceof MobRenderInputError)) throw cause;
+        return invalid("INPUT_INVALID", "data", cause.message);
+      }
+      return valid(null);
     }
     if (body.tag === MS_MORPH_TAG) {
       if (body.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-morph children must be empty");
@@ -1101,6 +1120,14 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
   return invalid("UNSUPPORTED_CAPABILITY", "tag", "child tag is outside the M3 field");
 }
 
+/** Validate a standalone world subtree before the later scene depth-plan merge. */
+export function validateWorldItemTree(node) {
+  const shape = nodeShape(node);
+  if (!shape.ok) return shape;
+  if (node.tag !== "ms-world-item") return invalid("INPUT_INVALID", "tag", "expected ms-world-item");
+  return validatePaintUnitChild(node, { keys: new Set([node.key]), ranks: new Set(), placements: new Set(), actors: new Set() });
+}
+
 export function validateFieldTree(node) {
   const root = nodeShape(node);
   if (!root.ok) return root;
@@ -1124,9 +1151,7 @@ export function validateFieldTree(node) {
     const unit = validatePaintUnitChild(child, { keys, ranks, placements, actors });
     if (!unit.ok) return unit;
   }
-  const ordered = node.children.map((child) => Number(child.attrs["stack-rank"]));
-  if (!ordered.every((rank, index) => rank === index + 1)) {
-    return invalid("DEPTH_PLAN_INVALID", "attrs.stack-rank", "stack-ranks must be contiguous from 1");
-  }
+  // Each whole-tree pass checks uniqueness and CSS bounds above. Child order is
+  // stable DOM identity order, not z-order; do not reject sparse/reordered ranks.
   return valid({ mapId: sceneData.value.mapId, paintUnits: node.children.length });
 }

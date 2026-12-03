@@ -1,4 +1,4 @@
-import { collectRenderResources } from "./render-preparation.mjs";
+import { collectRenderResources, renderPreparationSuspended } from "./render-preparation.mjs";
 import { horizontalScreenAnchor, verticalScreenAnchor } from "../../ms-map-adapter/src/back-layout.mjs";
 import { hiddenPortalClipAfterFinish, hiddenPortalClipForDesire } from "./portal-sequence.mjs";
 import { FIELD_CANVAS_LIMITS } from "./limits.mjs";
@@ -313,14 +313,16 @@ class SpikeElement extends SpikeHTMLElement {
     return { state: this._state, resources: collectRenderResources(this._data), error: this._detail };
   }
 
-  cancelRenderPreparation() {
+  cancelRenderPreparation({ suspend = false, token } = {}) {
+    if (suspend) this._renderSuspension = token;
     this._epoch++;
+    this._releaseSurface();
     this._abort?.abort(); this._abort = null;
     this._loadingData = null; this._loadingSignature = null;
     this._paintedData = null; this._paintedSignature = null;
   }
 
-  retryRenderPreparation() { this._applyInput(); }
+  retryRenderPreparation() { this._renderSuspension = null; this._applyInput(); }
 
   receiveRenderContext(context) {
     this._context = context ?? null;
@@ -438,6 +440,7 @@ export class MsSceneView extends SpikeElement {
   }
 
   _applyInput() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._style || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
@@ -521,6 +524,7 @@ export class MsMapBatch extends SpikeElement {
   }
 
   _applyInput() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._canvas || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
@@ -1095,6 +1099,7 @@ export class MsMapBack extends SpikeElement {
   }
 
   _applyInput() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._canvas || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
@@ -1556,6 +1561,7 @@ class MsStandalonePaintUnit extends SpikeElement {
   }
 
   _applyInput() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._canvas || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
@@ -1782,6 +1788,7 @@ class MsMapObject extends SpikeElement {
   }
 
   _applyInput() {
+    if (renderPreparationSuspended(this)) return;
     if (!this._canvas || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
@@ -2117,6 +2124,7 @@ class MsPortalVisual extends MsStandalonePaintUnit {
   }
 
   _applyInput() {
+    if (renderPreparationSuspended(this)) return;
     if (this._data?.phase === "loop") {
       this._applyLoopInput();
       return;
@@ -2652,6 +2660,7 @@ export class MsWorldItem extends SpikeElement {
   }
 
   _applyInput() {
+    if (renderPreparationSuspended(this)) return;
     this._syncBodyLease();
     if (!this._style || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);

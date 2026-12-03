@@ -57,12 +57,13 @@ export async function buildMapProjection({
   cameraX = 0,
   cameraY = 0,
   viewport,
+  worldInsertionKeys,
 } = {}) {
   const facts = await readMapFacts({ mapId, fsdbRoot, gameRoot });
   const scene = resolveMapScene(facts);
   const ordered = orderDrawables(scene);
   assertStrictlyIncreasingOrder(ordered);
-  const paintUnits = planPaintUnits(ordered, scene, budget);
+  const paintUnits = planPaintUnits(ordered, scene, budget, { worldInsertionKeys });
   const projection = projectRenderTree(scene, paintUnits, { cameraX, cameraY, viewport });
   const closure = validateContentClosure(scene);
   return Object.freeze({

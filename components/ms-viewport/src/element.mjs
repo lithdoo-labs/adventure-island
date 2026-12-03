@@ -86,6 +86,11 @@ export class MsViewportFrame extends HTMLElement {
 
   getRenderResourceService() { return getRenderResourceService(this._context.resources); }
 
+  getScenePreparationStatus(root) {
+    return root && root === this.firstElementChild && root === this._preparation.root
+      ? { state: this._preparation.state, token: this._preparation.token } : null;
+  }
+
   configureResources(options) { this.getRenderResourceService().configure(options); }
 
   receiveRenderContext(context) {

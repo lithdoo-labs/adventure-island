@@ -34,5 +34,6 @@ export async function projectAdventureMapFieldScene(input) {
     viewport,
     fieldState: input.fieldState ?? createStaticFieldState({ mapId: input.mapId }),
     avatarPlan,
+    worldInsertionKeys: input.worldInsertionKeys,
   });
 }

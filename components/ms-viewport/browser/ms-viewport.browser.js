@@ -474,6 +474,38 @@ function collectRenderResources(data) {
   return result;
 }
 
+/** Called before any scene-owned read/paint, including nodes added during error. */
+function renderPreparationSuspended(node) {
+  const root = node.closest?.("ms-scene-view");
+  const status = node.closest?.("ms-viewport-frame")?.getScenePreparationStatus?.(root);
+  if (status?.state === "error") {
+    if (node._renderSuspension !== status.token) node.cancelRenderPreparation?.({ suspend: true, token: status.token });
+    return true;
+  }
+  if (node._renderSuspension && node._renderSuspension !== status?.token) node._renderSuspension = null;
+  return Boolean(node._renderSuspension);
+}
+
+/** Lower bound only: actual PNG size and other live owners remain service checks. */
+function preflightRenderResources(declarations, maxBytes) {
+  const physical = new Map();
+  for (const d of declarations) {
+    const r = d.resource;
+    if (!r || !Number.isSafeInteger(d.width) || d.width < 1 || !Number.isSafeInteger(d.height) || d.height < 1) throw new TypeError("invalid scene image declaration");
+    const key = `${r.namespace}\0${r.key}\0${r.contentVersion}`;
+    const prior = physical.get(key) ?? { width: 0, height: 0, exact: null };
+    const exact = d.exactSize !== false;
+    if (exact && prior.exact && (prior.exact.width !== d.width || prior.exact.height !== d.height)) throw new TypeError("conflicting scene image sizes");
+    if (exact) prior.exact = d;
+    prior.width = Math.max(prior.width, d.width); prior.height = Math.max(prior.height, d.height);
+    if (prior.exact && (prior.width > prior.exact.width || prior.height > prior.exact.height)) throw new TypeError("scene image does not cover declared extent");
+    physical.set(key, prior);
+  }
+  const bytes = [...physical.values()].reduce((sum, d) => sum + d.width * d.height * 4, 0);
+  if (!Number.isSafeInteger(bytes) || bytes > maxBytes) throw new RangeError("RESOURCE_LIMIT scene image lower bound exceeds decoded budget");
+  return { images: physical.size, bytes };
+}
+
 /** Default logical range: 640×480 through 1280×720. */
 const DEFAULT_VIEWPORT_RANGE = Object.freeze({
   minWidth: 640,
@@ -637,6 +669,7 @@ class ScenePreparation {
     clearTimeout(this.timer);
     this.timer = null;
     this.generation++;
+    this.token = Object.freeze({ owner: this, generation: this.generation });
     for (const { lease } of this.leases.values()) lease.release();
     this.leases.clear();
     this.root = root;
@@ -663,38 +696,45 @@ class ScenePreparation {
     });
   }
 
-  participants() {
+  ownedParticipants() {
     const nodes = this.root ? [this.root, ...this.root.querySelectorAll("*")] : [];
+    return nodes.filter((node) => typeof node.getRenderPreparation === "function");
+  }
+
+  participants() {
+    const nodes = this.ownedParticipants();
     // Same client is the capability boundary, not a page-wide singleton.
     for (const node of this.host.ownerDocument.querySelectorAll("ms-skill-resources")) {
       if (node._context?.resources === this.host._context.resources) nodes.push(node);
     }
-    return nodes.filter((node) => typeof node.getRenderPreparation === "function");
+    return [...new Set(nodes)].filter((node) => typeof node.getRenderPreparation === "function");
   }
 
   check() {
     const root = this.host.firstElementChild;
     if (root !== this.root) this.reset(root);
-    if (!root || this.state !== "loading") return;
+    if (!root) return;
+    if (this.state === "error") { this.suspend(); return; }
     if (root.localName !== "ms-scene-view") { this.fail("Missing scene root"); return; }
     const generation = this.generation;
     const service = this.host.getRenderResourceService();
     const participants = this.participants();
     if (!participants.length) return;
+    const snapshots = participants.map((node) => node.getRenderPreparation());
+    this.admission = preflightRenderResources(snapshots.flatMap((s) => s.resources), service.config.maxDecodedBytes);
     let ready = true;
     const wanted = new Set();
-    for (const node of participants) {
-      const snapshot = node.getRenderPreparation();
+    for (const snapshot of snapshots) {
       if (["invalid", "failed", "error", "stale"].includes(snapshot.state)) { this.fail(snapshot.error ?? "Scene resource failed"); return; }
       if (snapshot.state !== "ready") ready = false;
       for (const declared of snapshot.resources) {
         const ref = declared.resource;
         // The physical image is shared, but each distinct size/crop contract must be checked.
-        const key = `${ref.namespace}\0${ref.key}\0${ref.contentVersion}\0${declared.width}\0${declared.height}\0${declared.exactSize !== false}\0${declared.minSize === true}`;
+        const key = `${ref.namespace}\0${ref.key}\0${ref.contentVersion}\0${declared.width}\0${declared.height}\0${declared.exactSize !== false}\0${declared.minSize === true}\0${declared.mime ?? ""}`;
         wanted.add(key);
         if (this.leases.has(key)) continue;
         const lease = service.acquire(ref, { width: declared.width, height: declared.height,
-          exactSize: declared.exactSize !== false, minSize: declared.minSize === true });
+          exactSize: declared.exactSize !== false, minSize: declared.minSize === true, mime: declared.mime });
         const record = { lease, ready: false };
         this.leases.set(key, record);
         lease.ready.then(() => {
@@ -714,30 +754,43 @@ class ScenePreparation {
       clearTimeout(this.timer); this.timer = null;
       this.state = "ready";
       this.show("ready");
+    } else if (this.state === "ready") {
+      this.state = "loading"; this.show("loading");
+      const attempt = this.generation;
+      this.timer = setTimeout(() => { if (attempt === this.generation && this.state === "loading") this.fail("Scene preparation timed out"); }, service.config.prepareTimeoutMs);
+    }
+  }
+
+  suspend() {
+    for (const node of this.ownedParticipants()) if (node._renderSuspension !== this.token) {
+      node.cancelRenderPreparation?.({ suspend: true, token: this.token });
     }
   }
 
   fail(message) {
-    if (this.state !== "loading") return;
+    if (this.state === "error") return;
     clearTimeout(this.timer); this.timer = null;
     this.state = "error";
     this.error = message;
+    this.suspend();
     for (const { lease } of this.leases.values()) lease.release();
     this.leases.clear();
     this.show("error");
   }
 
   retry() {
-    const nodes = this.participants();
+    if (this.state !== "error" || this.host.firstElementChild !== this.root) { this.schedule(); return; }
+    const owned = this.ownedParticipants();
+    const independent = this.participants().filter((node) => !owned.includes(node));
     this.reset(this.host.firstElementChild);
-    for (const node of nodes) node.cancelRenderPreparation?.();
-    for (const node of nodes) node.retryRenderPreparation?.();
+    for (const node of owned) node.retryRenderPreparation?.({ token: this.token });
+    for (const node of independent) if (["error", "failed"].includes(node.getRenderPreparation().state)) node.retryRenderPreparation?.();
     this.schedule();
   }
 
   diagnostics() {
     return { state: this.state, generation: this.generation, pending: this.pending,
-      retained: this.leases.size, error: this.error };
+      retained: this.leases.size, error: this.error, admission: this.admission ?? null };
   }
 }
 
@@ -818,6 +871,11 @@ class MsViewportFrame extends HTMLElement {
   }
 
   getRenderResourceService() { return getRenderResourceService(this._context.resources); }
+
+  getScenePreparationStatus(root) {
+    return root && root === this.firstElementChild && root === this._preparation.root
+      ? { state: this._preparation.state, token: this._preparation.token } : null;
+  }
 
   configureResources(options) { this.getRenderResourceService().configure(options); }
 

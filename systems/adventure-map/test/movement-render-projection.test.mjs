@@ -22,7 +22,7 @@ test("multiple player effects keep their relative slots without changing static 
     { key: "static:b", data: { depthInterval: { min: sortKey + 1 } } },
   ];
   const initial = new Map(playerStackRankPlan(nodes, player).map((item) => [item.key, item.rank]));
-  const effects = [{ key: "attack", relation: "before" }, { key: "smoke", relation: "after" }];
+  const effects = [{ key: "attack", relation: "before", orderSerial: 1 }, { key: "smoke", relation: "after", orderSerial: 2 }];
   const ranked = playerStackRankPlan([...nodes, ...effects], player, effects);
   assert.deepEqual(ranked.map((item) => item.key), ["static:a", "attack", "player:adventure", "smoke", "static:b"]);
   for (const item of ranked.filter((item) => item.key.startsWith("static:"))) assert.equal(item.rank, initial.get(item.key));
@@ -50,17 +50,17 @@ test("initial snapshot uses snapped authority coordinates, camera, and Foothold 
   const playerIndex = root.children.findIndex((child) => child.key === "player:adventure");
   assert.equal(player.attrs["world-y"], "243");
   assert.equal(playerIndex, 154, "spawn stays between the same paint units");
-  assert.equal(player.attrs["stack-rank"], "618", "player rank for static slot 154");
+  assert.equal(player.attrs["stack-rank"], "771", "player rank for static slot 154 with capacity four");
   assert.equal(player.data.provenance.layer, 2);
   assert.equal(player.data.provenance.zM, 8);
   let staticSeen = 0;
   for (const child of root.children) {
     if (child.key === "player:adventure") {
-      assert.equal(child.attrs["stack-rank"], String(4 * staticSeen + 2));
+      assert.equal(child.attrs["stack-rank"], String(5 * staticSeen + 1));
       continue;
     }
     staticSeen += 1;
-    assert.equal(child.attrs["stack-rank"], String(4 * staticSeen));
+    assert.equal(child.attrs["stack-rank"], String(5 * staticSeen));
   }
   assert.equal(root.attrs["camera-x"], String(camera.cameraX));
   assert.equal(root.attrs["camera-y"], String(camera.cameraY));

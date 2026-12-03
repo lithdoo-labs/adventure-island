@@ -9,6 +9,8 @@ const sources = [
   path.join(componentRoot, "..", "..", "systems", "adventure-map", "content-database.mjs"),
   path.join(componentRoot, "src", "limits.mjs"),
   path.join(componentRoot, "src", "resource-read-pool.mjs"),
+  path.join(componentRoot, "src", "render-resource-service.mjs"),
+  path.join(componentRoot, "src", "render-preparation.mjs"),
   path.join(componentRoot, "..", "cms-actor", "src", "avatar-model.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "limits.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "action-clip.mjs"),
@@ -40,7 +42,7 @@ function stripModuleSyntax(source) {
     .replace(/^import\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];\s*$/gm, "")
     .replace(/^import\s+[\s\S]*?\s+from\s*["'][^"']+["'];\s*$/gm, "")
     .replace(/^export\s+\{[\s\S]*?\};\s*$/gm, "")
-    .replace(/^export\s+(?=(const|function|class)\b)/gm, "");
+    .replace(/^export\s+(?=(const|function|class|async)\b)/gm, "");
 }
 
 function bundle() {

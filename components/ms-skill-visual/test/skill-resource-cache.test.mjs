@@ -39,6 +39,8 @@ test("prepare more than 64 resources once; repeated bodies/effects reuse decoded
   assert.equal(cache.reads, 112); assert.equal(cache.decodes, 112);
   preparation.close();
   assert.equal(cache.owner.cache.size, 0); assert.equal(cache.owner.stats().bytes, 0);
+  assert.ok(images.every((image) => image.closed === 0), "unreferenced images stay warm");
+  cache.service.configure({ idleTtlMs: 0 });
   assert.ok(images.every((image) => image.closed === 1));
 });
 
@@ -58,7 +60,9 @@ test("releasing a preparation owner preserves a live sprite's image and an in-fl
   const body = cache.createLease(); body.retain([frame]); const entry = body.acquire(frame);
   prep.close(); assert.equal(images[0].closed, 0);
   body.close(); assert.equal(images[0].closed, 0);
-  body.unpin(entry); assert.equal(images[0].closed, 1);
+  body.unpin(entry); assert.equal(images[0].closed, 0);
+  cache.service.configure({ idleTtlMs: 0 });
+  assert.equal(images[0].closed, 1);
   assert.equal(cache.owner.stats().pendingClose, 0);
 });
 

@@ -613,7 +613,7 @@ test("Obj flow camera attrs retain decoded frames and static paint commits", { t
   assert.deepEqual(page.__pageErrors, []);
 });
 
-test("retiring Obj flow during a later frame read closes decoded stale bitmaps", { timeout: 120_000 }, async (t) => {
+test("retiring Obj flow releases leases and closes idle bitmaps when retention is disabled", { timeout: 120_000 }, async (t) => {
   const { plan } = await buildCanonicalAdventureFieldPlanContent({
     gameRoot: repoRoot,
     mapId: "230030200",
@@ -654,11 +654,19 @@ test("retiring Obj flow during a later frame read closes decoded stale bitmaps",
   });
   await page.evaluate((opened) => window.__open(opened), tree);
   await waitFor(page, () => window.__resourceCalls.length >= 2, "second Obj frame read started", 20_000);
+  await page.evaluate(() => {
+    const client = document.querySelector("ms-map-object")._context.resources;
+    const service = globalThis[Symbol.for("adventure-island.render-resources.v1")].clients.get(client);
+    service.configure({ idleTtlMs: 0 });
+    window.__retiredResourceService = service;
+  });
   await page.evaluate(() => window.__replace([]));
   await waitFor(page, () => (
     document.querySelector("ms-map-object") === null
       && window.__resourceActive === 0
       && window.__bitmapCloses >= 1
+      && window.__retiredResourceService.diagnostics().refs === 0
+      && window.__retiredResourceService.diagnostics().bytes === 0
   ), "retired Obj stale bitmap closed", 20_000);
   assert.deepEqual(page.__pageErrors, []);
 });
@@ -904,7 +912,8 @@ test("M7.6 viewport relayout retains decoded Content and bounded animation clock
     "viewport relayout must not re-read decoded Content after soak");
   assert.ok(afterSoak.domNodes <= M7_6_VIEWPORT_BUDGETS.maxDomNodeCount);
   assert.ok(afterSoak.heapProxy <= M7_6_VIEWPORT_BUDGETS.maxHeapDomProxyScore);
-  assert.ok(Math.abs(afterSoak.heapProxy - afterReady.heapProxy) <= M7_6_VIEWPORT_BUDGETS.maxHeapDomProxyDelta);
+  assert.ok(Math.abs(afterSoak.heapProxy - afterReady.heapProxy) <= M7_6_VIEWPORT_BUDGETS.maxHeapDomProxyDelta,
+    `heap proxy before=${afterReady.heapProxy} after=${afterSoak.heapProxy}`);
   assert.ok(
     afterSoak.paintCommits - afterReady.paintCommits
       <= M7_6_VIEWPORT_BUDGETS.maxWaterMapRelayoutPaintCommitsDelta,

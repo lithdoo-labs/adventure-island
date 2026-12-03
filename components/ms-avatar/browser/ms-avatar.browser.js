@@ -529,12 +529,54 @@ if (globalThis[RESOURCE_POOLS_SYMBOL] === undefined) {
 function resourcePool(client) {
   let pool = resourcePools.get(client);
   if (pool !== undefined) return pool;
-  pool = { active: 0, priorityActive: 0, queue: [], entries: new Map() };
+  pool = { active: 0, priorityActive: 0, queue: [], entries: new Map(), bytes: 0, reads: 0, readsByNamespace: {},
+    maxBytes: 64 * 1024 * 1024, idleTtlMs: 60_000, timer: null };
   resourcePools.set(client, pool);
   return pool;
 }
 
 const PRIORITY_READ_CONCURRENCY = 2;
+
+function sweepResourceReads(pool) {
+  clearTimeout(pool.timer);
+  pool.timer = null;
+  const now = performance.now();
+  let next = Infinity;
+  for (const [key, entry] of pool.entries) {
+    if (entry.settledAt === undefined) continue;
+    const remaining = pool.idleTtlMs - (now - entry.settledAt);
+    if (remaining <= 0 || pool.bytes > pool.maxBytes) {
+      pool.entries.delete(key);
+      pool.bytes -= entry.bytes;
+    } else next = Math.min(next, remaining);
+  }
+  if (next !== Infinity) {
+    pool.timer = setTimeout(() => sweepResourceReads(pool), Math.max(1, Math.ceil(next)));
+    pool.timer.unref?.();
+  }
+}
+
+function configureResourceReads(client, { maxBytes, idleTtlMs }) {
+  if (![maxBytes, idleTtlMs].every((n) => Number.isSafeInteger(n) && n >= 0)) throw new TypeError("invalid resource read budget");
+  const pool = resourcePool(client);
+  pool.maxBytes = maxBytes;
+  pool.idleTtlMs = idleTtlMs;
+  sweepResourceReads(pool);
+}
+
+function resourceReadDiagnostics(client) {
+  const pool = resourcePool(client);
+  return { entries: pool.entries.size, bytes: pool.bytes, reads: pool.reads, byNamespace: { ...pool.readsByNamespace },
+    active: pool.active + pool.priorityActive, queued: pool.queue.length };
+}
+
+function prioritizeResourceRead(client, resource) {
+  const pool = resourcePool(client);
+  const key = `${ADVENTURE_DATABASE_PATH}\0${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
+  const entry = pool.entries.get(key);
+  if (entry?.task) entry.task.priority = true;
+  pumpResourcePool(pool);
+}
 
 function pumpResourcePool(pool) {
   let started = true;
@@ -572,21 +614,30 @@ function cancelledResourceRead() {
   });
 }
 
-function waitForSharedResource(promise, signal) {
-  if (signal?.aborted) return Promise.reject(cancelledResourceRead());
-  if (signal === undefined) return promise;
+function waitForSharedResource(promise, signal, release) {
   return new Promise((resolve, reject) => {
-    const abort = () => reject(cancelledResourceRead());
-    signal.addEventListener("abort", abort, { once: true });
-    promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener("abort", abort);
+      release();
+      callback(value);
+    };
+    const abort = () => finish(reject, cancelledResourceRead());
+    signal?.addEventListener("abort", abort, { once: true });
+    promise.then((value) => finish(resolve, value), (error) => finish(reject, error));
+    if (signal?.aborted) abort();
   });
 }
 
 function readSharedResource(client, namespace, key, contentVersion, signal, priority = false) {
+  if (signal?.aborted) return Promise.reject(cancelledResourceRead());
   if (client === null || typeof client !== "object" || typeof client.resource !== "function") {
     return Promise.reject(Object.assign(new Error("missing resource client"), { code: "CONTENT_UNAVAILABLE" }));
   }
   const pool = resourcePool(client);
+  sweepResourceReads(pool);
   const identity = `${ADVENTURE_DATABASE_PATH}\0${namespace}\0${key}\0${contentVersion}`;
   let entry = pool.entries.get(identity);
   if (entry === undefined) {
@@ -596,23 +647,334 @@ function readSharedResource(client, namespace, key, contentVersion, signal, prio
       resolveEntry = resolve;
       rejectEntry = reject;
     });
-    entry = { promise };
+    entry = { promise, waiters: 0, controller: new AbortController(), reject: rejectEntry };
+    promise.catch(() => {});
     pool.entries.set(identity, entry);
     const task = {
       priority: priority === true,
       run: async () => {
         try {
-          resolveEntry(await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion));
+          pool.reads++;
+          pool.readsByNamespace[namespace] = (pool.readsByNamespace[namespace] ?? 0) + 1;
+          const result = await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion,
+            { signal: entry.controller.signal });
+          if (entry.controller.signal.aborted) throw cancelledResourceRead();
+          entry.bytes = result.bytes?.byteLength ?? 0;
+          entry.settledAt = performance.now();
+          pool.bytes += entry.bytes;
+          resolveEntry(result);
+          sweepResourceReads(pool);
         } catch (error) {
           if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
           rejectEntry(error);
         }
       },
     };
+    entry.task = task;
     pool.queue.push(task);
     pumpResourcePool(pool);
+  } else {
+    if (priority && entry.task) entry.task.priority = true;
+    if (entry.settledAt !== undefined) {
+      entry.settledAt = performance.now();
+      pool.entries.delete(identity);
+      pool.entries.set(identity, entry);
+    }
+    pumpResourcePool(pool);
   }
-  return waitForSharedResource(entry.promise, signal);
+  entry.waiters++;
+  return waitForSharedResource(entry.promise, signal, () => {
+    entry.waiters--;
+    if (entry.waiters || entry.settledAt !== undefined) return;
+    entry.controller.abort();
+    if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
+    const queued = pool.queue.indexOf(entry.task);
+    if (queued !== -1) pool.queue.splice(queued, 1);
+    entry.reject(cancelledResourceRead());
+  });
+}
+
+/** Browser-local capability, deliberately absent from RenderNode data/attributes. */
+const RENDER_RESOURCE_DEFAULTS = Object.freeze({
+  maxDecodedBytes: 256 * 1024 * 1024,
+  maxRawBytes: 64 * 1024 * 1024,
+  idleTtlMs: 60_000,
+  decodeConcurrency: 2,
+  prepareTimeoutMs: 30_000,
+});
+const RENDER_RESOURCES_SYMBOL = Symbol.for("adventure-island.render-resources.v1");
+const renderResourceRegistry = globalThis[RENDER_RESOURCES_SYMBOL] ?? {
+  clients: new WeakMap(), borrows: new WeakMap(),
+};
+if (!globalThis[RENDER_RESOURCES_SYMBOL]) Object.defineProperty(globalThis, RENDER_RESOURCES_SYMBOL, { value: renderResourceRegistry });
+
+function renderResourceError(code, message) { return Object.assign(new Error(`${code} ${message}`), { code }); }
+function renderResourceAborted() { return new DOMException("resource consumer cancelled", "AbortError"); }
+function renderImageBytes(resolved, hint) {
+  const bytes = resolved.bytes instanceof ArrayBuffer ? new Uint8Array(resolved.bytes) : resolved.bytes;
+  if (bytes?.byteLength >= 24 && bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const width = view.getUint32(16), height = view.getUint32(20);
+    if (width > 0 && height > 0 && Number.isSafeInteger(width * height * 4)) return width * height * 4;
+    throw renderResourceError("CONTENT_INVALID", "invalid PNG dimensions");
+  }
+  if (Number.isSafeInteger(hint.width) && hint.width > 0 && Number.isSafeInteger(hint.height) && hint.height > 0) return hint.width * hint.height * 4;
+  throw renderResourceError("CONTENT_INVALID", "image dimensions unavailable before decode");
+}
+
+class RenderResourceService {
+  constructor(client, options = {}) {
+    this.client = client;
+    this.config = { ...RENDER_RESOURCE_DEFAULTS };
+    this.records = new Map();
+    this.bytes = 0;
+    this.active = 0;
+    this.queue = [];
+    this.decodes = 0;
+    this.decodesByNamespace = {};
+    this.hits = 0;
+    this.evictions = 0;
+    this.timer = null;
+    this.configure(options);
+  }
+
+  configure(options) {
+    const next = { ...this.config, ...options };
+    for (const key of Object.keys(options)) if (!(key in RENDER_RESOURCE_DEFAULTS)) throw new TypeError(`unknown resource option ${key}`);
+    for (const [key, value] of Object.entries(next)) {
+      if (!Number.isSafeInteger(value) || value < (key === "decodeConcurrency" || key === "prepareTimeoutMs" ? 1 : 0)) throw new TypeError(`invalid resource option ${key}`);
+    }
+    this.config = Object.freeze(next);
+    configureResourceReads(this.client, { maxBytes: next.maxRawBytes, idleTtlMs: next.idleTtlMs });
+    this.sweep();
+    this._pump();
+  }
+
+  acquire(resource, options = {}) {
+    this.sweep();
+    const key = `${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
+    let entry = this.records.get(key);
+    if (!entry) {
+      entry = { key, resource, refs: 0, bitmap: null, bytes: 0, priority: options.priority === true,
+        controller: new AbortController(), idleAt: null, removed: false, settled: false, ready: null };
+      this.records.set(key, entry);
+      // Start after the first consumer owns its reference, including synchronous failures.
+      entry.ready = Promise.resolve().then(() => this._prepare(entry, options));
+      entry.ready.catch(() => {});
+    } else {
+      this.hits++;
+      if (options.priority) {
+        entry.priority = true;
+        prioritizeResourceRead(this.client, resource);
+      }
+    }
+    entry.refs++;
+    entry.idleAt = null;
+    let released = false;
+    return {
+      get bitmap() { return entry.bitmap; },
+      ready: entry.ready.then((bitmap) => {
+        if (options.mime && entry.mime !== options.mime) throw renderResourceError("CONTENT_INVALID", "unexpected cached image mime");
+        if (options.exactSize && (bitmap.width !== options.width || bitmap.height !== options.height)) {
+          throw renderResourceError("CONTENT_INVALID", `${resource.namespace}/${resource.key} decoded ${bitmap.width}x${bitmap.height}, declared ${options.width}x${options.height}`);
+        }
+        if (options.minSize && (bitmap.width < options.width || bitmap.height < options.height)) {
+          throw renderResourceError("CONTENT_INVALID", `${resource.namespace}/${resource.key} does not cover declared atlas extents`);
+        }
+        return bitmap;
+      }),
+      release: () => {
+        if (released) return;
+        released = true;
+        entry.refs--;
+        if (entry.refs === 0) {
+          if (!entry.settled || entry.removed) this._remove(entry);
+          else entry.idleAt = performance.now();
+          this.sweep();
+        }
+      },
+    };
+  }
+
+  async _prepare(entry, options) {
+    try {
+      const signal = entry.controller.signal;
+      const resolved = await readSharedResource(this.client, entry.resource.namespace, entry.resource.key,
+        entry.resource.contentVersion, signal, entry.priority);
+      if (signal.aborted) throw renderResourceAborted();
+      if (resolved.contentVersion !== entry.resource.contentVersion) throw renderResourceError("CONTENT_CONFLICT", "resource version mismatch");
+      const mime = String(resolved.mime).split(";")[0].trim().toLowerCase();
+      entry.mime = mime;
+      if (!mime.startsWith("image/")) throw renderResourceError("CONTENT_INVALID", "unexpected image mime");
+      const bytes = renderImageBytes(resolved, options);
+      this._reserve(bytes);
+      entry.bytes = bytes;
+      this.bytes += bytes;
+      await this._slot(entry);
+      let bitmap;
+      try {
+        if (signal.aborted) throw renderResourceAborted();
+        this.decodes++;
+        const namespace = entry.resource.namespace;
+        this.decodesByNamespace[namespace] = (this.decodesByNamespace[namespace] ?? 0) + 1;
+        bitmap = await (options.decodeBitmap ?? ((blob) => createImageBitmap(blob)))(new Blob([resolved.bytes], { type: mime }));
+      } finally {
+        this.active--;
+        this._pump();
+      }
+      if (signal.aborted || entry.removed) { bitmap.close?.(); throw renderResourceAborted(); }
+      const actual = bitmap.width * bitmap.height * 4;
+      if (actual !== entry.bytes) {
+        try { this._reserve(Math.max(0, actual - entry.bytes)); }
+        catch (error) { bitmap.close?.(); throw error; }
+        this.bytes += actual - entry.bytes;
+        entry.bytes = actual;
+      }
+      entry.bitmap = bitmap;
+      return bitmap;
+    } catch (error) {
+      this._remove(entry);
+      throw error;
+    } finally {
+      entry.settled = true;
+      if (entry.removed) this._dispose(entry);
+    }
+  }
+
+  _reserve(bytes) {
+    const idle = [...this.records.values()].filter((entry) => entry.refs === 0 && entry.settled)
+      .sort((a, b) => a.idleAt - b.idleAt);
+    for (const entry of idle) {
+      if (this.bytes + bytes <= this.config.maxDecodedBytes) break;
+      this._remove(entry);
+    }
+    if (this.bytes + bytes > this.config.maxDecodedBytes) throw renderResourceError("RESOURCE_LIMIT", "decoded resource budget exceeded");
+  }
+
+  _slot(entry) {
+    return new Promise((resolve, reject) => {
+      const job = { entry, resolve, reject, abort: null };
+      job.abort = () => {
+        const index = this.queue.indexOf(job);
+        if (index < 0) return;
+        this.queue.splice(index, 1);
+        reject(renderResourceAborted());
+      };
+      entry.controller.signal.addEventListener("abort", job.abort, { once: true });
+      this.queue.push(job);
+      if (entry.controller.signal.aborted) job.abort();
+      this._pump();
+    });
+  }
+
+  _pump() {
+    while (this.active < this.config.decodeConcurrency && this.queue.length) {
+      const priority = this.queue.findIndex((job) => job.entry.priority);
+      const [job] = this.queue.splice(priority < 0 ? 0 : priority, 1);
+      job.entry.controller.signal.removeEventListener("abort", job.abort);
+      this.active++;
+      job.resolve();
+    }
+  }
+
+  _remove(entry) {
+    if (!entry.removed) {
+      entry.removed = true;
+      entry.controller.abort();
+      if (this.records.get(entry.key) === entry) this.records.delete(entry.key);
+    }
+    if (entry.settled) this._dispose(entry);
+  }
+
+  _dispose(entry) {
+    if (entry.refs && entry.bitmap) return;
+    if (entry.bitmap) { entry.bitmap.close?.(); entry.bitmap = null; this.evictions++; }
+    this.bytes -= entry.bytes;
+    entry.bytes = 0;
+  }
+
+  sweep() {
+    clearTimeout(this.timer);
+    this.timer = null;
+    const now = performance.now();
+    let next = Infinity;
+    for (const entry of this.records.values()) {
+      if (entry.refs || entry.idleAt === null) continue;
+      const remaining = this.config.idleTtlMs - (now - entry.idleAt);
+      if (remaining <= 0) this._remove(entry);
+      else next = Math.min(next, remaining);
+    }
+    try { this._reserve(0); } catch { /* Active leases may exceed a reduced runtime budget. */ }
+    if (next !== Infinity) {
+      this.timer = setTimeout(() => this.sweep(), Math.max(1, Math.ceil(next)));
+      this.timer.unref?.();
+    }
+  }
+
+  diagnostics() {
+    return { entries: this.records.size, bytes: this.bytes, decodes: this.decodes,
+      decodesByNamespace: { ...this.decodesByNamespace }, hits: this.hits,
+      evictions: this.evictions, active: this.active, queued: this.queue.length,
+      refs: [...this.records.values()].reduce((sum, entry) => sum + entry.refs, 0),
+      reads: resourceReadDiagnostics(this.client), config: this.config };
+  }
+}
+
+function getRenderResourceService(client) {
+  if (!client || typeof client.resource !== "function") throw new TypeError("missing resource client");
+  let service = renderResourceRegistry.clients.get(client);
+  if (!service) { service = new RenderResourceService(client); renderResourceRegistry.clients.set(client, service); }
+  return service;
+}
+
+/** Map painters borrow actual CanvasImageSources; every borrow has one matching release. */
+async function borrowSharedBitmap(client, resource, signal, options = {}) {
+  if (signal?.aborted) throw renderResourceAborted();
+  const lease = getRenderResourceService(client).acquire(resource, options);
+  let abort;
+  try {
+    const bitmap = await (signal ? Promise.race([lease.ready, new Promise((_, reject) => {
+      abort = () => reject(renderResourceAborted());
+      signal.addEventListener("abort", abort, { once: true });
+    })]) : lease.ready);
+    if (signal?.aborted) throw renderResourceAborted();
+    let leases = renderResourceRegistry.borrows.get(bitmap);
+    if (!leases) { leases = []; renderResourceRegistry.borrows.set(bitmap, leases); }
+    leases.push(lease);
+    return bitmap;
+  } catch (error) { lease.release(); throw error; }
+  finally { if (abort) signal.removeEventListener("abort", abort); }
+}
+
+function releaseSharedBitmap(bitmap) {
+  if (!bitmap) return;
+  const leases = renderResourceRegistry.borrows.get(bitmap);
+  if (!leases?.length) throw new Error("shared bitmap released without a borrow");
+  leases.pop().release();
+  if (!leases.length) renderResourceRegistry.borrows.delete(bitmap);
+}
+
+/** Resource dependencies from existing validated component input, never from DOM attributes. */
+const renderDependencyCache = new WeakMap();
+function collectRenderResources(data) {
+  if (!data || typeof data !== "object") return [];
+  const cached = renderDependencyCache.get(data);
+  if (cached) return cached;
+  const resources = new Map();
+  const visit = (value) => {
+    if (!value || typeof value !== "object") return;
+    if (value.resource?.namespace && value.resource?.key && value.resource?.contentVersion) {
+      const ref = value.resource;
+      resources.set(`${ref.namespace}\0${ref.key}\0${ref.contentVersion}`, {
+        resource: ref, width: value.pageWidth ?? value.width, height: value.pageHeight ?? value.height,
+      });
+    }
+    for (const [key, child] of Object.entries(value)) if (key !== "resource") visit(child);
+  };
+  visit(data);
+  const result = [...resources.values()];
+  renderDependencyCache.set(data, result);
+  return result;
 }
 
 /** M4 ms-avatar / ms-action finite budgets (measured on canonical CMS079 closure). */
@@ -1016,8 +1378,9 @@ class MsAction extends (globalThis.HTMLElement ?? class {}) {
 }
 
 /**
- * Per-owner decoded bitmap cache shared by Avatar and skill sprites.
- * It tracks entries, the decode queue, pins and eviction. It does not choose
+ * Per-component entries and paint pins used by Avatar and skill sprites.
+ * Production entries lease shared images; the local decoder remains available
+ * for isolated owners. It tracks pins and eviction, and does not choose
  * actions, world positions, or how a component paints an error.
  */
 
@@ -1029,11 +1392,12 @@ function resourceKey(resource) {
 }
 
 class DecodedResourceOwner {
-  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false, maxEntries = BITMAP_CACHE_LIMITS.maxEntries }) {
+  constructor({ isConnected, readResource, covers, decodeBitmap, acquireResource, rememberFailures = false, maxEntries = BITMAP_CACHE_LIMITS.maxEntries }) {
     if (!Number.isSafeInteger(maxEntries) || maxEntries < 1) throw new TypeError("invalid bitmap cache entry budget");
     this.maxEntries = maxEntries;
     this._isConnected = isConnected;
     this._readResource = readResource;
+    this._acquireResource = acquireResource;
     this._covers = covers;
     this._decodeBitmap = decodeBitmap ?? ((blob) => createImageBitmap(blob));
     this._rememberFailures = rememberFailures;
@@ -1098,7 +1462,15 @@ class DecodedResourceOwner {
     };
     this.pin(entry);
     this.loadingCount += 1;
-    entry.promise = this._readResource(resource, controller.signal).then(async (resolved) => {
+    const load = async () => {
+      if (this._acquireResource) {
+        entry.sharedLease = this._acquireResource(declared);
+        const abort = () => entry.sharedLease.release();
+        controller.signal.addEventListener("abort", abort, { once: true });
+        try { return await entry.sharedLease.ready; }
+        finally { controller.signal.removeEventListener("abort", abort); }
+      }
+      const resolved = await this._readResource(resource, controller.signal);
       if (resolved.contentVersion !== resource.contentVersion) {
         throw new Error(`CONTENT_CONFLICT ${resource.namespace}/${resource.key} expected ${resource.contentVersion} but received ${resolved.contentVersion}`);
       }
@@ -1106,13 +1478,17 @@ class DecodedResourceOwner {
         throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} is not an image (mime ${resolved.mime})`);
       }
       this._assertWanted(cacheKey, entry, controller);
-      const bitmap = await this._decode(cacheKey, entry, controller, new Blob([resolved.bytes], { type: resolved.mime }));
+      return this._decode(cacheKey, entry, controller, new Blob([resolved.bytes], { type: resolved.mime }));
+    };
+    entry.promise = load().then((bitmap) => {
       if (!this._covers(declared, bitmap)) {
-        bitmap.close?.();
+        if (entry.sharedLease) entry.sharedLease.release();
+        else bitmap.close?.();
         throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} decoded to ${bitmap.width}x${bitmap.height} but the plan declares ${declared.width}x${declared.height}`);
       }
       if (!this._isConnected() || controller.signal.aborted || this.cache.get(cacheKey) !== entry) {
-        bitmap.close?.();
+        if (entry.sharedLease) entry.sharedLease.release();
+        else bitmap.close?.();
         throw new DOMException("resource load cancelled or superseded", "AbortError");
       }
       entry.bitmap = bitmap;
@@ -1127,6 +1503,7 @@ class DecodedResourceOwner {
     }).catch((error) => {
       if (entry.bitmap === null && this.loadingCount > 0) this.loadingCount -= 1;
       entry.failed = true;
+      entry.sharedLease?.release();
       if (!this._rememberFailures && this.cache.get(cacheKey) === entry) this.cache.delete(cacheKey);
       if (entry.inCacheBytes) {
         entry.inCacheBytes = false;
@@ -1247,7 +1624,8 @@ class DecodedResourceOwner {
   _close(entry) {
     if (entry.closed) return;
     entry.closed = true;
-    entry.bitmap?.close?.();
+    if (entry.sharedLease) entry.sharedLease.release();
+    else entry.bitmap?.close?.();
     if (entry.inPendingBytes) {
       entry.inPendingBytes = false;
       this.pendingCloseCount -= 1;
@@ -1435,14 +1813,9 @@ class MsAvatar extends HTMLElementBase {
     this._plan = null;
     this._owner = new DecodedResourceOwner({
       isConnected: () => this._connected === true,
-      readResource: (resource, signal) => readSharedResource(
-        this._context.resources,
-        resource.namespace,
-        resource.key,
-        resource.contentVersion,
-        signal,
-        true,
-      ),
+      acquireResource: (declared) => getRenderResourceService(this._context.resources).acquire(declared.resource, {
+        width: declared.width, height: declared.height, priority: true,
+      }),
       covers: (declared, bitmap) => this._bitmapCoversLayer(declared, bitmap.width, bitmap.height),
       rememberFailures: false,
     });
@@ -1485,6 +1858,17 @@ class MsAvatar extends HTMLElementBase {
       shadow.append(style, this._canvas);
     }
   }
+
+  getRenderPreparation() {
+    // Avatar catalogs describe occupied atlas extents; physical PNGs can include padding.
+    const resources = collectRenderResources(this._parentData).map((declared) => ({ ...declared, exactSize: false, minSize: true }));
+    return { state: this._paintPending ? "loading" : this.getAttribute("data-render-state"), resources,
+      error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
+  }
+
+  cancelRenderPreparation() { this._paintCoordinator.invalidate(); this._owner.dispose(); }
+
+  retryRenderPreparation() { this._requestPaint(); }
 
   connectedCallback() {
     this._connected = true;

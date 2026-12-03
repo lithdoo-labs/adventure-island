@@ -1,5 +1,5 @@
+import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
 import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
-import { readSharedResource } from "../../ms-field/src/resource-read-pool.mjs";
 import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
 
 // Retained manifests reserve their full decoded size before any reads begin.
@@ -42,21 +42,28 @@ export function validateSkillResources(data) {
 export class SkillResourceCache {
   constructor(client, { decodeBitmap = (blob) => createImageBitmap(blob) } = {}) {
     this.leases = new Set();
-    this.reads = 0;
-    this.decodes = 0;
+    this.service = getRenderResourceService(client);
     this.priorities = new Map();
     this.owner = new DecodedResourceOwner({
       isConnected: () => this.leases.size > 0,
+      acquireResource: (frame) => this.service.acquire(frame.resource, {
+        width: frame.width, height: frame.height, exactSize: true,
+        priority: this.priorities.get(skillResourceKey(frame)) ?? true,
+        decodeBitmap,
+      }),
       maxEntries: SKILL_PRELOAD_LIMITS.maxResources,
       covers: (frame, bitmap) => frame.width === bitmap.width && frame.height === bitmap.height,
-      readResource: (resource, signal) => {
-        this.reads += 1;
-        const key = this.owner.resourceKey(resource), priority = this.priorities.get(key) ?? true;
-        this.priorities.delete(key);
-        return readSharedResource(client, resource.namespace, resource.key, resource.contentVersion, signal, priority);
-      },
-      decodeBitmap: (blob) => { this.decodes += 1; return decodeBitmap(blob); },
     });
+  }
+
+  get reads() {
+    const counts = this.service.diagnostics().reads.byNamespace;
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0);
+  }
+
+  get decodes() {
+    const counts = this.service.decodesByNamespace;
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0);
   }
 
   _retained(replacing, frames) {

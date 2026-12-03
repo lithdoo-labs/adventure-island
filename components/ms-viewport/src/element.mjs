@@ -1,3 +1,5 @@
+import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
+import { ScenePreparation } from "./scene-preparation.mjs";
 import {
   resolveViewportFrame,
   VIEWPORT_RESOLUTION_CHANNEL,
@@ -29,6 +31,11 @@ const HOST_STYLE = `
   width: 100%;
   height: 100%;
 }
+.loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px; background: #111; color: #eee; font: 16px sans-serif;
+}
+.loading[hidden] { display: none; }
 `;
 
 function cssNumber(value) {
@@ -56,19 +63,42 @@ export class MsViewportFrame extends HTMLElement {
     style.textContent = HOST_STYLE;
     this._stage = document.createElement("div");
     this._stage.className = "stage";
+    this._stage.style.opacity = "0";
     this._stage.append(document.createElement("slot"));
-    shadow.append(style, this._stage);
+    this._loading = document.createElement("div");
+    this._loading.className = "loading";
+    this._loading.setAttribute("role", "status");
+    this._loadingText = document.createElement("span");
+    this._loadingText.textContent = "Loading…";
+    this._retry = document.createElement("button");
+    this._retry.textContent = "Retry";
+    this._retry.hidden = true;
+    this._retry.addEventListener("click", () => this._preparation.retry());
+    this._loading.append(this._loadingText, this._retry);
+    shadow.append(style, this._stage, this._loading);
+    this._preparation = new ScenePreparation(this, (state) => {
+      this._stage.style.opacity = state === "ready" ? "1" : "0";
+      this._loading.hidden = state === "ready";
+      this._loadingText.textContent = state === "error" ? "Unable to load this scene." : "Loading…";
+      this._retry.hidden = state !== "error";
+    });
   }
+
+  getRenderResourceService() { return getRenderResourceService(this._context.resources); }
+
+  configureResources(options) { this.getRenderResourceService().configure(options); }
 
   receiveRenderContext(context) {
     if (context === null || typeof context !== "object" || typeof context.emitCustomEvent !== "function") {
       throw new TypeError("Invalid WebPresentationContext");
     }
     this._context = context;
+    this._preparation.schedule();
     this._publish();
   }
 
   connectedCallback() {
+    this._preparation.connect();
     if (this._observer === null && typeof ResizeObserver === "function") {
       this._observer = new ResizeObserver(() => this._apply());
       this._observer.observe(this);
@@ -77,6 +107,7 @@ export class MsViewportFrame extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._preparation.disconnect();
     this._observer?.disconnect();
     this._observer = null;
   }
@@ -85,7 +116,7 @@ export class MsViewportFrame extends HTMLElement {
     this._apply();
   }
 
-  diagnostics() {
+  diagnostics({ includeResources = false } = {}) {
     return {
       state: this._state,
       mode: this._layout?.mode ?? null,
@@ -95,6 +126,8 @@ export class MsViewportFrame extends HTMLElement {
       scaleY: this._layout?.scaleY ?? null,
       screenWidth: this._screenWidth,
       screenHeight: this._screenHeight,
+      preparation: this._preparation.diagnostics(),
+      ...(includeResources ? { resources: this._context?.resources ? this.getRenderResourceService().diagnostics() : null } : {}),
     };
   }
 

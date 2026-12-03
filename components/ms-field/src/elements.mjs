@@ -1,7 +1,8 @@
+import { collectRenderResources } from "./render-preparation.mjs";
 import { horizontalScreenAnchor, verticalScreenAnchor } from "../../ms-map-adapter/src/back-layout.mjs";
 import { hiddenPortalClipAfterFinish, hiddenPortalClipForDesire } from "./portal-sequence.mjs";
 import { FIELD_CANVAS_LIMITS } from "./limits.mjs";
-import { readSharedResource } from "./resource-read-pool.mjs";
+import { borrowSharedBitmap, releaseSharedBitmap } from "./render-resource-service.mjs";
 import {
   placementDestRect,
   validateBackAttrs,
@@ -299,6 +300,28 @@ class SpikeElement extends SpikeHTMLElement {
     if (typeof this.attachShadow === "function") this._installShadow();
   }
 
+  get _state() { return this._renderState; }
+  set _state(value) {
+    const changed = this._renderState !== value;
+    this._renderState = value;
+    if (changed && this.isConnected && typeof this.dispatchEvent === "function") {
+      this.dispatchEvent(new Event("ms-render-progress", { bubbles: true, composed: true }));
+    }
+  }
+
+  getRenderPreparation() {
+    return { state: this._state, resources: collectRenderResources(this._data), error: this._detail };
+  }
+
+  cancelRenderPreparation() {
+    this._epoch++;
+    this._abort?.abort(); this._abort = null;
+    this._loadingData = null; this._loadingSignature = null;
+    this._paintedData = null; this._paintedSignature = null;
+  }
+
+  retryRenderPreparation() { this._applyInput(); }
+
   receiveRenderContext(context) {
     this._context = context ?? null;
   }
@@ -539,20 +562,9 @@ export class MsMapBatch extends SpikeElement {
       const decoded = new Map();
       for (const [pageId, page] of Object.entries(data.pages)) {
         this._resourceReads += 1;
-        const resource = await readSharedResource(
-          this._context.resources,
-          page.resource.namespace,
-          page.resource.key,
-          page.resource.contentVersion,
-          controller.signal,
-        );
-        if (epoch !== this._epoch) return;
-        if (resource.contentVersion !== page.resource.contentVersion) {
-          throw Object.assign(new Error("content version mismatch"), { code: "CONTENT_CONFLICT" });
-        }
-        const mime = String(resource.mime).split(";")[0].trim().toLowerCase();
-        if (mime !== "image/png") throw Object.assign(new Error("page mime is not image/png"), { code: "CONTENT_INVALID" });
-        const bitmap = await createImageBitmap(new Blob([resource.bytes], { type: mime }));
+        const bitmap = await borrowSharedBitmap(this._context.resources, page.resource, controller.signal, {
+          width: page.width, height: page.height, mime: "image/png",
+        });
         bitmaps.push(bitmap);
         if (epoch !== this._epoch) return;
         if (bitmap.width !== page.width || bitmap.height !== page.height) {
@@ -622,7 +634,7 @@ export class MsMapBatch extends SpikeElement {
       if (code === "STALE_RENDER_RESULT") return;
       this._failPaint(epoch, code, error?.message ?? code);
     } finally {
-      for (const bitmap of bitmaps) bitmap.close?.();
+      for (const bitmap of bitmaps) releaseSharedBitmap(bitmap);
       if (this._abort === controller) this._abort = null;
     }
   }
@@ -984,9 +996,9 @@ export class MsMapBack extends SpikeElement {
   }
 
   _releaseBitmaps() {
-    this._sourceBitmap?.close?.();
+    releaseSharedBitmap(this._sourceBitmap);
     this._sourceBitmap = null;
-    for (const bitmap of this._frameBitmaps) bitmap?.close?.();
+    for (const bitmap of this._frameBitmaps) releaseSharedBitmap(bitmap);
     this._frameBitmaps = [];
   }
 
@@ -1354,17 +1366,9 @@ export class MsMapBack extends SpikeElement {
         if (epoch !== this._epoch) return;
         this._resourceReads += 1;
         const image = frame.image;
-        const resource = await readSharedResource(
-          this._context.resources,
-          image.resource.namespace,
-          image.resource.key,
-          image.resource.contentVersion,
-          controller.signal,
-        );
-        if (epoch !== this._epoch) return;
-        const mime = String(resource.mime).split(";")[0].trim().toLowerCase();
-        if (mime !== "image/png") throw Object.assign(new Error("page mime is not image/png"), { code: "CONTENT_INVALID" });
-        pendingBitmap = await createImageBitmap(new Blob([resource.bytes], { type: mime }));
+        pendingBitmap = await borrowSharedBitmap(this._context.resources, image.resource, controller.signal, {
+          width: image.pageWidth, height: image.pageHeight, mime: "image/png",
+        });
         if (epoch !== this._epoch) return;
         if (pendingBitmap.width !== image.pageWidth || pendingBitmap.height !== image.pageHeight) {
           throw Object.assign(new Error("decoded Back dimensions do not match the declared resource page"), { code: "CONTENT_INVALID" });
@@ -1411,9 +1415,9 @@ export class MsMapBack extends SpikeElement {
       if (code === "STALE_RENDER_RESULT") return;
       this._failPaint(epoch, code, error?.message ?? code);
     } finally {
-      pendingBitmap?.close?.();
+      releaseSharedBitmap(pendingBitmap);
       if (!adopted) {
-        for (const bitmap of bitmaps) bitmap?.close?.();
+        for (const bitmap of bitmaps) releaseSharedBitmap(bitmap);
       }
       if (this._abort === controller) this._abort = null;
     }
@@ -1427,17 +1431,9 @@ export class MsMapBack extends SpikeElement {
         throw Object.assign(new Error("missing resource client"), { code: "CONTENT_UNAVAILABLE" });
       }
       this._resourceReads += 1;
-      const resource = await readSharedResource(
-        this._context.resources,
-        image.resource.namespace,
-        image.resource.key,
-        image.resource.contentVersion,
-        controller.signal,
-      );
-      if (epoch !== this._epoch) return;
-      const mime = String(resource.mime).split(";")[0].trim().toLowerCase();
-      if (mime !== "image/png") throw Object.assign(new Error("page mime is not image/png"), { code: "CONTENT_INVALID" });
-      bitmap = await createImageBitmap(new Blob([resource.bytes], { type: mime }));
+      bitmap = await borrowSharedBitmap(this._context.resources, image.resource, controller.signal, {
+        width: image.pageWidth, height: image.pageHeight, mime: "image/png",
+      });
       if (epoch !== this._epoch || !this.isConnected) return;
       if (bitmap.width !== image.pageWidth || bitmap.height !== image.pageHeight) {
         throw Object.assign(new Error("decoded Back dimensions do not match the declared resource page"), { code: "CONTENT_INVALID" });
@@ -1479,7 +1475,7 @@ export class MsMapBack extends SpikeElement {
       if (code === "STALE_RENDER_RESULT") return;
       this._failPaint(epoch, code, error?.message ?? code);
     } finally {
-      bitmap?.close?.();
+      releaseSharedBitmap(bitmap);
       if (this._abort === controller) this._abort = null;
     }
   }
@@ -1601,20 +1597,9 @@ class MsStandalonePaintUnit extends SpikeElement {
         throw Object.assign(new Error("missing resource client"), { code: "CONTENT_UNAVAILABLE" });
       }
       this._resourceReads += 1;
-      const resource = await readSharedResource(
-        this._context.resources,
-        image.resource.namespace,
-        image.resource.key,
-        image.resource.contentVersion,
-        controller.signal,
-      );
-      if (epoch !== this._epoch) return;
-      if (resource.contentVersion !== image.resource.contentVersion) {
-        throw Object.assign(new Error("content version mismatch"), { code: "CONTENT_CONFLICT" });
-      }
-      const mime = String(resource.mime).split(";")[0].trim().toLowerCase();
-      if (mime !== "image/png") throw Object.assign(new Error("page mime is not image/png"), { code: "CONTENT_INVALID" });
-      bitmap = await createImageBitmap(new Blob([resource.bytes], { type: mime }));
+      bitmap = await borrowSharedBitmap(this._context.resources, image.resource, controller.signal, {
+        width: image.pageWidth, height: image.pageHeight, mime: "image/png",
+      });
       if (epoch !== this._epoch) return;
       const ratio = viewportPaintRatio(this);
       if (ratio === null) {
@@ -1667,7 +1652,7 @@ class MsStandalonePaintUnit extends SpikeElement {
       if (code === "STALE_RENDER_RESULT") return;
       this._failPaint(epoch, code, error?.message ?? code, signature);
     } finally {
-      bitmap?.close?.();
+      releaseSharedBitmap(bitmap);
       if (this._abort === controller) this._abort = null;
     }
   }
@@ -1728,7 +1713,7 @@ class MsMapObject extends SpikeElement {
   }
 
   _releaseBitmaps() {
-    for (const bitmap of this._frameBitmaps) bitmap?.close?.();
+    for (const bitmap of this._frameBitmaps) releaseSharedBitmap(bitmap);
     this._frameBitmaps = [];
   }
 
@@ -1982,20 +1967,9 @@ class MsMapObject extends SpikeElement {
         if (epoch !== this._epoch) return;
         this._resourceReads += 1;
         const image = frame.image;
-        const resource = await readSharedResource(
-          this._context.resources,
-          image.resource.namespace,
-          image.resource.key,
-          image.resource.contentVersion,
-          controller.signal,
-        );
-        if (epoch !== this._epoch) return;
-        if (resource.contentVersion !== image.resource.contentVersion) {
-          throw Object.assign(new Error("content version mismatch"), { code: "CONTENT_CONFLICT" });
-        }
-        const mime = String(resource.mime).split(";")[0].trim().toLowerCase();
-        if (mime !== "image/png") throw Object.assign(new Error("page mime is not image/png"), { code: "CONTENT_INVALID" });
-        pendingBitmap = await createImageBitmap(new Blob([resource.bytes], { type: mime }));
+        pendingBitmap = await borrowSharedBitmap(this._context.resources, image.resource, controller.signal, {
+          width: image.pageWidth, height: image.pageHeight, mime: "image/png",
+        });
         if (epoch !== this._epoch) return;
         if (pendingBitmap.width !== image.pageWidth || pendingBitmap.height !== image.pageHeight) {
           throw Object.assign(new Error("decoded dimensions do not match the declared resource page"), { code: "CONTENT_INVALID" });
@@ -2052,9 +2026,9 @@ class MsMapObject extends SpikeElement {
       if (code === "STALE_RENDER_RESULT") return;
       this._failPaint(epoch, code, error?.message ?? code);
     } finally {
-      pendingBitmap?.close?.();
+      releaseSharedBitmap(pendingBitmap);
       if (!adopted) {
-        for (const bitmap of bitmaps) bitmap?.close?.();
+        for (const bitmap of bitmaps) releaseSharedBitmap(bitmap);
       }
       if (this._abort === controller) this._abort = null;
     }
@@ -2121,7 +2095,7 @@ class MsPortalVisual extends MsStandalonePaintUnit {
   }
 
   _releasePortalBitmaps() {
-    for (const bitmap of this._frameBitmaps) bitmap?.close?.();
+    for (const bitmap of this._frameBitmaps) releaseSharedBitmap(bitmap);
     this._frameBitmaps = [];
     this._validated = null;
     this._displayFrame = 0;
@@ -2287,20 +2261,9 @@ class MsPortalVisual extends MsStandalonePaintUnit {
         if (epoch !== this._epoch) return;
         this._resourceReads += 1;
         const image = frame.image;
-        const resource = await readSharedResource(
-          this._context.resources,
-          image.resource.namespace,
-          image.resource.key,
-          image.resource.contentVersion,
-          controller.signal,
-        );
-        if (epoch !== this._epoch) return;
-        if (resource.contentVersion !== image.resource.contentVersion) {
-          throw Object.assign(new Error("content version mismatch"), { code: "CONTENT_CONFLICT" });
-        }
-        const mime = String(resource.mime).split(";")[0].trim().toLowerCase();
-        if (mime !== "image/png") throw Object.assign(new Error("page mime is not image/png"), { code: "CONTENT_INVALID" });
-        pendingBitmap = await createImageBitmap(new Blob([resource.bytes], { type: mime }));
+        pendingBitmap = await borrowSharedBitmap(this._context.resources, image.resource, controller.signal, {
+          width: image.pageWidth, height: image.pageHeight, mime: "image/png",
+        });
         if (epoch !== this._epoch) return;
         if (pendingBitmap.width !== image.pageWidth || pendingBitmap.height !== image.pageHeight) {
           throw Object.assign(new Error("decoded dimensions do not match the declared resource page"), { code: "CONTENT_INVALID" });
@@ -2340,9 +2303,9 @@ class MsPortalVisual extends MsStandalonePaintUnit {
       if (code === "STALE_RENDER_RESULT") return;
       this._failPaint(epoch, code, error?.message ?? code, signature);
     } finally {
-      pendingBitmap?.close?.();
+      releaseSharedBitmap(pendingBitmap);
       if (!adopted) {
-        for (const bitmap of bitmaps) bitmap?.close?.();
+        for (const bitmap of bitmaps) releaseSharedBitmap(bitmap);
       }
       if (this._abort === controller) this._abort = null;
     }
@@ -2516,20 +2479,9 @@ class MsPortalVisual extends MsStandalonePaintUnit {
           if (epoch !== this._epoch) return;
           this._resourceReads += 1;
           const image = frame.image;
-          const resource = await readSharedResource(
-            this._context.resources,
-            image.resource.namespace,
-            image.resource.key,
-            image.resource.contentVersion,
-            controller.signal,
-          );
-          if (epoch !== this._epoch) return;
-          if (resource.contentVersion !== image.resource.contentVersion) {
-            throw Object.assign(new Error("content version mismatch"), { code: "CONTENT_CONFLICT" });
-          }
-          const mime = String(resource.mime).split(";")[0].trim().toLowerCase();
-          if (mime !== "image/png") throw Object.assign(new Error("page mime is not image/png"), { code: "CONTENT_INVALID" });
-          pendingBitmap = await createImageBitmap(new Blob([resource.bytes], { type: mime }));
+          pendingBitmap = await borrowSharedBitmap(this._context.resources, image.resource, controller.signal, {
+            width: image.pageWidth, height: image.pageHeight, mime: "image/png",
+          });
           if (epoch !== this._epoch) return;
           if (pendingBitmap.width !== image.pageWidth || pendingBitmap.height !== image.pageHeight) {
             throw Object.assign(new Error("decoded dimensions do not match the declared resource page"), { code: "CONTENT_INVALID" });
@@ -2569,9 +2521,9 @@ class MsPortalVisual extends MsStandalonePaintUnit {
       if (code === "STALE_RENDER_RESULT") return;
       this._failPaint(epoch, code, error?.message ?? code, signature);
     } finally {
-      pendingBitmap?.close?.();
+      releaseSharedBitmap(pendingBitmap);
       if (!adopted) {
-        for (const bitmap of bitmaps) bitmap?.close?.();
+        for (const bitmap of bitmaps) releaseSharedBitmap(bitmap);
       }
       if (this._abort === controller) this._abort = null;
     }

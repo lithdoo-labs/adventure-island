@@ -43,6 +43,12 @@
 
 当前另外注册 `ms-viewport-frame`，用于屏幕到合法逻辑 viewport 的适配；`ms-viewport` 是脚本/模块名，不是另一个已注册标签。首阶段暂不包含 `ms-npc`、`ms-mob`、`ms-reactor`、`ms-map-animation`、`ms-world-effect`、`ms-effect-batch` 和 `ms-hud`。
 
+### M8.2 后续组件候选
+
+[怪物巡逻 Render ABI](../architecture/M8.2-MOB-RENDER-ABI.md) 提议新增 `ms-mob` 身体和独立域中的 `ms-mob-resources` 资源准备组件，复用并扩展 `ms-world-item`。地面、飞行和水中怪物共用身体标签；巡逻、物理与动作时钟仍归 Subsystem。该方案同时要求多实体排序、怪物深度批次切分及独立资源预算，尚未实现、批准或冻结。上面的首阶段树不表示这些新标签已经注册。
+
+资源预加载是 M8.2 必需能力：首次呈现前完成准入动作图片解码，动作切换及多实例复用缓存，旅行目标资源提前准备；具体流程、容量边界与冷/热加载验收见该 ABI §6。
+
 ## 4. 实际树与画面树
 
 候选 LoomRealm RenderNode tree：

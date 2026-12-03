@@ -1,0 +1,142 @@
+/** Renderer-local barrier. The projector inserts a complete domain synchronously.
+ * MutationObserver sees that final tree before paint; it is not a network-idle heuristic.
+ * Independent preparation domains must be published before their consuming scene.
+ */
+export class ScenePreparation {
+  constructor(host, show) {
+    this.host = host;
+    this.show = show;
+    this.root = null;
+    this.generation = 0;
+    this.leases = new Map();
+    this.state = "loading";
+    this.pending = 0;
+    this.error = null;
+    this.timer = null;
+    this.scheduled = false;
+    this.observer = null;
+    this.changed = () => this.schedule();
+  }
+
+  connect() {
+    if (this.observer) return;
+    this.observer = new MutationObserver(this.changed);
+    this.observer.observe(this.host.ownerDocument.body, { childList: true, subtree: true,
+      attributes: true, attributeFilter: ["data-render-state", "data-resource-state"] });
+    this.host.addEventListener("ms-render-progress", this.changed);
+    this.schedule();
+  }
+
+  disconnect() {
+    this.observer?.disconnect(); this.observer = null;
+    this.host.removeEventListener("ms-render-progress", this.changed);
+    this.reset(null);
+  }
+
+  reset(root) {
+    clearTimeout(this.timer);
+    this.timer = null;
+    this.generation++;
+    for (const { lease } of this.leases.values()) lease.release();
+    this.leases.clear();
+    this.root = root;
+    this.state = "loading";
+    this.error = null;
+    this.pending = 0;
+    this.show("loading");
+    if (root) {
+      const generation = this.generation;
+      this.timer = setTimeout(() => {
+        if (generation === this.generation && this.state === "loading") this.fail("Scene preparation timed out");
+      }, this.host.getRenderResourceService().config.prepareTimeoutMs);
+    }
+  }
+
+  schedule() {
+    if (this.scheduled) return;
+    this.scheduled = true;
+    queueMicrotask(() => {
+      this.scheduled = false;
+      if (this.host.isConnected && this.host._context?.resources) {
+        try { this.check(); } catch (error) { this.fail(error.message); }
+      }
+    });
+  }
+
+  participants() {
+    const nodes = this.root ? [this.root, ...this.root.querySelectorAll("*")] : [];
+    // Same client is the capability boundary, not a page-wide singleton.
+    for (const node of this.host.ownerDocument.querySelectorAll("ms-skill-resources")) {
+      if (node._context?.resources === this.host._context.resources) nodes.push(node);
+    }
+    return nodes.filter((node) => typeof node.getRenderPreparation === "function");
+  }
+
+  check() {
+    const root = this.host.firstElementChild;
+    if (root !== this.root) this.reset(root);
+    if (!root || this.state !== "loading") return;
+    if (root.localName !== "ms-scene-view") { this.fail("Missing scene root"); return; }
+    const generation = this.generation;
+    const service = this.host.getRenderResourceService();
+    const participants = this.participants();
+    if (!participants.length) return;
+    let ready = true;
+    const wanted = new Set();
+    for (const node of participants) {
+      const snapshot = node.getRenderPreparation();
+      if (["invalid", "failed", "error", "stale"].includes(snapshot.state)) { this.fail(snapshot.error ?? "Scene resource failed"); return; }
+      if (snapshot.state !== "ready") ready = false;
+      for (const declared of snapshot.resources) {
+        const ref = declared.resource;
+        // The physical image is shared, but each distinct size/crop contract must be checked.
+        const key = `${ref.namespace}\0${ref.key}\0${ref.contentVersion}\0${declared.width}\0${declared.height}\0${declared.exactSize !== false}\0${declared.minSize === true}`;
+        wanted.add(key);
+        if (this.leases.has(key)) continue;
+        const lease = service.acquire(ref, { width: declared.width, height: declared.height,
+          exactSize: declared.exactSize !== false, minSize: declared.minSize === true });
+        const record = { lease, ready: false };
+        this.leases.set(key, record);
+        lease.ready.then(() => {
+          if (this.generation !== generation || this.leases.get(key) !== record) return;
+          record.ready = true;
+          this.schedule();
+        }, (error) => {
+          if (this.generation === generation && this.leases.get(key) === record) this.fail(error.message);
+        });
+      }
+    }
+    for (const [key, record] of this.leases) if (!wanted.has(key)) {
+      record.lease.release(); this.leases.delete(key);
+    }
+    this.pending = [...this.leases.values()].filter((record) => !record.ready).length;
+    if (ready && this.pending === 0) {
+      clearTimeout(this.timer); this.timer = null;
+      this.state = "ready";
+      this.show("ready");
+    }
+  }
+
+  fail(message) {
+    if (this.state !== "loading") return;
+    clearTimeout(this.timer); this.timer = null;
+    this.state = "error";
+    this.error = message;
+    for (const { lease } of this.leases.values()) lease.release();
+    this.leases.clear();
+    this.show("error");
+  }
+
+  retry() {
+    const nodes = this.participants();
+    this.reset(this.host.firstElementChild);
+    for (const node of nodes) node.cancelRenderPreparation?.();
+    for (const node of nodes) node.retryRenderPreparation?.();
+    this.schedule();
+  }
+
+  diagnostics() {
+    return { state: this.state, generation: this.generation, pending: this.pending,
+      retained: this.leases.size, error: this.error };
+  }
+}

@@ -11,6 +11,8 @@ const HEADER = `/*! ms-skill-visual browser entry (classic script).
 const sources = [
   path.join(componentRoot, "..", "..", "systems", "adventure-map", "content-database.mjs"),
   path.join(componentRoot, "..", "ms-field", "src", "resource-read-pool.mjs"),
+  path.join(componentRoot, "..", "ms-field", "src", "render-resource-service.mjs"),
+  path.join(componentRoot, "..", "ms-field", "src", "render-preparation.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "decoded-resource-owner.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "paint-coordinator.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "body-presentation.mjs"),
@@ -27,7 +29,7 @@ function stripModuleSyntax(source) {
     .replace(/^import\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["'];\s*$/gm, "")
     .replace(/^import\s+[\s\S]*?\s+from\s*["'][^"']+["'];\s*$/gm, "")
     .replace(/^export\s+\{[\s\S]*?\};\s*$/gm, "")
-    .replace(/^export\s+(?=(const|function|class)\b)/gm, "");
+    .replace(/^export\s+(?=(const|function|class|async)\b)/gm, "");
 }
 
 function bundle() {

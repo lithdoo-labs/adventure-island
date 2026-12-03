@@ -299,14 +299,15 @@ export default defineSubsystem((scope) => ({
       avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
       avatarProjectedFrame = avatarAttrs["frame-index"];
 
-      domain = scope.createRenderDomain({
-        zIndex: 0,
-        roots: [wrapSceneWithViewportFrame(renderRoot)],
-      });
       // Keep prepared resources alive across body/effect replacement and portal travel.
       // A separate, unchanged domain keeps the manifest out of moving field snapshots.
       if (skillPlan) skillResourceDomain = scope.createRenderDomain({
         zIndex: 0, roots: [skillResourcesRenderNode(skillPlan)],
+      });
+      // Publish preparation before its consuming scene, including a fully warm cache.
+      domain = scope.createRenderDomain({
+        zIndex: 0,
+        roots: [wrapSceneWithViewportFrame(renderRoot)],
       });
 
       // A moving body, its effects and the camera describe one presentation

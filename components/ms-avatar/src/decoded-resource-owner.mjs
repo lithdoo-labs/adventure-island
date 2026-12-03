@@ -1,6 +1,7 @@
 /**
- * Per-owner decoded bitmap cache shared by Avatar and skill sprites.
- * It tracks entries, the decode queue, pins and eviction. It does not choose
+ * Per-component entries and paint pins used by Avatar and skill sprites.
+ * Production entries lease shared images; the local decoder remains available
+ * for isolated owners. It tracks pins and eviction, and does not choose
  * actions, world positions, or how a component paints an error.
  */
 
@@ -12,11 +13,12 @@ function resourceKey(resource) {
 }
 
 export class DecodedResourceOwner {
-  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false, maxEntries = BITMAP_CACHE_LIMITS.maxEntries }) {
+  constructor({ isConnected, readResource, covers, decodeBitmap, acquireResource, rememberFailures = false, maxEntries = BITMAP_CACHE_LIMITS.maxEntries }) {
     if (!Number.isSafeInteger(maxEntries) || maxEntries < 1) throw new TypeError("invalid bitmap cache entry budget");
     this.maxEntries = maxEntries;
     this._isConnected = isConnected;
     this._readResource = readResource;
+    this._acquireResource = acquireResource;
     this._covers = covers;
     this._decodeBitmap = decodeBitmap ?? ((blob) => createImageBitmap(blob));
     this._rememberFailures = rememberFailures;
@@ -81,7 +83,15 @@ export class DecodedResourceOwner {
     };
     this.pin(entry);
     this.loadingCount += 1;
-    entry.promise = this._readResource(resource, controller.signal).then(async (resolved) => {
+    const load = async () => {
+      if (this._acquireResource) {
+        entry.sharedLease = this._acquireResource(declared);
+        const abort = () => entry.sharedLease.release();
+        controller.signal.addEventListener("abort", abort, { once: true });
+        try { return await entry.sharedLease.ready; }
+        finally { controller.signal.removeEventListener("abort", abort); }
+      }
+      const resolved = await this._readResource(resource, controller.signal);
       if (resolved.contentVersion !== resource.contentVersion) {
         throw new Error(`CONTENT_CONFLICT ${resource.namespace}/${resource.key} expected ${resource.contentVersion} but received ${resolved.contentVersion}`);
       }
@@ -89,13 +99,17 @@ export class DecodedResourceOwner {
         throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} is not an image (mime ${resolved.mime})`);
       }
       this._assertWanted(cacheKey, entry, controller);
-      const bitmap = await this._decode(cacheKey, entry, controller, new Blob([resolved.bytes], { type: resolved.mime }));
+      return this._decode(cacheKey, entry, controller, new Blob([resolved.bytes], { type: resolved.mime }));
+    };
+    entry.promise = load().then((bitmap) => {
       if (!this._covers(declared, bitmap)) {
-        bitmap.close?.();
+        if (entry.sharedLease) entry.sharedLease.release();
+        else bitmap.close?.();
         throw new Error(`CONTENT_INVALID ${resource.namespace}/${resource.key} decoded to ${bitmap.width}x${bitmap.height} but the plan declares ${declared.width}x${declared.height}`);
       }
       if (!this._isConnected() || controller.signal.aborted || this.cache.get(cacheKey) !== entry) {
-        bitmap.close?.();
+        if (entry.sharedLease) entry.sharedLease.release();
+        else bitmap.close?.();
         throw new DOMException("resource load cancelled or superseded", "AbortError");
       }
       entry.bitmap = bitmap;
@@ -110,6 +124,7 @@ export class DecodedResourceOwner {
     }).catch((error) => {
       if (entry.bitmap === null && this.loadingCount > 0) this.loadingCount -= 1;
       entry.failed = true;
+      entry.sharedLease?.release();
       if (!this._rememberFailures && this.cache.get(cacheKey) === entry) this.cache.delete(cacheKey);
       if (entry.inCacheBytes) {
         entry.inCacheBytes = false;
@@ -230,7 +245,8 @@ export class DecodedResourceOwner {
   _close(entry) {
     if (entry.closed) return;
     entry.closed = true;
-    entry.bitmap?.close?.();
+    if (entry.sharedLease) entry.sharedLease.release();
+    else entry.bitmap?.close?.();
     if (entry.inPendingBytes) {
       entry.inPendingBytes = false;
       this.pendingCloseCount -= 1;

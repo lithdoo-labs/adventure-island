@@ -35,7 +35,6 @@ export const TRANSFORM_EFFECT_NAMES = Object.freeze(["Transform", "TransformOnLa
 
 const MORPH_STAT_MIN = 80;
 const MORPH_STAT_BASE = 100;
-const MORPH_SPEED_CAP = 140;
 const MORPH_JUMP_CAP = 123;
 
 /** OpenMS movementScale: missing form speed uses 100, then the skill bonus, then the cap. */
@@ -47,7 +46,8 @@ export function scaledMovementConfig(config, state) {
   if (!config || state?.activeBody?.kind !== "morph" || !(state.morphRemainingMs > 0)) return config;
   return {
     ...config,
-    walkSpeed: config.walkSpeed * movementCoefficient(state.morphSpeedBonus, MORPH_SPEED_CAP),
+    // PRODUCT-DECISION: keep base walking speed during and after transformation.
+    // Imported speed metadata is retained without applying it to movement.
     jumpSpeed: config.jumpSpeed * movementCoefficient(state.morphJumpBonus, MORPH_JUMP_CAP),
   };
 }

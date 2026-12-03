@@ -308,15 +308,17 @@ OpenMS 固定按 30ms quantum 更新，Renderer 只 `seek` 到已经决定的 ac
 
 ### 8.2 地面怪物
 
-OpenMS 地面控制器：
+2026-12-03 在相同固定提交上重新核对 `offline-mobs.js`：普通巡逻 `moveMob()` 与击退 `moveMobRecoil()` 使用不同的位移计算，不能混用。OpenMS 地面控制器：
 
-- 沿当前 foothold 的归一化切线移动；
+- 普通巡逻先按水平速度更新 X，再由当前 foothold 线性插值求 Y；不是按归一化切线积分路程；
 - 在 `rx0/rx1` 巡逻范围内行走；
 - 追逐时仍受连续 foothold 链约束；
 - 只跨同层/同组且端点相连的段；
 - 遇到断崖停止并转向，不凭空跳过 gap；
 - recoil 沿坡面标量距离积分，不能误用世界 X；
 - 击退可越过 patrol 边界，但不能越过无支撑 floor end。
+
+无仇恨、无特殊状态干扰时，`stepGroundMob()` 持续移动并选择 move 动作，没有随机待机计时器。move+jump 虽被分类为 type 2，但当前普通地面巡逻未因此启用自动跳跃。其 `60 * max(0, 100 + speed) / 100` 像素/秒换算与持续往返规则在 OpenMS `docs/offline-combat.md` 中明确标为本地策略，不能提升为 CMS079 事实。
 
 这套行为兼顾地图几何与确定性，适合作为产品候选。CMS079 是否允许跨层、跳跃、追逐和边缘掉落，必须逐 controller 取证。
 
@@ -333,6 +335,10 @@ OpenMS 飞行控制器使用 `flyForce/flySpeed/swimForce/swimSpeed/floatDrag1/b
 - `rx0/rx1` 不限制飞行。
 
 其中 Physics 参数族得到 v62 loader 词汇的跨版本呼应；质量、lease、waypoint 选择、随机种子和具体积分仍不能作为 CMS079 事实。
+
+无追逐目标时，`roamFlightGoal()` 先选择 foothold group，再选择段、沿段位置与高度偏移，形成巡游目标点；`flightGoal()` 在接近目标后重选。飞行/游泳参数按怪物自身位置判断，不能使用玩家的水中状态。上述代码已经存在；部分 OpenMS 历史说明仍写飞行不支持，不能据旧文字覆盖当前固定源码。地面随机走停、自动跳跃等未实现能力也不能由动作资源的存在推出。
+
+这些行为对当前 Render 扩展的影响见 [M8.2 怪物巡逻 Render ABI 候选](../architecture/M8.2-MOB-RENDER-ABI.md)：控制器和目标点留在模拟侧，Renderer 统一消费位置、朝向、动作帧与资源。该候选没有关闭 G45，也没有批准所有 OpenMS 巡逻规则。
 
 ## 9. OpenMS 攻击、接触与受击链路
 

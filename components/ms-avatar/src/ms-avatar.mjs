@@ -1,3 +1,5 @@
+import { collectRenderResources } from "../../ms-field/src/render-preparation.mjs";
+import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
 import {
   formatSkippedLayers,
   frameDuration,
@@ -10,7 +12,6 @@ import {
 } from "../../cms-actor/src/avatar-model.mjs";
 import { validateAvatarRenderData } from "./avatar-render-data.mjs";
 import { composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal-plan.mjs";
-import { readSharedResource } from "../../ms-field/src/resource-read-pool.mjs";
 import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "./decoded-resource-owner.mjs";
 import { createPaintCoordinator } from "./paint-coordinator.mjs";
 import { publishBodyReady } from "./body-presentation.mjs";
@@ -122,14 +123,9 @@ export class MsAvatar extends HTMLElementBase {
     this._plan = null;
     this._owner = new DecodedResourceOwner({
       isConnected: () => this._connected === true,
-      readResource: (resource, signal) => readSharedResource(
-        this._context.resources,
-        resource.namespace,
-        resource.key,
-        resource.contentVersion,
-        signal,
-        true,
-      ),
+      acquireResource: (declared) => getRenderResourceService(this._context.resources).acquire(declared.resource, {
+        width: declared.width, height: declared.height, priority: true,
+      }),
       covers: (declared, bitmap) => this._bitmapCoversLayer(declared, bitmap.width, bitmap.height),
       rememberFailures: false,
     });
@@ -172,6 +168,17 @@ export class MsAvatar extends HTMLElementBase {
       shadow.append(style, this._canvas);
     }
   }
+
+  getRenderPreparation() {
+    // Avatar catalogs describe occupied atlas extents; physical PNGs can include padding.
+    const resources = collectRenderResources(this._parentData).map((declared) => ({ ...declared, exactSize: false, minSize: true }));
+    return { state: this._paintPending ? "loading" : this.getAttribute("data-render-state"), resources,
+      error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
+  }
+
+  cancelRenderPreparation() { this._paintCoordinator.invalidate(); this._owner.dispose(); }
+
+  retryRenderPreparation() { this._requestPaint(); }
 
   connectedCallback() {
     this._connected = true;

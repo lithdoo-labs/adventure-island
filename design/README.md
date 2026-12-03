@@ -1,6 +1,6 @@
 # Adventure Island 设计文档
 
-> **当前状态（2026-11-30）：M7.8 历史切片后已发布 122 图村庄行走、Back type 0–7、全屏 PWA 与 Android TWA 配置；M8.2 已完成来源采用决策并获准进入无战斗静态怪物呈现。设计契约仍非规范、未批准、未冻结。**
+> **当前状态（2026-12-03）：M7 已发布 122 图与 PWA/TWA；M8.1 已接通变身、烟雾、金手指/索命展示及技能预加载，变身持续卡顿仍未解决。M8.2 按五阶段计划进入怪物地图巡逻设计，新增 Render 组件与 ABI 候选，尚未实现、批准或冻结；历史静态呈现切片不代表巡逻阶段完成。**
 > 本目录是 Adventure Island 产品、架构与验收状态的统一入口。实现存在和里程碑完成不等于 ABI 批准；除非单独批准记录明确标记，否则这里的标签、字段、阶段范围和算法形状仍是候选设计。
 
 ## 1. 设计目标
@@ -35,6 +35,10 @@
 - **[M8.1 索命与金手指重新调研](./architecture/M8.1-SNATCH-DEMOLITION-ALIGNMENT.md)**：2026-12-03将V改为索命5121005；079源提取、062指令分支、OpenMS差异、内容增量和业务/Render适配边界。索命已正式增量导入，X/V施放表现已接通；§9记录产品采用规则。
 - [M8.1 第三阶段视觉技能 Subsystem / Projection](./architecture/M8.1-SKILL-PRESENTATION-SUBSYSTEM-PROJECTION.md)：C变身、X金手指、V索命；身体占用、再施放、效果与未来命中分离的设计和实施边界。
 - [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：批准以 OpenMS 工程边界、GMS062 结构核对、显式产品决策和能力门开始实现；保留 CMS079 parity 缺口，但不再让其整体阻塞 M8.2a。
+- [M8.2 怪物巡逻 Render 组件与 ABI 候选](./architecture/M8.2-MOB-RENDER-ABI.md)：新增 `ms-mob`、`ms-mob-resources`，扩展世界宿主、多实体排序与静态批次插入点；定义呈现数据、资源生命周期、待定预算与验收范围，未实现、未冻结。
+- [M8.2 子系统进程内地图状态缓存](./architecture/M8.2-MAP-STATE-CACHE.md)：独立于图片缓存，按可配置地图数量和 TTL 保留旧地图业务状态，定义返图恢复、LRU 淘汰、切图事务及候选暂停模拟策略，尚未实现。
+- [M8.2 设计审查问题记录](./architecture/M8.2-DESIGN-REVIEW-ISSUES.md)：记录五项 OPEN 问题、源码依据和关闭条件，区分预加载握手、切图提交、业务快照、视觉身份及同键排序，并提供全局资源缓存分支的接续边界。
+- [全局渲染资源加载与切图显示改造计划](./architecture/GLOBAL-RENDER-RESOURCE-PLAN.md)：保持现有组件树和 ABI，已接入共享图片读取/解码、租用、闲置缓存及首帧显示门控；§8 记录专项/PWA 验证、配置与全量测试限制。
 
 ### 2.3 再理解输入资料
 
@@ -71,7 +75,9 @@ design/
 │  ├─ LOOMREALM-RUNTIME-AND-RENDERING.md
 │  ├─ FIELD-PROJECTION-PIPELINE.md
 │  ├─ M8.1-VISUAL-COMPONENT-EXTENSION.md
-│  └─ M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md
+│  ├─ M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md
+│  ├─ M8.2-MOB-RENDER-ABI.md
+│  └─ M8.2-MAP-STATE-CACHE.md
 ├─ content/
 │  ├─ FSDB-CONTENT-MODEL.md
 │  └─ M8.1-SKILL-FSDB-DATA-SCOPE.md

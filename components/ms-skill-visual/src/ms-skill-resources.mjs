@@ -1,3 +1,4 @@
+import { collectRenderResources } from "../../ms-field/src/render-preparation.mjs";
 import { acquireSkillResourceLease, validateSkillResources } from "./skill-resource-cache.mjs";
 
 const SkillResourcesHTMLElement = globalThis.HTMLElement ?? class {};
@@ -13,6 +14,18 @@ export class MsSkillResources extends SkillResourcesHTMLElement {
     this._generation = 0;
     this._signature = null;
   }
+  getRenderPreparation() {
+    return { state: this.getAttribute("data-resource-state"), resources: collectRenderResources(this._data),
+      error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
+  }
+
+  cancelRenderPreparation() {
+    this._generation++;
+    this._lease?.close(); this._lease = null; this._signature = null;
+  }
+
+  retryRenderPreparation() { this._prepare(); }
+
   connectedCallback() { this._connected = true; this._prepare(); }
   disconnectedCallback() {
     this._connected = false;

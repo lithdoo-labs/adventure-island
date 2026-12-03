@@ -1,3 +1,4 @@
+import { collectRenderResources } from "../../ms-field/src/render-preparation.mjs";
 import { acquireSkillResourceLease } from "./skill-resource-cache.mjs";
 import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
 import { publishBodyReady, publishEffectState } from "../../ms-avatar/src/body-presentation.mjs";
@@ -36,6 +37,19 @@ class SkillSprite extends HTMLElementBase {
       shadow.append(style, this._canvas);
     }
   }
+
+  getRenderPreparation() {
+    return { state: this.getAttribute("data-render-state"), resources: collectRenderResources(this._data),
+      error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
+  }
+
+  cancelRenderPreparation() {
+    this._coordinator.invalidate();
+    this._resources?.close(); this._resources = null; this._owner = null;
+    this._effectPreparation = null;
+  }
+
+  retryRenderPreparation() { this._retainResources(); this._schedule(); }
 
   connectedCallback() {
     this._connected = true;

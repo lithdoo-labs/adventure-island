@@ -21,12 +21,54 @@ if (globalThis[RESOURCE_POOLS_SYMBOL] === undefined) {
 function resourcePool(client) {
   let pool = resourcePools.get(client);
   if (pool !== undefined) return pool;
-  pool = { active: 0, priorityActive: 0, queue: [], entries: new Map() };
+  pool = { active: 0, priorityActive: 0, queue: [], entries: new Map(), bytes: 0, reads: 0, readsByNamespace: {},
+    maxBytes: 64 * 1024 * 1024, idleTtlMs: 60_000, timer: null };
   resourcePools.set(client, pool);
   return pool;
 }
 
 const PRIORITY_READ_CONCURRENCY = 2;
+
+function sweepResourceReads(pool) {
+  clearTimeout(pool.timer);
+  pool.timer = null;
+  const now = performance.now();
+  let next = Infinity;
+  for (const [key, entry] of pool.entries) {
+    if (entry.settledAt === undefined) continue;
+    const remaining = pool.idleTtlMs - (now - entry.settledAt);
+    if (remaining <= 0 || pool.bytes > pool.maxBytes) {
+      pool.entries.delete(key);
+      pool.bytes -= entry.bytes;
+    } else next = Math.min(next, remaining);
+  }
+  if (next !== Infinity) {
+    pool.timer = setTimeout(() => sweepResourceReads(pool), Math.max(1, Math.ceil(next)));
+    pool.timer.unref?.();
+  }
+}
+
+export function configureResourceReads(client, { maxBytes, idleTtlMs }) {
+  if (![maxBytes, idleTtlMs].every((n) => Number.isSafeInteger(n) && n >= 0)) throw new TypeError("invalid resource read budget");
+  const pool = resourcePool(client);
+  pool.maxBytes = maxBytes;
+  pool.idleTtlMs = idleTtlMs;
+  sweepResourceReads(pool);
+}
+
+export function resourceReadDiagnostics(client) {
+  const pool = resourcePool(client);
+  return { entries: pool.entries.size, bytes: pool.bytes, reads: pool.reads, byNamespace: { ...pool.readsByNamespace },
+    active: pool.active + pool.priorityActive, queued: pool.queue.length };
+}
+
+export function prioritizeResourceRead(client, resource) {
+  const pool = resourcePool(client);
+  const key = `${ADVENTURE_DATABASE_PATH}\0${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
+  const entry = pool.entries.get(key);
+  if (entry?.task) entry.task.priority = true;
+  pumpResourcePool(pool);
+}
 
 function pumpResourcePool(pool) {
   let started = true;
@@ -64,21 +106,30 @@ function cancelledResourceRead() {
   });
 }
 
-function waitForSharedResource(promise, signal) {
-  if (signal?.aborted) return Promise.reject(cancelledResourceRead());
-  if (signal === undefined) return promise;
+function waitForSharedResource(promise, signal, release) {
   return new Promise((resolve, reject) => {
-    const abort = () => reject(cancelledResourceRead());
-    signal.addEventListener("abort", abort, { once: true });
-    promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener("abort", abort);
+      release();
+      callback(value);
+    };
+    const abort = () => finish(reject, cancelledResourceRead());
+    signal?.addEventListener("abort", abort, { once: true });
+    promise.then((value) => finish(resolve, value), (error) => finish(reject, error));
+    if (signal?.aborted) abort();
   });
 }
 
 export function readSharedResource(client, namespace, key, contentVersion, signal, priority = false) {
+  if (signal?.aborted) return Promise.reject(cancelledResourceRead());
   if (client === null || typeof client !== "object" || typeof client.resource !== "function") {
     return Promise.reject(Object.assign(new Error("missing resource client"), { code: "CONTENT_UNAVAILABLE" }));
   }
   const pool = resourcePool(client);
+  sweepResourceReads(pool);
   const identity = `${ADVENTURE_DATABASE_PATH}\0${namespace}\0${key}\0${contentVersion}`;
   let entry = pool.entries.get(identity);
   if (entry === undefined) {
@@ -88,21 +139,49 @@ export function readSharedResource(client, namespace, key, contentVersion, signa
       resolveEntry = resolve;
       rejectEntry = reject;
     });
-    entry = { promise };
+    entry = { promise, waiters: 0, controller: new AbortController(), reject: rejectEntry };
+    promise.catch(() => {});
     pool.entries.set(identity, entry);
     const task = {
       priority: priority === true,
       run: async () => {
         try {
-          resolveEntry(await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion));
+          pool.reads++;
+          pool.readsByNamespace[namespace] = (pool.readsByNamespace[namespace] ?? 0) + 1;
+          const result = await client.resource(ADVENTURE_DATABASE_PATH, namespace, key, contentVersion,
+            { signal: entry.controller.signal });
+          if (entry.controller.signal.aborted) throw cancelledResourceRead();
+          entry.bytes = result.bytes?.byteLength ?? 0;
+          entry.settledAt = performance.now();
+          pool.bytes += entry.bytes;
+          resolveEntry(result);
+          sweepResourceReads(pool);
         } catch (error) {
           if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
           rejectEntry(error);
         }
       },
     };
+    entry.task = task;
     pool.queue.push(task);
     pumpResourcePool(pool);
+  } else {
+    if (priority && entry.task) entry.task.priority = true;
+    if (entry.settledAt !== undefined) {
+      entry.settledAt = performance.now();
+      pool.entries.delete(identity);
+      pool.entries.set(identity, entry);
+    }
+    pumpResourcePool(pool);
   }
-  return waitForSharedResource(entry.promise, signal);
+  entry.waiters++;
+  return waitForSharedResource(entry.promise, signal, () => {
+    entry.waiters--;
+    if (entry.waiters || entry.settledAt !== undefined) return;
+    entry.controller.abort();
+    if (pool.entries.get(identity) === entry) pool.entries.delete(identity);
+    const queued = pool.queue.indexOf(entry.task);
+    if (queued !== -1) pool.queue.splice(queued, 1);
+    entry.reject(cancelledResourceRead());
+  });
 }

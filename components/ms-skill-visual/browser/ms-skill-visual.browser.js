@@ -126,7 +126,9 @@ function resourceKey(resource) {
 }
 
 class DecodedResourceOwner {
-  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false }) {
+  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false, maxEntries = BITMAP_CACHE_LIMITS.maxEntries }) {
+    if (!Number.isSafeInteger(maxEntries) || maxEntries < 1) throw new TypeError("invalid bitmap cache entry budget");
+    this.maxEntries = maxEntries;
     this._isConnected = isConnected;
     this._readResource = readResource;
     this._covers = covers;
@@ -260,7 +262,7 @@ class DecodedResourceOwner {
       bytes: this.cacheBytes,
       pendingClose: this.pendingCloseCount,
       pendingCloseBytes: this.pendingCloseBytes,
-      maxEntries: BITMAP_CACHE_LIMITS.maxEntries,
+      maxEntries: this.maxEntries,
       active: this.decodeActive,
       queued: this.decodeQueue.length,
       maxConcurrent: MAX_CONCURRENT_DECODES,
@@ -320,7 +322,7 @@ class DecodedResourceOwner {
 
   _enforceBound(latestKey) {
     let guard = 0;
-    while (this.cache.size - this.loadingCount > BITMAP_CACHE_LIMITS.maxEntries) {
+    while (this.cache.size - this.loadingCount > this.maxEntries) {
       if (guard++ > 10_000) break;
       let victimKey = null;
       let pinnedVictimKey = null;
@@ -553,11 +555,205 @@ function validateEffectAttrs(attrs, data) {
   return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
 }
 
-const HTMLElementBase = globalThis.HTMLElement ?? class {};
+// Retained manifests reserve their full decoded size before any reads begin.
+// Unlike a per-effect LRU, completing one effect cannot evict the next cast.
+const SKILL_PRELOAD_LIMITS = Object.freeze({ maxResources: 256, maxBytes: 32 * 1024 * 1024, concurrency: 2 });
+const skillResourceCaches = new WeakMap();
 
-function covers(declared, bitmap) {
-  return bitmap.width === declared.width && bitmap.height === declared.height;
+function skillResourceKey(frame) {
+  const r = frame.resource;
+  return `${r.namespace}\0${r.key}\0${r.contentVersion}`;
 }
+
+function validateSkillResources(data) {
+  if (!data || Object.keys(data).join() !== "resources" || !Array.isArray(data.resources)
+    || data.resources.length > SKILL_PRELOAD_LIMITS.maxResources) throw new TypeError("invalid skill resource manifest");
+  const unique = new Map();
+  for (const frame of data.resources) {
+    if (!frame || Object.keys(frame).sort().join() !== "height,resource,width"
+      || !Number.isSafeInteger(frame.width) || frame.width < 1 || frame.width > SKILL_VISUAL_LIMITS.maxDimension
+      || !Number.isSafeInteger(frame.height) || frame.height < 1 || frame.height > SKILL_VISUAL_LIMITS.maxDimension) {
+      throw new TypeError("invalid skill resource dimensions");
+    }
+    const r = frame.resource;
+    if (!r || !["resource.Skill", "resource.Effect"].includes(r.namespace)
+      || typeof r.key !== "string" || !r.key || !/^sha256:[0-9a-f]{64}$/.test(r.contentVersion)) {
+      throw new TypeError("invalid skill resource identity");
+    }
+    const key = skillResourceKey(frame), previous = unique.get(key);
+    if (previous && (previous.width !== frame.width || previous.height !== frame.height)) {
+      throw new TypeError("conflicting skill resource dimensions");
+    }
+    unique.set(key, frame);
+  }
+  if ([...unique.values()].reduce((bytes, frame) => bytes + frame.width * frame.height * 4, 0) > SKILL_PRELOAD_LIMITS.maxBytes) {
+    throw new TypeError("skill resource decoded byte budget exceeded");
+  }
+  return unique;
+}
+
+class SkillResourceCache {
+  constructor(client, { decodeBitmap = (blob) => createImageBitmap(blob) } = {}) {
+    this.leases = new Set();
+    this.reads = 0;
+    this.decodes = 0;
+    this.priorities = new Map();
+    this.owner = new DecodedResourceOwner({
+      isConnected: () => this.leases.size > 0,
+      maxEntries: SKILL_PRELOAD_LIMITS.maxResources,
+      covers: (frame, bitmap) => frame.width === bitmap.width && frame.height === bitmap.height,
+      readResource: (resource, signal) => {
+        this.reads += 1;
+        const key = this.owner.resourceKey(resource), priority = this.priorities.get(key) ?? true;
+        this.priorities.delete(key);
+        return readSharedResource(client, resource.namespace, resource.key, resource.contentVersion, signal, priority);
+      },
+      decodeBitmap: (blob) => { this.decodes += 1; return decodeBitmap(blob); },
+    });
+  }
+
+  _retained(replacing, frames) {
+    const all = new Map();
+    for (const lease of this.leases) {
+      for (const [key, frame] of lease === replacing ? frames : lease.frames) {
+        const old = all.get(key);
+        if (old && (old.width !== frame.width || old.height !== frame.height)) throw new TypeError("conflicting skill resource dimensions");
+        all.set(key, frame);
+      }
+    }
+    validateSkillResources({ resources: [...all.values()] });
+    return all;
+  }
+
+  createLease() {
+    const cache = this;
+    const lease = {
+      frames: new Map(), closed: false, generation: 0,
+      retain(frames) {
+        if (this.closed) throw new Error("skill resource lease closed");
+        const next = validateSkillResources({ resources: frames.map(({ resource, width, height }) => ({ resource, width, height })) });
+        const retained = cache._retained(this, next);
+        this.frames = next;
+        this.generation += 1;
+        cache.owner.retain(new Set(retained.keys()));
+      },
+      acquire(frame, priority = true) {
+        if (this.closed || !this.frames.has(skillResourceKey(frame))) throw new Error("skill resource is not retained");
+        cache.priorities.set(skillResourceKey(frame), priority);
+        try { return cache.owner.acquire(frame); }
+        finally { cache.priorities.delete(skillResourceKey(frame)); }
+      },
+      unpin(entry) { cache.owner.unpin(entry); },
+      async prepare() {
+        const generation = this.generation, frames = [...this.frames.values()];
+        let cursor = 0;
+        const errors = [];
+        const worker = async () => {
+          while (!this.closed && generation === this.generation && cursor < frames.length) {
+            const frame = frames[cursor++];
+            let entry;
+            try { entry = this.acquire(frame, false); await entry.promise; }
+            catch (error) { errors.push(error); }
+            finally { if (entry) this.unpin(entry); }
+          }
+        };
+        await Promise.all(Array.from({ length: SKILL_PRELOAD_LIMITS.concurrency }, worker));
+        if (this.closed || generation !== this.generation) throw new DOMException("skill preparation superseded", "AbortError");
+        if (errors.length) throw errors[0];
+      },
+      close() {
+        if (this.closed) return;
+        this.closed = true;
+        this.generation += 1;
+        cache.leases.delete(this);
+        this.frames.clear();
+        if (cache.leases.size === 0) cache.owner.dispose();
+        else cache.owner.retain(new Set(cache._retained(null, null).keys()));
+      },
+      diagnostics() {
+        return { ...cache.owner.stats(), reads: cache.reads, decodes: cache.decodes, leases: cache.leases.size };
+      },
+      owner: cache.owner,
+    };
+    this.leases.add(lease);
+    return lease;
+  }
+}
+
+function acquireSkillResourceLease(client) {
+  let cache = skillResourceCaches.get(client);
+  if (!cache) { cache = new SkillResourceCache(client); skillResourceCaches.set(client, cache); }
+  return cache.createLease();
+}
+
+const SkillResourcesHTMLElement = globalThis.HTMLElement ?? class {};
+
+/** Invisible preparation owner; no action clock, body readiness or skill rules. */
+class MsSkillResources extends SkillResourcesHTMLElement {
+  constructor() {
+    super();
+    this._context = null;
+    this._data = null;
+    this._lease = null;
+    this._connected = false;
+    this._generation = 0;
+    this._signature = null;
+  }
+  connectedCallback() { this._connected = true; this._prepare(); }
+  disconnectedCallback() {
+    this._connected = false;
+    this._generation += 1;
+    this._lease?.close();
+    this._lease = null;
+    this._signature = null;
+  }
+  receiveRenderContext(context) {
+    if (this._context && this._context !== context) return;
+    this._context = context;
+    this._prepare();
+  }
+  receiveRenderData(data) {
+    try { validateSkillResources(data); this._data = data; this._prepare(); }
+    catch (error) {
+      this._generation += 1;
+      this._lease?.close(); this._lease = null; this._signature = null; this._data = null;
+      this.setAttribute("data-resource-state", "error");
+      this.setAttribute("data-resource-error", error.message);
+    }
+  }
+  _prepare() {
+    try { this._startPreparation(); }
+    catch (error) {
+      this._generation += 1;
+      this._lease?.close(); this._lease = null; this._signature = null;
+      this.setAttribute("data-resource-state", "error");
+      this.setAttribute("data-resource-error", error.message);
+    }
+  }
+  _startPreparation() {
+    if (!this._connected || !this._context || !this._data) return;
+    const signature = JSON.stringify(this._data);
+    if (signature === this._signature) return;
+    this._lease ??= acquireSkillResourceLease(this._context.resources);
+    this._lease.retain(this._data.resources);
+    this._signature = signature;
+    const generation = ++this._generation;
+    this.setAttribute("data-resource-state", "loading");
+    this.removeAttribute("data-resource-error");
+    this._lease.prepare().then(() => {
+      if (generation === this._generation && this._connected) this.setAttribute("data-resource-state", "ready");
+    }).catch((error) => {
+      if (generation !== this._generation || !this._connected) return;
+      this.setAttribute("data-resource-state", "error");
+      this.setAttribute("data-resource-error", error.message);
+    });
+  }
+  diagnostics() { return { state: this.getAttribute("data-resource-state"), cache: this._lease?.diagnostics() ?? null }; }
+}
+
+if (globalThis.customElements && !customElements.get("ms-skill-resources")) customElements.define("ms-skill-resources", MsSkillResources);
+
+const HTMLElementBase = globalThis.HTMLElement ?? class {};
 
 function placement(frame, facing, sourceFacing) {
   const mirror = facing !== sourceFacing;
@@ -575,19 +771,8 @@ class SkillSprite extends HTMLElementBase {
     this._data = null;
     this._connected = false;
     this._coordinator = createPaintCoordinator();
-    this._owner = new DecodedResourceOwner({
-      isConnected: () => this._connected === true && this._context !== null,
-      readResource: (resource, signal) => readSharedResource(
-        this._context.resources,
-        resource.namespace,
-        resource.key,
-        resource.contentVersion,
-        signal,
-        true,
-      ),
-      covers,
-      rememberFailures: true,
-    });
+    this._resources = null;
+    this._owner = null;
     this._leaseToken = null;
     this._leaseHost = null;
     this._hasPaint = false;
@@ -604,6 +789,7 @@ class SkillSprite extends HTMLElementBase {
 
   connectedCallback() {
     this._connected = true;
+    try { this._retainResources(); } catch (error) { this._invalidData(error); return; }
     this._syncOpacity();
     this._placeHost();
     this._schedule();
@@ -619,33 +805,48 @@ class SkillSprite extends HTMLElementBase {
       this._leaseToken = null;
       this._leaseHost = null;
     }
-    this._owner.dispose();
+    this._resources?.close();
+    this._resources = null;
+    this._owner = null;
+    this._hasPaint = false;
     this._effectPreparation = null;
   }
 
   receiveRenderContext(context) {
     if (this._context && this._context !== context) return;
     this._context = context;
+    try { this._retainResources(); } catch (error) { this._invalidData(error); return; }
     this._schedule();
   }
 
   receiveRenderData(data) {
     try {
       this._data = this._kind === "morph" ? validateMorphData(data) : validateEffectData(data);
-      const used = new Set();
-      const frames = this._kind === "morph"
-        ? Object.values(this._data.actions).flatMap((action) => action.frames)
-        : this._data.clip.frames;
-      for (const frame of frames) used.add(this._owner.resourceKey(frame.resource));
-      this._owner.retain(used);
+      this._retainResources();
       this.removeAttribute("data-render-error");
       this._schedule();
     } catch (error) {
-      this._coordinator.invalidate();
-      this._data = null;
-      this.setAttribute("data-render-state", "invalid");
-      this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
+      this._invalidData(error);
     }
+  }
+
+  _invalidData(error) {
+    this._coordinator.invalidate();
+    this._data = null;
+    this._resources?.close();
+    this._resources = null;
+    this._owner = null;
+    this.setAttribute("data-render-state", "invalid");
+    this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
+  }
+
+  _retainResources() {
+    if (!this._connected || !this._context || !this._data) return;
+    this._resources ??= acquireSkillResourceLease(this._context.resources);
+    this._resources.retain(this._kind === "morph"
+      ? Object.values(this._data.actions).flatMap((action) => action.frames)
+      : this._data.clip.frames);
+    this._owner = this._resources.owner;
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -670,7 +871,7 @@ class SkillSprite extends HTMLElementBase {
     return Object.freeze({
       state: this.getAttribute("data-render-state"),
       paintRequests: this._coordinator.requests,
-      cache: this._owner.stats(),
+      cache: this._resources?.diagnostics() ?? null,
     });
   }
 
@@ -692,13 +893,14 @@ class SkillSprite extends HTMLElementBase {
   _prepareEffect() {
     if (this._kind !== "effect" || !this._data?.presentation) return Promise.resolve();
     if (this._effectPreparation?.data === this._data) return this._effectPreparation.promise;
+    const resources = this._resources;
     const entries = [];
     const promise = (async () => {
       try {
-        for (const frame of this._data.clip.frames) entries.push(this._owner.acquire(frame));
+        for (const frame of this._data.clip.frames) entries.push(resources.acquire(frame));
         await Promise.all(entries.map((entry) => entry.promise));
       } finally {
-        for (const entry of entries) this._owner.unpin(entry);
+        for (const entry of entries) resources.unpin(entry);
       }
     })();
     this._effectPreparation = { data: this._data, promise };
@@ -753,15 +955,13 @@ class SkillSprite extends HTMLElementBase {
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
       return;
     }
-    if (!selection || !this._context) {
+    if (!selection || !this._resources) {
       this.setAttribute("data-render-state", "loading");
       return;
     }
     if (this._kind === "morph") this._ensureLease();
-    const entry = this._owner.acquire(selection.frame);
-    this.setAttribute("data-render-state", this._hasPaint ? "loading" : "loading");
-    Promise.all([entry.promise, this._prepareEffect()]).then(([bitmap]) => {
-      this._owner.unpin(entry);
+    const resources = this._resources;
+    const commit = (bitmap) => {
       if (!this._coordinator.matches(epoch) || !this._connected) return;
       this._draw(selection, bitmap);
       this._hasPaint = true;
@@ -772,8 +972,8 @@ class SkillSprite extends HTMLElementBase {
       if (this._kind === "morph" && this._leaseToken !== null) {
         this.parentElement?.commitBodyVisualLease?.(this._leaseToken);
       }
-    }).catch((error) => {
-      this._owner.unpin(entry);
+    };
+    const fail = (error) => {
       if (!this._coordinator.matches(epoch) || !this._connected) return;
       this.setAttribute("data-render-state", this._hasPaint ? "stale" : "error");
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "resource");
@@ -781,7 +981,23 @@ class SkillSprite extends HTMLElementBase {
       if (this._kind === "morph" && this._leaseToken !== null) {
         this.parentElement?.failBodyVisualLease?.(this._leaseToken);
       }
-    });
+    };
+    let entry;
+    let released = false;
+    const release = () => { if (entry && !released) { released = true; resources.unpin(entry); } };
+    try {
+      entry = resources.acquire(selection.frame);
+      const effectReady = this._kind !== "effect" || !this._data.presentation
+        || this._data.clip.frames.every((frame) => this._owner.cache.get(this._owner.resourceKey(frame.resource))?.bitmap);
+      // A prepared frame is immediately paintable; do not mark a cache hit as loading.
+      if (entry.bitmap && effectReady) {
+        try { commit(entry.bitmap); } finally { release(); }
+        return;
+      }
+      this.setAttribute("data-render-state", "loading");
+      Promise.all([entry.promise, this._prepareEffect()]).then(([bitmap]) => commit(bitmap))
+        .catch(fail).finally(release);
+    } catch (error) { release(); fail(error); }
   }
 
   _draw(selection, bitmap) {

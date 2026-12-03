@@ -3,7 +3,8 @@ import test from "node:test";
 
 import { validateMorphData, validateEffectData } from "../components/ms-skill-visual/src/validate.mjs";
 import { buildCanonicalAdventureSkillContent } from "../scripts/pwa/read-adventure-skill-content.mjs";
-import { buildSkillPresentationPlan } from "../systems/adventure-map/skill-presentation.mjs";
+import { buildSkillPresentationPlan, skillResourcesRenderNode } from "../systems/adventure-map/skill-presentation.mjs";
+import { validateSkillResources } from "../components/ms-skill-visual/src/skill-resource-cache.mjs";
 
 test("the published skill closure includes the transform smoke and exactly the selected skill pictures", async () => {
   const built = await buildCanonicalAdventureSkillContent();
@@ -46,6 +47,12 @@ test("the published skill closure includes the transform smoke and exactly the s
     assert.equal(effect.clip.frames.length, 7);
   }
   assert.deepEqual([...used].sort(), [...resources.keys()].sort());
+  const preparation = skillResourcesRenderNode(plan);
+  const retained = validateSkillResources(preparation.data);
+  assert.deepEqual([...retained.values()].map((frame) => `${frame.resource.namespace}/${frame.resource.key}`).sort(), [...used].sort());
+  assert.equal(retained.size, preparation.data.resources.length, "shared/UOL frames are prepared once");
+  assert.ok(retained.size > 64, "the real plan exercises the old per-component cache limit");
+  assert.deepEqual(preparation.data.resources[0].resource, plan.morph.actions.stand.frames[0].resource);
   assert.equal([...resources.keys()].some((key) => key.includes("/hit/") || key.includes("/mob")), false);
   assert.deepEqual(plan.morph.stats, { timeMs: 120000, speed: 40, jump: 20 });
   validateMorphData({

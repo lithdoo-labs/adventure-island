@@ -12,7 +12,9 @@ function resourceKey(resource) {
 }
 
 export class DecodedResourceOwner {
-  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false }) {
+  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false, maxEntries = BITMAP_CACHE_LIMITS.maxEntries }) {
+    if (!Number.isSafeInteger(maxEntries) || maxEntries < 1) throw new TypeError("invalid bitmap cache entry budget");
+    this.maxEntries = maxEntries;
     this._isConnected = isConnected;
     this._readResource = readResource;
     this._covers = covers;
@@ -146,7 +148,7 @@ export class DecodedResourceOwner {
       bytes: this.cacheBytes,
       pendingClose: this.pendingCloseCount,
       pendingCloseBytes: this.pendingCloseBytes,
-      maxEntries: BITMAP_CACHE_LIMITS.maxEntries,
+      maxEntries: this.maxEntries,
       active: this.decodeActive,
       queued: this.decodeQueue.length,
       maxConcurrent: MAX_CONCURRENT_DECODES,
@@ -206,7 +208,7 @@ export class DecodedResourceOwner {
 
   _enforceBound(latestKey) {
     let guard = 0;
-    while (this.cache.size - this.loadingCount > BITMAP_CACHE_LIMITS.maxEntries) {
+    while (this.cache.size - this.loadingCount > this.maxEntries) {
       if (guard++ > 10_000) break;
       let victimKey = null;
       let pinnedVictimKey = null;

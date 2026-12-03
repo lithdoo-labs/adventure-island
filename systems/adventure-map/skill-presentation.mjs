@@ -500,6 +500,23 @@ export function buildSkillPresentationPlan({ morphFrames, effectFrames, contentV
   });
 }
 
+/** Publish once for this player's lifetime, before any Morph/effect exists. */
+export function skillResourcesRenderNode(plan) {
+  const resources = new Map();
+  // Current locomotion first, then attack bodies/Use effects and the remaining poses.
+  const actions = plan.morph.actions;
+  const clips = [actions.stand, actions.walk, actions.jump,
+    ...Object.values(plan.transformEffects).map((effect) => effect.clip),
+    actions.snatch, actions.demolition,
+    ...Object.values(plan.effects).map((effect) => effect.clip), ...Object.values(actions)];
+  for (const clip of clips) for (const { resource, width, height } of clip?.frames ?? []) {
+    const key = `${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
+    if (!resources.has(key)) resources.set(key, { resource, width, height });
+  }
+  return { key: "player:adventure:skill-resources", tag: "ms-skill-resources", attrs: {},
+    data: { resources: [...resources.values()] }, children: [] };
+}
+
 export async function loadSkillPresentationPlan(content, signal) {
   const database = "adventure";
   const morph = await content.group(database, "group.skill.MorphFrame", "morph.1001", { signal });

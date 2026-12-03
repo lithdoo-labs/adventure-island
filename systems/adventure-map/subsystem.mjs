@@ -44,6 +44,7 @@ import {
   displayedBodyAction,
   effectRenderNode,
   loadSkillPresentationPlan,
+  skillResourcesRenderNode,
   markPresentationBodyReady,
   markTransformEffectReady,
   morphRenderNode,
@@ -179,6 +180,7 @@ export default defineSubsystem((scope) => ({
     };
 
     let domain = null;
+    let skillResourceDomain = null;
     let unsubscribeViewport = null;
     let consumer = null;
     let activePlan = null;
@@ -300,6 +302,11 @@ export default defineSubsystem((scope) => ({
       domain = scope.createRenderDomain({
         zIndex: 0,
         roots: [wrapSceneWithViewportFrame(renderRoot)],
+      });
+      // Keep prepared resources alive across body/effect replacement and portal travel.
+      // A separate, unchanged domain keeps the manifest out of moving field snapshots.
+      if (skillPlan) skillResourceDomain = scope.createRenderDomain({
+        zIndex: 0, roots: [skillResourcesRenderNode(skillPlan)],
       });
 
       // A moving body, its effects and the camera describe one presentation
@@ -958,6 +965,7 @@ export default defineSubsystem((scope) => ({
       unsubscribeViewport?.();
       closeResolutionEvents();
       domain?.close();
+      skillResourceDomain?.close();
     }
   },
 }));

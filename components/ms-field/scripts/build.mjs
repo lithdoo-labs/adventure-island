@@ -19,6 +19,7 @@ const sources = [
   path.join(componentRoot, "..", "ms-avatar", "src", "ms-action.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "decoded-resource-owner.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "paint-coordinator.mjs"),
+  path.join(componentRoot, "..", "ms-avatar", "src", "body-presentation.mjs"),
   path.join(componentRoot, "..", "ms-avatar", "src", "ms-avatar.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "limits.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "validate.mjs"),

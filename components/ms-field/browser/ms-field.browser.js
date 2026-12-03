@@ -1152,7 +1152,9 @@ function resourceKey(resource) {
 }
 
 class DecodedResourceOwner {
-  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false }) {
+  constructor({ isConnected, readResource, covers, decodeBitmap, rememberFailures = false, maxEntries = BITMAP_CACHE_LIMITS.maxEntries }) {
+    if (!Number.isSafeInteger(maxEntries) || maxEntries < 1) throw new TypeError("invalid bitmap cache entry budget");
+    this.maxEntries = maxEntries;
     this._isConnected = isConnected;
     this._readResource = readResource;
     this._covers = covers;
@@ -1286,7 +1288,7 @@ class DecodedResourceOwner {
       bytes: this.cacheBytes,
       pendingClose: this.pendingCloseCount,
       pendingCloseBytes: this.pendingCloseBytes,
-      maxEntries: BITMAP_CACHE_LIMITS.maxEntries,
+      maxEntries: this.maxEntries,
       active: this.decodeActive,
       queued: this.decodeQueue.length,
       maxConcurrent: MAX_CONCURRENT_DECODES,
@@ -1346,7 +1348,7 @@ class DecodedResourceOwner {
 
   _enforceBound(latestKey) {
     let guard = 0;
-    while (this.cache.size - this.loadingCount > BITMAP_CACHE_LIMITS.maxEntries) {
+    while (this.cache.size - this.loadingCount > this.maxEntries) {
       if (guard++ > 10_000) break;
       let victimKey = null;
       let pinnedVictimKey = null;
@@ -1420,6 +1422,35 @@ function createPaintCoordinator() {
   };
 }
 
+/** A body can be decoded asynchronously; its fade starts after its first paint. */
+const BODY_READY_CHANNEL = "adventure.body";
+const BODY_READY_EVENT = "body.ready";
+const EFFECT_READY_CHANNEL = "adventure.effect";
+const EFFECT_READY_EVENT = "effect.ready";
+const EFFECT_FAILED_EVENT = "effect.failed";
+
+function publishEffectState(host, binding, failed = false) {
+  if (!binding || typeof host._context?.emitCustomEvent !== "function") return;
+  const event = failed ? EFFECT_FAILED_EVENT : EFFECT_READY_EVENT;
+  if (host._effectEvent === event && host._effectEventKey === binding.effectKey) return;
+  host._context.emitCustomEvent(event, {
+    effectKey: binding.effectKey, sceneEpoch: binding.sceneEpoch,
+  }, { broadcast: false, channel: EFFECT_READY_CHANNEL });
+  host._effectEvent = event;
+  host._effectEventKey = binding.effectKey;
+}
+
+function publishBodyReady(host, binding) {
+  if (!binding || typeof host._context?.emitCustomEvent !== "function") return;
+  if (host._readyBodyKey === binding.bodyKey && host._readySceneEpoch === binding.sceneEpoch) return;
+  host._context.emitCustomEvent(BODY_READY_EVENT, {
+    bodyKey: binding.bodyKey,
+    sceneEpoch: binding.sceneEpoch,
+  }, { broadcast: false, channel: BODY_READY_CHANNEL });
+  host._readyBodyKey = binding.bodyKey;
+  host._readySceneEpoch = binding.sceneEpoch;
+}
+
 function actionSignature(action) {
   if (!action) return "";
   return JSON.stringify(action.frames.map((frame) => ({
@@ -1466,6 +1497,7 @@ function expressionSignature(expression) {
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
 const OBSERVED_ATTRIBUTES = [
+  "opacity",
   "action",
   "facing",
   "expression",
@@ -1601,6 +1633,10 @@ class MsAvatar extends HTMLElementBase {
 
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
+    if (name === "opacity") {
+      this._syncOpacity();
+      return;
+    }
     if (name === "action" && newValue !== oldValue) {
       this._retainedAction = newValue ?? this._retainedAction;
       this._fallbackAction = null;
@@ -1789,6 +1825,14 @@ class MsAvatar extends HTMLElementBase {
 
   _syncPosition() {
     // World position is owned by ms-world-item; avatar only offsets its local canvas.
+    this._syncOpacity();
+  }
+
+  _syncOpacity() {
+    if (!this._canvas) return;
+    const opacity = this._readNumberAttribute("opacity", 255);
+    // Composite body only; do not fade the world item, effects or status text.
+    this._canvas.style.opacity = String(Math.min(255, Math.max(0, opacity)) / 255);
   }
 
   _readNumberAttribute(name, fallback) {
@@ -2026,6 +2070,7 @@ class MsAvatar extends HTMLElementBase {
       if (!this._connected || !this._paintCoordinator.matches(epoch)) return;
       this._drawFrame(frame, layers.map((layer, index) => ({ layer, bitmap: bitmaps[index] })), expressionLayers);
       this.setAttribute("data-render-state", "ready");
+      publishBodyReady(this, this._parentData?.presentation);
       this.removeAttribute("data-render-error");
       this.setAttribute("data-action", actionName);
       this.setAttribute("data-frame", String(this._frameIndex));
@@ -2372,16 +2417,18 @@ function integer(value, label, min, max) {
   return value;
 }
 
-function skillResourceRef(resource, label) {
+function skillResourceRef(resource, label, effect = false) {
   if (!resource || typeof resource !== "object" || Array.isArray(resource)) fail(`${label} must be an object`);
   for (const key of ["namespace", "key", "contentVersion"]) {
     if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
   }
   if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
-  if (resource.namespace !== "resource.Skill") fail(`${label}.namespace must be resource.Skill`);
+  if (resource.namespace !== "resource.Skill" && !(effect && resource.namespace === "resource.Effect")) {
+    fail(`${label}.namespace is not allowed`);
+  }
 }
 
-function frame(value, label) {
+function frame(value, label, effect = false) {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
   const allowed = new Set(["durationMs", "width", "height", "origin", "resource"]);
   for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${label}.${key} is not allowed`);
@@ -2392,10 +2439,10 @@ function frame(value, label) {
   if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
   integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
   integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
-  skillResourceRef(value.resource, `${label}.resource`);
+  skillResourceRef(value.resource, `${label}.resource`, effect);
 }
 
-function clip(value, label) {
+function clip(value, label, effect = false) {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
   if (value.sourceFacing !== "left" && value.sourceFacing !== "right") fail(`${label}.sourceFacing is invalid`);
   const mode = value.playback?.mode;
@@ -2403,7 +2450,7 @@ function clip(value, label) {
   if (!Array.isArray(value.frames) || value.frames.length === 0 || value.frames.length > SKILL_VISUAL_LIMITS.maxFrames) {
     fail(`${label}.frames is outside the budget`);
   }
-  value.frames.forEach((item, index) => frame(item, `${label}.frames.${index}`));
+  value.frames.forEach((item, index) => frame(item, `${label}.frames.${index}`, effect));
 }
 
 function measureJsonBytes(value) {
@@ -2429,14 +2476,21 @@ function validateMorphData(data) {
 
 function validateEffectData(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) fail("ms-effect data must be an object");
-  if (Object.keys(data).join() !== "clip") fail("ms-effect data must contain clip");
-  clip(data.clip, "clip");
+  if (!data.clip || Object.keys(data).some((key) => key !== "clip" && key !== "presentation")) fail("ms-effect data must contain clip and optional presentation");
+  if (data.presentation !== undefined) {
+    const binding = data.presentation;
+    if (!binding || Object.keys(binding).sort().join() !== "effectKey,sceneEpoch"
+      || typeof binding.effectKey !== "string" || !binding.effectKey
+      || !Number.isSafeInteger(binding.sceneEpoch) || binding.sceneEpoch < 0) fail("ms-effect presentation is invalid");
+  }
+  clip(data.clip, "clip", true);
   if (measureJsonBytes(data) > SKILL_VISUAL_LIMITS.maxDataBytes) fail("ms-effect data budget exceeded");
   return data;
 }
 
 function validateMorphAttrs(attrs, data) {
   const allowed = ["action", "facing", "frame-index", "elapsed-ms"];
+  if (attrs?.opacity !== undefined) allowed.push("opacity");
   if (!attrs || Object.keys(attrs).sort().join() !== allowed.slice().sort().join()) fail("ms-morph attrs are not the closed set");
   if (!data.actions?.[attrs.action]) fail("ms-morph action is missing");
   if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-morph facing is invalid");
@@ -2445,7 +2499,9 @@ function validateMorphAttrs(attrs, data) {
   if (!Number.isSafeInteger(frameIndex) || frameIndex < 0) fail("ms-morph frame-index is invalid");
   if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-morph elapsed-ms is invalid");
   if (frameIndex >= data.actions[attrs.action].frames.length) fail("ms-morph frame-index exceeds the action");
-  return { action: attrs.action, facing: attrs.facing, frameIndex, elapsedMs: elapsed };
+  const opacity = attrs.opacity === undefined ? 255 : Number(attrs.opacity);
+  if (attrs.opacity === "" || !Number.isInteger(opacity) || opacity < 0 || opacity > 255) fail("ms-morph opacity is invalid");
+  return { action: attrs.action, facing: attrs.facing, frameIndex, elapsedMs: elapsed, opacity };
 }
 
 function validateEffectAttrs(attrs, data) {

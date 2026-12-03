@@ -1,0 +1,134 @@
+import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
+import { readSharedResource } from "../../ms-field/src/resource-read-pool.mjs";
+import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
+
+// Retained manifests reserve their full decoded size before any reads begin.
+// Unlike a per-effect LRU, completing one effect cannot evict the next cast.
+export const SKILL_PRELOAD_LIMITS = Object.freeze({ maxResources: 256, maxBytes: 32 * 1024 * 1024, concurrency: 2 });
+const skillResourceCaches = new WeakMap();
+
+export function skillResourceKey(frame) {
+  const r = frame.resource;
+  return `${r.namespace}\0${r.key}\0${r.contentVersion}`;
+}
+
+export function validateSkillResources(data) {
+  if (!data || Object.keys(data).join() !== "resources" || !Array.isArray(data.resources)
+    || data.resources.length > SKILL_PRELOAD_LIMITS.maxResources) throw new TypeError("invalid skill resource manifest");
+  const unique = new Map();
+  for (const frame of data.resources) {
+    if (!frame || Object.keys(frame).sort().join() !== "height,resource,width"
+      || !Number.isSafeInteger(frame.width) || frame.width < 1 || frame.width > SKILL_VISUAL_LIMITS.maxDimension
+      || !Number.isSafeInteger(frame.height) || frame.height < 1 || frame.height > SKILL_VISUAL_LIMITS.maxDimension) {
+      throw new TypeError("invalid skill resource dimensions");
+    }
+    const r = frame.resource;
+    if (!r || !["resource.Skill", "resource.Effect"].includes(r.namespace)
+      || typeof r.key !== "string" || !r.key || !/^sha256:[0-9a-f]{64}$/.test(r.contentVersion)) {
+      throw new TypeError("invalid skill resource identity");
+    }
+    const key = skillResourceKey(frame), previous = unique.get(key);
+    if (previous && (previous.width !== frame.width || previous.height !== frame.height)) {
+      throw new TypeError("conflicting skill resource dimensions");
+    }
+    unique.set(key, frame);
+  }
+  if ([...unique.values()].reduce((bytes, frame) => bytes + frame.width * frame.height * 4, 0) > SKILL_PRELOAD_LIMITS.maxBytes) {
+    throw new TypeError("skill resource decoded byte budget exceeded");
+  }
+  return unique;
+}
+
+export class SkillResourceCache {
+  constructor(client, { decodeBitmap = (blob) => createImageBitmap(blob) } = {}) {
+    this.leases = new Set();
+    this.reads = 0;
+    this.decodes = 0;
+    this.priorities = new Map();
+    this.owner = new DecodedResourceOwner({
+      isConnected: () => this.leases.size > 0,
+      maxEntries: SKILL_PRELOAD_LIMITS.maxResources,
+      covers: (frame, bitmap) => frame.width === bitmap.width && frame.height === bitmap.height,
+      readResource: (resource, signal) => {
+        this.reads += 1;
+        const key = this.owner.resourceKey(resource), priority = this.priorities.get(key) ?? true;
+        this.priorities.delete(key);
+        return readSharedResource(client, resource.namespace, resource.key, resource.contentVersion, signal, priority);
+      },
+      decodeBitmap: (blob) => { this.decodes += 1; return decodeBitmap(blob); },
+    });
+  }
+
+  _retained(replacing, frames) {
+    const all = new Map();
+    for (const lease of this.leases) {
+      for (const [key, frame] of lease === replacing ? frames : lease.frames) {
+        const old = all.get(key);
+        if (old && (old.width !== frame.width || old.height !== frame.height)) throw new TypeError("conflicting skill resource dimensions");
+        all.set(key, frame);
+      }
+    }
+    validateSkillResources({ resources: [...all.values()] });
+    return all;
+  }
+
+  createLease() {
+    const cache = this;
+    const lease = {
+      frames: new Map(), closed: false, generation: 0,
+      retain(frames) {
+        if (this.closed) throw new Error("skill resource lease closed");
+        const next = validateSkillResources({ resources: frames.map(({ resource, width, height }) => ({ resource, width, height })) });
+        const retained = cache._retained(this, next);
+        this.frames = next;
+        this.generation += 1;
+        cache.owner.retain(new Set(retained.keys()));
+      },
+      acquire(frame, priority = true) {
+        if (this.closed || !this.frames.has(skillResourceKey(frame))) throw new Error("skill resource is not retained");
+        cache.priorities.set(skillResourceKey(frame), priority);
+        try { return cache.owner.acquire(frame); }
+        finally { cache.priorities.delete(skillResourceKey(frame)); }
+      },
+      unpin(entry) { cache.owner.unpin(entry); },
+      async prepare() {
+        const generation = this.generation, frames = [...this.frames.values()];
+        let cursor = 0;
+        const errors = [];
+        const worker = async () => {
+          while (!this.closed && generation === this.generation && cursor < frames.length) {
+            const frame = frames[cursor++];
+            let entry;
+            try { entry = this.acquire(frame, false); await entry.promise; }
+            catch (error) { errors.push(error); }
+            finally { if (entry) this.unpin(entry); }
+          }
+        };
+        await Promise.all(Array.from({ length: SKILL_PRELOAD_LIMITS.concurrency }, worker));
+        if (this.closed || generation !== this.generation) throw new DOMException("skill preparation superseded", "AbortError");
+        if (errors.length) throw errors[0];
+      },
+      close() {
+        if (this.closed) return;
+        this.closed = true;
+        this.generation += 1;
+        cache.leases.delete(this);
+        this.frames.clear();
+        if (cache.leases.size === 0) cache.owner.dispose();
+        else cache.owner.retain(new Set(cache._retained(null, null).keys()));
+      },
+      diagnostics() {
+        return { ...cache.owner.stats(), reads: cache.reads, decodes: cache.decodes, leases: cache.leases.size };
+      },
+      owner: cache.owner,
+    };
+    this.leases.add(lease);
+    return lease;
+  }
+}
+
+export function acquireSkillResourceLease(client) {
+  let cache = skillResourceCaches.get(client);
+  if (!cache) { cache = new SkillResourceCache(client); skillResourceCaches.set(client, cache); }
+  return cache.createLease();
+}

@@ -39,3 +39,16 @@ node --test systems/adventure-map/test/skill-presentation.test.mjs systems/adven
 - `git diff --check --ignore-submodules`通过。这里的16项技能专项测试、实际Chromium测试和PWA构建验收，不等于完整仓库回归全部通过。
 
 源码修改未提交；验证使用工作区构建，manifest里的gameCommit仍是构建时HEAD，不能将其理解成已提交的新实现。
+
+## 5. 技能资源预加载修复（2026-12-03）
+
+新增游戏侧 `ms-skill-resources`：玩家 Frame 启动后提前准备已有 Morph、Use 和烟雾资源，与 `ms-morph/ms-effect` 共享解码缓存。当前仍使用原始散图，未修改 LoomRealm 核心，也未引入图集协议。后台预读并发为 2，活动资源并集限制为 256 项/32 MiB；Avatar 继续使用原来的 64 项默认缓存。
+
+- 8 项缓存专项测试通过：112 项准备与复用、并发限制、活动绘制 pin、迟到解码取消、失败后重新读取、计划替换、并集数量/内存限制和客户端隔离。
+- 渲染域生命周期测试通过：首次 C 前发布静态资源域，身体替换不更新该域，Frame 退出关闭该域。既有技能/资源闭包及 runtime 专项也通过。
+- `npm run test:skill-pwa` 两项 Chromium 测试通过，包含独立组件及实际 PWA。真实准备结果为 112 张、4,641,148 字节、loading=0；C/X/V、取消和再次变身后仍为 112 次读取、112 次解码，无新增加载。独立组件测试确认资源准备不发送 body.ready，首次绘制才发送，最后一个资源持有者释放全部图片。
+- 实际 PWA 两次 C 至 Morph 首帧约 139ms、357ms；动作、施放朝向、金手指 1×1 帧和移动恢复检查通过，无 pageerror/HTTP 错误。日志：`.work/skill-preload-browser.log`。
+- **持续帧率问题尚未修复**：变身站立/行走 P95 约 133ms，索命约 150ms，金手指约 133ms。预加载完成后仍复现，不能将本轮改动报告为全部卡顿问题的根因修复。
+- 最终 `pwa:staging`、`pwa:verify` 通过，2568 个 Content、2 个 executable；Bundle 为 `loomrealm-pwa-sha256-6425fcae3538ed6d26ae0136092318e89ee31ffb97538f786097178876605fa6`，Generation 保持 `pwa-v1-a6552c0b664b8a4df2d8975da1062b1a`。三个受影响浏览器脚本与部署包逐字节一致。
+- 完整 `npm test` 未完成：并行全量构建期间旧地图投影耗时超出 2 秒门槛；为串行验证性能，停止本轮完整回归进程树。构建和浏览器测试结束后，该用例单独复测通过（投影 1858.7ms/2000ms）。不将完整仓库回归记为通过。
+- 重建 Field 浏览器包时同步了其已存在的 Avatar/技能校验源码，并补齐该构建入口对 `body-presentation.mjs` 的依赖；没有修改地图投影、技能业务时间或框架文件。源码及生成包均未提交。

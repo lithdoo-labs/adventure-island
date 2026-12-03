@@ -1,14 +1,9 @@
-import { readSharedResource } from "../../ms-field/src/resource-read-pool.mjs";
-import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
+import { acquireSkillResourceLease } from "./skill-resource-cache.mjs";
 import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
 import { publishBodyReady, publishEffectState } from "../../ms-avatar/src/body-presentation.mjs";
 import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "./validate.mjs";
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
-
-function covers(declared, bitmap) {
-  return bitmap.width === declared.width && bitmap.height === declared.height;
-}
 
 function placement(frame, facing, sourceFacing) {
   const mirror = facing !== sourceFacing;
@@ -26,19 +21,8 @@ class SkillSprite extends HTMLElementBase {
     this._data = null;
     this._connected = false;
     this._coordinator = createPaintCoordinator();
-    this._owner = new DecodedResourceOwner({
-      isConnected: () => this._connected === true && this._context !== null,
-      readResource: (resource, signal) => readSharedResource(
-        this._context.resources,
-        resource.namespace,
-        resource.key,
-        resource.contentVersion,
-        signal,
-        true,
-      ),
-      covers,
-      rememberFailures: true,
-    });
+    this._resources = null;
+    this._owner = null;
     this._leaseToken = null;
     this._leaseHost = null;
     this._hasPaint = false;
@@ -55,6 +39,7 @@ class SkillSprite extends HTMLElementBase {
 
   connectedCallback() {
     this._connected = true;
+    try { this._retainResources(); } catch (error) { this._invalidData(error); return; }
     this._syncOpacity();
     this._placeHost();
     this._schedule();
@@ -70,33 +55,48 @@ class SkillSprite extends HTMLElementBase {
       this._leaseToken = null;
       this._leaseHost = null;
     }
-    this._owner.dispose();
+    this._resources?.close();
+    this._resources = null;
+    this._owner = null;
+    this._hasPaint = false;
     this._effectPreparation = null;
   }
 
   receiveRenderContext(context) {
     if (this._context && this._context !== context) return;
     this._context = context;
+    try { this._retainResources(); } catch (error) { this._invalidData(error); return; }
     this._schedule();
   }
 
   receiveRenderData(data) {
     try {
       this._data = this._kind === "morph" ? validateMorphData(data) : validateEffectData(data);
-      const used = new Set();
-      const frames = this._kind === "morph"
-        ? Object.values(this._data.actions).flatMap((action) => action.frames)
-        : this._data.clip.frames;
-      for (const frame of frames) used.add(this._owner.resourceKey(frame.resource));
-      this._owner.retain(used);
+      this._retainResources();
       this.removeAttribute("data-render-error");
       this._schedule();
     } catch (error) {
-      this._coordinator.invalidate();
-      this._data = null;
-      this.setAttribute("data-render-state", "invalid");
-      this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
+      this._invalidData(error);
     }
+  }
+
+  _invalidData(error) {
+    this._coordinator.invalidate();
+    this._data = null;
+    this._resources?.close();
+    this._resources = null;
+    this._owner = null;
+    this.setAttribute("data-render-state", "invalid");
+    this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
+  }
+
+  _retainResources() {
+    if (!this._connected || !this._context || !this._data) return;
+    this._resources ??= acquireSkillResourceLease(this._context.resources);
+    this._resources.retain(this._kind === "morph"
+      ? Object.values(this._data.actions).flatMap((action) => action.frames)
+      : this._data.clip.frames);
+    this._owner = this._resources.owner;
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -121,7 +121,7 @@ class SkillSprite extends HTMLElementBase {
     return Object.freeze({
       state: this.getAttribute("data-render-state"),
       paintRequests: this._coordinator.requests,
-      cache: this._owner.stats(),
+      cache: this._resources?.diagnostics() ?? null,
     });
   }
 
@@ -143,13 +143,14 @@ class SkillSprite extends HTMLElementBase {
   _prepareEffect() {
     if (this._kind !== "effect" || !this._data?.presentation) return Promise.resolve();
     if (this._effectPreparation?.data === this._data) return this._effectPreparation.promise;
+    const resources = this._resources;
     const entries = [];
     const promise = (async () => {
       try {
-        for (const frame of this._data.clip.frames) entries.push(this._owner.acquire(frame));
+        for (const frame of this._data.clip.frames) entries.push(resources.acquire(frame));
         await Promise.all(entries.map((entry) => entry.promise));
       } finally {
-        for (const entry of entries) this._owner.unpin(entry);
+        for (const entry of entries) resources.unpin(entry);
       }
     })();
     this._effectPreparation = { data: this._data, promise };
@@ -204,15 +205,13 @@ class SkillSprite extends HTMLElementBase {
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
       return;
     }
-    if (!selection || !this._context) {
+    if (!selection || !this._resources) {
       this.setAttribute("data-render-state", "loading");
       return;
     }
     if (this._kind === "morph") this._ensureLease();
-    const entry = this._owner.acquire(selection.frame);
-    this.setAttribute("data-render-state", this._hasPaint ? "loading" : "loading");
-    Promise.all([entry.promise, this._prepareEffect()]).then(([bitmap]) => {
-      this._owner.unpin(entry);
+    const resources = this._resources;
+    const commit = (bitmap) => {
       if (!this._coordinator.matches(epoch) || !this._connected) return;
       this._draw(selection, bitmap);
       this._hasPaint = true;
@@ -223,8 +222,8 @@ class SkillSprite extends HTMLElementBase {
       if (this._kind === "morph" && this._leaseToken !== null) {
         this.parentElement?.commitBodyVisualLease?.(this._leaseToken);
       }
-    }).catch((error) => {
-      this._owner.unpin(entry);
+    };
+    const fail = (error) => {
       if (!this._coordinator.matches(epoch) || !this._connected) return;
       this.setAttribute("data-render-state", this._hasPaint ? "stale" : "error");
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "resource");
@@ -232,7 +231,23 @@ class SkillSprite extends HTMLElementBase {
       if (this._kind === "morph" && this._leaseToken !== null) {
         this.parentElement?.failBodyVisualLease?.(this._leaseToken);
       }
-    });
+    };
+    let entry;
+    let released = false;
+    const release = () => { if (entry && !released) { released = true; resources.unpin(entry); } };
+    try {
+      entry = resources.acquire(selection.frame);
+      const effectReady = this._kind !== "effect" || !this._data.presentation
+        || this._data.clip.frames.every((frame) => this._owner.cache.get(this._owner.resourceKey(frame.resource))?.bitmap);
+      // A prepared frame is immediately paintable; do not mark a cache hit as loading.
+      if (entry.bitmap && effectReady) {
+        try { commit(entry.bitmap); } finally { release(); }
+        return;
+      }
+      this.setAttribute("data-render-state", "loading");
+      Promise.all([entry.promise, this._prepareEffect()]).then(([bitmap]) => commit(bitmap))
+        .catch(fail).finally(release);
+    } catch (error) { release(); fail(error); }
   }
 
   _draw(selection, bitmap) {

@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { SkillResourceCache, validateSkillResources, SKILL_PRELOAD_LIMITS } from "../src/skill-resource-cache.mjs";
+import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
+
+const version = "sha256:" + "a".repeat(64);
+const resource = (key, width = 2, height = 3) => ({ width, height,
+  resource: { namespace: "resource.Skill", key: String(key), contentVersion: version } });
+const resolved = () => ({ contentVersion: version, mime: "image/png", bytes: new Uint8Array([0]) });
+const deferred = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
+function fixture(overrides = {}) {
+  const images = [];
+  const cache = new SkillResourceCache({ resource: overrides.read ?? (async () => resolved()) }, {
+    decodeBitmap: overrides.decode ?? (async () => {
+      const image = { width: 2, height: 3, closed: 0, close() { this.closed += 1; } };
+      images.push(image); return image;
+    }),
+  });
+  return { cache, images };
+}
+
+test("prepare more than 64 resources once; repeated bodies/effects reuse decoded images until the final owner leaves", async () => {
+  const { cache, images } = fixture();
+  const frames = Array.from({ length: 112 }, (_, i) => resource(i));
+  const preparation = cache.createLease(); preparation.retain(frames);
+  await preparation.prepare();
+  assert.equal(cache.owner.stats().entries, 112);
+  assert.equal(cache.owner.stats().loading, 0);
+  assert.equal(cache.reads, 112); assert.equal(cache.decodes, 112);
+  for (let cast = 0; cast < 3; cast++) {
+    const body = cache.createLease(); body.retain(frames);
+    for (const frame of frames) {
+      const entry = body.acquire(frame);
+      assert.ok(entry.bitmap, "first draw is already decoded"); body.unpin(entry);
+    }
+    body.close();
+    assert.equal(images.filter((image) => image.closed).length, 0);
+  }
+  assert.equal(cache.reads, 112); assert.equal(cache.decodes, 112);
+  preparation.close();
+  assert.equal(cache.owner.cache.size, 0); assert.equal(cache.owner.stats().bytes, 0);
+  assert.ok(images.every((image) => image.closed === 1));
+});
+
+test("background preparation admits only two reads at a time", async () => {
+  const gate = deferred(); let active = 0, peak = 0;
+  const { cache } = fixture({ read: async () => { active++; peak = Math.max(peak, active); await gate.promise; active--; return resolved(); } });
+  const lease = cache.createLease(); lease.retain(Array.from({ length: 12 }, (_, i) => resource(i)));
+  const pending = lease.prepare();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(active, SKILL_PRELOAD_LIMITS.concurrency);
+  gate.resolve(); await pending; assert.equal(peak, 2); lease.close();
+});
+
+test("releasing a preparation owner preserves a live sprite's image and an in-flight paint pin", async () => {
+  const { cache, images } = fixture(); const frame = resource("body");
+  const prep = cache.createLease(); prep.retain([frame]); await prep.prepare();
+  const body = cache.createLease(); body.retain([frame]); const entry = body.acquire(frame);
+  prep.close(); assert.equal(images[0].closed, 0);
+  body.close(); assert.equal(images[0].closed, 0);
+  body.unpin(entry); assert.equal(images[0].closed, 1);
+  assert.equal(cache.owner.stats().pendingClose, 0);
+});
+
+test("cancellation during decode cannot publish or retain a late bitmap", async () => {
+  const gate = deferred(), entered = deferred(); let closed = 0;
+  const { cache } = fixture({ decode: async () => { entered.resolve(); await gate.promise; return { width: 2, height: 3, close() { closed++; } }; } });
+  const lease = cache.createLease(); lease.retain([resource(1)]);
+  const pending = lease.prepare(); const rejection = assert.rejects(pending, { name: "AbortError" });
+  await entered.promise; lease.close(); gate.resolve(); await rejection;
+  assert.equal(closed, 1); assert.equal(cache.owner.cache.size, 0); assert.equal(cache.owner.loadingCount, 0);
+});
+
+test("failed prefetch does not poison a subsequent visible request", async () => {
+  let attempts = 0;
+  const { cache } = fixture({ read: async () => { if (++attempts === 1) throw new Error("temporary read failure"); return resolved(); } });
+  const lease = cache.createLease(), frame = resource(1); lease.retain([frame]);
+  await assert.rejects(lease.prepare(), /temporary/);
+  const entry = lease.acquire(frame); await entry.promise; assert.ok(entry.bitmap); lease.unpin(entry);
+  assert.equal(attempts, 2); lease.close();
+});
+
+test("replacement invalidates an old preparation and drops resources outside all retained manifests", async () => {
+  const gate = deferred(); const { cache } = fixture({ read: async () => { await gate.promise; return resolved(); } });
+  const lease = cache.createLease(); lease.retain([resource(1)]);
+  const old = lease.prepare(), rejection = assert.rejects(old, { name: "AbortError" });
+  lease.retain([resource(2)]); const next = lease.prepare(); gate.resolve(); await rejection; await next;
+  assert.equal(cache.owner.cache.size, 1);
+  assert.ok([...cache.owner.cache.keys()][0].includes("\u00002\u0000")); lease.close();
+});
+
+test("count/byte reservations apply to the union of owners, and conflicts fail before loading", () => {
+  const { cache } = fixture(); const first = cache.createLease(), second = cache.createLease();
+  first.retain(Array.from({ length: 200 }, (_, i) => resource(i)));
+  assert.throws(() => second.retain(Array.from({ length: 100 }, (_, i) => resource(i + 200))), /manifest/);
+  assert.equal(second.frames.size, 0);
+  assert.throws(() => second.retain([resource(0, 3, 3)]), /conflicting/);
+  assert.throws(() => validateSkillResources({ resources: [resource("big", 4096, 4096)] }), /byte budget/);
+  assert.equal(cache.reads, 0); first.close(); second.close();
+});
+
+test("separate resource clients never share bitmaps; Avatar retains its 64-entry default", async () => {
+  const a = fixture(), b = fixture();
+  const la = a.cache.createLease(), lb = b.cache.createLease();
+  la.retain([resource(1)]); lb.retain([resource(1)]); await Promise.all([la.prepare(), lb.prepare()]);
+  assert.notEqual(a.images[0], b.images[0]); la.close(); assert.equal(b.images[0].closed, 0); lb.close();
+  const avatar = new DecodedResourceOwner({ isConnected: () => true, readResource: async () => resolved(), covers: () => true });
+  assert.equal(avatar.stats().maxEntries, 64);
+});

@@ -16,6 +16,8 @@ const sources = [
   path.join(componentRoot, "..", "ms-avatar", "src", "body-presentation.mjs"),
   path.join(componentRoot, "src", "limits.mjs"),
   path.join(componentRoot, "src", "validate.mjs"),
+  path.join(componentRoot, "src", "skill-resource-cache.mjs"),
+  path.join(componentRoot, "src", "ms-skill-resources.mjs"),
   path.join(componentRoot, "src", "ms-skill-visual.mjs"),
 ];
 

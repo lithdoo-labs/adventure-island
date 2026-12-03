@@ -437,6 +437,28 @@ test("a missing viewport sample still opens the map scene", async (t) => {
   assert.equal(camera?.attrs?.set?.["camera-y"], "-107");
 });
 
+test("skill preparation is published before the first cast and stays outside moving scene replacements", async (t) => {
+  const { buildCanonicalAdventureSkillContent } = await import("../scripts/pwa/read-adventure-skill-content.mjs");
+  const { entries } = await buildCanonicalAdventureSkillContent();
+  const content = createContentHarness();
+  content.group = async (_database, namespace, key) => ({ rows: entries.find((entry) => entry.namespace === namespace && entry.key === key)
+    .bytes.toString("utf8").trim().split("\n").map((row) => JSON.parse(row)) });
+  content.resource = async () => ({ contentVersion: "sha256:" + "c".repeat(64) });
+  const harness = startMapFrame({ content });
+  t.after(() => harness.frame.abort());
+  await waitFor(() => harness.domains.length === 2, "skill resource domain");
+  const preparation = harness.domains[1];
+  assert.equal(preparation.initialState.roots[0].tag, "ms-skill-resources");
+  assert.ok(preparation.initialState.roots[0].data.resources.length > 64);
+  pressDirection(harness, "west", []);
+  assert.ok(harness.domain().replacements.length > 0, "C changes the scene body");
+  assert.equal(preparation.replacements.length, 0);
+  assert.equal(preparation.updates.length, 0);
+  harness.frame.abort(); await harness.outcome;
+  assert.equal(preparation.closed, true);
+  assert.equal(harness.domain().closed, true);
+});
+
 test("T2: the Map projects the static Field scene and reprojects camera on resize", async (t) => {
   const harness = startMapFrame();
   t.after(() => harness.frame.abort());

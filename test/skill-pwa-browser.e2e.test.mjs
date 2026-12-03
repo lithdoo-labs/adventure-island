@@ -4,7 +4,7 @@ import test from "node:test";
 
 const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
-test("canonical PWA: X/V cast real Morph actions, retain facing, paint small frames and recover movement", { timeout: 90_000 }, async () => {
+test("canonical PWA: prepared resources survive C/X/V, retain facing, paint small frames and recover movement", { timeout: 180_000 }, async (t) => {
   const url = process.env.LOOMREALM_PWA_URL ?? "http://127.0.0.1:4173/pwa/adventure-island/";
   assert.ok(url.endsWith("/pwa/adventure-island/"));
   const browser = await chromium.launch({ headless: true });
@@ -15,11 +15,32 @@ test("canonical PWA: X/V cast real Morph actions, retain facing, paint small fra
     page.on("pageerror", (error) => failures.push(error.message));
     page.on("response", (response) => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
     await page.goto(url);
-    await page.waitForFunction(() => document.querySelector("ms-avatar")?.getAttribute("data-render-state") === "ready", null, { timeout: 45_000 });
+    await page.waitForFunction(() => document.querySelector("ms-avatar")?.getAttribute("data-render-state") === "ready", null, { timeout: 120_000 });
+    await page.waitForFunction(() => document.querySelector("ms-skill-resources")?.getAttribute("data-resource-state") === "ready", null, { timeout: 30_000 });
+    const prepared = await page.locator("ms-skill-resources").evaluate((node) => node.diagnostics().cache);
+    assert.ok(prepared.entries > 64);
+    assert.equal(prepared.loading, 0);
+    assert.equal(await page.locator("ms-morph, ms-effect").count(), 0, "decode before creating the first visible skill instance");
+    await page.evaluate(() => {
+      window.skillPerf = { samples: [], transformReadyMs: [], last: performance.now(), requested: null };
+      document.addEventListener("keydown", (event) => {
+        if (event.code === "KeyC" && document.querySelector("ms-avatar")) skillPerf.requested = performance.now();
+      });
+      const sample = (now) => {
+        const body = document.querySelector("ms-morph,ms-avatar");
+        skillPerf.samples.push({ action: body?.localName + ":" + body?.getAttribute("action"), dt: now - skillPerf.last });
+        if (skillPerf.requested !== null && body?.localName === "ms-morph" && body.getAttribute("data-render-state") === "ready") {
+          skillPerf.transformReadyMs.push(now - skillPerf.requested); skillPerf.requested = null;
+        }
+        skillPerf.last = now; skillPerf.raf = requestAnimationFrame(sample);
+      };
+      skillPerf.raf = requestAnimationFrame(sample);
+    });
     await page.keyboard.press("KeyV");
     await page.keyboard.press("KeyX");
     assert.equal(await page.locator("ms-morph").count(), 0);
     await page.keyboard.press("KeyC");
+    await page.waitForFunction(() => document.querySelector("ms-morph")?.getAttribute("data-render-state") === "ready", null, { timeout: 2000 });
     await page.waitForFunction(() => document.querySelector("ms-morph")?.getAttribute("opacity") === "255"
       && !document.querySelector("ms-effect"), null, { timeout: 15_000 });
     await page.evaluate(() => { window.skillTestBody = document.querySelector("ms-morph"); });
@@ -92,6 +113,23 @@ test("canonical PWA: X/V cast real Morph actions, retain facing, paint small fra
     await page.keyboard.press("KeyC");
     await page.waitForFunction(() => document.querySelector("ms-avatar")?.getAttribute("data-render-state") === "ready");
     assert.equal(await page.locator("ms-morph").count(), 0);
+    await page.keyboard.press("KeyC");
+    await page.waitForFunction(() => document.querySelector("ms-morph")?.getAttribute("data-render-state") === "ready", null, { timeout: 2000 });
+    const reused = await page.locator("ms-skill-resources").evaluate((node) => node.diagnostics().cache);
+    assert.equal(reused.reads, prepared.reads, "body swaps and casts must not reread prepared resources");
+    assert.equal(reused.decodes, prepared.decodes, "body swaps and casts must not decode again");
+    assert.equal(reused.entries, prepared.entries);
+    assert.equal(reused.loading, 0);
+    const performanceReport = await page.evaluate(() => {
+      cancelAnimationFrame(skillPerf.raf);
+      const actions = {};
+      for (const action of new Set(skillPerf.samples.map((sample) => sample.action))) {
+        const gaps = skillPerf.samples.filter((sample) => sample.action === action).map((sample) => sample.dt).sort((a, b) => a - b);
+        actions[action] = { samples: gaps.length, p95Ms: gaps[Math.floor(gaps.length * .95)] };
+      }
+      return { transformReadyMs: skillPerf.transformReadyMs, actions };
+    });
+    t.diagnostic(JSON.stringify({ prepared, reused, performanceReport }));
     assert.equal(await page.evaluate(() => document.documentElement.dataset.loomrealmProduct), "ready");
     assert.deepEqual(failures, []);
   } finally { await browser.close(); }

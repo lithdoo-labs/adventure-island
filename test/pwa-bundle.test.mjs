@@ -182,6 +182,11 @@ async function makeIsolatedGameRoot() {
     path.join(isolatedRoot, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
   );
   await mkdir(path.join(isolatedRoot, "components", "cms-actor", "browser"), { recursive: true });
+  await mkdir(path.join(isolatedRoot, "components", "ms-mob", "browser"), { recursive: true });
+  await copyFile(
+    path.join(repoRootPath, "components", "ms-mob", "browser", "ms-mob.browser.js"),
+    path.join(isolatedRoot, "components", "ms-mob", "browser", "ms-mob.browser.js"),
+  );
   await copyFile(
     path.join(repoRootPath, "components", "cms-actor", "browser", "cms-actor.browser.js"),
     path.join(isolatedRoot, "components", "cms-actor", "browser", "cms-actor.browser.js"),
@@ -1121,6 +1126,11 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
         path.join(fixture, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
       );
       await mkdir(path.join(fixture, "components", "cms-actor", "browser"), { recursive: true });
+      await mkdir(path.join(fixture, "components", "ms-mob", "browser"), { recursive: true });
+      await copyFile(
+        path.join(repoRootPath, "components", "ms-mob", "browser", "ms-mob.browser.js"),
+        path.join(fixture, "components", "ms-mob", "browser", "ms-mob.browser.js"),
+      );
       await copyFile(
         path.join(repoRootPath, "components", "cms-actor", "browser", "cms-actor.browser.js"),
         path.join(fixture, "components", "cms-actor", "browser", "cms-actor.browser.js"),
@@ -1359,7 +1369,7 @@ test("the artifact carries no research material or sensitive markers", async () 
     for (const input of whitelisted) {
       assert.match(
         input,
-        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|components\/(ms-field|ms-avatar|ms-viewport|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
+        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|components\/(ms-field|ms-avatar|ms-viewport|ms-skill-visual|ms-mob|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
         `input whitelist entry must stay canonical: ${input}`,
       );
     }

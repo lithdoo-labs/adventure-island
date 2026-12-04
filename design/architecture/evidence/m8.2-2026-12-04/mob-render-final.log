@@ -1,0 +1,23 @@
+
+> adventure-island@0.1.0 test:mob-render
+> node --test components/ms-mob/test/validate.test.mjs components/ms-field/test/render-preparation.test.mjs test/mob-browser.e2e.test.mjs test/world-depth-browser.e2e.test.mjs
+
+✔ scene preflight counts physical images once while enforcing every consumer size contract (2.7679ms)
+✔ Mob ABI rejects extra simulation fields, bad images/durations and invalid binding data (27.8952ms)
+✔ Mob attrs are closed string values; freeze-first never advances frame or phase (3.7168ms)
+✔ field validator enforces Mob origin anchors, both bindings and unique visual identities (36.3737ms)
+✔ Mob cold closure, hidden instances, shared images, hot actions, origin mirroring and warm return (1174.1711ms)
+✔ scene failure suspends current and newly added actors; retry preserves independent skill ownership (1176.2324ms)
+✔ retired Mob pending reads cannot paint a replacement; independent failed preparation retries itself (784.4278ms)
+✔ real air/water/freeze-first/fixed and dense map templates decode their full admitted PNG closure (1603.8739ms)
+✔ invalid freeze-first phase stays failed through input updates and retries the latest corrected input (573.6992ms)
+✔ a Mob preparation failure suspends real map and player painters plus later effects (629.5981ms)
+✔ WebProjector preserves retained canvases through capacity growth, effect removal and depth changes (1255.7703ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6967.3321

@@ -1,0 +1,26 @@
+✖ desktop dense scene (66375.6345ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68467.397
+
+✖ failing tests:
+
+test at dist\m82-evidence\desktop-probe.mjs:5:1
+✖ desktop dense scene (66375.6345ms)
+  Error: PWA startup failed: {"state":{"product":"ready","text":"","html":"<script type=\"module\" src=\"./window.js\"></script>\n\n<ms-skill-resources data-resource-state=\"loading\"></ms-skill-resources><ms-viewport-frame data-viewport-state=\"ready\" data-viewport-mode=\"uniform\" data-viewport-width=\"717\" data-viewport-height=\"719\"><ms-scene-view camera-x=\"-1843\" camera-y=\"-189\" visible=\"true\"><ms-map-back stack-rank=\"65\" visible=\"true\" view-x=\"-1843\" view-y=\"-189\"></ms-map-back><ms-map-back stack-rank=\"130\" visible=\"true\" view-x=\"-1843\" view-y=\"-75\"></ms-map-back><ms-map-back stack-rank=\"195\" visible=\"true\" view-x=\"-1843\" view-y=\"107\"></ms-map-back><ms-map-back stack-rank=\"260\" visible=\"true\" view-x=\"-1843\" view-y=\"117\"></ms-map-back><ms-map-back stack-rank=\"325\" visible=\"true\" view-x=\"-1843\" view-y=\"135\"></ms-map-back><ms-map-back stack-rank=\"390\" visible=\"true\" view-x=\"-1843\" view-y=\"322\"></ms-map-back><ms-map-back stack-rank=\"455\" visible=\"true\" view-x=\"-1843\" view-y=\"355\"></ms-map-back><ms-map-back stack-rank=\"520\" visible=\"true\" view-x=\"-1843\" view-y=\"215\"></ms-map-back><ms-map-back stack-rank=\"585\" visible=\"true\" view-x=\"-1843\" view-y=\"257\"></ms-map-back><ms-map-back stack-rank=\"650\" visible=\"true\" view-x=\"-1843\" view-y=\"312\"></ms-map-back><ms-map-back stack-rank=\"715\" visible=\"true\" view-x=\"-1843\" view-y=\"-105\"></ms-map-back><ms-map-back stack-rank=\"780\" visible=\"true\" view-x=\"-1843\" view-y=\"-59\"></ms-map-back><ms-map-back stack-rank=\"845\" visible=\"true\" view-x=\"-1843\" view-y=\"-158\"></ms-map-back><ms-map-back stack-rank=\"910\" visible=\"true\" view-x=\"-1843\" view-y=\"-257\"></ms-map-back><ms-map-back stack-rank=\"975\" visible=\"true\" view-x=\"-1843\" view-y=\"-263\"></ms-map-back><ms-map-back stack-rank=\"1040\" visible=\"true\" view-x=\"-1843\" view-y=\"-209\"></ms-map-back><ms-map-back stack-rank=\"1105\" visible=\"true\" view-x=\"-1843\" view-y=\"-174\"></ms-map-back><ms-map-back stack-rank=\"1170\" visible=\"true\" view-x=\"-1843\" view-y=\"-45\"></ms-map-back><ms-map-back stack-rank=\"1235\" visible=\"true\" view-x=\"-1843\" view-y=\"-10\"></ms-map-back><ms-map-back stack-rank=\"1300\" visible=\"true\" view-x=\"-1843\" view-y=\"79\"></ms-map-back><ms-map-back stack-rank=\"1365\" visible=\"true\" view-x=\"-1834\" view-y=\"-202\"></ms-map-back><ms-map-back stack-rank=\"1430\" visible=\"true\" view-x=\"-1822\" view-y=\"-193\"></ms-map-back><ms-map-back stack-rank=\"1495\" visible=\"true\" view-x=\"-1844\" view-y=\"-207\"></ms-map-back><ms-map-back stack-rank=\"1560\" visible=\"true\" view-x=\"-1793\" view-y=\"-212\"></ms-map-back><ms-map-back stack-rank=\"1625\" visible=\"true\" view-x=\"-1590\" view-y=\"-52\"></ms-map-back><ms-map-back stack-rank=\"1690\" visible=\"true\" view-x=\"-1275\" view-y=\"-197\"></ms-map-back><ms-map-back stack-rank=\"1755\" visible=\"true\" view-x=\"-1228\" view-y=\"-128\"></ms-map-back><ms-map-back stack-rank=\"1820\" visible=\"true\" view-x=\"-1265\" view-y=\"-163\"></ms-map-back><ms-map-back stack-rank=\"1885\" visible=\"true\" view-x=\"-1245\" view-y=\"-191\"></ms-map-back><ms-map-back stack-rank=\"1950\" visible=\"true\" view-x=\"-1033\" view-y=\"29\"></ms-map-back><ms-map-back stack-rank=\"2015\" visible=\"true\" vie","diagnosticFunction":"function","preparation":{"state":"loading","generation":1,"pending":155,"retained":346,"error":null,"admission":{"images":346,"bytes":36355276}}},"errors":[]}
+      at setup (file:///C:/Users/lithd/Documents/GitHub/adventure-island/test/mob-pwa-shared.mjs:107:11)
+      at async TestContext.<anonymous> (file:///C:/Users/lithd/Documents/GitHub/adventure-island/dist/m82-evidence/desktop-probe.mjs:6:23)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    [cause]: page.waitForFunction: Timeout 60000ms exceeded.
+        at setup (C:\Users\lithd\Documents\GitHub\adventure-island\test\mob-pwa-shared.mjs:102:16)
+        at async TestContext.<anonymous> (C:\Users\lithd\Documents\GitHub\adventure-island\dist\m82-evidence\desktop-probe.mjs:6:23) {
+      name: 'TimeoutError',
+      log: []
+    }
+  }

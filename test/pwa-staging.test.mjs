@@ -119,6 +119,11 @@ async function makeStagingFixture() {
     path.join(game, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
   );
   await mkdir(path.join(game, "components", "cms-actor", "browser"), { recursive: true });
+  await mkdir(path.join(game, "components", "ms-mob", "browser"), { recursive: true });
+  await copyFile(
+    path.join(repoRootPath, "components", "ms-mob", "browser", "ms-mob.browser.js"),
+    path.join(game, "components", "ms-mob", "browser", "ms-mob.browser.js"),
+  );
   await copyFile(
     fileURLToPath(new URL("components/cms-actor/browser/cms-actor.browser.js", repoRoot)),
     path.join(game, "components", "cms-actor", "browser", "cms-actor.browser.js"),
@@ -346,12 +351,15 @@ test("staging orchestrates payload and generic builder with pinned arguments", a
             || entry.namespace === "group.avatar.Resource"
             || entry.namespace === "group.skill.Level"
             || entry.namespace === "group.skill.MorphFrame"
-            || entry.namespace === "group.skill.VisualFrame";
+            || entry.namespace === "group.skill.VisualFrame"
+            || entry.namespace === "group.effect.Frame";
         }
         return entry.namespace === "resource.Presentation"
           || entry.namespace === "resource.Avatar"
           || entry.namespace === "resource.Map"
-          || entry.namespace === "resource.Skill";
+          || entry.namespace === "resource.Skill"
+          || entry.namespace === "resource.Effect"
+          || entry.namespace === "resource.Mob";
       }),
       "no unrelated Content may enter the staged bundle",
     );

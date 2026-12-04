@@ -1,0 +1,1710 @@
+{
+  "canonicalBundleId": "loomrealm-pwa-sha256-be1421f93a6914a29d7da061dff1cd282899830de275a00eaf42c9a94968487a",
+  "platform": "win32",
+  "release": "10.0.26300",
+  "cpu": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+  "node": "v24.19.0",
+  "budgets": {
+    "coldReadyMs": 60000,
+    "sceneReadyMs": 30000,
+    "p95FrameMs": 34,
+    "slowFrameFraction": 0.05,
+    "pageHeapGrowthBytes": 67108864,
+    "workerHeapGrowthBytes": 67108864,
+    "minQualificationMs": 1800000
+  },
+  "requestedDurationMs": 1800000,
+  "scope": "Windows desktop headless Chromium/PWA; canonical code/assets, fixture entrance/portal ring; GC samples exclude GPU/process memory",
+  "complete": false,
+  "performanceFailures": [
+    {
+      "label": "dense-morph",
+      "sample": {
+        "durationMs": 10016.300000000001,
+        "frames": 404,
+        "p95FrameMs": 50,
+        "maxFrameMs": 83.39999999999964,
+        "framesOver50Ms": 10,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "message": "p95 frame interval 50"
+    },
+    {
+      "label": "dense-skill",
+      "sample": {
+        "durationMs": 10016.2,
+        "frames": 394,
+        "p95FrameMs": 50,
+        "maxFrameMs": 66.70000000000073,
+        "framesOver50Ms": 9,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "message": "p95 frame interval 50"
+    },
+    {
+      "label": "230040400",
+      "sample": {
+        "durationMs": 3016.5,
+        "frames": 116,
+        "p95FrameMs": 49.89999999999418,
+        "maxFrameMs": 50,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "message": "p95 frame interval 49.89999999999418"
+    }
+  ],
+  "scenes": [
+    {
+      "mapId": "230030200",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 62057920,
+      "resources": {
+        "entries": 346,
+        "bytes": 41173156,
+        "decodes": 346,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 33,
+          "resource.Map": 190,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 2241,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 346,
+          "bytes": 6924424,
+          "reads": 346,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 190,
+            "resource.Mob": 33,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230030200",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 66289500,
+      "resources": {
+        "entries": 346,
+        "bytes": 41173156,
+        "decodes": 346,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 33,
+          "resource.Map": 190,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 2473,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 346,
+          "bytes": 6924424,
+          "reads": 346,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 190,
+            "resource.Mob": 33,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230030200",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 61140976,
+      "resources": {
+        "entries": 346,
+        "bytes": 41173156,
+        "decodes": 346,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 33,
+          "resource.Map": 190,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 2741,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 346,
+          "bytes": 6924424,
+          "reads": 346,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 190,
+            "resource.Mob": 33,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 175,
+        "p95FrameMs": 16.80000000000109,
+        "maxFrameMs": 33.399999999999636,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "230040410",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 7,
+      "lightDomNodes": 93,
+      "canvases": 58,
+      "canvasBytes": 20543048,
+      "resources": {
+        "entries": 410,
+        "bytes": 45878688,
+        "decodes": 410,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 36,
+          "resource.Map": 251,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 11116,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 411,
+        "reads": {
+          "entries": 410,
+          "bytes": 8364343,
+          "reads": 410,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 251,
+            "resource.Mob": 36,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040410",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 7,
+      "lightDomNodes": 93,
+      "canvases": 58,
+      "canvasBytes": 23832044,
+      "resources": {
+        "entries": 410,
+        "bytes": 45878688,
+        "decodes": 410,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 36,
+          "resource.Map": 251,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 11151,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 411,
+        "reads": {
+          "entries": 410,
+          "bytes": 8364343,
+          "reads": 410,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 251,
+            "resource.Mob": 36,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040410",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 7,
+      "lightDomNodes": 93,
+      "canvases": 58,
+      "canvasBytes": 19206060,
+      "resources": {
+        "entries": 410,
+        "bytes": 45878688,
+        "decodes": 410,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 36,
+          "resource.Map": 251,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 11186,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 411,
+        "reads": {
+          "entries": 410,
+          "bytes": 8364343,
+          "reads": 410,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 251,
+            "resource.Mob": 36,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 181,
+        "p95FrameMs": 16.700000000004366,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "230010000",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 49,
+      "lightDomNodes": 285,
+      "canvases": 250,
+      "canvasBytes": 73127580,
+      "resources": {
+        "entries": 543,
+        "bytes": 64588144,
+        "decodes": 543,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 66,
+          "resource.Map": 354,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 13162,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 561,
+        "reads": {
+          "entries": 543,
+          "bytes": 12541033,
+          "reads": 543,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 354,
+            "resource.Mob": 66,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230010000",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 49,
+      "lightDomNodes": 285,
+      "canvases": 250,
+      "canvasBytes": 78430008,
+      "resources": {
+        "entries": 543,
+        "bytes": 64588144,
+        "decodes": 543,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 66,
+          "resource.Map": 354,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 13446,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 561,
+        "reads": {
+          "entries": 543,
+          "bytes": 12541033,
+          "reads": 543,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 354,
+            "resource.Mob": 66,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230010000",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 49,
+      "lightDomNodes": 285,
+      "canvases": 250,
+      "canvasBytes": 71860860,
+      "resources": {
+        "entries": 543,
+        "bytes": 64588144,
+        "decodes": 543,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 66,
+          "resource.Map": 354,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 13766,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 561,
+        "reads": {
+          "entries": 543,
+          "bytes": 12541033,
+          "reads": 543,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 354,
+            "resource.Mob": 66,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 167,
+        "p95FrameMs": 33.30000000000291,
+        "maxFrameMs": 33.400000000001455,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "200030000",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 25,
+      "lightDomNodes": 253,
+      "canvases": 218,
+      "canvasBytes": 50685652,
+      "resources": {
+        "entries": 663,
+        "bytes": 72141188,
+        "decodes": 663,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 103,
+          "resource.Map": 437,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 16096,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 435,
+        "reads": {
+          "entries": 663,
+          "bytes": 14515213,
+          "reads": 663,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 437,
+            "resource.Mob": 103,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200030000",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 25,
+      "lightDomNodes": 253,
+      "canvases": 218,
+      "canvasBytes": 53552780,
+      "resources": {
+        "entries": 663,
+        "bytes": 72141188,
+        "decodes": 663,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 103,
+          "resource.Map": 437,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 16153,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 435,
+        "reads": {
+          "entries": 663,
+          "bytes": 14515213,
+          "reads": 663,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 437,
+            "resource.Mob": 103,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200030000",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 25,
+      "lightDomNodes": 253,
+      "canvases": 218,
+      "canvasBytes": 50043912,
+      "resources": {
+        "entries": 663,
+        "bytes": 72141188,
+        "decodes": 663,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 103,
+          "resource.Map": 437,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 16232,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 435,
+        "reads": {
+          "entries": 663,
+          "bytes": 14515213,
+          "reads": 663,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 437,
+            "resource.Mob": 103,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.600000000006,
+        "frames": 181,
+        "p95FrameMs": 16.799999999995634,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "230040400",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 38,
+      "lightDomNodes": 348,
+      "canvases": 313,
+      "canvasBytes": 96640992,
+      "resources": {
+        "entries": 796,
+        "bytes": 92632648,
+        "decodes": 796,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 139,
+          "resource.Map": 534,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 19104,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 912,
+        "reads": {
+          "entries": 778,
+          "bytes": 18604248,
+          "reads": 796,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 534,
+            "resource.Mob": 139,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040400",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 38,
+      "lightDomNodes": 348,
+      "canvases": 313,
+      "canvasBytes": 106252308,
+      "resources": {
+        "entries": 796,
+        "bytes": 92632648,
+        "decodes": 796,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 139,
+          "resource.Map": 534,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 19440,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 912,
+        "reads": {
+          "entries": 690,
+          "bytes": 16305861,
+          "reads": 796,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 534,
+            "resource.Mob": 139,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040400",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 38,
+      "lightDomNodes": 348,
+      "canvases": 313,
+      "canvasBytes": 100904640,
+      "resources": {
+        "entries": 796,
+        "bytes": 92632648,
+        "decodes": 796,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 139,
+          "resource.Map": 534,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 19882,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 912,
+        "reads": {
+          "entries": 576,
+          "bytes": 13887508,
+          "reads": 796,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 534,
+            "resource.Mob": 139,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 116,
+        "p95FrameMs": 49.89999999999418,
+        "maxFrameMs": 50,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "211040101",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 18,
+      "lightDomNodes": 125,
+      "canvases": 90,
+      "canvasBytes": 22872928,
+      "resources": {
+        "entries": 884,
+        "bytes": 102584920,
+        "decodes": 884,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 579,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 21729,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 393,
+        "reads": {
+          "entries": 538,
+          "bytes": 15012219,
+          "reads": 884,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 579,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "211040101",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 18,
+      "lightDomNodes": 125,
+      "canvases": 90,
+      "canvasBytes": 25568152,
+      "resources": {
+        "entries": 884,
+        "bytes": 102584920,
+        "decodes": 884,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 579,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 21786,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 393,
+        "reads": {
+          "entries": 538,
+          "bytes": 15012219,
+          "reads": 884,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 579,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "211040101",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 18,
+      "lightDomNodes": 125,
+      "canvases": 90,
+      "canvasBytes": 23744528,
+      "resources": {
+        "entries": 884,
+        "bytes": 102584920,
+        "decodes": 884,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 579,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 21853,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 393,
+        "reads": {
+          "entries": 538,
+          "bytes": 15012219,
+          "reads": 884,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 579,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3000,
+        "frames": 180,
+        "p95FrameMs": 16.79999999998836,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "200000000",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 0,
+      "lightDomNodes": 302,
+      "canvases": 267,
+      "canvasBytes": 92590080,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 23197,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 674,
+        "reads": {
+          "entries": 724,
+          "bytes": 23030947,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200000000",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 0,
+      "lightDomNodes": 302,
+      "canvases": 267,
+      "canvasBytes": 95134140,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 23197,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 674,
+        "reads": {
+          "entries": 724,
+          "bytes": 23030947,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200000000",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 0,
+      "lightDomNodes": 302,
+      "canvases": 267,
+      "canvasBytes": 91850028,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 23197,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 674,
+        "reads": {
+          "entries": 724,
+          "bytes": 23030947,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.600000000006,
+        "frames": 181,
+        "p95FrameMs": 16.80000000000291,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    }
+  ],
+  "heaps": [
+    {
+      "elapsedMs": 328.6322999999975,
+      "arrival": 8,
+      "page": {
+        "usedSize": 12096584,
+        "totalSize": 16900096,
+        "embedderHeapUsedSize": 6450016,
+        "backingStorageSize": 24065781
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/service-worker.js",
+          "usedSize": 564940,
+          "totalSize": 1310720,
+          "embedderHeapUsedSize": 37152,
+          "backingStorageSize": 18072
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/session-worker.js",
+          "usedSize": 1034064,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41960,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 6607868,
+          "totalSize": 8126464,
+          "embedderHeapUsedSize": 95896,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 65229368,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 24406,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 724,
+          "bytes": 23030947,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "elapsedMs": 41234.62780000002,
+      "arrival": 15,
+      "page": {
+        "usedSize": 12885552,
+        "totalSize": 18472960,
+        "embedderHeapUsedSize": 6408512,
+        "backingStorageSize": 11229281
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/service-worker.js",
+          "usedSize": 564940,
+          "totalSize": 1310720,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18072
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/session-worker.js",
+          "usedSize": 1034760,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 6932968,
+          "totalSize": 8126464,
+          "embedderHeapUsedSize": 98864,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 65135120,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 37641,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 274,
+          "bytes": 10224207,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 48,
+        "p95FrameMs": 33.40000000000873,
+        "maxFrameMs": 66.60000000000582,
+        "framesOver50Ms": 1,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 83015.76759999999,
+      "arrival": 22,
+      "page": {
+        "usedSize": 11947264,
+        "totalSize": 19521536,
+        "embedderHeapUsedSize": 6328704,
+        "backingStorageSize": 986494
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/service-worker.js",
+          "usedSize": 564876,
+          "totalSize": 1310720,
+          "embedderHeapUsedSize": 27536,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/session-worker.js",
+          "usedSize": 1044396,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7124776,
+          "totalSize": 8650752,
+          "embedderHeapUsedSize": 101832,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 65011280,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 51104,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 50,
+        "p95FrameMs": 33.40000000002328,
+        "maxFrameMs": 50.10000000000582,
+        "framesOver50Ms": 1,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 124756.46240000002,
+      "arrival": 29,
+      "page": {
+        "usedSize": 12158828,
+        "totalSize": 16281600,
+        "embedderHeapUsedSize": 5966176,
+        "backingStorageSize": 985454
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/service-worker.js",
+          "usedSize": 564876,
+          "totalSize": 1310720,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/session-worker.js",
+          "usedSize": 1058888,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 42256,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7147736,
+          "totalSize": 8912896,
+          "embedderHeapUsedSize": 104992,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:63232/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64795192,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 64513,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    }
+  ],
+  "transitions": [
+    {
+      "arrival": 2,
+      "mapId": "230040410",
+      "readyMs": 898.5357000000076
+    },
+    {
+      "arrival": 3,
+      "mapId": "230010000",
+      "readyMs": 2656.3714000000036
+    },
+    {
+      "arrival": 4,
+      "mapId": "200030000",
+      "readyMs": 2175.258200000011
+    },
+    {
+      "arrival": 5,
+      "mapId": "230040400",
+      "readyMs": 3509.3515999999945
+    },
+    {
+      "arrival": 6,
+      "mapId": "211040101",
+      "readyMs": 1219.8770999999979
+    },
+    {
+      "arrival": 7,
+      "mapId": "200000000",
+      "readyMs": 2941.008999999991
+    },
+    {
+      "arrival": 8,
+      "mapId": "230030200",
+      "readyMs": 856.9014000000025
+    },
+    {
+      "arrival": 9,
+      "mapId": "230040410",
+      "readyMs": 462.1907000000065
+    },
+    {
+      "arrival": 10,
+      "mapId": "230010000",
+      "readyMs": 908.885500000004
+    },
+    {
+      "arrival": 11,
+      "mapId": "200030000",
+      "readyMs": 575.1731000000145
+    },
+    {
+      "arrival": 12,
+      "mapId": "230040400",
+      "readyMs": 1210.538099999976
+    },
+    {
+      "arrival": 13,
+      "mapId": "211040101",
+      "readyMs": 484.921800000011
+    },
+    {
+      "arrival": 14,
+      "mapId": "200000000",
+      "readyMs": 940.9293999999936
+    },
+    {
+      "arrival": 15,
+      "mapId": "230030200",
+      "readyMs": 898.6873999999953
+    },
+    {
+      "arrival": 16,
+      "mapId": "230040410",
+      "readyMs": 476.3769999999786
+    },
+    {
+      "arrival": 17,
+      "mapId": "230010000",
+      "readyMs": 878.044900000008
+    },
+    {
+      "arrival": 18,
+      "mapId": "200030000",
+      "readyMs": 647.6438999999955
+    },
+    {
+      "arrival": 19,
+      "mapId": "230040400",
+      "readyMs": 1212.853700000007
+    },
+    {
+      "arrival": 20,
+      "mapId": "211040101",
+      "readyMs": 517.2023000000045
+    },
+    {
+      "arrival": 21,
+      "mapId": "200000000",
+      "readyMs": 866.3860999999742
+    },
+    {
+      "arrival": 22,
+      "mapId": "230030200",
+      "readyMs": 786.4795000000158
+    },
+    {
+      "arrival": 23,
+      "mapId": "230040410",
+      "readyMs": 468.0819999999949
+    },
+    {
+      "arrival": 24,
+      "mapId": "230010000",
+      "readyMs": 851.0826000000234
+    },
+    {
+      "arrival": 25,
+      "mapId": "200030000",
+      "readyMs": 628.3242000000027
+    },
+    {
+      "arrival": 26,
+      "mapId": "230040400",
+      "readyMs": 1152.1768999999913
+    },
+    {
+      "arrival": 27,
+      "mapId": "211040101",
+      "readyMs": 547.1287000000011
+    },
+    {
+      "arrival": 28,
+      "mapId": "200000000",
+      "readyMs": 959.8185999999987
+    },
+    {
+      "arrival": 29,
+      "mapId": "230030200",
+      "readyMs": 722.0466999999771
+    }
+  ],
+  "chromium": "153.0.8010.12",
+  "coldReadyMs": 38799.200600000004,
+  "firstSceneReadyMs": 4888.60000000149,
+  "denseMorphCadence": {
+    "durationMs": 10016.300000000001,
+    "frames": 404,
+    "p95FrameMs": 50,
+    "maxFrameMs": 83.39999999999964,
+    "framesOver50Ms": 10,
+    "longTasks": 0,
+    "maxLongTaskMs": 0
+  },
+  "denseSkillCadence": {
+    "durationMs": 10016.2,
+    "frames": 394,
+    "p95FrameMs": 50,
+    "maxFrameMs": 66.70000000000073,
+    "framesOver50Ms": 9,
+    "longTasks": 0,
+    "maxLongTaskMs": 0
+  }
+}

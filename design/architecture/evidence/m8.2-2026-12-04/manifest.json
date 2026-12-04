@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-04",
+  "milestone": "M8.2",
+  "status": "complete-by-user-closeout-decision",
+  "performanceQualification": "not-passed; incomplete runs retained unchanged",
+  "baseCommit": "e137f171341d4688cf0fc95a6ed21f5b8af105f9",
+  "loomRealmPin": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "files": [
+    {
+      "file": "full-test-closure.log",
+      "bytes": 283397,
+      "sha256": "4aa9aee843a7fe431587881767a2ea3c234058bdf8daa12b6251c42780ef9eeb"
+    },
+    {
+      "file": "pwa-final.log",
+      "bytes": 888,
+      "sha256": "f6b6f403deed6a64e6aac876000358f669a793d1ffd6a633429f470b24492f54"
+    },
+    {
+      "file": "pwa-joint.json",
+      "bytes": 5430,
+      "sha256": "2b8234d62288177fd40826dc5781706ca62ac3705f2752a8a2f66e1d81896d25"
+    },
+    {
+      "file": "mob-render-final.log",
+      "bytes": 1562,
+      "sha256": "6d343ed4a2ed536d40dff30813cace24ea966eeb676c737ba18bccde57befe15"
+    },
+    {
+      "file": "render-resources-final.log",
+      "bytes": 2532,
+      "sha256": "6fab09693c6f8c9276cd9aa4dde1dcc762b6e0bdd30d3408360cd0ce9c7e4b5d"
+    },
+    {
+      "file": "verify-final.log",
+      "bytes": 685,
+      "sha256": "6df325f238f0af491a52066a68a93558478181ed9fb7775a16d7167d6b96e836"
+    },
+    {
+      "file": "release-initial-bounded.json",
+      "bytes": 36828,
+      "sha256": "46fbc52b110fbb4d400944be232c0b595d0212292df02a8b62a6c5cbb1551e9d"
+    },
+    {
+      "file": "release-initial-bounded.log",
+      "bytes": 700,
+      "sha256": "67cdea60a1c57f21daae5c8d11287a7e0557577bfa472bf80c4c1bf44cd3a564"
+    },
+    {
+      "file": "release-qualification-concurrent-failed.json",
+      "bytes": 179344,
+      "sha256": "778cf8dd2f44d9bc612347d069a8b61c05423ebe10bb22ea709a97c3b1cd15f2"
+    },
+    {
+      "file": "release-qualification-concurrent-failed.log",
+      "bytes": 3700,
+      "sha256": "c49f403a2a3207e36823031774e2205beb28fac71833d4872af6fd54647cee42"
+    },
+    {
+      "file": "release-isolated-failed.json",
+      "bytes": 42996,
+      "sha256": "52d5488fbb623c7fc798d048f44f325ef35d7befee121a4ad1a09b283c2e16d0"
+    },
+    {
+      "file": "release-isolated-failed.log",
+      "bytes": 886,
+      "sha256": "fb455ac6a1930a05b716036b48172c0a2852b6f340c6a130a943cae89eed719c"
+    },
+    {
+      "file": "desktop-probe.log",
+      "bytes": 4552,
+      "sha256": "e3fcfcf7ff405061c4dfb98ae95f10a7572fad6ff21ef88278d3e4ecc98f8a49"
+    }
+  ]
+}

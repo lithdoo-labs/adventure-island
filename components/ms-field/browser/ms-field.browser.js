@@ -4660,7 +4660,7 @@ const HOST_STATIC_BACK = `
 
 const HOST_STATIC_SCENE = `
   :host { display:block; position:absolute; inset:0; margin:0; visibility:hidden; }
-  .viewport { position:absolute; inset:0; overflow:hidden; }
+  .viewport { position:absolute; inset:0; overflow:hidden; background:#000; }
   .world-plane {
     position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0;
     --ms-scene-camera-x:0px; --ms-scene-camera-y:0px;

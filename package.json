@@ -19,6 +19,7 @@
     "test:mob-state": "node --test systems/adventure-map/test/map-simulation-plan.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs",
     "test:mob-runtime": "node --test systems/adventure-map/test/mob-simulation.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/world-placement.test.mjs test/adventure-runtime.test.mjs",
     "test:mob-pwa": "npm run pwa:staging && node --test test/mob-pwa-browser.e2e.test.mjs",
+    "test:mob-release": "node --test test/mob-release.e2e.test.mjs",
     "test:render-resources": "node --test --test-concurrency=1 components/ms-field/test/resource-read-pool.test.mjs components/ms-field/test/render-resource-service.test.mjs components/ms-skill-visual/test/skill-resource-cache.test.mjs test/render-resources-browser.e2e.test.mjs test/skill-resource-browser.e2e.test.mjs",
     "test:skill-pwa": "node --test --test-concurrency=1 test/skill-resource-browser.e2e.test.mjs test/skill-pwa-browser.e2e.test.mjs",
     "test:release-chromium": "node --test --test-concurrency=1 components/ms-field/test/release-chromium.test.mjs",

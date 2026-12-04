@@ -285,6 +285,7 @@ export async function buildAllCanonicalAdventureFieldPlans(options = {}) {
     plans.push(built.plan);
     for (const entry of built.entries) entries.push(entry);
     for (const source of built.sources) sources.push(source);
+    for (const source of mob?.sources ?? []) sources.push(source);
   }
   return Object.freeze({
     plans: Object.freeze(plans),

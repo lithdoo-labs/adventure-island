@@ -1,0 +1,6947 @@
+{
+  "canonicalBundleId": "loomrealm-pwa-sha256-be1421f93a6914a29d7da061dff1cd282899830de275a00eaf42c9a94968487a",
+  "platform": "win32",
+  "release": "10.0.26300",
+  "cpu": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+  "node": "v24.19.0",
+  "budgets": {
+    "coldReadyMs": 30000,
+    "p95FrameMs": 34,
+    "slowFrameFraction": 0.05,
+    "pageHeapGrowthBytes": 67108864,
+    "workerHeapGrowthBytes": 67108864,
+    "minQualificationMs": 1800000
+  },
+  "requestedDurationMs": 1800000,
+  "scope": "Windows desktop Chromium/PWA; canonical code/assets, fixture entrance/portal ring; GC samples exclude GPU/process memory",
+  "complete": false,
+  "scenes": [
+    {
+      "mapId": "230030200",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 62056104,
+      "resources": {
+        "entries": 346,
+        "bytes": 41173156,
+        "decodes": 346,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 33,
+          "resource.Map": 190,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 1398,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 346,
+          "bytes": 6924424,
+          "reads": 346,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 190,
+            "resource.Mob": 33,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230030200",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 65931708,
+      "resources": {
+        "entries": 346,
+        "bytes": 41173156,
+        "decodes": 346,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 33,
+          "resource.Map": 190,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 1545,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 346,
+          "bytes": 6924424,
+          "reads": 346,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 190,
+            "resource.Mob": 33,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230030200",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 60984412,
+      "resources": {
+        "entries": 346,
+        "bytes": 41173156,
+        "decodes": 346,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 33,
+          "resource.Map": 190,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 1691,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 346,
+          "bytes": 6924424,
+          "reads": 346,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 190,
+            "resource.Mob": 33,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 181,
+        "p95FrameMs": 16.799999999999272,
+        "maxFrameMs": 16.800000000000182,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "230040410",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 7,
+      "lightDomNodes": 93,
+      "canvases": 58,
+      "canvasBytes": 20617240,
+      "resources": {
+        "entries": 410,
+        "bytes": 45878688,
+        "decodes": 410,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 36,
+          "resource.Map": 251,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 9853,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 411,
+        "reads": {
+          "entries": 410,
+          "bytes": 8364343,
+          "reads": 410,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 251,
+            "resource.Mob": 36,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040410",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 7,
+      "lightDomNodes": 93,
+      "canvases": 58,
+      "canvasBytes": 23781344,
+      "resources": {
+        "entries": 410,
+        "bytes": 45878688,
+        "decodes": 410,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 36,
+          "resource.Map": 251,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 9881,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 411,
+        "reads": {
+          "entries": 410,
+          "bytes": 8364343,
+          "reads": 410,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 251,
+            "resource.Mob": 36,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040410",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 7,
+      "lightDomNodes": 93,
+      "canvases": 58,
+      "canvasBytes": 19220856,
+      "resources": {
+        "entries": 410,
+        "bytes": 45878688,
+        "decodes": 410,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 36,
+          "resource.Map": 251,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 9909,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 411,
+        "reads": {
+          "entries": 410,
+          "bytes": 8364343,
+          "reads": 410,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 251,
+            "resource.Mob": 36,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 181,
+        "p95FrameMs": 16.700000000004366,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "230010000",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 49,
+      "lightDomNodes": 285,
+      "canvases": 250,
+      "canvasBytes": 73099952,
+      "resources": {
+        "entries": 543,
+        "bytes": 64588144,
+        "decodes": 543,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 66,
+          "resource.Map": 354,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 11221,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 561,
+        "reads": {
+          "entries": 543,
+          "bytes": 12541033,
+          "reads": 543,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 354,
+            "resource.Mob": 66,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230010000",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 49,
+      "lightDomNodes": 285,
+      "canvases": 250,
+      "canvasBytes": 78441788,
+      "resources": {
+        "entries": 543,
+        "bytes": 64588144,
+        "decodes": 543,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 66,
+          "resource.Map": 354,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 11419,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 561,
+        "reads": {
+          "entries": 543,
+          "bytes": 12541033,
+          "reads": 543,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 354,
+            "resource.Mob": 66,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230010000",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 49,
+      "lightDomNodes": 285,
+      "canvases": 250,
+      "canvasBytes": 71853908,
+      "resources": {
+        "entries": 543,
+        "bytes": 64588144,
+        "decodes": 543,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 66,
+          "resource.Map": 354,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 11604,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 561,
+        "reads": {
+          "entries": 543,
+          "bytes": 12541033,
+          "reads": 543,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 354,
+            "resource.Mob": 66,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 181,
+        "p95FrameMs": 16.700000000004366,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "200030000",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 25,
+      "lightDomNodes": 253,
+      "canvases": 218,
+      "canvasBytes": 50835036,
+      "resources": {
+        "entries": 663,
+        "bytes": 72141188,
+        "decodes": 663,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 103,
+          "resource.Map": 437,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 13519,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 435,
+        "reads": {
+          "entries": 663,
+          "bytes": 14515213,
+          "reads": 663,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 437,
+            "resource.Mob": 103,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200030000",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 25,
+      "lightDomNodes": 253,
+      "canvases": 218,
+      "canvasBytes": 53489936,
+      "resources": {
+        "entries": 663,
+        "bytes": 72141188,
+        "decodes": 663,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 103,
+          "resource.Map": 437,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 13597,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 435,
+        "reads": {
+          "entries": 663,
+          "bytes": 14515213,
+          "reads": 663,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 437,
+            "resource.Mob": 103,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200030000",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 25,
+      "lightDomNodes": 253,
+      "canvases": 218,
+      "canvasBytes": 50195264,
+      "resources": {
+        "entries": 663,
+        "bytes": 72141188,
+        "decodes": 663,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 103,
+          "resource.Map": 437,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 13653,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 435,
+        "reads": {
+          "entries": 663,
+          "bytes": 14515213,
+          "reads": 663,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 437,
+            "resource.Mob": 103,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 181,
+        "p95FrameMs": 16.700000000004366,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "230040400",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 38,
+      "lightDomNodes": 348,
+      "canvases": 313,
+      "canvasBytes": 96400748,
+      "resources": {
+        "entries": 796,
+        "bytes": 92632648,
+        "decodes": 796,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 139,
+          "resource.Map": 534,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 15585,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 912,
+        "reads": {
+          "entries": 796,
+          "bytes": 19731164,
+          "reads": 796,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 534,
+            "resource.Mob": 139,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040400",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 38,
+      "lightDomNodes": 348,
+      "canvases": 313,
+      "canvasBytes": 105279076,
+      "resources": {
+        "entries": 796,
+        "bytes": 92632648,
+        "decodes": 796,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 139,
+          "resource.Map": 534,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 15772,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 912,
+        "reads": {
+          "entries": 796,
+          "bytes": 19731164,
+          "reads": 796,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 534,
+            "resource.Mob": 139,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "230040400",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 38,
+      "lightDomNodes": 348,
+      "canvases": 313,
+      "canvasBytes": 101721600,
+      "resources": {
+        "entries": 796,
+        "bytes": 92632648,
+        "decodes": 796,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 139,
+          "resource.Map": 534,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 15958,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 912,
+        "reads": {
+          "entries": 796,
+          "bytes": 19731164,
+          "reads": 796,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 534,
+            "resource.Mob": 139,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5999999999985,
+        "frames": 181,
+        "p95FrameMs": 16.700000000004366,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "211040101",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 18,
+      "lightDomNodes": 125,
+      "canvases": 90,
+      "canvasBytes": 22969608,
+      "resources": {
+        "entries": 884,
+        "bytes": 102584920,
+        "decodes": 884,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 579,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 17533,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 393,
+        "reads": {
+          "entries": 884,
+          "bytes": 21936643,
+          "reads": 884,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 579,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "211040101",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 18,
+      "lightDomNodes": 125,
+      "canvases": 90,
+      "canvasBytes": 25534312,
+      "resources": {
+        "entries": 884,
+        "bytes": 102584920,
+        "decodes": 884,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 579,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 17579,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 393,
+        "reads": {
+          "entries": 884,
+          "bytes": 21936643,
+          "reads": 884,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 579,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "211040101",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 18,
+      "lightDomNodes": 125,
+      "canvases": 90,
+      "canvasBytes": 23742856,
+      "resources": {
+        "entries": 884,
+        "bytes": 102584920,
+        "decodes": 884,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 579,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 17627,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 393,
+        "reads": {
+          "entries": 884,
+          "bytes": 21936643,
+          "reads": 884,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 579,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 181,
+        "p95FrameMs": 16.700000000004366,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "mapId": "200000000",
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "mobs": 0,
+      "lightDomNodes": 302,
+      "canvases": 267,
+      "canvasBytes": 92480956,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 18943,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 674,
+        "reads": {
+          "entries": 1070,
+          "bytes": 29955371,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200000000",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "mobs": 0,
+      "lightDomNodes": 302,
+      "canvases": 267,
+      "canvasBytes": 95210676,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 18943,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 674,
+        "reads": {
+          "entries": 1070,
+          "bytes": 29955371,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "mapId": "200000000",
+      "viewport": {
+        "width": 878,
+        "height": 881
+      },
+      "mobs": 0,
+      "lightDomNodes": 302,
+      "canvases": 267,
+      "canvasBytes": 91918780,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 18943,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 674,
+        "reads": {
+          "entries": 1068,
+          "bytes": 29934973,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 3016.5,
+        "frames": 181,
+        "p95FrameMs": 16.700000000004366,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    }
+  ],
+  "heaps": [
+    {
+      "elapsedMs": 218.22339999998803,
+      "arrival": 8,
+      "page": {
+        "usedSize": 12216752,
+        "totalSize": 16900096,
+        "embedderHeapUsedSize": 6635880,
+        "backingStorageSize": 24065089
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564940,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 46808,
+          "backingStorageSize": 18072
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1034020,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41960,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 6584728,
+          "totalSize": 7602176,
+          "embedderHeapUsedSize": 95896,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64596516,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 20003,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 724,
+          "bytes": 23030947,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    },
+    {
+      "elapsedMs": 38249.00719999999,
+      "arrival": 15,
+      "page": {
+        "usedSize": 12247852,
+        "totalSize": 17162240,
+        "embedderHeapUsedSize": 6124848,
+        "backingStorageSize": 17783340
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564876,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1034176,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7028320,
+          "totalSize": 8126464,
+          "embedderHeapUsedSize": 98864,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 32492,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 479,
+          "bytes": 16145026,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.80000000000291,
+        "maxFrameMs": 16.80000000000291,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 77302.2515,
+      "arrival": 22,
+      "page": {
+        "usedSize": 12618624,
+        "totalSize": 16375808,
+        "embedderHeapUsedSize": 5854080,
+        "backingStorageSize": 985450
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564876,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1043812,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7038976,
+          "totalSize": 8388608,
+          "embedderHeapUsedSize": 101872,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 45407,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.800000000017462,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 116034.91859999999,
+      "arrival": 29,
+      "page": {
+        "usedSize": 12136620,
+        "totalSize": 16281600,
+        "embedderHeapUsedSize": 6058664,
+        "backingStorageSize": 985470
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564876,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1058304,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7304732,
+          "totalSize": 8912896,
+          "embedderHeapUsedSize": 104992,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 58225,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.800000000017462,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 154648.1039,
+      "arrival": 36,
+      "page": {
+        "usedSize": 12219676,
+        "totalSize": 16019456,
+        "embedderHeapUsedSize": 6090416,
+        "backingStorageSize": 985427
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1058304,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7353480,
+          "totalSize": 8912896,
+          "embedderHeapUsedSize": 107960,
+          "backingStorageSize": 597009
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 71010,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.79999999998836,
+        "maxFrameMs": 16.79999999998836,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 193265.3333,
+      "arrival": 43,
+      "page": {
+        "usedSize": 12225472,
+        "totalSize": 15233024,
+        "embedderHeapUsedSize": 6221200,
+        "backingStorageSize": 970253
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1058304,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7258700,
+          "totalSize": 8556544,
+          "embedderHeapUsedSize": 110928,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393336,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 83805,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5,
+        "frames": 61,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.800000000017462,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 231686.41199999995,
+      "arrival": 50,
+      "page": {
+        "usedSize": 12298788,
+        "totalSize": 16543744,
+        "embedderHeapUsedSize": 6056648,
+        "backingStorageSize": 970068
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1058304,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8215508,
+          "totalSize": 10129408,
+          "embedderHeapUsedSize": 113896,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393752,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 96476,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.7000000000116,
+        "frames": 61,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 270119.5429,
+      "arrival": 57,
+      "page": {
+        "usedSize": 12541636,
+        "totalSize": 16445440,
+        "embedderHeapUsedSize": 5920584,
+        "backingStorageSize": 970068
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1059236,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7586704,
+          "totalSize": 9342976,
+          "embedderHeapUsedSize": 116864,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 109187,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5999999999767,
+        "frames": 61,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.79999999998836,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 308493.1981,
+      "arrival": 64,
+      "page": {
+        "usedSize": 12607188,
+        "totalSize": 16183296,
+        "embedderHeapUsedSize": 5988360,
+        "backingStorageSize": 970068
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1059236,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7574952,
+          "totalSize": 9080832,
+          "embedderHeapUsedSize": 119832,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 121854,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.79999999998836,
+        "maxFrameMs": 16.79999999998836,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 346928.8881,
+      "arrival": 71,
+      "page": {
+        "usedSize": 12840684,
+        "totalSize": 16707584,
+        "embedderHeapUsedSize": 5938216,
+        "backingStorageSize": 970082
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1059236,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7654684,
+          "totalSize": 9342976,
+          "embedderHeapUsedSize": 122992,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 134570,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.6000000000349,
+        "frames": 61,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.79999999998836,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 385294.41199999995,
+      "arrival": 78,
+      "page": {
+        "usedSize": 12880740,
+        "totalSize": 16445440,
+        "embedderHeapUsedSize": 6108384,
+        "backingStorageSize": 970060
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1067492,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 7752324,
+          "totalSize": 9506816,
+          "embedderHeapUsedSize": 125960,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 147236,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.79999999998836,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 423632.1542,
+      "arrival": 85,
+      "page": {
+        "usedSize": 12796912,
+        "totalSize": 16969728,
+        "embedderHeapUsedSize": 5880960,
+        "backingStorageSize": 970068
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1067492,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8027820,
+          "totalSize": 10031104,
+          "embedderHeapUsedSize": 128928,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64386048,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 159885,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5999999999767,
+        "frames": 61,
+        "p95FrameMs": 16.70000000001164,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 462042.603,
+      "arrival": 92,
+      "page": {
+        "usedSize": 12917116,
+        "totalSize": 16707584,
+        "embedderHeapUsedSize": 5941424,
+        "backingStorageSize": 970038
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1067492,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8031584,
+          "totalSize": 10031104,
+          "embedderHeapUsedSize": 131896,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 172551,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.79999999993015,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 500701.6851,
+      "arrival": 99,
+      "page": {
+        "usedSize": 12997416,
+        "totalSize": 16445440,
+        "embedderHeapUsedSize": 5856632,
+        "backingStorageSize": 970050
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1067492,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8122700,
+          "totalSize": 10555392,
+          "embedderHeapUsedSize": 134864,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64394248,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 185352,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.70000000006985,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 539694.6306,
+      "arrival": 106,
+      "page": {
+        "usedSize": 14094404,
+        "totalSize": 17559552,
+        "embedderHeapUsedSize": 5997176,
+        "backingStorageSize": 970163
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1067496,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8222272,
+          "totalSize": 10031104,
+          "embedderHeapUsedSize": 137832,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64413472,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 198225,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5999999999767,
+        "frames": 61,
+        "p95FrameMs": 16.79999999993015,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 578408.0619,
+      "arrival": 113,
+      "page": {
+        "usedSize": 13457976,
+        "totalSize": 16773120,
+        "embedderHeapUsedSize": 6070920,
+        "backingStorageSize": 970060
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1068184,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8226532,
+          "totalSize": 9768960,
+          "embedderHeapUsedSize": 140800,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 210986,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.79999999993015,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 617058.0002,
+      "arrival": 120,
+      "page": {
+        "usedSize": 14171768,
+        "totalSize": 18345984,
+        "embedderHeapUsedSize": 5887112,
+        "backingStorageSize": 970061
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1068184,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8329556,
+          "totalSize": 10293248,
+          "embedderHeapUsedSize": 144008,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 223794,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5999999999767,
+        "frames": 61,
+        "p95FrameMs": 16.70000000006985,
+        "maxFrameMs": 16.70000000006985,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 655770.8031,
+      "arrival": 127,
+      "page": {
+        "usedSize": 13577060,
+        "totalSize": 16510976,
+        "embedderHeapUsedSize": 6171424,
+        "backingStorageSize": 970215
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1068184,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8249248,
+          "totalSize": 10031104,
+          "embedderHeapUsedSize": 146976,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393336,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 236638,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.79999999993015,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 694463.6766,
+      "arrival": 134,
+      "page": {
+        "usedSize": 13633976,
+        "totalSize": 17035264,
+        "embedderHeapUsedSize": 6034144,
+        "backingStorageSize": 970103
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1068184,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8449964,
+          "totalSize": 9506816,
+          "embedderHeapUsedSize": 149400,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 249399,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.70000000006985,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 732979.9501,
+      "arrival": 141,
+      "page": {
+        "usedSize": 13708448,
+        "totalSize": 17035264,
+        "embedderHeapUsedSize": 5916712,
+        "backingStorageSize": 970068
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1068184,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 41896,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8399364,
+          "totalSize": 10293248,
+          "embedderHeapUsedSize": 159608,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 262110,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5999999999767,
+        "frames": 61,
+        "p95FrameMs": 16.70000000006985,
+        "maxFrameMs": 16.70000000006985,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 773695.9789,
+      "arrival": 148,
+      "page": {
+        "usedSize": 13849376,
+        "totalSize": 18608128,
+        "embedderHeapUsedSize": 6088384,
+        "backingStorageSize": 970793
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1059828,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8529452,
+          "totalSize": 10293248,
+          "embedderHeapUsedSize": 161624,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64766476,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 275386,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.70000000006985,
+        "maxFrameMs": 16.79999999993015,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 813653.39,
+      "arrival": 155,
+      "page": {
+        "usedSize": 14007080,
+        "totalSize": 18345984,
+        "embedderHeapUsedSize": 6199440,
+        "backingStorageSize": 970140
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1059828,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8964080,
+          "totalSize": 11407360,
+          "embedderHeapUsedSize": 163640,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64419824,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 288482,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5,
+        "frames": 61,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 853268.2999,
+      "arrival": 162,
+      "page": {
+        "usedSize": 13913008,
+        "totalSize": 17821696,
+        "embedderHeapUsedSize": 6346888,
+        "backingStorageSize": 970176
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1062140,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9567980,
+          "totalSize": 11669504,
+          "embedderHeapUsedSize": 165704,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64402816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 301513,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 892701.7694999999,
+      "arrival": 169,
+      "page": {
+        "usedSize": 13969540,
+        "totalSize": 17821696,
+        "embedderHeapUsedSize": 6003112,
+        "backingStorageSize": 970061
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1062140,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 8982136,
+          "totalSize": 11407360,
+          "embedderHeapUsedSize": 167720,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64807628,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 314458,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 932109.0173,
+      "arrival": 176,
+      "page": {
+        "usedSize": 14058884,
+        "totalSize": 17559552,
+        "embedderHeapUsedSize": 6227656,
+        "backingStorageSize": 970276
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1062140,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9050936,
+          "totalSize": 11145216,
+          "embedderHeapUsedSize": 169688,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64395760,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 327417,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.6000000000931,
+        "frames": 61,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 971193.0987000001,
+      "arrival": 183,
+      "page": {
+        "usedSize": 14247812,
+        "totalSize": 18083840,
+        "embedderHeapUsedSize": 6134776,
+        "backingStorageSize": 970190
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1062140,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9341460,
+          "totalSize": 11145216,
+          "embedderHeapUsedSize": 171704,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393336,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 340263,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5999999999767,
+        "frames": 61,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1009987.161,
+      "arrival": 190,
+      "page": {
+        "usedSize": 14861000,
+        "totalSize": 18608128,
+        "embedderHeapUsedSize": 5928456,
+        "backingStorageSize": 970083
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1062140,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9486980,
+          "totalSize": 11931648,
+          "embedderHeapUsedSize": 174792,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64394248,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 352998,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.6000000000931,
+        "frames": 61,
+        "p95FrameMs": 16.700000000186265,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1048729.3496,
+      "arrival": 197,
+      "page": {
+        "usedSize": 14937488,
+        "totalSize": 18870272,
+        "embedderHeapUsedSize": 6155608,
+        "backingStorageSize": 970083
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1062140,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9425764,
+          "totalSize": 12455936,
+          "embedderHeapUsedSize": 175784,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393336,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 365851,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.699999999953434,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1087540.1059,
+      "arrival": 204,
+      "page": {
+        "usedSize": 14978040,
+        "totalSize": 18739200,
+        "embedderHeapUsedSize": 6175552,
+        "backingStorageSize": 970160
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1063396,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9462800,
+          "totalSize": 11931648,
+          "embedderHeapUsedSize": 177800,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64394248,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 378617,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1126344.7657,
+      "arrival": 211,
+      "page": {
+        "usedSize": 15720500,
+        "totalSize": 19001344,
+        "embedderHeapUsedSize": 6144920,
+        "backingStorageSize": 970083
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1064308,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9427096,
+          "totalSize": 11931648,
+          "embedderHeapUsedSize": 179816,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64394248,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 391458,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1165046.6675,
+      "arrival": 218,
+      "page": {
+        "usedSize": 15079176,
+        "totalSize": 19263488,
+        "embedderHeapUsedSize": 5992696,
+        "backingStorageSize": 970108
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1064308,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9658256,
+          "totalSize": 12193792,
+          "embedderHeapUsedSize": 181832,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64394248,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 404267,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000.0999999998603,
+        "frames": 60,
+        "p95FrameMs": 16.799999999813735,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1203688.8206000002,
+      "arrival": 225,
+      "page": {
+        "usedSize": 15783016,
+        "totalSize": 19001344,
+        "embedderHeapUsedSize": 6022112,
+        "backingStorageSize": 970061
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1064308,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9576452,
+          "totalSize": 11145216,
+          "embedderHeapUsedSize": 183784,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 417068,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.799999999813735,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1242424.4019000002,
+      "arrival": 232,
+      "page": {
+        "usedSize": 15871468,
+        "totalSize": 18739200,
+        "embedderHeapUsedSize": 6080144,
+        "backingStorageSize": 970061
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1065060,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9665496,
+          "totalSize": 11669504,
+          "embedderHeapUsedSize": 185840,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64394248,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 429869,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5999999998603,
+        "frames": 61,
+        "p95FrameMs": 16.800000000046566,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1281165.5951,
+      "arrival": 239,
+      "page": {
+        "usedSize": 15273360,
+        "totalSize": 18477056,
+        "embedderHeapUsedSize": 5984992,
+        "backingStorageSize": 970072
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1065060,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9798604,
+          "totalSize": 12455936,
+          "embedderHeapUsedSize": 187856,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64394248,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 442670,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.700000000186265,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1319869.6868,
+      "arrival": 246,
+      "page": {
+        "usedSize": 15271268,
+        "totalSize": 19001344,
+        "embedderHeapUsedSize": 5997912,
+        "backingStorageSize": 970050
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27568,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1065060,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9805848,
+          "totalSize": 11407360,
+          "embedderHeapUsedSize": 189832,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385684,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 455478,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.700000000186265,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1358530.7004000002,
+      "arrival": 253,
+      "page": {
+        "usedSize": 15378888,
+        "totalSize": 18477056,
+        "embedderHeapUsedSize": 6055312,
+        "backingStorageSize": 970060
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1065060,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9901368,
+          "totalSize": 11407360,
+          "embedderHeapUsedSize": 191848,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 468279,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.6999999999534,
+        "frames": 61,
+        "p95FrameMs": 16.700000000186265,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1397289.3608000001,
+      "arrival": 260,
+      "page": {
+        "usedSize": 16134376,
+        "totalSize": 20049920,
+        "embedderHeapUsedSize": 5968944,
+        "backingStorageSize": 970061
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1065060,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 9784364,
+          "totalSize": 11669504,
+          "embedderHeapUsedSize": 193992,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393456,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 481088,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.700000000186265,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1435899.5909000002,
+      "arrival": 267,
+      "page": {
+        "usedSize": 15492096,
+        "totalSize": 19263488,
+        "embedderHeapUsedSize": 6083184,
+        "backingStorageSize": 970068
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1065060,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 10061912,
+          "totalSize": 11669504,
+          "embedderHeapUsedSize": 195880,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64393752,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 493889,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 60,
+        "p95FrameMs": 16.799999999813735,
+        "maxFrameMs": 16.800000000046566,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1474403.8839,
+      "arrival": 274,
+      "page": {
+        "usedSize": 15589612,
+        "totalSize": 19263488,
+        "embedderHeapUsedSize": 5965992,
+        "backingStorageSize": 970081
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27568,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1066900,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42112,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 10066416,
+          "totalSize": 11669504,
+          "embedderHeapUsedSize": 197896,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64385816,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 506598,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.6000000000931,
+        "frames": 61,
+        "p95FrameMs": 16.700000000186265,
+        "maxFrameMs": 16.700000000186265,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1514328.2086,
+      "arrival": 281,
+      "page": {
+        "usedSize": 15723876,
+        "totalSize": 21098496,
+        "embedderHeapUsedSize": 6066248,
+        "backingStorageSize": 970992
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1066900,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42256,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 10066860,
+          "totalSize": 11669504,
+          "embedderHeapUsedSize": 199952,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 63813628,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 519671,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.6000000000931,
+        "frames": 45,
+        "p95FrameMs": 33.39999999990687,
+        "maxFrameMs": 50,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1558051.1533000001,
+      "arrival": 288,
+      "page": {
+        "usedSize": 15819604,
+        "totalSize": 22671360,
+        "embedderHeapUsedSize": 6236720,
+        "backingStorageSize": 970778
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1066900,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42544,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 10146456,
+          "totalSize": 12455936,
+          "embedderHeapUsedSize": 201968,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 65154500,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 533722,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000.1000000000931,
+        "frames": 45,
+        "p95FrameMs": 33.4000000001397,
+        "maxFrameMs": 66.69999999995343,
+        "framesOver50Ms": 1,
+        "longTasks": 1,
+        "maxLongTaskMs": 66
+      }
+    },
+    {
+      "elapsedMs": 1605256.4579,
+      "arrival": 295,
+      "page": {
+        "usedSize": 16535024,
+        "totalSize": 21622784,
+        "embedderHeapUsedSize": 6289352,
+        "backingStorageSize": 970279
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27464,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1066900,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42976,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 10267388,
+          "totalSize": 12718080,
+          "embedderHeapUsedSize": 203984,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64791000,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 548795,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1016.5,
+        "frames": 52,
+        "p95FrameMs": 33.4000000001397,
+        "maxFrameMs": 49.89999999990687,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1649018.4921000001,
+      "arrival": 302,
+      "page": {
+        "usedSize": 15830316,
+        "totalSize": 19787776,
+        "embedderHeapUsedSize": 6061544,
+        "backingStorageSize": 970045
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27440,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1066900,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 42976,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 10891700,
+          "totalSize": 12587008,
+          "embedderHeapUsedSize": 205960,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 64796352,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 562801,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0,
+      "cadence": {
+        "durationMs": 1000,
+        "frames": 48,
+        "p95FrameMs": 33.39999999990687,
+        "maxFrameMs": 33.39999999990687,
+        "framesOver50Ms": 0,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      }
+    },
+    {
+      "elapsedMs": 1692567.1904000002,
+      "arrival": 309,
+      "page": {
+        "usedSize": 16058052,
+        "totalSize": 22147072,
+        "embedderHeapUsedSize": 6262656,
+        "backingStorageSize": 970830
+      },
+      "workers": [
+        {
+          "type": "service_worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/service-worker.js",
+          "usedSize": 564200,
+          "totalSize": 1048576,
+          "embedderHeapUsedSize": 27432,
+          "backingStorageSize": 18143
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/session-worker.js",
+          "usedSize": 1066900,
+          "totalSize": 1835008,
+          "embedderHeapUsedSize": 43120,
+          "backingStorageSize": 289592
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 10996548,
+          "totalSize": 12587008,
+          "embedderHeapUsedSize": 208016,
+          "backingStorageSize": 596997
+        },
+        {
+          "type": "worker",
+          "url": "http://127.0.0.1:59440/pwa/adventure-island/worker-runner.js",
+          "usedSize": 716392,
+          "totalSize": 1572864,
+          "embedderHeapUsedSize": 32592,
+          "backingStorageSize": 249610
+        }
+      ],
+      "mapId": "230030200",
+      "mobs": 59,
+      "lightDomNodes": 303,
+      "canvases": 268,
+      "canvasBytes": 65609400,
+      "resources": {
+        "entries": 1070,
+        "bytes": 132370664,
+        "decodes": 1070,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Mob": 182,
+          "resource.Map": 765,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 576574,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 866,
+        "reads": {
+          "entries": 0,
+          "bytes": 0,
+          "reads": 1070,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 765,
+            "resource.Mob": 182,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      },
+      "retainedTestHistory": 0
+    }
+  ],
+  "transitions": [
+    {
+      "arrival": 2,
+      "mapId": "230040410",
+      "readyMs": 441.4643999999971
+    },
+    {
+      "arrival": 3,
+      "mapId": "230010000",
+      "readyMs": 981.0499999999956
+    },
+    {
+      "arrival": 4,
+      "mapId": "200030000",
+      "readyMs": 753.9271000000008
+    },
+    {
+      "arrival": 5,
+      "mapId": "230040400",
+      "readyMs": 1167.763500000001
+    },
+    {
+      "arrival": 6,
+      "mapId": "211040101",
+      "readyMs": 527.2554000000091
+    },
+    {
+      "arrival": 7,
+      "mapId": "200000000",
+      "readyMs": 1316.6830000000045
+    },
+    {
+      "arrival": 8,
+      "mapId": "230030200",
+      "readyMs": 384.036500000002
+    },
+    {
+      "arrival": 9,
+      "mapId": "230040410",
+      "readyMs": 225.69740000000456
+    },
+    {
+      "arrival": 10,
+      "mapId": "230010000",
+      "readyMs": 482.85259999999835
+    },
+    {
+      "arrival": 11,
+      "mapId": "200030000",
+      "readyMs": 318.8411000000051
+    },
+    {
+      "arrival": 12,
+      "mapId": "230040400",
+      "readyMs": 584.8143999999884
+    },
+    {
+      "arrival": 13,
+      "mapId": "211040101",
+      "readyMs": 296.33150000000023
+    },
+    {
+      "arrival": 14,
+      "mapId": "200000000",
+      "readyMs": 535.3246999999974
+    },
+    {
+      "arrival": 15,
+      "mapId": "230030200",
+      "readyMs": 384.5144
+    },
+    {
+      "arrival": 16,
+      "mapId": "230040410",
+      "readyMs": 242.14449999999488
+    },
+    {
+      "arrival": 17,
+      "mapId": "230010000",
+      "readyMs": 431.57929999998305
+    },
+    {
+      "arrival": 18,
+      "mapId": "200030000",
+      "readyMs": 353.44200000001
+    },
+    {
+      "arrival": 19,
+      "mapId": "230040400",
+      "readyMs": 698.1125999999931
+    },
+    {
+      "arrival": 20,
+      "mapId": "211040101",
+      "readyMs": 259.5984999999928
+    },
+    {
+      "arrival": 21,
+      "mapId": "200000000",
+      "readyMs": 467.608899999992
+    },
+    {
+      "arrival": 22,
+      "mapId": "230030200",
+      "readyMs": 375.96000000002095
+    },
+    {
+      "arrival": 23,
+      "mapId": "230040410",
+      "readyMs": 221.0005999999994
+    },
+    {
+      "arrival": 24,
+      "mapId": "230010000",
+      "readyMs": 413.7866000000213
+    },
+    {
+      "arrival": 25,
+      "mapId": "200030000",
+      "readyMs": 285.27839999998105
+    },
+    {
+      "arrival": 26,
+      "mapId": "230040400",
+      "readyMs": 511.53839999999036
+    },
+    {
+      "arrival": 27,
+      "mapId": "211040101",
+      "readyMs": 286.09679999999935
+    },
+    {
+      "arrival": 28,
+      "mapId": "200000000",
+      "readyMs": 428.4514999999956
+    },
+    {
+      "arrival": 29,
+      "mapId": "230030200",
+      "readyMs": 361.09309999999823
+    },
+    {
+      "arrival": 30,
+      "mapId": "230040410",
+      "readyMs": 209.51879999999073
+    },
+    {
+      "arrival": 31,
+      "mapId": "230010000",
+      "readyMs": 397.66539999999804
+    },
+    {
+      "arrival": 32,
+      "mapId": "200030000",
+      "readyMs": 297.6904000000213
+    },
+    {
+      "arrival": 33,
+      "mapId": "230040400",
+      "readyMs": 484.3097999999882
+    },
+    {
+      "arrival": 34,
+      "mapId": "211040101",
+      "readyMs": 286.2000999999873
+    },
+    {
+      "arrival": 35,
+      "mapId": "200000000",
+      "readyMs": 363.1165000000037
+    },
+    {
+      "arrival": 36,
+      "mapId": "230030200",
+      "readyMs": 359.02640000000247
+    },
+    {
+      "arrival": 37,
+      "mapId": "230040410",
+      "readyMs": 186.74629999999888
+    },
+    {
+      "arrival": 38,
+      "mapId": "230010000",
+      "readyMs": 355.9253000000026
+    },
+    {
+      "arrival": 39,
+      "mapId": "200030000",
+      "readyMs": 267.83460000000196
+    },
+    {
+      "arrival": 40,
+      "mapId": "230040400",
+      "readyMs": 526.2208000000101
+    },
+    {
+      "arrival": 41,
+      "mapId": "211040101",
+      "readyMs": 210.89039999997476
+    },
+    {
+      "arrival": 42,
+      "mapId": "200000000",
+      "readyMs": 365.47789999999804
+    },
+    {
+      "arrival": 43,
+      "mapId": "230030200",
+      "readyMs": 452.3660999999847
+    },
+    {
+      "arrival": 44,
+      "mapId": "230040410",
+      "readyMs": 186.91380000003846
+    },
+    {
+      "arrival": 45,
+      "mapId": "230010000",
+      "readyMs": 375.5805999999866
+    },
+    {
+      "arrival": 46,
+      "mapId": "200030000",
+      "readyMs": 268.86330000002636
+    },
+    {
+      "arrival": 47,
+      "mapId": "230040400",
+      "readyMs": 448.47810000000754
+    },
+    {
+      "arrival": 48,
+      "mapId": "211040101",
+      "readyMs": 210.8742000000202
+    },
+    {
+      "arrival": 49,
+      "mapId": "200000000",
+      "readyMs": 363.725999999966
+    },
+    {
+      "arrival": 50,
+      "mapId": "230030200",
+      "readyMs": 328.24359999998705
+    },
+    {
+      "arrival": 51,
+      "mapId": "230040410",
+      "readyMs": 191.8056000000215
+    },
+    {
+      "arrival": 52,
+      "mapId": "230010000",
+      "readyMs": 383.59049999999115
+    },
+    {
+      "arrival": 53,
+      "mapId": "200030000",
+      "readyMs": 259.7685000000056
+    },
+    {
+      "arrival": 54,
+      "mapId": "230040400",
+      "readyMs": 460.84269999997923
+    },
+    {
+      "arrival": 55,
+      "mapId": "211040101",
+      "readyMs": 205.61109999998007
+    },
+    {
+      "arrival": 56,
+      "mapId": "200000000",
+      "readyMs": 363.67909999995027
+    },
+    {
+      "arrival": 57,
+      "mapId": "230030200",
+      "readyMs": 329.7381999999634
+    },
+    {
+      "arrival": 58,
+      "mapId": "230040410",
+      "readyMs": 194.70960000000196
+    },
+    {
+      "arrival": 59,
+      "mapId": "230010000",
+      "readyMs": 365.30099999997765
+    },
+    {
+      "arrival": 60,
+      "mapId": "200030000",
+      "readyMs": 264.04409999999916
+    },
+    {
+      "arrival": 61,
+      "mapId": "230040400",
+      "readyMs": 453.2439000000013
+    },
+    {
+      "arrival": 62,
+      "mapId": "211040101",
+      "readyMs": 213.26970000000438
+    },
+    {
+      "arrival": 63,
+      "mapId": "200000000",
+      "readyMs": 356.0726999999606
+    },
+    {
+      "arrival": 64,
+      "mapId": "230030200",
+      "readyMs": 343.12290000001667
+    },
+    {
+      "arrival": 65,
+      "mapId": "230040410",
+      "readyMs": 196.35540000000037
+    },
+    {
+      "arrival": 66,
+      "mapId": "230010000",
+      "readyMs": 415.0261000000173
+    },
+    {
+      "arrival": 67,
+      "mapId": "200030000",
+      "readyMs": 253.88390000001527
+    },
+    {
+      "arrival": 68,
+      "mapId": "230040400",
+      "readyMs": 454.41279999999097
+    },
+    {
+      "arrival": 69,
+      "mapId": "211040101",
+      "readyMs": 218.1149999999907
+    },
+    {
+      "arrival": 70,
+      "mapId": "200000000",
+      "readyMs": 368.7374000000418
+    },
+    {
+      "arrival": 71,
+      "mapId": "230030200",
+      "readyMs": 318.13530000002356
+    },
+    {
+      "arrival": 72,
+      "mapId": "230040410",
+      "readyMs": 188.74670000001788
+    },
+    {
+      "arrival": 73,
+      "mapId": "230010000",
+      "readyMs": 344.72870000003604
+    },
+    {
+      "arrival": 74,
+      "mapId": "200030000",
+      "readyMs": 265.66639999998733
+    },
+    {
+      "arrival": 75,
+      "mapId": "230040400",
+      "readyMs": 445.71730000001844
+    },
+    {
+      "arrival": 76,
+      "mapId": "211040101",
+      "readyMs": 215.6526999999769
+    },
+    {
+      "arrival": 77,
+      "mapId": "200000000",
+      "readyMs": 356.6453000000329
+    },
+    {
+      "arrival": 78,
+      "mapId": "230030200",
+      "readyMs": 319.602200000023
+    },
+    {
+      "arrival": 79,
+      "mapId": "230040410",
+      "readyMs": 178.7386000000406
+    },
+    {
+      "arrival": 80,
+      "mapId": "230010000",
+      "readyMs": 352.1367999999784
+    },
+    {
+      "arrival": 81,
+      "mapId": "200030000",
+      "readyMs": 255.27659999998286
+    },
+    {
+      "arrival": 82,
+      "mapId": "230040400",
+      "readyMs": 460.01170000003185
+    },
+    {
+      "arrival": 83,
+      "mapId": "211040101",
+      "readyMs": 216.1608000000124
+    },
+    {
+      "arrival": 84,
+      "mapId": "200000000",
+      "readyMs": 365.1010000000242
+    },
+    {
+      "arrival": 85,
+      "mapId": "230030200",
+      "readyMs": 330.406399999978
+    },
+    {
+      "arrival": 86,
+      "mapId": "230040410",
+      "readyMs": 198.93009999999776
+    },
+    {
+      "arrival": 87,
+      "mapId": "230010000",
+      "readyMs": 346.01110000000335
+    },
+    {
+      "arrival": 88,
+      "mapId": "200030000",
+      "readyMs": 254.56200000003446
+    },
+    {
+      "arrival": 89,
+      "mapId": "230040400",
+      "readyMs": 450.02760000003036
+    },
+    {
+      "arrival": 90,
+      "mapId": "211040101",
+      "readyMs": 212.7046000000555
+    },
+    {
+      "arrival": 91,
+      "mapId": "200000000",
+      "readyMs": 362.06750000000466
+    },
+    {
+      "arrival": 92,
+      "mapId": "230030200",
+      "readyMs": 357.3874000000069
+    },
+    {
+      "arrival": 93,
+      "mapId": "230040410",
+      "readyMs": 202.39060000004247
+    },
+    {
+      "arrival": 94,
+      "mapId": "230010000",
+      "readyMs": 414.11230000003707
+    },
+    {
+      "arrival": 95,
+      "mapId": "200030000",
+      "readyMs": 303.27619999996386
+    },
+    {
+      "arrival": 96,
+      "mapId": "230040400",
+      "readyMs": 505.94189999997616
+    },
+    {
+      "arrival": 97,
+      "mapId": "211040101",
+      "readyMs": 232.16379999998026
+    },
+    {
+      "arrival": 98,
+      "mapId": "200000000",
+      "readyMs": 401.3479000000516
+    },
+    {
+      "arrival": 99,
+      "mapId": "230030200",
+      "readyMs": 384.24540000001434
+    },
+    {
+      "arrival": 100,
+      "mapId": "230040410",
+      "readyMs": 246.80589999991935
+    },
+    {
+      "arrival": 101,
+      "mapId": "230010000",
+      "readyMs": 433.38240000000224
+    },
+    {
+      "arrival": 102,
+      "mapId": "200030000",
+      "readyMs": 303.1559000000125
+    },
+    {
+      "arrival": 103,
+      "mapId": "230040400",
+      "readyMs": 504.6169000000227
+    },
+    {
+      "arrival": 104,
+      "mapId": "211040101",
+      "readyMs": 250.20979999995325
+    },
+    {
+      "arrival": 105,
+      "mapId": "200000000",
+      "readyMs": 430.0921999999555
+    },
+    {
+      "arrival": 106,
+      "mapId": "230030200",
+      "readyMs": 561.5418000000063
+    },
+    {
+      "arrival": 107,
+      "mapId": "230040410",
+      "readyMs": 220.8850000000093
+    },
+    {
+      "arrival": 108,
+      "mapId": "230010000",
+      "readyMs": 405.8094000000274
+    },
+    {
+      "arrival": 109,
+      "mapId": "200030000",
+      "readyMs": 308.3490999999922
+    },
+    {
+      "arrival": 110,
+      "mapId": "230040400",
+      "readyMs": 564.295299999998
+    },
+    {
+      "arrival": 111,
+      "mapId": "211040101",
+      "readyMs": 226.75269999995362
+    },
+    {
+      "arrival": 112,
+      "mapId": "200000000",
+      "readyMs": 396.2518999999156
+    },
+    {
+      "arrival": 113,
+      "mapId": "230030200",
+      "readyMs": 359.9594999999972
+    },
+    {
+      "arrival": 114,
+      "mapId": "230040410",
+      "readyMs": 220.91799999994691
+    },
+    {
+      "arrival": 115,
+      "mapId": "230010000",
+      "readyMs": 400.7563000000082
+    },
+    {
+      "arrival": 116,
+      "mapId": "200030000",
+      "readyMs": 272.53980000002775
+    },
+    {
+      "arrival": 117,
+      "mapId": "230040400",
+      "readyMs": 497.780299999984
+    },
+    {
+      "arrival": 118,
+      "mapId": "211040101",
+      "readyMs": 253.25430000002962
+    },
+    {
+      "arrival": 119,
+      "mapId": "200000000",
+      "readyMs": 421.57279999996535
+    },
+    {
+      "arrival": 120,
+      "mapId": "230030200",
+      "readyMs": 365.5685999999987
+    },
+    {
+      "arrival": 121,
+      "mapId": "230040410",
+      "readyMs": 214.21080000000075
+    },
+    {
+      "arrival": 122,
+      "mapId": "230010000",
+      "readyMs": 389.88040000002366
+    },
+    {
+      "arrival": 123,
+      "mapId": "200030000",
+      "readyMs": 290.1347999999998
+    },
+    {
+      "arrival": 124,
+      "mapId": "230040400",
+      "readyMs": 499.8888999999035
+    },
+    {
+      "arrival": 125,
+      "mapId": "211040101",
+      "readyMs": 234.7262000000337
+    },
+    {
+      "arrival": 126,
+      "mapId": "200000000",
+      "readyMs": 398.485100000049
+    },
+    {
+      "arrival": 127,
+      "mapId": "230030200",
+      "readyMs": 445.4729000000516
+    },
+    {
+      "arrival": 128,
+      "mapId": "230040410",
+      "readyMs": 216.92950000008568
+    },
+    {
+      "arrival": 129,
+      "mapId": "230010000",
+      "readyMs": 416.7117999999318
+    },
+    {
+      "arrival": 130,
+      "mapId": "200030000",
+      "readyMs": 300.36659999995027
+    },
+    {
+      "arrival": 131,
+      "mapId": "230040400",
+      "readyMs": 534.9706000000006
+    },
+    {
+      "arrival": 132,
+      "mapId": "211040101",
+      "readyMs": 235.6522999999579
+    },
+    {
+      "arrival": 133,
+      "mapId": "200000000",
+      "readyMs": 392.36920000007376
+    },
+    {
+      "arrival": 134,
+      "mapId": "230030200",
+      "readyMs": 349.15830000001006
+    },
+    {
+      "arrival": 135,
+      "mapId": "230040410",
+      "readyMs": 249.4606999999378
+    },
+    {
+      "arrival": 136,
+      "mapId": "230010000",
+      "readyMs": 373.96510000003036
+    },
+    {
+      "arrival": 137,
+      "mapId": "200030000",
+      "readyMs": 262.7550999999512
+    },
+    {
+      "arrival": 138,
+      "mapId": "230040400",
+      "readyMs": 449.15520000003744
+    },
+    {
+      "arrival": 139,
+      "mapId": "211040101",
+      "readyMs": 208.27560000005178
+    },
+    {
+      "arrival": 140,
+      "mapId": "200000000",
+      "readyMs": 429.64569999999367
+    },
+    {
+      "arrival": 141,
+      "mapId": "230030200",
+      "readyMs": 330.24720000009984
+    },
+    {
+      "arrival": 142,
+      "mapId": "230040410",
+      "readyMs": 188.04830000002403
+    },
+    {
+      "arrival": 143,
+      "mapId": "230010000",
+      "readyMs": 357.4255000000121
+    },
+    {
+      "arrival": 144,
+      "mapId": "200030000",
+      "readyMs": 262.3726000000024
+    },
+    {
+      "arrival": 145,
+      "mapId": "230040400",
+      "readyMs": 1679.5954999999376
+    },
+    {
+      "arrival": 146,
+      "mapId": "211040101",
+      "readyMs": 638.2398000000976
+    },
+    {
+      "arrival": 147,
+      "mapId": "200000000",
+      "readyMs": 667.5045999999857
+    },
+    {
+      "arrival": 148,
+      "mapId": "230030200",
+      "readyMs": 597.2949999999255
+    },
+    {
+      "arrival": 149,
+      "mapId": "230040410",
+      "readyMs": 304.3105000000214
+    },
+    {
+      "arrival": 150,
+      "mapId": "230010000",
+      "readyMs": 639.6354000000283
+    },
+    {
+      "arrival": 151,
+      "mapId": "200030000",
+      "readyMs": 459.63100000005215
+    },
+    {
+      "arrival": 152,
+      "mapId": "230040400",
+      "readyMs": 812.1038999999873
+    },
+    {
+      "arrival": 153,
+      "mapId": "211040101",
+      "readyMs": 381.85349999996834
+    },
+    {
+      "arrival": 154,
+      "mapId": "200000000",
+      "readyMs": 587.5923000000184
+    },
+    {
+      "arrival": 155,
+      "mapId": "230030200",
+      "readyMs": 530.4553999999771
+    },
+    {
+      "arrival": 156,
+      "mapId": "230040410",
+      "readyMs": 284.0354000000516
+    },
+    {
+      "arrival": 157,
+      "mapId": "230010000",
+      "readyMs": 562.921500000055
+    },
+    {
+      "arrival": 158,
+      "mapId": "200030000",
+      "readyMs": 429.01029999996535
+    },
+    {
+      "arrival": 159,
+      "mapId": "230040400",
+      "readyMs": 806.7871000000741
+    },
+    {
+      "arrival": 160,
+      "mapId": "211040101",
+      "readyMs": 306.2791000000434
+    },
+    {
+      "arrival": 161,
+      "mapId": "200000000",
+      "readyMs": 492.8162000000011
+    },
+    {
+      "arrival": 162,
+      "mapId": "230030200",
+      "readyMs": 449.6946000000462
+    },
+    {
+      "arrival": 163,
+      "mapId": "230040410",
+      "readyMs": 255.22889999998733
+    },
+    {
+      "arrival": 164,
+      "mapId": "230010000",
+      "readyMs": 512.1096000000834
+    },
+    {
+      "arrival": 165,
+      "mapId": "200030000",
+      "readyMs": 356.015699999989
+    },
+    {
+      "arrival": 166,
+      "mapId": "230040400",
+      "readyMs": 599.0200999999652
+    },
+    {
+      "arrival": 167,
+      "mapId": "211040101",
+      "readyMs": 277.20570000004955
+    },
+    {
+      "arrival": 168,
+      "mapId": "200000000",
+      "readyMs": 478.79260000004433
+    },
+    {
+      "arrival": 169,
+      "mapId": "230030200",
+      "readyMs": 635.8721999999834
+    },
+    {
+      "arrival": 170,
+      "mapId": "230040410",
+      "readyMs": 330.83360000001267
+    },
+    {
+      "arrival": 171,
+      "mapId": "230010000",
+      "readyMs": 561.5312999999151
+    },
+    {
+      "arrival": 172,
+      "mapId": "200030000",
+      "readyMs": 368.20609999995213
+    },
+    {
+      "arrival": 173,
+      "mapId": "230040400",
+      "readyMs": 590.9338999999454
+    },
+    {
+      "arrival": 174,
+      "mapId": "211040101",
+      "readyMs": 296.48649999999907
+    },
+    {
+      "arrival": 175,
+      "mapId": "200000000",
+      "readyMs": 523.3774999999441
+    },
+    {
+      "arrival": 176,
+      "mapId": "230030200",
+      "readyMs": 480.4759999999078
+    },
+    {
+      "arrival": 177,
+      "mapId": "230040410",
+      "readyMs": 247.64980000001378
+    },
+    {
+      "arrival": 178,
+      "mapId": "230010000",
+      "readyMs": 463.7787000000244
+    },
+    {
+      "arrival": 179,
+      "mapId": "200030000",
+      "readyMs": 359.1949999999488
+    },
+    {
+      "arrival": 180,
+      "mapId": "230040400",
+      "readyMs": 582.8098999999929
+    },
+    {
+      "arrival": 181,
+      "mapId": "211040101",
+      "readyMs": 290.71400000015274
+    },
+    {
+      "arrival": 182,
+      "mapId": "200000000",
+      "readyMs": 463.7479000000749
+    },
+    {
+      "arrival": 183,
+      "mapId": "230030200",
+      "readyMs": 419.1689999999944
+    },
+    {
+      "arrival": 184,
+      "mapId": "230040410",
+      "readyMs": 250.5437999998685
+    },
+    {
+      "arrival": 185,
+      "mapId": "230010000",
+      "readyMs": 460.50539999990724
+    },
+    {
+      "arrival": 186,
+      "mapId": "200030000",
+      "readyMs": 288.3570999999065
+    },
+    {
+      "arrival": 187,
+      "mapId": "230040400",
+      "readyMs": 490.2475000000559
+    },
+    {
+      "arrival": 188,
+      "mapId": "211040101",
+      "readyMs": 243.5804000000935
+    },
+    {
+      "arrival": 189,
+      "mapId": "200000000",
+      "readyMs": 475.74560000002384
+    },
+    {
+      "arrival": 190,
+      "mapId": "230030200",
+      "readyMs": 365.56380000011995
+    },
+    {
+      "arrival": 191,
+      "mapId": "230040410",
+      "readyMs": 220.03179999999702
+    },
+    {
+      "arrival": 192,
+      "mapId": "230010000",
+      "readyMs": 400.62269999994896
+    },
+    {
+      "arrival": 193,
+      "mapId": "200030000",
+      "readyMs": 319.35389999998733
+    },
+    {
+      "arrival": 194,
+      "mapId": "230040400",
+      "readyMs": 508.35550000006333
+    },
+    {
+      "arrival": 195,
+      "mapId": "211040101",
+      "readyMs": 247.48320000013337
+    },
+    {
+      "arrival": 196,
+      "mapId": "200000000",
+      "readyMs": 403.6204999999609
+    },
+    {
+      "arrival": 197,
+      "mapId": "230030200",
+      "readyMs": 385.9865000001155
+    },
+    {
+      "arrival": 198,
+      "mapId": "230040410",
+      "readyMs": 202.02290000021458
+    },
+    {
+      "arrival": 199,
+      "mapId": "230010000",
+      "readyMs": 499.530299999984
+    },
+    {
+      "arrival": 200,
+      "mapId": "200030000",
+      "readyMs": 294.90179999987595
+    },
+    {
+      "arrival": 201,
+      "mapId": "230040400",
+      "readyMs": 536.1070999999065
+    },
+    {
+      "arrival": 202,
+      "mapId": "211040101",
+      "readyMs": 251.10329999984242
+    },
+    {
+      "arrival": 203,
+      "mapId": "200000000",
+      "readyMs": 404.70369999995455
+    },
+    {
+      "arrival": 204,
+      "mapId": "230030200",
+      "readyMs": 384.40240000002086
+    },
+    {
+      "arrival": 205,
+      "mapId": "230040410",
+      "readyMs": 209.5158999999985
+    },
+    {
+      "arrival": 206,
+      "mapId": "230010000",
+      "readyMs": 429.60009999992326
+    },
+    {
+      "arrival": 207,
+      "mapId": "200030000",
+      "readyMs": 349.99159999983385
+    },
+    {
+      "arrival": 208,
+      "mapId": "230040400",
+      "readyMs": 504.33089999994263
+    },
+    {
+      "arrival": 209,
+      "mapId": "211040101",
+      "readyMs": 266.28549999999814
+    },
+    {
+      "arrival": 210,
+      "mapId": "200000000",
+      "readyMs": 451.31480000005104
+    },
+    {
+      "arrival": 211,
+      "mapId": "230030200",
+      "readyMs": 378.74399999994785
+    },
+    {
+      "arrival": 212,
+      "mapId": "230040410",
+      "readyMs": 221.00319999991916
+    },
+    {
+      "arrival": 213,
+      "mapId": "230010000",
+      "readyMs": 409.3634000001475
+    },
+    {
+      "arrival": 214,
+      "mapId": "200030000",
+      "readyMs": 301.24010000005364
+    },
+    {
+      "arrival": 215,
+      "mapId": "230040400",
+      "readyMs": 508.06260000006296
+    },
+    {
+      "arrival": 216,
+      "mapId": "211040101",
+      "readyMs": 250.08909999998286
+    },
+    {
+      "arrival": 217,
+      "mapId": "200000000",
+      "readyMs": 404.3560999999754
+    },
+    {
+      "arrival": 218,
+      "mapId": "230030200",
+      "readyMs": 390.5596000000369
+    },
+    {
+      "arrival": 219,
+      "mapId": "230040410",
+      "readyMs": 207.71779999998398
+    },
+    {
+      "arrival": 220,
+      "mapId": "230010000",
+      "readyMs": 399.2031999998726
+    },
+    {
+      "arrival": 221,
+      "mapId": "200030000",
+      "readyMs": 298.689500000095
+    },
+    {
+      "arrival": 222,
+      "mapId": "230040400",
+      "readyMs": 513.7142000000458
+    },
+    {
+      "arrival": 223,
+      "mapId": "211040101",
+      "readyMs": 232.98610000009649
+    },
+    {
+      "arrival": 224,
+      "mapId": "200000000",
+      "readyMs": 432.74099999992177
+    },
+    {
+      "arrival": 225,
+      "mapId": "230030200",
+      "readyMs": 361.1518999999389
+    },
+    {
+      "arrival": 226,
+      "mapId": "230040410",
+      "readyMs": 228.6426999999676
+    },
+    {
+      "arrival": 227,
+      "mapId": "230010000",
+      "readyMs": 416.689100000076
+    },
+    {
+      "arrival": 228,
+      "mapId": "200030000",
+      "readyMs": 305.77499999990687
+    },
+    {
+      "arrival": 229,
+      "mapId": "230040400",
+      "readyMs": 503.5696000000462
+    },
+    {
+      "arrival": 230,
+      "mapId": "211040101",
+      "readyMs": 236.43359999987297
+    },
+    {
+      "arrival": 231,
+      "mapId": "200000000",
+      "readyMs": 421.01510000019334
+    },
+    {
+      "arrival": 232,
+      "mapId": "230030200",
+      "readyMs": 377.3326999999117
+    },
+    {
+      "arrival": 233,
+      "mapId": "230040410",
+      "readyMs": 215.43109999992885
+    },
+    {
+      "arrival": 234,
+      "mapId": "230010000",
+      "readyMs": 404.79200000013225
+    },
+    {
+      "arrival": 235,
+      "mapId": "200030000",
+      "readyMs": 321.5901000001468
+    },
+    {
+      "arrival": 236,
+      "mapId": "230040400",
+      "readyMs": 508.3847999998834
+    },
+    {
+      "arrival": 237,
+      "mapId": "211040101",
+      "readyMs": 235.95940000005066
+    },
+    {
+      "arrival": 238,
+      "mapId": "200000000",
+      "readyMs": 419.70470000011846
+    },
+    {
+      "arrival": 239,
+      "mapId": "230030200",
+      "readyMs": 386.04530000011437
+    },
+    {
+      "arrival": 240,
+      "mapId": "230040410",
+      "readyMs": 207.11439999984577
+    },
+    {
+      "arrival": 241,
+      "mapId": "230010000",
+      "readyMs": 425.10979999997653
+    },
+    {
+      "arrival": 242,
+      "mapId": "200030000",
+      "readyMs": 285.5560000000987
+    },
+    {
+      "arrival": 243,
+      "mapId": "230040400",
+      "readyMs": 495.062900000019
+    },
+    {
+      "arrival": 244,
+      "mapId": "211040101",
+      "readyMs": 262.8297999999486
+    },
+    {
+      "arrival": 245,
+      "mapId": "200000000",
+      "readyMs": 417.96209999988787
+    },
+    {
+      "arrival": 246,
+      "mapId": "230030200",
+      "readyMs": 384.3086000001058
+    },
+    {
+      "arrival": 247,
+      "mapId": "230040410",
+      "readyMs": 216.21280000009574
+    },
+    {
+      "arrival": 248,
+      "mapId": "230010000",
+      "readyMs": 401.95590000017546
+    },
+    {
+      "arrival": 249,
+      "mapId": "200030000",
+      "readyMs": 287.67420000000857
+    },
+    {
+      "arrival": 250,
+      "mapId": "230040400",
+      "readyMs": 502.3955999999307
+    },
+    {
+      "arrival": 251,
+      "mapId": "211040101",
+      "readyMs": 226.3110000002198
+    },
+    {
+      "arrival": 252,
+      "mapId": "200000000",
+      "readyMs": 439.6489999999758
+    },
+    {
+      "arrival": 253,
+      "mapId": "230030200",
+      "readyMs": 360.528999999864
+    },
+    {
+      "arrival": 254,
+      "mapId": "230040410",
+      "readyMs": 236.90960000013
+    },
+    {
+      "arrival": 255,
+      "mapId": "230010000",
+      "readyMs": 410.437099999981
+    },
+    {
+      "arrival": 256,
+      "mapId": "200030000",
+      "readyMs": 296.8023000000976
+    },
+    {
+      "arrival": 257,
+      "mapId": "230040400",
+      "readyMs": 508.9063000001479
+    },
+    {
+      "arrival": 258,
+      "mapId": "211040101",
+      "readyMs": 233.01839999994263
+    },
+    {
+      "arrival": 259,
+      "mapId": "200000000",
+      "readyMs": 432.4155000001192
+    },
+    {
+      "arrival": 260,
+      "mapId": "230030200",
+      "readyMs": 373.79670000006445
+    },
+    {
+      "arrival": 261,
+      "mapId": "230040410",
+      "readyMs": 219.98210000013933
+    },
+    {
+      "arrival": 262,
+      "mapId": "230010000",
+      "readyMs": 383.2482000000309
+    },
+    {
+      "arrival": 263,
+      "mapId": "200030000",
+      "readyMs": 292.52450000005774
+    },
+    {
+      "arrival": 264,
+      "mapId": "230040400",
+      "readyMs": 549.7552000000142
+    },
+    {
+      "arrival": 265,
+      "mapId": "211040101",
+      "readyMs": 219.39100000006147
+    },
+    {
+      "arrival": 266,
+      "mapId": "200000000",
+      "readyMs": 380.25359999993816
+    },
+    {
+      "arrival": 267,
+      "mapId": "230030200",
+      "readyMs": 337.9732999999542
+    },
+    {
+      "arrival": 268,
+      "mapId": "230040410",
+      "readyMs": 196.4063000001479
+    },
+    {
+      "arrival": 269,
+      "mapId": "230010000",
+      "readyMs": 359.50800000014715
+    },
+    {
+      "arrival": 270,
+      "mapId": "200030000",
+      "readyMs": 265.10389999998733
+    },
+    {
+      "arrival": 271,
+      "mapId": "230040400",
+      "readyMs": 461.872599999886
+    },
+    {
+      "arrival": 272,
+      "mapId": "211040101",
+      "readyMs": 216.9458000001032
+    },
+    {
+      "arrival": 273,
+      "mapId": "200000000",
+      "readyMs": 410.25720000010915
+    },
+    {
+      "arrival": 274,
+      "mapId": "230030200",
+      "readyMs": 358.7595999999903
+    },
+    {
+      "arrival": 275,
+      "mapId": "230040410",
+      "readyMs": 195.19530000002123
+    },
+    {
+      "arrival": 276,
+      "mapId": "230010000",
+      "readyMs": 349.59799999999814
+    },
+    {
+      "arrival": 277,
+      "mapId": "200030000",
+      "readyMs": 256.3736000000499
+    },
+    {
+      "arrival": 278,
+      "mapId": "230040400",
+      "readyMs": 470.2088999999687
+    },
+    {
+      "arrival": 279,
+      "mapId": "211040101",
+      "readyMs": 208.1469999998808
+    },
+    {
+      "arrival": 280,
+      "mapId": "200000000",
+      "readyMs": 450.1783999998588
+    },
+    {
+      "arrival": 281,
+      "mapId": "230030200",
+      "readyMs": 1388.7276999999303
+    },
+    {
+      "arrival": 282,
+      "mapId": "230040410",
+      "readyMs": 640.6295000000391
+    },
+    {
+      "arrival": 283,
+      "mapId": "230010000",
+      "readyMs": 1206.7760000000708
+    },
+    {
+      "arrival": 284,
+      "mapId": "200030000",
+      "readyMs": 860.5065000001341
+    },
+    {
+      "arrival": 285,
+      "mapId": "230040400",
+      "readyMs": 1902.6069000000134
+    },
+    {
+      "arrival": 286,
+      "mapId": "211040101",
+      "readyMs": 536.5186999998987
+    },
+    {
+      "arrival": 287,
+      "mapId": "200000000",
+      "readyMs": 1014.3205999999773
+    },
+    {
+      "arrival": 288,
+      "mapId": "230030200",
+      "readyMs": 1092.4636000001337
+    },
+    {
+      "arrival": 289,
+      "mapId": "230040410",
+      "readyMs": 969.3591999998316
+    },
+    {
+      "arrival": 290,
+      "mapId": "230010000",
+      "readyMs": 1422.0393000000622
+    },
+    {
+      "arrival": 291,
+      "mapId": "200030000",
+      "readyMs": 793.1069000000134
+    },
+    {
+      "arrival": 292,
+      "mapId": "230040400",
+      "readyMs": 4281.735799999908
+    },
+    {
+      "arrival": 293,
+      "mapId": "211040101",
+      "readyMs": 803.2803999998141
+    },
+    {
+      "arrival": 294,
+      "mapId": "200000000",
+      "readyMs": 980.9333000001498
+    },
+    {
+      "arrival": 295,
+      "mapId": "230030200",
+      "readyMs": 1361.2664000000805
+    },
+    {
+      "arrival": 296,
+      "mapId": "230040410",
+      "readyMs": 827.5056000000332
+    },
+    {
+      "arrival": 297,
+      "mapId": "230010000",
+      "readyMs": 1388.248200000031
+    },
+    {
+      "arrival": 298,
+      "mapId": "200030000",
+      "readyMs": 811.2390000000596
+    },
+    {
+      "arrival": 299,
+      "mapId": "230040400",
+      "readyMs": 1943.9436999999452
+    },
+    {
+      "arrival": 300,
+      "mapId": "211040101",
+      "readyMs": 533.2136999999639
+    },
+    {
+      "arrival": 301,
+      "mapId": "200000000",
+      "readyMs": 978.2382000000216
+    },
+    {
+      "arrival": 302,
+      "mapId": "230030200",
+      "readyMs": 774.2049999998417
+    },
+    {
+      "arrival": 303,
+      "mapId": "230040410",
+      "readyMs": 506.48050000006333
+    },
+    {
+      "arrival": 304,
+      "mapId": "230010000",
+      "readyMs": 1079.532799999928
+    },
+    {
+      "arrival": 305,
+      "mapId": "200030000",
+      "readyMs": 800.1088000000454
+    },
+    {
+      "arrival": 306,
+      "mapId": "230040400",
+      "readyMs": 1415.52919999999
+    },
+    {
+      "arrival": 307,
+      "mapId": "211040101",
+      "readyMs": 597.3001000001095
+    },
+    {
+      "arrival": 308,
+      "mapId": "200000000",
+      "readyMs": 1480.6988000001293
+    },
+    {
+      "arrival": 309,
+      "mapId": "230030200",
+      "readyMs": 1067.0037999998312
+    }
+  ],
+  "chromium": "153.0.8010.12",
+  "coldReadyMs": 29708.106200000002,
+  "denseMorphCadence": {
+    "durationMs": 10016.3,
+    "frames": 599,
+    "p95FrameMs": 16.799999999999272,
+    "maxFrameMs": 33.400000000001455,
+    "framesOver50Ms": 0,
+    "longTasks": 0,
+    "maxLongTaskMs": 0
+  },
+  "denseSkillCadence": {
+    "durationMs": 10016.399999999998,
+    "frames": 601,
+    "p95FrameMs": 16.700000000000728,
+    "maxFrameMs": 16.80000000000291,
+    "framesOver50Ms": 0,
+    "longTasks": 0,
+    "maxLongTaskMs": 0
+  }
+}

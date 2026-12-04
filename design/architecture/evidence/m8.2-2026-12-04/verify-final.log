@@ -1,0 +1,5 @@
+
+> adventure-island@0.1.0 pwa:verify
+> node scripts/pwa/verify-staging.mjs
+
+{"version":1,"repository":"lithdoo-labs/adventure-island","gameCommit":"e137f171341d4688cf0fc95a6ed21f5b8af105f9","frameworkCommit":"ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e","gameSha256":"31923db5087d642fdbd8dea2b2b97a457b1f2b6e7e09234d323c42f75835dab8","launchSha256":"1c15f2230490bd60b2e558340e7f25e3616a2fc43104a2490532c610c9f07c8c","presentationSha256":"7553ea956d17ac26b25248a74b996ece77d34105ecebf058477d416ad1593d88","bundleId":"loomrealm-pwa-sha256-be1421f93a6914a29d7da061dff1cd282899830de275a00eaf42c9a94968487a","contentRecords":3310,"executableCount":2,"fsdbRoot":"content/[FSDB]adventure"}

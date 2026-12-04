@@ -1,4 +1,4 @@
-/** Offline DR-03 entry point. Deliberately not wired into the shipping PWA bundle yet. */
+/** Build-time Mob plan and exact input provenance for the shipping PWA closure. */
 import { readFile, realpath, lstat } from "node:fs/promises";
 import { resolve, join, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,13 +15,16 @@ const jsonLines = (bytes) => bytes.toString("utf8").trim().split(/\r?\n/u).filte
 export async function buildCanonicalAdventureMapSimulationPlanContent({ gameRoot = defaultRoot, mapId, explicitDepthAnchor, includeResources = false } = {}) {
   requireMob(typeof mapId === "string" && /^\d{9}$/u.test(mapId), "mapId must be canonical");
   const root = await realpath(join(resolve(gameRoot), "content", "[FSDB]adventure"));
+  const sources = new Set();
   async function read(key, optional = false) {
     const path = join(root, key);
     try {
       const actual = await realpath(path), inside = relative(root, actual), facts = await lstat(path);
       requireMob(inside && !isAbsolute(inside) && inside !== ".." && !inside.startsWith(`..${sep}`)
         && facts.isFile() && !facts.isSymbolicLink(), "FSDB input must be a regular contained file");
-      return await readFile(actual);
+      const bytes = await readFile(actual);
+      sources.add(`content/[FSDB]adventure/${key}`);
+      return bytes;
     } catch (error) {
       if (optional && error.code === "ENOENT") return null;
       throw error;
@@ -66,7 +69,8 @@ export async function buildCanonicalAdventureMapSimulationPlanContent({ gameRoot
     placementSourceVersion: placementBytes === null ? projectionHash({ status: "source-absent" }) : contentVersionOf(placementBytes) });
   assertMapSimulationPlanHash(plan);
   const admitted = new Set(plan.templates.flatMap((t) => Object.values(t.actions).flatMap((a) => a.frames.map((f) => f.resource.key))));
-  return { plan, resources: [...imageEntries.values()].filter((entry) => admitted.has(entry.key)).sort((a, b) => a.key < b.key ? -1 : 1),
+  return { plan, sources: Object.freeze([...sources].sort()),
+    resources: [...imageEntries.values()].filter((entry) => admitted.has(entry.key)).sort((a, b) => a.key < b.key ? -1 : 1),
     entry: { kind: "record", namespace: MAP_SIMULATION_PLAN_NAMESPACE, key: `map.${mapId}`,
     mime: "application/json; charset=utf-8", bytes: Buffer.from(JSON.stringify(plan), "utf8") } };
 }

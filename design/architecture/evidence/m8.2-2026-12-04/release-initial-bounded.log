@@ -1,0 +1,21 @@
+
+> adventure-island@0.1.0 test:mob-release
+> node --test test/mob-release.e2e.test.mjs
+
+release matrix 230030200: 59 mobs, p95 16.8ms
+release matrix 230040410: 7 mobs, p95 16.7ms
+release matrix 230010000: 49 mobs, p95 16.7ms
+release matrix 200030000: 25 mobs, p95 16.8ms
+release matrix 230040400: 38 mobs, p95 33.4ms
+release matrix 211040101: 18 mobs, p95 16.7ms
+release matrix 200000000: 0 mobs, p95 16.7ms
+release soak 6175ms, 14 transitions, page 11.8MiB
+✔ M8.2 desktop release: real content matrix, worker/page heaps and continuous map travel (87383.3295ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87971.2141

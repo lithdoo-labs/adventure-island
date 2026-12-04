@@ -1,0 +1,33 @@
+
+> adventure-island@0.1.0 test:render-resources
+> node --test --test-concurrency=1 components/ms-field/test/resource-read-pool.test.mjs components/ms-field/test/render-resource-service.test.mjs components/ms-skill-visual/test/skill-resource-cache.test.mjs test/render-resources-browser.e2e.test.mjs test/skill-resource-browser.e2e.test.mjs
+
+✔ cross-component leases and map borrows share one bitmap; returning to a map is warm (4.5008ms)
+✔ LRU evicts idle resources, never an active lease; budget failure is retryable (1.9628ms)
+✔ consumer cancellation leaves another consumer's pending read alive (1.1023ms)
+✔ last consumer cancellation closes late decode and returns its reservation once (0.7985ms)
+✔ decode concurrency is global across consumers and pending reservations are bounded (5.8567ms)
+✔ content versions and resource clients do not share decoded images (0.9482ms)
+✔ TTL reclaims idle images without needing another resource request (62.0728ms)
+✔ each consumer validates its declaration even when another consumer warmed the image (0.9554ms)
+✔ one cold consumer's incompatible MIME requirement cannot fail another consumer (0.3862ms)
+✔ raw byte retention is bounded and disabled retention still deduplicates pending reads (0.3409ms)
+✔ the picture on screen is read before decoration that is already waiting (33.0293ms)
+✔ prepare more than 64 resources once; repeated bodies/effects reuse decoded images until the final owner leaves (24.2885ms)
+✔ background preparation admits only two reads at a time (4.7459ms)
+✔ releasing a preparation owner preserves a live sprite's image and an in-flight paint pin (0.5033ms)
+✔ cancellation during decode cannot publish or retain a late bitmap (1.1922ms)
+✔ failed prefetch does not poison a subsequent visible request (0.7275ms)
+✔ replacement invalidates an old preparation and drops resources outside all retained manifests (0.499ms)
+✔ count/byte reservations apply to the union of owners, and conflicts fail before loading (1.1083ms)
+✔ separate resource clients never share bitmaps; Avatar retains its 64-entry default (0.572ms)
+✔ real projector keeps the scene covered through independent preloading and first paint; warm return, cancellation and retry (1112.6275ms)
+✔ real skill elements share prepared ImageBitmaps across instance removal and keep readiness tied to painting (654.7402ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3562.196

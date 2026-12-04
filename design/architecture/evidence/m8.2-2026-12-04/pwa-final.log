@@ -1,0 +1,17 @@
+✔ Cloud Park stationary flowers stay grounded through animation and a cached map return (59501.1951ms)
+✔ unmodified PWA: village jump portal enters the shaft and continues into water without a blank screen (67151.4336ms)
+✔ full PWA A-B-A: business hit, images warm (55462.138ms)
+✔ full PWA A-B-A: business hit, images evicted (51923.1225ms)
+✔ full PWA A-B-A: business disabled, images warm (51065.7024ms)
+✔ full PWA A-B-A: business disabled, images evicted (54836.6865ms)
+✔ full PWA: expired business state recreates while images remain warm (55629.7202ms)
+✔ full PWA: same-map portals preserve the population and visual nodes (44741.6853ms)
+✔ full PWA air/water patrol, skills, renderer failure/retry and repeated travel (78033.8508ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 519990.3673

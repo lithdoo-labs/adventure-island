@@ -1,0 +1,223 @@
+{
+  "canonicalBundleId": "loomrealm-pwa-sha256-be1421f93a6914a29d7da061dff1cd282899830de275a00eaf42c9a94968487a",
+  "fixture": "canonical runtime/content with isolated spawn and portal links; configured cache and injected renderer failure",
+  "nodeVersion": "v24.19.0",
+  "expectedChecks": 9,
+  "completedChecks": 9,
+  "complete": true,
+  "reports": [
+    {
+      "case": "cloud-park-grounded",
+      "flowers": 22,
+      "cachedReturn": true
+    },
+    {
+      "case": "original-portals",
+      "maps": [
+        "222000000",
+        "222000001",
+        "230030200"
+      ],
+      "exactPublishedBundle": true
+    },
+    {
+      "businessHit": true,
+      "imagesHit": true,
+      "extraMobDecodes": 0,
+      "decodedBytes": 29647600
+    },
+    {
+      "businessHit": true,
+      "imagesHit": false,
+      "extraMobDecodes": 23,
+      "decodedBytes": 24942068
+    },
+    {
+      "businessHit": false,
+      "imagesHit": true,
+      "extraMobDecodes": 0,
+      "decodedBytes": 29647600
+    },
+    {
+      "businessHit": false,
+      "imagesHit": false,
+      "extraMobDecodes": 23,
+      "decodedBytes": 24942068
+    },
+    {
+      "case": "business-ttl",
+      "ttlMs": 200,
+      "inactiveWaitMs": 350,
+      "extraMobDecodes": 0
+    },
+    {
+      "case": "same-map",
+      "travelRequests": 3,
+      "retainedBodies": true
+    },
+    {
+      "case": "air-patrol",
+      "sampleMs": 3016.6000000000004,
+      "frames": 176,
+      "p95FrameMs": 16.799999999999272,
+      "maxFrameMs": 66.59999999999945,
+      "framesOver50Ms": 1,
+      "longTasks": 2,
+      "maxLongTaskMs": 63,
+      "resources": {
+        "entries": 195,
+        "bytes": 16751224,
+        "decodes": 195,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Map": 69,
+          "resource.Mob": 3,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 598,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 411,
+        "reads": {
+          "entries": 195,
+          "bytes": 2855953,
+          "reads": 195,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 69,
+            "resource.Mob": 3,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      }
+    },
+    {
+      "case": "water-patrol",
+      "sampleMs": 3016.499999999998,
+      "frames": 132,
+      "p95FrameMs": 49.900000000001455,
+      "maxFrameMs": 50,
+      "framesOver50Ms": 0,
+      "longTasks": 0,
+      "maxLongTaskMs": 0,
+      "resources": {
+        "entries": 335,
+        "bytes": 36101348,
+        "decodes": 335,
+        "decodesByNamespace": {
+          "resource.Skill": 98,
+          "resource.Map": 179,
+          "resource.Mob": 33,
+          "resource.Avatar": 11,
+          "resource.Effect": 14
+        },
+        "hits": 3747,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 561,
+        "reads": {
+          "entries": 335,
+          "bytes": 7118535,
+          "reads": 343,
+          "byNamespace": {
+            "resource.Skill": 98,
+            "resource.Map": 187,
+            "resource.Mob": 33,
+            "resource.Avatar": 11,
+            "resource.Effect": 14
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      }
+    },
+    {
+      "case": "air-water-retry",
+      "transitions": 29,
+      "decodedBytes": 36101348,
+      "entries": 335,
+      "heaps": [
+        {
+          "arrival": 2,
+          "pageJsHeapBytes": 8609340,
+          "entries": 335,
+          "decodedBytes": 36101348,
+          "refs": 561,
+          "mobDecodes": 33,
+          "mobCount": 49,
+          "domNodes": 285
+        },
+        {
+          "arrival": 6,
+          "pageJsHeapBytes": 8936804,
+          "entries": 335,
+          "decodedBytes": 36101348,
+          "refs": 561,
+          "mobDecodes": 33,
+          "mobCount": 49,
+          "domNodes": 285
+        },
+        {
+          "arrival": 12,
+          "pageJsHeapBytes": 9136036,
+          "entries": 335,
+          "decodedBytes": 36101348,
+          "refs": 561,
+          "mobDecodes": 33,
+          "mobCount": 49,
+          "domNodes": 285
+        },
+        {
+          "arrival": 18,
+          "pageJsHeapBytes": 9249376,
+          "entries": 335,
+          "decodedBytes": 36101348,
+          "refs": 561,
+          "mobDecodes": 33,
+          "mobCount": 49,
+          "domNodes": 285
+        },
+        {
+          "arrival": 24,
+          "pageJsHeapBytes": 9442920,
+          "entries": 335,
+          "decodedBytes": 36101348,
+          "refs": 561,
+          "mobDecodes": 33,
+          "mobCount": 49,
+          "domNodes": 285
+        },
+        {
+          "arrival": 30,
+          "pageJsHeapBytes": 9510324,
+          "entries": 335,
+          "decodedBytes": 36101348,
+          "refs": 561,
+          "mobDecodes": 33,
+          "mobCount": 49,
+          "domNodes": 285
+        }
+      ]
+    }
+  ]
+}

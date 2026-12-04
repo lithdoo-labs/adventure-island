@@ -1,0 +1,79 @@
+
+> adventure-island@0.1.0 test:mob-release
+> node --test test/mob-release.e2e.test.mjs
+
+release matrix 230030200: 59 mobs, p95 16.8ms
+release matrix 230040410: 7 mobs, p95 16.7ms
+release matrix 230010000: 49 mobs, p95 16.7ms
+release matrix 200030000: 25 mobs, p95 16.7ms
+release matrix 230040400: 38 mobs, p95 16.7ms
+release matrix 211040101: 18 mobs, p95 16.7ms
+release matrix 200000000: 0 mobs, p95 16.7ms
+release soak 39247ms, 14 transitions, page 11.7MiB
+release soak 78314ms, 21 transitions, page 12.0MiB
+release soak 117046ms, 28 transitions, page 11.6MiB
+release soak 155662ms, 35 transitions, page 11.7MiB
+release soak 194293ms, 42 transitions, page 11.7MiB
+release soak 232706ms, 49 transitions, page 11.7MiB
+release soak 271138ms, 56 transitions, page 12.0MiB
+release soak 309503ms, 63 transitions, page 12.0MiB
+release soak 347954ms, 70 transitions, page 12.2MiB
+release soak 386300ms, 77 transitions, page 12.3MiB
+release soak 424666ms, 84 transitions, page 12.2MiB
+release soak 463065ms, 91 transitions, page 12.3MiB
+release soak 501713ms, 98 transitions, page 12.4MiB
+release soak 540711ms, 105 transitions, page 13.4MiB
+release soak 579428ms, 112 transitions, page 12.8MiB
+release soak 618095ms, 119 transitions, page 13.5MiB
+release soak 656790ms, 126 transitions, page 12.9MiB
+release soak 695471ms, 133 transitions, page 13.0MiB
+release soak 734003ms, 140 transitions, page 13.1MiB
+release soak 774701ms, 147 transitions, page 13.2MiB
+release soak 814672ms, 154 transitions, page 13.4MiB
+release soak 854283ms, 161 transitions, page 13.3MiB
+release soak 893715ms, 168 transitions, page 13.3MiB
+release soak 933130ms, 175 transitions, page 13.4MiB
+release soak 972210ms, 182 transitions, page 13.6MiB
+release soak 1011009ms, 189 transitions, page 14.2MiB
+release soak 1049741ms, 196 transitions, page 14.2MiB
+release soak 1088555ms, 203 transitions, page 14.3MiB
+release soak 1127359ms, 210 transitions, page 15.0MiB
+release soak 1166055ms, 217 transitions, page 14.4MiB
+release soak 1204702ms, 224 transitions, page 15.1MiB
+release soak 1243449ms, 231 transitions, page 15.1MiB
+release soak 1282182ms, 238 transitions, page 14.6MiB
+release soak 1320879ms, 245 transitions, page 14.6MiB
+release soak 1359562ms, 252 transitions, page 14.7MiB
+release soak 1398293ms, 259 transitions, page 15.4MiB
+release soak 1436908ms, 266 transitions, page 14.8MiB
+release soak 1475430ms, 273 transitions, page 14.9MiB
+release soak 1515392ms, 280 transitions, page 15.0MiB
+release soak 1559092ms, 287 transitions, page 15.1MiB
+release soak 1606314ms, 294 transitions, page 15.8MiB
+release soak 1650048ms, 301 transitions, page 15.1MiB
+✖ M8.2 desktop release: real content matrix, worker/page heaps and continuous map travel (1785972.4779ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1786843.6899
+
+✖ failing tests:
+
+test at test\mob-release.e2e.test.mjs:19:1
+✖ M8.2 desktop release: real content matrix, worker/page heaps and continuous map travel (1785972.4779ms)
+  AssertionError [ERR_ASSERTION]: p95 frame interval 50
+      at assertCadence (file:///C:/Users/lithd/Documents/GitHub/adventure-island/test/mob-release-shared.mjs:27:10)
+      at TestContext.<anonymous> (file:///C:/Users/lithd/Documents/GitHub/adventure-island/test/mob-release.e2e.test.mjs:97:54)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

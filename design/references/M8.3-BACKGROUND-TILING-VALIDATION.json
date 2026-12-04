@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-05",
+  "status": "passed",
+  "checks": {
+    "adapterAndCanvasTests": 69,
+    "pixelCasesWithinBrowserTest": 22,
+    "pythonTests": 3,
+    "pwaMaps": 3,
+    "browserBundleMatchesSource": true,
+    "pwaVerify": true,
+    "preview4183BundleMatches": true
+  },
+  "sourceAudit": {
+    "path": "design/references/M8.3-BACKGROUND-SCALE-AUDIT.json",
+    "sha256": "0d3cfa4ac3262082f3fc157d41454b8eb55c308fc215cc4b6863db792ef232e6"
+  },
+  "bundleId": "loomrealm-pwa-sha256-fa8c83d4470ad25f3fb1964c1dc1f86f52261c09e53363ffd403bb7f6cd402a2",
+  "evidence": [
+    {
+      "mapId": "230020201",
+      "evidence": {
+        "path": "dist/m83-evidence/background-tiling/230020201.json",
+        "sha256": "3c7025bd9d15755c854e7890307ec9942d19268cd4532bade9dc88f967e991aa"
+      },
+      "screenshot": {
+        "path": "dist/m83-evidence/background-tiling/230020201.png",
+        "sha256": "d8f1ae285e64fdee08bfae72ac41e767b983c3f9a7ccc90990a86b42a7aaeb51"
+      },
+      "result": {
+        "canonicalBundleId": "loomrealm-pwa-sha256-fa8c83d4470ad25f3fb1964c1dc1f86f52261c09e53363ffd403bb7f6cd402a2",
+        "fixtureBundleId": "loomrealm-pwa-sha256-4d8e3b27ba38327df97353a108f760b7e7797b26f8f5493ba96a37fcd866c6b8",
+        "fixtureDifference": "Only bootstrap map/player placement changes (player starts on an authored foothold); executable, images, terrain and portals unchanged.",
+        "before": {
+          "mapId": "230020201",
+          "cameraX": "-550",
+          "sceneCount": 1,
+          "backs": 16,
+          "allReady": true,
+          "skyCanvas": [
+            964,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-147"
+        },
+        "moved": {
+          "mapId": "230020201",
+          "cameraX": "-550",
+          "sceneCount": 1,
+          "backs": 16,
+          "allReady": true,
+          "skyCanvas": [
+            964,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-146.721"
+        },
+        "resized": {
+          "mapId": "230020201",
+          "cameraX": "-482",
+          "sceneCount": 1,
+          "backs": 16,
+          "allReady": true,
+          "skyCanvas": [
+            734,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-146.203"
+        }
+      }
+    },
+    {
+      "mapId": "230010201",
+      "evidence": {
+        "path": "dist/m83-evidence/background-tiling/230010201.json",
+        "sha256": "1359f4dac33a7527e087be5a5563a61f941b44c95b4685f8811b5bd6bf6798e5"
+      },
+      "screenshot": {
+        "path": "dist/m83-evidence/background-tiling/230010201.png",
+        "sha256": "261dfa38714709c24bcd5a4c14c563e0bface433efd9d5f02decdca1380b8b2d"
+      },
+      "result": {
+        "canonicalBundleId": "loomrealm-pwa-sha256-fa8c83d4470ad25f3fb1964c1dc1f86f52261c09e53363ffd403bb7f6cd402a2",
+        "fixtureBundleId": "loomrealm-pwa-sha256-0e81ba0a7a1e7e0b16b0d2386a3952a009a8e76df1f24fc59de972afe776d8d1",
+        "fixtureDifference": "Only bootstrap map/player placement changes (player starts on an authored foothold); executable, images, terrain and portals unchanged.",
+        "before": {
+          "mapId": "230010201",
+          "cameraX": "-550",
+          "sceneCount": 1,
+          "backs": 19,
+          "allReady": true,
+          "skyCanvas": [
+            964,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-132"
+        },
+        "moved": {
+          "mapId": "230010201",
+          "cameraX": "-550",
+          "sceneCount": 1,
+          "backs": 19,
+          "allReady": true,
+          "skyCanvas": [
+            964,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-130.879"
+        },
+        "resized": {
+          "mapId": "230010201",
+          "cameraX": "-467",
+          "sceneCount": 1,
+          "backs": 19,
+          "allReady": true,
+          "skyCanvas": [
+            734,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-129.276"
+        }
+      }
+    },
+    {
+      "mapId": "230030101",
+      "evidence": {
+        "path": "dist/m83-evidence/background-tiling/230030101.json",
+        "sha256": "e83329ea07fb990180cdbebb83f742f32a52e99e0b2e4e470030e6d911f79801"
+      },
+      "screenshot": {
+        "path": "dist/m83-evidence/background-tiling/230030101.png",
+        "sha256": "0d0fcde7a248701af2ff7446cbb4094cde9537d81594174fd170863bd8ed90d7"
+      },
+      "result": {
+        "canonicalBundleId": "loomrealm-pwa-sha256-fa8c83d4470ad25f3fb1964c1dc1f86f52261c09e53363ffd403bb7f6cd402a2",
+        "fixtureBundleId": "loomrealm-pwa-sha256-9d06f339acf2e37312b542716e503f93556e3ee539981b4181f3f3156539639d",
+        "fixtureDifference": "Only bootstrap map/player placement changes (player starts on an authored foothold); executable, images, terrain and portals unchanged.",
+        "before": {
+          "mapId": "230030101",
+          "cameraX": "-543",
+          "sceneCount": 1,
+          "backs": 18,
+          "allReady": true,
+          "skyCanvas": [
+            964,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-93.5"
+        },
+        "moved": {
+          "mapId": "230030101",
+          "cameraX": "-543",
+          "sceneCount": 1,
+          "backs": 18,
+          "allReady": true,
+          "skyCanvas": [
+            964,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-92.368"
+        },
+        "resized": {
+          "mapId": "230030101",
+          "cameraX": "-428",
+          "sceneCount": 1,
+          "backs": 18,
+          "allReady": true,
+          "skyCanvas": [
+            734,
+            377
+          ],
+          "skyAlpha": [
+            97
+          ],
+          "ratio": 1,
+          "playerX": "-90.737"
+        }
+      }
+    }
+  ],
+  "limits": [
+    "392 published BackFrames have source canvasScale=0; nonzero scales are tested with controlled fixtures, not original-client screenshots."
+  ],
+  "logs": [
+    {
+      "path": "dist/m83-background-tests.log",
+      "sha256": "d70724b1a2af8ffeedaf7d9e58f67d817e647cd83d0e824db148c529c2ba77d1"
+    },
+    {
+      "path": "dist/m83-background-staging.log",
+      "sha256": "b63c8a21f8217c8bf28044c336e9753be7cb0aad4fe24aa5fede1b820a66ec81"
+    },
+    {
+      "path": "dist/m83-background-pwa-tests.log",
+      "sha256": "db95bfa8c9f80ecb364ac06f252c06c6b3dfb1d4c4645f3af548dc86c2e77ecb"
+    },
+    {
+      "path": "dist/m83-background-pwa-retry.log",
+      "sha256": "232bb71eee55136f817e45c5936b28df6987e4345919009ea8148d6039719c48"
+    }
+  ]
+}

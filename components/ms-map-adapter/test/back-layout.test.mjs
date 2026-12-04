@@ -6,9 +6,34 @@ import {
   backViewAttrsForCamera,
   horizontalScreenAnchor,
   layoutBackView,
+  resolvedRepeatStep,
   scrollPixelsPerMs,
   verticalScreenAnchor,
 } from "../src/back-layout.mjs";
+
+test("CMS079/GMS062 zero spacing uses storage scale, while explicit spacing wins", () => {
+  for (const [scale, expected] of [[0, 80], [1, 79], [2, 77], [4, 65]]) {
+    assert.equal(resolvedRepeatStep(0, 80, scale), expected);
+    assert.equal(resolvedRepeatStep(1200, 80, scale), 1200);
+  }
+  for (const scale of [-1, 0.5, 17, NaN, "2", null]) {
+    assert.throws(() => resolvedRepeatStep(0, 80, scale), /canvasScale/);
+  }
+  assert.throws(() => resolvedRepeatStep(0, 15, 4), /positive/);
+  assert.equal(resolvedRepeatStep(80, 15, 4), 80);
+});
+
+test("both repeat axes use first canvas dimensions independently of the animation envelope", () => {
+  const result = layoutBackView({ type: 3,
+    bounds: { x: -5, y: -6 }, placement: { cx: 0, cy: 0, rx: 0, ry: 0 },
+    frameWidth: 100, frameHeight: 80, repeatFrameWidth: 80, repeatFrameHeight: 60,
+    canvasScale: 2, viewport: { width: 320, height: 240 },
+  });
+  assert.equal(result.layout.tileStepX, 77);
+  assert.equal(result.layout.tileStepY, 57);
+  assert.equal(result.layout.frameWidth, 100);
+  assert.equal(result.layout.frameHeight, 80);
+});
 
 test("type 4 scroll travels 100px in trunc(20000/abs(rx)) ms", () => {
   const rate = (rx) => {

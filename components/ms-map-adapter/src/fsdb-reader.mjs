@@ -91,6 +91,13 @@ function parseJsonl(text, group, mapId) {
       }));
       continue;
     }
+    if (group === "backFrame" && Object.hasOwn(value, "canvasScale")
+      && (!Number.isInteger(value.canvasScale) || value.canvasScale < 0 || value.canvasScale > 16)) {
+      diagnostics.push(diagnose("jsonl-record-invalid", "BackFrame canvasScale must be an integer in 0..16", {
+        mapId, group, sourceOrder: i,
+      }));
+      continue;
+    }
     // Physical line order is authoritative. An authored field must never be
     // able to spoof provenance or stable identity.
     rows.push(Object.freeze({ ...value, sourceOrder: i }));

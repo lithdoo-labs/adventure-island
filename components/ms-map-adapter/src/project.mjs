@@ -68,6 +68,10 @@ function projectBack(plan, projectionContext) {
       placement: d.placement,
       frameWidth,
       frameHeight,
+      // The first original canvas fixes the period, not the animation envelope.
+      repeatFrameWidth: frame.width,
+      repeatFrameHeight: frame.height,
+      canvasScale: frame.canvasScale,
       cameraX: projectionContext.cameraX,
       cameraY: projectionContext.cameraY,
       viewport: projectionContext.viewport,

@@ -248,6 +248,7 @@ export function resolveMapScene(facts) {
       origin: Object.freeze([...(item.origin ?? [0, 0])]),
       width: item.width,
       height: item.height,
+      canvasScale: item.canvasScale ?? 0,
       z: item.z,
       delay: item.delay,
       resource: resourceRef(facts.resources, item.resource),

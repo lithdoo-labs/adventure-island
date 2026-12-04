@@ -20,6 +20,7 @@ import sys
 import unicodedata
 from collections import Counter
 from pathlib import Path
+from canvas_scale import canvas_scale, decode_scaled_canvas
 
 REGION = "EMS"
 CANVAS_RESOURCE_TABLE = "图"
@@ -464,11 +465,12 @@ class Codec:
             record = {child.name: self.serialize(child) for child in node.children()}
             record["width"] = node.width
             record["height"] = node.height
-            record["format"] = node.format + node.format2
+            record["format"] = node.format
+            record["canvasScale"] = canvas_scale(node)
             if node.has_pixels():
                 parts = self.aliases.get(id(node)) or (self.prefix + rel_parts(node))
                 try:
-                    image = decode_canvas(node, region=REGION)
+                    image = decode_scaled_canvas(node, decode_canvas, region=REGION)
                     digest = hashlib.sha256(image.tobytes()).hexdigest()
                     key = self.store.write_png(parts, image, digest)
                     if key is not None:

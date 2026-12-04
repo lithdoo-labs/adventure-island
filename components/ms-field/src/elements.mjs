@@ -737,7 +737,7 @@ export function chooseBackCanvas(layout, fallbackW, fallbackH, ratio) {
   return { w, h, deviceW, deviceH, externalPhase: true, marginX, marginY };
 }
 
-function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], scrollOffsetX = 0, screenAnchorX = null, surface = null, screenAnchorY = null, slide = null) {
+export function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], scrollOffsetX = 0, screenAnchorX = null, surface = null, screenAnchorY = null, slide = null) {
   const source = image?.source ?? {
     x: 0,
     y: 0,
@@ -791,21 +791,21 @@ function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], s
   const xStep = horiz ? stepX : frameW;
   let startX = horiz ? phaseX : 0;
   let startY = vert ? phaseY : 0;
-  if (horiz && marginX > 0 && xStep > 0) {
-    while (startX + marginX > 0) startX -= xStep;
+  if (horiz && xStep > 0) {
+    while (startX + marginX > 0 || startX - xStep + marginX + frameW > 0) startX -= xStep;
   }
-  if (vert && marginY > 0 && yStep > 0) {
-    while (startY + marginY > 0) startY -= yStep;
+  if (vert && yStep > 0) {
+    while (startY + marginY > 0 || startY - yStep + marginY + frameH > 0) startY -= yStep;
   }
   const [offsetX, offsetY] = offset;
-  const bleedX = horiz ? TILE_EDGE_BLEED_PX : 0;
-  const bleedY = vert ? TILE_EDGE_BLEED_PX : 0;
-  const drawW = source.w + bleedX * 2;
-  const drawH = source.h + bleedY * 2;
+  // These copies share one canvas. Stretching them double-composites translucent
+  // edges; only the authored period (including canvas scale) may overlap.
+  const drawW = source.w;
+  const drawH = source.h;
   for (let y = startY; y < yEnd; y += yStep) {
     for (let x = startX; x < xEnd; x += xStep) {
-      const drawX = x + offsetX - bleedX + marginX;
-      const drawY = y + offsetY - bleedY + marginY;
+      const drawX = x + offsetX + marginX;
+      const drawY = y + offsetY + marginY;
       if (draw?.flip) {
         context.save();
         context.translate(drawX + drawW, drawY);

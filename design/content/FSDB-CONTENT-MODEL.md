@@ -135,7 +135,9 @@ PartFrame 保留 origin/anchors，Resource 负责 atlas rectangle。Adapter 联�
 - `front`；
 - opacity / flip 等实际存在字段。
 
-BackFrame 提供 frame、delay、origin、尺寸和 resource。FSDB 不在库内运行视差或 auto-scroll。
+BackFrame 提供 frame、delay、origin、尺寸、`canvasScale` 和 resource。`canvasScale` 是原始 Canvas 的存储缩放指数（整数 0..16），不是 PNG 的显示缩放，也不是像素 format。缺省值为 0；原始内容导入必须从 WZ 明确读取并写出，不能将旧转换结果缺字段猜成 0。当前 17 组、392 帧已逐帧回查 Map.wz 并显式写出 0，见 [审计记录](../references/M8.3-BACKGROUND-SCALE-AUDIT.json)。
+
+PNG 始终保持 Canvas 声明的显示宽高：存储像素按 `2^canvasScale` 扩展，边缘不足一个块时裁剪，不能直接把存储图均匀拉伸到声明尺寸。静态 Back 及动画首帧的尺寸/scale 用于零间距回退：`cx=0 → width+1−2^canvasScale`，`cy=0 → height+1−2^canvasScale`；显式正间距优先，最终重复步长必须大于 0。动画其他帧的尺寸、原点和包围盒不能改变间距。FSDB 不在库内运行视差或 auto-scroll；Renderer 只消费投影所得的间距。
 
 ### 5.3 `group.map.Tile`
 

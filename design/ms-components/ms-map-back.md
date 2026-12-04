@@ -77,20 +77,33 @@ ms-map-back 表示一个**可参与世界排序的 Back 绘制单元**，既可�
 ### 8.2 data 完整闭集
 
 ~~~ts
-interface MapBackData {
+interface MapBackCommon {
   placementId: string;
   front: boolean;           // authored front，决定投影侧 depth 规则；不由组件设 rank
   source: {
-    type: 0;                // 首阶段只收敛原版 type0；其他 type = UNSUPPORTED_CAPABILITY
+    type: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
     rx: number; ry: number;
     cx: number; cy: number;
   };
-  image: ImageRegion;     // 完整 Content ResourceRef + 页宽高 + source
-  draw: StaticDraw;       // origin/flip/opacity；全帧透明边缘不得被任意 trim
+  presentation: string;
+  layout: BackLayout | null;
+  provenance: { mapId: string; group: string; sourceOrder: number;
+    sortKey: number; sortKeySource: string };
 }
+type MapBackData = MapBackCommon & (
+  { image: ImageRegion; draw: StaticDraw } |
+  { mode: "local-animation"; frames: Array<{
+    frame: number; delay: number | null; image: ImageRegion;
+    offset: [number, number]; draw: StaticDraw;
+  }> }
+);
 ~~~
 
-`source.rx/ry/cx/cy` 均为有限数值，保留用于审计或后续背景布局；不代表 type1..4 已实现。Source Canvas 页的真实解码尺寸必须等于声明宽高；图像尺寸与裁剪区域按共享 ABI 校验。`front` 与实际 stack-rank 在投影侧必须一致，Renderer 不借前景布尔值擅自提升到顶层。
+`source.rx/ry/cx/cy` 保留原始事实；当前投影实现 type0..7 的静态、重复与滚动布局。Source Canvas 页的真实解码尺寸必须等于声明宽高；图像尺寸与裁剪区域按共享 ABI 校验。`front` 与实际 stack-rank 在投影侧必须一致，Renderer 不借前景布尔值擅自提升到顶层。
+
+`BackLayout` 字段闭集为 `kind, worldLeft, worldTop, canvasWidth, canvasHeight, frameWidth, frameHeight, tileStepX, tileStepY, tileHorizontal, tileVertical, pinToViewportX, pinToViewportY, parallaxRx, parallaxRy, viewportWidth, viewportHeight, tileOriginX, tileOriginY, scroll`。尺寸、预算、类型和标志一致性按 [validateBackLayout](../../components/ms-field/src/validate.mjs) 校验。`frameWidth/frameHeight` 表示静态帧尺寸或动画稳定包围盒；`tileStepX/tileStepY` 表示已解析间距，二者可以不同。
+
+2026-12-05 补齐 scale 平铺语义：适配层读取 FSDB `canvasScale`，用静态帧/动画首帧的原始尺寸计算 `尺寸+1−2^scale`；正 `cx/cy` 保留原值。Render ABI **不增加 WZ scale 字段**，仍只传已解析步长。每份图片保持原尺寸和 alpha/flip/offset，禁止固定向两侧扩宽 1 像素；非零 scale 所确定的真实重叠照常合成。可见范围必须包括左/上边界外仍有像素覆盖到 Canvas 内的副本。先在单层 Canvas 内完成平铺，再统一呈现缩放；与 ms-map-batch 分片画布边缘处理分开。
 
 ~~~json
 {
@@ -99,6 +112,8 @@ interface MapBackData {
   "attrs": { "stack-rank": "10", "visible": "true", "view-x": "0", "view-y": "0" },
   "data": {
     "placementId": "back:0", "front": false,
+    "presentation": "static-type0", "layout": null,
+    "provenance": { "mapId": "222000000", "group": "back", "sourceOrder": 0, "sortKey": -1073869824, "sortKeySource": "OPENMS-REFERENCE" },
     "source": { "type": 0, "rx": 0, "ry": 0, "cx": 0, "cy": 0 },
     "image": {
       "resource": { "namespace": "map", "key": "examples/back/0.png", "contentVersion": "sha256:0000000000000000000000000000000000000000000000000000000000000000" },
@@ -118,9 +133,11 @@ interface MapBackData {
 - view-x/view-y/visible/stack-rank 走已有节点 attrs Update，不重复下载、解码静态图片。
 - source/image/draw 改变时使用 top-level data.set 更换完整成员；`receiveRenderData` 收到完整 data，先验证、再用缓存或异步重画。
 - 新 Content 解码未完成时保持 hidden/pending，过期资源回调取消或忽略；必须有 SOURCE-EMPTY / SOURCE-ABSENT / RESOURCE-MISSING 外层业务分类，Element 不应凭缺文件猜测“透明背景”。
-- 若存在 type1..4、无关原版 Back 属性或要求动态滚动的素材，不能默默把它当作 type0；需直接修订当前组件契约并单独验收。
+- 不支持的类型或未闭合的原版 Back 属性不能默默降级为 type0；未知内容须诊断并补齐契约后验收。
 
 ### 8.4 专项测试
 
 普通 Back / Front Back 深度、同深度序号、alpha/flip/origin、Camera 与 viewport 修正、不同 DPR、未知 type、contentVersion mismatch、资源取消、跨图后新节点 key 与旧节点断连。
+
+平铺回归另覆盖半透明天空/海面接缝、scale 0/1/2/4、显式间距、动画首帧与包围盒分离、非正步长拒绝、左右翻转、滚动相位、边缘副本、非整数整体缩放。实现及三类证据见 [M8.3 背景平铺修复](../architecture/M8.3-BACKGROUND-TILING-REVIEW.md)。
 

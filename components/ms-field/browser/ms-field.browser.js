@@ -4402,11 +4402,16 @@ function authoredTileStep(authored) {
  * slotB8 + 1 - (1<<slot58). A scale-0 canvas makes that the frame size.
  * A positive authored step is kept exactly.
  */
-function resolvedRepeatStep(authored, frameSize) {
+function resolvedRepeatStep(authored, frameSize, canvasScale = 0) {
+  if (!Number.isInteger(canvasScale) || canvasScale < 0 || canvasScale > 16) {
+    throw new RangeError("background canvasScale must be an integer in 0..16");
+  }
   const step = authoredTileStep(authored);
   if (step > 0) return step;
   if (!Number.isSafeInteger(frameSize) || frameSize <= 0) return 0;
-  return frameSize;
+  const resolved = frameSize + 1 - 2 ** canvasScale;
+  if (resolved <= 0) throw new RangeError("background repeat step must be positive");
+  return resolved;
 }
 
 /**
@@ -4527,6 +4532,9 @@ function layoutBackView({
   placement,
   frameWidth,
   frameHeight,
+  repeatFrameWidth = frameWidth,
+  repeatFrameHeight = frameHeight,
+  canvasScale = 0,
   cameraX = 0,
   cameraY = 0,
   viewport = DEFAULT_VIEWPORT,
@@ -4539,8 +4547,8 @@ function layoutBackView({
   const vpW = positiveFinite(viewport?.width, DEFAULT_VIEWPORT.width, "viewport.width");
   const vpH = positiveFinite(viewport?.height, DEFAULT_VIEWPORT.height, "viewport.height");
   const axes = backTileAxes(type);
-  const stepX = axes.horizontal ? resolvedRepeatStep(Number(placement.cx), sourceW) : 0;
-  const stepY = axes.vertical ? resolvedRepeatStep(Number(placement.cy), sourceH) : 0;
+  const stepX = axes.horizontal ? resolvedRepeatStep(Number(placement.cx), repeatFrameWidth, canvasScale) : 0;
+  const stepY = axes.vertical ? resolvedRepeatStep(Number(placement.cy), repeatFrameHeight, canvasScale) : 0;
   const repeatX = axes.horizontal && stepX > 0;
   const repeatY = axes.vertical && stepY > 0;
   const canvasWidth = repeatX ? vpW : sourceW;
@@ -5478,21 +5486,21 @@ function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], s
   const xStep = horiz ? stepX : frameW;
   let startX = horiz ? phaseX : 0;
   let startY = vert ? phaseY : 0;
-  if (horiz && marginX > 0 && xStep > 0) {
-    while (startX + marginX > 0) startX -= xStep;
+  if (horiz && xStep > 0) {
+    while (startX + marginX > 0 || startX - xStep + marginX + frameW > 0) startX -= xStep;
   }
-  if (vert && marginY > 0 && yStep > 0) {
-    while (startY + marginY > 0) startY -= yStep;
+  if (vert && yStep > 0) {
+    while (startY + marginY > 0 || startY - yStep + marginY + frameH > 0) startY -= yStep;
   }
   const [offsetX, offsetY] = offset;
-  const bleedX = horiz ? TILE_EDGE_BLEED_PX : 0;
-  const bleedY = vert ? TILE_EDGE_BLEED_PX : 0;
-  const drawW = source.w + bleedX * 2;
-  const drawH = source.h + bleedY * 2;
+  // These copies share one canvas. Stretching them double-composites translucent
+  // edges; only the authored period (including canvas scale) may overlap.
+  const drawW = source.w;
+  const drawH = source.h;
   for (let y = startY; y < yEnd; y += yStep) {
     for (let x = startX; x < xEnd; x += xStep) {
-      const drawX = x + offsetX - bleedX + marginX;
-      const drawY = y + offsetY - bleedY + marginY;
+      const drawX = x + offsetX + marginX;
+      const drawY = y + offsetY + marginY;
       if (draw?.flip) {
         context.save();
         context.translate(drawX + drawW, drawY);

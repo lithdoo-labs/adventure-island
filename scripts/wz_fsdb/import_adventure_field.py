@@ -205,6 +205,10 @@ class Importer:
             if identity in existing:
                 continue
             frame = self.canvas(canvas_node, f"{name}/{branch}/{number}/{frame_name}")
+            scale = canvas_node.get("canvasScale")
+            if type(scale) is not int or not 0 <= scale <= 16:
+                raise SystemExit(f"missing/invalid canvasScale at {name}/{branch}/{number}/{frame_name}; reconvert the CMS library")
+            frame["canvasScale"] = scale
             row = {"kind": "ani" if animated else "back", "no": number}
             if animated:
                 row["frame"] = frame_name

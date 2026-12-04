@@ -14,7 +14,7 @@
  * vx = direction * walkSpeed * 1.3, vy = -jumpSpeed * 0.3, then one air step.
  */
 import { BUSINESS_TICK_MS } from "./movement-sim.mjs";
-import { stepAirVelocity } from "./movement-dynamics.mjs";
+import { HELD_BUOYANT_JUMP_MS, stepAirVelocity } from "./movement-dynamics.mjs";
 import { queryRopeSegments } from "./rope-collision-plan.mjs";
 
 /** CMS079 C-056 byte-read constant at 0xB00D68. */
@@ -100,13 +100,13 @@ function grabDown(state, segments) {
   return attachRope(state, hit, hit.y1);
 }
 
-function grabUp(state, segments) {
+function grabUp(state, segments, previous) {
   const feet = state.worldY;
   const hit = queryRopeSegments(
     segments,
+    state.grounded ? state.worldX : previous.worldX,
     state.worldX,
-    state.worldX,
-    feet - GRAB_UP_REACH_PX,
+    state.grounded ? feet - GRAB_UP_REACH_PX : previous.worldY,
     feet,
     { overlap: true },
   );
@@ -130,11 +130,11 @@ function leaveClimb(state, rope, facing, worldX, worldY, velocityX, velocityY) {
     velocityX: q(velocityX),
     velocityY: q(velocityY),
     facing,
-    mode: velocityY < 0 ? "jump" : "fall",
+    mode: state.medium === "water" ? "swim" : velocityY < 0 ? "jump" : "fall",
     grounded: false,
     contact: null,
     ropeContact: null,
-    locomotion: "jump",
+    locomotion: state.medium === "water" ? "swim" : "jump",
     layer: climbLayer(state, rope),
     platform: 0,
     ignoredFootholdId: null,
@@ -150,7 +150,6 @@ function leaveClimb(state, rope, facing, worldX, worldY, velocityX, velocityY) {
  */
 export function stepClimbMovement(state, intent, ropeCollisionPlan, footholdCollisionPlan, edges = {}) {
   void ropeCollisionPlan;
-  void footholdCollisionPlan;
   const rope = state.ropeContact;
   if (!rope) throw new TypeError("climb state requires ropeContact");
   const verticalKey = verticalAxisFromIntent(intent);
@@ -164,6 +163,14 @@ export function stepClimbMovement(state, intent, ropeCollisionPlan, footholdColl
     if (direction !== 0 && config && Number.isFinite(config.walkSpeed) && Number.isFinite(config.jumpSpeed)) {
       const velocityX = direction * config.walkSpeed * CLIMB_JUMP_WALK_SCALE;
       const velocityY = -config.jumpSpeed * CLIMB_JUMP_SPEED_SCALE;
+      if (edges.stepDetachedMovement) {
+        // A ladder jump supplies its own impulse. Do not also fire a swim jump
+        // or run the land integrator; the water step owns this one tick.
+        return edges.stepDetachedMovement({ ...state, facing, velocityX, velocityY,
+          grounded: false, contact: null, ropeContact: null, mode: "swim", locomotion: "swim",
+          jumpRepeatMs: HELD_BUOYANT_JUMP_MS, ignoredFootholdId: null,
+        }, intent, footholdCollisionPlan, config, { ...edges, jumpPressed: false, jumpHeld: false });
+      }
       const dt = BUSINESS_TICK_MS / 1000;
       const air = stepAirVelocity(velocityX, velocityY, direction, config, dt);
       const worldX = state.worldX + ((velocityX + air.velocityX) * dt * 0.5);
@@ -201,7 +208,7 @@ export function stepClimbMovement(state, intent, ropeCollisionPlan, footholdColl
 }
 
 /**
- * Land or air step, then a rope grab. Grabbing uses the position after the step.
+ * Free movement (land, air or water), then capture using the completed step.
  * @param {object} state
  * @param {object} intent
  * @param {object} footholdCollisionPlan
@@ -225,6 +232,6 @@ export function stepLandMovementWithRope(
   if (segments.length === 0 || !canGrab(next, verticalKey)) return next;
   const grabbed = verticalKey > 0
     ? grabDown(next, segments)
-    : grabUp(next, segments);
+    : grabUp(next, segments, state);
   return grabbed ?? next;
 }

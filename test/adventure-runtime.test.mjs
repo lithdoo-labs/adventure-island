@@ -436,7 +436,7 @@ async function stationaryContactPlan() {
   const {plan}=await buildCanonicalAdventureFieldPlanContent({mapId:'200030000',mobPlan});
   return {...plan,fieldState:{...plan.fieldState,player:{...plan.fieldState.player,worldX:-690,worldY:-265,layer:3,zM:15}},
     portalLogicalIndex:{formatVersion:1,mapId:plan.mapId,entries:[
-      {sourceOrder:0,name:'contact',type:3,x:-690,y:-255,targetMap:200030000,targetName:'arrival',enabled:true},
+      {sourceOrder:0,name:'contact',type:1,x:-690,y:-255,targetMap:200030000,targetName:'arrival',enabled:true},
       {sourceOrder:1,name:'arrival',type:3,x:-680,y:-255,targetMap:200030000,targetName:'contact',enabled:false},
     ]}};
 }
@@ -1028,4 +1028,68 @@ test("M8.2: a skill body replacement preserves the latest Mob pose and animation
     delete expected["stack-rank"]; delete actual["stack-rank"];
     assert.deepEqual(actual, expected, n.key);
   }
+});
+
+test('water pt3 runtime: ready gate then one automatic cross-map commit without input', async t => {
+  const source=(await buildCanonicalAdventureFieldPlanContent({gameRoot:repoRootPath,mapId:'230030100'})).plan;
+  const target=(await buildCanonicalAdventureFieldPlanContent({gameRoot:repoRootPath,mapId:'230030101'})).plan;
+  const portal=source.portalLogicalIndex.entries.find(p=>p.name==='out00');
+  const plan={...source,fieldState:{...source.fieldState,player:{...source.fieldState.player,worldX:portal.x,worldY:portal.y}}};
+  const content=createContentHarness({fieldPlan:plan,targetFieldPlan:target});
+  const h=startMapFrame({content});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'automatic source');
+  await waitForBusinessTicks();
+  const targetReads=()=>content.calls.filter(c=>c.key===fieldPlanContentKey(target.mapId)).length;
+  assert.equal(targetReads(),0,'loading scene must not start travel');
+  openContactGate(h);
+  await waitFor(()=>h.domain().replacements.some(r=>r.roots[0].children[0].data.mapId===target.mapId),'automatic target');
+  await waitForBusinessTicks();
+  assert.equal(targetReads(),1);
+  assert.equal(h.domain().replacements.filter(r=>r.roots[0].children[0].data.mapId===target.mapId).length,1);
+});
+
+test('water pt3 runtime: failed preparation does not loop or roll back movement; cancellation discards late target', async t => {
+  const source=(await buildCanonicalAdventureFieldPlanContent({gameRoot:repoRootPath,mapId:'230030100'})).plan;
+  const target=(await buildCanonicalAdventureFieldPlanContent({gameRoot:repoRootPath,mapId:'230030101'})).plan;
+  const p=source.portalLogicalIndex.entries.find(p=>p.name==='out00');
+  const plan={...source,fieldState:{...source.fieldState,player:{...source.fieldState.player,worldX:p.x,worldY:p.y}}};
+  for(const mode of ['failure','cancel']) {
+    const content=createContentHarness({fieldPlan:plan,targetFieldPlan:target});
+    const original=content.record;let attempts=0,resolve;
+    content.record=async(...args)=>{
+      if(args[2]!==fieldPlanContentKey(target.mapId))return original(...args);
+      attempts++;
+      if(mode==='failure')throw contentReadError('CONTENT_NOT_FOUND');
+      return new Promise(r=>{resolve=r;});
+    };
+    const h=startMapFrame({content});t.after(()=>h.frame.abort());
+    await waitFor(()=>h.domain(),'automatic source');openContactGate(h);
+    await waitFor(()=>attempts===1,'automatic prepare');
+    if(mode==='cancel') {h.frame.abort();resolve({value:target});await settle();}
+    else {
+      const before=h.domain().updates.length;await waitForBusinessTicks();
+      assert.ok(h.domain().updates.length>before,'source keeps simulating after read failure');
+      assert.equal(attempts,1,'continuous overlap must not retry each tick');
+      h.frame.abort();
+    }
+    assert.equal(h.domain().replacements.length,0);
+    assert.deepEqual(await h.outcome,{type:'cancelled'});
+  }
+});
+
+test('pt3 same-map runtime commits once and suppresses reciprocal arrival overlap', async t => {
+  const {createMovementStateForMap}=await import('../systems/adventure-map/movement-step.mjs');
+  const player=createMovementStateForMap({...canonicalFieldPlan.fieldState.player,
+    mapEnvironment:canonicalFieldPlan.mapEnvironment,segments:canonicalFieldPlan.footholdCollisionPlan.segments});
+  const entry={sourceOrder:0,name:'auto',type:3,x:player.worldX,y:player.worldY+10,
+    targetMap:Number(canonicalFieldPlan.mapId),targetName:'back',enabled:true};
+  const plan={...canonicalFieldPlan,portalLogicalIndex:{formatVersion:1,mapId:canonicalFieldPlan.mapId,
+    entries:[entry,{...entry,sourceOrder:1,name:'back',x:player.worldX+200,targetName:'auto'}]}};
+  const h=startMapFrame({content:createContentHarness({fieldPlan:plan,targetFieldPlan:plan})});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'same map automatic source');openContactGate(h);
+  await waitFor(()=>h.domain().replacements.length,'automatic same map commit');
+  await waitForBusinessTicks();assert.equal(h.domain().replacements.length,1);
+  const root=h.domain().replacements[0].roots[0].children[0];
+  assert.equal(root.data.mapId,plan.mapId);
+  assert.equal(Number(root.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).attrs['world-x']),entry.x+200);
 });

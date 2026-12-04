@@ -49,15 +49,15 @@ export function stepMovementForMap(
   mapEnvironment,
   edges = {},
 ) {
-  if (mapEnvironmentIsSwim(mapEnvironment)) {
-    return stepSwimMapMovement(state, intent, footholdCollisionPlan, movementConfig, edges);
-  }
+  const swimming = mapEnvironmentIsSwim(mapEnvironment);
+  const medium = swimming ? "water" : "land";
   if (state.mode === "climb" && state.ropeContact) {
-    const next = stepClimbMovement(state, intent, ropeCollisionPlan, footholdCollisionPlan, {
+    const next = stepClimbMovement({ ...state, medium }, intent, ropeCollisionPlan, footholdCollisionPlan, {
       ...edges,
       movementConfig,
+      stepDetachedMovement: swimming ? stepSwimMapMovement : null,
     });
-    return Object.freeze({ ...next, medium: "land" });
+    return Object.freeze({ ...next, medium });
   }
   const next = stepLandMovementWithRope(
     state,
@@ -66,7 +66,7 @@ export function stepMovementForMap(
     ropeCollisionPlan,
     movementConfig,
     edges,
-    stepMovement,
+    swimming ? stepSwimMapMovement : stepMovement,
   );
-  return Object.freeze({ ...next, medium: "land" });
+  return Object.freeze({ ...next, medium });
 }

@@ -26,7 +26,15 @@ function freezePortalEntry(entry) {
     targetMap: entry.targetMap,
     targetName: entry.targetName,
     enabled: entry.enabled,
+    hRange: entry.hRange,
+    vRange: entry.vRange,
   });
+}
+
+function validateRange(value, name) {
+  if (value != null && (!Number.isSafeInteger(value) || value < 0)) {
+    throw new TypeError(`portal ${name} must be a non-negative safe integer or absent`);
+  }
 }
 
 /**
@@ -57,6 +65,8 @@ export function buildPortalLogicalIndex(mapId, portalRows, publishedTargetMapIds
     }
     lastSourceOrder = sourceOrder;
     const pt = row.pt;
+    validateRange(row.hRange, "hRange");
+    validateRange(row.vRange, "vRange");
     if (!Number.isSafeInteger(pt) || pt < 0) {
       throw new TypeError("portal pt must be a non-negative safe integer");
     }
@@ -80,6 +90,8 @@ export function buildPortalLogicalIndex(mapId, portalRows, publishedTargetMapIds
       sourceOrder,
       name,
       type: pt,
+      hRange: row.hRange ?? null,
+      vRange: row.vRange ?? null,
       x,
       y,
       targetMap: targetMapNum,
@@ -109,6 +121,8 @@ export function validatePortalLogicalIndex(value, expectedMapId) {
   }
   let lastSourceOrder = -1;
   for (const entry of value.entries) {
+    validateRange(entry.hRange, "hRange");
+    validateRange(entry.vRange, "vRange");
     if (!Number.isSafeInteger(entry.sourceOrder) || entry.sourceOrder < 0) {
       throw new TypeError("portal entry sourceOrder invalid");
     }

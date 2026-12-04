@@ -33,7 +33,7 @@ function fixturePayload(ids, cache, entryPosition) {
     const x = entry?.x ?? (s.x1 + s.x2) / 2, y = s.y1;
     plan.fieldState.player = { ...plan.fieldState.player, worldX: x, worldY: y, layer: s.layer, zM: s.platform };
     plan.portalLogicalIndex = { formatVersion: 1, mapId: plan.mapId, entries: [{ sourceOrder: 0, name: "fixture",
-      type: 3, x, y: y + 10, targetMap: Number(ids[(i + 1) % ids.length]), targetName: "fixture", enabled: true }] };
+      type: 1, x, y: y + 10, targetMap: Number(ids[(i + 1) % ids.length]), targetName: "fixture", enabled: true }] };
     if (ids.length === 1) {
       plan.portalLogicalIndex.entries[0].targetName = "arrival";
       plan.portalLogicalIndex.entries.push({ ...plan.portalLogicalIndex.entries[0], sourceOrder: 1, name: "arrival", x: x + 10, enabled: false });
@@ -46,13 +46,15 @@ function fixturePayload(ids, cache, entryPosition) {
   return { payload, plans };
 }
 
-export async function setup(t, { ids = ["222010000", "230040410"], cache = { maxInactiveMaps: 3, inactiveTtlMs: 300000 }, originalRoute = false, entryPosition, viewport = { width: 900, height: 650 }, keepHistory = true, headless = true, transformPayload } = {}) {
+export async function setup(t, { ids = ["222010000", "230040410"], cache = { maxInactiveMaps: 3, inactiveTtlMs: 300000 }, originalRoute = false, entryPosition, viewport = { width: 900, height: 650 }, keepHistory = true, headless = true, transformPayload, beforeReady } = {}) {
   const original = structuredClone(canonical); delete original.bundleId;
   const { payload, plans } = originalRoute ? { payload: original,
     plans: [JSON.parse(Buffer.from(original.content.find((e) => e.namespace === FIELD_PLAN_NAMESPACE && e.key === "bootstrap").body, "base64"))] }
     : fixturePayload(ids, cache, entryPosition);
   // Explicit test-only opt-in; caller must disclose and fingerprint payload differences.
   if (transformPayload) await transformPayload(payload);
+  if (originalRoute && transformPayload) plans[0] = JSON.parse(Buffer.from(payload.content.find(
+    e => e.namespace === FIELD_PLAN_NAMESPACE && e.key === "bootstrap").body, "base64"));
   const bundleId = pwaBundleId(generation.generation, payload);
   const overrides = new Map([
     ["installation-bundle.json", JSON.stringify({ bundleId, ...payload })],
@@ -100,6 +102,7 @@ export async function setup(t, { ids = ["222010000", "230040410"], cache = { max
   }, keepHistory);
   const started = performance.now();
   await page.goto(`http://127.0.0.1:${server.address().port}${basePath}`);
+  if (beforeReady) await beforeReady(page);
   try {
     await page.waitForFunction(() => window.mobDiag()?.preparation.state === "ready", null, { timeout: 60000 });
   } catch (cause) {

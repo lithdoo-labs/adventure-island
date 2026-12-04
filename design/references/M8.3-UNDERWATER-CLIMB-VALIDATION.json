@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/m8.3-design-implementation",
+  "scope": "Post-M8.3 manual-acceptance bugfix; no original-client execution",
+  "canonicalBundleId": "loomrealm-pwa-sha256-b725a3dac32e2709b64b2ba66f20c20698c994b3957abdf823c3f0c5efada589",
+  "canonicalSourceMatch": true,
+  "contentCount": 3333,
+  "fieldPlans": 122,
+  "nodeRuns": [
+    {
+      "scope": "underwater-climb-portal + movement-rope + portal-logical-index",
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "scope": "identity-hash + underwater-climb-portal (8 overlapping cases)",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "scope": "portal-roundtrip-m72 + contact-impulse + adventure-map-movement + adventure-map-portal + old runtime fixture",
+      "passed": 43,
+      "failed": 1,
+      "note": "Only old contact fixture failed: pt3 now activated automatically before the Up-driven assertion. Updated that manual fixture to pt1."
+    },
+    {
+      "scope": "adventure-runtime after manual fixture correction, including automatic cross-map failure/cancel",
+      "passed": 24,
+      "failed": 0
+    },
+    {
+      "scope": "new automatic same-map reciprocal-arrival case",
+      "passed": 1,
+      "failed": 0,
+      "note": "Initial fixture used pre-snap Y and timed out. Corrected to movement initialization support Y; production unchanged."
+    }
+  ],
+  "browserRuns": [
+    {
+      "passed": 1,
+      "failed": 3,
+      "note": "230020200 passed. Other capture waits timed out with spawn only 45px above bottom while scene loading advanced water motion."
+    },
+    {
+      "passed": 1,
+      "failed": 0,
+      "maps": [
+        "230010200"
+      ],
+      "note": "Moved test spawn to real ladder midpoint, reran failure only."
+    },
+    {
+      "passed": 2,
+      "failed": 0,
+      "maps": [
+        "230030100",
+        "230040000"
+      ],
+      "note": "Same midpoint fixture correction. Reused earlier passing 230020200 evidence."
+    }
+  ],
+  "browser": {
+    "engine": "Playwright Chromium, headless, Service Worker enabled",
+    "viewport": {
+      "width": 900,
+      "height": 650
+    },
+    "sourceMapsCovered": 4,
+    "automaticRoutesCovered": 3,
+    "originalTerrainAndPortals": true,
+    "productionExecutable": true,
+    "fixtureOnlyBootstrapPlacement": true
+  },
+  "cases": [
+    {
+      "canonicalBundleId": "loomrealm-pwa-sha256-b725a3dac32e2709b64b2ba66f20c20698c994b3957abdf823c3f0c5efada589",
+      "fixtureBundleId": "loomrealm-pwa-sha256-d5188fc4bce08fe7b2b885b00dcd47d7009d1a40f4e40a32de225a2213819a0e",
+      "bootstrapDifference": {
+        "originalMap": "222000000",
+        "mapId": "230010200",
+        "player": {
+          "nodeKey": "player:adventure",
+          "facing": "right",
+          "locomotion": "stand",
+          "worldX": 201,
+          "worldY": -682,
+          "layer": 2,
+          "zM": 0,
+          "controllerFlag": 0
+        },
+        "note": "Only bootstrap map/player placement changed. Canonical executable, terrain, ropes, portals, mobs and target plans unchanged."
+      },
+      "caught": {
+        "map": "230010200",
+        "x": 201,
+        "y": -640.24,
+        "action": "ladder",
+        "sceneCount": 1
+      },
+      "held": {
+        "map": "230010200",
+        "x": 201,
+        "y": -640.24,
+        "action": "ladder",
+        "sceneCount": 1
+      },
+      "arrival": {
+        "map": "230010201",
+        "x": 145.038,
+        "y": 25.547,
+        "action": "stand1",
+        "sceneCount": 1
+      },
+      "inputs": "One Up capture press/release, then one continuously held Up; no extra portal key or runtime state injection."
+    },
+    {
+      "canonicalBundleId": "loomrealm-pwa-sha256-b725a3dac32e2709b64b2ba66f20c20698c994b3957abdf823c3f0c5efada589",
+      "fixtureBundleId": "loomrealm-pwa-sha256-c65717cda7dbfb9cdf70dfbd2dfe49cb78c482803037f376fbb9edbdd96733b8",
+      "bootstrapDifference": {
+        "originalMap": "222000000",
+        "mapId": "230020200",
+        "player": {
+          "nodeKey": "player:adventure",
+          "facing": "right",
+          "locomotion": "stand",
+          "worldX": 52,
+          "worldY": -1386,
+          "layer": 3,
+          "zM": 0,
+          "controllerFlag": 0
+        },
+        "note": "Only bootstrap map/player placement changed. Canonical executable, terrain, ropes, portals, mobs and target plans unchanged."
+      },
+      "caught": {
+        "map": "230020200",
+        "x": 52,
+        "y": -1344.04,
+        "action": "ladder",
+        "sceneCount": 1
+      },
+      "held": {
+        "map": "230020200",
+        "x": 52,
+        "y": -1344.04,
+        "action": "ladder",
+        "sceneCount": 1
+      },
+      "arrival": {
+        "map": "230020201",
+        "x": 144.461,
+        "y": 33.652,
+        "action": "stand1",
+        "sceneCount": 1
+      },
+      "inputs": "One Up capture press/release, then one continuously held Up; no extra portal key or runtime state injection."
+    },
+    {
+      "canonicalBundleId": "loomrealm-pwa-sha256-b725a3dac32e2709b64b2ba66f20c20698c994b3957abdf823c3f0c5efada589",
+      "fixtureBundleId": "loomrealm-pwa-sha256-3b5df9c6977a21fc55a0e5fbbe83eaa8e07a7c93ee0a874d1b0d854107c516af",
+      "bootstrapDifference": {
+        "originalMap": "222000000",
+        "mapId": "230030100",
+        "player": {
+          "nodeKey": "player:adventure",
+          "facing": "right",
+          "locomotion": "stand",
+          "worldX": -959,
+          "worldY": -343.5,
+          "layer": 3,
+          "zM": 0,
+          "controllerFlag": 0
+        },
+        "note": "Only bootstrap map/player placement changed. Canonical executable, terrain, ropes, portals, mobs and target plans unchanged."
+      },
+      "caught": {
+        "map": "230030100",
+        "x": -959,
+        "y": -287.74,
+        "action": "ladder",
+        "sceneCount": 1
+      },
+      "held": {
+        "map": "230030100",
+        "x": -959,
+        "y": -287.74,
+        "action": "ladder",
+        "sceneCount": 1
+      },
+      "arrival": {
+        "map": "230030101",
+        "x": 143,
+        "y": 35,
+        "action": "jump",
+        "sceneCount": 1
+      },
+      "inputs": "One Up capture press/release, then one continuously held Up; no extra portal key or runtime state injection."
+    },
+    {
+      "canonicalBundleId": "loomrealm-pwa-sha256-b725a3dac32e2709b64b2ba66f20c20698c994b3957abdf823c3f0c5efada589",
+      "fixtureBundleId": "loomrealm-pwa-sha256-25c5ec4ffe7cad7e2b6f6882df60caf555b28e3e1e95c721d805182f257db81b",
+      "bootstrapDifference": {
+        "originalMap": "222000000",
+        "mapId": "230040000",
+        "player": {
+          "nodeKey": "player:adventure",
+          "facing": "right",
+          "locomotion": "stand",
+          "worldX": -544,
+          "worldY": 406,
+          "layer": 4,
+          "zM": 0,
+          "controllerFlag": 0
+        },
+        "note": "Only bootstrap map/player placement changed. Canonical executable, terrain, ropes, portals, mobs and target plans unchanged."
+      },
+      "caught": {
+        "map": "230040000",
+        "x": -544,
+        "y": 459.16,
+        "action": "rope",
+        "sceneCount": 1
+      },
+      "held": {
+        "map": "230040000",
+        "x": -544,
+        "y": 459.16,
+        "action": "rope",
+        "sceneCount": 1
+      },
+      "arrival": {
+        "map": "230040000",
+        "x": -544,
+        "y": 444.16,
+        "action": "rope",
+        "sceneCount": 1
+      },
+      "inputs": "One Up capture press/release, then one continuously held Up; no extra portal key or runtime state injection."
+    }
+  ],
+  "files": [
+    {
+      "path": "dist/m83-evidence/underwater-climb/230010200-arrival.png",
+      "sha256": "e693b69bba08c70b6da694b485ed7aa37005316b0a25c40c8701536043fff4e1"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230010200-climb.png",
+      "sha256": "f2eafce2ae3b68666bfc7b2fbb0c0d24ae54bc8bb33b704bd8ff1662d17aeb4a"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230010200.json",
+      "sha256": "83fde709a6f80d7c992f133646171924426fc2375323a6ad13f028c664004a3f"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230020200-arrival.png",
+      "sha256": "bd587e0edb992d130bbfc3d41b90de41e0f193912ded127f6047a9e0c3254345"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230020200-climb.png",
+      "sha256": "ffa8c5f50312d712405549c7e5196c013f756ecfceeefc71b04fd1f47cb47157"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230020200.json",
+      "sha256": "08f122bf35f3ebae4892cd762cb643c1c6eac2319b6c389859dae1bc77377efd"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230030100-arrival.png",
+      "sha256": "5595bc7b034ce5fdae11cabe31bd1bbf73e7e65ab3ae96db27427b91ceb00081"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230030100-climb.png",
+      "sha256": "e004f04a19d86ab9e63b0cb1da1a9f7470fc86b2ef8034649f18cfae1c17c493"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230030100.json",
+      "sha256": "0044976a2b680fbf205a85683523676edb769a190a12b7d3bce0f756a044fd0c"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230040000-climb.png",
+      "sha256": "729c7cede7965735ac583567ae8f34a73962ab821ae7dbe53e48b957ed0a9f83"
+    },
+    {
+      "path": "dist/m83-evidence/underwater-climb/230040000.json",
+      "sha256": "a40e64773d408b55b199f028fab594f27248917c0b1fe11f35b4d1b2a92bbc85"
+    }
+  ],
+  "limitations": [
+    "Not original Windows-client parity",
+    "Normal Up semantics unchanged, including pre-existing land-air admission difference",
+    "Automatic overlap retry/arrival suppression are documented application policies",
+    "No full root suite or soak repeated; unrelated completed M8.3 acceptance remains closed"
+  ],
+  "stagingVerification": {
+    "passed": true,
+    "command": "npm.cmd run pwa:verify",
+    "previewPort": 4183,
+    "servedBundleMatches": true
+  }
+}

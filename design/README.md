@@ -233,3 +233,4 @@ Business Custom Elements
 - [DR-10技能重叠窗口最新记录](./architecture/M8.3-RELEASE-VALIDATION.md#19-真实技能重叠选窗c候选像素条件未成立失败即停)：确认原V窗口处于占位帧；C/MISS候选像素预校验仍未取得交集，一次失败即停，无新接触/截图，G-05和UA-01均未关闭。
 - [M8.3 受击反弹距离复核](./architecture/M8.3-KNOCKBACK-REVIEW.md)：人工反馈UA-01保留OPEN；10组轨迹对比、普通平地约1.54%差异及当前1.34181倍显示缩放，区分重建参考与原客户端运行证据。
 - [M8.3最终收尾与历史验收证据](./architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)：已完成并结束，DR-10按用户决定关闭。各轮结果原样保留，G-05和UA-01作为收尾遗留，不再阻塞本阶段。
+- [水中绳梯与pt3自动传送修复](./architecture/M8.3-UNDERWATER-CLIMB-PORTAL-REVIEW.md#6-授权修复与验证完成)：用户新授权的验收问题修复；三源依据、水中状态链、自动入口、失败/取消隔离及4张真实水图浏览器证据。已重建4183预览使用的PWA，不重开原DR-10。

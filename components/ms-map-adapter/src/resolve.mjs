@@ -615,6 +615,8 @@ export function resolveMapScene(facts) {
       y: row.y,
       tm: row.tm,
       tn: row.tn,
+      hRange: row.hRange ?? null,
+      vRange: row.vRange ?? null,
       visualStatus,
       visualName,
       script: row.script,

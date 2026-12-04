@@ -52,6 +52,12 @@ export function evaluatePortalOnUpEdge({
     return Object.freeze({ type: "none" });
   }
   const candidate = selectPortalTriggerCandidate(portalIndex, fieldState.player, true);
+  return evaluatePortalCandidate({ activePlan, portalIndex, fieldState, movementState, viewport, candidate });
+}
+
+/** Shared transaction planning after the trigger-specific admission checks. */
+export function evaluatePortalCandidate({ activePlan, portalIndex, fieldState, movementState, viewport, candidate }) {
+  if (fieldState.portalTravel?.phase === "preparing") return Object.freeze({ type: "none" });
   if (!candidate) return Object.freeze({ type: "none" });
 
   const travelToken = nextPortalTravelToken(fieldState.portalTravel);

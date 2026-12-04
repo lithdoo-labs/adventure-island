@@ -26,10 +26,12 @@ import {
   movementIntentFromHeldForState,
 } from "./portal-controls.mjs";
 import { playerInPortalRevealBox } from "./portal-trigger.mjs";
+import { createAutomaticPortalGate } from "./portal-automatic.mjs";
 import {
   bootstrapPortalState,
   contentErrorCode as portalContentErrorCode,
   evaluatePortalOnUpEdge,
+  evaluatePortalCandidate,
   idlePortalTravelAfterFailedPrepare,
   prepareCrossMapPortalCommit,
 } from "./portal-runtime-bridge.mjs";
@@ -198,6 +200,7 @@ export default defineSubsystem((scope) => ({
     let activePlan = null;
     let mapSession = null;
     let portalIndex = null;
+    const automaticPortalGate = createAutomaticPortalGate();
     let sceneEpoch = 0;
     let sceneRootKey = FIELD_SCENE_ROOT_KEY;
     let portalPrepareGeneration = 0;
@@ -591,6 +594,10 @@ export default defineSubsystem((scope) => ({
           });
           if (presentation.activeBody.key!==previousBodyKey) contactRuntime.bodyChanged();
           if (!presentation.activeCast?.body) poseAction = locomotionName;
+          if (tryAutomaticPortalTravel()) {
+            simAccumulatorMs += (count - index - 1) * BUSINESS_TICK_MS;
+            break;
+          }
         }
         projectionBatch = [];
         try {
@@ -632,6 +639,7 @@ export default defineSubsystem((scope) => ({
         contactRuntime.publishTransition(ticket,()=>domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding)]}));
         staged.commit();
         fieldState=commit.fieldState;movementState=commit.movementState;
+        automaticPortalGate.arrive(portalIndex, fieldState.player);
         cameraX=decimalAttr(commit.camera.cameraX);cameraY=decimalAttr(commit.camera.cameraY);
         projectedWorldX=decimalAttr(fieldState.player.worldX);projectedWorldY=decimalAttr(fieldState.player.worldY);
       };
@@ -724,6 +732,7 @@ export default defineSubsystem((scope) => ({
         portalIndex = next.portalIndex;
         fieldState = next.fieldState;
         movementState = next.movementState;
+        automaticPortalGate.arrive(portalIndex, fieldState.player);
         sceneEpoch = next.sceneEpoch;
         sceneRootKey = next.sceneRootKey;
         activeRenderChildren = next.activeRenderChildren;
@@ -841,6 +850,18 @@ export default defineSubsystem((scope) => ({
           return true;
         }
         startCrossMapPortalPrepare(decision);
+        return true;
+      };
+
+      const tryAutomaticPortalTravel = () => {
+        const candidate = automaticPortalGate.poll(portalIndex, fieldState.player,
+          !sceneGate.ready || presentation.activeCast != null || fieldState.portalTravel?.phase === "preparing");
+        if (!candidate) return false;
+        const decision = evaluatePortalCandidate({ activePlan, portalIndex, fieldState, movementState,
+          viewport: viewportSize(), candidate });
+        if (decision.type === "none") return false;
+        if (decision.type === "same-map") applySameMapPortalCommit(decision.commit);
+        else startCrossMapPortalPrepare(decision);
         return true;
       };
 

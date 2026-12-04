@@ -373,6 +373,8 @@ export function projectRenderTree(scene, paintUnits, { cameraX = 0, cameraY = 0,
       pt: p.pt,
       tm: p.tm,
       tn: p.tn,
+      ...(p.hRange != null ? { hRange: p.hRange } : {}),
+      ...(p.vRange != null ? { vRange: p.vRange } : {}),
       visualStatus: p.visualStatus,
     })),
     ordered: paintUnits.map((plan) => Object.freeze({

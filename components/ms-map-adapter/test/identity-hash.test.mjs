@@ -65,4 +65,17 @@ describe("identity and projection hash", () => {
       }
     }
   });
+
+  it("preserves authored automatic portal ranges through resolution and projection identity", async () => {
+    const mapId = "900000021";
+    const portal = { pn: "out00", pt: 3, x: 10, y: 20, tm: 900000002, tn: "west00", hRange: 60, vRange: 80 };
+    await writeSyntheticMap({ suiteId: SUITE, mapId, portals: [portal] });
+    const a = await buildMapProjection({ mapId, fsdbRoot });
+    assert.equal(a.scene.portals[0].hRange, 60);
+    assert.equal(a.scene.portals[0].vRange, 80);
+    await writeSyntheticMap({ suiteId: SUITE, mapId, portals: [{ ...portal, hRange: 0 }] });
+    const b = await buildMapProjection({ mapId, fsdbRoot });
+    assert.equal(b.scene.portals[0].hRange, 0);
+    assert.notEqual(a.projection.hash, b.projection.hash);
+  });
 });

@@ -1,0 +1,787 @@
+{
+  "scope": "DR-01/02 source closure and pure plan verification; no hit runtime",
+  "summary": {
+    "maps": 122,
+    "emptyMaps": 35,
+    "instances": 2133,
+    "ground": 1824,
+    "stationary": 145,
+    "freeAir": 7,
+    "freeWater": 157,
+    "eligibleInstances": 2125,
+    "templates": 68,
+    "patrolFrames": 759,
+    "extraRectFrames": 56,
+    "maxExtraRects": 1
+  },
+  "mobContentSha256": "5747c98a0cfd93b7250f21f6c9439f34946836ad6979bf707be7a34861afdcf2",
+  "skillLegacyTablesSha256": "6f4c26780262d1ff52673ae6233a30f84ed3a1621111eba3b99cf617bea45565",
+  "damageGlyphTableSha256": "328b611daed451492eeaf2d848fad43e03876105a4e049241979b0d6906af74f",
+  "priorMobContentSha256": "29b68fef8d3a355011f456a0984d14b17d3e7870fb2c716f90ea0df0d8900bdf",
+  "priorSkillContentSha256": "bd5bd48a10ae58734a02b3f45dfa44225e532ddbe45809099aff146e1ed9c33a",
+  "avatar": {
+    "actions": [
+      "stand1",
+      "walk1",
+      "jump",
+      "fly",
+      "rope",
+      "ladder",
+      "prone",
+      "sit",
+      "dragonstrike",
+      "alert"
+    ],
+    "hitFrames": 1,
+    "contentEntries": 48,
+    "resources": 11,
+    "defaultPlanBytes": 154812,
+    "hitPlanBytes": 154807
+  },
+  "sparseStandSourceFrames": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "10",
+    "11"
+  ],
+  "maps": [
+    {
+      "mapId": "200000000",
+      "instances": 0,
+      "compatibilityStamp": "sha256:0fa90b78338962bfb0d7d62a00c193b9c907b4a0f6d81795049da05c03a8b2fb",
+      "fieldHash": "sha256:4b9e8f0f42ecb2765149e49a0ee2eb50016b628dfcb287b03c70532378d225b4"
+    },
+    {
+      "mapId": "200000001",
+      "instances": 0,
+      "compatibilityStamp": "sha256:aa43a497aaab6307ab9218dd5815e16ff662239e4a858f87ecedc689c3490f1d",
+      "fieldHash": "sha256:bdb4864ad637684b0ad87caf3a33cdac2b826d841f5761f8e8b323b1c4e76b19"
+    },
+    {
+      "mapId": "200000002",
+      "instances": 0,
+      "compatibilityStamp": "sha256:fb0d62e1b366ad24d4dc6099dfece827c050cf0717ea0b4eec3c4191a6ead34e",
+      "fieldHash": "sha256:3643acc92ee8db5d5a96149d36c7bdf01a34d6a8aac9df161d9bffa2a4cff243"
+    },
+    {
+      "mapId": "200000100",
+      "instances": 0,
+      "compatibilityStamp": "sha256:103f5771305502ff765fbdd40c0ee64470a2e776aa8ec5d312bd60a8a81e6670",
+      "fieldHash": "sha256:e099b6ab8c585368b803de6bdea805a5fa6c7279c1528d6c091be8fcfe2f1f21"
+    },
+    {
+      "mapId": "200000200",
+      "instances": 0,
+      "compatibilityStamp": "sha256:a7f2005a0a24e798e0cb4128d9d3bc28f51cf7698b7010acf6954e9332e94883",
+      "fieldHash": "sha256:8dc28f1dd55cd6bc3be442666086e8b6ab9788443964ae458ee86c35417d19ea"
+    },
+    {
+      "mapId": "200000201",
+      "instances": 0,
+      "compatibilityStamp": "sha256:98f51a1a064614c01b07470aeda7582cd5daff5c87bca6e2d64690de9ff6983a",
+      "fieldHash": "sha256:c18d6d5cecc6ae74868ecf0c4d51f6f59b6207eabd1ceadfe1ca8cccb88c9080"
+    },
+    {
+      "mapId": "200000202",
+      "instances": 0,
+      "compatibilityStamp": "sha256:f5e72937be9dbcde41b524991094e9ed3a9797a8761e124105071d8ae963b8ed",
+      "fieldHash": "sha256:792782ac03d8c706cd8e9e8b819685526dd3dc557ea171d0954787d51a9cf5a4"
+    },
+    {
+      "mapId": "200000203",
+      "instances": 0,
+      "compatibilityStamp": "sha256:28c8ee3fd9a44dd589f4ca796860d687b60f0437777155c695b2d074f0496787",
+      "fieldHash": "sha256:778392655d1e31e9864ff5307d0bfb2e8c5f0d7e36ca59eda786273e7ff29331"
+    },
+    {
+      "mapId": "200000300",
+      "instances": 0,
+      "compatibilityStamp": "sha256:3718309ea0b522cd4b4d7e2a972c44e234618734a4f2e6d515306cc0b1b55c69",
+      "fieldHash": "sha256:3b00e7562affb5cde9d364e4da1eb49cefdd4b8c30a3f22c9ee63c5c051e72c7"
+    },
+    {
+      "mapId": "200000301",
+      "instances": 0,
+      "compatibilityStamp": "sha256:d42e24d1c133503e0f302aa071e30f59b7a1e1febd88fe618fee979e60c4aeec",
+      "fieldHash": "sha256:99253034f8db4f58004bd53020c7c4d9e05441ef94d4aea08e8af8de392420b9"
+    },
+    {
+      "mapId": "200010000",
+      "instances": 36,
+      "compatibilityStamp": "sha256:526f6890d6293e3794d5e9be909cb954a51dceca1810ff8a8c5b69a8e7e59fd0",
+      "fieldHash": "sha256:20be2d304bdb04824611936417376f0bfee39fde7f85bf47b5731f06792b0380"
+    },
+    {
+      "mapId": "200010100",
+      "instances": 26,
+      "compatibilityStamp": "sha256:eea0f05c48c0a7aa0030e8716a7cb9e1fac61f796825c05cbfa0c33cce425a7e",
+      "fieldHash": "sha256:21aeba419aae4c4a9db44bb04d86bf6415dba5d48441fe3b60ea8398ec8596d2"
+    },
+    {
+      "mapId": "200010110",
+      "instances": 22,
+      "compatibilityStamp": "sha256:09d50e74e9f158b6328514372b68dc82924f7619ebbfba72f5264635dad761cf",
+      "fieldHash": "sha256:1f3fe0833712a579b1f0261b285701a8fe01af590f48c0f5a91eff6954f57b9b"
+    },
+    {
+      "mapId": "200010111",
+      "instances": 29,
+      "compatibilityStamp": "sha256:8ce6e4af6fcbf74c868ccd5ffe46411d65e732bc2171e0e0a15ce23971cb12d4",
+      "fieldHash": "sha256:4fbc495f03e3b2ce7629bdb94388f09ad63b68df9bd2c26e6caa603be35d6ec0"
+    },
+    {
+      "mapId": "200010120",
+      "instances": 22,
+      "compatibilityStamp": "sha256:400e094789595efdca16a7e79d29d51a34fd5ed9b490aa425ef758549167129d",
+      "fieldHash": "sha256:90fa41fa66f00fbd79422e059886e75a8b01246625fd4ba92eef8dacbdb4535d"
+    },
+    {
+      "mapId": "200010121",
+      "instances": 30,
+      "compatibilityStamp": "sha256:6704c287f975cf7e7b9e26a59c01a4ad38517dd008ef4ca6249ea6b23c01a719",
+      "fieldHash": "sha256:63c77d3f1ed8c2f8c8b2cd37154d0c29e0c0d38c0e0b0917dc343916dd541f71"
+    },
+    {
+      "mapId": "200010130",
+      "instances": 23,
+      "compatibilityStamp": "sha256:9e41d2119b51be4162e766a1d9032b175ecc4e3d233127ace47ebe921b20820e",
+      "fieldHash": "sha256:83a4462fbfba615bc70b10faf5276c525fe627f6faf74e54b1f765ed8c2ad5e7"
+    },
+    {
+      "mapId": "200010131",
+      "instances": 28,
+      "compatibilityStamp": "sha256:f02457b9c7a0036af35f861302dd4ecca2685dd1eba00ef98030eb7bcc8ee49e",
+      "fieldHash": "sha256:76f1524756d8f4fadc1cea4f082ebc5b584004f20b492e89c90e0a020b2c6cee"
+    },
+    {
+      "mapId": "200010200",
+      "instances": 32,
+      "compatibilityStamp": "sha256:561f7d0784b5b4ff187437390a04209b23e4a00a239f33898b6948c7e14a2f05",
+      "fieldHash": "sha256:2f53c92452cb98f2252b1a9bb4e0a4fa13686891253566331920aaf6da8202bb"
+    },
+    {
+      "mapId": "200010300",
+      "instances": 9,
+      "compatibilityStamp": "sha256:94ddf0d0993dde1a3c6ea711a3283c70c264783ef69b08f0593f41fdbbe7e6f1",
+      "fieldHash": "sha256:12333aee708e7ebc268124b20d2c08c026bf5067ff9e2742dd029a051699e43b"
+    },
+    {
+      "mapId": "200010301",
+      "instances": 14,
+      "compatibilityStamp": "sha256:8ea86c9cce011760644ac2f96d76e51f404d560e4c3c65be72d9aef0d9f919d3",
+      "fieldHash": "sha256:336916fb33d6b2115516af0f0d8ad895286b0a21e99fc4da29c8ab02ba42b03c"
+    },
+    {
+      "mapId": "200010302",
+      "instances": 15,
+      "compatibilityStamp": "sha256:bec0245d6ccff9893e7e882f4ea85fbca05ead580745e51b2336d84ee79f1472",
+      "fieldHash": "sha256:0e67fe750ea8d64b9eb9665248d9ba65b36da707bdc7ce1f0a499482a1d1099f"
+    },
+    {
+      "mapId": "200020000",
+      "instances": 29,
+      "compatibilityStamp": "sha256:0883ab6abeded629f28d99ad4cecff82345d59c8f697acc25d32eac2e4758e32",
+      "fieldHash": "sha256:009e1620798ab6ef37e3ea6f26acc3637b3201016c5e517eb1ee130d9651d5ad"
+    },
+    {
+      "mapId": "200030000",
+      "instances": 25,
+      "compatibilityStamp": "sha256:7fdc51beef41caaf4e87e2476e9c19cb8da72ad21d03a4761612d16b2ee83aee",
+      "fieldHash": "sha256:45cc0c65974f0b88503595ff6f2e9d0b12112d84d4785713926a247e5ca5ec7e"
+    },
+    {
+      "mapId": "200040000",
+      "instances": 33,
+      "compatibilityStamp": "sha256:03e48f8e3d3e3e89ee12f1c5658dc13c1973259115421657bf090cd4b3fa9078",
+      "fieldHash": "sha256:4731387223e5e31d68edf3984ceba7ebe6bd8ce22a362a37e07c078d439d59f2"
+    },
+    {
+      "mapId": "200040001",
+      "instances": 30,
+      "compatibilityStamp": "sha256:67c4d8ffabfe38675b327a8da145301365bf858b95b4f2acbdf0e9740268230b",
+      "fieldHash": "sha256:bb08f7b7dce7a045114c75142a90ac582c65ad6e33792124e773ab3da85ef148"
+    },
+    {
+      "mapId": "200050000",
+      "instances": 33,
+      "compatibilityStamp": "sha256:8aefd174db2737815b80b02f6167e174baa6bd382acdac678ba8516b1b23e58d",
+      "fieldHash": "sha256:b3fa121e94f67e5167bec9f19d2dc9b289844dfb31afce686c094105e1bae21f"
+    },
+    {
+      "mapId": "200050001",
+      "instances": 0,
+      "compatibilityStamp": "sha256:61c0577fac9702027d2823dd73417512ed190d6c8510bfc0172a106e411c952d",
+      "fieldHash": "sha256:38f71814410869a2d53e13179b553a215c8ee429b7f62b62366c068f60e2eb2c"
+    },
+    {
+      "mapId": "200060000",
+      "instances": 25,
+      "compatibilityStamp": "sha256:bc37d28fd12590314b6f067b08ee3449457997b99dee993f1122f71e98ff7592",
+      "fieldHash": "sha256:1aab685f725eb83977ab7ab88873cc9889cc76ad68daff866f1d84da7c92ab9f"
+    },
+    {
+      "mapId": "200070000",
+      "instances": 33,
+      "compatibilityStamp": "sha256:a008098502f36739f10db6d5d22f2a4ca6109a3a7fbf29a7c15693a5f8e33eaa",
+      "fieldHash": "sha256:21389a85cd4e4f8494a50364b153546be0b5a073e020dbb9561433b5ab94155a"
+    },
+    {
+      "mapId": "200080000",
+      "instances": 35,
+      "compatibilityStamp": "sha256:26d9fc14e6ccd3dcaa81cb5ca29006924daa6862b70ed97086b28983a6d1f002",
+      "fieldHash": "sha256:01f87b5f5fb5da18cf04dc890e70cbfccd21d9883ba488ba89bef035760ce26d"
+    },
+    {
+      "mapId": "200080100",
+      "instances": 0,
+      "compatibilityStamp": "sha256:0a1b6ae865c13b2855f17f291ef1060db5da7a135ad8b5ca6eab182b8998bcf6",
+      "fieldHash": "sha256:b40be3e2defb3532f062feb324e61eb381d3c05044d511e786c045d00fa815d6"
+    },
+    {
+      "mapId": "200080101",
+      "instances": 0,
+      "compatibilityStamp": "sha256:b7d81538c9d665af3dea5e04ff8c662aae84c426d16dbbfb7cebd14546f9456a",
+      "fieldHash": "sha256:1267c490a2a1707f4ce9caa72ac5e9bbb9eb06a8eb339e6a1d1823cd1a7a0307"
+    },
+    {
+      "mapId": "200080200",
+      "instances": 23,
+      "compatibilityStamp": "sha256:f4cc439cc912511f246dd577bca43d83a8c579938be873e8caf942891ae0e1b8",
+      "fieldHash": "sha256:92f997143839dcf38d146ef2524d0900b542b0e5a2b6e81a96e9160dd7ed42b7"
+    },
+    {
+      "mapId": "200080300",
+      "instances": 19,
+      "compatibilityStamp": "sha256:6e300e0a91a56aba74240e78fd6897b27c5bff9fa71a21adcd23a39813428d0d",
+      "fieldHash": "sha256:bb1a097dc27cdb59b52b52038e9624423977d256a796b8309fe49b2f7b36421c"
+    },
+    {
+      "mapId": "200080400",
+      "instances": 17,
+      "compatibilityStamp": "sha256:c242587ad851471df603e1cd54b666e50acb181a889a65faf5b83949a6a78743",
+      "fieldHash": "sha256:108b2317addd0e48325822151adb82cb740432063bf2979d3c3f5233fa463c57"
+    },
+    {
+      "mapId": "200080500",
+      "instances": 16,
+      "compatibilityStamp": "sha256:1867b3fa82ad31bc15e6d6cf481fb2240f7ef481bcdd14fd193cebfb662d6ab7",
+      "fieldHash": "sha256:4231218cc069cad72fa7abc6bd10b750ec0edad80129c90d0ddcfebbd6926d9c"
+    },
+    {
+      "mapId": "200080600",
+      "instances": 21,
+      "compatibilityStamp": "sha256:e6787d7d1536490a827f11c27b9c9b06138d7eb388b951280c11c7c9ce97da33",
+      "fieldHash": "sha256:61142a7c360f47bc4d40423ac2ae78ae8f9cca2abad634abfa8b587d8f7ab6ce"
+    },
+    {
+      "mapId": "200080700",
+      "instances": 18,
+      "compatibilityStamp": "sha256:593bd8f2a7a03bf1196abd735289b07631e3687a49fa3d713e2debdf2d80e007",
+      "fieldHash": "sha256:b3575bcc49049687ab58871de516240e7379f7e7b8ea42dfa05e7aca6a528e18"
+    },
+    {
+      "mapId": "200080800",
+      "instances": 14,
+      "compatibilityStamp": "sha256:beb44b942d0efbdb6cfd6fea953bda731d1b38436f3f52741c74e60d75ae8ee4",
+      "fieldHash": "sha256:eb6ab05b2e2e2365da5d1cc7c1467bbbd835a8b1b1aafc7c6f3c8702d03c0617"
+    },
+    {
+      "mapId": "200080900",
+      "instances": 19,
+      "compatibilityStamp": "sha256:50564a7ab3b074eadb0524aa826514bc0000d4f31c23372baabc0fee60d5915b",
+      "fieldHash": "sha256:7974f9f498bef170278227f380d2f39ca69894c4015fa11a2f182507306c5b70"
+    },
+    {
+      "mapId": "200081000",
+      "instances": 19,
+      "compatibilityStamp": "sha256:1b0160a5b86f3d7a1375d4f6ce4d3b2b46475794a400ece6f8c35435fe1f2376",
+      "fieldHash": "sha256:61a9ff0e70999cc591cdbf06a83bb5c6d62b7f91da0f51759fc3520d6b2963e6"
+    },
+    {
+      "mapId": "200081100",
+      "instances": 17,
+      "compatibilityStamp": "sha256:2317e7d28b5ec4d400b0600654166e9f959265ca44bf326694403bade89387e3",
+      "fieldHash": "sha256:2f91d807f01fb041258f31249c7691cae562e7bccc5ab9b9ab44e8b10e1a6bb3"
+    },
+    {
+      "mapId": "200081200",
+      "instances": 22,
+      "compatibilityStamp": "sha256:6e5d26bfc71e3791966b5f3653b036bec2499606111774fe7ac01c4f1ad4a60c",
+      "fieldHash": "sha256:431d206fe93a61f31d6ba9557fb4aee866216296a2294117dc7561f3b8c54d19"
+    },
+    {
+      "mapId": "200081201",
+      "instances": 0,
+      "compatibilityStamp": "sha256:ed8100eb5989b3919964901ed71833025ff7b9bfc600ebb2f94867f31eefcd12",
+      "fieldHash": "sha256:af0e0c0e5e621b6df293e17cfb97a4673847ec0f1e67876e794ff68622a11415"
+    },
+    {
+      "mapId": "200081300",
+      "instances": 13,
+      "compatibilityStamp": "sha256:01cd06d8a56d2f7aac683c81d657994e02e2416c8e69f77b24e626378222a6e2",
+      "fieldHash": "sha256:9b5fbf7d0481edc38712810f8aea07a700e1e0c022e4913676b1d4001e9348a7"
+    },
+    {
+      "mapId": "200081400",
+      "instances": 18,
+      "compatibilityStamp": "sha256:8a9268bc09af7cfa2432a8cc6f5c6a4e9f7782aa4c3c1c9012dcded12f765065",
+      "fieldHash": "sha256:ecb6fa1da251cc968c3c50a44d46b75824d5152dc356272af1a168256b5dcd76"
+    },
+    {
+      "mapId": "200081500",
+      "instances": 19,
+      "compatibilityStamp": "sha256:a22415f56f787fc4a7650382e786c40c4cbd8617250d25475145d19e98576c7f",
+      "fieldHash": "sha256:ca666453576810bc2cdc9d6b8fdf61d3200bbe86f36c164c4993ff10d274c0ba"
+    },
+    {
+      "mapId": "200081600",
+      "instances": 14,
+      "compatibilityStamp": "sha256:20cdc7686ba7521f88acaeb64edebd7c8b7ee19042fbc0b7d5478e74c0b39b4f",
+      "fieldHash": "sha256:d26a268f224432cc76ac9d2522f544e901d90286a870bec540d01ecd3b152c68"
+    },
+    {
+      "mapId": "200081700",
+      "instances": 27,
+      "compatibilityStamp": "sha256:39765a51f76cf31e2cf8269c6633b923f4c8b12738cfddc170b6846af4828dcd",
+      "fieldHash": "sha256:c8aaf4cbb650e405d4df838ae3caa46975fa1c12f4fe4dfcd706de6ef4614d82"
+    },
+    {
+      "mapId": "200081800",
+      "instances": 17,
+      "compatibilityStamp": "sha256:b56b22f53101cf2f70d0c32381951fd24bec4f4c88558c2e629b5c81c02ca7c1",
+      "fieldHash": "sha256:8e9d39d2e131d338c23ffc561b1ee6870b070b3794e46e76e5860f71a8627048"
+    },
+    {
+      "mapId": "200081900",
+      "instances": 26,
+      "compatibilityStamp": "sha256:d3b9a1a64d46dd7a278b167694dea709e54404d3802bcb65138efcd6df8778dd",
+      "fieldHash": "sha256:7caa960be54e00e2401d0d3733453dc97e1cd155ff596acd78c7c215f28ad5ff"
+    },
+    {
+      "mapId": "200082000",
+      "instances": 24,
+      "compatibilityStamp": "sha256:f95dcb07b72b797d1c856d373a7a70187f902498a060b1472795221930c91383",
+      "fieldHash": "sha256:a8f69623468d2e975c8aef30ffe2cab98e1c4940b00c8e6aedf5f1cb1086ec1c"
+    },
+    {
+      "mapId": "200082100",
+      "instances": 21,
+      "compatibilityStamp": "sha256:d9a8b9833f779ab0c38c4e97fb3e8c0f8b5d9b44ee769a5fb4abf18bc574b7f7",
+      "fieldHash": "sha256:7eb36871b77812bbd2f76c6afc8e06c1f57e00b687ac78b504af26a7ad322be3"
+    },
+    {
+      "mapId": "200082200",
+      "instances": 0,
+      "compatibilityStamp": "sha256:8869d0c321554201165967793db7edd8b0b1216c7c42f12f95f58943649f4741",
+      "fieldHash": "sha256:fe49c478301fab8615375fdecbade3eb425d7e83e27c59f21a456c296ff63f6b"
+    },
+    {
+      "mapId": "200082300",
+      "instances": 18,
+      "compatibilityStamp": "sha256:38499b5b3613083dd2953bfc41d8fc3d637e438d4a0358ce657a255dab163f3c",
+      "fieldHash": "sha256:1cacc42c853ce43d8e57017449a0a8f840002aab3645e2ed05f9d6a06d1c4113"
+    },
+    {
+      "mapId": "200082301",
+      "instances": 0,
+      "compatibilityStamp": "sha256:2e17184686dd452b03942a58df8f7034b28dbe99481021d14d9ba4b031069f70",
+      "fieldHash": "sha256:2e4680014790bbf8693449fd3f0a57309cda4c06e958d0d1df7b0777cfbb7658"
+    },
+    {
+      "mapId": "211000000",
+      "instances": 0,
+      "compatibilityStamp": "sha256:5fd78070c30074ec66ce800fbb627e90bb8bb9549b147a1bd42079aa78ba4890",
+      "fieldHash": "sha256:f99ac62465222e2a27ca10682573e47eeb23d071bac29fe78876b9e26c1b1cb4"
+    },
+    {
+      "mapId": "211000001",
+      "instances": 0,
+      "compatibilityStamp": "sha256:e212512417a11572a66c16927287482267ca9b08b1f3e19658fa46792ebdb8c4",
+      "fieldHash": "sha256:e907972cf11b5e7aff8c0a149fad4767266366a225e54b5ddfb150047ec658f1"
+    },
+    {
+      "mapId": "211000100",
+      "instances": 0,
+      "compatibilityStamp": "sha256:7f08fe545c53959a030c67bca48c37bf530fceaa1760a538970ca157eedc08e8",
+      "fieldHash": "sha256:581e243b15d29fc9f3c561392886b2fa2caf8b909237bf49294c7e2ad1e6ca05"
+    },
+    {
+      "mapId": "211000101",
+      "instances": 0,
+      "compatibilityStamp": "sha256:655d4b752fa4129ee324c35cd7ce4df06ad2790e3404a534a16ecb9d0cf7389a",
+      "fieldHash": "sha256:081b6820a83ab6bb6aeca231a2ea1f294b9dbde1255ee416f1346dde1ace59ed"
+    },
+    {
+      "mapId": "211000102",
+      "instances": 0,
+      "compatibilityStamp": "sha256:82e8b7b7c5e5bbcd35ee890bb4b73467dc38a7191dee5a9a347121a19caff41b",
+      "fieldHash": "sha256:d8cef6e5adb39b62fff54b2ea09bbf795ab5021fdcddc271452f1420562bffa0"
+    },
+    {
+      "mapId": "211000200",
+      "instances": 47,
+      "compatibilityStamp": "sha256:3a61cdb3c96735364ca2df8926f4f7b2dc52a3a14c7df27119b54834ba445266",
+      "fieldHash": "sha256:0c6aadb56866a3439f2733140a672cc18f0b9330567f1c42ed49889aa51e08f6"
+    },
+    {
+      "mapId": "211010000",
+      "instances": 26,
+      "compatibilityStamp": "sha256:bc36ba6eedbd28464e4a6c8d116bfa73ce04e2c249d74e2dc1528f245ded359b",
+      "fieldHash": "sha256:3e7624a26eb4d2d885688aa1de7717b2a4f14d943a8f95340d4b565041632e50"
+    },
+    {
+      "mapId": "211020000",
+      "instances": 27,
+      "compatibilityStamp": "sha256:4f95f9ca936e8c9dd68120c49b2d3daa555b7a0351d5e176c2bc74c997e86d32",
+      "fieldHash": "sha256:5fe2572c411700072f10e0fc4e3e913dd93c252f27f545b614f6f7e2a68f04e6"
+    },
+    {
+      "mapId": "211030000",
+      "instances": 35,
+      "compatibilityStamp": "sha256:6d9205a727b2fdffb5d63587115f444b69f82d0e0f28cef60ba7d5df9c2f4697",
+      "fieldHash": "sha256:a46ea4196f22a2d73c39de91794fe7a907190299eab80dfef63bda56bab67353"
+    },
+    {
+      "mapId": "211040000",
+      "instances": 34,
+      "compatibilityStamp": "sha256:93d43a2e4b289f75b6ab0c7acddc1285514b0af283877b8bde506446eb01f9d5",
+      "fieldHash": "sha256:bf9ddcb5eb8ea5ac2529489fdc5b1aa751b070a801690bf98a6778387fe611fc"
+    },
+    {
+      "mapId": "211040001",
+      "instances": 21,
+      "compatibilityStamp": "sha256:8228000b14594b6c163031938cf9cc8d15aaf5e248dcf676a5866b7b6e9d8886",
+      "fieldHash": "sha256:eef757ddcaa99fd31164c25a87252992db026b7b20e6cd1d5c0eccbb41748707"
+    },
+    {
+      "mapId": "211040100",
+      "instances": 19,
+      "compatibilityStamp": "sha256:610ec46ed1a79fc9d9cf4628ea2a2b67f093c514b0feb42f890c4ada4b4fa6da",
+      "fieldHash": "sha256:f00bc776c73dd9325c9e1f22324a0a05e0080f252e2de1c353c66851deeb8fed"
+    },
+    {
+      "mapId": "211040101",
+      "instances": 18,
+      "compatibilityStamp": "sha256:98d1874b5d88471eee9abb3ece7675f0e762b010f33b3c7591d621389ce2ade4",
+      "fieldHash": "sha256:ff838ef56abdb5ae46acff62c81a7dcb26471ac0d7f6b2e8c88c6eba88ef7324"
+    },
+    {
+      "mapId": "211040102",
+      "instances": 0,
+      "compatibilityStamp": "sha256:ff4ec596b45bb2d69e5dbd636cf26d224c6c44c04cd3c702686c324295273549",
+      "fieldHash": "sha256:5155abea6ae28e470fe0b0930ce992a936a25767985acfc1b23dbcfe346e725b"
+    },
+    {
+      "mapId": "211040200",
+      "instances": 14,
+      "compatibilityStamp": "sha256:de46e9e6d296ed878a6f8fe3bd88ab6299622cb9c1cfeb4c2b0fff4cca126551",
+      "fieldHash": "sha256:4e7de4ec9cbb3fe88081eaea6d4da37f5eba2fcded84807ae389bd8779143aef"
+    },
+    {
+      "mapId": "211050000",
+      "instances": 27,
+      "compatibilityStamp": "sha256:4081c0c2e3b4e34b4a2e8a7f69c69bb488c1254405fdf1cd586b0fecc470f071",
+      "fieldHash": "sha256:db74ae1dc298713b3d08449e6d6f78e359c7503812b01ec2e62aa04276be99e0"
+    },
+    {
+      "mapId": "222000000",
+      "instances": 0,
+      "compatibilityStamp": "sha256:02d2cd57ddb293dd2cb65d5bad59307ed4b86456a5c9814a963b133461e107ab",
+      "fieldHash": "sha256:3294c4748792ddb60ea5d315ddf41e1918a790a56c14bad9e758b7037b9b29a4"
+    },
+    {
+      "mapId": "222000001",
+      "instances": 0,
+      "compatibilityStamp": "sha256:2e2571fbd6cdec62dd4e2313776ec1a6b6b181196a2710a77e369ccf4143f4b9",
+      "fieldHash": "sha256:75c7743c4d0b1ec6a34156e7117650078218c1e05f8d503aa4986341db3cb999"
+    },
+    {
+      "mapId": "222010000",
+      "instances": 16,
+      "compatibilityStamp": "sha256:e21c40a3b458b65ff4167f8d8a4bf4a45d2df2d3d704603fb9e5041569c77f26",
+      "fieldHash": "sha256:1d5fcaab0cf1d6dfc77d3e25e5db347b7fbcf2fe90afb87666a76dfae5fcd5a4"
+    },
+    {
+      "mapId": "222010001",
+      "instances": 29,
+      "compatibilityStamp": "sha256:b8c3cf176633fa4cf1b0433c4569894672222a71230a4d53b7eb54f29ebe04d1",
+      "fieldHash": "sha256:62aff9bd48f225887b5f10d40118ba146849d42fa7b1fd104a41c7ca9ecf2178"
+    },
+    {
+      "mapId": "222010002",
+      "instances": 26,
+      "compatibilityStamp": "sha256:0b237bee881a2b5bb92e1e561a5f53cea6680a899a45b4b2958286ea4056d743",
+      "fieldHash": "sha256:c5aa821d9dbc5d74656c44525f29b0025def428a27f66bd3ffee3a63ce1f289e"
+    },
+    {
+      "mapId": "222010100",
+      "instances": 17,
+      "compatibilityStamp": "sha256:f23a263f6f08ce1c43611725b11abbb631e156fb6a07b9b0dfdbf58f8047a0e4",
+      "fieldHash": "sha256:056c40e812ccf0226c2bafbe78b418ebaaccc2441681861c214afa7214d5173c"
+    },
+    {
+      "mapId": "222010101",
+      "instances": 25,
+      "compatibilityStamp": "sha256:64a07f64b057ba369880472204364eaac45ad1054cf959c4d757a98bdbfc9abc",
+      "fieldHash": "sha256:efd98f65f7b83754ca703c142d298b184958758c5cda7f239a5fe4a90024e41e"
+    },
+    {
+      "mapId": "222010102",
+      "instances": 21,
+      "compatibilityStamp": "sha256:0c2c8cfae5949f777d8ae01920d7130c3657bfd0d96d709ae74e4c8cfb0cdc84",
+      "fieldHash": "sha256:d4325713d8b590c473825764624ec569c248ff9acbc0e761ce568ae5a3ab8481"
+    },
+    {
+      "mapId": "222010200",
+      "instances": 13,
+      "compatibilityStamp": "sha256:ff631b0475faac23167995666d0dace30cc3c463b3981ac4b251054e08151857",
+      "fieldHash": "sha256:29b65d6e2b0be38e7099e2422cc76183de7b19ddbaee9d01305ebd28eacff64a"
+    },
+    {
+      "mapId": "222010201",
+      "instances": 25,
+      "compatibilityStamp": "sha256:453be5baf14ee296f8199e218a567e95cb7a033b4557c8c98c59dfdc74a6bc74",
+      "fieldHash": "sha256:bc0fd2968ca9eaa65edeaa5278f8de6eb662ab39a9248f4e6f5162a4a90bb8bc"
+    },
+    {
+      "mapId": "222010300",
+      "instances": 22,
+      "compatibilityStamp": "sha256:bcc6427ba6cde3218e1bc7d2621439f07fa97fe66526532e2a07216eb4ad89c6",
+      "fieldHash": "sha256:69d644459b40a4d06fdc8b7068ffd0d19af3a5ad5e6190a6d9c3142b36f8bc15"
+    },
+    {
+      "mapId": "222010310",
+      "instances": 18,
+      "compatibilityStamp": "sha256:720aca2a1405706da9f022a1a47f61442dcc303b1dd59d83da0de02b0662e326",
+      "fieldHash": "sha256:2d776d3a8d6be5ae47f596ba339445299a6abc86b6408c48f814b3b8ad60930f"
+    },
+    {
+      "mapId": "222010400",
+      "instances": 19,
+      "compatibilityStamp": "sha256:7478a31f8f1ebd0d35b8cf5f88bf910ccfbcfa233ba5f1b42c80ac2dd697f0a9",
+      "fieldHash": "sha256:aa316dc8388f06f3f3b8aed77776355314b6a063296003a1e96e85f1fe355d92"
+    },
+    {
+      "mapId": "222010401",
+      "instances": 6,
+      "compatibilityStamp": "sha256:9078356dd74f10aa0b6be78a9ff68acb5b56e225519c8f69ba89814e7f455c20",
+      "fieldHash": "sha256:f40eb809351206aa05d8863dbb6ce8ec03141f92dcbb7499c3440c8a6a9e5a47"
+    },
+    {
+      "mapId": "222010402",
+      "instances": 0,
+      "compatibilityStamp": "sha256:f7645989dec8b73ab5de8c8ef00440db8d4b5c2aed857930a1fcd46222212dda",
+      "fieldHash": "sha256:7519af9c7d03f9817a66ad94ce0dd4708244e5cf23a20989aef71fb13e968e5b"
+    },
+    {
+      "mapId": "222020000",
+      "instances": 0,
+      "compatibilityStamp": "sha256:f77f9aab8dc67a481aa82c714c41ba5ab6c4fe543af995ae99e8a74a9115f44f",
+      "fieldHash": "sha256:7a55613e8799e2232e6c01a8ea44c0658bb84c63e403c54e348038c32721c69f"
+    },
+    {
+      "mapId": "222020100",
+      "instances": 14,
+      "compatibilityStamp": "sha256:9ff32c086511d00a66f257fdc4a1585104a4957b9c8ae3753c1c555890b4d184",
+      "fieldHash": "sha256:339f4d1bf28fb3de2a9aee9d616efa6f67a23356f013acb2f04f9633da87b2dc"
+    },
+    {
+      "mapId": "230000000",
+      "instances": 0,
+      "compatibilityStamp": "sha256:51f8c8bef2effde9d70a246671bf3fac38f3963b5a3188d9e450e3b7f80e84a9",
+      "fieldHash": "sha256:fc0274bdae0cdf5140d16c736e52a804c36e381e186ac467386e4b60e86efa55"
+    },
+    {
+      "mapId": "230000001",
+      "instances": 0,
+      "compatibilityStamp": "sha256:b69605980ade16a929321f7693e8b5fb791ba83d52af58c7fd48e7201b023d50",
+      "fieldHash": "sha256:f302d474b749037b7f47d7c4f1a6ada8b1ba14b7f22d90e7374d7616ecc37a74"
+    },
+    {
+      "mapId": "230000002",
+      "instances": 0,
+      "compatibilityStamp": "sha256:61b4051a90ba522e66cd437207029006644ad77c9d1d51438ad8f2f2f2d4491b",
+      "fieldHash": "sha256:4f0ae2d63033dbc7bdec35354232799ec59d6e66e396348f07b8d94bfd3965ff"
+    },
+    {
+      "mapId": "230000003",
+      "instances": 6,
+      "compatibilityStamp": "sha256:b3520c4bcddfee4183407f9a4656436bf8d4fa218df882fe22b9e14790e4e46a",
+      "fieldHash": "sha256:64e80fbc440e2b35f94ffa80a866ccd135db8916cc54852c3bc75f6c3e2e9fdd"
+    },
+    {
+      "mapId": "230010000",
+      "instances": 49,
+      "compatibilityStamp": "sha256:649eb6b14f143ce6bcc5b33a47e2266e92674976381bcfee35badcf0b9720bd1",
+      "fieldHash": "sha256:8a188d55fa8deab721019df5f39c07c686f7c76db32e02179d722fa60f760cf8"
+    },
+    {
+      "mapId": "230010001",
+      "instances": 32,
+      "compatibilityStamp": "sha256:febbe9fcaab56c06678c3011a113bc25170bee38d0179c702c3ad5eeac8a70fa",
+      "fieldHash": "sha256:9b3613c7b77eda9f3d23bc175da8c1872549be1c6ee89675b010a5b8803aa8e2"
+    },
+    {
+      "mapId": "230010100",
+      "instances": 21,
+      "compatibilityStamp": "sha256:7a395319ceb1ffe4a8391a6772ba3158c872f0072ba62654e616f40378369160",
+      "fieldHash": "sha256:5aec4bdebe919cfeec56e4c8256b7ac4602637bd6bdf0f8e65af5a830964ad65"
+    },
+    {
+      "mapId": "230010200",
+      "instances": 22,
+      "compatibilityStamp": "sha256:4391ebf4eeb4e7e63847238774c089af0a0a4c7858be36ab4929927625b383a9",
+      "fieldHash": "sha256:d9233380db675f947274225c9b576e7a55e7170c5a6b6147c313b9f33c88e48f"
+    },
+    {
+      "mapId": "230010201",
+      "instances": 0,
+      "compatibilityStamp": "sha256:5a5e321aaed9544ae3459eb65605f84551bb641112e6b7ae0e56caafe3145843",
+      "fieldHash": "sha256:714b7d4fb1ed54a16da832cd22284788011c3726ada27ca9a652136ed8d3974d"
+    },
+    {
+      "mapId": "230010300",
+      "instances": 22,
+      "compatibilityStamp": "sha256:1f2379d56df502d444c2bc05a6cb7a3b27c8fc2f85b5609172bc1a0f83283db7",
+      "fieldHash": "sha256:fa1bf95bdf85bf5a05280ad944b912722be389af05dd5c8c519e9e6c8086bca9"
+    },
+    {
+      "mapId": "230010400",
+      "instances": 9,
+      "compatibilityStamp": "sha256:8c8eb1a6c41890b2900e77998bce5f1b9021f906f6a1d0bd000d3884cd45ea33",
+      "fieldHash": "sha256:48d54946f6b8e960b02b6c9dba704e8040304185c1aa177a6f5016f7614c861c"
+    },
+    {
+      "mapId": "230020000",
+      "instances": 8,
+      "compatibilityStamp": "sha256:dc7805adeb8a07eaf822af3919c23038b6e8aad054b6ad0ed95e62869f1d6cff",
+      "fieldHash": "sha256:582e1d5045ca871278a380e9e6666f0afe8babd900fc429aed74aa1bb2c57687"
+    },
+    {
+      "mapId": "230020100",
+      "instances": 40,
+      "compatibilityStamp": "sha256:9c44333055d31ef3f5050db7a5830721e9ce999dd0d9da0cd19978b935a24317",
+      "fieldHash": "sha256:2c7624ee86b664dab98b746e9bdbbea222114fd83242b01006feee4d30d735bc"
+    },
+    {
+      "mapId": "230020101",
+      "instances": 40,
+      "compatibilityStamp": "sha256:ae28deef6c65c70a1c63102b3de642100e6f4356bc8792599646ea53131a39cf",
+      "fieldHash": "sha256:4b05fbf36ff9a2a27c828752ec38d8a49b903829e9384e8839150a7d20a03442"
+    },
+    {
+      "mapId": "230020200",
+      "instances": 40,
+      "compatibilityStamp": "sha256:63cf0f72dfa1d2dfe90ae67c550531ae07c6067eae8f5439972ce108ee4fd9a1",
+      "fieldHash": "sha256:05fffc37ad1b906749cc37352b682ae153272514e408f8121a36e8bb2b5e4635"
+    },
+    {
+      "mapId": "230020201",
+      "instances": 0,
+      "compatibilityStamp": "sha256:35e698602ece430aa6e6c3fe4177db65d76206545335b7cfaebf76442bbb3d57",
+      "fieldHash": "sha256:b5ad70083849e4d43a66285b1a87e5d309357c1dd52c42cc577feca0e78c95b0"
+    },
+    {
+      "mapId": "230020300",
+      "instances": 40,
+      "compatibilityStamp": "sha256:49fb5e4f3270c32499fdc52521bf8a48bf24052860d5a76007618769ecba4e41",
+      "fieldHash": "sha256:2c391f211749375070871fd3b0620cc4137c2f30e25fc2756a1fd097c5862f67"
+    },
+    {
+      "mapId": "230030000",
+      "instances": 40,
+      "compatibilityStamp": "sha256:d67d430e1d86f1bd060e05d0f5259357d1306ca9e2a0351c1eb367c2c994003e",
+      "fieldHash": "sha256:4eb7e628b96505c2942c67a2b3e3c488fca4e7c8d63eb02cee7e7eac54cc767d"
+    },
+    {
+      "mapId": "230030001",
+      "instances": 53,
+      "compatibilityStamp": "sha256:53cf46adde98047dda9f2fe65fff89bf13b863eb23628e7c75d6b9ed8be5a14c",
+      "fieldHash": "sha256:42e7f4900496248ddbb66c83631e96f7d1e05b08fc5a5ffb5721970134820c4c"
+    },
+    {
+      "mapId": "230030100",
+      "instances": 40,
+      "compatibilityStamp": "sha256:86433727ef46cb5471bb6d84e70f91a0e91a4b74829f8f1a5bd453db88cd64ad",
+      "fieldHash": "sha256:7c8515e7e6421f6d244fc5dd7f718fe41f3f8d29baab0fdca474bdcf2c3bc561"
+    },
+    {
+      "mapId": "230030101",
+      "instances": 0,
+      "compatibilityStamp": "sha256:3f5891fe8f6034d1b1ba50c619cf5ee7f4fe2a3e82038b4dd0f948d58624a56e",
+      "fieldHash": "sha256:f6ffc82b17eab8c03a78415cfa0aa6c00f321cedbb8ab511b80a2560d38ac34e"
+    },
+    {
+      "mapId": "230030200",
+      "instances": 59,
+      "compatibilityStamp": "sha256:22d5a9af286a8f7ffbfc0de844cafbcd714e507a44a827b815a03495a3816b12",
+      "fieldHash": "sha256:2940d4fa589255879e8968e86d781add69dda8dfd0d6928bc13c06e03b081f86"
+    },
+    {
+      "mapId": "230040000",
+      "instances": 20,
+      "compatibilityStamp": "sha256:726f18f8c9902766becc51dac01b3e46844d2f91abfb72b3777f53fe0f5f8e47",
+      "fieldHash": "sha256:362a1c629381f44a401ab59e106ba1aac701848ef309ca0e6bc11ad90a3d3375"
+    },
+    {
+      "mapId": "230040001",
+      "instances": 0,
+      "compatibilityStamp": "sha256:f50258fb0d7d653df5990c3dcf3dab384ae917948f676f81ba4eebf31ffbf785",
+      "fieldHash": "sha256:4902e7d16429cbbfd75b1e26829a87755bba98983f834176114b05efff1d9200"
+    },
+    {
+      "mapId": "230040100",
+      "instances": 21,
+      "compatibilityStamp": "sha256:3f828e0f4565ee1908b45a9472cf1627a9a985b75161c20c85b4e3c014febc28",
+      "fieldHash": "sha256:42b046ed128a06dbe43412d7edffe566c212e9d8d50e70230260d30eec10a9e6"
+    },
+    {
+      "mapId": "230040200",
+      "instances": 29,
+      "compatibilityStamp": "sha256:3a1c6fdc24830b3a5d549c4f37a3bdde68983022998fe073d448501ee877d9a4",
+      "fieldHash": "sha256:45d593dec592832ac74d5d3c7a0f4b1492314c7eea6dd11eba46a05c973cf559"
+    },
+    {
+      "mapId": "230040300",
+      "instances": 34,
+      "compatibilityStamp": "sha256:c27c6f4430693f67764ed3337b7f1309629494fbf4a38fc3e3de26e9d744b377",
+      "fieldHash": "sha256:958c53341a13cdbd91b3b4b65fe72e6b764b04e95eaac4cb4abda0a8b8fb3f02"
+    },
+    {
+      "mapId": "230040301",
+      "instances": 0,
+      "compatibilityStamp": "sha256:242e114593d371d357e4a2bf7146a8cc4381816de9b900117dec9f48bcb79c01",
+      "fieldHash": "sha256:ad742bce1d15cf8c5096dc28518968a987efd5baf2c85141fad947857704baed"
+    },
+    {
+      "mapId": "230040400",
+      "instances": 38,
+      "compatibilityStamp": "sha256:ae0725a503bf35a345760c54b5ff7f798a5486e8e3c8b61235f671c9b83872ac",
+      "fieldHash": "sha256:7fc14074dced734fd7af627b9d185faf47ffe12150b45759910352511c2388b9"
+    },
+    {
+      "mapId": "230040401",
+      "instances": 0,
+      "compatibilityStamp": "sha256:bf5a3a25321a3ae0a70f6eb14b67041644339908ee6114dd4ecdf60a80cbba09",
+      "fieldHash": "sha256:4ad171e1f5beff1dbc828a996f63f94d4117cd19d486531da6cb26499ec0866c"
+    },
+    {
+      "mapId": "230040410",
+      "instances": 7,
+      "compatibilityStamp": "sha256:965c274113bdadbb1571122dfd5323dd763b9c97d4272ff797b7d43f3bb1e6c6",
+      "fieldHash": "sha256:10835f1acaf2e786b04439126b64bbaa59a9585b1f5873760570ff792177b489"
+    },
+    {
+      "mapId": "922200000",
+      "instances": 13,
+      "compatibilityStamp": "sha256:96319ed1bbef108afdff20e7e092dc93df124ca0a5ee1412a11b1a0ce037634a",
+      "fieldHash": "sha256:4faba7de2bdcec429ea019b36262c94f821f7d121dcd11f9f0a6209f4ab5351d"
+    }
+  ]
+}

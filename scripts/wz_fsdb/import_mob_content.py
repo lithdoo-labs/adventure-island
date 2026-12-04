@@ -60,6 +60,19 @@ def content_digest(root: Path) -> str:
     return result.hexdigest()
 
 
+def property_value(node):
+    # WzSubProperty.value is None even when it contains authored children.
+    children = list(node.children())
+    if children:
+        return {item.name: property_value(item) for item in children}
+    value = node.value
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    if isinstance(value, (tuple, list)):
+        return list(value)
+    raise ValueError(f"unhandled mob property {node.name}: {type(value).__name__}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--maps", type=Path, default=REPO / "scripts/wz_fsdb/village-walk-map-ids.txt")
@@ -86,17 +99,6 @@ def main() -> None:
     sys.path.insert(0, str(args.wzpy_root.resolve()))
     from wzpy import WzCanvasProperty, WzFile, WzUolProperty
     from wzpy.canvas import decode_canvas
-
-    def property_value(node):
-        value = node.value
-        if isinstance(value, (str, int, float, bool)) or value is None:
-            return value
-        if isinstance(value, (tuple, list)):
-            return list(value)
-        children = list(node.children())
-        if children:
-            return {item.name: property_value(item) for item in children}
-        raise ValueError(f"unhandled mob property {node.name}: {type(value).__name__}")
 
     def properties(node):
         return {child.name: property_value(child) for child in node.children()}

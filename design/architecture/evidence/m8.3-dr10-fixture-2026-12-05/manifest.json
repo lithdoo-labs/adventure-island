@@ -1,0 +1,141 @@
+{
+  "schema": "m83-dr10-fixture-qualification-v1",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T00:22:13+08:00",
+  "scope": "Test-side fixture preparation and minimal qualification; no full batch-2 acceptance",
+  "command": "node --test test/m83-contact-fixture-smoke.e2e.test.mjs",
+  "runs": 2,
+  "initialRun": {
+    "limitation": "originalCandidates snapshot aliased the translated candidate; preserved as historical qualification only",
+    "pass": 1,
+    "durationMs": 24328.2548,
+    "fail": 0
+  },
+  "finalRun": {
+    "pass": 1,
+    "summary": {
+      "ticks": 173,
+      "emptyTicks": 96,
+      "acceptedTick": 170,
+      "amount": 200,
+      "preFrame": 4,
+      "castSerial": 1
+    },
+    "durationMs": 23738.852,
+    "fail": 0
+  },
+  "repeatReason": "Fixed raw candidate snapshot alias and added geometry-preservation / original-position assertions; one directly related rerun",
+  "productionBuilds": 0,
+  "productionChanges": 0,
+  "renderAbiChanges": 0,
+  "userPreviewOperations": 0,
+  "testExecutableCompilations": 4,
+  "testBrowserContexts": 2,
+  "canonicalBundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "fixtureBundleId": "loomrealm-pwa-sha256-98a9b5c157dc82229b19df50d108e783abe75d245b72a6947ba5940ba9035ad5",
+  "fixture": {
+    "canonicalExecutableVersion": "sha256:a07e7d582abbc9468fa144c48cadea27b5208089ec6523b60d0a93d5bf23f015",
+    "testExecutableVersion": "sha256:36e75b224686a792c94eaca397fdf3a2b72827fb2ed0ad90e701cf6cdd2c5323",
+    "deviations": [
+      "fixed result tape: 32 words of 200; jitter seed 7",
+      "candidate input isolated until armed action/frame window",
+      "one real candidate translated to intersect real player reference box; rendered mob is not relocated",
+      "bounded Worker-local pre/post-contact and post-skill tick trace"
+    ],
+    "productionAbiChanges": false
+  },
+  "sources": [
+    {
+      "path": "test/m83-contact-worker-fixture.mjs",
+      "snapshot": "m83-contact-worker-fixture.mjs.txt",
+      "sha256": "8b4cb2c82d0f896170a4691658d9b4519acefc654782ed0e83f23eab2b73cab0"
+    },
+    {
+      "path": "test/m83-contact-fixture-build.mjs",
+      "snapshot": "m83-contact-fixture-build.mjs.txt",
+      "sha256": "98c14332e6639eed83276f4a460eebf001fa11f391e7828f7c60e3032bc9bb16"
+    },
+    {
+      "path": "test/m83-contact-fixture-smoke.e2e.test.mjs",
+      "snapshot": "m83-contact-fixture-smoke.e2e.test.mjs.txt",
+      "sha256": "dca0b59b0658ca14612e3751cb989f21408ea4831415a66fdbe628e1e4e5b87d"
+    },
+    {
+      "path": "test/mob-pwa-shared.mjs",
+      "snapshot": "mob-pwa-shared.mjs.txt",
+      "sha256": "32050e621836f17b3127bf16487c1114c5174fdc263427a13c79a501cc064395"
+    }
+  ],
+  "files": [
+    {
+      "path": "initial-result.json",
+      "sha256": "5c13500b9d847d4ff7776b0f3915fc8f5a4838e430f6830729ea982c7dbfa85b"
+    },
+    {
+      "path": "initial-run.log",
+      "sha256": "64b785442e757b17c46cc8ef2188fbc31527aa535ee6e255ae08638320e699de"
+    },
+    {
+      "path": "result.json",
+      "sha256": "6705eede495573870860d37099db6cc4cd48606295075e4d69d090aae1c83ec3"
+    },
+    {
+      "path": "run.log",
+      "sha256": "bd904142e3b2f29a341cf8901164bd9f28076a99880dd3a6c131531b2651f3c5"
+    }
+  ],
+  "unchangedSourceChecks": [
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "expected": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c",
+      "actual": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/contact-runtime.mjs",
+      "expected": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455",
+      "actual": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/skill-presentation.mjs",
+      "expected": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc",
+      "actual": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-runtime.test.mjs",
+      "expected": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8",
+      "actual": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-skill-boundary.test.mjs",
+      "expected": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+      "actual": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+      "unchanged": true
+    },
+    {
+      "path": "test/adventure-runtime.test.mjs",
+      "expected": "a8506a1e0498251172ccea63728f3ce8074405a26cb483b284b2c3b60a6d7347",
+      "actual": "a8506a1e0498251172ccea63728f3ce8074405a26cb483b284b2c3b60a6d7347",
+      "unchanged": true
+    },
+    {
+      "path": "test/contact-content-harness.mjs",
+      "expected": "076dec36ddaf5aaaaad27373deab5f13278ef35e7c53a6bdc124853309e6f3a4",
+      "actual": "076dec36ddaf5aaaaad27373deab5f13278ef35e7c53a6bdc124853309e6f3a4",
+      "unchanged": true
+    }
+  ],
+  "readiness": "Ready for controlled-input batch-2 fixture execution; V, natural finish and complete batch-2 assertions remain to execute",
+  "limitations": [
+    "Translated candidate motion belongs only to contact input; visible mob placement is unchanged. Not original-map collision-placement evidence.",
+    "Baseline source compilation matches canonical staged executable; modified fixture has its own executable and bundle hashes.",
+    "No new production Renderer ABI or debug toggles.",
+    "Two qualification runs are not two new accepted product cases; historical batch-2 preparation remains blocked at that time.",
+    "G02 and DR10 remain OPEN; skill overlap pixels are not covered."
+  ],
+  "verificationCompletedAt": "2026-12-05T00:29:04+08:00",
+  "documentationLocalLinksChecked": 183
+}

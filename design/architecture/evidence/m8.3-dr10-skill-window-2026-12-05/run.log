@@ -1,0 +1,25 @@
+✖ DR-10 real C smoke overlaps a live contact number in a content-derived window (19446.078ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20069.1032
+
+✖ failing tests:
+
+test at test\m83-real-skill-overlap.e2e.test.mjs:10:1
+✖ DR-10 real C smoke overlaps a live contact number in a content-derived window (19446.078ms)
+  AssertionError [ERR_ASSERTION]: content geometry must establish a valid overlap before triggering contact
+      at TestContext.<anonymous> (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-real-skill-overlap.e2e.test.mjs:40:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

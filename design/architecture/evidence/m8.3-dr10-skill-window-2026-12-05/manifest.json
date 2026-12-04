@@ -1,0 +1,182 @@
+{
+  "schema": "m83-dr10-skill-window-v1",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T01:20:43+08:00",
+  "failureObservedAt": "2026-12-05T01:26:09+08:00",
+  "status": "FAILED_STOPPED",
+  "command": "node --test test/m83-real-skill-overlap.e2e.test.mjs",
+  "runs": 1,
+  "tests": 1,
+  "pass": 0,
+  "fail": 1,
+  "skipped": 0,
+  "runnerDurationMs": 20069.1032,
+  "browserContexts": 1,
+  "installations": 1,
+  "testExecutableCompilations": 2,
+  "productionBuilds": 0,
+  "productionChanges": 0,
+  "renderAbiChanges": 0,
+  "userPreviewOperations": 0,
+  "newScreenshots": 0,
+  "newContactOutcomes": 0,
+  "canonicalBundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "fixtureBundleId": "loomrealm-pwa-sha256-7db4c48847a28a02901b5c7925bdb7cfffe8e43450678db874ce2f57b6ff9c85",
+  "fixture": {
+    "canonicalExecutableVersion": "sha256:a07e7d582abbc9468fa144c48cadea27b5208089ec6523b60d0a93d5bf23f015",
+    "testExecutableVersion": "sha256:17120d4bb7ec856189561344d3afab58fc969512ab2e017d0e35b90425d40430",
+    "config": {
+      "resultWords": [
+        0
+      ],
+      "jitterSeed": 7,
+      "candidateMode": "all",
+      "maxAcceptedEvents": 1
+    },
+    "deviations": [
+      "explicit test result tape and jitter seed (see config)",
+      "candidate input isolated until configured armed window; event limit from config",
+      "one real candidate translated to intersect real player reference box; rendered mob is not relocated",
+      "bounded Worker-local pre/post-contact and post-skill tick trace"
+    ],
+    "productionAbiChanges": false
+  },
+  "sourceWindow": {
+    "previousVPlaceholderMs": 270,
+    "selectedSkill": "C / Transform",
+    "effectWindowMs": [
+      100,
+      300
+    ],
+    "numberWindowMs": [
+      100,
+      400
+    ],
+    "ordinaryAnchorOffsetY": -69,
+    "frames": [
+      {
+        "index": 1,
+        "origin": [
+          50,
+          88
+        ],
+        "width": 96,
+        "height": 98
+      },
+      {
+        "index": 2,
+        "origin": [
+          51,
+          85
+        ],
+        "width": 95,
+        "height": 94
+      }
+    ]
+  },
+  "pixelWindow": {
+    "solidPoints": 245,
+    "windows": [
+      {
+        "effectFrame": 1,
+        "numberAge": 120,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 1,
+        "numberAge": 160,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 1,
+        "numberAge": 200,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 1,
+        "numberAge": 240,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 1,
+        "numberAge": 280,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 1,
+        "numberAge": 320,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 1,
+        "numberAge": 360,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 2,
+        "numberAge": 120,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 2,
+        "numberAge": 160,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 2,
+        "numberAge": 200,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 2,
+        "numberAge": 240,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 2,
+        "numberAge": 280,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 2,
+        "numberAge": 320,
+        "overlap": 0
+      },
+      {
+        "effectFrame": 2,
+        "numberAge": 360,
+        "overlap": 0
+      }
+    ]
+  },
+  "error": "AssertionError [ERR_ASSERTION]: content geometry must establish a valid overlap before triggering contact\n    at TestContext.<anonymous> (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-real-skill-overlap.e2e.test.mjs:40:12)\n    at async Test.run (node:internal/test_runner/test:1389:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "776a077fe92c675ba4f02a8e006275f8d489a4461727aa8197e395f9f6a47270"
+    },
+    {
+      "path": "run.log",
+      "sha256": "043a67aea6f71fc215fd6a48650468c7ae51eff1b7dc736462b3fdc44b055d96"
+    },
+    {
+      "path": "test-source.mjs.txt",
+      "sha256": "632c982dc51f1b62e95b29549037b418e2c0105c97025a9e7d6f853918381eb5"
+    }
+  ],
+  "preReadToolLimitation": "A read-only image probe using the repository icon PNG decoder failed because it only supports filter-0 rows. The acceptance script uses native browser image decoding; the first acceptance assertion failure stopped all subsequent actions.",
+  "scope": [
+    "Previous V effect frame zero is a 1x1 placeholder for 270ms; prior 120-240ms capture did not reach later effect frames.",
+    "Candidate C Transform frames 1/2 and MISS ages 120..360 were checked against actual decoded source pixels before emitting contact.",
+    "245 opaque uniform glyph interior points; all 14 candidate placements had zero intersections with effect alpha >=128.",
+    "No valid window was established; no claim that every C/V trajectory lacks overlap.",
+    "No contact or C input/screenshot stage executed after the failed pixel-window guard.",
+    "Existing G03 evidence remains applicable; no completed cases replayed."
+  ],
+  "remainingDeliveryBlockers": [
+    "G05 valid real-skill overlap evidence",
+    "UA01 manual conclusion"
+  ],
+  "verificationCompletedAt": "2026-12-05T01:28:24+08:00",
+  "documentationLocalLinksChecked": 211
+}

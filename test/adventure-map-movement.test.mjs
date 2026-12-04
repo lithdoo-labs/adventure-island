@@ -1,3 +1,4 @@
+import {contactContent} from "./contact-content-harness.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import mapSubsystem from "../systems/adventure-map/subsystem.mjs";
@@ -60,6 +61,7 @@ function createPresentationEventsHarness() {
 
 function createContentHarness(fieldPlan = canonicalFieldPlan) {
   return {
+    ...contactContent,
     async record(databasePath, namespace, key) {
       if (databasePath !== "adventure") throw new Error(`unexpected database ${databasePath}`);
       if (namespace === FIELD_PLAN_NAMESPACE && key === FIELD_PLAN_KEY) {
@@ -83,7 +85,7 @@ test("subsystem projects world position and camera on simulation tick without sc
   const scope = Object.freeze({
     signal: frame.signal,
     state: Object.freeze({ read() { throw new Error("no state"); }, subscribe() { throw new Error("no state"); } }),
-    events: Object.freeze({ publish() {}, subscribe() {} }),
+    events: Object.freeze({ publish() {}, subscribe() { return {close(){},closed:new Promise(()=>{})}; } }),
     content: createContentHarness(),
     viewport: Object.freeze({
       current: { width: 800, height: 600 },
@@ -96,15 +98,15 @@ test("subsystem projects world position and camera on simulation tick without sc
   const outcome = mapSubsystem(scope).frame(frame);
   t.after(() => { if (!controller.signal.aborted) controller.abort(); });
 
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  for(let i=0;i<100 && !domainHarness.domains.some(d=>d.initialState.roots[0].tag==="ms-viewport-frame");i++)await new Promise(resolve=>setTimeout(resolve,10));
   eventsHarness.dispatch("controls.state", "input.state", { down: ["right"] });
   eventsHarness.dispatch("controls.event", "input.event", { action: "down", button: "right", repeat: false });
   // Camera follow holds until the player leaves a 28px dead zone, so a single
   // 40ms slice can move the avatar without changing camera-x/camera-y.
   const deadline = Date.now() + 1_000;
-  let domain = domainHarness.domains[0];
+  let domain = domainHarness.domains.find(d=>d.initialState.roots[0].tag==="ms-viewport-frame");
   while (Date.now() < deadline) {
-    domain = domainHarness.domains[0];
+    domain = domainHarness.domains.find(d=>d.initialState.roots[0].tag==="ms-viewport-frame");
     if (domain?.updates.some((u) => u.nodes?.some((n) => n.key === FIELD_SCENE_ROOT_KEY))) break;
     await new Promise((resolve) => setTimeout(resolve, 20));
   }

@@ -429,6 +429,28 @@ UOL 在导入时解开。帧只指向已经解开的画布。悬空或成环就�
 
 `[struct]physics.Default` 只有一条，键是 `physics.default`。内容是 `Physics.img` 的 19 个原始数，单位不换算，积分公式不入库。`step` 从这里读 `walkForce`、`walkSpeed`、`walkDrag`、`slipForce`、`slipSpeed`、`gravityAcc`、`fallSpeed`、`jumpSpeed`、`maxFriction`、`minFriction`，以及 `swimForce`、`swimSpeed`、`swimSpeedDec`。其余字段原样留下。
 
-## 5. 其余数据和资源
+## 5. M8.3 接触与数字源内容
 
-未写。物品、字符串、怪物、NPC，以及上面各章没有覆盖的资源和数据，在这一章设计。
+### 5.1 怪物帧的额外矩形
+
+`[group]mob.ActionFrame/mob.<id>.jsonl` 的 `properties.rect` 保留 CMS079 `Mob.wz/<artworkId>.img/<action>/<frame>/rect` 子树，形状为 `{"0":{"lt":[x,y],"rb":[x,y]},...}`。数字字符串键是源列表索引，不改成播放数组下标。没有源节点时省略该字段；存在列表却输出 null 是旧转换错误，新的派生器拒绝。`properties.lt/rb` 和 `bodyRectStatus` 继续只描述主框；主框为空不意味着额外列表为空。
+
+2026-12-04 修复 6 个模板文件共 109 个全动作帧的 rect 子树，其中准入巡逻为 4230123/4230124/7130102 的 24/24/8 帧。其余是原有源表内非巡逻动作的数据修复，不因此启用攻击或死亡。没有重生成 Mob PNG、改写放置/模板或 Morph 源记录。导入结果及逐文件前后字节版本见[导入记录](../design/references/M8.3-CONTENT-IMPORT-RESULT.json)。
+
+缩框、镜像、运动并集、接触资格和动作采样属于业务派生层，不写回 FSDB。MapSimulationPlan v2 在 `template.contact.actions[action]` 保存与绘制帧数组一一对应的 `sourceFrame/bodyRectStatus/mainRect/contactRects`；`contactRects` 是按源索引排序的 `{index,left,top,right,bottom}` 列表，当前工程上限32，本批源实际最大1。原始资源与绘制 `actions` 合同保持不变。
+
+### 5.2 紫色数字与 MISS
+
+新增 `[group]effect.DamageGlyph/incoming.violet.jsonl`，固定21行：`NoViolet0` 与 `NoViolet1` 各10个数字，另含 `NoViolet0/Miss`。每行字段闭集为 `family,variant,symbol,width,height,originX,originY,resource`。family固定NoViolet，variant为整数0/1，symbol为字符串0…9或Miss（Miss只允许variant=0）；宽1…128、高1…64，origin为源整数。`.info.meta` 定义行结构；组级验证另检查21个身份完整且唯一。
+
+资源键为 `basic/NoViolet<variant>/<symbol>`，namespace为 `resource.Effect`，物理文件位于 `[resource]Effect/basic/NoViolet<variant>/<symbol>.png`。保留源尺寸/origin和解码RGBA，PNG版本按实际发布文件SHA-256计算，不使用RGBA摘要代替资源版本。只导入CMS079 Effect.wz/BasicEff.img这21张，不导入防御表或伤害公式。
+
+`read-adventure-skill-content.mjs` 将该组及21张PNG纳入内容闭包。`loadSkillPresentationPlan` 的 `includeDamageGlyphs:true` 生成有版本的只读字形计划，已有 `skillResourcesRenderNode` 可合并预载清单；默认正式运行尚未启用此选项，留待主循环/准备接线。此时可验证的合并预算为133张、4,745,736解码字节，不代表全场景内存预算。
+
+### 5.3 普通人物 hit/alert
+
+源 Avatar 表和PNG已存在，无需复制新人物素材。canonical Avatar构建器声明alert动作并生成 `struct.AdventureAvatarPlan/feedback.hit`；bootstrap继续选择default表情。两个计划共享按字节一致性去重的内容闭包，已有单表情AvatarPlan ABI不变。alert采用循环播放；hit表情动态切换、两表情目录合并和身体调色由后续DR-05完成，本次发布一个hit计划不表示运行时已经显示受击。
+
+## 6. 其余数据和资源
+
+物品、字符串、NPC，以及上面各章没有覆盖的数据继续另行设计。M8.3不增加HP、死亡或完整战斗数值。

@@ -1,0 +1,49 @@
+{
+  "schema": "m83-dr10-foreground-repro-v1",
+  "clientDate": "2026-12-04",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-04T23:49:19+08:00",
+  "resultObservedAt": "2026-12-04T23:51:46+08:00",
+  "command": "node --test test/m83-foreground-repro.e2e.test.mjs",
+  "tests": 1,
+  "pass": 1,
+  "fail": 0,
+  "skipped": 0,
+  "runnerDurationMs": 22919.1541,
+  "runs": 1,
+  "builds": 0,
+  "fullAcceptanceRuns": 0,
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "source": {
+    "path": "test/m83-foreground-repro.e2e.test.mjs",
+    "sha256": "c268724a38d63946d184085ba045346dcc03de5fead0ccd5cf831a658a70b981"
+  },
+  "files": [
+    {
+      "path": "result.json",
+      "bytes": 9409,
+      "sha256": "22210c40bb81b905105a8e4f30ec375416c4ebad358c4feb11c2acb0dfdbc2f7"
+    },
+    {
+      "path": "screen.png",
+      "bytes": 1941,
+      "sha256": "c60812f0390f87a6d91b9fa1e1a4af30ac7c30c06e41b7c2a7e1d40fd0c58d60"
+    },
+    {
+      "path": "native-number.png",
+      "bytes": 1957,
+      "sha256": "4f97c9889c12f02b8a2ee7dab6e7d14e9bb9979e606754ba1a47ef49fed0f192"
+    },
+    {
+      "path": "run.log",
+      "bytes": 210,
+      "sha256": "0ff0906e2eaa098c8747257709c1a9ee0cf6fb4f7643a322051c5bf857dbb0d4"
+    }
+  ],
+  "conclusion": "The old intrinsic-RGB predicate is invalid during natural CSS fade; actual spatial glyph pattern is visible over maximum-world-rank probe. Original failure remains historically unresolved at its exact capture time.",
+  "limitations": [
+    "Diagnostic deliberately captures natural age >=600ms; does not freeze clocks or change opacity.",
+    "Controlled solid foreground probe, one ordinary contact, one screenshot, one installed context.",
+    "Does not close full G-05 or execute UI/skill/movement/retirement acceptance."
+  ]
+}

@@ -1,0 +1,502 @@
+{
+  "schema": "m83-dr08-validation-v1",
+  "clientDate": "2026-12-04",
+  "generatedAt": "2026-12-04T13:47:36.014Z",
+  "scope": "Live player-session contact, one result and impulse per accepted tick, unified feedback/number projection and atomic Portal publication; no HP or damage formula",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32"
+  },
+  "uniqueTests": 76,
+  "checks": [
+    {
+      "command": "node --test systems/adventure-map/test/contact-runtime.test.mjs systems/adventure-map/test/contact-state.test.mjs systems/adventure-map/test/contact-impulse.test.mjs systems/adventure-map/test/contact-skill-boundary.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/movement-render-projection.test.mjs systems/adventure-map/test/portal-cross-map-commit.test.mjs systems/adventure-map/test/scene-presentation.test.mjs test/adventure-map-movement.test.mjs test/adventure-runtime.test.mjs",
+      "pass": 75,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test test/m83-contact-pwa.e2e.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "publication": {
+    "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+    "generation": {
+      "version": 1,
+      "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+      "appId": "adventure-island",
+      "basePath": "/pwa/adventure-island/"
+    },
+    "mapCount": 122,
+    "maps": [
+      "222000000",
+      "200000000",
+      "200000001",
+      "200000002",
+      "200000100",
+      "200000200",
+      "200000201",
+      "200000202",
+      "200000203",
+      "200000300",
+      "200000301",
+      "200010000",
+      "200010100",
+      "200010110",
+      "200010111",
+      "200010120",
+      "200010121",
+      "200010130",
+      "200010131",
+      "200010200",
+      "200010300",
+      "200010301",
+      "200010302",
+      "200020000",
+      "200030000",
+      "200040000",
+      "200040001",
+      "200050000",
+      "200050001",
+      "200060000",
+      "200070000",
+      "200080000",
+      "200080100",
+      "200080101",
+      "200080200",
+      "200080300",
+      "200080400",
+      "200080500",
+      "200080600",
+      "200080700",
+      "200080800",
+      "200080900",
+      "200081000",
+      "200081100",
+      "200081200",
+      "200081201",
+      "200081300",
+      "200081400",
+      "200081500",
+      "200081600",
+      "200081700",
+      "200081800",
+      "200081900",
+      "200082000",
+      "200082100",
+      "200082200",
+      "200082300",
+      "200082301",
+      "211000000",
+      "211000001",
+      "211000100",
+      "211000101",
+      "211000102",
+      "211000200",
+      "211010000",
+      "211020000",
+      "211030000",
+      "211040000",
+      "211040001",
+      "211040100",
+      "211040101",
+      "211040102",
+      "211040200",
+      "211050000",
+      "222000001",
+      "222010000",
+      "222010001",
+      "222010002",
+      "222010100",
+      "222010101",
+      "222010102",
+      "222010200",
+      "222010201",
+      "222010300",
+      "222010310",
+      "222010400",
+      "222010401",
+      "222010402",
+      "222020000",
+      "222020100",
+      "230000000",
+      "230000001",
+      "230000002",
+      "230000003",
+      "230010000",
+      "230010001",
+      "230010100",
+      "230010200",
+      "230010201",
+      "230010300",
+      "230010400",
+      "230020000",
+      "230020100",
+      "230020101",
+      "230020200",
+      "230020201",
+      "230020300",
+      "230030000",
+      "230030001",
+      "230030100",
+      "230030101",
+      "230030200",
+      "230040000",
+      "230040001",
+      "230040100",
+      "230040200",
+      "230040300",
+      "230040301",
+      "230040400",
+      "230040401",
+      "230040410",
+      "922200000"
+    ],
+    "contentEntries": 3333,
+    "commands": [
+      "node scripts/pwa/build-staging.mjs",
+      "node scripts/pwa/verify-staging.mjs"
+    ]
+  },
+  "collectionNote": "Commands executed separately. Collector validates existing PWA evidence, publication identity and current source fingerprints.",
+  "observedFirstAmount": 149,
+  "pwa": {
+    "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+    "first": {
+      "data": {
+        "presentation": {
+          "sceneEpoch": 0,
+          "eventId": "0:1"
+        },
+        "bounds": {
+          "left": -35,
+          "top": -32,
+          "width": 71,
+          "height": 40
+        },
+        "glyphs": [
+          {
+            "left": -35,
+            "top": -32,
+            "width": 25,
+            "height": 37,
+            "resource": {
+              "namespace": "resource.Effect",
+              "key": "basic/NoViolet1/1",
+              "contentVersion": "sha256:4ed13d2138c4b9307bf5c98237cbbfa67076413cbbca7ab295a7870a985bf168"
+            }
+          },
+          {
+            "left": -17,
+            "top": -25,
+            "width": 31,
+            "height": 33,
+            "resource": {
+              "namespace": "resource.Effect",
+              "key": "basic/NoViolet0/4",
+              "contentVersion": "sha256:da6c9ac25cdf30509112eaf4abe0ac14eee45742418236f9e8e69628a52d7174"
+            }
+          },
+          {
+            "left": 5,
+            "top": -28,
+            "width": 31,
+            "height": 33,
+            "resource": {
+              "namespace": "resource.Effect",
+              "key": "basic/NoViolet0/9",
+              "contentVersion": "sha256:594ee8d87ca9c9acb42d49b3372edcc28a9f72b843b37b4bfcacc71edbb94f73"
+            }
+          }
+        ]
+      },
+      "age": 120,
+      "x": "-822",
+      "y": "14",
+      "painted": true,
+      "expression": "hit",
+      "binding": {
+        "sceneRootKey": "scene:map200030000",
+        "sceneEpoch": 0,
+        "bindingId": "898138c9-d549-45a1-8460-39887846fc40",
+        "requestId": "8e913445-f1c3-439e-a2bd-41caead4b060"
+      }
+    },
+    "morph": {
+      "binding": {
+        "sceneRootKey": "scene:map200030000",
+        "sceneEpoch": 0,
+        "bindingId": "898138c9-d549-45a1-8460-39887846fc40",
+        "requestId": "8e913445-f1c3-439e-a2bd-41caead4b060"
+      },
+      "numbers": [
+        {
+          "id": "0:1",
+          "x": "-822",
+          "y": "14"
+        }
+      ]
+    },
+    "loadingCount": 1,
+    "second": {
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200000000:e1",
+          "sceneEpoch": 1,
+          "bindingId": "eded0bc8-7b9e-4f7c-9116-5bacdfddebf9",
+          "requestId": "80612f9c-7fa2-419e-9dc0-b7fefecd95e5"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      },
+      "map": "200000000"
+    },
+    "numbers": [
+      {
+        "id": "0:1",
+        "epoch": 0,
+        "x": "-822",
+        "y": "14",
+        "ages": [
+          120,
+          140,
+          160,
+          180,
+          200,
+          220,
+          240,
+          260,
+          280,
+          300,
+          320,
+          340,
+          360,
+          380,
+          400,
+          420,
+          440,
+          460,
+          480,
+          500,
+          520,
+          540,
+          560,
+          580,
+          600,
+          620,
+          640,
+          660,
+          680,
+          700,
+          720,
+          740,
+          760,
+          780,
+          800,
+          820,
+          840,
+          860,
+          880,
+          900,
+          920,
+          940,
+          960,
+          980
+        ]
+      },
+      {
+        "id": "0:2",
+        "epoch": 0,
+        "x": "-787.402",
+        "y": "14",
+        "ages": [
+          20,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140,
+          160,
+          180,
+          200,
+          220,
+          240,
+          260,
+          280,
+          300,
+          320,
+          340,
+          360,
+          380,
+          400,
+          420,
+          440,
+          460,
+          480,
+          500,
+          520,
+          540,
+          560,
+          580,
+          600,
+          620,
+          640,
+          660,
+          680,
+          700,
+          720,
+          740,
+          760,
+          780,
+          800,
+          820,
+          840,
+          860,
+          880,
+          900,
+          920,
+          940,
+          960,
+          980
+        ]
+      }
+    ],
+    "bodies": [],
+    "returned": {
+      "binding": {
+        "sceneRootKey": "scene:map200030000:e2",
+        "sceneEpoch": 2,
+        "bindingId": "eb4f3642-48fe-4925-96ee-8c88296ae8f9",
+        "requestId": "e3140bbd-c1ee-4cdf-b7fc-ccfa45e8b152"
+      },
+      "connection": 1,
+      "attempt": 0,
+      "sequence": 2,
+      "state": "ready",
+      "accepted": true,
+      "registry": {
+        "counter": 1,
+        "active": 1
+      }
+    },
+    "pageErrors": []
+  },
+  "fingerprints": [
+    {
+      "path": "systems/adventure-map/contact-runtime.mjs",
+      "sha256": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455"
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "sha256": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c"
+    },
+    {
+      "path": "systems/adventure-map/map-session.mjs",
+      "sha256": "237864a602e5b00f76ecbafc7dedbf36a54e0ebbf16e9e59882a07abd5735030"
+    },
+    {
+      "path": "systems/adventure-map/movement-render-projection.mjs",
+      "sha256": "75d3a80e477c9720175b3749696ac9d7cff6216440646fd94b614fb2d1e0d102"
+    },
+    {
+      "path": "systems/adventure-map/contact-state.mjs",
+      "sha256": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659"
+    },
+    {
+      "path": "systems/adventure-map/contact-impulse.mjs",
+      "sha256": "b19a86ec4b250e3474785b2caffd0dbf567fffab9782c99035aac64a2da42d05"
+    },
+    {
+      "path": "systems/adventure-map/body-visual-plan.mjs",
+      "sha256": "c65f2c3ec668aa39d57ff32cea30574c79c24b609181ffe05146fcd63d1cea88"
+    },
+    {
+      "path": "systems/adventure-map/contact-feedback-projection.mjs",
+      "sha256": "da94f1d54fd05b41173eaa311d7f3a62d4a0385edbdf738954955a8e6982e364"
+    },
+    {
+      "path": "systems/adventure-map/damage-number-projection.mjs",
+      "sha256": "1d98fe60f573097d4ec5b76f221605d27f14a14dc11c1042527089a5745d1853"
+    },
+    {
+      "path": "systems/adventure-map/scene-presentation-gate.mjs",
+      "sha256": "201ebd77cfb5ff5db0c9f52bb94f11ac531d884ad8b9eb866520d1da7054a72a"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-runtime.test.mjs",
+      "sha256": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-state.test.mjs",
+      "sha256": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-impulse.test.mjs",
+      "sha256": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-skill-boundary.test.mjs",
+      "sha256": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad"
+    },
+    {
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "sha256": "e8b9e46d185fdcef3b2c2395bdd66ffaed23d3a92f5d0d8234f1af18b767c5e7"
+    },
+    {
+      "path": "systems/adventure-map/test/movement-render-projection.test.mjs",
+      "sha256": "be01cad8d560aecc090ff2db80443e4f5bb4ab7e141a60d7faa768af8b68d719"
+    },
+    {
+      "path": "systems/adventure-map/test/portal-cross-map-commit.test.mjs",
+      "sha256": "d65d64a40b4df79dd673103c04c9aee9c35e2795c3b3753861a5d86484ea9dcd"
+    },
+    {
+      "path": "systems/adventure-map/test/scene-presentation.test.mjs",
+      "sha256": "19b97dcd7025985a5eefe99ef6f3aa2baa15e05318b3cf3aad00786dd9dfc868"
+    },
+    {
+      "path": "test/adventure-map-movement.test.mjs",
+      "sha256": "2ce556f33e43d2338b80600ce07cfbcba0c945afe38d2870bcce690a52b2c702"
+    },
+    {
+      "path": "test/adventure-runtime.test.mjs",
+      "sha256": "a8506a1e0498251172ccea63728f3ce8074405a26cb483b284b2c3b60a6d7347"
+    },
+    {
+      "path": "test/contact-content-harness.mjs",
+      "sha256": "076dec36ddaf5aaaaad27373deab5f13278ef35e7c53a6bdc124853309e6f3a4"
+    },
+    {
+      "path": "test/m83-contact-pwa.e2e.test.mjs",
+      "sha256": "afd80c4c60ce8ceb2e0f2770074d1b19ecf028e11b6a3c29b250a348cea602d6"
+    },
+    {
+      "path": "scripts/research/record_m83_contact_runtime.mjs",
+      "sha256": "86e12b11d0c8572553a9e7745f5cb503a840fd6487bcb40fa447dd3446fbfabc"
+    }
+  ],
+  "corrections": [
+    "Initial movement harness omitted complete skill/glyph content and subscription lifecycle; updated with real source content.",
+    "Staged camera coordinates were initially strings; normalized before camera projections, then all targeted checks reran successfully.",
+    "Final review reset locomotion timing in the impulse tick; added a real-owner elapsed/number-age assertion, reran the 75 checks, rebuilt and reran PWA.",
+    "An early broad Portal test command was stopped during repeated all-map work; its partial/failing run is not included in the final pass count. Targeted Portal/runtime tests and the final 122-map build completed."
+  ],
+  "limitations": [
+    "DR-09 full-scene resource union and budget validation and DR-10 comprehensive joint acceptance remain open.",
+    "Actual PWA uses unmodified runtime RNG and an entry/portal placement fixture; exact MISS/1/200, empty X and water/rope boundaries are covered by directed owner/module tests.",
+    "Current facial frames have invariant visual bounds; differing bounds are rejected until a matching presentation-time contract exists.",
+    "Asynchronous Renderer teardown notification cannot retract an already committed tick; DR-07 visibility window remains.",
+    "No long soak, heap or performance trace; M82-PERF-01/02 and CMS079 G47 unchanged."
+  ]
+}

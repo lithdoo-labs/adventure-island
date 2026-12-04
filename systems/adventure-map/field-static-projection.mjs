@@ -25,15 +25,16 @@ export async function projectAdventureMapFieldScene(input) {
   if (viewport.width <= 0 || viewport.height <= 0) {
     throw new TypeError("viewport width and height must be positive");
   }
-  const avatarPlan = input.avatarPlan ?? (input.gameRoot
-    ? (await buildCanonicalAdventureAvatarContent({ gameRoot: input.gameRoot })).plan
-    : null);
+  const canonical = !input.avatarPlan && input.gameRoot
+    ? await buildCanonicalAdventureAvatarContent({ gameRoot: input.gameRoot }) : null;
+  const avatarPlan = input.avatarPlan ?? canonical?.plan ?? null;
   return buildFieldProjection({
     gameRoot: input.gameRoot,
     mapId: input.mapId ?? FIELD_MAP_222000000,
     viewport,
     fieldState: input.fieldState ?? createStaticFieldState({ mapId: input.mapId }),
     avatarPlan,
+    avatarExpressionPlans: input.avatarExpressionPlans ?? canonical?.feedbackPlans,
     worldInsertionKeys: input.worldInsertionKeys,
   });
 }

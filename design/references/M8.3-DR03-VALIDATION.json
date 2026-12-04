@@ -1,0 +1,1003 @@
+{
+  "schema": "m83-dr03-validation-v1",
+  "clientDate": "2026-12-04",
+  "generatedAt": "2026-12-04T07:18:39.219Z",
+  "branch": "codex/m8.3-design-implementation",
+  "baseCommit": "ba482bf4ef8423627d44304d1bd0666d14ccfacf",
+  "scope": "DR-03 pure business only; live Subsystem/Renderer/impulse integration is not tested or enabled",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "tests": {
+    "command": "node --test --test-reporter=tap systems/adventure-map/test/contact-geometry.test.mjs systems/adventure-map/test/contact-random.test.mjs systems/adventure-map/test/contact-state.test.mjs systems/adventure-map/test/contact-content.test.mjs systems/adventure-map/test/contact-plan.test.mjs systems/adventure-map/test/skill-presentation.test.mjs systems/adventure-map/test/simulation-scheduler.test.mjs",
+    "total": 50,
+    "pass": 50,
+    "fail": 0,
+    "skipped": 0,
+    "newDR03": 28,
+    "existingRegressions": 22,
+    "names": [
+      "actual speed-scaled X/V frame selectors feed contact without changing cast, effects or reuse clocks",
+      "all 56 imported patrol rects of the three templates reach geometry in both directions",
+      "derived eligible flags control contact; PADamage zero remains eligible and noFlip stays fixed",
+      "current local frame is mirrored once at both endpoints, retaining fractional motion",
+      "main shrink follows world union and truncates negative centers toward zero",
+      "strict area rejects touching edges and corners, accepts a fractional overlap",
+      "extra rectangles stay independent, unshrunk and first; misses fall back to main",
+      "both actors use endpoint unions; discontinuities discard the old endpoint",
+      "invalid geometry fails explicitly, including duplicate or unordered extra indices",
+      "contact source lists preserve empty-main semantics and reject lossy/partial/invalid source data",
+      "contact flags and source rectangles invalidate cache; old plan versions fail closed",
+      "fixed/noFlip and missing-delay selection matches existing mob playback",
+      "X sparse empty boxes and V boxes follow the scaled cast clip at every boundary",
+      "ordinary standing/prone and morph locomotion use immutable distinct geometry",
+      "21 published glyphs use actual PNG identities and merge into the existing preload budget",
+      "canonical Avatar content contains alert and a real hit plan with a closed PNG set",
+      "all 201 residues and uint32 acceptance endpoints map without modulo bias",
+      "exhaustion and bounded rejection fail without advancing the original source",
+      "seeded streams replay exactly; result and digit jitter consume independent cursors",
+      "source ownership, uint32 shape and input tape immutability are enforced",
+      "MISS/1/200 commit immutable outcomes and independent digit draws, with no motion mutation",
+      "continuous damage and MISS accept exactly at 0/1500/3000, never at 1480",
+      "gray/white phase persists across hits and pauses during MISS and unprotected ticks",
+      "hit expires at 1500 independently of 5000 alert; MISS does not renew alert",
+      "number age starts at 20, is independent of protection and retires at exactly 1000",
+      "admission, empty-body, anchor, inactive/old-scene and ineligible gates consume no randomness",
+      "stable source order selects one current active candidate regardless of input array order",
+      "eight actual snapshots equal eight single ticks; discarded wall time and zero ticks do not age state",
+      "body changes retain numbers; successful teleport/scene clears them but preserves player clocks and RNG",
+      "scene epoch and event sequence produce monotonic, nonreused event identities",
+      "prepare/commit publishes once; retry reuses stored outcome and superseded candidates are stale",
+      "admission changes, successful transitions and close invalidate pending candidates",
+      "RNG/jitter exhaustion and a bad later tick never half-commit a batch",
+      "invalid identities, counters, stale ticks and unbounded candidate lists fail before draw",
+      "many events keep only live numbers and never accumulate a deduplication/history collection",
+      "planSchedulerDrain runs at most eight ticks and discards surplus",
+      "partial quantum is retained across drains",
+      "smoke and fade start after both paints, finish independently, and never block locomotion",
+      "manual cancellation, expiry on a rope, rapid toggles and failed smoke use isolated instances",
+      "body swaps clear one-shot actions and fade independently of locomotion in both directions",
+      "attack admission requires the exact form and prepared clips; ground/field/repeat policies are explicit",
+      "snatch body ends before its tail; demolition can start while that tail retains its own facing and clock",
+      "demolition's long small-frame phase is not held back by paints, effects, or eight invented hit clips",
+      "attack speed scales each body frame with truncation and never mutates source durations",
+      "walk timing returns to frame 0 at 900ms and a facing change is not a new body",
+      "climb refuses morph in both directions",
+      "a repeated selection does not decode again and a stale completion cannot commit",
+      "C opens a 120s form, a second press restores the avatar, and expiry does too",
+      "a map change while morphed does not reinsert the removed avatar key",
+      "one action mapper keeps morph stand apart from avatar stand1"
+    ]
+  },
+  "boundaries": {
+    "maxActualTicks": 8,
+    "maxCandidates": 128,
+    "maxNumbers": 8,
+    "maxPendingCandidate": 1,
+    "maxRandomDraws": 32,
+    "maxInjectedWords": 65536,
+    "acceptUint32Below": 4294967196
+  },
+  "traces": [
+    {
+      "amount": 0,
+      "accepted": [
+        {
+          "eventId": "0:1",
+          "contactAtMs": 0,
+          "amount": 0,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 0,
+            "cursorAfter": 1,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              0
+            ]
+          },
+          "jitter": []
+        },
+        {
+          "eventId": "0:2",
+          "contactAtMs": 1500,
+          "amount": 0,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 1,
+            "cursorAfter": 2,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              0
+            ]
+          },
+          "jitter": []
+        },
+        {
+          "eventId": "0:3",
+          "contactAtMs": 3000,
+          "amount": 0,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 2,
+            "cursorAfter": 3,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              0
+            ]
+          },
+          "jitter": []
+        }
+      ],
+      "milestones": [
+        {
+          "contactAtMs": 0,
+          "publishedAtMs": 20,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            20
+          ]
+        },
+        {
+          "contactAtMs": 20,
+          "publishedAtMs": 40,
+          "decision": "protected",
+          "protectionRemainingMs": 1460,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            40
+          ]
+        },
+        {
+          "contactAtMs": 40,
+          "publishedAtMs": 60,
+          "decision": "protected",
+          "protectionRemainingMs": 1440,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            60
+          ]
+        },
+        {
+          "contactAtMs": 60,
+          "publishedAtMs": 80,
+          "decision": "protected",
+          "protectionRemainingMs": 1420,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            80
+          ]
+        },
+        {
+          "contactAtMs": 80,
+          "publishedAtMs": 100,
+          "decision": "protected",
+          "protectionRemainingMs": 1400,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            100
+          ]
+        },
+        {
+          "contactAtMs": 100,
+          "publishedAtMs": 120,
+          "decision": "protected",
+          "protectionRemainingMs": 1380,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            120
+          ]
+        },
+        {
+          "contactAtMs": 120,
+          "publishedAtMs": 140,
+          "decision": "protected",
+          "protectionRemainingMs": 1360,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            140
+          ]
+        },
+        {
+          "contactAtMs": 140,
+          "publishedAtMs": 160,
+          "decision": "protected",
+          "protectionRemainingMs": 1340,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            160
+          ]
+        },
+        {
+          "contactAtMs": 380,
+          "publishedAtMs": 400,
+          "decision": "protected",
+          "protectionRemainingMs": 1100,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            400
+          ]
+        },
+        {
+          "contactAtMs": 400,
+          "publishedAtMs": 420,
+          "decision": "protected",
+          "protectionRemainingMs": 1080,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            420
+          ]
+        },
+        {
+          "contactAtMs": 960,
+          "publishedAtMs": 980,
+          "decision": "protected",
+          "protectionRemainingMs": 520,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            980
+          ]
+        },
+        {
+          "contactAtMs": 980,
+          "publishedAtMs": 1000,
+          "decision": "protected",
+          "protectionRemainingMs": 500,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1460,
+          "publishedAtMs": 1480,
+          "decision": "protected",
+          "protectionRemainingMs": 20,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1480,
+          "publishedAtMs": 1500,
+          "decision": "protected",
+          "protectionRemainingMs": 0,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1500,
+          "publishedAtMs": 1520,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            20
+          ]
+        },
+        {
+          "contactAtMs": 2980,
+          "publishedAtMs": 3000,
+          "decision": "protected",
+          "protectionRemainingMs": 0,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 3000,
+          "publishedAtMs": 3020,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 0,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "amount": 1,
+      "accepted": [
+        {
+          "eventId": "0:1",
+          "contactAtMs": 0,
+          "amount": 1,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 0,
+            "cursorAfter": 1,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              1
+            ]
+          },
+          "jitter": [
+            1
+          ]
+        },
+        {
+          "eventId": "0:2",
+          "contactAtMs": 1500,
+          "amount": 1,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 1,
+            "cursorAfter": 2,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              1
+            ]
+          },
+          "jitter": [
+            1
+          ]
+        },
+        {
+          "eventId": "0:3",
+          "contactAtMs": 3000,
+          "amount": 1,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 2,
+            "cursorAfter": 3,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              1
+            ]
+          },
+          "jitter": [
+            0
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "contactAtMs": 0,
+          "publishedAtMs": 20,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 4980,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#808080",
+          "numberAges": [
+            20
+          ]
+        },
+        {
+          "contactAtMs": 20,
+          "publishedAtMs": 40,
+          "decision": "protected",
+          "protectionRemainingMs": 1460,
+          "alertRemainingMs": 4960,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": [
+            40
+          ]
+        },
+        {
+          "contactAtMs": 40,
+          "publishedAtMs": 60,
+          "decision": "protected",
+          "protectionRemainingMs": 1440,
+          "alertRemainingMs": 4940,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            60
+          ]
+        },
+        {
+          "contactAtMs": 60,
+          "publishedAtMs": 80,
+          "decision": "protected",
+          "protectionRemainingMs": 1420,
+          "alertRemainingMs": 4920,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            80
+          ]
+        },
+        {
+          "contactAtMs": 80,
+          "publishedAtMs": 100,
+          "decision": "protected",
+          "protectionRemainingMs": 1400,
+          "alertRemainingMs": 4900,
+          "blinkPhase": 3,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            100
+          ]
+        },
+        {
+          "contactAtMs": 100,
+          "publishedAtMs": 120,
+          "decision": "protected",
+          "protectionRemainingMs": 1380,
+          "alertRemainingMs": 4880,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#808080",
+          "numberAges": [
+            120
+          ]
+        },
+        {
+          "contactAtMs": 120,
+          "publishedAtMs": 140,
+          "decision": "protected",
+          "protectionRemainingMs": 1360,
+          "alertRemainingMs": 4860,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#808080",
+          "numberAges": [
+            140
+          ]
+        },
+        {
+          "contactAtMs": 140,
+          "publishedAtMs": 160,
+          "decision": "protected",
+          "protectionRemainingMs": 1340,
+          "alertRemainingMs": 4840,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": [
+            160
+          ]
+        },
+        {
+          "contactAtMs": 380,
+          "publishedAtMs": 400,
+          "decision": "protected",
+          "protectionRemainingMs": 1100,
+          "alertRemainingMs": 4600,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": [
+            400
+          ]
+        },
+        {
+          "contactAtMs": 400,
+          "publishedAtMs": 420,
+          "decision": "protected",
+          "protectionRemainingMs": 1080,
+          "alertRemainingMs": 4580,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            420
+          ]
+        },
+        {
+          "contactAtMs": 960,
+          "publishedAtMs": 980,
+          "decision": "protected",
+          "protectionRemainingMs": 520,
+          "alertRemainingMs": 4020,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#808080",
+          "numberAges": [
+            980
+          ]
+        },
+        {
+          "contactAtMs": 980,
+          "publishedAtMs": 1000,
+          "decision": "protected",
+          "protectionRemainingMs": 500,
+          "alertRemainingMs": 4000,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1460,
+          "publishedAtMs": 1480,
+          "decision": "protected",
+          "protectionRemainingMs": 20,
+          "alertRemainingMs": 3520,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1480,
+          "publishedAtMs": 1500,
+          "decision": "protected",
+          "protectionRemainingMs": 0,
+          "alertRemainingMs": 3500,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1500,
+          "publishedAtMs": 1520,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 4980,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            20
+          ]
+        },
+        {
+          "contactAtMs": 2980,
+          "publishedAtMs": 3000,
+          "decision": "protected",
+          "protectionRemainingMs": 0,
+          "alertRemainingMs": 3500,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 3000,
+          "publishedAtMs": 3020,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 4980,
+          "blinkPhase": 3,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "amount": 200,
+      "accepted": [
+        {
+          "eventId": "0:1",
+          "contactAtMs": 0,
+          "amount": 200,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 0,
+            "cursorAfter": 1,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              200
+            ]
+          },
+          "jitter": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "eventId": "0:2",
+          "contactAtMs": 1500,
+          "amount": 200,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 1,
+            "cursorAfter": 2,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              200
+            ]
+          },
+          "jitter": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "eventId": "0:3",
+          "contactAtMs": 3000,
+          "amount": 200,
+          "randomTrace": {
+            "sourceId": "results",
+            "algorithm": "uint32-sequence-v1",
+            "seed": null,
+            "cursorBefore": 2,
+            "cursorAfter": 3,
+            "stateBefore": null,
+            "stateAfter": null,
+            "words": [
+              200
+            ]
+          },
+          "jitter": [
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "milestones": [
+        {
+          "contactAtMs": 0,
+          "publishedAtMs": 20,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 4980,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#808080",
+          "numberAges": [
+            20
+          ]
+        },
+        {
+          "contactAtMs": 20,
+          "publishedAtMs": 40,
+          "decision": "protected",
+          "protectionRemainingMs": 1460,
+          "alertRemainingMs": 4960,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": [
+            40
+          ]
+        },
+        {
+          "contactAtMs": 40,
+          "publishedAtMs": 60,
+          "decision": "protected",
+          "protectionRemainingMs": 1440,
+          "alertRemainingMs": 4940,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            60
+          ]
+        },
+        {
+          "contactAtMs": 60,
+          "publishedAtMs": 80,
+          "decision": "protected",
+          "protectionRemainingMs": 1420,
+          "alertRemainingMs": 4920,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            80
+          ]
+        },
+        {
+          "contactAtMs": 80,
+          "publishedAtMs": 100,
+          "decision": "protected",
+          "protectionRemainingMs": 1400,
+          "alertRemainingMs": 4900,
+          "blinkPhase": 3,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            100
+          ]
+        },
+        {
+          "contactAtMs": 100,
+          "publishedAtMs": 120,
+          "decision": "protected",
+          "protectionRemainingMs": 1380,
+          "alertRemainingMs": 4880,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#808080",
+          "numberAges": [
+            120
+          ]
+        },
+        {
+          "contactAtMs": 120,
+          "publishedAtMs": 140,
+          "decision": "protected",
+          "protectionRemainingMs": 1360,
+          "alertRemainingMs": 4860,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#808080",
+          "numberAges": [
+            140
+          ]
+        },
+        {
+          "contactAtMs": 140,
+          "publishedAtMs": 160,
+          "decision": "protected",
+          "protectionRemainingMs": 1340,
+          "alertRemainingMs": 4840,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": [
+            160
+          ]
+        },
+        {
+          "contactAtMs": 380,
+          "publishedAtMs": 400,
+          "decision": "protected",
+          "protectionRemainingMs": 1100,
+          "alertRemainingMs": 4600,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": [
+            400
+          ]
+        },
+        {
+          "contactAtMs": 400,
+          "publishedAtMs": 420,
+          "decision": "protected",
+          "protectionRemainingMs": 1080,
+          "alertRemainingMs": 4580,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            420
+          ]
+        },
+        {
+          "contactAtMs": 960,
+          "publishedAtMs": 980,
+          "decision": "protected",
+          "protectionRemainingMs": 520,
+          "alertRemainingMs": 4020,
+          "blinkPhase": 0,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#808080",
+          "numberAges": [
+            980
+          ]
+        },
+        {
+          "contactAtMs": 980,
+          "publishedAtMs": 1000,
+          "decision": "protected",
+          "protectionRemainingMs": 500,
+          "alertRemainingMs": 4000,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1460,
+          "publishedAtMs": 1480,
+          "decision": "protected",
+          "protectionRemainingMs": 20,
+          "alertRemainingMs": 3520,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#808080",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1480,
+          "publishedAtMs": 1500,
+          "decision": "protected",
+          "protectionRemainingMs": 0,
+          "alertRemainingMs": 3500,
+          "blinkPhase": 1,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 1500,
+          "publishedAtMs": 1520,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 4980,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 0,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            20
+          ]
+        },
+        {
+          "contactAtMs": 2980,
+          "publishedAtMs": 3000,
+          "decision": "protected",
+          "protectionRemainingMs": 0,
+          "alertRemainingMs": 3500,
+          "blinkPhase": 2,
+          "blinkRemainderMs": 20,
+          "bodyTint": "#ffffff",
+          "numberAges": []
+        },
+        {
+          "contactAtMs": 3000,
+          "publishedAtMs": 3020,
+          "decision": "accepted",
+          "protectionRemainingMs": 1480,
+          "alertRemainingMs": 4980,
+          "blinkPhase": 3,
+          "blinkRemainderMs": 10,
+          "bodyTint": "#ffffff",
+          "numberAges": [
+            20
+          ]
+        }
+      ]
+    }
+  ],
+  "fingerprints": [
+    {
+      "path": "systems/adventure-map/test/contact-geometry.test.mjs",
+      "sha256": "29087c6b03c0896ecb64de8dc90a268754169c8ef84475e36964b7cf90de9d66"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-random.test.mjs",
+      "sha256": "f8b5c4bd4222900296131960a4b98836cb00ae4c1c62c5d6bb8bc7790ee12938"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-state.test.mjs",
+      "sha256": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-content.test.mjs",
+      "sha256": "43d6e345092fcb1195d0096dfbce3e5cf5344e8ed36f54f0a49068e0d857a2ec"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-plan.test.mjs",
+      "sha256": "dc06568e2c3c91ca4ec014f584285c104e8dc9bf2019b611252c027ed0aba822"
+    },
+    {
+      "path": "systems/adventure-map/test/skill-presentation.test.mjs",
+      "sha256": "1d8303c318d458fcae86af94de9575aebb1113575d57479eb777943b70978045"
+    },
+    {
+      "path": "systems/adventure-map/test/simulation-scheduler.test.mjs",
+      "sha256": "6aac5362b427e1c7b573a9eea2afb0826958571d5254782a3459e8eb27a729dc"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-state-fixture.mjs",
+      "sha256": "291db097fb07b60fb358dcf1d48e54b8f50ec187c8dc89b4dd9bdf1141269fb5"
+    },
+    {
+      "path": "systems/adventure-map/contact-state.mjs",
+      "sha256": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659"
+    },
+    {
+      "path": "systems/adventure-map/contact-random.mjs",
+      "sha256": "535dc2aa58711f2ae84ef5e5d4a1e2f6b36d60b92ba058a4c39f62f29b05333f"
+    },
+    {
+      "path": "systems/adventure-map/contact-geometry.mjs",
+      "sha256": "ee540ef78fccb6c87c99713e43c3ae92022467769a4f1690bb7fb3e4f0dd740b"
+    },
+    {
+      "path": "systems/adventure-map/contact-plan.mjs",
+      "sha256": "d9d00e9f30559c93c8b7d0f76535317af422fcfb0cc43bc8a03c8b6b41d2137c"
+    },
+    {
+      "path": "systems/adventure-map/contact-frame-selection.mjs",
+      "sha256": "ff1fe6f6354d5ba6f568e509a4c569274583d6ae2e3b8a3d4b5a3d207cb83e45"
+    },
+    {
+      "path": "systems/adventure-map/mob-contract.mjs",
+      "sha256": "b7d5d6f9010bd242eeafcaa4281862340321cef825894fe7454768840c70b7f3"
+    },
+    {
+      "path": "systems/adventure-map/skill-presentation.mjs",
+      "sha256": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc"
+    },
+    {
+      "path": "systems/adventure-map/simulation-scheduler.mjs",
+      "sha256": "1223ccb14954f531c5822ac3a3cc2aa261cb3102ac9fd3aa308761d29271c8ae"
+    },
+    {
+      "path": "scripts/research/verify_m83_contact_state.mjs",
+      "sha256": "be341a6290b646b6860ca54cc5edb9221477967483f944ffc9fdf338b9956e16"
+    }
+  ],
+  "notRun": [
+    "PWA rebuild/browser run (new pure modules are not imported by the live entry)",
+    "DR-04 physical impulse/skill integration",
+    "DR-05/06 pixel feedback and number layout",
+    "DR-07 readiness identity protocol",
+    "DR-08/09/10 live integration/release/end-to-end acceptance",
+    "long soak, heap or performance validation; CMS079 equivalence"
+  ]
+}

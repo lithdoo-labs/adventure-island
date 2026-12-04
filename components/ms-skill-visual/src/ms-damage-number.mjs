@@ -1,0 +1,94 @@
+import { DAMAGE_NUMBER_ATTRS, validateDamageNumberAttrs, validateDamageNumberData, damageNumberMotion } from './damage-number-contract.mjs';
+import { acquireSkillResourceLease } from './skill-resource-cache.mjs';
+import { collectRenderResources, renderPreparationSuspended } from '../../ms-field/src/render-preparation.mjs';
+
+const DamageNumberHTMLElement = globalThis.HTMLElement ?? class {};
+/** One frozen row, one private canvas. All timing comes from business attrs. */
+export class MsDamageNumber extends DamageNumberHTMLElement {
+  static observedAttributes = DAMAGE_NUMBER_ATTRS;
+  constructor() {
+    super(); this._generation = 0; this._connected = false; this._data = null; this._lease = null;
+    this._painted = null; this._pending = null; this._retiredIdentity = null;
+    if (this.attachShadow) {
+      const shadow = this.attachShadow({mode:'open'});
+      this._style = document.createElement('style');
+      this._style.textContent = ':host{display:block;position:absolute;width:0;height:0;overflow:visible;pointer-events:none}canvas{position:absolute;image-rendering:pixelated}';
+      this._canvas = document.createElement('canvas'); this._canvas.hidden = true;
+      shadow.append(this._style,this._canvas);
+    }
+  }
+  connectedCallback() { this._connected = true; this._update(); }
+  disconnectedCallback() { this._connected = false; this.cancelRenderPreparation(); }
+  receiveRenderContext(context) {
+    if (this._context && this._context !== context) this.cancelRenderPreparation();
+    this._context = context; this._update();
+  }
+  receiveRenderData(data) {
+    try {
+      validateDamageNumberData(data);
+      if (data !== this._data) { this.cancelRenderPreparation(); this._data = data; }
+      this._update();
+    } catch (error) { this._data = null; this._fail(error); }
+  }
+  attributeChangedCallback() { this._update(); }
+  getRenderPreparation() {
+    return {state:this.getAttribute('data-render-state'), resources:collectRenderResources(this._data), error:this.getAttribute('data-render-error')};
+  }
+  cancelRenderPreparation({suspend = false, token} = {}) {
+    if (suspend) this._renderSuspension = token;
+    this._generation++; this._lease?.close(); this._lease = null; this._pending = null; this._painted = null;
+    if (this._canvas) this._canvas.hidden = true;
+  }
+  retryRenderPreparation() { this._renderSuspension = null; this.cancelRenderPreparation(); this._update(); }
+  _fail(error) {
+    this.cancelRenderPreparation();
+    this.setAttribute('data-render-state','error'); this.setAttribute('data-render-error',error.message);
+  }
+  _update() {
+    if (!this._connected || !this._context || !this._data || renderPreparationSuspended(this)) return;
+    // Framework sets attrs one by one before data/connection; wait for a complete set.
+    if (DAMAGE_NUMBER_ATTRS.some(name => !this.hasAttribute(name))) return;
+    try {
+      const attrs = validateDamageNumberAttrs(Object.fromEntries(DAMAGE_NUMBER_ATTRS.map(name=>[name,this.getAttribute(name)])));
+      const motion = damageNumberMotion(Number(attrs['elapsed-ms']));
+      const rule = this._style.sheet.cssRules[0];
+      rule.style.left = `${attrs['world-x']}px`; rule.style.top = `${Number(attrs['world-y'])+motion.offsetY}px`; rule.style.zIndex = attrs['stack-rank'];
+      this._canvas.style.opacity = String(motion.alpha);
+      const identity = JSON.stringify(this._data.presentation);
+      if (motion.expired || identity === this._retiredIdentity) {
+        this._retiredIdentity = identity;
+        this.cancelRenderPreparation(); this.setAttribute('data-render-state','ready'); return;
+      }
+      if (this._painted === this._data) { this._canvas.hidden = attrs.visible === 'false'; return; }
+      if (this._pending === this._data) return;
+      this._lease ??= acquireSkillResourceLease(this._context.resources);
+      this._lease.assertDamageManifest(this._data.glyphs);
+      this._lease.retain(this._data.glyphs);
+      const data = this._data, lease = this._lease, generation = ++this._generation, entries = [];
+      const current = () => this._connected && generation === this._generation && data === this._data;
+      const paint = () => {
+        if (!current()) return;
+        if (Number(this.getAttribute('elapsed-ms')) >= 1000) { this._update(); return; }
+        const b = data.bounds, c = this._canvas;
+        // Logical pixel grid: viewport owns stage scaling, as with skill sprites.
+        c.width = b.width; c.height = b.height; c.style.left = `${b.left}px`; c.style.top = `${b.top}px`;
+        c.style.width = `${b.width}px`; c.style.height = `${b.height}px`;
+        const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+        data.glyphs.forEach((g,i)=>ctx.drawImage(entries[i].bitmap,g.left-b.left,g.top-b.top));
+        this._painted = data; this._pending = null; c.hidden = this.getAttribute('visible') === 'false';
+        this.removeAttribute('data-render-error'); this.setAttribute('data-render-state','ready');
+      };
+      try { for (const g of data.glyphs) entries.push(lease.acquire(g)); }
+      catch (error) { for (const e of entries) lease.unpin(e); throw error; }
+      if (entries.every(e=>e.bitmap)) {
+        try { paint(); } finally { for (const e of entries) lease.unpin(e); }
+      } else {
+        this._pending = data; this.setAttribute('data-render-state','loading');
+        Promise.all(entries.map(e=>e.promise)).then(paint).catch(error=>{if(current()) this._fail(error);})
+          .finally(()=>{for(const e of entries) lease.unpin(e);});
+      }
+    } catch (error) { this._fail(error); }
+  }
+  diagnostics() { return {state:this.getAttribute('data-render-state'),cache:this._lease?.diagnostics() ?? null}; }
+}
+if (globalThis.customElements && !customElements.get('ms-damage-number')) customElements.define('ms-damage-number',MsDamageNumber);

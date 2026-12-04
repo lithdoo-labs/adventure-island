@@ -3,20 +3,21 @@ import { DEPTH_BASE, avatarSortKey } from "./depth.mjs";
 
 const fields = ["primary", "lane", "sourceOrder", "kindOrder", "stableOwnerId", "attachmentOrder", "effectOrder"];
 export function validateWorldOrderKey(key) {
-  if (!key || Object.keys(key).length !== fields.length || !fields.every((f) => Object.hasOwn(key, f))) throw new TypeError("invalid world order fields");
+  if (!key || Object.keys(key).length !== fields.length + (Object.hasOwn(key, "partition") ? 1 : 0) || !fields.every((f) => Object.hasOwn(key, f))) throw new TypeError("invalid world order fields");
   for (const f of ["primary", "sourceOrder"]) if (!Number.isSafeInteger(key[f])) throw new TypeError(`invalid world order ${f}`);
-  if (key.sourceOrder < 0 || ![0, 1].includes(key.lane) || ![0, 1].includes(key.kindOrder)
+  if (![0, 1].includes(Object.hasOwn(key, "partition") ? key.partition : 0) || key.sourceOrder < 0 || ![0, 1].includes(key.lane) || ![0, 1].includes(key.kindOrder)
     || ![-1, 0, 1].includes(key.attachmentOrder)) throw new TypeError("invalid world order lane/kind/attachment");
   if (typeof key.stableOwnerId !== "string" || !key.stableOwnerId || key.stableOwnerId.length > 256) throw new TypeError("invalid world owner");
   if (!Array.isArray(key.effectOrder) || key.effectOrder.length !== 2
     || !key.effectOrder.every((n) => Number.isSafeInteger(n) && n >= 0)) throw new TypeError("invalid effect order");
   return key;
 }
-function make(primary, lane, sourceOrder, kindOrder, stableOwnerId, attachmentOrder = 0, effectOrder = [0, 0]) {
-  return Object.freeze(validateWorldOrderKey({ primary, lane, sourceOrder, kindOrder, stableOwnerId,
+function make(primary, lane, sourceOrder, kindOrder, stableOwnerId, attachmentOrder = 0, effectOrder = [0, 0], partition = 0) {
+  return Object.freeze(validateWorldOrderKey({ ...(partition ? { partition } : {}), primary, lane, sourceOrder, kindOrder, stableOwnerId,
     attachmentOrder, effectOrder: Object.freeze([...effectOrder]) }));
 }
 export function compareWorldOrder(a, b) {
+  if ((a.partition ?? 0) !== (b.partition ?? 0)) return (a.partition ?? 0) < (b.partition ?? 0) ? -1 : 1;
   for (const field of fields.slice(0, -1)) {
     if (a[field] !== b[field]) return a[field] < b[field] ? -1 : 1;
   }
@@ -35,8 +36,17 @@ export function playerWorldOrderKey(player) {
 }
 export function attachedEffectOrderKey(owner, { relation, castSerial, componentIndex = 0 }) {
   validateWorldOrderKey(owner);
-  if (owner.attachmentOrder !== 0 || owner.effectOrder.some((n) => n !== 0)
+  if ((owner.partition ?? 0) !== 0 || owner.attachmentOrder !== 0 || owner.effectOrder.some((n) => n !== 0)
     || !["before", "after"].includes(relation)) throw new TypeError("effect requires a body owner and explicit relation");
   return make(owner.primary, owner.lane, owner.sourceOrder, owner.kindOrder, owner.stableOwnerId,
     relation === "before" ? -1 : 1, [castSerial, componentIndex]);
+}
+
+/** Dedicated foreground partition: never use birth height or a magic maximum rank. */
+export function damageNumberWorldOrderKey(outcome) {
+  const parts = outcome.eventId?.split(':');
+  const sequence = Number(parts?.[1]);
+  if (parts?.length !== 2 || parts[0] !== String(outcome.sceneEpoch) || !/^[1-9][0-9]*$/.test(parts[1])
+    || !Number.isSafeInteger(sequence) || !Number.isSafeInteger(outcome.sceneEpoch) || outcome.sceneEpoch < 0) throw new TypeError('invalid damage event order');
+  return make(outcome.sceneEpoch, 0, sequence, 0, outcome.eventId, 0, [0,0], 1);
 }

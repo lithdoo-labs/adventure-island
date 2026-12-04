@@ -15,6 +15,7 @@
 
 - [ms-avatar V1](../design/ms-components/ms-avatar.md)
 - [ms-action V1](../design/ms-components/ms-action.md)
+- [ms-damage-number / M8.3 数字Paint Unit](../design/architecture/M8.3-DAMAGE-NUMBER-IMPLEMENTATION.md)：由ms-skill-visual包注册，场景直属单Canvas；闭集位图计划、业务elapsed-ms与共享字形资源。
 
 这两份文档保留候选字段与行为；组件已有实现，ABI 尚未批准或冻结。它们不继承旧 `cms-*` 的产品级 ABI。不要通过改标签名、复用旧 AvatarPlan 或把 ms-avatar 塞入旧 cms-avatar-layer 来假设迁移兼容。
 

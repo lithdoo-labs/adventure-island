@@ -2,6 +2,7 @@
 import { projectionHash } from "../../components/ms-map-adapter/src/hash.mjs";
 import { footholdYAtX } from "./foothold-collision-plan.mjs";
 import { MOB_POLICY, validateMapSimulationPlan } from "./map-simulation-plan.mjs";
+import { deriveMobContact } from "./contact-plan.mjs";
 import { contains, number, oneOf, rect, requireMob, stamp, uniqueBy } from "./mob-contract.mjs";
 
 export function deriveMobMotionConfig(physics, physicsVersion) {
@@ -47,7 +48,7 @@ function deriveTemplate({ record: source, frames, contentStamp, resources }) {
   if (source.info.noFlip !== undefined) oneOf(source.info.noFlip, [0, 1]);
   return { templateId: source.mobId, contentStamp, motionKind: kind,
     speedPercent: kind === "stationary" ? 0 : Math.max(0, 100 + speed),
-    mirroring: source.info.noFlip === 1 ? "fixed" : "directional", actions,
+    mirroring: source.info.noFlip === 1 ? "fixed" : "directional", actions, contact: deriveMobContact(source, frames, actions),
     diagnostics: [...(source.info.boss ? ["boss-behavior-disabled"] : []),
       ...(source.info.removeAfter ? ["remove-after-disabled"] : [])] };
 }
@@ -154,7 +155,7 @@ export function buildMapSimulationPlan({ mapId, worldBounds, boundsSource, mapEn
     }
     admitted.push(placed);
   }
-  const payload = { formatVersion: 1, mapId, policy: { ...MOB_POLICY }, worldBounds, boundsSource, mapEnvironment,
+  const payload = { formatVersion: 2, mapId, policy: { ...MOB_POLICY }, worldBounds, boundsSource, mapEnvironment,
     footholdCollisionPlan: { ...footholdCollisionPlan, segments: [...footholdCollisionPlan.segments].sort((a, b) => a.id - b.id) },
     motionConfig, placements: admitted, templates: [...templates.values()].sort((a, b) => a.templateId < b.templateId ? -1 : 1),
     routes, excludedPlacements, placementSourceVersion };

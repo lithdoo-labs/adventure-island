@@ -1,0 +1,586 @@
+{
+  "schema": "m83-dr04-validation-v1",
+  "clientDate": "2026-12-04",
+  "generatedAt": "2026-12-04T07:32:31.871Z",
+  "branch": "codex/m8.3-design-implementation",
+  "baseCommit": "ba482bf4ef8423627d44304d1bd0666d14ccfacf",
+  "scope": "DR-04 pure impulse consumer + real movement and skill modules; no live Subsystem integration",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "tests": {
+    "command": "node --test --test-reporter=tap systems/adventure-map/test/contact-impulse.test.mjs systems/adventure-map/test/contact-skill-boundary.test.mjs systems/adventure-map/test/movement-sim.test.mjs systems/adventure-map/test/movement-water.test.mjs systems/adventure-map/test/movement-rope.test.mjs systems/adventure-map/test/skill-presentation.test.mjs systems/adventure-map/test/contact-state.test.mjs",
+    "total": 91,
+    "pass": 91,
+    "fail": 0,
+    "skipped": 0,
+    "newDR04": 15,
+    "existingRegressions": 76,
+    "names": [
+      "ground/prone/seat damage clears support and fall accumulation without a second integration",
+      "air velocities merge each axis: weak/strong same direction, opposed and zero requests",
+      "water ground clears speed; free swimming retains speed and uses the water solver next tick",
+      "rope/ladder damage detaches while MISS leaves movement and timers untouched",
+      "regrabbing uses existing ascent/descent rules without a new immunity timer",
+      "existing drop-through ignore survives the hit and clears only on later landing",
+      "MISS and absent event are exact no-ops even for seat/prone/water states",
+      "only newly committed outcomes feed the impulse; renderer retry has no motion side effect",
+      "bad outcome or movement fails without mutation",
+      "real C/X/V contact preserves cast identity, facing, effects, reuse deadlines and form clock",
+      "X empty frames 1/2/3 preserve exact movement and cannot consume a result or detach support",
+      "locked X/V input still integrates hit velocity next tick and advances skills exactly once",
+      "X/V naturally finish into current airborne locomotion, retaining only naturally live tails",
+      "same-tick Morph expiry follows contact, retaining frozen number anchor and remaining hit state",
+      "manual C after contact changes body through its own lifecycle, preserving damage clocks/numbers",
+      "MISS/1/200 commit immutable outcomes and independent digit draws, with no motion mutation",
+      "continuous damage and MISS accept exactly at 0/1500/3000, never at 1480",
+      "gray/white phase persists across hits and pauses during MISS and unprotected ticks",
+      "hit expires at 1500 independently of 5000 alert; MISS does not renew alert",
+      "number age starts at 20, is independent of protection and retires at exactly 1000",
+      "admission, empty-body, anchor, inactive/old-scene and ineligible gates consume no randomness",
+      "stable source order selects one current active candidate regardless of input array order",
+      "eight actual snapshots equal eight single ticks; discarded wall time and zero ticks do not age state",
+      "body changes retain numbers; successful teleport/scene clears them but preserves player clocks and RNG",
+      "scene epoch and event sequence produce monotonic, nonreused event identities",
+      "prepare/commit publishes once; retry reuses stored outcome and superseded candidates are stale",
+      "admission changes, successful transitions and close invalidate pending candidates",
+      "RNG/jitter exhaustion and a bad later tick never half-commit a batch",
+      "invalid identities, counters, stale ticks and unbounded candidate lists fail before draw",
+      "many events keep only live numbers and never accumulate a deduplication/history collection",
+      "vertical axis arbitration cancels simultaneous up and down (C-091)",
+      "down grab snaps to the rope top and up grab keeps the current height",
+      "releasing the key stays on the rope, and the ends follow uf",
+      "holding jump leaves a rope only with a horizontal direction",
+      "jump leaves a rope only with a horizontal direction",
+      "authenticated shaft rope replay: jump on, climb, hold, reach the out00 band",
+      "createMovementState snaps canonical spawn onto reachable foothold",
+      "replay hash is stable for walk+release on real foothold plan",
+      "jump and land restores grounded contact",
+      "BUSINESS_TICK_MS is 20",
+      "descending sweep lands on the first crossed platform",
+      "the first ground step accelerates instead of teleporting at walk speed",
+      "a failed drop does not become a jump",
+      "down plus a direction walks instead of going prone",
+      "holding down without a direction goes prone and stays on the foothold",
+      "down plus jump falls through the current foothold onto the one below",
+      "air steering does not replace horizontal speed with walk speed",
+      "holding jump jumps again on the next grounded tick",
+      "opposite directions are neutral and preserve facing",
+      "a rightward next foothold keeps the walk across a flat seam",
+      "a foothold with no next still leaves the ground at the lip",
+      "a vertical next edge stops the body instead of playing a jump",
+      "an unlinked upward step face stops the coast and blocks the floor beyond it",
+      "a downward face at a lip still lets the body walk off",
+      "a jump keeps the foothold layer instead of the uncontacted layer",
+      "the well arrival stays on the uncontacted layer until the shaft floor",
+      "map 222000001 stops a walk from the unlinked ledge into either shaft wall",
+      "the village flat chain keeps walk from the spawn seam through the one-pixel link",
+      "a down jump hops upward and still falls through to the lower foothold",
+      "forbidFallDown and the field limit keep a down jump on the foothold",
+      "landing while holding the same direction keeps part of the airborne speed",
+      "a still body sits on the nearest seat and any direction leaves it",
+      "a long terminal fall records a landing and a short one does not",
+      "the physical sides stop a walk and a low friction foothold coasts farther",
+      "a held foothold keeps feet that are more than 4px off its surface",
+      "map 222000000 walks the left slope onto foothold 302 and a stale height falls",
+      "an external impulse clears ground speed and a rope, then merges",
+      "water jump writes -(swimSpeed * 5) and the same tick keeps integrating",
+      "water movement replay hash is stable",
+      "idle water rises through zero and cruises at +swimSpeed",
+      "held vertical keys approach the swim cruise targets",
+      "horizontal swim accelerates to the cap and releases toward zero",
+      "holding jump waits 300ms before repeating the buoyant impulse",
+      "arrival above the portal ledge lands and stands on it",
+      "walking off a swim foothold resumes sinking, and a lower line catches the body",
+      "a grounded swim jump uses the water impulse once",
+      "swim body stops at the physical sides and the top, and the bottom is not a floor",
+      "a swim coast into an unlinked upward wall stays on the near side",
+      "smoke and fade start after both paints, finish independently, and never block locomotion",
+      "manual cancellation, expiry on a rope, rapid toggles and failed smoke use isolated instances",
+      "body swaps clear one-shot actions and fade independently of locomotion in both directions",
+      "attack admission requires the exact form and prepared clips; ground/field/repeat policies are explicit",
+      "snatch body ends before its tail; demolition can start while that tail retains its own facing and clock",
+      "demolition's long small-frame phase is not held back by paints, effects, or eight invented hit clips",
+      "attack speed scales each body frame with truncation and never mutates source durations",
+      "walk timing returns to frame 0 at 900ms and a facing change is not a new body",
+      "climb refuses morph in both directions",
+      "a repeated selection does not decode again and a stale completion cannot commit",
+      "C opens a 120s form, a second press restores the avatar, and expiry does too",
+      "a map change while morphed does not reinsert the removed avatar key",
+      "one action mapper keeps morph stand apart from avatar stand1"
+    ]
+  },
+  "traces": [
+    {
+      "name": "ground",
+      "amount": 200,
+      "before": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 180,
+        "velocityY": 100,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 2,
+          "platform": 3,
+          "footholdId": 1
+        },
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 20,
+        "fallLanding": null
+      },
+      "afterContact": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 270,
+        "velocityY": -270,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterNextPhysicsTick": {
+        "worldX": 5.4,
+        "worldY": -5,
+        "velocityX": 269.98,
+        "velocityY": -230,
+        "tickIndex": 1,
+        "simulationTimeMs": 20,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      }
+    },
+    {
+      "name": "air-opposed",
+      "amount": 1,
+      "before": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": -100,
+        "velocityY": 100,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "stand",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterContact": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 170,
+        "velocityY": -170,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterNextPhysicsTick": {
+        "worldX": 3.4,
+        "worldY": -3,
+        "velocityX": 169.98,
+        "velocityY": -130,
+        "tickIndex": 1,
+        "simulationTimeMs": 20,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      }
+    },
+    {
+      "name": "air-strong",
+      "amount": 200,
+      "before": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 400,
+        "velocityY": -400,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "stand",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterContact": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 400,
+        "velocityY": -400,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterNextPhysicsTick": {
+        "worldX": 8,
+        "worldY": -7.6,
+        "velocityX": 399.98,
+        "velocityY": -360,
+        "tickIndex": 1,
+        "simulationTimeMs": 20,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      }
+    },
+    {
+      "name": "water",
+      "amount": 200,
+      "before": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": -100,
+        "velocityY": 100,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "water",
+        "mode": "swim",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterContact": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 170,
+        "velocityY": -170,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "water",
+        "mode": "swim",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterNextPhysicsTick": {
+        "worldX": 3,
+        "worldY": -2.96,
+        "velocityX": 130,
+        "velocityY": -126,
+        "tickIndex": 1,
+        "simulationTimeMs": 20,
+        "medium": "water",
+        "mode": "swim",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": null,
+        "fallLanding": null
+      }
+    },
+    {
+      "name": "rope",
+      "amount": 200,
+      "before": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 0,
+        "velocityY": 150,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "climb",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": {
+          "id": 1
+        },
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterContact": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 270,
+        "velocityY": -120,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterNextPhysicsTick": {
+        "worldX": 5.4,
+        "worldY": -2,
+        "velocityX": 269.98,
+        "velocityY": -80,
+        "tickIndex": 1,
+        "simulationTimeMs": 20,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      }
+    },
+    {
+      "name": "drop-through",
+      "amount": 1,
+      "before": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 0,
+        "velocityY": 100,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "stand",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterContact": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 270,
+        "velocityY": -170,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterNextPhysicsTick": {
+        "worldX": 5.4,
+        "worldY": -3,
+        "velocityX": 269.98,
+        "velocityY": -130,
+        "tickIndex": 1,
+        "simulationTimeMs": 20,
+        "medium": "land",
+        "mode": "jump",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": null,
+        "seat": null,
+        "ignoredFootholdId": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      }
+    },
+    {
+      "name": "MISS-on-rope",
+      "amount": 0,
+      "before": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 0,
+        "velocityY": 0,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "climb",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": {
+          "id": 1
+        },
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterContact": {
+        "worldX": 0,
+        "worldY": 0,
+        "velocityX": 0,
+        "velocityY": 0,
+        "tickIndex": 0,
+        "simulationTimeMs": 0,
+        "medium": "land",
+        "mode": "climb",
+        "grounded": false,
+        "contact": null,
+        "ropeContact": {
+          "id": 1
+        },
+        "seat": null,
+        "ignoredFootholdId": null,
+        "fallTerminalTicks": 0,
+        "fallLanding": null
+      },
+      "afterNextPhysicsTick": null
+    }
+  ],
+  "fingerprints": [
+    {
+      "path": "systems/adventure-map/test/contact-impulse.test.mjs",
+      "sha256": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-skill-boundary.test.mjs",
+      "sha256": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad"
+    },
+    {
+      "path": "systems/adventure-map/test/movement-sim.test.mjs",
+      "sha256": "f1748c4770f0203142dede7a31cfe4733c3e5a0cb611ed0cafe50953aa442f0c"
+    },
+    {
+      "path": "systems/adventure-map/test/movement-water.test.mjs",
+      "sha256": "c36b23b6ef7dd64d828c850d8415e5bc8b89a58add9db22654cbf6000a9a4b0e"
+    },
+    {
+      "path": "systems/adventure-map/test/movement-rope.test.mjs",
+      "sha256": "4db4fd212c5afcc899c002c50ec4f258e636c39d89ffebdd010315bb009cd865"
+    },
+    {
+      "path": "systems/adventure-map/test/skill-presentation.test.mjs",
+      "sha256": "1d8303c318d458fcae86af94de9575aebb1113575d57479eb777943b70978045"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-state.test.mjs",
+      "sha256": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-impulse-fixture.mjs",
+      "sha256": "064f29d7a92c890fde23165c698c82a02f48fd553707ba7acd39914b76650922"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-state-fixture.mjs",
+      "sha256": "291db097fb07b60fb358dcf1d48e54b8f50ec187c8dc89b4dd9bdf1141269fb5"
+    },
+    {
+      "path": "systems/adventure-map/contact-impulse.mjs",
+      "sha256": "b19a86ec4b250e3474785b2caffd0dbf567fffab9782c99035aac64a2da42d05"
+    },
+    {
+      "path": "systems/adventure-map/contact-state.mjs",
+      "sha256": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659"
+    },
+    {
+      "path": "systems/adventure-map/contact-frame-selection.mjs",
+      "sha256": "ff1fe6f6354d5ba6f568e509a4c569274583d6ae2e3b8a3d4b5a3d207cb83e45"
+    },
+    {
+      "path": "systems/adventure-map/movement-step.mjs",
+      "sha256": "1a3f44f5caae74befbab1929c613ad579b25d35cbfac39cd9ca52a9261632b5d"
+    },
+    {
+      "path": "systems/adventure-map/movement-sim.mjs",
+      "sha256": "7886f0343b2f6a63978da571edf3d7f153f9d97b4407d1a126ab1cde3bca853a"
+    },
+    {
+      "path": "systems/adventure-map/movement-water.mjs",
+      "sha256": "eb94626a336461f7a5cddcd6b03383408ddee2cc211dc318726b660d92e45aca"
+    },
+    {
+      "path": "systems/adventure-map/movement-rope.mjs",
+      "sha256": "a5510ab91844fc35e65fd2eb60540c37656fba526de10d46d4f4852a2f9990c8"
+    },
+    {
+      "path": "systems/adventure-map/movement-dynamics.mjs",
+      "sha256": "f8120503f64611bec2f36035020bf2577291a4007a80cd6097c206a2c213ad97"
+    },
+    {
+      "path": "systems/adventure-map/movement-intent.mjs",
+      "sha256": "effddd4ff831c55716dd170314bbde2d3d8d5c3438318ff04305540109ea7e16"
+    },
+    {
+      "path": "systems/adventure-map/skill-presentation.mjs",
+      "sha256": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc"
+    },
+    {
+      "path": "scripts/research/verify_m83_contact_impulse.mjs",
+      "sha256": "e7accce3a90d3888e4ef58e951b17ac8cee9848f50b2988040edc37240bb0388"
+    }
+  ],
+  "notRun": [
+    "live Subsystem contact/impulse connection",
+    "PWA rebuild or browser run (live source closure unchanged)",
+    "DR-05/06 rendering pixels and visual anchor derivation",
+    "DR-07 readiness protocol",
+    "DR-08/09/10 transactions, release and end-to-end acceptance",
+    "heap/soak/performance or original-client equivalence"
+  ]
+}

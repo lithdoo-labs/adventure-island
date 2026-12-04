@@ -12,6 +12,7 @@ const mapIds = readFileSync(new URL("../../../scripts/wz_fsdb/village-walk-map-i
 const rows = (file) => readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(JSON.parse);
 const tables = ["[struct]mob.Mob", "[group]mob.Placement", "[group]mob.ActionFrame", "[resource]Mob"];
 const manifest = JSON.parse(readFileSync(new URL("../../../research/result/m8/mob-import-manifest.json", import.meta.url), "utf8"));
+const contactManifest = JSON.parse(readFileSync(new URL("../../../design/references/M8.3-CONTENT-PLAN-VALIDATION.json", import.meta.url), "utf8"));
 
 function allFiles(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -79,7 +80,8 @@ test("published CMS079 mob records close over every authored map placement and a
   assert.equal(frames, 1888);
   assert.equal(resources.size, 1819); // Linked monsters share artwork and PNGs.
   assert.equal(missingBodyRects, 39);
-  assert.equal(manifest.contentSha256, contentDigest());
+  assert.equal(manifest.contentSha256, contactManifest.priorMobContentSha256);
+  assert.equal(contactManifest.mobContentSha256, contentDigest());
   for (const id of ["9500200", "9500201", "9500202", "9500203", "9500204"]) {
     const mob = JSON.parse(readFileSync(join(root, "[struct]mob.Mob", `mob.${id}.json`), "utf8"));
     assert.equal(mob.gameplayBodyRectStatus, "source-incomplete");

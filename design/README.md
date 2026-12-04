@@ -1,6 +1,6 @@
 # Adventure Island 设计文档
 
-> **当前状态（2026-12-03）：M7 已发布 122 图与 PWA/TWA；M8.1 已接通变身、烟雾、金手指/索命展示及技能预加载，变身持续卡顿仍未解决。M8.2 按五阶段计划进入怪物地图巡逻设计，新增 Render 组件与 ABI 候选，尚未实现、批准或冻结；历史静态呈现切片不代表巡逻阶段完成。**
+> **当前状态（2026-12-05）：M8.3已按用户决定标记完成并结束，DR-01至DR-10 CLOSED。正式接触受击与数字已交付；未取得的技能重叠证据及UA-01反馈作为收尾遗留保留，不再追加验收，不自动启动M8.4。结项不改写历史失败或未确认项，见[收尾记录§20](./architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)。M8.2性能遗留继续独立记录。**
 > 本目录是 Adventure Island 产品、架构与验收状态的统一入口。实现存在和里程碑完成不等于 ABI 批准；除非单独批准记录明确标记，否则这里的标签、字段、阶段范围和算法形状仍是候选设计。
 
 ## 1. 设计目标
@@ -35,10 +35,22 @@
 - **[M8.1 索命与金手指重新调研](./architecture/M8.1-SNATCH-DEMOLITION-ALIGNMENT.md)**：2026-12-03将V改为索命5121005；079源提取、062指令分支、OpenMS差异、内容增量和业务/Render适配边界。索命已正式增量导入，X/V施放表现已接通；§9记录产品采用规则。
 - [M8.1 第三阶段视觉技能 Subsystem / Projection](./architecture/M8.1-SKILL-PRESENTATION-SUBSYSTEM-PROJECTION.md)：C变身、X金手指、V索命；身体占用、再施放、效果与未来命中分离的设计和实施边界。
 - [M8.2 怪物运行时来源采用决策](./architecture/M8.2-MOB-RUNTIME-SOURCE-ADOPTION.md)：批准以 OpenMS 工程边界、GMS062 结构核对、显式产品决策和能力门开始实现；保留 CMS079 parity 缺口，但不再让其整体阻塞 M8.2a。
-- [M8.2 怪物巡逻 Render 组件与 ABI 候选](./architecture/M8.2-MOB-RENDER-ABI.md)：新增 `ms-mob`、`ms-mob-resources`，扩展世界宿主、多实体排序与静态批次插入点；定义呈现数据、资源生命周期、待定预算与验收范围，未实现、未冻结。
-- [M8.2 子系统进程内地图状态缓存](./architecture/M8.2-MAP-STATE-CACHE.md)：独立于图片缓存，按可配置地图数量和 TTL 保留旧地图业务状态，定义返图恢复、LRU 淘汰、切图事务及候选暂停模拟策略，尚未实现。
-- [M8.2 设计审查问题记录](./architecture/M8.2-DESIGN-REVIEW-ISSUES.md)：记录五项 OPEN 问题、源码依据和关闭条件，区分预加载握手、切图提交、业务快照、视觉身份及同键排序，并提供全局资源缓存分支的接续边界。
+- [M8.2 怪物巡逻 Render 组件与 ABI 候选](./architecture/M8.2-MOB-RENDER-ABI.md)：`ms-mob`、共享资源接入、多实体深度与静态拆批已实现；`ms-mob-resources` 为可选扩展，实施与验证记录见后续章节。
+- [M8.2 子系统进程内地图状态缓存](./architecture/M8.2-MAP-STATE-CACHE.md)：已接入独立于图片缓存的有限地图快照、TTL/LRU、返图恢复和非活动地图暂停模拟。
+- [M8.2 设计审查问题记录](./architecture/M8.2-DESIGN-REVIEW-ISSUES.md)：DR-01 至 DR-05 功能交付已关闭，保留各阶段证据、性能和协议身份历史后续项；正式结果见[发布验收](./architecture/M8.2-RELEASE-VALIDATION.md)。
 - [全局渲染资源加载与切图显示改造计划](./architecture/GLOBAL-RENDER-RESOURCE-PLAN.md)：保持现有组件树和 ABI，已接入共享图片读取/解码、租用、闲置缓存及首帧显示门控；§8 记录专项/PWA 验证、配置与全量测试限制。
+- [M8.3 基线与人物接触受击需求范围](./architecture/M8.3-REQUIREMENTS-AND-BASELINE.md)：记录 M8.2 基线同步门、完整受击范围、状态与切图覆盖、来源边界和待定问题；属于需求整理，不代表参数冻结或运行实现。
+- [M8.3 人物接触受击三源研究](./references/M8.3-PLAYER-CONTACT-RESEARCH.md)：CMS079 台账、用户指定的 GMS062 重编译项目及固定 OpenMS；包含函数/地址级参考、当前 FSDB 清点、版本差异和六项设计问题的研究结论。
+- [M8.3 内容复核与参考依据采用记录](./architecture/M8.3-CONTENT-AND-PRODUCT-DECISIONS.md)：原始 Morph/Mob 复核、GMS062 金手指空框装载链、1500ms 保护及技能再施放期限区分；无 HP 范围不变，剩余行为由开发方继续取证和设计，未进入运行实现。
+- [M8.3 Render 结构与类型 ABI 检查](./architecture/M8.3-RENDER-ABI-REVIEW.md)：身体调色、场景状态通知、独立数字Paint Unit三项游戏侧扩展；补齐hit表情链与既有opacity校验，保留人物身体树和LoomRealm协议。
+- [M8.3 随机伤害、数字表现与 Render ABI](./architecture/M8.3-DAMAGE-NUMBERS-AND-RENDER-ABI.md)：不加HP，暂不做公式；MISS/1–200随机合同、GMS062数字链、CMS079字形、预加载预算、布局及ms-damage-number闭集；字形内容已实施，数字运行待后续接线。
+- [M8.3 有框技能受击、保护时序与接触闭包](./architecture/M8.3-HIT-STATE-AND-TIMING.md)：C/X/V接触不取消序列、1500ms保护与20ms/60ms轨迹、绳梯/水中冲量、5000ms alert、56帧额外rect修复依据及场景准备身份；行为采用方案已明确，场景重绑定合同仍待验证。
+- [M8.3 实施前复核与实施问题清单](./architecture/M8.3-DESIGN-REVIEW-ISSUES.md)：DR-01至DR-10已关闭，M8.3按用户决定结束；保留历史证据与收尾遗留，不再继续联合验收。
+- [M8.3 内容与派生计划实施记录](./architecture/M8.3-CONTENT-AND-PLAN-IMPLEMENTATION.md)：rect/21字形/hit/alert发布、v2接触计划与源帧映射、兼容性失效、122图验证和相关PWA回归。
+- [M8.3 纯接触、一次提交与逐拍状态](./architecture/M8.3-CONTACT-STATE-IMPLEMENTATION.md)：DR-03几何/随机/保护/反馈时钟及原子提交，28项新增与22项既有回归通过。
+- [M8.3 接触冲量与技能边界](./architecture/M8.3-CONTACT-IMPULSE-IMPLEMENTATION.md)：DR-04无额外积分冲量、水陆/绳梯/座位/drop-through、真实C/X/V与Morph到期；15项新增及76项回归通过，正式入口尚未接线。
+
+- [M8.3 人物反馈投影与绘制](./architecture/M8.3-CONTACT-FEEDBACK-IMPLEMENTATION.md)：DR-05完成default/hit/alert、宿主sRGB调色及校验，41项检查和新包PWA通过；后续数字组件已由DR-06完成。
 
 ### 2.3 再理解输入资料
 
@@ -207,3 +219,17 @@ Business Custom Elements
 - 不提交客户端二进制、WZ、完整 FSDB 导出或未授权素材。
 - OpenMS 为 GPL-3.0；可用于研究公开行为和独立实现，不复制、vendor 或链接其源码。
 - 新实现应保留来源、固定提交、差异说明和独立实现记录。
+
+- [M8.3 数字视觉锚点、绘制与前景排序](./architecture/M8.3-DAMAGE-NUMBER-IMPLEMENTATION.md)：DR-06共享组合几何、七组真实字形、133张预加载、前景分区、寿命与退役及新包PWA；正式受击现已由DR-08接通。
+- [M8.3 可信场景准备与重绑定](./architecture/M8.3-SCENE-PREPARATION-IMPLEMENTATION.md)：DR-07完成owner-only订阅、请求/确认、Retry、零尺寸和新客户端隔离；29项检查及新包PWA通过，正式接触门已由DR-08消费。
+- [M8.3 正式接触循环与地图事务](./architecture/M8.3-CONTACT-RUNTIME-IMPLEMENTATION.md)：DR-08完成玩家会话、一次结果/冲量、统一数字/反馈发布及Portal事务；76项检查及新包PWA通过；后续资源预算已完成，继续联合验收。
+
+- [M8.3 全场景资源预算与发布闭包](./architecture/M8.3-RESOURCE-BUDGET-IMPLEMENTATION.md)：DR-09覆盖122图、7,503种双图并集、独立Canvas核算与超限/Retry；51项检查通过，明确高绘制倍率限制，下一步DR-10。
+以下逐轮M8.3验收链接为历史记录，其中OPEN/剩余阻塞不覆盖2026-12-05的最终结项决定，不作为继续执行清单。
+
+- [DR-10第二批技能组合收尾](./architecture/M8.3-RELEASE-VALIDATION.md#15-第二批技能组合收尾复用x仅新跑v)：直接复用X，仅新跑一次V，1/1通过；B2-01～03受控范围已完成、无本批阻塞。无生产Render ABI变更；当时DR-10其他缺口保持OPEN。
+- [DR-10端点、持续保护与Retry收尾](./architecture/M8.3-RELEASE-VALIDATION.md#17-显式测试配置修正及端点持续保护retry验收完成)：显式测试配置修正后一次1/1通过，MISS/1/200绘制、75拍保护、error关门与Retry新事件均完成；当前只保留代表怪物/介质、真实技能遮挡及UA-01签收项，旧失败不改写。
+- [DR-10代表怪物/介质与真实技能遮挡](./architecture/M8.3-RELEASE-VALIDATION.md#18-代表怪物与介质补证真实技能遮挡失败即停)：代表场景断言完成后，在技能有效重叠点不足处失败即停；整体0通过/1失败，局部证据复用。当前仍余G-05技能遮挡和UA-01，不能宣称只剩人工确认。
+- [DR-10技能重叠窗口最新记录](./architecture/M8.3-RELEASE-VALIDATION.md#19-真实技能重叠选窗c候选像素条件未成立失败即停)：确认原V窗口处于占位帧；C/MISS候选像素预校验仍未取得交集，一次失败即停，无新接触/截图，G-05和UA-01均未关闭。
+- [M8.3 受击反弹距离复核](./architecture/M8.3-KNOCKBACK-REVIEW.md)：人工反馈UA-01保留OPEN；10组轨迹对比、普通平地约1.54%差异及当前1.34181倍显示缩放，区分重建参考与原客户端运行证据。
+- [M8.3最终收尾与历史验收证据](./architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)：已完成并结束，DR-10按用户决定关闭。各轮结果原样保留，G-05和UA-01作为收尾遗留，不再阻塞本阶段。

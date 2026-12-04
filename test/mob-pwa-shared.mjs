@@ -46,11 +46,13 @@ function fixturePayload(ids, cache, entryPosition) {
   return { payload, plans };
 }
 
-export async function setup(t, { ids = ["222010000", "230040410"], cache = { maxInactiveMaps: 3, inactiveTtlMs: 300000 }, originalRoute = false, entryPosition, viewport = { width: 900, height: 650 }, keepHistory = true, headless = true } = {}) {
+export async function setup(t, { ids = ["222010000", "230040410"], cache = { maxInactiveMaps: 3, inactiveTtlMs: 300000 }, originalRoute = false, entryPosition, viewport = { width: 900, height: 650 }, keepHistory = true, headless = true, transformPayload } = {}) {
   const original = structuredClone(canonical); delete original.bundleId;
   const { payload, plans } = originalRoute ? { payload: original,
     plans: [JSON.parse(Buffer.from(original.content.find((e) => e.namespace === FIELD_PLAN_NAMESPACE && e.key === "bootstrap").body, "base64"))] }
     : fixturePayload(ids, cache, entryPosition);
+  // Explicit test-only opt-in; caller must disclose and fingerprint payload differences.
+  if (transformPayload) await transformPayload(payload);
   const bundleId = pwaBundleId(generation.generation, payload);
   const overrides = new Map([
     ["installation-bundle.json", JSON.stringify({ bundleId, ...payload })],

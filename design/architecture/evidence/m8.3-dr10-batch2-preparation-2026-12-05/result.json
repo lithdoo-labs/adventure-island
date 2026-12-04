@@ -1,0 +1,153 @@
+{
+  "schema": "m83-dr10-batch2-preparation-v1",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T00:19:00+08:00",
+  "preparationStoppedBy": "2026-12-05T00:19:57+08:00",
+  "status": "BLOCKED_BEFORE_TEST",
+  "stopRule": "Section 12.2: required business observation not available in existing fixture; stop before introducing new observation interface or modified execution payload",
+  "preparationLimitSeconds": 180,
+  "testRuns": 0,
+  "testsExecuted": 0,
+  "builds": 0,
+  "browserLaunches": 0,
+  "userPreviewOperations": 0,
+  "productionChanges": 0,
+  "testCodeChanges": 0,
+  "cases": [
+    {
+      "id": "B2-01",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B2-02",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B2-03",
+      "status": "NOT_RUN"
+    }
+  ],
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "bundleIdentityCheck": "installation-launch identifier agrees with prior reports; installation-bundle bytes not rehashed",
+  "findings": [
+    {
+      "lines": [
+        526,
+        568,
+        586,
+        600
+      ],
+      "path": "systems/adventure-map/subsystem.mjs",
+      "fact": "Contact runs before skill advancement; multiple business ticks may run before a single publication. DOM observation is not a complete per-tick trace."
+    },
+    {
+      "lines": [
+        235,
+        356
+      ],
+      "path": "systems/adventure-map/skill-presentation.mjs",
+      "fact": "Cast serial belongs to business state; morph render payload exposes scene/body identity and timing, not pre-contact protection or acceptance reason."
+    },
+    {
+      "lines": [
+        308
+      ],
+      "path": "loom-realm/apps/pwa/src/runtime-hosting.ts",
+      "fact": "Runtime launches in a module Worker. Existing page addInitScript is not proof of RNG control in that Worker."
+    },
+    {
+      "lines": [
+        49,
+        77
+      ],
+      "path": "test/mob-pwa-shared.mjs",
+      "fact": "Existing helper has no contact tick, protection-state trace or business RNG parameter."
+    }
+  ],
+  "fingerprints": [
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "report": "DR08",
+      "expected": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c",
+      "actual": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/contact-runtime.mjs",
+      "report": "DR08",
+      "expected": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455",
+      "actual": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/skill-presentation.mjs",
+      "report": "DR04",
+      "expected": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc",
+      "actual": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-runtime.test.mjs",
+      "report": "DR08",
+      "expected": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8",
+      "actual": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-skill-boundary.test.mjs",
+      "report": "DR08",
+      "expected": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+      "actual": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+      "matches": true
+    },
+    {
+      "path": "test/adventure-runtime.test.mjs",
+      "report": "DR08",
+      "expected": "a8506a1e0498251172ccea63728f3ce8074405a26cb483b284b2c3b60a6d7347",
+      "actual": "a8506a1e0498251172ccea63728f3ce8074405a26cb483b284b2c3b60a6d7347",
+      "matches": true
+    },
+    {
+      "path": "test/contact-content-harness.mjs",
+      "report": "DR08",
+      "expected": "076dec36ddaf5aaaaad27373deab5f13278ef35e7c53a6bdc124853309e6f3a4",
+      "actual": "076dec36ddaf5aaaaad27373deab5f13278ef35e7c53a6bdc124853309e6f3a4",
+      "matches": true
+    }
+  ],
+  "reusedEvidence": [
+    {
+      "path": "design/architecture/evidence/m8.3-dr10-batch1-corrected-2026-12-04/result.json",
+      "sha256": "ba5cca704263a0da235721c935c76a034b5014e953820f8e171c3c94cfe604c3"
+    },
+    {
+      "path": "design/architecture/evidence/m8.3-dr10-ui-visibility-repro-2026-12-05/result.json",
+      "sha256": "ac95b4f75c9a0f959fb9d7809974e87dcc69d8ec6e59de4a8c6aeb42311214e4"
+    },
+    {
+      "path": "design/architecture/evidence/m8.3-dr10-number-lifetime-2026-12-05/result.json",
+      "sha256": "0cf5b26f8af06730be6203a1474c4fdbf91e32153b3e45aa818a6fbd430c92d6"
+    }
+  ],
+  "inspectedFiles": [
+    {
+      "path": "test/mob-pwa-shared.mjs",
+      "sha256": "0844623baaea53b42b33f5bc5716daf20be2ad40c0e5cfe206ae92a482395bf4"
+    },
+    {
+      "path": "loom-realm/apps/pwa/src/runtime-hosting.ts",
+      "sha256": "575531a11be23c000896c35d2e36ef27c6094bfbdc612d68142e96ab2b6d8e90"
+    },
+    {
+      "path": "systems/adventure-map/contact-feedback-projection.mjs",
+      "sha256": "da94f1d54fd05b41173eaa311d7f3a62d4a0385edbdf738954955a8e6982e364"
+    }
+  ],
+  "limitations": [
+    "Read-only source findings, no runtime reproduction or new acceptance pass.",
+    "DR08 does not list skill-presentation.mjs; its fingerprint is compared to DR04, not reported as a DR08 mismatch.",
+    "Only listed fingerprints checked; not a complete dependency or staging audit.",
+    "Existing historical failures retained; G02, skill-overlap G05, DR10 and UA01 remain open."
+  ],
+  "nextWork": "Prepare a separate test-only business-side per-tick observation and deterministic input fixture, review its payload differences, then authorize a new bounded acceptance run. Do not add production Render ABI fields solely for testing."
+}

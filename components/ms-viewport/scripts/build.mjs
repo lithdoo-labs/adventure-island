@@ -14,6 +14,8 @@ const sources = [
   path.join(componentRoot, "..", "ms-field", "src", "render-resource-service.mjs"),
   path.join(componentRoot, "..", "ms-field", "src", "render-preparation.mjs"),
   path.join(componentRoot, "src", "layout.mjs"),
+  path.join(componentRoot, "src", "scene-presentation-contract.mjs"),
+  path.join(componentRoot, "src", "scene-presentation-session.mjs"),
   path.join(componentRoot, "src", "scene-preparation.mjs"),
   path.join(componentRoot, "src", "element.mjs"),
 ];

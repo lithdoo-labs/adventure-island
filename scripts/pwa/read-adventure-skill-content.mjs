@@ -3,13 +3,15 @@
  *
  * The groups are the repository files, byte for byte. Pictures are only the
  * frames those three skills use: the morph locomotion and skill actions, plus
- * the two effect clips. Hit and mob frames stay out of the installation.
+ * the two effect clips and 21 incoming damage glyphs. Morph hit and mob
+ * frames are not added by this reader; Avatar feedback has its own closure.
  */
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { MORPH_ACTIONS } from "../../systems/adventure-map/skill-presentation.mjs";
+import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const GROUP_MIME = "application/x-ndjson; charset=utf-8";
@@ -18,6 +20,7 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 const KEY_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/u;
 
 const GROUPS = Object.freeze([
+  Object.freeze({ namespace: "group.effect.DamageGlyph", key: "incoming.violet", dir: "[group]effect.DamageGlyph" }),
   Object.freeze({ namespace: "group.effect.Frame", key: "basic.Transform", dir: "[group]effect.Frame" }),
   Object.freeze({ namespace: "group.effect.Frame", key: "basic.TransformOnLadder", dir: "[group]effect.Frame" }),
   Object.freeze({ namespace: "group.skill.MorphFrame", key: "morph.1001", dir: "[group]skill.MorphFrame" }),
@@ -57,12 +60,12 @@ function referencedResources(groups) {
         ? MORPH_ACTIONS.includes(row.action)
         : group.namespace === "group.skill.Level"
           ? false
-          : group.namespace === "group.effect.Frame" || row.path === "effect";
+          : group.namespace === "group.effect.Frame" || group.namespace === "group.effect.DamageGlyph" || row.path === "effect";
       if (!used) continue;
       if (typeof row.resource !== "string" || !Number.isInteger(row.width) || !Number.isInteger(row.height)) {
         throw new TypeError(`${group.namespace}/${group.key} has a frame without a resource and size`);
       }
-      const library = group.namespace === "group.effect.Frame" ? "Effect" : "Skill";
+      const library = group.namespace.startsWith("group.effect.") ? "Effect" : "Skill";
       const identity = `${library}/${row.resource}`;
       const previous = wanted.get(identity);
       if (previous && (previous.width !== row.width || previous.height !== row.height)) {
@@ -118,6 +121,7 @@ export async function buildCanonicalAdventureSkillContent({ gameRoot = root } = 
     assertKey(group.key, group.namespace);
     const lexical = join(fsdbRoot, group.dir, `${group.key}.jsonl`);
     const bytes = await readRegularFile(fsdbReal, lexical, `${group.namespace}/${group.key}`);
+    if (group.namespace === "group.effect.DamageGlyph") validateDamageGlyphRows(rowsFrom(bytes, group.key));
     const entry = Object.freeze({
       kind: "group",
       namespace: group.namespace,

@@ -1,0 +1,73 @@
+{
+  "schema": "m83-dr10-batch1-corrected-v1",
+  "clientDate": "2026-12-04",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-04T23:54:20+08:00",
+  "failureObservedAt": "2026-12-04T23:56:55+08:00",
+  "command": "M83_DR10_BATCH1=1 node --test test/m83-contact-pwa.e2e.test.mjs (PowerShell environment assignment)",
+  "tests": 1,
+  "pass": 0,
+  "fail": 1,
+  "skipped": 0,
+  "runnerDurationMs": 18725.3667,
+  "runs": 1,
+  "builds": 0,
+  "fullAcceptanceRuns": 0,
+  "state": "stopped-on-first-failure",
+  "files": [
+    {
+      "path": "result.json",
+      "source": "dist/m83-evidence/dr10-batch1-corrected/result.json",
+      "bytes": 17916,
+      "sha256": "ba5cca704263a0da235721c935c76a034b5014e953820f8e171c3c94cfe604c3"
+    },
+    {
+      "path": "foreground.png",
+      "source": "dist/m83-evidence/dr10-batch1-corrected/foreground.png",
+      "bytes": 2055,
+      "sha256": "75329f9753254bd21f895f2cbf0b8fbe0ebf3920efd8f5938a361fffa10db0ed"
+    },
+    {
+      "path": "ui.png",
+      "source": "dist/m83-evidence/dr10-batch1-corrected/ui.png",
+      "bytes": 2258,
+      "sha256": "ff3dfcbb59e260cd786ad85ad5553044102498a8f6d1c55efd592e4b465a4bce"
+    },
+    {
+      "path": "native-number.png",
+      "source": "dist/m83-evidence/dr10-batch1-corrected/native-number.png",
+      "bytes": 2311,
+      "sha256": "e40cdb32596492a3f82a913ba65ba59ebfced034d0bdd4843c0de28497fecf87"
+    },
+    {
+      "path": "run.log",
+      "source": "dist/m83-evidence/dr10-batch1-corrected.log",
+      "bytes": 1102,
+      "sha256": "e4dd10da73806e8f462e9974cf30d566a23fc70f264635a26d0c527c3f80d9f0"
+    },
+    {
+      "path": "test-source.mjs.txt",
+      "source": "test/m83-contact-pwa.e2e.test.mjs",
+      "bytes": 13910,
+      "sha256": "f5fe0ee6f72844263f19e44d2a497068d62b3ee526330f797f21ee37e71de8b1"
+    },
+    {
+      "path": "sampling-source.mjs.txt",
+      "source": "test/m83-foreground-sampling.mjs",
+      "bytes": 2276,
+      "sha256": "df272068679058fb077eb7069869fb0bcf6d1f17c12a3c9ba9ecf1caa7f07e91"
+    }
+  ],
+  "partialResults": {
+    "foregroundSpatialPixelMatch": "104/104 passed",
+    "captureWindow": "same live event, inside clip, checked for foreground and UI",
+    "uiCoverage": "failed; green background and number remain visible",
+    "movementAnchorFinalAssertions": "not executed; earlier snapshots retained",
+    "naturalRetirementAndLeaseRelease": "not executed"
+  },
+  "limitations": [
+    "UI hidden/computed style was not sampled; no conclusion yet whether its visibility was overwritten or its actual stacking failed.",
+    "First failure and diagnostic archives are preserved. Historical hashes refer to their recorded source versions.",
+    "User manual preview and production code/content were not changed."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "m83-dr10-number-lifetime-v1",
+  "clientDate": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T00:07:18+08:00",
+  "resultObservedAt": "2026-12-05T00:09:20+08:00",
+  "command": "node --test test/m83-number-lifetime-pwa.e2e.test.mjs",
+  "tests": 1,
+  "pass": 1,
+  "fail": 0,
+  "skipped": 0,
+  "runnerDurationMs": 20776.3368,
+  "runs": 1,
+  "builds": 0,
+  "screenshots": 0,
+  "fullAcceptanceRuns": 0,
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "files": [
+    {
+      "path": "result.json",
+      "source": "dist/m83-evidence/number-lifetime/result.json",
+      "sha256": "0cf5b26f8af06730be6203a1474c4fdbf91e32153b3e45aa818a6fbd430c92d6",
+      "bytes": 14641
+    },
+    {
+      "path": "run.log",
+      "source": "dist/m83-evidence/number-lifetime.log",
+      "sha256": "74a363861c0786604a8cba8e1810ca173b0fe5c308ba1ae9c82c6ca99ed34d84",
+      "bytes": 220
+    },
+    {
+      "path": "lifetime-test-source.mjs.txt",
+      "source": "test/m83-number-lifetime-pwa.e2e.test.mjs",
+      "sha256": "8f6812e2d007e96b5447b7abaefadc977053e7abd2febe1dff214a9f6f599b28",
+      "bytes": 6371
+    },
+    {
+      "path": "ui-fixture-source.mjs.txt",
+      "source": "test/m83-ui-fixture.mjs",
+      "sha256": "cea7d76d8c8653ddc506ab299b7eef14fe7b42e2285cb62c96526bbf682af198",
+      "bytes": 1151
+    },
+    {
+      "path": "batch1-test-source.mjs.txt",
+      "source": "test/m83-contact-pwa.e2e.test.mjs",
+      "sha256": "bcdc37cda415e7e5e1a7a1a6534b9f26fccee9b91e929ce246b9a6e7689e8cd7",
+      "bytes": 14444
+    }
+  ],
+  "reusedEvidence": [
+    {
+      "path": "design/architecture/evidence/m8.3-dr10-batch1-corrected-2026-12-04/result.json",
+      "sha256": "ba5cca704263a0da235721c935c76a034b5014e953820f8e171c3c94cfe604c3",
+      "scope": "Only foreground 104/104; historical overall run remains failed"
+    },
+    {
+      "path": "design/architecture/evidence/m8.3-dr10-ui-visibility-repro-2026-12-05/result.json",
+      "sha256": "ac95b4f75c9a0f959fb9d7809974e87dcc69d8ec6e59de4a8c6aeb42311214e4",
+      "scope": "Display-only stacking 18060/18060; diagnostic scope retained"
+    }
+  ],
+  "conclusion": "Ordinary-number batch-1 scope now supported by separate foreground, UI stacking, and this movement/natural-retirement evidence; full G-05/DR-10 remain open.",
+  "limitations": [
+    "Current historical batch-1 script was updated to use the shared UI helper, but was not rerun; this new minimal test directly exercises that helper.",
+    "Browser last-live age is 980ms and removal retains that attribute; exact 1000ms business boundary is reused from existing module evidence.",
+    "Skill overlap, other bodies, deterministic endpoints and UA-01 are outside this run."
+  ]
+}

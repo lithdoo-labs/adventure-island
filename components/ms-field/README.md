@@ -7,7 +7,9 @@
 
 ## M4 Avatar 接入路径
 
-- 玩家宿主：`ms-world-item`（世界坐标 + `stack-rank`）。
+- 玩家宿主：`ms-world-item`（世界坐标 + `stack-rank` + 可选`body-tint`）。
+
+M8.3 DR-05的`body-tint`仅允许在`ms-world-item`，省略为`#ffffff`，显式值必须匹配`^#[0-9a-f]{6}$`。私有身体容器以sRGB矩阵乘RGB并保持alpha，覆盖当前身体和交接Canvas；状态文字及独立效果不调色。通用世界属性闭集不放行此字段。Avatar可选opacity为0…255整数字符串，选中expression必须在其目录中存在。见[DR-05实施与验证](../../design/architecture/M8.3-CONTACT-FEEDBACK-IMPLEMENTATION.md)。
 - 玩家子节点：`ms-world-item` → `ms-avatar` + `ms-action`（`avatar-field-projection.mjs` / `plan-projection.mjs`）。
 - Renderer 消费 Subsystem 投影的 `action` / `facing` / `frame-index` / `elapsed-ms`；世界坐标仍在 `ms-world-item`。
 
@@ -34,3 +36,7 @@ node --test components/ms-field/test/field-project.test.mjs components/ms-field/
 node --test components/ms-field/test/chromium.test.mjs components/ms-field/test/map-222-chromium-canonical.test.mjs
 node --test test/adventure-map-field-bridge.test.mjs
 ```
+
+## M8.3 数字 Paint Unit
+
+场景直属子节点新增`ms-damage-number`，每事件一个、无children，最多8个。Field整树检查唯一key/rank、0…999ms和闭集位图计划；组件由ms-skill-visual classic包注册。详见[数字实施与ABI](../../design/architecture/M8.3-DAMAGE-NUMBER-IMPLEMENTATION.md)。

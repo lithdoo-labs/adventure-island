@@ -5,12 +5,13 @@ import { contains, freezeDeep, id, list, number, oneOf, record, rect, requireMob
 import { footholdYAtX } from "./foothold-collision-plan.mjs";
 import { validateMobAppearance } from "../../components/ms-mob/src/validate.mjs";
 import { MOB_RENDER_LIMITS } from "../../components/ms-mob/src/limits.mjs";
+import { CONTACT_POLICY, validateMobContact } from "./contact-plan.mjs";
 
 export const MOB_PLAN_LIMITS = Object.freeze({ maxInstances: 128, maxTemplates: 16,
   maxImages: MOB_RENDER_LIMITS.maxImages, maxDecodedBytes: MOB_RENDER_LIMITS.maxDecodedBytes, maxFramesPerAction: MOB_RENDER_LIMITS.maxFramesPerAction });
 export const MOB_POLICY = Object.freeze({ id: "map-patrol-v1", inactiveMode: "paused",
   mediumPolicy: "map-swim-v1", boundsPolicy: "mob-world-bounds-v1",
-  rngAlgorithm: "xorshift32-v1", depthPolicy: "spawn-anchor-v1" });
+  rngAlgorithm: "xorshift32-v1", depthPolicy: "spawn-anchor-v1", contactPolicy: CONTACT_POLICY });
 const validated = new WeakSet();
 export const resolveMobMedium = (environment) => environment.swim === 1 ? "water" : "air";
 
@@ -30,7 +31,7 @@ function validateMotionConfig(config) {
 }
 
 function validateTemplate(t, resources) {
-  record(t, ["templateId", "contentStamp", "motionKind", "speedPercent", "mirroring", "actions", "diagnostics"]);
+  record(t, ["templateId", "contentStamp", "motionKind", "speedPercent", "mirroring", "actions", "contact", "diagnostics"]);
   id(t.templateId); stamp(t.contentStamp); oneOf(t.motionKind, ["stationary", "ground", "free"]);
   number(t.speedPercent, 0, 1_000_100);
   oneOf(t.mirroring, ["fixed", "directional"]);
@@ -38,6 +39,7 @@ function validateTemplate(t, resources) {
   const names = t.motionKind === "free" ? ["fly"] : t.motionKind === "ground" ? ["stand", "move"] : ["stand"];
   record(t.actions, names);
   validateMobAppearance({ mirroring: t.mirroring, actions: t.actions });
+  validateMobContact(t.contact, t.actions);
   for (const action of Object.values(t.actions)) for (const frame of action.frames) {
     const ref = frame.resource, prior = resources.get(ref.key);
     requireMob(!prior || (prior.width === frame.width && prior.height === frame.height
@@ -90,7 +92,7 @@ export function validateMapSimulationPlan(value) {
   if (validated.has(value)) return value;
   record(value, ["formatVersion", "mapId", "compatibilityStamp", "policy", "mapEnvironment", "worldBounds", "boundsSource",
     "footholdCollisionPlan", "motionConfig", "placements", "templates", "routes", "excludedPlacements", "placementSourceVersion"]);
-  oneOf(value.formatVersion, [1]); requireMob(typeof value.mapId === "string" && /^\d{9}$/u.test(value.mapId), "invalid map id"); stamp(value.compatibilityStamp);
+  oneOf(value.formatVersion, [2]); requireMob(typeof value.mapId === "string" && /^\d{9}$/u.test(value.mapId), "invalid map id"); stamp(value.compatibilityStamp);
   record(value.policy, Object.keys(MOB_POLICY));
   for (const key of Object.keys(MOB_POLICY)) oneOf(value.policy[key], [MOB_POLICY[key]]);
   const env = value.mapEnvironment;

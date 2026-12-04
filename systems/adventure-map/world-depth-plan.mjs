@@ -31,7 +31,7 @@ export function validateWorldDepthPlan(value, inputMobPlan, { root, mapProjectio
   }
   list(value.playerOrderKeys, 2048).forEach((key) => {
     validateWorldOrderKey(key);
-    requireMob(key.lane === 1 && key.kindOrder === 0 && key.sourceOrder === 0 && key.stableOwnerId === "player:adventure"
+    requireMob((key.partition ?? 0) === 0 && key.lane === 1 && key.kindOrder === 0 && key.sourceOrder === 0 && key.stableOwnerId === "player:adventure"
       && key.attachmentOrder === 0 && key.effectOrder.every((n) => n === 0), "invalid player depth");
   });
   for (let i = 1; i < value.playerOrderKeys.length; i++) requireMob(compareWorldOrder(value.playerOrderKeys[i - 1], value.playerOrderKeys[i]) < 0, "duplicate/unordered player depths");
@@ -48,14 +48,14 @@ export function validateWorldDepthPlan(value, inputMobPlan, { root, mapProjectio
   for (let i = 0; i < units.length; i++) {
     const u = units[i]; record(u, ["planKey", "firstOrderKey", "lastOrderKey"]); id(u.planKey);
     validateWorldOrderKey(u.firstOrderKey); validateWorldOrderKey(u.lastOrderKey);
-    for (const key of [u.firstOrderKey, u.lastOrderKey]) requireMob(key.lane === 0 && key.kindOrder === 0
+    for (const key of [u.firstOrderKey, u.lastOrderKey]) requireMob((key.partition ?? 0) === 0 && key.lane === 0 && key.kindOrder === 0
       && key.attachmentOrder === 0 && key.effectOrder.every((n) => n === 0), "invalid static interval endpoint");
     requireMob(compareWorldOrder(u.firstOrderKey, u.lastOrderKey) <= 0, "reversed static order interval");
     if (i) requireMob(compareWorldOrder(units[i - 1].lastOrderKey, u.firstOrderKey) < 0, "overlapping static order intervals");
     requireMob(!allKeys.some((k) => compareWorldOrder(u.firstOrderKey, k) < 0 && compareWorldOrder(k, u.lastOrderKey) < 0), "unsplit dynamic insertion inside a static batch");
   }
   if (root) {
-    const nodes = root.children.filter((n) => n.tag !== "ms-world-item" && n.tag !== "ms-effect");
+    const nodes = root.children.filter((n) => n.tag !== "ms-world-item" && n.tag !== "ms-effect" && n.tag !== "ms-damage-number");
     requireMob(nodes.length === units.length && new Set(nodes.map((n) => n.key)).size === nodes.length
       && units.every((u) => nodes.some((n) => n.key === u.planKey)), "static tree does not match WorldDepthPlan");
     for (const unit of units) {

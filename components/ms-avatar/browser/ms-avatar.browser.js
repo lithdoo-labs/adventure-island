@@ -1347,6 +1347,49 @@ function shouldMirrorAvatar(facing, frameFlip = false) {
   return (facing === "right") !== Boolean(frameFlip);
 }
 
+/** Shared by actual paint and business visual-top derivation. */
+function avatarVisualItems(frame, zOrder, expressionLayers = []) {
+    const layout = layoutFrame(frame, zOrder, 0, 0);
+    const base = { x: frame.move?.[0] ?? 0, y: frame.move?.[1] ?? 0 };
+    const placedExpression = expressionLayers.length
+      ? placeAnchoredLayers(expressionLayers, layout.anchors, base)
+      : { positioned: [], skipped: [] };
+    for (const item of placedExpression.positioned) item.index += frame.layers.length;
+    const orderIndex = new Map(zOrder.map((z, index) => [z, index]));
+    const positioned = [...layout.positioned, ...placedExpression.positioned].sort((a, b) => compareDrawOrder(a, b, orderIndex));
+    const hidden = occludedLayers(positioned, zOrder);
+    return {layout, positioned: positioned.filter(item => !hidden.has(item.layer)),
+      skipped: [...layout.skipped,...placedExpression.skipped]};
+}
+function avatarVisualRects(frame, layout, drawItems, facing) {
+  const mirrorPivotX = frame.move?.[0] ?? 0;
+  const mirror = shouldMirrorAvatar(facing,frame.flip);
+    const bodyItem = layout.positioned.find((item) => item.layer.id === "body") ?? layout.positioned[0];
+    const originX = bodyItem?.originX ?? mirrorPivotX;
+    const originY = bodyItem?.originY ?? (frame.move?.[1] ?? 0);
+    const rotate = frame.rotate;
+    return drawItems.map((item) => {
+      const corners = [
+        [item.left, item.top],
+        [item.left + item.width, item.top],
+        [item.left + item.width, item.top + item.height],
+        [item.left, item.top + item.height],
+      ].map(([x, y]) => rotate ? rotatePoint(x, y, originX, originY, rotate) : [x, y]);
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (const [x, y] of corners) {
+        const mirroredX = mirror ? (2 * mirrorPivotX - x) : x;
+        if (mirroredX < left) left = mirroredX;
+        if (mirroredX > right) right = mirroredX;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+      return { left, right, top, bottom };
+    });
+}
+
 class MsAction extends (globalThis.HTMLElement ?? class {}) {
   constructor() {
     super();
@@ -1894,7 +1937,10 @@ class MsAvatar extends HTMLElementBase {
   getRenderPreparation() {
     // Avatar catalogs describe occupied atlas extents; physical PNGs can include padding.
     const resources = collectRenderResources(this._parentData).map((declared) => ({ ...declared, exactSize: false, minSize: true }));
-    return { state: this._paintPending ? "loading" : this.getAttribute("data-render-state"), resources,
+    // A retained valid frame stays usable during a warm attribute repaint.
+    // New resource identities are independently gated by the scene's leases.
+    const state = this.getAttribute("data-render-state");
+    return { state: state === "ready" ? "ready" : this._paintPending ? "loading" : state, resources,
       error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
   }
 
@@ -1931,6 +1977,10 @@ class MsAvatar extends HTMLElementBase {
     if (oldValue === newValue) return;
     if (name === "opacity") {
       this._syncOpacity();
+      return;
+    }
+    if (name === "expression" && this._parentData) {
+      this._recomposePlanFromDom(true);
       return;
     }
     if (name === "action" && newValue !== oldValue) {
@@ -2022,6 +2072,14 @@ class MsAvatar extends HTMLElementBase {
 
   _recomposePlanFromDom(clipOnly) {
     if (!this._parentData) return;
+    const name = this.getAttribute("expression") ?? "default";
+    if (!Object.hasOwn(this._parentData.expressions, name)) {
+      this._paintCoordinator.invalidate(); this._paintPending = false; this._plan = null;
+      this._clearCanvas(); this._stopAnimation();
+      this.setAttribute("data-render-state", "invalid");
+      this.setAttribute("data-render-error", `missing expression ${name}`);
+      return;
+    }
     const clips = this._collectActionClips();
     const previous = this._plan;
     const composed = composeInternalPaintPlan(this._parentData, clips);
@@ -2402,6 +2460,8 @@ class MsAvatar extends HTMLElementBase {
     };
     for (const action of Object.values(plan.actions)) collect(action.frames);
     collect(plan.expression?.frames);
+    // Keep all declared expressions warm across hit/default attribute changes.
+    for (const page of Object.values(this._parentData?.sprites.pages ?? {})) used.add(this._owner.resourceKey(page.resource));
     this._owner.retain(used);
   }
 
@@ -2425,23 +2485,13 @@ class MsAvatar extends HTMLElementBase {
     if (!context) throw new Error("Canvas 2D context is unavailable for ms-avatar");
     const mirror = shouldMirrorAvatar(this.getAttribute("facing"), frame.flip);
     const mirrorPivotX = frame.move?.[0] ?? 0;
-    const layout = layoutFrame(frame, this._plan.zOrder, 0, 0);
-    const base = { x: frame.move?.[0] ?? 0, y: frame.move?.[1] ?? 0 };
-    const placedExpression = expressionLayers.length
-      ? placeAnchoredLayers(expressionLayers, layout.anchors, base)
-      : { positioned: [], skipped: [] };
-    for (const item of placedExpression.positioned) item.index += frame.layers.length;
-    const orderIndex = new Map(this._plan.zOrder.map((z, index) => [z, index]));
-    const positioned = [...layout.positioned, ...placedExpression.positioned].sort((a, b) => compareDrawOrder(a, b, orderIndex));
-    const hidden = occludedLayers(positioned, this._plan.zOrder);
+    const {layout, positioned, skipped} = avatarVisualItems(frame, this._plan.zOrder, expressionLayers);
     const drawItems = positioned
-      .filter((item) => !hidden.has(item.layer))
       .map((item) => {
         const entry = layersWithBitmaps.find((candidate) => candidate.layer === item.layer);
         return entry ? { ...item, bitmap: entry.bitmap } : null;
       })
       .filter(Boolean);
-    const skipped = [...layout.skipped, ...placedExpression.skipped];
 
     if (drawItems.length === 0) {
       this._clearCanvas();
@@ -2454,26 +2504,7 @@ class MsAvatar extends HTMLElementBase {
     const originX = bodyItem?.originX ?? mirrorPivotX;
     const originY = bodyItem?.originY ?? (frame.move?.[1] ?? 0);
     const rotate = frame.rotate;
-    const rects = drawItems.map((item) => {
-      const corners = [
-        [item.left, item.top],
-        [item.left + item.width, item.top],
-        [item.left + item.width, item.top + item.height],
-        [item.left, item.top + item.height],
-      ].map(([x, y]) => rotate ? rotatePoint(x, y, originX, originY, rotate) : [x, y]);
-      let left = Infinity;
-      let right = -Infinity;
-      let top = Infinity;
-      let bottom = -Infinity;
-      for (const [x, y] of corners) {
-        const mirroredX = mirror ? (2 * mirrorPivotX - x) : x;
-        if (mirroredX < left) left = mirroredX;
-        if (mirroredX > right) right = mirroredX;
-        if (y < top) top = y;
-        if (y > bottom) bottom = y;
-      }
-      return { left, right, top, bottom };
-    });
+    const rects = avatarVisualRects(frame, layout, drawItems, this.getAttribute("facing"));
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;

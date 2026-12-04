@@ -1,0 +1,123 @@
+{
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "status": "failed",
+  "scope": "DR-10 batch 1, ordinary live contact number only",
+  "first": {
+    "data": {
+      "presentation": {
+        "sceneEpoch": 0,
+        "eventId": "0:1"
+      },
+      "bounds": {
+        "left": -34,
+        "top": -32,
+        "width": 69,
+        "height": 41
+      },
+      "glyphs": [
+        {
+          "left": -34,
+          "top": -32,
+          "width": 25,
+          "height": 37,
+          "resource": {
+            "namespace": "resource.Effect",
+            "key": "basic/NoViolet1/1",
+            "contentVersion": "sha256:4ed13d2138c4b9307bf5c98237cbbfa67076413cbbca7ab295a7870a985bf168"
+          }
+        },
+        {
+          "left": -16,
+          "top": -23,
+          "width": 28,
+          "height": 32,
+          "resource": {
+            "namespace": "resource.Effect",
+            "key": "basic/NoViolet0/3",
+            "contentVersion": "sha256:9edad2a9f40877e1a8eda4401720cd0156e39fa8c1005285d3ac0c619ac6f7d5"
+          }
+        },
+        {
+          "left": 4,
+          "top": -27,
+          "width": 31,
+          "height": 33,
+          "resource": {
+            "namespace": "resource.Effect",
+            "key": "basic/NoViolet0/9",
+            "contentVersion": "sha256:594ee8d87ca9c9acb42d49b3372edcc28a9f72b843b37b4bfcacc71edbb94f73"
+          }
+        }
+      ]
+    },
+    "age": 300,
+    "x": "-822",
+    "y": "14",
+    "painted": true,
+    "expression": "hit",
+    "binding": {
+      "sceneRootKey": "scene:map200030000",
+      "sceneEpoch": 0,
+      "bindingId": "57e6d442-94cc-4c0d-ba94-bfff30159ca7",
+      "requestId": "dc8e00dd-a226-4986-89db-f92faeda886b"
+    }
+  },
+  "probe": {
+    "rgb": [
+      187,
+      187,
+      187
+    ],
+    "maxWorldRank": 5478,
+    "rank": 5479,
+    "computedRank": 5479,
+    "age": 320,
+    "clip": {
+      "x": 339,
+      "y": 269,
+      "width": 79,
+      "height": 81
+    },
+    "viewport": {
+      "state": "ready",
+      "mode": "uniform",
+      "width": 1280,
+      "height": 720,
+      "scaleX": 1,
+      "scaleY": 1,
+      "screenWidth": 1280,
+      "screenHeight": 720,
+      "preparation": {
+        "state": "ready",
+        "generation": 2,
+        "pending": 0,
+        "retained": 272,
+        "error": null,
+        "admission": {
+          "images": 272,
+          "bytes": 14912532
+        }
+      },
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200030000",
+          "sceneEpoch": 0,
+          "bindingId": "57e6d442-94cc-4c0d-ba94-bfff30159ca7",
+          "requestId": "dc8e00dd-a226-4986-89db-f92faeda886b"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      }
+    },
+    "dpr": 1
+  },
+  "foregroundPixels": 0,
+  "error": "actual contact glyph must paint above the maximum-world-rank green probe"
+}

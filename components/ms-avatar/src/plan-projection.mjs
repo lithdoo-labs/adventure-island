@@ -64,7 +64,7 @@ function planLayerToClipLayer(layer, spriteId) {
   return out;
 }
 
-function buildCatalog(plan) {
+function buildCatalog(plan, expressionPlans) {
   const pages = {};
   const items = {};
   const registerFrames = (frames, actionName) => {
@@ -76,7 +76,7 @@ function buildCatalog(plan) {
     });
   };
   for (const [actionName, action] of Object.entries(plan.actions)) registerFrames(action.frames, actionName);
-  if (plan.expression?.frames) registerFrames(plan.expression.frames, plan.expression.name ?? "expression");
+  for (const expression of Object.values(expressionPlans)) registerFrames(expression.frames, `expression.${expression.name}`);
   return { pages, items };
 }
 
@@ -86,20 +86,31 @@ function buildCatalog(plan) {
  */
 export function projectAvatarFromPlan(avatarPlan, opts = {}) {
   const plan = validateAvatarPlan(avatarPlan);
-  const { pages, items } = buildCatalog(plan);
+  const expressionPlans = Object.create(null);
+  if (plan.expression) expressionPlans[plan.expression.name] = plan.expression;
+  for (const [name, value] of Object.entries(opts.expressionPlans ?? {})) {
+    const extra = validateAvatarPlan(value);
+    if (extra.expression?.name !== name || Object.hasOwn(expressionPlans, name)
+      || JSON.stringify(extra.zOrder) !== JSON.stringify(plan.zOrder)
+      || JSON.stringify(extra.actions) !== JSON.stringify(plan.actions)) {
+      throw new TypeError('expression plan must match the body/actions and have a unique matching name');
+    }
+    expressionPlans[name] = extra.expression;
+  }
+  const { pages, items } = buildCatalog(plan, expressionPlans);
   const locomotion = opts.locomotion ?? "stand";
   const facing = opts.facing === "left" ? "left" : "right";
   const expressionName = opts.expression ?? plan.expression?.name ?? "default";
   const actionName = opts.action ?? resolveActionName(plan, locomotion) ?? "stand1";
 
   const expressions = {};
-  if (plan.expression) {
-    expressions[plan.expression.name] = {
-      frames: plan.expression.frames.map((frame, frameIndex) => ({
+  for (const expression of Object.values(expressionPlans)) {
+    expressions[expression.name] = {
+      frames: expression.frames.map((frame, frameIndex) => ({
         durationMs: delayToDurationMs(frame.delay),
         layers: frame.layers.map((layer) => planLayerToClipLayer(
           layer,
-          `${layer.id}.${plan.expression.name}.${frameIndex}`,
+          `${layer.id}.expression.${expression.name}.${frameIndex}`,
         )),
       })),
     };
@@ -107,6 +118,7 @@ export function projectAvatarFromPlan(avatarPlan, opts = {}) {
   if (!expressions.default) {
     expressions.default = { frames: [{ durationMs: 0, layers: [] }] };
   }
+  if (!Object.hasOwn(expressions, expressionName)) throw new TypeError(`missing expression ${expressionName}`);
 
   const parentData = validateAvatarRenderData({
     appearance: { zOrder: [...plan.zOrder] },

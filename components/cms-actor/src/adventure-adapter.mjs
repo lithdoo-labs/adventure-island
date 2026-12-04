@@ -320,7 +320,7 @@ export async function buildAdventureAvatarPlan(content, input) {
       frames.push(frame);
     }
     actions[actionName] = {
-      loop: actionName === standName || actionName === walkName || actionName === "fly" || actionName === "rope" || actionName === "ladder" || actionName === "prone",
+      loop: actionName === standName || actionName === walkName || actionName === "fly" || actionName === "rope" || actionName === "ladder" || actionName === "prone" || actionName === "alert",
       frames,
     };
   }

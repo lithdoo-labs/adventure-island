@@ -1,0 +1,195 @@
+{
+  "date": "2026-12-04",
+  "reference": {
+    "repository": "https://github.com/colemancda/MapleStory-v62-Decomp",
+    "commit": "e7e4ca75337fbb9581127614f7de8b6bfa83e4be",
+    "clean": true
+  },
+  "scope": "Static source navigation only; no original execution, no CMS079 parity claim",
+  "files": [
+    {
+      "path": "PROGRESS.csv",
+      "sha256": "08f401350b785075bee2b1a451b57080478cbb4eea4849129cbe2cb6f9a3e5a7"
+    },
+    {
+      "path": "src/c/gmsv62/FUN_00409842.c",
+      "sha256": "bcdedc855d713be2da17ef1be86fd316fe429961b8c60c274db65673e1b52a0c"
+    },
+    {
+      "path": "src/c/gmsv62/FUN_0043f3d6.c",
+      "sha256": "b56cbb49219c8cf97572e13f915a2fc7adca0df5b6f7ed5a53fbe008f64eecb0"
+    },
+    {
+      "path": "src/c/gmsv62/FUN_005d5a8e.c",
+      "sha256": "1d33af47a9e64511ab99b45c9bc063c0ec4e07985c28f695152ed4fb2e5502de"
+    },
+    {
+      "path": "src/c/gmsv62/FUN_005c5b12.c",
+      "sha256": "fd9bdabb76b24b56f706f7034c199f4fed57d0fcd2f58f58edc7b20be8ec4e1b"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_00102.c",
+      "sha256": "0af350781cc14bd90cea30ca4321c411cab6e357b70ac01861a3b24b8e8e9473"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_00104.c",
+      "sha256": "0c647348491a6a142127ae229dc703e5a1a0806d6f075deec207054fbd30e1f1"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_0010f.c",
+      "sha256": "271877b619bada0e2f3f5a0d7c9a244a9fd43176a9dedd18a773f2ecb19ffe2c"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_00110.c",
+      "sha256": "24bdee98d895ae424ca4df97b0b4ffadb4c2871f94be440c50fed41361f03711"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_001e3.c",
+      "sha256": "2dba5f884bdd19ae69d61fd27e3a37499d7b58cb98f798648138272ae8c4f519"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_001e8.c",
+      "sha256": "9d91040418dc881d55136b30fff95fd0610302881bd57d5e7bd285e8dd7893ee"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_001e9.c",
+      "sha256": "3f36e3de5aa80ec893537f739631753e77ef4e0267fff5c664d5f7a37a470822"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_001ea.c",
+      "sha256": "4c7d221fa5bfce12a36f56de71fd0bd3a369fc21ed404d242cc7a6412208d961"
+    },
+    {
+      "path": "src/lifted/msmain/chunk_001eb.c",
+      "sha256": "812d5df8ff1892840643dd71374204b94ad718f7931e61f925a201653e8d7d5a"
+    }
+  ],
+  "progressColumns": [
+    "image",
+    "address",
+    "size",
+    "name",
+    "referenceCount",
+    "status"
+  ],
+  "progressRows": [
+    [
+      "GMSv62",
+      "00409842",
+      "1907",
+      "FUN_00409842",
+      "1",
+      "RAW-draft"
+    ],
+    [
+      "GMSv62",
+      "00411581",
+      "31",
+      "FUN_00411581",
+      "12",
+      "RAW-src"
+    ],
+    [
+      "GMSv62",
+      "004115ad",
+      "31",
+      "FUN_004115ad",
+      "17",
+      "DUP-GMSv62-00411581"
+    ],
+    [
+      "GMSv62",
+      "0043f3d6",
+      "332",
+      "FUN_0043f3d6",
+      "19",
+      "RAW-src"
+    ],
+    [
+      "GMSv62",
+      "0043fd71",
+      "5119",
+      "FUN_0043fd71",
+      "12",
+      "RAW-draft"
+    ],
+    [
+      "GMSv62",
+      "004423ce",
+      "10730",
+      "FUN_004423ce",
+      "2",
+      "RAW-draft"
+    ],
+    [
+      "GMSv62",
+      "005c5b12",
+      "170",
+      "FUN_005c5b12",
+      "31",
+      "RAW-src"
+    ],
+    [
+      "GMSv62",
+      "005d5a8e",
+      "518",
+      "FUN_005d5a8e",
+      "3",
+      "RAW-draft"
+    ],
+    [
+      "GMSv62",
+      "0067db5b",
+      "263",
+      "FUN_0067db5b",
+      "6",
+      "RAW-src"
+    ],
+    [
+      "GMSv62",
+      "0078e9e0",
+      "5594",
+      "ptr_0078e9e0",
+      "0",
+      "RAW-draft"
+    ],
+    [
+      "GMSv62",
+      "007a28be",
+      "5694",
+      "FUN_007a28be",
+      "1",
+      "RAW-draft"
+    ],
+    [
+      "GMSv62",
+      "007a71f1",
+      "8216",
+      "FUN_007a71f1",
+      "14",
+      "RAW-draft"
+    ],
+    [
+      "GMSv62",
+      "007a9287",
+      "151",
+      "FUN_007a9287",
+      "4",
+      "RAW-src"
+    ],
+    [
+      "GMSv62",
+      "007ad352",
+      "4642",
+      "FUN_007ad352",
+      "1",
+      "RAW-draft"
+    ]
+  ],
+  "notes": [
+    "RAW-src denotes syntax compilation, not parity. RAW-draft remains unreviewed source.",
+    "No third-party function bodies copied into this report.",
+    "Property string indexes 0x3BA/0x3BB inferred through vector-to-rectangle data flow; string pool text not independently decoded.",
+    "CMS079 gap G47 remains OPEN-STATIC."
+  ]
+}

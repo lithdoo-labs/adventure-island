@@ -1,0 +1,1647 @@
+{
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "status": "diagnosed-owner-visibility-overwrite",
+  "scope": "Visibility owner instrumentation and display-only control; no z-index, stage opacity, business clock or number mutation",
+  "pageErrors": [],
+  "browser": "153.0.8010.12",
+  "initial": {
+    "baseline": {
+      "at": 2586.9000000059605,
+      "phase": "manual",
+      "eventId": "0:1",
+      "connected": true,
+      "age": 260,
+      "numberZ": "5479",
+      "numberRect": {
+        "x": 344,
+        "y": 302.1875,
+        "width": 69,
+        "height": 40
+      },
+      "hidden": true,
+      "hiddenAttribute": true,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "zIndex": "auto",
+      "background": "rgb(17, 17, 17)",
+      "inlineDisplay": "",
+      "displayPriority": "",
+      "stageOpacity": "1",
+      "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "stageZ": "auto",
+      "preparation": "ready"
+    },
+    "manual": {
+      "at": 2589.5,
+      "phase": "manual",
+      "eventId": "0:1",
+      "connected": true,
+      "age": 260,
+      "numberZ": "5479",
+      "numberRect": {
+        "x": 344,
+        "y": 302.1875,
+        "width": 69,
+        "height": 40
+      },
+      "hidden": false,
+      "hiddenAttribute": false,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "zIndex": "auto",
+      "background": "rgb(18, 52, 86)",
+      "inlineDisplay": "",
+      "displayPriority": "",
+      "stageOpacity": "1",
+      "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "stageZ": "auto",
+      "preparation": "ready"
+    },
+    "glyphs": [
+      "basic/NoViolet1/1",
+      "basic/NoViolet0/5",
+      "basic/NoViolet0/9"
+    ],
+    "clip": {
+      "x": 314,
+      "y": 252,
+      "width": 129,
+      "height": 140
+    },
+    "viewport": {
+      "state": "ready",
+      "mode": "uniform",
+      "width": 1280,
+      "height": 720,
+      "scaleX": 1,
+      "scaleY": 1,
+      "screenWidth": 1280,
+      "screenHeight": 720,
+      "preparation": {
+        "state": "ready",
+        "generation": 2,
+        "pending": 0,
+        "retained": 272,
+        "error": null,
+        "admission": {
+          "images": 272,
+          "bytes": 14912532
+        }
+      },
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200030000",
+          "sceneEpoch": 0,
+          "bindingId": "10c7ea26-9c43-4b39-a108-a5056970ead8",
+          "requestId": "115fae6b-002a-45ab-af89-9cc78838325b"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      }
+    },
+    "dpr": 1
+  },
+  "overwritten": {
+    "before": {
+      "at": 2630.300000011921,
+      "phase": "manual",
+      "eventId": "0:1",
+      "connected": true,
+      "age": 300,
+      "numberZ": "5479",
+      "numberRect": {
+        "x": 344,
+        "y": 301,
+        "width": 69,
+        "height": 40
+      },
+      "hidden": true,
+      "hiddenAttribute": true,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "zIndex": "auto",
+      "background": "rgb(18, 52, 86)",
+      "inlineDisplay": "",
+      "displayPriority": "",
+      "stageOpacity": "1",
+      "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "stageZ": "auto",
+      "preparation": "ready"
+    },
+    "after": {
+      "snapshot": {
+        "at": 2716.5,
+        "phase": "manual",
+        "eventId": "0:1",
+        "connected": true,
+        "age": 400,
+        "numberZ": "5479",
+        "numberRect": {
+          "x": 344,
+          "y": 298,
+          "width": 69,
+          "height": 40
+        },
+        "hidden": true,
+        "hiddenAttribute": true,
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1",
+        "zIndex": "auto",
+        "background": "rgb(18, 52, 86)",
+        "inlineDisplay": "",
+        "displayPriority": "",
+        "stageOpacity": "1",
+        "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+        "stageZ": "auto",
+        "preparation": "ready"
+      },
+      "writes": [
+        {
+          "at": 2588.6000000089407,
+          "phase": "manual",
+          "old": true,
+          "value": false,
+          "display": "flex",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at eval (eval at evaluate (:311:30), <anonymous>:25:84)",
+            "    at UtilityScript.evaluate (<anonymous>:313:16)",
+            "    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+          ]
+        },
+        {
+          "at": 2605.300000011921,
+          "phase": "manual",
+          "old": false,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2622.5,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2637.800000011921,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2654.9000000059605,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2675.800000011921,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2703.4000000059605,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2715.7000000029802,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "state": "ready",
+          "before": {
+            "at": 2605.2000000029802,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 280,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": false,
+            "hiddenAttribute": false,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2605.800000011921,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 280,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2622.5,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 300,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2622.6000000089407,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 300,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2637.800000011921,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 320,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 300.390625,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2638,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 320,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 300.390625,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2654.9000000059605,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 340,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.796875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2655,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 340,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.796875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2675.800000011921,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 360,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.1875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2676,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 360,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.1875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2703.4000000059605,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 380,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2703.6000000089407,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 380,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2715.7000000029802,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 400,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2715.9000000059605,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 400,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        }
+      ]
+    },
+    "colors": {
+      "covered": 0,
+      "total": 18060
+    }
+  },
+  "controlSet": {
+    "at": 2756.4000000059605,
+    "phase": "display-only-control",
+    "eventId": "0:1",
+    "connected": true,
+    "age": 440,
+    "numberZ": "5479",
+    "numberRect": {
+      "x": 344,
+      "y": 296.796875,
+      "width": 69,
+      "height": 40
+    },
+    "hidden": true,
+    "hiddenAttribute": true,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "zIndex": "auto",
+    "background": "rgb(18, 52, 86)",
+    "inlineDisplay": "flex",
+    "displayPriority": "important",
+    "stageOpacity": "1",
+    "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+    "stageZ": "auto",
+    "preparation": "ready"
+  },
+  "display-control": {
+    "before": {
+      "at": 2764.9000000059605,
+      "phase": "display-only-control",
+      "eventId": "0:1",
+      "connected": true,
+      "age": 440,
+      "numberZ": "5479",
+      "numberRect": {
+        "x": 344,
+        "y": 296.796875,
+        "width": 69,
+        "height": 40
+      },
+      "hidden": true,
+      "hiddenAttribute": true,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "zIndex": "auto",
+      "background": "rgb(18, 52, 86)",
+      "inlineDisplay": "flex",
+      "displayPriority": "important",
+      "stageOpacity": "1",
+      "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "stageZ": "auto",
+      "preparation": "ready"
+    },
+    "after": {
+      "snapshot": {
+        "at": 2813.9000000059605,
+        "phase": "display-only-control",
+        "eventId": "0:1",
+        "connected": true,
+        "age": 500,
+        "numberZ": "5479",
+        "numberRect": {
+          "x": 344,
+          "y": 295,
+          "width": 69,
+          "height": 40
+        },
+        "hidden": true,
+        "hiddenAttribute": true,
+        "display": "flex",
+        "visibility": "visible",
+        "opacity": "1",
+        "zIndex": "auto",
+        "background": "rgb(18, 52, 86)",
+        "inlineDisplay": "flex",
+        "displayPriority": "important",
+        "stageOpacity": "1",
+        "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+        "stageZ": "auto",
+        "preparation": "ready"
+      },
+      "writes": [
+        {
+          "at": 2588.6000000089407,
+          "phase": "manual",
+          "old": true,
+          "value": false,
+          "display": "flex",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at eval (eval at evaluate (:311:30), <anonymous>:25:84)",
+            "    at UtilityScript.evaluate (<anonymous>:313:16)",
+            "    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+          ]
+        },
+        {
+          "at": 2605.300000011921,
+          "phase": "manual",
+          "old": false,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2622.5,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2637.800000011921,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2654.9000000059605,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2675.800000011921,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2703.4000000059605,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2715.7000000029802,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2738.300000011921,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2755,
+          "phase": "manual",
+          "old": true,
+          "value": true,
+          "display": "none",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2777.300000011921,
+          "phase": "display-only-control",
+          "old": true,
+          "value": true,
+          "display": "flex",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2795.5,
+          "phase": "display-only-control",
+          "old": true,
+          "value": true,
+          "display": "flex",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        },
+        {
+          "at": 2813.5,
+          "phase": "display-only-control",
+          "old": true,
+          "value": true,
+          "display": "flex",
+          "stack": [
+            "    at HTMLDivElement.set (eval at evaluate (:311:30), <anonymous>:18:56)",
+            "    at ScenePreparation.<anonymous> (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:957:28)",
+            "    at viewport._preparation.show (eval at evaluate (:311:30), <anonymous>:22:53)",
+            "    at ScenePreparation.check (blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:845:12)",
+            "    at blob:http://127.0.0.1:59095/0a01d2e9-59b3-4da4-a2a5-4d937ff130db:780:20"
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "state": "ready",
+          "before": {
+            "at": 2605.2000000029802,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 280,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": false,
+            "hiddenAttribute": false,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2605.800000011921,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 280,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2622.5,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 300,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2622.6000000089407,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 300,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 301,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2637.800000011921,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 320,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 300.390625,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2638,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 320,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 300.390625,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2654.9000000059605,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 340,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.796875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2655,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 340,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.796875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2675.800000011921,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 360,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.1875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2676,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 360,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 299.1875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2703.4000000059605,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 380,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2703.6000000089407,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 380,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298.59375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2715.7000000029802,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 400,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2715.9000000059605,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 400,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 298,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2738.300000011921,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 420,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 297.390625,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2738.4000000059605,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 420,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 297.390625,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2755,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 440,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 296.796875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2755.1000000089407,
+            "phase": "manual",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 440,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 296.796875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "",
+            "displayPriority": "",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2777.300000011921,
+            "phase": "display-only-control",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 460,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 296.1875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "flex",
+            "displayPriority": "important",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2777.6000000089407,
+            "phase": "display-only-control",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 460,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 296.1875,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "flex",
+            "displayPriority": "important",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2795.5,
+            "phase": "display-only-control",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 480,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 295.609375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "flex",
+            "displayPriority": "important",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2795.800000011921,
+            "phase": "display-only-control",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 480,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 295.609375,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "flex",
+            "displayPriority": "important",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        },
+        {
+          "state": "ready",
+          "before": {
+            "at": 2813.4000000059605,
+            "phase": "display-only-control",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 500,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 295,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "flex",
+            "displayPriority": "important",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          },
+          "after": {
+            "at": 2813.6000000089407,
+            "phase": "display-only-control",
+            "eventId": "0:1",
+            "connected": true,
+            "age": 500,
+            "numberZ": "5479",
+            "numberRect": {
+              "x": 344,
+              "y": 295,
+              "width": 69,
+              "height": 40
+            },
+            "hidden": true,
+            "hiddenAttribute": true,
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "zIndex": "auto",
+            "background": "rgb(18, 52, 86)",
+            "inlineDisplay": "flex",
+            "displayPriority": "important",
+            "stageOpacity": "1",
+            "stageTransform": "matrix(1, 0, 0, 1, 0, 0)",
+            "stageZ": "auto",
+            "preparation": "ready"
+          }
+        }
+      ]
+    },
+    "colors": {
+      "covered": 18060,
+      "total": 18060
+    }
+  }
+}

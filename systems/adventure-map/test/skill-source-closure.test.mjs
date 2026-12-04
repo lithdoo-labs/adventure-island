@@ -21,6 +21,7 @@ const tables = [
   "[group]effect.Frame",
   "[resource]Effect",
 ];
+const contactManifest = JSON.parse(readFileSync(new URL("../../../design/references/M8.3-CONTENT-PLAN-VALIDATION.json", import.meta.url), "utf8"));
 const expectedLevels = { "5121001": 30, "5121003": 20, "5121004": 30, "5121005": 30 };
 const expectedVisualNodes = { "5121001": 9, "5121003": 0, "5121004": 3, "5121005": 3 };
 const expectedVisualFrames = { "5121001": 107, "5121003": 0, "5121004": 27, "5121005": 16 };
@@ -179,10 +180,11 @@ test("published CMS079 M8.1 skill source tables close over every converted text,
     assert.deepEqual(pngDimensions(join(root, "[resource]Skill", `${resource}.png`)), dimensions,
       `PNG dimensions differ for ${resource}`);
   }
-  assert.equal(manifest.contentSha256, contentDigest());
+  assert.equal(manifest.contentSha256, contactManifest.priorSkillContentSha256);
+  assert.equal(contactManifest.skillLegacyTablesSha256, contentDigest());
   assert.equal(manifest.skillResources, 392);
   assert.equal(manifest.effectResources, 14);
-  assert.equal(allFiles(join(root, "[resource]Effect")).filter((file) => file.endsWith(".png")).length, 14);
+  assert.equal(allFiles(join(root, "[resource]Effect")).filter((file) => file.endsWith(".png")).length, 35);
   for (const name of ["Transform", "TransformOnLadder"]) {
     const smoke = rows(join(root, "[group]effect.Frame", `basic.${name}.jsonl`));
     assert.deepEqual(smoke.map((row) => row.frame), ["0", "1", "2", "3", "4", "5", "6"]);
@@ -215,6 +217,12 @@ test("LoomRealm FSDB indexes the new skill records, groups, metadata, and a cano
     assert.equal(nodes.length, 3);
     const image = await read("resource", "Skill", "morph/1001/stand/0");
     assert.equal(image.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    const glyphs = (await read("group", "effect.DamageGlyph", "incoming.violet")).toString("utf8").trim().split("\n").map(JSON.parse);
+    assert.equal(glyphs.length, 21);
+    for (const row of glyphs) {
+      const png = await read("resource", "Effect", row.resource);
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [row.width, row.height]);
+    }
     for (const name of ["Transform", "TransformOnLadder"]) {
       const smoke = (await read("group", "effect.Frame", `basic.${name}`)).toString("utf8").trim().split("\n").map(JSON.parse);
       for (const row of smoke) {

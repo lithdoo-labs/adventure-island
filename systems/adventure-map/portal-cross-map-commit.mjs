@@ -7,11 +7,11 @@ import { wrapSceneWithViewportFrame } from "./viewport-frame.mjs";
  * @param {object} commit planCrossMapPortalCommit result
  * @param {{ replace: (state: object) => void }} domain
  */
-export function applyCrossMapPortalRenderReplace(commit, domain) {
+export function applyCrossMapPortalRenderReplace(commit, domain, presentation) {
   if (commit === null || typeof commit !== "object" || !commit.renderRoot) {
     throw new TypeError("cross-map commit must carry renderRoot");
   }
-  domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(commit.renderRoot)] });
+  domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(commit.renderRoot, presentation)] });
 }
 
 /**

@@ -1,0 +1,55 @@
+{
+  "schema": "m83-dr10-ui-visibility-repro-v1",
+  "clientDate": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T00:00:40+08:00",
+  "resultObservedAt": "2026-12-05T00:02:14+08:00",
+  "command": "node --test test/m83-ui-visibility-repro.e2e.test.mjs",
+  "tests": 1,
+  "pass": 1,
+  "fail": 0,
+  "skipped": 0,
+  "runnerDurationMs": 21199.3874,
+  "runs": 1,
+  "builds": 0,
+  "fullAcceptanceRuns": 0,
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "conclusion": "Real ready owner rewrites manually shown loading.hidden=true. Display-only control covers 18060/18060 pixels without changing z-index, DOM order, stage opacity or stage transform.",
+  "files": [
+    {
+      "path": "result.json",
+      "source": "dist/m83-evidence/ui-visibility-repro/result.json",
+      "sha256": "ac95b4f75c9a0f959fb9d7809974e87dcc69d8ec6e59de4a8c6aeb42311214e4",
+      "bytes": 53658
+    },
+    {
+      "path": "overwritten.png",
+      "source": "dist/m83-evidence/ui-visibility-repro/overwritten.png",
+      "sha256": "6046167930ffc238ad3efe99d328d832920740949b2ff9fdc846a59f49267c6a",
+      "bytes": 22059
+    },
+    {
+      "path": "display-control.png",
+      "source": "dist/m83-evidence/ui-visibility-repro/display-control.png",
+      "sha256": "a32798f0fcf147020fe316089a2e8fdfa884cac3ca9dae9c90f5848e998380c3",
+      "bytes": 387
+    },
+    {
+      "path": "run.log",
+      "source": "dist/m83-evidence/ui-visibility-repro.log",
+      "sha256": "6bd201ec75c958f16d0e4052b9575e0b2e35f28c97df7a1a2fa1f8bfbcdb2287",
+      "bytes": 201
+    },
+    {
+      "path": "test-source.mjs.txt",
+      "source": "test/m83-ui-visibility-repro.e2e.test.mjs",
+      "sha256": "c21ffb9fcba28f144fa41519dff860bbddd4e9f67ea7213a5f0af9c9820ffb81",
+      "bytes": 6875
+    }
+  ],
+  "limitations": [
+    "Diagnostic overrides display with CSS important on the existing overlay; this is a test control, not a production change or a natural loading/error-state acceptance.",
+    "One live event, same viewport and publication; not a claim about all UI cases.",
+    "Original batch failures remain historical failures; batch 1 was not rerun and movement/retirement acceptance remains incomplete."
+  ]
+}

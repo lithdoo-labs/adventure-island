@@ -1,0 +1,59 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "family",
+    "variant",
+    "symbol",
+    "width",
+    "height",
+    "originX",
+    "originY",
+    "resource"
+  ],
+  "properties": {
+    "family": {
+      "const": "NoViolet"
+    },
+    "variant": {
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "symbol": {
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "Miss"
+      ]
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 128
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "originX": {
+      "type": "integer"
+    },
+    "originY": {
+      "type": "integer"
+    },
+    "resource": {
+      "type": "string"
+    }
+  }
+}

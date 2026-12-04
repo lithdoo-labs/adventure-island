@@ -1,3 +1,5 @@
+import { validateViewportData } from "./scene-presentation-contract.mjs";
+import { ScenePresentationSession, sceneConnectionDiagnostics } from "./scene-presentation-session.mjs";
 import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
 import { ScenePreparation } from "./scene-preparation.mjs";
 import {
@@ -51,6 +53,7 @@ export class MsViewportFrame extends HTMLElement {
   constructor() {
     super();
     this._context = null;
+    this._binding = null; this._session = null; this._sessionClient = null; this._bindingRoot = null; this._protocolScheduled = false; this._bindingInvalid = false;
     this._layout = null;
     this._screenWidth = 0;
     this._screenHeight = 0;
@@ -76,11 +79,12 @@ export class MsViewportFrame extends HTMLElement {
     this._retry.addEventListener("click", () => this._preparation.retry());
     this._loading.append(this._loadingText, this._retry);
     shadow.append(style, this._stage, this._loading);
-    this._preparation = new ScenePreparation(this, (state) => {
+    this._preparation = new ScenePreparation(this, (state, details) => {
       this._stage.style.opacity = state === "ready" ? "1" : "0";
       this._loading.hidden = state === "ready";
       this._loadingText.textContent = state === "error" ? "Unable to load this scene." : "Loading…";
       this._retry.hidden = state !== "error";
+      this._reportPresentation(details);
     });
   }
 
@@ -97,9 +101,55 @@ export class MsViewportFrame extends HTMLElement {
     if (context === null || typeof context !== "object" || typeof context.emitCustomEvent !== "function") {
       throw new TypeError("Invalid WebPresentationContext");
     }
+    if (this._context?.resources !== context.resources) {
+      this._session?.close(); this._session = null; this._sessionClient = null;
+      this._preparation.reset(null);
+    }
     this._context = context;
     this._preparation.schedule();
+    this._schedulePresentation();
     this._publish();
+  }
+
+  receiveRenderData(data) {
+    try {
+      const binding = validateViewportData(data);
+      const changed = JSON.stringify(binding) !== JSON.stringify(this._binding);
+      this._binding = binding; this._bindingInvalid = false;
+      if (changed) this._bindingRoot = this.firstElementChild;
+      this._schedulePresentation();
+    } catch (error) {
+      this._bindingInvalid = true; this._session?.close(); this._session = null;
+      this._preparation.fail(error.message);
+    }
+  }
+
+  _schedulePresentation() {
+    if (this._protocolScheduled) return;
+    this._protocolScheduled = true;
+    queueMicrotask(() => {
+      this._protocolScheduled = false;
+      if (!this.isConnected || !this._context?.resources || this._bindingInvalid) return;
+      if (!this._binding) {this._session?.close();this._session=null;return;}
+      try {
+        if (!this._session) {
+          this._sessionClient=this._context.resources;
+          const context=this._context;
+          this._session=new ScenePresentationSession(context.resources,(...args)=>context.emitCustomEvent(...args));
+        }
+        this._bindingRoot ??= this.firstElementChild;
+        this._session.bind(this._binding);
+        this._reportPresentation();
+      } catch (error) {this._preparation.fail(error.message);}
+    });
+  }
+
+  _reportPresentation(details) {
+    const validRoot=this.firstElementChild?.localName==='ms-scene-view' && this.children.length===1
+      && this.firstElementChild===this._bindingRoot && this._preparation.root===this.firstElementChild;
+    const state=this._bindingInvalid || this._state==='invalid' || this._preparation.state==='error' ? 'error'
+      : this._state==='ready' && validRoot && this._preparation.state==='ready' ? 'ready' : 'loading';
+    this._session?.setState(state,details);
   }
 
   connectedCallback() {
@@ -109,9 +159,11 @@ export class MsViewportFrame extends HTMLElement {
       this._observer.observe(this);
     }
     this._apply();
+    this._schedulePresentation();
   }
 
   disconnectedCallback() {
+    this._session?.close(); this._session=null;this._sessionClient=null;
     this._preparation.disconnect();
     this._observer?.disconnect();
     this._observer = null;
@@ -132,6 +184,9 @@ export class MsViewportFrame extends HTMLElement {
       screenWidth: this._screenWidth,
       screenHeight: this._screenHeight,
       preparation: this._preparation.diagnostics(),
+      presentation: this._session ? {binding:this._session.binding,connection:this._session.connection,attempt:this._session.attempt,
+        sequence:this._session.sequence,state:this._session.state,accepted:this._session.accepted,
+        registry:sceneConnectionDiagnostics(this._sessionClient)} : null,
       ...(includeResources ? { resources: this._context?.resources ? this.getRenderResourceService().diagnostics() : null } : {}),
     };
   }
@@ -181,6 +236,8 @@ export class MsViewportFrame extends HTMLElement {
   }
 
   _writeDiagnostics() {
+    this._reportPresentation({restart:this._previousLayoutState==='invalid' && this._state!=='invalid'});
+    this._previousLayoutState=this._state;
     this.setAttribute("data-viewport-state", this._state);
     if (this._layout === null) {
       this.removeAttribute("data-viewport-mode");

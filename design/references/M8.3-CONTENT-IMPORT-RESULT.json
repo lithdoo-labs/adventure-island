@@ -1,0 +1,327 @@
+{
+  "sourcePins": {
+    "Mob": "6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec",
+    "Effect": "46702f06c45a3198c36d810aabc4241ad267ee30346f541b76d802b64078ad82"
+  },
+  "changes": [
+    {
+      "path": "[group]mob.ActionFrame/mob.3000006.jsonl",
+      "beforeSha256": "86949bd1f81b96bacae6f96667b9838a5f404848631fe619bf94ff2c79d5d9e4",
+      "afterSha256": "1fdc4cbf558d5d420e440fc84abdc713981f92da41e39b3fa15c07e210133d84",
+      "changedFramesAllActions": 1
+    },
+    {
+      "path": "[group]mob.ActionFrame/mob.4230123.jsonl",
+      "beforeSha256": "19b6ddafa2c2322f384fda999ca3d9a9207be015f3805001d37d8f1cadd8d6e7",
+      "afterSha256": "70aeb3713360d9d5fc16c7a3c11013f2c4079b17a2c225b1eb78e09da1c21e21",
+      "changedFramesAllActions": 42
+    },
+    {
+      "path": "[group]mob.ActionFrame/mob.4230124.jsonl",
+      "beforeSha256": "eec852765b78fc80a6fa74a9b1b9b1114e6a8e032287ab8575a18cea7d1f6e9f",
+      "afterSha256": "ef907fd3c660c833bab5dd01d298fc99293ce9e5bc9cbeab548e7c4c1efd4f35",
+      "changedFramesAllActions": 42
+    },
+    {
+      "path": "[group]mob.ActionFrame/mob.5100005.jsonl",
+      "beforeSha256": "1751c69147197059bf567fb69c39f73dc4007a4e48cd84db83ffddfd44a2752f",
+      "afterSha256": "8ff462483a08992a6f41d0ed159027c280d3731cac744e57ec4a2e5f21e36126",
+      "changedFramesAllActions": 5
+    },
+    {
+      "path": "[group]mob.ActionFrame/mob.7130102.jsonl",
+      "beforeSha256": "afff5dc5768541ce628196af7c5f4579c469a73be406e4fcf1b774def682cceb",
+      "afterSha256": "f8bb98480d6927a456e16fd461a0583e306f5f1fca054548f06c0ccec7429e66",
+      "changedFramesAllActions": 15
+    },
+    {
+      "path": "[group]mob.ActionFrame/mob.8142100.jsonl",
+      "beforeSha256": "ca6cb07a276f5074e737c1509c4b79fdd5f8d362b7709d0ba6db9dff763590df",
+      "afterSha256": "135857700770aa71500b59a4aa3a437f550cb9366c2a26aed5b32165de247443",
+      "changedFramesAllActions": 4
+    }
+  ],
+  "glyphs": [
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "0",
+      "width": 31,
+      "height": 33,
+      "originX": 15,
+      "originY": 32,
+      "resource": "basic/NoViolet0/0",
+      "pngSha256": "fe60581c25366ab239b69c2dea385beba96a1c26406dc345cb4e930baa060560",
+      "rgbaSha256": "4bf0caf734ea7424e77ed027f817bc94d6b937e9e0a323cb2eb4d6938682433d",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/0"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "1",
+      "width": 22,
+      "height": 32,
+      "originX": 11,
+      "originY": 31,
+      "resource": "basic/NoViolet0/1",
+      "pngSha256": "7d598449d7108a58425c8441cc622502cf4b8e96bd82ad95eecdf0a166155225",
+      "rgbaSha256": "42703bb9e55d085fd18b9aee51cd7811c046045956f9b1edbea28c516a39a896",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/1"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "2",
+      "width": 29,
+      "height": 33,
+      "originX": 14,
+      "originY": 32,
+      "resource": "basic/NoViolet0/2",
+      "pngSha256": "8750239b50c9ceeb6c3beed58af3b450e59c9d5ac791f32332f9b3c3d338c256",
+      "rgbaSha256": "887833901b65609cc2c4cad6285674638e52416e4953f2731bf3289a71904b7d",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/2"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "3",
+      "width": 28,
+      "height": 32,
+      "originX": 14,
+      "originY": 31,
+      "resource": "basic/NoViolet0/3",
+      "pngSha256": "9edad2a9f40877e1a8eda4401720cd0156e39fa8c1005285d3ac0c619ac6f7d5",
+      "rgbaSha256": "c811a106c2d56caf8865ec1ed050b58d85ed9bcc84a5c61839ce1d211713b4eb",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/3"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "4",
+      "width": 31,
+      "height": 33,
+      "originX": 15,
+      "originY": 32,
+      "resource": "basic/NoViolet0/4",
+      "pngSha256": "da6c9ac25cdf30509112eaf4abe0ac14eee45742418236f9e8e69628a52d7174",
+      "rgbaSha256": "3b96eacf1a563727cd3d3ca90b61f0af032c2bef5f960064d5dd662a75e10258",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/4"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "5",
+      "width": 29,
+      "height": 32,
+      "originX": 14,
+      "originY": 31,
+      "resource": "basic/NoViolet0/5",
+      "pngSha256": "a8bd31b2ee1ddbb45a9b710ecfcb51bd85f7cdc350fc52cda72dd07e2fac1490",
+      "rgbaSha256": "cbcfdaab81f4a5d9238a8cefa045df7b8cb59d3c6f380ac56c6e6e9bcc8290c7",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/5"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "6",
+      "width": 31,
+      "height": 33,
+      "originX": 15,
+      "originY": 32,
+      "resource": "basic/NoViolet0/6",
+      "pngSha256": "0c4b17de03c4bb03d5260cf30632b2f1d439833cfc9e50b0de6e4852545fbbed",
+      "rgbaSha256": "0e7124a5b841f1af2efd798f56aa130b6b779f5515bf6a370cc7c111f4228abb",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/6"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "7",
+      "width": 29,
+      "height": 32,
+      "originX": 14,
+      "originY": 31,
+      "resource": "basic/NoViolet0/7",
+      "pngSha256": "0974062cbe95753db716ef20938703bfd3052ed4b64d76777bca0f463e22769a",
+      "rgbaSha256": "be30ec3454374655fc9ce81942f03b9c8a631ea0980e3bca31694af7a25d0a43",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/7"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "8",
+      "width": 31,
+      "height": 33,
+      "originX": 15,
+      "originY": 32,
+      "resource": "basic/NoViolet0/8",
+      "pngSha256": "ce1e762eadd497a0b7ebce0661c5a6821e22f36dfb176cfd7cd68543ac91e091",
+      "rgbaSha256": "3c862ee46ac3239c30575ede7c46b88c1a871e96e11205c7215a607f9f9119ec",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/8"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "9",
+      "width": 31,
+      "height": 33,
+      "originX": 15,
+      "originY": 32,
+      "resource": "basic/NoViolet0/9",
+      "pngSha256": "594ee8d87ca9c9acb42d49b3372edcc28a9f72b843b37b4bfcacc71edbb94f73",
+      "rgbaSha256": "c2231cea47a6a51dbd6f01b82fe5fb76aed5eb9138e8d64dad6c00d32b206eea",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/9"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 0,
+      "symbol": "Miss",
+      "width": 98,
+      "height": 38,
+      "originX": 49,
+      "originY": 37,
+      "resource": "basic/NoViolet0/Miss",
+      "pngSha256": "4a28affeaf5b2640943ac8fc81f491127e2009c0e239a46639db8cdeec7042c0",
+      "rgbaSha256": "22d120c8eda70b7e4b634899842a9ee0d1ea86a06dc6dbbf276485f87beb4c64",
+      "source": "Effect.wz/BasicEff.img/NoViolet0/Miss"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "0",
+      "width": 37,
+      "height": 38,
+      "originX": 18,
+      "originY": 37,
+      "resource": "basic/NoViolet1/0",
+      "pngSha256": "0f4d2b55c73678afab4580d6ba301656582941023632479d7966c28d0f000ea9",
+      "rgbaSha256": "ea9e28acb7e659a6fd39e6d75b3cbba3cabfa49f2e045caab371a8db410ab39d",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/0"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "1",
+      "width": 25,
+      "height": 37,
+      "originX": 12,
+      "originY": 36,
+      "resource": "basic/NoViolet1/1",
+      "pngSha256": "4ed13d2138c4b9307bf5c98237cbbfa67076413cbbca7ab295a7870a985bf168",
+      "rgbaSha256": "2cacb4bfe12b570d3197b93a5db80836d09955686962996241f51552b59ff510",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/1"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "2",
+      "width": 34,
+      "height": 38,
+      "originX": 17,
+      "originY": 37,
+      "resource": "basic/NoViolet1/2",
+      "pngSha256": "9bd3ffd12cc538ee89efd27f03d40906612a5065d2fc641a03930eaa61d4a6d9",
+      "rgbaSha256": "e6aada6b55d1d0751115021e0eb2c5cf8e77465552df11d8edc9eee258243a51",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/2"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "3",
+      "width": 33,
+      "height": 38,
+      "originX": 16,
+      "originY": 37,
+      "resource": "basic/NoViolet1/3",
+      "pngSha256": "8e4e58cbf904d3321552a406d0c70f33e0f727d3ba3052b0b2329897b2dd1fec",
+      "rgbaSha256": "5a36599bcbd982c51fb65c49fa48e0a70a2d3655a0d8ae69d0305e835658498c",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/3"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "4",
+      "width": 36,
+      "height": 37,
+      "originX": 18,
+      "originY": 36,
+      "resource": "basic/NoViolet1/4",
+      "pngSha256": "56f530549ac6f703615a86d59b2fa4fd9b306f77b031a8aacff9749ebda1b354",
+      "rgbaSha256": "da49ca9fd034b21842c3b83c00894297b586ae04532d829702438ccb5be55807",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/4"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "5",
+      "width": 34,
+      "height": 38,
+      "originX": 17,
+      "originY": 37,
+      "resource": "basic/NoViolet1/5",
+      "pngSha256": "4ac45707f1a27b66ec992d1dbd541cee36080db93819967da223d67a5d3cafd3",
+      "rgbaSha256": "dc3d438e250249e5bf7718fd2bef5b1ecf4e3330cf8046cb6a582d8c886e5f44",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/5"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "6",
+      "width": 36,
+      "height": 38,
+      "originX": 18,
+      "originY": 37,
+      "resource": "basic/NoViolet1/6",
+      "pngSha256": "1ba566db04e894df860ddd05ff5ddf6100e206e3a43c76544ae1ac31b82a9eb6",
+      "rgbaSha256": "55359d25dbe9bc183a3ff655511d3c0b2f0be26b34ee386759c741f1f9ef61fe",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/6"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "7",
+      "width": 33,
+      "height": 38,
+      "originX": 16,
+      "originY": 37,
+      "resource": "basic/NoViolet1/7",
+      "pngSha256": "52b8bc230c8d16d0ac670e6bb2660904b5474c17f23e9b34578c54c2498d1f03",
+      "rgbaSha256": "c553856eee3c338c0d9c0d30669a32953fa1f3f5027abddce85f76e7aff72590",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/7"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "8",
+      "width": 36,
+      "height": 39,
+      "originX": 18,
+      "originY": 38,
+      "resource": "basic/NoViolet1/8",
+      "pngSha256": "5ac380a5ed6ad83c18db0a5febfdc9886e604acb4ed24fb4fcfe164c9ae04b65",
+      "rgbaSha256": "c1689fbe2a409188195f07498507abefdb9fbebb989987671bf71a73d270815c",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/8"
+    },
+    {
+      "family": "NoViolet",
+      "variant": 1,
+      "symbol": "9",
+      "width": 36,
+      "height": 38,
+      "originX": 18,
+      "originY": 37,
+      "resource": "basic/NoViolet1/9",
+      "pngSha256": "c1d79779ddee7061ca1203cb69f8593e7b858ae733e4690fb065d40e62076da8",
+      "rgbaSha256": "cfd7f6bc775a25a17145de37e38b5d17e8fcabada40387896dbf0fd91c875d0b",
+      "source": "Effect.wz/BasicEff.img/NoViolet1/9"
+    }
+  ],
+  "patrolFramesChecked": 759,
+  "templatesChecked": 68,
+  "extraRectPatrolFrames": {
+    "4230123": 24,
+    "4230124": 24,
+    "7130102": 8
+  },
+  "morph1001Sha256": "033466ed50c95661580e5ecfad1b82020710626c52d23ceafc575a5e8060dbee"
+}

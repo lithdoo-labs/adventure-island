@@ -15,7 +15,7 @@ test("plan projection emits ms-avatar with ms-action children", async () => {
   assert.ok(avatar.children.length >= 4);
   assert.ok(avatar.children.every((child) => child.tag === "ms-action"));
   const names = avatar.children.map((child) => child.attrs.name).sort();
-  assert.deepEqual(names, ["dragonstrike", "fly", "jump", "ladder", "prone", "rope", "sit", "stand1", "walk1"]);
+  assert.deepEqual(names, ["alert", "dragonstrike", "fly", "jump", "ladder", "prone", "rope", "sit", "stand1", "walk1"]);
   const prone = avatar.children.find((child) => child.attrs.name === "prone");
   assert.equal(prone.data.clip.playback.mode, "loop");
   const rope = avatar.children.find((child) => child.attrs.name === "rope");

@@ -1,0 +1,456 @@
+{
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "scope": "One naturally produced number; natural fade, no injected outcome, clock freeze or opacity override",
+  "status": "diagnosed-sampling-assumption",
+  "pageErrors": [],
+  "browser": "153.0.8010.12",
+  "initial": {
+    "event": {
+      "sceneEpoch": 0,
+      "eventId": "0:1"
+    },
+    "glyphs": [
+      "basic/NoViolet1/5",
+      "basic/NoViolet0/0"
+    ],
+    "oldRgb": [
+      170,
+      170,
+      170
+    ],
+    "snapshot": {
+      "at": 2761.9000000059605,
+      "connected": true,
+      "age": 280,
+      "opacity": 1,
+      "rect": {
+        "x": 351,
+        "y": 299.59375,
+        "width": 55,
+        "height": 42
+      },
+      "numberZ": 5479,
+      "probeZ": 5478
+    },
+    "clip": {
+      "x": 321,
+      "y": 249,
+      "width": 115,
+      "height": 142
+    },
+    "viewport": {
+      "state": "ready",
+      "mode": "uniform",
+      "width": 1280,
+      "height": 720,
+      "scaleX": 1,
+      "scaleY": 1,
+      "screenWidth": 1280,
+      "screenHeight": 720,
+      "preparation": {
+        "state": "ready",
+        "generation": 2,
+        "pending": 0,
+        "retained": 272,
+        "error": null,
+        "admission": {
+          "images": 272,
+          "bytes": 14912532
+        }
+      },
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200030000",
+          "sceneEpoch": 0,
+          "bindingId": "eae656e2-ab77-471f-adb8-724886a9c455",
+          "requestId": "dfd2ed6d-64a6-4d6c-9bca-1ddcf0e65c57"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      }
+    },
+    "dpr": 1
+  },
+  "before": {
+    "at": 3080.9000000059605,
+    "connected": true,
+    "age": 600,
+    "opacity": 0.666667,
+    "rect": {
+      "x": 351,
+      "y": 290,
+      "width": 55,
+      "height": 42
+    },
+    "numberZ": 5479,
+    "probeZ": 5478
+  },
+  "after": {
+    "snapshot": {
+      "at": 3138.5999999940395,
+      "connected": true,
+      "age": 660,
+      "opacity": 0.566667,
+      "rect": {
+        "x": 351,
+        "y": 288.203125,
+        "width": 55,
+        "height": 42
+      },
+      "numberZ": 5479,
+      "probeZ": 5478
+    },
+    "frames": [
+      {
+        "at": 2761.5999999940395,
+        "connected": true,
+        "age": 280,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 299.59375,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2763,
+        "connected": true,
+        "age": 280,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 299.59375,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2792.2000000029802,
+        "connected": true,
+        "age": 300,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 299,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2815.5,
+        "connected": true,
+        "age": 320,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 298.390625,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2830.2000000029802,
+        "connected": true,
+        "age": 340,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 297.796875,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2846,
+        "connected": true,
+        "age": 360,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 297.1875,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2858.0999999940395,
+        "connected": true,
+        "age": 380,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 296.59375,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2876.7000000029802,
+        "connected": true,
+        "age": 400,
+        "opacity": 1,
+        "rect": {
+          "x": 351,
+          "y": 296,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2896.4000000059605,
+        "connected": true,
+        "age": 420,
+        "opacity": 0.966667,
+        "rect": {
+          "x": 351,
+          "y": 295.390625,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2906,
+        "connected": true,
+        "age": 420,
+        "opacity": 0.966667,
+        "rect": {
+          "x": 351,
+          "y": 295.390625,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2924.0999999940395,
+        "connected": true,
+        "age": 440,
+        "opacity": 0.933333,
+        "rect": {
+          "x": 351,
+          "y": 294.796875,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2941.2000000029802,
+        "connected": true,
+        "age": 460,
+        "opacity": 0.9,
+        "rect": {
+          "x": 351,
+          "y": 294.1875,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2956.9000000059605,
+        "connected": true,
+        "age": 480,
+        "opacity": 0.866667,
+        "rect": {
+          "x": 351,
+          "y": 293.609375,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2978,
+        "connected": true,
+        "age": 500,
+        "opacity": 0.833333,
+        "rect": {
+          "x": 351,
+          "y": 293,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 2988.9000000059605,
+        "connected": true,
+        "age": 500,
+        "opacity": 0.833333,
+        "rect": {
+          "x": 351,
+          "y": 293,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3007.0999999940395,
+        "connected": true,
+        "age": 520,
+        "opacity": 0.8,
+        "rect": {
+          "x": 351,
+          "y": 292.40625,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3024.2999999970198,
+        "connected": true,
+        "age": 540,
+        "opacity": 0.766667,
+        "rect": {
+          "x": 351,
+          "y": 291.8125,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3040.9000000059605,
+        "connected": true,
+        "age": 560,
+        "opacity": 0.733333,
+        "rect": {
+          "x": 351,
+          "y": 291.203125,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3058,
+        "connected": true,
+        "age": 580,
+        "opacity": 0.7,
+        "rect": {
+          "x": 351,
+          "y": 290.609375,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3076.5,
+        "connected": true,
+        "age": 600,
+        "opacity": 0.666667,
+        "rect": {
+          "x": 351,
+          "y": 290,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3095.0999999940395,
+        "connected": true,
+        "age": 620,
+        "opacity": 0.633333,
+        "rect": {
+          "x": 351,
+          "y": 289.40625,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3106.5,
+        "connected": true,
+        "age": 620,
+        "opacity": 0.633333,
+        "rect": {
+          "x": 351,
+          "y": 289.40625,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      {
+        "at": 3124.2000000029802,
+        "connected": true,
+        "age": 640,
+        "opacity": 0.6,
+        "rect": {
+          "x": 351,
+          "y": 288.8125,
+          "width": 55,
+          "height": 42
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      }
+    ]
+  },
+  "analysis": {
+    "oldRgbMatches": 0,
+    "greenPixels": 14450,
+    "best": {
+      "matched": 84,
+      "total": 84,
+      "score": 1,
+      "age": 640,
+      "opacity": 0.6,
+      "rect": {
+        "x": 351,
+        "y": 288.8125,
+        "width": 55,
+        "height": 42
+      },
+      "dx": -1,
+      "dy": 0
+    },
+    "formula": "sourceRGB * CSS opacity + green * (1 - CSS opacity)",
+    "candidateCount": 6
+  }
+}

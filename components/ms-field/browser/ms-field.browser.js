@@ -46,6 +46,7 @@ const FIELD_SCENE_CHILD_TAGS = Object.freeze([
   "ms-portal-visual",
   "ms-world-item",
   "ms-effect",
+  "ms-damage-number",
 ]);
 
 /** Shared immutable Content read pool (8 concurrent reads per resource client). */
@@ -1477,6 +1478,49 @@ function shouldMirrorAvatar(facing, frameFlip = false) {
   return (facing === "right") !== Boolean(frameFlip);
 }
 
+/** Shared by actual paint and business visual-top derivation. */
+function avatarVisualItems(frame, zOrder, expressionLayers = []) {
+    const layout = layoutFrame(frame, zOrder, 0, 0);
+    const base = { x: frame.move?.[0] ?? 0, y: frame.move?.[1] ?? 0 };
+    const placedExpression = expressionLayers.length
+      ? placeAnchoredLayers(expressionLayers, layout.anchors, base)
+      : { positioned: [], skipped: [] };
+    for (const item of placedExpression.positioned) item.index += frame.layers.length;
+    const orderIndex = new Map(zOrder.map((z, index) => [z, index]));
+    const positioned = [...layout.positioned, ...placedExpression.positioned].sort((a, b) => compareDrawOrder(a, b, orderIndex));
+    const hidden = occludedLayers(positioned, zOrder);
+    return {layout, positioned: positioned.filter(item => !hidden.has(item.layer)),
+      skipped: [...layout.skipped,...placedExpression.skipped]};
+}
+function avatarVisualRects(frame, layout, drawItems, facing) {
+  const mirrorPivotX = frame.move?.[0] ?? 0;
+  const mirror = shouldMirrorAvatar(facing,frame.flip);
+    const bodyItem = layout.positioned.find((item) => item.layer.id === "body") ?? layout.positioned[0];
+    const originX = bodyItem?.originX ?? mirrorPivotX;
+    const originY = bodyItem?.originY ?? (frame.move?.[1] ?? 0);
+    const rotate = frame.rotate;
+    return drawItems.map((item) => {
+      const corners = [
+        [item.left, item.top],
+        [item.left + item.width, item.top],
+        [item.left + item.width, item.top + item.height],
+        [item.left, item.top + item.height],
+      ].map(([x, y]) => rotate ? rotatePoint(x, y, originX, originY, rotate) : [x, y]);
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (const [x, y] of corners) {
+        const mirroredX = mirror ? (2 * mirrorPivotX - x) : x;
+        if (mirroredX < left) left = mirroredX;
+        if (mirroredX > right) right = mirroredX;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+      return { left, right, top, bottom };
+    });
+}
+
 class MsAction extends (globalThis.HTMLElement ?? class {}) {
   constructor() {
     super();
@@ -2024,7 +2068,10 @@ class MsAvatar extends HTMLElementBase {
   getRenderPreparation() {
     // Avatar catalogs describe occupied atlas extents; physical PNGs can include padding.
     const resources = collectRenderResources(this._parentData).map((declared) => ({ ...declared, exactSize: false, minSize: true }));
-    return { state: this._paintPending ? "loading" : this.getAttribute("data-render-state"), resources,
+    // A retained valid frame stays usable during a warm attribute repaint.
+    // New resource identities are independently gated by the scene's leases.
+    const state = this.getAttribute("data-render-state");
+    return { state: state === "ready" ? "ready" : this._paintPending ? "loading" : state, resources,
       error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
   }
 
@@ -2061,6 +2108,10 @@ class MsAvatar extends HTMLElementBase {
     if (oldValue === newValue) return;
     if (name === "opacity") {
       this._syncOpacity();
+      return;
+    }
+    if (name === "expression" && this._parentData) {
+      this._recomposePlanFromDom(true);
       return;
     }
     if (name === "action" && newValue !== oldValue) {
@@ -2152,6 +2203,14 @@ class MsAvatar extends HTMLElementBase {
 
   _recomposePlanFromDom(clipOnly) {
     if (!this._parentData) return;
+    const name = this.getAttribute("expression") ?? "default";
+    if (!Object.hasOwn(this._parentData.expressions, name)) {
+      this._paintCoordinator.invalidate(); this._paintPending = false; this._plan = null;
+      this._clearCanvas(); this._stopAnimation();
+      this.setAttribute("data-render-state", "invalid");
+      this.setAttribute("data-render-error", `missing expression ${name}`);
+      return;
+    }
     const clips = this._collectActionClips();
     const previous = this._plan;
     const composed = composeInternalPaintPlan(this._parentData, clips);
@@ -2532,6 +2591,8 @@ class MsAvatar extends HTMLElementBase {
     };
     for (const action of Object.values(plan.actions)) collect(action.frames);
     collect(plan.expression?.frames);
+    // Keep all declared expressions warm across hit/default attribute changes.
+    for (const page of Object.values(this._parentData?.sprites.pages ?? {})) used.add(this._owner.resourceKey(page.resource));
     this._owner.retain(used);
   }
 
@@ -2555,23 +2616,13 @@ class MsAvatar extends HTMLElementBase {
     if (!context) throw new Error("Canvas 2D context is unavailable for ms-avatar");
     const mirror = shouldMirrorAvatar(this.getAttribute("facing"), frame.flip);
     const mirrorPivotX = frame.move?.[0] ?? 0;
-    const layout = layoutFrame(frame, this._plan.zOrder, 0, 0);
-    const base = { x: frame.move?.[0] ?? 0, y: frame.move?.[1] ?? 0 };
-    const placedExpression = expressionLayers.length
-      ? placeAnchoredLayers(expressionLayers, layout.anchors, base)
-      : { positioned: [], skipped: [] };
-    for (const item of placedExpression.positioned) item.index += frame.layers.length;
-    const orderIndex = new Map(this._plan.zOrder.map((z, index) => [z, index]));
-    const positioned = [...layout.positioned, ...placedExpression.positioned].sort((a, b) => compareDrawOrder(a, b, orderIndex));
-    const hidden = occludedLayers(positioned, this._plan.zOrder);
+    const {layout, positioned, skipped} = avatarVisualItems(frame, this._plan.zOrder, expressionLayers);
     const drawItems = positioned
-      .filter((item) => !hidden.has(item.layer))
       .map((item) => {
         const entry = layersWithBitmaps.find((candidate) => candidate.layer === item.layer);
         return entry ? { ...item, bitmap: entry.bitmap } : null;
       })
       .filter(Boolean);
-    const skipped = [...layout.skipped, ...placedExpression.skipped];
 
     if (drawItems.length === 0) {
       this._clearCanvas();
@@ -2584,26 +2635,7 @@ class MsAvatar extends HTMLElementBase {
     const originX = bodyItem?.originX ?? mirrorPivotX;
     const originY = bodyItem?.originY ?? (frame.move?.[1] ?? 0);
     const rotate = frame.rotate;
-    const rects = drawItems.map((item) => {
-      const corners = [
-        [item.left, item.top],
-        [item.left + item.width, item.top],
-        [item.left + item.width, item.top + item.height],
-        [item.left, item.top + item.height],
-      ].map(([x, y]) => rotate ? rotatePoint(x, y, originX, originY, rotate) : [x, y]);
-      let left = Infinity;
-      let right = -Infinity;
-      let top = Infinity;
-      let bottom = -Infinity;
-      for (const [x, y] of corners) {
-        const mirroredX = mirror ? (2 * mirrorPivotX - x) : x;
-        if (mirroredX < left) left = mirroredX;
-        if (mirroredX > right) right = mirroredX;
-        if (y < top) top = y;
-        if (y > bottom) bottom = y;
-      }
-      return { left, right, top, bottom };
-    });
+    const rects = avatarVisualRects(frame, layout, drawItems, this.getAttribute("facing"));
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -2947,6 +2979,57 @@ function validateEffectAttrs(attrs, data) {
   }
   if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-effect elapsed-ms is invalid");
   return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
+}
+
+/** Closed Paint Unit contract. No combat rules or random values enter Render. */
+function damageExact(value, keys) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || ![Object.prototype, null].includes(Object.getPrototypeOf(value))
+    || Object.keys(value).sort().join() !== [...keys].sort().join()) throw new TypeError('invalid damage number fields');
+}
+function damageInteger(n, min, max) {
+  if (!Number.isSafeInteger(n) || n < min || n > max) throw new TypeError('invalid damage number integer');
+}
+const DAMAGE_NUMBER_ATTRS = Object.freeze(['world-x','world-y','stack-rank','visible','elapsed-ms']);
+function validateDamageNumberAttrs(attrs) {
+  damageExact(attrs, DAMAGE_NUMBER_ATTRS);
+  for (const key of ['world-x','world-y']) {
+    if (typeof attrs[key] !== 'string' || !/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(attrs[key])
+      || Object.is(Number(attrs[key]), -0) || Math.abs(Number(attrs[key])) > 1000000) throw new TypeError('invalid damage number coordinate');
+  }
+  for (const key of ['stack-rank','elapsed-ms']) {
+    if (typeof attrs[key] !== 'string' || !/^(?:0|[1-9][0-9]*)$/.test(attrs[key])) throw new TypeError('invalid damage number age/rank');
+    damageInteger(Number(attrs[key]), key === 'stack-rank' ? 1 : 0, key === 'stack-rank' ? 2147483646 : Number.MAX_SAFE_INTEGER);
+  }
+  if (!['true','false'].includes(attrs.visible)) throw new TypeError('invalid damage number visibility');
+  return attrs;
+}
+function validateDamageNumberData(data) {
+  damageExact(data, ['presentation','bounds','glyphs']);
+  damageExact(data.presentation, ['sceneEpoch','eventId']);
+  damageInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER);
+  if (typeof data.presentation.eventId !== 'string' || !data.presentation.eventId || data.presentation.eventId.length > 256
+    || /[\u0000-\u001f\u007f]/.test(data.presentation.eventId)) throw new TypeError('invalid damage number identity');
+  const box = (b, keys) => {
+    damageExact(b, keys);
+    damageInteger(b.left,-1000000,1000000); damageInteger(b.top,-1000000,1000000);
+    damageInteger(b.width,1,128); damageInteger(b.height,1,64);
+  };
+  box(data.bounds,['left','top','width','height']);
+  if (!Array.isArray(data.glyphs) || data.glyphs.length < 1 || data.glyphs.length > 3) throw new TypeError('invalid damage number glyph count');
+  for (const g of data.glyphs) {
+    box(g,['left','top','width','height','resource']);
+    damageExact(g.resource,['namespace','key','contentVersion']);
+    if (g.resource.namespace !== 'resource.Effect' || typeof g.resource.key !== 'string' || typeof g.resource.contentVersion !== 'string' || !/^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(g.resource.key)
+      || !/^sha256:[0-9a-f]{64}$/.test(g.resource.contentVersion)) throw new TypeError('invalid damage glyph resource');
+    const b = data.bounds;
+    if (g.left < b.left || g.top < b.top || g.left+g.width > b.left+b.width || g.top+g.height > b.top+b.height) throw new TypeError('damage glyph outside bounds');
+  }
+  return data;
+}
+function damageNumberMotion(age) {
+  damageInteger(age,0,Number.MAX_SAFE_INTEGER);
+  return { offsetY: -30*Math.min(age,1000)/1000, alpha: age <= 400 ? 1 : Math.max(0,(1000-age)/600), expired: age >= 1000 };
 }
 
 /** Browser-safe, closed Mob appearance/ABI validation. No AI or resource acquisition. */
@@ -3415,6 +3498,16 @@ function validateWorldAttrs(attrs) {
   const visible = visibleValue(attrs.visible, "attrs.visible");
   if (!visible.ok) return visible;
   return valid({ worldX: worldX.value, worldY: worldY.value, stackRank: rank.value, visible: visible.value });
+}
+
+/** Only ms-world-item accepts body tint; effects/markers retain WORLD_ATTRS. */
+function validateWorldItemAttrs(attrs) {
+  if (!plainObject(attrs)) return invalid("INPUT_INVALID", "attrs", "expected host attrs");
+  const { "body-tint": tint = "#ffffff", ...world } = attrs;
+  const base = validateWorldAttrs(world);
+  if (!base.ok) return base;
+  if (typeof tint !== "string" || !/^#[0-9a-f]{6}$/.test(tint)) return invalid("INPUT_INVALID", "attrs.body-tint", "expected lowercase RGB hex");
+  return valid({ ...base.value, bodyTint: tint });
 }
 
 function validatePresentation(value, path) {
@@ -3916,7 +4009,7 @@ function validateBackData(data) {
 }
 
 function validateAvatarAttrs(attrs) {
-  if (!plainObject(attrs) || !sameKeys(attrs, AVATAR_ATTRS)) {
+  if (!plainObject(attrs) || !sameKeys(attrs, Object.hasOwn(attrs, "opacity") ? [...AVATAR_ATTRS, "opacity"] : AVATAR_ATTRS)) {
     return invalid("INPUT_INVALID", "attrs", "ms-avatar attrs must include action, facing, expression, clock, and one-shot-enabled");
   }
   if (typeof attrs.action !== "string" || attrs.action.length === 0) {
@@ -3935,6 +4028,8 @@ function validateAvatarAttrs(attrs) {
   if (!frameIndex.ok) return frameIndex;
   const elapsedMs = nonNegativeDecimalInteger(attrs["elapsed-ms"], "attrs.elapsed-ms", 86_400_000);
   if (!elapsedMs.ok) return elapsedMs;
+  if (Object.hasOwn(attrs, "opacity") && (typeof attrs.opacity !== "string" || !/^(0|[1-9][0-9]*)$/.test(attrs.opacity)
+    || Number(attrs.opacity) > 255)) return invalid("INPUT_INVALID", "attrs.opacity", "expected integer 0..255");
   return valid({ ...attrs });
 }
 
@@ -4040,7 +4135,7 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     return valid(null);
   }
   if (child.tag === "ms-world-item") {
-    const attrs = validateWorldAttrs(child.attrs);
+    const attrs = validateWorldItemAttrs(child.attrs);
     if (!attrs.ok) return attrs;
     const data = validateWorldData(child.data);
     if (!data.ok) return data;
@@ -4094,6 +4189,9 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     if (!avatarAttrs.ok) return avatarAttrs;
     const avatarData = validateAvatarData(avatar.data);
     if (!avatarData.ok) return avatarData;
+    if (!Object.hasOwn(avatarData.value.expressions, avatar.attrs.expression)) {
+      return invalid("INPUT_INVALID", "attrs.expression", "expression is absent from the declared catalog");
+    }
     if (avatar.children.length === 0 || avatar.children.length > AVATAR_RENDER_LIMITS.maxActionChildren) {
       return invalid("RESOURCE_LIMIT", "children", "ms-avatar action child count is outside the budget");
     }
@@ -4126,6 +4224,16 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
       return invalid("INPUT_INVALID", "attrs.frame-index", "frame-index exceeds the retained action clip");
     }
     return valid(null);
+  }
+  if (child.tag === "ms-damage-number") {
+    try {
+      validateDamageNumberData(child.data); validateDamageNumberAttrs(child.attrs);
+      if (Number(child.attrs['elapsed-ms']) >= 1000) throw new TypeError('expired damage node');
+      if (child.children.length !== 0) throw new TypeError('damage number children must be empty');
+      const rank = Number(child.attrs['stack-rank']);
+      if (ranks.has(rank)) return invalid('DEPTH_PLAN_INVALID', 'attrs.stack-rank', 'stack-rank must be unique');
+      ranks.add(rank); return valid(null);
+    } catch (cause) { return invalid('INPUT_INVALID', 'data', cause.message); }
   }
   if (child.tag === MS_EFFECT_TAG) {
     const attrs = validateWorldAttrs({
@@ -4169,6 +4277,7 @@ function validateFieldTree(node) {
   const keys = new Set([node.key]);
   const actors = new Set();
   const placements = new Set();
+  if (node.children.filter(child => child.tag === "ms-damage-number").length > 8) return invalid("INPUT_INVALID", "children", "damage number capacity exceeded");
   for (const child of node.children) {
     const shape = nodeShape(child);
     if (!shape.ok) return shape;
@@ -4682,12 +4791,13 @@ function snap(number) {
 
 function readDeclaredAttrs(element) {
   const observed = element.constructor.observedAttributes ?? [];
+  const optional = element.constructor.optionalAttributes ?? [];
   const names = typeof element.getAttributeNames === "function" ? element.getAttributeNames() : [];
-  if (names.length !== observed.length || names.some((name) => !observed.includes(name))) {
+  if (observed.some(name => !optional.includes(name) && !names.includes(name)) || names.some((name) => !observed.includes(name))) {
     return { ok: false, code: "INPUT_INVALID", path: "attrs", detail: "host attributes must match the declared set" };
   }
   const attrs = {};
-  for (const name of observed) attrs[name] = element.getAttribute(name);
+  for (const name of names) attrs[name] = element.getAttribute(name);
   return { ok: true, value: attrs };
 }
 
@@ -7119,8 +7229,9 @@ class MsPortalVisual extends MsStandalonePaintUnit {
 
 class MsWorldItem extends SpikeElement {
   static get observedAttributes() {
-    return ["world-x", "world-y", "stack-rank", "visible"];
+    return ["world-x", "world-y", "stack-rank", "visible", "body-tint"];
   }
+  static get optionalAttributes() { return ["body-tint"]; }
 
   _installShadow() {
     const shadow = this.attachShadow({ mode: "open" });
@@ -7129,8 +7240,21 @@ class MsWorldItem extends SpikeElement {
     this._status = document.createElement("div");
     this._bodyLease = new BodyVisualLease();
     this._leaseTimer = 0;
-    shadow.append(this._style, this._handoff, this._status, document.createElement("slot"));
-    this._style.textContent = `${HOST_STATIC_WORLD} canvas{position:absolute;image-rendering:pixelated} div{position:absolute;left:0;top:-18px;color:#fff;font:12px sans-serif;white-space:nowrap}`;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", "0"); svg.setAttribute("height", "0");
+    const filter = document.createElementNS(svgNS, "filter");
+    this._tintId = `ms-body-tint-${crypto.randomUUID()}`;
+    filter.id = this._tintId;
+    filter.setAttribute("color-interpolation-filters", "sRGB");
+    this._tintMatrix = document.createElementNS(svgNS, "feColorMatrix");
+    this._tintMatrix.setAttribute("type", "matrix");
+    filter.append(this._tintMatrix); svg.append(filter);
+    this._bodyVisual = document.createElement("div"); this._bodyVisual.className = "body-visual";
+    this._status.className = "status";
+    this._bodyVisual.append(this._handoff, document.createElement("slot"));
+    shadow.append(this._style, svg, this._bodyVisual, this._status);
+    this._style.textContent = `${HOST_STATIC_WORLD} canvas{position:absolute;image-rendering:pixelated} .body-visual{position:absolute;left:0;top:0} .status{position:absolute;left:0;top:-18px;color:#fff;font:12px sans-serif;white-space:nowrap}`;
     this._handoff.hidden = true;
     this._status.hidden = true;
     this._writeHost(false, { worldX: 0, worldY: 0, stackRank: 1 });
@@ -7167,6 +7291,7 @@ class MsWorldItem extends SpikeElement {
 
   releaseBodyVisualLease(token, snapshot) {
     const outcome = this._bodyLease.release(token, snapshot?.canvas ? snapshot : null);
+    if (outcome === "ignored") return;
     if (outcome !== "held" || !snapshot?.canvas) {
       this._handoff.hidden = true;
       return;
@@ -7244,11 +7369,18 @@ class MsWorldItem extends SpikeElement {
     if (!this._style || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
-    const attrs = validateWorldAttrs(declared.value);
+    const attrs = validateWorldItemAttrs(declared.value);
     if (!attrs.ok) return this._failInput(attrs);
     if (this._data === undefined) return;
     const data = validateWorldData(this._data);
     if (!data.ok) return this._failInput(data);
+    const tint = attrs.value.bodyTint;
+    if (tint !== this._bodyTint) {
+      this._bodyTint = tint;
+      const rgb = [1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16) / 255);
+      this._tintMatrix.setAttribute("values", `${rgb[0]} 0 0 0 0 0 ${rgb[1]} 0 0 0 0 0 ${rgb[2]} 0 0 0 0 0 1 0`);
+      this._bodyVisual.style.filter = tint === "#ffffff" ? "none" : `url(#${this._tintId})`;
+    }
     this._state = "ready";
     this._code = null;
     this._detail = "";

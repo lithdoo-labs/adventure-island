@@ -1,3 +1,7 @@
+import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar-locomotion.mjs";
+import {contactContent} from "./contact-content-harness.mjs";
+import {createContactRandom,drawContactAmount} from '../systems/adventure-map/contact-random.mjs';
+import {validateFieldTree} from '../components/ms-field/src/validate.mjs';
 // Runtime contract tests for the Base → Adventure Map vertical slice
 // (issue #62, T1–T3 of docs/implementation/
 // 2026-11-06-base-adventure-map-actor-slice-draft.md §5).
@@ -157,8 +161,7 @@ function createContentHarness({
       }
       throw new Error(`unexpected content record ${namespace}/${key}`);
     },
-    async group() { throw new Error("unexpected content group read"); },
-    async resource() { throw new Error("unexpected content resource read"); },
+    ...contactContent,
   };
   return content;
 }
@@ -416,12 +419,83 @@ function pressDirection(harness, button, held) {
   harness.eventsHarness.dispatch("controls.event", "input.event", { action: "down", button, repeat: false });
 }
 
+function openContactGate(h) {
+  const binding=h.domain().initialState.roots[0].data.presentation;
+  const send=(type,data)=>h.sessionHarness.dispatch('adventure.scene',type,{domainId:'field',targetKey:'viewport:frame',data});
+  send('scene.presentation.request',{...binding,requestId:'runtime-test'});
+  const acknowledged=h.domain().updates.flatMap(u=>u.nodes).find(n=>n.data?.set?.presentation)?.data.set.presentation;
+  assert.ok(acknowledged?.requestId);
+  const status={...acknowledged,connection:1,attempt:0,sequence:1,state:'loading'};
+  send('scene.presentation',status);send('scene.presentation',{...status,sequence:2,state:'ready'});
+  return () => send('scene.presentation',{...status,attempt:1,sequence:3,state:'loading'});
+}
+
+async function stationaryContactPlan() {
+  const {buildCanonicalAdventureMapSimulationPlanContent:buildMob}=await import('../scripts/pwa/read-adventure-map-simulation-plan.mjs');
+  const {plan:mobPlan}=await buildMob({mapId:'200030000'});
+  const {plan}=await buildCanonicalAdventureFieldPlanContent({mapId:'200030000',mobPlan});
+  return {...plan,fieldState:{...plan.fieldState,player:{...plan.fieldState.player,worldX:-690,worldY:-265,layer:3,zM:15}},
+    portalLogicalIndex:{formatVersion:1,mapId:plan.mapId,entries:[
+      {sourceOrder:0,name:'contact',type:3,x:-690,y:-255,targetMap:200030000,targetName:'arrival',enabled:true},
+      {sourceOrder:1,name:'arrival',type:3,x:-680,y:-255,targetMap:200030000,targetName:'contact',enabled:false},
+    ]}};
+}
+
+test('M8.3 live handshake admits one real contact; loading still ages and retires the published number',async t=>{
+  let seed=0;while(drawContactAmount(createContactRandom({id:'probe',seed})).amount!==200)seed++;
+  t.mock.method(globalThis.crypto,'getRandomValues',array=>{array[0]=seed;array[1]=7;return array;});
+  const plan=await stationaryContactPlan(),h=startMapFrame({content:createContentHarness({fieldPlan:plan,targetFieldPlan:plan})});
+  t.after(()=>h.frame.abort());await waitFor(()=>h.domain(),'contact scene');
+  const replace=h.domain().replace;
+  h.domain().replace=tree=>{const result=validateFieldTree(tree.roots[0].children[0]);assert.equal(result.ok,true,JSON.stringify(result));replace(tree);};
+  await waitForBusinessTicks();assert.equal(h.domain().replacements.length,0,'no trusted ready, no hit');
+  const closeGate=openContactGate(h);
+  await waitFor(()=>h.domain().replacements.some(r=>r.roots[0].children[0].children.some(n=>n.tag==='ms-damage-number')),'real contact');
+  const hit=h.domain().replacements.at(-1).roots[0].children[0];
+  const number=hit.children.find(n=>n.tag==='ms-damage-number');
+  assert.equal(number.data.glyphs.length,3);assert.ok(Number(number.attrs['elapsed-ms'])>=20);
+  const hurtBody=hit.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).children[0];
+  assert.equal(hurtBody.attrs.expression,'hit');assert.equal(hurtBody.attrs.action,'jump');
+  assert.equal(hurtBody.attrs['elapsed-ms'],number.attrs['elapsed-ms'],'impulse begins the new locomotion clock in this tick');
+  const anchor={x:number.attrs['world-x'],y:number.attrs['world-y']};closeGate();
+  await waitFor(()=>h.domain().replacements.at(-1).roots[0].children[0].children.every(n=>n.tag!=='ms-damage-number'),'number retirement while loading',2000);
+  assert.equal(h.domain().replacements.filter(r=>r.roots[0].children[0].children.some(n=>n.tag==='ms-damage-number')).length,1);
+  const numberPatches=h.domain().updates.flatMap(u=>u.nodes).filter(n=>n.key===number.key);
+  assert.ok(numberPatches.some(n=>Number(n.attrs.set['elapsed-ms'])>20));
+  assert.ok(numberPatches.every(n=>!('world-x' in n.attrs.set)&&!('world-y' in n.attrs.set)));
+  assert.ok(Number(anchor.y)<-265);h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+  assert.ok(h.sessionHarness.listeners.every(l=>l.closed));
+});
+
+test('M8.3 same-map publication clears numbers only on success and carries remaining hit feedback',async t=>{
+  let seed=0;while(drawContactAmount(createContactRandom({id:'probe',seed})).amount!==200)seed++;
+  t.mock.method(globalThis.crypto,'getRandomValues',array=>{array[0]=seed;array[1]=7;return array;});
+  const plan=await stationaryContactPlan();
+  for(const fail of [false,true]) {
+    const h=startMapFrame({content:createContentHarness({fieldPlan:plan,targetFieldPlan:plan})});t.after(()=>h.frame.abort());
+    await waitFor(()=>h.domain(),'contact scene');const closeGate=openContactGate(h);
+    await waitFor(()=>h.domain().replacements.length,'contact');closeGate();
+    const hit=h.domain().replacements.at(-1),number=hit.roots[0].children[0].children.find(n=>n.tag==='ms-damage-number');assert.ok(number);
+    if(fail)h.domain().replace=()=>{throw Error('same-map publication failed');};
+    pressDirection(h,'up',['up']);
+    if(fail) {
+      const result=await h.outcome;assert.equal(result.type,'failed');assert.match(result.error.message,/same-map publication failed/);
+      assert.equal(h.domain().replacements.at(-1),hit);
+    } else {
+      const arrived=h.domain().replacements.at(-1).roots[0].children[0];
+      assert.ok(arrived.children.every(n=>n.tag!=='ms-damage-number'));
+      assert.equal(arrived.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).children[0].attrs.expression,'hit');
+      h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+    }
+  }
+});
+
 test("a missing viewport sample still opens the map scene", async (t) => {
   const harness = startMapFrame({ viewport: createViewportHarness(null) });
   t.after(() => harness.frame.abort());
   await settle();
 
-  assert.equal(harness.domains.length, 1, "map startup must not abort before the first viewport sample");
+  assert.equal(harness.domains.length, 2, "map startup must not abort before the first viewport sample");
   const scene = harness.domain().initialState.roots[0].children[0];
   assert.equal(scene.tag, "ms-scene-view");
   assert.match(scene.attrs["camera-x"], /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/);
@@ -442,9 +516,7 @@ test("skill preparation is published before the first cast and stays outside mov
   const { buildCanonicalAdventureSkillContent } = await import("../scripts/pwa/read-adventure-skill-content.mjs");
   const { entries } = await buildCanonicalAdventureSkillContent();
   const content = createContentHarness();
-  content.group = async (_database, namespace, key) => ({ rows: entries.find((entry) => entry.namespace === namespace && entry.key === key)
-    .bytes.toString("utf8").trim().split("\n").map((row) => JSON.parse(row)) });
-  content.resource = async () => ({ contentVersion: "sha256:" + "c".repeat(64) });
+  Object.assign(content,contactContent);
   const harness = startMapFrame({ content });
   t.after(() => harness.frame.abort());
   await waitFor(() => harness.domains.length === 2, "skill resource domain");
@@ -466,7 +538,7 @@ test("T2: the Map projects the static Field scene and reprojects camera on resiz
   const outcome = harness.outcome;
   await settle();
 
-  assert.equal(harness.domains.length, 1);
+  assert.equal(harness.domains.length, 2);
   const frameRoot = harness.domain().initialState.roots[0];
   assert.equal(frameRoot.tag, "ms-viewport-frame");
   assert.equal(frameRoot.key, "viewport:frame");
@@ -888,7 +960,7 @@ test("M8.2: published bootstrap portal to the original shaft stays active", asyn
 
 test("M8.2: live Subsystem patrols current Mob population and restores A-B-A with fresh render keys", async (t) => {
   const [a, b] = await mobTravelPlans(); let releaseTarget;
-  const content = { record: async (_db, _ns, key) => {
+  const content = { ...contactContent, record: async (_db, _ns, key) => {
     if (key === FIELD_PLAN_KEY || key === fieldPlanContentKey(a.mapId)) return { value: a };
     if (key === fieldPlanContentKey(b.mapId)) return new Promise((resolve) => { releaseTarget = () => resolve({ value: b }); });
     throw new Error("unexpected read");
@@ -921,7 +993,7 @@ test("M8.2: live Subsystem patrols current Mob population and restores A-B-A wit
 
 test("M8.2: malformed target is rejected while unexpected prepare exceptions terminate the Frame", async (t) => {
   const [a, b] = await mobTravelPlans(); let failure = "invalid";
-  const content = { record: async (_db, _ns, key) => {
+  const content = { ...contactContent, record: async (_db, _ns, key) => {
     if (key === FIELD_PLAN_KEY) return { value: a };
     if (failure === "invalid") return { value: { ...b, mobPlan: undefined } };
     throw new Error("unexpected programmer failure");
@@ -939,9 +1011,7 @@ test("M8.2: a skill body replacement preserves the latest Mob pose and animation
   const { buildCanonicalAdventureSkillContent } = await import("../scripts/pwa/read-adventure-skill-content.mjs");
   const { entries } = await buildCanonicalAdventureSkillContent();
   const content = createContentHarness({ fieldPlan: a });
-  content.group = async (_database, namespace, key) => ({ rows: entries.find((entry) => entry.namespace === namespace && entry.key === key)
-    .bytes.toString("utf8").trim().split("\n").map((row) => JSON.parse(row)) });
-  content.resource = async () => ({ contentVersion: "sha256:" + "c".repeat(64) });
+  Object.assign(content,contactContent);
   const h = startMapFrame({ content }); t.after(() => h.frame.abort());
   await waitFor(() => h.domains.length === 2, "Mob and skill scene");
   const mobs = h.domain().initialState.roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");

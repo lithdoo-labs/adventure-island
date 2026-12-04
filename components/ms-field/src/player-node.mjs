@@ -20,11 +20,11 @@ export function playerSortKey(player) {
  * @param {object} player
  * @param {{ stackRank?: number, avatarPlan?: object }} [opts]
  */
-export function createPlayerWorldItem(player, { stackRank = 1, avatarPlan = null } = {}) {
+export function createPlayerWorldItem(player, { stackRank = 1, avatarPlan = null, avatarExpressionPlans = {} } = {}) {
   const sortKey = playerSortKey(player);
   const nodeKey = player.nodeKey ?? "player:adventure";
   const avatarChild = avatarPlan
-    ? buildPlayerAvatarSubtree(player, avatarPlan)
+    ? buildPlayerAvatarSubtree(player, avatarPlan, avatarExpressionPlans)
     : Object.freeze({
       key: `${nodeKey}:avatar-pending`,
       tag: MS_AVATAR_TAG,

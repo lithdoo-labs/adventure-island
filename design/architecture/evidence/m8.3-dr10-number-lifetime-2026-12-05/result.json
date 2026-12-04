@@ -1,0 +1,670 @@
+{
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "status": "passed",
+  "scope": "One natural event, normal Right input, no screenshots or injected number/outcome; reuse foreground and UI stacking evidence",
+  "pageErrors": [],
+  "browser": "153.0.8010.12",
+  "initial": {
+    "snapshot": {
+      "eventId": "0:1",
+      "age": 240,
+      "connected": true,
+      "anchor": {
+        "x": "-822",
+        "y": "14"
+      },
+      "playerX": -762.624,
+      "sceneRetained": true,
+      "preparation": "ready",
+      "sceneEpoch": 0
+    },
+    "glyphs": [
+      "basic/NoViolet1/1",
+      "basic/NoViolet0/9",
+      "basic/NoViolet0/4"
+    ],
+    "viewport": {
+      "state": "ready",
+      "mode": "uniform",
+      "width": 1280,
+      "height": 720,
+      "scaleX": 1,
+      "scaleY": 1,
+      "screenWidth": 1280,
+      "screenHeight": 720,
+      "preparation": {
+        "state": "ready",
+        "generation": 2,
+        "pending": 0,
+        "retained": 272,
+        "error": null,
+        "admission": {
+          "images": 272,
+          "bytes": 14912532
+        }
+      },
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200030000",
+          "sceneEpoch": 0,
+          "bindingId": "762cbb82-d8cc-46e7-be2f-b3c0476eaee1",
+          "requestId": "68c8e634-ee52-4473-a9b8-bf2eb8c67b27"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      }
+    },
+    "dpr": 1
+  },
+  "overlayShown": {
+    "hidden": true,
+    "display": "flex",
+    "visibility": "visible",
+    "background": "rgb(18, 52, 86)",
+    "priority": "important",
+    "stageOpacity": "1"
+  },
+  "overlayStable": {
+    "hidden": true,
+    "display": "flex",
+    "visibility": "visible",
+    "priority": "important",
+    "stageOpacity": "1",
+    "number": {
+      "eventId": "0:1",
+      "age": 280,
+      "connected": true,
+      "anchor": {
+        "x": "-822",
+        "y": "14"
+      },
+      "playerX": -751.834,
+      "sceneRetained": true,
+      "preparation": "ready",
+      "sceneEpoch": 0
+    }
+  },
+  "overlayRestored": {
+    "hidden": true,
+    "display": "none",
+    "visibility": "visible",
+    "background": "rgb(17, 17, 17)",
+    "priority": "",
+    "stageOpacity": "1"
+  },
+  "moveStart": {
+    "eventId": "0:1",
+    "age": 300,
+    "connected": true,
+    "anchor": {
+      "x": "-822",
+      "y": "14"
+    },
+    "playerX": -746.921,
+    "sceneRetained": true,
+    "preparation": "ready",
+    "sceneEpoch": 0
+  },
+  "moved": {
+    "eventId": "0:1",
+    "age": 320,
+    "connected": true,
+    "anchor": {
+      "x": "-822",
+      "y": "14"
+    },
+    "playerX": -744.322,
+    "sceneRetained": true,
+    "preparation": "ready",
+    "sceneEpoch": 0
+  },
+  "retirement": {
+    "snapshot": {
+      "eventId": "0:1",
+      "age": 980,
+      "connected": false,
+      "anchor": {
+        "x": "-822",
+        "y": "14"
+      },
+      "playerX": -656.75,
+      "sceneRetained": true,
+      "preparation": "ready",
+      "sceneEpoch": 0
+    },
+    "frames": [
+      {
+        "eventId": "0:1",
+        "age": 240,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -762.624,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 260,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -757.229,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 280,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -751.834,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 300,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -746.921,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 320,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -744.322,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 340,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -741.822,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 360,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -739.322,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 380,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -736.822,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 400,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -734.322,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 420,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -731.822,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 440,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -729.322,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 460,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -726.822,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 480,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -724.322,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 500,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -721.822,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 520,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -719.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 540,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -716.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 560,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -714.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 580,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -711.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 600,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -709.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 620,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -706.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 640,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -704.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 660,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -701.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 680,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -699.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 700,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -696.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 720,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -694.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 740,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -691.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 760,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -689.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 780,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -686.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 800,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -684.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 820,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -681.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 840,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -679.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 860,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -676.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 880,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -674.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 900,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -671.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 920,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -669.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 940,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -666.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 960,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -664.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 980,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -661.75,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 980,
+        "connected": true,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -659.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      },
+      {
+        "eventId": "0:1",
+        "age": 980,
+        "connected": false,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -659.25,
+        "sceneRetained": true,
+        "preparation": "ready",
+        "sceneEpoch": 0
+      }
+    ],
+    "canvasHidden": true,
+    "leaseReleased": true,
+    "sameEventPresent": false,
+    "avatarPresent": true
+  },
+  "boundary": "Natural business retirement observed before browser teardown; exact 1000ms rule reused from DR-03/06 rather than inferred from wall time."
+}

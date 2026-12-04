@@ -1,0 +1,264 @@
+{
+  "schema": "m83-dr10-endpoint-recovery-v1",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T00:51:27+08:00",
+  "status": "passed",
+  "command": "node --test test/m83-endpoint-recovery-closeout.e2e.test.mjs",
+  "runs": 1,
+  "tests": 1,
+  "pass": 1,
+  "fail": 0,
+  "skipped": 0,
+  "runnerDurationMs": 26346.0655,
+  "browserContexts": 1,
+  "productionBuilds": 0,
+  "testExecutableCompilations": 2,
+  "productionChanges": 0,
+  "renderAbiChanges": 0,
+  "userPreviewOperations": 0,
+  "canonicalBundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "fixtureBundleId": "loomrealm-pwa-sha256-f23f214f7909af7913e88e2793330c82ceff57a018d509201101172576d7876b",
+  "fixture": {
+    "canonicalExecutableVersion": "sha256:a07e7d582abbc9468fa144c48cadea27b5208089ec6523b60d0a93d5bf23f015",
+    "testExecutableVersion": "sha256:4c668dd20f7a563272e34da3b148215d79f2698ee5540691c7971f8f4e8c56ee",
+    "config": {
+      "resultWords": [
+        0,
+        1,
+        200,
+        200
+      ],
+      "jitterSeed": 7,
+      "candidateMode": "morph",
+      "maxAcceptedEvents": 4
+    },
+    "deviations": [
+      "explicit test result tape and jitter seed (see config)",
+      "candidate input isolated until configured armed window; event limit from config",
+      "one real candidate translated to intersect real player reference box; rendered mob is not relocated",
+      "bounded Worker-local pre/post-contact and post-skill tick trace"
+    ],
+    "productionAbiChanges": false
+  },
+  "workerConfig": {
+    "resultWords": [
+      0,
+      1,
+      200,
+      200
+    ],
+    "jitterSeed": 7,
+    "candidateMode": "morph",
+    "maxAcceptedEvents": 4
+  },
+  "summary": {
+    "ticks": 311,
+    "events": [
+      {
+        "tick": 61,
+        "eventId": "0:1",
+        "amount": 0
+      },
+      {
+        "tick": 136,
+        "eventId": "0:2",
+        "amount": 1
+      },
+      {
+        "tick": 211,
+        "eventId": "0:3",
+        "amount": 200
+      },
+      {
+        "tick": 307,
+        "eventId": "0:4",
+        "amount": 200
+      }
+    ],
+    "firstIntervals": [
+      75,
+      75
+    ],
+    "closedGateTicks": 54,
+    "retryAttempt": 2
+  },
+  "blockedAt": {
+    "tick": 286,
+    "protection": 0,
+    "eventSequence": 3
+  },
+  "paints": {
+    "0:1": {
+      "id": "0:1",
+      "age": 20,
+      "resources": [
+        "basic/NoViolet0/Miss"
+      ],
+      "painted": true
+    },
+    "0:2": {
+      "id": "0:2",
+      "age": 20,
+      "resources": [
+        "basic/NoViolet1/1"
+      ],
+      "painted": true
+    },
+    "0:3": {
+      "id": "0:3",
+      "age": 20,
+      "resources": [
+        "basic/NoViolet1/2",
+        "basic/NoViolet0/0",
+        "basic/NoViolet0/0"
+      ],
+      "painted": true
+    },
+    "0:4": {
+      "id": "0:4",
+      "age": 20,
+      "resources": [
+        "basic/NoViolet1/2",
+        "basic/NoViolet0/0",
+        "basic/NoViolet0/0"
+      ],
+      "painted": true
+    }
+  },
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "4fa636f6092e8a3a229e306a05a3656012755867ac7df063968d1d9b8e1b33de"
+    },
+    {
+      "path": "run.log",
+      "sha256": "42836c5bb70a829c7ba03e19de50728551ee41dfb210f231c963613581f72912"
+    }
+  ],
+  "sources": [
+    {
+      "path": "test/m83-contact-fixture-build.mjs",
+      "snapshot": "m83-contact-fixture-build.mjs.txt",
+      "sha256": "ba780939a96da90767b4c24b621ffdd559743bb01b8b3255c0e70d85c0d981e1"
+    },
+    {
+      "path": "test/m83-contact-worker-fixture.mjs",
+      "snapshot": "m83-contact-worker-fixture.mjs.txt",
+      "sha256": "55b876f49844427a256420b08650cba8c2a9f2350b30a529c174259c9e075191"
+    },
+    {
+      "path": "test/m83-endpoint-recovery-closeout.e2e.test.mjs",
+      "snapshot": "m83-endpoint-recovery-closeout.e2e.test.mjs.txt",
+      "sha256": "554a110c1c4035ddf825dcb3a0f8cb13bff688e045778e84eba9533e6f7be719"
+    },
+    {
+      "path": "test/m83-skill-contact-closeout.e2e.test.mjs",
+      "snapshot": "m83-skill-contact-closeout.e2e.test.mjs.txt",
+      "sha256": "5203595afa293550ad5a9656492d19223fa61acebc60c4966897695c66a9bc8d"
+    }
+  ],
+  "unchangedBaseline": [
+    {
+      "path": "systems/adventure-map/contact-runtime.mjs",
+      "sha256": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "sha256": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/map-session.mjs",
+      "sha256": "237864a602e5b00f76ecbafc7dedbf36a54e0ebbf16e9e59882a07abd5735030",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/movement-render-projection.mjs",
+      "sha256": "75d3a80e477c9720175b3749696ac9d7cff6216440646fd94b614fb2d1e0d102",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/contact-state.mjs",
+      "sha256": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/contact-impulse.mjs",
+      "sha256": "b19a86ec4b250e3474785b2caffd0dbf567fffab9782c99035aac64a2da42d05",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/body-visual-plan.mjs",
+      "sha256": "c65f2c3ec668aa39d57ff32cea30574c79c24b609181ffe05146fcd63d1cea88",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/contact-feedback-projection.mjs",
+      "sha256": "da94f1d54fd05b41173eaa311d7f3a62d4a0385edbdf738954955a8e6982e364",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/damage-number-projection.mjs",
+      "sha256": "1d98fe60f573097d4ec5b76f221605d27f14a14dc11c1042527089a5745d1853",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/scene-presentation-gate.mjs",
+      "sha256": "201ebd77cfb5ff5db0c9f52bb94f11ac531d884ad8b9eb866520d1da7054a72a",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-runtime.test.mjs",
+      "sha256": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-state.test.mjs",
+      "sha256": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-impulse.test.mjs",
+      "sha256": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/contact-skill-boundary.test.mjs",
+      "sha256": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "sha256": "e8b9e46d185fdcef3b2c2395bdd66ffaed23d3a92f5d0d8234f1af18b767c5e7",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/movement-render-projection.test.mjs",
+      "sha256": "be01cad8d560aecc090ff2db80443e4f5bb4ab7e141a60d7faa768af8b68d719",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/portal-cross-map-commit.test.mjs",
+      "sha256": "d65d64a40b4df79dd673103c04c9aee9c35e2795c3b3753861a5d86484ea9dcd",
+      "unchanged": true
+    },
+    {
+      "path": "systems/adventure-map/test/scene-presentation.test.mjs",
+      "sha256": "19b97dcd7025985a5eefe99ef6f3aa2baa15e05318b3cf3aad00786dd9dfc868",
+      "unchanged": true
+    }
+  ],
+  "compatibilityEdit": "Skill closeout historical evidence now checks archived source snapshots plus unchanged canonical executable baseline and default config; not rerun.",
+  "historicalFailure": "design/architecture/evidence/m8.3-dr10-core-closeout-2026-12-05",
+  "limitations": [
+    "Controlled contact-input positions, not natural map collision-placement evidence.",
+    "Morph non-skill body used for all four events; first three are MISS/1/200, fourth is a fresh Retry event.",
+    "Fourth event disarms the fixture; no claim of unbounded repeated contact soak.",
+    "No new mob/media or actual skill-overlap pixel coverage; UA01 remains OPEN.",
+    "Production Render ABI and staging unchanged."
+  ],
+  "remainingRequestedBlockers": [],
+  "verificationCompletedAt": "2026-12-05T00:56:18+08:00",
+  "documentationLocalLinksChecked": 200
+}

@@ -1,0 +1,797 @@
+{
+  "bundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "status": "failed",
+  "scope": "DR-10 batch 1, ordinary live contact number only",
+  "pageErrors": [],
+  "browser": "153.0.8010.12",
+  "first": {
+    "data": {
+      "presentation": {
+        "sceneEpoch": 0,
+        "eventId": "0:1"
+      },
+      "bounds": {
+        "left": -28,
+        "top": -33,
+        "width": 57,
+        "height": 41
+      },
+      "glyphs": [
+        {
+          "left": -28,
+          "top": -33,
+          "width": 36,
+          "height": 39,
+          "resource": {
+            "namespace": "resource.Effect",
+            "key": "basic/NoViolet1/8",
+            "contentVersion": "sha256:5ac380a5ed6ad83c18db0a5febfdc9886e604acb4ed24fb4fcfe164c9ae04b65"
+          }
+        },
+        {
+          "left": -2,
+          "top": -25,
+          "width": 31,
+          "height": 33,
+          "resource": {
+            "namespace": "resource.Effect",
+            "key": "basic/NoViolet0/0",
+            "contentVersion": "sha256:fe60581c25366ab239b69c2dea385beba96a1c26406dc345cb4e930baa060560"
+          }
+        }
+      ]
+    },
+    "age": 220,
+    "x": "-822",
+    "y": "14",
+    "painted": true,
+    "expression": "hit",
+    "binding": {
+      "sceneRootKey": "scene:map200030000",
+      "sceneEpoch": 0,
+      "bindingId": "3acf7e77-a7ac-4e5c-b5a5-0317d1070c52",
+      "requestId": "ff90a19f-0072-44ed-ac9b-d852a2b388fa"
+    }
+  },
+  "probe": {
+    "snapshot": {
+      "at": 2389.5,
+      "eventId": "0:1",
+      "connected": true,
+      "age": 220,
+      "anchor": {
+        "x": "-822",
+        "y": "14"
+      },
+      "playerX": -768.02,
+      "opacity": 1,
+      "rect": {
+        "x": 350,
+        "y": 301.390625,
+        "width": 57,
+        "height": 41
+      },
+      "numberZ": 5479,
+      "probeZ": 5478
+    },
+    "clip": {
+      "x": 320,
+      "y": 251,
+      "width": 117,
+      "height": 141
+    },
+    "viewport": {
+      "state": "ready",
+      "mode": "uniform",
+      "width": 1280,
+      "height": 720,
+      "scaleX": 1,
+      "scaleY": 1,
+      "screenWidth": 1280,
+      "screenHeight": 720,
+      "preparation": {
+        "state": "ready",
+        "generation": 2,
+        "pending": 0,
+        "retained": 272,
+        "error": null,
+        "admission": {
+          "images": 272,
+          "bytes": 14912532
+        }
+      },
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200030000",
+          "sceneEpoch": 0,
+          "bindingId": "3acf7e77-a7ac-4e5c-b5a5-0317d1070c52",
+          "requestId": "ff90a19f-0072-44ed-ac9b-d852a2b388fa"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      }
+    },
+    "dpr": 1
+  },
+  "movementStart": {
+    "at": 2422.4000000059605,
+    "eventId": "0:1",
+    "connected": true,
+    "age": 240,
+    "anchor": {
+      "x": "-822",
+      "y": "14"
+    },
+    "playerX": -762.624,
+    "opacity": 1,
+    "rect": {
+      "x": 350,
+      "y": 300.796875,
+      "width": 57,
+      "height": 41
+    },
+    "numberZ": 5479,
+    "probeZ": 5478
+  },
+  "foreground": {
+    "before": {
+      "at": 2447.2999999970198,
+      "eventId": "0:1",
+      "connected": true,
+      "age": 280,
+      "anchor": {
+        "x": "-822",
+        "y": "14"
+      },
+      "playerX": -751.834,
+      "opacity": 1,
+      "rect": {
+        "x": 350,
+        "y": 299.59375,
+        "width": 57,
+        "height": 41
+      },
+      "numberZ": 5479,
+      "probeZ": 5478
+    },
+    "after": {
+      "snapshot": {
+        "at": 2549.4000000059605,
+        "eventId": "0:1",
+        "connected": true,
+        "age": 380,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -736.822,
+        "opacity": 1,
+        "rect": {
+          "x": 350,
+          "y": 296.59375,
+          "width": 57,
+          "height": 41
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      "frames": [
+        {
+          "at": 2389.2000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 220,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -768.02,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 301.390625,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2410,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 240,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -762.624,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 300.796875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2431.7999999970198,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 260,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -757.229,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 300.1875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2447.7000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 280,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -751.834,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 299.59375,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2462.2000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 300,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -746.921,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 299,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2467.2999999970198,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 300,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -746.921,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 299,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2478.2000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 320,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -744.322,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 298.390625,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2512.4000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 340,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -741.822,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 297.796875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2524.9000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 360,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -739.322,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 297.1875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2537.9000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 380,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -736.822,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 296.59375,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2545.4000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 380,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -736.822,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 296.59375,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        }
+      ]
+    },
+    "analysis": {
+      "best": {
+        "matched": 104,
+        "total": 104,
+        "score": 1,
+        "age": 280,
+        "opacity": 1,
+        "rect": {
+          "x": 350,
+          "y": 299.59375,
+          "width": 57,
+          "height": 41
+        },
+        "dx": -1,
+        "dy": -1
+      },
+      "greenPixels": 14609,
+      "candidateCount": 11,
+      "formula": "sourceRGB * CSS opacity + green * (1 - CSS opacity)"
+    }
+  },
+  "ui": {
+    "before": {
+      "at": 2588.4000000059605,
+      "eventId": "0:1",
+      "connected": true,
+      "age": 420,
+      "anchor": {
+        "x": "-822",
+        "y": "14"
+      },
+      "playerX": -731.822,
+      "opacity": 0.966667,
+      "rect": {
+        "x": 350,
+        "y": 295.390625,
+        "width": 57,
+        "height": 41
+      },
+      "numberZ": 5479,
+      "probeZ": 5478
+    },
+    "after": {
+      "snapshot": {
+        "at": 2640.7999999970198,
+        "eventId": "0:1",
+        "connected": true,
+        "age": 480,
+        "anchor": {
+          "x": "-822",
+          "y": "14"
+        },
+        "playerX": -724.322,
+        "opacity": 0.866667,
+        "rect": {
+          "x": 350,
+          "y": 293.609375,
+          "width": 57,
+          "height": 41
+        },
+        "numberZ": 5479,
+        "probeZ": 5478
+      },
+      "frames": [
+        {
+          "at": 2389.2000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 220,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -768.02,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 301.390625,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2410,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 240,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -762.624,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 300.796875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2431.7999999970198,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 260,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -757.229,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 300.1875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2447.7000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 280,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -751.834,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 299.59375,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2462.2000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 300,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -746.921,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 299,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2467.2999999970198,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 300,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -746.921,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 299,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2478.2000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 320,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -744.322,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 298.390625,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2512.4000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 340,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -741.822,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 297.796875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2524.9000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 360,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -739.322,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 297.1875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2537.9000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 380,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -736.822,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 296.59375,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2545.4000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 380,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -736.822,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 296.59375,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2560.0999999940395,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 400,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -734.322,
+          "opacity": 1,
+          "rect": {
+            "x": 350,
+            "y": 296,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2584.5999999940395,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 420,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -731.822,
+          "opacity": 0.966667,
+          "rect": {
+            "x": 350,
+            "y": 295.390625,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2597.9000000059605,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 440,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -729.322,
+          "opacity": 0.933333,
+          "rect": {
+            "x": 350,
+            "y": 294.796875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2610.2000000029802,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 440,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -729.322,
+          "opacity": 0.933333,
+          "rect": {
+            "x": 350,
+            "y": 294.796875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        },
+        {
+          "at": 2626.2999999970198,
+          "eventId": "0:1",
+          "connected": true,
+          "age": 460,
+          "anchor": {
+            "x": "-822",
+            "y": "14"
+          },
+          "playerX": -726.822,
+          "opacity": 0.9,
+          "rect": {
+            "x": 350,
+            "y": 294.1875,
+            "width": 57,
+            "height": 41
+          },
+          "numberZ": 5479,
+          "probeZ": 5478
+        }
+      ]
+    },
+    "covered": false
+  },
+  "error": "viewport overlay covers the still-live contact number region\n\nfalse !== true\n"
+}

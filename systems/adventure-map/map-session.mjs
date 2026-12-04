@@ -11,16 +11,16 @@ import { validateFieldPlan } from "./field-plan-model.mjs";
 import { stepMobSimulation } from "./mob-simulation.mjs";
 
 export const MAP_SESSION_DEFAULT_CONFIG = Object.freeze({ maxInactiveMaps: 3, inactiveTtlMs: 300000 });
-function dynamicKeys(active, player, effects) {
+function dynamicKeys(active, player, effects, numbers = []) {
   const plan = active.runtime.plan, owner = playerDynamicOrderKey(player, active.depth);
   return [{ key: "player:adventure", orderKey: owner }, ...active.runtime.mobs.map((mob) => {
     const placement = active.placements.get(mob.placementId);
     const anchor = mob.motion.kind === "ground" ? active.supports.get(mobPosition(plan, mob).supportId) : placement.depthAnchor;
     return { key: active.bindings[mob.instanceId].hostKey, orderKey: mobWorldOrderKey(placement, anchor) };
-  }), ...effects.map((e) => ({ key: e.key, orderKey: attachedEffectOrderKey(owner, { relation: e.relation, castSerial: e.orderSerial }) }))];
+  }), ...effects.map((e) => ({ key: e.key, orderKey: attachedEffectOrderKey(owner, { relation: e.relation, castSerial: e.orderSerial }) })), ...numbers];
 }
-function ranksFor(active, player, effects = []) {
-  return planWorldRanks({ staticUnits: active.staticUnits, dynamics: dynamicKeys(active, player, effects), previous: active.ranks });
+function ranksFor(active, player, effects = [], numbers = []) {
+  return planWorldRanks({ staticUnits: active.staticUnits, dynamics: dynamicKeys(active, player, effects, numbers), previous: active.ranks });
 }
 export function createMapSession(config) {
   let cache = createMapStateCache(config), active = null, closed = false, revision = 0, lastCleanup = 0, lastEpoch = -1;
@@ -73,16 +73,17 @@ export function createMapSession(config) {
     },
     tick() { if (!closed && active) { stepMobSimulation(active.runtime); revision++; } },
     cleanup(now) { if (!closed && now - lastCleanup >= 1000) { cache = pruneMapStateCache(cache, now); lastCleanup = now; revision++; } },
-    rank(children, player, effects) {
-      active.ranks = ranksFor(active, player, effects);
+    rank(children, player, effects, numbers = []) {
+      active.ranks = ranksFor(active, player, effects, numbers);
       return Object.assign(active.ranks.orderedKeys.map((key) => ({ key, rank: active.ranks.ranks[key] })), { capacity: active.ranks.capacity });
     },
-    project(player, effects = []) {
+    prepareRender(player, effects = [], numbers = []) {
+      const owner = active, stamp = revision, baseRanks = active.ranks, baseAttrs = active.attrs, attrsCache = new Map(active.attrs);
       const nodes = [], plan = active.runtime.plan;
       function changed(key, attrs) {
-        const previous = active.attrs.get(key) ?? {}, set = Object.fromEntries(Object.entries(attrs).filter(([k, v]) => previous[k] !== v));
+        const previous = attrsCache.get(key) ?? {}, set = Object.fromEntries(Object.entries(attrs).filter(([k, v]) => previous[k] !== v));
         if (Object.keys(set).length) nodes.push({ key, attrs: { set } });
-        active.attrs.set(key, { ...previous, ...attrs });
+        attrsCache.set(key, { ...previous, ...attrs });
       }
       for (const mob of active.runtime.mobs) {
         const binding = active.bindings[mob.instanceId], position = mobPosition(plan, mob), timing = mobActionFrame(plan, mob);
@@ -91,8 +92,15 @@ export function createMapSession(config) {
           ? mob.motion.direction === -1 ? "left" : "right" : active.placements.get(mob.placementId).facing;
         changed(binding.bodyKey, { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs) });
       }
-      const previous = active.ranks; active.ranks = ranksFor(active, player, effects);
-      nodes.push(...worldRankPatches(previous.ranks, active.ranks)); return nodes;
+      const ranks = ranksFor(active, player, effects, numbers);
+      nodes.push(...worldRankPatches(active.ranks.ranks, ranks));
+      return {nodes,ranks,commit() {
+        if (closed || active !== owner || revision !== stamp || owner.ranks !== baseRanks || owner.attrs !== baseAttrs) throw new Error("stale render candidate");
+        owner.ranks=ranks;owner.attrs=attrsCache;
+      }};
+    },
+    project(player, effects = [], numbers = []) {
+      const candidate=this.prepareRender(player,effects,numbers);candidate.commit();return candidate.nodes;
     },
     diagnostics() { return { activeMapId: active?.runtime.plan.mapId ?? null, population: active?.runtime.mobs.length ?? 0,
       generation: active?.runtime.instanceGeneration ?? null, simulationTimeMs: active?.runtime.simulationTimeMs ?? null,

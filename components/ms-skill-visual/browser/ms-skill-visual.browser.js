@@ -965,6 +965,57 @@ function validateEffectAttrs(attrs, data) {
   return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
 }
 
+/** Closed Paint Unit contract. No combat rules or random values enter Render. */
+function damageExact(value, keys) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || ![Object.prototype, null].includes(Object.getPrototypeOf(value))
+    || Object.keys(value).sort().join() !== [...keys].sort().join()) throw new TypeError('invalid damage number fields');
+}
+function damageInteger(n, min, max) {
+  if (!Number.isSafeInteger(n) || n < min || n > max) throw new TypeError('invalid damage number integer');
+}
+const DAMAGE_NUMBER_ATTRS = Object.freeze(['world-x','world-y','stack-rank','visible','elapsed-ms']);
+function validateDamageNumberAttrs(attrs) {
+  damageExact(attrs, DAMAGE_NUMBER_ATTRS);
+  for (const key of ['world-x','world-y']) {
+    if (typeof attrs[key] !== 'string' || !/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(attrs[key])
+      || Object.is(Number(attrs[key]), -0) || Math.abs(Number(attrs[key])) > 1000000) throw new TypeError('invalid damage number coordinate');
+  }
+  for (const key of ['stack-rank','elapsed-ms']) {
+    if (typeof attrs[key] !== 'string' || !/^(?:0|[1-9][0-9]*)$/.test(attrs[key])) throw new TypeError('invalid damage number age/rank');
+    damageInteger(Number(attrs[key]), key === 'stack-rank' ? 1 : 0, key === 'stack-rank' ? 2147483646 : Number.MAX_SAFE_INTEGER);
+  }
+  if (!['true','false'].includes(attrs.visible)) throw new TypeError('invalid damage number visibility');
+  return attrs;
+}
+function validateDamageNumberData(data) {
+  damageExact(data, ['presentation','bounds','glyphs']);
+  damageExact(data.presentation, ['sceneEpoch','eventId']);
+  damageInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER);
+  if (typeof data.presentation.eventId !== 'string' || !data.presentation.eventId || data.presentation.eventId.length > 256
+    || /[\u0000-\u001f\u007f]/.test(data.presentation.eventId)) throw new TypeError('invalid damage number identity');
+  const box = (b, keys) => {
+    damageExact(b, keys);
+    damageInteger(b.left,-1000000,1000000); damageInteger(b.top,-1000000,1000000);
+    damageInteger(b.width,1,128); damageInteger(b.height,1,64);
+  };
+  box(data.bounds,['left','top','width','height']);
+  if (!Array.isArray(data.glyphs) || data.glyphs.length < 1 || data.glyphs.length > 3) throw new TypeError('invalid damage number glyph count');
+  for (const g of data.glyphs) {
+    box(g,['left','top','width','height','resource']);
+    damageExact(g.resource,['namespace','key','contentVersion']);
+    if (g.resource.namespace !== 'resource.Effect' || typeof g.resource.key !== 'string' || typeof g.resource.contentVersion !== 'string' || !/^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(g.resource.key)
+      || !/^sha256:[0-9a-f]{64}$/.test(g.resource.contentVersion)) throw new TypeError('invalid damage glyph resource');
+    const b = data.bounds;
+    if (g.left < b.left || g.top < b.top || g.left+g.width > b.left+b.width || g.top+g.height > b.top+b.height) throw new TypeError('damage glyph outside bounds');
+  }
+  return data;
+}
+function damageNumberMotion(age) {
+  damageInteger(age,0,Number.MAX_SAFE_INTEGER);
+  return { offsetY: -30*Math.min(age,1000)/1000, alpha: age <= 400 ? 1 : Math.max(0,(1000-age)/600), expired: age >= 1000 };
+}
+
 // Retained manifests reserve their full decoded size before any reads begin.
 // Unlike a per-effect LRU, completing one effect cannot evict the next cast.
 const SKILL_PRELOAD_LIMITS = Object.freeze({ maxResources: 256, maxBytes: 32 * 1024 * 1024, concurrency: 2 });
@@ -1042,10 +1093,10 @@ class SkillResourceCache {
     return all;
   }
 
-  createLease() {
+  createLease({ manifest = false } = {}) {
     const cache = this;
     const lease = {
-      frames: new Map(), closed: false, generation: 0,
+      manifest, frames: new Map(), closed: false, generation: 0,
       retain(frames) {
         if (this.closed) throw new Error("skill resource lease closed");
         const next = validateSkillResources({ resources: frames.map(({ resource, width, height }) => ({ resource, width, height })) });
@@ -1053,6 +1104,17 @@ class SkillResourceCache {
         this.frames = next;
         this.generation += 1;
         cache.owner.retain(new Set(retained.keys()));
+      },
+      assertDamageManifest(glyphs) {
+        const manifests = [...cache.leases].filter(l => l.manifest && !l.closed);
+        const declared = new Map(manifests.flatMap(l => [...l.frames]));
+        const names = new Set([...declared.values()].filter(f => f.resource.namespace === 'resource.Effect'
+          && /^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(f.resource.key)).map(f => f.resource.key));
+        if (names.size !== 21) throw new Error('damage glyph manifest must declare all 21 glyphs');
+        for (const g of glyphs) {
+          const d = declared.get(skillResourceKey(g));
+          if (!d || d.width !== g.width || d.height !== g.height) throw new Error('damage glyph is outside the prepared manifest');
+        }
       },
       acquire(frame, priority = true) {
         if (this.closed || !this.frames.has(skillResourceKey(frame))) throw new Error("skill resource is not retained");
@@ -1097,10 +1159,10 @@ class SkillResourceCache {
   }
 }
 
-function acquireSkillResourceLease(client) {
+function acquireSkillResourceLease(client, options) {
   let cache = skillResourceCaches.get(client);
   if (!cache) { cache = new SkillResourceCache(client); skillResourceCaches.set(client, cache); }
-  return cache.createLease();
+  return cache.createLease(options);
 }
 
 const SkillResourcesHTMLElement = globalThis.HTMLElement ?? class {};
@@ -1166,7 +1228,7 @@ class MsSkillResources extends SkillResourcesHTMLElement {
     if (!this._connected || !this._context || !this._data) return;
     const signature = JSON.stringify(this._data);
     if (signature === this._signature) return;
-    this._lease ??= acquireSkillResourceLease(this._context.resources);
+    this._lease ??= acquireSkillResourceLease(this._context.resources, { manifest: true });
     this._lease.retain(this._data.resources);
     this._signature = signature;
     const generation = ++this._generation;
@@ -1512,4 +1574,95 @@ if (globalThis.customElements) {
   if (!customElements.get("ms-morph")) customElements.define("ms-morph", MsMorph);
   if (!customElements.get("ms-effect")) customElements.define("ms-effect", MsEffect);
 }
+
+const DamageNumberHTMLElement = globalThis.HTMLElement ?? class {};
+/** One frozen row, one private canvas. All timing comes from business attrs. */
+class MsDamageNumber extends DamageNumberHTMLElement {
+  static observedAttributes = DAMAGE_NUMBER_ATTRS;
+  constructor() {
+    super(); this._generation = 0; this._connected = false; this._data = null; this._lease = null;
+    this._painted = null; this._pending = null; this._retiredIdentity = null;
+    if (this.attachShadow) {
+      const shadow = this.attachShadow({mode:'open'});
+      this._style = document.createElement('style');
+      this._style.textContent = ':host{display:block;position:absolute;width:0;height:0;overflow:visible;pointer-events:none}canvas{position:absolute;image-rendering:pixelated}';
+      this._canvas = document.createElement('canvas'); this._canvas.hidden = true;
+      shadow.append(this._style,this._canvas);
+    }
+  }
+  connectedCallback() { this._connected = true; this._update(); }
+  disconnectedCallback() { this._connected = false; this.cancelRenderPreparation(); }
+  receiveRenderContext(context) {
+    if (this._context && this._context !== context) this.cancelRenderPreparation();
+    this._context = context; this._update();
+  }
+  receiveRenderData(data) {
+    try {
+      validateDamageNumberData(data);
+      if (data !== this._data) { this.cancelRenderPreparation(); this._data = data; }
+      this._update();
+    } catch (error) { this._data = null; this._fail(error); }
+  }
+  attributeChangedCallback() { this._update(); }
+  getRenderPreparation() {
+    return {state:this.getAttribute('data-render-state'), resources:collectRenderResources(this._data), error:this.getAttribute('data-render-error')};
+  }
+  cancelRenderPreparation({suspend = false, token} = {}) {
+    if (suspend) this._renderSuspension = token;
+    this._generation++; this._lease?.close(); this._lease = null; this._pending = null; this._painted = null;
+    if (this._canvas) this._canvas.hidden = true;
+  }
+  retryRenderPreparation() { this._renderSuspension = null; this.cancelRenderPreparation(); this._update(); }
+  _fail(error) {
+    this.cancelRenderPreparation();
+    this.setAttribute('data-render-state','error'); this.setAttribute('data-render-error',error.message);
+  }
+  _update() {
+    if (!this._connected || !this._context || !this._data || renderPreparationSuspended(this)) return;
+    // Framework sets attrs one by one before data/connection; wait for a complete set.
+    if (DAMAGE_NUMBER_ATTRS.some(name => !this.hasAttribute(name))) return;
+    try {
+      const attrs = validateDamageNumberAttrs(Object.fromEntries(DAMAGE_NUMBER_ATTRS.map(name=>[name,this.getAttribute(name)])));
+      const motion = damageNumberMotion(Number(attrs['elapsed-ms']));
+      const rule = this._style.sheet.cssRules[0];
+      rule.style.left = `${attrs['world-x']}px`; rule.style.top = `${Number(attrs['world-y'])+motion.offsetY}px`; rule.style.zIndex = attrs['stack-rank'];
+      this._canvas.style.opacity = String(motion.alpha);
+      const identity = JSON.stringify(this._data.presentation);
+      if (motion.expired || identity === this._retiredIdentity) {
+        this._retiredIdentity = identity;
+        this.cancelRenderPreparation(); this.setAttribute('data-render-state','ready'); return;
+      }
+      if (this._painted === this._data) { this._canvas.hidden = attrs.visible === 'false'; return; }
+      if (this._pending === this._data) return;
+      this._lease ??= acquireSkillResourceLease(this._context.resources);
+      this._lease.assertDamageManifest(this._data.glyphs);
+      this._lease.retain(this._data.glyphs);
+      const data = this._data, lease = this._lease, generation = ++this._generation, entries = [];
+      const current = () => this._connected && generation === this._generation && data === this._data;
+      const paint = () => {
+        if (!current()) return;
+        if (Number(this.getAttribute('elapsed-ms')) >= 1000) { this._update(); return; }
+        const b = data.bounds, c = this._canvas;
+        // Logical pixel grid: viewport owns stage scaling, as with skill sprites.
+        c.width = b.width; c.height = b.height; c.style.left = `${b.left}px`; c.style.top = `${b.top}px`;
+        c.style.width = `${b.width}px`; c.style.height = `${b.height}px`;
+        const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+        data.glyphs.forEach((g,i)=>ctx.drawImage(entries[i].bitmap,g.left-b.left,g.top-b.top));
+        this._painted = data; this._pending = null; c.hidden = this.getAttribute('visible') === 'false';
+        this.removeAttribute('data-render-error'); this.setAttribute('data-render-state','ready');
+      };
+      try { for (const g of data.glyphs) entries.push(lease.acquire(g)); }
+      catch (error) { for (const e of entries) lease.unpin(e); throw error; }
+      if (entries.every(e=>e.bitmap)) {
+        try { paint(); } finally { for (const e of entries) lease.unpin(e); }
+      } else {
+        this._pending = data; this.setAttribute('data-render-state','loading');
+        Promise.all(entries.map(e=>e.promise)).then(paint).catch(error=>{if(current()) this._fail(error);})
+          .finally(()=>{for(const e of entries) lease.unpin(e);});
+      }
+    } catch (error) { this._fail(error); }
+  }
+  diagnostics() { return {state:this.getAttribute('data-render-state'),cache:this._lease?.diagnostics() ?? null}; }
+}
+if (globalThis.customElements && !customElements.get('ms-damage-number')) customElements.define('ms-damage-number',MsDamageNumber);
 })();

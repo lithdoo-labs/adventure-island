@@ -5,7 +5,7 @@ export const stamp = (digit = "1") => `sha256:${digit.repeat(64)}`;
 export function planInput(mapId = "222000000") {
   const source = (mobId, names, info) => ({ record: { mobId, actions: names, info }, contentStamp: stamp(),
     frames: names.flatMap((action) => [0, 1].map((i) => ({ action, frame: String(i), width: 10, height: 20,
-      resource: `mob/${mobId}/${action}/${i}`, properties: { delay: 100, origin: [5, 20] } }))),
+      resource: `mob/${mobId}/${action}/${i}`, bodyRectStatus: "source", properties: { delay: 100, origin: [5, 20], lt: [-5, -20], rb: [5, 0] } }))),
     resources: new Map(names.flatMap((action) => [0, 1].map((i) => [`mob/${mobId}/${action}/${i}`,
       { width: 10, height: 20, contentVersion: stamp() }]))) });
   return { mapId, worldBounds: { left: -100, top: -100, right: 200, bottom: 200 }, boundsSource: "vr",

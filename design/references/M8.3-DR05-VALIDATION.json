@@ -1,0 +1,388 @@
+{
+  "schema": "m83-dr05-validation-v1",
+  "clientDate": "2026-12-04",
+  "generatedAt": "2026-12-04T07:57:23.052Z",
+  "scope": "DR-05 projection/components and published catalogs; contact business entry remains disabled",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32"
+  },
+  "executedChecks": [
+    {
+      "command": "node --test systems/adventure-map/test/contact-feedback-projection.test.mjs systems/adventure-map/test/contact-state.test.mjs components/ms-avatar/test/plan-projection.test.mjs components/ms-avatar/test/composition.test.mjs components/ms-avatar/test/validate.test.mjs components/ms-field/test/validate.test.mjs components/ms-field/test/render-preparation.test.mjs",
+      "pass": 34,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test test/m83-feedback-browser.e2e.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test components/ms-avatar/test/chromium.test.mjs test/world-depth-browser.e2e.test.mjs",
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test test/m83-feedback-pwa.e2e.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "collectionNote": "Test commands were executed separately in this task. This collector checks their browser artifacts, published catalogs and current source hashes; it does not rerun the suites.",
+  "publication": {
+    "bundleId": "loomrealm-pwa-sha256-e2b14738e1bb675b7e4da6a1a248b7e21e0568f85a81816d63d1e674dd78913a",
+    "generation": {
+      "version": 1,
+      "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+      "appId": "adventure-island",
+      "basePath": "/pwa/adventure-island/"
+    },
+    "contentEntries": 3333,
+    "mapCount": 122,
+    "maps": [
+      "222000000",
+      "200000000",
+      "200000001",
+      "200000002",
+      "200000100",
+      "200000200",
+      "200000201",
+      "200000202",
+      "200000203",
+      "200000300",
+      "200000301",
+      "200010000",
+      "200010100",
+      "200010110",
+      "200010111",
+      "200010120",
+      "200010121",
+      "200010130",
+      "200010131",
+      "200010200",
+      "200010300",
+      "200010301",
+      "200010302",
+      "200020000",
+      "200030000",
+      "200040000",
+      "200040001",
+      "200050000",
+      "200050001",
+      "200060000",
+      "200070000",
+      "200080000",
+      "200080100",
+      "200080101",
+      "200080200",
+      "200080300",
+      "200080400",
+      "200080500",
+      "200080600",
+      "200080700",
+      "200080800",
+      "200080900",
+      "200081000",
+      "200081100",
+      "200081200",
+      "200081201",
+      "200081300",
+      "200081400",
+      "200081500",
+      "200081600",
+      "200081700",
+      "200081800",
+      "200081900",
+      "200082000",
+      "200082100",
+      "200082200",
+      "200082300",
+      "200082301",
+      "211000000",
+      "211000001",
+      "211000100",
+      "211000101",
+      "211000102",
+      "211000200",
+      "211010000",
+      "211020000",
+      "211030000",
+      "211040000",
+      "211040001",
+      "211040100",
+      "211040101",
+      "211040102",
+      "211040200",
+      "211050000",
+      "222000001",
+      "222010000",
+      "222010001",
+      "222010002",
+      "222010100",
+      "222010101",
+      "222010102",
+      "222010200",
+      "222010201",
+      "222010300",
+      "222010310",
+      "222010400",
+      "222010401",
+      "222010402",
+      "222020000",
+      "222020100",
+      "230000000",
+      "230000001",
+      "230000002",
+      "230000003",
+      "230010000",
+      "230010001",
+      "230010100",
+      "230010200",
+      "230010201",
+      "230010300",
+      "230010400",
+      "230020000",
+      "230020100",
+      "230020101",
+      "230020200",
+      "230020201",
+      "230020300",
+      "230030000",
+      "230030001",
+      "230030100",
+      "230030101",
+      "230030200",
+      "230040000",
+      "230040001",
+      "230040100",
+      "230040200",
+      "230040300",
+      "230040301",
+      "230040400",
+      "230040401",
+      "230040410",
+      "922200000"
+    ],
+    "expressions": [
+      "default",
+      "hit"
+    ],
+    "resources": 11,
+    "parentDataBytes": 86613,
+    "parentDataCap": 262144
+  },
+  "browser": {
+    "scope": "DR-05 isolated WebProjector",
+    "original": [
+      [
+        200,
+        100,
+        50,
+        255
+      ],
+      [
+        199,
+        100,
+        50,
+        128
+      ],
+      [
+        200,
+        100,
+        50,
+        255
+      ]
+    ],
+    "tintSamples": [
+      {
+        "tint": "#808080",
+        "pixels": [
+          [
+            100,
+            50,
+            25,
+            255
+          ],
+          [
+            100,
+            50,
+            26,
+            128
+          ],
+          [
+            200,
+            100,
+            50,
+            255
+          ]
+        ]
+      },
+      {
+        "tint": "#4080ff",
+        "pixels": [
+          [
+            50,
+            50,
+            50,
+            255
+          ],
+          [
+            50,
+            50,
+            50,
+            128
+          ],
+          [
+            200,
+            100,
+            50,
+            255
+          ]
+        ]
+      },
+      {
+        "tint": "#ffffff",
+        "pixels": [
+          [
+            200,
+            100,
+            50,
+            255
+          ],
+          [
+            199,
+            100,
+            50,
+            128
+          ],
+          [
+            200,
+            100,
+            50,
+            255
+          ]
+        ]
+      }
+    ],
+    "realTint": [
+      68,
+      77,
+      102,
+      255
+    ],
+    "handoff": [
+      [
+        100,
+        50,
+        25,
+        255
+      ],
+      [
+        100,
+        50,
+        26,
+        128
+      ]
+    ],
+    "warmReads": 12,
+    "totalReads": 13,
+    "bodyReplacement": true,
+    "lateTint": true,
+    "statusOutside": true,
+    "pageErrors": []
+  },
+  "pwa": {
+    "scope": "DR-05 published feedback catalogs and C/X/V/Portal regression; contact business not enabled",
+    "bundleId": "loomrealm-pwa-sha256-e2b14738e1bb675b7e4da6a1a248b7e21e0568f85a81816d63d1e674dd78913a",
+    "glyphs": 21,
+    "hitExpression": "hit",
+    "alertDeclared": true,
+    "mapPlanVersion": 2,
+    "skills": [
+      "C",
+      "X",
+      "V",
+      "C"
+    ],
+    "maps": [
+      "222010000",
+      "230040410"
+    ],
+    "transitions": 2,
+    "pageErrors": []
+  },
+  "fingerprints": [
+    {
+      "path": "components/ms-avatar/src/plan-projection.mjs",
+      "sha256": "db6e68c36d33d16b85bbbd4cdb014edbf188365b0f6374982939abc9ce084519"
+    },
+    {
+      "path": "components/ms-avatar/src/ms-avatar.mjs",
+      "sha256": "30d87f1bb9a626d252cb52447e65fb197bdbefe4199f8605fd34c51deb9ae8ac"
+    },
+    {
+      "path": "components/ms-avatar/browser/ms-avatar.browser.js",
+      "sha256": "8f83150fe055b3d4bdb90dc71ef2049662e87986cb314fc907b87010d851fd9d"
+    },
+    {
+      "path": "components/ms-field/src/avatar-field-projection.mjs",
+      "sha256": "9fcb117bbae9c500e9cf0c50cb53b359a9bf9fa2e36642048eebae1c7efac5de"
+    },
+    {
+      "path": "components/ms-field/src/player-node.mjs",
+      "sha256": "4f0dcb0375e9c37aefd72e2b215c7bb99e49a7ffeabb64f4079e0ee15ea160d6"
+    },
+    {
+      "path": "components/ms-field/src/field-project.mjs",
+      "sha256": "d255253584ba0a8d4e8c4b5a01f7f86ad77f2848bff643c911e09f24d98b046c"
+    },
+    {
+      "path": "components/ms-field/src/validate.mjs",
+      "sha256": "62420d4bd99d579e0197853b1362317d98ecb677f00109a624e61c8d65262a9d"
+    },
+    {
+      "path": "components/ms-field/src/elements.mjs",
+      "sha256": "9c4c5abf396677591b6124fedecfad4e1fa23401d2be4bed590f69bf90ef81d6"
+    },
+    {
+      "path": "components/ms-field/browser/ms-field.browser.js",
+      "sha256": "ca189121a2900a21a012253b9c69ec92530c555a85023c7cca2b36f5b276ecd3"
+    },
+    {
+      "path": "systems/adventure-map/field-static-projection.mjs",
+      "sha256": "18a2cd1a503e0208e0b6ceb9d9eb5887772aad9dc3f08344d772dcf2398ac403"
+    },
+    {
+      "path": "systems/adventure-map/contact-feedback-projection.mjs",
+      "sha256": "da94f1d54fd05b41173eaa311d7f3a62d4a0385edbdf738954955a8e6982e364"
+    },
+    {
+      "path": "systems/adventure-map/test/contact-feedback-projection.test.mjs",
+      "sha256": "c5bddba3e6135bd145a331ca71733e00e3224a52f760ff1c8c03156d1f27eec2"
+    },
+    {
+      "path": "test/m83-feedback-browser.e2e.test.mjs",
+      "sha256": "9387a98676b4ce957f972a695a7e2aa71bdae1e8491c4a0877ad9d03d1afceee"
+    },
+    {
+      "path": "test/m83-feedback-pwa.e2e.test.mjs",
+      "sha256": "78e0adfb9cdcd83fe6c4306c77ece9ef2d8fa6cefc9d63d48f58dd40f1c76e62"
+    },
+    {
+      "path": "scripts/research/record_m83_feedback.mjs",
+      "sha256": "93e719a1b034514045c7c92e09031e72cecb4309bf108168a28d00a7d2268e37"
+    }
+  ],
+  "remaining": [
+    "DR-06 visual number anchor/layout/foreground ordering",
+    "DR-07 binding/connection/attempt protocol",
+    "DR-08 live hit state and feedback patch ownership",
+    "DR-09/10 final release and joint contact acceptance",
+    "M82-PERF-01/02 and CMS079 G47 unchanged"
+  ]
+}

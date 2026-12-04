@@ -1,0 +1,478 @@
+{
+  "schema": "m83-dr10-core-closeout-v1",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T00:43:47+08:00",
+  "failureObservedAt": "2026-12-05T00:46:46+08:00",
+  "status": "FAILED_STOPPED",
+  "command": "node --test test/m83-endpoint-recovery-closeout.e2e.test.mjs",
+  "runs": 1,
+  "tests": 1,
+  "pass": 0,
+  "fail": 1,
+  "skipped": 0,
+  "runnerDurationMs": 1055.0503,
+  "browserContexts": 0,
+  "productionBuilds": 0,
+  "testExecutableCompilations": 2,
+  "productionChanges": 0,
+  "userPreviewOperations": 0,
+  "error": "AssertionError [ERR_ASSERTION]: unique test executable anchor: frame.action === command.action\n\n1 !== 2\n\n    at once (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:8:38)\n    at transformPayload (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:17:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async setup (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/mob-pwa-shared.mjs:55:25)\n    at async TestContext.<anonymous> (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:12:38)\n    at async Test.run (node:internal/test_runner/test:1389:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+  "canonicalBundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "fixtureBundleCreated": false,
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "2bf2f488b0736b08006c5d296c89e70d9bae63da1fbef3072e38ed55e0a3ba0e"
+    },
+    {
+      "path": "run.log",
+      "sha256": "a1a35c7275a717ff665234fd5e77b3884018d44099f04a079ffbf81876c55367"
+    },
+    {
+      "path": "test-source.mjs.txt",
+      "sha256": "5ac158aba00273edbd51a5040ad8b0830e1bb5cb7583d4a12f4aaf03a9c0ae3f"
+    }
+  ],
+  "sourceChecks": [
+    {
+      "report": "DR04",
+      "matched": 20,
+      "total": 20,
+      "checks": [
+        {
+          "path": "systems/adventure-map/test/contact-impulse.test.mjs",
+          "expected": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05",
+          "actual": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-skill-boundary.test.mjs",
+          "expected": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+          "actual": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/movement-sim.test.mjs",
+          "expected": "f1748c4770f0203142dede7a31cfe4733c3e5a0cb611ed0cafe50953aa442f0c",
+          "actual": "f1748c4770f0203142dede7a31cfe4733c3e5a0cb611ed0cafe50953aa442f0c",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/movement-water.test.mjs",
+          "expected": "c36b23b6ef7dd64d828c850d8415e5bc8b89a58add9db22654cbf6000a9a4b0e",
+          "actual": "c36b23b6ef7dd64d828c850d8415e5bc8b89a58add9db22654cbf6000a9a4b0e",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/movement-rope.test.mjs",
+          "expected": "4db4fd212c5afcc899c002c50ec4f258e636c39d89ffebdd010315bb009cd865",
+          "actual": "4db4fd212c5afcc899c002c50ec4f258e636c39d89ffebdd010315bb009cd865",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/skill-presentation.test.mjs",
+          "expected": "1d8303c318d458fcae86af94de9575aebb1113575d57479eb777943b70978045",
+          "actual": "1d8303c318d458fcae86af94de9575aebb1113575d57479eb777943b70978045",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-state.test.mjs",
+          "expected": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744",
+          "actual": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-impulse-fixture.mjs",
+          "expected": "064f29d7a92c890fde23165c698c82a02f48fd553707ba7acd39914b76650922",
+          "actual": "064f29d7a92c890fde23165c698c82a02f48fd553707ba7acd39914b76650922",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-state-fixture.mjs",
+          "expected": "291db097fb07b60fb358dcf1d48e54b8f50ec187c8dc89b4dd9bdf1141269fb5",
+          "actual": "291db097fb07b60fb358dcf1d48e54b8f50ec187c8dc89b4dd9bdf1141269fb5",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/contact-impulse.mjs",
+          "expected": "b19a86ec4b250e3474785b2caffd0dbf567fffab9782c99035aac64a2da42d05",
+          "actual": "b19a86ec4b250e3474785b2caffd0dbf567fffab9782c99035aac64a2da42d05",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/contact-state.mjs",
+          "expected": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659",
+          "actual": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/contact-frame-selection.mjs",
+          "expected": "ff1fe6f6354d5ba6f568e509a4c569274583d6ae2e3b8a3d4b5a3d207cb83e45",
+          "actual": "ff1fe6f6354d5ba6f568e509a4c569274583d6ae2e3b8a3d4b5a3d207cb83e45",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/movement-step.mjs",
+          "expected": "1a3f44f5caae74befbab1929c613ad579b25d35cbfac39cd9ca52a9261632b5d",
+          "actual": "1a3f44f5caae74befbab1929c613ad579b25d35cbfac39cd9ca52a9261632b5d",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/movement-sim.mjs",
+          "expected": "7886f0343b2f6a63978da571edf3d7f153f9d97b4407d1a126ab1cde3bca853a",
+          "actual": "7886f0343b2f6a63978da571edf3d7f153f9d97b4407d1a126ab1cde3bca853a",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/movement-water.mjs",
+          "expected": "eb94626a336461f7a5cddcd6b03383408ddee2cc211dc318726b660d92e45aca",
+          "actual": "eb94626a336461f7a5cddcd6b03383408ddee2cc211dc318726b660d92e45aca",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/movement-rope.mjs",
+          "expected": "a5510ab91844fc35e65fd2eb60540c37656fba526de10d46d4f4852a2f9990c8",
+          "actual": "a5510ab91844fc35e65fd2eb60540c37656fba526de10d46d4f4852a2f9990c8",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/movement-dynamics.mjs",
+          "expected": "f8120503f64611bec2f36035020bf2577291a4007a80cd6097c206a2c213ad97",
+          "actual": "f8120503f64611bec2f36035020bf2577291a4007a80cd6097c206a2c213ad97",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/movement-intent.mjs",
+          "expected": "effddd4ff831c55716dd170314bbde2d3d8d5c3438318ff04305540109ea7e16",
+          "actual": "effddd4ff831c55716dd170314bbde2d3d8d5c3438318ff04305540109ea7e16",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/skill-presentation.mjs",
+          "expected": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc",
+          "actual": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc",
+          "matches": true
+        },
+        {
+          "path": "scripts/research/verify_m83_contact_impulse.mjs",
+          "expected": "e7accce3a90d3888e4ef58e951b17ac8cee9848f50b2988040edc37240bb0388",
+          "actual": "e7accce3a90d3888e4ef58e951b17ac8cee9848f50b2988040edc37240bb0388",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "report": "DR08",
+      "matched": 22,
+      "total": 23,
+      "checks": [
+        {
+          "path": "systems/adventure-map/contact-runtime.mjs",
+          "expected": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455",
+          "actual": "085e6f9d8001dbbbf42280add842887b6d6da2d4925edbebc01082f294d46455",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/subsystem.mjs",
+          "expected": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c",
+          "actual": "f66116c4aca74d695dfd5826beaed111964f43c6a1548a418072a381e306748c",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/map-session.mjs",
+          "expected": "237864a602e5b00f76ecbafc7dedbf36a54e0ebbf16e9e59882a07abd5735030",
+          "actual": "237864a602e5b00f76ecbafc7dedbf36a54e0ebbf16e9e59882a07abd5735030",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/movement-render-projection.mjs",
+          "expected": "75d3a80e477c9720175b3749696ac9d7cff6216440646fd94b614fb2d1e0d102",
+          "actual": "75d3a80e477c9720175b3749696ac9d7cff6216440646fd94b614fb2d1e0d102",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/contact-state.mjs",
+          "expected": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659",
+          "actual": "1a4361e2656f09bb03fe9b8d99b5cffd062860ad682ad992847184e83c507659",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/contact-impulse.mjs",
+          "expected": "b19a86ec4b250e3474785b2caffd0dbf567fffab9782c99035aac64a2da42d05",
+          "actual": "b19a86ec4b250e3474785b2caffd0dbf567fffab9782c99035aac64a2da42d05",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/body-visual-plan.mjs",
+          "expected": "c65f2c3ec668aa39d57ff32cea30574c79c24b609181ffe05146fcd63d1cea88",
+          "actual": "c65f2c3ec668aa39d57ff32cea30574c79c24b609181ffe05146fcd63d1cea88",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/contact-feedback-projection.mjs",
+          "expected": "da94f1d54fd05b41173eaa311d7f3a62d4a0385edbdf738954955a8e6982e364",
+          "actual": "da94f1d54fd05b41173eaa311d7f3a62d4a0385edbdf738954955a8e6982e364",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/damage-number-projection.mjs",
+          "expected": "1d98fe60f573097d4ec5b76f221605d27f14a14dc11c1042527089a5745d1853",
+          "actual": "1d98fe60f573097d4ec5b76f221605d27f14a14dc11c1042527089a5745d1853",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/scene-presentation-gate.mjs",
+          "expected": "201ebd77cfb5ff5db0c9f52bb94f11ac531d884ad8b9eb866520d1da7054a72a",
+          "actual": "201ebd77cfb5ff5db0c9f52bb94f11ac531d884ad8b9eb866520d1da7054a72a",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-runtime.test.mjs",
+          "expected": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8",
+          "actual": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-state.test.mjs",
+          "expected": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744",
+          "actual": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-impulse.test.mjs",
+          "expected": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05",
+          "actual": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/contact-skill-boundary.test.mjs",
+          "expected": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+          "actual": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/map-session.test.mjs",
+          "expected": "e8b9e46d185fdcef3b2c2395bdd66ffaed23d3a92f5d0d8234f1af18b767c5e7",
+          "actual": "e8b9e46d185fdcef3b2c2395bdd66ffaed23d3a92f5d0d8234f1af18b767c5e7",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/movement-render-projection.test.mjs",
+          "expected": "be01cad8d560aecc090ff2db80443e4f5bb4ab7e141a60d7faa768af8b68d719",
+          "actual": "be01cad8d560aecc090ff2db80443e4f5bb4ab7e141a60d7faa768af8b68d719",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/portal-cross-map-commit.test.mjs",
+          "expected": "d65d64a40b4df79dd673103c04c9aee9c35e2795c3b3753861a5d86484ea9dcd",
+          "actual": "d65d64a40b4df79dd673103c04c9aee9c35e2795c3b3753861a5d86484ea9dcd",
+          "matches": true
+        },
+        {
+          "path": "systems/adventure-map/test/scene-presentation.test.mjs",
+          "expected": "19b97dcd7025985a5eefe99ef6f3aa2baa15e05318b3cf3aad00786dd9dfc868",
+          "actual": "19b97dcd7025985a5eefe99ef6f3aa2baa15e05318b3cf3aad00786dd9dfc868",
+          "matches": true
+        },
+        {
+          "path": "test/adventure-map-movement.test.mjs",
+          "expected": "2ce556f33e43d2338b80600ce07cfbcba0c945afe38d2870bcce690a52b2c702",
+          "actual": "2ce556f33e43d2338b80600ce07cfbcba0c945afe38d2870bcce690a52b2c702",
+          "matches": true
+        },
+        {
+          "path": "test/adventure-runtime.test.mjs",
+          "expected": "a8506a1e0498251172ccea63728f3ce8074405a26cb483b284b2c3b60a6d7347",
+          "actual": "a8506a1e0498251172ccea63728f3ce8074405a26cb483b284b2c3b60a6d7347",
+          "matches": true
+        },
+        {
+          "path": "test/contact-content-harness.mjs",
+          "expected": "076dec36ddaf5aaaaad27373deab5f13278ef35e7c53a6bdc124853309e6f3a4",
+          "actual": "076dec36ddaf5aaaaad27373deab5f13278ef35e7c53a6bdc124853309e6f3a4",
+          "matches": true
+        },
+        {
+          "path": "test/m83-contact-pwa.e2e.test.mjs",
+          "expected": "afd80c4c60ce8ceb2e0f2770074d1b19ecf028e11b6a3c29b250a348cea602d6",
+          "actual": "bcdc37cda415e7e5e1a7a1a6534b9f26fccee9b91e929ce246b9a6e7689e8cd7",
+          "matches": false
+        },
+        {
+          "path": "scripts/research/record_m83_contact_runtime.mjs",
+          "expected": "86e12b11d0c8572553a9e7745f5cb503a840fd6487bcb40fa447dd3446fbfabc",
+          "actual": "86e12b11d0c8572553a9e7745f5cb503a840fd6487bcb40fa447dd3446fbfabc",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "report": "DR09",
+      "matched": 20,
+      "total": 20,
+      "checks": [
+        {
+          "path": "scripts/pwa/scene-resource-budget.mjs",
+          "expected": "a022a0cd78836f6eb29ca3289d4fb3158de1028b51b7cf79eb1f81860e0285bf",
+          "actual": "a022a0cd78836f6eb29ca3289d4fb3158de1028b51b7cf79eb1f81860e0285bf",
+          "matches": true
+        },
+        {
+          "path": "scripts/pwa/scene-canvas-accounting.mjs",
+          "expected": "88e284b3d0f3ccfa1f77e628f3f239799bfe8431c3eaf236c490c79e2bc0ee2b",
+          "actual": "88e284b3d0f3ccfa1f77e628f3f239799bfe8431c3eaf236c490c79e2bc0ee2b",
+          "matches": true
+        },
+        {
+          "path": "scripts/pwa/build-installation-bundle.mjs",
+          "expected": "2826a58460fda00e5b0413b8c7bec88ea48faa3d9249024b9e16b519074bbe7a",
+          "actual": "2826a58460fda00e5b0413b8c7bec88ea48faa3d9249024b9e16b519074bbe7a",
+          "matches": true
+        },
+        {
+          "path": "scripts/research/record_m83_resource_budget.mjs",
+          "expected": "6b73c76906ea5c893c0b8952dff5f6e8c1864562f6c07312c3a6f881dd542f97",
+          "actual": "6b73c76906ea5c893c0b8952dff5f6e8c1864562f6c07312c3a6f881dd542f97",
+          "matches": true
+        },
+        {
+          "path": "test/m83-budget-pwa.e2e.test.mjs",
+          "expected": "33128cf14c87ec2d6d8debf064a43198d7c58fde8ada5da3efb20b1b49792601",
+          "actual": "33128cf14c87ec2d6d8debf064a43198d7c58fde8ada5da3efb20b1b49792601",
+          "matches": true
+        },
+        {
+          "path": "test/m83-resource-budget.test.mjs",
+          "expected": "1fafdbcb6e5e4cf4cc1a385e40cb53eb6a38cd123ce2eb7405f1619fe4943b7b",
+          "actual": "1fafdbcb6e5e4cf4cc1a385e40cb53eb6a38cd123ce2eb7405f1619fe4943b7b",
+          "matches": true
+        },
+        {
+          "path": "test/m83-published-content.e2e.test.mjs",
+          "expected": "c3d07b7a7e3f26b8f3dfec1bf82d69f0777961883b10d28af095ead48545e18d",
+          "actual": "c3d07b7a7e3f26b8f3dfec1bf82d69f0777961883b10d28af095ead48545e18d",
+          "matches": true
+        },
+        {
+          "path": "components/ms-field/test/render-resource-service.test.mjs",
+          "expected": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+          "actual": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+          "matches": true
+        },
+        {
+          "path": "components/ms-field/test/resource-read-pool.test.mjs",
+          "expected": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+          "actual": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+          "matches": true
+        },
+        {
+          "path": "components/ms-field/test/render-preparation.test.mjs",
+          "expected": "bea7ea7627307afcf936f95b674c3433128d805bca5a6560bb19b38b9c2bbb5b",
+          "actual": "bea7ea7627307afcf936f95b674c3433128d805bca5a6560bb19b38b9c2bbb5b",
+          "matches": true
+        },
+        {
+          "path": "components/ms-field/test/batch-canvas-tiles.test.mjs",
+          "expected": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+          "actual": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+          "matches": true
+        },
+        {
+          "path": "components/ms-field/test/validate.test.mjs",
+          "expected": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+          "actual": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+          "matches": true
+        },
+        {
+          "path": "components/ms-skill-visual/test/skill-resource-cache.test.mjs",
+          "expected": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+          "actual": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+          "matches": true
+        },
+        {
+          "path": "components/ms-skill-visual/test/validate.test.mjs",
+          "expected": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+          "actual": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+          "matches": true
+        },
+        {
+          "path": "components/ms-mob/test/validate.test.mjs",
+          "expected": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+          "actual": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+          "matches": true
+        },
+        {
+          "path": "components/ms-avatar/browser/ms-avatar.browser.js",
+          "expected": "b229ce791e40d230d3a53bdf1bf831a7b9f544c54b70876dbbcc6a1925b15e93",
+          "actual": "b229ce791e40d230d3a53bdf1bf831a7b9f544c54b70876dbbcc6a1925b15e93",
+          "matches": true
+        },
+        {
+          "path": "components/ms-field/browser/ms-field.browser.js",
+          "expected": "e0408b077be30d98d7665a93abcf3f308ce0c79d40ccd20ab520696baabcdd12",
+          "actual": "e0408b077be30d98d7665a93abcf3f308ce0c79d40ccd20ab520696baabcdd12",
+          "matches": true
+        },
+        {
+          "path": "components/ms-mob/browser/ms-mob.browser.js",
+          "expected": "b2f30efb28720d2a7de553a4c46844e68285e948bdfc081a55c7e8efe1d4a7e6",
+          "actual": "b2f30efb28720d2a7de553a4c46844e68285e948bdfc081a55c7e8efe1d4a7e6",
+          "matches": true
+        },
+        {
+          "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+          "expected": "8cbbbfb80282c6cfda0c86f5c5d5bf331d6b30035889815d2825c104a9fc8688",
+          "actual": "8cbbbfb80282c6cfda0c86f5c5d5bf331d6b30035889815d2825c104a9fc8688",
+          "matches": true
+        },
+        {
+          "path": "components/ms-viewport/browser/ms-viewport.browser.js",
+          "expected": "738fb9afdb6f01fa5c457bf7e863476b394b09f67682a3ffd7c05ee0fd9cbded",
+          "actual": "738fb9afdb6f01fa5c457bf7e863476b394b09f67682a3ffd7c05ee0fd9cbded",
+          "matches": true
+        }
+      ]
+    }
+  ],
+  "existingFixtureChecks": [
+    {
+      "path": "test/m83-contact-worker-fixture.mjs",
+      "sha256": "8b4cb2c82d0f896170a4691658d9b4519acefc654782ed0e83f23eab2b73cab0",
+      "unchanged": true
+    },
+    {
+      "path": "test/m83-contact-fixture-build.mjs",
+      "sha256": "98c14332e6639eed83276f4a460eebf001fa11f391e7828f7c60e3032bc9bb16",
+      "unchanged": true
+    },
+    {
+      "path": "test/m83-contact-fixture-smoke.e2e.test.mjs",
+      "sha256": "dca0b59b0658ca14612e3751cb989f21408ea4831415a66fdbe628e1e4e5b87d",
+      "unchanged": true
+    },
+    {
+      "path": "test/mob-pwa-shared.mjs",
+      "sha256": "32050e621836f17b3127bf16487c1114c5174fdc263427a13c79a501cc064395",
+      "unchanged": true
+    }
+  ],
+  "notExecuted": [
+    "MISS/1/200 end-to-end pixels",
+    "continuous protection with live candidates",
+    "error with expired protection and Retry fresh outcome",
+    "additional mob/media or skill-overlap cases"
+  ],
+  "deliveryAssessment": {
+    "manualIssue": "UA-01 remains OPEN; no new signoff or original-client equivalence claim",
+    "reusable": "Existing ordinary visual lifecycle, skill B2-01..03, Portal/return/no-mob/basic Retry and module boundary evidence remain applicable within documented scope.",
+    "automationBlocker": "New test assumed literal text in compiled executable; exact replacement guard failed before browser startup.",
+    "newProvenProductDefects": 0,
+    "unclosedAcceptanceEvidence": [
+      "MISS/1 endpoints and continuous/error-Retry combinations",
+      "required representative mob/media contact and true skill overlap pixels"
+    ]
+  },
+  "nextCorrection": "Change the test input/observer configuration at the test source level instead of matching compiled variable text; not implemented or rerun after failure in this batch.",
+  "verificationCompletedAt": "2026-12-05T00:49:53+08:00",
+  "documentationLocalLinksChecked": 193
+}

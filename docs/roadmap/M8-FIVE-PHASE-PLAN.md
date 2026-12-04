@@ -1,6 +1,6 @@
 # M8 五阶段功能实施计划
 
-> 状态：M8.1 技能展示与 M8.2 怪物巡逻已实现，M8.2 已于 2026-12-04 按用户决定完成收尾，现有功能结果与性能后续项已分别记录，见 [收尾证据](../../design/architecture/M8.2-RELEASE-VALIDATION.md)。原 M8 实现分支已放弃，本计划是重新实施的基线。
+> 状态（2026-12-05）：M8.1、M8.2已完成；**M8.3已实现人物接触受击与数字，并按用户决定标记完成、结束验收，DR-10关闭**，见[最终收尾记录](../../design/architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)。未取得的技能遮挡证据和UA-01反馈保留为不阻塞本阶段的遗留，不改写为通过。M8.4尚未启动。原M8实现分支已放弃，本计划仍是分阶段实施的基线。
 
 ## 目标
 
@@ -71,16 +71,38 @@ Render 侧细化见 [M8.2 怪物巡逻组件与 ABI](../../design/architecture/M
 
 剩余五项问题按“能力与数据合同确认 → 业务计划/快照与兼容性 → 视觉身份绑定 → 完整深度排序与批次 → 怪物组件资源准备 → Portal 业务缓存事务 → 联合验收”推进，具体交付边界见 [设计问题记录 §6](../../design/architecture/M8.2-DESIGN-REVIEW-ISSUES.md#6-实现顺序与每步交付边界)。首版明确包含普通地面、静止、空气飞行和水中巡游；飞行/水中不得降为后续可选项。可以分步开发，但只完成地面切片不能作为 M8.2 完成。方案已补充不表示问题已关闭，数值预算与实现证据仍为发布门。
 
-### M8.3 人物与怪物碰撞、人物受击
+### M8.3 人物与怪物碰撞、人物受击（已完成）
+
+2026-12-05按用户决定结束本阶段，不再追加验收或夹具工作。以下为本阶段范围和历史要求；完成标记不代表所有计划测试通过，遗留边界见最终收尾记录。
 
 实现人物与怪物接触后的交互：
 
 - 人物与怪物碰撞检测；
-- 接触伤害触发；
+- 接触受击触发；
 - 人物受击动作与反馈；
 - 击退及受击保护，避免连续重复触发。
 
 本阶段不实现人物技能攻击怪物。
+
+2026-12-04 用户最新范围：不加HP，暂不做伤害公式；接触通过后随机显示MISS或1–200，保留受击反馈/击退与保护期。当前默认201种结果等概率；不增加角色基础战斗数值、HP扣减、死亡或复活。
+
+第一步的范围与基线记录见 [M8.3 基线与人物接触受击需求范围](../../design/architecture/M8.3-REQUIREMENTS-AND-BASELINE.md)。M8.3 已快进同步 M8.2 收尾提交 `ba482bf4`（`M83-BL-01` CLOSED）。需求覆盖普通人物与 Morph、各类怪物、接触准入、受击保护、击退与技能优先级、地图切换和隐藏加载期间的受击规则。
+
+第二步见 [M8.3 人物接触受击三源研究](../../design/references/M8.3-PLAYER-CONTACT-RESEARCH.md)：明确包含用户指定的 GMS062 公开重编译项目 `colemancda/MapleStory-v62-Decomp@e7e4ca7`，与 CMS079 台账、固定 OpenMS 分别标注来源。已定位受击/计时/击退参考链及内容缺口；后续做原始内容复核、产品决策与详细设计，不把研究完成当作 G47 原版等价闭合。
+
+第三步的[内容复核与参考依据采用记录](../../design/architecture/M8.3-CONTENT-AND-PRODUCT-DECISIONS.md)已更新：239 个 Morph 帧的元数据/像素、68 个怪物模板及 759 个巡逻帧的已检查lt/rb字段与原始 WZ 一致，6 份 hit 表情图集可用。追加 GMS062 空矩形装载链，金手指三个缺框帧采用空身体框，撤回站立框兜底；普通保护采用参考1500ms，区别于 X/V 再施放期限。其余当前范围的行为与工程时序已在[状态与时序](../../design/architecture/M8.3-HIT-STATE-AND-TIMING.md)补齐：C/X/V不取消序列、20ms保护轨迹、绳梯/水中冲量与场景代次过滤。新增3模板56帧rect列表导入修正和5000ms alert动作发布任务；无HP/死亡范围不变，尚未实施。
+
+[随机伤害、数字表现与 Render ABI](../../design/architecture/M8.3-DAMAGE-NUMBERS-AND-RENDER-ABI.md)明确随机/去重合同、GMS062数字参考、CMS079的21张紫色字形发布闭包和最多3字形/128×64的Render节点。实际技能manifest合并后133张，现有预算可容纳；历史防御表审计保留，公式与角色数值不再是前置条件。
+
+[Render结构与类型ABI检查](../../design/architecture/M8.3-RENDER-ABI-REVIEW.md)：保留人物身体树和平台协议；三项游戏侧扩展为身体调色、场景状态合同、独立ms-damage-number，另修正已有表情/透明度链。只读探针已复现旧链缺口，新增合同尚未实施。
+
+第一步历史记录：按M8.2方式完成“实施前复核”，见[实施问题清单](../../design/architecture/M8.3-DESIGN-REVIEW-ISSUES.md)：当时10项问题均OPEN，已明确代码入口、依赖和关闭条件。复核确认源帧映射/接触字段、一次积分、数字视觉锚点与前景排序、场景绑定和发布闭包仍需实施；特别是组件context不暴露domainId/targetKey，资源客户端重建后的业务重绑定须先验证。当时安排DR-01内容导入→DR-02派生计划，再做纯业务、组件与准备、主循环/Portal接线、一次新包联合验收。该步仅更新文档，不代表运行功能或PWA验收完成。
+
+第二步已完成，见[内容与派生计划实施记录](../../design/architecture/M8.3-CONTENT-AND-PLAN-IMPLEMENTATION.md)：DR-01/02 CLOSED，修复6文件109源帧rect（巡逻56帧）、导入21字形及hit/alert计划，MapSimulationPlan v2纳入接触与源帧映射。122图/2,133实例成对计划、定向与源闭包测试、新包PWA的C/X/V及缓存返图通过。
+
+第三步DR-03/04已CLOSED：[纯接触与状态](../../design/architecture/M8.3-CONTACT-STATE-IMPLEMENTATION.md)完成几何、随机结果/独立jitter、原子提交、20ms保护/alert/闪色/数字寿命；[冲量与技能边界](../../design/architecture/M8.3-CONTACT-IMPULSE-IMPLEMENTATION.md)完成不重复积分的水陆冲量、支撑/绳梯/座位清理及真实C/X/V保留，后者15项新增与76项回归共91项通过。DR-03/04本步未重复构建/运行PWA。
+
+第四步中的[DR-05人物反馈](../../design/architecture/M8.3-CONTACT-FEEDBACK-IMPLEMENTATION.md)也已完成：122图合并default/hit/alert，expression重组、纯反馈属性投影、宿主sRGB body-tint和opacity校验贯通；34项纯检查、6项浏览器和1条新包PWA回归全部通过。后续[DR-06数字实施](../../design/architecture/M8.3-DAMAGE-NUMBER-IMPLEMENTATION.md)也已完成：完整身体锚点、独立数字Paint Unit、前景分区和133张预加载贯通，68项检查及新包PWA通过；[DR-07可信准备](../../design/architecture/M8.3-SCENE-PREPARATION-IMPLEMENTATION.md)现也已完成：owner-only请求/确认、旧状态/资源回调隔离与重建路径共29项检查及新包PWA通过。[DR-08正式接触](../../design/architecture/M8.3-CONTACT-RUNTIME-IMPLEMENTATION.md)现也已完成：玩家会话、一次结果/冲量、数字/反馈与地图事务正式接通，76项检查及新包PWA通过。[DR-09资源预算](../../design/architecture/M8.3-RESOURCE-BUDGET-IMPLEMENTATION.md)也已完成：122图/7,503种双图并集、独立Canvas核算、超限拒绝及Retry，51项检查通过。仅DR-10 OPEN，下一步完整联合验收；保留高绘制倍率触发单面上限的边界。
 
 ### M8.4 人物释放技能、怪物受击
 

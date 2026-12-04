@@ -630,6 +630,91 @@ function resolveViewportFrame(screenWidth, screenHeight, range) {
   });
 }
 
+const SCENE_PRESENTATION_CHANNEL = 'adventure.scene';
+const SCENE_PRESENTATION_EVENT = 'scene.presentation';
+const SCENE_PRESENTATION_REQUEST = 'scene.presentation.request';
+function sceneExact(value, fields) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || Object.keys(value).sort().join() !== [...fields].sort().join()) throw new TypeError('invalid scene presentation fields');
+}
+function sceneString(value, max) {
+  if (typeof value !== 'string' || !value || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) throw new TypeError('invalid scene presentation identity');
+}
+function sceneCounter(value, min = 0) {
+  if (!Number.isSafeInteger(value) || value < min) throw new TypeError('invalid scene presentation counter');
+}
+function validateSceneBinding(value) {
+  sceneExact(value, ['sceneRootKey','sceneEpoch','bindingId',...(Object.hasOwn(value ?? {},'requestId') ? ['requestId'] : [])]);
+  sceneString(value.sceneRootKey,256); sceneString(value.bindingId,128); sceneCounter(value.sceneEpoch);
+  if (value.requestId !== undefined) sceneString(value.requestId,128);
+  return Object.freeze({...value});
+}
+function validateViewportData(data) {
+  sceneExact(data, Object.hasOwn(data ?? {},'presentation') ? ['presentation'] : []);
+  return data.presentation === undefined ? null : validateSceneBinding(data.presentation);
+}
+function validateSceneRequest(data) {
+  sceneExact(data,['sceneRootKey','sceneEpoch','bindingId','requestId']); return validateSceneBinding(data);
+}
+function validateSceneStatus(data) {
+  sceneExact(data,['sceneRootKey','sceneEpoch','bindingId','requestId','connection','attempt','sequence','state']);
+  validateSceneBinding(Object.fromEntries(['sceneRootKey','sceneEpoch','bindingId','requestId'].map(k=>[k,data[k]])));
+  sceneCounter(data.connection,1); sceneCounter(data.attempt); sceneCounter(data.sequence,1);
+  if (!['loading','ready','error'].includes(data.state)) throw new TypeError('invalid scene presentation state');
+  return data;
+}
+
+// One scalar per resource capability and one entry per connected host; no binding history.
+const sceneConnections = new WeakMap();
+function sceneConnectionDiagnostics(resources) {
+  const entry=sceneConnections.get(resources); return {counter:entry?.counter ?? 0,active:entry?.active.size ?? 0};
+}
+class ScenePresentationSession {
+  constructor(resources,emit,{newRequestId=()=>globalThis.crypto.randomUUID()}={}) {
+    let registry=sceneConnections.get(resources);
+    if (!registry) {registry={counter:0,active:new Set()};sceneConnections.set(resources,registry);}
+    if (registry.counter === Number.MAX_SAFE_INTEGER) throw new Error('scene connection exhausted');
+    this.connection=++registry.counter; this.registry=registry; registry.active.add(this);
+    this.emit=emit;this.newRequestId=newRequestId;this.binding=null;this.requestId=null;this.accepted=false;this.closed=false;
+    this.attempt=0;this.sequence=0;this.state=null;
+  }
+  bind(binding) {
+    validateSceneBinding(binding);
+    if (this.closed) return;
+    if (this.binding && ['sceneRootKey','sceneEpoch','bindingId','requestId'].every(k=>binding[k]===this.binding[k])) return;
+    const acknowledgement=this.binding && binding.bindingId!==this.binding.bindingId && binding.requestId===this.requestId
+      && binding.sceneRootKey===this.binding.sceneRootKey && binding.sceneEpoch===this.binding.sceneEpoch;
+    this.binding=binding;this.accepted=Boolean(acknowledgement);this.state=null;this.attempt=0;this.sequence=0;
+    if (this.accepted) this.setState('loading'); else this.request();
+  }
+  request() {
+    if (!this.binding || this.closed) return;
+    this.accepted=false;this.state=null;this.requestId=this.newRequestId();
+    this.emit(SCENE_PRESENTATION_REQUEST,{sceneRootKey:this.binding.sceneRootKey,sceneEpoch:this.binding.sceneEpoch,bindingId:this.binding.bindingId,requestId:this.requestId},
+      {broadcast:false,channel:SCENE_PRESENTATION_CHANNEL});
+  }
+  setState(next,{restart=false,force=false}={}) {
+    if (!this.accepted || this.closed) return;
+    if (this.sequence>=Number.MAX_SAFE_INTEGER-2 || this.attempt>=Number.MAX_SAFE_INTEGER-1) {this.request();return;}
+    if (this.state===next && !restart && !force) return;
+    if (this.state==='error' && next==='ready' && !restart) return;
+    if (restart || (this.state!==null && (next==='loading' || this.state==='ready' && next==='error'))) {
+      this.attempt++;this._send('loading');if(next==='loading')return;
+    }
+    if (this.state===null) {this._send('loading');if(next==='loading')return;}
+    this._send(next);
+  }
+  _send(state) {
+    this.state=state;this.sequence++;
+    this.emit(SCENE_PRESENTATION_EVENT,{...this.binding,requestId:this.requestId,connection:this.connection,attempt:this.attempt,sequence:this.sequence,state},
+      {broadcast:false,channel:SCENE_PRESENTATION_CHANNEL});
+  }
+  close() {
+    if(this.closed)return;
+    try {this.setState('loading',{force:true});} finally {this.closed=true;this.registry.active.delete(this);this.binding=null;this.emit=()=>{};}
+  }
+}
+
 /** Renderer-local barrier. The projector inserts a complete domain synchronously.
  * MutationObserver sees that final tree before paint; it is not a network-idle heuristic.
  * Independent preparation domains must be published before their consuming scene.
@@ -645,6 +730,7 @@ class ScenePreparation {
     this.pending = 0;
     this.error = null;
     this.timer = null;
+    this.waitSerial = 0;
     this.scheduled = false;
     this.observer = null;
     this.changed = () => this.schedule();
@@ -676,11 +762,11 @@ class ScenePreparation {
     this.state = "loading";
     this.error = null;
     this.pending = 0;
-    this.show("loading");
+    this.show("loading", {restart:true});
     if (root) {
-      const generation = this.generation;
+      const generation = this.generation, waitSerial = ++this.waitSerial;
       this.timer = setTimeout(() => {
-        if (generation === this.generation && this.state === "loading") this.fail("Scene preparation timed out");
+        if (generation === this.generation && waitSerial === this.waitSerial && this.host.firstElementChild === root && this.state === "loading") this.fail("Scene preparation timed out");
       }, this.host.getRenderResourceService().config.prepareTimeoutMs);
     }
   }
@@ -738,26 +824,29 @@ class ScenePreparation {
         const record = { lease, ready: false };
         this.leases.set(key, record);
         lease.ready.then(() => {
-          if (this.generation !== generation || this.leases.get(key) !== record) return;
+          if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
           record.ready = true;
           this.schedule();
         }, (error) => {
-          if (this.generation === generation && this.leases.get(key) === record) this.fail(error.message);
+          if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
+          record.error = error.message; this.schedule();
         });
       }
     }
     for (const [key, record] of this.leases) if (!wanted.has(key)) {
       record.lease.release(); this.leases.delete(key);
     }
+    const failed = [...this.leases.values()].find(record => record.error);
+    if (failed) { this.fail(failed.error); return; }
     this.pending = [...this.leases.values()].filter((record) => !record.ready).length;
     if (ready && this.pending === 0) {
-      clearTimeout(this.timer); this.timer = null;
+      clearTimeout(this.timer); this.timer = null; this.waitSerial++;
       this.state = "ready";
       this.show("ready");
     } else if (this.state === "ready") {
       this.state = "loading"; this.show("loading");
-      const attempt = this.generation;
-      this.timer = setTimeout(() => { if (attempt === this.generation && this.state === "loading") this.fail("Scene preparation timed out"); }, service.config.prepareTimeoutMs);
+      const attempt = this.generation, waitSerial = ++this.waitSerial;
+      this.timer = setTimeout(() => { if (attempt === this.generation && waitSerial === this.waitSerial && this.host.firstElementChild === root && this.state === "loading") this.fail("Scene preparation timed out"); }, service.config.prepareTimeoutMs);
     }
   }
 
@@ -769,7 +858,7 @@ class ScenePreparation {
 
   fail(message) {
     if (this.state === "error") return;
-    clearTimeout(this.timer); this.timer = null;
+    clearTimeout(this.timer); this.timer = null; this.waitSerial++;
     this.state = "error";
     this.error = message;
     this.suspend();
@@ -837,6 +926,7 @@ class MsViewportFrame extends HTMLElement {
   constructor() {
     super();
     this._context = null;
+    this._binding = null; this._session = null; this._sessionClient = null; this._bindingRoot = null; this._protocolScheduled = false; this._bindingInvalid = false;
     this._layout = null;
     this._screenWidth = 0;
     this._screenHeight = 0;
@@ -862,11 +952,12 @@ class MsViewportFrame extends HTMLElement {
     this._retry.addEventListener("click", () => this._preparation.retry());
     this._loading.append(this._loadingText, this._retry);
     shadow.append(style, this._stage, this._loading);
-    this._preparation = new ScenePreparation(this, (state) => {
+    this._preparation = new ScenePreparation(this, (state, details) => {
       this._stage.style.opacity = state === "ready" ? "1" : "0";
       this._loading.hidden = state === "ready";
       this._loadingText.textContent = state === "error" ? "Unable to load this scene." : "Loading…";
       this._retry.hidden = state !== "error";
+      this._reportPresentation(details);
     });
   }
 
@@ -883,9 +974,55 @@ class MsViewportFrame extends HTMLElement {
     if (context === null || typeof context !== "object" || typeof context.emitCustomEvent !== "function") {
       throw new TypeError("Invalid WebPresentationContext");
     }
+    if (this._context?.resources !== context.resources) {
+      this._session?.close(); this._session = null; this._sessionClient = null;
+      this._preparation.reset(null);
+    }
     this._context = context;
     this._preparation.schedule();
+    this._schedulePresentation();
     this._publish();
+  }
+
+  receiveRenderData(data) {
+    try {
+      const binding = validateViewportData(data);
+      const changed = JSON.stringify(binding) !== JSON.stringify(this._binding);
+      this._binding = binding; this._bindingInvalid = false;
+      if (changed) this._bindingRoot = this.firstElementChild;
+      this._schedulePresentation();
+    } catch (error) {
+      this._bindingInvalid = true; this._session?.close(); this._session = null;
+      this._preparation.fail(error.message);
+    }
+  }
+
+  _schedulePresentation() {
+    if (this._protocolScheduled) return;
+    this._protocolScheduled = true;
+    queueMicrotask(() => {
+      this._protocolScheduled = false;
+      if (!this.isConnected || !this._context?.resources || this._bindingInvalid) return;
+      if (!this._binding) {this._session?.close();this._session=null;return;}
+      try {
+        if (!this._session) {
+          this._sessionClient=this._context.resources;
+          const context=this._context;
+          this._session=new ScenePresentationSession(context.resources,(...args)=>context.emitCustomEvent(...args));
+        }
+        this._bindingRoot ??= this.firstElementChild;
+        this._session.bind(this._binding);
+        this._reportPresentation();
+      } catch (error) {this._preparation.fail(error.message);}
+    });
+  }
+
+  _reportPresentation(details) {
+    const validRoot=this.firstElementChild?.localName==='ms-scene-view' && this.children.length===1
+      && this.firstElementChild===this._bindingRoot && this._preparation.root===this.firstElementChild;
+    const state=this._bindingInvalid || this._state==='invalid' || this._preparation.state==='error' ? 'error'
+      : this._state==='ready' && validRoot && this._preparation.state==='ready' ? 'ready' : 'loading';
+    this._session?.setState(state,details);
   }
 
   connectedCallback() {
@@ -895,9 +1032,11 @@ class MsViewportFrame extends HTMLElement {
       this._observer.observe(this);
     }
     this._apply();
+    this._schedulePresentation();
   }
 
   disconnectedCallback() {
+    this._session?.close(); this._session=null;this._sessionClient=null;
     this._preparation.disconnect();
     this._observer?.disconnect();
     this._observer = null;
@@ -918,6 +1057,9 @@ class MsViewportFrame extends HTMLElement {
       screenWidth: this._screenWidth,
       screenHeight: this._screenHeight,
       preparation: this._preparation.diagnostics(),
+      presentation: this._session ? {binding:this._session.binding,connection:this._session.connection,attempt:this._session.attempt,
+        sequence:this._session.sequence,state:this._session.state,accepted:this._session.accepted,
+        registry:sceneConnectionDiagnostics(this._sessionClient)} : null,
       ...(includeResources ? { resources: this._context?.resources ? this.getRenderResourceService().diagnostics() : null } : {}),
     };
   }
@@ -967,6 +1109,8 @@ class MsViewportFrame extends HTMLElement {
   }
 
   _writeDiagnostics() {
+    this._reportPresentation({restart:this._previousLayoutState==='invalid' && this._state!=='invalid'});
+    this._previousLayoutState=this._state;
     this.setAttribute("data-viewport-state", this._state);
     if (this._layout === null) {
       this.removeAttribute("data-viewport-mode");

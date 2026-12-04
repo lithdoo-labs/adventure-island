@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-04",
+  "scope": "DR-01/02 content and pure plans; hit runtime remains disabled",
+  "baseCommit": "ba482bf4ef8423627d44304d1bd0666d14ccfacf",
+  "frameworkCommit": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "status": {
+    "M83-DR-01": "CLOSED",
+    "M83-DR-02": "CLOSED"
+  },
+  "checks": {
+    "allMapPairs": 122,
+    "instances": 2133,
+    "targetedTests": {
+      "passed": 45,
+      "failed": 0
+    },
+    "sourceClosureTests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "additionalMapSessionAndMobProjectionTests": {
+      "passed": 10,
+      "failed": 0
+    },
+    "changedSelectorAndSourceReadRecheck": {
+      "passed": 9,
+      "failed": 0
+    },
+    "stagingBuild": "passed",
+    "stagingVerify": "passed",
+    "pwa": {
+      "scope": "DR-01/02 content smoke, not hit/number renderer acceptance",
+      "bundleId": "loomrealm-pwa-sha256-c33d3c16b1d5210a6b5f364749013610a89905dbc2dd2103e2d68eaccdc81606",
+      "glyphs": 21,
+      "hitExpression": "hit",
+      "alertDeclared": true,
+      "mapPlanVersion": 2,
+      "skills": [
+        "C",
+        "X",
+        "V",
+        "C"
+      ],
+      "maps": [
+        "222010000",
+        "230040410"
+      ],
+      "transitions": 2,
+      "pageErrors": []
+    },
+    "finalBundleRejectionTests": {
+      "passed": 4,
+      "failed": 0,
+      "cases": [
+        "missing hit plan",
+        "hit PNG version mismatch",
+        "missing MISS PNG",
+        "glyph PNG dimensions mismatch"
+      ]
+    },
+    "documents": {
+      "count": 10,
+      "localFileLinks": 197,
+      "errors": [],
+      "preservedMarkdownHardbreaks": 2,
+      "gitDiffCheck": "passed"
+    }
+  },
+  "pwaContentRecords": 3333,
+  "pwaExecutables": 2,
+  "sourceSha256": {
+    "scripts/wz_fsdb/import_mob_content.py": "a4dbafebc126a34e2982e0879489d7c67b168ff2d2b42b7b0b28111cafbfd8b4",
+    "scripts/wz_fsdb/import_m83_contact_content.py": "5d7a6beb2d828cca4336f116f1a45ad787673435927b26968b1978731e4deed9",
+    "scripts/pwa/read-adventure-fsdb.mjs": "093b86fef39dde86c6e42315bb242766268985a129e426ae04e396383e69a435",
+    "scripts/pwa/read-adventure-skill-content.mjs": "affc1f4debc8554fa5b4d3f749a6b00c60bbff3117bdae2ff2eb38a8eb5066f0",
+    "scripts/pwa/build-installation-bundle.mjs": "3615ad26ab1aa3e81a66191dbc56dc81f7abcdebca0424473ed462aeba6c73ec",
+    "systems/adventure-map/contact-plan.mjs": "d9d00e9f30559c93c8b7d0f76535317af422fcfb0cc43bc8a03c8b6b41d2137c",
+    "systems/adventure-map/contact-frame-selection.mjs": "ff1fe6f6354d5ba6f568e509a4c569274583d6ae2e3b8a3d4b5a3d207cb83e45",
+    "systems/adventure-map/damage-glyph-plan.mjs": "5a4935558a15a2533bbdcba563acc3dd1e6743b77d8f2d47509bfa899359aef6",
+    "systems/adventure-map/map-simulation-plan.mjs": "a3ec7ceb5c066de96fd46595b92d59c5ffc35fe04eaf452a4c2807728ebe4ec6",
+    "systems/adventure-map/map-simulation-plan-build.mjs": "0b0775993a1e9c0904ba439bd0816d5b2f2611c7f7fc30ae38f6bc4cb46a1a06",
+    "systems/adventure-map/skill-presentation.mjs": "0eed97652754373ad736bd48ed602f42d46cc62e6b082648d31d049c4fbf2dcc",
+    "components/cms-actor/src/adventure-adapter.mjs": "2c1c08220ae24c3740eac54842eeb55bde93c9ed71e4847b3fabb90e396e68ee",
+    "scripts/research/verify_m83_content_plans.mjs": "60e70027988591490883a26f5178eaba30fc991cc5ac643f17677625d2cd8c52"
+  },
+  "notCovered": [
+    "hit runtime and protection",
+    "impulse integration",
+    "dynamic hit/tint and damage-number rendering",
+    "scene admission/rebinding",
+    "long-duration performance"
+  ],
+  "localLogs": [
+    ".work/m83-targeted-tests.txt",
+    ".work/m83-source-tests.txt",
+    ".work/m83-final-source-tests.txt",
+    ".work/m83-staging.txt",
+    ".work/m83-pwa-verify.txt",
+    ".work/m83-pwa-test.txt",
+    ".work/m83-bundle-rejection-tests.txt"
+  ]
+}

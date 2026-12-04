@@ -1,0 +1,115 @@
+{
+  "schema": "m83-dr10-skill-closeout-v1",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T00:32:35+08:00",
+  "scope": "Close B2-01/B2-02 using existing X evidence and B2-03 via one new V browser path",
+  "status": "passed",
+  "command": "node --test test/m83-skill-contact-closeout.e2e.test.mjs",
+  "runs": 1,
+  "tests": 1,
+  "pass": 1,
+  "fail": 0,
+  "skipped": 0,
+  "runnerDurationMs": 22874.1428,
+  "browserContexts": 1,
+  "productionBuilds": 0,
+  "testExecutableCompilations": 2,
+  "productionChanges": 0,
+  "renderAbiChanges": 0,
+  "userPreviewOperations": 0,
+  "canonicalBundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "fixtureBundleId": "loomrealm-pwa-sha256-98a9b5c157dc82229b19df50d108e783abe75d245b72a6947ba5940ba9035ad5",
+  "fixture": {
+    "canonicalExecutableVersion": "sha256:a07e7d582abbc9468fa144c48cadea27b5208089ec6523b60d0a93d5bf23f015",
+    "testExecutableVersion": "sha256:36e75b224686a792c94eaca397fdf3a2b72827fb2ed0ad90e701cf6cdd2c5323",
+    "deviations": [
+      "fixed result tape: 32 words of 200; jitter seed 7",
+      "candidate input isolated until armed action/frame window",
+      "one real candidate translated to intersect real player reference box; rendered mob is not relocated",
+      "bounded Worker-local pre/post-contact and post-skill tick trace"
+    ],
+    "productionAbiChanges": false
+  },
+  "reusedX": {
+    "path": "design/architecture/evidence/m8.3-dr10-fixture-2026-12-05/result.json",
+    "sha256": "6705eede495573870860d37099db6cc4cd48606295075e4d69d090aae1c83ec3",
+    "summary": {
+      "ticks": 173,
+      "emptyTicks": 96,
+      "acceptedTick": 170,
+      "amount": 200,
+      "preFrame": 4,
+      "castSerial": 1
+    },
+    "number": {
+      "eventId": "0:1",
+      "ageMs": 40,
+      "glyphs": 3,
+      "painted": true
+    },
+    "impulse": {
+      "tick": 170,
+      "nextTick": 171,
+      "velocityX": -270,
+      "velocityY": -270,
+      "dx": -5.399999999999977,
+      "dy": -5
+    }
+  },
+  "summary": {
+    "acceptedTick": 66,
+    "frame": 0,
+    "amount": 200,
+    "serial": 1,
+    "castTicks": 50,
+    "durationMs": 990,
+    "finishTick": 115,
+    "finishPreElapsedMs": 980,
+    "tailEffects": 1,
+    "afterAction": "stand",
+    "protectionAtEnd": 0
+  },
+  "impulse": {
+    "tick": 66,
+    "nextTick": 67,
+    "velocityX": 270,
+    "velocityY": -270,
+    "dx": 5.399999999999977,
+    "dy": -5
+  },
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "9d6b6aa57fe9efca70b1885b1e775b17410d903fb1cf5637b3aca10f07446f0a"
+    },
+    {
+      "path": "run.log",
+      "sha256": "143f3f18c4d6abde270f963aa7b512e4cfe8f81acc34c121d8d46da726558d55"
+    },
+    {
+      "path": "test-source.mjs.txt",
+      "sha256": "f551a00dbbe3a6f9d1de90965bcb59d56055a85f3c8c2334c9544bd6e4f88681"
+    }
+  ],
+  "newTestSource": {
+    "sha256": "f551a00dbbe3a6f9d1de90965bcb59d56055a85f3c8c2334c9544bd6e4f88681",
+    "path": "test/m83-skill-contact-closeout.e2e.test.mjs"
+  },
+  "remainingBatchBlockers": [],
+  "limitations": [
+    "Same controlled fixture payload across archived X and new V; separate runs, not one continuous X-to-V session.",
+    "V starts with observed zero protection; no claim of continuous-contact protection expiry or retry deduplication.",
+    "Candidate translation applies only to contact input; visible mob not relocated.",
+    "Natural V completion observed; X natural completion rules reused from DR04, not newly observed in this PWA run.",
+    "G01 endpoints, other G02 bodies, G03 media/mobs, G04 continuous/retry combinations, G05 skill overlap pixels, G06 final integration and UA01 remain outside this closed batch."
+  ],
+  "reusedOtherEvidence": [
+    "design/references/M8.3-DR04-VALIDATION.json",
+    "design/references/M8.3-DR08-VALIDATION.json",
+    "design/architecture/evidence/m8.3-dr10-batch1-corrected-2026-12-04/result.json",
+    "design/architecture/evidence/m8.3-dr10-ui-visibility-repro-2026-12-05/result.json",
+    "design/architecture/evidence/m8.3-dr10-number-lifetime-2026-12-05/result.json"
+  ],
+  "verificationCompletedAt": "2026-12-05T00:36:13+08:00",
+  "documentationLocalLinksChecked": 187
+}

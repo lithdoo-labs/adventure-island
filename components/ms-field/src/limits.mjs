@@ -32,4 +32,5 @@ export const FIELD_SCENE_CHILD_TAGS = Object.freeze([
   "ms-portal-visual",
   "ms-world-item",
   "ms-effect",
+  "ms-damage-number",
 ]);

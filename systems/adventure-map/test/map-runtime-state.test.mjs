@@ -45,7 +45,7 @@ test("invalid persisted state becomes a typed miss; bad plans and unknown except
     assert.equal(restoreSnapshot(plan, copy).kind, "invalid-snapshot");
   }
   assert.equal(restoreSnapshot(plan, null).kind, "invalid-snapshot");
-  assert.throws(() => restoreSnapshot({ ...plan, formatVersion: 2 }, snapshot));
+  assert.throws(() => restoreSnapshot({ ...plan, formatVersion: 1 }, snapshot));
   const exceptional = { ...snapshot, get mobs() { throw new Error("unexpected bug"); } };
   assert.throws(() => restoreSnapshot(plan, exceptional), /unexpected bug/);
 });

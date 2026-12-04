@@ -1,0 +1,102 @@
+{
+  "scope": "Read-only source/validator/canonical-plan probes; no browser, runtime modification or parity claim",
+  "canonicalExpression": "default",
+  "publishedExpressions": [
+    "default"
+  ],
+  "expressionAttributeOnly": {
+    "paintRequests": 1,
+    "recompositions": 0,
+    "retainedPlan": "default"
+  },
+  "avatarAttrs": {
+    "existing": {
+      "ok": true,
+      "value": {
+        "action": "stand1",
+        "facing": "right",
+        "expression": "default",
+        "one-shot-enabled": "true",
+        "frame-index": "0",
+        "elapsed-ms": "0"
+      }
+    },
+    "withExistingOpacity": {
+      "ok": false,
+      "code": "INPUT_INVALID",
+      "path": "attrs",
+      "detail": "ms-avatar attrs must include action, facing, expression, clock, and one-shot-enabled"
+    },
+    "missingExpressionName": {
+      "ok": true,
+      "value": {
+        "action": "stand1",
+        "facing": "right",
+        "expression": "not-published",
+        "one-shot-enabled": "true",
+        "frame-index": "0",
+        "elapsed-ms": "0"
+      }
+    }
+  },
+  "proposedWorldTint": {
+    "ok": false,
+    "code": "INPUT_INVALID",
+    "path": "attrs",
+    "detail": "must contain exactly the declared attributes"
+  },
+  "files": [
+    {
+      "path": "scripts/research/audit_m83_render_contract.mjs",
+      "sha256": "2fbdbacd6a09b4efe0b4c882ceac0f8c6183ec617c90039284fc70d65a08340f"
+    },
+    {
+      "path": "scripts/pwa/read-adventure-fsdb.mjs",
+      "sha256": "fbe396eff9fe94512b21cc392f99cbf51b09c746531ccdd037367266f81f0bc8"
+    },
+    {
+      "path": "components/ms-avatar/src/ms-avatar.mjs",
+      "sha256": "cc8e8b0bbeaaa547bf228dea2cb21079bfa352e599b307811c3e174a03053347"
+    },
+    {
+      "path": "components/ms-avatar/src/avatar-render-data.mjs",
+      "sha256": "e792f930267134793800cdefde72e27facad148e3779de64ece9ba08f3d1a7c2"
+    },
+    {
+      "path": "components/ms-avatar/src/plan-projection.mjs",
+      "sha256": "c808388d6377783b5a10f22a5e5d0e1f022ee8f30ad2b2b76590399e09e9200a"
+    },
+    {
+      "path": "components/ms-field/src/validate.mjs",
+      "sha256": "d0bfae6eaee2744a4e58521a347b5045ae23d95f6c92d78c3109e5963d1cf635"
+    },
+    {
+      "path": "components/ms-field/src/elements.mjs",
+      "sha256": "26476da5eb501d4b81b09d091349a85f26bd53eb98827cc00044357a3bed977a"
+    },
+    {
+      "path": "components/ms-skill-visual/src/validate.mjs",
+      "sha256": "b47b64a334e37d9a71239375488e569f26d5ba76ea587e786d3977ca940b9aab"
+    },
+    {
+      "path": "components/ms-skill-visual/src/ms-skill-visual.mjs",
+      "sha256": "435def3386c9b3c3082f80a3cd263d52f6d6eca85a34e60f5119b132b307d28f"
+    },
+    {
+      "path": "components/ms-viewport/src/scene-preparation.mjs",
+      "sha256": "50f0f27dc8dd94d90f994af75f222453ae3abf3ffea6760d9357ba8f0f5754ed"
+    },
+    {
+      "path": "components/ms-viewport/src/element.mjs",
+      "sha256": "27ead7d241956de0ff422e2af697ff0b30ab11b359125f7e306d7c4a1401df2c"
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "sha256": "b2f8ed8e4eab0174ce8fd6242a62cc3113b709195ae294cfe38bf488c654d774"
+    },
+    {
+      "path": "systems/adventure-map/viewport-frame.mjs",
+      "sha256": "a702ab9d95226a85fc0e0b19886e67091d395fe1621ea4a3da9e76dee6bf040e"
+    }
+  ]
+}

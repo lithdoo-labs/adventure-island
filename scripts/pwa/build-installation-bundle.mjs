@@ -56,6 +56,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { build as esbuild } from "esbuild";
+import { auditPublishedSceneResources } from "./scene-resource-budget.mjs";
 import { ADVENTURE_DATABASE_PATH } from "../../systems/adventure-map/content-database.mjs";
 
 import {
@@ -74,6 +75,7 @@ import {
   buildCanonicalAdventureFieldPlanContent,
 } from "./read-adventure-field-plan.mjs";
 import { validateFieldPlan } from "../../systems/adventure-map/field-plan-model.mjs";
+import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
 import {
   measureAvatarPlanDataBytes,
   validateAvatarPlan,
@@ -464,6 +466,32 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
     throw new TypeError("the published bootstrap AvatarPlanV1 references no layers at all");
   }
 
+  const feedbackEntry = byIdentity.get(`record\0${AVATAR_PLAN_NAMESPACE}\0feedback.hit`);
+  if (!feedbackEntry) throw new TypeError("missing published hit feedback plan");
+  const feedback = validateAvatarPlan(JSON.parse(feedbackEntry.bytes.toString("utf8")));
+  if (feedback.expression?.name !== "hit" || !feedback.actions.alert || !plan.actions.alert
+    || measureAvatarPlanDataBytes(feedback) > AVATAR_PLAN_DATA_BYTE_LIMIT) throw new TypeError("invalid published hit/alert closure");
+  for (const frame of [...Object.values(feedback.actions).flatMap(a => a.frames), ...feedback.expression.frames]) {
+    for (const layer of frame.layers) {
+      const image = byIdentity.get(`resource\0${layer.resource.namespace}\0${layer.resource.key}`);
+      if (!image || image.contentVersion !== layer.resource.contentVersion || image.mime !== "image/png"
+        || image.bytes.length < 24 || !image.bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+        || image.bytes.toString("ascii", 12, 16) !== "IHDR") throw new TypeError("invalid published hit resource");
+    }
+  }
+  const glyphEntry = byIdentity.get("group\0group.effect.DamageGlyph\0incoming.violet");
+  if (!glyphEntry) throw new TypeError("missing published incoming glyph group");
+  const glyphs = validateDamageGlyphRows(glyphEntry.bytes.toString("utf8").trim().split(/\r?\n/u).map(JSON.parse));
+  for (const glyph of glyphs) {
+    const image = byIdentity.get(`resource\0resource.Effect\0${glyph.resource}`);
+    if (!image || image.mime !== "image/png" || image.bytes.length < 24
+      || !image.bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      || image.bytes.toString("ascii", 12, 16) !== "IHDR"
+      || image.bytes.readUInt32BE(16) !== glyph.width || image.bytes.readUInt32BE(20) !== glyph.height) {
+      throw new TypeError("invalid published incoming glyph PNG");
+    }
+  }
+
   const fieldPlanEntry = byIdentity.get(`record\0${FIELD_PLAN_NAMESPACE}\0${FIELD_PLAN_KEY}`);
   if (fieldPlanEntry === undefined) {
     throw new TypeError(`the published Content set is missing the derived ${FIELD_PLAN_NAMESPACE}/${FIELD_PLAN_KEY} record`);
@@ -531,6 +559,7 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
       || bytes.readUInt32BE(16) !== frame.width || bytes.readUInt32BE(20) !== frame.height) throw new TypeError(`published Mob resource mismatch: ${image.key}`);
   }
 
+  await auditPublishedSceneResources(content,{plans:allFieldPlans});
   return Object.freeze({ content, plan, fieldPlan });
 }
 

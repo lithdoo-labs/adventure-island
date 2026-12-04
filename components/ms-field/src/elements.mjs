@@ -14,6 +14,7 @@ import {
   validateSceneAttrs,
   validateSceneData,
   validateWorldAttrs,
+  validateWorldItemAttrs,
   validateWorldData,
 } from "./validate.mjs";
 import { BODY_DISPLAY_GRACE_MS, BodyVisualLease } from "../../ms-skill-visual/src/body-visual-lease.mjs";
@@ -103,12 +104,13 @@ function snap(number) {
 
 function readDeclaredAttrs(element) {
   const observed = element.constructor.observedAttributes ?? [];
+  const optional = element.constructor.optionalAttributes ?? [];
   const names = typeof element.getAttributeNames === "function" ? element.getAttributeNames() : [];
-  if (names.length !== observed.length || names.some((name) => !observed.includes(name))) {
+  if (observed.some(name => !optional.includes(name) && !names.includes(name)) || names.some((name) => !observed.includes(name))) {
     return { ok: false, code: "INPUT_INVALID", path: "attrs", detail: "host attributes must match the declared set" };
   }
   const attrs = {};
-  for (const name of observed) attrs[name] = element.getAttribute(name);
+  for (const name of names) attrs[name] = element.getAttribute(name);
   return { ok: true, value: attrs };
 }
 
@@ -2540,8 +2542,9 @@ class MsPortalVisual extends MsStandalonePaintUnit {
 
 export class MsWorldItem extends SpikeElement {
   static get observedAttributes() {
-    return ["world-x", "world-y", "stack-rank", "visible"];
+    return ["world-x", "world-y", "stack-rank", "visible", "body-tint"];
   }
+  static get optionalAttributes() { return ["body-tint"]; }
 
   _installShadow() {
     const shadow = this.attachShadow({ mode: "open" });
@@ -2550,8 +2553,21 @@ export class MsWorldItem extends SpikeElement {
     this._status = document.createElement("div");
     this._bodyLease = new BodyVisualLease();
     this._leaseTimer = 0;
-    shadow.append(this._style, this._handoff, this._status, document.createElement("slot"));
-    this._style.textContent = `${HOST_STATIC_WORLD} canvas{position:absolute;image-rendering:pixelated} div{position:absolute;left:0;top:-18px;color:#fff;font:12px sans-serif;white-space:nowrap}`;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", "0"); svg.setAttribute("height", "0");
+    const filter = document.createElementNS(svgNS, "filter");
+    this._tintId = `ms-body-tint-${crypto.randomUUID()}`;
+    filter.id = this._tintId;
+    filter.setAttribute("color-interpolation-filters", "sRGB");
+    this._tintMatrix = document.createElementNS(svgNS, "feColorMatrix");
+    this._tintMatrix.setAttribute("type", "matrix");
+    filter.append(this._tintMatrix); svg.append(filter);
+    this._bodyVisual = document.createElement("div"); this._bodyVisual.className = "body-visual";
+    this._status.className = "status";
+    this._bodyVisual.append(this._handoff, document.createElement("slot"));
+    shadow.append(this._style, svg, this._bodyVisual, this._status);
+    this._style.textContent = `${HOST_STATIC_WORLD} canvas{position:absolute;image-rendering:pixelated} .body-visual{position:absolute;left:0;top:0} .status{position:absolute;left:0;top:-18px;color:#fff;font:12px sans-serif;white-space:nowrap}`;
     this._handoff.hidden = true;
     this._status.hidden = true;
     this._writeHost(false, { worldX: 0, worldY: 0, stackRank: 1 });
@@ -2588,6 +2604,7 @@ export class MsWorldItem extends SpikeElement {
 
   releaseBodyVisualLease(token, snapshot) {
     const outcome = this._bodyLease.release(token, snapshot?.canvas ? snapshot : null);
+    if (outcome === "ignored") return;
     if (outcome !== "held" || !snapshot?.canvas) {
       this._handoff.hidden = true;
       return;
@@ -2665,11 +2682,18 @@ export class MsWorldItem extends SpikeElement {
     if (!this._style || !this._attrsSeen) return;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
-    const attrs = validateWorldAttrs(declared.value);
+    const attrs = validateWorldItemAttrs(declared.value);
     if (!attrs.ok) return this._failInput(attrs);
     if (this._data === undefined) return;
     const data = validateWorldData(this._data);
     if (!data.ok) return this._failInput(data);
+    const tint = attrs.value.bodyTint;
+    if (tint !== this._bodyTint) {
+      this._bodyTint = tint;
+      const rgb = [1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16) / 255);
+      this._tintMatrix.setAttribute("values", `${rgb[0]} 0 0 0 0 0 ${rgb[1]} 0 0 0 0 0 ${rgb[2]} 0 0 0 0 0 1 0`);
+      this._bodyVisual.style.filter = tint === "#ffffff" ? "none" : `url(#${this._tintId})`;
+    }
     this._state = "ready";
     this._code = null;
     this._detail = "";

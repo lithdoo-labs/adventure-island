@@ -34,11 +34,11 @@ function renumberStackRanks(children) {
   }));
 }
 
-function insertPlayerChildren(children, player, avatarPlan = null) {
+function insertPlayerChildren(children, player, avatarPlan = null, avatarExpressionPlans = {}) {
   const key = playerSortKey(player);
   let insertAt = children.findIndex((child) => key < childSortKey(child));
   if (insertAt < 0) insertAt = children.length;
-  const playerNode = createPlayerWorldItem(player, { stackRank: insertAt + 1, avatarPlan });
+  const playerNode = createPlayerWorldItem(player, { stackRank: insertAt + 1, avatarPlan, avatarExpressionPlans });
   const next = [...children];
   next.splice(insertAt, 0, playerNode);
   return renumberStackRanks(next);
@@ -100,7 +100,7 @@ export async function buildFieldProjection(options = {}) {
     : cameraForViewport(fieldState.player, viewport, map.scene.bounds);
 
   children = projectBackHostsForCamera(children, cam);
-  children = insertPlayerChildren(children, fieldState.player, options.avatarPlan ?? null);
+  children = insertPlayerChildren(children, fieldState.player, options.avatarPlan ?? null, options.avatarExpressionPlans);
 
   const root = Object.freeze({
     ...map.projection.root,

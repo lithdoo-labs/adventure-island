@@ -1,0 +1,17 @@
+{
+  "status": "failed",
+  "canonicalBundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "completed": [],
+  "baseFixture": {
+    "canonicalExecutableVersion": "sha256:a07e7d582abbc9468fa144c48cadea27b5208089ec6523b60d0a93d5bf23f015",
+    "testExecutableVersion": "sha256:36e75b224686a792c94eaca397fdf3a2b72827fb2ed0ad90e701cf6cdd2c5323",
+    "deviations": [
+      "fixed result tape: 32 words of 200; jitter seed 7",
+      "candidate input isolated until armed action/frame window",
+      "one real candidate translated to intersect real player reference box; rendered mob is not relocated",
+      "bounded Worker-local pre/post-contact and post-skill tick trace"
+    ],
+    "productionAbiChanges": false
+  },
+  "error": "AssertionError [ERR_ASSERTION]: unique test executable anchor: frame.action === command.action\n\n1 !== 2\n\n    at once (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:8:38)\n    at transformPayload (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:17:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async setup (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/mob-pwa-shared.mjs:55:25)\n    at async TestContext.<anonymous> (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:12:38)\n    at async Test.run (node:internal/test_runner/test:1389:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)"
+}

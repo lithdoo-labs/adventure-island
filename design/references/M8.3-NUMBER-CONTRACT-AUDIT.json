@@ -1,0 +1,61 @@
+{
+  "scope": "Read-only actual skill-plan budget plus proposed glyph metadata/layout; no renderer or random runtime implemented",
+  "current": {
+    "count": 112,
+    "decodedBytes": 4641148
+  },
+  "proposedGlyphs": {
+    "count": 21,
+    "decodedBytes": 104588,
+    "versionNote": "RGBA hashes are probe fixtures, not published PNG versions"
+  },
+  "combined": {
+    "count": 133,
+    "decodedBytes": 4745736,
+    "validationError": null
+  },
+  "limits": {
+    "maxResources": 256,
+    "maxBytes": 33554432,
+    "concurrency": 2
+  },
+  "layouts": {
+    "positiveOutcomes": 200,
+    "jitterVariantsChecked": 1186,
+    "maxWidth": 77,
+    "maxHeight": 43,
+    "missSize": [
+      98,
+      38
+    ]
+  },
+  "uniformMapping": {
+    "outcomes": 201,
+    "uint32Space": 4294967296,
+    "acceptedWords": 4294967196,
+    "rejectedWords": 100,
+    "wordsPerOutcome": 21367996
+  },
+  "files": [
+    {
+      "path": "scripts/research/audit_m83_number_contract.mjs",
+      "sha256": "ba30993f4c5dab2c4628b2d49484cade2096472ffd40aeaec3a8e372faa9bfb7"
+    },
+    {
+      "path": "systems/adventure-map/skill-presentation.mjs",
+      "sha256": "9332e2898e4c6836824deb4c59c4b0a8a65e8aaee9ab4c6f5d8f09b0a42a7ce6"
+    },
+    {
+      "path": "components/ms-skill-visual/src/skill-resource-cache.mjs",
+      "sha256": "3e33b76049d3ca2dae10689d69195edc66e3d7fcf2d9fe5aee2db9c1e7985010"
+    },
+    {
+      "path": "components/ms-viewport/src/scene-preparation.mjs",
+      "sha256": "50f0f27dc8dd94d90f994af75f222453ae3abf3ffea6760d9357ba8f0f5754ed"
+    },
+    {
+      "path": "design/references/M8.3-DAMAGE-CONTENT-AUDIT.json",
+      "sha256": "b2b0a318b864dea8c615ec5916d4dd3d6827ebc8edce013c217cc587e5d5124d"
+    }
+  ]
+}

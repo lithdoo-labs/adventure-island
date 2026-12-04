@@ -1,0 +1,3739 @@
+{
+  "schemaVersion": 1,
+  "scope": "tracked FSDB at M8.3 worktree; no raw WZ re-extraction, image decode or gameplay tests",
+  "maps": 122,
+  "placements": 2133,
+  "templates": 68,
+  "absentPlacementMaps": [
+    "200000000",
+    "200000001",
+    "200000002",
+    "200000100",
+    "200000200",
+    "200000201",
+    "200000202",
+    "200000203",
+    "200000300",
+    "200000301",
+    "200050001",
+    "200080100",
+    "200080101",
+    "200081201",
+    "200082200",
+    "200082301",
+    "211000000",
+    "211000001",
+    "211000100",
+    "211000101",
+    "211000102",
+    "211040102",
+    "222000000",
+    "222000001",
+    "222010402",
+    "222020000",
+    "230000000",
+    "230000001",
+    "230000002",
+    "230010201",
+    "230020201",
+    "230030101",
+    "230040001",
+    "230040301",
+    "230040401"
+  ],
+  "bodyAttackTemplateCounts": {
+    "1": 62,
+    "source-absent": 1,
+    "0": 5
+  },
+  "bodyAttackPlacementCounts": {
+    "1": 2125,
+    "source-absent": 2,
+    "0": 6
+  },
+  "patrolFrameCount": 759,
+  "templateDetails": [
+    {
+      "id": "2130100",
+      "placements": 19,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 85,
+        "level": 22,
+        "acc": 45,
+        "noFlip": null
+      },
+      "patrolFrames": 5,
+      "patrolRects": {
+        "nonempty": 5
+      },
+      "gameplayRects": {
+        "nonempty": 6
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "2230105",
+      "placements": 53,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 85,
+        "level": 23,
+        "acc": 55,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "2230106",
+      "placements": 47,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 95,
+        "level": 25,
+        "acc": 50,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "2230107",
+      "placements": 40,
+      "patrolActions": [
+        "fly"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 95,
+        "level": 24,
+        "acc": 50,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "2230108",
+      "placements": 48,
+      "patrolActions": [
+        "stand"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 100,
+        "level": 22,
+        "acc": 55,
+        "noFlip": null
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "nonempty": 6
+      },
+      "gameplayRects": {
+        "nonempty": 7
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "2230109",
+      "placements": 44,
+      "patrolActions": [
+        "fly"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 100,
+        "level": 28,
+        "acc": 55,
+        "noFlip": null
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "nonempty": 6
+      },
+      "gameplayRects": {
+        "nonempty": 7
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "2230200",
+      "placements": 48,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 110,
+        "level": 29,
+        "acc": 75,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3000000",
+      "placements": 60,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 120,
+        "level": 30,
+        "acc": 75,
+        "noFlip": null
+      },
+      "patrolFrames": 19,
+      "patrolRects": {
+        "nonempty": 19
+      },
+      "gameplayRects": {
+        "nonempty": 20
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3000001",
+      "placements": 4,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 80,
+        "level": 30,
+        "acc": 145,
+        "noFlip": null
+      },
+      "patrolFrames": 8,
+      "patrolRects": {
+        "nonempty": 8
+      },
+      "gameplayRects": {
+        "nonempty": 9
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3000002",
+      "placements": 2,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 80,
+        "level": 30,
+        "acc": 145,
+        "noFlip": null
+      },
+      "patrolFrames": 8,
+      "patrolRects": {
+        "nonempty": 8
+      },
+      "gameplayRects": {
+        "nonempty": 9
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3000006",
+      "placements": 56,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 100,
+        "level": 30,
+        "acc": 65,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3210200",
+      "placements": 31,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 105,
+        "level": 33,
+        "acc": 95,
+        "noFlip": null
+      },
+      "patrolFrames": 9,
+      "patrolRects": {
+        "nonempty": 9
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3210201",
+      "placements": 29,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 105,
+        "level": 33,
+        "acc": 95,
+        "noFlip": null
+      },
+      "patrolFrames": 9,
+      "patrolRects": {
+        "nonempty": 9
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3210202",
+      "placements": 33,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 105,
+        "level": 33,
+        "acc": 95,
+        "noFlip": null
+      },
+      "patrolFrames": 9,
+      "patrolRects": {
+        "nonempty": 9
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3210208",
+      "placements": 14,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 120,
+        "level": 36,
+        "acc": 100,
+        "noFlip": null
+      },
+      "patrolFrames": 18,
+      "patrolRects": {
+        "nonempty": 18
+      },
+      "gameplayRects": {
+        "nonempty": 19
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3210450",
+      "placements": 49,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 120,
+        "level": 36,
+        "acc": 100,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3230104",
+      "placements": 20,
+      "patrolActions": [
+        "fly"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 100,
+        "level": 32,
+        "acc": 70,
+        "noFlip": null
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "nonempty": 6
+      },
+      "gameplayRects": {
+        "nonempty": 7
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3230200",
+      "placements": 81,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 120,
+        "level": 35,
+        "acc": 145,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 14
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "3230405",
+      "placements": 27,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 125,
+        "level": 38,
+        "acc": 130,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4130102",
+      "placements": 21,
+      "patrolActions": [
+        "stand"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 145,
+        "level": 47,
+        "acc": 165,
+        "noFlip": null
+      },
+      "patrolFrames": 5,
+      "patrolRects": {
+        "nonempty": 5
+      },
+      "gameplayRects": {
+        "nonempty": 6
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4130104",
+      "placements": 14,
+      "patrolActions": [
+        "stand"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 145,
+        "level": 47,
+        "acc": 165,
+        "noFlip": null
+      },
+      "patrolFrames": 5,
+      "patrolRects": {
+        "nonempty": 5
+      },
+      "gameplayRects": {
+        "nonempty": 6
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230105",
+      "placements": 26,
+      "patrolActions": [
+        "stand"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 135,
+        "level": 42,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 5,
+      "patrolRects": {
+        "nonempty": 5
+      },
+      "gameplayRects": {
+        "nonempty": 6
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230106",
+      "placements": 60,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 140,
+        "level": 45,
+        "acc": 165,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 14
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230107",
+      "placements": 7,
+      "patrolActions": [
+        "fly"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 130,
+        "level": 41,
+        "acc": 160,
+        "noFlip": null
+      },
+      "patrolFrames": 3,
+      "patrolRects": {
+        "nonempty": 3
+      },
+      "gameplayRects": {
+        "nonempty": 4
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230122",
+      "placements": 14,
+      "patrolActions": [
+        "stand"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 135,
+        "level": 42,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 5,
+      "patrolRects": {
+        "nonempty": 5
+      },
+      "gameplayRects": {
+        "nonempty": 6
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230123",
+      "placements": 21,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 130,
+        "level": 43,
+        "acc": 160,
+        "noFlip": null
+      },
+      "patrolFrames": 24,
+      "patrolRects": {
+        "nonempty": 24
+      },
+      "gameplayRects": {
+        "nonempty": 25
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230124",
+      "placements": 23,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 130,
+        "level": 42,
+        "acc": 170,
+        "noFlip": null
+      },
+      "patrolFrames": 24,
+      "patrolRects": {
+        "nonempty": 24
+      },
+      "gameplayRects": {
+        "nonempty": 25
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230200",
+      "placements": 37,
+      "patrolActions": [
+        "fly"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 100,
+        "level": 40,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "nonempty": 6
+      },
+      "gameplayRects": {
+        "nonempty": 7
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230201",
+      "placements": 16,
+      "patrolActions": [
+        "fly"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 120,
+        "level": 40,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "nonempty": 6
+      },
+      "gameplayRects": {
+        "nonempty": 7
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "4230300",
+      "placements": 48,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 150,
+        "level": 45,
+        "acc": 190,
+        "noFlip": null
+      },
+      "patrolFrames": 18,
+      "patrolRects": {
+        "nonempty": 18
+      },
+      "gameplayRects": {
+        "nonempty": 19
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5100000",
+      "placements": 49,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 150,
+        "level": 50,
+        "acc": 120,
+        "noFlip": null
+      },
+      "patrolFrames": 14,
+      "patrolRects": {
+        "nonempty": 14
+      },
+      "gameplayRects": {
+        "nonempty": 16
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5100001",
+      "placements": 3,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 150,
+        "level": 50,
+        "acc": 120,
+        "noFlip": null
+      },
+      "patrolFrames": 14,
+      "patrolRects": {
+        "nonempty": 14
+      },
+      "gameplayRects": {
+        "nonempty": 16
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5100003",
+      "placements": 65,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 170,
+        "level": 50,
+        "acc": 100,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5100004",
+      "placements": 51,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 165,
+        "level": 56,
+        "acc": 135,
+        "noFlip": null
+      },
+      "patrolFrames": 14,
+      "patrolRects": {
+        "nonempty": 14
+      },
+      "gameplayRects": {
+        "nonempty": 15
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5100005",
+      "placements": 39,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 185,
+        "level": 53,
+        "acc": 140,
+        "noFlip": null
+      },
+      "patrolFrames": 18,
+      "patrolRects": {
+        "nonempty": 18
+      },
+      "gameplayRects": {
+        "nonempty": 19
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5120000",
+      "placements": 57,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 160,
+        "level": 52,
+        "acc": 130,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 14
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5120001",
+      "placements": 38,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 150,
+        "level": 53,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 9,
+      "patrolRects": {
+        "nonempty": 9
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5120002",
+      "placements": 44,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 150,
+        "level": 53,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 9,
+      "patrolRects": {
+        "nonempty": 9
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5120003",
+      "placements": 37,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 150,
+        "level": 53,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 9,
+      "patrolRects": {
+        "nonempty": 9
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5130104",
+      "placements": 64,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 165,
+        "level": 55,
+        "acc": 100,
+        "noFlip": null
+      },
+      "patrolFrames": 7,
+      "patrolRects": {
+        "nonempty": 7
+      },
+      "gameplayRects": {
+        "nonempty": 9
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5140000",
+      "placements": 51,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 170,
+        "level": 58,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 7,
+      "patrolRects": {
+        "nonempty": 7
+      },
+      "gameplayRects": {
+        "nonempty": 9
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5200000",
+      "placements": 78,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 70,
+        "level": 23,
+        "acc": 55,
+        "noFlip": null
+      },
+      "patrolFrames": 14,
+      "patrolRects": {
+        "nonempty": 14
+      },
+      "gameplayRects": {
+        "nonempty": 15
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5200001",
+      "placements": 52,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 105,
+        "level": 30,
+        "acc": 75,
+        "noFlip": null
+      },
+      "patrolFrames": 19,
+      "patrolRects": {
+        "nonempty": 19
+      },
+      "gameplayRects": {
+        "nonempty": 20
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5200002",
+      "placements": 46,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 105,
+        "level": 30,
+        "acc": 75,
+        "noFlip": null
+      },
+      "patrolFrames": 19,
+      "patrolRects": {
+        "nonempty": 19
+      },
+      "gameplayRects": {
+        "nonempty": 20
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5300000",
+      "placements": 74,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 110,
+        "level": 32,
+        "acc": 65,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5300001",
+      "placements": 60,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 120,
+        "level": 33,
+        "acc": 65,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "5400000",
+      "placements": 61,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 130,
+        "level": 35,
+        "acc": 105,
+        "noFlip": null
+      },
+      "patrolFrames": 18,
+      "patrolRects": {
+        "nonempty": 18
+      },
+      "gameplayRects": {
+        "nonempty": 19
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "6090001",
+      "placements": 3,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 177,
+        "level": 64,
+        "acc": 140,
+        "noFlip": null
+      },
+      "patrolFrames": 16,
+      "patrolRects": {
+        "nonempty": 16
+      },
+      "gameplayRects": {
+        "nonempty": 17
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "6090003",
+      "placements": 1,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 185,
+        "level": 62,
+        "acc": 80,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "6130103",
+      "placements": 16,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 167,
+        "level": 60,
+        "acc": 200,
+        "noFlip": null
+      },
+      "patrolFrames": 10,
+      "patrolRects": {
+        "nonempty": 10
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "6130201",
+      "placements": 25,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 165,
+        "level": 60,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 16,
+      "patrolRects": {
+        "nonempty": 16
+      },
+      "gameplayRects": {
+        "nonempty": 17
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "6300000",
+      "placements": 25,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 182,
+        "level": 65,
+        "acc": 110,
+        "noFlip": null
+      },
+      "patrolFrames": 7,
+      "patrolRects": {
+        "nonempty": 7
+      },
+      "gameplayRects": {
+        "nonempty": 9
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "7130000",
+      "placements": 38,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 280,
+        "level": 73,
+        "acc": 160,
+        "noFlip": null
+      },
+      "patrolFrames": 9,
+      "patrolRects": {
+        "nonempty": 9
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "7130102",
+      "placements": 9,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 330,
+        "level": 78,
+        "acc": 145,
+        "noFlip": null
+      },
+      "patrolFrames": 8,
+      "patrolRects": {
+        "nonempty": 8
+      },
+      "gameplayRects": {
+        "nonempty": 9
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "8140555",
+      "placements": 22,
+      "patrolActions": [
+        "stand"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 410,
+        "level": 90,
+        "acc": 196,
+        "noFlip": 1
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "nonempty": 6
+      },
+      "gameplayRects": {
+        "nonempty": 7
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "8140600",
+      "placements": 26,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 420,
+        "level": 92,
+        "acc": 197,
+        "noFlip": null
+      },
+      "patrolFrames": 12,
+      "patrolRects": {
+        "nonempty": 12
+      },
+      "gameplayRects": {
+        "nonempty": 13
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "8141300",
+      "placements": 27,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 430,
+        "level": 94,
+        "acc": 200,
+        "noFlip": null
+      },
+      "patrolFrames": 17,
+      "patrolRects": {
+        "nonempty": 17
+      },
+      "gameplayRects": {
+        "nonempty": 18
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "8142100",
+      "placements": 33,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 445,
+        "level": 97,
+        "acc": 203,
+        "noFlip": null
+      },
+      "patrolFrames": 13,
+      "patrolRects": {
+        "nonempty": 13
+      },
+      "gameplayRects": {
+        "nonempty": 14
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "8150100",
+      "placements": 19,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 490,
+        "level": 100,
+        "acc": 205,
+        "noFlip": null
+      },
+      "patrolFrames": 15,
+      "patrolRects": {
+        "nonempty": 15
+      },
+      "gameplayRects": {
+        "nonempty": 16
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "8150101",
+      "placements": 15,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 500,
+        "level": 102,
+        "acc": 205,
+        "noFlip": null
+      },
+      "patrolFrames": 15,
+      "patrolRects": {
+        "nonempty": 15
+      },
+      "gameplayRects": {
+        "nonempty": 16
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "8220001",
+      "placements": 1,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 450,
+        "level": 90,
+        "acc": 195,
+        "noFlip": null
+      },
+      "patrolFrames": 14,
+      "patrolRects": {
+        "nonempty": 14
+      },
+      "gameplayRects": {
+        "nonempty": 15
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "9300101",
+      "placements": 2,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": null,
+        "notAttack": null,
+        "PADamage": 0,
+        "level": 70,
+        "acc": 0,
+        "noFlip": null
+      },
+      "patrolFrames": 10,
+      "patrolRects": {
+        "nonempty": 10
+      },
+      "gameplayRects": {
+        "nonempty": 11
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "9410051",
+      "placements": 4,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 1,
+        "notAttack": null,
+        "PADamage": 0,
+        "level": 70,
+        "acc": 0,
+        "noFlip": null
+      },
+      "patrolFrames": 15,
+      "patrolRects": {
+        "nonempty": 15
+      },
+      "gameplayRects": {
+        "nonempty": 16
+      },
+      "missingPatrolFrames": []
+    },
+    {
+      "id": "9500200",
+      "placements": 1,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 0,
+        "notAttack": null,
+        "PADamage": 0,
+        "level": 80,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 7,
+      "patrolRects": {
+        "missing": 7
+      },
+      "gameplayRects": {
+        "missing": 8
+      },
+      "missingPatrolFrames": [
+        "move/0",
+        "move/1",
+        "move/2",
+        "move/3",
+        "move/4",
+        "stand/0",
+        "stand/1"
+      ]
+    },
+    {
+      "id": "9500201",
+      "placements": 1,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 0,
+        "notAttack": null,
+        "PADamage": 0,
+        "level": 65,
+        "acc": 110,
+        "noFlip": null
+      },
+      "patrolFrames": 7,
+      "patrolRects": {
+        "missing": 7
+      },
+      "gameplayRects": {
+        "missing": 9
+      },
+      "missingPatrolFrames": [
+        "move/0",
+        "move/1",
+        "move/2",
+        "move/3",
+        "stand/0",
+        "stand/1",
+        "stand/2"
+      ]
+    },
+    {
+      "id": "9500202",
+      "placements": 2,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 0,
+        "notAttack": null,
+        "PADamage": 0,
+        "level": 58,
+        "acc": 150,
+        "noFlip": null
+      },
+      "patrolFrames": 7,
+      "patrolRects": {
+        "missing": 7
+      },
+      "gameplayRects": {
+        "missing": 8
+      },
+      "missingPatrolFrames": [
+        "move/0",
+        "move/1",
+        "move/2",
+        "stand/0",
+        "stand/1",
+        "stand/2",
+        "stand/3"
+      ]
+    },
+    {
+      "id": "9500203",
+      "placements": 1,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 0,
+        "notAttack": null,
+        "PADamage": 0,
+        "level": 7,
+        "acc": 40,
+        "noFlip": null
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "missing": 6
+      },
+      "gameplayRects": {
+        "missing": 7
+      },
+      "missingPatrolFrames": [
+        "move/0",
+        "move/1",
+        "move/2",
+        "stand/0",
+        "stand/1",
+        "stand/2"
+      ]
+    },
+    {
+      "id": "9500204",
+      "placements": 1,
+      "patrolActions": [
+        "stand",
+        "move"
+      ],
+      "info": {
+        "bodyAttack": 0,
+        "notAttack": null,
+        "PADamage": 0,
+        "level": 10,
+        "acc": 40,
+        "noFlip": null
+      },
+      "patrolFrames": 6,
+      "patrolRects": {
+        "missing": 6
+      },
+      "gameplayRects": {
+        "missing": 7
+      },
+      "missingPatrolFrames": [
+        "move/0",
+        "move/1",
+        "move/2",
+        "stand/0",
+        "stand/1",
+        "stand/2"
+      ]
+    }
+  ],
+  "morph1001": [
+    {
+      "action": "walk",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-35, -75], [18, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "stand",
+      "frames": 30,
+      "rects": {
+        "nonempty": 30
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-20, -93], [23, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "alert",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "stabO1",
+      "frames": 2,
+      "rects": {
+        "nonempty": 2
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-22, -80], [22, 0]]",
+        "[[-42, -80], [12, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "stabO2",
+      "frames": 2,
+      "rects": {
+        "nonempty": 2
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-22, -80], [22, 0]]",
+        "[[-42, -80], [12, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "proneStab",
+      "frames": 2,
+      "rects": {
+        "nonempty": 2
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-38, -54], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "prone",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-38, -54], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "fly",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-21, -85], [23, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "jump",
+      "frames": 5,
+      "rects": {
+        "nonempty": 5
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-24, -86], [19, -4]]",
+        "[[-26, -80], [22, -20]]",
+        "[[-26, -80], [22, -22]]",
+        "[[-27, -80], [30, -30]]",
+        "[[-28, -80], [30, -26]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "sit",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-19, -80], [24, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "ladder",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-22, -64], [17, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "rope",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-22, -64], [17, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "shockwave",
+      "frames": 16,
+      "rects": {
+        "nonempty": 16
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-23, -118], [3, -50]]",
+        "[[-23, -130], [3, -62]]",
+        "[[-23, -132], [3, -64]]",
+        "[[-23, -134], [3, -66]]",
+        "[[-23, -136], [3, -68]]",
+        "[[-23, -57], [12, 0]]",
+        "[[-33, -48], [0, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "demolition",
+      "frames": 11,
+      "rects": {
+        "nonempty": 8,
+        "missing": 3
+      },
+      "missingFrames": [
+        "1",
+        "2",
+        "3"
+      ],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]",
+        "[[-24, -62], [15, 0]]",
+        "[[-28, -72], [12, 1]]",
+        "[[-69, -70], [-20, 0]]",
+        "[null, null]"
+      ],
+      "onePixelFrames": [
+        "3"
+      ]
+    },
+    {
+      "action": "snatch",
+      "frames": 11,
+      "rects": {
+        "nonempty": 11
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-32, -56], [18, 0]]",
+        "[[-6, -65], [17, 0]]",
+        "[[-7, -65], [16, 0]]",
+        "[[-8, -65], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "alert2",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "alert3",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "alert4",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "timeleap",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "eburster",
+      "frames": 2,
+      "rects": {
+        "nonempty": 2
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]",
+        "[[-42, -80], [12, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "edrain",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "ladder2",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-22, -64], [17, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "rope2",
+      "frames": 6,
+      "rects": {
+        "nonempty": 6
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-22, -64], [17, 0]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "somersault",
+      "frames": 9,
+      "rects": {
+        "nonempty": 9
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-13, -110], [10, -38]]",
+        "[[-15, -70], [7, 0]]",
+        "[[-15, -71], [7, -1]]",
+        "[[-19, -115], [4, -43]]",
+        "[[-22, -64], [6, -1]]",
+        "[[-22, -65], [6, -1]]",
+        "[[-31, -81], [26, -57]]",
+        "[[-32, -77], [-6, -9]]",
+        "[[-36, -111], [-10, -40]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "doublefire",
+      "frames": 3,
+      "rects": {
+        "nonempty": 3
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-20, -70], [6, -1]]",
+        "[[-22, -67], [10, -1]]",
+        "[[-22, -68], [6, -1]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "backspin",
+      "frames": 5,
+      "rects": {
+        "nonempty": 5
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-17, -70], [6, -1]]",
+        "[[-19, -68], [5, -1]]",
+        "[[-28, -69], [6, -1]]",
+        "[[-35, -67], [6, -1]]",
+        "[[-8, -69], [22, -1]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "doubleupper",
+      "frames": 8,
+      "rects": {
+        "nonempty": 8
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-16, -70], [15, 0]]",
+        "[[-18, -66], [12, -1]]",
+        "[[-20, -66], [7, -1]]",
+        "[[-20, -69], [3, -1]]",
+        "[[-21, -69], [2, -1]]",
+        "[[-22, -64], [8, -1]]",
+        "[[-22, -69], [3, -1]]",
+        "[[-24, -68], [10, -1]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "screw",
+      "frames": 2,
+      "rects": {
+        "nonempty": 2
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-21, -67], [6, -1]]",
+        "[[-30, -63], [9, -1]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "dragonstrike",
+      "frames": 12,
+      "rects": {
+        "nonempty": 12
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-10, -102], [10, -40]]",
+        "[[-11, -100], [10, -35]]",
+        "[[-15, -103], [10, -36]]",
+        "[[-16, -58], [18, 1]]",
+        "[[-16, -60], [18, 0]]",
+        "[[-16, -70], [18, 2]]",
+        "[[-16, -93], [8, -30]]",
+        "[[-17, -101], [10, -35]]",
+        "[[-17, -59], [17, -1]]",
+        "[[-17, -88], [7, -21]]",
+        "[[-18, -79], [12, -15]]",
+        "[[-18, -95], [10, -29]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "eorb",
+      "frames": 7,
+      "rects": {
+        "nonempty": 7
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-15, -67], [7, -1]]",
+        "[[-16, -70], [3, -8]]",
+        "[[-20, -62], [3, -5]]",
+        "[[-22, -65], [3, -1]]",
+        "[[-23, -64], [7, -1]]",
+        "[[-27, -67], [-6, -1]]",
+        "[[-33, -53], [3, -1]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "fist",
+      "frames": 25,
+      "rects": {
+        "nonempty": 25
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-13, -104], [9, -39]]",
+        "[[-14, -67], [8, -1]]",
+        "[[-15, -65], [7, -1]]",
+        "[[-15, -67], [7, -1]]",
+        "[[-15, -69], [9, -1]]",
+        "[[-16, -69], [8, -1]]",
+        "[[-16, -70], [15, 0]]",
+        "[[-16, -82], [6, -17]]",
+        "[[-17, -93], [6, -32]]",
+        "[[-24, -65], [10, -1]]",
+        "[[-24, -68], [11, -1]]",
+        "[[-26, -86], [-7, -9]]",
+        "[[-27, -64], [8, -1]]",
+        "[[-29, -65], [9, -1]]",
+        "[[-29, -85], [-14, -16]]",
+        "[[-3, -66], [17, -1]]",
+        "[[-33, -64], [3, -1]]",
+        "[[-33, -79], [-11, -22]]",
+        "[[-37, -65], [2, -1]]",
+        "[[-38, -68], [-3, -1]]",
+        "[[-42, -68], [-4, -1]]",
+        "[[-44, -62], [-5, -1]]",
+        "[[-46, -60], [-4, 1]]",
+        "[[-6, -63], [22, -1]]",
+        "[[-8, -96], [5, -28]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "recovery",
+      "frames": 1,
+      "rects": {
+        "nonempty": 1
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-15, -67], [7, -1]]"
+      ],
+      "onePixelFrames": []
+    },
+    {
+      "action": "straight",
+      "frames": 2,
+      "rects": {
+        "nonempty": 2
+      },
+      "missingFrames": [],
+      "uniqueRects": [
+        "[[-22, -80], [22, 0]]",
+        "[[-42, -80], [12, 0]]"
+      ],
+      "onePixelFrames": []
+    }
+  ],
+  "avatarBodyAndFace": [
+    {
+      "file": "avatar.part.body.00002000.jsonl",
+      "frames": 592,
+      "actions": {
+        "airstrike": 15,
+        "alert": 3,
+        "alert2": 3,
+        "alert3": 3,
+        "alert4": 3,
+        "alert5": 3,
+        "alert6": 3,
+        "assassination": 11,
+        "assassinationS": 3,
+        "assaulter": 2,
+        "avenger": 3,
+        "backspin": 5,
+        "backstep": 1,
+        "bamboo": 31,
+        "blade": 8,
+        "blast": 2,
+        "blizzard": 3,
+        "brandish1": 7,
+        "brandish2": 7,
+        "burster1": 4,
+        "burster2": 5,
+        "cannon": 1,
+        "chainlightning": 2,
+        "combatStep": 4,
+        "comboFenrir": 9,
+        "comboSmash": 6,
+        "comboTempest": 3,
+        "coolingeffect": 4,
+        "darksight": 1,
+        "dash": 1,
+        "dead": 1,
+        "demolition": 2,
+        "doubleSwing": 5,
+        "doublefire": 3,
+        "doubleupper": 8,
+        "dragonstrike": 12,
+        "eburster": 8,
+        "edrain": 1,
+        "eorb": 7,
+        "fake": 3,
+        "finalBlow": 9,
+        "finalCharge": 11,
+        "finalToss": 6,
+        "fireburner": 4,
+        "firecurtain": 3,
+        "firestrike": 6,
+        "fist": 25,
+        "flamegear": 3,
+        "float": 1,
+        "fly": 2,
+        "fullSwingDouble": 4,
+        "fullSwingTriple": 8,
+        "genesis": 3,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "handgun": 3,
+        "heal": 3,
+        "holyshield": 2,
+        "homing": 3,
+        "jump": 1,
+        "ladder": 2,
+        "ladder2": 2,
+        "magic1": 3,
+        "magic2": 3,
+        "magic3": 3,
+        "magic4": 3,
+        "magic5": 3,
+        "magnumshot": 2,
+        "meteor": 3,
+        "ninjastorm": 3,
+        "octopus": 9,
+        "overSwingDouble": 4,
+        "overSwingTriple": 9,
+        "paralyze": 3,
+        "prone": 1,
+        "prone2": 2,
+        "proneStab": 2,
+        "pyramid": 12,
+        "rapidfire": 1,
+        "recovery": 1,
+        "resurrection": 3,
+        "rollingSpin": 7,
+        "rope": 2,
+        "rope2": 2,
+        "rush": 2,
+        "rush2": 2,
+        "sanctuary": 7,
+        "savage": 8,
+        "screw": 2,
+        "shockwave": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shoot6": 3,
+        "shootF": 3,
+        "shot": 3,
+        "showdown": 5,
+        "sit": 1,
+        "sit2": 1,
+        "sit3": 1,
+        "sit4": 1,
+        "sit5": 1,
+        "sit6": 1,
+        "smokeshell": 7,
+        "snatch": 2,
+        "somersault": 9,
+        "soulblow": 3,
+        "souldriver": 3,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "stormbreak": 4,
+        "stormbreath": 4,
+        "straight": 2,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP1PoleArm": 3,
+        "swingP2": 3,
+        "swingP2PoleArm": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT2PoleArm": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "timeleap": 3,
+        "torpedo": 1,
+        "tripleSwing": 8,
+        "triplefire": 3,
+        "vampire": 3,
+        "walk1": 4,
+        "walk2": 4,
+        "wave": 5,
+        "windshot": 2,
+        "windspear": 2
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002001.jsonl",
+      "frames": 112,
+      "actions": {
+        "alert": 3,
+        "dead": 1,
+        "fly": 2,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "heal": 3,
+        "jump": 1,
+        "ladder": 2,
+        "prone": 1,
+        "proneStab": 2,
+        "rope": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shootF": 3,
+        "sit": 1,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002002.jsonl",
+      "frames": 112,
+      "actions": {
+        "alert": 3,
+        "dead": 1,
+        "fly": 2,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "heal": 3,
+        "jump": 1,
+        "ladder": 2,
+        "prone": 1,
+        "proneStab": 2,
+        "rope": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shootF": 3,
+        "sit": 1,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002003.jsonl",
+      "frames": 112,
+      "actions": {
+        "alert": 3,
+        "dead": 1,
+        "fly": 2,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "heal": 3,
+        "jump": 1,
+        "ladder": 2,
+        "prone": 1,
+        "proneStab": 2,
+        "rope": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shootF": 3,
+        "sit": 1,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002004.jsonl",
+      "frames": 112,
+      "actions": {
+        "alert": 3,
+        "dead": 1,
+        "fly": 2,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "heal": 3,
+        "jump": 1,
+        "ladder": 2,
+        "prone": 1,
+        "proneStab": 2,
+        "rope": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shootF": 3,
+        "sit": 1,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002006.jsonl",
+      "frames": 384,
+      "actions": {
+        "airstrike": 15,
+        "alert": 3,
+        "alert2": 3,
+        "alert3": 3,
+        "alert4": 3,
+        "alert5": 3,
+        "alert6": 3,
+        "assassination": 11,
+        "assassinationS": 3,
+        "assaulter": 2,
+        "avenger": 3,
+        "backspin": 5,
+        "backstep": 1,
+        "blast": 2,
+        "blizzard": 3,
+        "brandish1": 7,
+        "brandish2": 7,
+        "burster1": 4,
+        "burster2": 5,
+        "cannon": 1,
+        "chainlightning": 2,
+        "coolingeffect": 4,
+        "darksight": 1,
+        "dash": 1,
+        "dead": 1,
+        "doublefire": 3,
+        "doubleupper": 8,
+        "dragonstrike": 12,
+        "eburster": 8,
+        "edrain": 1,
+        "eorb": 7,
+        "fake": 3,
+        "fireburner": 4,
+        "fist": 25,
+        "fly": 2,
+        "genesis": 3,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "handgun": 3,
+        "heal": 3,
+        "holyshield": 2,
+        "homing": 3,
+        "jump": 1,
+        "ladder": 2,
+        "ladder2": 2,
+        "magic1": 3,
+        "magic2": 3,
+        "magic3": 3,
+        "magic4": 3,
+        "meteor": 3,
+        "ninjastorm": 3,
+        "octopus": 9,
+        "paralyze": 3,
+        "prone": 1,
+        "prone2": 2,
+        "proneStab": 2,
+        "rapidfire": 1,
+        "recovery": 1,
+        "resurrection": 3,
+        "rope": 2,
+        "rope2": 2,
+        "rush": 2,
+        "rush2": 2,
+        "sanctuary": 7,
+        "savage": 8,
+        "screw": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shoot6": 3,
+        "shootF": 3,
+        "shot": 3,
+        "showdown": 5,
+        "sit": 1,
+        "smokeshell": 7,
+        "somersault": 9,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "straight": 2,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "timeleap": 3,
+        "torpedo": 1,
+        "triplefire": 3,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002007.jsonl",
+      "frames": 384,
+      "actions": {
+        "airstrike": 15,
+        "alert": 3,
+        "alert2": 3,
+        "alert3": 3,
+        "alert4": 3,
+        "alert5": 3,
+        "alert6": 3,
+        "assassination": 11,
+        "assassinationS": 3,
+        "assaulter": 2,
+        "avenger": 3,
+        "backspin": 5,
+        "backstep": 1,
+        "blast": 2,
+        "blizzard": 3,
+        "brandish1": 7,
+        "brandish2": 7,
+        "burster1": 4,
+        "burster2": 5,
+        "cannon": 1,
+        "chainlightning": 2,
+        "coolingeffect": 4,
+        "darksight": 1,
+        "dash": 1,
+        "dead": 1,
+        "doublefire": 3,
+        "doubleupper": 8,
+        "dragonstrike": 12,
+        "eburster": 8,
+        "edrain": 1,
+        "eorb": 7,
+        "fake": 3,
+        "fireburner": 4,
+        "fist": 25,
+        "fly": 2,
+        "genesis": 3,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "handgun": 3,
+        "heal": 3,
+        "holyshield": 2,
+        "homing": 3,
+        "jump": 1,
+        "ladder": 2,
+        "ladder2": 2,
+        "magic1": 3,
+        "magic2": 3,
+        "magic3": 3,
+        "magic4": 3,
+        "meteor": 3,
+        "ninjastorm": 3,
+        "octopus": 9,
+        "paralyze": 3,
+        "prone": 1,
+        "prone2": 2,
+        "proneStab": 2,
+        "rapidfire": 1,
+        "recovery": 1,
+        "resurrection": 3,
+        "rope": 2,
+        "rope2": 2,
+        "rush": 2,
+        "rush2": 2,
+        "sanctuary": 7,
+        "savage": 8,
+        "screw": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shoot6": 3,
+        "shootF": 3,
+        "shot": 3,
+        "showdown": 5,
+        "sit": 1,
+        "smokeshell": 7,
+        "somersault": 9,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "straight": 2,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "timeleap": 3,
+        "torpedo": 1,
+        "triplefire": 3,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002008.jsonl",
+      "frames": 384,
+      "actions": {
+        "airstrike": 15,
+        "alert": 3,
+        "alert2": 3,
+        "alert3": 3,
+        "alert4": 3,
+        "alert5": 3,
+        "alert6": 3,
+        "assassination": 11,
+        "assassinationS": 3,
+        "assaulter": 2,
+        "avenger": 3,
+        "backspin": 5,
+        "backstep": 1,
+        "blast": 2,
+        "blizzard": 3,
+        "brandish1": 7,
+        "brandish2": 7,
+        "burster1": 4,
+        "burster2": 5,
+        "cannon": 1,
+        "chainlightning": 2,
+        "coolingeffect": 4,
+        "darksight": 1,
+        "dash": 1,
+        "dead": 1,
+        "doublefire": 3,
+        "doubleupper": 8,
+        "dragonstrike": 12,
+        "eburster": 8,
+        "edrain": 1,
+        "eorb": 7,
+        "fake": 3,
+        "fireburner": 4,
+        "fist": 25,
+        "fly": 2,
+        "genesis": 3,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "handgun": 3,
+        "heal": 3,
+        "holyshield": 2,
+        "homing": 3,
+        "jump": 1,
+        "ladder": 2,
+        "ladder2": 2,
+        "magic1": 3,
+        "magic2": 3,
+        "magic3": 3,
+        "magic4": 3,
+        "meteor": 3,
+        "ninjastorm": 3,
+        "octopus": 9,
+        "paralyze": 3,
+        "prone": 1,
+        "prone2": 2,
+        "proneStab": 2,
+        "rapidfire": 1,
+        "recovery": 1,
+        "resurrection": 3,
+        "rope": 2,
+        "rope2": 2,
+        "rush": 2,
+        "rush2": 2,
+        "sanctuary": 7,
+        "savage": 8,
+        "screw": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shoot6": 3,
+        "shootF": 3,
+        "shot": 3,
+        "showdown": 5,
+        "sit": 1,
+        "smokeshell": 7,
+        "somersault": 9,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "straight": 2,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "timeleap": 3,
+        "torpedo": 1,
+        "triplefire": 3,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002009.jsonl",
+      "frames": 391,
+      "actions": {
+        "alert": 3,
+        "alert2": 3,
+        "alert3": 3,
+        "alert4": 3,
+        "alert5": 3,
+        "alert6": 3,
+        "assassination": 11,
+        "assassinationS": 3,
+        "assaulter": 2,
+        "avenger": 3,
+        "backstep": 1,
+        "blast": 2,
+        "blizzard": 3,
+        "bombing": 15,
+        "brandish1": 7,
+        "brandish2": 7,
+        "burster1": 4,
+        "burster2": 5,
+        "chainlightning": 2,
+        "coolingeffect": 4,
+        "dash": 2,
+        "dead": 1,
+        "demolition": 2,
+        "doublefire": 3,
+        "dragonrising": 12,
+        "eblast": 8,
+        "elbowattack": 5,
+        "energyorb": 7,
+        "energysteal": 1,
+        "fake": 3,
+        "filling": 3,
+        "fireburner": 4,
+        "fist": 25,
+        "flickerjab": 2,
+        "fly": 2,
+        "genesis": 3,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "handgun": 3,
+        "hashing": 3,
+        "heal": 3,
+        "holyshield": 2,
+        "homing": 3,
+        "jump": 1,
+        "ladder": 2,
+        "ladder2": 2,
+        "magic1": 3,
+        "magic2": 3,
+        "magic3": 3,
+        "magic4": 3,
+        "meteor": 3,
+        "ninjastorm": 3,
+        "octopus": 9,
+        "paralyze": 3,
+        "prone": 1,
+        "prone2": 2,
+        "proneStab": 2,
+        "rapidfire": 1,
+        "recovery": 3,
+        "resurrection": 3,
+        "rope": 2,
+        "rope2": 2,
+        "rush": 2,
+        "rush2": 2,
+        "sanctuary": 7,
+        "savage": 8,
+        "screw": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shoot6": 3,
+        "shootF": 3,
+        "shot": 3,
+        "showdown": 5,
+        "sit": 1,
+        "smokeshell": 7,
+        "somersault": 9,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "straight": 2,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "triplefire": 3,
+        "uppercut": 8,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002010.jsonl",
+      "frames": 384,
+      "actions": {
+        "airstrike": 15,
+        "alert": 3,
+        "alert2": 3,
+        "alert3": 3,
+        "alert4": 3,
+        "alert5": 3,
+        "alert6": 3,
+        "assassination": 11,
+        "assassinationS": 3,
+        "assaulter": 2,
+        "avenger": 3,
+        "backspin": 5,
+        "backstep": 1,
+        "blast": 2,
+        "blizzard": 3,
+        "brandish1": 7,
+        "brandish2": 7,
+        "burster1": 4,
+        "burster2": 5,
+        "chainlightning": 2,
+        "coolingeffect": 4,
+        "dash": 2,
+        "dead": 1,
+        "doublefire": 3,
+        "doubleupper": 8,
+        "dragonstrike": 12,
+        "eburster": 8,
+        "edrain": 1,
+        "eorb": 7,
+        "fake": 3,
+        "fireburner": 4,
+        "fist": 25,
+        "fly": 2,
+        "genesis": 3,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "handgun": 3,
+        "heal": 3,
+        "holyshield": 2,
+        "homing": 3,
+        "jump": 1,
+        "ladder": 2,
+        "ladder2": 2,
+        "magic1": 3,
+        "magic2": 3,
+        "magic3": 3,
+        "magic4": 3,
+        "meteor": 3,
+        "ninjastorm": 3,
+        "octopus": 9,
+        "paralyze": 3,
+        "prone": 1,
+        "prone2": 2,
+        "proneStab": 2,
+        "rapidfire": 1,
+        "recovery": 3,
+        "resurrection": 3,
+        "rope": 2,
+        "rope2": 2,
+        "rush": 2,
+        "rush2": 2,
+        "sanctuary": 7,
+        "savage": 8,
+        "screw": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shoot6": 3,
+        "shootF": 3,
+        "shot": 3,
+        "showdown": 5,
+        "sit": 1,
+        "smokeshell": 7,
+        "somersault": 9,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "straight": 2,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "timeleap": 3,
+        "triplefire": 3,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.body.00002011.jsonl",
+      "frames": 112,
+      "actions": {
+        "alert": 3,
+        "dead": 1,
+        "fly": 2,
+        "ghostfly": 2,
+        "ghostjump": 2,
+        "ghostladder": 2,
+        "ghostproneStab": 2,
+        "ghostrope": 2,
+        "ghostsit": 2,
+        "ghoststand": 2,
+        "ghostwalk": 2,
+        "heal": 3,
+        "jump": 1,
+        "ladder": 2,
+        "prone": 1,
+        "proneStab": 2,
+        "rope": 2,
+        "shoot1": 3,
+        "shoot2": 5,
+        "shootF": 3,
+        "sit": 1,
+        "stabO1": 2,
+        "stabO2": 2,
+        "stabOF": 3,
+        "stabT1": 3,
+        "stabT2": 3,
+        "stabTF": 4,
+        "stand1": 3,
+        "stand2": 3,
+        "swingO1": 3,
+        "swingO2": 3,
+        "swingO3": 3,
+        "swingOF": 4,
+        "swingP1": 3,
+        "swingP2": 3,
+        "swingPF": 4,
+        "swingT1": 3,
+        "swingT2": 3,
+        "swingT3": 3,
+        "swingTF": 4,
+        "walk1": 4,
+        "walk2": 4
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.face.00020100.jsonl",
+      "frames": 59,
+      "actions": {
+        "angry": 1,
+        "bangle": 8,
+        "bewildered": 1,
+        "blaze": 2,
+        "blink": 3,
+        "bowing": 2,
+        "cheers": 1,
+        "chu": 1,
+        "cry": 1,
+        "dam": 2,
+        "default": 1,
+        "despair": 2,
+        "glitter": 2,
+        "hit": 1,
+        "hot": 2,
+        "hum": 2,
+        "love": 2,
+        "oops": 1,
+        "pain": 1,
+        "setback": 8,
+        "shine": 1,
+        "smile": 1,
+        "stunned": 1,
+        "troubled": 1,
+        "vomit": 2,
+        "wickedness": 8,
+        "wink": 1
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.face.00020401.jsonl",
+      "frames": 59,
+      "actions": {
+        "angry": 1,
+        "bangle": 8,
+        "bewildered": 1,
+        "blaze": 2,
+        "blink": 3,
+        "bowing": 2,
+        "cheers": 1,
+        "chu": 1,
+        "cry": 1,
+        "dam": 2,
+        "default": 1,
+        "despair": 2,
+        "glitter": 2,
+        "hit": 1,
+        "hot": 2,
+        "hum": 2,
+        "love": 2,
+        "oops": 1,
+        "pain": 1,
+        "setback": 8,
+        "shine": 1,
+        "smile": 1,
+        "stunned": 1,
+        "troubled": 1,
+        "vomit": 2,
+        "wickedness": 8,
+        "wink": 1
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.face.00020402.jsonl",
+      "frames": 59,
+      "actions": {
+        "angry": 1,
+        "bangle": 8,
+        "bewildered": 1,
+        "blaze": 2,
+        "blink": 3,
+        "bowing": 2,
+        "cheers": 1,
+        "chu": 1,
+        "cry": 1,
+        "dam": 2,
+        "default": 1,
+        "despair": 2,
+        "glitter": 2,
+        "hit": 1,
+        "hot": 2,
+        "hum": 2,
+        "love": 2,
+        "oops": 1,
+        "pain": 1,
+        "setback": 8,
+        "shine": 1,
+        "smile": 1,
+        "stunned": 1,
+        "troubled": 1,
+        "vomit": 2,
+        "wickedness": 8,
+        "wink": 1
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.face.00021002.jsonl",
+      "frames": 59,
+      "actions": {
+        "angry": 1,
+        "bangle": 8,
+        "bewildered": 1,
+        "blaze": 2,
+        "blink": 3,
+        "bowing": 2,
+        "cheers": 1,
+        "chu": 1,
+        "cry": 1,
+        "dam": 2,
+        "default": 1,
+        "despair": 2,
+        "glitter": 2,
+        "hit": 1,
+        "hot": 2,
+        "hum": 2,
+        "love": 2,
+        "oops": 1,
+        "pain": 1,
+        "setback": 8,
+        "shine": 1,
+        "smile": 1,
+        "stunned": 1,
+        "troubled": 1,
+        "vomit": 2,
+        "wickedness": 8,
+        "wink": 1
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.face.00021201.jsonl",
+      "frames": 59,
+      "actions": {
+        "angry": 1,
+        "bangle": 8,
+        "bewildered": 1,
+        "blaze": 2,
+        "blink": 3,
+        "bowing": 2,
+        "cheers": 1,
+        "chu": 1,
+        "cry": 1,
+        "dam": 2,
+        "default": 1,
+        "despair": 2,
+        "glitter": 2,
+        "hit": 1,
+        "hot": 2,
+        "hum": 2,
+        "love": 2,
+        "oops": 1,
+        "pain": 1,
+        "setback": 8,
+        "shine": 1,
+        "smile": 1,
+        "stunned": 1,
+        "troubled": 1,
+        "vomit": 2,
+        "wickedness": 8,
+        "wink": 1
+      },
+      "rowsWithTopLevelLtRb": 0
+    },
+    {
+      "file": "avatar.part.face.00021700.jsonl",
+      "frames": 59,
+      "actions": {
+        "angry": 1,
+        "bangle": 8,
+        "bewildered": 1,
+        "blaze": 2,
+        "blink": 3,
+        "bowing": 2,
+        "cheers": 1,
+        "chu": 1,
+        "cry": 1,
+        "dam": 2,
+        "default": 1,
+        "despair": 2,
+        "glitter": 2,
+        "hit": 1,
+        "hot": 2,
+        "hum": 2,
+        "love": 2,
+        "oops": 1,
+        "pain": 1,
+        "setback": 8,
+        "shine": 1,
+        "smile": 1,
+        "stunned": 1,
+        "troubled": 1,
+        "vomit": 2,
+        "wickedness": 8,
+        "wink": 1
+      },
+      "rowsWithTopLevelLtRb": 0
+    }
+  ],
+  "inputs": {
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002000.jsonl": "0d8ebe19b73c9332d1ef441474ccd0b2db1859716b3421bd6c3a5632b3c0d283",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002001.jsonl": "0b29168a56fbeae6e2fb825f55c94e2993f1a81bf73b6cf795e7c81a8ea20412",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002002.jsonl": "234b07c86514c7408b8c62673d5d8ad82cd7fc214f7fc401c6c66763be8ce8b9",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002003.jsonl": "93900740cd7d719d11da78df39d5994079f7bd83c8909f1678feac41d8a7810a",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002004.jsonl": "ead26484a984cff1eba3eaeff0191933e82d0d4a043d6467ae69835a672e0d9a",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002006.jsonl": "bf68389a1ad983bd76d13237a0657687a7beb801e35487b0b94d71857649cbb4",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002007.jsonl": "8672162ae1280bd58eac2bd4ecd3e6a2fd83143883e478c47a310894c36fe169",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002008.jsonl": "df48c2e845ba6f11277de9fbb737ec8ea574fa21538f265ed798b2ed10198da0",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002009.jsonl": "5240b024567145cf42e781da2da8c79eb8a4290ac60e554bc381c77c20b2fd8b",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002010.jsonl": "edf8efdd757ddb0716b05766917e46d3bc1cbe23884b2bae408a6586fff63806",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002011.jsonl": "6f71111566e948643d186c9203c180af56360f53665813d288fae05c5bc60632",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.face.00020100.jsonl": "fde54c141cababf1a4170b82b3e610afe6b187154ddef97d95f9b12137ac4807",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.face.00020401.jsonl": "cc9105effc05fc30c89f504c611d4c6517400e49ad8602d47f42a38f2eea7b22",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.face.00020402.jsonl": "8849a922a03ab53d67ee5898d94b641fb4a41495f7b46ad33dc2d40263472b8b",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.face.00021002.jsonl": "796b4607916d0de2ae1aeea78780ece9d7bbc61120fdc1168338307157043f7e",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.face.00021201.jsonl": "bc302482e49b189e69cb8ee05a4921ad82b559a1b0a5a1d8c92568ab5ab0b425",
+    "content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.face.00021700.jsonl": "bbdae3abf307eda48bd6eb1e954b1e67dfcccd47470955887e73c2cda31ee68d",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2130100.jsonl": "b31f919a09b03432dd96c88828898cb0977b700bae2a66fdf86e64a0c83ceb97",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230105.jsonl": "6854eac1e82abee6ed272013740442f6a3655c7c93a997904a52a8843f97dbfa",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230106.jsonl": "6b1c7e99b3087d63281617c7ee23b0291eff59a9c943259b83720d1ed1bcb443",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230107.jsonl": "00d84bb46fb434bfd7d9df9f8983988afc7fc47d9e2f5b0a757e02fb91e527ee",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230108.jsonl": "472f9ba365a742dec5b6d24c2c8b29f7bea5e42cac07709a84387357cb4484fb",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230109.jsonl": "34f30cfdfcc45ca9e2c1839fcef0bf09f11f049128e909e6e46185e455792ca9",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230200.jsonl": "158af4a24332d38d9b208a08a5b4caf9570c7a67b644bdf50e8244e4db90ca54",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3000000.jsonl": "364f06a400ef74f905f90b070f6fbc306be051655d050f9bfc4662dd50168653",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3000001.jsonl": "e1c0dd9398df864bbf517e323245533dfcbec03ac3ddf209d1c7b1219b37d9f8",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3000002.jsonl": "e1c0dd9398df864bbf517e323245533dfcbec03ac3ddf209d1c7b1219b37d9f8",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3000006.jsonl": "86949bd1f81b96bacae6f96667b9838a5f404848631fe619bf94ff2c79d5d9e4",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3210200.jsonl": "4a87c91c1a3a69123b85d4de416bfeaac98d1325715743949dcc3827e8fb64d1",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3210201.jsonl": "030802abd31689d97d2f53a369964c2e814842e09f134443516ce4c00b654c5c",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3210202.jsonl": "21b302cb0765ee41b00bad77d17334010095854c5c2dfab729f117a35a90ff8c",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3210208.jsonl": "5b750aa01ccc39a6ddaaefa96152dca7b679905712f6509d2c7bd9d54ceeedb0",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3210450.jsonl": "786ef75d1cf128d2b4931ee3bbeb49fb05278929ec5066f2579d5b3218c0c597",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3230104.jsonl": "eda7af6ea2ca89d8b6c6c968f922e33958ec484a2b5d9468e0763e600447bfa7",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3230200.jsonl": "0b88a5ba25c273d2a4d93c191bb40f255ae0e66c83a025224d0263f5d13341a8",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3230405.jsonl": "81088934c3f28ed1dd783f47bdca89dc84a1da9a76e41391b28a2c36a01a9c59",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4130102.jsonl": "8f6b6bfd743b190d33ab1dbf8056dea6c2f3871f19649bd4fd15f7fbb2914429",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4130104.jsonl": "8f6b6bfd743b190d33ab1dbf8056dea6c2f3871f19649bd4fd15f7fbb2914429",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230105.jsonl": "d7909f40f5aab1e31bb0fa3e79703ae4d051d69f099f08e8e2af2239574ab8fd",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230106.jsonl": "95919e1139316fd6812f6deb0aad609b55637cb7fa9a7f6fb02646a6adf0987a",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230107.jsonl": "ee62d597f719149efb985e4dc90605b4b8a92874a750cc247efec2664176af44",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230122.jsonl": "d7909f40f5aab1e31bb0fa3e79703ae4d051d69f099f08e8e2af2239574ab8fd",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230123.jsonl": "19b6ddafa2c2322f384fda999ca3d9a9207be015f3805001d37d8f1cadd8d6e7",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230124.jsonl": "eec852765b78fc80a6fa74a9b1b9b1114e6a8e032287ab8575a18cea7d1f6e9f",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230200.jsonl": "79b92ab9396ebed504f64852ab9d28960b15d4eb10eaf3f987f365133a44ff14",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230201.jsonl": "9da131eae673b7dbbf9ddfa1fc3a25a07ff545b1a3cec96ce88cca58476a4fb5",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230300.jsonl": "f0e0c9c435a13bcca5d3324f9c4db86c40ae403234b5e0faf8dab7f452a6a093",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5100000.jsonl": "a93e82a63605209938dd71059958f7e7582f52c8f8e22fd6c6bf8b4d63dc615a",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5100001.jsonl": "1de20cce36e79a6845abd54d23dfe94b16efb0217a69bfc848aa991c77da1235",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5100003.jsonl": "82b7d2004c8ad336dcce7946ac3eb7649154b65fe86cf2cde1f7553cc103096a",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5100004.jsonl": "dd017723ae168b38c8519da972d9e3aa82ec5da3ab98b67854ee80f4d4f56c23",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5100005.jsonl": "1751c69147197059bf567fb69c39f73dc4007a4e48cd84db83ffddfd44a2752f",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5120000.jsonl": "b96a904f786db0428a7aaef7cd936bd62e418323626b51dc7bab0f6bdb358a08",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5120001.jsonl": "acd58e61ed135812d2e94fa5510d9074e45956ece1d1a9ff1c357bfe70a99e6b",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5120002.jsonl": "ffca1e9537380ced5f5ab9acf3456da7d34545932f451f6a4e3de9ab51fe2a12",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5120003.jsonl": "7c5fcc737cac7a44e687e59cfe04dcffd3c5ff2539d8ab53511ae9793036899e",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5130104.jsonl": "5790e8124b2f8186377014e0eb0a48a6b09fb52a80eb285753eb880ffd019606",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5140000.jsonl": "f36fafa0ae9022227bec9d68256591607659dc8b2604de08a94743f6b7ac5029",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5200000.jsonl": "fa6768c9b538fa18e17381fc817e22d1b01b4868b638583154165e5eac9ec2fe",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5200001.jsonl": "a53c60c30d3196b16ab3c106b0cd4ab97d485b879685d979fcb541d0357747ad",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5200002.jsonl": "f1a1dd7284036c7e8c2e7b05137d27970e0b49cb92dca563278d97eea2080d01",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5300000.jsonl": "9b84e028f29610a0aa9fa2c889d0a6089f2e8c5fc84325cf8c293d3b86e04186",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5300001.jsonl": "0afe012926bd86bcec7f4f01ffc4edbe011ad9c9399071f06f46b17e411eadd5",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5400000.jsonl": "f66615a5ab49c6f3f5f58d1143e91ca614381240e72e0a8c7ab4bf93e6b2a683",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.6090001.jsonl": "3a59402ac187a154ac929a0b57e5dd4f64534d6c97d7efc2bd1b56dd1c455e56",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.6090003.jsonl": "b8639fe2d191d5f45625fd367eb57b8ca02c7d5ad47ec008170ce41e2873fbee",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.6130103.jsonl": "f705cccb84eabd809d39e3c61f49e1f6f658891866022b1f949da5436270e6e0",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.6130201.jsonl": "fc263ee6aa69d855c697524cd67db9ecc82d441cce66cd439aa19f7ccea660dd",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.6300000.jsonl": "de5e0be60e971c69012c0991a5f590bde6a72a1c6f310bed8d322af6d7e5b012",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.7130000.jsonl": "839f5687bb0618f867d51e538a4ce432e21e0d493a8554a92bf4fe0e32327a4a",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.7130102.jsonl": "afff5dc5768541ce628196af7c5f4579c469a73be406e4fcf1b774def682cceb",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8140555.jsonl": "6046e09e09a50c2539a7583242c70e27ddde04ccf1b0eced357f0cb4b3b6da9e",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8140600.jsonl": "1f8882c880411952d58b03a140fba6e117a07b0e48df1c4bbba97fcc28e4c37f",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8141300.jsonl": "1c0e07a851f5266cbace336038585900dcc733967cc6d420c91e3e0e4d30f9c5",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8142100.jsonl": "ca6cb07a276f5074e737c1509c4b79fdd5f8d362b7709d0ba6db9dff763590df",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8150100.jsonl": "f8d0a49be8325926fd2c5a93b725d64b75c741e4fa09fb22bd4a6edbae97d043",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8150101.jsonl": "1e97345d02d78ce8588917c60be872bf02727cca0380ff0a96d836c8cae5a2ca",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8220001.jsonl": "ac53cdbd4fd888215e7ca9781c2088363e79ff4bd22d3267e9e983cb3f06e234",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.9300101.jsonl": "d8201cc6d249eac749c62cfa57060cafaaf1894b2cd4e484759264e28bf6cae7",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.9410051.jsonl": "7bbb26354df0f9e8158af3491ba02afd2280ce32c8236d45e6db57bad7cc6f30",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.9500200.jsonl": "1f0dddbe18193788995eb553bf23d66bff094a836a085b82d09fe9b18efabcbe",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.9500201.jsonl": "6357be709be9a3a04582509969a3b7f731945dc3804feea382fee55c88c2d799",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.9500202.jsonl": "0e299d094a2dec461ee940779ad84833ccb360c78275f4da5c1142fd40b64414",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.9500203.jsonl": "0a6e187c8a194ab98176cf5125bed6cbf366e1028bb45955f300b849d2e228ba",
+    "content/[FSDB]adventure/[group]mob.ActionFrame/mob.9500204.jsonl": "29695b0b92219b19c61c1b1cb3829e473e0b00801991b7554ebab4d90f153f5f",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010000.jsonl": "0c91ac7d4c2f8b00d4c88ffa86d6dc1035b526de490fa28bb0afb583925e3a27",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010100.jsonl": "346a1cade9c6d08c58b0f236cddbe7fac2375abcc2ca5b97b3c26f56dd694fb6",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010110.jsonl": "515d978d974ca73820a2abc8eb7ba6b63495f3d5c7ee904b8b8c1c62dfcec799",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010111.jsonl": "17c142bc4db062a871f17c178657bd73e1028713fec9a83569f24b08a2002ec4",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010120.jsonl": "37b1895566def0921eef51df685855f27a045befc9c8d24a3165de26ac409c9c",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010121.jsonl": "1d640605ee4c4487fe9d1be0d40ccc2c4bd68624d42fd22b03eb0af4b1a43815",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010130.jsonl": "1e5727346ef87379725670dc147af3b839136dad590ff38fb0a65baca805f012",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010131.jsonl": "a0ba2b0057ea0be883950f2bb99028e5b79781e1d051c64002c628dd17197593",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010200.jsonl": "03c3ec081811e95f860c7deeed7b31ce7bf206b8012ed0067d2b4aa57e7c7652",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010300.jsonl": "7755f32346f5b6e97225a1db83ec317949cf2ba6b3d56d758e41d9fcee6c50d6",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010301.jsonl": "75fad6e4d2ecb70f3f3a697e162cc04474eaf9c9e951f7e36869cb0a46c75fb0",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200010302.jsonl": "6ecb7fe23b128e12463dd4d89821088aa70a2c4207361edeeb74faedd2e3e0a5",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200020000.jsonl": "72e1330f2ebd84d6a96d08aab275cb348bc5bcb9743256bd6396db07cc6762a3",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200030000.jsonl": "9e717bb3b7ab7bd6f8711cb17fd602deee021786e3bce35a28d4f4ab0236bec4",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200040000.jsonl": "a6eebb6295f6708e301b85ea5487d193c4bc597fb82a064f046addc822d7665e",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200040001.jsonl": "3556492617fa40914aca08c82e8624bd40fe21b3b007bd3bfafc140658632282",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200050000.jsonl": "df0bbd89b20116e7b27bd9dee70ae470e0f5db685f97f0927edebb4690f07544",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200060000.jsonl": "89be6f74dd25513cfd426808a59d45a9a67889caad6b46135bafe958f2b711b0",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200070000.jsonl": "edf9dfed803dfe4540465e32996c0e1de66d8d50ded559d4f84c236388a044cc",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080000.jsonl": "b18701d4ac1958b5ee4a67c6437c40e8b0623b7c3cc4a7fb8ca57c902db9fc93",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080200.jsonl": "2f11f9af3311f6cadc03b04b3a82c7de184da1d523dfe83743a232a459597c11",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080300.jsonl": "a9faf9da9bf97b8e6d3d220ac8c2db6ceaf79f97335f47ac89f3318613b60c59",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080400.jsonl": "a961b9a62e2fd38b399708ef78fbc4694b909353dae45ab878592337cd2f8047",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080500.jsonl": "9de7d7eb513360998749d99f26d6957981fcd28e66680a4fce59d3591d6f9c0a",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080600.jsonl": "a98a260af4acc707e15a88f7522fe669cf51616e98275761e31e8ac50666e6a1",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080700.jsonl": "aee331814aad26da9e5eb14eb0edc60a4faa0cbbf641dbe921d98e85937fb880",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080800.jsonl": "2fd63c3a25d9b77d3d2d3c8651b2ba4a0f2e724245808357f094675883c45b8d",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200080900.jsonl": "03579ff2f9c2f55df9331ee4b7526c446c28f55da103618f1d317f39043bd4e0",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081000.jsonl": "f9a0fe088b7ec630aabf5b4b30acd3176c5b3aed40e2221a2fed7a7f446679a7",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081100.jsonl": "9cbafda0a984496b11c644c6a4043202eb3e29028ddc202d4ec075b7b741af0d",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081200.jsonl": "bfb7866ec006c8bc5fc948a6953f9663b1de83937e9e46b3e719e41d72ab6580",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081300.jsonl": "35cc7a3b28e2d68f594bd163c2669150bdd9683dfb3a1459e82e9df0eed3d31b",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081400.jsonl": "576680c64c74d7ac1a56a88199a588687cc861388e77be7b7f821ea2c143ec1f",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081500.jsonl": "08668965b04743a99dae794fa2e0def4fe0d0fc229148f7f75eba7cb43925dde",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081600.jsonl": "cbaa483aee4cb1822c3993c8f90ac4b4e561b4e5995b65675ab8066e618cc6b3",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081700.jsonl": "5b0d689527ceb37d5e538dbea8004884b093c3cc5e172d220ddd17751ea9330f",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081800.jsonl": "b450b31f932426df5c53522cf645d630c768e15e80f753ed431112b1a75c5b30",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200081900.jsonl": "e0c7c08d7bae4ff62e144886793f317df938c11a416100b447d9c92d990c44eb",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200082000.jsonl": "3b4e06265f6bbc934e2f5a172444f629dc33d229e61cb8b0a5304b186e1bd15e",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200082100.jsonl": "18df8f77e9e66802dc7d014bbb7e70599b7c89862d39cad406f1c07de2863a0d",
+    "content/[FSDB]adventure/[group]mob.Placement/map.200082300.jsonl": "409cc493f8484e55cdf155921791419e0b4970942670f3c572999987c5075f73",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211000200.jsonl": "376813d0280e584385be21623a5cede8eb0d9f33925ab554f722871a9c6f9611",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211010000.jsonl": "35fc64e899c8d3d8d38e4a92194c8bad489432ae15a248ce1ace8940885f186a",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211020000.jsonl": "70dd5cc874f134442eab4c01ef01008c94940c8122c6b57ee8d963cd9b87d467",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211030000.jsonl": "fc21d764e848e88e8983441097ad9ad1f04735d0a08a72e7d2d5512c63c8bb0a",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211040000.jsonl": "784cf2488eb24799874d3dbcaa1f4b5af247f93f8ed9488e287c7487562398a2",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211040001.jsonl": "a5ba298ea2e70a7291965289c3c225aba9aaf6756a7ecfcb8c0ebf6a1263f4ea",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211040100.jsonl": "08e0cea46953208ff72951746e76a682e2c6d4989bad8b3eb554284b2fd8a3db",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211040101.jsonl": "ba68572ee308ababb0a3aad4929040455c115040c66f895d733a4571c74a2b01",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211040200.jsonl": "d89879e41c51f29d1c07e26a6a20b2600b24cf70110628aff8d535bba3cf181d",
+    "content/[FSDB]adventure/[group]mob.Placement/map.211050000.jsonl": "3809ff583cdb74fb2976ac9875ccfc38d10983d81511a8c369c3fef8706a2bdf",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010000.jsonl": "3edc91db32ee807b172e01baae0611480eda48740ddba480966e049c36f76ff4",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010001.jsonl": "e279b45b2a68bc4751a8823a85ba9b1ff77e900e5095cae9e2856f6231f49067",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010002.jsonl": "f59eaab1297400952d40a31ce03576d927685580f86ff3a654c3e3d0d662c46f",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010100.jsonl": "2413aa5249905f5cb128ef702e5bbfc55be1e91f2498d7d7836450db0f9b6a80",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010101.jsonl": "afc88380a3823079a7c38731715800852214ccdf951a56c1eab418364172bef6",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010102.jsonl": "f786d3c5c8170975791009a75c438adaf73af460360f0875ad1534f62b0968d5",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010200.jsonl": "cfd680d4b829a9a9520212141c3b63a36a4ad57ad9caf26f8a7d0b7700f8b65d",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010201.jsonl": "be4ca4e9e4c0fc7d510b9c7d454af31d0869905c922f2b8c305d1f1053b1f440",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010300.jsonl": "0ca3e59f4acc39f0296d53447eaa0e6f0d86bcafc6eb268a446ff9a48d9a58b2",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010310.jsonl": "77e72d79055c70491c9bdcf44dae6bb3d8c4598583d6a350bb4138bd85df94d2",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010400.jsonl": "244ffe1d5c2abf080076ba78ed0a3fb72265b84a675bc8b25fe265036ff197fe",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222010401.jsonl": "6669d7bea88d63b72fe23519fbe6b7aed8c9885c00baf944e5bf52431ce21319",
+    "content/[FSDB]adventure/[group]mob.Placement/map.222020100.jsonl": "92570827c7d4fbd1e4f1f882890e5774b46db7039d88a44e8203d29d1923b8c5",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230000003.jsonl": "c2d7d64bd4813d502733312bb18bfeddd0cb7ef4da35135e8c6670bd75e29f7c",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230010000.jsonl": "4cbcddb6b983e45d29a6176ca6a5c63ea290debce3f8eb739fda8b15580208ed",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230010001.jsonl": "44bc0d5e9d29391d295148dfb640524bb007f19c02df7c02f0e631c367d4b460",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230010100.jsonl": "c4e1c117174fd2913441de1e82780a5937079600751344b981479d543d617796",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230010200.jsonl": "408cfd4d6e8cfeccf43a9f4448b36517f1a1e19c4ba90b04b6c857ecfd03a9e1",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230010300.jsonl": "0bb91c903f9c0469081956e693d4078070629cd8c08438fe7edfa98e44d41a91",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230010400.jsonl": "c15201df44b6ccad666d754efd3abfc621faf138afa92965bc6abb5328578b5f",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230020000.jsonl": "36a69d44c0b0ad880a7040db5c7f2c67a912a85f1c99dd621f78213e100e169c",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230020100.jsonl": "8f8a0ea1c990121ab67b75fb0a4fa55da0e03deef2bca50487bcd9ecaadc948d",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230020101.jsonl": "61baa822662b8a49209d8719506b1e56a5674adb6055a0fd154cc35e1fd203e9",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230020200.jsonl": "7e7b6178fa797357a4d990b3c7067f07607fadbb9195104d30643297e38f5ada",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230020300.jsonl": "5f04e7b46ce74981cc4aa4e6ba410f8bd8c0b7ab96573f7d412c209a7e2d0b80",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230030000.jsonl": "3264ce024dbef1c7aec883040975bab327da7aa669fcd5c5eaf2f4ee4bacb9ca",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230030001.jsonl": "8ac8a0f07279512e9cfe112ca55198edebbe5a5173e4fc18c38c7d068180e801",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230030100.jsonl": "f5abf3f55e3a87542c0275f3ef5c9c6cbaf420d2fb61b5e68515fdfcdd9a6244",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230030200.jsonl": "5bb2c1e20a30a58f32a3fe4cc33d9e192d73dcf78eb86032fcb2bd5bb3a4c8a4",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230040000.jsonl": "510355e9aeee2e0f89bc64f1b0108e2cf70680a28fd9ab072ebfa3bd257c7b85",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230040100.jsonl": "340a1f207aa47c7a10388fe2aa2d5be6f482a681b51bc21a81d2a04cd4eb8ffa",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230040200.jsonl": "4a533ace8d925f28b05edc9e61408d75d7d490e9645e870daa3aa7f3ec767c7e",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230040300.jsonl": "5e93168be5fc333c97c07b06b8bd9f417da55cb0e388181f552cd08a74cddd8f",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230040400.jsonl": "7db1c82858e71173dda713ce53b7b296f0b4d337c003180b4a0cd5873395c712",
+    "content/[FSDB]adventure/[group]mob.Placement/map.230040410.jsonl": "40fc74c081d05ec5d52bc0486ac30ec968eba2222889ccf4c6b54c0f87518171",
+    "content/[FSDB]adventure/[group]mob.Placement/map.922200000.jsonl": "c735ea57cfba4438d4ef38b7fced3941078a70edbb5d03ab91a2147eb766c8e5",
+    "content/[FSDB]adventure/[group]skill.MorphFrame/morph.1001.jsonl": "033466ed50c95661580e5ecfad1b82020710626c52d23ceafc575a5e8060dbee",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000000.json": "336e99e86f11f9bff4ef7df19af1c7d4c2f05ceaebd016ca2bb6a17ccfe231b2",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000001.json": "f96bf363fe22d9345c566272416c42f280d3d0b95e87c2ff6ef94a5704baf55a",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000002.json": "84996319367b2df581203f64c34b5b08d7238ed9c4c069b9d893aa936193ea1a",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000100.json": "7c1406905c4ba51663593d97ad02303fb92d0ae8c2a01e5dae6f3de563991f92",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000200.json": "79bbd6f32f8428dc43f6e5c0f1852d4c8b7780283953a6f93f803203bc06a792",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000201.json": "ebdd0862be182f5433a1fc905c14e5fc50ffd0516943fbbb3b09cd97137e6cc6",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000202.json": "011741ba27533804e55734a56d0db822b0ccc2d72214e43d707ea9d6faa46f48",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000203.json": "e25b23d4a24b63d37508c4c36f3646e99c6367a83569e11877d67de365782d64",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000300.json": "7b39fd853a22831fdeded14b7a0d81988b57d83ef27a704296fd69a0c4380fe3",
+    "content/[FSDB]adventure/[struct]map.Map/map.200000301.json": "3fa59f71c2fe787db102f693c5beaab4665dbb5a4cea8965476a68faa36bc3c7",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010000.json": "89962bcecbc03a770cedcf72ee551bc464519191496e02c339f77c7576369a17",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010100.json": "4cc576933c708b59e7ee792153ed648837aa35a21afcee1474cc875e84a1d367",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010110.json": "d63d79aa4609887c08d1bfe62e112f7e5cf07dd9b3087d2006ee9ffa13f69adc",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010111.json": "ce371fb041b0f0280d7c31378e288c997d4d86585b5678ee0e6be8dfb685d438",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010120.json": "a05b96a6bfcc3955eff548dd48709c949695b62ccb832bb9a26086e6783e1674",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010121.json": "e93da55b0bb0a89cd6499a34a6feceb210ba13a39a2ba71e21794847beae182e",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010130.json": "4195bab537b7718d67ba2e68438a107a147c205f6a6cec2780b547eb9071760a",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010131.json": "2e85e4fde1f3a9b196a5b7dbe862fd231fd4f97ed829e0673fe245e13e0e1459",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010200.json": "e5cc24151fa9e758c9c294f4e294cc1f27f0663cf82db0664bd976fd3ba324db",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010300.json": "53a09066bd7082d8039cf078103ec548716b734db7610546108b5bc3ce6fcc06",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010301.json": "a6515b7c7b1e168826deba6ebb03b5e322b58ee38682fc041abcefa18ab12d1b",
+    "content/[FSDB]adventure/[struct]map.Map/map.200010302.json": "86cbd11b23a2a573e750a603f2971b47a7fe7526d24767a59f741967c383eb41",
+    "content/[FSDB]adventure/[struct]map.Map/map.200020000.json": "b470d3e1653e9dba34dc63f33498ed71320a2f9c3c1a144f205e3a9520ae0bd4",
+    "content/[FSDB]adventure/[struct]map.Map/map.200030000.json": "a9e0ffbe7c1c3f8ddfd0d6d76505e389411836b742a46361814234a8b40b55b9",
+    "content/[FSDB]adventure/[struct]map.Map/map.200040000.json": "8a237f362b7368e41a62ab2692ba43a7ed2b0a2be81275bfdb7da6d183cd357a",
+    "content/[FSDB]adventure/[struct]map.Map/map.200040001.json": "3db17bf8132da22289273f6ab1c4c56e71dfe4c0041b3c7b46bc779d0a49753a",
+    "content/[FSDB]adventure/[struct]map.Map/map.200050000.json": "7a3a23e2197016703015ef704db01f930f50cb0b7b06db76c6b8b0db0728264e",
+    "content/[FSDB]adventure/[struct]map.Map/map.200050001.json": "cd236b51bc11cc5ab4d0992bb09041c326ee2eb39d8253e5926461a948b91c84",
+    "content/[FSDB]adventure/[struct]map.Map/map.200060000.json": "b05c34903317c8e86fc909296085db05c049200f0bd941a7c16f74ab0697b465",
+    "content/[FSDB]adventure/[struct]map.Map/map.200070000.json": "ca66fa95a1639c52f9371855a64b83bb837014468c5e29c27dac76cae030208e",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080000.json": "506642b52e26a6da9139156b90c57a44624488fb8a4a4e3f29cd7c6157fcca20",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080100.json": "1bc48d771f5d7aa5121bd5dc13e6190a3cc15a8b19c85f6b3d9f9277e7c61eda",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080101.json": "2e6625d01e50d23ed0671f66ab4de7c26ffd246988b57d058a0622fb05f9aba3",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080200.json": "19c128c7cb691199790ce62cfe45e60ca8d7b12bbde00e44a43009942dfdc844",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080300.json": "56dfbc6f93325374a11fb0822887ff299e7ca6b8516a09ab806c5991086fc3eb",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080400.json": "74659fd1ecdc0bc4682732fe271ac66423bc81206a194c8f8ddcc7096d5405e8",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080500.json": "d0c97d33924f78dc239803a3bf3158414b1104a8e2022c7456a246caa7a6797c",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080600.json": "c8d57bfc8aeb22f067c30dbe0c2e4fcb7a4b1d436c66c296af0ba08bd2de34d6",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080700.json": "6bf55a6e2fa106b152a5a40e4cfa4ce8cead9962d40cd593de23993c9dd36d1c",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080800.json": "6de24feaed538b4a3b310ff8dcbc9776a55495c047025883581f50ae4215943c",
+    "content/[FSDB]adventure/[struct]map.Map/map.200080900.json": "b80f7434267d057d8c35262c33c704713f3c4dc3df330e50e3247bba16881075",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081000.json": "d4c8bd27ab8470e08c38efb2f8b1d4275beac3d4d188538f48ae678d6c7d7783",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081100.json": "6c127d2a4a75d0b4852bd591793115731c0654b9e693537d8194ac209582ce64",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081200.json": "5a0cb57d655604f5acb0b00df37680ac0a12fffda09d6d7e363ef2b520ddd368",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081201.json": "ef7fd0c5b15698d00a94202b88eea02851ca47b6bd18d7a7fae4912631adb299",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081300.json": "9c3c6b553d0075831a16689ccd9818f577a54d49ce4ed3e8ba42af735df2f74f",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081400.json": "8869b5166b93c59efed120213d8a68629a6b366539de386d4d32c3f12de04069",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081500.json": "732c82c06ee59587d054897e926de61fc1861f51f79a1f2b33abd4a499732646",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081600.json": "66293abaea1581af473f17c9bfc9a8b5081ed7862f7794f241f28574431ccf2a",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081700.json": "79764cc2d4b6a0239ab30ee87bad2dd89ae0eab013184f5796f5e26d0285f759",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081800.json": "d04fecb85c6d9144f2719533e9132837acc2a77cb7073f3ba5a6556ba455a40c",
+    "content/[FSDB]adventure/[struct]map.Map/map.200081900.json": "4a58470bab5249d9d5e27bf0b5b68e7c0ca5f0098a177220eaf0486dcf867c42",
+    "content/[FSDB]adventure/[struct]map.Map/map.200082000.json": "9a892e7a741e9dcba60450a78811ae592cecdcdae7169e0a05f611297086446f",
+    "content/[FSDB]adventure/[struct]map.Map/map.200082100.json": "8a413c26e7b0bfefad8f00f8572a22d036a842cdc5521f41340df47d024599be",
+    "content/[FSDB]adventure/[struct]map.Map/map.200082200.json": "a533cb2ae0c7b11f150be01a708fdc9a8e725ca9641b90a82c9f128a4128b084",
+    "content/[FSDB]adventure/[struct]map.Map/map.200082300.json": "0ed83eb9151ef56a3c4c36b4755ec3eef1291aca85f1da88cfb190fcc9656651",
+    "content/[FSDB]adventure/[struct]map.Map/map.200082301.json": "21fb235630ebc6d2f1d4a7844e1951262d16e73e021b63bf61c1535a9c85128f",
+    "content/[FSDB]adventure/[struct]map.Map/map.211000000.json": "0e5fa0cd610f3b250bd447093e8422e3aea1f24dcbda09f0de97fd129147074c",
+    "content/[FSDB]adventure/[struct]map.Map/map.211000001.json": "8f0799604244ca4df64d5e8bc62ea637d53917af3c48e0393209c1edf3a9aaca",
+    "content/[FSDB]adventure/[struct]map.Map/map.211000100.json": "09c8b086715e75e84d8c0b98655a3c223bacbec93ba82f7d9de8d98496c7d338",
+    "content/[FSDB]adventure/[struct]map.Map/map.211000101.json": "3afec4eae9638719177c740581d917b3cb012eb7214826c6462daaac8552c6d5",
+    "content/[FSDB]adventure/[struct]map.Map/map.211000102.json": "cb9a33f05a3489c9348efc4b8008f29398cfc1638b9ee1c267455e4e2c5f19c3",
+    "content/[FSDB]adventure/[struct]map.Map/map.211000200.json": "2c3735297da7f1c56427ae51fdc1caad303e11a4b91bab63aab576190bfe46ad",
+    "content/[FSDB]adventure/[struct]map.Map/map.211010000.json": "586797c172de8c67a347844721209b57db35b6c9cfc0640b8fc3ee9ef44cf269",
+    "content/[FSDB]adventure/[struct]map.Map/map.211020000.json": "b8a369c5807a92468d6a136c8dde5b10f6b362ee386c7e6c81a8ecaa01b8a2f9",
+    "content/[FSDB]adventure/[struct]map.Map/map.211030000.json": "fc563f97ffefbe3b1122bf573208e1a1bd1cbb400301e472cfb426219e3f558e",
+    "content/[FSDB]adventure/[struct]map.Map/map.211040000.json": "ed39f8d78996396b4ce58035e7cd59e3346dfa47b5074bd05ca6867c98808f0e",
+    "content/[FSDB]adventure/[struct]map.Map/map.211040001.json": "dbebdb3543812dd10a0540148c7e726ef3dded551f51c3e368e2210fa2c4db61",
+    "content/[FSDB]adventure/[struct]map.Map/map.211040100.json": "7552cb872a15fd1207f27bf2fd9239349a8a910ce09efdb0f56d6347eeb7a8a9",
+    "content/[FSDB]adventure/[struct]map.Map/map.211040101.json": "2781ae43d7ad86e34a8e207988a6d346f7eed6a3933e547a1b1b3da4521dce63",
+    "content/[FSDB]adventure/[struct]map.Map/map.211040102.json": "5b614e158105b8511caa6c1e05b12b5336a538bc6567f30501375f0de06c0908",
+    "content/[FSDB]adventure/[struct]map.Map/map.211040200.json": "573617c2cf39e1eead3de7097b3f2b37cb8e7962e85777037b0f2cb1569c87fd",
+    "content/[FSDB]adventure/[struct]map.Map/map.211050000.json": "4c5e7c1918618ad3dddea3a9ad21293a6a7decad3db4e6be66f50ccc6716c846",
+    "content/[FSDB]adventure/[struct]map.Map/map.222000000.json": "2a16f639543362e62bc5c7b8b8640e3058a5c1aa4b0e2c6994010a87cb3d099c",
+    "content/[FSDB]adventure/[struct]map.Map/map.222000001.json": "b2c87156a37f0bda3c5e4519935da3beb770d8b2c92273399b587ec36542133e",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010000.json": "56f387bfdc15324cd24ebae89d9ebb18c92747e9a5d01f89ea0dfb03ded2ebb6",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010001.json": "50fe281b19adc27e017ec03836992c265e2259455b761b0a8b170b399d60c7ea",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010002.json": "d2a6e580ad6d93f7fe8a2d17a2b3eb8c87416e02c07e2755d1e3f7f11c97e615",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010100.json": "040822557a512b573283403527808fcea10f8542567174af2cd32a83491be2a7",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010101.json": "83682e6da3629a2d050a309a648a05c62ef761463882b64fb98bddfaeee38cf1",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010102.json": "d3e8814c0db742c0c8b0266876d48e8985710e061f78f0d018bbaa1025aa472c",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010200.json": "25ae79aba1b0f0dea9736a29bedf212905da467433a004da11dac3a17d12b52b",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010201.json": "a238b41df851a4fb69fd993b8055a9618d12dc763a0558e8ecec798811211ace",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010300.json": "9081722f4afe84d0534f3db60238f26e25fe546970ef944d59c97de4a13bacfa",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010310.json": "f687c1d6a5b9c6b1d6ac33c2915ddccacabd704f33f466e03d38e74d6e804a2e",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010400.json": "d27ebbc1f856f63437b7b7a55b644eb75ba08e4e7493018c639eb6d47384b56d",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010401.json": "e7fee32680232cf19ac4f3036ae2765c05e10c40bcc32a9e3e1fdd4113281f36",
+    "content/[FSDB]adventure/[struct]map.Map/map.222010402.json": "2446ed44171b07aafd92830cfa7fef917b02bd741a97e1b37468f5f60592b4e8",
+    "content/[FSDB]adventure/[struct]map.Map/map.222020000.json": "dee35bd3d151055be07eaebdd1dd21039cf3a81d1f52b30061c00e9a874cfb34",
+    "content/[FSDB]adventure/[struct]map.Map/map.222020100.json": "88fbd359b0f9d9458da87c652a5e6d4748f67d8628a4285db92ce25c25195b72",
+    "content/[FSDB]adventure/[struct]map.Map/map.230000000.json": "4cf1a9652f0bc0a356be176feb35f4e8769909e63a9cd08edd48364bfd4067e3",
+    "content/[FSDB]adventure/[struct]map.Map/map.230000001.json": "895ead268c581d3ec68a78aedc10aad6a30a02b385ba06b7af34dc98df394417",
+    "content/[FSDB]adventure/[struct]map.Map/map.230000002.json": "96c626cfb29e10c7a4f7632791dd5e707e583ac555bf71bcc014d843508b8cfc",
+    "content/[FSDB]adventure/[struct]map.Map/map.230000003.json": "5bac77021aa2e759da038d2981ea9b0f9cb5fddb527856ba384fa8726d0afbb0",
+    "content/[FSDB]adventure/[struct]map.Map/map.230010000.json": "8143bdbef46ef81ae3477e202d671d3a69b8d02807ae25107d0464904e2f94d5",
+    "content/[FSDB]adventure/[struct]map.Map/map.230010001.json": "3aa81b4d63f12475d733ad1089b33ed521262f9dcf4de5bd5cd7ddbee4d12fb9",
+    "content/[FSDB]adventure/[struct]map.Map/map.230010100.json": "5f6bfd19d804d4826e81edc598190ce1f8017fb991fc71eacdd9f61c2018d4ab",
+    "content/[FSDB]adventure/[struct]map.Map/map.230010200.json": "d0f8d5473adc2eaf8d3166573bb9cbf3c32c3ab7e049362a18ec42e29ceada6b",
+    "content/[FSDB]adventure/[struct]map.Map/map.230010201.json": "d9ef7e0a23b9a0395ae0baa314d4fb126baf41363af441943c0bb1e39d6b95d2",
+    "content/[FSDB]adventure/[struct]map.Map/map.230010300.json": "360ab5e79dcbbdc485062f8ebed844ce8a1d90b8e6c844a084f291c6c6c3b2dc",
+    "content/[FSDB]adventure/[struct]map.Map/map.230010400.json": "e92ee480d791f4518efff96f80522cb02b4ee74e01169174ff506d6718f6f3e5",
+    "content/[FSDB]adventure/[struct]map.Map/map.230020000.json": "6422b35c1e41694140aa7dfbc500aaa52c84a1b83b9d6e405a4429a016f847e7",
+    "content/[FSDB]adventure/[struct]map.Map/map.230020100.json": "2e2e4794d27b1ec99d887d72615ee893280020c7c458894c1bfdeda0dccf4aec",
+    "content/[FSDB]adventure/[struct]map.Map/map.230020101.json": "5c3c0f6f99288420b8b7bb1d99cd5be540a96fff82974c4d760cf1fabbced6c1",
+    "content/[FSDB]adventure/[struct]map.Map/map.230020200.json": "3a3e1f32c5b5b143c079f038469bd72501cdbf80198784e64c82fd386d3565b6",
+    "content/[FSDB]adventure/[struct]map.Map/map.230020201.json": "b5092c15140a0b2290392b061c0873287b10b30a7cd5ec98007d959848f0ac90",
+    "content/[FSDB]adventure/[struct]map.Map/map.230020300.json": "7d51791854147349ed7232bef5d582a793aebf17ceb7559ff6c0a6174f528375",
+    "content/[FSDB]adventure/[struct]map.Map/map.230030000.json": "62430403e125d49a85906793e47cd2c460f62e742471c8b09b4486ad7b917b13",
+    "content/[FSDB]adventure/[struct]map.Map/map.230030001.json": "61ac7d9b895f05b6a285592553bae2002836137081336e5addf47fa6e1124553",
+    "content/[FSDB]adventure/[struct]map.Map/map.230030100.json": "9afffeb5f03ea5b41ceb669d1959af5af0b0f094d8c8cedf6d370fadcfdc7bed",
+    "content/[FSDB]adventure/[struct]map.Map/map.230030101.json": "7fb15a69cb9e7d44c8fda70ef631a8074957e1cc51822d97a2b7f5bda1636c95",
+    "content/[FSDB]adventure/[struct]map.Map/map.230030200.json": "d75badecc4dd767a2227a26acedef33f6d6b22e6cde31a72cc0025ed3aa3525d",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040000.json": "71dba00975032df8eef920a975bb174cb4c0577cf0148badf13e363a31d2283d",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040001.json": "7e1e36431b1681f3aadf14482412ad60fa86102c4b58d7299e73a208692d3f8a",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040100.json": "10e37d08af302803b4b80b9eeca211af55ce1487957e05cbf0dd23240254f3a8",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040200.json": "9a9ec452f958f0621875b5a1cc0101a1c5cb1d4555993410c1fd19d93cdfe845",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040300.json": "19e34166af835d79025dabc4aaa70ca28cb208f29115d3113807dcde10a5cc1c",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040301.json": "2beef2a408062e74521cbe3387604b8146713cc84cb443ba45db55c2fa6d5bcf",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040400.json": "8b417f13d08ae64be0743f9fa96b28ac3c7f05c7e80b41e2d3a3cb57ca8bf70e",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040401.json": "c9fdfb1e7939959af4813e7bbc1b6ea9afb40e6cf910df6769dca664bef3f150",
+    "content/[FSDB]adventure/[struct]map.Map/map.230040410.json": "4d30c7253563d572ef9b33be8d879f327c4319dfd92a7041f32277fbe5a30ef2",
+    "content/[FSDB]adventure/[struct]map.Map/map.922200000.json": "cb3e3fb901891e509092d39e1398f08024d7472ad376eae548e7d28f469fe009",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.2130100.json": "cf66fbe94fc8e3f98f97820f27860b0e6c05c693d1f42710b09ec38a69264298",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.2230105.json": "56f8dabd90bb7fa7e716a67e12f88506c2a9afefe07bd5776aa0a521d6fe1c2a",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.2230106.json": "9966bd1c0fe30eed58fec88cb7073fab6c75bd85e20b3becd6d13db31ff5550a",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.2230107.json": "3c8dc2b1f924c15ee0fff08873cd47f5524dd3aa24f7f7189ccf82485f035c5a",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.2230108.json": "fc6d58ca17c17ac2978a023cc0e57b1e96318830e38518269e4ed0d2509af6e0",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.2230109.json": "276eaee1aab614f672d66a65c6d765a064fb9f39a99612608606e3eab3cd2455",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.2230200.json": "b33d339e84a2726af0d8be5609845345339071039b885dd407446cc91f65bdc3",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3000000.json": "fa4a6ae9454e3ae706acf1d843b17ff04ccd2481b472bb6edc50d9e7602f10bd",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3000001.json": "ecb8919ef027d59a0c90dcc11f23e7c932c7a2ccc8938d64bb737776ee59b021",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3000002.json": "a706f165020b85706a7821dc58265e47e0050d5595a91dcd4522b89f94b8315e",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3000006.json": "fe5bcc45a29336c679a15a3637764a5fa546de13110f7b7d6eaf652dfb0bd6cf",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3210200.json": "9df393ddf89343eb175811f52ade0095ad5b35f227ea2cfd3451966dde2544da",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3210201.json": "66d943c83ca1b433460855347e3b94f78a9e9e3fb6dc93052f121fac565db718",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3210202.json": "2d53249ec78ac3606fe7eaa7d8131f38474d482a8f3b8539d894a445b1ec7f0a",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3210208.json": "d610f317d05cbfdd1b38fcbd957f6a148044a1d546e75937d61570740f348263",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3210450.json": "44b26b3efcad1ec05a1d37930ae6b9a49d728c81553d1139cabe7f2c729bc41d",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3230104.json": "a357d6b474941ef8598b52889f64d8ef2bb734d086fac0793df8f861f33182f0",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3230200.json": "b38db531858bda72ccca30c8ddb29206c6522e32c1ef3c5d259599cad1aff6db",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.3230405.json": "197f3bfb64049fb5acafbe9883da5291bc9cd9c5d79d16a787121d9210834f72",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4130102.json": "638a8fcd2e6cabbb54fcaf7c9ff94bf171f4765b31791ad57b7d4ad95074fa1a",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4130104.json": "2e586b24a74e9a761cb5dd7d61992247282fddedab4a8aaacd2dfeaab57d068d",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230105.json": "6c03a3bded21e2d18b5326eae2e7b677439061de2117a462968cd1a08bd2ed50",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230106.json": "31837a134e4771b008a1d2ec24521e6486cf35a96a1cf20bdffe97fa2db01f3d",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230107.json": "3318eb598cd36945b8fa80b8e94f2e71bee0dd2d4d36028c9312a9bb0c34d178",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230122.json": "cc824758e25b3b84a26b578c8052c2a767ff9c80ba64db4673819d2133919b8f",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230123.json": "c2f059dcf0d13284d802cfbaba9e447f61fd25045be5b3c6d0fbd41edab54a99",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230124.json": "e3b8c41d16eba9bbabfcbaab1f8b535d0aea0ee5da8483ff440c933aa42bcb0e",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230200.json": "910196995095099bd860f2e5fa9e98be1966368b8a5dfa191ee148a15882281c",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230201.json": "d5d04ce3cf6d86cb55e7e2ada54cc98c4b9fa7feec1d9332505c627bd7e8759a",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.4230300.json": "5aa620871947540771a965d4e051b7943f571c218f35fbe3985e874d4775c7cd",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5100000.json": "6fe13e9e01eb7f6fd1790b8d09556fe9312f8e83babfad267e1aa21dba9909cb",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5100001.json": "93fe3c9889fc6d7e45caf3a6f5c5212def0bb871b5db143451f0d95817f6f528",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5100003.json": "0d975abb0da5b3fe7d7e1f146a410986468393230438ade6cda19c5558e0736e",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5100004.json": "0a269687b32cd72fb93d388aeb076dbe66856aa81c76f699b7dc3b678734497d",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5100005.json": "9210f093a3339b125063868016030f9e3cf6db1c51b308aedab880e9b1ee6136",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5120000.json": "6291d811e53be9f0dc1aed2c7c87855779087e5c536a894457bba8625f9de6c8",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5120001.json": "30a8a31c36c01167b8de9eaa07c34988d0d096e3185341e95ab3bb20317f7629",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5120002.json": "2126f6421f071be73b37c81ae3399f615b596dfca888a174489a6a55a476a020",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5120003.json": "fef9febc824fd671994763ca3057f6df17756dcb7162d267cfd19abab601674d",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5130104.json": "8b379592e3c057d7a8dc4651e89c9d21e6ee01466ba1519888d92c1798f4847b",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5140000.json": "742b88759f16714c7e54f8cd798521cbd65f80ba88d56b31f9e8957905f7f6f2",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5200000.json": "e2e707c09d1d56fb92e798ae391a4e814132e359869d7b784a890f85e2f0987f",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5200001.json": "45f3fa9f57b999044052ea8b3d3ed09aec6cb2562e9220eb8eab9fbf1e30cece",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5200002.json": "d80e37a76a7160fa3a2bd666cdb83fd05576699184474400e68f4a8e11be2635",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5300000.json": "c1fc1f9a04771f513ca79dfdd2006b1e34f28aa08a3b299adf12ab1c3244b82f",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5300001.json": "478baff1363150ad4efbc0b52cbc6d53edff0cf0423a29d70016b7a6be52ccab",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.5400000.json": "6199626940117b6559df4dc6d1f9e958cad6c25e49a7884163b079c976d48e6d",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.6090001.json": "acedd7435dca1e65c647836187b759caff9c877dc04a40793500247d5fabb740",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.6090003.json": "6971b7a5279154218dc568b34e108fba8f5d0439e598b843b2d6d9aed2b3a850",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.6130103.json": "1a2ed81782d6db5e211328e26bcf2a748f7ddc1f8bcf0556f7f6f09c2b159de6",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.6130201.json": "8781678c2dcd30c0f68a82035f2f47434f723383e2833c9eccb45f653fc73d6b",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.6300000.json": "d7cb92015f3bde4760b8979bd75382b6c97a8a1a20e122e350e8958c62342786",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.7130000.json": "7067a7db1652ff1e2dbb996eef7d753f74cbc5d91a960bf381568fed51a3dfb6",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.7130102.json": "719a383a1ad59cd2ed950f17293203f2981ec0d8a22a2ab80fc076559ad33f69",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.8140555.json": "849f87f0a7ba510c3976009e293d7d7aa2a4d2fc82041d312b2e9d1d68ceefca",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.8140600.json": "22d9f9ffcdcd5254997d5f4fb5b7e38cc6883c002653f86ae9314631ca167078",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.8141300.json": "ea2313324633dde5ba02fe02687b44d576250da8615c720c7873f9874fade2fc",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.8142100.json": "772e9945bc7a9d53ec50ec32c5eea56e08840fb0fd58e193e22f8aa892102b80",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.8150100.json": "b626e28893a305729370ef0bf6d4cb88562d028b0725c8594753dc6265b3c503",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.8150101.json": "18f9f573fdec52aa98b4555c9de11b2ea542a70ad38a0a89c751a15bae6053f9",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.8220001.json": "77986a8eaca68afdf3c61a5541666a0db426de7456fa866d42bab96d40cf73ac",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.9300101.json": "be6121337e70d99de38d4a76bf8e59654fb56c1523a17823c7dc3be69462fd39",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.9410051.json": "a60b884999336716dad5bef5d6ba6b35cc8d74243113aea9c69be00fde52774a",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.9500200.json": "92ddc43e38aaaf969a704fb3ee00d97822f6029465a14522a230ba00dc2206a4",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.9500201.json": "0f99d99c2b66522419f3f87e0f59b7a0fa965d22bd6984331a6df47870357031",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.9500202.json": "d897d21c2bca9a3f1d1c2084cd3f67f208c147cb2787eee1c180e16cf44923ea",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.9500203.json": "189a537c1de01dbb482639c99633feda619294a749b12fb9b4765df5b281faa0",
+    "content/[FSDB]adventure/[struct]mob.Mob/mob.9500204.json": "6090f78266b28a290b8d9ff53cf4f0bfe0289904921854d6bbd0c74587e52d0f",
+    "content/[FSDB]adventure/[struct]skill.Morph/morph.1001.json": "902e7f0ce1d392be80b7cb6d675b14869b95ac3e665b3e54f1ae23c4d2883202",
+    "scripts/wz_fsdb/village-walk-map-ids.txt": "b6fc1230b1fa9cbbfb40340ba40db6c0d85db21727da38b36547deb0f8ef526c"
+  }
+}

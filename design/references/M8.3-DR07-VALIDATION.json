@@ -1,0 +1,839 @@
+{
+  "schema": "m83-dr07-validation-v1",
+  "clientDate": "2026-12-04",
+  "generatedAt": "2026-12-04T09:33:41.813Z",
+  "scope": "Trusted owner-only scene preparation, handshake and runtime binding publication; live contact still disabled",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32"
+  },
+  "checks": [
+    {
+      "command": "node --test components/ms-viewport/test/scene-preparation.test.mjs systems/adventure-map/test/scene-presentation.test.mjs components/ms-viewport/test/layout.test.mjs systems/adventure-map/test/portal-cross-map-commit.test.mjs test/m83-scene-browser.e2e.test.mjs test/m83-number-browser.e2e.test.mjs test/m83-feedback-browser.e2e.test.mjs test/render-resources-browser.e2e.test.mjs",
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test test/m83-scene-pwa.e2e.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "uniqueTests": 29,
+  "collectionNote": "Commands executed separately. This collector verifies existing browser artifacts, published viewport bytes, map count and current fingerprints; it does not rerun tests.",
+  "publication": {
+    "bundleId": "loomrealm-pwa-sha256-33e1d22445584665d33030e8b0d5e534238cbef913d619caa6249911336ded4e",
+    "generation": {
+      "version": 1,
+      "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+      "appId": "adventure-island",
+      "basePath": "/pwa/adventure-island/"
+    },
+    "contentEntries": 3333,
+    "mapCount": 122,
+    "maps": [
+      "222000000",
+      "200000000",
+      "200000001",
+      "200000002",
+      "200000100",
+      "200000200",
+      "200000201",
+      "200000202",
+      "200000203",
+      "200000300",
+      "200000301",
+      "200010000",
+      "200010100",
+      "200010110",
+      "200010111",
+      "200010120",
+      "200010121",
+      "200010130",
+      "200010131",
+      "200010200",
+      "200010300",
+      "200010301",
+      "200010302",
+      "200020000",
+      "200030000",
+      "200040000",
+      "200040001",
+      "200050000",
+      "200050001",
+      "200060000",
+      "200070000",
+      "200080000",
+      "200080100",
+      "200080101",
+      "200080200",
+      "200080300",
+      "200080400",
+      "200080500",
+      "200080600",
+      "200080700",
+      "200080800",
+      "200080900",
+      "200081000",
+      "200081100",
+      "200081200",
+      "200081201",
+      "200081300",
+      "200081400",
+      "200081500",
+      "200081600",
+      "200081700",
+      "200081800",
+      "200081900",
+      "200082000",
+      "200082100",
+      "200082200",
+      "200082300",
+      "200082301",
+      "211000000",
+      "211000001",
+      "211000100",
+      "211000101",
+      "211000102",
+      "211000200",
+      "211010000",
+      "211020000",
+      "211030000",
+      "211040000",
+      "211040001",
+      "211040100",
+      "211040101",
+      "211040102",
+      "211040200",
+      "211050000",
+      "222000001",
+      "222010000",
+      "222010001",
+      "222010002",
+      "222010100",
+      "222010101",
+      "222010102",
+      "222010200",
+      "222010201",
+      "222010300",
+      "222010310",
+      "222010400",
+      "222010401",
+      "222010402",
+      "222020000",
+      "222020100",
+      "230000000",
+      "230000001",
+      "230000002",
+      "230000003",
+      "230010000",
+      "230010001",
+      "230010100",
+      "230010200",
+      "230010201",
+      "230010300",
+      "230010400",
+      "230020000",
+      "230020100",
+      "230020101",
+      "230020200",
+      "230020201",
+      "230020300",
+      "230030000",
+      "230030001",
+      "230030100",
+      "230030101",
+      "230030200",
+      "230040000",
+      "230040001",
+      "230040100",
+      "230040200",
+      "230040300",
+      "230040301",
+      "230040400",
+      "230040401",
+      "230040410",
+      "922200000"
+    ],
+    "buildCommands": [
+      "node components/ms-viewport/scripts/build.mjs",
+      "node components/ms-viewport/scripts/build.mjs --check",
+      "node scripts/pwa/build-staging.mjs",
+      "node scripts/pwa/verify-staging.mjs"
+    ]
+  },
+  "browser": {
+    "initial": {
+      "gate": {
+        "state": "ready",
+        "binding": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28"
+        },
+        "domainId": "map",
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "closed": false,
+        "awaitingRebind": false
+      },
+      "reads": 32,
+      "events": [
+        {
+          "channel": "adventure.scene",
+          "name": "scene.presentation.request",
+          "data": {
+            "sceneRootKey": "scene",
+            "sceneEpoch": 0,
+            "bindingId": "1e7b3be2-7492-4335-b11c-d46de9afb4b5",
+            "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28"
+          },
+          "source": {
+            "domainId": "map",
+            "targetKey": "viewport:frame"
+          }
+        },
+        {
+          "channel": "adventure.scene",
+          "name": "scene.presentation",
+          "data": {
+            "sceneRootKey": "scene",
+            "sceneEpoch": 0,
+            "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+            "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+            "connection": 1,
+            "attempt": 0,
+            "sequence": 1,
+            "state": "loading"
+          },
+          "source": {
+            "domainId": "map",
+            "targetKey": "viewport:frame"
+          }
+        },
+        {
+          "channel": "adventure.scene",
+          "name": "scene.presentation",
+          "data": {
+            "sceneRootKey": "scene",
+            "sceneEpoch": 0,
+            "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+            "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+            "connection": 1,
+            "attempt": 0,
+            "sequence": 2,
+            "state": "ready"
+          },
+          "source": {
+            "domainId": "map",
+            "targetKey": "viewport:frame"
+          }
+        }
+      ]
+    },
+    "zeroAttempt": 1,
+    "cold": {
+      "state": "loading",
+      "binding": {
+        "sceneRootKey": "scene",
+        "sceneEpoch": 0,
+        "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+        "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28"
+      },
+      "domainId": "map",
+      "connection": 1,
+      "attempt": 2,
+      "sequence": 5,
+      "closed": false,
+      "awaitingRebind": false
+    },
+    "retry": {
+      "state": "ready",
+      "binding": {
+        "sceneRootKey": "scene",
+        "sceneEpoch": 0,
+        "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+        "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28"
+      },
+      "domainId": "map",
+      "connection": 1,
+      "attempt": 3,
+      "sequence": 8,
+      "closed": false,
+      "awaitingRebind": false
+    },
+    "same": {
+      "state": "ready",
+      "binding": {
+        "sceneRootKey": "scene",
+        "sceneEpoch": 0,
+        "bindingId": "4b1fb683-cd2e-4304-b7a1-4e5928c4cf3c",
+        "requestId": "adea1c07-a152-4c44-ad2e-e3c3d970f8df"
+      },
+      "domainId": "map",
+      "connection": 2,
+      "attempt": 0,
+      "sequence": 2,
+      "closed": false,
+      "awaitingRebind": false
+    },
+    "replacement": {
+      "state": "ready",
+      "binding": {
+        "sceneRootKey": "scene",
+        "sceneEpoch": 0,
+        "bindingId": "1aa53cfb-9876-4865-af1c-35b284e03634",
+        "requestId": "868c159b-8ad4-4fc4-a7da-b249abcd3be5"
+      },
+      "domainId": "map",
+      "connection": 3,
+      "attempt": 0,
+      "sequence": 2,
+      "closed": false,
+      "awaitingRebind": false,
+      "differentHost": true
+    },
+    "rebuilt": {
+      "state": "ready",
+      "binding": {
+        "sceneRootKey": "scene",
+        "sceneEpoch": 0,
+        "bindingId": "6d6b4c09-c6d1-4f9d-a280-cf2fd133da7c",
+        "requestId": "b74b5d24-b6c4-449d-b8e8-6dee8c58297c"
+      },
+      "domainId": "map",
+      "connection": 1,
+      "attempt": 0,
+      "sequence": 2,
+      "closed": false,
+      "awaitingRebind": false
+    },
+    "cleanup": {
+      "oldSession": null,
+      "registry": {
+        "counter": 1,
+        "active": 1
+      }
+    },
+    "permutations": [
+      "cdx",
+      "cxd",
+      "dcx",
+      "dxc",
+      "xcd",
+      "xdc"
+    ],
+    "warmExtraReads": 0,
+    "warmExtraEvents": 0,
+    "pageErrors": [],
+    "events": [
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation.request",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "1e7b3be2-7492-4335-b11c-d46de9afb4b5",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 1,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 1,
+          "sequence": 3,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 1,
+          "sequence": 4,
+          "state": "ready"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 2,
+          "sequence": 5,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 2,
+          "sequence": 6,
+          "state": "error"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 3,
+          "sequence": 7,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 3,
+          "sequence": 8,
+          "state": "ready"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "05e46b50-7af7-47d5-ad61-239bbe0b1e28",
+          "connection": 1,
+          "attempt": 4,
+          "sequence": 9,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation.request",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "0b628c0a-71b0-4e5a-aa57-12b9b0543002",
+          "requestId": "adea1c07-a152-4c44-ad2e-e3c3d970f8df"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "4b1fb683-cd2e-4304-b7a1-4e5928c4cf3c",
+          "requestId": "adea1c07-a152-4c44-ad2e-e3c3d970f8df",
+          "connection": 2,
+          "attempt": 0,
+          "sequence": 1,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "4b1fb683-cd2e-4304-b7a1-4e5928c4cf3c",
+          "requestId": "adea1c07-a152-4c44-ad2e-e3c3d970f8df",
+          "connection": 2,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "4b1fb683-cd2e-4304-b7a1-4e5928c4cf3c",
+          "requestId": "adea1c07-a152-4c44-ad2e-e3c3d970f8df",
+          "connection": 2,
+          "attempt": 1,
+          "sequence": 3,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation.request",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "4b1fb683-cd2e-4304-b7a1-4e5928c4cf3c",
+          "requestId": "868c159b-8ad4-4fc4-a7da-b249abcd3be5"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "1aa53cfb-9876-4865-af1c-35b284e03634",
+          "requestId": "868c159b-8ad4-4fc4-a7da-b249abcd3be5",
+          "connection": 3,
+          "attempt": 0,
+          "sequence": 1,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "1aa53cfb-9876-4865-af1c-35b284e03634",
+          "requestId": "868c159b-8ad4-4fc4-a7da-b249abcd3be5",
+          "connection": 3,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation.request",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "1aa53cfb-9876-4865-af1c-35b284e03634",
+          "requestId": "b74b5d24-b6c4-449d-b8e8-6dee8c58297c"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "6d6b4c09-c6d1-4f9d-a280-cf2fd133da7c",
+          "requestId": "b74b5d24-b6c4-449d-b8e8-6dee8c58297c",
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 1,
+          "state": "loading"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      },
+      {
+        "channel": "adventure.scene",
+        "name": "scene.presentation",
+        "data": {
+          "sceneRootKey": "scene",
+          "sceneEpoch": 0,
+          "bindingId": "6d6b4c09-c6d1-4f9d-a280-cf2fd133da7c",
+          "requestId": "b74b5d24-b6c4-449d-b8e8-6dee8c58297c",
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready"
+        },
+        "source": {
+          "domainId": "map",
+          "targetKey": "viewport:frame"
+        }
+      }
+    ]
+  },
+  "pwa": {
+    "scope": "Actual owner-only request/ack channel and retained bindings; live contact remains disabled",
+    "bundleId": "loomrealm-pwa-sha256-33e1d22445584665d33030e8b0d5e534238cbef913d619caa6249911336ded4e",
+    "initial": {
+      "binding": {
+        "sceneRootKey": "scene:map222010000",
+        "sceneEpoch": 0,
+        "bindingId": "15ca09c5-22a9-4daa-8b70-f6f5a04172fd",
+        "requestId": "04c3967f-4806-4bb1-a3fe-487738deba9f"
+      },
+      "connection": 1,
+      "attempt": 0,
+      "sequence": 2,
+      "state": "ready",
+      "accepted": true,
+      "registry": {
+        "counter": 1,
+        "active": 1
+      }
+    },
+    "skills": {
+      "binding": {
+        "sceneRootKey": "scene:map222010000",
+        "sceneEpoch": 0,
+        "bindingId": "15ca09c5-22a9-4daa-8b70-f6f5a04172fd",
+        "requestId": "04c3967f-4806-4bb1-a3fe-487738deba9f"
+      },
+      "connection": 1,
+      "attempt": 1,
+      "sequence": 4,
+      "state": "ready",
+      "accepted": true,
+      "registry": {
+        "counter": 1,
+        "active": 1
+      }
+    },
+    "restored": {
+      "binding": {
+        "sceneRootKey": "scene:map222010000",
+        "sceneEpoch": 0,
+        "bindingId": "15ca09c5-22a9-4daa-8b70-f6f5a04172fd",
+        "requestId": "04c3967f-4806-4bb1-a3fe-487738deba9f"
+      },
+      "connection": 1,
+      "attempt": 2,
+      "sequence": 6,
+      "state": "ready",
+      "accepted": true,
+      "registry": {
+        "counter": 1,
+        "active": 1
+      }
+    },
+    "second": {
+      "binding": {
+        "sceneRootKey": "scene:map230040410:e1",
+        "sceneEpoch": 1,
+        "bindingId": "abea74e7-e7d3-4c09-b0f9-b44fd5e4d285",
+        "requestId": "467cbc48-76f5-419a-a7b4-85bdbf434b76"
+      },
+      "connection": 1,
+      "attempt": 0,
+      "sequence": 2,
+      "state": "ready",
+      "accepted": true,
+      "registry": {
+        "counter": 1,
+        "active": 1
+      }
+    },
+    "returned": {
+      "binding": {
+        "sceneRootKey": "scene:map222010000:e2",
+        "sceneEpoch": 2,
+        "bindingId": "aa56f7df-073b-4413-b978-0eaa473f4abb",
+        "requestId": "b6d2a1d2-1597-46e1-84ea-8eae5ba0f597"
+      },
+      "connection": 1,
+      "attempt": 0,
+      "sequence": 2,
+      "state": "ready",
+      "accepted": true,
+      "registry": {
+        "counter": 1,
+        "active": 1
+      }
+    },
+    "pageErrors": []
+  },
+  "fingerprints": [
+    {
+      "path": "components/ms-viewport/src/scene-presentation-contract.mjs",
+      "sha256": "159f173cb69ba2bca232a75255d485eee73725c2e3149b42002089abcc1f8776"
+    },
+    {
+      "path": "components/ms-viewport/src/scene-presentation-session.mjs",
+      "sha256": "a8f31360f9dd7e28ad949784ffd02220bb09481994eff7945c2ce548fb4a3887"
+    },
+    {
+      "path": "components/ms-viewport/src/scene-preparation.mjs",
+      "sha256": "1146f341a5c3b1c939eca1c3f2fedd9d942253769fb193e33c8cc726e0068412"
+    },
+    {
+      "path": "components/ms-viewport/src/element.mjs",
+      "sha256": "0da835a16c631537c37f744c5885cd3332707f264e5528706f8f9ab2e8098c7b"
+    },
+    {
+      "path": "components/ms-viewport/scripts/build.mjs",
+      "sha256": "ba6bd122bd44b332018b6373ebb35cae3089bc25d44fda6bfd88cbc680b33c0b"
+    },
+    {
+      "path": "components/ms-viewport/browser/ms-viewport.browser.js",
+      "sha256": "738fb9afdb6f01fa5c457bf7e863476b394b09f67682a3ffd7c05ee0fd9cbded"
+    },
+    {
+      "path": "systems/adventure-map/scene-presentation-gate.mjs",
+      "sha256": "201ebd77cfb5ff5db0c9f52bb94f11ac531d884ad8b9eb866520d1da7054a72a"
+    },
+    {
+      "path": "systems/adventure-map/viewport-frame.mjs",
+      "sha256": "80bf16e8ca42ab9e2433c3726690b4243870d287b53bdcae8734948ea2e0ada0"
+    },
+    {
+      "path": "systems/adventure-map/portal-cross-map-commit.mjs",
+      "sha256": "61d422fdfab2dc1972225d99115e78cb143ab3905839063bc8ecf457a0c3fde9"
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "sha256": "e01136e94064bd56b1bb77f59a133f96737af10c644e3fc345d8f28dc28291a0"
+    },
+    {
+      "path": "components/ms-viewport/test/scene-preparation.test.mjs",
+      "sha256": "1cfac5afd0bd52dca12cb4269dbd787a174486148133d92ca3d858f0fe78e3f1"
+    },
+    {
+      "path": "systems/adventure-map/test/scene-presentation.test.mjs",
+      "sha256": "19b97dcd7025985a5eefe99ef6f3aa2baa15e05318b3cf3aad00786dd9dfc868"
+    },
+    {
+      "path": "test/m83-scene-browser.e2e.test.mjs",
+      "sha256": "f23f77d6d10519dde33c350cd8a79e4506f61f7de5e815940223188825189beb"
+    },
+    {
+      "path": "test/m83-scene-pwa.e2e.test.mjs",
+      "sha256": "993bf1c586996d6e9244023e87a40af1e1a581089bb4a5cdecd28acfeb3cb035"
+    },
+    {
+      "path": "scripts/research/record_m83_scene_preparation.mjs",
+      "sha256": "03bcd37b31b26e635587a8071a565950af6376e6b17f9837a43499a89c13126b"
+    }
+  ],
+  "limitations": [
+    "Renderer teardown revokes callback before disconnect; no promise of instantaneous gate closure before a new request is observed.",
+    "Asynchronous notification cannot retract an already committed tick.",
+    "C body replacement can legitimately start a preparation attempt; warm hit/alert and number insertion do not.",
+    "DR-08 contact/physics/transaction ownership, DR-09 global resource budget and DR-10 joint acceptance remain open.",
+    "M82-PERF-01/02 and CMS079 G47 unchanged; no framework edits or long-running performance tests."
+  ]
+}

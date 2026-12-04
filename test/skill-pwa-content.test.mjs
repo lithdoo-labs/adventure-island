@@ -10,6 +10,7 @@ test("the published skill closure includes the transform smoke and exactly the s
   const built = await buildCanonicalAdventureSkillContent();
   const groups = built.entries.filter((entry) => entry.kind === "group");
   assert.deepEqual(groups.map((entry) => `${entry.namespace}/${entry.key}`), [
+    "group.effect.DamageGlyph/incoming.violet",
     "group.effect.Frame/basic.Transform",
     "group.effect.Frame/basic.TransformOnLadder",
     "group.skill.Level/skill.5121003",
@@ -46,7 +47,9 @@ test("the published skill closure includes the transform smoke and exactly the s
     assert.equal(effect.durationMs, 700);
     assert.equal(effect.clip.frames.length, 7);
   }
-  assert.deepEqual([...used].sort(), [...resources.keys()].sort());
+  const glyphRows = groupRows("incoming.violet");
+  assert.equal(glyphRows.length, 21);
+  assert.deepEqual([...used, ...glyphRows.map(row => `resource.Effect/${row.resource}`)].sort(), [...resources.keys()].sort());
   const preparation = skillResourcesRenderNode(plan);
   const retained = validateSkillResources(preparation.data);
   assert.deepEqual([...retained.values()].map((frame) => `${frame.resource.namespace}/${frame.resource.key}`).sort(), [...used].sort());

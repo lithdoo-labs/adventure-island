@@ -5,6 +5,7 @@ import { captureSnapshot } from "../map-runtime-state.mjs";
 import { applySceneEpochToRenderRoot } from "../portal-scene-epoch.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent as buildField } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
+import {damageNumberWorldOrderKey} from '../../../components/ms-map-adapter/src/world-order.mjs';
 
 const plans = await Promise.all(["230040410", "222010000", "230010000"].map(async (mapId) => {
   const { plan: mobPlan } = await buildMob({ mapId }); return (await buildField({ mapId, mobPlan })).plan;
@@ -14,6 +15,30 @@ function prepare(session, plan, now) {
   return session.prepare(plan, applySceneEpochToRenderRoot(plan.root, epoch), plan.fieldState.player, epoch, now);
 }
 function arrive(session, plan, now) { const c = prepare(session, plan, now); session.publish(c, () => {}); return c; }
+
+test('staged render ranks and pose caches install only after publication and reject stale commits',()=>{
+  const s=createMapSession({maxInactiveMaps:1,inactiveTtlMs:1000});arrive(s,plans[0],0);s.tick();
+  const oldRanks=s.active.ranks,oldAttrs=s.active.attrs;
+  const numbers=[{key:'damage:0:1',orderKey:damageNumberWorldOrderKey({sceneEpoch:0,eventId:'0:1'})}];
+  const pending=s.prepareRender(plans[0].fieldState.player,[],numbers);
+  assert.equal(s.active.ranks,oldRanks);assert.equal(s.active.attrs,oldAttrs);
+  const accepted=s.prepareRender(plans[0].fieldState.player,[],numbers);accepted.commit();
+  assert.equal(s.active.ranks.orderedKeys.at(-1),numbers[0].key);
+  assert.throws(()=>pending.commit(),/stale/);assert.throws(()=>accepted.commit(),/stale/);
+  const stale=s.prepareRender(plans[0].fieldState.player);s.tick();assert.throws(()=>stale.commit(),/stale/);
+  s.close(20);
+});
+
+test('number foreground participates in structure and incremental ranks and clears on scene replacement',()=>{
+  const s=createMapSession({maxInactiveMaps:1,inactiveTtlMs:1000});const first=arrive(s,plans[0],0);
+  const numbers=[{key:'damage:0:1',orderKey:damageNumberWorldOrderKey({sceneEpoch:0,eventId:'0:1'})}];
+  const ranks=s.rank(first.renderRoot.children,plans[0].fieldState.player,[],numbers);
+  assert.equal(ranks.at(-1).key,numbers[0].key);
+  assert.equal(new Set(ranks.map(r=>r.rank)).size,ranks.length);
+  s.project(plans[0].fieldState.player,[],numbers);assert.equal(s.active.ranks.orderedKeys.at(-1),numbers[0].key);
+  s.project(plans[0].fieldState.player,[],[]);assert.ok(!s.active.ranks.orderedKeys.includes(numbers[0].key));
+  arrive(s,plans[1],20);assert.ok(!s.active.ranks.orderedKeys.includes(numbers[0].key));s.close(40);
+});
 
 test("atomic A-B-A keeps latest paused business state, allocates fresh visuals and emits only incremental attrs", () => {
   const s = createMapSession({ maxInactiveMaps: 2, inactiveTtlMs: 1000 });

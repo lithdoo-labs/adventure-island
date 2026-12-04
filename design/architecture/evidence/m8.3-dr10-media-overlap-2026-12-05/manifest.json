@@ -1,0 +1,243 @@
+{
+  "schema": "m83-dr10-media-overlap-v1",
+  "timezone": "Asia/Hong_Kong",
+  "startedAt": "2026-12-05T01:05:04+08:00",
+  "failureObservedAt": "2026-12-05T01:10:21+08:00",
+  "status": "FAILED_STOPPED",
+  "command": "node --test test/m83-media-occlusion-closeout.e2e.test.mjs",
+  "runs": 1,
+  "tests": 1,
+  "pass": 0,
+  "fail": 1,
+  "skipped": 0,
+  "runnerDurationMs": 81101.5072,
+  "browserContexts": 3,
+  "installations": 3,
+  "testExecutableCompilations": 6,
+  "productionBuilds": 0,
+  "productionChanges": 0,
+  "renderAbiChanges": 0,
+  "userPreviewOperations": 0,
+  "canonicalBundleId": "loomrealm-pwa-sha256-2076e0f772ceea6ed36fcfe26d05dac094e327f39974ac4bbe9dfb8d74fa6266",
+  "completedBeforeFailure": [
+    "water ground/free mobs; player water MISS/damage",
+    "air-free mob actual runtime contact",
+    "ground mob; normal-input rope MISS retained and damage detached"
+  ],
+  "profiles": [
+    {
+      "mapId": "230030100",
+      "fixtureBundleId": "loomrealm-pwa-sha256-d2083c1f1c5e7d7780a80fec1b5f0c05afd6fc612bfc86b671f34e06b7410f1d",
+      "kind": "water",
+      "profileStatus": "passed",
+      "events": [
+        {
+          "tick": 97,
+          "eventId": "0:1",
+          "amount": 0,
+          "sourcePlacementId": "230030100:5",
+          "medium": "water",
+          "beforeMode": "stand",
+          "beforeGrounded": true,
+          "afterMode": "stand",
+          "ropeBefore": null,
+          "ropeAfter": null
+        },
+        {
+          "tick": 173,
+          "eventId": "0:2",
+          "amount": 200,
+          "sourcePlacementId": "230030100:5",
+          "medium": "water",
+          "beforeMode": "stand",
+          "beforeGrounded": true,
+          "afterMode": "swim",
+          "ropeBefore": null,
+          "ropeAfter": null
+        },
+        {
+          "tick": 251,
+          "eventId": "0:3",
+          "amount": 0,
+          "sourcePlacementId": "230030100:13",
+          "medium": "water",
+          "beforeMode": "swim",
+          "beforeGrounded": false,
+          "afterMode": "swim",
+          "ropeBefore": null,
+          "ropeAfter": null
+        },
+        {
+          "tick": 327,
+          "eventId": "0:4",
+          "amount": 200,
+          "sourcePlacementId": "230030100:13",
+          "medium": "water",
+          "beforeMode": "swim",
+          "beforeGrounded": false,
+          "afterMode": "swim",
+          "ropeBefore": null,
+          "ropeAfter": null
+        }
+      ]
+    },
+    {
+      "mapId": "230040410",
+      "fixtureBundleId": "loomrealm-pwa-sha256-5a23ab53afbf650e4b2bcb5fc7b443f6436961aa428612b5dd1e6d4c5c6cdd4e",
+      "kind": "air",
+      "profileStatus": "passed",
+      "events": [
+        {
+          "tick": 48,
+          "eventId": "0:1",
+          "amount": 200,
+          "sourcePlacementId": "230040410:0",
+          "medium": "land",
+          "beforeMode": "stand",
+          "beforeGrounded": true,
+          "afterMode": "jump",
+          "ropeBefore": null,
+          "ropeAfter": null
+        }
+      ]
+    },
+    {
+      "mapId": "200030000",
+      "fixtureBundleId": "loomrealm-pwa-sha256-c0dd1afc379b3634c09aca7e66aa2f7c1050ba0c0b18add9d132cb4129169fda",
+      "kind": "rope-skill",
+      "profileStatus": null,
+      "events": [
+        {
+          "tick": 79,
+          "eventId": "0:1",
+          "amount": 0,
+          "sourcePlacementId": "200030000:1",
+          "medium": "land",
+          "beforeMode": "climb",
+          "beforeGrounded": false,
+          "afterMode": "climb",
+          "ropeBefore": {
+            "stableId": "rope:map200030000:2",
+            "ropeId": 3,
+            "x": -579,
+            "y1": -263,
+            "y2": 66,
+            "l": 0,
+            "uf": 1,
+            "page": 4
+          },
+          "ropeAfter": {
+            "stableId": "rope:map200030000:2",
+            "ropeId": 3,
+            "x": -579,
+            "y1": -263,
+            "y2": 66,
+            "l": 0,
+            "uf": 1,
+            "page": 4
+          }
+        },
+        {
+          "tick": 155,
+          "eventId": "0:2",
+          "amount": 200,
+          "sourcePlacementId": "200030000:1",
+          "medium": "land",
+          "beforeMode": "climb",
+          "beforeGrounded": false,
+          "afterMode": "jump",
+          "ropeBefore": {
+            "stableId": "rope:map200030000:2",
+            "ropeId": 3,
+            "x": -579,
+            "y1": -263,
+            "y2": 66,
+            "l": 0,
+            "uf": 1,
+            "page": 4
+          },
+          "ropeAfter": null
+        },
+        {
+          "tick": 234,
+          "eventId": "0:3",
+          "amount": 200,
+          "sourcePlacementId": "200030000:1",
+          "medium": "land",
+          "beforeMode": "stand",
+          "beforeGrounded": true,
+          "afterMode": "jump",
+          "ropeBefore": null,
+          "ropeAfter": null
+        }
+      ]
+    }
+  ],
+  "failure": {
+    "classification": "No eligible actual-effect overlap was recorded; not evidence of number being occluded. Raw non-overlapping effect geometry was not retained.",
+    "allConnectedOpaque": true,
+    "best": {
+      "score": 0,
+      "total": 0
+    },
+    "effectOverlapRecords": 0,
+    "assertion": "actual nontransparent skill pixels must overlap sufficient glyph interiors",
+    "ages": [
+      120,
+      120,
+      140,
+      160,
+      180,
+      200,
+      220,
+      220,
+      240
+    ],
+    "observedFrames": 9
+  },
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "95b8cd6bae1c2979cc29ae68b1e2b4c2999b460c055ef2a4a0e43d0fd5534420"
+    },
+    {
+      "path": "run.log",
+      "sha256": "9f74a7f1f0118b0480453d1e71403545fa5f50f6682f010e27da5d8c59ef0769"
+    },
+    {
+      "path": "skill-overlap.png",
+      "sha256": "1139967fda2c91c74e3810a4f1c1d40f8f882b2d579e8cab38d6012f5644094f"
+    }
+  ],
+  "sources": [
+    {
+      "path": "test/m83-contact-fixture-build.mjs",
+      "snapshot": "m83-contact-fixture-build.mjs.txt",
+      "sha256": "c96d5d36c613d8c1d61b270b71fda293936a059f39e78569947e91b804fe120c"
+    },
+    {
+      "path": "test/m83-contact-worker-fixture.mjs",
+      "snapshot": "m83-contact-worker-fixture.mjs.txt",
+      "sha256": "3aea0f77837b76331cedd7b4d9b2f9a89c5d6ca1cf382bfaca7f48837525fab9"
+    },
+    {
+      "path": "test/m83-media-occlusion-closeout.e2e.test.mjs",
+      "snapshot": "m83-media-occlusion-closeout.e2e.test.mjs.txt",
+      "sha256": "193612f84a7fd21cef4315b5a090fa3dd82caf1752a16b54233463f1c6d274c3"
+    }
+  ],
+  "limitations": [
+    "Overall test failed; passed assertions before failure are scoped evidence, not three passed tests.",
+    "Real map motion, water environment and normal-input rope acquisition; contact candidate position remains controlled.",
+    "Rope l=0 observed; ladder l=1 retains existing DR04 module evidence, not a new browser claim.",
+    "Three independent map contexts used instead of one shared installed ring; no additional contexts or retries after failure.",
+    "Skill overlap not accepted; UA01 remains OPEN."
+  ],
+  "remainingDeliveryBlockers": [
+    "G05 actual skill overlap evidence",
+    "UA01 manual conclusion"
+  ],
+  "verificationCompletedAt": "2026-12-05T01:13:17+08:00",
+  "documentationLocalLinksChecked": 206,
+  "unchangedProductionBaselineCount": 18
+}

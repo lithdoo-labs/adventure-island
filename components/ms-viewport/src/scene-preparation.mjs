@@ -14,6 +14,7 @@ export class ScenePreparation {
     this.pending = 0;
     this.error = null;
     this.timer = null;
+    this.waitSerial = 0;
     this.scheduled = false;
     this.observer = null;
     this.changed = () => this.schedule();
@@ -45,11 +46,11 @@ export class ScenePreparation {
     this.state = "loading";
     this.error = null;
     this.pending = 0;
-    this.show("loading");
+    this.show("loading", {restart:true});
     if (root) {
-      const generation = this.generation;
+      const generation = this.generation, waitSerial = ++this.waitSerial;
       this.timer = setTimeout(() => {
-        if (generation === this.generation && this.state === "loading") this.fail("Scene preparation timed out");
+        if (generation === this.generation && waitSerial === this.waitSerial && this.host.firstElementChild === root && this.state === "loading") this.fail("Scene preparation timed out");
       }, this.host.getRenderResourceService().config.prepareTimeoutMs);
     }
   }
@@ -107,26 +108,29 @@ export class ScenePreparation {
         const record = { lease, ready: false };
         this.leases.set(key, record);
         lease.ready.then(() => {
-          if (this.generation !== generation || this.leases.get(key) !== record) return;
+          if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
           record.ready = true;
           this.schedule();
         }, (error) => {
-          if (this.generation === generation && this.leases.get(key) === record) this.fail(error.message);
+          if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
+          record.error = error.message; this.schedule();
         });
       }
     }
     for (const [key, record] of this.leases) if (!wanted.has(key)) {
       record.lease.release(); this.leases.delete(key);
     }
+    const failed = [...this.leases.values()].find(record => record.error);
+    if (failed) { this.fail(failed.error); return; }
     this.pending = [...this.leases.values()].filter((record) => !record.ready).length;
     if (ready && this.pending === 0) {
-      clearTimeout(this.timer); this.timer = null;
+      clearTimeout(this.timer); this.timer = null; this.waitSerial++;
       this.state = "ready";
       this.show("ready");
     } else if (this.state === "ready") {
       this.state = "loading"; this.show("loading");
-      const attempt = this.generation;
-      this.timer = setTimeout(() => { if (attempt === this.generation && this.state === "loading") this.fail("Scene preparation timed out"); }, service.config.prepareTimeoutMs);
+      const attempt = this.generation, waitSerial = ++this.waitSerial;
+      this.timer = setTimeout(() => { if (attempt === this.generation && waitSerial === this.waitSerial && this.host.firstElementChild === root && this.state === "loading") this.fail("Scene preparation timed out"); }, service.config.prepareTimeoutMs);
     }
   }
 
@@ -138,7 +142,7 @@ export class ScenePreparation {
 
   fail(message) {
     if (this.state === "error") return;
-    clearTimeout(this.timer); this.timer = null;
+    clearTimeout(this.timer); this.timer = null; this.waitSerial++;
     this.state = "error";
     this.error = message;
     this.suspend();

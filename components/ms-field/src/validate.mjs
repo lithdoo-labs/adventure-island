@@ -1,3 +1,4 @@
+import { validateDamageNumberData, validateDamageNumberAttrs } from "../../ms-skill-visual/src/damage-number-contract.mjs";
 import {
   FIELD_CANVAS_LIMITS,
   FIELD_INPUT_LIMITS,
@@ -386,6 +387,16 @@ export function validateWorldAttrs(attrs) {
   const visible = visibleValue(attrs.visible, "attrs.visible");
   if (!visible.ok) return visible;
   return valid({ worldX: worldX.value, worldY: worldY.value, stackRank: rank.value, visible: visible.value });
+}
+
+/** Only ms-world-item accepts body tint; effects/markers retain WORLD_ATTRS. */
+export function validateWorldItemAttrs(attrs) {
+  if (!plainObject(attrs)) return invalid("INPUT_INVALID", "attrs", "expected host attrs");
+  const { "body-tint": tint = "#ffffff", ...world } = attrs;
+  const base = validateWorldAttrs(world);
+  if (!base.ok) return base;
+  if (typeof tint !== "string" || !/^#[0-9a-f]{6}$/.test(tint)) return invalid("INPUT_INVALID", "attrs.body-tint", "expected lowercase RGB hex");
+  return valid({ ...base.value, bodyTint: tint });
 }
 
 function validatePresentation(value, path) {
@@ -887,7 +898,7 @@ export function validateBackData(data) {
 }
 
 export function validateAvatarAttrs(attrs) {
-  if (!plainObject(attrs) || !sameKeys(attrs, AVATAR_ATTRS)) {
+  if (!plainObject(attrs) || !sameKeys(attrs, Object.hasOwn(attrs, "opacity") ? [...AVATAR_ATTRS, "opacity"] : AVATAR_ATTRS)) {
     return invalid("INPUT_INVALID", "attrs", "ms-avatar attrs must include action, facing, expression, clock, and one-shot-enabled");
   }
   if (typeof attrs.action !== "string" || attrs.action.length === 0) {
@@ -906,6 +917,8 @@ export function validateAvatarAttrs(attrs) {
   if (!frameIndex.ok) return frameIndex;
   const elapsedMs = nonNegativeDecimalInteger(attrs["elapsed-ms"], "attrs.elapsed-ms", 86_400_000);
   if (!elapsedMs.ok) return elapsedMs;
+  if (Object.hasOwn(attrs, "opacity") && (typeof attrs.opacity !== "string" || !/^(0|[1-9][0-9]*)$/.test(attrs.opacity)
+    || Number(attrs.opacity) > 255)) return invalid("INPUT_INVALID", "attrs.opacity", "expected integer 0..255");
   return valid({ ...attrs });
 }
 
@@ -1011,7 +1024,7 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     return valid(null);
   }
   if (child.tag === "ms-world-item") {
-    const attrs = validateWorldAttrs(child.attrs);
+    const attrs = validateWorldItemAttrs(child.attrs);
     if (!attrs.ok) return attrs;
     const data = validateWorldData(child.data);
     if (!data.ok) return data;
@@ -1065,6 +1078,9 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     if (!avatarAttrs.ok) return avatarAttrs;
     const avatarData = validateAvatarData(avatar.data);
     if (!avatarData.ok) return avatarData;
+    if (!Object.hasOwn(avatarData.value.expressions, avatar.attrs.expression)) {
+      return invalid("INPUT_INVALID", "attrs.expression", "expression is absent from the declared catalog");
+    }
     if (avatar.children.length === 0 || avatar.children.length > AVATAR_RENDER_LIMITS.maxActionChildren) {
       return invalid("RESOURCE_LIMIT", "children", "ms-avatar action child count is outside the budget");
     }
@@ -1097,6 +1113,16 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
       return invalid("INPUT_INVALID", "attrs.frame-index", "frame-index exceeds the retained action clip");
     }
     return valid(null);
+  }
+  if (child.tag === "ms-damage-number") {
+    try {
+      validateDamageNumberData(child.data); validateDamageNumberAttrs(child.attrs);
+      if (Number(child.attrs['elapsed-ms']) >= 1000) throw new TypeError('expired damage node');
+      if (child.children.length !== 0) throw new TypeError('damage number children must be empty');
+      const rank = Number(child.attrs['stack-rank']);
+      if (ranks.has(rank)) return invalid('DEPTH_PLAN_INVALID', 'attrs.stack-rank', 'stack-rank must be unique');
+      ranks.add(rank); return valid(null);
+    } catch (cause) { return invalid('INPUT_INVALID', 'data', cause.message); }
   }
   if (child.tag === MS_EFFECT_TAG) {
     const attrs = validateWorldAttrs({
@@ -1140,6 +1166,7 @@ export function validateFieldTree(node) {
   const keys = new Set([node.key]);
   const actors = new Set();
   const placements = new Set();
+  if (node.children.filter(child => child.tag === "ms-damage-number").length > 8) return invalid("INPUT_INVALID", "children", "damage number capacity exceeded");
   for (const child of node.children) {
     const shape = nodeShape(child);
     if (!shape.ok) return shape;

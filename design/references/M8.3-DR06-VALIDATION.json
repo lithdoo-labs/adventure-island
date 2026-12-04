@@ -1,0 +1,457 @@
+{
+  "schema": "m83-dr06-validation-v1",
+  "clientDate": "2026-12-04",
+  "generatedAt": "2026-12-04T08:31:04.561Z",
+  "scope": "Prepared body geometry, number projection/Paint Unit/ranks and published resource preload; live contact remains disabled",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32"
+  },
+  "checks": [
+    {
+      "command": "node --test systems/adventure-map/test/damage-number.test.mjs systems/adventure-map/test/contact-feedback-projection.test.mjs systems/adventure-map/test/contact-state.test.mjs systems/adventure-map/test/map-session.test.mjs components/ms-skill-visual/test/skill-resource-cache.test.mjs components/ms-skill-visual/test/validate.test.mjs components/ms-avatar/test/composition.test.mjs components/ms-field/test/validate.test.mjs components/ms-field/test/render-preparation.test.mjs",
+      "pass": 54,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test systems/adventure-map/test/world-depth.test.mjs",
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test components/ms-avatar/test/chromium.test.mjs test/m83-feedback-browser.e2e.test.mjs test/world-depth-browser.e2e.test.mjs",
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test test/m83-number-browser.e2e.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test test/m83-number-pwa.e2e.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "uniqueTests": 68,
+  "reruns": [
+    {
+      "command": "node --test systems/adventure-map/test/damage-number.test.mjs test/m83-number-browser.e2e.test.mjs",
+      "pass": 8,
+      "reason": "Final strict ABI rejection of explicit null partition and boxed resource strings; same cases not counted twice"
+    }
+  ],
+  "retryNote": "The first 122-map depth run hit the old 120s test timeout. Raised only its timeout to 600s; complete rerun passed in 276538ms with all maps/assertions retained.",
+  "collectionNote": "Commands executed separately. Collector validates existing artifacts, all published FieldPlans, script bytes, PNG versions and current fingerprints; it does not execute tests.",
+  "publication": {
+    "bundleId": "loomrealm-pwa-sha256-8e779c3db0299a89caac6a01335f7782a4c70d2140f45329926b84b0a702ab70",
+    "generation": {
+      "version": 1,
+      "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+      "appId": "adventure-island",
+      "basePath": "/pwa/adventure-island/"
+    },
+    "contentEntries": 3333,
+    "mapCount": 122,
+    "maps": [
+      "222000000",
+      "200000000",
+      "200000001",
+      "200000002",
+      "200000100",
+      "200000200",
+      "200000201",
+      "200000202",
+      "200000203",
+      "200000300",
+      "200000301",
+      "200010000",
+      "200010100",
+      "200010110",
+      "200010111",
+      "200010120",
+      "200010121",
+      "200010130",
+      "200010131",
+      "200010200",
+      "200010300",
+      "200010301",
+      "200010302",
+      "200020000",
+      "200030000",
+      "200040000",
+      "200040001",
+      "200050000",
+      "200050001",
+      "200060000",
+      "200070000",
+      "200080000",
+      "200080100",
+      "200080101",
+      "200080200",
+      "200080300",
+      "200080400",
+      "200080500",
+      "200080600",
+      "200080700",
+      "200080800",
+      "200080900",
+      "200081000",
+      "200081100",
+      "200081200",
+      "200081201",
+      "200081300",
+      "200081400",
+      "200081500",
+      "200081600",
+      "200081700",
+      "200081800",
+      "200081900",
+      "200082000",
+      "200082100",
+      "200082200",
+      "200082300",
+      "200082301",
+      "211000000",
+      "211000001",
+      "211000100",
+      "211000101",
+      "211000102",
+      "211000200",
+      "211010000",
+      "211020000",
+      "211030000",
+      "211040000",
+      "211040001",
+      "211040100",
+      "211040101",
+      "211040102",
+      "211040200",
+      "211050000",
+      "222000001",
+      "222010000",
+      "222010001",
+      "222010002",
+      "222010100",
+      "222010101",
+      "222010102",
+      "222010200",
+      "222010201",
+      "222010300",
+      "222010310",
+      "222010400",
+      "222010401",
+      "222010402",
+      "222020000",
+      "222020100",
+      "230000000",
+      "230000001",
+      "230000002",
+      "230000003",
+      "230010000",
+      "230010001",
+      "230010100",
+      "230010200",
+      "230010201",
+      "230010300",
+      "230010400",
+      "230020000",
+      "230020100",
+      "230020101",
+      "230020200",
+      "230020201",
+      "230020300",
+      "230030000",
+      "230030001",
+      "230030100",
+      "230030101",
+      "230030200",
+      "230040000",
+      "230040001",
+      "230040100",
+      "230040200",
+      "230040300",
+      "230040301",
+      "230040400",
+      "230040401",
+      "230040410",
+      "922200000"
+    ],
+    "glyphCount": 21,
+    "skillManifest": {
+      "resources": 133,
+      "decodedBytes": 4745736
+    },
+    "buildCommands": [
+      "node scripts/pwa/build-staging.mjs",
+      "node scripts/pwa/verify-staging.mjs"
+    ],
+    "rebuildNote": "Rebuilt staging after final ABI boundary tightening and reran the PWA on the final package."
+  },
+  "layouts": {
+    "count": 1186,
+    "maxWidth": 77,
+    "maxHeight": 43,
+    "miss": {
+      "left": -49,
+      "top": -38,
+      "width": 98,
+      "height": 38
+    }
+  },
+  "browser": {
+    "heights": [
+      {
+        "action": "stand1",
+        "top": -69
+      },
+      {
+        "action": "prone",
+        "top": -41
+      }
+    ],
+    "glyphRows": 7,
+    "ages": [
+      {
+        "age": 0,
+        "alpha": 255,
+        "top": "180px"
+      },
+      {
+        "age": 400,
+        "alpha": 255,
+        "top": "168px"
+      },
+      {
+        "age": 420,
+        "alpha": 246,
+        "top": "167.4px"
+      },
+      {
+        "age": 980,
+        "alpha": 8,
+        "top": "150.6px"
+      }
+    ],
+    "camera": {
+      "before": 151,
+      "after": 121,
+      "x": "200"
+    },
+    "warmLoading": 0,
+    "leasesAfterRetirement": 1,
+    "asyncResult": {
+      "unauthorized": "error",
+      "unauthorizedReason": "damage glyph is outside the prepared manifest",
+      "recovered": "ready",
+      "expiredHidden": true,
+      "state": "loading",
+      "lateHidden": true,
+      "lateLease": null,
+      "ownerLease": null
+    },
+    "pageErrors": []
+  },
+  "pwa": {
+    "scope": "Published component/resource and deterministic number injection; live contact remains disabled",
+    "bundleId": "loomrealm-pwa-sha256-8e779c3db0299a89caac6a01335f7782a4c70d2140f45329926b84b0a702ab70",
+    "manifest": 133,
+    "morphTop": -119,
+    "foregroundRank": "5149",
+    "worldUnits": 156,
+    "viewportOverlay": true,
+    "ages": [
+      {
+        "age": 0,
+        "actual": [
+          102,
+          102,
+          102,
+          255
+        ],
+        "background": [
+          34,
+          68,
+          187,
+          255
+        ]
+      },
+      {
+        "age": 400,
+        "actual": [
+          102,
+          102,
+          102,
+          255
+        ],
+        "background": [
+          34,
+          68,
+          170,
+          255
+        ]
+      },
+      {
+        "age": 420,
+        "actual": [
+          99,
+          100,
+          104,
+          255
+        ],
+        "background": [
+          34,
+          51,
+          187,
+          255
+        ]
+      },
+      {
+        "age": 980,
+        "actual": [
+          36,
+          69,
+          167,
+          255
+        ],
+        "background": [
+          34,
+          68,
+          170,
+          255
+        ]
+      }
+    ],
+    "warmExtraReads": 0,
+    "warmExtraDecodes": 0,
+    "transitions": 2,
+    "pageErrors": []
+  },
+  "fingerprints": [
+    {
+      "path": "systems/adventure-map/body-visual-plan.mjs",
+      "sha256": "c65f2c3ec668aa39d57ff32cea30574c79c24b609181ffe05146fcd63d1cea88"
+    },
+    {
+      "path": "systems/adventure-map/damage-number-projection.mjs",
+      "sha256": "1d98fe60f573097d4ec5b76f221605d27f14a14dc11c1042527089a5745d1853"
+    },
+    {
+      "path": "systems/adventure-map/map-session.mjs",
+      "sha256": "3be2dc8d35c43327f7a61a93f7b3fd4f3bf307cd9592537cd6dccaa6d3efd631"
+    },
+    {
+      "path": "systems/adventure-map/world-depth-plan.mjs",
+      "sha256": "11d2998bc46b98088dc03830615197957f88235ab3199afb794d0010928c5d22"
+    },
+    {
+      "path": "systems/adventure-map/world-rank-plan.mjs",
+      "sha256": "016bdba585726e4b6647f635bdb360dd90da87eb777fdcbb78560047c197b383"
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "sha256": "aad8ebad0bb121aed4853740c38a7972de8cb2d9f7cc8e66be730b7a8ef056bc"
+    },
+    {
+      "path": "components/ms-map-adapter/src/world-order.mjs",
+      "sha256": "cc75b639dfacbe5cd15bae5d1147d3218456f9b2fe1c21a8ad0723aca18d9d1c"
+    },
+    {
+      "path": "components/ms-avatar/src/visual-geometry.mjs",
+      "sha256": "5c0374ce0ba2da193721d7527f078ab26596dbb6606d21a23e38291ac937d1b6"
+    },
+    {
+      "path": "components/ms-avatar/src/ms-avatar.mjs",
+      "sha256": "6e6876903c94e388d386f6e802000a340f50f051e74179718b77810d7c428803"
+    },
+    {
+      "path": "components/ms-field/src/limits.mjs",
+      "sha256": "53ee9ac89a67617d2878641fc7275e4dce4ec780ccfbfe54c2e4eb797fb64031"
+    },
+    {
+      "path": "components/ms-field/src/validate.mjs",
+      "sha256": "d608e63f226b0862f849c020c49e746ebc6e578f6be7186f82f7fbcfeb1bd011"
+    },
+    {
+      "path": "components/ms-skill-visual/src/damage-number-contract.mjs",
+      "sha256": "fb2e813247e645a9bbacae9d04fc07df2e9abc25ee39e3b107e281385099c155"
+    },
+    {
+      "path": "components/ms-skill-visual/src/ms-damage-number.mjs",
+      "sha256": "b40ae2215b06e12b0d7afb027ff22e5c4347b40de3a53a54da40ac2e7d5d5ba7"
+    },
+    {
+      "path": "components/ms-skill-visual/src/skill-resource-cache.mjs",
+      "sha256": "d086f679634eb76d2f187f58ff1b0506057183d5f538765bd3efd34ef7e884db"
+    },
+    {
+      "path": "components/ms-skill-visual/src/ms-skill-resources.mjs",
+      "sha256": "51fb206cae663d208ffa4c8e3f265cef16e553231aa3a0a18309709b81f14529"
+    },
+    {
+      "path": "components/ms-field/browser/ms-field.browser.js",
+      "sha256": "e0408b077be30d98d7665a93abcf3f308ce0c79d40ccd20ab520696baabcdd12"
+    },
+    {
+      "path": "components/ms-field/scripts/build.mjs",
+      "sha256": "11c726ea93fb2a4f066962252f5856f7e9a1f7af418e3a8248a34384158ff484"
+    },
+    {
+      "path": "components/ms-avatar/browser/ms-avatar.browser.js",
+      "sha256": "b229ce791e40d230d3a53bdf1bf831a7b9f544c54b70876dbbcc6a1925b15e93"
+    },
+    {
+      "path": "components/ms-avatar/scripts/build.mjs",
+      "sha256": "e06209f77a7b90322d82cb15273d792c5a44c23d5d6de5ed52838b8ae3db8fd9"
+    },
+    {
+      "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+      "sha256": "8cbbbfb80282c6cfda0c86f5c5d5bf331d6b30035889815d2825c104a9fc8688"
+    },
+    {
+      "path": "components/ms-skill-visual/scripts/build.mjs",
+      "sha256": "0790b9d9f9f051dbad3237b10d5fc002153cb3292a8f160efb9266d54875ba0c"
+    },
+    {
+      "path": "systems/adventure-map/test/damage-number.test.mjs",
+      "sha256": "b1d4ae72d660ad6f0e1f9cca8e2d5bef92ec0e007a6b1c1568b2c1063f02e2f3"
+    },
+    {
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "sha256": "cf737230e87108b8bc9d9b9ba2d8d14c6567b1dd9e054898f8a2dac90e85a39c"
+    },
+    {
+      "path": "systems/adventure-map/test/world-depth.test.mjs",
+      "sha256": "5207e0b1c6513bd5673b045360c7added2c92d5e6258bee7dfb4057f7d70c355"
+    },
+    {
+      "path": "test/m83-number-fixture.mjs",
+      "sha256": "35c6dfc3c148d33bb3631f5b41d4cd29979f481ce8d706b3196ace334382b9cb"
+    },
+    {
+      "path": "test/m83-number-browser.e2e.test.mjs",
+      "sha256": "a62541a02263b89169f6db4237f61156415dec8aa96c60c737afd3f1afbec218"
+    },
+    {
+      "path": "test/m83-number-pwa.e2e.test.mjs",
+      "sha256": "91ae197335d5d30c9bfe1026298cda0b6a85e7b45e27a6bc6bc698b7c085d6ff"
+    },
+    {
+      "path": "scripts/research/record_m83_damage_numbers.mjs",
+      "sha256": "782576192e48fe8f6dbea11f6d3c9c03dab09dbbc686937c682a8cbb0a36d08e"
+    }
+  ],
+  "remaining": [
+    "DR-07 trusted readiness/identity and rebinding",
+    "DR-08 live contact/atomic publication ownership",
+    "DR-09 global resource closure/budgets",
+    "DR-10 joint contact acceptance",
+    "M82-PERF-01/02 and CMS079 G47 unchanged"
+  ]
+}

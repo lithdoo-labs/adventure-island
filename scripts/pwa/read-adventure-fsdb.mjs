@@ -131,6 +131,7 @@ export async function buildCanonicalAdventureAvatarContent({
   gameRoot = root,
   parts = ADVENTURE_PART_KEYS,
   expression = ADVENTURE_EXPRESSION,
+  includeContactFeedback = true,
 } = {}) {
   const game = resolve(gameRoot);
   const gameReal = await realpath(game);
@@ -153,15 +154,17 @@ export async function buildCanonicalAdventureAvatarContent({
   const fsdbReal = await realpath(fsdbRoot);
 
   const entries = [];
-  const byIdentity = new Set();
+  const byIdentity = new Map();
   const sources = [];
 
   const track = (kind, namespace, key, mime, bytes, physicalPath) => {
     const identity = `${kind}\0${namespace}\0${key}`;
-    if (byIdentity.has(identity)) {
-      throw new TypeError(`the adventure closure read duplicate Content identity ${kind} ${namespace}/${key}`);
+    const prior = byIdentity.get(identity);
+    if (prior) {
+      if (prior.mime !== mime || !prior.bytes.equals(bytes)) throw new TypeError(`conflicting Content identity ${kind} ${namespace}/${key}`);
+      return;
     }
-    byIdentity.add(identity);
+    byIdentity.set(identity, { mime, bytes });
     entries.push(Object.freeze({ kind, namespace, key, mime, bytes }));
     sources.push(relative(game, physicalPath).replaceAll("\\", "/"));
   };
@@ -284,8 +287,19 @@ export async function buildCanonicalAdventureAvatarContent({
     },
   };
 
-  const plan = await buildAdventureAvatarPlan(content, { parts: [...parts], expression });
+  const plan = await buildAdventureAvatarPlan(content, { parts: [...parts], expression,
+    ...(includeContactFeedback ? { action: "alert" } : {}) });
   const validated = validateAvatarPlan(plan);
+  const feedbackPlans = {};
+  if (includeContactFeedback) {
+    if (!validated.actions.alert) throw new TypeError("canonical avatar requires alert source action");
+    const hit = await buildAdventureAvatarPlan(content, { parts: [...parts], expression: "hit", action: "alert" });
+    if (hit.expression?.name !== "hit") throw new TypeError("canonical avatar requires hit expression, without fallback");
+    feedbackPlans.hit = hit;
+    if (measureAvatarPlanDataBytes(hit) > AVATAR_PLAN_DATA_BYTE_LIMIT) throw new TypeError("hit AvatarPlan exceeds data cap");
+    entries.push(Object.freeze({ kind: "record", namespace: AVATAR_PLAN_NAMESPACE, key: "feedback.hit",
+      mime: RECORD_MIME, bytes: Buffer.from(`${JSON.stringify(hit)}\n`, "utf8") }));
+  }
   const planDataBytes = measureAvatarPlanDataBytes(validated);
   if (planDataBytes > AVATAR_PLAN_DATA_BYTE_LIMIT) {
     throw new TypeError(`the derived bootstrap AvatarPlanV1 is ${planDataBytes} bytes, above the frozen RenderNode.data cap`);
@@ -303,6 +317,7 @@ export async function buildCanonicalAdventureAvatarContent({
   return Object.freeze({
     entries: Object.freeze(entries),
     plan: Object.freeze(validated),
+    feedbackPlans: Object.freeze(feedbackPlans),
     sources: Object.freeze([...new Set(sources)].sort()),
   });
 }

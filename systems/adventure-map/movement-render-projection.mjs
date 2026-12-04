@@ -33,11 +33,11 @@ function playerProvenance(player) {
 }
 
 /** Compatibility adapter for the existing player-only runtime; Mob uses WorldDepthPlan. */
-export function playerStackRankPlan(children, player, effect = null, minimumCapacity = 0) {
+export function playerStackRankPlan(children, player, effect = null, minimumCapacity = 0, numbers = []) {
   if (!Array.isArray(children)) throw new TypeError("children must be an array");
   if (!children.some((n) => n.key === PLAYER_WORLD_ITEM_KEY)) throw new TypeError("player world item is missing");
   const effects = Array.isArray(effect) ? effect : effect ? [effect] : [];
-  const effectKeys = new Set(effects.map((item) => item.key));
+  const effectKeys = new Set([...effects,...numbers].map((item) => item.key));
   const statics = children.filter((n) => n.key !== PLAYER_WORLD_ITEM_KEY && !effectKeys.has(n.key));
   const staticUnits = statics.map((n, index) => {
     const primary = childSortKey(n), last = n.data?.depthInterval?.max ?? primary;
@@ -53,7 +53,7 @@ export function playerStackRankPlan(children, player, effect = null, minimumCapa
   const dynamics = [{ key: PLAYER_WORLD_ITEM_KEY, orderKey: owner }, ...effects.map((item) => ({
     key: item.key, orderKey: attachedEffectOrderKey(owner, { relation: item.relation,
       castSerial: item.orderSerial, componentIndex: item.componentIndex ?? 0 }),
-  }))];
+  })), ...numbers];
   const plan = planWorldRanks({ staticUnits, dynamics, minimumCapacity });
   return Object.freeze(Object.assign(plan.orderedKeys.map((key) => Object.freeze({ key, rank: plan.ranks[key] })), { capacity: plan.capacity }));
 }

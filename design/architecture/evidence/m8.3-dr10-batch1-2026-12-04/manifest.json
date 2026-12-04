@@ -1,0 +1,43 @@
+{
+  "schema": "m83-dr10-batch1-v1",
+  "clientDate": "2026-12-04",
+  "timezone": "Asia/Hong_Kong",
+  "batchStartedAt": "2026-12-04T23:44:58+08:00",
+  "failureObservedAt": "2026-12-04T23:46:55+08:00",
+  "command": "M83_DR10_BATCH1=1 node --test test/m83-contact-pwa.e2e.test.mjs (PowerShell env assignment)",
+  "tests": 1,
+  "pass": 0,
+  "fail": 1,
+  "skipped": 0,
+  "runnerDurationMs": 24395.598,
+  "reruns": 0,
+  "builds": 0,
+  "state": "stopped-on-first-failure",
+  "testSource": {
+    "path": "test/m83-contact-pwa.e2e.test.mjs",
+    "sha256": "c4d2c9f83d11c32e3cff5500fb060770766de996e930edcfd4e62f785351b2b7"
+  },
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "7074d4c8f745e71a814399b2da68c445d47687de33746271823cb51b571a8dd4",
+      "bytes": 3041
+    },
+    {
+      "path": "run.log",
+      "sha256": "b601fb8f35544ef2ae7be518b3ab636481caca6f3c7d62ac977df47a38ab842e",
+      "bytes": 1091
+    }
+  ],
+  "notExecuted": [
+    "viewport UI pixel coverage",
+    "player movement and frozen anchor assertion",
+    "natural retirement assertion",
+    "original DR-08 C/X/V/loading/Portal continuation"
+  ],
+  "limitations": [
+    "RGB sample was selected at age 320ms; screenshot capture-time age and image were not retained. Cause is undetermined.",
+    "This environment-selected test path does not run the full historical DR-08 chain.",
+    "Existing user preview was not operated. No production source/content or published payload change."
+  ]
+}

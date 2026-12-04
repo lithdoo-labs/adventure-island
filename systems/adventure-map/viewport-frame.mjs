@@ -1,3 +1,4 @@
+import { validateSceneBinding } from "../../components/ms-viewport/src/scene-presentation-contract.mjs";
 /**
  * Screen adaptation shell. The fullscreen component owns the scale; the
  * subsystem lays the Field out at the logical size the component reports.
@@ -13,15 +14,16 @@ export { VIEWPORT_RESOLUTION_CHANNEL };
 
 export const VIEWPORT_FRAME_KEY = "viewport:frame";
 
-export function wrapSceneWithViewportFrame(sceneRoot) {
+export function wrapSceneWithViewportFrame(sceneRoot, presentation) {
   if (sceneRoot === null || typeof sceneRoot !== "object" || sceneRoot.tag !== "ms-scene-view") {
     throw new TypeError("viewport frame requires an ms-scene-view scene");
   }
+  if (presentation) {validateSceneBinding(presentation);if(presentation.sceneRootKey!==sceneRoot.key)throw new TypeError("scene binding root mismatch");}
   return Object.freeze({
     key: VIEWPORT_FRAME_KEY,
     tag: "ms-viewport-frame",
     attrs: Object.freeze({}),
-    data: Object.freeze({}),
+    data: Object.freeze(presentation ? {presentation} : {}),
     children: Object.freeze([sceneRoot]),
   });
 }

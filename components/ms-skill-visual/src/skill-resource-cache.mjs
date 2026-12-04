@@ -79,10 +79,10 @@ export class SkillResourceCache {
     return all;
   }
 
-  createLease() {
+  createLease({ manifest = false } = {}) {
     const cache = this;
     const lease = {
-      frames: new Map(), closed: false, generation: 0,
+      manifest, frames: new Map(), closed: false, generation: 0,
       retain(frames) {
         if (this.closed) throw new Error("skill resource lease closed");
         const next = validateSkillResources({ resources: frames.map(({ resource, width, height }) => ({ resource, width, height })) });
@@ -90,6 +90,17 @@ export class SkillResourceCache {
         this.frames = next;
         this.generation += 1;
         cache.owner.retain(new Set(retained.keys()));
+      },
+      assertDamageManifest(glyphs) {
+        const manifests = [...cache.leases].filter(l => l.manifest && !l.closed);
+        const declared = new Map(manifests.flatMap(l => [...l.frames]));
+        const names = new Set([...declared.values()].filter(f => f.resource.namespace === 'resource.Effect'
+          && /^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(f.resource.key)).map(f => f.resource.key));
+        if (names.size !== 21) throw new Error('damage glyph manifest must declare all 21 glyphs');
+        for (const g of glyphs) {
+          const d = declared.get(skillResourceKey(g));
+          if (!d || d.width !== g.width || d.height !== g.height) throw new Error('damage glyph is outside the prepared manifest');
+        }
       },
       acquire(frame, priority = true) {
         if (this.closed || !this.frames.has(skillResourceKey(frame))) throw new Error("skill resource is not retained");
@@ -134,8 +145,8 @@ export class SkillResourceCache {
   }
 }
 
-export function acquireSkillResourceLease(client) {
+export function acquireSkillResourceLease(client, options) {
   let cache = skillResourceCaches.get(client);
   if (!cache) { cache = new SkillResourceCache(client); skillResourceCaches.set(client, cache); }
-  return cache.createLease();
+  return cache.createLease(options);
 }

@@ -5,6 +5,9 @@
 import { nextClipBoundaryMs, seekClipPresentation } from "../../components/ms-avatar/src/presentation-timing.mjs";
 import { presentationTimingAttrs } from "../../components/ms-avatar/src/presentation-attrs.mjs";
 
+import { buildPlayerContactPlan } from "./contact-plan.mjs";
+import { loadDamageGlyphPlan } from "./damage-glyph-plan.mjs";
+
 export const SKILL_BY_BUTTON = Object.freeze({
   west: "5121003",
   east: "5121004",
@@ -495,6 +498,7 @@ export function buildSkillPresentationPlan({ morphFrames, effectFrames, contentV
   }
   return Object.freeze({
     morph: Object.freeze({ id: "1001", stats, actions: Object.freeze(actions) }),
+    contact: buildPlayerContactPlan(morphFrames, actions),
     effects: Object.freeze(effects),
     transformEffects: Object.freeze(transformEffects),
     avatarActions: Object.freeze({}),
@@ -514,11 +518,15 @@ export function skillResourcesRenderNode(plan) {
     const key = `${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
     if (!resources.has(key)) resources.set(key, { resource, width, height });
   }
+  for (const { resource, width, height } of plan.damageGlyphs ?? []) {
+    const key = `${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
+    if (!resources.has(key)) resources.set(key, { resource, width, height });
+  }
   return { key: "player:adventure:skill-resources", tag: "ms-skill-resources", attrs: {},
     data: { resources: [...resources.values()] }, children: [] };
 }
 
-export async function loadSkillPresentationPlan(content, signal) {
+export async function loadSkillPresentationPlan(content, signal, { includeDamageGlyphs = false } = {}) {
   const database = "adventure";
   const morph = await content.group(database, "group.skill.MorphFrame", "morph.1001", { signal });
   const level = await content.group(database, "group.skill.Level", "skill.5121003", { signal });
@@ -548,11 +556,12 @@ export async function loadSkillPresentationPlan(content, signal) {
   for (const rows of Object.values(transformFrames)) {
     for (const row of rows) await contentVersionFor(row.resource, "resource.Effect");
   }
-  return buildSkillPresentationPlan({
+  const plan = buildSkillPresentationPlan({
     morphFrames: morph.rows,
     effectFrames: { 5121005: snatch.rows, 5121004: gold.rows },
     contentVersionFor: (key, namespace = "resource.Skill") => versions.get(`${namespace}/${key}`),
     morphStats,
     transformFrames,
   });
+  return includeDamageGlyphs ? Object.freeze({ ...plan, damageGlyphs: await loadDamageGlyphPlan(content, signal) }) : plan;
 }

@@ -1,0 +1,32 @@
+✖ DR-10 remaining core: MISS/1/200 pixels, continuous protection and error/Retry (456.5794ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1055.0503
+
+✖ failing tests:
+
+test at test\m83-endpoint-recovery-closeout.e2e.test.mjs:9:1
+✖ DR-10 remaining core: MISS/1/200 pixels, continuous protection and error/Retry (456.5794ms)
+  AssertionError [ERR_ASSERTION]: unique test executable anchor: frame.action === command.action
+  
+  1 !== 2
+  
+      at once (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:8:38)
+      at transformPayload (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:17:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async setup (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/mob-pwa-shared.mjs:55:25)
+      at async TestContext.<anonymous> (file:///C:/Users/lithd/Documents/GitHub/adventure-island-m8.3/test/m83-endpoint-recovery-closeout.e2e.test.mjs:12:38)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,494 @@
+{
+  "formatVersion": 1,
+  "milestone": "M84-DR-07",
+  "status": "OPEN_FIRST_ATTEMPT_FAILED",
+  "date": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "runtimeChanged": false,
+  "reruns": 0,
+  "command": "node test/m84-representative-pwa.mjs",
+  "startedAt": "2026-12-05T15:03:15Z",
+  "deadline": "2026-12-05T15:13:15Z",
+  "budgetSeconds": 600,
+  "scope": "DR-06 exact payload; first failure stops run",
+  "payloadSha256": "9068b2b6bef5f0cb1a643b13c8cf574cd5b0330a1bc31daa8ed7da220e44effe",
+  "staging": {
+    "appId": "adventure-island",
+    "basePath": "/pwa/adventure-island/",
+    "stagingDir": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\dist\\staging\\adventure-island",
+    "payloadOutputFile": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\dist\\m84-dr06\\installation-bundle.json",
+    "executableCount": 2,
+    "contentCount": 3826,
+    "bundleId": "loomrealm-pwa-sha256-e859f665078c66fc0fab2843681d938dc633608c55ea96ec3825ab16d56c544f",
+    "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+    "frameworkSha": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e"
+  },
+  "preparedAt": "2026-12-05T15:03:46.853Z",
+  "steps": [
+    {
+      "name": "X setup: official staging, Service Worker and admission",
+      "startedAt": "2026-12-05T15:08:23.420Z",
+      "status": "passed",
+      "evidence": {
+        "bundleId": "loomrealm-pwa-sha256-30e59cea1ffd06f79ee4bfcfb748ad258f1cc7fbaf7d603db44f4fb61f55bb1f",
+        "count": 25,
+        "coldReadyMs": 18093.3395,
+        "diag": {
+          "state": "ready",
+          "mode": "uniform",
+          "width": 1280,
+          "height": 720,
+          "scaleX": 1,
+          "scaleY": 1,
+          "screenWidth": 1280,
+          "screenHeight": 720,
+          "preparation": {
+            "state": "ready",
+            "generation": 2,
+            "pending": 0,
+            "retained": 349,
+            "error": null,
+            "admission": {
+              "images": 349,
+              "bytes": 17564040
+            }
+          },
+          "presentation": {
+            "binding": {
+              "sceneRootKey": "scene:map200030000",
+              "sceneEpoch": 0,
+              "bindingId": "ec5c9e6b-9246-48da-b847-5eb9cde774af",
+              "requestId": "22b81784-b8a0-41cd-ba06-ba8a8c73a306"
+            },
+            "connection": 1,
+            "attempt": 0,
+            "sequence": 2,
+            "state": "ready",
+            "accepted": true,
+            "registry": {
+              "counter": 1,
+              "active": 1
+            }
+          },
+          "resources": {
+            "entries": 349,
+            "bytes": 22354832,
+            "decodes": 349,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Map": 91,
+              "resource.Mob": 61,
+              "resource.Avatar": 11,
+              "resource.Effect": 56
+            },
+            "hits": 743,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 607,
+            "reads": {
+              "entries": 349,
+              "bytes": 3747179,
+              "reads": 349,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 91,
+                "resource.Mob": 61,
+                "resource.Avatar": 11,
+                "resource.Effect": 56
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          }
+        }
+      },
+      "endedAt": "2026-12-05T15:08:42.442Z"
+    },
+    {
+      "name": "X multi-hit death and retired surfaces",
+      "startedAt": "2026-12-05T15:08:42.443Z",
+      "status": "failed"
+    }
+  ],
+  "fixtureBundleIds": [
+    "loomrealm-pwa-sha256-30e59cea1ffd06f79ee4bfcfb748ad258f1cc7fbaf7d603db44f4fb61f55bb1f"
+  ],
+  "fixtureChanges": "entry/Portal ring/bootstrap/startup cache only; canonical executables, terrain, mobs, images, RNG",
+  "initialCount": 25,
+  "firstFailure": {
+    "phase": "X multi-hit death and retired surfaces",
+    "message": "page.waitForFunction: ReferenceError: dr07 is not defined\n    at eval (eval at predicate (eval at evaluate (:311:30)), <anonymous>:1:27)\n    at predicate (eval at evaluate (:311:30), <anonymous>:7:27)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)\n    at eval (eval at evaluate (:311:30), <anonymous>:42:13)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+    "stack": "page.waitForFunction: ReferenceError: dr07 is not defined\n    at eval (eval at predicate (eval at evaluate (:311:30)), <anonymous>:1:27)\n    at predicate (eval at evaluate (:311:30), <anonymous>:7:27)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)\n    at eval (eval at evaluate (:311:30), <anonymous>:42:13)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\test\\m84-representative-pwa.mjs:37:14\n    at async step (C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\test\\m84-representative-pwa.mjs:11:272)\n    at async file:///C:/Users/lithd/Documents/GitHub/adventure-island/test/m84-representative-pwa.mjs:34:2",
+    "at": "2026-12-05T15:08:42.490Z"
+  },
+  "failureEvidence": {
+    "diag": {
+      "state": "ready",
+      "mode": "uniform",
+      "width": 1280,
+      "height": 720,
+      "scaleX": 1,
+      "scaleY": 1,
+      "screenWidth": 1280,
+      "screenHeight": 720,
+      "preparation": {
+        "state": "ready",
+        "generation": 2,
+        "pending": 0,
+        "retained": 338,
+        "error": null,
+        "admission": {
+          "images": 338,
+          "bytes": 15539088
+        }
+      },
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200030000",
+          "sceneEpoch": 0,
+          "bindingId": "ec5c9e6b-9246-48da-b847-5eb9cde774af",
+          "requestId": "22b81784-b8a0-41cd-ba06-ba8a8c73a306"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      },
+      "resources": {
+        "entries": 349,
+        "bytes": 22354832,
+        "decodes": 349,
+        "decodesByNamespace": {
+          "resource.Skill": 130,
+          "resource.Map": 91,
+          "resource.Mob": 61,
+          "resource.Avatar": 11,
+          "resource.Effect": 56
+        },
+        "hits": 793,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 585,
+        "reads": {
+          "entries": 349,
+          "bytes": 3747179,
+          "reads": 349,
+          "byNamespace": {
+            "resource.Skill": 130,
+            "resource.Map": 91,
+            "resource.Mob": 61,
+            "resource.Avatar": 11,
+            "resource.Effect": 56
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      }
+    },
+    "poses": [
+      {
+        "key": "mob:e0:v1:body",
+        "x": -690,
+        "y": -265,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v2:body",
+        "x": 254.95999999999947,
+        "y": -145,
+        "action": "move",
+        "frame": "3",
+        "elapsed": 360,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v3:body",
+        "x": 901,
+        "y": -205,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v4:body",
+        "x": -822,
+        "y": 83,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v5:body",
+        "x": -451,
+        "y": 83,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v6:body",
+        "x": 266,
+        "y": 143,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "left"
+      },
+      {
+        "key": "mob:e0:v7:body",
+        "x": 809,
+        "y": 143,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v8:body",
+        "x": -1131,
+        "y": 83,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v9:body",
+        "x": 88,
+        "y": 143,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v10:body",
+        "x": 631,
+        "y": 143,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v11:body",
+        "x": 1008,
+        "y": 143,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v12:body",
+        "x": 449,
+        "y": 143,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v13:body",
+        "x": -270,
+        "y": 83,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v14:body",
+        "x": -626,
+        "y": 83,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v15:body",
+        "x": 1083,
+        "y": -205,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v16:body",
+        "x": 725,
+        "y": -205,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "left"
+      },
+      {
+        "key": "mob:e0:v17:body",
+        "x": 1166,
+        "y": 143,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v18:body",
+        "x": -4,
+        "y": -265,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v19:body",
+        "x": -132,
+        "y": -265,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v20:body",
+        "x": -540,
+        "y": -265,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v21:body",
+        "x": -900,
+        "y": -265,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v22:body",
+        "x": -379,
+        "y": -265,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v23:body",
+        "x": -269,
+        "y": -265,
+        "action": "stand",
+        "frame": "4",
+        "elapsed": 670,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v24:body",
+        "x": 277.7200000000007,
+        "y": -145,
+        "action": "move",
+        "frame": "1",
+        "elapsed": 120,
+        "facing": "left"
+      },
+      {
+        "key": "mob:e0:v25:body",
+        "x": -594.5999999999991,
+        "y": -265,
+        "action": "move",
+        "frame": "1",
+        "elapsed": 120,
+        "facing": "left"
+      }
+    ],
+    "body": ""
+  },
+  "finishedAt": "2026-12-05T15:08:42.801Z",
+  "elapsedSeconds": 327.801,
+  "artifacts": [
+    {
+      "path": "dist/m84-dr07/run.json",
+      "sha256": "60806ef815bf92c5412fbe39b63ce879b1d1c83f74477e52fe66cac31e886451",
+      "bytes": 11994
+    },
+    {
+      "path": "dist/m84-dr07/first-failure.png",
+      "sha256": "57e411f7d876cf9383753639e72fed3263b466ea31d289bed528934ad7d0eace",
+      "bytes": 682293
+    },
+    {
+      "path": ".work/m84-dr07-pwa.log",
+      "sha256": "48bad150cb4952a765b47e13e7f6c65f558d23423333dffae0da5e4e88f25c4c",
+      "bytes": 1516
+    },
+    {
+      "path": ".work/m84-dr07-prepare.log",
+      "sha256": "7c8742be7d8754dfb819189462ccda39c3997769ff372e0ec9d5836c6bfc16ba",
+      "bytes": 837
+    },
+    {
+      "path": "test/m84-representative-pwa.mjs",
+      "sha256": "5957a37791a936dd24e41329e7e0790570edec80e83d254d858591df1a88dd1d",
+      "bytes": 7399
+    }
+  ],
+  "notRun": [
+    "X feedback/death/retirement assertions",
+    "Portal return casualty and nonlethal counts",
+    "RESOURCE_LIMIT and Retry",
+    "V multi-target/MISS/knockback",
+    "combined foreground occlusion"
+  ],
+  "diagnosis": {
+    "classification": "acceptance-observer failure; game behavior not established",
+    "inference": "one-shot beforeReady page.evaluate observer likely lost across first Service Worker reload",
+    "dynamicallyConfirmed": false,
+    "fixed": false
+  },
+  "priorEvidenceReused": [
+    "M8.4-DR02-VALIDATION.json",
+    "M8.4-DR03-VALIDATION.json",
+    "M8.4-DR04-VALIDATION.json",
+    "M8.4-DR05-VALIDATION.json",
+    "M8.4-DR06-VALIDATION.json"
+  ],
+  "documentationCompletedAt": "2026-12-05T15:10:48.938Z",
+  "totalElapsedSeconds": 453.939,
+  "withinBudget": true,
+  "documentChecks": {
+    "relativeLinks": "passed",
+    "trackedDocumentDiffWhitespace": "passed"
+  }
+}

@@ -18,7 +18,10 @@ export class MsDamageNumber extends DamageNumberHTMLElement {
     }
   }
   connectedCallback() { this._connected = true; this._update(); }
-  disconnectedCallback() { this._connected = false; this.cancelRenderPreparation(); }
+  disconnectedCallback() {
+    this._connected = false; this.cancelRenderPreparation();
+    if (this._canvas) this._canvas.width = this._canvas.height = 0;
+  }
   receiveRenderContext(context) {
     if (this._context && this._context !== context) this.cancelRenderPreparation();
     this._context = context; this._update();

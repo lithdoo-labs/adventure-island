@@ -1,10 +1,11 @@
 import { validateDamageNumberData, validateDamageNumberAttrs } from '../../components/ms-skill-visual/src/damage-number-contract.mjs';
 import { damageNumberWorldOrderKey } from '../../components/ms-map-adapter/src/world-order.mjs';
 import { freezeDeep } from './mob-contract.mjs';
+import { mobDecimalAttr } from './mob-render-projection.mjs';
 
 export function layoutDamageNumber(outcome, glyphPlan) {
   const { kind, amount, jitter } = outcome;
-  if (!(kind === 'miss' && amount === 0 || kind === 'damage' && Number.isInteger(amount) && amount >= 1 && amount <= 200)) throw new TypeError('invalid incoming amount');
+  if (!(kind === 'miss' && amount === 0 || kind === 'damage' && Number.isInteger(amount) && amount >= 1 && amount <= 200)) throw new TypeError('invalid damage amount');
   const symbols = kind === 'miss' ? ['Miss'] : [...String(amount)];
   if (!Array.isArray(jitter) || jitter.length !== (kind === 'miss' ? 0 : symbols.length) || jitter.some(n => n !== 0 && n !== 1)) throw new TypeError('invalid frozen jitter');
   let right = 0, overlap = 0;
@@ -37,7 +38,7 @@ export function createDamageNumberProjection(glyphPlan) {
         if (entry && entry.outcome !== outcome) throw new TypeError('damage event identity reused');
         entry ??= {outcome,data:layoutDamageNumber(outcome,glyphPlan)}; next.set(key,entry);
         const anchor = outcome.numberAnchor;
-        const attrs = validateDamageNumberAttrs({'world-x':String(anchor.worldX),'world-y':String(anchor.worldY),'stack-rank':'1',visible:'true','elapsed-ms':String(ageMs)});
+        const attrs = validateDamageNumberAttrs({'world-x':mobDecimalAttr(anchor.worldX),'world-y':mobDecimalAttr(anchor.worldY),'stack-rank':'1',visible:'true','elapsed-ms':String(ageMs)});
         nodes.push(Object.freeze({key,tag:'ms-damage-number',attrs:Object.freeze(attrs),data:entry.data,children:Object.freeze([])}));
         dynamics.push({key,orderKey:damageNumberWorldOrderKey(outcome)});
       }

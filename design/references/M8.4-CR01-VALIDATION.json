@@ -1,0 +1,716 @@
+{
+  "schema": "m84-cr01-implementation-validation-v1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "status": "DR-01..05 affected slices CLOSED-CR01; DR-06/07 OPEN",
+  "policy": "m84-player-attack-v2",
+  "runtimeSnapshotVersion": 3,
+  "scope": "Cast-target positive summaries, final/cancel settlement, mob state, feedback, atomic map transactions and formal 20ms order; no new installation bundle or deployment",
+  "uniqueLatestPassingTests": 127,
+  "nodeTests": 125,
+  "chromiumTests": 2,
+  "runs": [
+    {
+      "path": ".work/m84-cr01-validation.log",
+      "sha256": "16a46dc445eab75a41a7c82895028b12589884f87593d053e8d702eca308247e",
+      "tests": 123,
+      "pass": 122,
+      "fail": 1
+    },
+    {
+      "path": ".work/m84-cr01-followup.log",
+      "sha256": "9eb91f0fd29528d1801663ef1e8941a711c7d49589edf0c449b8c80bb28b1d21",
+      "tests": 22,
+      "pass": 22,
+      "fail": 0
+    },
+    {
+      "path": ".work/m84-cr01-portal-mixed.log",
+      "sha256": "e6b4df9f43ba48290749f3c11d116b322249771ebcc6c05709aead40205142c5",
+      "tests": 30,
+      "pass": 30,
+      "fail": 0
+    },
+    {
+      "path": ".work/m84-cr01-browser.log",
+      "sha256": "30841a8c4e4b19ade01e20729b3d75cb469277594f2d1a6d24eb07a4445af520",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0
+    }
+  ],
+  "latestTestResults": {
+    "feedback failure rolls back the entire six-target node, including RNG and shared sequence; retry never replays it": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-followup.log"
+    },
+    "last-node feedback failure drops that node and atomically terminates only prior positives once": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-followup.log"
+    },
+    "Portal cancellation is a private candidate; failed publication leaves summary/count/feedback intact": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-followup.log"
+    },
+    "X first positive starts one Hit; later positives reset marker only; death clears targets and keeps frozen lethal numbers": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "V MISS has a number only; six-target mixed results have independent hits/markers and natural expiry": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "a new marker lifetime never reuses the consumed Render key after natural expiry": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "anchors follow current mirrored main bounds; source-missing frame holds last anchor; markers and Hit use distinct anchors": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "feedback rejects duplicate/stale outcomes and capacity atomically; clear never permits replay or restarts old tails": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "all actual NoRed layouts fit existing bounds; red/violet mixing and incomplete family manifests are rejected": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "shared preparation adds 32 target frames and 21 red glyphs once; no second resource owner or raised limits": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "source alpha uses local frame phase, restores opacity at the next frame and once rejects wrapped or inconsistent age": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "real source die alpha is sampled without adding alpha or combat fields to component data": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "one scene candidate merges target attachments, foreground numbers and death/retirement; failed publication is retryable": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "stale render candidate is rejected BEFORE external publication and projection never advances business/RNG": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "snapshots own mutable state; restoring preserves identity, free goals/RNG/velocity and phase": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "invalid persisted state becomes a typed miss; bad plans and unknown exceptions still throw": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "free-water speed cap uses the plan environment and restore consumes no random values": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "freeze-first phase is zero and frame boundaries remain deterministic": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "generation allocator survives cancellation and restore never reinitializes instances": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "staged render ranks and pose caches install only after publication and reject stale commits": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "number foreground participates in structure and incremental ranks and clears on scene replacement": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "atomic A-B-A keeps latest paused business state, allocates fresh visuals and emits only incremental attrs": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "publication failure preserves active and cached states; elapsed TTL is checked at final preparation": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "disabled caching recreates only the arrived map and stale staged candidates cannot publish": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "death invalidates visual ownership immediately; removal/ranks are retryable and retired records never return in projections": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "A-B-A keeps hit/die phase, recoil, RNG and complete casualties frozen; failed publication keeps latest source and same-map never resets": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "TTL, eviction and disabled cache reset casualty counts only with a new generation": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "MapSession explicit attack adapter settles after motion and rejects a retired scene without rewinding the cached map": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "plan owns immutable business data and stable canonical identity, without presentation state": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "content, geometry, environment, motion and resource changes invalidate compatibility": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "explicit empty population differs from a missing plan; unknown data is rejected": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "source errors cannot silently exclude an ordinary ground or fly placement": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "hidden placement exclusion, noFlip and missing delay preserve explicit policies": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "route links stop at discontinuities and zero intervals become stationary": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "stationary authored support determines height in air and water, independently of motion": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "Cloud Park flowers stand on all 22 authored footholds, including the reported bottom platform": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "free maps without terrain require an explicit depth policy and allow degenerate bounds": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "source physics is explicitly converted and bounded for both media": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "content budgets reject populations and full action image sets before runtime": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "all 122 published maps produce valid plans and restorable populations": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "cache requires bounded explicit startup configuration; either zero disables": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "planning is atomic and reads do not consume, mutate, renew TTL or LRU": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "A to B to A pauses business state, removes active target and starts a new departure TTL": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "capacity uses last departure ordering with a stable serial, and cleanup releases entry references": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "final commit lookup rechecks expiration/version and invalid source leaves old cache untouched": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "same-map travel does not create an inactive copy or change revisions": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "actual DR-02 transaction commits count/pose/RNG together; new hit starts at zero and integrates only next tick": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "stationary recoil integrates final 5ms to exactly 21.125px, persists after hit and never springs back": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "MISS preserves a running hit/recoil; low positive restarts hit but preserves recoil age; high replaces it": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "third skill settlement freezes the final hit facing, clears low-damage recoil, excludes contact and retires once at die end": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "terminal high damage starts recoil during die and never resumes patrol; noFlip freezes source-facing": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "ground recoil uses horizontal slope distance, clamps without bouncing, and restores inward patrol only next tick": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "air and water hit zero patrol velocity, pause goal/RNG/lease, recoil only X, then resume from zero without a new goal": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "free and stationary clamps stop recoil; authored stationary spawns outside VR are preserved": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "snapshot v3 preserves reaction ages, independent RNG and offsets; v1 and inconsistent combat combinations explicitly miss": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "failed multi-target node leaves all motion/poses/counts/RNG intact and cancels attack; stale scene cannot replay": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "real hit 8220001 lasts 700ms and real overridden die 3210450 retires at 900ms without wrapping": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "third X ending in MISS preserves only residual recoil, never restarts a finished impulse": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "fixed patrol ticks reflect ground endpoints and restore free RNG/velocity/phase exactly": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "all admitted real-map populations remain valid after deterministic ground/air/water patrol": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "21 newly decoded NoRed PNGs match the pinned import and historical source audit; Violet bytes remain original": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "attack content carries adopted nodes, level-30 geometry, 32 target frames and 21 stamped glyphs without damage formula": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "final-byte validation rejects missing, replaced or stale resources, groups and adopted decisions": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "glyph families are explicit and complete; no mixing, duplicate or violet fallback": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "new reactions require resources, positive delays and audited live rectangles; alpha is business-only": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "real content preserves the single death-delay override, extra contact boxes, noFlip and zoo exclusion": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "attack uint32 rejection maps all 201 outcomes without modulo bias": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "attack exhaustion, malformed state and rejection limits cannot mutate or wrap the source": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "serialized attack state replays exactly, independently of incoming and cosmetic draws": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "X consumes eight exact nodes; V consumes 270 at tick 280; no body/Use shortening": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "three complete X casts count once each; all eight final-cast nodes precede death": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "mixed X counts once, full MISS counts zero; a third cast with final MISS or skipped node still kills": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "cancel wins a node tie and settles prior positives once, without consuming pending random or sequence": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "V chooses at most six nearest instances with stable tie order, independent counters and shared sequence": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "V distance ordering precedes placement order and a rejected preparing request is never queued": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "first node freezes moved origin/targets; later X never reacquires or backfills, but permits reentry": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "selection uses current main rect only, strict edges, frozen facing and noFlip": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "current action frame geometry is re-read each node; no previous-position sweep": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "audited zoo missing main boxes and already dying/retired targets never draw or produce fake MISS": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "node commit is all-or-nothing on later-target RNG error; error cancels queue and retains prior commits": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "capacity, sequence exhaustion and malformed current geometry fail before any new result commits": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "Morph cancellation wins same-tick node; no resource-ready or Retry callback can replay a consumed cast": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "duplicate ticks, foreign scene/generation and stale map revisions cannot repeat counts or cancel newer work": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "16 actual snapshots equal single-tick execution; batch failure retains prior node commit and respects feedback capacity": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "map counts and RNG serialize for future cache integration; next cast cannot revive a dead instance": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "many empty casts retain bounded cursors and one selection, no permanent result/history set": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "the real M8.1 admission/activeCast passes unchanged into DR-02; no independent body or reuse ownership": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "source bodyAttack/notAttack/pushed do not veto outgoing selection; result anchors and inputs remain immutable": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "M8.4 formal clock: loading rejects new casts; accepted X runs through loading/error, kills and retires": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal clock: nonlethal attack and contact share ordered IDs, Morph cancellation keeps the number": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal clock: the third V hit kills an overlapping contact candidate before incoming settlement": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal clock: same-map busy rejection preserves feedback; successful publication clears it without rebuilding mobs": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal clock: failed same-map publication retains the last published outgoing number and source scene": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal clock: 16 business ticks in two capped drains equal sixteen single-tick drains": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal Portal: preparation preserves the advancing source; commit caches its latest hit/count/RNG and return has fresh keys": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal Portal: failed target preparation keeps source damage and numbers; abort ignores a late successful target": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.4 formal clock: Morph deadline wins an X hit-node tie without a roll or target feedback": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "T1: Base forwards params verbatim through exactly one Controls Producer and closes it on child completion": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "T1: Base closes the Controls Producer when the child is cancelled, fails, or throws": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "T1: each new Base Frame activation owns a fresh single Producer": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.3 live handshake admits one real contact; loading still ages and retires the published number": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.3 same-map publication clears numbers only on success and carries remaining hit feedback": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "a missing viewport sample still opens the map scene": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "skill preparation is published before the first cast and stays outside moving scene replacements": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "T2: the Map projects the static Field scene and reprojects camera on resize": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "a 1920x1080 screen adapts inside ms-viewport-frame and follows viewport.resolution": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M6: state-before-event Up edge performs one atomic cross-map replace": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M7.3: Up while falling onto the shaft rope enters authoritative climb": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M7.3: a fresh Up edge in the out00 rope band commits B to A": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M6: failed prepare keeps source movement monotonic instead of rewinding a stale snapshot": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M6: frame cancellation aborts an in-flight target FieldPlan read": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M6: replace failure preserves the source scene and reports the stable transaction code": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "T3: missing FieldPlan Content fails with the stable field-unavailable code": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "T3: cancellation and initialization failures release every resource": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "T3: a Viewport projection failure uses its own stable code": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.2: published bootstrap portal to the original shaft stays active": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.2: live Subsystem patrols current Mob population and restores A-B-A with fresh render keys": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.2: malformed target is rejected while unexpected prepare exceptions terminate the Frame": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "M8.2: a skill body replacement preserves the latest Mob pose and animation phase": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "water pt3 runtime: ready gate then one automatic cross-map commit without input": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "water pt3 runtime: failed preparation does not loop or roll back movement; cancellation discards late target": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "pt3 same-map runtime commits once and suppresses reciprocal arrival overlap": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "the published skill closure includes the transform smoke and exactly the selected skill pictures": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-validation.log"
+    },
+    "Portal publishes the settled v3 source snapshot atomically; failed replace leaves the active cast unchanged": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "X and V share per-target skill counts; a full-MISS cast preserves two prior hits": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-portal-mixed.log"
+    },
+    "DR-04 actual Hit/mob/NoRed PNGs, alpha attributes, death cleanup and retired Canvas/lease release": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-browser.log"
+    },
+    "DR-04 removed cold Mob/target/number cannot repaint on late resolution; failed target preparation retries current age": {
+      "passed": true,
+      "lastRun": ".work/m84-cr01-browser.log"
+    }
+  },
+  "changedCodeAndTests": [
+    {
+      "path": "systems/adventure-map/map-runtime-state.mjs",
+      "previousSha256": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+      "sha256": "9176518cbd7cdf3e24d093bc337bde7e8bd61a374820f5bfa4d9ae8982486100"
+    },
+    {
+      "path": "systems/adventure-map/map-session.mjs",
+      "previousSha256": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+      "sha256": "d44b4f363dd641333a38c6f0b159b46b35ba2e7a6185416f6d1a12c3a791a330"
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "previousSha256": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+      "sha256": "20db7abfd4f9bb9755570b2e71a5b6e66ac4c64249dbd6fee48627b6a0b99ea0"
+    },
+    {
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "previousSha256": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a",
+      "sha256": "a3e019e402b787ba6313a48bdffe58d6924d3469511a5f7a28fb0ac197d1c31f"
+    },
+    {
+      "path": "test/adventure-runtime.test.mjs",
+      "previousSha256": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491",
+      "sha256": "cef8373842d930f091a6a0b3d47da62cde72cc7db5aea115ed4840928192589d"
+    },
+    {
+      "path": "systems/adventure-map/attack-feedback.mjs",
+      "previousSha256": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "sha256": "273cf0bf88dc46eefc87ea50680c54b1e2c9d9f9e67c62ea305bd24fed365b05"
+    },
+    {
+      "path": "systems/adventure-map/map-attack-runtime.mjs",
+      "previousSha256": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+      "sha256": "1aef2a32f3bf820d9fd1b642bc7da64fe77e40009a3b81022e832a1dad572991"
+    },
+    {
+      "path": "systems/adventure-map/player-attack-policy.mjs",
+      "previousSha256": "a73146f0a0b2c72d047c8c851777684dbf30903f520dd08f705286a7f552a844",
+      "sha256": "0ffc3021fb83d39f636e54cea782d54854ac3915eefa08f1652a17b8f12deed5"
+    },
+    {
+      "path": "systems/adventure-map/player-attack-runtime.mjs",
+      "previousSha256": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff",
+      "sha256": "735fb5c9ef97e704e80a43b0f733ee4bba39e0d85bfc6c4819cb0231f15a1916"
+    },
+    {
+      "path": "systems/adventure-map/player-attack-state.mjs",
+      "previousSha256": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+      "sha256": "37b2ecc37223085f5aa14e057c0b275b39f40371ccbfa56bd16cf305c5628dd5"
+    },
+    {
+      "path": "systems/adventure-map/test/attack-atomic-commit.test.mjs",
+      "previousSha256": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049",
+      "sha256": "52213faa574c66d0aa697df9c31f8c129252f76c914ce3df749f3ac351626fa7"
+    },
+    {
+      "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+      "previousSha256": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+      "sha256": "131f8c241f3e95c566198e362a34ab7e4e60613483228642be27b2b03c334a0e"
+    },
+    {
+      "path": "systems/adventure-map/test/attack-render-publication.test.mjs",
+      "previousSha256": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd",
+      "sha256": "2426b978032898d4cc26b19e04aa070798f43359a3d2cdb4650b5f22b0befb87"
+    },
+    {
+      "path": "systems/adventure-map/test/mob-reactions.test.mjs",
+      "previousSha256": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac",
+      "sha256": "9f4d1a31f9046b9cc476de83da1b2bd6c439ddf7ad8257b6eb756fa549d29875"
+    },
+    {
+      "path": "systems/adventure-map/test/player-attack-state.test.mjs",
+      "previousSha256": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340",
+      "sha256": "d83fedb69aa432142932b821f2ea6174f16ab131f9822aa4651d366bc09e3147"
+    },
+    {
+      "path": "test/m84-feedback-browser.e2e.test.mjs",
+      "previousSha256": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99",
+      "sha256": "b7756d62486f179b5201aaea6512819b0dcc5da6f923cf36e4164e128b2b61ac"
+    },
+    {
+      "path": "test/m84-feedback-fixture.mjs",
+      "previousSha256": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b",
+      "sha256": "a156ae372c12738df398ace2e10c7eb42b1586a361e5950d66d300a76608a566"
+    }
+  ],
+  "historicalEvidence": [
+    {
+      "path": "design/references/M8.4-CANVAS-ACCOUNTING.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-CONTENT-AUDIT.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-CONTENT-PLAN-RESULT.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR01-VALIDATION.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR02-VALIDATION.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR03-VALIDATION.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR04-VALIDATION.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR05-VALIDATION.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR06-VALIDATION.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR07-ATTEMPT02.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR07-ATTEMPT03.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-DR07-VALIDATION.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-NORED-IMPORT-RESULT.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-SCENE-RESOURCE-BUDGET.json",
+      "unchanged": true
+    },
+    {
+      "path": "design/references/M8.4-SOURCE-BASELINE-COMPARISON.json",
+      "unchanged": true
+    }
+  ],
+  "failureResolution": [
+    "Prior segment-count death expectations updated to cast settlement.",
+    "Formal observer changed from narrow x-coordinate window to instance key after full X recoil; third cast respects 4020ms reuse.",
+    "Integrated 123-test run: 122 passed, one test hit the map boundary. Fixture now uses six low results then a high seventh to measure remaining recoil; 22 affected tests passed.",
+    "Two additional mixed-cast/Portal transaction tests passed within a 30-test follow-up."
+  ],
+  "browserPixels": {
+    "path": ".work/m84-cr01/browser-pixels.json",
+    "sha256": "9586fc3f89b971e734e5cc293b90bb8a788ade851b0b42de64777bd75b267fee"
+  },
+  "remaining": [
+    "DR-06 rebuild formal installation bundle and verify final bytes/resource/Canvas costs",
+    "DR-07 update and run new-package PWA representative paths",
+    "Current right-side PWA still serves old DR-06 package"
+  ]
+}

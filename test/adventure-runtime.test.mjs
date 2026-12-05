@@ -1,7 +1,8 @@
 import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar-locomotion.mjs";
-import {contactContent} from "./contact-content-harness.mjs";
+import {contactContent,attackContentRecord} from "./contact-content-harness.mjs";
 import {createContactRandom,drawContactAmount} from '../systems/adventure-map/contact-random.mjs';
 import {validateFieldTree} from '../components/ms-field/src/validate.mjs';
+import {applyProjectionPatches} from '../systems/adventure-map/render-node-patches.mjs';
 // Runtime contract tests for the Base → Adventure Map vertical slice
 // (issue #62, T1–T3 of docs/implementation/
 // 2026-11-06-base-adventure-map-actor-slice-draft.md §5).
@@ -41,21 +42,225 @@ import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mj
 import { fileURLToPath } from "node:url";
 
 const repoRootPath = fileURLToPath(new URL("../", import.meta.url));
+
 const canonicalFieldPlan = (await buildCanonicalAdventureFieldPlanContent({ gameRoot: repoRootPath })).plan;
 const canonicalTargetFieldPlan = (await buildCanonicalAdventureFieldPlanContent({
   gameRoot: repoRootPath,
   mapId: "222000001",
 })).plan;
 
+
+function controlledBusinessClock(t) {
+  let now=0,serial=0;const callbacks=new Map();
+  t.mock.method(performance,'now',()=>now);
+  t.mock.method(globalThis,'setInterval',(callback,ms)=>{assert.equal(ms,4);callbacks.set(++serial,callback);return serial;});
+  t.mock.method(globalThis,'clearInterval',id=>callbacks.delete(id));
+  return { get timers(){return callbacks.size;}, advance(ms,batch=20){
+    for(let rest=ms;rest>0;){const delta=Math.min(rest,batch);now+=delta;rest-=delta;
+      for(const callback of callbacks.values())callback();}
+  }};
+}
+function currentField(h) {
+  let roots=h.domain().initialState.roots;
+  for(const publication of h.domain().publications) roots=publication.state?.roots ?? applyProjectionPatches(roots,publication.update.nodes ?? []);
+  return roots[0].children[0];
+}
+const outgoingNumbers = root => root.children.filter(n=>n.tag==='ms-damage-number' && n.data.glyphs[0].resource.key.includes('NoRed'));
+const incomingNumbers = root => root.children.filter(n=>n.tag==='ms-damage-number' && n.data.glyphs[0].resource.key.includes('NoViolet'));
+const targetEffects = root => root.children.filter(n=>n.key.startsWith('attack:'));
+const firstMob = root => root.children.find(n=>n.children?.[0]?.tag==='ms-mob' && Number(n.attrs['world-x'])>=-712 && Number(n.attrs['world-x'])<=-668);
+function contactMissSeed(t) {
+  let seed=0;while(drawContactAmount(createContactRandom({id:'probe',seed})).amount!==0)seed++;
+  t.mock.method(globalThis.crypto,'getRandomValues',array=>{array[0]=seed;array[1]=7;return array;});
+}
+
+test('M8.4 formal clock: loading rejects new casts; accepted X runs through loading/error, kills and retires',async t=>{
+  const plan=await stationaryContactPlan(),clock=controlledBusinessClock(t);contactMissSeed(t);
+  plan.fieldState.player.worldX=-740;
+  const h=startMapFrame({content:createContentHarness({fieldPlan:plan})});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M84 scene');assert.equal(clock.timers,1);
+  pressDirection(h,'west',[]);pressDirection(h,'east',[]);
+  assert.equal(currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).children[0].attrs.action,'stand');
+  const gate=openContactGate(h);pressDirection(h,'east',[]);gate();
+  clock.advance(520);assert.equal(outgoingNumbers(currentField(h)).length,0);
+  clock.advance(20);let root=currentField(h);assert.equal(outgoingNumbers(root).length,1);
+  assert.equal(outgoingNumbers(root)[0].attrs['elapsed-ms'],'0');assert.equal(firstMob(root).children[0].attrs.action,'hit1');
+  assert.equal(firstMob(root).children[0].attrs['elapsed-ms'],'0');assert.equal(targetEffects(root).length,2);
+  const targetKey=firstMob(root).key, target=root=>root.children.find(n=>n.key===targetKey);
+  gate.error();clock.advance(180);if(h.domain().closed)assert.fail(JSON.stringify(await h.outcome));assert.equal(outgoingNumbers(currentField(h)).length,2);
+  clock.advance(160);gate();gate.ready();clock.advance(20);root=currentField(h);
+  assert.equal(outgoingNumbers(root).length,3);assert.equal(target(root).children[0].attrs.action,'hit1');
+  assert.equal(targetEffects(root).length,2,'three damage lines do not kill');
+  assert.equal(incomingNumbers(root).length,0,'X empty body keeps its existing contact exclusion');
+  const deadKey=target(root).key;
+  clock.advance(900,160);assert.equal(target(currentField(h)).children[0].attrs.action,'hit1');
+  // Formal body/reuse admission, not a test-only cast bypass. Keep the existing display gate closed to avoid contact movement.
+  gate();clock.advance(2220,160);
+  for(let cast=2;cast<=3;cast++) {
+    gate.ready();pressDirection(h,'east',[]);gate();
+    clock.advance(1780,160);assert.notEqual(target(currentField(h)).children[0].attrs.action,'die1');
+    clock.advance(20);root=currentField(h);
+    assert.equal(target(root).children[0].attrs.action,cast===3?'die1':'hit1');
+    if(cast===3) {assert.equal(targetEffects(root).length,0);assert.equal(target(root).children[0].attrs['elapsed-ms'],'0');}
+    else clock.advance(2220,160);
+  }
+  clock.advance(2000,160);root=currentField(h);
+  assert.equal(root.children.some(n=>n.key===deadKey),false);assert.equal(outgoingNumbers(root).length,0);
+  assert.equal(h.domain().closed,false);assert.equal(clock.timers,1);
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});assert.equal(clock.timers,0);
+});
+
+test('M8.4 formal clock: nonlethal attack and contact share ordered IDs, Morph cancellation keeps the number',async t=>{
+  const plan=await stationaryContactPlan(),clock=controlledBusinessClock(t);contactMissSeed(t);
+  plan.fieldState.player.worldX=-699;
+  const h=startMapFrame({content:createContentHarness({fieldPlan:plan})});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M84 scene');pressDirection(h,'west',[]);
+  const gate=openContactGate(h);pressDirection(h,'north',[]);gate();clock.advance(260);gate.ready();clock.advance(20);
+  let root=currentField(h);if(h.domain().closed)assert.fail(JSON.stringify(await h.outcome));
+  assert.equal(outgoingNumbers(root).length,3);assert.equal(incomingNumbers(root).length,1);
+  assert.equal(outgoingNumbers(root)[0].data.presentation.eventId,'0:1');
+  assert.equal(incomingNumbers(root)[0].data.presentation.eventId,'0:4');
+  assert.equal(outgoingNumbers(root)[0].attrs['elapsed-ms'],'0');
+  gate();clock.advance(740);pressDirection(h,'west',[]);root=currentField(h);
+  assert.equal(root.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).children[0].tag,'ms-avatar');
+  assert.equal(targetEffects(root).length,0);assert.equal(outgoingNumbers(root).length,3);
+  clock.advance(500);assert.equal(outgoingNumbers(currentField(h)).length,0);
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+});
+
+test('M8.4 formal clock: the third V hit kills an overlapping contact candidate before incoming settlement',async t=>{
+  const plan=await stationaryContactPlan();plan.fieldState.player.worldX=-699;
+  const clock=controlledBusinessClock(t);contactMissSeed(t);
+  const h=startMapFrame({content:createContentHarness({fieldPlan:plan})});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M84 scene');pressDirection(h,'west',[]);const gate=openContactGate(h);
+  for(let cast=0;cast<3;cast++) {
+    if(cast)gate.ready();pressDirection(h,'north',[]);gate();
+    clock.advance(260);if(cast===2)gate.ready();clock.advance(20);
+    const root=currentField(h);assert.equal(firstMob(root).children[0].attrs.action,cast===2?'die1':'hit1');
+    assert.equal(incomingNumbers(root).length,0);
+    if(cast<2)clock.advance(1220,160);
+  }
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+});
+
+test('M8.4 formal clock: same-map busy rejection preserves feedback; successful publication clears it without rebuilding mobs',async t=>{
+  const plan=await stationaryContactPlan();plan.fieldState.player.worldX=-699;
+  const clock=controlledBusinessClock(t),h=startMapFrame({content:createContentHarness({fieldPlan:plan})});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M84 scene');pressDirection(h,'west',[]);const gate=openContactGate(h);pressDirection(h,'north',[]);gate();
+  clock.advance(280);const before=currentField(h),mobKeys=before.children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>n.key);
+  assert.equal(outgoingNumbers(before).length,3);pressDirection(h,'up',[]);
+  assert.deepEqual(outgoingNumbers(currentField(h)),outgoingNumbers(before));assert.equal(targetEffects(currentField(h)).length,6);
+  clock.advance(720,160);pressDirection(h,'up',[]);const after=currentField(h);
+  assert.equal(outgoingNumbers(after).length,0);assert.equal(targetEffects(after).length,0);
+  assert.equal(after.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).attrs['world-x'],'-680');
+  assert.deepEqual(after.children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>n.key),mobKeys);
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+});
+
+test('M8.4 formal clock: failed same-map publication retains the last published outgoing number and source scene',async t=>{
+  const plan=await stationaryContactPlan();plan.fieldState.player.worldX=-699;
+  const clock=controlledBusinessClock(t),h=startMapFrame({content:createContentHarness({fieldPlan:plan})});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M84 scene');pressDirection(h,'west',[]);const gate=openContactGate(h);pressDirection(h,'north',[]);gate();
+  clock.advance(1000,160);const before=currentField(h);assert.equal(outgoingNumbers(before).length,3);
+  h.domain().replace=()=>{throw Error('M84 same-map publication rejected');};pressDirection(h,'up',[]);
+  assert.equal((await h.outcome).type,'failed');assert.deepEqual(currentField(h),before);
+});
+
+test('M8.4 formal clock: 16 business ticks in two capped drains equal sixteen single-tick drains',async t=>{
+  const plan=await stationaryContactPlan();plan.fieldState.player.worldX=-740;
+  const clock=controlledBusinessClock(t),roots=[];
+  for(const batch of [20,160]) {
+    const h=startMapFrame({content:createContentHarness({fieldPlan:plan})});t.after(()=>h.frame.abort());
+    await waitFor(()=>h.domain(),'M84 scene');pressDirection(h,'west',[]);const gate=openContactGate(h);pressDirection(h,'east',[]);gate();
+    clock.advance(500);clock.advance(320,batch);roots.push(currentField(h));
+    h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+  }
+  assert.deepEqual(roots[0],roots[1]);
+});
+
+test('M8.4 formal Portal: preparation preserves the advancing source; commit caches its latest hit/count/RNG and return has fresh keys',async t=>{
+  const a=await stationaryContactPlan(),[,b]=await mobTravelPlans();a.fieldState.player.worldX=-740;
+  a.portalLogicalIndex={formatVersion:1,mapId:a.mapId,entries:[{sourceOrder:0,name:'test',type:3,x:-740,y:-255,
+    targetMap:Number(b.mapId),targetName:'test',enabled:true}]};
+  b.portalLogicalIndex.entries[0].targetMap=Number(a.mapId);
+  let releaseTarget;const content=createContentHarness({fieldPlan:a,targetFieldPlan:b}),record=content.record,group=content.group;
+  content.record=async (...args)=>args[2]===fieldPlanContentKey(b.mapId)
+    ? new Promise(resolve=>{releaseTarget=()=>resolve({value:b});})
+    : args[2]===fieldPlanContentKey(a.mapId)?{value:a}:record(...args);
+  content.group=async (...args)=>{const r=await group(...args);return args[1]==='group.skill.Level'
+    ?{rows:r.rows.map(row=>({...row,properties:{...row.properties,time:0.74}}))}:r;};
+  const clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M84 scene');pressDirection(h,'west',[]);const gate=openContactGate(h);pressDirection(h,'east',[]);gate();
+  clock.advance(740,160);assert.equal(outgoingNumbers(currentField(h)).length,2);
+  const original=firstMob(currentField(h));pressDirection(h,'up',[]);await waitFor(()=>releaseTarget,'deferred target');
+  gate.ready();pressDirection(h,'west',[]);pressDirection(h,'east',[]);
+  assert.equal(currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).children[0].attrs.action,'stand','preparing drops new attack');
+  gate();clock.advance(200,160);const source=currentField(h),sourceMob=firstMob(source);
+  assert.equal(source.data.mapId,a.mapId);assert.equal(outgoingNumbers(source).length,2);
+  assert.equal(sourceMob.children[0].attrs['elapsed-ms'],'220');
+  releaseTarget();await waitFor(()=>currentField(h).data.mapId===b.mapId,'cross-map publication');
+  assert.equal(outgoingNumbers(currentField(h)).length,0);assert.equal(targetEffects(currentField(h)).length,0);
+  pressDirection(h,'up',[]);await waitFor(()=>currentField(h).data.mapId===a.mapId,'cached return');
+  const returned=firstMob(currentField(h));
+  const returnedTarget=()=>currentField(h).children.find(n=>n.key===returned.key);assert.notEqual(returned.key,original.key);
+  assert.equal(returned.children[0].attrs.action,'hit1');assert.equal(returned.children[0].attrs['elapsed-ms'],'220');
+  assert.equal(returned.attrs['world-x'],sourceMob.attrs['world-x']);
+  assert.equal(outgoingNumbers(currentField(h)).length,0);
+  pressDirection(h,'west',[]);const nextGate=openContactGate(h);pressDirection(h,'east',[]);nextGate();clock.advance(540,160);
+  assert.equal(returnedTarget().children[0].attrs.action,'hit1','two damage nodes in the cancelled source cast count as one skill');
+  assert.equal(outgoingNumbers(currentField(h)).length,1);
+  const returnedNumber=outgoingNumbers(currentField(h))[0];
+  assert.equal(returnedNumber.data.presentation.eventId,'2:3','the shared sequence is not reset by map travel');
+  assert.equal(returnedNumber.data.glyphs.map(g=>g.resource.key.split('/').at(-1)).join(''),'131','the cached RNG resumes at its third draw');
+  clock.advance(200,160);assert.equal(returnedTarget().children[0].attrs.action,'hit1');
+  clock.advance(3280,160);pressDirection(h,'west',[]);nextGate.ready();pressDirection(h,'east',[]);nextGate();clock.advance(720,160);
+  assert.notEqual(returnedTarget().children[0].attrs.action,'die1');
+  clock.advance(20);assert.equal(returnedTarget().children[0].attrs.action,'die1','third positive cast settles on Morph cancellation');
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+});
+
+test('M8.4 formal Portal: failed target preparation keeps source damage and numbers; abort ignores a late successful target',async t=>{
+  const a=await stationaryContactPlan(),[,b]=await mobTravelPlans();a.fieldState.player.worldX=-699;
+  a.portalLogicalIndex={formatVersion:1,mapId:a.mapId,entries:[{sourceOrder:0,name:'test',type:3,x:-699,y:-255,
+    targetMap:Number(b.mapId),targetName:'test',enabled:true}]};
+  let finish;const content=createContentHarness({fieldPlan:a}),record=content.record;
+  content.record=async (...args)=>args[2]===fieldPlanContentKey(b.mapId)?new Promise(resolve=>{finish=resolve;}):record(...args);
+  const clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M84 scene');pressDirection(h,'west',[]);const gate=openContactGate(h);pressDirection(h,'north',[]);gate();
+  clock.advance(1000,160);pressDirection(h,'up',[]);await waitFor(()=>finish,'deferred target');clock.advance(100);
+  const before=currentField(h);finish({value:{...b,mobPlan:undefined}});await settle();await settle();
+  assert.equal(h.domain().closed,false);assert.deepEqual(currentField(h),before);assert.equal(outgoingNumbers(before).length,3);
+  finish=null;pressDirection(h,'up',[]);await waitFor(()=>finish,'second target');
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});const publications=h.domain().publications.length;
+  finish({value:b});await settle();assert.equal(h.domain().publications.length,publications);
+});
+
+test('M8.4 formal clock: Morph deadline wins an X hit-node tie without a roll or target feedback',async t=>{
+  const plan=await stationaryContactPlan(),clock=controlledBusinessClock(t);
+  const content=createContentHarness({fieldPlan:plan}),group=content.group;
+  content.group=async (...args)=>{const result=await group(...args);return args[1]==='group.skill.Level'
+    ? {rows:result.rows.map(row=>({...row,properties:{...row.properties,time:0.54}}))}:result;};
+  const h=startMapFrame({content});t.after(()=>h.frame.abort());await waitFor(()=>h.domain(),'M84 scene');
+  pressDirection(h,'west',[]);const gate=openContactGate(h);pressDirection(h,'east',[]);gate();
+  clock.advance(540,160);const root=currentField(h);
+  assert.equal(outgoingNumbers(root).length,0);assert.equal(targetEffects(root).length,0);
+  assert.equal(firstMob(root).children[0].attrs.action,'stand');
+  assert.equal(root.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).children[0].tag,'ms-avatar');
+  clock.advance(1600,160);assert.equal(outgoingNumbers(currentField(h)).length,0);
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+});
 // --- Shared fakes -----------------------------------------------------------
 
 function createDomainHarness({ failOnAttr = null, failReplace = false } = {}) {
   const domains = [];
   const createRenderDomain = (state) => {
+    const keys=nodes=>new Set(nodes.flatMap(n=>[n.key,...keys(n.children ?? [])]));
+    let liveKeys=keys(state.roots);const consumed=new Set();
     const domain = {
       initialState: state,
       updates: [],
       replacements: [],
+      publications: [],
       closed: false,
       update(update) {
         if (domain.closed) throw new Error("update after close");
@@ -64,11 +269,17 @@ function createDomainHarness({ failOnAttr = null, failReplace = false } = {}) {
           throw new Error(`projection failed while setting ${failOnAttr}`);
         }
         domain.updates.push(update);
+        domain.publications.push({ update });
       },
       replace(state) {
         if (domain.closed) throw new Error("replace after close");
         if (failReplace) throw new Error("replace rejected");
+        const nextKeys=keys(state.roots);
+        for(const key of nextKeys)assert.ok(liveKeys.has(key)||!consumed.has(key),`consumed Render key reintroduced: ${key}`);
+        for(const key of liveKeys)if(!nextKeys.has(key))consumed.add(key);
+        liveKeys=nextKeys;
         domain.replacements.push(state);
+        domain.publications.push({ state });
       },
       emit() {},
       close() { domain.closed = true; },
@@ -153,6 +364,7 @@ function createContentHarness({
       calls.push({ databasePath, namespace, key, options });
       if (databasePath !== "adventure") throw new Error(`unexpected database ${databasePath}`);
       if (recordError !== null) throw recordError;
+      if (attackContentRecord(namespace,key)) return attackContentRecord(namespace,key);
       if (namespace === FIELD_PLAN_NAMESPACE && key === FIELD_PLAN_KEY) {
         return Object.freeze({ value: fieldPlan });
       }
@@ -420,14 +632,18 @@ function pressDirection(harness, button, held) {
 }
 
 function openContactGate(h) {
-  const binding=h.domain().initialState.roots[0].data.presentation;
+  const binding=(h.domain().replacements.at(-1) ?? h.domain().initialState).roots[0].data.presentation;
   const send=(type,data)=>h.sessionHarness.dispatch('adventure.scene',type,{domainId:'field',targetKey:'viewport:frame',data});
   send('scene.presentation.request',{...binding,requestId:'runtime-test'});
-  const acknowledged=h.domain().updates.flatMap(u=>u.nodes).find(n=>n.data?.set?.presentation)?.data.set.presentation;
+  const acknowledged=h.domain().updates.flatMap(u=>u.nodes).filter(n=>n.data?.set?.presentation).at(-1)?.data.set.presentation;
   assert.ok(acknowledged?.requestId);
   const status={...acknowledged,connection:1,attempt:0,sequence:1,state:'loading'};
   send('scene.presentation',status);send('scene.presentation',{...status,sequence:2,state:'ready'});
-  return () => send('scene.presentation',{...status,attempt:1,sequence:3,state:'loading'});
+  let sequence=2,attempt=0;
+  const close=()=>send('scene.presentation',{...status,attempt:++attempt,sequence:++sequence,state:'loading'});
+  close.ready=()=>send('scene.presentation',{...status,attempt,sequence:++sequence,state:'ready'});
+  close.error=()=>send('scene.presentation',{...status,attempt,sequence:++sequence,state:'error'});
+  return close;
 }
 
 async function stationaryContactPlan() {
@@ -961,6 +1177,7 @@ test("M8.2: published bootstrap portal to the original shaft stays active", asyn
 test("M8.2: live Subsystem patrols current Mob population and restores A-B-A with fresh render keys", async (t) => {
   const [a, b] = await mobTravelPlans(); let releaseTarget;
   const content = { ...contactContent, record: async (_db, _ns, key) => {
+    if (attackContentRecord(_ns,key)) return attackContentRecord(_ns,key);
     if (key === FIELD_PLAN_KEY || key === fieldPlanContentKey(a.mapId)) return { value: a };
     if (key === fieldPlanContentKey(b.mapId)) return new Promise((resolve) => { releaseTarget = () => resolve({ value: b }); });
     throw new Error("unexpected read");
@@ -994,6 +1211,7 @@ test("M8.2: live Subsystem patrols current Mob population and restores A-B-A wit
 test("M8.2: malformed target is rejected while unexpected prepare exceptions terminate the Frame", async (t) => {
   const [a, b] = await mobTravelPlans(); let failure = "invalid";
   const content = { ...contactContent, record: async (_db, _ns, key) => {
+    if (attackContentRecord(_ns,key)) return attackContentRecord(_ns,key);
     if (key === FIELD_PLAN_KEY) return { value: a };
     if (failure === "invalid") return { value: { ...b, mobPlan: undefined } };
     throw new Error("unexpected programmer failure");

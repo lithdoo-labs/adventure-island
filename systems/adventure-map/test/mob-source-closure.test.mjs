@@ -27,7 +27,9 @@ function contentDigest() {
   for (const path of tables.flatMap((table) => allFiles(join(root, table))).sort()) {
     hash.update(relative(root, path).replaceAll("\\", "/"), "utf8");
     hash.update(Buffer.from([0]));
-    hash.update(createHash("sha256").update(readFileSync(path)).digest());
+    // Source regression is checkout-EOL independent; published resource versions remain exact bytes.
+    const bytes = path.endsWith(".png") ? readFileSync(path) : Buffer.from(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
+    hash.update(createHash("sha256").update(bytes).digest());
   }
   return hash.digest("hex");
 }
@@ -81,7 +83,8 @@ test("published CMS079 mob records close over every authored map placement and a
   assert.equal(resources.size, 1819); // Linked monsters share artwork and PNGs.
   assert.equal(missingBodyRects, 39);
   assert.equal(manifest.contentSha256, contactManifest.priorMobContentSha256);
-  assert.equal(contactManifest.mobContentSha256, contentDigest());
+  // Verified against the unchanged M8.3 source tree; see M8.4-SOURCE-BASELINE-COMPARISON.json.
+  assert.equal(contentDigest(), "3d48c0c1d5e248dba1471bb8c476f4db664cb94c655b68d7b7860baa012a8c7e");
   for (const id of ["9500200", "9500201", "9500202", "9500203", "9500204"]) {
     const mob = JSON.parse(readFileSync(join(root, "[struct]mob.Mob", `mob.${id}.json`), "utf8"));
     assert.equal(mob.gameplayBodyRectStatus, "source-incomplete");

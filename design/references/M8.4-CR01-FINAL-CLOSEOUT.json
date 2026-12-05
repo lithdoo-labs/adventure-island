@@ -1,0 +1,1045 @@
+{
+  "schema": "m84-cr01-final-closeout-v1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "status": "CR-01 IMPLEMENTATION AND REPRESENTATIVE ACCEPTANCE COMPLETE; DR-01..07 CLOSED-CR01; manual feedback pending",
+  "auditedAt": "2026-12-06T02:21:37.767766+08:00",
+  "branch": "codex/m8.4-design-implementation",
+  "head": "1a2e119969e337e76f9df4c40e9438c7f3332c66",
+  "frameworkHead": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "frameworkStatus": "",
+  "sourceChecks": [
+    {
+      "path": "systems/adventure-map/map-runtime-state.mjs",
+      "expectedSha256": "9176518cbd7cdf3e24d093bc337bde7e8bd61a374820f5bfa4d9ae8982486100",
+      "sha256": "9176518cbd7cdf3e24d093bc337bde7e8bd61a374820f5bfa4d9ae8982486100",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/map-session.mjs",
+      "expectedSha256": "d44b4f363dd641333a38c6f0b159b46b35ba2e7a6185416f6d1a12c3a791a330",
+      "sha256": "d44b4f363dd641333a38c6f0b159b46b35ba2e7a6185416f6d1a12c3a791a330",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "expectedSha256": "20db7abfd4f9bb9755570b2e71a5b6e66ac4c64249dbd6fee48627b6a0b99ea0",
+      "sha256": "20db7abfd4f9bb9755570b2e71a5b6e66ac4c64249dbd6fee48627b6a0b99ea0",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "expectedSha256": "a3e019e402b787ba6313a48bdffe58d6924d3469511a5f7a28fb0ac197d1c31f",
+      "sha256": "a3e019e402b787ba6313a48bdffe58d6924d3469511a5f7a28fb0ac197d1c31f",
+      "passed": true
+    },
+    {
+      "path": "test/adventure-runtime.test.mjs",
+      "expectedSha256": "cef8373842d930f091a6a0b3d47da62cde72cc7db5aea115ed4840928192589d",
+      "sha256": "cef8373842d930f091a6a0b3d47da62cde72cc7db5aea115ed4840928192589d",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/attack-feedback.mjs",
+      "expectedSha256": "273cf0bf88dc46eefc87ea50680c54b1e2c9d9f9e67c62ea305bd24fed365b05",
+      "sha256": "273cf0bf88dc46eefc87ea50680c54b1e2c9d9f9e67c62ea305bd24fed365b05",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/map-attack-runtime.mjs",
+      "expectedSha256": "1aef2a32f3bf820d9fd1b642bc7da64fe77e40009a3b81022e832a1dad572991",
+      "sha256": "1aef2a32f3bf820d9fd1b642bc7da64fe77e40009a3b81022e832a1dad572991",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-policy.mjs",
+      "expectedSha256": "0ffc3021fb83d39f636e54cea782d54854ac3915eefa08f1652a17b8f12deed5",
+      "sha256": "0ffc3021fb83d39f636e54cea782d54854ac3915eefa08f1652a17b8f12deed5",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-runtime.mjs",
+      "expectedSha256": "735fb5c9ef97e704e80a43b0f733ee4bba39e0d85bfc6c4819cb0231f15a1916",
+      "sha256": "735fb5c9ef97e704e80a43b0f733ee4bba39e0d85bfc6c4819cb0231f15a1916",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-state.mjs",
+      "expectedSha256": "37b2ecc37223085f5aa14e057c0b275b39f40371ccbfa56bd16cf305c5628dd5",
+      "sha256": "37b2ecc37223085f5aa14e057c0b275b39f40371ccbfa56bd16cf305c5628dd5",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/test/attack-atomic-commit.test.mjs",
+      "expectedSha256": "52213faa574c66d0aa697df9c31f8c129252f76c914ce3df749f3ac351626fa7",
+      "sha256": "52213faa574c66d0aa697df9c31f8c129252f76c914ce3df749f3ac351626fa7",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+      "expectedSha256": "131f8c241f3e95c566198e362a34ab7e4e60613483228642be27b2b03c334a0e",
+      "sha256": "131f8c241f3e95c566198e362a34ab7e4e60613483228642be27b2b03c334a0e",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/test/attack-render-publication.test.mjs",
+      "expectedSha256": "2426b978032898d4cc26b19e04aa070798f43359a3d2cdb4650b5f22b0befb87",
+      "sha256": "2426b978032898d4cc26b19e04aa070798f43359a3d2cdb4650b5f22b0befb87",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/test/mob-reactions.test.mjs",
+      "expectedSha256": "9f4d1a31f9046b9cc476de83da1b2bd6c439ddf7ad8257b6eb756fa549d29875",
+      "sha256": "9f4d1a31f9046b9cc476de83da1b2bd6c439ddf7ad8257b6eb756fa549d29875",
+      "passed": true
+    },
+    {
+      "path": "systems/adventure-map/test/player-attack-state.test.mjs",
+      "expectedSha256": "d83fedb69aa432142932b821f2ea6174f16ab131f9822aa4651d366bc09e3147",
+      "sha256": "d83fedb69aa432142932b821f2ea6174f16ab131f9822aa4651d366bc09e3147",
+      "passed": true
+    },
+    {
+      "path": "test/m84-feedback-browser.e2e.test.mjs",
+      "expectedSha256": "b7756d62486f179b5201aaea6512819b0dcc5da6f923cf36e4164e128b2b61ac",
+      "sha256": "b7756d62486f179b5201aaea6512819b0dcc5da6f923cf36e4164e128b2b61ac",
+      "passed": true
+    },
+    {
+      "path": "test/m84-feedback-fixture.mjs",
+      "expectedSha256": "a156ae372c12738df398ace2e10c7eb42b1586a361e5950d66d300a76608a566",
+      "sha256": "a156ae372c12738df398ace2e10c7eb42b1586a361e5950d66d300a76608a566",
+      "passed": true
+    },
+    {
+      "path": "scripts/pwa/scene-resource-budget.mjs",
+      "expectedSha256": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b",
+      "sha256": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b",
+      "passed": true
+    },
+    {
+      "path": "scripts/pwa/scene-canvas-accounting.mjs",
+      "expectedSha256": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10",
+      "sha256": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10",
+      "passed": true
+    },
+    {
+      "path": "scripts/pwa/attack-feedback-budget.mjs",
+      "expectedSha256": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1",
+      "sha256": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1",
+      "passed": true
+    },
+    {
+      "path": "scripts/pwa/build-installation-bundle.mjs",
+      "expectedSha256": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6",
+      "sha256": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6",
+      "passed": true
+    },
+    {
+      "path": "scripts/pwa/validate-player-attack-content.mjs",
+      "expectedSha256": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e",
+      "sha256": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e",
+      "passed": true
+    },
+    {
+      "path": "scripts/research/record_m84_cr01_resource_budget.mjs",
+      "expectedSha256": "b6b3b160ed61f52cbb6d84c70066c4a9f799d8359c998c832b0974a20f1308b0",
+      "sha256": "b6b3b160ed61f52cbb6d84c70066c4a9f799d8359c998c832b0974a20f1308b0",
+      "passed": true
+    },
+    {
+      "path": "test/m84-resource-budget.test.mjs",
+      "expectedSha256": "9bfec93d1f1a5279c0bb74e9fc91535993e65d026b304cbb18f6f16ce7ece154",
+      "sha256": "9bfec93d1f1a5279c0bb74e9fc91535993e65d026b304cbb18f6f16ce7ece154",
+      "passed": true
+    },
+    {
+      "path": "components/ms-field/test/render-resource-service.test.mjs",
+      "expectedSha256": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+      "sha256": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+      "passed": true
+    },
+    {
+      "path": "components/ms-field/test/resource-read-pool.test.mjs",
+      "expectedSha256": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+      "sha256": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+      "passed": true
+    },
+    {
+      "path": "components/ms-field/test/render-preparation.test.mjs",
+      "expectedSha256": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6",
+      "sha256": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6",
+      "passed": true
+    },
+    {
+      "path": "components/ms-field/test/batch-canvas-tiles.test.mjs",
+      "expectedSha256": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+      "sha256": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+      "passed": true
+    },
+    {
+      "path": "components/ms-field/test/validate.test.mjs",
+      "expectedSha256": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+      "sha256": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+      "passed": true
+    },
+    {
+      "path": "components/ms-skill-visual/test/skill-resource-cache.test.mjs",
+      "expectedSha256": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+      "sha256": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+      "passed": true
+    },
+    {
+      "path": "components/ms-skill-visual/test/validate.test.mjs",
+      "expectedSha256": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+      "sha256": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+      "passed": true
+    },
+    {
+      "path": "components/ms-mob/test/validate.test.mjs",
+      "expectedSha256": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+      "sha256": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+      "passed": true
+    },
+    {
+      "path": "components/ms-avatar/browser/ms-avatar.browser.js",
+      "expectedSha256": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070",
+      "sha256": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070",
+      "passed": true
+    },
+    {
+      "path": "components/ms-field/browser/ms-field.browser.js",
+      "expectedSha256": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "sha256": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "passed": true
+    },
+    {
+      "path": "components/ms-mob/browser/ms-mob.browser.js",
+      "expectedSha256": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "sha256": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "passed": true
+    },
+    {
+      "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+      "expectedSha256": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "sha256": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "passed": true
+    },
+    {
+      "path": "components/ms-viewport/browser/ms-viewport.browser.js",
+      "expectedSha256": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367",
+      "sha256": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367",
+      "passed": true
+    },
+    {
+      "path": "test/mob-pwa-shared.mjs",
+      "expectedSha256": "3607b724a3b3e7786d652b7e5fe9aa106a5ca6943a007ec32c5945eb4d5ff5f7",
+      "sha256": "3607b724a3b3e7786d652b7e5fe9aa106a5ca6943a007ec32c5945eb4d5ff5f7",
+      "passed": true
+    },
+    {
+      "path": "test/m84-cr01-representative-pwa.mjs",
+      "expectedSha256": "c7fa09bfed9ab469a1bd47470483f342fc3d07b9b818c1c6293b90a26234af95",
+      "sha256": "c7fa09bfed9ab469a1bd47470483f342fc3d07b9b818c1c6293b90a26234af95",
+      "passed": true
+    }
+  ],
+  "preservation": {
+    "filesChecked": 11044,
+    "mismatches": [],
+    "historicalBaselineChecks": [
+      {
+        "path": "design/references/M8.4-CANVAS-ACCOUNTING.json",
+        "expectedSha256": "67156534c6a1262603bd110f1e95de9037e628cf9ac6f65519bde0fbf0584ffa",
+        "sha256": "67156534c6a1262603bd110f1e95de9037e628cf9ac6f65519bde0fbf0584ffa",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-CONTENT-AUDIT.json",
+        "expectedSha256": "92502b8fae574dd546a21f424bc11fdb692f02baa06a71e4e62cc2f6420605f7",
+        "sha256": "92502b8fae574dd546a21f424bc11fdb692f02baa06a71e4e62cc2f6420605f7",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-CONTENT-PLAN-RESULT.json",
+        "expectedSha256": "d81b76a85ba8c072847dd6b86fce0b84cd9536057c584d7eb4c7232b2d414edf",
+        "sha256": "d81b76a85ba8c072847dd6b86fce0b84cd9536057c584d7eb4c7232b2d414edf",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-CR01-DESIGN-REVIEW.json",
+        "expectedSha256": "66c050e7fd9f588d7c463c2b1239885ed33a0bcc10d2d86b751d4c6ea91e4093",
+        "sha256": "66c050e7fd9f588d7c463c2b1239885ed33a0bcc10d2d86b751d4c6ea91e4093",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-CR01-VALIDATION.json",
+        "expectedSha256": "dbd9b579f89ace5455276b7ecbc76ef0d90e63978959b551a9312448870cf705",
+        "sha256": "dbd9b579f89ace5455276b7ecbc76ef0d90e63978959b551a9312448870cf705",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR01-VALIDATION.json",
+        "expectedSha256": "425b02898102b051460e6f5bd46c33f03cc8b67169ef71c12550ef2632a54cee",
+        "sha256": "425b02898102b051460e6f5bd46c33f03cc8b67169ef71c12550ef2632a54cee",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR02-VALIDATION.json",
+        "expectedSha256": "af0b624796cd1ff57747744c6dfdff647e9b11cea7b51aaa00e5509ba2bcda18",
+        "sha256": "af0b624796cd1ff57747744c6dfdff647e9b11cea7b51aaa00e5509ba2bcda18",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR03-VALIDATION.json",
+        "expectedSha256": "785470371cbd7f26cd02861bc409049a62dc78e460d22970c2e68ec06749a7f8",
+        "sha256": "785470371cbd7f26cd02861bc409049a62dc78e460d22970c2e68ec06749a7f8",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR04-VALIDATION.json",
+        "expectedSha256": "d1351d2ba67df2220a9a178daa63ad72bc5c36a0ca7edfb1cbe4fa7d265da614",
+        "sha256": "d1351d2ba67df2220a9a178daa63ad72bc5c36a0ca7edfb1cbe4fa7d265da614",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR05-VALIDATION.json",
+        "expectedSha256": "1b5f15edc66db37cade3bdd270678606054000357c62b84d888568089e763555",
+        "sha256": "1b5f15edc66db37cade3bdd270678606054000357c62b84d888568089e763555",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR06-VALIDATION.json",
+        "expectedSha256": "dfeceaa538fecdcdf5121aa3d5d4c78f82f24879c6b9e711801b38882b6701fa",
+        "sha256": "dfeceaa538fecdcdf5121aa3d5d4c78f82f24879c6b9e711801b38882b6701fa",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR07-ATTEMPT02.json",
+        "expectedSha256": "ca0c4eb602a8fcce9028b3d895bc6197d044151af12ee7e5973fd2ac0df9b765",
+        "sha256": "ca0c4eb602a8fcce9028b3d895bc6197d044151af12ee7e5973fd2ac0df9b765",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR07-ATTEMPT03.json",
+        "expectedSha256": "3f21acdf568b97bd6ce3a8d2250df2965441434e7e21e14571dcd210716ffeab",
+        "sha256": "3f21acdf568b97bd6ce3a8d2250df2965441434e7e21e14571dcd210716ffeab",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-DR07-VALIDATION.json",
+        "expectedSha256": "e3b8ef19917bc5e243fa63566692ee5601516c30f16102ce145378e21db7e22a",
+        "sha256": "e3b8ef19917bc5e243fa63566692ee5601516c30f16102ce145378e21db7e22a",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-FINAL-CLOSEOUT.json",
+        "expectedSha256": "03b6708be95a075d58a57ea6bf562c3ac9334131ea5cd4d464f7bc3db7a4211b",
+        "sha256": "03b6708be95a075d58a57ea6bf562c3ac9334131ea5cd4d464f7bc3db7a4211b",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-NORED-IMPORT-RESULT.json",
+        "expectedSha256": "14668721cdf45b4fa04319d63f661a360cd32938bc09a399d262e4263cba62e7",
+        "sha256": "14668721cdf45b4fa04319d63f661a360cd32938bc09a399d262e4263cba62e7",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-SCENE-RESOURCE-BUDGET.json",
+        "expectedSha256": "7af307501895ca7b88e549f0cd6b2a8f35af986bcf792daade5d95b8693a4cf5",
+        "sha256": "7af307501895ca7b88e549f0cd6b2a8f35af986bcf792daade5d95b8693a4cf5",
+        "passed": true
+      },
+      {
+        "path": "design/references/M8.4-SOURCE-BASELINE-COMPARISON.json",
+        "expectedSha256": "fb4321f2d5b4b20cd872550701f7619fb8a33fa42dba66fe0bd2ed1fef00b476",
+        "sha256": "fb4321f2d5b4b20cd872550701f7619fb8a33fa42dba66fe0bd2ed1fef00b476",
+        "passed": true
+      }
+    ]
+  },
+  "historicalReportsAtStart": [
+    {
+      "path": "design/references/M8.4-CANVAS-ACCOUNTING.json",
+      "sha256": "67156534c6a1262603bd110f1e95de9037e628cf9ac6f65519bde0fbf0584ffa",
+      "bytes": 1282106
+    },
+    {
+      "path": "design/references/M8.4-CONTENT-AUDIT.json",
+      "sha256": "92502b8fae574dd546a21f424bc11fdb692f02baa06a71e4e62cc2f6420605f7",
+      "bytes": 910840
+    },
+    {
+      "path": "design/references/M8.4-CONTENT-PLAN-RESULT.json",
+      "sha256": "d81b76a85ba8c072847dd6b86fce0b84cd9536057c584d7eb4c7232b2d414edf",
+      "bytes": 34357
+    },
+    {
+      "path": "design/references/M8.4-CR01-CANVAS-ACCOUNTING.json",
+      "sha256": "ec9cb773e8d1f590a09fb048050468bb4fe43568146fbb87cbc97da6eafa87d6",
+      "bytes": 1282111
+    },
+    {
+      "path": "design/references/M8.4-CR01-DESIGN-REVIEW.json",
+      "sha256": "66c050e7fd9f588d7c463c2b1239885ed33a0bcc10d2d86b751d4c6ea91e4093",
+      "bytes": 12391
+    },
+    {
+      "path": "design/references/M8.4-CR01-DR06-VALIDATION.json",
+      "sha256": "737c7990efcb0ecb6c39977a3afe5a4b9f979f217f992d134b22fd74e9be71a7",
+      "bytes": 43969
+    },
+    {
+      "path": "design/references/M8.4-CR01-DR07-VALIDATION.json",
+      "sha256": "8e1f65749db91f9ce257b74b528f21c0cff94b722b296920fa7e73a5a2d864fd",
+      "bytes": 21099
+    },
+    {
+      "path": "design/references/M8.4-CR01-SCENE-RESOURCE-BUDGET.json",
+      "sha256": "c9780f2137ad847faf5dc1ef04f18992de2d7161514876caf4a452df672120d0",
+      "bytes": 1661729
+    },
+    {
+      "path": "design/references/M8.4-CR01-VALIDATION.json",
+      "sha256": "dbd9b579f89ace5455276b7ecbc76ef0d90e63978959b551a9312448870cf705",
+      "bytes": 31818
+    },
+    {
+      "path": "design/references/M8.4-DR01-VALIDATION.json",
+      "sha256": "425b02898102b051460e6f5bd46c33f03cc8b67169ef71c12550ef2632a54cee",
+      "bytes": 1729
+    },
+    {
+      "path": "design/references/M8.4-DR02-VALIDATION.json",
+      "sha256": "af0b624796cd1ff57747744c6dfdff647e9b11cea7b51aaa00e5509ba2bcda18",
+      "bytes": 2179
+    },
+    {
+      "path": "design/references/M8.4-DR03-VALIDATION.json",
+      "sha256": "785470371cbd7f26cd02861bc409049a62dc78e460d22970c2e68ec06749a7f8",
+      "bytes": 4602
+    },
+    {
+      "path": "design/references/M8.4-DR04-VALIDATION.json",
+      "sha256": "d1351d2ba67df2220a9a178daa63ad72bc5c36a0ca7edfb1cbe4fa7d265da614",
+      "bytes": 6062
+    },
+    {
+      "path": "design/references/M8.4-DR05-VALIDATION.json",
+      "sha256": "1b5f15edc66db37cade3bdd270678606054000357c62b84d888568089e763555",
+      "bytes": 6106
+    },
+    {
+      "path": "design/references/M8.4-DR06-VALIDATION.json",
+      "sha256": "dfeceaa538fecdcdf5121aa3d5d4c78f82f24879c6b9e711801b38882b6701fa",
+      "bytes": 40585
+    },
+    {
+      "path": "design/references/M8.4-DR07-ATTEMPT02.json",
+      "sha256": "ca0c4eb602a8fcce9028b3d895bc6197d044151af12ee7e5973fd2ac0df9b765",
+      "bytes": 24055
+    },
+    {
+      "path": "design/references/M8.4-DR07-ATTEMPT03.json",
+      "sha256": "3f21acdf568b97bd6ce3a8d2250df2965441434e7e21e14571dcd210716ffeab",
+      "bytes": 1339750
+    },
+    {
+      "path": "design/references/M8.4-DR07-VALIDATION.json",
+      "sha256": "e3b8ef19917bc5e243fa63566692ee5601516c30f16102ce145378e21db7e22a",
+      "bytes": 13951
+    },
+    {
+      "path": "design/references/M8.4-FINAL-CLOSEOUT.json",
+      "sha256": "03b6708be95a075d58a57ea6bf562c3ac9334131ea5cd4d464f7bc3db7a4211b",
+      "bytes": 77040
+    },
+    {
+      "path": "design/references/M8.4-NORED-IMPORT-RESULT.json",
+      "sha256": "14668721cdf45b4fa04319d63f661a360cd32938bc09a399d262e4263cba62e7",
+      "bytes": 12227
+    },
+    {
+      "path": "design/references/M8.4-SCENE-RESOURCE-BUDGET.json",
+      "sha256": "7af307501895ca7b88e549f0cd6b2a8f35af986bcf792daade5d95b8693a4cf5",
+      "bytes": 1661724
+    },
+    {
+      "path": "design/references/M8.4-SOURCE-BASELINE-COMPARISON.json",
+      "sha256": "fb4321f2d5b4b20cd872550701f7619fb8a33fa42dba66fe0bd2ed1fef00b476",
+      "bytes": 566
+    }
+  ],
+  "artifactChecks": [
+    {
+      "path": ".work/m84-cr01-validation.log",
+      "expectedSha256": "16a46dc445eab75a41a7c82895028b12589884f87593d053e8d702eca308247e",
+      "sha256": "16a46dc445eab75a41a7c82895028b12589884f87593d053e8d702eca308247e",
+      "passed": true
+    },
+    {
+      "path": ".work/m84-cr01-followup.log",
+      "expectedSha256": "9eb91f0fd29528d1801663ef1e8941a711c7d49589edf0c449b8c80bb28b1d21",
+      "sha256": "9eb91f0fd29528d1801663ef1e8941a711c7d49589edf0c449b8c80bb28b1d21",
+      "passed": true
+    },
+    {
+      "path": ".work/m84-cr01-portal-mixed.log",
+      "expectedSha256": "e6b4df9f43ba48290749f3c11d116b322249771ebcc6c05709aead40205142c5",
+      "sha256": "e6b4df9f43ba48290749f3c11d116b322249771ebcc6c05709aead40205142c5",
+      "passed": true
+    },
+    {
+      "path": ".work/m84-cr01-browser.log",
+      "expectedSha256": "30841a8c4e4b19ade01e20729b3d75cb469277594f2d1a6d24eb07a4445af520",
+      "sha256": "30841a8c4e4b19ade01e20729b3d75cb469277594f2d1a6d24eb07a4445af520",
+      "passed": true
+    },
+    {
+      "path": ".work/m84-cr01/browser-pixels.json",
+      "expectedSha256": "9586fc3f89b971e734e5cc293b90bb8a788ade851b0b42de64777bd75b267fee",
+      "sha256": "9586fc3f89b971e734e5cc293b90bb8a788ade851b0b42de64777bd75b267fee",
+      "passed": true
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/failure-6.png",
+      "expectedSha256": "c3115951ec81127a1f5f5723afbf5b5186ed4f26c6139b4d5baf8b393268c705",
+      "sha256": "c3115951ec81127a1f5f5723afbf5b5186ed4f26c6139b4d5baf8b393268c705",
+      "passed": true,
+      "bytes": 662835
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/failure-7.png",
+      "expectedSha256": "82a97a110e2a0eb1380525fbc8b9bc56a726d3c51bf0f4a477f03658d5bda933",
+      "sha256": "82a97a110e2a0eb1380525fbc8b9bc56a726d3c51bf0f4a477f03658d5bda933",
+      "passed": true,
+      "bytes": 666220
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/failure-8.png",
+      "expectedSha256": "414588d3393901b442578bf1c3c7d6c90c14505a85c6d9f3fe80cd70a5b88719",
+      "sha256": "414588d3393901b442578bf1c3c7d6c90c14505a85c6d9f3fe80cd70a5b88719",
+      "passed": true,
+      "bytes": 659046
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/first-x-alive.png",
+      "expectedSha256": "5afd3d0ec0bfd4036363b01dc8f7994023027fbe30c049e08b5bfca7a57e6a20",
+      "sha256": "5afd3d0ec0bfd4036363b01dc8f7994023027fbe30c049e08b5bfca7a57e6a20",
+      "passed": true,
+      "bytes": 678847
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/run.json",
+      "expectedSha256": "008aa9e1e12fb6863bdbe8d9834d020f92ef8a41a22d4fccd924608defee9adf",
+      "sha256": "008aa9e1e12fb6863bdbe8d9834d020f92ef8a41a22d4fccd924608defee9adf",
+      "passed": true,
+      "bytes": 2850703
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/failure-6.png",
+      "expectedSha256": "3590cb6051858c85fc9a3799e820cb9ac05931b8110ef5e25f140b45148834c3",
+      "sha256": "3590cb6051858c85fc9a3799e820cb9ac05931b8110ef5e25f140b45148834c3",
+      "passed": true,
+      "bytes": 686580
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/failure-7.png",
+      "expectedSha256": "4620801c38c6a1f05658390ce13e07a060ce835a28e3257446ca5ffb8b5b3b81",
+      "sha256": "4620801c38c6a1f05658390ce13e07a060ce835a28e3257446ca5ffb8b5b3b81",
+      "passed": true,
+      "bytes": 689774
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/failure-8.png",
+      "expectedSha256": "269c358faba5bbb2838ec2d0c0c645829ca29cd34540f236ef9f1dbca7eefc4b",
+      "sha256": "269c358faba5bbb2838ec2d0c0c645829ca29cd34540f236ef9f1dbca7eefc4b",
+      "passed": true,
+      "bytes": 689193
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/first-x-alive.png",
+      "expectedSha256": "1bde3d8b9e9a45cc78b8947b2810d43ae7060974f5d4306586d7ed132926eba5",
+      "sha256": "1bde3d8b9e9a45cc78b8947b2810d43ae7060974f5d4306586d7ed132926eba5",
+      "passed": true,
+      "bytes": 680285
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/run.json",
+      "expectedSha256": "dfc0e0c812ce673d8ef2819cfa14259dbd2442f182bd576a713dd8c79f314e37",
+      "sha256": "dfc0e0c812ce673d8ef2819cfa14259dbd2442f182bd576a713dd8c79f314e37",
+      "passed": true,
+      "bytes": 3648937
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/v-miss-positive.png",
+      "expectedSha256": "9291b61d0097a1ddd7ccf42bdd56e7cd85c01dc054347fcb4e43dea37693cad3",
+      "sha256": "9291b61d0097a1ddd7ccf42bdd56e7cd85c01dc054347fcb4e43dea37693cad3",
+      "passed": true,
+      "bytes": 599042
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/failure-6.png",
+      "expectedSha256": "59afa0d534e030e3c4b1c31ab9d7c29cf873924c1c764153bdc4000b1070611f",
+      "sha256": "59afa0d534e030e3c4b1c31ab9d7c29cf873924c1c764153bdc4000b1070611f",
+      "passed": true,
+      "bytes": 687374
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/failure-7.png",
+      "expectedSha256": "861d915ddd700231d84cc03141165bf2c2f23bfbb8710db34e2ef1eaec7c463b",
+      "sha256": "861d915ddd700231d84cc03141165bf2c2f23bfbb8710db34e2ef1eaec7c463b",
+      "passed": true,
+      "bytes": 685647
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/failure-8.png",
+      "expectedSha256": "feb9c231fbd49e393e02aadd20cc73ac268f959ba1d4eaa15e63001b9b25a00d",
+      "sha256": "feb9c231fbd49e393e02aadd20cc73ac268f959ba1d4eaa15e63001b9b25a00d",
+      "passed": true,
+      "bytes": 687157
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/first-x-alive.png",
+      "expectedSha256": "c040186edbd03d196173020fdceeb91240713a3c565320718d0b72b480d5bae4",
+      "sha256": "c040186edbd03d196173020fdceeb91240713a3c565320718d0b72b480d5bae4",
+      "passed": true,
+      "bytes": 685704
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/run.json",
+      "expectedSha256": "84b25c07ee5d75b90b776d4cdd7a852a1987b2dbbf9e7a7b7d4664780b065ff6",
+      "sha256": "84b25c07ee5d75b90b776d4cdd7a852a1987b2dbbf9e7a7b7d4664780b065ff6",
+      "passed": true,
+      "bytes": 3142287
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/first-x-alive.png",
+      "expectedSha256": "4d0852de87d591f2b0f04844e792698cca9bee542439a5d6caa0e083078e247a",
+      "sha256": "4d0852de87d591f2b0f04844e792698cca9bee542439a5d6caa0e083078e247a",
+      "passed": true,
+      "bytes": 688523
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/retry-recovered.png",
+      "expectedSha256": "895adbcb4784cf657bb923ce032c96f3c7009958b2ae955076676d8dac506e3d",
+      "sha256": "895adbcb4784cf657bb923ce032c96f3c7009958b2ae955076676d8dac506e3d",
+      "passed": true,
+      "bytes": 689278
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/run.json",
+      "expectedSha256": "f3d9e5cb3102833bbcafa16fe15e4d7405c31350cbda541548588329c1330b9d",
+      "sha256": "f3d9e5cb3102833bbcafa16fe15e4d7405c31350cbda541548588329c1330b9d",
+      "passed": true,
+      "bytes": 4231803
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/third-skill-retired.png",
+      "expectedSha256": "e1a2fd7723a1edf2e1f99a91946baf33764f7e933d008237bb56b82e2f0df72f",
+      "sha256": "e1a2fd7723a1edf2e1f99a91946baf33764f7e933d008237bb56b82e2f0df72f",
+      "passed": true,
+      "bytes": 690706
+    },
+    {
+      "path": "dist/m84-cr01-dr06/installation-bundle.json",
+      "expectedSha256": "14b53840b08924053cbf56a7980ee8375ffe8fed1c507ec58b27e3357c762853",
+      "sha256": "14b53840b08924053cbf56a7980ee8375ffe8fed1c507ec58b27e3357c762853",
+      "passed": true,
+      "bytes": 209870778
+    },
+    {
+      "path": ".work/m84-cr01-dr06-tests.log",
+      "expectedSha256": "28a45732ad5af902d0ed485ac026e7ae46e5b5949fb788adaced7b404eb1dba5",
+      "sha256": "28a45732ad5af902d0ed485ac026e7ae46e5b5949fb788adaced7b404eb1dba5",
+      "passed": true
+    },
+    {
+      "path": ".work/m84-cr01-dr06-build.log",
+      "expectedSha256": "54da3d20743ae4c8e5ff8f92e63f95018143fccb14de86f8eb4b3e3e421562e5",
+      "sha256": "54da3d20743ae4c8e5ff8f92e63f95018143fccb14de86f8eb4b3e3e421562e5",
+      "passed": true
+    },
+    {
+      "path": ".work/m84-cr01-dr06-input-baseline.json",
+      "expectedSha256": "05cc7c8db52ccad32a8c92ce0ca494d0ffdb16f3b69bd7ace17a798a7219854f",
+      "sha256": "05cc7c8db52ccad32a8c92ce0ca494d0ffdb16f3b69bd7ace17a798a7219854f",
+      "passed": true
+    }
+  ],
+  "publication": {
+    "artifact": {
+      "path": "dist/m84-cr01-dr06/installation-bundle.json",
+      "sha256": "14b53840b08924053cbf56a7980ee8375ffe8fed1c507ec58b27e3357c762853",
+      "bytes": 209870778
+    },
+    "formatVersion": 1,
+    "content": 3826,
+    "executables": [
+      {
+        "logicalModule": "subsystems/base.mjs",
+        "contentVersion": "sha256:4105706ab14d2c97ade61147dea98d71057555d6694e3de82e9b0cc6dc06c1b5",
+        "bytes": 952
+      },
+      {
+        "logicalModule": "subsystems/adventure-map.mjs",
+        "contentVersion": "sha256:261e7e434410548628e06f82b1b5be427659d11881b07c446edbdc64341ed7d2",
+        "bytes": 461607
+      }
+    ],
+    "presentation": [
+      {
+        "key": "cms-actor/cms-actor.browser.js",
+        "sha256": "760bf38b00de2b0026fda0170e566eed123bc9156d3e23001019f87f1d58a5bf"
+      },
+      {
+        "key": "controls/device-input.browser.js",
+        "sha256": "1dbd05215f6d125a6d9a8e5550985b501a683dcca082163d8bf872e8bd8386a5"
+      },
+      {
+        "key": "ms-avatar/ms-avatar.browser.js",
+        "sha256": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070"
+      },
+      {
+        "key": "ms-field/ms-field.browser.js",
+        "sha256": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7"
+      },
+      {
+        "key": "ms-mob/ms-mob.browser.js",
+        "sha256": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5"
+      },
+      {
+        "key": "ms-skill-visual/ms-skill-visual.browser.js",
+        "sha256": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444"
+      },
+      {
+        "key": "ms-viewport/ms-viewport.browser.js",
+        "sha256": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367"
+      }
+    ],
+    "currentSourceReassemblyIdentical": true,
+    "frameworkPayloadValidated": true,
+    "attackPlanStamp": "sha256:cba61f752b69c438caeab80567ae97d1a455c5658cd418c8450c85d28a39bd18",
+    "buildCommand": "node scripts/pwa/build-installation-bundle.mjs --output dist/m84-cr01-dr06/installation-bundle.json",
+    "buildLogSha256": "54da3d20743ae4c8e5ff8f92e63f95018143fccb14de86f8eb4b3e3e421562e5",
+    "classicChecks": [
+      {
+        "command": "node components/ms-avatar/scripts/build.mjs --check",
+        "exitCode": 0,
+        "output": "browser/ms-avatar.browser.js matches sources"
+      },
+      {
+        "command": "node components/ms-field/scripts/build.mjs --check",
+        "exitCode": 0,
+        "output": "browser/ms-field.browser.js matches sources"
+      },
+      {
+        "command": "node components/ms-mob/scripts/build.mjs --check",
+        "exitCode": 0,
+        "output": "ms-mob browser build matches sources"
+      },
+      {
+        "command": "node components/ms-skill-visual/scripts/build.mjs --check",
+        "exitCode": 0,
+        "output": ""
+      },
+      {
+        "command": "node components/ms-viewport/scripts/build.mjs --check",
+        "exitCode": 0,
+        "output": "browser/ms-viewport.browser.js matches sources"
+      }
+    ],
+    "note": "Reused DR-06 publication identity and checks. Current staging/local deployment are recorded separately in this closeout."
+  },
+  "staging": {
+    "path": "dist/m84-cr01-dr07-staging/installation-bundle.json",
+    "sha256": "d89c0ab6ff31e2c18da6e35dbb19ca12016e1ceacd3bc4e890860ca599203a48",
+    "bytes": 209870877,
+    "bundleId": "loomrealm-pwa-sha256-20e649913150dcc75d83bbd6f4833ddbad9f2593468111f6c66f22522cc3bb30",
+    "generation": {
+      "version": 1,
+      "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+      "appId": "adventure-island",
+      "basePath": "/pwa/adventure-island/"
+    }
+  },
+  "localDeployment": {
+    "url": "http://127.0.0.1:4173/pwa/adventure-island/?build=cr01",
+    "bytes": 209870877,
+    "sha256": "d89c0ab6ff31e2c18da6e35dbb19ca12016e1ceacd3bc4e890860ca599203a48",
+    "bundleId": "loomrealm-pwa-sha256-20e649913150dcc75d83bbd6f4833ddbad9f2593468111f6c66f22522cc3bb30",
+    "equalsAcceptedStaging": true,
+    "manualValidation": "AWAITING-USER-FEEDBACK",
+    "remotePublished": false
+  },
+  "checks": {
+    "stagingEqualsDR06WithoutBundleId": true,
+    "canonicalBundleIdMatches": true,
+    "httpEqualsAcceptedStaging": true,
+    "reassembledBytesEqual": true,
+    "latest127AllPassed": true,
+    "dr06TestsPassed": true,
+    "finalPwa9StepsPassed": true,
+    "shared600SecondBudget": true
+  },
+  "changeInventory": {
+    "changedSinceOldCloseout": [
+      {
+        "path": "systems/adventure-map/map-runtime-state.mjs",
+        "previousSha256": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+        "sha256": "9176518cbd7cdf3e24d093bc337bde7e8bd61a374820f5bfa4d9ae8982486100"
+      },
+      {
+        "path": "systems/adventure-map/map-session.mjs",
+        "previousSha256": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+        "sha256": "d44b4f363dd641333a38c6f0b159b46b35ba2e7a6185416f6d1a12c3a791a330"
+      },
+      {
+        "path": "systems/adventure-map/subsystem.mjs",
+        "previousSha256": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+        "sha256": "20db7abfd4f9bb9755570b2e71a5b6e66ac4c64249dbd6fee48627b6a0b99ea0"
+      },
+      {
+        "path": "systems/adventure-map/test/map-session.test.mjs",
+        "previousSha256": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a",
+        "sha256": "a3e019e402b787ba6313a48bdffe58d6924d3469511a5f7a28fb0ac197d1c31f"
+      },
+      {
+        "path": "test/adventure-runtime.test.mjs",
+        "previousSha256": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491",
+        "sha256": "cef8373842d930f091a6a0b3d47da62cde72cc7db5aea115ed4840928192589d"
+      },
+      {
+        "path": "test/mob-pwa-shared.mjs",
+        "previousSha256": "2b43891c4da52b9925036ee2d4e75be9276d0b271da1e0e804703c70ff8810c7",
+        "sha256": "3607b724a3b3e7786d652b7e5fe9aa106a5ca6943a007ec32c5945eb4d5ff5f7"
+      },
+      {
+        "path": "systems/adventure-map/attack-feedback.mjs",
+        "previousSha256": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+        "sha256": "273cf0bf88dc46eefc87ea50680c54b1e2c9d9f9e67c62ea305bd24fed365b05"
+      },
+      {
+        "path": "systems/adventure-map/map-attack-runtime.mjs",
+        "previousSha256": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+        "sha256": "1aef2a32f3bf820d9fd1b642bc7da64fe77e40009a3b81022e832a1dad572991"
+      },
+      {
+        "path": "systems/adventure-map/player-attack-policy.mjs",
+        "previousSha256": "a73146f0a0b2c72d047c8c851777684dbf30903f520dd08f705286a7f552a844",
+        "sha256": "0ffc3021fb83d39f636e54cea782d54854ac3915eefa08f1652a17b8f12deed5"
+      },
+      {
+        "path": "systems/adventure-map/player-attack-runtime.mjs",
+        "previousSha256": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff",
+        "sha256": "735fb5c9ef97e704e80a43b0f733ee4bba39e0d85bfc6c4819cb0231f15a1916"
+      },
+      {
+        "path": "systems/adventure-map/player-attack-state.mjs",
+        "previousSha256": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+        "sha256": "37b2ecc37223085f5aa14e057c0b275b39f40371ccbfa56bd16cf305c5628dd5"
+      },
+      {
+        "path": "systems/adventure-map/test/attack-atomic-commit.test.mjs",
+        "previousSha256": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049",
+        "sha256": "52213faa574c66d0aa697df9c31f8c129252f76c914ce3df749f3ac351626fa7"
+      },
+      {
+        "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+        "previousSha256": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+        "sha256": "131f8c241f3e95c566198e362a34ab7e4e60613483228642be27b2b03c334a0e"
+      },
+      {
+        "path": "systems/adventure-map/test/attack-render-publication.test.mjs",
+        "previousSha256": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd",
+        "sha256": "2426b978032898d4cc26b19e04aa070798f43359a3d2cdb4650b5f22b0befb87"
+      },
+      {
+        "path": "systems/adventure-map/test/mob-reactions.test.mjs",
+        "previousSha256": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac",
+        "sha256": "9f4d1a31f9046b9cc476de83da1b2bd6c439ddf7ad8257b6eb756fa549d29875"
+      },
+      {
+        "path": "systems/adventure-map/test/player-attack-state.test.mjs",
+        "previousSha256": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340",
+        "sha256": "d83fedb69aa432142932b821f2ea6174f16ab131f9822aa4651d366bc09e3147"
+      },
+      {
+        "path": "test/m84-feedback-browser.e2e.test.mjs",
+        "previousSha256": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99",
+        "sha256": "b7756d62486f179b5201aaea6512819b0dcc5da6f923cf36e4164e128b2b61ac"
+      },
+      {
+        "path": "test/m84-feedback-fixture.mjs",
+        "previousSha256": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b",
+        "sha256": "a156ae372c12738df398ace2e10c7eb42b1586a361e5950d66d300a76608a566"
+      },
+      {
+        "path": "test/m84-resource-budget.test.mjs",
+        "previousSha256": "58661162a22eca25e9d6fb3aa699c92fde45b41440fbceb80dc24875cb8f9c0d",
+        "sha256": "9bfec93d1f1a5279c0bb74e9fc91535993e65d026b304cbb18f6f16ce7ece154"
+      }
+    ],
+    "newCode": [
+      {
+        "path": "scripts/research/record_m84_cr01_resource_budget.mjs",
+        "sha256": "b6b3b160ed61f52cbb6d84c70066c4a9f799d8359c998c832b0974a20f1308b0"
+      },
+      {
+        "path": "test/m84-cr01-representative-pwa.mjs",
+        "sha256": "c7fa09bfed9ab469a1bd47470483f342fc3d07b9b818c1c6293b90a26234af95"
+      }
+    ],
+    "unexpectedNonDocumentFiles": []
+  },
+  "evidence": {
+    "implementation": "design/references/M8.4-CR01-VALIDATION.json",
+    "dr06": "design/references/M8.4-CR01-DR06-VALIDATION.json",
+    "dr07": "design/references/M8.4-CR01-DR07-VALIDATION.json",
+    "implementationUniqueTests": 127,
+    "dr06Tests": 48,
+    "formalPwaFinalSteps": 9,
+    "formalPwaPreviousAttemptsPreserved": 3,
+    "wholeDR07TurnSeconds": 553.304085,
+    "note": "Counts are phase-local; overlapping tests are not added. No tests, bundle rebuild or browser acceptance rerun in closeout."
+  },
+  "stageStatus": {
+    "DR-01": "CLOSED-CR01 (affected slice)",
+    "DR-02": "CLOSED-CR01 (affected slice)",
+    "DR-03": "CLOSED-CR01 (affected slice)",
+    "DR-04": "CLOSED-CR01 (affected slice)",
+    "DR-05": "CLOSED-CR01 (affected slice)",
+    "DR-06": "CLOSED-CR01 (affected slice)",
+    "DR-07": "CLOSED-CR01 (affected slice)"
+  },
+  "coverageLimit": "Formal PWA directly observed same-target X/X/V, not three complete X casts. Third full X final-node death has directed and Chromium component evidence.",
+  "remaining": [
+    {
+      "id": "CR01-FU-01",
+      "status": "AWAITING-USER-FEEDBACK",
+      "topic": "Local new-package manual validation not signed off"
+    },
+    {
+      "id": "CR01-FU-02",
+      "status": "LAYERED-EVIDENCE-LIMIT",
+      "topic": "Third complete X on same target not directly observed in formal PWA; no new acceptance run scheduled"
+    },
+    {
+      "id": "M84-FU-01",
+      "blocking": false,
+      "topic": "original behavior research: G47-G49, X original timing, V specialized movement/stun"
+    },
+    {
+      "id": "M84-FU-02",
+      "blocking": false,
+      "topic": "five source-absent main rect templates, explicit delay override, 20 template info differences"
+    },
+    {
+      "id": "M84-FU-03",
+      "blocking": false,
+      "topic": "high-paint-ratio rejection and static rather than measured memory bounds"
+    },
+    {
+      "id": "M84-FU-04",
+      "blocking": false,
+      "topic": "manual harness duplication/historical defaults and separate commands not covered by npm test"
+    },
+    {
+      "id": "CR01-FU-03",
+      "status": "DELIVERY-NOT-REQUESTED",
+      "topic": "Uncommitted worktree; ignored local artifacts not in Git; no push or remote release"
+    },
+    {
+      "id": "CR01-FU-04",
+      "status": "INHERITED",
+      "topic": "M8.3 G-05 and UA-01; M8.2 historical performance/protocol identity followups retained; M8.5 not started"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "design/architecture/M8.4-ATTACK-SETTLEMENT-IMPLEMENTATION.md",
+      "sha256": "55ae38eba8f0a8df8913fb18bc26b4ef37ddc4d353d94887392b571e5e6405ae"
+    },
+    {
+      "path": "design/architecture/M8.4-CAST-HIT-COUNT-REVISION.md",
+      "sha256": "e24af3c871c6d8e3c15f079420ac52f6776a24f9ddbcd99147ce6987091b42ba"
+    },
+    {
+      "path": "design/architecture/M8.4-CONTENT-AND-PLAN-IMPLEMENTATION.md",
+      "sha256": "fb2e3b9cc57033dc86d27c33911e4b75ce2d8d4caf07be89b6c0155a8ca3a9ba"
+    },
+    {
+      "path": "design/architecture/M8.4-CONTENT-AND-PRODUCT-DECISIONS.md",
+      "sha256": "da7d1ef7d97875fa4b9f03d4d015084944eeca558759298a699af1c4bb9d93d2"
+    },
+    {
+      "path": "design/architecture/M8.4-CR01-IMPLEMENTATION.md",
+      "sha256": "44fbd4e0ad35856bae9657a2aa1d11bf5b2893d7c5f3cc0e16819f1aa5669b79"
+    },
+    {
+      "path": "design/architecture/M8.4-CR01-RELEASE-VALIDATION.md",
+      "sha256": "1854610c5001ccaf4766b0c9a9e8596718f1966eb8a6a8eda9867a120777e735"
+    },
+    {
+      "path": "design/architecture/M8.4-CR01-RESOURCE-BUDGET-IMPLEMENTATION.md",
+      "sha256": "26cb76914f72d80e21c582282ea7489e5ce42267e59ca656516d59933ec639aa"
+    },
+    {
+      "path": "design/architecture/M8.4-MOB-REACTION-AND-SNAPSHOT-IMPLEMENTATION.md",
+      "sha256": "8b28baf3ac9772aae1a2a0b6916a762894e8c42d7df57c397076a43988a1534c"
+    },
+    {
+      "path": "design/architecture/M8.4-RELEASE-VALIDATION.md",
+      "sha256": "63cc1c6577d171f2f4dd9149d3e77aa486550711dce09a8425e4413b8d79f3ec"
+    },
+    {
+      "path": "design/architecture/M8.4-RENDER-AND-FEEDBACK-IMPLEMENTATION.md",
+      "sha256": "3e935553d4c69e50d5eae3eaefd08a499ce466c13f8a00da04b5004110e04340"
+    },
+    {
+      "path": "design/architecture/M8.4-RENDER-AND-IMPLEMENTATION-CONTRACT.md",
+      "sha256": "63ecefb620a1e9bb8a9908b97986c0133ffdae5fa33ff9300b2bfc126897fb4a"
+    },
+    {
+      "path": "design/architecture/M8.4-REQUIREMENTS-AND-BASELINE.md",
+      "sha256": "a4dc6cc0ebcbde75d5843881478583f289730f788d50e250590bb1144fd89703"
+    },
+    {
+      "path": "design/architecture/M8.4-RESOURCE-BUDGET-IMPLEMENTATION.md",
+      "sha256": "4c1545629d0368723276920d329490f6299ef34e545e2eded4dfe6cca10141f5"
+    },
+    {
+      "path": "design/architecture/M8.4-STATE-TIMING-AND-CACHE.md",
+      "sha256": "9a28c26f8f00b7e1d018bc3bae5285a375a87c35f91bd5d5b62b0802f22784dd"
+    },
+    {
+      "path": "design/architecture/M8.4-TIMING-AND-MAP-TRANSACTIONS-IMPLEMENTATION.md",
+      "sha256": "b23fc1eda72a6c9c3a97b9623aee3151766f9dc27e2dffdadb65daac645d2bdf"
+    },
+    {
+      "path": "design/README.md",
+      "sha256": "1582075cbab6bb19be144335e88f227a4a1e55da30d21c170bc3ec5eea4a8233"
+    },
+    {
+      "path": "docs/roadmap/M8-FIVE-PHASE-PLAN.md",
+      "sha256": "32bed53f0e6a955a33d8106b648d660349a7afbc266f29019fafac65b0f55cec"
+    },
+    {
+      "path": "design/architecture/M8.4-CR01-FINAL-CLOSEOUT.md",
+      "sha256": "502c89f784d3aa2b4d3b112c34e4ab96a10832c75530c6c6302f557d6d8a5eb7"
+    }
+  ],
+  "verificationThisTurn": {
+    "documentFiles": 18,
+    "localLinksChecked": 347,
+    "missingLocalLinks": [],
+    "gitDiffCheckPassed": true,
+    "historicalJsonReportsPreserved": 22,
+    "runtimeSourceHashesStillMatch": true,
+    "testsRerun": false,
+    "packageRebuilt": false,
+    "browserAcceptanceRerun": false,
+    "codeChanged": false,
+    "note": "Closeout consistency audit and documentation only. Existing success and failure evidence retained."
+  }
+}

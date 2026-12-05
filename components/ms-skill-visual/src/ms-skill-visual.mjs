@@ -50,7 +50,10 @@ class SkillSprite extends HTMLElementBase {
     this._effectPreparation = null;
   }
 
-  retryRenderPreparation() { this._renderSuspension = null; this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule(); }
+  retryRenderPreparation() {
+    this.cancelRenderPreparation(); this._renderSuspension = null;
+    this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule();
+  }
 
   connectedCallback() {
     this._connected = true;
@@ -75,6 +78,9 @@ class SkillSprite extends HTMLElementBase {
     this._owner = null;
     this._hasPaint = false;
     this._effectPreparation = null;
+    if (this._kind === "effect") {
+      for (const canvas of [this._canvas, this._stage]) if (canvas) canvas.width = canvas.height = 0;
+    }
   }
 
   receiveRenderContext(context) {

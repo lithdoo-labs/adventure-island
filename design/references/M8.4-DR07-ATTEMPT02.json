@@ -1,0 +1,939 @@
+{
+  "formatVersion": 1,
+  "milestone": "M84-DR-07",
+  "attempt": 2,
+  "date": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "runtimeChanged": false,
+  "rerunsWithinAttempt": 0,
+  "command": "$env:DR07_EVIDENCE_DIR='dist/m84-dr07-attempt02'; $env:DR07_STARTED_AT='2026-12-05T15:23:51Z'; node test/m84-representative-pwa.mjs",
+  "startedAt": "2026-12-05T15:23:51Z",
+  "deadline": "2026-12-05T15:33:51.000Z",
+  "budgetSeconds": 600,
+  "staging": {
+    "appId": "adventure-island",
+    "basePath": "/pwa/adventure-island/",
+    "stagingDir": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\dist\\staging\\adventure-island",
+    "payloadOutputFile": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\dist\\m84-dr06\\installation-bundle.json",
+    "executableCount": 2,
+    "contentCount": 3826,
+    "bundleId": "loomrealm-pwa-sha256-e859f665078c66fc0fab2843681d938dc633608c55ea96ec3825ab16d56c544f",
+    "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+    "frameworkSha": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e"
+  },
+  "payloadSha256": "9068b2b6bef5f0cb1a643b13c8cf574cd5b0330a1bc31daa8ed7da220e44effe",
+  "steps": [
+    {
+      "name": "DR06 payload and staged publication identity",
+      "startedAt": "2026-12-05T15:25:20.228Z",
+      "status": "passed",
+      "evidence": {
+        "bundleId": "loomrealm-pwa-sha256-e859f665078c66fc0fab2843681d938dc633608c55ea96ec3825ab16d56c544f",
+        "payloadSha256": "9068b2b6bef5f0cb1a643b13c8cf574cd5b0330a1bc31daa8ed7da220e44effe"
+      },
+      "endedAt": "2026-12-05T15:25:20.674Z"
+    },
+    {
+      "name": "X setup: official staging, Service Worker and admission",
+      "startedAt": "2026-12-05T15:25:20.675Z",
+      "status": "passed",
+      "evidence": {
+        "bundleId": "loomrealm-pwa-sha256-30e59cea1ffd06f79ee4bfcfb748ad258f1cc7fbaf7d603db44f4fb61f55bb1f",
+        "count": 25,
+        "coldReadyMs": 32225.1393,
+        "observer": {
+          "installs": 2,
+          "timeOrigin": 1796484349875
+        },
+        "diag": {
+          "state": "ready",
+          "mode": "uniform",
+          "width": 1280,
+          "height": 720,
+          "scaleX": 1,
+          "scaleY": 1,
+          "screenWidth": 1280,
+          "screenHeight": 720,
+          "preparation": {
+            "state": "ready",
+            "generation": 2,
+            "pending": 0,
+            "retained": 349,
+            "error": null,
+            "admission": {
+              "images": 349,
+              "bytes": 17564040
+            }
+          },
+          "presentation": {
+            "binding": {
+              "sceneRootKey": "scene:map200030000",
+              "sceneEpoch": 0,
+              "bindingId": "f88e97cd-23c1-42b5-8f0f-03ed7ef8b0e8",
+              "requestId": "79c620b5-9a28-490e-8b08-b45ff5b145e0"
+            },
+            "connection": 1,
+            "attempt": 0,
+            "sequence": 2,
+            "state": "ready",
+            "accepted": true,
+            "registry": {
+              "counter": 1,
+              "active": 1
+            }
+          },
+          "resources": {
+            "entries": 349,
+            "bytes": 22354832,
+            "decodes": 349,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Mob": 61,
+              "resource.Map": 91,
+              "resource.Avatar": 11,
+              "resource.Effect": 56
+            },
+            "hits": 822,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 607,
+            "reads": {
+              "entries": 349,
+              "bytes": 3747179,
+              "reads": 349,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 91,
+                "resource.Mob": 61,
+                "resource.Avatar": 11,
+                "resource.Effect": 56
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          }
+        }
+      },
+      "endedAt": "2026-12-05T15:25:53.711Z"
+    },
+    {
+      "name": "X multi-hit death and retired surfaces",
+      "startedAt": "2026-12-05T15:25:53.712Z",
+      "status": "passed",
+      "evidence": {
+        "numbers": [
+          {
+            "id": "0:2",
+            "keys": [
+              "basic/NoRed1/3",
+              "basic/NoRed0/8"
+            ],
+            "amount": 38,
+            "x": "-683.5",
+            "y": "-325",
+            "rank": "5480",
+            "time": 4497.800000011921
+          },
+          {
+            "id": "0:3",
+            "keys": [
+              "basic/NoRed1/1",
+              "basic/NoRed0/7",
+              "basic/NoRed0/4"
+            ],
+            "amount": 174,
+            "x": "-693",
+            "y": "-348",
+            "rank": "5481",
+            "time": 4671.699999988079
+          },
+          {
+            "id": "0:4",
+            "keys": [
+              "basic/NoRed1/1",
+              "basic/NoRed0/3",
+              "basic/NoRed0/1"
+            ],
+            "amount": 131,
+            "x": "-676.08",
+            "y": "-363",
+            "rank": "5482",
+            "time": 4850.199999988079
+          }
+        ],
+        "effects": [
+          {
+            "key": "attack:e0:c1:mob:200030000:1:200030000:0:hit",
+            "time": 4499.800000011921
+          },
+          {
+            "key": "attack:e0:mob:200030000:1:200030000:0:mob:0:2",
+            "time": 4499.800000011921
+          }
+        ],
+        "deaths": [
+          {
+            "key": "mob:e0:v1:body",
+            "time": 4850.199999988079,
+            "x": -673.08
+          }
+        ],
+        "removed": [
+          {
+            "key": "mob:e0:v1:body",
+            "leaseNull": true,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "installs": 2,
+        "timeOrigin": 1796484349875,
+        "samples": [
+          {
+            "x": -690,
+            "action": "stand",
+            "time": 2093.4000000059605
+          },
+          {
+            "x": -690,
+            "action": "hit1",
+            "time": 4497.9000000059605
+          },
+          {
+            "x": -687.48,
+            "action": "hit1",
+            "time": 4685.5
+          },
+          {
+            "x": -685.12,
+            "action": "hit1",
+            "time": 4701.5999999940395
+          },
+          {
+            "x": -682.92,
+            "action": "hit1",
+            "time": 4716.5
+          },
+          {
+            "x": -680.88,
+            "action": "hit1",
+            "time": 4729.699999988079
+          },
+          {
+            "x": -679,
+            "action": "hit1",
+            "time": 4745.9000000059605
+          },
+          {
+            "x": -677.28,
+            "action": "hit1",
+            "time": 4764.9000000059605
+          },
+          {
+            "x": -675.72,
+            "action": "hit1",
+            "time": 4788.199999988079
+          },
+          {
+            "x": -674.32,
+            "action": "hit1",
+            "time": 4804.5
+          },
+          {
+            "x": -673.08,
+            "action": "die1",
+            "time": 4850.199999988079
+          },
+          {
+            "x": -670.5600000000001,
+            "action": "die1",
+            "time": 4863.4000000059605
+          },
+          {
+            "x": -668.2,
+            "action": "die1",
+            "time": 4873.5999999940395
+          },
+          {
+            "x": -666,
+            "action": "die1",
+            "time": 4883.0999999940395
+          },
+          {
+            "x": -663.96,
+            "action": "die1",
+            "time": 4906.4000000059605
+          },
+          {
+            "x": -662.08,
+            "action": "die1",
+            "time": 4951.5999999940395
+          },
+          {
+            "x": -660.36,
+            "action": "die1",
+            "time": 4967
+          },
+          {
+            "x": -658.8000000000001,
+            "action": "die1",
+            "time": 4979.5
+          },
+          {
+            "x": -657.4000000000001,
+            "action": "die1",
+            "time": 4989.0999999940395
+          },
+          {
+            "x": -656.1600000000001,
+            "action": "die1",
+            "time": 5004.5999999940395
+          },
+          {
+            "x": -655.08,
+            "action": "die1",
+            "time": 5025.0999999940395
+          },
+          {
+            "x": -654.1600000000001,
+            "action": "die1",
+            "time": 5043.699999988079
+          },
+          {
+            "x": -653.4000000000001,
+            "action": "die1",
+            "time": 5065.699999988079
+          },
+          {
+            "x": -652.8000000000001,
+            "action": "die1",
+            "time": 5090
+          },
+          {
+            "x": -652.36,
+            "action": "die1",
+            "time": 5108.4000000059605
+          },
+          {
+            "x": -652.08,
+            "action": "die1",
+            "time": 5125.5
+          },
+          {
+            "x": -651.96,
+            "action": "die1",
+            "time": 5143.4000000059605
+          },
+          {
+            "x": -651.955,
+            "action": "die1",
+            "time": 5165.5
+          }
+        ]
+      },
+      "endedAt": "2026-12-05T15:25:55.418Z"
+    },
+    {
+      "name": "Portal return preserves casualty and clears outgoing feedback",
+      "startedAt": "2026-12-05T15:25:55.419Z",
+      "status": "failed",
+      "endedAt": "2026-12-05T15:26:06.945Z"
+    }
+  ],
+  "status": "OPEN_PORTAL_TIMEOUT",
+  "navigations": [
+    {
+      "url": "http://127.0.0.1:62046/pwa/adventure-island/",
+      "at": "2026-12-05T15:25:21.468Z"
+    },
+    {
+      "url": "http://127.0.0.1:62046/pwa/adventure-island/",
+      "at": "2026-12-05T15:25:50.129Z"
+    }
+  ],
+  "fixtureBundleIds": [
+    "loomrealm-pwa-sha256-30e59cea1ffd06f79ee4bfcfb748ad258f1cc7fbaf7d603db44f4fb61f55bb1f"
+  ],
+  "fixtureChanges": "entry/Portal ring/bootstrap/startup cache only; canonical executables, terrain, mobs, images, RNG",
+  "initialCount": 25,
+  "firstFailure": {
+    "phase": "Portal return preserves casualty and clears outgoing feedback",
+    "message": "page.waitForFunction: Timeout 10000ms exceeded.",
+    "stack": "page.waitForFunction: Timeout 10000ms exceeded.\n    at travel (C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\test\\mob-pwa-shared.mjs:125:14)\n    at async file:///C:/Users/lithd/Documents/GitHub/adventure-island/test/m84-representative-pwa.mjs:63:3\n    at async step (C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\test\\m84-representative-pwa.mjs:17:276)\n    at async file:///C:/Users/lithd/Documents/GitHub/adventure-island/test/m84-representative-pwa.mjs:61:2",
+    "at": "2026-12-05T15:26:06.946Z"
+  },
+  "failureEvidence": {
+    "diag": {
+      "state": "ready",
+      "mode": "uniform",
+      "width": 1280,
+      "height": 720,
+      "scaleX": 1,
+      "scaleY": 1,
+      "screenWidth": 1280,
+      "screenHeight": 720,
+      "preparation": {
+        "state": "ready",
+        "generation": 2,
+        "pending": 0,
+        "retained": 338,
+        "error": null,
+        "admission": {
+          "images": 338,
+          "bytes": 15539088
+        }
+      },
+      "presentation": {
+        "binding": {
+          "sceneRootKey": "scene:map200030000",
+          "sceneEpoch": 0,
+          "bindingId": "f88e97cd-23c1-42b5-8f0f-03ed7ef8b0e8",
+          "requestId": "79c620b5-9a28-490e-8b08-b45ff5b145e0"
+        },
+        "connection": 1,
+        "attempt": 0,
+        "sequence": 2,
+        "state": "ready",
+        "accepted": true,
+        "registry": {
+          "counter": 1,
+          "active": 1
+        }
+      },
+      "resources": {
+        "entries": 349,
+        "bytes": 22354832,
+        "decodes": 349,
+        "decodesByNamespace": {
+          "resource.Skill": 130,
+          "resource.Mob": 61,
+          "resource.Map": 91,
+          "resource.Avatar": 11,
+          "resource.Effect": 56
+        },
+        "hits": 2770,
+        "evictions": 0,
+        "active": 0,
+        "queued": 0,
+        "refs": 584,
+        "reads": {
+          "entries": 349,
+          "bytes": 3747179,
+          "reads": 349,
+          "byNamespace": {
+            "resource.Skill": 130,
+            "resource.Map": 91,
+            "resource.Mob": 61,
+            "resource.Avatar": 11,
+            "resource.Effect": 56
+          },
+          "active": 0,
+          "queued": 0
+        },
+        "config": {
+          "maxDecodedBytes": 268435456,
+          "maxRawBytes": 67108864,
+          "idleTtlMs": 60000,
+          "decodeConcurrency": 2,
+          "prepareTimeoutMs": 30000
+        }
+      }
+    },
+    "feedback": {
+      "numbers": [
+        {
+          "id": "0:2",
+          "keys": [
+            "basic/NoRed1/3",
+            "basic/NoRed0/8"
+          ],
+          "amount": 38,
+          "x": "-683.5",
+          "y": "-325",
+          "rank": "5480",
+          "time": 4497.800000011921
+        },
+        {
+          "id": "0:3",
+          "keys": [
+            "basic/NoRed1/1",
+            "basic/NoRed0/7",
+            "basic/NoRed0/4"
+          ],
+          "amount": 174,
+          "x": "-693",
+          "y": "-348",
+          "rank": "5481",
+          "time": 4671.699999988079
+        },
+        {
+          "id": "0:4",
+          "keys": [
+            "basic/NoRed1/1",
+            "basic/NoRed0/3",
+            "basic/NoRed0/1"
+          ],
+          "amount": 131,
+          "x": "-676.08",
+          "y": "-363",
+          "rank": "5482",
+          "time": 4850.199999988079
+        }
+      ],
+      "effects": [
+        {
+          "key": "attack:e0:c1:mob:200030000:1:200030000:0:hit",
+          "time": 4499.800000011921
+        },
+        {
+          "key": "attack:e0:mob:200030000:1:200030000:0:mob:0:2",
+          "time": 4499.800000011921
+        }
+      ],
+      "deaths": [
+        {
+          "key": "mob:e0:v1:body",
+          "time": 4850.199999988079,
+          "x": -673.08
+        }
+      ],
+      "removed": [
+        {
+          "key": "mob:e0:v1:body",
+          "leaseNull": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "installs": 2,
+      "timeOrigin": 1796484349875,
+      "samples": [
+        {
+          "x": -690,
+          "action": "stand",
+          "time": 2093.4000000059605
+        },
+        {
+          "x": -690,
+          "action": "hit1",
+          "time": 4497.9000000059605
+        },
+        {
+          "x": -687.48,
+          "action": "hit1",
+          "time": 4685.5
+        },
+        {
+          "x": -685.12,
+          "action": "hit1",
+          "time": 4701.5999999940395
+        },
+        {
+          "x": -682.92,
+          "action": "hit1",
+          "time": 4716.5
+        },
+        {
+          "x": -680.88,
+          "action": "hit1",
+          "time": 4729.699999988079
+        },
+        {
+          "x": -679,
+          "action": "hit1",
+          "time": 4745.9000000059605
+        },
+        {
+          "x": -677.28,
+          "action": "hit1",
+          "time": 4764.9000000059605
+        },
+        {
+          "x": -675.72,
+          "action": "hit1",
+          "time": 4788.199999988079
+        },
+        {
+          "x": -674.32,
+          "action": "hit1",
+          "time": 4804.5
+        },
+        {
+          "x": -673.08,
+          "action": "die1",
+          "time": 4850.199999988079
+        },
+        {
+          "x": -670.5600000000001,
+          "action": "die1",
+          "time": 4863.4000000059605
+        },
+        {
+          "x": -668.2,
+          "action": "die1",
+          "time": 4873.5999999940395
+        },
+        {
+          "x": -666,
+          "action": "die1",
+          "time": 4883.0999999940395
+        },
+        {
+          "x": -663.96,
+          "action": "die1",
+          "time": 4906.4000000059605
+        },
+        {
+          "x": -662.08,
+          "action": "die1",
+          "time": 4951.5999999940395
+        },
+        {
+          "x": -660.36,
+          "action": "die1",
+          "time": 4967
+        },
+        {
+          "x": -658.8000000000001,
+          "action": "die1",
+          "time": 4979.5
+        },
+        {
+          "x": -657.4000000000001,
+          "action": "die1",
+          "time": 4989.0999999940395
+        },
+        {
+          "x": -656.1600000000001,
+          "action": "die1",
+          "time": 5004.5999999940395
+        },
+        {
+          "x": -655.08,
+          "action": "die1",
+          "time": 5025.0999999940395
+        },
+        {
+          "x": -654.1600000000001,
+          "action": "die1",
+          "time": 5043.699999988079
+        },
+        {
+          "x": -653.4000000000001,
+          "action": "die1",
+          "time": 5065.699999988079
+        },
+        {
+          "x": -652.8000000000001,
+          "action": "die1",
+          "time": 5090
+        },
+        {
+          "x": -652.36,
+          "action": "die1",
+          "time": 5108.4000000059605
+        },
+        {
+          "x": -652.08,
+          "action": "die1",
+          "time": 5125.5
+        },
+        {
+          "x": -651.96,
+          "action": "die1",
+          "time": 5143.4000000059605
+        },
+        {
+          "x": -651.955,
+          "action": "die1",
+          "time": 5165.5
+        }
+      ]
+    },
+    "poses": [
+      {
+        "key": "mob:e0:v2:body",
+        "x": 213.83999999999548,
+        "y": -145,
+        "action": "move",
+        "frame": "0",
+        "elapsed": 40,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v3:body",
+        "x": 901,
+        "y": -205,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v4:body",
+        "x": -822,
+        "y": 83,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v5:body",
+        "x": -451,
+        "y": 83,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v6:body",
+        "x": 266,
+        "y": 143,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "left"
+      },
+      {
+        "key": "mob:e0:v7:body",
+        "x": 809,
+        "y": 143,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v8:body",
+        "x": -1131,
+        "y": 83,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v9:body",
+        "x": 88,
+        "y": 143,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v10:body",
+        "x": 631,
+        "y": 143,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v11:body",
+        "x": 1008,
+        "y": 143,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v12:body",
+        "x": 449,
+        "y": 143,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v13:body",
+        "x": -270,
+        "y": 83,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v14:body",
+        "x": -626,
+        "y": 83,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v15:body",
+        "x": 1083,
+        "y": -205,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v16:body",
+        "x": 725,
+        "y": -205,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "left"
+      },
+      {
+        "key": "mob:e0:v17:body",
+        "x": 1166,
+        "y": 143,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v18:body",
+        "x": -4,
+        "y": -265,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v19:body",
+        "x": -132,
+        "y": -265,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v20:body",
+        "x": -540,
+        "y": -265,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v21:body",
+        "x": -900,
+        "y": -265,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v22:body",
+        "x": -379,
+        "y": -265,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v23:body",
+        "x": -269,
+        "y": -265,
+        "action": "stand",
+        "frame": "0",
+        "elapsed": 110,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v24:body",
+        "x": 236.11999999999534,
+        "y": -145,
+        "action": "move",
+        "frame": "1",
+        "elapsed": 120,
+        "facing": "right"
+      },
+      {
+        "key": "mob:e0:v25:body",
+        "x": -583.4000000000078,
+        "y": -265,
+        "action": "move",
+        "frame": "1",
+        "elapsed": 120,
+        "facing": "left"
+      }
+    ],
+    "body": ""
+  },
+  "finishedAt": "2026-12-05T15:26:07.199Z",
+  "elapsedSeconds": 136.199,
+  "observerFix": {
+    "method": "beforeNavigate + page.addInitScript",
+    "verifiedAcrossFirstServiceWorkerReload": true,
+    "installationCount": 2
+  },
+  "notCompleted": [
+    "Portal return casualties and nonlethal counts",
+    "RESOURCE_LIMIT and Retry",
+    "V multi-target/MISS/knockback",
+    "complete combined occlusion and death-effect cleanup"
+  ],
+  "diagnosis": {
+    "confirmed": "first travel arrivalCount wait timed out; source scene remains ready",
+    "hypothesis": "player left the fixed fixture Portal trigger area during natural motion/contact",
+    "limitation": "no player coordinate or Portal decision captured at Up edge; root cause not proven"
+  },
+  "artifacts": [
+    {
+      "path": "dist/m84-dr07-attempt02/run.json",
+      "sha256": "ac2d8c90f86bbc424e602ae2ce982c6ee9d0b769d74b45c48c89f5fb5d67cf00",
+      "bytes": 21753
+    },
+    {
+      "path": "dist/m84-dr07-attempt02/first-failure.png",
+      "sha256": "c0f7f245097b7ba8508b3643d29894d3970f9b8b6d0197cf5c405b01c28431cc",
+      "bytes": 637748
+    },
+    {
+      "path": "dist/m84-dr07-attempt02/x-death.png",
+      "sha256": "ea3f295c8e5bcdbeca39e6fcef35c80824274d1121bc1507ede35ae29ffbc0dd",
+      "bytes": 680145
+    },
+    {
+      "path": ".work/m84-dr07-attempt02.log",
+      "sha256": "ecf4bdc1b0a34d1032730430ddedf77c0df1ce19f96d3c70ea9d7c229d1d4f0e",
+      "bytes": 1049
+    },
+    {
+      "path": "test/m84-representative-pwa.mjs",
+      "sha256": "486467a7d1450753759ca6337d5570472066a45be326269a8f6dea332d0d30ec",
+      "bytes": 9823
+    },
+    {
+      "path": "test/mob-pwa-shared.mjs",
+      "sha256": "e92c977f4210acdee4bed54dac432716996802f77324a6ddb3ac6a292915e673",
+      "bytes": 9461
+    }
+  ],
+  "previousAttempt": "M8.4-DR07-VALIDATION.json",
+  "documentationCompletedAt": "2026-12-05T15:28:08.269Z",
+  "totalElapsedSeconds": 257.27,
+  "withinBudget": true,
+  "documentChecks": {
+    "relativeLinks": "passed",
+    "trackedDiffWhitespace": "passed"
+  }
+}

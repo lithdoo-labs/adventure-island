@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-05",
+  "status": "M84-DR-01 CLOSED; DR-02..07 OPEN",
+  "scope": "content and plan only; no attack runtime or browser acceptance",
+  "headless": {
+    "command": "node --test systems/adventure-map/test/*.test.mjs components/ms-mob/test/*.test.mjs components/ms-field/test/validate.test.mjs test/skill-pwa-content.test.mjs",
+    "tests": 287,
+    "initialPass": 285,
+    "initialFail": 2,
+    "initialFailureCause": "legacy source digest checkout EOL differences; new NoRed extends old Effect closure",
+    "affectedRecheckCommand": "node --test systems/adventure-map/test/mob-source-closure.test.mjs systems/adventure-map/test/skill-source-closure.test.mjs systems/adventure-map/test/player-attack-content.test.mjs",
+    "recheckTests": 10,
+    "recheckPass": 10,
+    "recheckFail": 0,
+    "remainingKnownFailures": 0
+  },
+  "classicChecks": [
+    "node components/ms-mob/scripts/build.mjs --check",
+    "node components/ms-field/scripts/build.mjs --check"
+  ],
+  "installationBundle": {
+    "command": "node scripts/pwa/build-installation-bundle.mjs --output dist/m84-dr01-installation-bundle.json",
+    "sha256": "54afd4fca11f67dcb2f478fc2bc7db5713513feae43a76b9675394f85c3c111a",
+    "bytes": 209802644,
+    "executables": 2,
+    "contentEntries": 3826,
+    "deployed": false,
+    "browserRun": false
+  },
+  "reports": [
+    "M8.4-NORED-IMPORT-RESULT.json",
+    "M8.4-CONTENT-PLAN-RESULT.json",
+    "M8.4-SOURCE-BASELINE-COMPARISON.json"
+  ],
+  "limitations": [
+    "No attack settlement, mob reaction runtime or snapshot v2 yet.",
+    "Target effects and outgoing glyph prewarm/projection remain DR-04/05.",
+    "Existing bundle budgets do not replace DR-06 final attack preload/Canvas accounting."
+  ]
+}

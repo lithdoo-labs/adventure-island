@@ -14,7 +14,7 @@ test("fixed patrol ticks reflect ground endpoints and restore free RNG/velocity/
   stepMobSimulation(runtime);
   assert.equal(ground.motion.direction, -1); assert.ok(ground.motion.distancePx < route.lengthPx);
   assert.notEqual(runtime.mobs[1].motion.rngState, plan.placements[1].seed32);
-  assert.deepEqual(runtime.mobs[2].motion, { kind: "stationary" });
+  assert.deepEqual(runtime.mobs[2].motion, { kind: "stationary", offsetX: 0 });
   const saved = captureSnapshot(runtime), restored = restoreSnapshot(plan, saved).runtime;
   for (let i = 0; i < 500; i++) { stepMobSimulation(runtime); stepMobSimulation(restored); }
   assert.deepEqual(captureSnapshot(restored), captureSnapshot(runtime));

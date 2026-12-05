@@ -1,0 +1,117 @@
+/** Bounded business feedback. No DOM, ready callbacks, wall clock or random draws. */
+import { freezeDeep, number, oneOf, requireMob } from "./mob-contract.mjs";
+import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
+import { mobActionFrame, mobPosition, mobFacing } from "./map-runtime-state.mjs";
+import { layoutDamageNumber } from "./damage-number-projection.mjs";
+import { validateContactPoint } from "./contact-geometry.mjs";
+
+const owned = new WeakSet();
+const own = state => { freezeDeep(state); owned.add(state); return state; };
+const check = state => requireMob(owned.has(state), "expected owned attack feedback");
+const clock = atMs => { number(atMs, 0, Number.MAX_SAFE_INTEGER - 20, true); requireMob(atMs % 20 === 0, "feedback requires 20ms time"); };
+const assertMap = (state, runtime) => requireMob(runtime.instanceGeneration === state.mapGeneration
+  && runtime.plan.mapId === state.mapId, "foreign feedback map");
+export function createAttackFeedback({ contentPlan, runtime, sceneEpoch, atMs = 0 }) {
+  number(sceneEpoch, 0, Number.MAX_SAFE_INTEGER, true); clock(atMs);
+  return own({ contentPlan: validatePlayerAttackContentPlan(contentPlan), sceneEpoch, mapId: runtime.plan.mapId,
+    mapGeneration: runtime.instanceGeneration, atMs, lastEventSequence: 0, lastSettledCastSerial: 0, numbers: [], hits: [], markers: [] });
+}
+
+/** Missing main boxes hold the last anchor; no image-size fallback. */
+function anchor(runtime, mob, type, previous) {
+  const template = runtime.plan.templates.find(t => t.templateId === mob.templateId);
+  const timing = mobActionFrame(runtime.plan, mob), rect = timing && template.contact.actions[mob.action][timing.frameIndex].mainRect;
+  if (!rect) return previous;
+  const p = mobPosition(runtime.plan, mob), facing = mobFacing(runtime.plan, mob);
+  return { worldX: p.worldX + (facing === "right" ? -1 : 1) * (rect.left + rect.right) / 2,
+    worldY: p.worldY + (type === "hit" ? (rect.top + rect.bottom) / 2 : rect.top - 12) };
+}
+
+/** Advance OLD records after mob motion, before committing this tick's outcomes. */
+export function advanceAttackFeedback(state, runtime, atMs) {
+  check(state); assertMap(state, runtime); clock(atMs);
+  requireMob(atMs === state.atMs + 20, "feedback must execute each 20ms tick exactly once");
+  const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m]));
+  const update = (records, type) => records.flatMap(record => {
+    const mob = mobs.get(record.targetInstanceId), ageMs = record.ageMs + 20;
+    if (!mob || mob.combat.life !== "alive" || (type === "mob" ? mob.combat.pose !== "hit"
+      : ageMs >= state.contentPlan.skills[record.skillId].effects.hit.durationMs)) return [];
+    return [{ ...record, ageMs, anchor: anchor(runtime, mob, type, record.anchor) }];
+  });
+  return own({ ...state, atMs, numbers: state.numbers.filter(n => n.ageMs + 20 < 1000).map(n => ({ ...n, ageMs: n.ageMs + 20 })),
+    hits: update(state.hits, "hit"), markers: update(state.markers, "mob") });
+}
+
+/** Pure node candidate: preflight before its owner's final synchronous commit. No partial feedback on error. */
+export function commitAttackFeedback(state, runtime, { outcomes, reactions, settlements = [] }) {
+  check(state); assertMap(state, runtime);
+  requireMob(Array.isArray(outcomes) && outcomes.length <= 6 && Array.isArray(reactions), "invalid feedback node");
+  const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m])), requests = new Map(reactions.filter(r => !r.terminal).map(r => [r.eventId, r]));
+  requireMob(requests.size === reactions.filter(r => !r.terminal).length, "duplicate reaction");
+  let sequence = state.lastEventSequence, hits = [...state.hits], markers = [...state.markers];
+  const numbers = [...state.numbers], targets = new Set();
+  for (const outcome of outcomes) {
+    requireMob(outcome.sceneEpoch === state.sceneEpoch && outcome.mapGeneration === state.mapGeneration
+      && outcome.committedAtMs === state.atMs, "stale feedback outcome");
+    const parts = outcome.eventId.split(":");
+    requireMob(parts.length === 2 && parts[0] === String(state.sceneEpoch) && /^[1-9][0-9]*$/.test(parts[1]), "invalid feedback event");
+    number(Number(parts[1]), sequence + 1, Number.MAX_SAFE_INTEGER, true); sequence = Number(parts[1]);
+    number(outcome.castSerial, 1, Number.MAX_SAFE_INTEGER, true);
+    const mob = mobs.get(outcome.targetInstanceId), skill = state.contentPlan.skills[outcome.skillId];
+    requireMob(mob && skill && !targets.has(mob.instanceId), "foreign/duplicate feedback target"); targets.add(mob.instanceId);
+    layoutDamageNumber(outcome, state.contentPlan.glyphs); // Validate frozen layout/identity before any record is installed.
+    validateContactPoint(outcome.numberAnchor);
+    numbers.push({ outcome: freezeDeep(structuredClone(outcome)), ageMs: 0 });
+    const request = requests.get(outcome.eventId);
+    if (outcome.kind === "miss") { requireMob(!request, "MISS cannot create effects"); continue; }
+    requireMob(request && request.targetInstanceId === mob.instanceId && !request.terminal, "missing/mismatched reaction");
+    requests.delete(outcome.eventId); oneOf(request.direction, [-1, 1]);
+    if (mob.combat.life === "dying") {
+      requireMob(mob.combat.life === "dying", "lethal feedback requires dying target");
+      hits = hits.filter(e => e.targetInstanceId !== mob.instanceId); markers = markers.filter(e => e.targetInstanceId !== mob.instanceId);
+      continue;
+    }
+    requireMob(mob.combat.life === "alive" && mob.combat.pose === "hit", "nonlethal feedback requires hit target");
+    const facing = request.direction === -1 ? "left" : "right", targetInstanceId = mob.instanceId;
+    const base = { castSerial: outcome.castSerial, skillId: outcome.skillId, targetInstanceId, facing, ageMs: 0 };
+    const key = `attack:e${state.sceneEpoch}:c${outcome.castSerial}:${targetInstanceId}:hit`;
+    if (!hits.some(e => e.key === key)) {
+      const point = anchor(runtime, mob, "hit", null); requireMob(point, "missing initial hit anchor");
+      hits.push({ ...base, key, anchor: point });
+    }
+    const point = anchor(runtime, mob, "mob", null); requireMob(point, "missing initial marker anchor");
+    const markerKey = markers.find(e => e.targetInstanceId === targetInstanceId)?.key
+      ?? `attack:e${state.sceneEpoch}:${targetInstanceId}:mob:${outcome.eventId}`;
+    markers = markers.filter(e => e.targetInstanceId !== targetInstanceId);
+    markers.push({ ...base, key: markerKey, anchor: point });
+  }
+  const settledTargets = new Set();
+  const settledSerial = settlements[0]?.castSerial ?? state.lastSettledCastSerial;
+  if (settlements.length) number(settledSerial, state.lastSettledCastSerial + 1, Number.MAX_SAFE_INTEGER, true);
+  for (const settled of settlements) {
+    requireMob(settled.castSerial === settledSerial, "mixed cast settlements");
+    const mob = mobs.get(settled.targetInstanceId);
+    requireMob(mob && !settledTargets.has(mob.instanceId), "foreign/duplicate settlement"); settledTargets.add(mob.instanceId);
+    number(settled.countBefore, 0, 2, true);
+    requireMob(settled.countAfter === settled.countBefore + 1 && mob.combat.skillHitCount === settled.countAfter
+      && settled.lethal === (settled.countAfter === 3), "invalid skill count settlement");
+    if (settled.lethal) {
+      requireMob(mob.combat.life === "dying", "settlement requires dying target");
+      hits = hits.filter(e => e.targetInstanceId !== mob.instanceId);
+      markers = markers.filter(e => e.targetInstanceId !== mob.instanceId);
+    }
+  }
+  requireMob(reactions.filter(r => r.terminal).every(r => settlements.some(s => s.lethal && s.targetInstanceId === r.targetInstanceId)),
+    "unmatched terminal reaction");
+  requireMob(requests.size === 0, "unmatched reaction");
+  requireMob(numbers.length <= 8 && hits.length <= 8 && markers.length <= 8, "attack feedback capacity exceeded");
+  return own({ ...state, lastEventSequence: sequence, lastSettledCastSerial: settledSerial, numbers, hits, markers });
+}
+
+/** Morph clears targets only; successful portal/close also clear numbers. Never reset event deduplication. */
+export function clearAttackFeedback(state, { numbers = false } = {}) {
+  check(state); oneOf(numbers, [true, false]);
+  return own({ ...state, hits: [], markers: [], numbers: numbers ? [] : state.numbers });
+}
+
+export function attackFeedbackSlots(state) { check(state); return 8 - state.numbers.length; }

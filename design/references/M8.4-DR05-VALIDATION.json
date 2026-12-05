@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "status": "M84-DR-05 CLOSED; DR-01..05 CLOSED; DR-06/07 OPEN",
+  "branch": "codex/m8.4-design-implementation",
+  "baselineHead": "1a2e119969e337e76f9df4c40e9438c7f3332c66",
+  "loomRealmHead": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "scope": "Formal 20ms attack-before-contact integration, shared event sequence, atomic map/feedback preflight, Morph cancellation and Portal success boundaries",
+  "verification": {
+    "uniqueTestsWithPassingEvidenceAfterFix": 152,
+    "newTests": 11,
+    "initialRun": {
+      "command": "node --test --test-concurrency=1 systems/adventure-map/test/attack-atomic-commit.test.mjs systems/adventure-map/test/attack-feedback.test.mjs systems/adventure-map/test/attack-render-publication.test.mjs systems/adventure-map/test/player-attack-state.test.mjs systems/adventure-map/test/player-attack-content.test.mjs systems/adventure-map/test/mob-reactions.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/map-state-cache.test.mjs systems/adventure-map/test/contact-state.test.mjs systems/adventure-map/test/contact-runtime.test.mjs systems/adventure-map/test/contact-skill-boundary.test.mjs systems/adventure-map/test/skill-presentation.test.mjs systems/adventure-map/test/simulation-scheduler.test.mjs systems/adventure-map/test/portal-transaction.test.mjs systems/adventure-map/test/portal-cross-map-commit.test.mjs test/adventure-runtime.test.mjs test/adventure-map-movement.test.mjs test/adventure-map-portal.test.mjs test/m84-feedback-browser.e2e.test.mjs",
+      "tests": 152,
+      "pass": 151,
+      "fail": 1,
+      "logSha256": "03982a775e8e2ef68950f679298971643919a4f4687eb606397063154cf22013"
+    },
+    "affectedTestsAfterFix": {
+      "command": "node --test --test-concurrency=1 systems/adventure-map/test/contact-runtime.test.mjs test/adventure-runtime.test.mjs",
+      "tests": 39,
+      "pass": 39,
+      "fail": 0,
+      "logSha256": "f0cd53cc5a3ada547cc820dcbdd6fe32747ad0e5c155762cf98aad71324cf9d8"
+    },
+    "unresolvedFailures": 0,
+    "initialFailureResolved": "A closed contact runtime accessed state.eventSequence in a default argument before its explicit closed guard; optional access restores the original closed error. All 39 affected runtime tests then passed."
+  },
+  "browserSafety": {
+    "bytes": 456734,
+    "sha256": "9161aff4c4404f3e8ce6a5ab7a7101c36d12b6c121021633d8f04fe974d24694",
+    "inputs": 128,
+    "externalImports": [],
+    "artifactWritten": false
+  },
+  "formalEvidence": [
+    "One original 4ms poll timer; all business work remains in 20ms steps",
+    "New attack rejected while loading/preparing; accepted X continues through loading and error",
+    "Same-tick outgoing 0:1..0:3 then incoming 0:4; third V positive excludes overlapping target from contact",
+    "Morph 540ms fixture deadline cancels X first-node tie before RNG and feedback",
+    "Six-target feedback preflight failure commits no counters, RNG, new feedback or event IDs and never replays",
+    "Same-map busy rejection preserves feedback; successful publish clears it and preserves population keys; failed publish preserves last tree then closes via existing fatal path",
+    "Cross-map preparation continues latest source state; failed content and late cancelled result do not clear source feedback",
+    "A-B-A returns hit phase 220ms with fresh keys, count two and RNG cursor two; next X produces 131, dies and emits 2:3",
+    "Sixteen executed business ticks match two 160ms drains; original eight-tick wall-clock catch-up cap unchanged",
+    "Marker keys stable within a live lifetime, new birth event ID after expiry; formal harness enforces consumed-key rejection",
+    "DR-04 actual PNG, alpha and retirement/late resource browser tests pass"
+  ],
+  "sourceSha256": {
+    "systems/adventure-map/subsystem.mjs": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+    "systems/adventure-map/player-attack-runtime.mjs": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff",
+    "systems/adventure-map/player-attack-content-plan.mjs": "9723325c2200692b9f97841437c702bcd789d6a493460a145424234c49742222",
+    "systems/adventure-map/map-attack-runtime.mjs": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+    "systems/adventure-map/map-session.mjs": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+    "systems/adventure-map/contact-runtime.mjs": "c9b56e139e3387702e6d0a1e0c02b935add23a49a5f83e49bfbd6fd4bf524ee2",
+    "systems/adventure-map/contact-state.mjs": "cb00d647b0fd9b24bf3382834a9b12177a7bd40a80a63ebd6111dda0d443a823",
+    "systems/adventure-map/attack-feedback.mjs": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+    "systems/adventure-map/attack-feedback-projection.mjs": "b78e9a196d56dc3df8ba44395f13780b1e1c4294936804477f34f487d0abf162",
+    "systems/adventure-map/test/attack-atomic-commit.test.mjs": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049",
+    "systems/adventure-map/test/attack-feedback.test.mjs": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+    "test/adventure-runtime.test.mjs": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491",
+    "test/contact-content-harness.mjs": "cbd39c6edcacaebd77a6124261cbfb95d8c4273c983686d20c1996723a0d61f3",
+    "test/m83-contact-fixture-build.mjs": "2b0897a2997da6e08e8e50e89504d4467f73edea34ddfc4d1bc2a15659162690"
+  },
+  "boundaries": [
+    "No new timer, test-only hit bypass, framework change or resource limit increase",
+    "Broad compatibility tests assemble canonical Content in memory; not DR-06 final resource/Canvas audit",
+    "No installation bundle or staged PWA artifact written; no deployment or formal PWA acceptance",
+    "Existing unexpected Portal publication failures remain fatal; content preparation failure preserves the advancing source",
+    "DR-06/07 remain open; historical DR-01..04 reports are not rewritten",
+    "No commit or push"
+  ]
+}

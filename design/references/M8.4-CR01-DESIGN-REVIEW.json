@@ -1,0 +1,455 @@
+{
+  "schema": "m84-cr01-design-review-v1",
+  "date": "2026-12-06",
+  "status": "DESIGN-ADOPTED; IMPLEMENTATION/VALIDATION OPEN",
+  "scope": "Documentation only; no runtime/content edits, build, tests or deployment",
+  "rule": {
+    "unit": "cast/target",
+    "qualifies": "at least one committed non-MISS result; all-MISS does not count",
+    "death": "third qualifying cast settles after final business hit node, or explicit cancellation settlement",
+    "xCompletionMs": 1800,
+    "vCompletionMs": 280,
+    "sourceClassification": "PRODUCT-DECISION; CMS079 exact lethal timing remains unproven"
+  },
+  "proposedPolicy": "m84-player-attack-v2",
+  "proposedSnapshotVersion": 3,
+  "affectedDRs": {
+    "M84-DR-01": "REOPENED-CR01",
+    "M84-DR-02": "REOPENED-CR01",
+    "M84-DR-03": "REOPENED-CR01",
+    "M84-DR-04": "REOPENED-CR01",
+    "M84-DR-05": "REOPENED-CR01",
+    "M84-DR-06": "REOPENED-CR01",
+    "M84-DR-07": "REOPENED-CR01"
+  },
+  "runtimePwa": "unchanged old DR-06 bundle",
+  "sourcePins": {
+    "OpenMS": "07994de02756356e3e025e3aca9e79433898d2c8",
+    "GMS062": "e7e4ca75337fbb9581127614f7de8b6bfa83e4be"
+  },
+  "documentationChecks": {
+    "files": 15,
+    "localLinkTargets": 332,
+    "missing": 0,
+    "trailingWhitespace": 0
+  },
+  "protectedFilesComparedWithOldCloseout": [
+    {
+      "path": "components/ms-field/browser/ms-field.browser.js",
+      "matches": true
+    },
+    {
+      "path": "components/ms-mob/browser/ms-mob.browser.js",
+      "matches": true
+    },
+    {
+      "path": "components/ms-mob/src/validate.mjs",
+      "matches": true
+    },
+    {
+      "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+      "matches": true
+    },
+    {
+      "path": "components/ms-skill-visual/src/damage-number-contract.mjs",
+      "matches": true
+    },
+    {
+      "path": "components/ms-skill-visual/src/ms-damage-number.mjs",
+      "matches": true
+    },
+    {
+      "path": "components/ms-skill-visual/src/ms-skill-visual.mjs",
+      "matches": true
+    },
+    {
+      "path": "components/ms-skill-visual/src/skill-resource-cache.mjs",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]effect.DamageGlyph/.desc.meta",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]effect.DamageGlyph/.info.meta",
+      "matches": true
+    },
+    {
+      "path": "scripts/pwa/build-installation-bundle.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/pwa/read-adventure-map-simulation-plan.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/pwa/read-adventure-skill-content.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/pwa/scene-canvas-accounting.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/pwa/scene-resource-budget.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/contact-frame-selection.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/contact-runtime.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/contact-state.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/damage-glyph-plan.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/damage-number-projection.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/map-runtime-state.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/map-session.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/map-simulation-plan-build.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/map-simulation-plan.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/mob-render-projection.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/mob-simulation.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/subsystem.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/map-simulation-plan.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/map-state-cache.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/mob-plan-fixture.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/mob-render-projection.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/mob-simulation.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/mob-source-closure.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/skill-source-closure.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/adventure-runtime.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/contact-content-harness.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/m83-contact-fixture-build.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/mob-pwa-shared.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/skill-pwa-content.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]effect.DamageGlyph/outgoing.red.jsonl",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/0.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/1.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/2.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/3.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/4.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/5.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/6.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/7.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/8.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/9.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/Miss.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/0.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/1.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/2.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/3.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/4.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/5.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/6.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/7.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/8.png",
+      "matches": true
+    },
+    {
+      "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/9.png",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-CANVAS-ACCOUNTING.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-CONTENT-AUDIT.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-CONTENT-PLAN-RESULT.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR01-VALIDATION.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR02-VALIDATION.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR03-VALIDATION.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR04-VALIDATION.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR05-VALIDATION.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR06-VALIDATION.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR07-ATTEMPT02.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR07-ATTEMPT03.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-DR07-VALIDATION.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-NORED-IMPORT-RESULT.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-SCENE-RESOURCE-BUDGET.json",
+      "matches": true
+    },
+    {
+      "path": "design/references/M8.4-SOURCE-BASELINE-COMPARISON.json",
+      "matches": true
+    },
+    {
+      "path": "scripts/pwa/attack-feedback-budget.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/pwa/validate-player-attack-content.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/research/record_m84_content_plan.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/research/record_m84_resource_budget.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/wz_fsdb/import_m84_outgoing_glyphs.py",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/attack-feedback-projection.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/attack-feedback.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/map-attack-runtime.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/mob-attack-plan.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-content-plan.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-policy.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-random.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-runtime.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/player-attack-state.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/attack-atomic-commit.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/attack-render-publication.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/mob-reactions.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/player-attack-content.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/player-attack-random.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "systems/adventure-map/test/player-attack-state.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/m84-continuation-followup-pwa.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/m84-continuation-pwa.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/m84-feedback-browser.e2e.test.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/m84-feedback-fixture.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/m84-representative-pwa.mjs",
+      "matches": true
+    },
+    {
+      "path": "test/m84-resource-budget.test.mjs",
+      "matches": true
+    }
+  ],
+  "historicalEvidence": "Existing validation JSONs preserved; old pass results do not establish CR-01 acceptance"
+}

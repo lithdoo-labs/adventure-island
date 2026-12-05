@@ -37,8 +37,8 @@ export async function buildContactFixtureExecutable(payload, settings={}) {
           '      const probe=fixture.prepare({base,frame,candidates,movement,presentation,skillPlan,ready});\n      const result = stepContactTick(base,');
         contents=replaceOnce(contents,'      state=result.state;transitions=new WeakMap();',
           '      fixture.record(probe,{result,nextMovement,presentation});\n      state=result.state;transitions=new WeakMap();');
-      } else contents=replaceOnce(contents,'          if (presentation.activeBody.key!==previousBodyKey) contactRuntime.bodyChanged();',
-        '          globalThis.__m83ContactFixture.afterTick(presentation,movementState);\n          if (presentation.activeBody.key!==previousBodyKey) contactRuntime.bodyChanged();');
+      } else contents=replaceOnce(contents,'          if (presentation.activeBody.key!==previousBodyKey) {',
+        '          globalThis.__m83ContactFixture.afterTick(presentation,movementState);\n          if (presentation.activeBody.key!==previousBodyKey) {');
       return {contents,loader:'js'};
     });
   }}]});

@@ -1,0 +1,1168 @@
+{
+  "status": "DR-01 content admission; not attack runtime or release validation",
+  "mapPlanFormatVersion": 3,
+  "attackPlanFormatVersion": 1,
+  "attackCompatibilityStamp": "sha256:8a82786d8d052f310720d9e16972021829575caddde68fae88d4c45225414256",
+  "mapCount": 122,
+  "placementCount": 2133,
+  "templateCount": 68,
+  "actions": {
+    "stand": {
+      "templates": 62,
+      "frames": 440,
+      "alphaFrames": 0
+    },
+    "move": {
+      "templates": 56,
+      "frames": 280,
+      "alphaFrames": 0
+    },
+    "hit1": {
+      "templates": 68,
+      "frames": 70,
+      "alphaFrames": 0
+    },
+    "die1": {
+      "templates": 68,
+      "frames": 382,
+      "alphaFrames": 63
+    },
+    "fly": {
+      "templates": 6,
+      "frames": 39,
+      "alphaFrames": 0
+    }
+  },
+  "ineligibleTemplates": [
+    "9500200",
+    "9500201",
+    "9500202",
+    "9500203",
+    "9500204"
+  ],
+  "overrides": [
+    {
+      "templateId": "3210450",
+      "overrides": [
+        {
+          "action": "die1",
+          "sourceFrame": "4",
+          "sourceValue": null,
+          "durationMs": 120,
+          "basis": "PRODUCT-DECISION"
+        }
+      ]
+    }
+  ],
+  "targetEffects": {
+    "images": 32,
+    "decodedBytes": 2205312
+  },
+  "outgoingGlyphs": {
+    "images": 21,
+    "decodedBytes": 104588
+  },
+  "maxMapImages": 92,
+  "maxMapDecodedBytes": 5846492,
+  "maxRenderDataBytes": 7395,
+  "maps": [
+    {
+      "mapId": "200000000",
+      "compatibilityStamp": "sha256:be4f0816e9d98258c50dca56405a1ca77ab82b054e7bf7e9ac3eb9ab902e0f70",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000001",
+      "compatibilityStamp": "sha256:15aa3643f7808ba4ad370fbf5b02e29efd0801a62880cfc47e877b71a60a8be7",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000002",
+      "compatibilityStamp": "sha256:aa5bac254e03fe3ee74ea55524a19f0f50d50167a4f492ed1028cbc02c845bea",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000100",
+      "compatibilityStamp": "sha256:515c78380d42a46bef07d70fdfab8f1d5b67cd304313a73a885bde8b6137226b",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000200",
+      "compatibilityStamp": "sha256:abfc8a2c27991daeda7cf9b826c1dd606dc27e2a68bce6a3e0af2098701d00c6",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000201",
+      "compatibilityStamp": "sha256:efc2f28c4350510058f6776b5dcf7216173b7c5f3956154b9b4cdd25faacad43",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000202",
+      "compatibilityStamp": "sha256:e3cdcbf521934aabbd303bcdbe752f9a84ed7a2504c170343783f8e1fc488cc8",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000203",
+      "compatibilityStamp": "sha256:103f080604e5c83463b78605acceee763da887ac2982d613927a77100727a9e2",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000300",
+      "compatibilityStamp": "sha256:db08f34c889689cff47e46e0f1a7da9e466edf59f6e7527220e09183887f5d9b",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200000301",
+      "compatibilityStamp": "sha256:b400d0507c56fb507645f419852d18d951c7cdcd332a96343556a232616d3bb8",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200010000",
+      "compatibilityStamp": "sha256:f8abc8ed393a474c7e580276caa59fb18c78cce0dfc4a143c9bb0791538884a8",
+      "placements": 36,
+      "templates": 1,
+      "images": 18,
+      "decodedBytes": 250848,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200010100",
+      "compatibilityStamp": "sha256:f5ecd134ea1cda21bbfb39feb1e657e698f821001b59e26ed7cfcdc03d934d8d",
+      "placements": 26,
+      "templates": 3,
+      "images": 42,
+      "decodedBytes": 266160,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010110",
+      "compatibilityStamp": "sha256:70e3a1fafd5cbac4e1ba2b2312c60ad2c29481526b31949671a9cca908391a4d",
+      "placements": 22,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 88720,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010111",
+      "compatibilityStamp": "sha256:011a15197b2c5372eee60b41cdd5be4ec44622ebaae9410aa99106caf301a5df",
+      "placements": 29,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 177592,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010120",
+      "compatibilityStamp": "sha256:95613514df762449fba1e93e429eb4c1218d5d97a9228b86351ac8c4a94bb20e",
+      "placements": 22,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 88720,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010121",
+      "compatibilityStamp": "sha256:108c3e00002fc3ff9351334abae7b6d485e51aec8cfd44153505906591af050b",
+      "placements": 30,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 177592,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010130",
+      "compatibilityStamp": "sha256:9c675bee9b3b90c89480cbe914d7242457c8b95f868459122b9dd0a35f9e965e",
+      "placements": 23,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 88720,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010131",
+      "compatibilityStamp": "sha256:304235e821b80cae75a0c6d155c02c017597a37e8ab6010f8ad2d21a1182c8d3",
+      "placements": 28,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 177592,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010200",
+      "compatibilityStamp": "sha256:07a6cd3ab0ff267209f22d97c8b3d62ae260ca54614d40ce8bf88539bf017ca7",
+      "placements": 32,
+      "templates": 3,
+      "images": 42,
+      "decodedBytes": 532776,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010300",
+      "compatibilityStamp": "sha256:c5b7c4727087e0729fd097bb810a229fa4b8b9d6506d98d56fdb22e0ad632bd4",
+      "placements": 9,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 240824,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010301",
+      "compatibilityStamp": "sha256:6b1209caa57281fcb174bc68def6dd7feacd7320eaa6f8ccd277b9eee4f5ac8f",
+      "placements": 14,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 240824,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200010302",
+      "compatibilityStamp": "sha256:5bb56bd9ea1b0ccf44b3e7ea5e85079e3dcb19546eece422909af588a4693c46",
+      "placements": 15,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 240824,
+      "maxRenderDataBytes": 3673
+    },
+    {
+      "mapId": "200020000",
+      "compatibilityStamp": "sha256:6bc424e7cabfdc65346162df7e6c4991a77f03e49dec2f142074a789c0ba500d",
+      "placements": 29,
+      "templates": 3,
+      "images": 52,
+      "decodedBytes": 677308,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200030000",
+      "compatibilityStamp": "sha256:ee7fa6055e351022dab3d85af1c30dfbbe6c39d44dadfdc0a455783bc439b55e",
+      "placements": 25,
+      "templates": 5,
+      "images": 61,
+      "decodedBytes": 759360,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200040000",
+      "compatibilityStamp": "sha256:f9216b59a1a4d984d5f589471e8bef82ef8388c597ea5dca865549ae4fb5b50e",
+      "placements": 33,
+      "templates": 3,
+      "images": 52,
+      "decodedBytes": 677308,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200040001",
+      "compatibilityStamp": "sha256:d4f7bf9363b937f58f38b29659385793467161a5dce46fcd574ed794438587d5",
+      "placements": 30,
+      "templates": 2,
+      "images": 18,
+      "decodedBytes": 182236,
+      "maxRenderDataBytes": 2521
+    },
+    {
+      "mapId": "200050000",
+      "compatibilityStamp": "sha256:35b94528f298a8e37beecb8ae0445b5fa04e0f45375d047acf496ac893a94955",
+      "placements": 33,
+      "templates": 3,
+      "images": 52,
+      "decodedBytes": 677308,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200050001",
+      "compatibilityStamp": "sha256:04d79d9fea5288820dc2a298969dbc6e36ffbc79a0c4f65397c5e1a1f157d9a1",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200060000",
+      "compatibilityStamp": "sha256:9af28fbdbc25a71a9d6f687b0bf11ddef77b9bf6a03c22422caa896f5a617169",
+      "placements": 25,
+      "templates": 4,
+      "images": 45,
+      "decodedBytes": 601880,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200070000",
+      "compatibilityStamp": "sha256:90045edb41c9b2445b0c0273e38d70feaf20278bcc81b3fd095f33175fba08f3",
+      "placements": 33,
+      "templates": 3,
+      "images": 52,
+      "decodedBytes": 677308,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200080000",
+      "compatibilityStamp": "sha256:5c9aa7d2bd87451b631517ee33a8479c8b055064902c92b6525b07a22dd845e2",
+      "placements": 35,
+      "templates": 3,
+      "images": 52,
+      "decodedBytes": 677308,
+      "maxRenderDataBytes": 4546
+    },
+    {
+      "mapId": "200080100",
+      "compatibilityStamp": "sha256:594b83f3e8ebe2d6073972fecbfb3045f51a7e230d0502e970591e60974166c9",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200080101",
+      "compatibilityStamp": "sha256:9544022550057bff3b65a82bd0b1f7c10fe3b205d159b30d3c84515e6b70195d",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200080200",
+      "compatibilityStamp": "sha256:da585b1fe41a22b1f27307b421eb105a7bdf750b5e822cd020d9bb21dc39f01f",
+      "placements": 23,
+      "templates": 1,
+      "images": 20,
+      "decodedBytes": 71516,
+      "maxRenderDataBytes": 4982
+    },
+    {
+      "mapId": "200080300",
+      "compatibilityStamp": "sha256:7a1f4d72ad6d860b2593d4018daa4320d7cd5ac6f979ffaf60040ea13ee42ac2",
+      "placements": 19,
+      "templates": 1,
+      "images": 20,
+      "decodedBytes": 71516,
+      "maxRenderDataBytes": 4982
+    },
+    {
+      "mapId": "200080400",
+      "compatibilityStamp": "sha256:e01a903d8dfef5e0c24bfb69c6ea982f5bef0a854a7a8b9733673cf814150261",
+      "placements": 17,
+      "templates": 1,
+      "images": 20,
+      "decodedBytes": 71516,
+      "maxRenderDataBytes": 4982
+    },
+    {
+      "mapId": "200080500",
+      "compatibilityStamp": "sha256:3e64d48c89a641e83d66ea0339907fba4a4e6c4b16ace91d41d388392b26ddfe",
+      "placements": 16,
+      "templates": 2,
+      "images": 47,
+      "decodedBytes": 309568,
+      "maxRenderDataBytes": 6511
+    },
+    {
+      "mapId": "200080600",
+      "compatibilityStamp": "sha256:0b4f0526a284ad92a5340470feea99a6f0b81bdc4afb2e4b7df881a17985c87a",
+      "placements": 21,
+      "templates": 2,
+      "images": 47,
+      "decodedBytes": 309568,
+      "maxRenderDataBytes": 6511
+    },
+    {
+      "mapId": "200080700",
+      "compatibilityStamp": "sha256:f5ead2b2ac75f7f1f8668e80998a9dc6d183435a9dfa443598c9c41b56bea05d",
+      "placements": 18,
+      "templates": 1,
+      "images": 27,
+      "decodedBytes": 238052,
+      "maxRenderDataBytes": 6511
+    },
+    {
+      "mapId": "200080800",
+      "compatibilityStamp": "sha256:cb979abca4896ebbb026901d539d3ea3f7ce8b260f0fae2c26153b8a49975ef2",
+      "placements": 14,
+      "templates": 1,
+      "images": 27,
+      "decodedBytes": 238052,
+      "maxRenderDataBytes": 6511
+    },
+    {
+      "mapId": "200080900",
+      "compatibilityStamp": "sha256:47f950b56351af5a9730aece01883b534684cf3760ffcdf0b61a0dbbfc00edff",
+      "placements": 19,
+      "templates": 1,
+      "images": 26,
+      "decodedBytes": 232868,
+      "maxRenderDataBytes": 6294
+    },
+    {
+      "mapId": "200081000",
+      "compatibilityStamp": "sha256:12c58bc9384786eedc96d50fe5615d719e08839d87a579c9107c330589ac651c",
+      "placements": 19,
+      "templates": 2,
+      "images": 52,
+      "decodedBytes": 465736,
+      "maxRenderDataBytes": 6294
+    },
+    {
+      "mapId": "200081100",
+      "compatibilityStamp": "sha256:8bb28ef009f81f5b72ba7c4eb8a4457d39b25b6f2b1fd4f7c3cd68dd150b7146",
+      "placements": 17,
+      "templates": 1,
+      "images": 26,
+      "decodedBytes": 232868,
+      "maxRenderDataBytes": 6294
+    },
+    {
+      "mapId": "200081200",
+      "compatibilityStamp": "sha256:51326a43d76e8978fa9156b20f70865a649dd4447013c6feecbf24473f355d3f",
+      "placements": 22,
+      "templates": 2,
+      "images": 52,
+      "decodedBytes": 465736,
+      "maxRenderDataBytes": 6294
+    },
+    {
+      "mapId": "200081201",
+      "compatibilityStamp": "sha256:a9a97cc3702da9a72bf8150cde04c691ff832a928ee1c30a8037a837fb6d5da5",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200081300",
+      "compatibilityStamp": "sha256:c933b9615940d2d7f0210c0d802d81c6deec79d04bcf38a2e073f1072d8cb721",
+      "placements": 13,
+      "templates": 2,
+      "images": 46,
+      "decodedBytes": 304384,
+      "maxRenderDataBytes": 6294
+    },
+    {
+      "mapId": "200081400",
+      "compatibilityStamp": "sha256:3886f05042bbe5a9332a3e5cb24e12a218296053699c36d47a06ff200fd732a1",
+      "placements": 18,
+      "templates": 2,
+      "images": 46,
+      "decodedBytes": 304384,
+      "maxRenderDataBytes": 6294
+    },
+    {
+      "mapId": "200081500",
+      "compatibilityStamp": "sha256:40a3eae7343870259d2ba5e9398747a87f2c9260073ae4fb699159063caf1f79",
+      "placements": 19,
+      "templates": 1,
+      "images": 17,
+      "decodedBytes": 89216,
+      "maxRenderDataBytes": 4329
+    },
+    {
+      "mapId": "200081600",
+      "compatibilityStamp": "sha256:6dff9d78fc7674674cbcaf83298e2543221ceea856f668ce2ea2d0e917bcbe25",
+      "placements": 14,
+      "templates": 1,
+      "images": 17,
+      "decodedBytes": 89216,
+      "maxRenderDataBytes": 4329
+    },
+    {
+      "mapId": "200081700",
+      "compatibilityStamp": "sha256:ccd966dd94a035afa64e9db34cf89726884375eeff64431524f012268a24d682",
+      "placements": 27,
+      "templates": 2,
+      "images": 34,
+      "decodedBytes": 179560,
+      "maxRenderDataBytes": 4329
+    },
+    {
+      "mapId": "200081800",
+      "compatibilityStamp": "sha256:fa283cf306692cd05382ee3dfdb8e1bbb4417decd0fd3a95d8d5948dc9843ced",
+      "placements": 17,
+      "templates": 1,
+      "images": 17,
+      "decodedBytes": 90344,
+      "maxRenderDataBytes": 4329
+    },
+    {
+      "mapId": "200081900",
+      "compatibilityStamp": "sha256:3ac87744eb2bd31e45fc4957872ebf7092a05bb71b2165568e482c0f8754a4bc",
+      "placements": 26,
+      "templates": 1,
+      "images": 17,
+      "decodedBytes": 90344,
+      "maxRenderDataBytes": 4329
+    },
+    {
+      "mapId": "200082000",
+      "compatibilityStamp": "sha256:e77774bd4c4fe2ba1d54d66387b432b91986669188a9a3b12f4adb9fa18cb621",
+      "placements": 24,
+      "templates": 2,
+      "images": 41,
+      "decodedBytes": 196356,
+      "maxRenderDataBytes": 5848
+    },
+    {
+      "mapId": "200082100",
+      "compatibilityStamp": "sha256:eb000476c253903b22f8a722e7372ad140bd8062ea501860fa5fb14d281cef47",
+      "placements": 21,
+      "templates": 1,
+      "images": 24,
+      "decodedBytes": 106012,
+      "maxRenderDataBytes": 5848
+    },
+    {
+      "mapId": "200082200",
+      "compatibilityStamp": "sha256:ecada005bd5c1259ae25365b47fa49c697fa75484461f2f23f3aeffdaf121009",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "200082300",
+      "compatibilityStamp": "sha256:b2d18ba7a688a72bfb188ebb1f4ba7a48d7ceec66a7029c7ec6260ca0ad3a2b9",
+      "placements": 18,
+      "templates": 1,
+      "images": 19,
+      "decodedBytes": 188004,
+      "maxRenderDataBytes": 4761
+    },
+    {
+      "mapId": "200082301",
+      "compatibilityStamp": "sha256:83d32b5401c2e551d0c0b79f3da84a0e6d90842e415902ef65a75c04207dab61",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "211000000",
+      "compatibilityStamp": "sha256:ddeab5e524b3f4f6b8298494bff432e65aaeb35cf138d6f3800efe59034b33d7",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "211000001",
+      "compatibilityStamp": "sha256:3a031715f4cfc247894e2cc572123fb0478030ec6e2a2c695b2419c859e25da2",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "211000100",
+      "compatibilityStamp": "sha256:5c7319718cb51dde4b1c9e7f6170f272ec2b78ef4d87608ea9d436244f279ba7",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "211000101",
+      "compatibilityStamp": "sha256:bf1b85e18aceed848c427ac7748a9f3dbbaf28ced7320921ae71ce9b2a2a9fd5",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "211000102",
+      "compatibilityStamp": "sha256:c6bfba1a0325b11090b426350983f4d4d0102df74725b7bdb605be8f58e29958",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "211000200",
+      "compatibilityStamp": "sha256:4620e643ca9d4d753b21e1781cfc9a0e065e03a1010d87d1e89c9694e829c255",
+      "placements": 47,
+      "templates": 2,
+      "images": 41,
+      "decodedBytes": 195228,
+      "maxRenderDataBytes": 5848
+    },
+    {
+      "mapId": "211010000",
+      "compatibilityStamp": "sha256:c366bd4a38ce51bb393b808d4e1d2147293a60a5d1ced178f8ac6757d624c880",
+      "placements": 26,
+      "templates": 3,
+      "images": 61,
+      "decodedBytes": 3034888,
+      "maxRenderDataBytes": 7020
+    },
+    {
+      "mapId": "211020000",
+      "compatibilityStamp": "sha256:6949fa02ee71f8c45f8092f2771156ad488ba672d7b563190919c310a764286f",
+      "placements": 27,
+      "templates": 4,
+      "images": 92,
+      "decodedBytes": 3596764,
+      "maxRenderDataBytes": 7385
+    },
+    {
+      "mapId": "211030000",
+      "compatibilityStamp": "sha256:e1d625baa1c6570336cf3182ad7b9cf1c3baa5d0cd698a7f9325907610da8c8f",
+      "placements": 35,
+      "templates": 2,
+      "images": 24,
+      "decodedBytes": 526680,
+      "maxRenderDataBytes": 3251
+    },
+    {
+      "mapId": "211040000",
+      "compatibilityStamp": "sha256:428966fbd9918dab8c77f4869d6495fb1aca478a576c0a19c7783c2099df1217",
+      "placements": 34,
+      "templates": 2,
+      "images": 24,
+      "decodedBytes": 526680,
+      "maxRenderDataBytes": 3251
+    },
+    {
+      "mapId": "211040001",
+      "compatibilityStamp": "sha256:25e8e47ef8083fdbfaa8b5c85f9a553b7a0c6f9eef436367a12ec2d7bafcdffd",
+      "placements": 21,
+      "templates": 2,
+      "images": 27,
+      "decodedBytes": 514288,
+      "maxRenderDataBytes": 3899
+    },
+    {
+      "mapId": "211040100",
+      "compatibilityStamp": "sha256:39a7019843d8356d9b338a60b3c6c2bbd120692e5dfcfa24132ef6dc422f3e31",
+      "placements": 19,
+      "templates": 4,
+      "images": 79,
+      "decodedBytes": 1768412,
+      "maxRenderDataBytes": 7385
+    },
+    {
+      "mapId": "211040101",
+      "compatibilityStamp": "sha256:c785c5530265ebb25067d44d826bd4115e0cef5fba6335cd941d9e1690f67b41",
+      "placements": 18,
+      "templates": 4,
+      "images": 77,
+      "decodedBytes": 5846492,
+      "maxRenderDataBytes": 6590
+    },
+    {
+      "mapId": "211040102",
+      "compatibilityStamp": "sha256:526426750a6ae221f23fc045e7b6b575688e3cdc84c38dd6323fac142c74fd93",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "211040200",
+      "compatibilityStamp": "sha256:00c30cf2d100aea838fed709bea47bf908e3b333d2fb6b91f86e604a1d1591c5",
+      "placements": 14,
+      "templates": 2,
+      "images": 30,
+      "decodedBytes": 1814572,
+      "maxRenderDataBytes": 4147
+    },
+    {
+      "mapId": "211050000",
+      "compatibilityStamp": "sha256:26d858b321c0477a7b5b7b01d7edad2935c4a6ee3e71aaff7cb8654df5671ab5",
+      "placements": 27,
+      "templates": 3,
+      "images": 53,
+      "decodedBytes": 3068800,
+      "maxRenderDataBytes": 7020
+    },
+    {
+      "mapId": "222000000",
+      "compatibilityStamp": "sha256:db2ef74093521e8c9fdf7c6f0ae8dee7d99db2d0137c8f52fedefc60ea829967",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "222000001",
+      "compatibilityStamp": "sha256:ec66263ecaac0eecf2942fdea7f695044a597b0851778a6b16043d6480426634",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "222010000",
+      "compatibilityStamp": "sha256:de9955bbbc71937fcdc5df0c59c5e454108a312379db3dee366b562caa0d7382",
+      "placements": 16,
+      "templates": 2,
+      "images": 35,
+      "decodedBytes": 520824,
+      "maxRenderDataBytes": 6065
+    },
+    {
+      "mapId": "222010001",
+      "compatibilityStamp": "sha256:8c513467fa6de1b71b5c1916dde93d0b069262a1537774382e0b4f1231d184b0",
+      "placements": 29,
+      "templates": 3,
+      "images": 54,
+      "decodedBytes": 898580,
+      "maxRenderDataBytes": 6065
+    },
+    {
+      "mapId": "222010002",
+      "compatibilityStamp": "sha256:2aed6808932d2ffbf7bcc40f00761f27192f4beb6fe40bea4e0eb7e21b62d7d2",
+      "placements": 26,
+      "templates": 3,
+      "images": 54,
+      "decodedBytes": 898580,
+      "maxRenderDataBytes": 6065
+    },
+    {
+      "mapId": "222010100",
+      "compatibilityStamp": "sha256:13ff7ea4a751a671efff37e329ac9e5663293949ddd14225fdfe256336bf314a",
+      "placements": 17,
+      "templates": 3,
+      "images": 53,
+      "decodedBytes": 1416680,
+      "maxRenderDataBytes": 5867
+    },
+    {
+      "mapId": "222010101",
+      "compatibilityStamp": "sha256:9d3e37d58ac25739e09e620a0dd1e081eaaf8556027d7ec97a45243bd410232b",
+      "placements": 25,
+      "templates": 3,
+      "images": 53,
+      "decodedBytes": 1416680,
+      "maxRenderDataBytes": 5867
+    },
+    {
+      "mapId": "222010102",
+      "compatibilityStamp": "sha256:2caa1f359075d50e848a2d6482fecba12958443ffb760764aa39eeea6b2b9db1",
+      "placements": 21,
+      "templates": 3,
+      "images": 53,
+      "decodedBytes": 1416680,
+      "maxRenderDataBytes": 5867
+    },
+    {
+      "mapId": "222010200",
+      "compatibilityStamp": "sha256:b26f8877480aa4fbb2780c48f35c9c9f66e9bcdaa0267e318a308877c2571921",
+      "placements": 13,
+      "templates": 2,
+      "images": 43,
+      "decodedBytes": 1217004,
+      "maxRenderDataBytes": 5867
+    },
+    {
+      "mapId": "222010201",
+      "compatibilityStamp": "sha256:d3fdd0bfa78af48ca95462c813dd5d219792d6da4dc61c62e4ff7c3bd593f5f7",
+      "placements": 25,
+      "templates": 2,
+      "images": 45,
+      "decodedBytes": 1382564,
+      "maxRenderDataBytes": 5867
+    },
+    {
+      "mapId": "222010300",
+      "compatibilityStamp": "sha256:4a13526ed879969f66ccfb779a152e9e03c26b42b5848dd510e8ce09e431a632",
+      "placements": 22,
+      "templates": 2,
+      "images": 45,
+      "decodedBytes": 2841068,
+      "maxRenderDataBytes": 5920
+    },
+    {
+      "mapId": "222010310",
+      "compatibilityStamp": "sha256:131e5fc995fbf26fed6dffffc1e1161ec712706ed74ee2bd72fd395b05de35dc",
+      "placements": 18,
+      "templates": 1,
+      "images": 21,
+      "decodedBytes": 543316,
+      "maxRenderDataBytes": 5198
+    },
+    {
+      "mapId": "222010400",
+      "compatibilityStamp": "sha256:02fd43b88d91831efac4acf350a7e55daf0e59866b477f94c1184ad080fd56ae",
+      "placements": 19,
+      "templates": 1,
+      "images": 24,
+      "decodedBytes": 278992,
+      "maxRenderDataBytes": 5848
+    },
+    {
+      "mapId": "222010401",
+      "compatibilityStamp": "sha256:96a9df412b35841c814aaf7d8f4d732b1efa6485bdf58e6316c5e0068ae5f576",
+      "placements": 6,
+      "templates": 1,
+      "images": 24,
+      "decodedBytes": 278992,
+      "maxRenderDataBytes": 5848
+    },
+    {
+      "mapId": "222010402",
+      "compatibilityStamp": "sha256:ce0e769e08765c33895cf38ca0fa24e849bfbd18c3f43ed1913efe6651c6cd38",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "222020000",
+      "compatibilityStamp": "sha256:58e87e3650e5df26be3ac407e735336fe9b91f02b2c9708b9511a9809097702e",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "222020100",
+      "compatibilityStamp": "sha256:5b77d1788c3cb781c83906d9769aad3c2742a8c269f58532d7d2f5ee656445c7",
+      "placements": 14,
+      "templates": 1,
+      "images": 25,
+      "decodedBytes": 276124,
+      "maxRenderDataBytes": 6071
+    },
+    {
+      "mapId": "230000000",
+      "compatibilityStamp": "sha256:b7b731e976a32248b915d8a2059343d375394124b413c3392c6b4c97ff302576",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230000001",
+      "compatibilityStamp": "sha256:778340d24c544bbe1b434731544bf87dbdaa635a1989d66f9ccd5cfa307751b7",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230000002",
+      "compatibilityStamp": "sha256:0cc2a1aa6e5e33d1f227a00fa973c55a6e1b43c307a1279ccd2259113addbc3c",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230000003",
+      "compatibilityStamp": "sha256:0a6a20f7fd91433cae48935392ac5ead358c9d28795fa1b37771e29e74a15f6b",
+      "placements": 6,
+      "templates": 5,
+      "images": 59,
+      "decodedBytes": 2452744,
+      "maxRenderDataBytes": 4147
+    },
+    {
+      "mapId": "230010000",
+      "compatibilityStamp": "sha256:2fcc54a5e95f0bd9ba7f96820b861a84586cbd9e330509065283ddc75d1bce35",
+      "placements": 49,
+      "templates": 3,
+      "images": 49,
+      "decodedBytes": 418800,
+      "maxRenderDataBytes": 4761
+    },
+    {
+      "mapId": "230010001",
+      "compatibilityStamp": "sha256:45c2e8cce5c1ec78c963cd0d7ede17a722083801a899c451b53e23a856eecbab",
+      "placements": 32,
+      "templates": 2,
+      "images": 30,
+      "decodedBytes": 311324,
+      "maxRenderDataBytes": 4761
+    },
+    {
+      "mapId": "230010100",
+      "compatibilityStamp": "sha256:e76f1d2a11f7cc1b605291b1acd921d1639010d70847470990fd450a8a6af5ea",
+      "placements": 21,
+      "templates": 2,
+      "images": 30,
+      "decodedBytes": 230796,
+      "maxRenderDataBytes": 4761
+    },
+    {
+      "mapId": "230010200",
+      "compatibilityStamp": "sha256:606e1f37bd6ebc8e399aadf4c4a9b24e4216989e69f8d610cbdd8e9020ccc8ae",
+      "placements": 22,
+      "templates": 2,
+      "images": 42,
+      "decodedBytes": 939156,
+      "maxRenderDataBytes": 7395
+    },
+    {
+      "mapId": "230010201",
+      "compatibilityStamp": "sha256:e71cbfec3dcead61f86fd0927f4695ee4c0259866b2c6649e928d8ac0c44ac00",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230010300",
+      "compatibilityStamp": "sha256:b932fe19fb849dcca65dfbffa2cbb091ada4974dce02cb50d9466aaba5279d72",
+      "placements": 22,
+      "templates": 2,
+      "images": 42,
+      "decodedBytes": 903704,
+      "maxRenderDataBytes": 7392
+    },
+    {
+      "mapId": "230010400",
+      "compatibilityStamp": "sha256:28e0264e6d4ad49d8c53d2e8593586e3181f8be2d203063db92d582f8bd0ced1",
+      "placements": 9,
+      "templates": 2,
+      "images": 62,
+      "decodedBytes": 1596220,
+      "maxRenderDataBytes": 7395
+    },
+    {
+      "mapId": "230020000",
+      "compatibilityStamp": "sha256:eedc0ca78a345ee13c49843c14e226e8ef8d4096c097a94086f413b3e281569d",
+      "placements": 8,
+      "templates": 1,
+      "images": 13,
+      "decodedBytes": 238080,
+      "maxRenderDataBytes": 3376
+    },
+    {
+      "mapId": "230020100",
+      "compatibilityStamp": "sha256:ed9a95272312a498bca41aa1c4fb39440121d9477b94d698dcfbbd42af5c2b2b",
+      "placements": 40,
+      "templates": 2,
+      "images": 31,
+      "decodedBytes": 619684,
+      "maxRenderDataBytes": 4541
+    },
+    {
+      "mapId": "230020101",
+      "compatibilityStamp": "sha256:bcf9e52154bab11742e3e67f197fb4cd6c3ee21a90c02a694a83baa934e7bfe5",
+      "placements": 40,
+      "templates": 2,
+      "images": 38,
+      "decodedBytes": 883948,
+      "maxRenderDataBytes": 4978
+    },
+    {
+      "mapId": "230020200",
+      "compatibilityStamp": "sha256:f57ab75641a159e882adbe9f1aa122f5855b99f02bd82f4e6efe40cd70769089",
+      "placements": 40,
+      "templates": 2,
+      "images": 33,
+      "decodedBytes": 719528,
+      "maxRenderDataBytes": 4978
+    },
+    {
+      "mapId": "230020201",
+      "compatibilityStamp": "sha256:34707ce2bd373c635d338f3580ae3a1c5324f01abb0456ba83ff3c5f3af5dbcc",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230020300",
+      "compatibilityStamp": "sha256:0e22eff826705ba8aa1dd001a5f027c66b759b453157f6937b80117eebdfa463",
+      "placements": 40,
+      "templates": 2,
+      "images": 33,
+      "decodedBytes": 719528,
+      "maxRenderDataBytes": 4978
+    },
+    {
+      "mapId": "230030000",
+      "compatibilityStamp": "sha256:e6b233e3f1e7b59ab0be5eb734462791c8e63288e904c6018768351b969e78f5",
+      "placements": 40,
+      "templates": 2,
+      "images": 37,
+      "decodedBytes": 458296,
+      "maxRenderDataBytes": 4674
+    },
+    {
+      "mapId": "230030001",
+      "compatibilityStamp": "sha256:7d316c1702267ca28d218ba49982541becf4217a30fd457b68639b331e782883",
+      "placements": 53,
+      "templates": 2,
+      "images": 36,
+      "decodedBytes": 477224,
+      "maxRenderDataBytes": 4544
+    },
+    {
+      "mapId": "230030100",
+      "compatibilityStamp": "sha256:1bcb9ce769e825c438755bf5aac6384fd6ea22d8c192b008318edd7e4fb4897e",
+      "placements": 40,
+      "templates": 3,
+      "images": 49,
+      "decodedBytes": 526544,
+      "maxRenderDataBytes": 4674
+    },
+    {
+      "mapId": "230030101",
+      "compatibilityStamp": "sha256:dc7029ef30b9746f7b5f39fb0dd1e8145ff6ae33fa2a6bd7827aa202efbe1b7f",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230030200",
+      "compatibilityStamp": "sha256:27e00d4c361cb089398146af3af378b379f2edcabb4d81687b6e2274ee74756d",
+      "placements": 59,
+      "templates": 3,
+      "images": 52,
+      "decodedBytes": 1345332,
+      "maxRenderDataBytes": 5445
+    },
+    {
+      "mapId": "230040000",
+      "compatibilityStamp": "sha256:9fc3e9dae87a55a8242ff38fdc3b9cbe6443ab7863578bd63686915f45fc195b",
+      "placements": 20,
+      "templates": 2,
+      "images": 38,
+      "decodedBytes": 2380012,
+      "maxRenderDataBytes": 5431
+    },
+    {
+      "mapId": "230040001",
+      "compatibilityStamp": "sha256:70cfe5239420e79c9490ff4e9402bff174f7038fc4f503ae83a6ad95a98a0d9b",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230040100",
+      "compatibilityStamp": "sha256:b9e1a05772926caab0cb411297c591e22904388fae3b702f29956ed1a7fc0079",
+      "placements": 21,
+      "templates": 2,
+      "images": 38,
+      "decodedBytes": 2380012,
+      "maxRenderDataBytes": 5431
+    },
+    {
+      "mapId": "230040200",
+      "compatibilityStamp": "sha256:4ca19613fc7a2d06694deb8f3d25153fc76de7747c1102a3536f93f05b16b364",
+      "placements": 29,
+      "templates": 3,
+      "images": 60,
+      "decodedBytes": 2980344,
+      "maxRenderDataBytes": 5869
+    },
+    {
+      "mapId": "230040300",
+      "compatibilityStamp": "sha256:f90aa423d3cb85d76f5cadb6872f4548849d68e4b58696607aaa15919e2306ac",
+      "placements": 34,
+      "templates": 2,
+      "images": 44,
+      "decodedBytes": 1437840,
+      "maxRenderDataBytes": 5869
+    },
+    {
+      "mapId": "230040301",
+      "compatibilityStamp": "sha256:c28303f6b2c1570fd9f9a8e3cfa4e4c53717b1c6c39fdac8142123fd5b8bb63d",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230040400",
+      "compatibilityStamp": "sha256:1c46cbefd44dc9882c6c52f0a86ef307f46ef5f4df072951bf2631a0e0ab8f27",
+      "placements": 38,
+      "templates": 3,
+      "images": 60,
+      "decodedBytes": 3771924,
+      "maxRenderDataBytes": 5477
+    },
+    {
+      "mapId": "230040401",
+      "compatibilityStamp": "sha256:38a7b9924c6bee3412c8f52369d482afba6579dd89fe3becb9904eba455f8d1d",
+      "placements": 0,
+      "templates": 0,
+      "images": 0,
+      "decodedBytes": 0,
+      "maxRenderDataBytes": 0
+    },
+    {
+      "mapId": "230040410",
+      "compatibilityStamp": "sha256:6c80bbe83dd290fb89df1bcb123f74999f570aa722bcd66faf1a4b8b71de7374",
+      "placements": 7,
+      "templates": 1,
+      "images": 14,
+      "decodedBytes": 147964,
+      "maxRenderDataBytes": 3596
+    },
+    {
+      "mapId": "922200000",
+      "compatibilityStamp": "sha256:fe4f1d3b734a423ed0537362e436af26aa3191f6890bf291fae938c4b0943943",
+      "placements": 13,
+      "templates": 2,
+      "images": 36,
+      "decodedBytes": 1006124,
+      "maxRenderDataBytes": 5867
+    }
+  ]
+}

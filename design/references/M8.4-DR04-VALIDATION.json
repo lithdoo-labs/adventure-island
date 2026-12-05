@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "status": "M84-DR-04 CLOSED; DR-05..07 OPEN",
+  "branch": "codex/m8.4-design-implementation",
+  "scope": "Source alpha, bounded target effects, NoRed outgoing numbers, staged publication and retirement resource cleanup; formal main loop not connected",
+  "verification": {
+    "command": "node --test --test-concurrency=1 systems/adventure-map/test/attack-feedback.test.mjs systems/adventure-map/test/attack-render-publication.test.mjs systems/adventure-map/test/damage-number.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/mob-render-projection.test.mjs systems/adventure-map/test/mob-reactions.test.mjs systems/adventure-map/test/player-attack-state.test.mjs components/ms-mob/test/validate.test.mjs components/ms-skill-visual/test/skill-resource-cache.test.mjs test/m84-feedback-browser.e2e.test.mjs test/mob-browser.e2e.test.mjs test/skill-resource-browser.e2e.test.mjs test/m83-number-browser.e2e.test.mjs",
+    "tests": 82,
+    "pass": 82,
+    "fail": 0,
+    "newTests": 12,
+    "logSha256": "f3310b160228a62ebe7289dc1717f5c6802b50232ec41d983b2530c624e8d363"
+  },
+  "browserPixels": {
+    "pixels": [
+      {
+        "tag": "ms-effect",
+        "equal": true,
+        "painted": true
+      },
+      {
+        "tag": "ms-effect",
+        "equal": true,
+        "painted": true
+      },
+      {
+        "tag": "ms-damage-number",
+        "equal": true,
+        "painted": true
+      },
+      {
+        "tag": "ms-damage-number",
+        "equal": true,
+        "painted": true
+      }
+    ],
+    "compositorAlpha": 8,
+    "warmReads": 59,
+    "resourceOwnerAfterRetirement": 1,
+    "pageErrors": []
+  },
+  "browserSafety": {
+    "outputs": [
+      {
+        "file": "attack-feedback.js",
+        "bytes": 28403
+      },
+      {
+        "file": "attack-feedback-projection.js",
+        "bytes": 115070
+      }
+    ],
+    "inputs": 38,
+    "externalImports": [],
+    "artifactWritten": false
+  },
+  "classicBuildChecks": [
+    "node components/ms-mob/scripts/build.mjs --check",
+    "node components/ms-field/scripts/build.mjs --check",
+    "node components/ms-skill-visual/scripts/build.mjs --check"
+  ],
+  "sharedManifest": {
+    "resourceCount": 186,
+    "decodedBytes": 7055636,
+    "addedTargetFrames": 32,
+    "addedNoRedGlyphs": 21,
+    "limitsUnchanged": true
+  },
+  "redLayouts": {
+    "positiveLayouts": 1186,
+    "positiveMaxBounds": [
+      77,
+      43
+    ],
+    "missBounds": [
+      98,
+      38
+    ]
+  },
+  "sourceSha256": {
+    "systems/adventure-map/attack-feedback.mjs": "71071ed45ccde197eef013e12b391384644eace9630e76789c5afe569eab4450",
+    "systems/adventure-map/attack-feedback-projection.mjs": "e95afc1bac972708452657c2c2743da5d6f21407d6a818b00c2301558b8a8d70",
+    "systems/adventure-map/damage-number-projection.mjs": "8b4273362cc4f878894d48c99705ba03fef77b24d8abfb6a57a57438d2ee8f81",
+    "systems/adventure-map/map-runtime-state.mjs": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+    "systems/adventure-map/map-session.mjs": "26045f03a18cd7a5b9c9e109ba5257715622e5993eb188c13c0df1e8e379bce2",
+    "systems/adventure-map/mob-render-projection.mjs": "54597996ae911a4b11e3f67f314fda3b989373fe6f212801cdf9a3ab7892daee",
+    "components/ms-mob/src/validate.mjs": "1a1db95709bd5ca378ec2d5e38405736722a5fd83975f942e18dfe20e556a358",
+    "components/ms-skill-visual/src/damage-number-contract.mjs": "222f516255e2e97299adb3291e906cd2e99d5094ee8c524c43c44438dc8cb570",
+    "components/ms-skill-visual/src/skill-resource-cache.mjs": "1e90348db298ca5df3625391574dd608dace48b4d80d10e3bd0581f88413a36f",
+    "components/ms-skill-visual/src/ms-skill-visual.mjs": "ffeab2c14b89f2a31a00278673dfc338f2d54b28ad9dfac056a91e287d4d2d99",
+    "components/ms-skill-visual/src/ms-damage-number.mjs": "2385efb406ae86949a2887d216c2d52822f9da96f93fee46493e149e871a055a",
+    "components/ms-mob/browser/ms-mob.browser.js": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+    "components/ms-skill-visual/browser/ms-skill-visual.browser.js": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+    "components/ms-field/browser/ms-field.browser.js": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+    "systems/adventure-map/test/attack-feedback.test.mjs": "c6ad2e5929260687881b6c687215b281f44265512e808a5d4e180d6e4e7b5f13",
+    "systems/adventure-map/test/attack-render-publication.test.mjs": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd",
+    "test/m84-feedback-fixture.mjs": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b",
+    "test/m84-feedback-browser.e2e.test.mjs": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99"
+  },
+  "unchangedFormalFiles": [
+    "systems/adventure-map/subsystem.mjs",
+    "systems/adventure-map/skill-presentation.mjs",
+    "systems/adventure-map/contact-state.mjs",
+    "systems/adventure-map/contact-random.mjs",
+    "systems/adventure-map/map-state-cache.mjs"
+  ],
+  "loomRealmHead": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "initialFailuresResolved": [
+    "CSS opacity serialization is checked within 1e-6, not strict decimal identity",
+    "Target effect Retry now cancels/releases failed preparation before acquiring the current-age frame"
+  ],
+  "boundaries": [
+    "Stable poses publish attrs patches; structural/data changes use a validated scene replacement",
+    "No framework changes, private image caches or raised resource limits",
+    "Per-node retirement releases leases/Canvas; the shared preload owner retains its images until its own lifetime ends",
+    "DR-05 must wire activeCast, shared incoming/outgoing sequence and atomic map/feedback node commit, Morph/Portal ordering",
+    "DR-06 final installation bundle/Canvas accounting and DR-07 formal PWA representative acceptance remain open",
+    "No formal PWA build/deployment, commit or push"
+  ]
+}

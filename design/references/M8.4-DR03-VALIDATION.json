@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "status": "M84-DR-03 CLOSED; DR-04..07 OPEN",
+  "scope": "Mob reactions, retirement business/projection plan, snapshot v2 and map cache; no formal attack main-loop integration",
+  "verification": {
+    "command": "node --test systems/adventure-map/test/mob-reactions.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/map-simulation-plan.test.mjs systems/adventure-map/test/mob-simulation.test.mjs systems/adventure-map/test/mob-render-projection.test.mjs systems/adventure-map/test/mob-visual-identity.test.mjs systems/adventure-map/test/player-attack-state.test.mjs systems/adventure-map/test/player-attack-random.test.mjs systems/adventure-map/test/player-attack-content.test.mjs systems/adventure-map/test/contact-plan.test.mjs systems/adventure-map/test/contact-runtime.test.mjs test/adventure-runtime.test.mjs",
+    "tests": 119,
+    "pass": 119,
+    "fail": 0,
+    "newTests": 15,
+    "logSha256": "d248b82bee9c1d4230849983a3575b938e8a7dab65ac1623ff1825d409bd0fcf"
+  },
+  "coverage": [
+    "DR-02 actual-node commit into map-owned combat/RNG",
+    "MISS,100,101 and continuous preserve/replace",
+    "ground slope/endpoints, air/water goal pause, stationary persistent offset and authored outside bounds",
+    "325ms trapezoid recoil = 21.125px; terminal recoil and immediate contact exclusion",
+    "real 8220001 hit700ms; real 3210450 die900ms",
+    "retired full population, absent frames/projection/ranks, invalid visual identity and retryable removeKeys",
+    "v1 invalid; corrupt combat/RNG/bounds rejected; exact v2 JSON roundtrip",
+    "A-B-A hit/die/recoil/RNG freeze, failed publication, same-map, TTL/eviction/disabled new generation",
+    "existing 122-map / 2133-placement headless plan, simulation and projection regressions"
+  ],
+  "browserSafety": {
+    "entryPoint": "systems/adventure-map/map-session.mjs",
+    "method": "esbuild bundle:true platform:browser format:esm write:false",
+    "bytes": 192930,
+    "inputFiles": 45,
+    "externalImports": [],
+    "artifactWritten": false
+  },
+  "sourceSha256": {
+    "systems/adventure-map/map-runtime-state.mjs": "7ac913b320f6785f68b32abbb0f26638165682ab64ce9d80a51332bc99672a7f",
+    "systems/adventure-map/map-session.mjs": "d409c4e64d2e66c33015c21400e0d71faa68d8e600f02723774478a9773d7d1c",
+    "systems/adventure-map/map-attack-runtime.mjs": "819cdf67e90be36bfedc39f1e53952a45cd9b9f1855945ce5f9a7205e4ec1627",
+    "systems/adventure-map/mob-simulation.mjs": "cffc49edbcefc191508c776f7f053bb38a688b64bb2f496bb93e7b138be66392",
+    "systems/adventure-map/mob-render-projection.mjs": "aae0fd6f2033f2fb176177ff8e1240133238cd4a866229fbf934779a86b46310",
+    "systems/adventure-map/contact-frame-selection.mjs": "07c10e9fe37607d7336db268a5eb9409514277a2315f5f910de0531df921fc4b",
+    "systems/adventure-map/map-simulation-plan.mjs": "fc1c7f7142b192b29e4049917d71cf5be33bc9c2071196819165513f5bd24eb3",
+    "systems/adventure-map/map-simulation-plan-build.mjs": "6f0da44ae4985c9e409057c2aecc9f3762db182ddde954b319b9dbeb48aaeed7",
+    "systems/adventure-map/player-attack-state.mjs": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+    "systems/adventure-map/test/mob-reactions.test.mjs": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac",
+    "systems/adventure-map/test/map-session.test.mjs": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a",
+    "systems/adventure-map/test/mob-simulation.test.mjs": "bfb7ceccf8caa6df0a00a62ae125fd12d8cd972268ce2ef9a7646cdf7c521999",
+    "systems/adventure-map/test/mob-render-projection.test.mjs": "a368adc48feffa64e88d1a537cbdae9d3ffe9308f09d9a54c278e73ecf89d39f"
+  },
+  "unchangedFormalFiles": [
+    "systems/adventure-map/subsystem.mjs",
+    "systems/adventure-map/skill-presentation.mjs",
+    "systems/adventure-map/contact-state.mjs",
+    "systems/adventure-map/contact-random.mjs",
+    "systems/adventure-map/map-state-cache.mjs"
+  ],
+  "loomRealmHead": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "boundaries": [
+    "DR-04: actual alpha/Hit/mob/NoRed feedback and component resource release",
+    "DR-05: publish removeKeys with attrs/ranks; wire single tick, shared feedback sequence, Morph and Portal cancellation",
+    "No PWA build, deployment, browser acceptance, git commit or push",
+    "Historical DR-01/02 reports and bundle fingerprints remain historical"
+  ]
+}

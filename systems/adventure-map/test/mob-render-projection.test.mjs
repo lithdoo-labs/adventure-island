@@ -69,7 +69,7 @@ test("fixed mirror/frozen actions and tiny fractional coordinates preserve busin
   const free = active.mobs[1]; free.motion.worldX = -1e-7; free.motion.worldY = 1e-9; free.motion.facing = "right";
   const projection = project(active, createMobVisualAllocator().createScene()).projection, host = projection.nodes[1];
   assert.equal(host.attrs["world-x"], "-0.0000001"); assert.equal(host.attrs["world-y"], "0.000000001");
-  assert.equal(host.children[0].data.mirroring, "fixed"); assert.equal(host.children[0].attrs.facing, "right");
+  assert.equal(host.children[0].data.mirroring, "fixed"); assert.equal(host.children[0].attrs.facing, "left");
   assert.equal(host.children[0].attrs["frame-index"], "0"); assert.equal(host.children[0].attrs["elapsed-ms"], "0");
   assert.equal(validateFieldTree(sceneTree(projection)).ok, true);
 });

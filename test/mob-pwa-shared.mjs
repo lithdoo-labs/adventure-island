@@ -8,7 +8,8 @@ import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "../systems/adventure-ma
 import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mjs";
 
 const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
-const staging = new URL("../dist/staging/adventure-island/", import.meta.url);
+// Explicit alternate staging for versioned acceptance runs; default remains unchanged.
+const staging = new URL(process.env.M84_PWA_STAGING ?? "../dist/staging/adventure-island/", import.meta.url);
 export const canonical = JSON.parse(await readFile(new URL("installation-bundle.json", staging)));
 const generation = JSON.parse(await readFile(new URL("generation.json", staging)));
 const basePath = "/pwa/adventure-island/";
@@ -28,7 +29,8 @@ function fixturePayload(ids, cache, entryPosition) {
     const entry = i === 0 ? entryPosition : undefined;
     const s = plan.footholdCollisionPlan.segments.find((s) => s.x1 < s.x2 && s.y1 === s.y2
       && (!entry || (entry.x >= s.x1 && entry.x <= s.x2 && entry.y === s.y1))
-      && (s.x1 + s.x2) / 2 >= plan.effectiveBounds.left && (s.x1 + s.x2) / 2 <= plan.effectiveBounds.right);
+      && (entry?.x ?? (s.x1 + s.x2) / 2) >= plan.effectiveBounds.left
+      && (entry?.x ?? (s.x1 + s.x2) / 2) <= plan.effectiveBounds.right);
     assert.ok(s, `fixture requires a horizontal support on ${plan.mapId}`);
     const x = entry?.x ?? (s.x1 + s.x2) / 2, y = s.y1;
     plan.fieldState.player = { ...plan.fieldState.player, worldX: x, worldY: y, layer: s.layer, zM: s.platform };
@@ -46,7 +48,7 @@ function fixturePayload(ids, cache, entryPosition) {
   return { payload, plans };
 }
 
-export async function setup(t, { ids = ["222010000", "230040410"], cache = { maxInactiveMaps: 3, inactiveTtlMs: 300000 }, originalRoute = false, entryPosition, viewport = { width: 900, height: 650 }, keepHistory = true, headless = true, transformPayload, beforeReady } = {}) {
+export async function setup(t, { ids = ["222010000", "230040410"], cache = { maxInactiveMaps: 3, inactiveTtlMs: 300000 }, originalRoute = false, entryPosition, viewport = { width: 900, height: 650 }, keepHistory = true, headless = true, transformPayload, beforeNavigate, beforeReady } = {}) {
   const original = structuredClone(canonical); delete original.bundleId;
   const { payload, plans } = originalRoute ? { payload: original,
     plans: [JSON.parse(Buffer.from(original.content.find((e) => e.namespace === FIELD_PLAN_NAMESPACE && e.key === "bootstrap").body, "base64"))] }
@@ -100,6 +102,8 @@ export async function setup(t, { ids = ["222010000", "230040410"], cache = { max
       }
     }).observe(document, { childList: true, subtree: true });
   }, keepHistory);
+  // Register navigation-persistent observers before first-install SW navigation.
+  if (beforeNavigate) await beforeNavigate(page);
   const started = performance.now();
   await page.goto(`http://127.0.0.1:${server.address().port}${basePath}`);
   if (beforeReady) await beforeReady(page);

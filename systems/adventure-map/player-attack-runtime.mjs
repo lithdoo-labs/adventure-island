@@ -1,0 +1,38 @@
+/** Formal attack owner: called once after MapSession.tick and before incoming contact. */
+import { createMapAttackState, prepareMapAttackCancellation } from "./map-attack-runtime.mjs";
+import { beginPlayerAttack, cancelPlayerAttack } from "./player-attack-state.mjs";
+import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, clearAttackFeedback, attackFeedbackSlots } from "./attack-feedback.mjs";
+
+export function createPlayerAttackRuntime(runtime, options) {
+  return { state: createMapAttackState(runtime, options),
+    feedback: createAttackFeedback({ ...options, runtime }) };
+}
+
+export function admitPlayerAttack(owner, activeCast, admission) {
+  const result = beginPlayerAttack(owner.state, activeCast, admission);
+  if (!result.accepted) throw new Error(`admitted presentation has no attack: ${result.reason}`);
+  return { ...owner, state: result.state };
+}
+
+/** A candidate only. Install it after successful Portal publication, or at a Morph boundary. */
+export function cancelPlayerAttackRuntime(owner, { numbers = false, runtime = null } = {}) {
+  if (!runtime) return { state: cancelPlayerAttack(owner.state), feedback: clearAttackFeedback(owner.feedback, { numbers }) };
+  const ticket = prepareMapAttackCancellation(runtime, owner.state,
+    (draft, result) => clearAttackFeedback(commitAttackFeedback(owner.feedback, draft, result), { numbers }));
+  return { state: ticket.state, feedback: ticket.feedback, ticket };
+}
+
+export function stepPlayerAttackRuntime(session, owner, { presentation, player, eventSequence }) {
+  const runtime = session.active.runtime, atMs = presentation.elapsedMs + 20;
+  const expired = presentation.activeBody.kind === "morph" && presentation.morphRemainingMs <= 20;
+  const cancelled = expired || presentation.activeBody.kind !== "morph";
+  let feedback = advanceAttackFeedback(owner.feedback, runtime, atMs);
+  if (cancelled) feedback = clearAttackFeedback(feedback);
+  const result = session.settleAttack(owner.state, { sceneEpoch: presentation.sceneEpoch,
+    mapGeneration: runtime.instanceGeneration, atMs, player: { worldX: player.worldX, worldY: player.worldY },
+    cancel: cancelled ? "morph-expired" : null, eventSequence, numberSlots: attackFeedbackSlots(feedback) },
+  (draft, outcome) => commitAttackFeedback(feedback, draft, outcome));
+  if (result.kind === "stale") throw new Error("formal attack tick is stale");
+  return { owner: { state: result.state, feedback: result.feedback ?? feedback },
+    eventSequence: result.eventSequence, error: result.state.error };
+}

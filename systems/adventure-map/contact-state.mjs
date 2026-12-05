@@ -37,6 +37,12 @@ export function setContactAdmission(state, admission) {
   assertState(state); oneOf(admission, admissions);
   return state.admission === admission ? state : own({ ...state, admission });
 }
+
+/** The scene owner supplies the shared outgoing/incoming sequence floor. */
+export function synchronizeContactSequence(state, eventSequence) {
+  assertState(state); number(eventSequence, state.eventSequence, Number.MAX_SAFE_INTEGER, true);
+  return eventSequence === state.eventSequence ? state : own({ ...state, eventSequence });
+}
 /** Called only on a successful business transition, never on a failed Portal. */
 export function resetContactContext(state, { kind, sceneEpoch = state.sceneEpoch }) {
   assertState(state); oneOf(kind, ['body', 'teleport', 'scene']);

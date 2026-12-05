@@ -48,7 +48,7 @@ export async function buildCanonicalAdventureMapSimulationPlanContent({ gameRoot
     ]);
     const record = JSON.parse(recordBytes), frames = jsonLines(frameBytes), resources = new Map();
     requireMob(record.mobId === templateId, "template record identity mismatch");
-    const actions = record.actions.includes("fly") ? ["fly"] : record.actions.includes("move") ? ["stand", "move"] : ["stand"];
+    const actions = [...(record.actions.includes("fly") ? ["fly"] : record.actions.includes("move") ? ["stand", "move"] : ["stand"]), "hit1", "die1"];
     for (const frame of frames.filter((f) => actions.includes(f.action))) {
       const key = frame.resource;
       requireMob(typeof key === "string" && /^mob\/[0-9]+\/[a-zA-Z0-9]+\/[0-9]+$/u.test(key), "invalid Mob resource path");

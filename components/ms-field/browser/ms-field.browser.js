@@ -2991,6 +2991,12 @@ function damageInteger(n, min, max) {
   if (!Number.isSafeInteger(n) || n < min || n > max) throw new TypeError('invalid damage number integer');
 }
 const DAMAGE_NUMBER_ATTRS = Object.freeze(['world-x','world-y','stack-rank','visible','elapsed-ms']);
+function damageGlyphFamily(resource) {
+  const match = resource?.namespace === 'resource.Effect' && typeof resource.key === 'string'
+    && /^basic\/(NoViolet|NoRed)(?:[01]\/[0-9]|0\/Miss)$/.exec(resource.key);
+  if (!match) throw new TypeError('invalid damage glyph resource');
+  return match[1];
+}
 function validateDamageNumberAttrs(attrs) {
   damageExact(attrs, DAMAGE_NUMBER_ATTRS);
   for (const key of ['world-x','world-y']) {
@@ -3017,10 +3023,14 @@ function validateDamageNumberData(data) {
   };
   box(data.bounds,['left','top','width','height']);
   if (!Array.isArray(data.glyphs) || data.glyphs.length < 1 || data.glyphs.length > 3) throw new TypeError('invalid damage number glyph count');
+  let family = null;
   for (const g of data.glyphs) {
     box(g,['left','top','width','height','resource']);
     damageExact(g.resource,['namespace','key','contentVersion']);
-    if (g.resource.namespace !== 'resource.Effect' || typeof g.resource.key !== 'string' || typeof g.resource.contentVersion !== 'string' || !/^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(g.resource.key)
+    const currentFamily = damageGlyphFamily(g.resource);
+    if (family !== null && family !== currentFamily) throw new TypeError('mixed damage glyph families');
+    family = currentFamily;
+    if (typeof g.resource.contentVersion !== 'string'
       || !/^sha256:[0-9a-f]{64}$/.test(g.resource.contentVersion)) throw new TypeError('invalid damage glyph resource');
     const b = data.bounds;
     if (g.left < b.left || g.top < b.top || g.left+g.width > b.left+b.width || g.top+g.height > b.top+b.height) throw new TypeError('damage glyph outside bounds');
@@ -3063,12 +3073,13 @@ function validateMobAppearance(data) {
   mobCheck(["directional", "fixed"].includes(data.mirroring), "invalid Mob mirroring");
   mobObject(data.actions);
   const names = Object.keys(data.actions);
-  mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly"].includes(name)), "unsupported Mob action");
+  mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name)), "unsupported Mob action");
   const resources = new Map();
-  for (const action of Object.values(data.actions)) {
+  for (const [name, action] of Object.entries(data.actions)) {
+    const reaction = ["hit1", "die1"].includes(name);
     mobExact(action, ["sourceFacing", "playback", "frames"]); mobFacing(action.sourceFacing);
     mobExact(action.playback, ["mode"]);
-    mobCheck(["loop", "freeze-first"].includes(action.playback.mode), "invalid Mob playback");
+    mobCheck(["loop", "freeze-first", "once"].includes(action.playback.mode), "invalid Mob playback");
     mobCheck(Array.isArray(action.frames) && action.frames.length > 0
       && action.frames.length <= MOB_RENDER_LIMITS.maxFramesPerAction, "Mob action frame limit exceeded");
     let missingDelay = false;
@@ -3088,7 +3099,8 @@ function validateMobAppearance(data) {
         && prior.resource.contentVersion === ref.contentVersion), "conflicting Mob image declaration");
       resources.set(ref.key, frame);
     }
-    mobCheck(action.playback.mode === (missingDelay ? "freeze-first" : "loop"), "incorrect Mob missing-delay policy");
+    mobCheck(!reaction || !missingDelay, "reaction delay is required");
+    mobCheck(action.playback.mode === (reaction ? "once" : missingDelay ? "freeze-first" : "loop"), "incorrect Mob missing-delay policy");
   }
   mobCheck(resources.size <= MOB_RENDER_LIMITS.maxImages, "Mob image count exceeded");
   mobCheck([...resources.values()].reduce((sum, f) => sum + f.width * f.height * 4, 0) <= MOB_RENDER_LIMITS.maxDecodedBytes, "Mob image budget exceeded");
@@ -3112,7 +3124,7 @@ function mobDecimalAttr(value, integerOnly = false, max = Number.MAX_SAFE_INTEGE
   return n;
 }
 
-/** Caller validates static data before applying attrs; frame-index is authoritative. */
+/** Business supplies the frame and age; once actions must agree and cannot wrap. */
 function validateMobAttrs(attrs, data) {
   mobExact(attrs, ["action", "facing", "frame-index", "elapsed-ms"], ["opacity"]);
   mobCheck(Object.values(attrs).every((v) => typeof v === "string"), "Mob attrs must all be strings");
@@ -3122,6 +3134,13 @@ function validateMobAttrs(attrs, data) {
   const action = data.actions[attrs.action];
   mobCheck(frameIndex < action.frames.length, "Mob frame-index exceeds action");
   mobCheck(action.playback.mode !== "freeze-first" || (frameIndex === 0 && elapsedMs === 0), "frozen Mob action must use frame and phase zero");
+  if (action.playback.mode === "once") {
+    const total = action.frames.reduce((sum, frame) => sum + frame.durationMs, 0);
+    mobCheck(elapsedMs < total, "once Mob action has ended");
+    let phase = elapsedMs, expected = 0;
+    while (phase >= action.frames[expected].durationMs) phase -= action.frames[expected++].durationMs;
+    mobCheck(frameIndex === expected, "once Mob frame disagrees with age");
+  }
   return { action: attrs.action, facing: attrs.facing, frameIndex, elapsedMs, opacity };
 }
 

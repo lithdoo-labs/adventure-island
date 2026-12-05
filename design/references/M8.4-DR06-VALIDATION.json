@@ -1,0 +1,1327 @@
+{
+  "schema": "m84-dr06-validation-v1",
+  "date": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "status": "M84-DR-06 CLOSED; DR-01..06 CLOSED; DR-07 OPEN",
+  "branch": "codex/m8.4-design-implementation",
+  "baselineHead": "1a2e119969e337e76f9df4c40e9438c7f3332c66",
+  "loomRealmHead": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "scope": "Final installation payload bytes, all-scene and any-two-scene image closures, separate retained/preparation/scratch Canvas accounting",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "paintRatios": [
+      1,
+      2,
+      4
+    ]
+  },
+  "verification": {
+    "command": "node --test --test-concurrency=1 test/m84-resource-budget.test.mjs components/ms-field/test/render-resource-service.test.mjs components/ms-field/test/resource-read-pool.test.mjs components/ms-field/test/render-preparation.test.mjs components/ms-field/test/batch-canvas-tiles.test.mjs components/ms-field/test/validate.test.mjs components/ms-skill-visual/test/skill-resource-cache.test.mjs components/ms-skill-visual/test/validate.test.mjs components/ms-mob/test/validate.test.mjs",
+    "tests": 47,
+    "pass": 47,
+    "fail": 0,
+    "skipped": 0,
+    "newTests": 9,
+    "logSha256": "7a21eb6694cc81b5954aa9b4c3c1c10cd26092f8d322893138e2981b210102d1"
+  },
+  "publication": {
+    "artifact": {
+      "path": "dist/m84-dr06/installation-bundle.json",
+      "sha256": "9068b2b6bef5f0cb1a643b13c8cf574cd5b0330a1bc31daa8ed7da220e44effe",
+      "bytes": 209857739
+    },
+    "formatVersion": 1,
+    "content": 3826,
+    "executables": [
+      {
+        "logicalModule": "subsystems/base.mjs",
+        "contentVersion": "sha256:4105706ab14d2c97ade61147dea98d71057555d6694e3de82e9b0cc6dc06c1b5",
+        "bytes": 952
+      },
+      {
+        "logicalModule": "subsystems/adventure-map.mjs",
+        "contentVersion": "sha256:9161aff4c4404f3e8ce6a5ab7a7101c36d12b6c121021633d8f04fe974d24694",
+        "bytes": 456734
+      }
+    ],
+    "presentation": [
+      {
+        "key": "cms-actor/cms-actor.browser.js",
+        "sha256": "760bf38b00de2b0026fda0170e566eed123bc9156d3e23001019f87f1d58a5bf"
+      },
+      {
+        "key": "controls/device-input.browser.js",
+        "sha256": "1dbd05215f6d125a6d9a8e5550985b501a683dcca082163d8bf872e8bd8386a5"
+      },
+      {
+        "key": "ms-avatar/ms-avatar.browser.js",
+        "sha256": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070"
+      },
+      {
+        "key": "ms-field/ms-field.browser.js",
+        "sha256": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7"
+      },
+      {
+        "key": "ms-mob/ms-mob.browser.js",
+        "sha256": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5"
+      },
+      {
+        "key": "ms-skill-visual/ms-skill-visual.browser.js",
+        "sha256": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444"
+      },
+      {
+        "key": "ms-viewport/ms-viewport.browser.js",
+        "sha256": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367"
+      }
+    ],
+    "currentSourceReassemblyIdentical": true,
+    "frameworkPayloadValidated": true,
+    "attackPlanStamp": "sha256:8a82786d8d052f310720d9e16972021829575caddde68fae88d4c45225414256",
+    "buildCommand": "node scripts/pwa/build-installation-bundle.mjs --output dist/m84-dr06/installation-bundle.json",
+    "buildLogSha256": "a843e3d9a5da61edb6971b962aa4c04e5e4f17feac04e76a2ce4c97e635f770e",
+    "classicChecks": [
+      {
+        "command": "node components/ms-avatar/scripts/build.mjs --check",
+        "exitCode": 0
+      },
+      {
+        "command": "node components/ms-field/scripts/build.mjs --check",
+        "exitCode": 0
+      },
+      {
+        "command": "node components/ms-mob/scripts/build.mjs --check",
+        "exitCode": 0
+      },
+      {
+        "command": "node components/ms-skill-visual/scripts/build.mjs --check",
+        "exitCode": 0
+      },
+      {
+        "command": "node components/ms-viewport/scripts/build.mjs --check",
+        "exitCode": 0
+      }
+    ],
+    "note": "Payload SHA identifies the written installation artifact. No staging generation, PWA bundleId, browser installation or DR-07 acceptance was produced."
+  },
+  "resources": {
+    "limits": {
+      "decodedBytes": 268435456,
+      "rawCacheRetentionBytes": 67108864,
+      "skill": {
+        "maxResources": 256,
+        "maxBytes": 33554432,
+        "concurrency": 2
+      },
+      "mob": {
+        "maxFramesPerAction": 256,
+        "maxImages": 256,
+        "maxDecodedBytes": 16777216,
+        "maxDataBytes": 262144,
+        "maxDimension": 4096,
+        "maxCoordinate": 1000000,
+        "maxDurationMs": 60000,
+        "maxIdLength": 256
+      }
+    },
+    "preload": {
+      "images": 186,
+      "decodedBytes": 7055636,
+      "rawBytes": 1302494,
+      "byNamespace": {
+        "resource.Skill": {
+          "images": 130,
+          "decodedBytes": 6395908,
+          "rawBytes": 1146820
+        },
+        "resource.Effect": {
+          "images": 56,
+          "decodedBytes": 659728,
+          "rawBytes": 155674
+        }
+      }
+    },
+    "maximumMap": {
+      "mapId": "230000000",
+      "images": 455,
+      "decodedBytes": 55924916,
+      "rawBytes": 8566399,
+      "byNamespace": {
+        "resource.Skill": {
+          "images": 130,
+          "decodedBytes": 6395908,
+          "rawBytes": 1146820
+        },
+        "resource.Effect": {
+          "images": 56,
+          "decodedBytes": 659728,
+          "rawBytes": 155674
+        },
+        "resource.Avatar": {
+          "images": 11,
+          "decodedBytes": 6815744,
+          "rawBytes": 268899
+        },
+        "resource.Map": {
+          "images": 258,
+          "decodedBytes": 42053536,
+          "rawBytes": 6995006
+        }
+      },
+      "mapDeclarations": 269,
+      "sharedPreload": 186
+    },
+    "maximumPair": {
+      "maps": [
+        "200000000",
+        "230000000"
+      ],
+      "images": 639,
+      "decodedBytes": 86837348,
+      "rawBytes": 16711209
+    },
+    "maximumRawPair": {
+      "maps": [
+        "222000000",
+        "200000000"
+      ],
+      "images": 583,
+      "decodedBytes": 72399092,
+      "rawBytes": 17578919
+    },
+    "publishedImageUnion": {
+      "images": 3649,
+      "decodedBytes": 426525580,
+      "rawBytes": 97290753,
+      "byNamespace": {
+        "resource.Skill": {
+          "images": 130,
+          "decodedBytes": 6395908,
+          "rawBytes": 1146820
+        },
+        "resource.Effect": {
+          "images": 56,
+          "decodedBytes": 659728,
+          "rawBytes": 155674
+        },
+        "resource.Avatar": {
+          "images": 11,
+          "decodedBytes": 6815744,
+          "rawBytes": 268899
+        },
+        "resource.Map": {
+          "images": 2275,
+          "decodedBytes": 380485008,
+          "rawBytes": 90588074
+        },
+        "resource.Mob": {
+          "images": 1177,
+          "decodedBytes": 32169192,
+          "rawBytes": 5131286
+        }
+      }
+    },
+    "pairCount": 7503,
+    "maximumMobMap": {
+      "mapId": "211040101",
+      "images": 77,
+      "decodedBytes": 5846492,
+      "rawBytes": 725329
+    },
+    "maximumMobImageMap": {
+      "mapId": "211020000",
+      "images": 92,
+      "decodedBytes": 3596764,
+      "rawBytes": 578636
+    },
+    "maximumMobTemplateData": {
+      "templateId": "4230124",
+      "dataBytes": 7183,
+      "images": 31,
+      "decodedBytes": 815836,
+      "rawBytes": 102061,
+      "byNamespace": {
+        "resource.Mob": {
+          "images": 31,
+          "decodedBytes": 815836,
+          "rawBytes": 102061
+        }
+      }
+    },
+    "maximumMobTemplateDecoded": {
+      "templateId": "8220001",
+      "dataBytes": 6378,
+      "images": 27,
+      "decodedBytes": 3802492,
+      "rawBytes": 442795,
+      "byNamespace": {
+        "resource.Mob": {
+          "images": 27,
+          "decodedBytes": 3802492,
+          "rawBytes": 442795
+        }
+      }
+    }
+  },
+  "feedbackSlots": {
+    "capacity": {
+      "numbers": 8,
+      "hits": 8,
+      "markers": 8
+    },
+    "peaks": {
+      "numbers": 6,
+      "hits": 7,
+      "markers": 6
+    },
+    "rows": [
+      {
+        "skillId": "5121004",
+        "bodyMs": 3120,
+        "reuseMs": 4020,
+        "nodes": [
+          540,
+          720,
+          900,
+          1080,
+          1260,
+          1440,
+          1620,
+          1800
+        ],
+        "maxTargets": 1,
+        "numbersPeak": 6,
+        "numberEndMs": 2800,
+        "hitEndMs": 3870,
+        "markerEndMs": 2500
+      },
+      {
+        "skillId": "5121005",
+        "bodyMs": 990,
+        "reuseMs": 1490,
+        "nodes": [
+          280
+        ],
+        "maxTargets": 6,
+        "numbersPeak": 6,
+        "numberEndMs": 1280,
+        "hitEndMs": 550,
+        "markerEndMs": 980
+      }
+    ],
+    "pairs": [
+      {
+        "from": "5121004",
+        "to": "5121004",
+        "nextStartMs": 4020,
+        "nextHitMs": 4560,
+        "hitPeak": 1
+      },
+      {
+        "from": "5121004",
+        "to": "5121005",
+        "nextStartMs": 3120,
+        "nextHitMs": 3400,
+        "hitPeak": 7
+      },
+      {
+        "from": "5121005",
+        "to": "5121004",
+        "nextStartMs": 1000,
+        "nextHitMs": 1540,
+        "hitPeak": 1
+      },
+      {
+        "from": "5121005",
+        "to": "5121005",
+        "nextStartMs": 1500,
+        "nextHitMs": 1780,
+        "hitPeak": 6
+      }
+    ],
+    "assumptions": [
+      "Single body busy; per-skill reuse; 20ms rounding; MISS/death/clear only reduce counts.",
+      "Pairs assume distinct live targets and latest first positive X node; absence of a third overlapping cast is checked."
+    ]
+  },
+  "canvas": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "paintRatio": 1,
+      "effectSlots": [
+        {
+          "skillId": "5121004",
+          "reuseMs": 4020,
+          "durationMs": 60,
+          "slots": 1,
+          "pixelsPerCanvas": 1
+        },
+        {
+          "skillId": "5121005",
+          "reuseMs": 1490,
+          "durationMs": 1080,
+          "slots": 1,
+          "pixelsPerCanvas": 27975
+        }
+      ],
+      "feedbackSlots": {
+        "capacity": {
+          "numbers": 8,
+          "hits": 8,
+          "markers": 8
+        },
+        "peaks": {
+          "numbers": 6,
+          "hits": 7,
+          "markers": 6
+        },
+        "rows": [
+          {
+            "skillId": "5121004",
+            "bodyMs": 3120,
+            "reuseMs": 4020,
+            "nodes": [
+              540,
+              720,
+              900,
+              1080,
+              1260,
+              1440,
+              1620,
+              1800
+            ],
+            "maxTargets": 1,
+            "numbersPeak": 6,
+            "numberEndMs": 2800,
+            "hitEndMs": 3870,
+            "markerEndMs": 2500
+          },
+          {
+            "skillId": "5121005",
+            "bodyMs": 990,
+            "reuseMs": 1490,
+            "nodes": [
+              280
+            ],
+            "maxTargets": 6,
+            "numbersPeak": 6,
+            "numberEndMs": 1280,
+            "hitEndMs": 550,
+            "markerEndMs": 980
+          }
+        ],
+        "pairs": [
+          {
+            "from": "5121004",
+            "to": "5121004",
+            "nextStartMs": 4020,
+            "nextHitMs": 4560,
+            "hitPeak": 1
+          },
+          {
+            "from": "5121004",
+            "to": "5121005",
+            "nextStartMs": 3120,
+            "nextHitMs": 3400,
+            "hitPeak": 7
+          },
+          {
+            "from": "5121005",
+            "to": "5121004",
+            "nextStartMs": 1000,
+            "nextHitMs": 1540,
+            "hitPeak": 1
+          },
+          {
+            "from": "5121005",
+            "to": "5121005",
+            "nextStartMs": 1500,
+            "nextHitMs": 1780,
+            "hitPeak": 6
+          }
+        ],
+        "assumptions": [
+          "Single body busy; per-skill reuse; 20ms rounding; MISS/death/clear only reduce counts.",
+          "Pairs assume distinct live targets and latest first positive X node; absence of a third overlapping cast is checked."
+        ]
+      },
+      "rejectedMaps": [],
+      "maximumMap": {
+        "mapId": "230020100",
+        "groups": {
+          "ms-map-back": {
+            "canvases": 47,
+            "rgbaBytes": 39751840,
+            "preparationRgbaBytes": 39751840
+          },
+          "playerBody": {
+            "canvases": 2,
+            "rgbaBytes": 134832,
+            "preparationRgbaBytes": 360000
+          },
+          "playerHandoff": {
+            "canvases": 1,
+            "rgbaBytes": 180000,
+            "preparationRgbaBytes": 180000
+          },
+          "ms-map-object": {
+            "canvases": 53,
+            "rgbaBytes": 2462360,
+            "preparationRgbaBytes": 9540000
+          },
+          "ms-map-batch": {
+            "canvases": 141,
+            "rgbaBytes": 69839912,
+            "preparationRgbaBytes": 79897552
+          },
+          "ms-portal-visual": {
+            "canvases": 2,
+            "rgbaBytes": 174080,
+            "preparationRgbaBytes": 360000
+          },
+          "mobBody": {
+            "canvases": 40,
+            "rgbaBytes": 965552,
+            "preparationRgbaBytes": 7200000
+          },
+          "mobHandoff": {
+            "canvases": 40,
+            "rgbaBytes": 7200000,
+            "preparationRgbaBytes": 7200000
+          },
+          "effects": {
+            "canvases": 6,
+            "rgbaBytes": 300704,
+            "preparationRgbaBytes": 1080000
+          },
+          "damageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingDamageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingHit": {
+            "canvases": 16,
+            "rgbaBytes": 3068928,
+            "preparationRgbaBytes": 3068928
+          },
+          "outgoingMob": {
+            "canvases": 16,
+            "rgbaBytes": 76032,
+            "preparationRgbaBytes": 2880000
+          }
+        },
+        "retainedRgbaBytes": 124678528,
+        "preparationRgbaBytes": 154398320,
+        "canvases": 380,
+        "paintScratchRgbaBytes": 72302272,
+        "rejections": []
+      },
+      "maximumPreparationMap": {
+        "mapId": "230020101",
+        "groups": {
+          "ms-map-back": {
+            "canvases": 45,
+            "rgbaBytes": 37649824,
+            "preparationRgbaBytes": 37649824
+          },
+          "playerBody": {
+            "canvases": 2,
+            "rgbaBytes": 134832,
+            "preparationRgbaBytes": 360000
+          },
+          "playerHandoff": {
+            "canvases": 1,
+            "rgbaBytes": 180000,
+            "preparationRgbaBytes": 180000
+          },
+          "ms-map-batch": {
+            "canvases": 148,
+            "rgbaBytes": 60991112,
+            "preparationRgbaBytes": 73765544
+          },
+          "ms-map-object": {
+            "canvases": 112,
+            "rgbaBytes": 7571120,
+            "preparationRgbaBytes": 20160000
+          },
+          "mobBody": {
+            "canvases": 40,
+            "rgbaBytes": 1097504,
+            "preparationRgbaBytes": 7200000
+          },
+          "mobHandoff": {
+            "canvases": 40,
+            "rgbaBytes": 7200000,
+            "preparationRgbaBytes": 7200000
+          },
+          "effects": {
+            "canvases": 6,
+            "rgbaBytes": 300704,
+            "preparationRgbaBytes": 1080000
+          },
+          "damageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingDamageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingHit": {
+            "canvases": 16,
+            "rgbaBytes": 3068928,
+            "preparationRgbaBytes": 3068928
+          },
+          "outgoingMob": {
+            "canvases": 16,
+            "rgbaBytes": 76032,
+            "preparationRgbaBytes": 2880000
+          }
+        },
+        "retainedRgbaBytes": 118794344,
+        "preparationRgbaBytes": 156424296,
+        "canvases": 442,
+        "paintScratchRgbaBytes": 68562232,
+        "rejections": []
+      },
+      "notes": [
+        "RGBA estimates, not measured GPU/JS/heap allocation. No aggregate Canvas hard limit exists.",
+        "All frames including hit/die, expressions/facings; per-instance Mob canvases and hidden handoffs; Morph/effect visible plus retained private stage.",
+        "Incoming and outgoing numbers have eight separate maximum-size surfaces each; Hit and mob each have eight visible/stage pairs.",
+        "Preparation separately takes the larger of drawn surfaces and default 300x150 constructors. It is an alternative envelope, not extra bytes to add to retained totals.",
+        "Mob/number paint directly; Skill paints through its already-counted stage, without an additional transient Canvas. Image preparation has no Canvas.",
+        "Effect concurrency is bounded conservatively per skill by ceil(effect duration / reuse interval), plus one transform slot; body busy rules can only reduce this.",
+        "Retained bytes maximize each owner independently. A player has one Avatar or two Morph surfaces, plus one retained handoff.",
+        "Scratch sums one repaint worth of all batch/object temporary surfaces; garbage collection and browser buffer duplication are not bounded by this estimate.",
+        "Rejected paint-ratio scenarios are partial totals and cannot be used as a successful-scene estimate. Paint ratio is not raw devicePixelRatio."
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "paintRatio": 2,
+      "effectSlots": [
+        {
+          "skillId": "5121004",
+          "reuseMs": 4020,
+          "durationMs": 60,
+          "slots": 1,
+          "pixelsPerCanvas": 1
+        },
+        {
+          "skillId": "5121005",
+          "reuseMs": 1490,
+          "durationMs": 1080,
+          "slots": 1,
+          "pixelsPerCanvas": 27975
+        }
+      ],
+      "feedbackSlots": {
+        "capacity": {
+          "numbers": 8,
+          "hits": 8,
+          "markers": 8
+        },
+        "peaks": {
+          "numbers": 6,
+          "hits": 7,
+          "markers": 6
+        },
+        "rows": [
+          {
+            "skillId": "5121004",
+            "bodyMs": 3120,
+            "reuseMs": 4020,
+            "nodes": [
+              540,
+              720,
+              900,
+              1080,
+              1260,
+              1440,
+              1620,
+              1800
+            ],
+            "maxTargets": 1,
+            "numbersPeak": 6,
+            "numberEndMs": 2800,
+            "hitEndMs": 3870,
+            "markerEndMs": 2500
+          },
+          {
+            "skillId": "5121005",
+            "bodyMs": 990,
+            "reuseMs": 1490,
+            "nodes": [
+              280
+            ],
+            "maxTargets": 6,
+            "numbersPeak": 6,
+            "numberEndMs": 1280,
+            "hitEndMs": 550,
+            "markerEndMs": 980
+          }
+        ],
+        "pairs": [
+          {
+            "from": "5121004",
+            "to": "5121004",
+            "nextStartMs": 4020,
+            "nextHitMs": 4560,
+            "hitPeak": 1
+          },
+          {
+            "from": "5121004",
+            "to": "5121005",
+            "nextStartMs": 3120,
+            "nextHitMs": 3400,
+            "hitPeak": 7
+          },
+          {
+            "from": "5121005",
+            "to": "5121004",
+            "nextStartMs": 1000,
+            "nextHitMs": 1540,
+            "hitPeak": 1
+          },
+          {
+            "from": "5121005",
+            "to": "5121005",
+            "nextStartMs": 1500,
+            "nextHitMs": 1780,
+            "hitPeak": 6
+          }
+        ],
+        "assumptions": [
+          "Single body busy; per-skill reuse; 20ms rounding; MISS/death/clear only reduce counts.",
+          "Pairs assume distinct live targets and latest first positive X node; absence of a third overlapping cast is checked."
+        ]
+      },
+      "rejectedMaps": [
+        "222000000",
+        "200000000",
+        "200000001",
+        "200000002",
+        "200000100",
+        "200000200",
+        "200000201",
+        "200000202",
+        "200000203",
+        "200000300",
+        "200010000",
+        "200010100",
+        "200010110",
+        "200010111",
+        "200010120",
+        "200010121",
+        "200010130",
+        "200010131",
+        "200010200",
+        "200010300",
+        "200010301",
+        "200010302",
+        "200020000",
+        "200030000",
+        "200040000",
+        "200040001",
+        "200050000",
+        "200060000",
+        "200070000",
+        "200080000",
+        "200080100",
+        "200080101",
+        "200080200",
+        "200080300",
+        "200080400",
+        "200080500",
+        "200080600",
+        "200080700",
+        "200080800",
+        "200080900",
+        "200081000",
+        "200081100",
+        "200081200",
+        "200081300",
+        "200081400",
+        "200081500",
+        "200081600",
+        "200081700",
+        "200081800",
+        "200081900",
+        "200082000",
+        "200082100",
+        "200082200",
+        "200082300",
+        "211000000",
+        "211000100",
+        "211000200",
+        "211010000",
+        "211020000",
+        "211030000",
+        "211040000",
+        "211040001",
+        "211040100",
+        "211040101",
+        "211040102",
+        "211040200",
+        "211050000",
+        "222010000",
+        "222010001",
+        "222010002",
+        "222010100",
+        "222010101",
+        "222010102",
+        "222010200",
+        "222010201",
+        "222010300",
+        "222010310",
+        "222010400",
+        "222010401",
+        "222010402",
+        "222020100",
+        "230000000",
+        "230000001",
+        "230000002",
+        "230000003",
+        "230010000",
+        "230010001",
+        "230010100",
+        "230010200",
+        "230010201",
+        "230010300",
+        "230010400",
+        "230020000",
+        "230020100",
+        "230020101",
+        "230020200",
+        "230020201",
+        "230020300",
+        "230030000",
+        "230030001",
+        "230030100",
+        "230030101",
+        "230030200",
+        "230040000",
+        "230040001",
+        "230040100",
+        "230040200",
+        "230040300",
+        "230040301",
+        "230040400",
+        "230040410",
+        "922200000"
+      ],
+      "maximumMap": {
+        "mapId": "222020000",
+        "groups": {
+          "ms-map-batch": {
+            "canvases": 23,
+            "rgbaBytes": 26831472,
+            "preparationRgbaBytes": 28021056
+          },
+          "ms-map-object": {
+            "canvases": 2,
+            "rgbaBytes": 4210336,
+            "preparationRgbaBytes": 4210336
+          },
+          "playerBody": {
+            "canvases": 2,
+            "rgbaBytes": 134832,
+            "preparationRgbaBytes": 360000
+          },
+          "playerHandoff": {
+            "canvases": 1,
+            "rgbaBytes": 180000,
+            "preparationRgbaBytes": 180000
+          },
+          "effects": {
+            "canvases": 6,
+            "rgbaBytes": 300704,
+            "preparationRgbaBytes": 1080000
+          },
+          "damageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingDamageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingHit": {
+            "canvases": 16,
+            "rgbaBytes": 3068928,
+            "preparationRgbaBytes": 3068928
+          },
+          "outgoingMob": {
+            "canvases": 16,
+            "rgbaBytes": 76032,
+            "preparationRgbaBytes": 2880000
+          }
+        },
+        "retainedRgbaBytes": 35326592,
+        "preparationRgbaBytes": 42680320,
+        "canvases": 82,
+        "paintScratchRgbaBytes": 31041808,
+        "rejections": []
+      },
+      "maximumPreparationMap": {
+        "mapId": "222020000",
+        "groups": {
+          "ms-map-batch": {
+            "canvases": 23,
+            "rgbaBytes": 26831472,
+            "preparationRgbaBytes": 28021056
+          },
+          "ms-map-object": {
+            "canvases": 2,
+            "rgbaBytes": 4210336,
+            "preparationRgbaBytes": 4210336
+          },
+          "playerBody": {
+            "canvases": 2,
+            "rgbaBytes": 134832,
+            "preparationRgbaBytes": 360000
+          },
+          "playerHandoff": {
+            "canvases": 1,
+            "rgbaBytes": 180000,
+            "preparationRgbaBytes": 180000
+          },
+          "effects": {
+            "canvases": 6,
+            "rgbaBytes": 300704,
+            "preparationRgbaBytes": 1080000
+          },
+          "damageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingDamageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingHit": {
+            "canvases": 16,
+            "rgbaBytes": 3068928,
+            "preparationRgbaBytes": 3068928
+          },
+          "outgoingMob": {
+            "canvases": 16,
+            "rgbaBytes": 76032,
+            "preparationRgbaBytes": 2880000
+          }
+        },
+        "retainedRgbaBytes": 35326592,
+        "preparationRgbaBytes": 42680320,
+        "canvases": 82,
+        "paintScratchRgbaBytes": 31041808,
+        "rejections": []
+      },
+      "notes": [
+        "RGBA estimates, not measured GPU/JS/heap allocation. No aggregate Canvas hard limit exists.",
+        "All frames including hit/die, expressions/facings; per-instance Mob canvases and hidden handoffs; Morph/effect visible plus retained private stage.",
+        "Incoming and outgoing numbers have eight separate maximum-size surfaces each; Hit and mob each have eight visible/stage pairs.",
+        "Preparation separately takes the larger of drawn surfaces and default 300x150 constructors. It is an alternative envelope, not extra bytes to add to retained totals.",
+        "Mob/number paint directly; Skill paints through its already-counted stage, without an additional transient Canvas. Image preparation has no Canvas.",
+        "Effect concurrency is bounded conservatively per skill by ceil(effect duration / reuse interval), plus one transform slot; body busy rules can only reduce this.",
+        "Retained bytes maximize each owner independently. A player has one Avatar or two Morph surfaces, plus one retained handoff.",
+        "Scratch sums one repaint worth of all batch/object temporary surfaces; garbage collection and browser buffer duplication are not bounded by this estimate.",
+        "Rejected paint-ratio scenarios are partial totals and cannot be used as a successful-scene estimate. Paint ratio is not raw devicePixelRatio."
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "paintRatio": 4,
+      "effectSlots": [
+        {
+          "skillId": "5121004",
+          "reuseMs": 4020,
+          "durationMs": 60,
+          "slots": 1,
+          "pixelsPerCanvas": 1
+        },
+        {
+          "skillId": "5121005",
+          "reuseMs": 1490,
+          "durationMs": 1080,
+          "slots": 1,
+          "pixelsPerCanvas": 27975
+        }
+      ],
+      "feedbackSlots": {
+        "capacity": {
+          "numbers": 8,
+          "hits": 8,
+          "markers": 8
+        },
+        "peaks": {
+          "numbers": 6,
+          "hits": 7,
+          "markers": 6
+        },
+        "rows": [
+          {
+            "skillId": "5121004",
+            "bodyMs": 3120,
+            "reuseMs": 4020,
+            "nodes": [
+              540,
+              720,
+              900,
+              1080,
+              1260,
+              1440,
+              1620,
+              1800
+            ],
+            "maxTargets": 1,
+            "numbersPeak": 6,
+            "numberEndMs": 2800,
+            "hitEndMs": 3870,
+            "markerEndMs": 2500
+          },
+          {
+            "skillId": "5121005",
+            "bodyMs": 990,
+            "reuseMs": 1490,
+            "nodes": [
+              280
+            ],
+            "maxTargets": 6,
+            "numbersPeak": 6,
+            "numberEndMs": 1280,
+            "hitEndMs": 550,
+            "markerEndMs": 980
+          }
+        ],
+        "pairs": [
+          {
+            "from": "5121004",
+            "to": "5121004",
+            "nextStartMs": 4020,
+            "nextHitMs": 4560,
+            "hitPeak": 1
+          },
+          {
+            "from": "5121004",
+            "to": "5121005",
+            "nextStartMs": 3120,
+            "nextHitMs": 3400,
+            "hitPeak": 7
+          },
+          {
+            "from": "5121005",
+            "to": "5121004",
+            "nextStartMs": 1000,
+            "nextHitMs": 1540,
+            "hitPeak": 1
+          },
+          {
+            "from": "5121005",
+            "to": "5121005",
+            "nextStartMs": 1500,
+            "nextHitMs": 1780,
+            "hitPeak": 6
+          }
+        ],
+        "assumptions": [
+          "Single body busy; per-skill reuse; 20ms rounding; MISS/death/clear only reduce counts.",
+          "Pairs assume distinct live targets and latest first positive X node; absence of a third overlapping cast is checked."
+        ]
+      },
+      "rejectedMaps": [
+        "222000000",
+        "200000000",
+        "200000001",
+        "200000002",
+        "200000100",
+        "200000200",
+        "200000201",
+        "200000202",
+        "200000203",
+        "200000300",
+        "200010000",
+        "200010100",
+        "200010110",
+        "200010111",
+        "200010120",
+        "200010121",
+        "200010130",
+        "200010131",
+        "200010200",
+        "200010300",
+        "200010301",
+        "200010302",
+        "200020000",
+        "200030000",
+        "200040000",
+        "200040001",
+        "200050000",
+        "200060000",
+        "200070000",
+        "200080000",
+        "200080100",
+        "200080101",
+        "200080200",
+        "200080300",
+        "200080400",
+        "200080500",
+        "200080600",
+        "200080700",
+        "200080800",
+        "200080900",
+        "200081000",
+        "200081100",
+        "200081200",
+        "200081300",
+        "200081400",
+        "200081500",
+        "200081600",
+        "200081700",
+        "200081800",
+        "200081900",
+        "200082000",
+        "200082100",
+        "200082200",
+        "200082300",
+        "211000000",
+        "211000100",
+        "211000200",
+        "211010000",
+        "211020000",
+        "211030000",
+        "211040000",
+        "211040001",
+        "211040100",
+        "211040101",
+        "211040102",
+        "211040200",
+        "211050000",
+        "222010000",
+        "222010001",
+        "222010002",
+        "222010100",
+        "222010101",
+        "222010102",
+        "222010200",
+        "222010201",
+        "222010300",
+        "222010310",
+        "222010400",
+        "222010401",
+        "222010402",
+        "222020000",
+        "222020100",
+        "230000000",
+        "230000001",
+        "230000002",
+        "230000003",
+        "230010000",
+        "230010001",
+        "230010100",
+        "230010200",
+        "230010201",
+        "230010300",
+        "230010400",
+        "230020000",
+        "230020100",
+        "230020101",
+        "230020200",
+        "230020201",
+        "230020300",
+        "230030000",
+        "230030001",
+        "230030100",
+        "230030101",
+        "230030200",
+        "230040000",
+        "230040001",
+        "230040100",
+        "230040200",
+        "230040300",
+        "230040301",
+        "230040400",
+        "230040410",
+        "922200000"
+      ],
+      "maximumMap": {
+        "mapId": "211000001",
+        "groups": {
+          "ms-map-batch": {
+            "canvases": 12,
+            "rgbaBytes": 70010304,
+            "preparationRgbaBytes": 70010304
+          },
+          "ms-map-object": {
+            "canvases": 6,
+            "rgbaBytes": 40375488,
+            "preparationRgbaBytes": 40375488
+          },
+          "playerBody": {
+            "canvases": 2,
+            "rgbaBytes": 330240,
+            "preparationRgbaBytes": 360000
+          },
+          "playerHandoff": {
+            "canvases": 1,
+            "rgbaBytes": 330240,
+            "preparationRgbaBytes": 330240
+          },
+          "effects": {
+            "canvases": 6,
+            "rgbaBytes": 300704,
+            "preparationRgbaBytes": 1080000
+          },
+          "damageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingDamageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingHit": {
+            "canvases": 16,
+            "rgbaBytes": 3068928,
+            "preparationRgbaBytes": 3068928
+          },
+          "outgoingMob": {
+            "canvases": 16,
+            "rgbaBytes": 76032,
+            "preparationRgbaBytes": 2880000
+          }
+        },
+        "retainedRgbaBytes": 115016224,
+        "preparationRgbaBytes": 120984960,
+        "canvases": 75,
+        "paintScratchRgbaBytes": 110385792,
+        "rejections": []
+      },
+      "maximumPreparationMap": {
+        "mapId": "211000001",
+        "groups": {
+          "ms-map-batch": {
+            "canvases": 12,
+            "rgbaBytes": 70010304,
+            "preparationRgbaBytes": 70010304
+          },
+          "ms-map-object": {
+            "canvases": 6,
+            "rgbaBytes": 40375488,
+            "preparationRgbaBytes": 40375488
+          },
+          "playerBody": {
+            "canvases": 2,
+            "rgbaBytes": 330240,
+            "preparationRgbaBytes": 360000
+          },
+          "playerHandoff": {
+            "canvases": 1,
+            "rgbaBytes": 330240,
+            "preparationRgbaBytes": 330240
+          },
+          "effects": {
+            "canvases": 6,
+            "rgbaBytes": 300704,
+            "preparationRgbaBytes": 1080000
+          },
+          "damageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingDamageNumbers": {
+            "canvases": 8,
+            "rgbaBytes": 262144,
+            "preparationRgbaBytes": 1440000
+          },
+          "outgoingHit": {
+            "canvases": 16,
+            "rgbaBytes": 3068928,
+            "preparationRgbaBytes": 3068928
+          },
+          "outgoingMob": {
+            "canvases": 16,
+            "rgbaBytes": 76032,
+            "preparationRgbaBytes": 2880000
+          }
+        },
+        "retainedRgbaBytes": 115016224,
+        "preparationRgbaBytes": 120984960,
+        "canvases": 75,
+        "paintScratchRgbaBytes": 110385792,
+        "rejections": []
+      },
+      "notes": [
+        "RGBA estimates, not measured GPU/JS/heap allocation. No aggregate Canvas hard limit exists.",
+        "All frames including hit/die, expressions/facings; per-instance Mob canvases and hidden handoffs; Morph/effect visible plus retained private stage.",
+        "Incoming and outgoing numbers have eight separate maximum-size surfaces each; Hit and mob each have eight visible/stage pairs.",
+        "Preparation separately takes the larger of drawn surfaces and default 300x150 constructors. It is an alternative envelope, not extra bytes to add to retained totals.",
+        "Mob/number paint directly; Skill paints through its already-counted stage, without an additional transient Canvas. Image preparation has no Canvas.",
+        "Effect concurrency is bounded conservatively per skill by ceil(effect duration / reuse interval), plus one transform slot; body busy rules can only reduce this.",
+        "Retained bytes maximize each owner independently. A player has one Avatar or two Morph surfaces, plus one retained handoff.",
+        "Scratch sums one repaint worth of all batch/object temporary surfaces; garbage collection and browser buffer duplication are not bounded by this estimate.",
+        "Rejected paint-ratio scenarios are partial totals and cannot be used as a successful-scene estimate. Paint ratio is not raw devicePixelRatio."
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "scripts/pwa/scene-resource-budget.mjs": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b",
+    "scripts/pwa/scene-canvas-accounting.mjs": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10",
+    "scripts/pwa/attack-feedback-budget.mjs": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1",
+    "scripts/pwa/build-installation-bundle.mjs": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6",
+    "scripts/pwa/validate-player-attack-content.mjs": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e",
+    "scripts/research/record_m84_resource_budget.mjs": "b1ceabed069f4011440887cef870d81103832f337897df6061008fbf0439799b",
+    "systems/adventure-map/subsystem.mjs": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+    "systems/adventure-map/attack-feedback.mjs": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+    "test/m84-resource-budget.test.mjs": "58661162a22eca25e9d6fb3aa699c92fde45b41440fbceb80dc24875cb8f9c0d",
+    "components/ms-field/test/render-resource-service.test.mjs": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+    "components/ms-field/test/resource-read-pool.test.mjs": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+    "components/ms-field/test/render-preparation.test.mjs": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6",
+    "components/ms-field/test/batch-canvas-tiles.test.mjs": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+    "components/ms-field/test/validate.test.mjs": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+    "components/ms-skill-visual/test/skill-resource-cache.test.mjs": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+    "components/ms-skill-visual/test/validate.test.mjs": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+    "components/ms-mob/test/validate.test.mjs": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+    "components/ms-avatar/browser/ms-avatar.browser.js": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070",
+    "components/ms-field/browser/ms-field.browser.js": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+    "components/ms-mob/browser/ms-mob.browser.js": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+    "components/ms-skill-visual/browser/ms-skill-visual.browser.js": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+    "components/ms-viewport/browser/ms-viewport.browser.js": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367"
+  },
+  "limitations": [
+    "No raised image, data or individual Canvas ceilings; no invented aggregate memory guarantee.",
+    "RGBA accounting is a static envelope, not measured GPU/JS/heap memory. Constructor surfaces may allocate lazily in the browser.",
+    "Preparation is an alternative max(default 300x150, drawn) envelope, not extra bytes to add to retained totals; Skill stages are already retained.",
+    "Scratch counts one batch/object redraw. Browser copies, GC overlap and in-flight byte transport are not bounded here.",
+    "At 1280x720 paint ratio 1 all 122 scenes fit individual Canvas limits; ratios 2/4 still reject 112/113 maps. Rejected totals are partial.",
+    "Raw cache 64MiB is retention only; inactive business snapshots own no image leases; whole library is not resident at once.",
+    "DR-07 formal PWA acceptance remains OPEN. No deployment, release acceptance, framework update, commit or push."
+  ],
+  "initialTestCorrection": "Two new fault-injection tests referenced hit/0 instead of the published hit/0/0 resource. Corrected fixture identities; complete directed rerun 47/47."
+}

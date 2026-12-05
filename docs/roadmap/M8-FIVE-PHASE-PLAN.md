@@ -1,6 +1,8 @@
 # M8 五阶段功能实施计划
 
-> 状态（2026-12-05）：M8.1、M8.2已完成；**M8.3已实现人物接触受击与数字，并按用户决定标记完成、结束验收，DR-10关闭**，见[最终收尾记录](../../design/architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)。未取得的技能遮挡证据和UA-01反馈保留为不阻塞本阶段的遗留，不改写为通过。M8.4尚未启动。原M8实现分支已放弃，本计划仍是分阶段实施的基线。
+> 2026-12-06最新：M8.4 CR-01[最终收尾](../../design/architecture/M8.4-CR01-FINAL-CLOSEOUT.md)完成，DR-01至07受影响部分CLOSED-CR01。同目标X/X/V、返图伤亡及Retry通过，三次完整X采用分层证据；旧失败保留。本地PWA已切换新包，人工验证待反馈；M8.5未启动。
+
+> 状态（2026-12-06）：M8.1、M8.2已完成；**M8.3已实现人物接触受击与数字，并按用户决定标记完成、结束验收，DR-10关闭**，见[最终收尾记录](../../design/architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)。未取得的技能遮挡证据和UA-01反馈保留为不阻塞本阶段的遗留，不改写为通过。**M8.4旧规则已完成验收；2026-12-06手动验证后采用[CR-01技能次数修订](../../design/architecture/M8.4-CAST-HIT-COUNT-REVISION.md)，当前DR-01至05受影响部分已实现并定向验证，DR-06已完成新包复核，DR-07代表路径已完成。** 原M8实现分支已放弃，本计划仍是分阶段实施的基线。
 
 ## 目标
 
@@ -19,6 +21,8 @@
 ### M8.1 人物技能释放展示
 
 本阶段实现三个指定技能：
+
+以下表格及展示描述保留初版规划。当前正式技能为C超级变身`5121003`、X金手指`5121004`、V索命`5121005`；V已由潜龙替换为索命，采用规则见[M8.1后续对齐记录](../../design/architecture/M8.1-SNATCH-DEMOLITION-ALIGNMENT.md)。M8.4以当前技能为准。
 
 | 技能 | Skill ID | 按键 | 展示内容 |
 | --- | --- | --- | --- |
@@ -104,7 +108,9 @@ Render 侧细化见 [M8.2 怪物巡逻组件与 ABI](../../design/architecture/M
 
 第四步中的[DR-05人物反馈](../../design/architecture/M8.3-CONTACT-FEEDBACK-IMPLEMENTATION.md)也已完成：122图合并default/hit/alert，expression重组、纯反馈属性投影、宿主sRGB body-tint和opacity校验贯通；34项纯检查、6项浏览器和1条新包PWA回归全部通过。后续[DR-06数字实施](../../design/architecture/M8.3-DAMAGE-NUMBER-IMPLEMENTATION.md)也已完成：完整身体锚点、独立数字Paint Unit、前景分区和133张预加载贯通，68项检查及新包PWA通过；[DR-07可信准备](../../design/architecture/M8.3-SCENE-PREPARATION-IMPLEMENTATION.md)现也已完成：owner-only请求/确认、旧状态/资源回调隔离与重建路径共29项检查及新包PWA通过。[DR-08正式接触](../../design/architecture/M8.3-CONTACT-RUNTIME-IMPLEMENTATION.md)现也已完成：玩家会话、一次结果/冲量、数字/反馈与地图事务正式接通，76项检查及新包PWA通过。[DR-09资源预算](../../design/architecture/M8.3-RESOURCE-BUDGET-IMPLEMENTATION.md)也已完成：122图/7,503种双图并集、独立Canvas核算、超限拒绝及Retry，51项检查通过。仅DR-10 OPEN，下一步完整联合验收；保留高绘制倍率触发单面上限的边界。
 
-### M8.4 人物释放技能、怪物受击
+### M8.4 人物释放技能、怪物受击（CR-01实现及代表路径验收完成）
+
+基线为M8.3的`1a2e119969e337e76f9df4c40e9438c7f3332c66`，工作分支`codex/m8.4-design-implementation`，含水中绳梯/pt3自动传送及背景平铺/Canvas修复。第一步见[M8.4基线与完整需求范围](../../design/architecture/M8.4-REQUIREMENTS-AND-BASELINE.md)：十项行为需求、状态覆盖、七项研究/工程问题及后续实施顺序已整理；第一步为文档范围整理；当前采用合同与内容交付状态见下文。
 
 实现人物主动攻击怪物的基础闭环：
 
@@ -115,7 +121,13 @@ Render 侧细化见 [M8.2 怪物巡逻组件与 ABI](../../design/architecture/M
 
 本阶段不实现复杂怪物 AI。
 
-### M8.5 怪物受击后的逻辑
+当前攻击技能限定X金手指与V索命，C仍用于变身。按2026-12-06修订：每节点随机MISS或1–200，>100击退；同一技能对同一目标至少一段非MISS才计一次，累计第三次技能在最后业务节点处理完后死亡（X1800ms、V实际280ms），不是三段伤害，也不等待身体/尾效结束。全MISS不计且不清零；伤害总和、真实命中率/公式和HP仍不在范围。取消、Portal成功提交、Retry、剩余击退及快照v3按CR-01；旧快照v1/v2显式失效。运行代码已按CR-01实施，DR-06/07复核和代表路径完成；本地PWA已切换新包，人工验证待反馈。
+
+以下保留CR-01前的研究与交付证据，CLOSED只适用于原逐段计数规则；新关闭条件见CR-01 §5。第二步[三源行为研究与内容核对](../../design/references/M8.4-PLAYER-ATTACK-RESEARCH.md)已形成：当前122图/2,133放置/68模板，1,211怪物帧、43技能帧和22Morph帧源属性/像素一致；五个动物园模板缺框、3210450死亡帧缺delay、20模板info嵌套差异及NoRed原始输入限制单列。GMS062目标事件队列和运动分支已继续追踪；金手指八段精确时间、索命专属轨迹仍未闭合。第三步[采用规则](../../design/architecture/M8.4-CONTENT-AND-PRODUCT-DECISIONS.md)、[状态/时序/缓存](../../design/architecture/M8.4-STATE-TIMING-AND-CACHE.md)及[Render/实施合同](../../design/architecture/M8.4-RENDER-AND-IMPLEMENTATION-CONTRACT.md)已落定：X使用540–1800ms的八个产品节点，V270ms节点/六目标单段，专属牵引与眩晕关闭；3210450缺delay派生采用120ms；快照v2保留伤亡、Render复用既有组件。第四步[DR-01内容与计划](../../design/architecture/M8.4-CONTENT-AND-PLAN-IMPLEMENTATION.md)已CLOSED：固定Effect来源恢复、NoRed21张核验导入、地图计划v3与独立攻击内容计划/最终字节校验已交付。原版缺口不写成已还原；[DR-02纯攻击结算](../../design/architecture/M8.4-ATTACK-SETTLEMENT-IMPLEMENTATION.md)现已CLOSED，命中节点/冻结选敌/独立随机/三次计数与原子提交通过58项定向验证。[DR-03怪物反应与快照v2](../../design/architecture/M8.4-MOB-REACTION-AND-SNAPSHOT-IMPLEMENTATION.md)现已CLOSED，hit/die、普通与终末击退、退役/返图状态通过119项定向验证。[DR-04 Render与反馈](../../design/architecture/M8.4-RENDER-AND-FEEDBACK-IMPLEMENTATION.md)已CLOSED，源alpha、目标效果、NoRed数字和退役释放通过82项定向验证。[DR-05正式时序与地图事务](../../design/architecture/M8.4-TIMING-AND-MAP-TRANSACTIONS-IMPLEMENTATION.md)已CLOSED：唯一20ms循环、共享事件序列、攻击反馈原子提交、Morph同拍取消与Portal最终快照/成功后清理已接通。[DR-06发布资源与成本](../../design/architecture/M8.4-RESOURCE-BUDGET-IMPLEMENTATION.md)已CLOSED：当前正式载荷逐字节重装配一致，122图/7,503双图与独立Canvas核算通过47项定向验证，倍率2/4既有拒绝边界保留。[DR-07正式PWA代表路径](../../design/architecture/M8.4-RELEASE-VALIDATION.md)第三次验收已定位Portal超时为接触击退离区，确认触发区后四次跳转成功，返图伤亡、Retry和V通过，复用X证据，DR-07 CLOSED。复用既有证据、控制整个收尾预算，不重复M8.3多轮夹具与验收扩张，也不重开其已结束阶段。
+
+M8.4原规则最终状态、变更/证据和剩余边界见[最终收尾核对](../../design/architecture/M8.4-RELEASE-VALIDATION.md)§7；原阶段验收已结束。CR-01当前也已完成实现、代表路径与[最终收尾](../../design/architecture/M8.4-CR01-FINAL-CLOSEOUT.md)，新包已在本地PWA提供手动验证、待用户反馈；未提交或推送。
+
+### M8.5 怪物受击后的逻辑（尚未启动）
 
 实现怪物进入战斗后的行为：
 

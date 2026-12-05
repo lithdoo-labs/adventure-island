@@ -3,7 +3,7 @@ import { FIELD_INPUT_LIMITS } from "../../components/ms-field/src/limits.mjs";
 import { validateWorldItemTree } from "../../components/ms-field/src/validate.mjs";
 import { validateMobData, validateMobAttrs } from "../../components/ms-mob/src/validate.mjs";
 import { freezeDeep, id, number, record, requireMob } from "./mob-contract.mjs";
-import { copyMapRuntimeSnapshot, mobActionFrame, mobPosition } from "./map-runtime-state.mjs";
+import { copyMapRuntimeSnapshot, mobActionFrame, mobPosition, mobFacing, activeMobs, mobOpacity } from "./map-runtime-state.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { applySceneEpochToRenderRoot } from "./portal-scene-epoch.mjs";
 import { crossMapBodyRoot } from "./skill-presentation.mjs";
@@ -24,7 +24,7 @@ export function mobDecimalAttr(value) {
 }
 
 function validateBindings(snapshot, bindings, ranks, sceneEpoch) {
-  const ids = snapshot.mobs.map((mob) => mob.instanceId);
+  const ids = activeMobs(snapshot).map((mob) => mob.instanceId);
   record(bindings, ids); record(ranks, ids);
   const keys = new Set(), actors = new Set(), seenRanks = new Set();
   for (const instanceId of ids) {
@@ -45,17 +45,15 @@ export function buildMobProjection({ plan: inputPlan, snapshot: inputSnapshot, s
   const plan = validateMapSimulationPlan(inputPlan), snapshot = copyMapRuntimeSnapshot(plan, inputSnapshot);
   number(sceneEpoch, 0, Number.MAX_SAFE_INTEGER, true); validateBindings(snapshot, bindings, ranks, sceneEpoch);
   const templates = new Map(plan.templates.map((t) => [t.templateId, t]));
-  const placements = new Map(plan.placements.map((p) => [p.placementId, p]));
   const mobs = new Map(snapshot.mobs.map((m) => [m.placementId, m]));
   const ownedBindings = freezeDeep(structuredClone(bindings));
-  const nodes = plan.placements.map((placement) => {
+  const nodes = plan.placements.filter(p => mobs.get(p.placementId).combat.life !== "retired").map((placement) => {
     const mob = mobs.get(placement.placementId), template = templates.get(mob.templateId);
     const binding = ownedBindings[mob.instanceId], presentation = Object.freeze({ sceneEpoch, bodyKey: binding.bodyKey });
     const position = mobPosition(plan, mob), timing = mobActionFrame(plan, mob);
-    const facing = mob.motion.kind === "free" ? mob.motion.facing
-      : mob.motion.kind === "ground" ? (mob.motion.direction === -1 ? "left" : "right") : placements.get(mob.placementId).facing;
+    const facing = mobFacing(plan, mob);
     const body = { key: binding.bodyKey, tag: "ms-mob",
-      attrs: { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs) },
+      attrs: { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob)) },
       data: { presentation, mirroring: template.mirroring, actions: template.actions }, children: [] };
     validateMobData(body.data); validateMobAttrs(body.attrs, body.data);
     const node = freezeDeep({ key: binding.hostKey, tag: "ms-world-item",

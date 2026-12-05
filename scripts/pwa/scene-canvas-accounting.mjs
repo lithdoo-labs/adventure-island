@@ -1,4 +1,4 @@
-/** Conservative retained Canvas estimates, separate from shared image reservations. */
+/** Retained, preparation and redraw Canvas envelopes, separate from shared images. */
 import {batchCanvasTiles,batchSliceSurface,chooseBackCanvas} from '../../components/ms-field/src/elements.mjs';
 import {FIELD_CANVAS_LIMITS} from '../../components/ms-field/src/limits.mjs';
 import {COMPOSITE_CANVAS_LIMITS} from '../../components/ms-avatar/src/ms-avatar.mjs';
@@ -7,6 +7,8 @@ import {avatarVisualItems,avatarVisualRects} from '../../components/ms-avatar/sr
 import {projectViewportRelayoutUpdates} from '../../systems/adventure-map/viewport-view-projection.mjs';
 import {applyProjectionPatches} from '../../systems/adventure-map/render-node-patches.mjs';
 import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
+import {validatePlayerAttackContentPlan} from '../../systems/adventure-map/player-attack-content-plan.mjs';
+import {auditAttackFeedbackSlots} from './attack-feedback-budget.mjs';
 
 const clipPixels=clip=>Math.max(...clip.frames.map(f=>f.width*f.height));
 const actionPixels=actions=>Math.max(...Object.values(actions).map(clipPixels));
@@ -27,7 +29,9 @@ function avatarPixels(body,ratio) {
   return max;
 }
 
-export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,height:720},paintRatio=1}={}) {
+export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,height:720},paintRatio=1,attackPlan=null}={}) {
+  if(!attackPlan&&plans.some(p=>p.mobPlan?.formatVersion===3))throw new TypeError('M8.4 Canvas accounting requires the published attack plan');
+  const attack=attackPlan&&validatePlayerAttackContentPlan(attackPlan),feedbackSlots=attack&&auditAttackFeedbackSlots(skillPlan,attack);
   const effectSlots=Object.entries(ATTACK_PRESENTATIONS).map(([skillId,p])=>{
     const body=attackClipAtSpeed(skillPlan.morph.actions[p.action],PRESENTATION_ATTACK_SPEED);
     const reuseMs=body.frames.reduce((sum,f)=>sum+f.durationMs,0)+p.extraReuseMs;
@@ -36,11 +40,12 @@ export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,heigh
   });
   const morphPixels=actionPixels(skillPlan.morph.actions);
   const transformPixels=Math.max(...Object.values(skillPlan.transformEffects).map(e=>clipPixels(e.clip)));
-  const effectsPixels=effectSlots.reduce((sum,e)=>sum+2*e.slots*e.pixelsPerCanvas,0)+2*transformPixels;
   const maps=[];
   for(const plan of plans) {
     const groups={};const rejections=[];
-    const add=(name,count,pixels)=>{const g=groups[name]??={canvases:0,rgbaBytes:0};g.canvases+=count;g.rgbaBytes+=pixels*4;};
+    const add=(name,count,pixels,preparationPixels=Math.max(pixels,count*handoffDefault))=>{
+      const g=groups[name]??={canvases:0,rgbaBytes:0,preparationRgbaBytes:0};
+      g.canvases+=count;g.rgbaBytes+=pixels*4;g.preparationRgbaBytes+=preparationPixels*4;};
     let paintScratchPixels=0;
     const checked=(w,h)=>{
       if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1||w>FIELD_CANVAS_LIMITS.maxCanvasWidth||h>FIELD_CANVAS_LIMITS.maxCanvasHeight||w*h>FIELD_CANVAS_LIMITS.maxCanvasPixels)throw new RangeError('RESOURCE_LIMIT field Canvas');
@@ -61,8 +66,9 @@ export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,heigh
         if(node.tag==='ms-map-batch') {
           const tiles=batchCanvasTiles(d.bounds.w,d.bounds.h,paintRatio);
           if(!tiles)throw new RangeError('RESOURCE_LIMIT batch Canvas');
-          const pixels=tiles.map(t=>batchSliceSurface(t,paintRatio)).reduce((sum,s)=>sum+checked(s.deviceW,s.deviceH),0);
-          add(node.tag,tiles.length,pixels);paintScratchPixels+=pixels;continue;
+          const surfaces=tiles.map(t=>batchSliceSurface(t,paintRatio)).map(s=>checked(s.deviceW,s.deviceH));
+          const pixels=surfaces.reduce((a,b)=>a+b,0);
+          add(node.tag,tiles.length,pixels,surfaces.reduce((n,p)=>n+Math.max(p,handoffDefault),0));paintScratchPixels+=pixels;continue;
         }
         if(!['ms-map-back','ms-map-object','ms-portal-visual'].includes(node.tag))throw new TypeError(`unaccounted paint unit ${node.tag}`);
         const images=[d.image,...(d.frames??[]).map(f=>f.image),...Object.values(d.clips??{}).flatMap(c=>c.map(f=>f.image))].filter(Boolean);
@@ -87,15 +93,28 @@ export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,heigh
       add('mobBody',1,actionPixels(templates.get(p.templateId).actions));
       add('mobHandoff',1,handoffDefault);
     }
-    add('effects',2*(effectSlots.reduce((sum,e)=>sum+e.slots,0)+1),effectsPixels);
+    for(const e of effectSlots)add('effects',2*e.slots,2*e.slots*e.pixelsPerCanvas);
+    add('effects',2,2*transformPixels);
     add('damageNumbers',8,8*128*64);
+    if(attack) {
+      add('outgoingDamageNumbers',8,8*128*64);
+      for(const [kind,group] of [['hit','outgoingHit'],['mob','outgoingMob']]) {
+        const pixels=Math.max(...Object.values(attack.skills).map(s=>clipPixels(s.effects[kind].clip)));
+        add(group,16,16*pixels); // Eight owners, each with one visible canvas and one retained private stage.
+      }
+    }
     maps.push({mapId:plan.mapId,groups,retainedRgbaBytes:Object.values(groups).reduce((sum,g)=>sum+g.rgbaBytes,0),
+      preparationRgbaBytes:Object.values(groups).reduce((sum,g)=>sum+g.preparationRgbaBytes,0),
       canvases:Object.values(groups).reduce((sum,g)=>sum+g.canvases,0),paintScratchRgbaBytes:paintScratchPixels*4,rejections});
   }
-  return {viewport,paintRatio,effectSlots,maps,rejectedMaps:maps.filter(m=>m.rejections.length).map(m=>m.mapId),
+  return {viewport,paintRatio,effectSlots,feedbackSlots,maps,rejectedMaps:maps.filter(m=>m.rejections.length).map(m=>m.mapId),
     maximumMap:maps.filter(m=>!m.rejections.length).sort((a,b)=>b.retainedRgbaBytes-a.retainedRgbaBytes)[0]??null,
+    maximumPreparationMap:maps.filter(m=>!m.rejections.length).sort((a,b)=>b.preparationRgbaBytes-a.preparationRgbaBytes)[0]??null,
     notes:['RGBA estimates, not measured GPU/JS/heap allocation. No aggregate Canvas hard limit exists.',
-      'All frames/expressions/facings; per-instance Mob canvases; hidden handoff defaults; Morph/effect visible plus private stage; eight maximum-size numbers.',
+      'All frames including hit/die, expressions/facings; per-instance Mob canvases and hidden handoffs; Morph/effect visible plus retained private stage.',
+      'Incoming and outgoing numbers have eight separate maximum-size surfaces each; Hit and mob each have eight visible/stage pairs.',
+      'Preparation separately takes the larger of drawn surfaces and default 300x150 constructors. It is an alternative envelope, not extra bytes to add to retained totals.',
+      'Mob/number paint directly; Skill paints through its already-counted stage, without an additional transient Canvas. Image preparation has no Canvas.',
       'Effect concurrency is bounded conservatively per skill by ceil(effect duration / reuse interval), plus one transform slot; body busy rules can only reduce this.',
       'Retained bytes maximize each owner independently. A player has one Avatar or two Morph surfaces, plus one retained handoff.',
       'Scratch sums one repaint worth of all batch/object temporary surfaces; garbage collection and browser buffer duplication are not bounded by this estimate.',

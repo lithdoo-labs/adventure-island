@@ -1,0 +1,729 @@
+{
+  "schema": "m84-cr01-dr07-validation-v1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "status": "DR-07 representative paths CLOSED-CR01; DR-01..07 affected slices complete",
+  "startedAt": "2026-12-05T17:22:48Z",
+  "deadline": "2026-12-05T17:32:48.000Z",
+  "budgetSeconds": 600,
+  "stopOnFirstFailure": false,
+  "runtimeFinishedAt": "2026-12-05T17:30:14.764Z",
+  "runtimeElapsedSeconds": 446.764,
+  "payload": {
+    "path": "dist/m84-cr01-dr06/installation-bundle.json",
+    "sha256": "14b53840b08924053cbf56a7980ee8375ffe8fed1c507ec58b27e3357c762853",
+    "bytes": 209870778
+  },
+  "canonicalBundleId": "loomrealm-pwa-sha256-20e649913150dcc75d83bbd6f4833ddbad9f2593468111f6c66f22522cc3bb30",
+  "generation": {
+    "version": 1,
+    "generation": "pwa-v1-a6552c0b664b8a4df2d8975da1062b1a",
+    "appId": "adventure-island",
+    "basePath": "/pwa/adventure-island/"
+  },
+  "fixtureBundleId": "loomrealm-pwa-sha256-e57a247d6c4d3a586b63c5cf1bbbc3761e2a03c4341927e6dd94f1074675b85d",
+  "fixtureChanges": "entry/Portal ring/bootstrap/startup cache only; original executable, terrain, mob plans, images, RNG",
+  "acceptedRepresentative": "same target: complete X, Portal return, complete X, Portal return, V third skill; death, retirement, Portal return and Retry",
+  "xResults": [
+    [
+      38,
+      174,
+      131,
+      88,
+      182,
+      25,
+      73,
+      2
+    ],
+    [
+      186,
+      72,
+      23,
+      80,
+      128,
+      25,
+      164,
+      38
+    ]
+  ],
+  "thirdSkill": {
+    "targetKey": "mob:e4:v51:body",
+    "death": {
+      "key": "mob:e4:v51:body",
+      "time": 16022.200000017881,
+      "x": -567.455,
+      "casterAction": "snatch",
+      "casterAgeMs": 280
+    },
+    "numbers": [
+      42,
+      104,
+      63
+    ],
+    "countAfterRetirement": 24
+  },
+  "portalChecks": [
+    {
+      "mapId": "200030000",
+      "entry": {
+        "sourceOrder": 0,
+        "name": "fixture",
+        "type": 1,
+        "x": -800,
+        "y": -255,
+        "targetMap": 200000000,
+        "targetName": "fixture",
+        "enabled": true
+      },
+      "trace": [
+        {
+          "worldX": -883.507,
+          "worldY": -265,
+          "action": "stand",
+          "facing": "right"
+        },
+        {
+          "worldX": -879.027,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -871.657,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -859.157,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -849.375,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -839.695,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -830.015,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -820.335,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -810.335,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        }
+      ],
+      "confirmed": {
+        "worldX": -810.335,
+        "worldY": -265,
+        "action": "walk",
+        "facing": "right"
+      },
+      "inside": true,
+      "arrivalsBefore": 1,
+      "after": {
+        "player": {
+          "worldX": 675,
+          "worldY": -355,
+          "action": "alert",
+          "facing": "right"
+        },
+        "mapId": "200000000",
+        "arrivals": 2
+      }
+    },
+    {
+      "mapId": "200000000",
+      "entry": {
+        "sourceOrder": 0,
+        "name": "fixture",
+        "type": 1,
+        "x": 675,
+        "y": -345,
+        "targetMap": 200030000,
+        "targetName": "fixture",
+        "enabled": true
+      },
+      "trace": [
+        {
+          "worldX": 675,
+          "worldY": -355,
+          "action": "alert",
+          "facing": "right"
+        }
+      ],
+      "confirmed": {
+        "worldX": 675,
+        "worldY": -355,
+        "action": "alert",
+        "facing": "right"
+      },
+      "inside": true,
+      "arrivalsBefore": 2,
+      "after": {
+        "player": {
+          "worldX": -800,
+          "worldY": -265,
+          "action": "alert",
+          "facing": "right"
+        },
+        "mapId": "200030000",
+        "arrivals": 3
+      }
+    },
+    {
+      "mapId": "200030000",
+      "entry": {
+        "sourceOrder": 0,
+        "name": "fixture",
+        "type": 1,
+        "x": -800,
+        "y": -255,
+        "targetMap": 200000000,
+        "targetName": "fixture",
+        "enabled": true
+      },
+      "trace": [
+        {
+          "worldX": -883.507,
+          "worldY": -265,
+          "action": "stand",
+          "facing": "right"
+        },
+        {
+          "worldX": -879.027,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -869.157,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -861.657,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -849.125,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -841.625,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -831.625,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -821.945,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        },
+        {
+          "worldX": -809.75,
+          "worldY": -265,
+          "action": "walk",
+          "facing": "right"
+        }
+      ],
+      "confirmed": {
+        "worldX": -809.75,
+        "worldY": -265,
+        "action": "walk",
+        "facing": "right"
+      },
+      "inside": true,
+      "arrivalsBefore": 3,
+      "after": {
+        "player": {
+          "worldX": 675,
+          "worldY": -355,
+          "action": "alert",
+          "facing": "right"
+        },
+        "mapId": "200000000",
+        "arrivals": 4
+      }
+    },
+    {
+      "mapId": "200000000",
+      "entry": {
+        "sourceOrder": 0,
+        "name": "fixture",
+        "type": 1,
+        "x": 675,
+        "y": -345,
+        "targetMap": 200030000,
+        "targetName": "fixture",
+        "enabled": true
+      },
+      "trace": [
+        {
+          "worldX": 675,
+          "worldY": -355,
+          "action": "alert",
+          "facing": "right"
+        }
+      ],
+      "confirmed": {
+        "worldX": 675,
+        "worldY": -355,
+        "action": "alert",
+        "facing": "right"
+      },
+      "inside": true,
+      "arrivalsBefore": 4,
+      "after": {
+        "player": {
+          "worldX": -800,
+          "worldY": -265,
+          "action": "alert",
+          "facing": "right"
+        },
+        "mapId": "200030000",
+        "arrivals": 5
+      }
+    },
+    {
+      "mapId": "200030000",
+      "entry": {
+        "sourceOrder": 0,
+        "name": "fixture",
+        "type": 1,
+        "x": -800,
+        "y": -255,
+        "targetMap": 200000000,
+        "targetName": "fixture",
+        "enabled": true
+      },
+      "trace": [
+        {
+          "worldX": -800,
+          "worldY": -265,
+          "action": "stand",
+          "facing": "right"
+        }
+      ],
+      "confirmed": {
+        "worldX": -800,
+        "worldY": -265,
+        "action": "stand",
+        "facing": "right"
+      },
+      "inside": true,
+      "arrivalsBefore": 5,
+      "after": {
+        "player": {
+          "worldX": 675,
+          "worldY": -355,
+          "action": "stand1",
+          "facing": "right"
+        },
+        "mapId": "200000000",
+        "arrivals": 6
+      }
+    },
+    {
+      "mapId": "200000000",
+      "entry": {
+        "sourceOrder": 0,
+        "name": "fixture",
+        "type": 1,
+        "x": 675,
+        "y": -345,
+        "targetMap": 200030000,
+        "targetName": "fixture",
+        "enabled": true
+      },
+      "trace": [
+        {
+          "worldX": 675,
+          "worldY": -355,
+          "action": "stand1",
+          "facing": "right"
+        }
+      ],
+      "confirmed": {
+        "worldX": 675,
+        "worldY": -355,
+        "action": "stand1",
+        "facing": "right"
+      },
+      "inside": true,
+      "arrivalsBefore": 6,
+      "after": {
+        "player": {
+          "worldX": -800,
+          "worldY": -265,
+          "action": "stand1",
+          "facing": "right"
+        },
+        "mapId": "200030000",
+        "arrivals": 7
+      }
+    }
+  ],
+  "retry": {
+    "beforeCount": 24,
+    "afterCount": 24,
+    "beforeAttempt": 0,
+    "afterAttempt": 2,
+    "error": "RESOURCE_LIMIT scene image lower bound exceeds decoded budget",
+    "outgoingEventsBefore": 19,
+    "outgoingEventsAfter": 19
+  },
+  "attempts": [
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/run.json",
+      "status": "partial",
+      "elapsedSecondsFromSharedStart": 133.227,
+      "steps": [
+        {
+          "name": "CR01 DR06 payload and staging identity",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Service Worker reload and safe entry",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "First complete X: eight results count as one skill; target survives",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Portal roundtrip restores injured survivor",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Second complete X after return remains alive",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Third successful X dies only at final node and retires",
+          "status": "failed",
+          "error": "page.waitForFunction: Timeout 6000ms exceeded."
+        },
+        {
+          "name": "Portal roundtrip preserves retired casualty",
+          "status": "failed",
+          "error": "The expression evaluated to a falsy value:\n\n  assert.ok(dead)\n"
+        },
+        {
+          "name": "RESOURCE_LIMIT and real Retry preserve casualty without new outgoing events",
+          "status": "failed",
+          "error": "The expression evaluated to a falsy value:\n\n  assert.ok(dead)\n"
+        }
+      ]
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/run.json",
+      "status": "partial",
+      "elapsedSecondsFromSharedStart": 251.732,
+      "steps": [
+        {
+          "name": "CR01 DR06 payload and staging identity",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Service Worker reload and safe entry",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "First complete X: eight results count as one skill; target survives",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Portal roundtrip restores injured survivor",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Second complete X after return remains alive",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Third successful X dies only at final node and retires",
+          "status": "failed",
+          "error": "death only after third successful skill\n\nfalse !== true\n"
+        },
+        {
+          "name": "Portal roundtrip preserves retired casualty",
+          "status": "failed",
+          "error": "The expression evaluated to a falsy value:\n\n  assert.ok(dead)\n"
+        },
+        {
+          "name": "RESOURCE_LIMIT and real Retry preserve casualty without new outgoing events",
+          "status": "failed",
+          "error": "The expression evaluated to a falsy value:\n\n  assert.ok(dead)\n"
+        },
+        {
+          "name": "V representative: natural MISS and positive targets survive their first skill",
+          "status": "passed",
+          "error": null
+        }
+      ]
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/run.json",
+      "status": "partial",
+      "elapsedSecondsFromSharedStart": 319.293,
+      "steps": [
+        {
+          "name": "CR01 DR06 payload and staging identity",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Service Worker reload and safe entry",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "First complete X: eight results count as one skill; target survives",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Portal roundtrip restores injured survivor",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Second complete X after return remains alive",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Third successful X dies only at final node and retires",
+          "status": "failed",
+          "error": "death only after third successful skill\n\nfalse !== true\n"
+        },
+        {
+          "name": "Portal roundtrip preserves retired casualty",
+          "status": "failed",
+          "error": "The expression evaluated to a falsy value:\n\n  assert.ok(dead)\n"
+        },
+        {
+          "name": "RESOURCE_LIMIT and real Retry preserve casualty without new outgoing events",
+          "status": "failed",
+          "error": "The expression evaluated to a falsy value:\n\n  assert.ok(dead)\n"
+        },
+        {
+          "name": "Reuse CR01 V representative from the same package",
+          "status": "passed",
+          "error": null
+        }
+      ]
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/run.json",
+      "status": "passed",
+      "elapsedSecondsFromSharedStart": 446.764,
+      "steps": [
+        {
+          "name": "CR01 DR06 payload and staging identity",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Service Worker reload and safe entry",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "First complete X: eight results count as one skill; target survives",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Portal roundtrip restores injured survivor",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Second complete X after return remains alive",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Third successful skill uses V after two complete X casts and retires the cached target",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Portal roundtrip preserves retired casualty",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "RESOURCE_LIMIT and real Retry preserve casualty without new outgoing events",
+          "status": "passed",
+          "error": null
+        },
+        {
+          "name": "Reuse CR01 V representative from the same package",
+          "status": "passed",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/failure-6.png",
+      "sha256": "c3115951ec81127a1f5f5723afbf5b5186ed4f26c6139b4d5baf8b393268c705",
+      "bytes": 662835
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/failure-7.png",
+      "sha256": "82a97a110e2a0eb1380525fbc8b9bc56a726d3c51bf0f4a477f03658d5bda933",
+      "bytes": 666220
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/failure-8.png",
+      "sha256": "414588d3393901b442578bf1c3c7d6c90c14505a85c6d9f3fe80cd70a5b88719",
+      "bytes": 659046
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/first-x-alive.png",
+      "sha256": "5afd3d0ec0bfd4036363b01dc8f7994023027fbe30c049e08b5bfca7a57e6a20",
+      "bytes": 678847
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt01/run.json",
+      "sha256": "008aa9e1e12fb6863bdbe8d9834d020f92ef8a41a22d4fccd924608defee9adf",
+      "bytes": 2850703
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/failure-6.png",
+      "sha256": "3590cb6051858c85fc9a3799e820cb9ac05931b8110ef5e25f140b45148834c3",
+      "bytes": 686580
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/failure-7.png",
+      "sha256": "4620801c38c6a1f05658390ce13e07a060ce835a28e3257446ca5ffb8b5b3b81",
+      "bytes": 689774
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/failure-8.png",
+      "sha256": "269c358faba5bbb2838ec2d0c0c645829ca29cd34540f236ef9f1dbca7eefc4b",
+      "bytes": 689193
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/first-x-alive.png",
+      "sha256": "1bde3d8b9e9a45cc78b8947b2810d43ae7060974f5d4306586d7ed132926eba5",
+      "bytes": 680285
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/run.json",
+      "sha256": "dfc0e0c812ce673d8ef2819cfa14259dbd2442f182bd576a713dd8c79f314e37",
+      "bytes": 3648937
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt02/v-miss-positive.png",
+      "sha256": "9291b61d0097a1ddd7ccf42bdd56e7cd85c01dc054347fcb4e43dea37693cad3",
+      "bytes": 599042
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/failure-6.png",
+      "sha256": "59afa0d534e030e3c4b1c31ab9d7c29cf873924c1c764153bdc4000b1070611f",
+      "bytes": 687374
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/failure-7.png",
+      "sha256": "861d915ddd700231d84cc03141165bf2c2f23bfbb8710db34e2ef1eaec7c463b",
+      "bytes": 685647
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/failure-8.png",
+      "sha256": "feb9c231fbd49e393e02aadd20cc73ac268f959ba1d4eaa15e63001b9b25a00d",
+      "bytes": 687157
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/first-x-alive.png",
+      "sha256": "c040186edbd03d196173020fdceeb91240713a3c565320718d0b72b480d5bae4",
+      "bytes": 685704
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt03/run.json",
+      "sha256": "84b25c07ee5d75b90b776d4cdd7a852a1987b2dbbf9e7a7b7d4664780b065ff6",
+      "bytes": 3142287
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/first-x-alive.png",
+      "sha256": "4d0852de87d591f2b0f04844e792698cca9bee542439a5d6caa0e083078e247a",
+      "bytes": 688523
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/retry-recovered.png",
+      "sha256": "895adbcb4784cf657bb923ce032c96f3c7009958b2ae955076676d8dac506e3d",
+      "bytes": 689278
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/run.json",
+      "sha256": "f3d9e5cb3102833bbcafa16fe15e4d7405c31350cbda541548588329c1330b9d",
+      "bytes": 4231803
+    },
+    {
+      "path": "dist/m84-cr01-dr07-attempt04/third-skill-retired.png",
+      "sha256": "e1a2fd7723a1edf2e1f99a91946baf33764f7e933d008237bb56b82e2f0df72f",
+      "bytes": 690706
+    }
+  ],
+  "sourceSha256": {
+    "test/mob-pwa-shared.mjs": "3607b724a3b3e7786d652b7e5fe9aa106a5ca6943a007ec32c5945eb4d5ff5f7",
+    "test/m84-cr01-representative-pwa.mjs": "c7fa09bfed9ab469a1bd47470483f342fc3d07b9b818c1c6293b90a26234af95"
+  },
+  "runtimeSourceHashesVerified": 37,
+  "limits": [
+    "No runtime/content/framework changes or new DR-06 payload build.",
+    "Formal PWA directly verified X/X/V on the same target. Three complete X casts with lethal final X node reuse CR-01 directed and Chromium evidence; not claimed observed in this formal PWA run.",
+    "Earlier runs preserved: contact displacement/entry failure; wrong facing; nearest moving target selected instead of intended injured target. Dependent death/Retry steps did not run successfully in those attempts.",
+    "V natural MISS/positive path reused from attempt02 with identical new payload; not old DR-07 evidence.",
+    "Dedicated staging and temporary headless servers only. Existing right-side manual PWA remains old; no remote deployment, commit or push."
+  ],
+  "documentationCompletedAt": "2026-12-05T17:32:01.304085+00:00",
+  "wholeTurnElapsedSeconds": 553.304085,
+  "within600SecondBudget": true,
+  "documentationLocalLinksPassed": true
+}

@@ -1,6 +1,8 @@
 /** Immutable Mob business plan. No renderer, timers, images or Node imports.
  * Like the existing foothold contract, SHA-256 verification is build-time.
  */
+import { validateMobAttack } from "./mob-attack-plan.mjs";
+import { PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
 import { contains, freezeDeep, id, list, number, oneOf, record, rect, requireMob, stamp, uniqueBy } from "./mob-contract.mjs";
 import { footholdYAtX } from "./foothold-collision-plan.mjs";
 import { validateMobAppearance } from "../../components/ms-mob/src/validate.mjs";
@@ -9,7 +11,7 @@ import { CONTACT_POLICY, validateMobContact } from "./contact-plan.mjs";
 
 export const MOB_PLAN_LIMITS = Object.freeze({ maxInstances: 128, maxTemplates: 16,
   maxImages: MOB_RENDER_LIMITS.maxImages, maxDecodedBytes: MOB_RENDER_LIMITS.maxDecodedBytes, maxFramesPerAction: MOB_RENDER_LIMITS.maxFramesPerAction });
-export const MOB_POLICY = Object.freeze({ id: "map-patrol-v1", inactiveMode: "paused",
+export const MOB_POLICY = Object.freeze({ id: "map-patrol-v1", snapshotFormat: 2, inactiveMode: "paused",
   mediumPolicy: "map-swim-v1", boundsPolicy: "mob-world-bounds-v1",
   rngAlgorithm: "xorshift32-v1", depthPolicy: "spawn-anchor-v1", contactPolicy: CONTACT_POLICY });
 const validated = new WeakSet();
@@ -31,15 +33,16 @@ function validateMotionConfig(config) {
 }
 
 function validateTemplate(t, resources) {
-  record(t, ["templateId", "contentStamp", "motionKind", "speedPercent", "mirroring", "actions", "contact", "diagnostics"]);
+  record(t, ["templateId", "contentStamp", "motionKind", "speedPercent", "mirroring", "actions", "contact", "attack", "diagnostics"]);
   id(t.templateId); stamp(t.contentStamp); oneOf(t.motionKind, ["stationary", "ground", "free"]);
   number(t.speedPercent, 0, 1_000_100);
   oneOf(t.mirroring, ["fixed", "directional"]);
   for (const d of list(t.diagnostics, 2)) oneOf(d, ["boss-behavior-disabled", "remove-after-disabled"]);
-  const names = t.motionKind === "free" ? ["fly"] : t.motionKind === "ground" ? ["stand", "move"] : ["stand"];
+  const names = [...(t.motionKind === "free" ? ["fly"] : t.motionKind === "ground" ? ["stand", "move"] : ["stand"]), "hit1", "die1"];
   record(t.actions, names);
   validateMobAppearance({ mirroring: t.mirroring, actions: t.actions });
   validateMobContact(t.contact, t.actions);
+  validateMobAttack(t.attack, t);
   for (const action of Object.values(t.actions)) for (const frame of action.frames) {
     const ref = frame.resource, prior = resources.get(ref.key);
     requireMob(!prior || (prior.width === frame.width && prior.height === frame.height
@@ -90,9 +93,10 @@ function validateRoute(route, segments) {
 
 export function validateMapSimulationPlan(value) {
   if (validated.has(value)) return value;
-  record(value, ["formatVersion", "mapId", "compatibilityStamp", "policy", "mapEnvironment", "worldBounds", "boundsSource",
+  record(value, ["formatVersion", "mapId", "compatibilityStamp", "policy", "attackPolicy", "mapEnvironment", "worldBounds", "boundsSource",
     "footholdCollisionPlan", "motionConfig", "placements", "templates", "routes", "excludedPlacements", "placementSourceVersion"]);
-  oneOf(value.formatVersion, [2]); requireMob(typeof value.mapId === "string" && /^\d{9}$/u.test(value.mapId), "invalid map id"); stamp(value.compatibilityStamp);
+  oneOf(value.formatVersion, [3]);
+  assertAdoptedValue(value.attackPolicy, PLAYER_ATTACK_POLICY); requireMob(typeof value.mapId === "string" && /^\d{9}$/u.test(value.mapId), "invalid map id"); stamp(value.compatibilityStamp);
   record(value.policy, Object.keys(MOB_POLICY));
   for (const key of Object.keys(MOB_POLICY)) oneOf(value.policy[key], [MOB_POLICY[key]]);
   const env = value.mapEnvironment;
@@ -118,7 +122,8 @@ export function validateMapSimulationPlan(value) {
     record(p, [...common, ...(p.kind === "ground" ? ["routeId", "supportId"] : p.kind === "free" ? ["roamingBounds", "seed32"] : [])]);
     id(p.placementId); id(p.templateId); number(p.sourceOrder, 0, 1_000_000, true);
     oneOf(p.kind, ["stationary", "ground", "free"]); oneOf(p.facing, ["left", "right"]);
-    requireMob(contains(value.worldBounds, p.worldX, p.worldY), "spawn outside world bounds");
+    number(p.worldX, -1_000_000, 1_000_000); number(p.worldY, -1_000_000, 1_000_000);
+    requireMob(p.kind === "stationary" || contains(value.worldBounds, p.worldX, p.worldY), "spawn outside world bounds");
     const t = templates.get(p.templateId); requireMob(t, "missing template"); usedTemplates.add(p.templateId);
     requireMob(p.kind === t.motionKind || (p.kind === "stationary" && t.motionKind === "ground"), "motion kind mismatch");
     const anchor = p.depthAnchor;

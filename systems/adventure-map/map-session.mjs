@@ -1,5 +1,6 @@
 /** One wire owns one active population and a bounded inactive business cache. */
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot, mobPosition, mobActionFrame } from "./map-runtime-state.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot, mobPosition, mobActionFrame, mobFacing, activeMobs, mobOpacity } from "./map-runtime-state.mjs";
+import { createMapAttackState, stepMapAttackTick } from "./map-attack-runtime.mjs";
 import { createMapStateCache, peek, planTransition, pruneMapStateCache, clearMapStateCache } from "./map-state-cache.mjs";
 import { createMobVisualAllocator } from "./mob-visual-identity.mjs";
 import { buildMobProjection, mobDecimalAttr } from "./mob-render-projection.mjs";
@@ -13,7 +14,7 @@ import { stepMobSimulation } from "./mob-simulation.mjs";
 export const MAP_SESSION_DEFAULT_CONFIG = Object.freeze({ maxInactiveMaps: 3, inactiveTtlMs: 300000 });
 function dynamicKeys(active, player, effects, numbers = []) {
   const plan = active.runtime.plan, owner = playerDynamicOrderKey(player, active.depth);
-  return [{ key: "player:adventure", orderKey: owner }, ...active.runtime.mobs.map((mob) => {
+  return [{ key: "player:adventure", orderKey: owner }, ...activeMobs(active.runtime).map((mob) => {
     const placement = active.placements.get(mob.placementId);
     const anchor = mob.motion.kind === "ground" ? active.supports.get(mobPosition(plan, mob).supportId) : placement.depthAnchor;
     return { key: active.bindings[mob.instanceId].hostKey, orderKey: mobWorldOrderKey(placement, anchor) };
@@ -28,7 +29,7 @@ export function createMapSession(config) {
   return {
     get active() { return active; },
     nextEpoch() { return ++lastEpoch; },
-    prepare(fieldPlan, baseRoot, player, sceneEpoch, now) {
+    prepare(fieldPlan, baseRoot, player, sceneEpoch, now, sourceRuntime = active?.runtime) {
       if (closed) throw new Error("map session is closed");
       lastEpoch = Math.max(lastEpoch, sceneEpoch);
       validateFieldPlan(fieldPlan);
@@ -36,18 +37,19 @@ export function createMapSession(config) {
       if (!plan || !fieldPlan.worldDepthPlan) throw new TypeError("target is missing Mob/depth plans");
       const hit = peek(cache, plan.mapId, plan.compatibilityStamp, now);
       const restored = hit.kind === "hit" ? restoreSnapshot(plan, hit.entry.snapshot) : null;
-      const runtime = restored?.kind === "restored" ? restored.runtime : createMapRuntime(plan, instances);
+      const sameMap = active?.runtime.plan.mapId === plan.mapId && active.runtime.plan.compatibilityStamp === plan.compatibilityStamp;
+      const runtime = sameMap ? active.runtime : restored?.kind === "restored" ? restored.runtime : createMapRuntime(plan, instances);
       const nextCache = active ? planTransition(cache, { sourcePlan: active.runtime.plan,
-        sourceSnapshot: captureSnapshot(active.runtime), targetMapId: plan.mapId }, now) : cache;
-      const scene = visuals.createScene(sceneEpoch), reservation = scene.prepareBindings(runtime.mobs.map((m) => m.instanceId));
+        sourceSnapshot: captureSnapshot(sourceRuntime), targetMapId: plan.mapId }, now) : cache;
+      const scene = visuals.createScene(sceneEpoch), reservation = scene.prepareBindings(activeMobs(runtime).map((m) => m.instanceId));
       // This binding owner is private until publication; no live owner is mutated.
       scene.commitBindings(reservation);
       const depth = fieldPlan.worldDepthPlan;
       const staticUnits = bindStaticDepthUnits(depth, Object.fromEntries(depth.staticUnits.map((u) => [u.planKey, sceneEpoch ? `${u.planKey}:e${sceneEpoch}` : u.planKey])));
-      const next = { runtime, scene, bindings: reservation.bindings, depth, staticUnits, ranks: null, attrs: new Map(),
+      const next = { runtime, scene, bindings: reservation.bindings, retiredBindings: [], depth, staticUnits, ranks: null, attrs: new Map(),
         placements: new Map(plan.placements.map((p) => [p.placementId, p])), supports: new Map(plan.footholdCollisionPlan.segments.map((s) => [s.id, s])) };
       next.ranks = ranksFor(next, player);
-      const ranks = Object.fromEntries(runtime.mobs.map((m) => [m.instanceId, Number(next.ranks.ranks[next.bindings[m.instanceId].hostKey])]));
+      const ranks = Object.fromEntries(activeMobs(runtime).map((m) => [m.instanceId, Number(next.ranks.ranks[next.bindings[m.instanceId].hostKey])]));
       const projected = buildMobProjection({ plan, snapshot: captureSnapshot(runtime), sceneEpoch, bindings: next.bindings, ranks });
       const baseChildren = baseRoot.children.map((n) => {
         if (n.key !== "player:adventure") return n;
@@ -58,7 +60,7 @@ export function createMapSession(config) {
       const validation = validateFieldTree(renderRoot);
       if (!validation.ok) { scene.retire(); throw new TypeError(`invalid target scene: ${validation.path}: ${validation.detail}`); }
       for (const node of projected.nodes) { next.attrs.set(node.key, node.attrs); next.attrs.set(node.children[0].key, node.children[0].attrs); }
-      const candidate = { renderRoot, next, nextCache, cacheResult: restored?.kind === "restored" ? "restored" : hit.kind === "miss" ? hit.reason : "invalid-snapshot" };
+      const candidate = { renderRoot, next, nextCache, cacheResult: sameMap ? "same-map" : restored?.kind === "restored" ? "restored" : hit.kind === "miss" ? hit.reason : "invalid-snapshot" };
       candidates.set(candidate, revision); return candidate;
     },
     publish(candidate, publish) {
@@ -71,36 +73,65 @@ export function createMapSession(config) {
       // No allocation, parsing, validation or await after the local publication.
       active?.scene.retire(); active = candidate.next; cache = candidate.nextCache; revision++; candidates.delete(candidate);
     },
-    tick() { if (!closed && active) { stepMobSimulation(active.runtime); revision++; } },
+    tick() { if (!closed && active) {
+      stepMobSimulation(active.runtime);
+      const live = activeMobs(active.runtime).map(m => m.instanceId), liveIds = new Set(live);
+      const retired = Object.entries(active.bindings).filter(([id]) => !liveIds.has(id)).map(([, binding]) => binding);
+      if (retired.length) {
+        const reservation = active.scene.prepareBindings(live);
+        active.scene.commitBindings(reservation); // Reject late ready/error immediately, even before the next render commit.
+        active.bindings = reservation.bindings; active.retiredBindings = [...active.retiredBindings, ...retired];
+      }
+      revision++;
+    } },
+    createAttackState(options) {
+      if (closed || !active) throw new Error("map session is not active");
+      if (options.sceneEpoch !== active.scene.sceneEpoch) throw new Error("foreign attack scene");
+      return createMapAttackState(active.runtime, options);
+    },
+    settleAttack(state, input, prepareFeedback) {
+      if (closed || !active) throw new Error("map session is not active");
+      if (input.sceneEpoch !== active.scene.sceneEpoch) return Object.freeze({ kind: "stale", state,
+        eventSequence: state.eventSequenceFloor, outcomes: Object.freeze([]), reactions: Object.freeze([]) });
+      const result = stepMapAttackTick(active.runtime, state, input, prepareFeedback);
+      if (result.kind !== "stale") revision++;
+      return result;
+    },
     cleanup(now) { if (!closed && now - lastCleanup >= 1000) { cache = pruneMapStateCache(cache, now); lastCleanup = now; revision++; } },
     rank(children, player, effects, numbers = []) {
       active.ranks = ranksFor(active, player, effects, numbers);
       return Object.assign(active.ranks.orderedKeys.map((key) => ({ key, rank: active.ranks.ranks[key] })), { capacity: active.ranks.capacity });
     },
-    prepareRender(player, effects = [], numbers = []) {
+    prepareRender(player, effects = [], numbers = [], runtime = active.runtime) {
       const owner = active, stamp = revision, baseRanks = active.ranks, baseAttrs = active.attrs, attrsCache = new Map(active.attrs);
-      const nodes = [], plan = active.runtime.plan;
+      const nodes = [], plan = runtime.plan;
       function changed(key, attrs) {
         const previous = attrsCache.get(key) ?? {}, set = Object.fromEntries(Object.entries(attrs).filter(([k, v]) => previous[k] !== v));
         if (Object.keys(set).length) nodes.push({ key, attrs: { set } });
         attrsCache.set(key, { ...previous, ...attrs });
       }
-      for (const mob of active.runtime.mobs) {
+      for (const mob of activeMobs(runtime)) {
         const binding = active.bindings[mob.instanceId], position = mobPosition(plan, mob), timing = mobActionFrame(plan, mob);
         changed(binding.hostKey, { "world-x": mobDecimalAttr(position.worldX), "world-y": mobDecimalAttr(position.worldY) });
-        const facing = mob.motion.kind === "free" ? mob.motion.facing : mob.motion.kind === "ground"
-          ? mob.motion.direction === -1 ? "left" : "right" : active.placements.get(mob.placementId).facing;
-        changed(binding.bodyKey, { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs) });
+        const facing = mobFacing(plan, mob);
+        changed(binding.bodyKey, { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob)) });
       }
-      const ranks = ranksFor(active, player, effects, numbers);
+      const ranks = ranksFor({ ...active, runtime }, player, effects, numbers);
       nodes.push(...worldRankPatches(active.ranks.ranks, ranks));
-      return {nodes,ranks,commit() {
+      const removeKeys = Object.freeze(active.retiredBindings.map(b => b.hostKey));
+      for (const b of active.retiredBindings) { attrsCache.delete(b.hostKey); attrsCache.delete(b.bodyKey); }
+      function assertCurrent() {
         if (closed || active !== owner || revision !== stamp || owner.ranks !== baseRanks || owner.attrs !== baseAttrs) throw new Error("stale render candidate");
-        owner.ranks=ranks;owner.attrs=attrsCache;
+      }
+      return {nodes,ranks,removeKeys,assertCurrent,commit() {
+        assertCurrent();
+        owner.ranks=ranks;owner.attrs=attrsCache;owner.retiredBindings=[];
       }};
     },
     project(player, effects = [], numbers = []) {
-      const candidate=this.prepareRender(player,effects,numbers);candidate.commit();return candidate.nodes;
+      const candidate=this.prepareRender(player,effects,numbers);
+      if (candidate.removeKeys.length) throw new Error("retirement requires prepareRender removeKeys publication");
+      candidate.commit();return candidate.nodes;
     },
     diagnostics() { return { activeMapId: active?.runtime.plan.mapId ?? null, population: active?.runtime.mobs.length ?? 0,
       generation: active?.runtime.instanceGeneration ?? null, simulationTimeMs: active?.runtime.simulationTimeMs ?? null,

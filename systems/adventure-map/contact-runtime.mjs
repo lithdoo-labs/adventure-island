@@ -1,5 +1,5 @@
 /** Player-session contact ownership. No renderer, wall clock or map-cache state. */
-import { createContactState, setContactAdmission, resetContactContext, stepContactTick } from './contact-state.mjs';
+import { createContactState, setContactAdmission, synchronizeContactSequence, resetContactContext, stepContactTick } from './contact-state.mjs';
 import { createContactRandom } from './contact-random.mjs';
 import { selectMobContactFrame, selectPlayerContactFrame } from './contact-frame-selection.mjs';
 import { applyContactOutcomeToMovement } from './contact-impulse.mjs';
@@ -55,9 +55,9 @@ export function createContactRuntime({sceneEpoch=0,resultRandom,jitterRandom}={}
   return {
     get state() {return state;},
     bodyChanged() {open();state=resetContactContext(state,{kind:'body'});transitions=new WeakMap();},
-    step({ready,previousPlayer,movement,runtime,previousMobs,presentation,fieldState,avatar,skillPlan,visuals}) {
+    step({ready,previousPlayer,movement,runtime,previousMobs,presentation,fieldState,avatar,skillPlan,visuals,eventSequence=state?.eventSequence}) {
       open();
-      const base = setContactAdmission(state,ready ? 'ready' : 'loading');
+      const base = setContactAdmission(synchronizeContactSequence(state,eventSequence),ready ? 'ready' : 'loading');
       const selection = contactBodySelection(base,presentation,fieldState,avatar,skillPlan);
       const attrs = selection.bodyAttrs;
       const frame = selectPlayerContactFrame(presentation,{...selection.context,facing:attrs.facing});

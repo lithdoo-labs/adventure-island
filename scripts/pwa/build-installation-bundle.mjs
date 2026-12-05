@@ -56,7 +56,9 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { build as esbuild } from "esbuild";
+import { assertPublishedPlayerAttackContent } from "./validate-player-attack-content.mjs";
 import { auditPublishedSceneResources } from "./scene-resource-budget.mjs";
+import { accountSceneCanvases } from "./scene-canvas-accounting.mjs";
 import { ADVENTURE_DATABASE_PATH } from "../../systems/adventure-map/content-database.mjs";
 
 import {
@@ -479,6 +481,7 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
         || image.bytes.toString("ascii", 12, 16) !== "IHDR") throw new TypeError("invalid published hit resource");
     }
   }
+  assertPublishedPlayerAttackContent(content);
   const glyphEntry = byIdentity.get("group\0group.effect.DamageGlyph\0incoming.violet");
   if (!glyphEntry) throw new TypeError("missing published incoming glyph group");
   const glyphs = validateDamageGlyphRows(glyphEntry.bytes.toString("utf8").trim().split(/\r?\n/u).map(JSON.parse));
@@ -559,7 +562,9 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
       || bytes.readUInt32BE(16) !== frame.width || bytes.readUInt32BE(20) !== frame.height) throw new TypeError(`published Mob resource mismatch: ${image.key}`);
   }
 
-  await auditPublishedSceneResources(content,{plans:allFieldPlans});
+  const resources = await auditPublishedSceneResources(content,{plans:allFieldPlans});
+  const canvases = accountSceneCanvases(allFieldPlans,resources.skillPlan,{attackPlan:resources.attackPlan});
+  if(canvases.rejectedMaps.length) throw new RangeError(`RESOURCE_LIMIT published Canvas: ${canvases.rejectedMaps.join(',')}`);
   return Object.freeze({ content, plan, fieldPlan });
 }
 

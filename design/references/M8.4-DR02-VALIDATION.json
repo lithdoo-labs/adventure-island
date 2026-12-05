@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-05",
+  "status": "M84-DR-02 CLOSED; DR-03..07 OPEN",
+  "scope": "pure attack settlement, no formal main-loop integration",
+  "verification": {
+    "command": "node --test systems/adventure-map/test/player-attack-random.test.mjs systems/adventure-map/test/player-attack-state.test.mjs systems/adventure-map/test/player-attack-content.test.mjs systems/adventure-map/test/contact-random.test.mjs systems/adventure-map/test/contact-state.test.mjs systems/adventure-map/test/skill-presentation.test.mjs",
+    "tests": 58,
+    "pass": 58,
+    "fail": 0,
+    "newTests": 20,
+    "logSha256": "a9bd554587e37cd78d14bb2fe12e709a46563558fca273ea54ce2358db313021"
+  },
+  "browserSafety": {
+    "method": "esbuild bundle:true platform:browser format:esm write:false",
+    "bytes": 47932,
+    "inputFiles": 15,
+    "externalImports": [],
+    "artifactWritten": false
+  },
+  "sourceSha256": {
+    "systems/adventure-map/player-attack-random.mjs": "fca0388d227d25c7e4070a81abbfc18288a586d9df60dc69ca0cd0af8236a980",
+    "systems/adventure-map/player-attack-state.mjs": "74116f8ed70c9a689742de2c2e79ca7417b5e2de19bebc10c58791254679f3fb",
+    "systems/adventure-map/test/player-attack-random.test.mjs": "2f563699934aacaa7d112285c5caaa2279987703fb840742c5f79676ec45529d",
+    "systems/adventure-map/test/player-attack-state.test.mjs": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340"
+  },
+  "unchangedFormalRuntimeFiles": [
+    "systems/adventure-map/subsystem.mjs",
+    "systems/adventure-map/mob-simulation.mjs",
+    "systems/adventure-map/map-runtime-state.mjs",
+    "systems/adventure-map/map-session.mjs",
+    "systems/adventure-map/skill-presentation.mjs",
+    "systems/adventure-map/contact-state.mjs",
+    "systems/adventure-map/contact-random.mjs"
+  ],
+  "boundaries": [
+    "20ms actual snapshots; no end-position delta shortcut",
+    "Map-owned life/count/RNG slice, no second mutable counter authority",
+    "Reaction requests only; hit/die motion/retirement remain DR-03",
+    "Shared eventSequence contract provided, incoming/outgoing allocator wiring remains DR-05",
+    "No PWA build/deployment/browser acceptance; no snapshot-v2 claim"
+  ]
+}

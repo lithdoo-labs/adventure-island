@@ -576,13 +576,14 @@
     mobCheck(["directional", "fixed"].includes(data.mirroring), "invalid Mob mirroring");
     mobObject(data.actions);
     const names = Object.keys(data.actions);
-    mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly"].includes(name)), "unsupported Mob action");
+    mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name)), "unsupported Mob action");
     const resources = /* @__PURE__ */ new Map();
-    for (const action of Object.values(data.actions)) {
+    for (const [name, action] of Object.entries(data.actions)) {
+      const reaction = ["hit1", "die1"].includes(name);
       mobExact(action, ["sourceFacing", "playback", "frames"]);
       mobFacing(action.sourceFacing);
       mobExact(action.playback, ["mode"]);
-      mobCheck(["loop", "freeze-first"].includes(action.playback.mode), "invalid Mob playback");
+      mobCheck(["loop", "freeze-first", "once"].includes(action.playback.mode), "invalid Mob playback");
       mobCheck(Array.isArray(action.frames) && action.frames.length > 0 && action.frames.length <= MOB_RENDER_LIMITS.maxFramesPerAction, "Mob action frame limit exceeded");
       let missingDelay = false;
       for (const frame of action.frames) {
@@ -602,7 +603,8 @@
         mobCheck(!prior || prior.width === frame.width && prior.height === frame.height && prior.resource.contentVersion === ref.contentVersion, "conflicting Mob image declaration");
         resources.set(ref.key, frame);
       }
-      mobCheck(action.playback.mode === (missingDelay ? "freeze-first" : "loop"), "incorrect Mob missing-delay policy");
+      mobCheck(!reaction || !missingDelay, "reaction delay is required");
+      mobCheck(action.playback.mode === (reaction ? "once" : missingDelay ? "freeze-first" : "loop"), "incorrect Mob missing-delay policy");
     }
     mobCheck(resources.size <= MOB_RENDER_LIMITS.maxImages, "Mob image count exceeded");
     mobCheck([...resources.values()].reduce((sum, f) => sum + f.width * f.height * 4, 0) <= MOB_RENDER_LIMITS.maxDecodedBytes, "Mob image budget exceeded");
@@ -634,6 +636,13 @@
     const action = data.actions[attrs.action];
     mobCheck(frameIndex < action.frames.length, "Mob frame-index exceeds action");
     mobCheck(action.playback.mode !== "freeze-first" || frameIndex === 0 && elapsedMs === 0, "frozen Mob action must use frame and phase zero");
+    if (action.playback.mode === "once") {
+      const total = action.frames.reduce((sum, frame) => sum + frame.durationMs, 0);
+      mobCheck(elapsedMs < total, "once Mob action has ended");
+      let phase = elapsedMs, expected = 0;
+      while (phase >= action.frames[expected].durationMs) phase -= action.frames[expected++].durationMs;
+      mobCheck(frameIndex === expected, "once Mob frame disagrees with age");
+    }
     return { action: attrs.action, facing: attrs.facing, frameIndex, elapsedMs, opacity };
   }
 

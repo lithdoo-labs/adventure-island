@@ -46,11 +46,14 @@ function contentDigest() {
   const hash = createHash("sha256");
   const files = tables.flatMap((table) => allFiles(join(root, table)))
     .map((path) => ({ path, key: relative(root, path).replaceAll("\\", "/") }))
+    // NoRed is a separately pinned M8.4 addition, checked by player-attack-content.test.mjs.
+    .filter(({ key }) => !/^\[resource\]Effect\/basic\/NoRed[01]\//u.test(key))
     .sort((left, right) => Buffer.from(left.key).compare(Buffer.from(right.key)));
   for (const { path, key } of files) {
     hash.update(key, "utf8");
     hash.update(Buffer.from([0]));
-    hash.update(createHash("sha256").update(readFileSync(path)).digest());
+    const bytes = path.endsWith(".png") ? readFileSync(path) : Buffer.from(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
+    hash.update(createHash("sha256").update(bytes).digest());
   }
   return hash.digest("hex");
 }
@@ -181,10 +184,11 @@ test("published CMS079 M8.1 skill source tables close over every converted text,
       `PNG dimensions differ for ${resource}`);
   }
   assert.equal(manifest.contentSha256, contactManifest.priorSkillContentSha256);
-  assert.equal(contactManifest.skillLegacyTablesSha256, contentDigest());
+  // M8.3-equivalent source bytes after checkout-EOL normalization, without the new NoRed banks.
+  assert.equal(contentDigest(), "44bbbc9dd35154b4533586a1fcf1e664c3ab1de51148b68c2605cb210d51b0c2");
   assert.equal(manifest.skillResources, 392);
   assert.equal(manifest.effectResources, 14);
-  assert.equal(allFiles(join(root, "[resource]Effect")).filter((file) => file.endsWith(".png")).length, 35);
+  assert.equal(allFiles(join(root, "[resource]Effect")).filter((file) => file.endsWith(".png")).length, 56);
   for (const name of ["Transform", "TransformOnLadder"]) {
     const smoke = rows(join(root, "[group]effect.Frame", `basic.${name}.jsonl`));
     assert.deepEqual(smoke.map((row) => row.frame), ["0", "1", "2", "3", "4", "5", "6"]);

@@ -183,5 +183,5 @@ test("all 122 published maps produce valid plans and restorable populations", as
   }
   assert.equal(PUBLISHED_FIELD_PLAN_MAP_IDS.length, 122); assert.equal(empty, 35);
   assert.deepEqual(counts, { ground: 1824, free: 164, stationary: 145 });
-  assert.equal(imagesMax, 51); assert.equal(bytesMax, 3003680);
+  assert.equal(imagesMax, 92); assert.equal(bytesMax, 5846492);
 });

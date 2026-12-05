@@ -1,7 +1,6 @@
 # Adventure Island 设计文档
 
-> **当前状态（2026-12-05）：M8.3已按用户决定标记完成并结束，DR-01至DR-10 CLOSED。正式接触受击与数字已交付；未取得的技能重叠证据及UA-01反馈作为收尾遗留保留，不再追加验收，不自动启动M8.4。结项不改写历史失败或未确认项，见[收尾记录§20](./architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)。M8.2性能遗留继续独立记录。**
-> 本目录是 Adventure Island 产品、架构与验收状态的统一入口。实现存在和里程碑完成不等于 ABI 批准；除非单独批准记录明确标记，否则这里的标签、字段、阶段范围和算法形状仍是候选设计。
+> **当前状态（2026-12-06）：M8.4 CR-01[最终收尾](./architecture/M8.4-CR01-FINAL-CLOSEOUT.md)完成，DR-01至07受影响部分CLOSED-CR01。正式PWA验证同目标X/X/V、返图伤亡和Retry，第三个完整X末节点死亡采用定向/Chromium证据。本地PWA已部署新包并在右侧打开，人工验证待反馈；未提交、推送或远程发布，M8.5未启动。**
 
 ## 1. 设计目标
 
@@ -39,6 +38,19 @@
 - [M8.2 子系统进程内地图状态缓存](./architecture/M8.2-MAP-STATE-CACHE.md)：已接入独立于图片缓存的有限地图快照、TTL/LRU、返图恢复和非活动地图暂停模拟。
 - [M8.2 设计审查问题记录](./architecture/M8.2-DESIGN-REVIEW-ISSUES.md)：DR-01 至 DR-05 功能交付已关闭，保留各阶段证据、性能和协议身份历史后续项；正式结果见[发布验收](./architecture/M8.2-RELEASE-VALIDATION.md)。
 - [全局渲染资源加载与切图显示改造计划](./architecture/GLOBAL-RENDER-RESOURCE-PLAN.md)：保持现有组件树和 ABI，已接入共享图片读取/解码、租用、闲置缓存及首帧显示门控；§8 记录专项/PWA 验证、配置与全量测试限制。
+- [M8.4 CR-01最终收尾](./architecture/M8.4-CR01-FINAL-CLOSEOUT.md)：DR-01至07逐项状态、源码/产物身份、分层验证、人工反馈与继承遗留；机器审计见[M8.4-CR01-FINAL-CLOSEOUT.json](./references/M8.4-CR01-FINAL-CLOSEOUT.json)。
+- [M8.4 基线与人物技能攻击怪物需求范围](./architecture/M8.4-REQUIREMENTS-AND-BASELINE.md)：第一步完成；X金手指/V索命的攻击、受击、死亡退役及缓存边界，十项行为需求、七项待研究问题和验收总成本约束。玩家继续无HP；出伤固定随机MISS/1–200、>100击退、累计3次合格技能在收束后死亡（每次至少一段非MISS），真实命中率与伤害公式移出范围；不进入M8.5仇恨/追击。
+- [M8.4 人物技能攻击怪物三源研究](./references/M8.4-PLAYER-ATTACK-RESEARCH.md)：第二步研究记录与[内容审计](./references/M8.4-CONTENT-AUDIT.json)；重核1,211个怪物帧、43个技能帧、22个Morph帧，列明缺框、缺delay、20个info嵌套差异及NoRed来源限制。七项DQ的研究依据已登记；原版时间表/索命轨迹缺口保留，产品处理现见第三步合同。
+- [M8.4 DR-07 正式PWA与最终收尾](./architecture/M8.4-RELEASE-VALIDATION.md)：旧包验收与后续CR-01过程记录；CR-01 DR-06已完成，DR-07新包代表路径已完成。
+- [M8.4 DR-06 发布资源与成本](./architecture/M8.4-RESOURCE-BUDGET-IMPLEMENTATION.md)：正式包最终字节、122图/7,503双图图像闭包、独立保留/准备/重绘Canvas核算；旧包47项、新CR-01包48项定向验证通过，高倍率拒绝边界保留；新包DR-07代表路径已完成。
+- [M8.4 DR-05 正式时序与地图事务](./architecture/M8.4-TIMING-AND-MAP-TRANSACTIONS-IMPLEMENTATION.md)：唯一20ms循环、入出伤共享序列、原子反馈、Morph优先取消及Portal最终快照/成功后清理；发布资源核算另见DR-06。
+- [M8.4 DR-04 Render与反馈](./architecture/M8.4-RENDER-AND-FEEDBACK-IMPLEMENTATION.md)：源alpha、目标Hit/mob、NoRed数字、死亡效果清理与退役资源释放已实现；82项定向验证通过，正式接线另见DR-05。
+- [M8.4 DR-03怪物反应与历史快照v2](./architecture/M8.4-MOB-REACTION-AND-SNAPSHOT-IMPLEMENTATION.md)：hit/die、普通与终末击退、死亡退役/完整快照和返图缓存已实现；119项为旧阶段验证；CR-01已升级快照v3并完成正式接线，见最终收尾。
+- [M8.4 DR-02纯攻击结算](./architecture/M8.4-ATTACK-SETTLEMENT-IMPLEMENTATION.md)：记录旧逐段计数阶段的58项验证；当前已按CR-01改为三次合格技能收束死亡并接入正式主循环，见最终收尾。
+- [M8.4 DR-01内容与计划实施](./architecture/M8.4-CONTENT-AND-PLAN-IMPLEMENTATION.md)：NoRed来源已解决；地图计划v3、独立攻击内容计划、hit/die/alpha/几何和最终字节准入已交付，后续正式接线及CR-01兼容升级已完成，见最终收尾。
+- [M8.4 内容与行为采用规则](./architecture/M8.4-CONTENT-AND-PRODUCT-DECISIONS.md)：X产品八段时间线、V六目标单段/专属牵引与眩晕关闭、>100击退和三次合格技能收束死亡、缺delay与NoRed来源处理。
+- [M8.4 状态、业务时序与缓存](./architecture/M8.4-STATE-TIMING-AND-CACHE.md)：原子结果、20ms单拍、死亡与终末击退、Morph/Portal/Retry优先级、完整种群快照v3和TTL边界。
+- [M8.4 Render与实施合同](./architecture/M8.4-RENDER-AND-IMPLEMENTATION-CONTRACT.md)：ms-mob单次动作、目标效果与NoRed数字、共享身份/排序、资源计量和七项实施任务；DR-01至07已完成。
 - [M8.3 基线与人物接触受击需求范围](./architecture/M8.3-REQUIREMENTS-AND-BASELINE.md)：记录 M8.2 基线同步门、完整受击范围、状态与切图覆盖、来源边界和待定问题；属于需求整理，不代表参数冻结或运行实现。
 - [M8.3 人物接触受击三源研究](./references/M8.3-PLAYER-CONTACT-RESEARCH.md)：CMS079 台账、用户指定的 GMS062 重编译项目及固定 OpenMS；包含函数/地址级参考、当前 FSDB 清点、版本差异和六项设计问题的研究结论。
 - [M8.3 内容复核与参考依据采用记录](./architecture/M8.3-CONTENT-AND-PRODUCT-DECISIONS.md)：原始 Morph/Mob 复核、GMS062 金手指空框装载链、1500ms 保护及技能再施放期限区分；无 HP 范围不变，剩余行为由开发方继续取证和设计，未进入运行实现。

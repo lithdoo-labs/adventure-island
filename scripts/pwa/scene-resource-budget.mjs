@@ -4,6 +4,10 @@ import {collectRenderResources} from '../../components/ms-field/src/render-prepa
 import {RENDER_RESOURCE_DEFAULTS} from '../../components/ms-field/src/render-resource-service.mjs';
 import {loadSkillPresentationPlan,skillResourcesRenderNode} from '../../systems/adventure-map/skill-presentation.mjs';
 import {validateSkillResources,SKILL_PRELOAD_LIMITS} from '../../components/ms-skill-visual/src/skill-resource-cache.mjs';
+import {assertPublishedPlayerAttackContent} from './validate-player-attack-content.mjs';
+import {withAttackResources} from '../../systems/adventure-map/attack-feedback-projection.mjs';
+import {validateMobData} from '../../components/ms-mob/src/validate.mjs';
+import {MOB_RENDER_LIMITS} from '../../components/ms-mob/src/limits.mjs';
 
 const identity=r=>`${r.namespace}\0${r.key}\0${r.contentVersion}`;
 const contentKey=(ns,key)=>`${ns}\0${key}`;
@@ -17,7 +21,10 @@ export function assertDecodedBudget(bytes,limit=RENDER_RESOURCE_DEFAULTS.maxDeco
 
 export async function auditPublishedSceneResources(content,{plans,decodedLimit=RENDER_RESOURCE_DEFAULTS.maxDecodedBytes}={}) {
   const entries=new Map(content.map(e=>[contentKey(e.namespace,e.key),e]));
-  const read=e=>{if(!e)throw new TypeError('missing published Content');return e.bytes ?? Buffer.from(e.body,'base64');};
+  if(entries.size!==content.length)throw new TypeError('duplicate published Content identity');
+  const read=e=>{if(!e)throw new TypeError('missing published Content');const bytes=e.bytes ?? Buffer.from(e.body,'base64');
+    if(e.contentVersion!==undefined&&sha(bytes)!==e.contentVersion)throw new TypeError('published Content version mismatch');return bytes;};
+  const attackPlan=assertPublishedPlayerAttackContent(content);
   const images=new Map();
   const imageFor=r=>{
     const key=identity(r);if(images.has(key))return images.get(key);
@@ -33,7 +40,7 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
     async group(_db,ns,key){return {rows:read(entries.get(contentKey(ns,key))).toString('utf8').trim().split(/\r?\n/).map(JSON.parse)};},
     async resource(_db,ns,key){return {contentVersion:sha(read(entries.get(contentKey(ns,key))))};},
   },null,{includeDamageGlyphs:true});
-  const manifest=skillResourcesRenderNode(skillPlan).data;
+  const manifest=withAttackResources(skillResourcesRenderNode(skillPlan),attackPlan).data;
   const shared=validateSkillResources(manifest);
   for(const frame of shared.values()) {
     const image=imageFor(frame.resource);
@@ -43,7 +50,7 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
   const avatarDeclarations=content.filter(e=>e.namespace==='struct.AdventureAvatarPlan')
     .flatMap(e=>collectRenderResources(JSON.parse(read(e))));
   const avatarKeys=new Set(avatarDeclarations.map(d=>imageFor(d.resource).identity));
-  const sets=[],maps=[];
+  const sets=[],maps=[],mobTemplates=new Map(),templateKeys=new Map();
   const summarize=keys=>{
     const byNamespace={};let decodedBytes=0,rawBytes=0;
     for(const key of keys){const image=images.get(key);decodedBytes+=image.decodedBytes;rawBytes+=image.rawBytes;
@@ -51,6 +58,20 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
     return {images:keys.size,decodedBytes,rawBytes,byNamespace};
   };
   for(const plan of plans) {
+    for(const template of plan.mobPlan?.templates ?? []) {
+      // Bound the serialized Render ABI at the largest legal visual identity, not only epoch zero.
+      const presentation={sceneEpoch:Number.MAX_SAFE_INTEGER,bodyKey:`mob:e${Number.MAX_SAFE_INTEGER}:v${Number.MAX_SAFE_INTEGER}:body`};
+      const data={presentation,mirroring:template.mirroring,actions:template.actions};validateMobData(data);
+      const refs=collectRenderResources(data),keys=templateKeys.get(template.templateId)??new Set();
+      for(const ref of refs) {
+        const image=imageFor(ref.resource);
+        if(image.width!==ref.width||image.height!==ref.height)throw new TypeError('published Mob image dimensions mismatch');
+        keys.add(image.identity);
+      }
+      templateKeys.set(template.templateId,keys);
+      const dataBytes=Math.max(mobTemplates.get(template.templateId)?.dataBytes??0,Buffer.byteLength(JSON.stringify(data)));
+      mobTemplates.set(template.templateId,{templateId:template.templateId,dataBytes,...summarize(keys)});
+    }
     const declarations=collectRenderResources(plan),keys=new Set([...shared.keys(),...avatarKeys]);
     for(const d of declarations){const image=imageFor(d.resource);keys.add(image.identity);
       // Atlas extents may be smaller than the physical PNG; never underestimate bytes from a crop.
@@ -69,14 +90,15 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
     if(rawBytes>maximumRawPair.rawBytes)maximumRawPair=pair;
   }
   const union=summarize(new Set(images.keys()));
-  return {limits:{decodedBytes:decodedLimit,rawCacheRetentionBytes:RENDER_RESOURCE_DEFAULTS.maxRawBytes,skill:SKILL_PRELOAD_LIMITS},
+  return {limits:{decodedBytes:decodedLimit,rawCacheRetentionBytes:RENDER_RESOURCE_DEFAULTS.maxRawBytes,skill:SKILL_PRELOAD_LIMITS,mob:MOB_RENDER_LIMITS},
     preload:summarize(new Set(shared.keys())),maps,pairCount:pairs,maximumPair,maximumRawPair,publishedImageUnion:union,
     maximumMap:maps.reduce((a,b)=>a.decodedBytes>b.decodedBytes?a:b),
+    mobTemplates:[...mobTemplates.values()],
     identities:[...images.values()].sort((a,b)=>a.identity.localeCompare(b.identity)),
     notes:['Identity is namespace/key/contentVersion; shared manifests, scene barriers and component leases do not multiply decoded bytes.',
       'Two-scene unions are conservative coexistence scenarios, not a claim that inactive map snapshots retain images.',
       'Decoded reservations and idle images share the runtime 256 MiB ceiling; idle entries can be evicted and excess active requests fail.',
       '64 MiB bounds raw-cache retention only, not in-flight buffers, transport, JS heap, Canvas or GPU memory.'],
     // Non-serialized inputs are useful to the separate Canvas accounting pass.
-    skillPlan,plans};
+    skillPlan,attackPlan,plans};
 }

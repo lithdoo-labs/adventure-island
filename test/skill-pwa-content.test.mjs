@@ -11,17 +11,20 @@ test("the published skill closure includes the transform smoke and exactly the s
   const groups = built.entries.filter((entry) => entry.kind === "group");
   assert.deepEqual(groups.map((entry) => `${entry.namespace}/${entry.key}`), [
     "group.effect.DamageGlyph/incoming.violet",
+    "group.effect.DamageGlyph/outgoing.red",
     "group.effect.Frame/basic.Transform",
     "group.effect.Frame/basic.TransformOnLadder",
     "group.skill.Level/skill.5121003",
+    "group.skill.Level/skill.5121004",
+    "group.skill.Level/skill.5121005",
     "group.skill.MorphFrame/morph.1001",
     "group.skill.VisualFrame/skill.5121004",
     "group.skill.VisualFrame/skill.5121005",
   ]);
   const resources = new Map(built.entries.filter((entry) => entry.kind === "resource").map((entry) => [`${entry.namespace}/${entry.key}`, entry]));
-  assert.equal(resources.size + groups.length, built.entries.length);
+  assert.equal(resources.size + groups.length + 1, built.entries.length);
   const rows = (entry) => entry.bytes.toString("utf8").trim().split("\n").map((line) => JSON.parse(line));
-  const groupRows = (key) => rows(groups.find((entry) => entry.key === key));
+  const groupRows = (key) => rows(groups.find((entry) => entry.key === key && (!["skill.5121004", "skill.5121005"].includes(key) || entry.namespace === "group.skill.VisualFrame")));
   const level = groupRows("skill.5121003").find((row) => row.level === 1);
   const morph = groupRows("morph.1001");
   const plan = buildSkillPresentationPlan({
@@ -49,14 +52,18 @@ test("the published skill closure includes the transform smoke and exactly the s
   }
   const glyphRows = groupRows("incoming.violet");
   assert.equal(glyphRows.length, 21);
-  assert.deepEqual([...used, ...glyphRows.map(row => `resource.Effect/${row.resource}`)].sort(), [...resources.keys()].sort());
+  const outgoing = groupRows("outgoing.red");
+  const targetEffects = ["5121004", "5121005"].flatMap(id => groupRows(`skill.${id}`).filter(row => ["hit/0", "mob"].includes(row.path)));
+  assert.equal(outgoing.length, 21); assert.equal(targetEffects.length, 32);
+  assert.deepEqual([...used, ...[...glyphRows, ...outgoing].map(row => `resource.Effect/${row.resource}`),
+    ...targetEffects.map(row => `resource.Skill/${row.resource}`)].sort(), [...resources.keys()].sort());
   const preparation = skillResourcesRenderNode(plan);
   const retained = validateSkillResources(preparation.data);
   assert.deepEqual([...retained.values()].map((frame) => `${frame.resource.namespace}/${frame.resource.key}`).sort(), [...used].sort());
   assert.equal(retained.size, preparation.data.resources.length, "shared/UOL frames are prepared once");
   assert.ok(retained.size > 64, "the real plan exercises the old per-component cache limit");
   assert.deepEqual(preparation.data.resources[0].resource, plan.morph.actions.stand.frames[0].resource);
-  assert.equal([...resources.keys()].some((key) => key.includes("/hit/") || key.includes("/mob")), false);
+  assert.equal([...resources.keys()].filter((key) => key.includes("/hit/") || key.includes("/mob/")).length, 32);
   assert.deepEqual(plan.morph.stats, { timeMs: 120000, speed: 40, jump: 20 });
   validateMorphData({
     presentation: { sceneEpoch: 0, bodyKey: "player:adventure:body:0:2:morph" },

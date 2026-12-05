@@ -1,0 +1,2033 @@
+{
+  "schema": "m84-final-closeout-v1",
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "status": "M8.4 COMPLETE; DR-01..07 CLOSED; stage acceptance ended",
+  "scope": "Evidence/current-source/documentation closeout; no PWA rerun, no new product scope, no runtime edits, no commit/push/deploy",
+  "branch": "codex/m8.4-design-implementation",
+  "head": "1a2e119969e337e76f9df4c40e9438c7f3332c66",
+  "frameworkHead": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+  "frameworkStatus": "",
+  "historicalSourceChecks": [
+    {
+      "stage": 2,
+      "path": "systems/adventure-map/player-attack-random.mjs",
+      "expected": "fca0388d227d25c7e4070a81abbfc18288a586d9df60dc69ca0cd0af8236a980",
+      "actual": "fca0388d227d25c7e4070a81abbfc18288a586d9df60dc69ca0cd0af8236a980",
+      "matches": true
+    },
+    {
+      "stage": 2,
+      "path": "systems/adventure-map/player-attack-state.mjs",
+      "expected": "74116f8ed70c9a689742de2c2e79ca7417b5e2de19bebc10c58791254679f3fb",
+      "actual": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+      "matches": false,
+      "supersededByStage": 3
+    },
+    {
+      "stage": 2,
+      "path": "systems/adventure-map/test/player-attack-random.test.mjs",
+      "expected": "2f563699934aacaa7d112285c5caaa2279987703fb840742c5f79676ec45529d",
+      "actual": "2f563699934aacaa7d112285c5caaa2279987703fb840742c5f79676ec45529d",
+      "matches": true
+    },
+    {
+      "stage": 2,
+      "path": "systems/adventure-map/test/player-attack-state.test.mjs",
+      "expected": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340",
+      "actual": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/map-runtime-state.mjs",
+      "expected": "7ac913b320f6785f68b32abbb0f26638165682ab64ce9d80a51332bc99672a7f",
+      "actual": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+      "matches": false,
+      "supersededByStage": 4
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/map-session.mjs",
+      "expected": "d409c4e64d2e66c33015c21400e0d71faa68d8e600f02723774478a9773d7d1c",
+      "actual": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+      "matches": false,
+      "supersededByStage": 5
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/map-attack-runtime.mjs",
+      "expected": "819cdf67e90be36bfedc39f1e53952a45cd9b9f1855945ce5f9a7205e4ec1627",
+      "actual": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+      "matches": false,
+      "supersededByStage": 5
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/mob-simulation.mjs",
+      "expected": "cffc49edbcefc191508c776f7f053bb38a688b64bb2f496bb93e7b138be66392",
+      "actual": "cffc49edbcefc191508c776f7f053bb38a688b64bb2f496bb93e7b138be66392",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/mob-render-projection.mjs",
+      "expected": "aae0fd6f2033f2fb176177ff8e1240133238cd4a866229fbf934779a86b46310",
+      "actual": "54597996ae911a4b11e3f67f314fda3b989373fe6f212801cdf9a3ab7892daee",
+      "matches": false,
+      "supersededByStage": 4
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/contact-frame-selection.mjs",
+      "expected": "07c10e9fe37607d7336db268a5eb9409514277a2315f5f910de0531df921fc4b",
+      "actual": "07c10e9fe37607d7336db268a5eb9409514277a2315f5f910de0531df921fc4b",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/map-simulation-plan.mjs",
+      "expected": "fc1c7f7142b192b29e4049917d71cf5be33bc9c2071196819165513f5bd24eb3",
+      "actual": "fc1c7f7142b192b29e4049917d71cf5be33bc9c2071196819165513f5bd24eb3",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/map-simulation-plan-build.mjs",
+      "expected": "6f0da44ae4985c9e409057c2aecc9f3762db182ddde954b319b9dbeb48aaeed7",
+      "actual": "6f0da44ae4985c9e409057c2aecc9f3762db182ddde954b319b9dbeb48aaeed7",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/player-attack-state.mjs",
+      "expected": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+      "actual": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/mob-reactions.test.mjs",
+      "expected": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac",
+      "actual": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "expected": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a",
+      "actual": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/mob-simulation.test.mjs",
+      "expected": "bfb7ceccf8caa6df0a00a62ae125fd12d8cd972268ce2ef9a7646cdf7c521999",
+      "actual": "bfb7ceccf8caa6df0a00a62ae125fd12d8cd972268ce2ef9a7646cdf7c521999",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/mob-render-projection.test.mjs",
+      "expected": "a368adc48feffa64e88d1a537cbdae9d3ffe9308f09d9a54c278e73ecf89d39f",
+      "actual": "a368adc48feffa64e88d1a537cbdae9d3ffe9308f09d9a54c278e73ecf89d39f",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/attack-feedback.mjs",
+      "expected": "71071ed45ccde197eef013e12b391384644eace9630e76789c5afe569eab4450",
+      "actual": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "matches": false,
+      "supersededByStage": 6
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/attack-feedback-projection.mjs",
+      "expected": "e95afc1bac972708452657c2c2743da5d6f21407d6a818b00c2301558b8a8d70",
+      "actual": "b78e9a196d56dc3df8ba44395f13780b1e1c4294936804477f34f487d0abf162",
+      "matches": false,
+      "supersededByStage": 5
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/damage-number-projection.mjs",
+      "expected": "8b4273362cc4f878894d48c99705ba03fef77b24d8abfb6a57a57438d2ee8f81",
+      "actual": "8b4273362cc4f878894d48c99705ba03fef77b24d8abfb6a57a57438d2ee8f81",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/map-runtime-state.mjs",
+      "expected": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+      "actual": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/map-session.mjs",
+      "expected": "26045f03a18cd7a5b9c9e109ba5257715622e5993eb188c13c0df1e8e379bce2",
+      "actual": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+      "matches": false,
+      "supersededByStage": 5
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/mob-render-projection.mjs",
+      "expected": "54597996ae911a4b11e3f67f314fda3b989373fe6f212801cdf9a3ab7892daee",
+      "actual": "54597996ae911a4b11e3f67f314fda3b989373fe6f212801cdf9a3ab7892daee",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-mob/src/validate.mjs",
+      "expected": "1a1db95709bd5ca378ec2d5e38405736722a5fd83975f942e18dfe20e556a358",
+      "actual": "1a1db95709bd5ca378ec2d5e38405736722a5fd83975f942e18dfe20e556a358",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/damage-number-contract.mjs",
+      "expected": "222f516255e2e97299adb3291e906cd2e99d5094ee8c524c43c44438dc8cb570",
+      "actual": "222f516255e2e97299adb3291e906cd2e99d5094ee8c524c43c44438dc8cb570",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/skill-resource-cache.mjs",
+      "expected": "1e90348db298ca5df3625391574dd608dace48b4d80d10e3bd0581f88413a36f",
+      "actual": "1e90348db298ca5df3625391574dd608dace48b4d80d10e3bd0581f88413a36f",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/ms-skill-visual.mjs",
+      "expected": "ffeab2c14b89f2a31a00278673dfc338f2d54b28ad9dfac056a91e287d4d2d99",
+      "actual": "ffeab2c14b89f2a31a00278673dfc338f2d54b28ad9dfac056a91e287d4d2d99",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/ms-damage-number.mjs",
+      "expected": "2385efb406ae86949a2887d216c2d52822f9da96f93fee46493e149e871a055a",
+      "actual": "2385efb406ae86949a2887d216c2d52822f9da96f93fee46493e149e871a055a",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-mob/browser/ms-mob.browser.js",
+      "expected": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "actual": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+      "expected": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "actual": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-field/browser/ms-field.browser.js",
+      "expected": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "actual": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+      "expected": "c6ad2e5929260687881b6c687215b281f44265512e808a5d4e180d6e4e7b5f13",
+      "actual": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+      "matches": false,
+      "supersededByStage": 5
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/test/attack-render-publication.test.mjs",
+      "expected": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd",
+      "actual": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "test/m84-feedback-fixture.mjs",
+      "expected": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b",
+      "actual": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "test/m84-feedback-browser.e2e.test.mjs",
+      "expected": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99",
+      "actual": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/subsystem.mjs",
+      "expected": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+      "actual": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/player-attack-runtime.mjs",
+      "expected": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff",
+      "actual": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/player-attack-content-plan.mjs",
+      "expected": "9723325c2200692b9f97841437c702bcd789d6a493460a145424234c49742222",
+      "actual": "9723325c2200692b9f97841437c702bcd789d6a493460a145424234c49742222",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/map-attack-runtime.mjs",
+      "expected": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+      "actual": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/map-session.mjs",
+      "expected": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+      "actual": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/contact-runtime.mjs",
+      "expected": "c9b56e139e3387702e6d0a1e0c02b935add23a49a5f83e49bfbd6fd4bf524ee2",
+      "actual": "c9b56e139e3387702e6d0a1e0c02b935add23a49a5f83e49bfbd6fd4bf524ee2",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/contact-state.mjs",
+      "expected": "cb00d647b0fd9b24bf3382834a9b12177a7bd40a80a63ebd6111dda0d443a823",
+      "actual": "cb00d647b0fd9b24bf3382834a9b12177a7bd40a80a63ebd6111dda0d443a823",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/attack-feedback.mjs",
+      "expected": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "actual": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/attack-feedback-projection.mjs",
+      "expected": "b78e9a196d56dc3df8ba44395f13780b1e1c4294936804477f34f487d0abf162",
+      "actual": "b78e9a196d56dc3df8ba44395f13780b1e1c4294936804477f34f487d0abf162",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/test/attack-atomic-commit.test.mjs",
+      "expected": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049",
+      "actual": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+      "expected": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+      "actual": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "test/adventure-runtime.test.mjs",
+      "expected": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491",
+      "actual": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "test/contact-content-harness.mjs",
+      "expected": "cbd39c6edcacaebd77a6124261cbfb95d8c4273c983686d20c1996723a0d61f3",
+      "actual": "cbd39c6edcacaebd77a6124261cbfb95d8c4273c983686d20c1996723a0d61f3",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "test/m83-contact-fixture-build.mjs",
+      "expected": "2b0897a2997da6e08e8e50e89504d4467f73edea34ddfc4d1bc2a15659162690",
+      "actual": "2b0897a2997da6e08e8e50e89504d4467f73edea34ddfc4d1bc2a15659162690",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/scene-resource-budget.mjs",
+      "expected": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b",
+      "actual": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/scene-canvas-accounting.mjs",
+      "expected": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10",
+      "actual": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/attack-feedback-budget.mjs",
+      "expected": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1",
+      "actual": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/build-installation-bundle.mjs",
+      "expected": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6",
+      "actual": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/validate-player-attack-content.mjs",
+      "expected": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e",
+      "actual": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/research/record_m84_resource_budget.mjs",
+      "expected": "b1ceabed069f4011440887cef870d81103832f337897df6061008fbf0439799b",
+      "actual": "b1ceabed069f4011440887cef870d81103832f337897df6061008fbf0439799b",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "systems/adventure-map/subsystem.mjs",
+      "expected": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+      "actual": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "systems/adventure-map/attack-feedback.mjs",
+      "expected": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "actual": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "test/m84-resource-budget.test.mjs",
+      "expected": "58661162a22eca25e9d6fb3aa699c92fde45b41440fbceb80dc24875cb8f9c0d",
+      "actual": "58661162a22eca25e9d6fb3aa699c92fde45b41440fbceb80dc24875cb8f9c0d",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/render-resource-service.test.mjs",
+      "expected": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+      "actual": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/resource-read-pool.test.mjs",
+      "expected": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+      "actual": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/render-preparation.test.mjs",
+      "expected": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6",
+      "actual": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/batch-canvas-tiles.test.mjs",
+      "expected": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+      "actual": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/validate.test.mjs",
+      "expected": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+      "actual": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-skill-visual/test/skill-resource-cache.test.mjs",
+      "expected": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+      "actual": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-skill-visual/test/validate.test.mjs",
+      "expected": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+      "actual": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-mob/test/validate.test.mjs",
+      "expected": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+      "actual": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-avatar/browser/ms-avatar.browser.js",
+      "expected": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070",
+      "actual": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/browser/ms-field.browser.js",
+      "expected": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "actual": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-mob/browser/ms-mob.browser.js",
+      "expected": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "actual": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+      "expected": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "actual": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-viewport/browser/ms-viewport.browser.js",
+      "expected": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367",
+      "actual": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367",
+      "matches": true
+    }
+  ],
+  "latestSourceChecks": [
+    {
+      "stage": 2,
+      "path": "systems/adventure-map/player-attack-random.mjs",
+      "expected": "fca0388d227d25c7e4070a81abbfc18288a586d9df60dc69ca0cd0af8236a980",
+      "actual": "fca0388d227d25c7e4070a81abbfc18288a586d9df60dc69ca0cd0af8236a980",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/player-attack-state.mjs",
+      "expected": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+      "actual": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f",
+      "matches": true
+    },
+    {
+      "stage": 2,
+      "path": "systems/adventure-map/test/player-attack-random.test.mjs",
+      "expected": "2f563699934aacaa7d112285c5caaa2279987703fb840742c5f79676ec45529d",
+      "actual": "2f563699934aacaa7d112285c5caaa2279987703fb840742c5f79676ec45529d",
+      "matches": true
+    },
+    {
+      "stage": 2,
+      "path": "systems/adventure-map/test/player-attack-state.test.mjs",
+      "expected": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340",
+      "actual": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/map-runtime-state.mjs",
+      "expected": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+      "actual": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/map-session.mjs",
+      "expected": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+      "actual": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/map-attack-runtime.mjs",
+      "expected": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+      "actual": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/mob-simulation.mjs",
+      "expected": "cffc49edbcefc191508c776f7f053bb38a688b64bb2f496bb93e7b138be66392",
+      "actual": "cffc49edbcefc191508c776f7f053bb38a688b64bb2f496bb93e7b138be66392",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/mob-render-projection.mjs",
+      "expected": "54597996ae911a4b11e3f67f314fda3b989373fe6f212801cdf9a3ab7892daee",
+      "actual": "54597996ae911a4b11e3f67f314fda3b989373fe6f212801cdf9a3ab7892daee",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/contact-frame-selection.mjs",
+      "expected": "07c10e9fe37607d7336db268a5eb9409514277a2315f5f910de0531df921fc4b",
+      "actual": "07c10e9fe37607d7336db268a5eb9409514277a2315f5f910de0531df921fc4b",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/map-simulation-plan.mjs",
+      "expected": "fc1c7f7142b192b29e4049917d71cf5be33bc9c2071196819165513f5bd24eb3",
+      "actual": "fc1c7f7142b192b29e4049917d71cf5be33bc9c2071196819165513f5bd24eb3",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/map-simulation-plan-build.mjs",
+      "expected": "6f0da44ae4985c9e409057c2aecc9f3762db182ddde954b319b9dbeb48aaeed7",
+      "actual": "6f0da44ae4985c9e409057c2aecc9f3762db182ddde954b319b9dbeb48aaeed7",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/mob-reactions.test.mjs",
+      "expected": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac",
+      "actual": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/map-session.test.mjs",
+      "expected": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a",
+      "actual": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/mob-simulation.test.mjs",
+      "expected": "bfb7ceccf8caa6df0a00a62ae125fd12d8cd972268ce2ef9a7646cdf7c521999",
+      "actual": "bfb7ceccf8caa6df0a00a62ae125fd12d8cd972268ce2ef9a7646cdf7c521999",
+      "matches": true
+    },
+    {
+      "stage": 3,
+      "path": "systems/adventure-map/test/mob-render-projection.test.mjs",
+      "expected": "a368adc48feffa64e88d1a537cbdae9d3ffe9308f09d9a54c278e73ecf89d39f",
+      "actual": "a368adc48feffa64e88d1a537cbdae9d3ffe9308f09d9a54c278e73ecf89d39f",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "systems/adventure-map/attack-feedback.mjs",
+      "expected": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "actual": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/attack-feedback-projection.mjs",
+      "expected": "b78e9a196d56dc3df8ba44395f13780b1e1c4294936804477f34f487d0abf162",
+      "actual": "b78e9a196d56dc3df8ba44395f13780b1e1c4294936804477f34f487d0abf162",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/damage-number-projection.mjs",
+      "expected": "8b4273362cc4f878894d48c99705ba03fef77b24d8abfb6a57a57438d2ee8f81",
+      "actual": "8b4273362cc4f878894d48c99705ba03fef77b24d8abfb6a57a57438d2ee8f81",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-mob/src/validate.mjs",
+      "expected": "1a1db95709bd5ca378ec2d5e38405736722a5fd83975f942e18dfe20e556a358",
+      "actual": "1a1db95709bd5ca378ec2d5e38405736722a5fd83975f942e18dfe20e556a358",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/damage-number-contract.mjs",
+      "expected": "222f516255e2e97299adb3291e906cd2e99d5094ee8c524c43c44438dc8cb570",
+      "actual": "222f516255e2e97299adb3291e906cd2e99d5094ee8c524c43c44438dc8cb570",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/skill-resource-cache.mjs",
+      "expected": "1e90348db298ca5df3625391574dd608dace48b4d80d10e3bd0581f88413a36f",
+      "actual": "1e90348db298ca5df3625391574dd608dace48b4d80d10e3bd0581f88413a36f",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/ms-skill-visual.mjs",
+      "expected": "ffeab2c14b89f2a31a00278673dfc338f2d54b28ad9dfac056a91e287d4d2d99",
+      "actual": "ffeab2c14b89f2a31a00278673dfc338f2d54b28ad9dfac056a91e287d4d2d99",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "components/ms-skill-visual/src/ms-damage-number.mjs",
+      "expected": "2385efb406ae86949a2887d216c2d52822f9da96f93fee46493e149e871a055a",
+      "actual": "2385efb406ae86949a2887d216c2d52822f9da96f93fee46493e149e871a055a",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-mob/browser/ms-mob.browser.js",
+      "expected": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "actual": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+      "expected": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "actual": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/browser/ms-field.browser.js",
+      "expected": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "actual": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+      "expected": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+      "actual": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "systems/adventure-map/test/attack-render-publication.test.mjs",
+      "expected": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd",
+      "actual": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "test/m84-feedback-fixture.mjs",
+      "expected": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b",
+      "actual": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b",
+      "matches": true
+    },
+    {
+      "stage": 4,
+      "path": "test/m84-feedback-browser.e2e.test.mjs",
+      "expected": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99",
+      "actual": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "systems/adventure-map/subsystem.mjs",
+      "expected": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+      "actual": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/player-attack-runtime.mjs",
+      "expected": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff",
+      "actual": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/player-attack-content-plan.mjs",
+      "expected": "9723325c2200692b9f97841437c702bcd789d6a493460a145424234c49742222",
+      "actual": "9723325c2200692b9f97841437c702bcd789d6a493460a145424234c49742222",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/contact-runtime.mjs",
+      "expected": "c9b56e139e3387702e6d0a1e0c02b935add23a49a5f83e49bfbd6fd4bf524ee2",
+      "actual": "c9b56e139e3387702e6d0a1e0c02b935add23a49a5f83e49bfbd6fd4bf524ee2",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/contact-state.mjs",
+      "expected": "cb00d647b0fd9b24bf3382834a9b12177a7bd40a80a63ebd6111dda0d443a823",
+      "actual": "cb00d647b0fd9b24bf3382834a9b12177a7bd40a80a63ebd6111dda0d443a823",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "systems/adventure-map/test/attack-atomic-commit.test.mjs",
+      "expected": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049",
+      "actual": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "test/adventure-runtime.test.mjs",
+      "expected": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491",
+      "actual": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "test/contact-content-harness.mjs",
+      "expected": "cbd39c6edcacaebd77a6124261cbfb95d8c4273c983686d20c1996723a0d61f3",
+      "actual": "cbd39c6edcacaebd77a6124261cbfb95d8c4273c983686d20c1996723a0d61f3",
+      "matches": true
+    },
+    {
+      "stage": 5,
+      "path": "test/m83-contact-fixture-build.mjs",
+      "expected": "2b0897a2997da6e08e8e50e89504d4467f73edea34ddfc4d1bc2a15659162690",
+      "actual": "2b0897a2997da6e08e8e50e89504d4467f73edea34ddfc4d1bc2a15659162690",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/scene-resource-budget.mjs",
+      "expected": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b",
+      "actual": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/scene-canvas-accounting.mjs",
+      "expected": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10",
+      "actual": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/attack-feedback-budget.mjs",
+      "expected": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1",
+      "actual": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/build-installation-bundle.mjs",
+      "expected": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6",
+      "actual": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/pwa/validate-player-attack-content.mjs",
+      "expected": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e",
+      "actual": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "scripts/research/record_m84_resource_budget.mjs",
+      "expected": "b1ceabed069f4011440887cef870d81103832f337897df6061008fbf0439799b",
+      "actual": "b1ceabed069f4011440887cef870d81103832f337897df6061008fbf0439799b",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "test/m84-resource-budget.test.mjs",
+      "expected": "58661162a22eca25e9d6fb3aa699c92fde45b41440fbceb80dc24875cb8f9c0d",
+      "actual": "58661162a22eca25e9d6fb3aa699c92fde45b41440fbceb80dc24875cb8f9c0d",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/render-resource-service.test.mjs",
+      "expected": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+      "actual": "765c503d4e889b2ac89f148be424f1496832f3404cad8a3b688da98c95cd1efc",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/resource-read-pool.test.mjs",
+      "expected": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+      "actual": "58b6f1908a8c51981869bed1431c6d28adec15f9f186eb015c5e765b9aa3e57b",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/render-preparation.test.mjs",
+      "expected": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6",
+      "actual": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/batch-canvas-tiles.test.mjs",
+      "expected": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+      "actual": "e89375487deb9fd03e79bb76073923ae2bb9c4c2889834da57f19832de4ebd1c",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-field/test/validate.test.mjs",
+      "expected": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+      "actual": "341d1451c67088ed78cb756eb0ed2bb46623b94a95c673fbc56e59c2d6e95d14",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-skill-visual/test/skill-resource-cache.test.mjs",
+      "expected": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+      "actual": "235ea9d4e08311d066b1847551be47fd3aaac05bc8cd0ae6cf54730192c163e8",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-skill-visual/test/validate.test.mjs",
+      "expected": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+      "actual": "7686d3c1e0452193f2809a09e13d66da01efb9c06c83f5fd85c09ba8ecd40ef5",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-mob/test/validate.test.mjs",
+      "expected": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+      "actual": "eaddd59c4f0497a9b4baf290d9dcfbb87e7635a4d02f1a5420161324aea64364",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-avatar/browser/ms-avatar.browser.js",
+      "expected": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070",
+      "actual": "49aa4658d56198fd0ec06f9d0c24e5fe667685f27b7d6eaa206ea08fd306d070",
+      "matches": true
+    },
+    {
+      "stage": 6,
+      "path": "components/ms-viewport/browser/ms-viewport.browser.js",
+      "expected": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367",
+      "actual": "6d174c020daada1c10e5c3c9126b54018807e55af2c941dc4e13de4a3a893367",
+      "matches": true
+    }
+  ],
+  "artifactChecks": [
+    {
+      "report": "M8.4-DR07-VALIDATION.json",
+      "path": "dist/m84-dr07/run.json",
+      "sha256": "60806ef815bf92c5412fbe39b63ce879b1d1c83f74477e52fe66cac31e886451",
+      "bytes": 11994,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-VALIDATION.json",
+      "path": "dist/m84-dr07/first-failure.png",
+      "sha256": "57e411f7d876cf9383753639e72fed3263b466ea31d289bed528934ad7d0eace",
+      "bytes": 682293,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-VALIDATION.json",
+      "path": ".work/m84-dr07-pwa.log",
+      "sha256": "48bad150cb4952a765b47e13e7f6c65f558d23423333dffae0da5e4e88f25c4c",
+      "bytes": 1516,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-VALIDATION.json",
+      "path": ".work/m84-dr07-prepare.log",
+      "sha256": "7c8742be7d8754dfb819189462ccda39c3997769ff372e0ec9d5836c6bfc16ba",
+      "bytes": 837,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-VALIDATION.json",
+      "path": "test/m84-representative-pwa.mjs",
+      "sha256": "5957a37791a936dd24e41329e7e0790570edec80e83d254d858591df1a88dd1d",
+      "bytes": 7399,
+      "exists": true,
+      "matches": false
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT02.json",
+      "path": "dist/m84-dr07-attempt02/run.json",
+      "sha256": "ac2d8c90f86bbc424e602ae2ce982c6ee9d0b769d74b45c48c89f5fb5d67cf00",
+      "bytes": 21753,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT02.json",
+      "path": "dist/m84-dr07-attempt02/first-failure.png",
+      "sha256": "c0f7f245097b7ba8508b3643d29894d3970f9b8b6d0197cf5c405b01c28431cc",
+      "bytes": 637748,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT02.json",
+      "path": "dist/m84-dr07-attempt02/x-death.png",
+      "sha256": "ea3f295c8e5bcdbeca39e6fcef35c80824274d1121bc1507ede35ae29ffbc0dd",
+      "bytes": 680145,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT02.json",
+      "path": ".work/m84-dr07-attempt02.log",
+      "sha256": "ecf4bdc1b0a34d1032730430ddedf77c0df1ce19f96d3c70ea9d7c229d1d4f0e",
+      "bytes": 1049,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT02.json",
+      "path": "test/m84-representative-pwa.mjs",
+      "sha256": "486467a7d1450753759ca6337d5570472066a45be326269a8f6dea332d0d30ec",
+      "bytes": 9823,
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT02.json",
+      "path": "test/mob-pwa-shared.mjs",
+      "sha256": "e92c977f4210acdee4bed54dac432716996802f77324a6ddb3ac6a292915e673",
+      "bytes": 9461,
+      "exists": true,
+      "matches": false
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "dist/m84-dr07-attempt03/run.json",
+      "bytes": 171903,
+      "sha256": "583213736f43eca6122743ded66f49324a6807942a7e64a42ef0534a1e4b37eb",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "dist/m84-dr07-attempt03-followup/run.json",
+      "bytes": 803143,
+      "sha256": "364cc32e7e6ae0b4a33e9fb985101984b71ebbf0d903aab771669732263142f9",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "dist/m84-dr07-attempt03-diagnostic/run.json",
+      "bytes": 205969,
+      "sha256": "d67ae834519122f7f335d8b16d6797537a2d368f69ffdfb10e6aec3f423fb000",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "dist/m84-dr07-attempt03/returned-death.png",
+      "bytes": 687138,
+      "sha256": "54b8dc2efdfb49fb8572a9af8864487333fb42507d31c5dd2d8cee54f3538ac7",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "dist/m84-dr07-attempt03-followup/v-feedback.png",
+      "bytes": 597106,
+      "sha256": "9206bc63ae35e5a1af8ef85af9a828f1cde334d4c715e527046541dade6c7530",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "dist/m84-dr07-attempt03-diagnostic/original-position.png",
+      "bytes": 682136,
+      "sha256": "f0c7b95a6d80b9d074ae7931918f2803716e98a3fcbd90cb8e9a41f00c176c14",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": ".work/m84-dr07-attempt03.log",
+      "bytes": 717,
+      "sha256": "df0419c2738eaf2f45eafee05f9b2aa49d002606feb240da7984b76a001be1d6",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": ".work/m84-dr07-attempt03-followup.log",
+      "bytes": 210,
+      "sha256": "8bea2f8e38b66c933852df5bcb0c86402d0a4855ade87f01a29733f61709286b",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": ".work/m84-dr07-attempt03-diagnostic.log",
+      "bytes": 132,
+      "sha256": "e0135d45d604a012e51f17bb2419d2e164a6f5c7048b86a3818af171d65d87c1",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "test/mob-pwa-shared.mjs",
+      "bytes": 9496,
+      "sha256": "2b43891c4da52b9925036ee2d4e75be9276d0b271da1e0e804703c70ff8810c7",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "test/m84-continuation-pwa.mjs",
+      "bytes": 12026,
+      "sha256": "39ad44533b4a78c7feec48529ee006bc2a0094926727a5225e939a0ead903e0d",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "test/m84-continuation-followup-pwa.mjs",
+      "bytes": 9523,
+      "sha256": "2cb055213ec36b5156f564d1aed661616d9daf6e9bc98cf0ff58b6fc07cc39c6",
+      "exists": true,
+      "matches": true
+    },
+    {
+      "report": "M8.4-DR07-ATTEMPT03.json",
+      "path": "dist/m84-dr07-attempt03-followup/runner.mjs",
+      "bytes": 9262,
+      "sha256": "cd6adca37f1dcd3ad86cad74d06e2a62dd6db2872b64802c45a16d61bb1516b9",
+      "exists": true,
+      "matches": true
+    }
+  ],
+  "publication": {
+    "artifact": "dist/m84-dr06/installation-bundle.json",
+    "sha256": "9068b2b6bef5f0cb1a643b13c8cf574cd5b0330a1bc31daa8ed7da220e44effe",
+    "bytes": 209857739,
+    "currentSourceReassemblyIdentical": true,
+    "content": 3826,
+    "executables": [
+      {
+        "logicalModule": "subsystems/base.mjs",
+        "contentVersion": "sha256:4105706ab14d2c97ade61147dea98d71057555d6694e3de82e9b0cc6dc06c1b5"
+      },
+      {
+        "logicalModule": "subsystems/adventure-map.mjs",
+        "contentVersion": "sha256:9161aff4c4404f3e8ce6a5ab7a7101c36d12b6c121021633d8f04fe974d24694"
+      }
+    ],
+    "scope": "Current runtime dependency graph and classic presentations rebuilt against original published content; no raw Content rebuild or PWA rerun."
+  },
+  "logChecks": [
+    {
+      "report": "M8.4-DR02-VALIDATION.json",
+      "field": "verification.logSha256",
+      "sha256": "a9bd554587e37cd78d14bb2fe12e709a46563558fca273ea54ce2358db313021",
+      "found": [
+        ".work/m84-dr02-verification.log"
+      ],
+      "matchMode": "CRLF-to-LF normalized text",
+      "rawSha256": "96d0008759ad96f182844e2c41e816189c0c003cea68d0f8ad1e757af9dcd1d5",
+      "normalizedSha256": "a9bd554587e37cd78d14bb2fe12e709a46563558fca273ea54ce2358db313021"
+    },
+    {
+      "report": "M8.4-DR03-VALIDATION.json",
+      "field": "verification.logSha256",
+      "sha256": "d248b82bee9c1d4230849983a3575b938e8a7dab65ac1623ff1825d409bd0fcf",
+      "found": [
+        ".work/m84-dr03-verification.log"
+      ]
+    },
+    {
+      "report": "M8.4-DR04-VALIDATION.json",
+      "field": "verification.logSha256",
+      "sha256": "f3310b160228a62ebe7289dc1717f5c6802b50232ec41d983b2530c624e8d363",
+      "found": [
+        ".work/m84-dr04-verification.log"
+      ]
+    },
+    {
+      "report": "M8.4-DR05-VALIDATION.json",
+      "field": "verification.initialRun.logSha256",
+      "sha256": "03982a775e8e2ef68950f679298971643919a4f4687eb606397063154cf22013",
+      "found": [
+        ".work/m84-dr05-verification.log"
+      ]
+    },
+    {
+      "report": "M8.4-DR05-VALIDATION.json",
+      "field": "verification.affectedTestsAfterFix.logSha256",
+      "sha256": "f0cd53cc5a3ada547cc820dcbdd6fe32747ad0e5c155762cf98aad71324cf9d8",
+      "found": [
+        ".work/m84-dr05-final-followup.log"
+      ]
+    },
+    {
+      "report": "M8.4-DR06-VALIDATION.json",
+      "field": "verification.logSha256",
+      "sha256": "7a21eb6694cc81b5954aa9b4c3c1c10cd26092f8d322893138e2981b210102d1",
+      "found": [
+        ".work/m84-dr06-tests.log"
+      ]
+    },
+    {
+      "report": "M8.4-DR06-VALIDATION.json",
+      "field": "publication.buildLogSha256",
+      "sha256": "a843e3d9a5da61edb6971b962aa4c04e5e4f17feac04e76a2ce4c97e635f770e",
+      "found": [
+        ".work/m84-dr06-build.log"
+      ]
+    }
+  ],
+  "changeInventoryAtAuditStart": {
+    "counts": {
+      "components": 8,
+      "content": 24,
+      "documentation": 29,
+      "tooling": 10,
+      "runtime": 21,
+      "tests": 26
+    },
+    "files": [
+      {
+        "status": " M",
+        "path": "components/ms-field/browser/ms-field.browser.js",
+        "category": "components",
+        "sha256": "ee111707f2d3f3dde213740b6752d28bd61c2fec6c5241ae66e4d9ab000ae8d7"
+      },
+      {
+        "status": " M",
+        "path": "components/ms-mob/browser/ms-mob.browser.js",
+        "category": "components",
+        "sha256": "837ad479b75c8506fb3c20107ca439fb9c17dc66a83f76aae38598cfd984b6d5"
+      },
+      {
+        "status": " M",
+        "path": "components/ms-mob/src/validate.mjs",
+        "category": "components",
+        "sha256": "1a1db95709bd5ca378ec2d5e38405736722a5fd83975f942e18dfe20e556a358"
+      },
+      {
+        "status": " M",
+        "path": "components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+        "category": "components",
+        "sha256": "923cc31d47a9251d8033694917fab68741f802b9fe6e15f9afccb55c01b0a444"
+      },
+      {
+        "status": " M",
+        "path": "components/ms-skill-visual/src/damage-number-contract.mjs",
+        "category": "components",
+        "sha256": "222f516255e2e97299adb3291e906cd2e99d5094ee8c524c43c44438dc8cb570"
+      },
+      {
+        "status": " M",
+        "path": "components/ms-skill-visual/src/ms-damage-number.mjs",
+        "category": "components",
+        "sha256": "2385efb406ae86949a2887d216c2d52822f9da96f93fee46493e149e871a055a"
+      },
+      {
+        "status": " M",
+        "path": "components/ms-skill-visual/src/ms-skill-visual.mjs",
+        "category": "components",
+        "sha256": "ffeab2c14b89f2a31a00278673dfc338f2d54b28ad9dfac056a91e287d4d2d99"
+      },
+      {
+        "status": " M",
+        "path": "components/ms-skill-visual/src/skill-resource-cache.mjs",
+        "category": "components",
+        "sha256": "1e90348db298ca5df3625391574dd608dace48b4d80d10e3bd0581f88413a36f"
+      },
+      {
+        "status": " M",
+        "path": "content/[FSDB]adventure/[group]effect.DamageGlyph/.desc.meta",
+        "category": "content",
+        "sha256": "4cb60b4fec6a482684d6c9e75aba18e1136f2277ef14afea127fa4e60095369e"
+      },
+      {
+        "status": " M",
+        "path": "content/[FSDB]adventure/[group]effect.DamageGlyph/.info.meta",
+        "category": "content",
+        "sha256": "05c118c35db07c6df36cf56a6427621c8903b9a2c95814cd7ee77856935f2f17"
+      },
+      {
+        "status": " M",
+        "path": "design/README.md",
+        "category": "documentation",
+        "sha256": "f70d7cacd8c255c373823d2ad7986751115f374bf9f9d252a5d7c2b1113e0280"
+      },
+      {
+        "status": " M",
+        "path": "docs/roadmap/M8-FIVE-PHASE-PLAN.md",
+        "category": "documentation",
+        "sha256": "61165b15d8b08c6d1269d6814a8a58a77407047a6d31cdd9f906f79cba01ccd0"
+      },
+      {
+        "status": " M",
+        "path": "scripts/pwa/build-installation-bundle.mjs",
+        "category": "tooling",
+        "sha256": "02aa96cc53fa54ebeba7b02982d2361d36fed634bac7d1c0a052f018797ca2f6"
+      },
+      {
+        "status": " M",
+        "path": "scripts/pwa/read-adventure-map-simulation-plan.mjs",
+        "category": "tooling",
+        "sha256": "36c8b6e11b2f0601f506f2c2fe466b67c25b0e6486154f424f49f348cdfbc5f0"
+      },
+      {
+        "status": " M",
+        "path": "scripts/pwa/read-adventure-skill-content.mjs",
+        "category": "tooling",
+        "sha256": "6a3f4149007c51e13b1c5f72202c955e61badee6758c1298f61455b155ada3ba"
+      },
+      {
+        "status": " M",
+        "path": "scripts/pwa/scene-canvas-accounting.mjs",
+        "category": "tooling",
+        "sha256": "3ee6481ce2cec4c7158c2745cbfa5d2e39ac5a96acf2a950db3b9792a4301b10"
+      },
+      {
+        "status": " M",
+        "path": "scripts/pwa/scene-resource-budget.mjs",
+        "category": "tooling",
+        "sha256": "cc2f9d9bb38e6372e129ec92f03e49340e2f95de3a881a79add95be60c9c5a7b"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/contact-frame-selection.mjs",
+        "category": "runtime",
+        "sha256": "07c10e9fe37607d7336db268a5eb9409514277a2315f5f910de0531df921fc4b"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/contact-runtime.mjs",
+        "category": "runtime",
+        "sha256": "c9b56e139e3387702e6d0a1e0c02b935add23a49a5f83e49bfbd6fd4bf524ee2"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/contact-state.mjs",
+        "category": "runtime",
+        "sha256": "cb00d647b0fd9b24bf3382834a9b12177a7bd40a80a63ebd6111dda0d443a823"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/damage-glyph-plan.mjs",
+        "category": "runtime",
+        "sha256": "adffa62d67c7bb12a4a6390db5e31f938d39f7468979e0d60626d08f082e7277"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/damage-number-projection.mjs",
+        "category": "runtime",
+        "sha256": "8b4273362cc4f878894d48c99705ba03fef77b24d8abfb6a57a57438d2ee8f81"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/map-runtime-state.mjs",
+        "category": "runtime",
+        "sha256": "a1da734ec759f242941fb7c2fb8ed9130288c2526d76bfeb429a16794d9fd4c4"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/map-session.mjs",
+        "category": "runtime",
+        "sha256": "0f42d92c396e4de4446b782244bfaf87ec317e46bf8327d722d94b43370dc770"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/map-simulation-plan-build.mjs",
+        "category": "runtime",
+        "sha256": "6f0da44ae4985c9e409057c2aecc9f3762db182ddde954b319b9dbeb48aaeed7"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/map-simulation-plan.mjs",
+        "category": "runtime",
+        "sha256": "fc1c7f7142b192b29e4049917d71cf5be33bc9c2071196819165513f5bd24eb3"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/mob-render-projection.mjs",
+        "category": "runtime",
+        "sha256": "54597996ae911a4b11e3f67f314fda3b989373fe6f212801cdf9a3ab7892daee"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/mob-simulation.mjs",
+        "category": "runtime",
+        "sha256": "cffc49edbcefc191508c776f7f053bb38a688b64bb2f496bb93e7b138be66392"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/subsystem.mjs",
+        "category": "runtime",
+        "sha256": "3b93f36a80aae3b8b830f6da9cd15d6da0248e1522c14543f5f82613853c3e2a"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/map-session.test.mjs",
+        "category": "tests",
+        "sha256": "6a78070fa30c20698ce920e741d7ba1ba054f95a09ee3fdd774a70af327a704a"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/map-simulation-plan.test.mjs",
+        "category": "tests",
+        "sha256": "50952bffa7ef5e9315b07aa11db76a770d65a25b2faf6d3686fa74262c9f77fc"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/map-state-cache.test.mjs",
+        "category": "tests",
+        "sha256": "e3faf7dd8aa9f550cf9301c16ecaa1abdba82177022422ae4770f841f0602cd3"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/mob-plan-fixture.mjs",
+        "category": "tests",
+        "sha256": "841b399f7e33ea389829dbb176a4856cc9111abd0aa6c883e69c6b97dcb75879"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/mob-render-projection.test.mjs",
+        "category": "tests",
+        "sha256": "a368adc48feffa64e88d1a537cbdae9d3ffe9308f09d9a54c278e73ecf89d39f"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/mob-simulation.test.mjs",
+        "category": "tests",
+        "sha256": "bfb7ceccf8caa6df0a00a62ae125fd12d8cd972268ce2ef9a7646cdf7c521999"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/mob-source-closure.test.mjs",
+        "category": "tests",
+        "sha256": "5d6a5478e9ab69438cdf96d3b255018b00eecfca410f1ed516f43cf5173d77dd"
+      },
+      {
+        "status": " M",
+        "path": "systems/adventure-map/test/skill-source-closure.test.mjs",
+        "category": "tests",
+        "sha256": "4b5037e694b4b8b5a0eb404e24551a2b1bcb776407f9c3513fb936d9493ff8bb"
+      },
+      {
+        "status": " M",
+        "path": "test/adventure-runtime.test.mjs",
+        "category": "tests",
+        "sha256": "b59f395e2c8f27dfa5c9eef045ff7ce01c4a1a036d24136bf48d0e2b56b50491"
+      },
+      {
+        "status": " M",
+        "path": "test/contact-content-harness.mjs",
+        "category": "tests",
+        "sha256": "cbd39c6edcacaebd77a6124261cbfb95d8c4273c983686d20c1996723a0d61f3"
+      },
+      {
+        "status": " M",
+        "path": "test/m83-contact-fixture-build.mjs",
+        "category": "tests",
+        "sha256": "2b0897a2997da6e08e8e50e89504d4467f73edea34ddfc4d1bc2a15659162690"
+      },
+      {
+        "status": " M",
+        "path": "test/mob-pwa-shared.mjs",
+        "category": "tests",
+        "sha256": "2b43891c4da52b9925036ee2d4e75be9276d0b271da1e0e804703c70ff8810c7"
+      },
+      {
+        "status": " M",
+        "path": "test/skill-pwa-content.test.mjs",
+        "category": "tests",
+        "sha256": "2d4d361ee28fcf8f176f5cdaf38775f157c4d0e07913b55d519170c5861ed810"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[group]effect.DamageGlyph/outgoing.red.jsonl",
+        "category": "content",
+        "sha256": "d51c77a31445afa11a4e4ac18eaf6feab2fe0bd2f17668b802da10d44d7844ab"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/0.png",
+        "category": "content",
+        "sha256": "438c2d6548d3936d1925fdb514fd96e7af4a21ba7ec9d742bca3263f7bf9a69d"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/1.png",
+        "category": "content",
+        "sha256": "c72dc9c22a9cddc207efd0513dc018b9350c0b935018c54109c71176d06ced7b"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/2.png",
+        "category": "content",
+        "sha256": "efb0404b6950c018a6c323a897db33cde98c31f9892c3c4bb18076d50220516e"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/3.png",
+        "category": "content",
+        "sha256": "17a9e4698e3aa7cf307dc3fc58114d42b10e7f8bd1ffc745790e7d068e48a3b2"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/4.png",
+        "category": "content",
+        "sha256": "bdb1f68eb9a0ee00296a177f28ae60772bdf8659eca115dc8eccffe146d5102d"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/5.png",
+        "category": "content",
+        "sha256": "69278176f43dc8e87ace331d8d3db7201cc190d0f65d59c13f4316ede62a3a2b"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/6.png",
+        "category": "content",
+        "sha256": "3cddd6096c943d2d46b9f6f88b6b5e78929a47bcf0f60c75e040ebdf2539a8a1"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/7.png",
+        "category": "content",
+        "sha256": "a9ec9ed1d8d611e427a44bf340e78e3347c07bf1e9e5615a884c1ebdf0fe8354"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/8.png",
+        "category": "content",
+        "sha256": "a6b215d6f140b83ab14b5060f272b411c051699a72af86de321d117e769c4e26"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/9.png",
+        "category": "content",
+        "sha256": "0d45ee4a1d86f84a326e6f091b1f537a5ea636b1f332c5e3582aea5c66a48f8c"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed0/Miss.png",
+        "category": "content",
+        "sha256": "75c52e4bd8ee5005d11b656be46595fd182c73de7593cdfb7e6fef13c83d4cb3"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/0.png",
+        "category": "content",
+        "sha256": "9d8c3cdf77978572ba58680a0db72e0980dc671e48b592d49516cf7e80a32fc7"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/1.png",
+        "category": "content",
+        "sha256": "6a912961f92e63b07b194ae8f3ad33344a58e2d93ec781f00fb147feb8d52885"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/2.png",
+        "category": "content",
+        "sha256": "f062542876d433222e2018e3c5afcc873bac8bc9cd0d8200e9df39845255fbeb"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/3.png",
+        "category": "content",
+        "sha256": "313f4a0565bd5f7feae8c3d088db771acb672503b6c7aaf2e3eda0ffa955250c"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/4.png",
+        "category": "content",
+        "sha256": "e53bfe4141f1339135785b17257ae8a3f18050d8ed04afc2a65e4ce601e2678d"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/5.png",
+        "category": "content",
+        "sha256": "4427938254210245b2423b4bfd96263ada34eab7da05c93753c1befa5c10486c"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/6.png",
+        "category": "content",
+        "sha256": "1097677d8594dec68ffc38971b44a8a25820ada35061b907a605aa961f5ddba5"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/7.png",
+        "category": "content",
+        "sha256": "f472f5c205575c29e558cf45b32633a43194075b9925ff66e3576cb6e0d08c92"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/8.png",
+        "category": "content",
+        "sha256": "7257ed2512d501bedb6d291e77f38cb4882ce5c4cf1720dcc15df8d00c110656"
+      },
+      {
+        "status": "??",
+        "path": "content/[FSDB]adventure/[resource]Effect/basic/NoRed1/9.png",
+        "category": "content",
+        "sha256": "a05c3b1ef6fcf7ba0e83c6ca5d2d9dafeb19db0521e8f81e663a951f0d6f438d"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-ATTACK-SETTLEMENT-IMPLEMENTATION.md",
+        "category": "documentation",
+        "sha256": "35e5ac3cd32fbe3931d1028fa66a1a89f649427f38a61c9719749ceecedd8087"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-CONTENT-AND-PLAN-IMPLEMENTATION.md",
+        "category": "documentation",
+        "sha256": "af835c2a180638a7705fa4c6c8b2a4e0982943e95b9af15f1fb03f84f5d740ec"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-CONTENT-AND-PRODUCT-DECISIONS.md",
+        "category": "documentation",
+        "sha256": "fd2b07bc9b921285216648c1ca35c5ba779ae91b04f5fcb873424c84979d54cf"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-MOB-REACTION-AND-SNAPSHOT-IMPLEMENTATION.md",
+        "category": "documentation",
+        "sha256": "3571c1348b3b0325a26a87734fef065ff04f21632ff56fd41eee15ebbe90a817"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-RELEASE-VALIDATION.md",
+        "category": "documentation",
+        "sha256": "6ff5ed70aa23c12001501ad0a5708314537e1bc1fc870e9a1c28cc690f319e3d"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-RENDER-AND-FEEDBACK-IMPLEMENTATION.md",
+        "category": "documentation",
+        "sha256": "1229ff20e49b11862d2a7940affd0ed8cab594189162b47f8c2da82d8c213768"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-RENDER-AND-IMPLEMENTATION-CONTRACT.md",
+        "category": "documentation",
+        "sha256": "7f5adc418bd684cb46e6062c377fbb406e049eeb65a69a72cce085aba99ce782"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-REQUIREMENTS-AND-BASELINE.md",
+        "category": "documentation",
+        "sha256": "9b8bc5f915aed2a8321896afe5ecdbbc56d296ba71e1613ffcd04811dd98e4fb"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-RESOURCE-BUDGET-IMPLEMENTATION.md",
+        "category": "documentation",
+        "sha256": "d447531ee2a99bbcbc017a952904523c465c7736054eb23ae2585b9635d30997"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-STATE-TIMING-AND-CACHE.md",
+        "category": "documentation",
+        "sha256": "4fc6dfb69144e1fbec51122638db33bc10b9f186729fa291e85981105704b33d"
+      },
+      {
+        "status": "??",
+        "path": "design/architecture/M8.4-TIMING-AND-MAP-TRANSACTIONS-IMPLEMENTATION.md",
+        "category": "documentation",
+        "sha256": "4457510eb343766bb984e84499f6010c8fef8bad56afb71c01d62aeb357dc03f"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-CANVAS-ACCOUNTING.json",
+        "category": "documentation",
+        "sha256": "67156534c6a1262603bd110f1e95de9037e628cf9ac6f65519bde0fbf0584ffa"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-CONTENT-AUDIT.json",
+        "category": "documentation",
+        "sha256": "92502b8fae574dd546a21f424bc11fdb692f02baa06a71e4e62cc2f6420605f7"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-CONTENT-PLAN-RESULT.json",
+        "category": "documentation",
+        "sha256": "d81b76a85ba8c072847dd6b86fce0b84cd9536057c584d7eb4c7232b2d414edf"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR01-VALIDATION.json",
+        "category": "documentation",
+        "sha256": "425b02898102b051460e6f5bd46c33f03cc8b67169ef71c12550ef2632a54cee"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR02-VALIDATION.json",
+        "category": "documentation",
+        "sha256": "af0b624796cd1ff57747744c6dfdff647e9b11cea7b51aaa00e5509ba2bcda18"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR03-VALIDATION.json",
+        "category": "documentation",
+        "sha256": "785470371cbd7f26cd02861bc409049a62dc78e460d22970c2e68ec06749a7f8"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR04-VALIDATION.json",
+        "category": "documentation",
+        "sha256": "d1351d2ba67df2220a9a178daa63ad72bc5c36a0ca7edfb1cbe4fa7d265da614"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR05-VALIDATION.json",
+        "category": "documentation",
+        "sha256": "1b5f15edc66db37cade3bdd270678606054000357c62b84d888568089e763555"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR06-VALIDATION.json",
+        "category": "documentation",
+        "sha256": "dfeceaa538fecdcdf5121aa3d5d4c78f82f24879c6b9e711801b38882b6701fa"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR07-ATTEMPT02.json",
+        "category": "documentation",
+        "sha256": "ca0c4eb602a8fcce9028b3d895bc6197d044151af12ee7e5973fd2ac0df9b765"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR07-ATTEMPT03.json",
+        "category": "documentation",
+        "sha256": "3f21acdf568b97bd6ce3a8d2250df2965441434e7e21e14571dcd210716ffeab"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-DR07-VALIDATION.json",
+        "category": "documentation",
+        "sha256": "e3b8ef19917bc5e243fa63566692ee5601516c30f16102ce145378e21db7e22a"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-NORED-IMPORT-RESULT.json",
+        "category": "documentation",
+        "sha256": "14668721cdf45b4fa04319d63f661a360cd32938bc09a399d262e4263cba62e7"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-PLAYER-ATTACK-RESEARCH.md",
+        "category": "documentation",
+        "sha256": "3d336cb41af2c5895e38938c8d3827450f0c0e95ceed2ffe7e5de78edb126a9d"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-SCENE-RESOURCE-BUDGET.json",
+        "category": "documentation",
+        "sha256": "7af307501895ca7b88e549f0cd6b2a8f35af986bcf792daade5d95b8693a4cf5"
+      },
+      {
+        "status": "??",
+        "path": "design/references/M8.4-SOURCE-BASELINE-COMPARISON.json",
+        "category": "documentation",
+        "sha256": "fb4321f2d5b4b20cd872550701f7619fb8a33fa42dba66fe0bd2ed1fef00b476"
+      },
+      {
+        "status": "??",
+        "path": "scripts/pwa/attack-feedback-budget.mjs",
+        "category": "tooling",
+        "sha256": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1"
+      },
+      {
+        "status": "??",
+        "path": "scripts/pwa/validate-player-attack-content.mjs",
+        "category": "tooling",
+        "sha256": "28de2f682507046be579f633b9f87dc489de03d56b8a4bdc9e9e1349514f6a7e"
+      },
+      {
+        "status": "??",
+        "path": "scripts/research/record_m84_content_plan.mjs",
+        "category": "tooling",
+        "sha256": "3ffc2aac06d15694f2198133c385aca1119a484f0f0d562bba195a3e9c408189"
+      },
+      {
+        "status": "??",
+        "path": "scripts/research/record_m84_resource_budget.mjs",
+        "category": "tooling",
+        "sha256": "b1ceabed069f4011440887cef870d81103832f337897df6061008fbf0439799b"
+      },
+      {
+        "status": "??",
+        "path": "scripts/wz_fsdb/import_m84_outgoing_glyphs.py",
+        "category": "tooling",
+        "sha256": "3596cf45ab2b6c4fb1b0c471db3f767401dc72bfb8173856429fd52fad9fcb21"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/attack-feedback-projection.mjs",
+        "category": "runtime",
+        "sha256": "b78e9a196d56dc3df8ba44395f13780b1e1c4294936804477f34f487d0abf162"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/attack-feedback.mjs",
+        "category": "runtime",
+        "sha256": "dc9a6372370620288f8bd970375dce9af76fa5f64f6f72e37cc53935bcc0bfbe"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/map-attack-runtime.mjs",
+        "category": "runtime",
+        "sha256": "d8cd899962d8bea7550da98c6d45b6105d9a9af6fe1a1f770ac3141de7ae1135"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/mob-attack-plan.mjs",
+        "category": "runtime",
+        "sha256": "b1a72e418c8b0b510dc1edd47808958a9231aa6390953665d12d3e81828d2af7"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/player-attack-content-plan.mjs",
+        "category": "runtime",
+        "sha256": "9723325c2200692b9f97841437c702bcd789d6a493460a145424234c49742222"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/player-attack-policy.mjs",
+        "category": "runtime",
+        "sha256": "a73146f0a0b2c72d047c8c851777684dbf30903f520dd08f705286a7f552a844"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/player-attack-random.mjs",
+        "category": "runtime",
+        "sha256": "fca0388d227d25c7e4070a81abbfc18288a586d9df60dc69ca0cd0af8236a980"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/player-attack-runtime.mjs",
+        "category": "runtime",
+        "sha256": "79e377d8d9a190374102d0c22193e50acabadebe26bd0283e37722f7aac39aff"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/player-attack-state.mjs",
+        "category": "runtime",
+        "sha256": "fb60a29c6d69150b4cd25bf9c0cd0d6a6afc4a842b021ae2c9e0b479a558919f"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/test/attack-atomic-commit.test.mjs",
+        "category": "tests",
+        "sha256": "1dffe1be4d76265be03da891f7643e125b7246523256efaa64c06d8d21a24049"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/test/attack-feedback.test.mjs",
+        "category": "tests",
+        "sha256": "1c3abcf8a456be3bdf493da0350d8da3ea497eb3efb6b141b6864f8ff6e16f60"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/test/attack-render-publication.test.mjs",
+        "category": "tests",
+        "sha256": "dfc13c6a7368d99f54bc43b7d3eb36d9db0621d0cf4b342df55bd43d03f324dd"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/test/mob-reactions.test.mjs",
+        "category": "tests",
+        "sha256": "766c36883328a34b049363f07fc37ddfb301fb50eeaf0b9608e7a398b08998ac"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/test/player-attack-content.test.mjs",
+        "category": "tests",
+        "sha256": "8c480ea08721d1b31001443df54c0e015203174f280bc0c3b40ee2806757b169"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/test/player-attack-random.test.mjs",
+        "category": "tests",
+        "sha256": "2f563699934aacaa7d112285c5caaa2279987703fb840742c5f79676ec45529d"
+      },
+      {
+        "status": "??",
+        "path": "systems/adventure-map/test/player-attack-state.test.mjs",
+        "category": "tests",
+        "sha256": "1a43e57c7b03a68ae266d85867a94524c6452ece46e089a7d95f20aeb752e340"
+      },
+      {
+        "status": "??",
+        "path": "test/m84-continuation-followup-pwa.mjs",
+        "category": "tests",
+        "sha256": "2cb055213ec36b5156f564d1aed661616d9daf6e9bc98cf0ff58b6fc07cc39c6"
+      },
+      {
+        "status": "??",
+        "path": "test/m84-continuation-pwa.mjs",
+        "category": "tests",
+        "sha256": "39ad44533b4a78c7feec48529ee006bc2a0094926727a5225e939a0ead903e0d"
+      },
+      {
+        "status": "??",
+        "path": "test/m84-feedback-browser.e2e.test.mjs",
+        "category": "tests",
+        "sha256": "0d3a3dba1b46dfa9d62e1440e9170f811a60bab4135d86ea7d97401c465a6e99"
+      },
+      {
+        "status": "??",
+        "path": "test/m84-feedback-fixture.mjs",
+        "category": "tests",
+        "sha256": "c285d0d8579e6b3c42edf6d1f212b0c7722adfc8f9c1a5ce551faf960c7f662b"
+      },
+      {
+        "status": "??",
+        "path": "test/m84-representative-pwa.mjs",
+        "category": "tests",
+        "sha256": "486467a7d1450753759ca6337d5570472066a45be326269a8f6dea332d0d30ec"
+      },
+      {
+        "status": "??",
+        "path": "test/m84-resource-budget.test.mjs",
+        "category": "tests",
+        "sha256": "58661162a22eca25e9d6fb3aa699c92fde45b41440fbceb80dc24875cb8f9c0d"
+      }
+    ]
+  },
+  "stageEvidence": [
+    {
+      "id": "DR-01",
+      "status": "CLOSED",
+      "report": "M8.4-DR01-VALIDATION.json",
+      "note": "287 initial tests: 285 pass, 2 fixed; affected recheck 10/10; do not add as unique tests"
+    },
+    {
+      "id": "DR-02",
+      "status": "CLOSED",
+      "report": "M8.4-DR02-VALIDATION.json",
+      "tests": 58
+    },
+    {
+      "id": "DR-03",
+      "status": "CLOSED",
+      "report": "M8.4-DR03-VALIDATION.json",
+      "tests": 119
+    },
+    {
+      "id": "DR-04",
+      "status": "CLOSED",
+      "report": "M8.4-DR04-VALIDATION.json",
+      "tests": 82
+    },
+    {
+      "id": "DR-05",
+      "status": "CLOSED",
+      "report": "M8.4-DR05-VALIDATION.json",
+      "uniquePassingTests": 152,
+      "note": "initial 151/152; 39 affected tests passed after fix; no double count"
+    },
+    {
+      "id": "DR-06",
+      "status": "CLOSED",
+      "report": "M8.4-DR06-VALIDATION.json",
+      "tests": 47
+    },
+    {
+      "id": "DR-07",
+      "status": "CLOSED",
+      "reports": [
+        "M8.4-DR07-ATTEMPT02.json",
+        "M8.4-DR07-ATTEMPT03.json"
+      ],
+      "note": "X reused from attempt02; Portal/cache/Retry/V accepted in attempt03; failed observations retained"
+    }
+  ],
+  "classicChecks": [
+    {
+      "command": "node components/ms-avatar/scripts/build.mjs --check",
+      "exitCode": 0
+    },
+    {
+      "command": "node components/ms-field/scripts/build.mjs --check",
+      "exitCode": 0
+    },
+    {
+      "command": "node components/ms-mob/scripts/build.mjs --check",
+      "exitCode": 0
+    },
+    {
+      "command": "node components/ms-skill-visual/scripts/build.mjs --check",
+      "exitCode": 0
+    },
+    {
+      "command": "node components/ms-viewport/scripts/build.mjs --check",
+      "exitCode": 0
+    }
+  ],
+  "verificationThisTurn": {
+    "currentSourceReassembly": "byte-identical to DR06 using published Content",
+    "classicChecks": 5,
+    "latestSourceChecks": 57,
+    "dr07ArtifactReferences": 24,
+    "dr07ExactMatches": 22,
+    "historicalTestSourceRevisions": 2,
+    "publicationLog": {
+      "path": ".work/m84-closeout-byte.log",
+      "sha256": "6d93638affcca406c12a910b78e3f42af31a45439cc7b7a0843e4a2e64ebaafc"
+    },
+    "nonDocumentFilesUnchanged": 89,
+    "historicalJsonUnchanged": 15,
+    "documentLinks": {
+      "files": 13,
+      "status": "passed"
+    },
+    "diffWhitespace": "passed"
+  },
+  "remaining": [
+    {
+      "id": "M84-FU-01",
+      "blocking": false,
+      "topic": "original behavior research: G47-G49, X original timing, V specialized movement/stun"
+    },
+    {
+      "id": "M84-FU-02",
+      "blocking": false,
+      "topic": "five source-absent main rect templates, explicit delay override, 20 template info differences"
+    },
+    {
+      "id": "M84-FU-03",
+      "blocking": false,
+      "topic": "high-paint-ratio rejection and static rather than measured memory bounds"
+    },
+    {
+      "id": "M84-FU-04",
+      "blocking": false,
+      "topic": "manual harness duplication/historical defaults and separate commands not covered by npm test"
+    }
+  ],
+  "delivery": {
+    "committed": false,
+    "pushed": false,
+    "deployed": false,
+    "localIgnoredEvidence": true,
+    "m85Started": false
+  },
+  "historicalReportPolicy": "Original JSON not edited; old OPEN statuses and earlier hashes remain stage facts. No cross-stage unique test total.",
+  "completedAt": "2026-12-05T16:27:16.925Z"
+}

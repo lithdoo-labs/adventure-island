@@ -8,6 +8,12 @@ function damageInteger(n, min, max) {
   if (!Number.isSafeInteger(n) || n < min || n > max) throw new TypeError('invalid damage number integer');
 }
 export const DAMAGE_NUMBER_ATTRS = Object.freeze(['world-x','world-y','stack-rank','visible','elapsed-ms']);
+export function damageGlyphFamily(resource) {
+  const match = resource?.namespace === 'resource.Effect' && typeof resource.key === 'string'
+    && /^basic\/(NoViolet|NoRed)(?:[01]\/[0-9]|0\/Miss)$/.exec(resource.key);
+  if (!match) throw new TypeError('invalid damage glyph resource');
+  return match[1];
+}
 export function validateDamageNumberAttrs(attrs) {
   damageExact(attrs, DAMAGE_NUMBER_ATTRS);
   for (const key of ['world-x','world-y']) {
@@ -34,10 +40,14 @@ export function validateDamageNumberData(data) {
   };
   box(data.bounds,['left','top','width','height']);
   if (!Array.isArray(data.glyphs) || data.glyphs.length < 1 || data.glyphs.length > 3) throw new TypeError('invalid damage number glyph count');
+  let family = null;
   for (const g of data.glyphs) {
     box(g,['left','top','width','height','resource']);
     damageExact(g.resource,['namespace','key','contentVersion']);
-    if (g.resource.namespace !== 'resource.Effect' || typeof g.resource.key !== 'string' || typeof g.resource.contentVersion !== 'string' || !/^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(g.resource.key)
+    const currentFamily = damageGlyphFamily(g.resource);
+    if (family !== null && family !== currentFamily) throw new TypeError('mixed damage glyph families');
+    family = currentFamily;
+    if (typeof g.resource.contentVersion !== 'string'
       || !/^sha256:[0-9a-f]{64}$/.test(g.resource.contentVersion)) throw new TypeError('invalid damage glyph resource');
     const b = data.bounds;
     if (g.left < b.left || g.top < b.top || g.left+g.width > b.left+b.width || g.top+g.height > b.top+b.height) throw new TypeError('damage glyph outside bounds');

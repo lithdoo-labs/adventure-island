@@ -13,7 +13,10 @@
   ],
   "properties": {
     "family": {
-      "const": "NoViolet"
+      "enum": [
+        "NoViolet",
+        "NoRed"
+      ]
     },
     "variant": {
       "enum": [

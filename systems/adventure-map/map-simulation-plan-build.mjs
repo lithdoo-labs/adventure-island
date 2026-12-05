@@ -1,4 +1,6 @@
 /** Node-only content derivation. Product motion policy, not CMS079 parity. */
+import { deriveMobAttack, reactionDuration } from "./mob-attack-plan.mjs";
+import { PLAYER_ATTACK_POLICY } from "./player-attack-policy.mjs";
 import { projectionHash } from "../../components/ms-map-adapter/src/hash.mjs";
 import { footholdYAtX } from "./foothold-collision-plan.mjs";
 import { MOB_POLICY, validateMapSimulationPlan } from "./map-simulation-plan.mjs";
@@ -20,7 +22,7 @@ export function deriveMobMotionConfig(physics, physicsVersion) {
 function deriveTemplate({ record: source, frames, contentStamp, resources }) {
   requireMob(source && Array.isArray(source.actions), "missing template actions");
   const kind = source.actions.includes("fly") ? "free" : source.actions.includes("move") ? "ground" : "stationary";
-  const names = kind === "free" ? ["fly"] : kind === "ground" ? ["stand", "move"] : ["stand"];
+  const names = [...(kind === "free" ? ["fly"] : kind === "ground" ? ["stand", "move"] : ["stand"]), "hit1", "die1"];
   const actions = {};
   for (const name of names) {
     requireMob(source.actions.includes(name), "missing required source action");
@@ -38,10 +40,10 @@ function deriveTemplate({ record: source, frames, contentStamp, resources }) {
       const resource = resources.get(f.resource);
       requireMob(resource, "missing Mob image identity");
       requireMob(resource.width === f.width && resource.height === f.height, "PNG dimensions differ from frame");
-      return { durationMs: f.properties?.delay ?? null, width: f.width, height: f.height,
+      return { durationMs: reactionDuration(source.mobId, name, f), width: f.width, height: f.height,
         origin: f.properties?.origin, resource: { namespace: "resource.Mob", key: f.resource, contentVersion: resource.contentVersion } };
     });
-    actions[name] = { sourceFacing: "left", playback: { mode: derived.some((f) => f.durationMs === null) ? "freeze-first" : "loop" }, frames: derived };
+    actions[name] = { sourceFacing: "left", playback: { mode: ["hit1", "die1"].includes(name) ? "once" : derived.some((f) => f.durationMs === null) ? "freeze-first" : "loop" }, frames: derived };
   }
   const speed = kind === "stationary" ? 0 : source.info?.[kind === "free" ? "flySpeed" : "speed"];
   number(speed, -1_000_000, 1_000_000, true);
@@ -49,6 +51,7 @@ function deriveTemplate({ record: source, frames, contentStamp, resources }) {
   return { templateId: source.mobId, contentStamp, motionKind: kind,
     speedPercent: kind === "stationary" ? 0 : Math.max(0, 100 + speed),
     mirroring: source.info.noFlip === 1 ? "fixed" : "directional", actions, contact: deriveMobContact(source, frames, actions),
+    attack: deriveMobAttack(source, frames, actions),
     diagnostics: [...(source.info.boss ? ["boss-behavior-disabled"] : []),
       ...(source.info.removeAfter ? ["remove-after-disabled"] : [])] };
 }
@@ -126,10 +129,10 @@ export function buildMapSimulationPlan({ mapId, worldBounds, boundsSource, mapEn
     if (p.hide !== undefined) oneOf(p.hide, [0, 1]);
     const placementId = `${mapId}:${p.sourceIndex}`;
     if (p.hide === 1) { excludedPlacements.push({ placementId, sourceOrder: p.sourceIndex, reason: "hidden" }); continue; }
-    requireMob(contains(worldBounds, p.x, p.y), "spawn outside world bounds");
     requireMob(sources.has(p.id), "missing placement template");
     if (!templates.has(p.id)) templates.set(p.id, deriveTemplate(sources.get(p.id)));
     const template = templates.get(p.id);
+    requireMob(template.motionKind === "stationary" || contains(worldBounds, p.x, p.y), "spawn outside world bounds");
     const placed = { placementId, templateId: p.id, sourceOrder: p.sourceIndex, kind: template.motionKind,
       worldX: p.x, worldY: p.y, facing: p.f === 1 ? "left" : "right", depthAnchor: depthAnchor(p, segments, explicitDepthAnchor) };
     if (placed.kind === "ground") {
@@ -155,7 +158,7 @@ export function buildMapSimulationPlan({ mapId, worldBounds, boundsSource, mapEn
     }
     admitted.push(placed);
   }
-  const payload = { formatVersion: 2, mapId, policy: { ...MOB_POLICY }, worldBounds, boundsSource, mapEnvironment,
+  const payload = { formatVersion: 3, mapId, policy: { ...MOB_POLICY }, attackPolicy: PLAYER_ATTACK_POLICY, worldBounds, boundsSource, mapEnvironment,
     footholdCollisionPlan: { ...footholdCollisionPlan, segments: [...footholdCollisionPlan.segments].sort((a, b) => a.id - b.id) },
     motionConfig, placements: admitted, templates: [...templates.values()].sort((a, b) => a.templateId < b.templateId ? -1 : 1),
     routes, excludedPlacements, placementSourceVersion };

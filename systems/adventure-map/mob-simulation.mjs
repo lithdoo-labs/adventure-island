@@ -1,4 +1,39 @@
 import { mobSpeed, resolveMobMedium } from "./map-simulation-plan.mjs";
+import { mobActionDuration } from "./map-runtime-state.mjs";
+
+function stepRecoil(plan, mob, placement, routes, deltaMs) {
+  const recoil = mob.combat.recoil;
+  if (!recoil) return;
+  const end = Math.min(325, recoil.elapsedMs + deltaMs);
+  const distance = (130 - 400 * recoil.elapsedMs / 1000 + 130 - 400 * end / 1000) / 2
+    * (end - recoil.elapsedMs) / 1000 * recoil.direction;
+  const m = mob.motion;
+  let before, low, high;
+  if (m.kind === "ground") { before = m.distancePx; low = 0; high = routes.get(m.routeId).lengthPx; }
+  else if (m.kind === "free") { before = m.worldX; low = placement.roamingBounds.left; high = placement.roamingBounds.right; }
+  else { before = placement.worldX + m.offsetX; low = Math.min(plan.worldBounds.left, placement.worldX); high = Math.max(plan.worldBounds.right, placement.worldX); }
+  const next = Math.max(low, Math.min(high, before + distance));
+  if (m.kind === "ground") {
+    m.distancePx = next;
+    if (next === low) m.direction = 1;
+    if (next === high) m.direction = -1;
+  } else if (m.kind === "free") m.worldX = next;
+  else m.offsetX = next - placement.worldX;
+  mob.combat.recoil = end === 325 || next === low || next === high ? null : { ...recoil, elapsedMs: end };
+}
+
+function stepReaction(plan, mob, template, idx, deltaMs) {
+  stepRecoil(plan, mob, idx.placements.get(mob.placementId), idx.routes, deltaMs);
+  mob.actionElapsedMs += deltaMs;
+  if (mob.actionElapsedMs < mobActionDuration(template.actions[mob.action])) return;
+  const c = mob.combat;
+  if (c.life === "dying") { c.life = "retired"; c.pose = "none"; mob.action = null; }
+  else {
+    c.pose = "patrol";
+    mob.action = mob.motion.kind === "free" ? "fly" : mob.motion.kind === "ground" && mobSpeed(plan, template) > 0 ? "move" : "stand";
+  }
+  c.reactionFacing = null; c.recoil = null; mob.actionElapsedMs = 0;
+}
 
 const indexes = new WeakMap();
 function index(plan) {
@@ -22,7 +57,9 @@ export function stepMobSimulation(runtime, deltaMs = 20) {
   const plan = runtime.plan, idx = index(plan), dt = deltaMs / 1000;
   const config = plan.motionConfig[resolveMobMedium(plan.mapEnvironment)];
   for (const mob of runtime.mobs) {
+    if (mob.combat.life === "retired") continue;
     const m = mob.motion, template = idx.templates.get(mob.templateId), speed = mobSpeed(plan, template);
+    if (mob.combat.pose !== "patrol") { stepReaction(plan, mob, template, idx, deltaMs); continue; }
     if (m.kind === "ground") {
       const length = idx.routes.get(m.routeId).lengthPx;
       // Unfold into a triangle wave: multiple endpoint crossings consume all distance.

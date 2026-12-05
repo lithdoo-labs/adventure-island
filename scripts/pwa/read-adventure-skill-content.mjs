@@ -3,13 +3,15 @@
  *
  * The groups are the repository files, byte for byte. Pictures are only the
  * frames those three skills use: the morph locomotion and skill actions, plus
- * the two effect clips and 21 incoming damage glyphs. Morph hit and mob
+ * the Use/Hit/mob clips and both 21-glyph damage families. Morph hit
  * frames are not added by this reader; Avatar feedback has its own closure.
  */
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { contentVersionOf, projectionHash } from "../../components/ms-map-adapter/src/hash.mjs";
+import { derivePlayerAttackContent, validatePlayerAttackContentPlan, PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/player-attack-content-plan.mjs";
 import { MORPH_ACTIONS } from "../../systems/adventure-map/skill-presentation.mjs";
 import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
 
@@ -20,6 +22,9 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 const KEY_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/u;
 
 const GROUPS = Object.freeze([
+  Object.freeze({ namespace: "group.effect.DamageGlyph", key: "outgoing.red", dir: "[group]effect.DamageGlyph" }),
+  Object.freeze({ namespace: "group.skill.Level", key: "skill.5121004", dir: "[group]skill.Level" }),
+  Object.freeze({ namespace: "group.skill.Level", key: "skill.5121005", dir: "[group]skill.Level" }),
   Object.freeze({ namespace: "group.effect.DamageGlyph", key: "incoming.violet", dir: "[group]effect.DamageGlyph" }),
   Object.freeze({ namespace: "group.effect.Frame", key: "basic.Transform", dir: "[group]effect.Frame" }),
   Object.freeze({ namespace: "group.effect.Frame", key: "basic.TransformOnLadder", dir: "[group]effect.Frame" }),
@@ -60,7 +65,7 @@ function referencedResources(groups) {
         ? MORPH_ACTIONS.includes(row.action)
         : group.namespace === "group.skill.Level"
           ? false
-          : group.namespace === "group.effect.Frame" || group.namespace === "group.effect.DamageGlyph" || row.path === "effect";
+          : group.namespace === "group.effect.Frame" || group.namespace === "group.effect.DamageGlyph" || ["effect", "hit/0", "mob"].includes(row.path);
       if (!used) continue;
       if (typeof row.resource !== "string" || !Number.isInteger(row.width) || !Number.isInteger(row.height)) {
         throw new TypeError(`${group.namespace}/${group.key} has a frame without a resource and size`);
@@ -121,7 +126,7 @@ export async function buildCanonicalAdventureSkillContent({ gameRoot = root } = 
     assertKey(group.key, group.namespace);
     const lexical = join(fsdbRoot, group.dir, `${group.key}.jsonl`);
     const bytes = await readRegularFile(fsdbReal, lexical, `${group.namespace}/${group.key}`);
-    if (group.namespace === "group.effect.DamageGlyph") validateDamageGlyphRows(rowsFrom(bytes, group.key));
+    if (group.namespace === "group.effect.DamageGlyph") validateDamageGlyphRows(rowsFrom(bytes, group.key), group.key === "outgoing.red" ? "NoRed" : "NoViolet");
     const entry = Object.freeze({
       kind: "group",
       namespace: group.namespace,
@@ -154,6 +159,25 @@ export async function buildCanonicalAdventureSkillContent({ gameRoot = root } = 
     }));
     sources.push(relative(game, lexical).replaceAll("\\", "/"));
   }
+
+  const levels = {}, visuals = {}, sourceVersions = {};
+  for (const skillId of ["5121004", "5121005"]) {
+    const level = groups.find(g => g.namespace === "group.skill.Level" && g.key === `skill.${skillId}`);
+    const visual = groups.find(g => g.namespace === "group.skill.VisualFrame" && g.key === `skill.${skillId}`);
+    levels[skillId] = rowsFrom(level.bytes, level.key); visuals[skillId] = rowsFrom(visual.bytes, visual.key);
+    sourceVersions[skillId] = { level: contentVersionOf(level.bytes), visual: contentVersionOf(visual.bytes) };
+  }
+  const images = new Map(entries.filter(e => e.kind === "resource").map(e => {
+    const [width, height] = pngSize(e.bytes, e.key);
+    return [`${e.namespace}/${e.key}`, { width, height, contentVersion: contentVersionOf(e.bytes) }];
+  }));
+  const glyphGroup = groups.find(g => g.key === "outgoing.red");
+  const payload = derivePlayerAttackContent({ levels, visuals, sourceVersions,
+    glyphRows: rowsFrom(glyphGroup.bytes, glyphGroup.key), glyphSourceVersion: contentVersionOf(glyphGroup.bytes),
+    resourceFor: (key, namespace) => images.get(`${namespace}/${key}`) });
+  const plan = validatePlayerAttackContentPlan({ ...payload, compatibilityStamp: projectionHash(payload) });
+  entries.push(Object.freeze({ kind: "record", namespace: PLAYER_ATTACK_PLAN_NAMESPACE, key: PLAYER_ATTACK_PLAN_KEY,
+    mime: "application/json; charset=utf-8", bytes: Buffer.from(JSON.stringify(plan), "utf8") }));
 
   entries.sort((left, right) => (left.kind < right.kind ? -1 : left.kind > right.kind ? 1
     : left.namespace < right.namespace ? -1 : left.namespace > right.namespace ? 1

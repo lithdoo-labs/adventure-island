@@ -1,0 +1,103 @@
+/** Shared attack projection/publication boundary, consumed by the formal scene owner. */
+import { createDamageNumberProjection } from "./damage-number-projection.mjs";
+import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
+import { effectRenderNode } from "./skill-presentation.mjs";
+import { presentationTimingAttrs } from "../../components/ms-avatar/src/presentation-attrs.mjs";
+import { mobWorldOrderKey, attachedEffectOrderKey } from "../../components/ms-map-adapter/src/world-order.mjs";
+import { mobPosition } from "./map-runtime-state.mjs";
+import { mobDecimalAttr } from "./mob-render-projection.mjs";
+import { applyProjectionPatches } from "./render-node-patches.mjs";
+import { applyWorldRankPlan } from "./world-rank-plan.mjs";
+import { validateFieldTree } from "../../components/ms-field/src/validate.mjs";
+import { validateSkillResources } from "../../components/ms-skill-visual/src/skill-resource-cache.mjs";
+import { freezeDeep, requireMob } from "./mob-contract.mjs";
+
+/** Extend the existing shared preparation owner, preserving its key and all incoming/Use resources. */
+export function withAttackResources(manifest, inputContent) {
+  const content = validatePlayerAttackContentPlan(inputContent);
+  requireMob(manifest.tag === "ms-skill-resources", "expected existing shared skill manifest");
+  const all = [...manifest.data.resources, ...Object.values(content.skills).flatMap(s => Object.values(s.effects).flatMap(e => e.clip.frames)), ...content.glyphs];
+  const resources = [...validateSkillResources({ resources: all.map(({ width, height, resource }) => ({ width, height, resource })) }).values()];
+  return freezeDeep(structuredClone({ ...manifest, data: { resources } }));
+}
+
+export function createAttackFeedbackProjection(inputContent) {
+  const content = validatePlayerAttackContentPlan(inputContent), numberProjection = createDamageNumberProjection(content.glyphs);
+  let effectData = new Map();
+  return {
+    project(state, runtime) {
+      requireMob(state.contentPlan.compatibilityStamp === content.compatibilityStamp && state.mapId === runtime.plan.mapId
+        && state.mapGeneration === runtime.instanceGeneration, "foreign feedback projection");
+      const projected = numberProjection.project(state.numbers), next = new Map();
+      const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m]));
+      for (const [type, records] of [["hit", state.hits], ["mob", state.markers]]) for (const record of records) {
+        const mob = mobs.get(record.targetInstanceId);
+        if (!mob || mob.combat.life !== "alive" || type === "mob" && mob.combat.pose !== "hit") continue;
+        const clip = content.skills[record.skillId].effects[type].clip, key = record.key;
+        const placement = runtime.plan.placements.find(p => p.placementId === mob.placementId);
+        const anchor = mob.motion.kind === "ground"
+          ? runtime.plan.footholdCollisionPlan.segments.find(s => s.id === mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
+        const owner = mobWorldOrderKey(placement, anchor);
+        const cached = effectData.get(key), data = cached?.clip === clip ? cached : Object.freeze({ clip,
+          presentation: Object.freeze({ sceneEpoch: state.sceneEpoch, effectKey: key }) });
+        next.set(key, data);
+        const node = effectRenderNode({ key, worldX: mobDecimalAttr(record.anchor.worldX), worldY: mobDecimalAttr(record.anchor.worldY),
+          rank: 1, facing: record.facing, timing: presentationTimingAttrs(clip, record.ageMs), clip, presentation: data.presentation });
+        projected.nodes.push(Object.freeze({ ...node, data }));
+        projected.dynamics.push({ key, orderKey: attachedEffectOrderKey(owner,
+          { relation: "after", castSerial: record.castSerial, componentIndex: type === "hit" ? 0 : 1 }) });
+      }
+      effectData = next; return projected;
+    },
+    clear() { effectData.clear(); numberProjection.clear(); },
+  };
+}
+
+/** One staged scene publication merges effects/numbers/retirement with existing player and incoming units.
+ * The caller supplies the latest root and existing dynamic descriptors. No business clock or ready gate here.
+ */
+export function createAttackRenderPublisher(content) {
+  const projection = createAttackFeedbackProjection(content);
+  let keys = new Set(), revision = 0;
+  return {
+    prepare({ session, root, player, feedback, playerEffects = [], otherDynamics = [] }) {
+      requireMob(feedback.sceneEpoch === session.active.scene.sceneEpoch, "foreign feedback scene");
+      const stamp = revision, output = projection.project(feedback, session.active.runtime);
+      const map = session.prepareRender(player, playerEffects, [...otherDynamics, ...output.dynamics]);
+      const removed = new Set([...keys, ...map.removeKeys]);
+      const assembled = applyProjectionPatches([...root.children.filter(n => !removed.has(n.key)), ...output.nodes], map.nodes);
+      const children = applyWorldRankPlan(assembled, map.ranks, root.children);
+      const nextRoot = { ...root, children }, previous = new Map(), patches = [];
+      const index = nodes => { for (const node of nodes) { previous.set(node.key, node); index(node.children ?? []); } };
+      index(root.children);
+      let structural = false, visited = 0;
+      const diff = nodes => { for (const node of nodes) {
+        visited++; const old = previous.get(node.key);
+        if (!old || old.tag !== node.tag || old.data !== node.data
+          || Object.keys(old.attrs).some(k => !Object.hasOwn(node.attrs, k))) structural = true;
+        if (old) {
+          const set = Object.fromEntries(Object.entries(node.attrs).filter(([k, v]) => old.attrs[k] !== v));
+          if (Object.keys(set).length) patches.push({ key: node.key, attrs: { set } });
+        }
+        diff(node.children ?? []);
+      } };
+      diff(children); structural ||= visited !== previous.size;
+      // Stable poses update attrs only; validate the entire scene only for structural/data changes.
+      if (structural) {
+        const validation = validateFieldTree(nextRoot);
+        requireMob(validation.ok, `invalid attack scene: ${validation.path}: ${validation.detail}`);
+      }
+      const nextKeys = new Set(output.nodes.map(n => n.key));
+      const updates = Object.freeze(structural ? [] : patches);
+      return { root: nextRoot, structural, patches: updates,
+        removeKeys: Object.freeze(root.children.filter(n => !children.some(c => c.key === n.key)).map(n => n.key)),
+        publish(publish) {
+          requireMob(stamp === revision, "stale attack render candidate"); map.assertCurrent();
+          publish(nextRoot, { structural, patches: updates }); // Failure leaves deletion/identity caches retryable.
+          map.commit(); keys = nextKeys; revision++;
+        } };
+    },
+    // Retain the bounded published key set until the next successful publication removes it.
+    clear() { revision++; projection.clear(); },
+  };
+}

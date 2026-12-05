@@ -1,0 +1,17 @@
+{
+  "scope": "Read-only M8.3 sibling comparison; text CRLF normalized to LF only for source regression, not publication hashes",
+  "sets": {
+    "mob": {
+      "files": 2049,
+      "eolOnlyDifferences": 230,
+      "semanticOrBinaryDifferences": 0,
+      "normalizedSha256": "3d48c0c1d5e248dba1471bb8c476f4db664cb94c655b68d7b7860baa012a8c7e"
+    },
+    "legacySkill": {
+      "files": 461,
+      "eolOnlyDifferences": 34,
+      "semanticOrBinaryDifferences": 0,
+      "normalizedSha256": "44bbbc9dd35154b4533586a1fcf1e664c3ab1de51148b68c2605cb210d51b0c2"
+    }
+  }
+}

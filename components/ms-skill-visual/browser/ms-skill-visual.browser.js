@@ -975,6 +975,12 @@ function damageInteger(n, min, max) {
   if (!Number.isSafeInteger(n) || n < min || n > max) throw new TypeError('invalid damage number integer');
 }
 const DAMAGE_NUMBER_ATTRS = Object.freeze(['world-x','world-y','stack-rank','visible','elapsed-ms']);
+function damageGlyphFamily(resource) {
+  const match = resource?.namespace === 'resource.Effect' && typeof resource.key === 'string'
+    && /^basic\/(NoViolet|NoRed)(?:[01]\/[0-9]|0\/Miss)$/.exec(resource.key);
+  if (!match) throw new TypeError('invalid damage glyph resource');
+  return match[1];
+}
 function validateDamageNumberAttrs(attrs) {
   damageExact(attrs, DAMAGE_NUMBER_ATTRS);
   for (const key of ['world-x','world-y']) {
@@ -1001,10 +1007,14 @@ function validateDamageNumberData(data) {
   };
   box(data.bounds,['left','top','width','height']);
   if (!Array.isArray(data.glyphs) || data.glyphs.length < 1 || data.glyphs.length > 3) throw new TypeError('invalid damage number glyph count');
+  let family = null;
   for (const g of data.glyphs) {
     box(g,['left','top','width','height','resource']);
     damageExact(g.resource,['namespace','key','contentVersion']);
-    if (g.resource.namespace !== 'resource.Effect' || typeof g.resource.key !== 'string' || typeof g.resource.contentVersion !== 'string' || !/^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(g.resource.key)
+    const currentFamily = damageGlyphFamily(g.resource);
+    if (family !== null && family !== currentFamily) throw new TypeError('mixed damage glyph families');
+    family = currentFamily;
+    if (typeof g.resource.contentVersion !== 'string'
       || !/^sha256:[0-9a-f]{64}$/.test(g.resource.contentVersion)) throw new TypeError('invalid damage glyph resource');
     const b = data.bounds;
     if (g.left < b.left || g.top < b.top || g.left+g.width > b.left+b.width || g.top+g.height > b.top+b.height) throw new TypeError('damage glyph outside bounds');
@@ -1106,10 +1116,12 @@ class SkillResourceCache {
         cache.owner.retain(new Set(retained.keys()));
       },
       assertDamageManifest(glyphs) {
+        const family = damageGlyphFamily(glyphs[0]?.resource);
+        if (glyphs.some(g => damageGlyphFamily(g.resource) !== family)) throw new TypeError('mixed damage glyph families');
         const manifests = [...cache.leases].filter(l => l.manifest && !l.closed);
         const declared = new Map(manifests.flatMap(l => [...l.frames]));
         const names = new Set([...declared.values()].filter(f => f.resource.namespace === 'resource.Effect'
-          && /^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(f.resource.key)).map(f => f.resource.key));
+          && new RegExp(`^basic/${family}(?:[01]/[0-9]|0/Miss)$`).test(f.resource.key)).map(f => f.resource.key));
         if (names.size !== 21) throw new Error('damage glyph manifest must declare all 21 glyphs');
         for (const g of glyphs) {
           const d = declared.get(skillResourceKey(g));
@@ -1294,7 +1306,10 @@ class SkillSprite extends HTMLElementBase {
     this._effectPreparation = null;
   }
 
-  retryRenderPreparation() { this._renderSuspension = null; this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule(); }
+  retryRenderPreparation() {
+    this.cancelRenderPreparation(); this._renderSuspension = null;
+    this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule();
+  }
 
   connectedCallback() {
     this._connected = true;
@@ -1319,6 +1334,9 @@ class SkillSprite extends HTMLElementBase {
     this._owner = null;
     this._hasPaint = false;
     this._effectPreparation = null;
+    if (this._kind === "effect") {
+      for (const canvas of [this._canvas, this._stage]) if (canvas) canvas.width = canvas.height = 0;
+    }
   }
 
   receiveRenderContext(context) {
@@ -1591,7 +1609,10 @@ class MsDamageNumber extends DamageNumberHTMLElement {
     }
   }
   connectedCallback() { this._connected = true; this._update(); }
-  disconnectedCallback() { this._connected = false; this.cancelRenderPreparation(); }
+  disconnectedCallback() {
+    this._connected = false; this.cancelRenderPreparation();
+    if (this._canvas) this._canvas.width = this._canvas.height = 0;
+  }
   receiveRenderContext(context) {
     if (this._context && this._context !== context) this.cancelRenderPreparation();
     this._context = context; this._update();

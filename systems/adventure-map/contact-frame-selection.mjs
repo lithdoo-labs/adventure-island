@@ -1,5 +1,5 @@
 /** Uses the existing business presentation selectors, before advancing a tick. */
-import { mobActionFrame } from "./map-runtime-state.mjs";
+import { mobActionFrame, mobFacing } from "./map-runtime-state.mjs";
 import { presentationPhase } from "./skill-presentation.mjs";
 import { freezeDeep, oneOf, requireMob } from "./mob-contract.mjs";
 
@@ -7,8 +7,9 @@ export function selectMobContactFrame(plan, mob) {
   const template = plan.templates.find(t => t.templateId === mob.templateId);
   const placement = plan.placements.find(p => p.placementId === mob.placementId);
   requireMob(template && placement, "missing contact template/placement");
-  const facing = template.mirroring === "fixed" ? "left" : mob.motion.kind === "free" ? mob.motion.facing
-    : mob.motion.kind === "ground" ? (mob.motion.direction === -1 ? "left" : "right") : placement.facing;
+  const facing = mobFacing(plan, mob);
+  if (mob.combat.life !== "alive") return freezeDeep({ eligible: false, facing, action: mob.action,
+    frameIndex: null, sourceFrame: null, bodyRectStatus: "source-absent", mainRect: null, contactRects: [] });
   const { frameIndex } = mobActionFrame(plan, mob);
   return freezeDeep({ eligible: template.contact.eligible, facing, action: mob.action, frameIndex,
     ...template.contact.actions[mob.action][frameIndex] });

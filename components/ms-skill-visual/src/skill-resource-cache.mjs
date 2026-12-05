@@ -1,6 +1,7 @@
 import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
 import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
 import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
+import { damageGlyphFamily } from "./damage-number-contract.mjs";
 
 // Retained manifests reserve their full decoded size before any reads begin.
 // Unlike a per-effect LRU, completing one effect cannot evict the next cast.
@@ -92,10 +93,12 @@ export class SkillResourceCache {
         cache.owner.retain(new Set(retained.keys()));
       },
       assertDamageManifest(glyphs) {
+        const family = damageGlyphFamily(glyphs[0]?.resource);
+        if (glyphs.some(g => damageGlyphFamily(g.resource) !== family)) throw new TypeError('mixed damage glyph families');
         const manifests = [...cache.leases].filter(l => l.manifest && !l.closed);
         const declared = new Map(manifests.flatMap(l => [...l.frames]));
         const names = new Set([...declared.values()].filter(f => f.resource.namespace === 'resource.Effect'
-          && /^basic\/NoViolet(?:[01]\/[0-9]|0\/Miss)$/.test(f.resource.key)).map(f => f.resource.key));
+          && new RegExp(`^basic/${family}(?:[01]/[0-9]|0/Miss)$`).test(f.resource.key)).map(f => f.resource.key));
         if (names.size !== 21) throw new Error('damage glyph manifest must declare all 21 glyphs');
         for (const g of glyphs) {
           const d = declared.get(skillResourceKey(g));

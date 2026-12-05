@@ -4,6 +4,8 @@ import {createHash} from 'node:crypto';
 import {buildCanonicalAdventureSkillContent} from '../scripts/pwa/read-adventure-skill-content.mjs';
 const {entries}=await buildCanonicalAdventureSkillContent();
 const byKey=new Map(entries.map(entry=>[`${entry.namespace}/${entry.key}`,entry.bytes]));
+export const attackContentRecord = (namespace, key) => namespace === 'struct.AdventurePlayerAttackPlan' && key === 'm84.player-attack'
+  ? { value: JSON.parse(byKey.get(`${namespace}/${key}`).toString('utf8')) } : null;
 export const contactContent={
   async group(_database,namespace,key) {
     const bytes=byKey.get(`${namespace}/${key}`) ?? await readFile(new URL(`../content/[FSDB]adventure/[group]${namespace}/${key}.jsonl`,import.meta.url));

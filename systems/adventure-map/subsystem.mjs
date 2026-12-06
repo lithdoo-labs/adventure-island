@@ -623,7 +623,7 @@ export default defineSubsystem((scope) => ({
           let locomotionName = displayedBodyAction({
             kind: presentation.activeBody.kind,
             locomotion: fieldState.player.locomotion,
-            ropeLadder: false,
+            ropeLadder: fieldState.movement?.ropeContact?.l === 1,
             avatarAction: projectAvatarLocomotionAttrs(fieldState).action,
             skillAction: null,
           });
@@ -646,7 +646,7 @@ export default defineSubsystem((scope) => ({
           movementState=contact.movement;
           fieldState=applyMovementToFieldState(fieldState,movementState);
           const afterContactAction=displayedBodyAction({kind:presentation.activeBody.kind,
-            locomotion:fieldState.player.locomotion,ropeLadder:false,
+            locomotion:fieldState.player.locomotion,ropeLadder:fieldState.movement?.ropeContact?.l === 1,
             avatarAction:projectAvatarLocomotionAttrs(fieldState).action,skillAction:null});
           if(presentation.activeCast==null && afterContactAction!==locomotionName) presentation.locomotionElapsedMs=0;
           locomotionName=afterContactAction;

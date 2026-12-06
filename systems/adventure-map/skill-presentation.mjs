@@ -79,8 +79,8 @@ export function displayedBodyAction({ kind, locomotion, ropeLadder, avatarAction
   return avatarAction;
 }
 
-export function locomotionActionName(locomotion, _ropeLadder) {
-  if (locomotion === "climb") return "rope";
+export function locomotionActionName(locomotion, ropeLadder = false) {
+  if (locomotion === "climb") return ropeLadder ? "ladder" : "rope";
   if (locomotion === "jump" || locomotion === "fall") return "jump";
   if (locomotion === "swim") return "fly";
   if (locomotion === "sit") return "sit";
@@ -318,12 +318,12 @@ export function nextPresentationDelay(state, locomotionClip) {
   return Math.max(1, Math.min(...delays));
 }
 
-export function presentationPhase(state, { locomotion, avatarClip, avatarAction, plan }) {
+export function presentationPhase(state, { locomotion, ropeLadder = false, avatarClip, avatarAction, plan }) {
   const skillBody = state.activeCast?.body ?? null;
   const action = skillBody
     ? skillBody.action
     : (state.activeBody.kind === "morph"
-      ? locomotionActionName(locomotion)
+      ? locomotionActionName(locomotion, ropeLadder)
       : (avatarAction ?? "stand1"));
   const elapsed = skillBody ? state.activeCast.elapsedMs : state.locomotionElapsedMs;
   const clip = skillBody

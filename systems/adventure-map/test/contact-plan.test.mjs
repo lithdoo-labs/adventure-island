@@ -6,6 +6,9 @@ import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
 import { validateMapSimulationPlan } from "../map-simulation-plan.mjs";
 import { deriveContactFrame } from "../contact-plan.mjs";
 import { selectMobContactFrame, selectPlayerContactFrame } from "../contact-frame-selection.mjs";
+import { contactBodySelection } from "../contact-runtime.mjs";
+import { createContactState } from "../contact-state.mjs";
+import { createContactRandom } from "../contact-random.mjs";
 import { buildDamageGlyphPlan, validateDamageGlyphRows } from "../damage-glyph-plan.mjs";
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map-runtime-state.mjs";
 import { createPresentationState, loadSkillPresentationPlan, attackClipAtSpeed, skillResourcesRenderNode, presentationPhase } from "../skill-presentation.mjs";
@@ -22,6 +25,24 @@ const content = {
   async resource(db, ns, key) { return { contentVersion: sha(entries.get(`${ns}/${key}`).bytes) }; },
 };
 const skills = await loadSkillPresentationPlan(content, undefined, { includeDamageGlyphs: true });
+
+test('ladder contact context uses the same morph action and source frame as the rendered body', () => {
+  const state = createPresentationState(); state.activeBody.kind = 'morph';
+  state.locomotionElapsedMs = 160;
+  const contact = createContactState({resultRandom:createContactRandom({id:'test:result',seed:1}),
+    jitterRandom:createContactRandom({id:'test:jitter',seed:2})});
+  for (const [l, action] of [[1, 'ladder'], [0, 'rope']]) {
+    const field = {player:{locomotion:'climb',facing:'left'},movement:{ropeContact:{l}}};
+    const selected = contactBodySelection(contact,state,field,null,skills);
+    assert.equal(selected.phase.action, action);
+    assert.equal(selected.bodyAttrs.action, action);
+    const frame = selectPlayerContactFrame(state,{...selected.context,facing:'left'});
+    assert.equal(frame.action,action);
+    assert.equal(frame.frameIndex,selected.phase.frameIndex);
+    assert.deepEqual(frame.mainRect,skills.contact.morph[action][frame.frameIndex].mainRect);
+    assert.equal(frame.sourceFrame,skills.contact.morph[action][frame.frameIndex].sourceFrame);
+  }
+});
 
 test('contact source lists preserve empty-main semantics and reject lossy/partial/invalid source data', () => {
   const source = { frame: '10', bodyRectStatus: 'source-absent', properties: { rect: { '2': { lt: [-10,-20], rb: [30,0] } } } };

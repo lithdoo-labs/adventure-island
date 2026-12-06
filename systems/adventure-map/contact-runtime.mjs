@@ -38,6 +38,7 @@ export function prepareContactVisuals(avatar, skillPlan) {
 export function contactBodySelection(state, presentation, fieldState, avatar, plan) {
   const locomotion = projectAvatarLocomotionAttrs(fieldState);
   const context = {locomotion:fieldState.player.locomotion,avatarAction:locomotion.action,
+    ropeLadder:fieldState.movement?.ropeContact?.l === 1,
     avatarClip:presentation.activeCast?.body?.clip ?? findAvatarActionClip(avatar,locomotion.action),plan};
   const phase = presentationPhase(presentation,context);
   const feedback = projectContactFeedbackAttrs(state,{bodyKind:phase.bodyKind,

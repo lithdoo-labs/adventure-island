@@ -3,6 +3,7 @@ import {contactContent,attackContentRecord} from "./contact-content-harness.mjs"
 import {createContactRandom,drawContactAmount} from '../systems/adventure-map/contact-random.mjs';
 import {validateFieldTree} from '../components/ms-field/src/validate.mjs';
 import {applyProjectionPatches} from '../systems/adventure-map/render-node-patches.mjs';
+import {seekClipPresentation} from '../components/ms-avatar/src/presentation-timing.mjs';
 // Runtime contract tests for the Base → Adventure Map vertical slice
 // (issue #62, T1–T3 of docs/implementation/
 // 2026-11-06-base-adventure-map-actor-slice-draft.md §5).
@@ -1342,6 +1343,56 @@ async function m85FormalFixture({cross=false}={}) {
   }};return {plan,target,content};
 }
 const ordinaryNodes=root=>root.children.filter(n=>n.key.startsWith('ordinary:'));
+
+for (const formatVersion of [3, 4]) for (const morph of (formatVersion === 4 ? [false, true] : [true])) {
+  for (const [action, x] of [['ladder', -84], ['rope', -102]]) {
+    test(`issue #73: v${formatVersion} formal ${morph ? 'morph' : 'avatar'} ${action} advances, holds and resumes its own clip`, async t => {
+      const existing = await m85FormalFixture();
+      const [ordinary] = await m85Sources;
+      const {buildCanonicalAdventureMapSimulationPlanContent:buildMob}=await import('../scripts/pwa/read-adventure-map-simulation-plan.mjs');
+      const {plan:mobPlan}=await buildMob({mapId:'200082200',formatVersion,...(formatVersion===4?{ordinaryContent:ordinary}:{})});
+      const plan=structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId:'200082200',mobPlan})).plan);
+      Object.assign(plan.fieldState.player,{worldX:x,worldY:-1542});
+      const content={...existing.content,async record(db,ns,key,options){
+        if(ns===FIELD_PLAN_NAMESPACE && (key===FIELD_PLAN_KEY || key===fieldPlanContentKey(plan.mapId)))return {value:plan};
+        return existing.content.record(db,ns,key,options);
+      }};
+      const clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+      await waitFor(()=>h.domain(),'issue #73 scene');openContactGate(h);
+      const player=()=>currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+      const body=()=>player().children[0];
+      if(morph)pressDirection(h,'west',[]);
+      assert.equal(body().tag,morph?'ms-morph':'ms-avatar');
+      const direction=action==='ladder'?'up':'down';
+      if(action==='ladder'){
+        pressDirection(h,'south',['up','south']);clock.advance(20);
+      }
+      pressDirection(h,direction,[direction]);
+      for(let i=0;i<150 && body().attrs.action!==action;i++){
+        clock.advance(20);
+        if(h.domain().closed)assert.fail(JSON.stringify(await h.outcome));
+      }
+      assert.equal(body().attrs.action,action,'authoritative movement selects the correct climb clip');
+      const clip=morph?body().data.actions[action]:body().children.find(n=>n.tag==='ms-action'&&n.attrs.name===action).data.clip;
+      const entryY=Number(player().attrs['world-y']);clock.advance(160);
+      assert.ok(direction==='up'?Number(player().attrs['world-y'])<entryY:Number(player().attrs['world-y'])>entryY);
+      assert.equal(body().attrs.action,action);
+      const elapsed=Number(body().attrs['elapsed-ms']);assert.ok(elapsed>0);
+      assert.equal(Number(body().attrs['frame-index']),seekClipPresentation(clip,elapsed).frameIndex);
+      h.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+      const paused={y:player().attrs['world-y'],elapsed:body().attrs['elapsed-ms'],frame:body().attrs['frame-index']};
+      clock.advance(400);
+      assert.deepEqual({y:player().attrs['world-y'],elapsed:body().attrs['elapsed-ms'],frame:body().attrs['frame-index']},paused);
+      pressDirection(h,direction,[direction]);clock.advance(160);
+      assert.equal(body().attrs.action,action);
+      assert.equal(Number(body().attrs['elapsed-ms']),elapsed+160);
+      assert.equal(Number(body().attrs['frame-index']),seekClipPresentation(clip,elapsed+160).frameIndex);
+      assert.equal(validateFieldTree(currentField(h)).ok,true);
+      h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+    });
+  }
+}
+
 function startM85PlayerHit(h,clock){
   const gate=openContactGate(h);pressDirection(h,'west',[]);pressDirection(h,'north',[]);clock.advance(280);
   assert.ok(outgoingNumbers(currentField(h)).length>0,'real V positive grants aggro');return gate;

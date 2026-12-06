@@ -12,6 +12,7 @@ import {
   crossMapBodyRoot,
   displayedBodyAction,
   displayedBodyOpacity,
+  locomotionActionName,
   MORPH_BODY_KEY,
   movementCoefficient,
   markPresentationBodyReady,
@@ -385,6 +386,30 @@ test("a map change while morphed does not reinsert the removed avatar key", () =
   assert.equal(moved.children[0].data.presentation.bodyKey, body.key);
   assert.equal(moved.children[0].data.presentation.sceneEpoch, 1);
   assert.equal(allocateBodyKey(createPresentationState(1), "morph").endsWith(":b2"), true);
+});
+
+test("morph climb selects ladder or rope consistently and pauses the selected clip when still", () => {
+  const built = structuredClone(plan());
+  // Different boundaries catch selecting ladder attrs with rope timing.
+  built.morph.actions.ladder.frames[0].durationMs = 80;
+  built.morph.actions.rope.frames[0].durationMs = 200;
+  for (const [ropeLadder, action, frameIndex] of [[true, "ladder", 1], [false, "rope", 0]]) {
+    const state = createPresentationState();
+    setPresentationBody(state, "morph", "1001");
+    const context = { locomotion: "climb", ropeLadder, plan: built };
+    assert.equal(locomotionActionName("climb", ropeLadder), action);
+    assert.equal(displayedBodyAction({ kind: "morph", ...context }), action);
+    advancePresentation(state, { deltaMs: 120, climbing: true, climbStepMs: 120 });
+    const phase = presentationPhase(state, context);
+    assert.equal(phase.action, action);
+    assert.equal(phase.frameIndex, frameIndex);
+    assert.deepEqual(phase.timing, { "frame-index": String(frameIndex), "elapsed-ms": "120" });
+    advancePresentation(state, { deltaMs: 1000, climbing: true, climbStepMs: 0 });
+    assert.deepEqual(presentationPhase(state, context).timing, phase.timing);
+    assert.equal(displayedBodyAction({ kind: "avatar", ...context, avatarAction: action }), action);
+    assert.equal(displayedBodyAction({ kind: "morph", ...context, skillAction: "snatch" }), "snatch");
+  }
+  assert.equal(locomotionActionName("climb"), "rope", "omitted ladder context preserves rope default");
 });
 
 test("one action mapper keeps morph stand apart from avatar stand1", () => {

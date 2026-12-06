@@ -849,6 +849,10 @@ const SKILL_VISUAL_LIMITS = Object.freeze({
 const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
 
+/** Effect-only Mob capability. Body/skill/regen paths never enter the skill cache. */
+const isMobOrdinaryAuxResource = ref => ref?.namespace === 'resource.Mob'
+  && typeof ref.key === 'string' && /^mob\/[0-9]+\/attack[1-9][0-9]*\/(hit|effect|ball)\/[0-9]+$/u.test(ref.key);
+
 function fail(message) {
   const error = new TypeError(message);
   error.code = "INPUT_INVALID";
@@ -866,7 +870,7 @@ function skillResourceRef(resource, label, effect = false) {
     if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
   }
   if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
-  if (resource.namespace !== "resource.Skill" && !(effect && resource.namespace === "resource.Effect")) {
+  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect" || isMobOrdinaryAuxResource(resource)))) {
     fail(`${label}.namespace is not allowed`);
   }
 }
@@ -949,7 +953,8 @@ function validateMorphAttrs(attrs, data) {
 
 function validateEffectAttrs(attrs, data) {
   const allowed = ["elapsed-ms", "facing", "frame-index", "stack-rank", "visible", "world-x", "world-y"];
-  if (!attrs || Object.keys(attrs).sort().join() !== allowed.join()) fail("ms-effect attrs are not the closed set");
+  if (attrs?.opacity !== undefined) allowed.push('opacity');
+  if (!attrs || Object.keys(attrs).sort().join() !== allowed.sort().join()) fail("ms-effect attrs are not the closed set");
   if (attrs.visible !== "true" && attrs.visible !== "false") fail("ms-effect visible is invalid");
   if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-effect facing is invalid");
   for (const name of ["world-x", "world-y", "stack-rank"]) {
@@ -962,7 +967,10 @@ function validateEffectAttrs(attrs, data) {
     fail("ms-effect frame-index is invalid");
   }
   if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-effect elapsed-ms is invalid");
-  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
+  const opacity = attrs.opacity === undefined ? 255 : Number(attrs.opacity);
+  if ((attrs.opacity !== undefined && (typeof attrs.opacity !== 'string' || !/^(0|[1-9][0-9]*)$/u.test(attrs.opacity)))
+    || !Number.isInteger(opacity) || opacity < 0 || opacity > 255) fail('ms-effect opacity is invalid');
+  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true", opacity };
 }
 
 /** Closed Paint Unit contract. No combat rules or random values enter Render. */
@@ -1047,7 +1055,7 @@ function validateSkillResources(data) {
       throw new TypeError("invalid skill resource dimensions");
     }
     const r = frame.resource;
-    if (!r || !["resource.Skill", "resource.Effect"].includes(r.namespace)
+    if (!r || (!["resource.Skill", "resource.Effect"].includes(r.namespace) && !isMobOrdinaryAuxResource(r))
       || typeof r.key !== "string" || !r.key || !/^sha256:[0-9a-f]{64}$/.test(r.contentVersion)) {
       throw new TypeError("invalid skill resource identity");
     }
@@ -1082,12 +1090,12 @@ class SkillResourceCache {
 
   get reads() {
     const counts = this.service.diagnostics().reads.byNamespace;
-    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0);
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0);
   }
 
   get decodes() {
     const counts = this.service.decodesByNamespace;
-    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0);
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0);
   }
 
   _retained(replacing, frames) {
@@ -1308,6 +1316,7 @@ class SkillSprite extends HTMLElementBase {
 
   retryRenderPreparation() {
     this.cancelRenderPreparation(); this._renderSuspension = null;
+    this.removeAttribute('data-render-error'); this.removeAttribute('data-resource-error');
     this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule();
   }
 
@@ -1381,6 +1390,7 @@ class SkillSprite extends HTMLElementBase {
     if (oldValue === newValue) return;
     if (name === "opacity") {
       this._syncOpacity();
+      if (this._kind === 'effect' && this._data) { this._coordinator.invalidate(); this._schedule(); }
       return;
     }
     if (name === "elapsed-ms") {
@@ -1436,7 +1446,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _syncOpacity() {
-    if (!this._canvas || this._kind !== "morph") return;
+    if (!this._canvas) return;
     const raw = this.getAttribute("opacity");
     const value = raw === null || raw.trim() === "" ? 255 : Number(raw);
     const opacity = Number.isFinite(value) ? Math.min(255, Math.max(0, value)) : 255;
@@ -1470,6 +1480,7 @@ class SkillSprite extends HTMLElementBase {
       facing: this.getAttribute("facing"),
       "frame-index": this.getAttribute("frame-index"),
       "elapsed-ms": this.getAttribute("elapsed-ms"),
+      opacity: this.getAttribute("opacity") ?? "255",
     }, this._data);
     return { frame: this._data.clip.frames[attrs.frameIndex], facing: attrs.facing, sourceFacing: this._data.clip.sourceFacing };
   }
@@ -1580,7 +1591,7 @@ class MsMorph extends SkillSprite {
 
 class MsEffect extends SkillSprite {
   static get observedAttributes() {
-    return ["world-x", "world-y", "stack-rank", "visible", "facing", "frame-index", "elapsed-ms"];
+    return ["world-x", "world-y", "stack-rank", "visible", "facing", "frame-index", "elapsed-ms", "opacity"];
   }
 
   constructor() {

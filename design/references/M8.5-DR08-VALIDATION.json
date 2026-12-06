@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR-08",
+  "status": "OPEN",
+  "reason": "Canonical installation content count exceeds fixed installer limit",
+  "package": {
+    "bundleId": "loomrealm-pwa-sha256-3b6070d633b5299c20a5d96f87c6781bcecf78d545618e15865d5568b2a14905",
+    "sha256": "77a2b308f3769707e3fc32722d69bd0b987b9c905b6799545bb06fe80e2eede5",
+    "bytes": 230020132,
+    "finalSha256Unchanged": true
+  },
+  "canonicalReproduction": {
+    "canonicalBundleId": "loomrealm-pwa-sha256-3b6070d633b5299c20a5d96f87c6781bcecf78d545618e15865d5568b2a14905",
+    "originalRoute": true,
+    "contentCount": 5076,
+    "installerLimit": 4096,
+    "state": {
+      "sessionEpoch": null,
+      "serviceWorkerGeneration": null,
+      "installationId": "",
+      "statuses": [],
+      "persistence": null,
+      "ready": false,
+      "failure": "Invalid PWA installation bundle"
+    },
+    "error": "Canonical installation rejected",
+    "finishedAt": "2026-12-06T14:05:01.650Z"
+  },
+  "installer": {
+    "limit": 4096,
+    "observed": 5076,
+    "excess": 980,
+    "bundleRuntime": "dist/m85-dr07/window.js:1482,1615",
+    "source": "loom-realm/apps/pwa/src/installer.ts:29,171"
+  },
+  "scope": {
+    "monsterSkills": false,
+    "runtimeChanged": false,
+    "platformChanged": false,
+    "fullBuilds": 0,
+    "deployments": 0
+  },
+  "evidence": {
+    "latest": "dist/m85-dr08/run.json",
+    "earlier": [
+      "dist/m85-dr08/attempt-1.json",
+      "dist/m85-dr08/attempt-2.json",
+      "dist/m85-dr08/attempt-3.json",
+      "dist/m85-dr08/attempt-4.json"
+    ],
+    "canonical": "dist/m85-dr08/canonical-startup.json",
+    "screenshot": "dist/m85-dr08/canonical-installation-failed.png",
+    "visualReview": "Blank white 900x650; failure only, no gameplay acceptance",
+    "invalidatedLabels": "attempt-3 reaction passed labels are invalid: no scene existed; zero gameplay coverage",
+    "fixtureChangedRecords": [
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "bootstrap"
+      },
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "map200020000"
+      },
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "map200081300"
+      },
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "map211050000"
+      }
+    ]
+  },
+  "unverified": [
+    "positive keyboard hit -> aggro/pursuit",
+    "type0 ordinary incoming",
+    "type1 ordinary incoming",
+    "type2 ordinary incoming",
+    "ordinary/contact arbitration and protection",
+    "hit during attack and death cancellation",
+    "disengage recovery",
+    "Portal return casualties and no old balls",
+    "real Retry"
+  ],
+  "historicalEvidence": "DR03/04/05/06 results preserved; DR07 static costs preserved but installability qualification is missing",
+  "cleanupErrors": [],
+  "checks": {
+    "scriptSyntax": "node --check test/m85-dr08-representative-pwa.mjs passed",
+    "frameworkClean": true,
+    "frameworkSha": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+    "changedTrackedDocumentationWhitespace": "passed"
+  },
+  "budget": {
+    "startedAt": "2026-12-06T13:56:43.212Z",
+    "startedMs": 1796565403212,
+    "deadlineMs": 1796566003212,
+    "budgetMs": 600000,
+    "initialReadAllowanceMs": 30000,
+    "recordedAt": "2026-12-06T14:06:28.124Z",
+    "elapsedMs": 584913,
+    "withinBudget": true
+  }
+}

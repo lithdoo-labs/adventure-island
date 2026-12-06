@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR08-PURSUIT-GATES",
+  "status": "OPEN",
+  "blockingDefect": "Formal map combat loop omits previous combatIntents when integrating motion; published package reproduces it",
+  "builds": 0,
+  "runtimeChanged": false,
+  "monsterSkillsExcluded": true,
+  "package": {
+    "bundleId": "loomrealm-pwa-sha256-11a7876734185fa259422c29e5a7c3137a7fb2631dd460c4f395c85c7118f6b8",
+    "sha256": "1f9167b521c578e1909e795ad01cd44cb037776329591076672763e77514d5be",
+    "executableVersion": "sha256:7def899c0b290c5c9c27527913ba661023ba5319056650104f37b9d2ce224b98"
+  },
+  "guards": {
+    "mapId": "222010401",
+    "placementId": "222010401:0",
+    "templateId": "6130201",
+    "ordinaryAttacks": 0,
+    "routeWidth": 1850,
+    "routeMargin": 140,
+    "goalDistance": 240,
+    "templateActionsComparedToDOM": true,
+    "initialPopulationChecked": true,
+    "postMovePlayerInteriorChecked": true
+  },
+  "nativeFailure": {
+    "playerX": 443.53,
+    "sourceX": 204,
+    "worldY": 153,
+    "sourceAction": "stand",
+    "separation": 239.53,
+    "evidence": "dist/m85-dr08-close/run.json",
+    "positiveOutgoing": {
+      "eventId": "0:2",
+      "amount": 9
+    },
+    "screenshot": "dist/m85-dr08-close/failure-2.png",
+    "visualReview": "Real unobstructed ground scene; player is well within route and map bounds"
+  },
+  "reproduction": {
+    "kind": "REPRODUCED_FORMAL_WIRING_DEFECT",
+    "pureDiagnosticOnly": true,
+    "productionContentUnchanged": true,
+    "before": {
+      "worldX": -12,
+      "worldY": 153,
+      "supportId": 26
+    },
+    "withoutIntent": {
+      "worldX": -12,
+      "worldY": 153,
+      "supportId": 26
+    },
+    "withIntent": {
+      "worldX": -11.04000000000002,
+      "worldY": 153,
+      "supportId": 26
+    },
+    "issuedIntents": [
+      {
+        "instanceId": "mob:222010401:1:222010401:0",
+        "target": {
+          "playerId": "player:adventure",
+          "playerSessionToken": "dr08-reproduction",
+          "sceneEpoch": 0,
+          "contextRevision": 0
+        },
+        "kind": "ground",
+        "goalDistancePx": 748,
+        "canApproach": true
+      }
+    ],
+    "compiledSourceVersion": "sha256:7def899c0b290c5c9c27527913ba661023ba5319056650104f37b9d2ce224b98",
+    "formalUnparameterizedCallPresent": true
+  },
+  "sourceEvidence": [
+    {
+      "file": "systems/adventure-map/map-combat-runtime.mjs",
+      "line": 47,
+      "fact": "stepMobSimulation(draft) called without intents"
+    },
+    {
+      "file": "systems/adventure-map/mob-simulation.mjs",
+      "line": 139,
+      "fact": "combatIntents defaults to empty array"
+    },
+    {
+      "file": "systems/adventure-map/mob-ordinary-attack-runtime.mjs",
+      "line": 149,
+      "fact": "AI computes pursuit intents later in tick; formal motion does not consume them next tick"
+    }
+  ],
+  "arbitration": {
+    "evidence": "dist/m85-dr08-arbitration/run.json",
+    "steps": [
+      {
+        "name": "Canonical stationary ordinary source and geometry observer",
+        "status": "passed"
+      },
+      {
+        "name": "Bounded approach at release; incoming geometry and protection observation",
+        "status": "failed",
+        "error": "page.waitForFunction: Timeout 6000ms exceeded."
+      }
+    ],
+    "status": "UNVERIFIED",
+    "reason": "Bounded release approach timed out; no same-tick overlap/protection acceptance inferred",
+    "futureFailureCapture": "Geometry observer is now saved in finally even when step fails; syntax checked only"
+  },
+  "remaining": [
+    "repair formal pursuit intent handoff with atomic candidate commit and context cancellation",
+    "requalify new package after runtime fix; current package cannot satisfy chase acceptance",
+    "formal pursuit/disengage acceptance",
+    "formal same-tick ordinary/contact arbitration and protection"
+  ],
+  "historicalPassesPreserved": [
+    "type0/1/2 ordinary incoming attribution",
+    "hit during ordinary attack",
+    "death cancellation",
+    "Portal casualty return",
+    "Retry"
+  ],
+  "cleanupErrors": [],
+  "browsersAndServersClosed": true,
+  "budget": {
+    "startedMs": 1796576256518,
+    "deadlineMs": 1796576856518,
+    "budgetMs": 600000,
+    "recordedAt": "2026-12-06T17:04:09.199Z",
+    "elapsedMs": 392682,
+    "withinBudget": true
+  }
+}

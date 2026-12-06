@@ -11,6 +11,8 @@ import { applyWorldRankPlan } from "./world-rank-plan.mjs";
 import { validateFieldTree } from "../../components/ms-field/src/validate.mjs";
 import { validateSkillResources } from "../../components/ms-skill-visual/src/skill-resource-cache.mjs";
 import { freezeDeep, requireMob } from "./mob-contract.mjs";
+import { attackFeedbackReactionActive } from "./attack-feedback.mjs";
+import { playerDynamicOrderKey } from "./world-depth-plan.mjs";
 
 /** Extend the existing shared preparation owner, preserving its key and all incoming/Use resources. */
 export function withAttackResources(manifest, inputContent) {
@@ -32,7 +34,7 @@ export function createAttackFeedbackProjection(inputContent) {
       const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m]));
       for (const [type, records] of [["hit", state.hits], ["mob", state.markers]]) for (const record of records) {
         const mob = mobs.get(record.targetInstanceId);
-        if (!mob || mob.combat.life !== "alive" || type === "mob" && mob.combat.pose !== "hit") continue;
+        if (!mob || mob.combat.life !== "alive" || type === "mob" && !attackFeedbackReactionActive(content, mob)) continue;
         const clip = content.skills[record.skillId].effects[type].clip, key = record.key;
         const placement = runtime.plan.placements.find(p => p.placementId === mob.placementId);
         const anchor = mob.motion.kind === "ground"
@@ -57,13 +59,18 @@ export function createAttackFeedbackProjection(inputContent) {
  * The caller supplies the latest root and existing dynamic descriptors. No business clock or ready gate here.
  */
 export function createAttackRenderPublisher(content) {
-  const projection = createAttackFeedbackProjection(content);
+  return createFeedbackRenderPublisher(createAttackFeedbackProjection(content));
+}
+
+/** Shared staged publication; an isolated ordinary projection can use the same attrs-only path. */
+export function createFeedbackRenderPublisher(projection) {
   let keys = new Set(), revision = 0;
   return {
     prepare({ session, root, player, feedback, playerEffects = [], otherDynamics = [] }) {
-      requireMob(feedback.sceneEpoch === session.active.scene.sceneEpoch, "foreign feedback scene");
-      const stamp = revision, output = projection.project(feedback, session.active.runtime);
-      const map = session.prepareRender(player, playerEffects, [...otherDynamics, ...output.dynamics]);
+      requireMob((feedback.sceneEpoch ?? feedback.context?.sceneEpoch) === session.active.scene.sceneEpoch, "foreign feedback scene");
+      const stamp = revision, output = projection.project(feedback, session.active.runtime, playerDynamicOrderKey(player, session.active.depth));
+      const map = session.prepareRender(player, [...playerEffects, ...(output.effects ?? [])],
+        [...otherDynamics, ...(output.effects ? [] : output.dynamics)]);
       const removed = new Set([...keys, ...map.removeKeys]);
       const assembled = applyProjectionPatches([...root.children.filter(n => !removed.has(n.key)), ...output.nodes], map.nodes);
       const children = applyWorldRankPlan(assembled, map.ranks, root.children);

@@ -8,6 +8,10 @@ import { stableChildren } from "./world-rank-plan.mjs";
 import { loadPlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
 import { createPlayerAttackRuntime, admitPlayerAttack, cancelPlayerAttackRuntime, stepPlayerAttackRuntime } from "./player-attack-runtime.mjs";
 import { createAttackFeedbackProjection, withAttackResources } from "./attack-feedback-projection.mjs";
+import { createMapCombatRuntime, nextCombatContext } from './map-combat-runtime.mjs';
+import { createMobOrdinaryFeedbackProjection } from './mob-ordinary-feedback-projection.mjs';
+import { loadMobOrdinaryAttackPlan } from './mob-ordinary-attack-plan.mjs';
+import { playerDynamicOrderKey } from './world-depth-plan.mjs';
 /**
  * Adventure Map Subsystem — authoritative Movement + Camera (M5) on the unified
  * Controls channel provided by Base's `game-controls-input`.
@@ -81,6 +85,7 @@ import { movementIntentDuringSkillBody, movementIntentFromHeld } from "./movemen
 import {
   applyCrossMapPortalRenderReplace,
   authorityAfterCrossMapReplace,
+  PortalRenderPublicationError,
 } from "./portal-cross-map-commit.mjs";
 import { applyMovementToFieldState, BUSINESS_TICK_MS } from "./movement-sim.mjs";
 import {
@@ -198,6 +203,8 @@ export default defineSubsystem((scope) => ({
     let sceneListener = null;
     let contactRuntime = null, contactVisuals = null, numberProjection = null;
     let attackContent = null, attackOwner = null, attackProjection = null, eventSequence = 0;
+    let combatOwner = null, ordinaryProjection = null, ordinaryPlan = null;
+    const playerSessionToken = globalThis.crypto.randomUUID();
     let skillResourceDomain = null;
     let unsubscribeViewport = null;
     let consumer = null;
@@ -299,7 +306,8 @@ export default defineSubsystem((scope) => ({
       let initialMapCandidate = null;
       if (activePlan.mobPlan) {
         mapSession = createMapSession(frame.params?.mapStateCache ?? MAP_SESSION_DEFAULT_CONFIG);
-        initialMapCandidate = mapSession.prepare(activePlan, renderRoot, fieldState.player, sceneEpoch, performance.now());
+        initialMapCandidate = mapSession.prepare(activePlan, renderRoot, fieldState.player, sceneEpoch, performance.now(), undefined,
+          activePlan.mobPlan.formatVersion===4 ? {playerId:PLAYER_WORLD_ITEM_KEY,playerSessionToken,sceneEpoch,contextRevision:0}:undefined);
         renderRoot = initialMapCandidate.renderRoot;
       }
       activeRenderChildren = renderRoot.children;
@@ -331,8 +339,15 @@ export default defineSubsystem((scope) => ({
       contactVisuals = prepareContactVisuals(avatarTemplate,skillPlan);
       numberProjection = createDamageNumberProjection(skillPlan.damageGlyphs);
       if (initialMapCandidate) {
-        attackContent = await loadPlayerAttackContentPlan(scope.content ?? scope, frame.signal);
-        attackOwner = createPlayerAttackRuntime(initialMapCandidate.next.runtime, { contentPlan: attackContent, sceneEpoch, eventSequence });
+        const v4=activePlan.mobPlan.formatVersion===4;
+        attackContent = await loadPlayerAttackContentPlan(scope.content ?? scope, frame.signal, v4?2:1);
+        if(v4){
+          ordinaryPlan=await loadMobOrdinaryAttackPlan(scope.content??scope,frame.signal);
+          if(ordinaryPlan.compatibilityStamp!==activePlan.mobPlan.ordinaryContentStamp)throw new TypeError('foreign ordinary content stamp');
+          contactRuntime.close();
+          combatOwner=createMapCombatRuntime(mapSession,initialMapCandidate.next.runtime,{contentPlan:attackContent,eventSequence});
+          contactRuntime=combatOwner;attackOwner=combatOwner.attack;ordinaryProjection=createMobOrdinaryFeedbackProjection();
+        } else attackOwner = createPlayerAttackRuntime(initialMapCandidate.next.runtime, { contentPlan: attackContent, sceneEpoch, eventSequence });
         attackProjection = createAttackFeedbackProjection(attackContent);
       }
 
@@ -459,11 +474,13 @@ export default defineSubsystem((scope) => ({
       };
 
       // Build a complete candidate without installing render caches or player authority.
-      const stagePresentation = (nextField = fieldState, contactState = contactRuntime.state, camera = {cameraX:Number(cameraX),cameraY:Number(cameraY)}, outgoing = attackOwner?.feedback, attackRuntime = mapSession?.active.runtime) => {
+      const stagePresentation = (nextField = fieldState, contactState = contactRuntime.state, camera = {cameraX:Number(cameraX),cameraY:Number(cameraY)}, outgoing = attackOwner?.feedback, attackRuntime = mapSession?.active.runtime, ordinaryFeedback = combatOwner?.ordinary) => {
         const selection = contactBodySelection(contactState,presentation,nextField,avatarTemplate,skillPlan);
         const {phase,bodyAttrs,hostAttrs} = selection;
         const numbers = numberProjection.project(contactState.numbers);
         const attack = outgoing ? attackProjection.project(outgoing, attackRuntime) : { nodes: [], dynamics: [] };
+        const ordinary=ordinaryFeedback ? ordinaryProjection.project(ordinaryFeedback,attackRuntime,playerDynamicOrderKey(nextField.player,mapSession.active.depth))
+          : {nodes:[],effects:[]};
         const worldItem = activeRenderChildren.find(child=>child.key===PLAYER_WORLD_ITEM_KEY);
         const currentBody = worldItem.children[0];
         const restored = rekeyAvatarNode(avatarTemplate,presentation.activeBody.key);
@@ -481,8 +498,8 @@ export default defineSubsystem((scope) => ({
           presentation:effect.presentation,visible:effect.visible ?? true}));
         const statics = activeRenderChildren.filter(child=>child.key!==PLAYER_WORLD_ITEM_KEY
           && child.tag!=='ms-effect' && child.tag!=='ms-damage-number');
-        let assembled = [...statics,player,...effects,...numbers.nodes,...attack.nodes];
-        const renderCandidate = mapSession?.prepareRender(nextField.player,phase.effects,[...numbers.dynamics,...attack.dynamics],attackRuntime);
+        let assembled = [...statics,player,...effects,...numbers.nodes,...attack.nodes,...ordinary.nodes];
+        const renderCandidate = mapSession?.prepareRender(nextField.player,[...phase.effects,...ordinary.effects],[...numbers.dynamics,...attack.dynamics],attackRuntime);
         if (renderCandidate) assembled=applyProjectionPatches(assembled,renderCandidate.nodes);
         const ranked = renderCandidate ? Object.entries(renderCandidate.ranks.ranks).map(([key,rank])=>({key,rank}))
           : playerStackRankPlan(assembled,nextField.player,phase.effects,currentRankCapacity,numbers.dynamics);
@@ -501,7 +518,7 @@ export default defineSubsystem((scope) => ({
         children=applyProjectionPatches(children,cameraPatches);
         const structural = currentBody.key!==body.key || children.length!==activeRenderChildren.length
           || children.some(child=>!oldKeys.has(child.key))
-          || attack.nodes.some(child=>activeRenderChildren.find(old=>old.key===child.key)?.data!==child.data);
+          || [...attack.nodes,...ordinary.nodes].some(child=>activeRenderChildren.find(old=>old.key===child.key)?.data!==child.data);
         const patches=[];
         const previous=new Map();
         const index=nodes=>{for(const node of nodes){previous.set(node.key,node);index(node.children ?? []);}};
@@ -537,9 +554,44 @@ export default defineSubsystem((scope) => ({
         publishPresentation();
       };
 
+      const runCombatTick = () => {
+        // Keep player motion/presentation local until the whole map candidate has passed preflight.
+        const nextPresentation=structuredClone(presentation),previousBodyKey=presentation.activeBody.key;
+        const expired=nextPresentation.activeBody.kind==='morph'&&nextPresentation.morphRemainingMs<=BUSINESS_TICK_MS;
+        if(expired)tickMorph(nextPresentation,BUSINESS_TICK_MS,{plan:skillPlan,locomotion:fieldState.player.locomotion,
+          facing:projectAvatarLocomotionAttrs(fieldState).facing});
+        const sequenceActive=nextPresentation.activeCast!=null,jumpPressed=!sequenceActive&&jumpLatch;
+        const intent=sequenceActive?movementIntentDuringSkillBody(movementIntent,nextPresentation.activeCast.facing):movementIntent;
+        const moved=stepMovementForMap(movementState,intent,footholdCollisionPlan,ropeCollisionPlan,scaledMovementConfig(movementConfig,nextPresentation),activePlan.mapEnvironment,
+          {jumpPressed:jumpPressed&&!intent.down,jumpHeld:intent.jump===true,dropPressed:jumpPressed&&intent.down===true,
+            portalEntries:portalIndex?.entries,fieldLimit:activePlan.mapEnvironment?.fieldLimit??0});
+        const movedField=applyMovementToFieldState(fieldState,moved);
+        const beforeAction=projectAvatarLocomotionAttrs(fieldState).action,afterAction=projectAvatarLocomotionAttrs(movedField).action;
+        if(!nextPresentation.activeCast&&beforeAction!==afterAction)nextPresentation.locomotionElapsedMs=0;
+        const climbing=moved.mode==='climb'&&nextPresentation.activeCast==null;
+        advancePresentation(nextPresentation,{deltaMs:BUSINESS_TICK_MS,climbing,
+          ...(climbing?{climbStepMs:movementState.mode==='climb'&&moved.worldY!==movementState.worldY?BUSINESS_TICK_MS:0}:{})});
+        if(!expired)tickMorph(nextPresentation,BUSINESS_TICK_MS,{plan:skillPlan,locomotion:movedField.player.locomotion,
+          facing:projectAvatarLocomotionAttrs(movedField).facing});
+        const contact=combatOwner.step({ready:sceneGate.ready,ordinaryPrepared:sceneGate.ready&&ordinaryPlan!==null,
+          travelPending:fieldState.portalTravel?.phase==='preparing',previousPlayer:movementState,movement:moved,
+          presentation:nextPresentation,fieldState:movedField,avatar:avatarTemplate,skillPlan,visuals:contactVisuals,
+          bodyChanged:previousBodyKey!==nextPresentation.activeBody.key,morphExpired:expired});
+        movementState=contact.movement;fieldState=applyMovementToFieldState(movedField,movementState);
+        attackOwner=combatOwner.attack;eventSequence=combatOwner.eventSequence;jumpLatch=false;
+        if(!nextPresentation.activeCast&&projectAvatarLocomotionAttrs(fieldState).action!==afterAction)nextPresentation.locomotionElapsedMs=0;
+        presentation=nextPresentation;
+        if(previousBodyKey!==presentation.activeBody.key&&!expired){combatOwner.bodyChanged();attackOwner=combatOwner.attack;}
+      };
+
       const runSimulationTicks = (count) => {
         let poseAction = avatarAction;
         for (let index = 0; index < count; index += 1) {
+          if(combatOwner){
+            runCombatTick();
+            if(tryAutomaticPortalTravel()){simAccumulatorMs+=(count-index-1)*BUSINESS_TICK_MS;break;}
+            continue;
+          }
           const sequenceActive = presentation.activeCast != null;
           if (sequenceActive) jumpLatch = false;
           const jumpPressed = sequenceActive ? false : jumpLatch;
@@ -657,6 +709,18 @@ export default defineSubsystem((scope) => ({
       const viewportSize = () => logicalViewport;
 
       const applySameMapPortalCommit = (commit) => {
+        if(combatOwner){
+          const ticket=combatOwner.prepareTransition({kind:'teleport',context:nextCombatContext(combatOwner.context)});
+          const staged=stagePresentation(commit.fieldState,ticket.state,commit.camera,ticket.attack.feedback,ticket.runtime,ticket.ordinary);
+          try{combatOwner.publishTransition(ticket,()=>{
+            applyCrossMapPortalRenderReplace({renderRoot:staged.root},domain,sceneGate.binding);staged.commit();
+          });}catch(error){if(error instanceof PortalRenderPublicationError)return;throw error;}
+          attackOwner=combatOwner.attack;eventSequence=combatOwner.eventSequence;
+          fieldState=commit.fieldState;movementState=commit.movementState;ordinaryProjection.clear();
+          automaticPortalGate.arrive(portalIndex,fieldState.player);
+          cameraX=decimalAttr(commit.camera.cameraX);cameraY=decimalAttr(commit.camera.cameraY);
+          projectedWorldX=decimalAttr(fieldState.player.worldX);projectedWorldY=decimalAttr(fieldState.player.worldY);return;
+        }
         const ticket=contactRuntime.prepareTransition({kind:'teleport'});
         const nextAttack = attackOwner && cancelPlayerAttackRuntime(attackOwner, { numbers: true, runtime: mapSession.active.runtime });
         const staged=stagePresentation(commit.fieldState,ticket.state,commit.camera,nextAttack?.feedback,nextAttack?.ticket.runtime);
@@ -707,7 +771,10 @@ export default defineSubsystem((scope) => ({
         // After replace succeeds, the remaining assignments are the atomic
         // authority commit and must not re-run projection or validation.
         // A morph removes the plan avatar key. The next map must not insert it again.
-        const contactTicket=contactRuntime.prepareTransition({kind:"scene",sceneEpoch:commit.sceneEpoch});
+        if(combatOwner&&(commit.activePlan.mobPlan?.formatVersion!==4
+          ||commit.activePlan.mobPlan.ordinaryContentStamp!==ordinaryPlan.compatibilityStamp))throw new TypeError('incompatible target combat plan');
+        const nextContext=combatOwner?nextCombatContext(combatOwner.context,commit.sceneEpoch):undefined;
+        const contactTicket=contactRuntime.prepareTransition(combatOwner?{kind:'scene',context:nextContext}:{kind:"scene",sceneEpoch:commit.sceneEpoch});
         let retargetedRoot = crossMapBodyRoot(
           commit.renderRoot,
           presentation.activeBody?.key ?? null,
@@ -722,10 +789,13 @@ export default defineSubsystem((scope) => ({
           {key:PLAYER_WORLD_ITEM_KEY,attrs:{set:targetFeedback.hostAttrs}},
           {key:targetAvatar.key,attrs:{set:targetFeedback.bodyAttrs}},
         ])};
-        const sourceAttack = attackOwner && cancelPlayerAttackRuntime(attackOwner, { numbers: true, runtime: mapSession.active.runtime });
-        const mapCandidate = mapSession?.prepare(commit.activePlan, retargetedRoot, commit.fieldState.player, commit.sceneEpoch, performance.now(), sourceAttack?.ticket.runtime);
-        const nextAttack = mapCandidate && createPlayerAttackRuntime(mapCandidate.next.runtime,
-          { contentPlan: attackContent, sceneEpoch: commit.sceneEpoch, eventSequence });
+        const sourceAttack = !combatOwner&&attackOwner ? cancelPlayerAttackRuntime(attackOwner, { numbers: true, runtime: mapSession.active.runtime }):null;
+        const mapCandidate = mapSession?.prepare(commit.activePlan, retargetedRoot, commit.fieldState.player, commit.sceneEpoch, performance.now(),
+          combatOwner?contactTicket.runtime:sourceAttack?.ticket.runtime,nextContext);
+        const nextCombat= combatOwner&&mapCandidate ? createMapCombatRuntime(mapSession,mapCandidate.next.runtime,
+          {contentPlan:attackContent,incomingState:contactTicket.state,eventSequence}):null;
+        const nextAttack = nextCombat?.attack??(mapCandidate&&createPlayerAttackRuntime(mapCandidate.next.runtime,
+          { contentPlan: attackContent, sceneEpoch: commit.sceneEpoch, eventSequence }));
         const targetRoot = mapCandidate?.renderRoot ?? retargetedRoot;
         const applied = { ...commit, renderRoot: targetRoot };
         const next = authorityAfterCrossMapReplace(applied);
@@ -753,6 +823,7 @@ export default defineSubsystem((scope) => ({
           else applyCrossMapPortalRenderReplace(applied, domain, nextSceneBinding);
         });
         sourceAttack?.ticket.commit();
+        if(nextCombat){combatOwner=nextCombat;contactRuntime=nextCombat;ordinaryProjection.clear();}
         contactVisuals=nextContactVisuals;numberProjection.clear();
         attackOwner = nextAttack; attackProjection?.clear();
         sceneGate.commit(nextSceneBinding);
@@ -804,6 +875,7 @@ export default defineSubsystem((scope) => ({
         portalPrepareGeneration += 1;
         const generation = portalPrepareGeneration;
         const travelToken = cross.travelToken;
+        const sourceContext=combatOwner?{...combatOwner.context}:null;
         const abortController = new AbortController();
         portalPrepareAbort = abortController;
         const onFrameAbort = () => abortController.abort();
@@ -837,6 +909,7 @@ export default defineSubsystem((scope) => ({
                 const ticket = prepared.ticket;
                 if (ticket.sourceMapId !== activePlan.mapId || ticket.prepareGeneration !== generation
                   || ticket.sourceInstanceGeneration !== (mapSession?.active.runtime.instanceGeneration ?? null)) return;
+                if(sourceContext&&['playerSessionToken','sceneEpoch','contextRevision'].some(key=>combatOwner?.context?.[key]!==sourceContext[key]))return;
                 onWallClock();
                 if (fatalCode !== null) return;
                 const commit = planCrossMapPortalCommit({ sourcePlan: activePlan, targetPlan: ticket.targetPlan,
@@ -847,6 +920,7 @@ export default defineSubsystem((scope) => ({
                 // replace failed before the authority commit. Preserve the
                 // current source-map movement state and only clear travel.
                 fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
+                if(combatOwner&&cause instanceof PortalRenderPublicationError)return;
                 throw cause;
               }
             }, ADVENTURE_FAILURE_CODES.portalSceneReplaceFailed);
@@ -968,11 +1042,14 @@ export default defineSubsystem((scope) => ({
                   locomotion: fieldState.player.locomotion,
                   facing: projectAvatarLocomotionAttrs(fieldState).facing,
                 });
-                if (attacking && attackOwner) attackOwner = admitPlayerAttack(attackOwner, presentation.activeCast,
-                  { ready: sceneGate.ready, crossMapPreparing: fieldState.portalTravel?.phase === "preparing" });
+                if (attacking && attackOwner) attackOwner = combatOwner
+                  ? combatOwner.admit(presentation.activeCast,{ready:sceneGate.ready,crossMapPreparing:fieldState.portalTravel?.phase==='preparing'})
+                  : admitPlayerAttack(attackOwner, presentation.activeCast,
+                    { ready: sceneGate.ready, crossMapPreparing: fieldState.portalTravel?.phase === "preparing" });
                 if(previousBodyKey!==presentation.activeBody.key) {
                   contactRuntime.bodyChanged();
-                  if (attackOwner) attackOwner = cancelPlayerAttackRuntime(attackOwner);
+                  if (combatOwner) attackOwner=combatOwner.attack;
+                  else if (attackOwner) attackOwner = cancelPlayerAttackRuntime(attackOwner);
                 }
                 publishPresentation();
                 return;
@@ -1032,6 +1109,7 @@ export default defineSubsystem((scope) => ({
       closeResolutionEvents();
       sceneGate.close();
       contactRuntime?.close();numberProjection?.clear();contactVisuals=null;
+      combatOwner?.close();combatOwner=null;ordinaryProjection?.clear();ordinaryPlan=null;
       attackOwner=null;attackProjection?.clear();attackContent=null;
       sceneListener?.close();
       domain?.close();

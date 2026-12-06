@@ -1,0 +1,1 @@
+{"templateId":"5100005","artworkId":"5100005","action":"attack1","properties":{"range":{"sp":[-51,-28],"r":60},"type":1,"attackAfter":500,"PADamage":170},"clips":{"hit":{"properties":{"attach":1},"frames":[{"frame":"0","resource":"mob/5100005/attack1/hit/0"}]}},"source":"Mob.wz/5100005.img/attack1","sourceSha256":"6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec"}

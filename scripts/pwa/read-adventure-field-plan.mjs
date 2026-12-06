@@ -269,13 +269,16 @@ export async function buildCanonicalAdventureFieldPlanContent({
  * Build validated FieldPlans for every published map id.
  */
 export async function buildAllCanonicalAdventureFieldPlans(options = {}) {
-  const { includeMobs = false, ...fieldOptions } = options;
+  const { includeMobs = false, mobPlans, ...fieldOptions } = options;
+  const provided = mobPlans && new Map(mobPlans.map(plan=>[plan.mapId,plan]));
+  if(provided && (provided.size!==PUBLISHED_FIELD_PLAN_MAP_IDS.length || PUBLISHED_FIELD_PLAN_MAP_IDS.some(id=>!provided.has(id))))throw new TypeError('incomplete supplied Mob plan population');
   const mobResources = new Map();
   const plans = [];
   const entries = [];
   const sources = [];
   for (const mapId of PUBLISHED_FIELD_PLAN_MAP_IDS) {
-    const mob = includeMobs ? await buildCanonicalAdventureMapSimulationPlanContent({ gameRoot: fieldOptions.gameRoot, mapId, includeResources: true }) : null;
+    const mob = includeMobs ? provided ? {plan:provided.get(mapId),sources:[],resources:[]}
+      : await buildCanonicalAdventureMapSimulationPlanContent({ gameRoot: fieldOptions.gameRoot, mapId, includeResources: true }) : null;
     const built = await buildCanonicalAdventureFieldPlanContent({ ...fieldOptions, mapId, ...(mob ? { mobPlan: mob.plan } : {}) });
     for (const resource of mob?.resources ?? []) {
       const previous = mobResources.get(resource.key);

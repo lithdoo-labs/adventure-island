@@ -3,6 +3,10 @@ import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
 const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
 
+/** Effect-only Mob capability. Body/skill/regen paths never enter the skill cache. */
+export const isMobOrdinaryAuxResource = ref => ref?.namespace === 'resource.Mob'
+  && typeof ref.key === 'string' && /^mob\/[0-9]+\/attack[1-9][0-9]*\/(hit|effect|ball)\/[0-9]+$/u.test(ref.key);
+
 function fail(message) {
   const error = new TypeError(message);
   error.code = "INPUT_INVALID";
@@ -20,7 +24,7 @@ function skillResourceRef(resource, label, effect = false) {
     if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
   }
   if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
-  if (resource.namespace !== "resource.Skill" && !(effect && resource.namespace === "resource.Effect")) {
+  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect" || isMobOrdinaryAuxResource(resource)))) {
     fail(`${label}.namespace is not allowed`);
   }
 }
@@ -103,7 +107,8 @@ export function validateMorphAttrs(attrs, data) {
 
 export function validateEffectAttrs(attrs, data) {
   const allowed = ["elapsed-ms", "facing", "frame-index", "stack-rank", "visible", "world-x", "world-y"];
-  if (!attrs || Object.keys(attrs).sort().join() !== allowed.join()) fail("ms-effect attrs are not the closed set");
+  if (attrs?.opacity !== undefined) allowed.push('opacity');
+  if (!attrs || Object.keys(attrs).sort().join() !== allowed.sort().join()) fail("ms-effect attrs are not the closed set");
   if (attrs.visible !== "true" && attrs.visible !== "false") fail("ms-effect visible is invalid");
   if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-effect facing is invalid");
   for (const name of ["world-x", "world-y", "stack-rank"]) {
@@ -116,5 +121,8 @@ export function validateEffectAttrs(attrs, data) {
     fail("ms-effect frame-index is invalid");
   }
   if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-effect elapsed-ms is invalid");
-  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
+  const opacity = attrs.opacity === undefined ? 255 : Number(attrs.opacity);
+  if ((attrs.opacity !== undefined && (typeof attrs.opacity !== 'string' || !/^(0|[1-9][0-9]*)$/u.test(attrs.opacity)))
+    || !Number.isInteger(opacity) || opacity < 0 || opacity > 255) fail('ms-effect opacity is invalid');
+  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true", opacity };
 }

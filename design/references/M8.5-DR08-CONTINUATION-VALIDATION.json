@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR08-CONTINUATION",
+  "status": "OPEN",
+  "package": {
+    "bundleId": "loomrealm-pwa-sha256-11a7876734185fa259422c29e5a7c3137a7fb2631dd460c4f395c85c7118f6b8",
+    "sha256": "1f9167b521c578e1909e795ad01cd44cb037776329591076672763e77514d5be",
+    "generation": "pwa-v1-792ab5ea3f1a688f7ef1248ed3d44812"
+  },
+  "builds": 0,
+  "runtimeChanged": false,
+  "monsterSkillsExcluded": true,
+  "fixtureChanges": [
+    {
+      "namespace": "struct.AdventureFieldPlan",
+      "key": "bootstrap"
+    },
+    {
+      "namespace": "struct.AdventureFieldPlan",
+      "key": "map200070000"
+    },
+    {
+      "namespace": "struct.AdventureFieldPlan",
+      "key": "map211050000"
+    }
+  ],
+  "fixtureBundleId": "loomrealm-pwa-sha256-a2e2a0238972253f2726ba41f89807c6b447529a4d8a6d1c6f7aa54b8a510e16",
+  "raw": "dist/m85-dr08-final/run.json",
+  "earlier": [
+    "dist/m85-dr08-final/attempt-1.json",
+    "dist/m85-dr08-final/attempt-2.json"
+  ],
+  "steps": [
+    {
+      "name": "Qualified unchanged package identity",
+      "status": "passed"
+    },
+    {
+      "name": "Single installation and two-map safe floor fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Type0 baseline, real positive V, aggro and ordinary incoming attribution",
+      "status": "failed",
+      "error": "page.waitForFunction: Timeout 20000ms exceeded."
+    },
+    {
+      "name": "Portal to type2 with fresh Morph, ordinary hit attribution",
+      "status": "passed"
+    },
+    {
+      "name": "Full Portal roundtrip without stale ordinary effects",
+      "status": "budget-skipped"
+    }
+  ],
+  "confirmed": {
+    "type2OrdinaryIncoming": [
+      {
+        "eventId": "1:4",
+        "amount": 60
+      }
+    ],
+    "source": "ordinary:e1:g2:mob:200070000:2:200070000:21:c1:hit:1:4",
+    "visual": "dist/m85-dr08-final/type-2-hit.png: real player, mobs, effect and violet 60 visible",
+    "type1": "Previously confirmed in M8.5-INSTALLATION-FIX-VALIDATION.json"
+  },
+  "invalidatedEarlierLabels": [
+    "attempt-2 lease expiry/patrol recovery passed is INVALID because prerequisite positive V had failed; no disengagement coverage"
+  ],
+  "limitations": [
+    "Entry candidate outside effectiveBounds rejected before installation; retained attempt-1",
+    "Patrol during preparation invalidated authored distance assumptions; focus attempt used keyboard movement to approach live target",
+    "Morph must be reacquired after Portal; focus attempt does this",
+    "Visual body order must not be assumed to equal placement sourceOrder; target-specific pursuit/reaction/death claims remain unqualified",
+    "The current-scene hit attribution is by ordinary hit source identity and incoming eventId, independent of that visual-order assumption"
+  ],
+  "remaining": [
+    "type0 ordinary incoming attribution",
+    "aggro and pursuit",
+    "same-tick arbitration and protection",
+    "hit during attack and death cancellation",
+    "disengage recovery",
+    "full Portal return including casualty and no old balls"
+  ],
+  "cleanupErrors": [],
+  "allBrowsersAndServersClosed": true,
+  "budget": {
+    "startedMs": 1796567277941,
+    "startedAt": "2026-12-06T14:27:57.941Z",
+    "deadlineMs": 1796567877941,
+    "budgetMs": 600000,
+    "recordedAt": "2026-12-06T14:37:50.952Z",
+    "elapsedMs": 593012,
+    "withinBudget": true
+  }
+}

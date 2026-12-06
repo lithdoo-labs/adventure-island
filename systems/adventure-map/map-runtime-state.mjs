@@ -1,12 +1,15 @@
 /** Current-map state and pause/resume snapshots; no clocks, resources or simulation scheduler. */
 import { MobContractError, contains, freezeDeep, id, list, number, oneOf, record, requireMob, uniqueBy } from "./mob-contract.mjs";
-import { groundPosition, mobSpeed, resolveMobMedium, validateMapSimulationPlan } from "./map-simulation-plan.mjs";
+import { groundPosition, mobSpeed, resolveMobMedium, validateMapSimulationPlan, assertSnapshotPlanCompatibility } from "./map-simulation-plan.mjs";
 import { createAttackRandom, restoreAttackRandom } from "./player-attack-random.mjs";
+import { createMobAiState, validateMobTargetContext, validateMobCombatState, combatMobFacing,
+  leaveMobOrdinaryOccupancy, disengageMobCombat } from './mob-combat-state.mjs';
 
 export const mobActionDuration = action => action.frames.reduce((sum, f) => sum + f.durationMs, 0);
 export const activeMobs = runtime => runtime.mobs.filter(m => m.combat.life !== "retired");
 export function mobFacing(plan, mob) {
   const template = plan.templates.find(t => t.templateId === mob.templateId);
+  if (plan.formatVersion === 4) return combatMobFacing(template, plan.placements.find(p => p.placementId === mob.placementId), mob);
   if (template.mirroring === "fixed") return "left";
   return mob.combat.reactionFacing ?? (mob.motion.kind === "free" ? mob.motion.facing
     : mob.motion.kind === "ground" ? (mob.motion.direction === -1 ? "left" : "right")
@@ -36,10 +39,16 @@ function checkCombat(mob, template, placement) {
   }
 }
 
-function checkSnapshot(plan, snapshot) {
-  record(snapshot, ["formatVersion", "mapId", "compatibilityStamp", "instanceGeneration", "simulationTimeMs", "attackRngState", "mobs"]);
-  requireMob(snapshot.formatVersion === 3 && snapshot.mapId === plan.mapId
-    && snapshot.compatibilityStamp === plan.compatibilityStamp, "incompatible snapshot");
+function checkSnapshot(plan, snapshot, { active = false } = {}) {
+  const v4 = plan.formatVersion === 4;
+  record(snapshot, ["formatVersion", "mapId", "compatibilityStamp", "instanceGeneration", "simulationTimeMs", "attackRngState", "mobs",
+    ...(v4 && active ? ['combatContext'] : [])]);
+  assertSnapshotPlanCompatibility(plan, snapshot);
+  if (v4) {
+    number(snapshot.simulationTimeMs, 0, Number.MAX_SAFE_INTEGER, true);
+    requireMob(snapshot.simulationTimeMs % 20 === 0, 'v4 simulation time must be quantized');
+    if (active && snapshot.combatContext !== null) validateMobTargetContext(snapshot.combatContext);
+  }
   number(snapshot.instanceGeneration, 1, Number.MAX_SAFE_INTEGER, true); number(snapshot.simulationTimeMs);
   restoreAttackRandom(snapshot.attackRngState);
   list(snapshot.mobs, plan.placements.length);
@@ -49,11 +58,15 @@ function checkSnapshot(plan, snapshot) {
   const routes = new Map(plan.routes.map((r) => [r.routeId, r]));
   for (const p of plan.placements) {
     const mob = mobs.get(p.placementId); requireMob(mob, "missing snapshot placement");
-    record(mob, ["instanceId", "placementId", "templateId", "motion", "action", "actionElapsedMs", "combat"]);
+    record(mob, ["instanceId", "placementId", "templateId", "motion", "action", "actionElapsedMs", "combat",
+      ...(v4 ? ['ai', ...(active ? ['ordinaryAttack', 'projectile'] : [])] : [])]);
     id(mob.instanceId); requireMob(mob.instanceId === instanceId(plan.mapId, snapshot.instanceGeneration, p.placementId), "instance identity mismatch");
     requireMob(mob.templateId === p.templateId && mob.motion?.kind === p.kind, "snapshot motion/template mismatch");
     const t = templates.get(p.templateId), m = mob.motion;
-    checkCombat(mob, t, p);
+    if (v4) {
+      validateMobCombatState(plan, mob, t, p, { snapshot: !active, ...(active ? { context: snapshot.combatContext } : {}) });
+      if (!active && mob.ai.targetSessionToken !== null) requireMob(mob.ai.aggroRemainingMs > 0 && mob.ai.blockedMs < 2000, 'expired target in snapshot');
+    } else checkCombat(mob, t, p);
     if (p.kind === "stationary") {
       record(m, ["kind", "offsetX"]); number(m.offsetX, -2_000_000, 2_000_000);
       number(p.worldX + m.offsetX, Math.min(plan.worldBounds.left, p.worldX), Math.max(plan.worldBounds.right, p.worldX));
@@ -70,7 +83,7 @@ function checkSnapshot(plan, snapshot) {
         && contains(p.roamingBounds, m.goalX, m.goalY), "free state outside roaming bounds");
       number(m.velocityX, -1000, 1000); number(m.velocityY, -1000, 1000);
       requireMob(Math.hypot(m.velocityX, m.velocityY) <= mobSpeed(plan, t) + 1e-9, "free velocity exceeds cap");
-      requireMob(mob.combat.pose === "patrol" || (m.velocityX === 0 && m.velocityY === 0), "reaction/retired free velocity must be zero");
+      requireMob((mob.combat.pose === "patrol" && (!v4 || mob.combat.recoil === null)) || (m.velocityX === 0 && m.velocityY === 0), "reaction/retired free velocity must be zero");
       const config = plan.motionConfig[resolveMobMedium(plan.mapEnvironment)];
       number(m.goalRemainingMs, 0, config.goalLeaseMs); number(m.rngState, 1, 0xffffffff, true);
       oneOf(m.facing, ["left", "right"]);
@@ -89,8 +102,13 @@ export function createMapInstanceAllocator() {
   } });
 }
 
-export function createMapRuntime(inputPlan, allocator, { attackRngState } = {}) {
-  const plan = validateMapSimulationPlan(inputPlan), generation = allocator.allocate();
+export function createMapRuntime(inputPlan, allocator, { attackRngState, combatContext } = {}) {
+  const plan = validateMapSimulationPlan(inputPlan);
+  if (plan.formatVersion === 4) {
+    requireMob(combatContext !== undefined && combatContext !== null, 'M8.5 runtime is not enabled without an explicit combat context');
+    validateMobTargetContext(combatContext);
+  }
+  const generation = allocator.allocate();
   number(generation, 1, Number.MAX_SAFE_INTEGER, true);
   const templates = new Map(plan.templates.map((t) => [t.templateId, t]));
   const routes = new Map(plan.routes.map((r) => [r.routeId, r]));
@@ -108,18 +126,51 @@ export function createMapRuntime(inputPlan, allocator, { attackRngState } = {}) 
     } else { motion = { kind: "stationary", offsetX: 0 }; action = "stand"; }
     return { instanceId: instanceId(plan.mapId, generation, p.placementId), placementId: p.placementId,
       templateId: p.templateId, motion, action, actionElapsedMs: 0,
-      combat: { life: "alive", skillHitCount: 0, pose: "patrol", reactionFacing: null, recoil: null } };
+      combat: { life: "alive", skillHitCount: 0, pose: "patrol", reactionFacing: null, recoil: null,
+        ...(plan.formatVersion === 4 ? { reactionRemainingMs: 0 } : {}) },
+      ...(plan.formatVersion === 4 ? { ai: createMobAiState(), ordinaryAttack: null, projectile: null } : {}) };
   });
   return { plan, instanceGeneration: generation, simulationTimeMs: 0,
+    ...(plan.formatVersion === 4 ? { combatContext: { ...combatContext } } : {}),
     attackRngState: attackRngState ? restoreAttackRandom(attackRngState)
       : createAttackRandom((Number(plan.mapId) ^ Math.imul(generation, 0x9e3779b1) ^ 0x84a77ac) >>> 0), mobs };
 }
 
 export function captureSnapshot(active) {
   const plan = validateMapSimulationPlan(active.plan);
+  if (plan.formatVersion === 4) return prepareMapRuntimeDeparture(active).snapshot;
   const snapshot = { formatVersion: 3, mapId: plan.mapId, compatibilityStamp: plan.compatibilityStamp,
     instanceGeneration: active.instanceGeneration, simulationTimeMs: active.simulationTimeMs, attackRngState: active.attackRngState, mobs: active.mobs };
   return copyMapRuntimeSnapshot(plan, snapshot);
+}
+
+/** Validate active transient fields as well as the persistent population. Does not normalize it. */
+export function validateMapRuntime(runtime) {
+  const plan = validateMapSimulationPlan(runtime.plan);
+  checkSnapshot(plan, { formatVersion: plan.formatVersion === 4 ? 4 : 3, mapId: plan.mapId,
+    compatibilityStamp: plan.compatibilityStamp, instanceGeneration: runtime.instanceGeneration,
+    simulationTimeMs: runtime.simulationTimeMs, attackRngState: runtime.attackRngState, mobs: runtime.mobs,
+    ...(plan.formatVersion === 4 ? { combatContext: runtime.combatContext } : {}) }, { active: true });
+  return runtime;
+}
+
+/** Private source candidate only. DR-06 must settle the player cast first and install only on success. */
+export function prepareMapRuntimeDeparture(runtime) {
+  const plan = validateMapSimulationPlan(runtime.plan); requireMob(plan.formatVersion === 4, 'departure candidate requires map v4');
+  validateMapRuntime(runtime);
+  const draft = { ...runtime, combatContext: runtime.combatContext ? { ...runtime.combatContext } : null, mobs: structuredClone(runtime.mobs) };
+  for (const mob of draft.mobs) {
+    if (mob.ordinaryAttack || mob.projectile) leaveMobOrdinaryOccupancy(plan, mob, { cancelled: true });
+    if (mob.ai.target && mob.ai.aggroRemainingMs === 0) disengageMobCombat(plan, mob);
+  }
+  validateMapRuntime(draft);
+  const mobs = draft.mobs.map(({ ordinaryAttack, projectile, ai, ...mob }) => {
+    const { target, ...memory } = ai;
+    return { ...mob, ai: { targetSessionToken: target?.playerSessionToken ?? null, ...memory } };
+  });
+  const snapshot = copyMapRuntimeSnapshot(plan, { formatVersion: 4, mapId: plan.mapId, compatibilityStamp: plan.compatibilityStamp,
+    instanceGeneration: draft.instanceGeneration, simulationTimeMs: draft.simulationTimeMs, attackRngState: draft.attackRngState, mobs });
+  return { runtime: draft, snapshot };
 }
 
 /** Validate and own a snapshot without constructing a second active runtime. */
@@ -129,7 +180,7 @@ export function copyMapRuntimeSnapshot(inputPlan, snapshot) {
   return freezeDeep(structuredClone(snapshot));
 }
 
-export function restoreSnapshot(inputPlan, snapshot) {
+export function restoreSnapshot(inputPlan, snapshot, { combatContext } = {}) {
   // Invalid plans and unexpected programming exceptions are not cache misses.
   const plan = validateMapSimulationPlan(inputPlan);
   try { checkSnapshot(plan, snapshot); }
@@ -137,8 +188,24 @@ export function restoreSnapshot(inputPlan, snapshot) {
     if (error instanceof MobContractError) return { kind: "invalid-snapshot", reason: error.message };
     throw error;
   }
-  return { kind: "restored", runtime: { plan, instanceGeneration: snapshot.instanceGeneration,
-    simulationTimeMs: snapshot.simulationTimeMs, attackRngState: restoreAttackRandom(snapshot.attackRngState), mobs: structuredClone(snapshot.mobs) } };
+  const mobs = structuredClone(snapshot.mobs);
+  if (plan.formatVersion === 4) {
+    validateMobTargetContext(combatContext);
+    for (const mob of mobs) {
+      const { targetSessionToken, ...memory } = mob.ai;
+      const remembered = targetSessionToken === combatContext.playerSessionToken && mob.combat.life === 'alive' && memory.aggroRemainingMs > 0;
+      mob.ai = { target: remembered ? { ...combatContext } : null, ...memory };
+      mob.ordinaryAttack = mob.projectile = null;
+      if (!remembered) {
+        mob.ai.aggroRemainingMs = mob.ai.blockedMs = 0;
+        if (targetSessionToken !== null && mob.motion.kind === 'free') mob.motion.goalRemainingMs = 0;
+      }
+    }
+  }
+  const runtime = { plan, instanceGeneration: snapshot.instanceGeneration, simulationTimeMs: snapshot.simulationTimeMs,
+    attackRngState: restoreAttackRandom(snapshot.attackRngState), mobs,
+    ...(plan.formatVersion === 4 ? { combatContext: { ...combatContext } } : {}) };
+  validateMapRuntime(runtime); return { kind: "restored", runtime };
 }
 
 /** Recompute derived positions; snapshots do not carry a second ground position authority. */

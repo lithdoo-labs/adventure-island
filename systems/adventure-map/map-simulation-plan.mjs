@@ -2,7 +2,9 @@
  * Like the existing foothold contract, SHA-256 verification is build-time.
  */
 import { validateMobAttack } from "./mob-attack-plan.mjs";
-import { PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
+import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
+import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
+import { validateOrdinaryAttack, ordinaryBodyAppearance } from './mob-ordinary-attack-plan.mjs';
 import { contains, freezeDeep, id, list, number, oneOf, record, rect, requireMob, stamp, uniqueBy } from "./mob-contract.mjs";
 import { footholdYAtX } from "./foothold-collision-plan.mjs";
 import { validateMobAppearance } from "../../components/ms-mob/src/validate.mjs";
@@ -14,7 +16,14 @@ export const MOB_PLAN_LIMITS = Object.freeze({ maxInstances: 128, maxTemplates: 
 export const MOB_POLICY = Object.freeze({ id: "map-patrol-v1", snapshotFormat: 2, inactiveMode: "paused",
   mediumPolicy: "map-swim-v1", boundsPolicy: "mob-world-bounds-v1",
   rngAlgorithm: "xorshift32-v1", depthPolicy: "spawn-anchor-v1", contactPolicy: CONTACT_POLICY });
+export const M85_MOB_POLICY = freezeDeep({ ...MOB_POLICY, id: MOB_ORDINARY_POLICY.policyId, snapshotFormat: MOB_ORDINARY_POLICY.snapshotFormat });
 const validated = new WeakSet();
+/** v4 metadata gate is available before DR-03 adds the complete v4 state validator. */
+export function assertSnapshotPlanCompatibility(inputPlan, snapshot) {
+  const plan = validateMapSimulationPlan(inputPlan);
+  requireMob(snapshot && snapshot.formatVersion === (plan.formatVersion === 4 ? plan.ordinaryPolicy.snapshotFormat : 3)
+    && snapshot.mapId === plan.mapId && snapshot.compatibilityStamp === plan.compatibilityStamp, 'incompatible snapshot');
+}
 export const resolveMobMedium = (environment) => environment.swim === 1 ? "water" : "air";
 
 function validateMotionConfig(config) {
@@ -32,15 +41,37 @@ function validateMotionConfig(config) {
   }
 }
 
-function validateTemplate(t, resources) {
-  record(t, ["templateId", "contentStamp", "motionKind", "speedPercent", "mirroring", "actions", "contact", "attack", "diagnostics"]);
+function validateTemplate(t, resources, ordinary) {
+  record(t, ["templateId", "contentStamp", "motionKind", "speedPercent", "mirroring", "actions", "contact", "attack", "diagnostics",
+    ...(ordinary ? ['artworkId', 'ordinaryAttacks', 'auxiliaryResources'] : [])]);
   id(t.templateId); stamp(t.contentStamp); oneOf(t.motionKind, ["stationary", "ground", "free"]);
   number(t.speedPercent, 0, 1_000_100);
   oneOf(t.mirroring, ["fixed", "directional"]);
   for (const d of list(t.diagnostics, 2)) oneOf(d, ["boss-behavior-disabled", "remove-after-disabled"]);
   const names = [...(t.motionKind === "free" ? ["fly"] : t.motionKind === "ground" ? ["stand", "move"] : ["stand"]), "hit1", "die1"];
+  if (ordinary) {
+    requireMob(/^[0-9]{7}$/u.test(t.artworkId), 'invalid ordinary artwork');
+    list(t.ordinaryAttacks, 8); uniqueBy(t.ordinaryAttacks, 'action');
+    for (const attack of t.ordinaryAttacks) {
+      validateOrdinaryAttack(attack, t); names.push(attack.action);
+      assertAdoptedValue(t.actions[attack.action], ordinaryBodyAppearance(attack.body));
+      assertAdoptedValue(t.attack.alpha[attack.action], attack.body.frames.map(f => f.alpha));
+    }
+    const expectedAux = new Map();
+    for (const attack of t.ordinaryAttacks) for (const clip of Object.values(attack.clips)) for (const frame of clip.frames) {
+      const ref = { ...frame.resource, width: frame.width, height: frame.height };
+      const prior = expectedAux.get(ref.key); if (prior) assertAdoptedValue(prior, ref);
+      expectedAux.set(ref.key, ref);
+    }
+    assertAdoptedValue(t.auxiliaryResources, [...expectedAux.values()].sort((a, b) => a.key.localeCompare(b.key)));
+    for (const ref of t.auxiliaryResources) {
+      const frame = { width: ref.width, height: ref.height, resource: { namespace: ref.namespace, key: ref.key, contentVersion: ref.contentVersion } };
+      const prior = resources.get(ref.key); if (prior) assertAdoptedValue(prior, frame);
+      resources.set(ref.key, frame);
+    }
+  }
   record(t.actions, names);
-  validateMobAppearance({ mirroring: t.mirroring, actions: t.actions });
+  validateMobAppearance({ mirroring: t.mirroring, actions: t.actions }, { ordinary });
   validateMobContact(t.contact, t.actions);
   validateMobAttack(t.attack, t);
   for (const action of Object.values(t.actions)) for (const frame of action.frames) {
@@ -93,19 +124,21 @@ function validateRoute(route, segments) {
 
 export function validateMapSimulationPlan(value) {
   if (validated.has(value)) return value;
+  const ordinary = value?.formatVersion === 4;
   record(value, ["formatVersion", "mapId", "compatibilityStamp", "policy", "attackPolicy", "mapEnvironment", "worldBounds", "boundsSource",
-    "footholdCollisionPlan", "motionConfig", "placements", "templates", "routes", "excludedPlacements", "placementSourceVersion"]);
-  oneOf(value.formatVersion, [3]);
-  assertAdoptedValue(value.attackPolicy, PLAYER_ATTACK_POLICY); requireMob(typeof value.mapId === "string" && /^\d{9}$/u.test(value.mapId), "invalid map id"); stamp(value.compatibilityStamp);
-  record(value.policy, Object.keys(MOB_POLICY));
-  for (const key of Object.keys(MOB_POLICY)) oneOf(value.policy[key], [MOB_POLICY[key]]);
+    "footholdCollisionPlan", "motionConfig", "placements", "templates", "routes", "excludedPlacements", "placementSourceVersion",
+    ...(ordinary ? ['ordinaryPolicy', 'ordinaryContentStamp'] : [])]);
+  oneOf(value.formatVersion, [3, 4]);
+  assertAdoptedValue(value.attackPolicy, ordinary ? M85_PLAYER_ATTACK_POLICY : PLAYER_ATTACK_POLICY); requireMob(typeof value.mapId === "string" && /^\d{9}$/u.test(value.mapId), "invalid map id"); stamp(value.compatibilityStamp);
+  assertAdoptedValue(value.policy, ordinary ? M85_MOB_POLICY : MOB_POLICY);
+  if (ordinary) { assertAdoptedValue(value.ordinaryPolicy, MOB_ORDINARY_POLICY); stamp(value.ordinaryContentStamp); }
   const env = value.mapEnvironment;
   record(env, ["swim", "contentVersion"]); oneOf(env.swim, [0, 1]); stamp(env.contentVersion);
   stamp(value.placementSourceVersion); rect(value.worldBounds); oneOf(value.boundsSource, ["vr", "minimap", "foothold"]);
   validateMotionConfig(value.motionConfig);
   const segments = validateTerrain(value.footholdCollisionPlan);
   const resources = new Map();
-  list(value.templates, MOB_PLAN_LIMITS.maxTemplates).forEach((t) => validateTemplate(t, resources));
+  list(value.templates, MOB_PLAN_LIMITS.maxTemplates).forEach((t) => validateTemplate(t, resources, ordinary));
   const templates = uniqueBy(value.templates, "templateId");
   for (const t of templates.values()) for (const medium of ["air", "water"]) {
     number(mobSpeed(value, t, medium), 0, 1000);

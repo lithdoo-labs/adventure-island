@@ -8,6 +8,10 @@ import { buildBodyVisualPlan, bodyNumberAnchor } from './body-visual-plan.mjs';
 import { projectContactFeedbackAttrs } from './contact-feedback-projection.mjs';
 import { findAvatarActionClip, projectAvatarLocomotionAttrs } from './avatar-locomotion.mjs';
 import { morphRenderNode, presentationPhase } from './skill-presentation.mjs';
+import { createIncomingHitState, incomingHitContext, setIncomingHitAdmission, synchronizeIncomingHitSequence, resetIncomingHitContext } from './incoming-hit-state.mjs';
+import { prepareMobIncomingTick } from './mob-ordinary-attack-runtime.mjs';
+import { MobContractError, requireMob } from './mob-contract.mjs';
+import { sameMobTargetContext } from './mob-combat-state.mjs';
 
 const point = value => ({ worldX: value.worldX, worldY: value.worldY });
 
@@ -43,6 +47,22 @@ export function contactBodySelection(state, presentation, fieldState, avatar, pl
   return {phase,context,...feedback};
 }
 
+/** Same frame, number anchor and existing swept-body geometry for both incoming entry points. */
+export function buildContactTickInput({state,previousPlayer,movement,runtime,previousMobs,presentation,fieldState,avatar,skillPlan,visuals}) {
+  const selection=contactBodySelection(state,presentation,fieldState,avatar,skillPlan),attrs=selection.bodyAttrs;
+  const frame=selectPlayerContactFrame(presentation,{...selection.context,facing:attrs.facing});
+  const numberAnchor=bodyNumberAnchor(visuals[selection.phase.bodyKind],{action:attrs.action,frameIndex:Number(attrs['frame-index']),
+    expression:attrs.expression??'default',...point(movement)});
+  const candidates=(runtime?.mobs??[]).map(mob=>{
+    const placement=runtime.plan.placements.find(p=>p.placementId===mob.placementId);
+    const current=point(mobPosition(runtime.plan,mob)),previous=previousMobs.get(mob.instanceId);
+    return {instanceId:mob.instanceId,sourcePlacementId:mob.placementId,sourceOrder:placement.sourceOrder,sceneEpoch:state.sceneEpoch,
+      active:true,frame:selectMobContactFrame(runtime.plan,mob),motion:{previous:previous??current,current,discontinuous:!previous}};
+  });
+  return {tick:state.nextTick,sceneEpoch:state.sceneEpoch,geometryRevision:state.geometryRevision,
+    player:{targetId:state.targetId,frame,numberAnchor,motion:{previous:point(previousPlayer),current:point(movement),discontinuous:false}},candidates};
+}
+
 export function createContactRuntime({sceneEpoch=0,resultRandom,jitterRandom}={}) {
   if (!resultRandom || !jitterRandom) {
     const seeds = globalThis.crypto.getRandomValues(new Uint32Array(2));
@@ -58,21 +78,7 @@ export function createContactRuntime({sceneEpoch=0,resultRandom,jitterRandom}={}
     step({ready,previousPlayer,movement,runtime,previousMobs,presentation,fieldState,avatar,skillPlan,visuals,eventSequence=state?.eventSequence}) {
       open();
       const base = setContactAdmission(synchronizeContactSequence(state,eventSequence),ready ? 'ready' : 'loading');
-      const selection = contactBodySelection(base,presentation,fieldState,avatar,skillPlan);
-      const attrs = selection.bodyAttrs;
-      const frame = selectPlayerContactFrame(presentation,{...selection.context,facing:attrs.facing});
-      const numberAnchor = bodyNumberAnchor(visuals[selection.phase.bodyKind],{
-        action:attrs.action,frameIndex:Number(attrs['frame-index']),expression:attrs.expression ?? 'default',
-        ...point(movement)});
-      const candidates = (runtime?.mobs ?? []).map(mob => {
-        const placement = runtime.plan.placements.find(p=>p.placementId===mob.placementId);
-        const current = point(mobPosition(runtime.plan,mob)), previous = previousMobs.get(mob.instanceId);
-        return {instanceId:mob.instanceId,sourcePlacementId:mob.placementId,sourceOrder:placement.sourceOrder,
-          sceneEpoch:state.sceneEpoch,active:true,frame:selectMobContactFrame(runtime.plan,mob),
-          motion:{previous:previous ?? current,current,discontinuous:!previous}};
-      });
-      const result = stepContactTick(base,{tick:base.nextTick,sceneEpoch:base.sceneEpoch,geometryRevision:base.geometryRevision,
-        player:{targetId:base.targetId,frame,numberAnchor,motion:{previous:point(previousPlayer),current:point(movement),discontinuous:false}},candidates});
+      const result = stepContactTick(base,buildContactTickInput({state:base,previousPlayer,movement,runtime,previousMobs,presentation,fieldState,avatar,skillPlan,visuals}));
       const nextMovement = applyContactOutcomeToMovement(movement,result.outcome);
       // Both calculations succeed before installing the one result/impulse. Rendering never enters here.
       state=result.state;transitions=new WeakMap();
@@ -89,4 +95,48 @@ export function createContactRuntime({sceneEpoch=0,resultRandom,jitterRandom}={}
     },
     close() {state=null;transitions=new WeakMap();},
   };
+}
+
+/** Low-level M8.5 incoming owner; the formal whole-tick owner is map-combat-runtime.mjs. */
+export function createIncomingHitRuntime({combatContext,resultRandom,jitterRandom}={}) {
+  if(!resultRandom||!jitterRandom){
+    const seeds=globalThis.crypto.getRandomValues(new Uint32Array(2));
+    resultRandom??=createContactRandom({id:'contact:result',seed:seeds[0]});jitterRandom??=createContactRandom({id:'contact:jitter',seed:seeds[1]});
+  }
+  let state=createIncomingHitState({context:combatContext,resultRandom,jitterRandom}),tickets=new WeakMap(),transitions=new WeakMap();
+  const clocks=new WeakMap(),open=()=>requireMob(state!==null,'incoming runtime closed');
+  const owner={
+    get state(){return state;},
+    bodyChanged(){open();state=resetIncomingHitContext(state,{kind:'body'});tickets=new WeakMap();transitions=new WeakMap();},
+    prepare(args){
+      open();const runtime=args.runtime,context=incomingHitContext(state),last=clocks.get(runtime);
+      requireMob(runtime?.plan.formatVersion===4&&sameMobTargetContext(runtime.combatContext,context),'foreign incoming map context');
+      requireMob(!last||!sameMobTargetContext(last.context,context)||runtime.simulationTimeMs===last.time+20,'incoming requires one executed map tick');
+      const base=setIncomingHitAdmission(synchronizeIncomingHitSequence(state,args.eventSequence??state.eventSequence),args.ready?'ready':'loading');
+      const legacy=buildContactTickInput({...args,state:base});
+      const prepared=prepareMobIncomingTick(runtime,base,{context,tick:legacy.tick,geometryRevision:legacy.geometryRevision,player:legacy.player,
+        candidates:legacy.candidates,ready:args.ready,ordinaryPrepared:args.ordinaryPrepared,travelPending:args.travelPending??false,
+        movement:args.movement,eventSequence:base.eventSequence});
+      const ticket=Object.freeze({state:prepared.state,outcome:prepared.outcome,runtime:prepared.runtime,movement:prepared.movement,ordinary:prepared.ordinary,ai:prepared.ai});
+      tickets=new WeakMap();tickets.set(ticket,{base:state,prepared,runtime,context,args,
+        presentation:JSON.stringify(args.presentation),player:JSON.stringify(args.fieldState.player)});return ticket;
+    },
+    commit(ticket){
+      open();const value=tickets.get(ticket);tickets.delete(ticket);
+      if(!value||value.base!==state)return Object.freeze({kind:'stale',state,outcome:null});
+      try{
+        requireMob(JSON.stringify(value.args.presentation)===value.presentation&&JSON.stringify(value.args.fieldState.player)===value.player,'stale incoming player presentation');
+        value.prepared.assertCurrent();
+      }catch(error){if(error instanceof MobContractError)return Object.freeze({kind:'stale',state,outcome:null});throw error;}
+      value.prepared.commitSources();state=value.prepared.state;tickets=new WeakMap();transitions=new WeakMap();
+      clocks.set(value.runtime,{time:value.runtime.simulationTimeMs,context:{...value.context}});
+      return Object.freeze({kind:'committed',state,outcome:value.prepared.outcome,reason:value.prepared.reason,movement:value.prepared.movement,
+        ordinary:value.prepared.ordinary,ai:value.prepared.ai});
+    },
+    step(args,preflight){const ticket=owner.prepare(args);try{preflight?.(ticket);}catch(error){tickets=new WeakMap();throw error;}return owner.commit(ticket);},
+    prepareTransition(change){open();const next=resetIncomingHitContext(state,change),ticket=Object.freeze({state:next});transitions.set(ticket,state);return ticket;},
+    publishTransition(ticket,publish){open();requireMob(transitions.get(ticket)===state,'stale incoming transition');publish(ticket.state);state=ticket.state;tickets=new WeakMap();transitions=new WeakMap();},
+    close(){state=null;tickets=new WeakMap();transitions=new WeakMap();}
+  };
+  return Object.freeze(owner);
 }

@@ -11,6 +11,10 @@ const check = state => requireMob(owned.has(state), "expected owned attack feedb
 const clock = atMs => { number(atMs, 0, Number.MAX_SAFE_INTEGER - 20, true); requireMob(atMs % 20 === 0, "feedback requires 20ms time"); };
 const assertMap = (state, runtime) => requireMob(runtime.instanceGeneration === state.mapGeneration
   && runtime.plan.mapId === state.mapId, "foreign feedback map");
+
+/** M8.5 reactions overlap attack occupancy; legacy policy retains its hit pose rule. */
+export const attackFeedbackReactionActive = (content, mob) => content.policy.marker === 'reaction-active'
+  ? mob.combat.reactionRemainingMs > 0 : mob.combat.pose === 'hit';
 export function createAttackFeedback({ contentPlan, runtime, sceneEpoch, atMs = 0 }) {
   number(sceneEpoch, 0, Number.MAX_SAFE_INTEGER, true); clock(atMs);
   return own({ contentPlan: validatePlayerAttackContentPlan(contentPlan), sceneEpoch, mapId: runtime.plan.mapId,
@@ -34,7 +38,7 @@ export function advanceAttackFeedback(state, runtime, atMs) {
   const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m]));
   const update = (records, type) => records.flatMap(record => {
     const mob = mobs.get(record.targetInstanceId), ageMs = record.ageMs + 20;
-    if (!mob || mob.combat.life !== "alive" || (type === "mob" ? mob.combat.pose !== "hit"
+    if (!mob || mob.combat.life !== "alive" || (type === "mob" ? !attackFeedbackReactionActive(state.contentPlan, mob)
       : ageMs >= state.contentPlan.skills[record.skillId].effects.hit.durationMs)) return [];
     return [{ ...record, ageMs, anchor: anchor(runtime, mob, type, record.anchor) }];
   });
@@ -71,7 +75,7 @@ export function commitAttackFeedback(state, runtime, { outcomes, reactions, sett
       hits = hits.filter(e => e.targetInstanceId !== mob.instanceId); markers = markers.filter(e => e.targetInstanceId !== mob.instanceId);
       continue;
     }
-    requireMob(mob.combat.life === "alive" && mob.combat.pose === "hit", "nonlethal feedback requires hit target");
+    requireMob(mob.combat.life === "alive" && attackFeedbackReactionActive(state.contentPlan, mob), "nonlethal feedback requires active reaction");
     const facing = request.direction === -1 ? "left" : "right", targetInstanceId = mob.instanceId;
     const base = { castSerial: outcome.castSerial, skillId: outcome.skillId, targetInstanceId, facing, ageMs: 0 };
     const key = `attack:e${state.sceneEpoch}:c${outcome.castSerial}:${targetInstanceId}:hit`;

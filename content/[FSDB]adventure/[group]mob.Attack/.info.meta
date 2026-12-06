@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "templateId",
+    "artworkId",
+    "action",
+    "properties",
+    "clips",
+    "source",
+    "sourceSha256"
+  ],
+  "properties": {
+    "templateId": {
+      "type": "string",
+      "pattern": "^[0-9]{7}$"
+    },
+    "artworkId": {
+      "type": "string",
+      "pattern": "^[0-9]{7}$"
+    },
+    "action": {
+      "type": "string",
+      "pattern": "^attack[1-9][0-9]*$"
+    },
+    "properties": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "clips": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "properties",
+            "frames"
+          ],
+          "properties": {
+            "properties": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "frames": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "frame",
+                  "resource"
+                ],
+                "properties": {
+                  "frame": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "resource": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "properties",
+            "frames"
+          ],
+          "properties": {
+            "properties": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "frames": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "frame",
+                  "resource"
+                ],
+                "properties": {
+                  "frame": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "resource": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ball": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "properties",
+            "frames"
+          ],
+          "properties": {
+            "properties": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "frames": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "frame",
+                  "resource"
+                ],
+                "properties": {
+                  "frame": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "resource": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

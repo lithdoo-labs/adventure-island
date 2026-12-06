@@ -3,7 +3,7 @@ import { FIELD_INPUT_LIMITS } from "../../components/ms-field/src/limits.mjs";
 import { validateWorldItemTree } from "../../components/ms-field/src/validate.mjs";
 import { validateMobData, validateMobAttrs } from "../../components/ms-mob/src/validate.mjs";
 import { freezeDeep, id, number, record, requireMob } from "./mob-contract.mjs";
-import { copyMapRuntimeSnapshot, mobActionFrame, mobPosition, mobFacing, activeMobs, mobOpacity } from "./map-runtime-state.mjs";
+import { copyMapRuntimeSnapshot, validateMapRuntime, mobActionFrame, mobPosition, mobFacing, activeMobs, mobOpacity } from "./map-runtime-state.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { applySceneEpochToRenderRoot } from "./portal-scene-epoch.mjs";
 import { crossMapBodyRoot } from "./skill-presentation.mjs";
@@ -41,8 +41,11 @@ function validateBindings(snapshot, bindings, ranks, sceneEpoch) {
 }
 
 /** Input snapshot may be from current simulation or a validated cache restoration. */
-export function buildMobProjection({ plan: inputPlan, snapshot: inputSnapshot, sceneEpoch, bindings, ranks }) {
-  const plan = validateMapSimulationPlan(inputPlan), snapshot = copyMapRuntimeSnapshot(plan, inputSnapshot);
+export function buildMobProjection({ plan: inputPlan, snapshot: inputSnapshot, runtime, sceneEpoch, bindings, ranks }) {
+  const plan = validateMapSimulationPlan(inputPlan);
+  const snapshot = runtime ? validateMapRuntime(runtime) : copyMapRuntimeSnapshot(plan, inputSnapshot);
+  requireMob(!runtime || runtime.plan.compatibilityStamp === plan.compatibilityStamp, 'foreign live projection plan');
+  requireMob(!runtime || plan.formatVersion !== 4 || runtime.combatContext?.sceneEpoch === sceneEpoch, 'foreign live projection scene');
   number(sceneEpoch, 0, Number.MAX_SAFE_INTEGER, true); validateBindings(snapshot, bindings, ranks, sceneEpoch);
   const templates = new Map(plan.templates.map((t) => [t.templateId, t]));
   const mobs = new Map(snapshot.mobs.map((m) => [m.placementId, m]));
@@ -54,7 +57,8 @@ export function buildMobProjection({ plan: inputPlan, snapshot: inputSnapshot, s
     const facing = mobFacing(plan, mob);
     const body = { key: binding.bodyKey, tag: "ms-mob",
       attrs: { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob)) },
-      data: { presentation, mirroring: template.mirroring, actions: template.actions }, children: [] };
+      data: { presentation, mirroring: template.mirroring, actions: template.actions,
+        ...(plan.formatVersion === 4 ? { auxiliaryResources: template.auxiliaryResources } : {}) }, children: [] };
     validateMobData(body.data); validateMobAttrs(body.attrs, body.data);
     const node = freezeDeep({ key: binding.hostKey, tag: "ms-world-item",
       attrs: { "world-x": mobDecimalAttr(position.worldX), "world-y": mobDecimalAttr(position.worldY),

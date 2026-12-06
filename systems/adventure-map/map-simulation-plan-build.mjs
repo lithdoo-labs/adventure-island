@@ -1,9 +1,12 @@
 /** Node-only content derivation. Product motion policy, not CMS079 parity. */
 import { deriveMobAttack, reactionDuration } from "./mob-attack-plan.mjs";
-import { PLAYER_ATTACK_POLICY } from "./player-attack-policy.mjs";
+import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY } from "./player-attack-policy.mjs";
+import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
+import { ordinaryBodyAppearance, validateMobOrdinaryAttackPlan } from './mob-ordinary-attack-plan.mjs';
+import { assertMobOrdinaryAttackPlanHash } from './mob-ordinary-attack-plan-build.mjs';
 import { projectionHash } from "../../components/ms-map-adapter/src/hash.mjs";
 import { footholdYAtX } from "./foothold-collision-plan.mjs";
-import { MOB_POLICY, validateMapSimulationPlan } from "./map-simulation-plan.mjs";
+import { MOB_POLICY, M85_MOB_POLICY, validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { deriveMobContact } from "./contact-plan.mjs";
 import { contains, number, oneOf, rect, requireMob, stamp, uniqueBy } from "./mob-contract.mjs";
 
@@ -19,7 +22,7 @@ export function deriveMobMotionConfig(physics, physicsVersion) {
     air: profile(physics.flySpeed, physics.flyForce), water: profile(physics.swimSpeed, physics.swimForce) };
 }
 
-function deriveTemplate({ record: source, frames, contentStamp, resources }) {
+function deriveTemplate({ record: source, frames, contentStamp, resources }, ordinaryTemplate) {
   requireMob(source && Array.isArray(source.actions), "missing template actions");
   const kind = source.actions.includes("fly") ? "free" : source.actions.includes("move") ? "ground" : "stationary";
   const names = [...(kind === "free" ? ["fly"] : kind === "ground" ? ["stand", "move"] : ["stand"]), "hit1", "die1"];
@@ -45,11 +48,28 @@ function deriveTemplate({ record: source, frames, contentStamp, resources }) {
     });
     actions[name] = { sourceFacing: "left", playback: { mode: ["hit1", "die1"].includes(name) ? "once" : derived.some((f) => f.durationMs === null) ? "freeze-first" : "loop" }, frames: derived };
   }
+  const ordinaryFields = {};
+  if (ordinaryTemplate) {
+    requireMob(source.artworkId === ordinaryTemplate.artworkId, 'ordinary artwork differs from template');
+    ordinaryFields.artworkId = ordinaryTemplate.artworkId;
+    ordinaryFields.ordinaryAttacks = ordinaryTemplate.ordinaryAttacks;
+    const auxiliary = new Map();
+    for (const attack of ordinaryTemplate.ordinaryAttacks) {
+      requireMob(source.actions.includes(attack.action), 'ordinary body action missing');
+      actions[attack.action] = ordinaryBodyAppearance(attack.body);
+      for (const clip of Object.values(attack.clips)) for (const frame of clip.frames) {
+        auxiliary.set(frame.resource.key, { ...frame.resource, width: frame.width, height: frame.height });
+      }
+    }
+    ordinaryFields.auxiliaryResources = [...auxiliary.values()].sort((a, b) => a.key.localeCompare(b.key));
+    contentStamp = projectionHash({ templateContentStamp: contentStamp, ordinarySourceStamp: ordinaryTemplate.sourceStamp,
+      ordinaryAttacks: ordinaryTemplate.ordinaryAttacks });
+  }
   const speed = kind === "stationary" ? 0 : source.info?.[kind === "free" ? "flySpeed" : "speed"];
   number(speed, -1_000_000, 1_000_000, true);
   if (source.info.noFlip !== undefined) oneOf(source.info.noFlip, [0, 1]);
   return { templateId: source.mobId, contentStamp, motionKind: kind,
-    speedPercent: kind === "stationary" ? 0 : Math.max(0, 100 + speed),
+    ...ordinaryFields, speedPercent: kind === "stationary" ? 0 : Math.max(0, 100 + speed),
     mirroring: source.info.noFlip === 1 ? "fixed" : "directional", actions, contact: deriveMobContact(source, frames, actions),
     attack: deriveMobAttack(source, frames, actions),
     diagnostics: [...(source.info.boss ? ["boss-behavior-disabled"] : []),
@@ -116,7 +136,13 @@ function buildRoute(p, segments, routeId) {
 
 /** Inputs are one map's resolved source facts; no global template cache. */
 export function buildMapSimulationPlan({ mapId, worldBounds, boundsSource, mapEnvironment, footholdCollisionPlan,
-  motionConfig, placements, templateSources, placementSourceVersion, explicitDepthAnchor }) {
+  motionConfig, placements, templateSources, placementSourceVersion, explicitDepthAnchor, formatVersion = 3, ordinaryPlan }) {
+  oneOf(formatVersion, [3, 4]);
+  let ordinaryTemplates;
+  if (formatVersion === 4) {
+    ordinaryPlan = validateMobOrdinaryAttackPlan(ordinaryPlan); assertMobOrdinaryAttackPlanHash(ordinaryPlan);
+    ordinaryTemplates = new Map(ordinaryPlan.templates.map(t => [t.templateId, t]));
+  } else requireMob(ordinaryPlan === undefined, 'ordinary content requires map plan v4');
   rect(worldBounds);
   requireMob(Array.isArray(placements), "placements must explicitly be present (possibly empty)");
   uniqueBy(placements, "sourceIndex");
@@ -130,7 +156,10 @@ export function buildMapSimulationPlan({ mapId, worldBounds, boundsSource, mapEn
     const placementId = `${mapId}:${p.sourceIndex}`;
     if (p.hide === 1) { excludedPlacements.push({ placementId, sourceOrder: p.sourceIndex, reason: "hidden" }); continue; }
     requireMob(sources.has(p.id), "missing placement template");
-    if (!templates.has(p.id)) templates.set(p.id, deriveTemplate(sources.get(p.id)));
+    if (!templates.has(p.id)) {
+      if (ordinaryTemplates) requireMob(ordinaryTemplates.has(p.id), 'template absent from ordinary content closure');
+      templates.set(p.id, deriveTemplate(sources.get(p.id), ordinaryTemplates?.get(p.id)));
+    }
     const template = templates.get(p.id);
     requireMob(template.motionKind === "stationary" || contains(worldBounds, p.x, p.y), "spawn outside world bounds");
     const placed = { placementId, templateId: p.id, sourceOrder: p.sourceIndex, kind: template.motionKind,
@@ -158,7 +187,9 @@ export function buildMapSimulationPlan({ mapId, worldBounds, boundsSource, mapEn
     }
     admitted.push(placed);
   }
-  const payload = { formatVersion: 3, mapId, policy: { ...MOB_POLICY }, attackPolicy: PLAYER_ATTACK_POLICY, worldBounds, boundsSource, mapEnvironment,
+  const payload = { formatVersion, mapId, policy: { ...(formatVersion === 4 ? M85_MOB_POLICY : MOB_POLICY) },
+    attackPolicy: formatVersion === 4 ? M85_PLAYER_ATTACK_POLICY : PLAYER_ATTACK_POLICY,
+    ...(formatVersion === 4 ? { ordinaryPolicy: MOB_ORDINARY_POLICY, ordinaryContentStamp: ordinaryPlan.compatibilityStamp } : {}), worldBounds, boundsSource, mapEnvironment,
     footholdCollisionPlan: { ...footholdCollisionPlan, segments: [...footholdCollisionPlan.segments].sort((a, b) => a.id - b.id) },
     motionConfig, placements: admitted, templates: [...templates.values()].sort((a, b) => a.templateId < b.templateId ? -1 : 1),
     routes, excludedPlacements, placementSourceVersion };

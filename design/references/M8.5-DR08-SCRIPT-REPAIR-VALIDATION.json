@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR08-SCRIPT-REPAIR",
+  "status": "OPEN",
+  "package": {
+    "bundleId": "loomrealm-pwa-sha256-11a7876734185fa259422c29e5a7c3137a7fb2631dd460c4f395c85c7118f6b8",
+    "sha256": "1f9167b521c578e1909e795ad01cd44cb037776329591076672763e77514d5be"
+  },
+  "builds": 0,
+  "runtimeChanged": false,
+  "monsterSkillsExcluded": true,
+  "repairs": [
+    "placementId -> canonical placement array index -> current visual serial; verify complete canonical actions, initial population and stationary coordinate",
+    "live horizontal distance 65..110 and vertical gap under40 before key, fail closed after bounded movement",
+    "Morph and ready required after each map transition",
+    "dependent reaction/death/disengage checks run only after their positive-hit/pursuit prerequisite",
+    "80ms physical V press and source attack phase plus grounded player admission",
+    "V retry interval follows source body+500ms minimum with margin, not arbitrary long wait"
+  ],
+  "bindings": [
+    {
+      "map": "230030100",
+      "placementId": "230030100:0",
+      "index": 0,
+      "targetKey": "mob:e0:v1:body",
+      "templateId": "2230108"
+    }
+  ],
+  "fixture": {
+    "ids": [
+      "230030100",
+      "200000000"
+    ],
+    "bundleId": "loomrealm-pwa-sha256-66752f481d47ba651d815f76d78fe30065105636b68e7514e7480456bea2d0c6",
+    "changed": "entry/Portal/bootstrap/startup cache only; battle content/runtime/RNG unchanged"
+  },
+  "passed": [
+    {
+      "name": "Package, entry geometry, canonical identity mapping and Morph prerequisites",
+      "status": "passed"
+    },
+    {
+      "name": "Type0 committed player hit acquires target and ordinary incoming attribution",
+      "status": "passed"
+    },
+    {
+      "name": "Positive hit during ordinary attack preserves body age and reaction feedback",
+      "status": "passed"
+    },
+    {
+      "name": "Third positive skill death cancels pending source attack",
+      "status": "passed"
+    },
+    {
+      "name": "Full Portal return, fresh Morph and preserved casualty",
+      "status": "passed"
+    }
+  ],
+  "observations": {
+    "type0Hit": "ordinary:e0:g1:mob:230030100:1:230030100:0:c1:hit:0:2",
+    "type0Amount": 68,
+    "reactionBodyBefore": {
+      "key": "mob:e0:v1:body",
+      "x": -2039,
+      "y": 280,
+      "action": "attack1",
+      "frame": "0",
+      "elapsed": 60,
+      "facing": "right"
+    },
+    "reactionBodyAfter": {
+      "key": "mob:e0:v1:body",
+      "x": -2039,
+      "y": 280,
+      "action": "attack1",
+      "frame": "5",
+      "elapsed": 700,
+      "facing": "right"
+    },
+    "reactionMarkerVerified": true,
+    "deathBefore": {
+      "key": "mob:e0:v1:body",
+      "x": -2039,
+      "y": 280,
+      "action": "attack1",
+      "frame": "0",
+      "elapsed": 20,
+      "facing": "right"
+    },
+    "deathDuring": {
+      "key": "mob:e0:v1:body",
+      "x": -2050,
+      "y": 280,
+      "action": "die1",
+      "frame": "0",
+      "elapsed": 100,
+      "facing": "right"
+    },
+    "retiredCount": 39,
+    "returnCount": 39,
+    "oldEpochEffectsAbsent": true
+  },
+  "remaining": [
+    "ground pursuit: final source movement assertion failed; do not treat attack-in-range as pursuit",
+    "disengagement: prerequisite pursuit failed, skipped",
+    "same-tick ordinary/contact arbitration and exact protection in formal PWA",
+    "type2 in-flight ball cancellation/return only if required beyond representative type0 cancellation; not directly observed this round"
+  ],
+  "chase": {
+    "steps": [
+      {
+        "name": "Package, entry geometry, canonical identity mapping and Morph prerequisites",
+        "status": "passed"
+      },
+      {
+        "name": "Ground positive hit and bounded pursuit toward moved player",
+        "status": "failed",
+        "error": "source actually pursues"
+      }
+    ],
+    "evidence": "dist/m85-dr08-chase/run.json"
+  },
+  "evidence": "dist/m85-dr08-repair/run.json",
+  "earlier": [
+    "dist/m85-dr08-repair/attempt-1.json",
+    "dist/m85-dr08-repair/attempt-2.json",
+    "dist/m85-dr08-chase/attempt-1.json"
+  ],
+  "checks": {
+    "scriptSyntax": "passed",
+    "postRunSourceMarkerDeathAndCasualtyAssertions": "passed",
+    "packageIdentity": "unchanged",
+    "sourceGate": "Postrun source-specific marker/death assertions passed; encoded in helper for subsequent runs"
+  },
+  "cleanupErrors": [],
+  "browsersAndServersClosed": true,
+  "budget": {
+    "startedMs": 1796572450824,
+    "deadlineMs": 1796573050824,
+    "budgetMs": 600000,
+    "recordedAt": "2026-12-06T16:03:18.821Z",
+    "elapsedMs": 547998,
+    "withinBudget": true
+  }
+}

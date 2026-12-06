@@ -1,16 +1,19 @@
 /** Immutable attack content only: no RNG, target selection, state or tick processing. */
 import { freezeDeep, list, number, record, requireMob, stamp } from "./mob-contract.mjs";
-import { PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
+import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
 import { contactRectFromPoints } from "./contact-plan.mjs";
 import { validateEffectData } from "../../components/ms-skill-visual/src/validate.mjs";
 import { buildDamageGlyphPlan, validateDamageGlyphRows } from "./damage-glyph-plan.mjs";
 
 export const PLAYER_ATTACK_PLAN_NAMESPACE = "struct.AdventurePlayerAttackPlan";
 export const PLAYER_ATTACK_PLAN_KEY = "m84.player-attack";
+export const M85_PLAYER_ATTACK_PLAN_KEY = "m85.player-attack";
 const validated = new WeakSet();
 
-export async function loadPlayerAttackContentPlan(content, signal) {
-  const result = await content.record("adventure", PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY, { signal });
+export async function loadPlayerAttackContentPlan(content, signal, formatVersion = 1) {
+  requireMob([1, 2].includes(formatVersion), 'unsupported player attack version');
+  const result = await content.record("adventure", PLAYER_ATTACK_PLAN_NAMESPACE, formatVersion === 2 ? M85_PLAYER_ATTACK_PLAN_KEY : PLAYER_ATTACK_PLAN_KEY, { signal });
+  requireMob(result.value.formatVersion === formatVersion, 'player attack Content key/version mismatch');
   return validatePlayerAttackContentPlan(result.value);
 }
 const expectedClips = { "5121004": { hit: [23, 2070], mob: [3, 300] }, "5121005": { hit: [3, 270], mob: [3, 300] } };
@@ -18,8 +21,8 @@ const expectedClips = { "5121004": { hit: [23, 2070], mob: [3, 300] }, "5121005"
 export function validatePlayerAttackContentPlan(value) {
   if (validated.has(value)) return value;
   record(value, ["formatVersion", "compatibilityStamp", "policy", "skills", "glyphSourceVersion", "glyphs"]);
-  requireMob(value.formatVersion === 1, "unsupported attack content version"); stamp(value.compatibilityStamp);
-  assertAdoptedValue(value.policy, PLAYER_ATTACK_POLICY);
+  requireMob([1, 2].includes(value.formatVersion), "unsupported attack content version"); stamp(value.compatibilityStamp);
+  assertAdoptedValue(value.policy, value.formatVersion === 2 ? M85_PLAYER_ATTACK_POLICY : PLAYER_ATTACK_POLICY);
   stamp(value.glyphSourceVersion);
   validateDamageGlyphRows(list(value.glyphs, 21).map(glyph => {
     record(glyph.resource, ["namespace", "key", "contentVersion"]);
@@ -54,7 +57,8 @@ export function validatePlayerAttackContentPlan(value) {
 }
 
 /** Caller supplies exact source-group versions and actual image identities. */
-export function derivePlayerAttackContent({ levels, visuals, sourceVersions, resourceFor, glyphRows, glyphSourceVersion }) {
+export function derivePlayerAttackContent({ levels, visuals, sourceVersions, resourceFor, glyphRows, glyphSourceVersion, formatVersion = 1 }) {
+  requireMob([1, 2].includes(formatVersion), 'unsupported player attack version');
   const skills = {};
   for (const skillId of Object.keys(PLAYER_ATTACK_POLICY.skills)) {
     const rows = list(levels[skillId], 30);
@@ -83,5 +87,5 @@ export function derivePlayerAttackContent({ levels, visuals, sourceVersions, res
     requireMob(image && image.width === row.width && image.height === row.height, "outgoing glyph image missing/size mismatch");
     return image.contentVersion;
   }, "NoRed");
-  return { formatVersion: 1, policy: PLAYER_ATTACK_POLICY, skills, glyphSourceVersion, glyphs };
+  return { formatVersion, policy: formatVersion === 2 ? M85_PLAYER_ATTACK_POLICY : PLAYER_ATTACK_POLICY, skills, glyphSourceVersion, glyphs };
 }

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "templateId",
+    "artworkId",
+    "action",
+    "clip",
+    "frame",
+    "width",
+    "height",
+    "properties",
+    "sourceDelay",
+    "delayStatus",
+    "resource",
+    "source",
+    "resolvedSource",
+    "uol",
+    "sourceSha256"
+  ],
+  "properties": {
+    "templateId": {
+      "type": "string",
+      "pattern": "^[0-9]{7}$"
+    },
+    "artworkId": {
+      "type": "string",
+      "pattern": "^[0-9]{7}$"
+    },
+    "action": {
+      "type": "string",
+      "pattern": "^attack[1-9][0-9]*$"
+    },
+    "frame": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "resource": {
+      "type": "string",
+      "pattern": "^mob/[0-9]{7}/attack[1-9][0-9]*/(hit|effect|ball)/(0|[1-9][0-9]*)$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolvedSource": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "clip": {
+      "enum": [
+        "hit",
+        "effect",
+        "ball"
+      ]
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "properties": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "sourceDelay": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "delayStatus": {
+      "enum": [
+        "source",
+        "source-absent"
+      ]
+    },
+    "uol": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

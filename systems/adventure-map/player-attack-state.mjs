@@ -7,6 +7,7 @@ import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
 import { contactRectsIntersect, validateContactPoint } from "./contact-geometry.mjs";
 import { restoreAttackRandom, drawOutcome201, attackNumberJitter } from "./player-attack-random.mjs";
+import { assertAdoptedValue } from './player-attack-policy.mjs';
 
 export const PLAYER_ATTACK_TICK_MS = 20;
 const states = new WeakMap(), maps = new WeakSet();
@@ -45,6 +46,7 @@ export function createPlayerAttackState({ map, contentPlan, sceneEpoch, atMs = 0
   number(eventSequence, 0, Number.MAX_SAFE_INTEGER, true); number(lastCastSerial, 0, Number.MAX_SAFE_INTEGER, true);
   const context = { map, content: validatePlayerAttackContentPlan(contentPlan), mapPlan: map.plan,
     placements: new Map(map.plan.placements.map(p => [p.placementId, p])), templates: new Map(map.plan.templates.map(t => [t.templateId, t])) };
+  assertAdoptedValue(context.content.policy, map.plan.attackPolicy);
   return ownState({ sceneEpoch, mapGeneration: map.instanceGeneration, atMs, mapRevision: map.revision,
     eventSequenceFloor: eventSequence, lastCastSerial, cast: null, error: null }, context);
 }
@@ -119,7 +121,8 @@ function targetViews(context, map, rows) {
     validateContactPoint({ worldX: row.worldX, worldY: row.worldY }); oneOf(row.facing, ["left", "right"]);
     const placement = context.placements.get(mob.placementId), template = context.templates.get(mob.templateId);
     if (mob.life !== "alive") { views.set(row.instanceId, { mob }); continue; }
-    oneOf(row.action, placement.kind === "free" ? ["fly", "hit1"] : placement.kind === "ground" ? ["stand", "move", "hit1"] : ["stand", "hit1"]);
+    oneOf(row.action, [...(placement.kind === "free" ? ["fly", "hit1"] : placement.kind === "ground" ? ["stand", "move", "hit1"] : ["stand", "hit1"]),
+      ...(context.mapPlan.formatVersion === 4 ? template.ordinaryAttacks.map(a => a.action) : [])]);
     const frames = template.contact.actions[row.action]; number(row.frameIndex, 0, frames.length - 1, true);
     const facing = template.mirroring === "fixed" ? "left" : row.facing;
     const bounds = worldRect(frames[row.frameIndex].mainRect, facing, row);

@@ -463,29 +463,6 @@
   }
 
   // components/ms-field/src/render-preparation.mjs
-  var renderDependencyCache = /* @__PURE__ */ new WeakMap();
-  function collectRenderResources(data) {
-    if (!data || typeof data !== "object") return [];
-    const cached = renderDependencyCache.get(data);
-    if (cached) return cached;
-    const resources = /* @__PURE__ */ new Map();
-    const visit = (value) => {
-      if (!value || typeof value !== "object") return;
-      if (value.resource?.namespace && value.resource?.key && value.resource?.contentVersion) {
-        const ref = value.resource;
-        resources.set(`${ref.namespace}\0${ref.key}\0${ref.contentVersion}`, {
-          resource: ref,
-          width: value.pageWidth ?? value.width,
-          height: value.pageHeight ?? value.height
-        });
-      }
-      for (const [key, child] of Object.entries(value)) if (key !== "resource") visit(child);
-    };
-    visit(data);
-    const result = [...resources.values()];
-    renderDependencyCache.set(data, result);
-    return result;
-  }
   function renderPreparationSuspended(node) {
     const root = node.closest?.("ms-scene-view");
     const status = node.closest?.("ms-viewport-frame")?.getScenePreparationStatus?.(root);
@@ -571,15 +548,15 @@
     mobCheck(typeof value === "string" && value.length > 0 && value.length <= MOB_RENDER_LIMITS.maxIdLength && !/[\u0000-\u001f\u007f]/u.test(value) && !["__proto__", "constructor", "prototype"].includes(value), "invalid Mob identity");
   }
   var mobFacing = (value) => mobCheck(value === "left" || value === "right", "invalid Mob facing");
-  function validateMobAppearance(data) {
+  function validateMobAppearance(data, { ordinary = false } = {}) {
     mobExact(data, ["mirroring", "actions"]);
     mobCheck(["directional", "fixed"].includes(data.mirroring), "invalid Mob mirroring");
     mobObject(data.actions);
     const names = Object.keys(data.actions);
-    mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name)), "unsupported Mob action");
+    mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name) || ordinary && /^attack[1-9][0-9]*$/u.test(name)), "unsupported Mob action");
     const resources = /* @__PURE__ */ new Map();
     for (const [name, action] of Object.entries(data.actions)) {
-      const reaction = ["hit1", "die1"].includes(name);
+      const reaction = ["hit1", "die1"].includes(name) || ordinary && /^attack[1-9][0-9]*$/u.test(name);
       mobExact(action, ["sourceFacing", "playback", "frames"]);
       mobFacing(action.sourceFacing);
       mobExact(action.playback, ["mode"]);
@@ -611,13 +588,46 @@
     return data;
   }
   function validateMobData(data) {
-    mobExact(data, ["presentation", "mirroring", "actions"]);
+    mobExact(data, ["presentation", "mirroring", "actions"], ["auxiliaryResources"]);
     mobExact(data.presentation, ["sceneEpoch", "bodyKey"]);
     mobInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER);
     mobIdentifier(data.presentation.bodyKey);
-    validateMobAppearance({ mirroring: data.mirroring, actions: data.actions });
+    validateMobAppearance({ mirroring: data.mirroring, actions: data.actions }, { ordinary: data.auxiliaryResources !== void 0 });
+    const resources = collectMobRenderResources(data);
+    mobCheck(resources.length <= MOB_RENDER_LIMITS.maxImages, "Mob image count exceeded");
+    mobCheck(resources.reduce((n, f) => n + f.width * f.height * 4, 0) <= MOB_RENDER_LIMITS.maxDecodedBytes, "Mob image budget exceeded");
     mobCheck(new TextEncoder().encode(JSON.stringify(data)).length <= MOB_RENDER_LIMITS.maxDataBytes, "Mob data byte budget exceeded");
     return data;
+  }
+  function collectMobRenderResources(data) {
+    if (!data) return [];
+    const resources = /* @__PURE__ */ new Map();
+    const add = (frame) => {
+      const ref = frame.resource, prior = resources.get(ref.key);
+      mobCheck(!prior || prior.width === frame.width && prior.height === frame.height && prior.resource.contentVersion === ref.contentVersion, "conflicting Mob image declaration");
+      resources.set(ref.key, { resource: ref, width: frame.width, height: frame.height });
+    };
+    const artwork = /* @__PURE__ */ new Set();
+    for (const action of Object.values(data.actions)) for (const frame of action.frames) {
+      artwork.add(frame.resource.key.split("/")[1]);
+      add(frame);
+    }
+    if (data.auxiliaryResources !== void 0) {
+      mobCheck(Array.isArray(data.auxiliaryResources) && data.auxiliaryResources.length <= MOB_RENDER_LIMITS.maxImages, "invalid Mob auxiliary list");
+      const keys = /* @__PURE__ */ new Set();
+      for (const entry of data.auxiliaryResources) {
+        mobExact(entry, ["namespace", "key", "contentVersion", "width", "height"]);
+        const match = typeof entry.key === "string" && /^mob\/([0-9]+)\/(attack[1-9][0-9]*)\/(hit|effect|ball)\/[0-9]+$/u.exec(entry.key);
+        mobCheck(entry.namespace === "resource.Mob" && match && artwork.has(match[1]) && !keys.has(entry.key), "invalid Mob auxiliary identity");
+        mobCheck(/^sha256:[0-9a-f]{64}$/u.test(entry.contentVersion), "invalid Mob auxiliary version");
+        mobInteger(entry.width, 1, MOB_RENDER_LIMITS.maxDimension);
+        mobInteger(entry.height, 1, MOB_RENDER_LIMITS.maxDimension);
+        keys.add(entry.key);
+        const { width, height, ...resource } = entry;
+        add({ width, height, resource });
+      }
+    }
+    return [...resources.values()];
   }
   function mobDecimalAttr(value, integerOnly = false, max = Number.MAX_SAFE_INTEGER) {
     const pattern = integerOnly ? /^(?:0|[1-9]\d*)$/u : /^(?:0|[1-9]\d*)(?:\.\d+)?$/u;
@@ -695,6 +705,7 @@
         this.cancelRenderPreparation();
         this._clear();
         this._data = structuredClone(data);
+        this._preparationResources = collectMobRenderResources(this._data).map((d) => ({ ...d, mime: "image/png" }));
         this._signature = signature;
         this._error = null;
         this.removeAttribute("data-render-error");
@@ -728,7 +739,7 @@
       this._schedule();
     }
     getRenderPreparation() {
-      return { state: this.getAttribute("data-render-state"), resources: collectRenderResources(this._data).map((d) => ({ ...d, mime: "image/png" })), error: this._error };
+      return { state: this.getAttribute("data-render-state"), resources: this._data ? this._preparationResources : [], error: this._error };
     }
     cancelRenderPreparation({ suspend = false, token } = {}) {
       if (suspend) this._renderSuspension = token;

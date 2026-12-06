@@ -1,10 +1,10 @@
 /** Re-derive from FINAL publication bytes; no trust in a reader's cached plan. */
 import { contentVersionOf, projectionHash } from "../../components/ms-map-adapter/src/hash.mjs";
 import { derivePlayerAttackContent, validatePlayerAttackContentPlan,
-  PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/player-attack-content-plan.mjs";
+  PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY, M85_PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/player-attack-content-plan.mjs";
 import { requireMob } from "../../systems/adventure-map/mob-contract.mjs";
 
-export function assertPublishedPlayerAttackContent(entries) {
+export function assertPublishedPlayerAttackContent(entries, { formatVersion = 1 } = {}) {
   const byKey = new Map(entries.map(e => [`${e.kind}\0${e.namespace}\0${e.key}`, e]));
   const read = (kind, ns, key) => {
     const entry = byKey.get(`${kind}\0${ns}\0${key}`);
@@ -21,7 +21,7 @@ export function assertPublishedPlayerAttackContent(entries) {
     sourceVersions[skillId] = { level: contentVersionOf(level.bytes), visual: contentVersionOf(visual.bytes) };
   }
   const glyphs = read("group", "group.effect.DamageGlyph", "outgoing.red");
-  const payload = derivePlayerAttackContent({ levels, visuals, sourceVersions,
+  const payload = derivePlayerAttackContent({ levels, visuals, sourceVersions, formatVersion,
     glyphRows: rows(glyphs), glyphSourceVersion: contentVersionOf(glyphs.bytes),
     resourceFor(key, namespace) {
       const { bytes, mime } = read("resource", namespace, key);
@@ -30,7 +30,7 @@ export function assertPublishedPlayerAttackContent(entries) {
         && bytes.readUInt32BE(8) === 13 && bytes.toString("ascii", 12, 16) === "IHDR", "invalid published attack PNG");
       return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), contentVersion: contentVersionOf(bytes) };
     } });
-  const published = validatePlayerAttackContentPlan(JSON.parse(read("record", PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY).bytes));
+  const published = validatePlayerAttackContentPlan(JSON.parse(read("record", PLAYER_ATTACK_PLAN_NAMESPACE, formatVersion === 2 ? M85_PLAYER_ATTACK_PLAN_KEY : PLAYER_ATTACK_PLAN_KEY).bytes));
   const { compatibilityStamp, ...actual } = published;
   requireMob(projectionHash(actual) === compatibilityStamp && projectionHash(payload) === compatibilityStamp,
     "published attack plan/source compatibility mismatch");

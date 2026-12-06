@@ -1,6 +1,6 @@
 /** One wire owns one active population and a bounded inactive business cache. */
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot, mobPosition, mobActionFrame, mobFacing, activeMobs, mobOpacity } from "./map-runtime-state.mjs";
-import { createMapAttackState, stepMapAttackTick } from "./map-attack-runtime.mjs";
+import { createMapAttackState, stepMapAttackTick, prepareMapBusinessCandidate } from "./map-attack-runtime.mjs";
 import { createMapStateCache, peek, planTransition, pruneMapStateCache, clearMapStateCache } from "./map-state-cache.mjs";
 import { createMobVisualAllocator } from "./mob-visual-identity.mjs";
 import { buildMobProjection, mobDecimalAttr } from "./mob-render-projection.mjs";
@@ -10,18 +10,21 @@ import { planWorldRanks, applyWorldRankPlan, worldRankPatches } from "./world-ra
 import { validateFieldTree } from "../../components/ms-field/src/validate.mjs";
 import { validateFieldPlan } from "./field-plan-model.mjs";
 import { stepMobSimulation } from "./mob-simulation.mjs";
+import { effectOwnerOrderKey } from "./mob-ordinary-feedback.mjs";
 
 export const MAP_SESSION_DEFAULT_CONFIG = Object.freeze({ maxInactiveMaps: 3, inactiveTtlMs: 300000 });
-function dynamicKeys(active, player, effects, numbers = []) {
+export function mapSessionDynamicKeys(active, player, effects, numbers = []) {
   const plan = active.runtime.plan, owner = playerDynamicOrderKey(player, active.depth);
   return [{ key: "player:adventure", orderKey: owner }, ...activeMobs(active.runtime).map((mob) => {
     const placement = active.placements.get(mob.placementId);
     const anchor = mob.motion.kind === "ground" ? active.supports.get(mobPosition(plan, mob).supportId) : placement.depthAnchor;
     return { key: active.bindings[mob.instanceId].hostKey, orderKey: mobWorldOrderKey(placement, anchor) };
-  }), ...effects.map((e) => ({ key: e.key, orderKey: attachedEffectOrderKey(owner, { relation: e.relation, castSerial: e.orderSerial }) })), ...numbers];
+  }), ...effects.map((e) => ({ key: e.key, orderKey: attachedEffectOrderKey(
+    effectOwnerOrderKey(active.runtime, e.owner, owner),
+    { relation: e.relation, castSerial: e.orderSerial, componentIndex: e.componentIndex ?? 0 }) })), ...numbers];
 }
 function ranksFor(active, player, effects = [], numbers = []) {
-  return planWorldRanks({ staticUnits: active.staticUnits, dynamics: dynamicKeys(active, player, effects, numbers), previous: active.ranks });
+  return planWorldRanks({ staticUnits: active.staticUnits, dynamics: mapSessionDynamicKeys(active, player, effects, numbers), previous: active.ranks });
 }
 export function createMapSession(config) {
   let cache = createMapStateCache(config), active = null, closed = false, revision = 0, lastCleanup = 0, lastEpoch = -1;
@@ -29,16 +32,16 @@ export function createMapSession(config) {
   return {
     get active() { return active; },
     nextEpoch() { return ++lastEpoch; },
-    prepare(fieldPlan, baseRoot, player, sceneEpoch, now, sourceRuntime = active?.runtime) {
+    prepare(fieldPlan, baseRoot, player, sceneEpoch, now, sourceRuntime = active?.runtime, combatContext) {
       if (closed) throw new Error("map session is closed");
       lastEpoch = Math.max(lastEpoch, sceneEpoch);
       validateFieldPlan(fieldPlan);
       const plan = fieldPlan.mobPlan;
       if (!plan || !fieldPlan.worldDepthPlan) throw new TypeError("target is missing Mob/depth plans");
       const hit = peek(cache, plan.mapId, plan.compatibilityStamp, now);
-      const restored = hit.kind === "hit" ? restoreSnapshot(plan, hit.entry.snapshot) : null;
+      const restored = hit.kind === "hit" ? restoreSnapshot(plan, hit.entry.snapshot, {combatContext}) : null;
       const sameMap = active?.runtime.plan.mapId === plan.mapId && active.runtime.plan.compatibilityStamp === plan.compatibilityStamp;
-      const runtime = sameMap ? active.runtime : restored?.kind === "restored" ? restored.runtime : createMapRuntime(plan, instances);
+      const runtime = sameMap ? active.runtime : restored?.kind === "restored" ? restored.runtime : createMapRuntime(plan, instances, {combatContext});
       const nextCache = active ? planTransition(cache, { sourcePlan: active.runtime.plan,
         sourceSnapshot: captureSnapshot(sourceRuntime), targetMapId: plan.mapId }, now) : cache;
       const scene = visuals.createScene(sceneEpoch), reservation = scene.prepareBindings(activeMobs(runtime).map((m) => m.instanceId));
@@ -50,7 +53,7 @@ export function createMapSession(config) {
         placements: new Map(plan.placements.map((p) => [p.placementId, p])), supports: new Map(plan.footholdCollisionPlan.segments.map((s) => [s.id, s])) };
       next.ranks = ranksFor(next, player);
       const ranks = Object.fromEntries(activeMobs(runtime).map((m) => [m.instanceId, Number(next.ranks.ranks[next.bindings[m.instanceId].hostKey])]));
-      const projected = buildMobProjection({ plan, snapshot: captureSnapshot(runtime), sceneEpoch, bindings: next.bindings, ranks });
+      const projected = buildMobProjection({ plan, ...(plan.formatVersion===4 ? {runtime} : {snapshot:captureSnapshot(runtime)}), sceneEpoch, bindings: next.bindings, ranks });
       const baseChildren = baseRoot.children.map((n) => {
         if (n.key !== "player:adventure") return n;
         const body = n.children[0], presentation = { sceneEpoch, bodyKey: body.key };
@@ -84,6 +87,19 @@ export function createMapSession(config) {
       }
       revision++;
     } },
+    /** Motion, outgoing, AI/ordinary/incoming and feedback preflight share one private candidate. */
+    prepareBusiness(work) {
+      if(closed || !active)throw new Error('map session is not active');
+      const owner=active,stamp=revision,ticket=prepareMapBusinessCandidate(active.runtime,work);
+      const live=activeMobs(ticket.runtime).map(m=>m.instanceId),ids=new Set(live);
+      const retired=Object.entries(active.bindings).filter(([id])=>!ids.has(id)).map(([,b])=>b);
+      const reservation=retired.length ? active.scene.prepareBindings(live):null;
+      const retiredBindings=[...active.retiredBindings,...retired];
+      const assertCurrent=()=>{if(closed||active!==owner||revision!==stamp)throw new Error('stale session business candidate');ticket.assertCurrent();};
+      const installBindings=()=>{if(reservation){owner.scene.commitBindings(reservation);owner.bindings=reservation.bindings;owner.retiredBindings=retiredBindings;}revision++;};
+      return {runtime:ticket.runtime,result:ticket.result,assertCurrent,commit(){assertCurrent();ticket.commit();
+        installBindings();},publish(publish){assertCurrent();ticket.publish(publish);installBindings();}};
+    },
     createAttackState(options) {
       if (closed || !active) throw new Error("map session is not active");
       if (options.sceneEpoch !== active.scene.sceneEpoch) throw new Error("foreign attack scene");

@@ -1,0 +1,284 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-INSTALLATION-FIX",
+  "installationStatus": "FIXED_AND_BROWSER_VERIFIED",
+  "dr08Status": "OPEN",
+  "excluded": [
+    "monster skills / MobSkill"
+  ],
+  "publication": {
+    "oldId": "loomrealm-pwa-sha256-3b6070d633b5299c20a5d96f87c6781bcecf78d545618e15865d5568b2a14905",
+    "oldSha256": "77a2b308f3769707e3fc32722d69bd0b987b9c905b6799545bb06fe80e2eede5",
+    "appId": "adventure-island",
+    "basePath": "/pwa/adventure-island/",
+    "bundleId": "loomrealm-pwa-sha256-11a7876734185fa259422c29e5a7c3137a7fb2631dd460c4f395c85c7118f6b8",
+    "generation": "pwa-v1-792ab5ea3f1a688f7ef1248ed3d44812",
+    "outputDir": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\dist\\m85-install-fix/pwa",
+    "sha256": "1f9167b521c578e1909e795ad01cd44cb037776329591076672763e77514d5be",
+    "bytes": 230020132,
+    "contentCount": 5076,
+    "payloadIdentical": true,
+    "fullContentBuilds": 0,
+    "runtimeBundleBuilds": 2,
+    "limits": {
+      "content": 8192,
+      "objectBytes": 67108864,
+      "installationBytes": 268435456
+    }
+  },
+  "installationEvidence": "dist/m85-install-fix/installation.json",
+  "canonicalInstalled": "passed",
+  "canonicalColdReadyMs": 39847.7171,
+  "framework": {
+    "head": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+    "dirty": true,
+    "gitlinkUpdated": false,
+    "committed": false,
+    "fingerprints": [
+      {
+        "path": "apps/pwa/src/installation-limits.mjs",
+        "sha256": "25db024981dbd63504118f926053391ed5264867887ced087c29c27acef36333"
+      },
+      {
+        "path": "apps/pwa/src/installer.ts",
+        "sha256": "f2fa39987642a457ff13c697424b1d10154500c3fd526de525e23b0b1e73ff8f"
+      },
+      {
+        "path": "apps/pwa/scripts/build-bundle.mjs",
+        "sha256": "4a74ad4685d549154e16ddf16c3fe616fbc35c1d38a426428ae035f3fca5e47d"
+      },
+      {
+        "path": "apps/pwa/tsconfig.json",
+        "sha256": "9704d287e2534a91b780f6e802206757e29f083dfc3753d72872971f51abb6ed"
+      },
+      {
+        "path": "apps/pwa/package.json",
+        "sha256": "5aba422929a8dab12541a1a062501f0bc1047b776a7ec585c4771d524138cf68"
+      },
+      {
+        "path": "apps/pwa/test/installation-limits.test.mjs",
+        "sha256": "e72679fd15333e185af82f67e8fb6f3c577b54727ed8a698f6954f11c3062291"
+      }
+    ],
+    "patch": "dist/m85-install-fix/framework.patch"
+  },
+  "tests": {
+    "focusedFramework": {
+      "passed": 5,
+      "failed": 0
+    },
+    "productPrewriteGate": {
+      "passed": 1,
+      "failed": 0
+    },
+    "typescript": "passed",
+    "broaderOutputPathSuite": "Interrupted to preserve budget; emitted failure marker without complete diagnosis; not passed"
+  },
+  "dr08": {
+    "evidence": "dist/m85-install-fix/dr08/run.json",
+    "fixtureChanges": [
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "bootstrap"
+      },
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "map200020000"
+      },
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "map200081300"
+      },
+      {
+        "namespace": "struct.AdventureFieldPlan",
+        "key": "map211050000"
+      }
+    ],
+    "steps": [
+      {
+        "name": "DR-07 exact release identity",
+        "status": "passed"
+      },
+      {
+        "name": "Single Service Worker installation, unchanged battle content",
+        "status": "passed"
+      },
+      {
+        "name": "Type 0: keyboard aggro, ordinary release and incoming observation",
+        "status": "observed"
+      },
+      {
+        "name": "Type 0: attack reaction and death cancellation observation",
+        "status": "observed"
+      },
+      {
+        "name": "Portal 0 to 1",
+        "status": "passed"
+      },
+      {
+        "name": "Type 1: keyboard aggro, ordinary release and incoming observation",
+        "status": "observed"
+      },
+      {
+        "name": "Type 1: attack reaction and death cancellation observation",
+        "status": "observed"
+      },
+      {
+        "name": "Portal 1 to 2",
+        "status": "passed"
+      },
+      {
+        "name": "Type 2: keyboard aggro, ordinary release and incoming observation",
+        "status": "observed"
+      },
+      {
+        "name": "Type 2: attack reaction and death cancellation observation",
+        "status": "observed"
+      },
+      {
+        "name": "Portal return and transient effect observation",
+        "status": "failed",
+        "error": "Portal support remains reachable"
+      },
+      {
+        "name": "Resource rejection and real Retry",
+        "status": "passed"
+      }
+    ],
+    "coverage": {
+      "type0": {
+        "positiveOutgoing": true,
+        "attackBodies": 61,
+        "effects": [
+          "ordinary:e0:g1:mob:211050000:1:211050000:1:c1:effect",
+          "ordinary:e0:g1:mob:211050000:1:211050000:1:c2:effect",
+          "ordinary:e0:g1:mob:211050000:1:211050000:0:c1:effect",
+          "ordinary:e0:g1:mob:211050000:1:211050000:1:c3:effect"
+        ],
+        "incoming": [
+          {
+            "id": "0:3",
+            "amount": 162
+          },
+          {
+            "id": "0:4",
+            "amount": 165
+          },
+          {
+            "id": "0:5",
+            "amount": 153
+          },
+          {
+            "id": "0:6",
+            "amount": 192
+          },
+          {
+            "id": "0:7",
+            "amount": 138
+          }
+        ],
+        "positiveOrdinaryIncoming": false
+      },
+      "type1": {
+        "positiveOutgoing": true,
+        "attackBodies": 86,
+        "effects": [
+          "ordinary:e1:g2:mob:200081300:2:200081300:0:c1:hit:1:23",
+          "ordinary:e1:g2:mob:200081300:2:200081300:0:c2:hit:1:24"
+        ],
+        "incoming": [
+          {
+            "id": "1:23",
+            "amount": 127
+          },
+          {
+            "id": "1:24",
+            "amount": 36
+          }
+        ],
+        "positiveOrdinaryIncoming": true
+      },
+      "type2": {
+        "positiveOutgoing": true,
+        "attackBodies": 96,
+        "effects": [
+          "ordinary:e2:g3:mob:200020000:3:200020000:5:c1:ball",
+          "ordinary:e2:g3:mob:200020000:3:200020000:6:c1:ball",
+          "ordinary:e2:g3:mob:200020000:3:200020000:27:c1:ball",
+          "ordinary:e2:g3:mob:200020000:3:200020000:5:c1:effect",
+          "ordinary:e2:g3:mob:200020000:3:200020000:6:c1:effect",
+          "ordinary:e2:g3:mob:200020000:3:200020000:27:c1:effect",
+          "ordinary:e2:g3:mob:200020000:3:200020000:5:c2:ball",
+          "ordinary:e2:g3:mob:200020000:3:200020000:27:c2:ball",
+          "ordinary:e2:g3:mob:200020000:3:200020000:5:c2:effect",
+          "ordinary:e2:g3:mob:200020000:3:200020000:27:c2:effect"
+        ],
+        "incoming": [
+          {
+            "id": "2:38",
+            "amount": 179
+          },
+          {
+            "id": "2:39",
+            "amount": 170
+          }
+        ],
+        "positiveOrdinaryIncoming": false
+      }
+    },
+    "positiveOrdinaryIncoming": [
+      {
+        "id": "1:23",
+        "amount": 127
+      },
+      {
+        "id": "1:24",
+        "amount": 36
+      },
+      {
+        "id": "1:33",
+        "amount": 83
+      }
+    ],
+    "deaths": [],
+    "visualReview": [
+      "type-1-ordinary.png: real scene/player/mobs/effects visible",
+      "type-2-ordinary.png: real scene/player/mobs/effects and violet 14 visible; damage source not inferred"
+    ],
+    "unverified": [
+      "type0/type2 ordinary incoming attribution",
+      "aggro/pursuit state qualification",
+      "same-tick arbitration and protection",
+      "hit during attack / death cancellation",
+      "disengage recovery",
+      "Portal full return casualties and no stale ball"
+    ]
+  },
+  "cleanup": {
+    "installation": [],
+    "dr08": [],
+    "serversAndBrowsersClosed": true,
+    "broadTestProcessesStopped": true
+  },
+  "defaultStagingPromoted": true,
+  "oldDR07Unchanged": true,
+  "fullContentBuilds": 0,
+  "runtimeBundleBuilds": 2,
+  "deployments": 0,
+  "budget": {
+    "startedMs": 1796566319529,
+    "startedAt": "2026-12-06T14:11:59.529Z",
+    "deadlineMs": 1796566919529,
+    "budgetMs": 600000,
+    "recordedAt": "2026-12-06T14:21:38.625Z",
+    "elapsedMs": 579097,
+    "withinBudget": true
+  },
+  "defaultStagingSha256": "1f9167b521c578e1909e795ad01cd44cb037776329591076672763e77514d5be",
+  "preflight": {
+    "contentCount": 5076,
+    "executableCount": 2,
+    "conservativeInstallationBytes": 172029023
+  }
+}

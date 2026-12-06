@@ -11,7 +11,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { contentVersionOf, projectionHash } from "../../components/ms-map-adapter/src/hash.mjs";
-import { derivePlayerAttackContent, validatePlayerAttackContentPlan, PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/player-attack-content-plan.mjs";
+import { derivePlayerAttackContent, validatePlayerAttackContentPlan, PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY, M85_PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/player-attack-content-plan.mjs";
 import { MORPH_ACTIONS } from "../../systems/adventure-map/skill-presentation.mjs";
 import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
 
@@ -111,7 +111,7 @@ async function readRegularFile(rootReal, lexical, label) {
 /**
  * @returns {{ entries: ReadonlyArray<object>, sources: ReadonlyArray<string> }}
  */
-export async function buildCanonicalAdventureSkillContent({ gameRoot = root } = {}) {
+export async function buildCanonicalAdventureSkillContent({ gameRoot = root, playerAttackFormat = 1 } = {}) {
   const game = resolve(gameRoot);
   const gameReal = await realpath(game);
   const contentDirectory = join(game, "content");
@@ -172,11 +172,11 @@ export async function buildCanonicalAdventureSkillContent({ gameRoot = root } = 
     return [`${e.namespace}/${e.key}`, { width, height, contentVersion: contentVersionOf(e.bytes) }];
   }));
   const glyphGroup = groups.find(g => g.key === "outgoing.red");
-  const payload = derivePlayerAttackContent({ levels, visuals, sourceVersions,
+  const payload = derivePlayerAttackContent({ levels, visuals, sourceVersions, formatVersion: playerAttackFormat,
     glyphRows: rowsFrom(glyphGroup.bytes, glyphGroup.key), glyphSourceVersion: contentVersionOf(glyphGroup.bytes),
     resourceFor: (key, namespace) => images.get(`${namespace}/${key}`) });
   const plan = validatePlayerAttackContentPlan({ ...payload, compatibilityStamp: projectionHash(payload) });
-  entries.push(Object.freeze({ kind: "record", namespace: PLAYER_ATTACK_PLAN_NAMESPACE, key: PLAYER_ATTACK_PLAN_KEY,
+  entries.push(Object.freeze({ kind: "record", namespace: PLAYER_ATTACK_PLAN_NAMESPACE, key: playerAttackFormat === 2 ? M85_PLAYER_ATTACK_PLAN_KEY : PLAYER_ATTACK_PLAN_KEY,
     mime: "application/json; charset=utf-8", bytes: Buffer.from(JSON.stringify(plan), "utf8") }));
 
   entries.sort((left, right) => (left.kind < right.kind ? -1 : left.kind > right.kind ? 1

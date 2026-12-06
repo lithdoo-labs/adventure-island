@@ -4,6 +4,7 @@
  */
 import { CONTACT_RULES_VERSION } from './contact-state.mjs';
 import { number, oneOf, record, requireMob } from './mob-contract.mjs';
+import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
 
 function mergeAxis(current, requested) {
   if (requested < 0 && current > requested) return Math.max(requested, requested + current);
@@ -39,7 +40,11 @@ export function mergeContactImpulse(movement, request) {
  */
 export function applyContactOutcomeToMovement(movement, outcome) {
   if (outcome === null) return movement;
-  requireMob(outcome?.rulesVersion === CONTACT_RULES_VERSION, 'unknown contact rules');
+  requireMob([CONTACT_RULES_VERSION, MOB_ORDINARY_POLICY.incomingPolicyId].includes(outcome?.rulesVersion), 'unknown contact rules');
+  if (outcome.rulesVersion === MOB_ORDINARY_POLICY.incomingPolicyId) {
+    oneOf(outcome.sourceKind, ['contact', 'ordinary']);
+    if (outcome.sourceKind === 'ordinary') number(outcome.castSerial, 1, Number.MAX_SAFE_INTEGER, true);
+  }
   oneOf(outcome.kind, ['miss', 'damage']);
   if (outcome.kind === 'miss') {
     requireMob(outcome.amount === 0 && outcome.impulseRequest === null, 'invalid MISS outcome');

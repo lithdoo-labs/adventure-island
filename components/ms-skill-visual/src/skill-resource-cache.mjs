@@ -2,6 +2,7 @@ import { getRenderResourceService } from "../../ms-field/src/render-resource-ser
 import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
 import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
 import { damageGlyphFamily } from "./damage-number-contract.mjs";
+import { isMobOrdinaryAuxResource } from "./validate.mjs";
 
 // Retained manifests reserve their full decoded size before any reads begin.
 // Unlike a per-effect LRU, completing one effect cannot evict the next cast.
@@ -24,7 +25,7 @@ export function validateSkillResources(data) {
       throw new TypeError("invalid skill resource dimensions");
     }
     const r = frame.resource;
-    if (!r || !["resource.Skill", "resource.Effect"].includes(r.namespace)
+    if (!r || (!["resource.Skill", "resource.Effect"].includes(r.namespace) && !isMobOrdinaryAuxResource(r))
       || typeof r.key !== "string" || !r.key || !/^sha256:[0-9a-f]{64}$/.test(r.contentVersion)) {
       throw new TypeError("invalid skill resource identity");
     }
@@ -59,12 +60,12 @@ export class SkillResourceCache {
 
   get reads() {
     const counts = this.service.diagnostics().reads.byNamespace;
-    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0);
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0);
   }
 
   get decodes() {
     const counts = this.service.decodesByNamespace;
-    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0);
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0);
   }
 
   _retained(replacing, frames) {

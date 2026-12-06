@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-PURSUIT-FIX",
+  "status": "FIXED_AND_INSTALLED_DR08_OPEN",
+  "monsterSkillsExcluded": true,
+  "implementation": {
+    "file": "systems/adventure-map/map-combat-runtime.mjs",
+    "previousCommittedIntents": true,
+    "commitOnlyAfterCandidateAcceptance": true,
+    "failedCandidatePreservesIntents": true,
+    "contextFilterBeforeMotion": true,
+    "bodyChangeClears": true,
+    "successfulPortalClears": true,
+    "failedPortalPreserves": true,
+    "frameCloseClears": true,
+    "restoredOwnerStartsWithEmptyIntents": true
+  },
+  "tests": {
+    "uniquePassed": 45,
+    "failedFinal": 0,
+    "initialSet": 35,
+    "finalFormalAndIncomingSet": 18,
+    "overlap": 8,
+    "newRegressions": 3,
+    "fixtureCorrection": "The new simultaneous-hit fixture now starts an actual tracked cast in a quiet stationary plan; initial injected cast and crowded plan were rejected. Final tests use canonical source-built plans, no dist dependency."
+  },
+  "publication": {
+    "appId": "adventure-island",
+    "basePath": "/pwa/adventure-island/",
+    "bundleId": "loomrealm-pwa-sha256-f331f02efe8d63d57512b8f0175ba303804b900dbaf7f6d8709a55d128272bd3",
+    "generation": "pwa-v1-792ab5ea3f1a688f7ef1248ed3d44812",
+    "outputDir": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\dist\\m85-pursuit-fix/pwa",
+    "oldBundleId": "loomrealm-pwa-sha256-11a7876734185fa259422c29e5a7c3137a7fb2631dd460c4f395c85c7118f6b8",
+    "sha256": "476133a6b1e9b8deb767b60f54612fc98d1b384223e296969e2b631dcc2ff2cc",
+    "bytes": 230020455,
+    "contentByteIdentical": true,
+    "contentCount": 5076,
+    "executables": [
+      {
+        "module": "subsystems/base.mjs",
+        "version": "sha256:4105706ab14d2c97ade61147dea98d71057555d6694e3de82e9b0cc6dc06c1b5",
+        "bytes": 952
+      },
+      {
+        "module": "subsystems/adventure-map.mjs",
+        "version": "sha256:86b7566078da1b041b0423c4e7330fc42fd279e20e32c760ec65e5ad54d2ca30",
+        "bytes": 564856
+      }
+    ],
+    "budget": {
+      "contentCount": 5076,
+      "executableCount": 2,
+      "conservativeInstallationBytes": 172029340
+    },
+    "builds": 1,
+    "fullContentBuilds": 0
+  },
+  "installation": {
+    "status": "passed",
+    "coldReadyMs": 50285.5764,
+    "evidence": "dist/m85-pursuit-fix/installation.json"
+  },
+  "native": {
+    "pursuit": "passed",
+    "towardSamples": 12,
+    "leaseReview": {
+      "evidence": "dist/m85-pursuit-fix/chase/lease-post-review.json",
+      "lastPositiveAt": 6428.300000011921,
+      "after13SecondsRows": 82,
+      "awaySamples": 69,
+      "qualification": "Native original lease step marked failed on later camera-goal assertion; raw failure preserved. Post-review shows sustained source movement away after lease, so behavioral disengagement evidence accepted separately.",
+      "clockLimit": "13 seconds is browser wall-clock evidence; do not equate it with exact 12000ms business lease or distinguish lease versus strict-distance disengagement solely from DOM."
+    },
+    "arbitration": {
+      "steps": [
+        {
+          "name": "Canonical stationary ordinary source and geometry observer",
+          "status": "passed"
+        },
+        {
+          "name": "Bounded approach at release; incoming geometry and protection observation",
+          "status": "failed",
+          "error": "offset not reached"
+        }
+      ],
+      "geometryEvidence": "dist/m85-pursuit-fix/arbitration/geometry-review.json",
+      "incomingFrames": 27,
+      "simultaneousOrdinaryContactObserved": false,
+      "formalOwnerSameTickAnd75Ticks": "passed",
+      "browserSameTick": "unverified"
+    }
+  },
+  "remaining": [
+    "Formal PWA same-tick ordinary/contact overlap and protection visible integration evidence",
+    "Previous gameplay screenshots belong to previous executable; Content/host unchanged, targeted new-package pursuit verified, broad old gameplay not replayed"
+  ],
+  "cleanupErrors": [],
+  "browsersAndServersClosed": true,
+  "defaultStagingPromoted": true,
+  "deployments": 0,
+  "budget": {
+    "startedMs": 1796576713680,
+    "deadlineMs": 1796577313680,
+    "budgetMs": 600000,
+    "recordedAt": "2026-12-06T17:15:01.092Z",
+    "elapsedMs": 587412,
+    "withinBudget": true
+  },
+  "defaultStagingSha256": "476133a6b1e9b8deb767b60f54612fc98d1b384223e296969e2b631dcc2ff2cc"
+}

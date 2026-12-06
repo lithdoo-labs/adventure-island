@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR-02",
+  "status": "CLOSED",
+  "baselineCommit": "1cab69ab7adba481d1dad9af18ec93e25eb65468",
+  "scope": "Derived ordinary content v1, map v4, player attack v2, compatibility metadata and exact prepared Content closure; no runtime activation",
+  "versions": {
+    "ordinaryContent": 1,
+    "mapPlan": 4,
+    "snapshotCompatibility": 4,
+    "playerAttackContent": 2,
+    "ordinaryPolicy": "m85-mob-combat-v1",
+    "playerAttackPolicy": "m85-player-attack-v3",
+    "marker": "reaction-active",
+    "incomingPolicy": "m85-incoming-v1"
+  },
+  "counts": {
+    "templates": 68,
+    "actions": 35,
+    "families": {
+      "0": 12,
+      "1": 17,
+      "2": 6
+    },
+    "emptyAttackTemplates": 34,
+    "bodyRefs": 461,
+    "bodyResourceKeys": 447,
+    "auxRefs": 160,
+    "auxResourceKeys": 144,
+    "delayOverrides": {
+      "body": 8,
+      "hit": 22,
+      "effect": 4,
+      "ball": 6
+    },
+    "maps": 122,
+    "admittedTemplateUnion": 68
+  },
+  "identities": {
+    "ordinaryCompatibilityStamp": "sha256:8a6aebfdee400a45a06495723bd17e58b1bf52acfed4142c9dba81d74ff2b056",
+    "sourceStamp": "sha256:5572cabdc35689e30473908b32a4fc99ee83f853dfe8a7e3a533f66746017667",
+    "adoptionStamp": "sha256:71910f1379a13520d32d40933af01ec38285ade6c7f7f1b7f1cb20f83a7eddcf",
+    "playerCompatibilityStamp": "sha256:95e8a87e79636140d23f9c9a903fa5adb9481b4d726759ae538febacd5382fd2",
+    "adoptionRegistrySha256": "5ae92114738df7fe22b17ea34da5a634c4881f9f77b2b74593c72aaa8ebb2e67",
+    "dr01EvidenceSha256": "2caabbbcc4cbdac5049cdb067bacaab671c81333d7507ed5dede0c79f90c2446"
+  },
+  "candidate": {
+    "path": ".work/m85-dr02-prepared-content-verified.json",
+    "bytes": 26973968,
+    "sha256": "cfb8dcbe053f8796fcda13ac58fc631fef12642935fb52242e7eeba94e9f95cf",
+    "entries": 2624,
+    "entriesByNamespace": {
+      "group.effect.DamageGlyph": 2,
+      "group.effect.Frame": 2,
+      "group.map.Foothold": 122,
+      "group.mob.ActionFrame": 68,
+      "group.mob.Attack": 34,
+      "group.mob.AttackVisualFrame": 34,
+      "group.mob.Placement": 87,
+      "group.skill.Level": 3,
+      "group.skill.MorphFrame": 1,
+      "group.skill.VisualFrame": 2,
+      "resource.Effect": 56,
+      "resource.Mob": 1768,
+      "resource.Skill": 130,
+      "struct.AdventureMapSimulationPlan": 122,
+      "struct.AdventureMobOrdinaryAttackPlan": 1,
+      "struct.AdventurePlayerAttackPlan": 1,
+      "struct.map.Map": 122,
+      "struct.mob.Mob": 68,
+      "struct.physics.Default": 1
+    },
+    "portableEntryInventoryStamp": "sha256:7ad3349ace559da7df1a5dab844a6c0936fa1c6d1c76d9f885c4ea67ab74210a",
+    "allDeclaredVersionsMatchBytes": true,
+    "bodySourceRowsPublished": 1672,
+    "nonadmittedBodyRowsOmitted": 216,
+    "bodyGroupsProjected": 33,
+    "candidateOrdinarySkillResourceKeys": [],
+    "sourceFsdbUnchanged": true,
+    "rawSourceGroupsRetainExistingMobMetadata": true,
+    "isShippingPwaBundle": false
+  },
+  "resourceQualification": {
+    "maxMapByImages": {
+      "mapId": "211040101",
+      "images": 140,
+      "rgbaBytes": 12823676
+    },
+    "maxMapByDecodedBytes": {
+      "mapId": "211040101",
+      "images": 140,
+      "rgbaBytes": 12823676
+    },
+    "imageLimit": 256,
+    "decodedByteLimit": 16777216,
+    "scope": "Plan image/decoded-source admission only; scene Canvas/both-map/installation budget belongs to DR-07"
+  },
+  "validation": {
+    "newSuite": {
+      "command": "node --test systems/adventure-map/test/mob-ordinary-content.test.mjs",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 18127.6013,
+      "logSha256": "51922d1a634514f5c1222953e519fa6e88671cccf4d67fadce3ed19796653e4c"
+    },
+    "regression": {
+      "command": "node --test systems/adventure-map/test/map-simulation-plan.test.mjs systems/adventure-map/test/player-attack-content.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs systems/adventure-map/test/mob-reactions.test.mjs systems/adventure-map/test/player-attack-state.test.mjs systems/adventure-map/test/contact-content.test.mjs components/ms-mob/test/validate.test.mjs",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 2832.1946,
+      "logSha256": "ec2d5a260e9b3bc44e532dd1b94b152d576069a93fe874403276221c26179774"
+    },
+    "totalPassed": 78,
+    "finalByteReconstructionMaps": 122,
+    "finalByteReconstructionReadsFsdb": false,
+    "reverseEntryOrderOrdinaryPlanIdentical": true,
+    "negativeCases": [
+      "old snapshot versions 1/2/3 and stale compatibility stamps",
+      "mixed map/player policy or versions",
+      "unknown source hash/path/type/geometry",
+      "new missing delay or filled adopted source delay",
+      "missing source groups/PNGs",
+      "changed pixels/PNG bytes",
+      "duplicate Content identity",
+      "extra MobSkill or nonadmitted Mob resource",
+      "missing auxiliary preparation declaration",
+      "mismatched body/contact/alpha frames",
+      "changed serialized map content stamp"
+    ],
+    "initialAttempt": "Initial candidate/suite exposed nonadmitted legacy action content and full-source vs projected-source fingerprint mismatch; final source projection is pinned separately and final suite passed. Initial artifacts/logs are diagnostic only."
+  },
+  "preservation": {
+    "fsdb": {
+      "files": 6310,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "reports": {
+      "files": 50,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "integration": {
+      "files": 5,
+      "changedOrMissing": [],
+      "result": "PASS"
+    }
+  },
+  "loomRealm": {
+    "commit": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+    "clean": true
+  },
+  "codeSha256": {
+    "systems/adventure-map/mob-ordinary-attack-policy.mjs": "732b94e4265285cdf1d7325062e8bbd5fb269c0a613d4ee213ab554f2b1c15f5",
+    "systems/adventure-map/mob-ordinary-attack-adoption.mjs": "8658fa57cccfcd8585a83c92a084d40f23dab2e79076e2dbbd284cfcdeffedbd",
+    "systems/adventure-map/mob-ordinary-attack-plan.mjs": "6786a760a86700c8e63c7dc4a9e19bf098a3272f1fbf58bc68d4ed0f83929b1c",
+    "systems/adventure-map/mob-ordinary-attack-plan-build.mjs": "04a693dc5227699002a3ca8d82247c2b1aecd49a7b986466e51bdabfe5234a25",
+    "systems/adventure-map/map-simulation-plan.mjs": "de104fa66aac3f9afb1483e435f67509bb0f188227b3f9d229c655bb750ba972",
+    "systems/adventure-map/map-simulation-plan-build.mjs": "404a89a665ce4fd0e783bd7bb959f2f75318c0f07eaffd1d736ee92ff6105b56",
+    "systems/adventure-map/map-runtime-state.mjs": "7292efc091c9a4d36063da942d209d1eb681677eef9355f43a0a1a1d718b9782",
+    "systems/adventure-map/player-attack-policy.mjs": "bcdd7bc9b5d3011257205d40cf6e3fd12819dab573d3b9be95935072873f6c69",
+    "systems/adventure-map/player-attack-content-plan.mjs": "227857184908ce15622afd75e76a5bf8844bfc3cd3b221a9facec8b4db901131",
+    "components/ms-mob/src/validate.mjs": "20befbb667e426c6b3074f9cd89a16014efd98d3a7e02e9aee317e093a6b4fd4",
+    "scripts/pwa/read-mob-ordinary-attack-content.mjs": "1c91ac9157dd20fd6032ad224533877d9136eee8d5a26718e9413742c3ce66b0",
+    "scripts/pwa/build-m85-prepared-content.mjs": "31e56d8c37412729185ab1c5bf12cd653ddd5097856082a9b176c294b78ef702",
+    "scripts/pwa/read-adventure-map-simulation-plan.mjs": "56946e8b641554359f4d58e0de7714623aea916c1c0169d32cc0918a168dd0b7",
+    "scripts/pwa/read-adventure-skill-content.mjs": "088b6f45e4b482457ba1244fb7c4f28b0a73fcca5fe31397c7d92deaaf99234c",
+    "scripts/pwa/validate-player-attack-content.mjs": "77c38f6d26dd5eb939372eb91970c4d88defc9f96915dd4764420952f33880a0",
+    "systems/adventure-map/test/mob-ordinary-content.test.mjs": "afeb6e85757700cd35c837295d1e28474cce0328f154f484593413090f68caaa"
+  },
+  "boundaries": {
+    "MobSkillEnabled": false,
+    "diseaseEnabled": false,
+    "jumpAttackMotionEnabled": false,
+    "mpConsumptionEnabled": false,
+    "nativeDamageFormulaEnabled": false,
+    "formalMainLoopIntegrated": false,
+    "defaultMapPlanVersion": 3,
+    "defaultPlayerAttackPlanVersion": 1,
+    "v4RuntimeCreationAllowed": false,
+    "fullV4SnapshotStateImplemented": false,
+    "v4SnapshotMetadataGateImplemented": true,
+    "renderPreparationExecutionImplemented": false,
+    "ordinaryPreparationDescriptorsImplemented": true,
+    "formalPwaBuiltOrDeployed": false,
+    "committedOrPushed": false
+  },
+  "remaining": [
+    "M85-DR-03",
+    "M85-DR-04",
+    "M85-DR-05",
+    "M85-DR-06",
+    "M85-DR-07",
+    "M85-DR-08"
+  ],
+  "limitations": [
+    "No CMS079 AI/timing parity claim",
+    "Full v4 AI/reaction/snapshot state is DR-03, ordinary settlement DR-04",
+    "Auxiliary preparation acquisition/render execution is DR-05; runtime switch is DR-06",
+    "No formal PWA integration, installation or Canvas/two-map cost validation",
+    "Historical JSON reports kept at their original snapshots"
+  ]
+}

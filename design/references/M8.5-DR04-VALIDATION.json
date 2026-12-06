@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR-04",
+  "status": "CLOSED",
+  "baselineCommit": "1cab69ab7adba481d1dad9af18ec93e25eb65468",
+  "scope": "Ordinary release for all three families, straight relative-point projectile geometry and one atomic incoming reduction for ordinary/contact; explicit isolated owner only",
+  "policy": {
+    "ordinary": "m85-mob-combat-v1",
+    "incoming": "m85-incoming-v1",
+    "tickMs": 20,
+    "protectionMs": 1500,
+    "incomingDistribution": "unchanged independent result/jitter streams; rejection-sampled uniform MISS=0 or 1..200",
+    "candidateLimit": 256,
+    "perKindLimit": 128,
+    "perSourceOrdinaryLimit": 1,
+    "numberLimit": 8,
+    "numberLifetimeMs": 1000,
+    "numberBirthAgeAfterTickMs": 20,
+    "recoveryMs": 1000
+  },
+  "release": {
+    "definitions": 35,
+    "familyCounts": {
+      "0": 12,
+      "1": 17,
+      "2": 6
+    },
+    "allReviewedDefinitionsExecutedUntilRelease": true,
+    "newCastAgeMs": 0,
+    "earliestReleaseAgeMs": 20,
+    "capturedFacing": true,
+    "currentFeetAndCurrentMainBoxRechecked": true,
+    "instantRangeRechecked": true,
+    "projectileRangeOnlyAtStartup": true,
+    "releaseAttemptConsumedOnEmptyOrClosedGate": true,
+    "sourceEffectEventsAreMetadataOnly": true
+  },
+  "projectile": {
+    "pointRadius": 0,
+    "tracking": false,
+    "aim": "current main-box center at release",
+    "sourceOrigin": "current source foot + captured-facing sp",
+    "speed": "reviewed source positive bulletSpeed or adopted 240; 8220001=140",
+    "maxRange": "source r",
+    "maxAge": "ceil20(r/speed*1000)",
+    "birthStepMoves": false,
+    "relativeMotion": "previous/current ball points minus previous/current player feet, CURRENT main box/facing",
+    "strictRectangleInterior": true,
+    "boundaryOnlyHits": false,
+    "lastSegmentBeforeExpiry": true,
+    "hitAttemptRetiresUnderProtectionOrLoading": true,
+    "bitmapCollisionGeometryUsed": false
+  },
+  "arbitration": {
+    "order": [
+      "ordinary before contact",
+      "ordinary: sourceOrder, placementId, castSerial",
+      "contact: existing sourceOrder"
+    ],
+    "sameSourceBothKindsAllowed": true,
+    "sameKindDuplicateRejected": true,
+    "sourceLifeTargetContextAndIssuedSerialRechecked": true,
+    "protectedBeforeDecrement": true,
+    "maximumAcceptedPerTick": 1,
+    "maximumOutcomeDrawsPerTick": 1,
+    "maximumImpulsesPerTick": 1,
+    "legacyContactReducerBehaviorPreserved": true,
+    "afterStartOrCancellationContactFrameReselected": true,
+    "sharedOutgoingIncomingSequenceFloor": true
+  },
+  "atomicity": {
+    "candidate": "private frozen source roster + owned incoming state + pure movement result; no live writes in prepare",
+    "staleGuards": [
+      "owned incoming state",
+      "source plan/generation/time",
+      "source roster and outgoing RNG",
+      "session/scene/revision",
+      "player geometry/movement/presentation"
+    ],
+    "failureBeforeCommit": "discard source flags, cursor/serial, random candidates, number and impulse",
+    "failureAfterCommit": "business result remains; drawing/Retry cannot replay random or impulse",
+    "noPermanentDedupHistory": true,
+    "noPhysicsIntegrationInIncomingOwner": true,
+    "movementInstallation": "returns immutable Movement candidate; DR-06 formal owner installs it in the same business commit"
+  },
+  "validation": {
+    "command": "node --test systems/adventure-map/test/incoming-hit-state.test.mjs systems/adventure-map/test/mob-ordinary-attack-runtime.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/contact-state.test.mjs systems/adventure-map/test/contact-runtime.test.mjs systems/adventure-map/test/contact-impulse.test.mjs systems/adventure-map/test/mob-combat-state.test.mjs systems/adventure-map/test/mob-ordinary-content.test.mjs systems/adventure-map/test/mob-simulation.test.mjs systems/adventure-map/test/mob-reactions.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs systems/adventure-map/test/player-attack-state.test.mjs systems/adventure-map/test/map-simulation-plan.test.mjs systems/adventure-map/test/contact-content.test.mjs components/ms-mob/test/validate.test.mjs",
+    "passed": 156,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 33245.085,
+    "newTests": {
+      "incomingReducer": 9,
+      "ordinaryReleaseAndGeometry": 17,
+      "explicitOwnerAndPlayerCompatibility": 6,
+      "total": 32
+    },
+    "reusedTests": 124,
+    "logSha256": "31377a094819f28d280a766f510ed6da5b1fa40bcdfd920eda9db8bc00fdf465",
+    "coverage": [
+      "35 reviewed definitions executed at their adopted release ages",
+      "strict rectangle/circle/mirror and noFlip admission",
+      "captured facing and current source position at instant release",
+      "one-shot flags, cursor rotation and gates",
+      "birth-hit/no-birth-motion/straight aim/relative player crossings",
+      "edge-only, corner-only, tangent and endpoint-only rejection",
+      "truncated last segment collision before expiry; empty frames do not authorize hits",
+      "protected/loading attempts consumed without retry",
+      "full 128 ordinary +128 contact source roster",
+      "all 201 random mappings and MISS protection",
+      "0/1500/3000 acceptance, never at 1480",
+      "one shared sequence, feedback lifetime and committed feedback after source retirement",
+      "actual Avatar/Morph/C/X/V frame selection and land/water/rope/prone impulse preservation",
+      "CR-01 lethal settlement wins a same-tick source release/contact",
+      "RNG/jitter/impulse/preflight failures discard private source changes",
+      "stale/superseded/duplicate tickets and player/source/context changes",
+      "eight actual incoming snapshots equal single-tick reduction",
+      "prior 122-map content and complete v4 state checks remain passing"
+    ],
+    "caseArtifact": {
+      "path": ".work/m85-dr04-ordinary-cases.json",
+      "sha256": "eed43efb89d6f2dde68099205719165ee47c13261dc470efd8cd563037f44fb8",
+      "reviewedDefinitionReleaseCases": 35,
+      "fixtureScope": "Pure Node business fixtures with reviewed ordinary definitions; synthetic stationary world/player facts and deterministic random words; no PWA/Renderer observations",
+      "shortRangeStressRangePx": 5,
+      "shortRangeStressSpeedPxPerSec": 240,
+      "formalPwaOrRendererEvidence": false
+    },
+    "initialFinding": "The added mutable-player stale-ticket fixture initially reused an immutable Movement object; it now explicitly clones a mutable fixture. Product movement rules were unchanged; final combined suite passed."
+  },
+  "preservation": {
+    "fsdb": {
+      "files": 6310,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "reports": {
+      "files": 52,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "integration": {
+      "files": 6,
+      "changedOrMissing": [],
+      "result": "PASS"
+    }
+  },
+  "preparedContent": {
+    "path": ".work/m85-dr02-prepared-content-verified.json",
+    "sha256": "cfb8dcbe053f8796fcda13ac58fc631fef12642935fb52242e7eeba94e9f95cf",
+    "unchangedFromDr02": true
+  },
+  "codeSha256": {
+    "systems/adventure-map/contact-state.mjs": "47e0bb9de3502cebb64d36593c8a0c73ad3ef4cfd1cdb2b757a13bf5d8e6d2a3",
+    "systems/adventure-map/contact-runtime.mjs": "b5f53cf8d1a3348a7d834d10cd35a52c4a9cf3111fc2d0950192404b9022577e",
+    "systems/adventure-map/contact-impulse.mjs": "1d898c492b45582f378228cc50389607d6712bd5edd735fcab2f2113f00422fd",
+    "systems/adventure-map/incoming-hit-state.mjs": "eaaa1aaf639091ddacb233e2fb4d8c4aa93ed73427e04bd15b84bb213d8f7769",
+    "systems/adventure-map/mob-ordinary-attack-runtime.mjs": "922fdba08997a4ee03a2bf99e4aa5d02347652d17595d8f668e8f155babb5f55",
+    "systems/adventure-map/test/incoming-hit-state.test.mjs": "e2efd6f148036cbec6b09c38211521e703b238c3f78a6b027b7091f73f7ab565",
+    "systems/adventure-map/test/incoming-hit-runtime.test.mjs": "9605a2279470ba6d9a5f98bac5064f333f6954657984f5d488c0976dc8f7f74f",
+    "systems/adventure-map/test/mob-ordinary-attack-runtime.test.mjs": "b676815ace6e6e36051db8fd9dbb5da1c3c16fd243c821f5396ad952dbd8f3b2",
+    "systems/adventure-map/test/mob-ordinary-runtime-fixture.mjs": "db37da1c54957972dcaf6b5d84dde80493604e523f341372ec23fa057198743c"
+  },
+  "loomRealm": {
+    "commit": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+    "clean": true
+  },
+  "excluded": {
+    "MobSkill": true,
+    "disease": true,
+    "mobMp": true,
+    "jumpAttackPhysics": true,
+    "hpAndNativeDamageFormula": true
+  },
+  "boundaries": {
+    "formalSubsystemUsesNewOwner": false,
+    "formalMainLoopIntegrated": false,
+    "defaultContactFactoryBehaviorChanged": false,
+    "playerCastStateMutatedByIncoming": false,
+    "actualRenderOrResourcePreparationImplemented": false,
+    "ordinarySourceOrHitImagesDrawn": false,
+    "formalPortalAndFrameOwnerInstalled": false,
+    "pwaBuiltInstalledOrDeployed": false,
+    "committedOrPushed": false
+  },
+  "remaining": [
+    "M85-DR-05",
+    "M85-DR-06",
+    "M85-DR-07",
+    "M85-DR-08"
+  ],
+  "limitations": [
+    "Explicit ready/ordinaryPrepared inputs are test/business admission facts; real resource preparation belongs to DR-05",
+    "Source effect events and hit metadata are not Render nodes",
+    "No formal scheduler drain/Portal/Frame integration; DR-06 must order movement, committed player nodes, source release and incoming once per executed tick",
+    "No installed PWA/Canvas/two-map/visual acceptance in this step",
+    "Historical JSON evidence remains at its original snapshot"
+  ]
+}

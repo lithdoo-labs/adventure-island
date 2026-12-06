@@ -22,9 +22,9 @@ export function cancelPlayerAttackRuntime(owner, { numbers = false, runtime = nu
   return { state: ticket.state, feedback: ticket.feedback, ticket };
 }
 
-export function stepPlayerAttackRuntime(session, owner, { presentation, player, eventSequence }) {
-  const runtime = session.active.runtime, atMs = presentation.elapsedMs + 20;
-  const expired = presentation.activeBody.kind === "morph" && presentation.morphRemainingMs <= 20;
+export function stepPlayerAttackRuntime(session, owner, { presentation, player, eventSequence, atMs = presentation.elapsedMs + 20, morphExpired }) {
+  const runtime = session.active.runtime;
+  const expired = morphExpired ?? (presentation.activeBody.kind === "morph" && presentation.morphRemainingMs <= 20);
   const cancelled = expired || presentation.activeBody.kind !== "morph";
   let feedback = advanceAttackFeedback(owner.feedback, runtime, atMs);
   if (cancelled) feedback = clearAttackFeedback(feedback);

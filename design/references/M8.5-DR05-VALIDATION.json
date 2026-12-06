@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR-05",
+  "status": "CLOSED",
+  "baselineCommit": "1cab69ab7adba481d1dad9af18ec93e25eb65468",
+  "branch": "codex/m8.5-design-implementation",
+  "scope": "Ordinary-only bodies/hit/effect/ball, complete preparation declarations, shared resource leases, bounded feedback, explicit owner ordering, reaction-active compatibility; isolated projection/publication only",
+  "componentContract": {
+    "legacyAuxiliaryDefault": [],
+    "v4AuxiliariesExplicit": true,
+    "mobActionPlayback": "attackN/hit1/die1 once, clamped age",
+    "effectDataKeys": [
+      "clip",
+      "presentation"
+    ],
+    "effectOpacity": {
+      "optional": true,
+      "default": 255,
+      "min": 0,
+      "max": 255,
+      "canonicalIntegerString": true
+    },
+    "effectMobWhitelist": "^mob/[0-9]+/attack[1-9][0-9]*/(hit|effect|ball)/[0-9]+$",
+    "morphAcceptsMob": false,
+    "planMembership": "owned ordinary business feedback derives clips only from the validated current map plan",
+    "newDecodeCache": false,
+    "sharedService": "RenderResourceService",
+    "registration": "existing classic script/custom-element registration; observedAttributes updated; no separate effect attribute registry or new manifest script required",
+    "limitsUnchanged": {
+      "maxImages": 256,
+      "maxDecodedBytes": 16777216,
+      "maxDataBytes": 262144,
+      "maxFramesPerAction": 256
+    }
+  },
+  "feedback": {
+    "tickMs": 20,
+    "positiveIncomingOnlyHit": true,
+    "hitMax": 1,
+    "perSourceEffectMax": 1,
+    "perSourceBallMax": 1,
+    "maxAuxiliaryNodes": "2*N+1",
+    "sourceEffect": "fixed birth feet and captured facing; no recoil following",
+    "ball": "business position and age; captured facing and launch source depth; no rotation",
+    "hit": "current player main-box center; independent attach and attachfacing; missing box holds previous center",
+    "positiveIncomingReplacesHit": true,
+    "missReplacesHit": false,
+    "missingClipFallback": false,
+    "sourceDeathCancelsCommittedPlayerHit": false,
+    "terminalClearPreventsReplay": true,
+    "castIdentity": [
+      "sceneEpoch",
+      "mapGeneration",
+      "sourceInstanceId",
+      "castSerial"
+    ],
+    "eventFloorMonotonic": true,
+    "readyAuthorizesBusiness": false,
+    "publication": "preflight candidate; stale before external publish; failed publish retryable; stable data/key and attrs-only ongoing cast",
+    "markerCompatibility": "M8.5 reactionRemainingMs > 0; legacy M8.4 policy keeps hit-pose-only"
+  },
+  "ordering": {
+    "sourceEffect": "source owner after, current source depth",
+    "ball": "source owner after, captured admitted launch depth",
+    "hit": "player owner after",
+    "numbers": "existing foreground partition below viewport mask",
+    "arbitraryDepthRejected": true,
+    "mapSessionChange": "minimal explicit effect owner/componentIndex selection only"
+  },
+  "realComponentClosure": {
+    "maps": 122,
+    "templates": 68,
+    "auxiliaryPngs": 144,
+    "maxima": {
+      "images": 64,
+      "decodedBytes": 8432036,
+      "dataBytes": 14338,
+      "framesPerAction": 29
+    },
+    "measurement": "per-template ABI with short standard presentation identity, not final scene/two-map accounting; all real v4 map templates additionally validated in test suite"
+  },
+  "browser": {
+    "fixture": "headless Chromium, existing WebProjector and classic scripts, actual FSDB PNGs, controlled read failure/gates; no formal installed PWA",
+    "mapId": "200010000",
+    "resources": {
+      "reads": 43,
+      "decodes": 43
+    },
+    "pixels": [
+      {
+        "tag": "ms-mob",
+        "key": "mob/3230200/attack1/0",
+        "index": 0,
+        "width": 55,
+        "height": 52,
+        "equal": true,
+        "painted": true,
+        "origin": true,
+        "opacity": "1"
+      },
+      {
+        "tag": "ms-effect",
+        "key": "mob/3230200/attack1/hit/0",
+        "index": 0,
+        "width": 22,
+        "height": 33,
+        "equal": true,
+        "painted": true,
+        "origin": true,
+        "opacity": "0.501961"
+      },
+      {
+        "tag": "ms-effect",
+        "key": "mob/3230200/attack1/effect/1",
+        "index": 1,
+        "width": 61,
+        "height": 75,
+        "equal": true,
+        "painted": true,
+        "origin": true,
+        "opacity": "0.501961"
+      },
+      {
+        "tag": "ms-effect",
+        "key": "mob/3230200/attack1/ball/1",
+        "index": 1,
+        "width": 60,
+        "height": 25,
+        "equal": true,
+        "painted": true,
+        "origin": true,
+        "opacity": "0.501961"
+      }
+    ],
+    "compositorAlpha": 128,
+    "sourceAlphaProbe": {
+      "templateId": "4130102",
+      "source": "Mob.wz/4130102.img/attack1/info/effect/0",
+      "sourceAlpha": {
+        "a0": 255,
+        "a1": 0
+      },
+      "durationMs": 300,
+      "ageMs": 140,
+      "opacity": 136,
+      "compositorAlpha": 136
+    },
+    "pixelsCompared": "all canvas RGBA bytes against independent source PNG decode, mirroring, size and origin; source WZ -> PNG equality reuses unchanged DR-01 evidence",
+    "noEffectsBeforeFullPreparation": true,
+    "blockedAuxKeepsStageHidden": true,
+    "hotReadDecodeDelta": 0,
+    "bodyAndHostDomRetained": true,
+    "coldAuxAndEffectReadRetry": true,
+    "retryUsesCurrentPhase": true,
+    "pendingRequestUsesLatestFrameAndOpacity": true,
+    "retiredLateReadyRejected": true,
+    "ownLeasesReleasedWithoutClosingOthers": true
+  },
+  "validation": {
+    "command": "node --test --test-reporter=tap systems/adventure-map/test/mob-ordinary-render.test.mjs systems/adventure-map/test/mob-ordinary-content.test.mjs systems/adventure-map/test/mob-ordinary-attack-runtime.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/mob-combat-state.test.mjs systems/adventure-map/test/mob-render-projection.test.mjs systems/adventure-map/test/mob-visual-identity.test.mjs systems/adventure-map/test/attack-feedback.test.mjs systems/adventure-map/test/attack-render-publication.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/world-depth.test.mjs components/ms-mob/test/validate.test.mjs components/ms-skill-visual/test/validate.test.mjs components/ms-skill-visual/test/skill-resource-cache.test.mjs components/ms-field/test/render-preparation.test.mjs components/ms-field/test/render-resource-service.test.mjs components/ms-viewport/test/scene-preparation.test.mjs test/m85-ordinary-render-browser.e2e.test.mjs test/mob-browser.e2e.test.mjs test/skill-resource-browser.e2e.test.mjs test/m83-scene-browser.e2e.test.mjs test/m83-feedback-browser.e2e.test.mjs test/m84-feedback-browser.e2e.test.mjs test/presentation.test.mjs",
+    "files": [
+      "systems/adventure-map/test/mob-ordinary-render.test.mjs",
+      "systems/adventure-map/test/mob-ordinary-content.test.mjs",
+      "systems/adventure-map/test/mob-ordinary-attack-runtime.test.mjs",
+      "systems/adventure-map/test/incoming-hit-runtime.test.mjs",
+      "systems/adventure-map/test/mob-combat-state.test.mjs",
+      "systems/adventure-map/test/mob-render-projection.test.mjs",
+      "systems/adventure-map/test/mob-visual-identity.test.mjs",
+      "systems/adventure-map/test/attack-feedback.test.mjs",
+      "systems/adventure-map/test/attack-render-publication.test.mjs",
+      "systems/adventure-map/test/map-session.test.mjs",
+      "systems/adventure-map/test/world-depth.test.mjs",
+      "components/ms-mob/test/validate.test.mjs",
+      "components/ms-skill-visual/test/validate.test.mjs",
+      "components/ms-skill-visual/test/skill-resource-cache.test.mjs",
+      "components/ms-field/test/render-preparation.test.mjs",
+      "components/ms-field/test/render-resource-service.test.mjs",
+      "components/ms-viewport/test/scene-preparation.test.mjs",
+      "test/m85-ordinary-render-browser.e2e.test.mjs",
+      "test/mob-browser.e2e.test.mjs",
+      "test/skill-resource-browser.e2e.test.mjs",
+      "test/m83-scene-browser.e2e.test.mjs",
+      "test/m83-feedback-browser.e2e.test.mjs",
+      "test/m84-feedback-browser.e2e.test.mjs",
+      "test/presentation.test.mjs"
+    ],
+    "passed": 155,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 49707.2409,
+    "distinctTests": 155,
+    "newPure": 14,
+    "newBrowser": 3,
+    "existing": 138,
+    "supplemental": {
+      "command": "node --test --test-reporter=tap test/m85-ordinary-render-browser.e2e.test.mjs",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "duration_ms": 2252.5085,
+      "reason": "Extended the same browser test with actual 4130102 source alpha after combined run; reran affected browser file at final source identity. These three repeats are not added to the 155 distinct tests."
+    },
+    "classicBuildChecks": [
+      "node components/ms-mob/scripts/build.mjs --check",
+      "node components/ms-skill-visual/scripts/build.mjs --check",
+      "node components/ms-field/scripts/build.mjs --check"
+    ],
+    "initialFindings": [
+      "Corrected a test fixture to seek a 20ms business boundary rather than raw unquantized source duration",
+      "Cleared stale effect error attributes on explicit Retry, covered by a cold component read failure/retry browser case"
+    ]
+  },
+  "preservation": {
+    "fsdb": {
+      "files": 6310,
+      "changedOrMissing": [],
+      "result": "PASS",
+      "actualFiles": 6310
+    },
+    "reports": {
+      "files": 53,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "integration": {
+      "files": 5,
+      "changedOrMissing": [],
+      "result": "PASS"
+    }
+  },
+  "preparedContent": {
+    "path": ".work/m85-dr02-prepared-content-verified.json",
+    "sha256": "cfb8dcbe053f8796fcda13ac58fc631fef12642935fb52242e7eeba94e9f95cf",
+    "bytes": 26973968,
+    "unchangedFromDr02": true
+  },
+  "codeSha256": {
+    "components/ms-mob/src/validate.mjs": "76a9dd97b3229dff6a7e863595795e34a356be3097b37ecd10ba7f1eb02e368d",
+    "components/ms-mob/src/ms-mob.mjs": "0606d0c5a806501f697617cd31ed2c7731fb30fccdde790063a5ff88149edd67",
+    "components/ms-skill-visual/src/validate.mjs": "aeff152034891b427d37be2dc6d4008c057de94e001e4826d9931fce26f86286",
+    "components/ms-skill-visual/src/skill-resource-cache.mjs": "aea4fc2227abd56edd0b2f0c19f7ee3ecc701a63f16f2963cf35ada31a6c1314",
+    "components/ms-skill-visual/src/ms-skill-visual.mjs": "bfed20d195c5fcf10fb1f2255f038476acff2529500fbe7630fd1b96b9873d6e",
+    "systems/adventure-map/mob-render-projection.mjs": "fd05593f44a3e6b9231b3a48f8768c32486191fea641f95d470aa44171e8bc31",
+    "systems/adventure-map/mob-ordinary-feedback.mjs": "c2d4ca205bf68a403b4fce824582994b2a88f8210d4f198b3ed83c66df35e96b",
+    "systems/adventure-map/mob-ordinary-feedback-projection.mjs": "1aaa78333d916187c300fef30bb840cfc54209ec54c346d2d8318ee456afd9a9",
+    "systems/adventure-map/attack-feedback.mjs": "71e89838411c213466d3a7a7ee1f402240d7759d998808628ab49bd659b103ec",
+    "systems/adventure-map/attack-feedback-projection.mjs": "5e409028c0a14c4ef3951176f213f3266ec4bce720b6dda8b066ff81c754468d",
+    "systems/adventure-map/map-session.mjs": "354aab0a5d4754994c9d52c1718fd85892d67f71a9dd8af4cb9058e48a29e9c2",
+    "components/ms-mob/browser/ms-mob.browser.js": "fc9d0edd9c99a1f8e3c4146ae8041474ad94164b5feaef8c1f02e2a50d27d922",
+    "components/ms-skill-visual/browser/ms-skill-visual.browser.js": "60de99788c4cdad1badb5061d287e83f16d700945fd85e776cf3b437a690bee3",
+    "components/ms-field/browser/ms-field.browser.js": "8aa4298d972677498cb636a7caefea6acd29416a88a1fd59f5ffda37635222a6",
+    "systems/adventure-map/test/mob-ordinary-render.test.mjs": "07adb9e5dece5013ad68d6d23a83eba284c823897786d9605379299a85e20941",
+    "systems/adventure-map/test/mob-ordinary-content.test.mjs": "34f8dfe74cf34037dc19222ff45f4b4242b2ff26aade42f4ddb0ad4484634094",
+    "test/m85-ordinary-render-browser.e2e.test.mjs": "2a45857834aca291101389f546bb45d77c50e2d8b4c56b684ef3266ca935409f",
+    "presentation.json": "62cc0b721232d630f23daaeb35c1f017a525d111fb53efb450cc6b82fa5b5c94"
+  },
+  "artifacts": {
+    ".work/m85-dr05/validation.tap": "b25c702bec64e0ae9ec9b56011f616700829e1a7f8b1c9675935628d821259ac",
+    ".work/m85-dr05/browser-final.tap": "f1d9d5b986eef854fceb7c335b1e5bde61d3a858d7a0d997278a3290d5c46f9c",
+    ".work/m85-dr05/browser-pixels.json": "321cd28d0dc2ea184be6d001c14f2a89a3592a872303d75640aaa21f1975aebe",
+    ".work/m85-dr05/browser-source-alpha.json": "0a8d85988f908288c5bf9269636acdb7061d14753686bf6e90980f8ab5fd0d8e",
+    ".work/m85-dr05/ordinary-render.png": "e582c68b1ff9938c9f89ad1ccf9c9796ef5e652ce68bcb93bd530e35243121d6",
+    ".work/m85-dr05/ordinary-source-alpha.png": "5ddbb65899d0d297c019a4e6815c460066442022be4fb9cb60d99d61f3d7fed2"
+  },
+  "loomRealm": {
+    "commit": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+    "clean": true
+  },
+  "excluded": {
+    "MobSkill": true,
+    "disease": true,
+    "mobMp": true,
+    "jumpAttackPhysics": true,
+    "hpAndNativeDamageFormula": true
+  },
+  "boundaries": {
+    "formalMainLoopIntegrated": false,
+    "formalSubsystemChanged": false,
+    "formalPortalAndFrameOwnerInstalled": false,
+    "defaultMapPlanVersion": 3,
+    "formalPwaBuiltInstalledOrDeployed": false,
+    "committedOrPushed": false
+  },
+  "remaining": [
+    "M85-DR-06",
+    "M85-DR-07",
+    "M85-DR-08"
+  ],
+  "limitations": [
+    "Isolated component/feedback publication evidence does not establish formal keyboard gameplay",
+    "Formal owner must install feedback with DR-04 candidate and bind actual preparation, Portal and Frame lifecycle in DR-06",
+    "Per-template/component and representative map checks do not replace final 122-map/7503-pair full scene Canvas, rank, handoff and resource accounting in DR-07",
+    "Historical JSON evidence remains at its original snapshot"
+  ]
+}

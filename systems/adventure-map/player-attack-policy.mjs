@@ -17,6 +17,11 @@ export const PLAYER_ATTACK_POLICY = freezeDeep({
   },
 });
 
+/** Explicit M8.5 compatibility metadata; CR-01 gameplay values are inherited verbatim. */
+export const M85_PLAYER_ATTACK_POLICY = freezeDeep({ ...structuredClone(PLAYER_ATTACK_POLICY),
+  id: 'm85-player-attack-v3', outcome: { ...PLAYER_ATTACK_POLICY.outcome, snapshotVersion: 4 },
+  marker: 'reaction-active', tickOrder: 'player-attack-before-ordinary-before-contact-v1' });
+
 /** Closed structural equality also rejects extra keys and reordered node arrays. */
 export function assertAdoptedValue(actual, expected) {
   if (Array.isArray(expected)) {

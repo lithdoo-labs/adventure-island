@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR-03",
+  "status": "CLOSED",
+  "baselineCommit": "1cab69ab7adba481d1dad9af18ec93e25eb65468",
+  "scope": "Pure v4 AI/pursuit/disengagement, independent hit/recoil/ordinary occupancy, CR-01 committed node adapter and complete population snapshot v4; no formal main-loop integration",
+  "rules": {
+    "target": "player:adventure + private session token + scene epoch + successful-Portal revision",
+    "aggroLeaseMs": 12000,
+    "positiveNodeRefresh": true,
+    "missOrSettlementRefresh": false,
+    "distanceExitStrictlyGreaterThanPx": 600,
+    "blockedTimeoutMs": 2000,
+    "chaseStopDistancePx": 16,
+    "tickMs": 20,
+    "snapshotVersion": 4,
+    "recoveryMs": 1000,
+    "inactiveMaps": 3,
+    "inactiveTtlMs": 300000
+  },
+  "implementation": {
+    "aiFields": [
+      "target",
+      "aggroRemainingMs",
+      "blockedMs",
+      "cooldownRemainingMs",
+      "attackCursor",
+      "nextAttackSerial"
+    ],
+    "independentReactionField": "combat.reactionRemainingMs",
+    "transientOccupancyField": "ordinaryAttack",
+    "transientProjectileField": "projectile",
+    "positionAuthority": "existing per-kind motion only",
+    "pursuitIntentOwner": "bounded transient per-tick intent; no snapshot coordinates or independent position",
+    "snapshotTargetMemory": "targetSessionToken + remaining timers/cursors only",
+    "departure": "validate and normalize private candidate; caller settles player cast and installs only after successful publication in DR-06",
+    "restore": "same session token rebinds new scene/revision; mismatched target memory clears without healing/count reset; inactive patrol goal/RNG retained",
+    "explicitCreation": "v4 requires combatContext; legacy formal default remains map v3/player plan v1"
+  },
+  "validation": {
+    "command": "node --test systems/adventure-map/test/mob-combat-state.test.mjs systems/adventure-map/test/mob-ordinary-content.test.mjs systems/adventure-map/test/mob-simulation.test.mjs systems/adventure-map/test/mob-reactions.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs systems/adventure-map/test/player-attack-state.test.mjs systems/adventure-map/test/map-simulation-plan.test.mjs systems/adventure-map/test/contact-content.test.mjs components/ms-mob/test/validate.test.mjs",
+    "passed": 95,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 29630.6384,
+    "newStateTests": 21,
+    "reusedContentTests": 11,
+    "legacyRegressionTests": 63,
+    "logSha256": "17c74ab5ab40c44a135561c3189c311e22468fe4521818d58729088bb3ad6ecc",
+    "fullPopulation": {
+      "maps": 122,
+      "placements": 2133,
+      "motionInstances": [
+        {
+          "kind": "free",
+          "medium": "air",
+          "instances": 7
+        },
+        {
+          "kind": "free",
+          "medium": "water",
+          "instances": 157
+        },
+        {
+          "kind": "ground",
+          "medium": "air",
+          "instances": 1376
+        },
+        {
+          "kind": "ground",
+          "medium": "water",
+          "instances": 448
+        },
+        {
+          "kind": "stationary",
+          "medium": "air",
+          "instances": 75
+        },
+        {
+          "kind": "stationary",
+          "medium": "water",
+          "instances": 70
+        }
+      ],
+      "checks": [
+        "explicit initialization",
+        "one patrol tick",
+        "complete frozen v4 capture",
+        "new-context restore",
+        "byte-equivalent saved data after restore"
+      ]
+    },
+    "stateCoverage": [
+      "committed CR-01 positive nodes acquire/refresh before cast settlement",
+      "MISS and pure settlement do not refresh",
+      "rejected feedback/RNG failure does not partially install AI",
+      "stale revision/token/scene attack owner rejected",
+      "ground and water-ground route projection/no extra integration",
+      "free air/water acceleration, caps, bounds, braking and no pursuit RNG",
+      "stationary waiting and continuous blocked exit",
+      "pause/reset blocked gates and strict distance/lease exits",
+      "source noFlip independent of logical ordinary geometry",
+      "independent hit/recoil/attack age, once tail clamp and remaining hit phase",
+      "cursor/serial accepted-only, exhaustion and cancellation",
+      "death cancels source state before later incoming settlement",
+      "private departure normalizes attack/ball without mutating active source",
+      "snapshot positive memory rebinding, foreign token clearing and retained counts/RNG/retired population",
+      "unknown/inconsistent state and v1/v2/v3 snapshot rejection",
+      "16 per-tick inputs equal bounded batch and earlier commits survive later invalid input",
+      "cache TTL/LRU, inactive clocks and stable instance generations"
+    ],
+    "diagnostics": {
+      "path": ".work/m85-dr03-state-samples.json",
+      "sha256": "96ae731ca22c05093337767d9e070037f6f19a2ebd00c94ff56f0fd6f268f7cf",
+      "motionSamples": 6,
+      "actualPlansWithSyntheticCommittedReactions": true,
+      "formalPlayerInputOrBrowserEvidence": false,
+      "terminalBallCancellation": true,
+      "terminalCastSerialPreserved": true
+    },
+    "initialFindings": "Corrected free-speed fixture expectation to the existing response-time integrator; fixed v4 restore clearing ordinary patrol goal leases, pause-before-approach blocked logic, and projectile-only cancellation resetting patrol phase. Final run is the acceptance result."
+  },
+  "preservation": {
+    "fsdb": {
+      "files": 6310,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "reports": {
+      "files": 51,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "integration": {
+      "files": 6,
+      "changedOrMissing": [],
+      "result": "PASS"
+    }
+  },
+  "preparedContentIdentity": {
+    "path": ".work/m85-dr02-prepared-content-verified.json",
+    "sha256": "cfb8dcbe053f8796fcda13ac58fc631fef12642935fb52242e7eeba94e9f95cf",
+    "unchangedFromDr02": true
+  },
+  "codeSha256": {
+    "systems/adventure-map/mob-combat-state.mjs": "efa41f34e22cda6fdd8e39a2c9be7b387ab527126d290ecf964b341317402e0e",
+    "systems/adventure-map/map-runtime-state.mjs": "07f86a8186b1aca23d867077907767b6a134be0b75907ca09a42c12f5b1abd54",
+    "systems/adventure-map/mob-simulation.mjs": "ad9f648d97bd4519378c92190d2c2ddb928f076711dae00039e46f222f029833",
+    "systems/adventure-map/map-attack-runtime.mjs": "91c6e6446ae78ed1772d79910f3bb9514d61ffeab99f3403456d1f76d5aca1c0",
+    "systems/adventure-map/player-attack-state.mjs": "a40f3be5050e39794d9048ec8cb67e3771f29ea06aaa012efa099a6247623fc2",
+    "systems/adventure-map/test/mob-combat-state.test.mjs": "8b78686f9a9fefa30b659bf9bae49163c6733c76421dacaeeed86ad5f0101849"
+  },
+  "loomRealm": {
+    "commit": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+    "clean": true
+  },
+  "excluded": {
+    "MobSkill": true,
+    "disease": true,
+    "jumpAttackPhysics": true,
+    "mobMp": true,
+    "hpAndNativeDamageFormula": true
+  },
+  "notYetImplemented": [
+    "DR-04 ordinary release/projectile travel/collision and unified incoming result",
+    "DR-05 actual ordinary drawing/source effects/player hit effects/preparation and reaction-active feedback projection",
+    "DR-06 player session allocation in formal subsystem and Portal/Frame transaction installation",
+    "DR-07 formal installation/two-map Canvas/resource-cost acceptance",
+    "DR-08 formal PWA representative input/visual paths"
+  ],
+  "boundaries": {
+    "formalMainLoopIntegrated": false,
+    "defaultPwaChanged": false,
+    "ordinaryAttacksAutomaticallyStarted": false,
+    "sourcePngOrFsdbChanged": false,
+    "fullV4SnapshotImplemented": true,
+    "actualPortalTransactionInstalled": false,
+    "pwaBuiltInstalledOrDeployed": false,
+    "committedOrPushed": false
+  },
+  "remaining": [
+    "M85-DR-04",
+    "M85-DR-05",
+    "M85-DR-06",
+    "M85-DR-07",
+    "M85-DR-08"
+  ],
+  "historicalReports": "All 51 pre-existing JSON reports are retained with their historical code/status snapshots. Current state identities are in this report."
+}

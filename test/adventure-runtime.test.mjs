@@ -1311,3 +1311,143 @@ test('pt3 same-map runtime commits once and suppresses reciprocal arrival overla
   assert.equal(root.data.mapId,plan.mapId);
   assert.equal(Number(root.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).attrs['world-x']),entry.x+200);
 });
+
+let m85Sources;
+async function m85FormalFixture({cross=false}={}) {
+  m85Sources??=Promise.all([
+    import('../scripts/pwa/read-mob-ordinary-attack-content.mjs').then(m=>m.buildCanonicalMobOrdinaryAttackContent()),
+    import('../scripts/pwa/read-adventure-skill-content.mjs').then(m=>m.buildCanonicalAdventureSkillContent({playerAttackFormat:2})),
+  ]);
+  const [ordinary,skills]=await m85Sources;
+  const player=JSON.parse(skills.entries.find(e=>e.namespace==='struct.AdventurePlayerAttackPlan').bytes);
+  const {buildCanonicalAdventureMapSimulationPlanContent:buildMob}=await import('../scripts/pwa/read-adventure-map-simulation-plan.mjs');
+  const plans=[];
+  for(const mapId of ['200030000',...(cross?['200010000']:[])]){
+    const {plan:mobPlan}=await buildMob({mapId,formatVersion:4,ordinaryContent:ordinary});
+    plans.push(structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan));
+  }
+  const plan=plans[0],target=plans[1]??plan;
+  Object.assign(plan.fieldState.player,{worldX:-740,worldY:-265,layer:3,zM:15});
+  plan.portalLogicalIndex={formatVersion:1,mapId:plan.mapId,entries:[
+    {sourceOrder:0,name:'combat',type:1,x:-740,y:-255,targetMap:Number(target.mapId),targetName:'arrival',enabled:true},
+    {sourceOrder:1,name:'arrival',type:3,x:-950,y:-255,targetMap:Number(plan.mapId),targetName:'combat',enabled:false}]};
+  if(cross)target.portalLogicalIndex={formatVersion:1,mapId:target.mapId,entries:[
+    {sourceOrder:0,name:'arrival',type:3,x:target.fieldState.player.worldX,y:target.fieldState.player.worldY+10,targetMap:Number(plan.mapId),targetName:'combat',enabled:true}]};
+  const base=createContentHarness({fieldPlan:plan,targetFieldPlan:target});
+  const content={...base,async record(db,ns,key,options){
+    if(ns==='struct.AdventureMobOrdinaryAttackPlan'&&key==='m85.mob-ordinary-attack')return {value:ordinary.plan};
+    if(ns==='struct.AdventurePlayerAttackPlan'&&key==='m85.player-attack')return {value:player};
+    if(ns===FIELD_PLAN_NAMESPACE&&key===fieldPlanContentKey(plan.mapId))return {value:plan};
+    return base.record(db,ns,key,options);
+  }};return {plan,target,content};
+}
+const ordinaryNodes=root=>root.children.filter(n=>n.key.startsWith('ordinary:'));
+function startM85PlayerHit(h,clock){
+  const gate=openContactGate(h);pressDirection(h,'west',[]);pressDirection(h,'north',[]);clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(h)).length>0,'real V positive grants aggro');return gate;
+}
+function untilM85Source(h,clock){
+  for(let i=0;i<150&&!ordinaryNodes(currentField(h)).some(n=>n.key.includes(':effect'));i++){
+    clock.advance(20);if(h.domain().closed)break;
+  }
+  assert.equal(h.domain().closed,false,'formal v4 frame stays active');
+  const effect=ordinaryNodes(currentField(h)).find(n=>n.key.includes(':effect'));assert.ok(effect,'ordinary source effect from positive-player aggro');return effect;
+}
+
+test('M8.5 formal Controls/clock: positive V grants aggro, ordinary runs through loading, Retry shows current state and unified incoming',async t=>{
+  const fixture=await m85FormalFixture(),clock=controlledBusinessClock(t),h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M85 initialized');clock.advance(160);assert.equal(ordinaryNodes(currentField(h)).length,0);
+  const gate=startM85PlayerHit(h,clock),source=untilM85Source(h,clock);
+  const body=currentField(h).children.find(n=>n.children?.[0]?.tag==='ms-mob'&&n.children[0].attrs.action.startsWith('attack'));
+  assert.ok(body);const bodyKey=body.key,age=Number(body.children[0].attrs['elapsed-ms']);
+  gate();clock.advance(20);const continued=currentField(h).children.find(n=>n.key===bodyKey);
+  assert.ok(Number(continued.children[0].attrs['elapsed-ms'])>age);
+  clock.advance(1600,160);assert.equal(incomingNumbers(currentField(h)).length,0,'closed admission consumes release without a random result');
+  assert.ok(!ordinaryNodes(currentField(h)).some(n=>n.key===source.key),'expired source effect stays gone');
+  gate.ready();
+  for(let i=0;i<300&&!ordinaryNodes(currentField(h)).some(n=>n.key.includes(':hit:'));i++){clock.advance(20);if(h.domain().closed)break;}
+  assert.equal(h.domain().closed,false);const root=currentField(h);assert.ok(ordinaryNodes(root).some(n=>n.key.includes(':hit:')));
+  assert.equal(incomingNumbers(root).length,1);assert.equal(validateFieldTree(root).ok,true);
+  h.frame.abort();await h.outcome;assert.equal(clock.timers,0);assert.ok(h.domains.every(d=>d.closed));
+});
+
+test('M8.5 formal same-map Portal cancels current ordinary visuals and keeps population/body identities',async t=>{
+  const fixture=await m85FormalFixture(),clock=controlledBusinessClock(t),h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M85 teleport');startM85PlayerHit(h,clock);untilM85Source(h,clock);
+  const before=currentField(h),ids=before.children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>[n.key,n.children[0].key]);
+  pressDirection(h,'up',['up']);const after=currentField(h);
+  assert.equal(h.domain().closed,false);assert.equal(ordinaryNodes(after).length,0);
+  assert.deepEqual(after.children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>[n.key,n.children[0].key]),ids);
+  assert.ok(Math.abs(Number(after.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).attrs['world-x'])+950)<1);
+  clock.advance(20);assert.equal(ordinaryNodes(currentField(h)).length,0,'cancelled releases do not sweep the teleport path');
+});
+
+test('M8.5 formal cross-map prepare keeps the current source effect; Frame close rejects a late target plan',async t=>{
+  const fixture=await m85FormalFixture({cross:true}),clock=controlledBusinessClock(t);
+  let resolveTarget;const targetGate=new Promise(resolve=>resolveTarget=resolve),baseRecord=fixture.content.record;
+  fixture.content.record=async(db,ns,key,options)=>key===fieldPlanContentKey(fixture.target.mapId)?targetGate:baseRecord(db,ns,key,options);
+  const h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());await waitFor(()=>h.domain(),'M85 pending portal');
+  startM85PlayerHit(h,clock);const effect=untilM85Source(h,clock);pressDirection(h,'up',['up']);clock.advance(20);
+  assert.ok(ordinaryNodes(currentField(h)).some(n=>n.key===effect.key),'preparing does not pre-clear source effect');
+  const publications=h.domain().publications.length;h.frame.abort();await h.outcome;
+  resolveTarget({value:fixture.target});await settle();await settle();assert.equal(h.domain().publications.length,publications);
+  assert.equal(clock.timers,0);assert.ok(h.domains.every(d=>d.closed));
+});
+
+test('M8.5 formal cross-map accepts a new epoch and returns cached population with fresh visuals',async t=>{
+  const fixture=await m85FormalFixture({cross:true}),clock=controlledBusinessClock(t),h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'M85 round trip');startM85PlayerHit(h,clock);untilM85Source(h,clock);
+  const ids=currentField(h).children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>n.key);
+  pressDirection(h,'up',['up']);await waitFor(()=>h.domain().closed||currentField(h).data.mapId===fixture.target.mapId,'v4 target acceptance');
+  if(h.domain().closed)assert.fail(JSON.stringify(await h.outcome));assert.equal(ordinaryNodes(currentField(h)).length,0);assert.equal(validateFieldTree(currentField(h)).ok,true);
+  openContactGate(h);pressDirection(h,'up',[]);pressDirection(h,'up',['up']);
+  await waitFor(()=>h.domain().closed||currentField(h).data.mapId===fixture.plan.mapId,'v4 cached return');
+  if(h.domain().closed)assert.fail(JSON.stringify(await h.outcome));const back=currentField(h);
+  assert.equal(ordinaryNodes(back).length,0);assert.equal(back.children.filter(n=>n.children?.[0]?.tag==='ms-mob').length,ids.length);
+  assert.ok(back.children.filter(n=>n.children?.[0]?.tag==='ms-mob').every(n=>!ids.includes(n.key)),'new scene uses fresh visual identities');
+  clock.advance(20);assert.equal(validateFieldTree(currentField(h)).ok,true);
+});
+
+test('M8.5 formal target content failure leaves source ordinary age/key and actor identities unchanged',async t=>{
+  const fixture=await m85FormalFixture({cross:true}),clock=controlledBusinessClock(t),record=fixture.content.record;
+  fixture.content.record=async(db,ns,key,options)=>{
+    if(key===fieldPlanContentKey(fixture.target.mapId))throw contentReadError('CONTENT_NOT_FOUND');
+    return record(db,ns,key,options);
+  };
+  const h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());await waitFor(()=>h.domain(),'M85 failed prepare');
+  startM85PlayerHit(h,clock);const source=untilM85Source(h,clock),before=currentField(h);
+  pressDirection(h,'up',['up']);await settle();await settle();assert.equal(h.domain().closed,false);
+  assert.equal(currentField(h).data.mapId,fixture.plan.mapId);assert.ok(ordinaryNodes(currentField(h)).some(n=>n.key===source.key));
+  assert.deepEqual(currentField(h).children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>n.key),before.children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>n.key));
+  clock.advance(20);assert.ok(ordinaryNodes(currentField(h)).some(n=>n.key===source.key));
+});
+
+test('M8.5 formal Portal publication rejection preserves source state and permits a fresh retry, for same/cross map',async t=>{
+  for(const cross of [false,true]){
+    const fixture=await m85FormalFixture({cross}),clock=controlledBusinessClock(t),h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());
+    await waitFor(()=>h.domain(),'M85 rejected publication');startM85PlayerHit(h,clock);const source=untilM85Source(h,clock);
+    const replace=h.domain().replace;let rejected=0;
+    h.domain().replace=state=>{if(!rejected++){throw Error('controlled Portal replace rejection');}return replace(state);};
+    pressDirection(h,'up',['up']);await settle();await settle();
+    assert.equal(h.domain().closed,false);assert.equal(currentField(h).data.mapId,fixture.plan.mapId);
+    assert.ok(ordinaryNodes(currentField(h)).some(n=>n.key===source.key),'rejection leaves the accepted cast/effect present');
+    h.domain().replace=replace;pressDirection(h,'up',[]);pressDirection(h,'up',['up']);
+    if(cross)await waitFor(()=>h.domain().closed||currentField(h).data.mapId===fixture.target.mapId,'successful retry');
+    assert.equal(h.domain().closed,false);assert.equal(ordinaryNodes(currentField(h)).length,0);
+    h.frame.abort();await h.outcome;assert.equal(clock.timers,0);
+  }
+});
+
+test('M8.5 formal scheduler drain of eight ticks equals eight 20ms wakeups during an accepted ordinary cast',async t=>{
+  const results=[];
+  for(const batch of [20,160]){
+    const fixture=await m85FormalFixture(),clock=controlledBusinessClock(t);contactMissSeed(t);
+    const h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());await waitFor(()=>h.domain(),'M85 batched clock');
+    startM85PlayerHit(h,clock);untilM85Source(h,clock);clock.advance(160,batch);
+    assert.equal(h.domain().closed,false);const root=currentField(h);
+    results.push(root.children.filter(n=>n.key===PLAYER_WORLD_ITEM_KEY||n.children?.[0]?.tag==='ms-mob'||n.tag==='ms-effect'||n.tag==='ms-damage-number')
+      .map(n=>({key:n.key,attrs:n.attrs,body:n.children?.[0]?.attrs,resources:n.data.glyphs?.map(g=>g.resource.key)})));
+    h.frame.abort();await h.outcome;
+  }
+  assert.deepEqual(results[0],results[1]);
+});

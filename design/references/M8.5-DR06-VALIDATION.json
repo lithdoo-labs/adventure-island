@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR-06",
+  "status": "CLOSED",
+  "baselineCommit": "1cab69ab7adba481d1dad9af18ec93e25eb65468",
+  "branch": "codex/m8.5-design-implementation",
+  "scope": "Formal Subsystem v4 combat activation, one atomic executed 20ms business candidate, ordinary/unified incoming and existing feedback, Portal/return/Frame lifecycle",
+  "activation": {
+    "formalSourceIntegrated": true,
+    "activatedBy": "validated FieldPlan.mobPlan.formatVersion=4",
+    "ordinaryPlanFormat": 1,
+    "playerAttackContentFormat": 2,
+    "ordinaryStampCheckedAtBootstrapAndTargets": true,
+    "legacyContentPathPreserved": true,
+    "defaultPublishedMapPlanFormat": 3,
+    "defaultContentSwitch": "M85-DR-07 publication/cost gate",
+    "installedPwaRebuilt": false
+  },
+  "tick": {
+    "ms": 20,
+    "movementIntegrationsPerActor": 1,
+    "mapMotionCalls": 1,
+    "incomingCalls": 1,
+    "order": [
+      "local Morph expiry/cancellation, one player movement and current presentation frame",
+      "private map motion/recoil/old clocks",
+      "CR-01 outgoing nodes/settlement and death",
+      "AI target/start decisions and ordinary release/old projectile motion",
+      "one ordinary-first incoming result/jitter/number/impulse",
+      "bounded ordinary feedback preflight and unified business install",
+      "Render projection/publication"
+    ],
+    "newCastAgeMs": 0,
+    "newCastEarliestReleaseMs": 20,
+    "protectionEntryCheckedBeforeDecrement": true,
+    "protectionMs": 1500,
+    "sharedOutgoingIncomingEventSequence": true,
+    "incomingAndOutgoingRandomStreamsIndependent": true,
+    "aiAddsRandomDraws": false,
+    "preflightFailureInstallsNothing": true,
+    "staleCandidatesRejected": true,
+    "publicCandidateRuntimeFrozen": true,
+    "renderReadinessSamplesDamage": false,
+    "acceptedBusinessReplayedOnImageRetry": false,
+    "batchEvidence": "real Subsystem scheduler: 160ms eight-tick drain equals eight 20ms wakeups during an accepted ordinary cast"
+  },
+  "context": {
+    "playerId": "player:adventure",
+    "token": "new crypto.randomUUID per Frame",
+    "sameMapRevisionIncreases": true,
+    "crossMapNewSceneAndRevision": true,
+    "portalAsyncGuards": [
+      "closed/fatal/Frame abort",
+      "prepareGeneration",
+      "travelToken",
+      "source map/instanceGeneration",
+      "playerSessionToken/sceneEpoch/contextRevision"
+    ],
+    "bodyChangesPreserveLogicalPlayerTarget": true
+  },
+  "portal": {
+    "sourceProgressDuringPreparation": true,
+    "travelPendingGatesNewOrdinaryOnly": true,
+    "sourceCandidateOrder": [
+      "settle/cancel player cast under CR-01",
+      "normalize source ordinary occupancy/projectile and recovery",
+      "prepare v4 source snapshot and new context/incoming cleanup",
+      "accept target Render tree",
+      "install precomputed authority payloads"
+    ],
+    "sourceNormalizationBeforeAcceptance": false,
+    "sourcePayloadAllocatedBeforePublication": true,
+    "postAcceptanceSourceSerialization": false,
+    "rejectedTreeError": "PortalRenderPublicationError; v4 source Frame preserved and fresh retry allowed; unrelated programming failures retain original error handling",
+    "sameMapPreservesPopulationAndBodyIdentity": true,
+    "sameMapClearsSweepAndOrdinaryTransients": true,
+    "crossMapClearsOrdinaryAndNumberNodes": true,
+    "incomingProtectionAlertBlinkAndRandomPreserved": true,
+    "failedContentOrTreeDoesNotCancelSource": true
+  },
+  "cache": {
+    "snapshotFormat": 4,
+    "maxInactiveMaps": 3,
+    "inactiveTtlMs": 300000,
+    "nonactiveTimeFrozen": true,
+    "rememberedTargetsReboundOnlyForSameFrameToken": true,
+    "returnUsesNewSceneAndRevision": true,
+    "ordinaryAttackOrProjectileResumed": false,
+    "cancelledRecoveryMinimumMs": 1000,
+    "casualtyCountsAndDyingRetained": true,
+    "existingTtlLruAndInvalidationRulesPreserved": true
+  },
+  "frameClose": {
+    "timersAndControlsStopped": true,
+    "portalPrepareAborted": true,
+    "sceneEventsUnsubscribed": true,
+    "currentTargetsOccupancyAndBallsCleared": true,
+    "currentCombatContextInvalidated": true,
+    "renderAndResourceDomainsClosed": true,
+    "pendingBusinessAndLateTargetCannotPublish": true
+  },
+  "validation": {
+    "command": "node --test --test-reporter=tap test/adventure-runtime.test.mjs test/adventure-map-movement.test.mjs systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs systems/adventure-map/test/mob-combat-state.test.mjs systems/adventure-map/test/mob-ordinary-attack-runtime.test.mjs systems/adventure-map/test/incoming-hit-state.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/contact-runtime.test.mjs systems/adventure-map/test/contact-state.test.mjs systems/adventure-map/test/contact-impulse.test.mjs systems/adventure-map/test/player-attack-state.test.mjs systems/adventure-map/test/attack-feedback.test.mjs systems/adventure-map/test/attack-render-publication.test.mjs systems/adventure-map/test/mob-ordinary-render.test.mjs systems/adventure-map/test/mob-ordinary-content.test.mjs systems/adventure-map/test/portal-cross-map-commit.test.mjs systems/adventure-map/test/portal-transaction.test.mjs systems/adventure-map/test/scene-presentation.test.mjs",
+    "files": [
+      "test/adventure-runtime.test.mjs",
+      "test/adventure-map-movement.test.mjs",
+      "systems/adventure-map/test/map-combat-runtime.test.mjs",
+      "systems/adventure-map/test/map-session.test.mjs",
+      "systems/adventure-map/test/map-runtime-state.test.mjs",
+      "systems/adventure-map/test/map-state-cache.test.mjs",
+      "systems/adventure-map/test/mob-combat-state.test.mjs",
+      "systems/adventure-map/test/mob-ordinary-attack-runtime.test.mjs",
+      "systems/adventure-map/test/incoming-hit-state.test.mjs",
+      "systems/adventure-map/test/incoming-hit-runtime.test.mjs",
+      "systems/adventure-map/test/contact-runtime.test.mjs",
+      "systems/adventure-map/test/contact-state.test.mjs",
+      "systems/adventure-map/test/contact-impulse.test.mjs",
+      "systems/adventure-map/test/player-attack-state.test.mjs",
+      "systems/adventure-map/test/attack-feedback.test.mjs",
+      "systems/adventure-map/test/attack-render-publication.test.mjs",
+      "systems/adventure-map/test/mob-ordinary-render.test.mjs",
+      "systems/adventure-map/test/mob-ordinary-content.test.mjs",
+      "systems/adventure-map/test/portal-cross-map-commit.test.mjs",
+      "systems/adventure-map/test/portal-transaction.test.mjs",
+      "systems/adventure-map/test/scene-presentation.test.mjs"
+    ],
+    "passed": 220,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 37829.7323,
+    "newOwnerTransactionTests": 6,
+    "newFormalSubsystemTests": 7,
+    "existingDirectionalRegressionTests": 207,
+    "debugSubsetRunsCountedAgain": false,
+    "formalHarness": "direct real Subsystem import, actual SDK Controls consumer/scene envelope protocol and adopted source/player content; controlled clock/readiness and RenderDomain tree recorder, no installed PWA/browser pixels",
+    "lethalPriority": "real 3230200 accepted cast is age580 at player V start; after280ms the third positive V settlement kills before ordinary release860; no source ball/candidate or incoming random, dying/count3 survive return",
+    "compile": {
+      "result": "PASS",
+      "bytes": 564518,
+      "sha256": "fc8185f081e667de9fc701d55083abfd0a88994a8b66ca897592d2796e490a5c",
+      "installationOrPwaBuilt": false,
+      "method": "esbuild browser ESM in memory, write:false; module compilation only, no installation or staging build"
+    },
+    "initialFindings": [
+      "Runtime casualty fixtures now establish prior skill counts before owner admission; post-admission external count changes correctly reject",
+      "Round-trip fixture now serves the returning source FieldPlan record as well as bootstrap/target records",
+      "Portal publication rejection is explicitly distinguished from programming failures so v4 can preserve its source and retry"
+    ]
+  },
+  "preservation": {
+    "fsdb": {
+      "files": 6310,
+      "changedOrMissing": [],
+      "result": "PASS",
+      "actualFiles": 6310
+    },
+    "reports": {
+      "files": 54,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "publicationEntrypoints": {
+      "files": 3,
+      "changedOrMissing": [],
+      "result": "PASS"
+    },
+    "dr05ComponentsAndClassics": {
+      "files": 8,
+      "changedOrMissing": [],
+      "result": "PASS"
+    }
+  },
+  "preparedContent": {
+    "path": ".work/m85-dr02-prepared-content-verified.json",
+    "sha256": "cfb8dcbe053f8796fcda13ac58fc631fef12642935fb52242e7eeba94e9f95cf",
+    "unchangedFromDr02": true
+  },
+  "codeSha256": {
+    "systems/adventure-map/subsystem.mjs": "24ec921661167f6d0ba8908389682ffb1370507a12900209cc95c18525bc419e",
+    "systems/adventure-map/map-combat-runtime.mjs": "6937972017d2f497796a55adfbd1f08f2152aeed8f41947c8c0e8c9d28a3036f",
+    "systems/adventure-map/map-session.mjs": "bfccb879065b6b84362551856be112f83f5ad154f162566f4c89e477a0097f43",
+    "systems/adventure-map/map-attack-runtime.mjs": "b8eb0f8fff1c106eb7b2455be4f18947bfefde785997aeabe632b9e85033aee9",
+    "systems/adventure-map/player-attack-runtime.mjs": "946ede92abddb818f2e94724be2e15defaf8a010cc6fd99f0d3c69dd03987a28",
+    "systems/adventure-map/portal-cross-map-commit.mjs": "fea6b97e42f7f1328bc035613d908c4d91b86d1758617f2b74752ce4e07e2fe3",
+    "systems/adventure-map/mob-ordinary-feedback.mjs": "181d676340ef84079efc8c9ce36ea661f8bbb7128316f1552f69d4aff017a3f5",
+    "systems/adventure-map/contact-runtime.mjs": "e0c37b818e9d903cede0bda3179a2876bb9dcd50f282c50a031ed2c9fb8f56d1",
+    "systems/adventure-map/test/map-combat-runtime.test.mjs": "e625e07e95c3d5a65e2e6c6364be7d7416f0c980f361ae7384aa015e257db353",
+    "test/adventure-runtime.test.mjs": "fb8723af2480945644837fb46b103585f5ef500493087d2a8520030ee17ffcc0"
+  },
+  "artifacts": {
+    ".work/m85-dr06/validation.tap": "0e3c4435dcbcd27625ae57a5740667799c8ba5f04e043d3325864b76fb69aa24",
+    ".work/m85-dr06/module-compile.json": "dd8998894793780dca880d4fcae22a36ad420d0712a646271465436d7e044a6f"
+  },
+  "loomRealm": {
+    "commit": "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e",
+    "clean": true
+  },
+  "excluded": {
+    "MobSkill": true,
+    "disease": true,
+    "mobMp": true,
+    "jumpAttackPhysics": true,
+    "hpAndNativeDamageFormula": true
+  },
+  "boundaries": {
+    "formalSourceUsesNewOwnerForV4": true,
+    "defaultPublicationChanged": false,
+    "formalPwaBuiltInstalledOrDeployed": false,
+    "browserOrPhysicalKeyboardGameplayClaimed": false,
+    "finalCanvasOrTwoMapBudgetQualified": false,
+    "committedOrPushed": false
+  },
+  "remaining": [
+    "M85-DR-07",
+    "M85-DR-08"
+  ],
+  "limitations": [
+    "Default publisher remains map v3 until DR-07 switches the complete final content and qualifies its costs; existing installation has not gained M8.5",
+    "Formal controlled Controls path covers ordinary type1, shared owner type2 and all-family DR-04 evidence are reused; installed type0/1/2 paths belong to DR-08",
+    "No new browser pixel acceptance in this step; unchanged DR-05 resource/component/classic evidence is reused",
+    "Final 122-map/7503-pair Canvas/rank/resource/handoff costs and final bundle reassembly remain DR-07",
+    "Historical JSON reports retain their original delivery snapshots"
+  ]
+}

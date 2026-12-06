@@ -53,7 +53,8 @@ export function resetContactContext(state, { kind, sceneEpoch = state.sceneEpoch
     admission: kind === 'scene' ? 'loading' : state.admission, numbers: kind === 'body' ? state.numbers : [] });
 }
 
-function validateInput(state, input) {
+export function validateContactTickInput(state, input) {
+  assertState(state);
   record(input, ['tick', 'sceneEpoch', 'geometryRevision', 'player', 'candidates']);
   requireMob(input.tick === state.nextTick && input.sceneEpoch === state.sceneEpoch
     && input.geometryRevision === state.geometryRevision, 'stale contact tick or context');
@@ -76,7 +77,7 @@ function validateInput(state, input) {
 
 /** Returns new state and a single immutable outcome; never mutates any input. */
 export function stepContactTick(state, input) {
-  assertState(state); validateInput(state, input);
+  assertState(state); validateContactTickInput(state, input);
   requireMob(state.nextTick < MAX_TICK, 'contact tick counter exhausted');
   let reason = 'no-contact', selected = null, intersection = null;
   if (state.admission !== 'ready') reason = 'admission-closed';
@@ -88,6 +89,13 @@ export function stepContactTick(state, input) {
     intersection = contactPairIntersection(input.player.frame, input.player.motion, candidate.frame, candidate.motion);
     if (intersection) { selected = candidate; break; }
   }
+  return settleIncomingSelection(state, { player: input.player, selected, intersection, reason });
+}
+
+/** Shared result/jitter/protection/feedback reduction. Selection is private business input. */
+export function settleIncomingSelection(state, { player, selected, intersection, reason,
+  rulesVersion = CONTACT_RULES_VERSION, sourceKind, ordinaryIdentity }) {
+  assertState(state); requireMob(state.nextTick < MAX_TICK, 'contact tick counter exhausted');
   let outcome = null, next = { ...state, nextTick: state.nextTick + 1 };
   let numbers = state.numbers;
   if (selected) {
@@ -101,11 +109,12 @@ export function stepContactTick(state, input) {
     outcome = freezeDeep({ eventId: `${state.sceneEpoch}:${eventSequence}`, sceneEpoch: state.sceneEpoch,
       tick: state.nextTick, contactAtMs: state.nextTick * CONTACT_TICK_MS,
       sourcePlacementId: selected.sourcePlacementId, sourceInstanceId: selected.instanceId, targetId: state.targetId,
-      rulesVersion: CONTACT_RULES_VERSION, randomTrace: result.trace, kind, amount: result.amount,
-      reason: 'random-preview', numberAnchor: { ...input.player.numberAnchor },
+      rulesVersion, randomTrace: result.trace, kind, amount: result.amount,
+      ...(sourceKind ? { sourceKind, ...(ordinaryIdentity ?? {}) } : {}),
+      reason: 'random-preview', numberAnchor: { ...player.numberAnchor },
       jitter: jitter.values, jitterTrace: jitter.trace, intersection,
       // This is a request for DR-04; no velocity or position is modified here.
-      impulseRequest: kind === 'damage' ? { velocityX: input.player.motion.current.worldX < selected.motion.current.worldX ? -270 : 270, velocityY: -270 } : null });
+      impulseRequest: kind === 'damage' ? { velocityX: player.motion.current.worldX < selected.motion.current.worldX ? -270 : 270, velocityY: -270 } : null });
     next = { ...next, eventSequence, resultRandom: result.source, jitterRandom: jitter.source,
       protectionRemainingMs: CONTACT_PROTECTION_MS, lastOutcomeKind: kind,
       alertRemainingMs: kind === 'damage' ? CONTACT_ALERT_MS : state.alertRemainingMs };

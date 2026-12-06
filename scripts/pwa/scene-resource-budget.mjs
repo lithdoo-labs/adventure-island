@@ -6,8 +6,9 @@ import {loadSkillPresentationPlan,skillResourcesRenderNode} from '../../systems/
 import {validateSkillResources,SKILL_PRELOAD_LIMITS} from '../../components/ms-skill-visual/src/skill-resource-cache.mjs';
 import {assertPublishedPlayerAttackContent} from './validate-player-attack-content.mjs';
 import {withAttackResources} from '../../systems/adventure-map/attack-feedback-projection.mjs';
-import {validateMobData} from '../../components/ms-mob/src/validate.mjs';
+import {validateMobData,collectMobRenderResources} from '../../components/ms-mob/src/validate.mjs';
 import {MOB_RENDER_LIMITS} from '../../components/ms-mob/src/limits.mjs';
+import {auditM85RenderBudgets} from './mob-ordinary-publication-budget.mjs';
 
 const identity=r=>`${r.namespace}\0${r.key}\0${r.contentVersion}`;
 const contentKey=(ns,key)=>`${ns}\0${key}`;
@@ -24,7 +25,10 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
   if(entries.size!==content.length)throw new TypeError('duplicate published Content identity');
   const read=e=>{if(!e)throw new TypeError('missing published Content');const bytes=e.bytes ?? Buffer.from(e.body,'base64');
     if(e.contentVersion!==undefined&&sha(bytes)!==e.contentVersion)throw new TypeError('published Content version mismatch');return bytes;};
-  const attackPlan=assertPublishedPlayerAttackContent(content);
+  const fieldRecords=content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>JSON.parse(read(e)));
+  const v4=fieldRecords.some(p=>p.mobPlan?.formatVersion===4);
+  if(v4&&fieldRecords.some(p=>p.mobPlan?.formatVersion!==4))throw new TypeError('mixed published combat versions');
+  const attackPlan=assertPublishedPlayerAttackContent(content,{formatVersion:v4?2:1});
   const images=new Map();
   const imageFor=r=>{
     const key=identity(r);if(images.has(key))return images.get(key);
@@ -46,7 +50,7 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
     const image=imageFor(frame.resource);
     if(image.width!==frame.width||image.height!==frame.height)throw new TypeError('published skill image dimensions mismatch');
   }
-  plans ??= content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>JSON.parse(read(e)));
+  plans ??= fieldRecords;
   const avatarDeclarations=content.filter(e=>e.namespace==='struct.AdventureAvatarPlan')
     .flatMap(e=>collectRenderResources(JSON.parse(read(e))));
   const avatarKeys=new Set(avatarDeclarations.map(d=>imageFor(d.resource).identity));
@@ -61,8 +65,9 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
     for(const template of plan.mobPlan?.templates ?? []) {
       // Bound the serialized Render ABI at the largest legal visual identity, not only epoch zero.
       const presentation={sceneEpoch:Number.MAX_SAFE_INTEGER,bodyKey:`mob:e${Number.MAX_SAFE_INTEGER}:v${Number.MAX_SAFE_INTEGER}:body`};
-      const data={presentation,mirroring:template.mirroring,actions:template.actions};validateMobData(data);
-      const refs=collectRenderResources(data),keys=templateKeys.get(template.templateId)??new Set();
+      const data={presentation,mirroring:template.mirroring,actions:template.actions,
+        ...(plan.mobPlan.formatVersion===4?{auxiliaryResources:template.auxiliaryResources}:{})};validateMobData(data);
+      const refs=collectMobRenderResources(data),keys=templateKeys.get(template.templateId)??new Set();
       for(const ref of refs) {
         const image=imageFor(ref.resource);
         if(image.width!==ref.width||image.height!==ref.height)throw new TypeError('published Mob image dimensions mismatch');
@@ -90,10 +95,11 @@ export async function auditPublishedSceneResources(content,{plans,decodedLimit=R
     if(rawBytes>maximumRawPair.rawBytes)maximumRawPair=pair;
   }
   const union=summarize(new Set(images.keys()));
+  const renderBudgets=v4?auditM85RenderBudgets(plans,skillPlan,attackPlan,[...shared.values()]):null;
   return {limits:{decodedBytes:decodedLimit,rawCacheRetentionBytes:RENDER_RESOURCE_DEFAULTS.maxRawBytes,skill:SKILL_PRELOAD_LIMITS,mob:MOB_RENDER_LIMITS},
     preload:summarize(new Set(shared.keys())),maps,pairCount:pairs,maximumPair,maximumRawPair,publishedImageUnion:union,
     maximumMap:maps.reduce((a,b)=>a.decodedBytes>b.decodedBytes?a:b),
-    mobTemplates:[...mobTemplates.values()],
+    mobTemplates:[...mobTemplates.values()],renderBudgets,
     identities:[...images.values()].sort((a,b)=>a.identity.localeCompare(b.identity)),
     notes:['Identity is namespace/key/contentVersion; shared manifests, scene barriers and component leases do not multiply decoded bytes.',
       'Two-scene unions are conservative coexistence scenarios, not a claim that inactive map snapshots retain images.',

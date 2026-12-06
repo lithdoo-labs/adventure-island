@@ -1,0 +1,545 @@
+{
+  "date": "2026-12-06",
+  "status": "DESIGN-CONTRACTS-REVIEWED-NOT-IMPLEMENTED",
+  "baselineCommit": "1cab69ab7adba481d1dad9af18ec93e25eb65468",
+  "sourceAuditSha256": "91d7213e5a57f7b5729d391e29a91fd99af0a8276d54d514bd4b8ce0dd6ca67a",
+  "adoptionRegistrySha256": "5ae92114738df7fe22b17ea34da5a634c4881f9f77b2b74593c72aaa8ebb2e67",
+  "documentHashes": {
+    "design/architecture/M8.5-CONTENT-AND-PRODUCT-DECISIONS.md": "e10ad9d02af1850cd55d0dab6e5ea3707a957e44c8657db3bf530ab4a8b8e60e",
+    "design/architecture/M8.5-STATE-TIMING-AND-CACHE.md": "d5484e4910c533edff68e814c480674e3d3c3ec1d55edc49c492469f44ee9d84",
+    "design/architecture/M8.5-RENDER-AND-IMPLEMENTATION-CONTRACT.md": "e1b1cd0ca2c589e762b33cc8761afb9f08b42deafc60a21105d227d6aecea86e",
+    "design/architecture/M8.5-REQUIREMENTS-AND-BASELINE.md": "b184d31e35a504573a43764d47544635a8368adb2ca470c34c716f5872ec030d",
+    "design/references/M8.5-MOB-COMBAT-RESEARCH.md": "235e5c493c12fe015017def9383a06282135c0bffe7e6b8be3cefc1fa2d16feb",
+    "design/README.md": "023383478e2f7193738655535928915b3473502bea91c649d5859350f4f99c36",
+    "docs/roadmap/M8-FIVE-PHASE-PLAN.md": "0f60fb63a666e7fd505032204fac9b71c9c3226b5841e78d35df09f4643c561b"
+  },
+  "checks": {
+    "sourceAuditInputsUnchanged": true,
+    "referencePinsClean": true,
+    "runtimeAndLedgerFingerprintsUnchanged": true,
+    "all35SourceActionsMapped": true,
+    "sourceTypes": {
+      "0": 12,
+      "1": 17,
+      "2": 6
+    },
+    "exact40SourceAbsentOverrides": true,
+    "overridesByKind": {
+      "effect": 4,
+      "body": 8,
+      "hit": 22,
+      "ball": 6
+    },
+    "releaseAndBodyExitArithmetic": true,
+    "projectileLifetimeArithmetic": true,
+    "mobSkillAndDiseaseExcluded": true,
+    "snapshotAndMapPlanVersion": 4,
+    "playerAttackContentVersion": 2,
+    "implementationDrCount": 8,
+    "allImplementationDrStatus": "OPEN"
+  },
+  "templateResourcePreflight": {
+    "method": "existing patrol/hit/die plus all adopted attack body resources; add every source auxiliary reference without alias deduplication as conservative upper bound",
+    "maxImageUpperBound": 64,
+    "maxDecodedBytesUpperBound": 8432036,
+    "limits": {
+      "images": 256,
+      "decodedBytes": 16777216
+    },
+    "templates": [
+      {
+        "templateId": "2130100",
+        "bodyImages": 10,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 10,
+        "unionDecodedBytesUpperBound": 199676
+      },
+      {
+        "templateId": "2230105",
+        "bodyImages": 18,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 18,
+        "unionDecodedBytesUpperBound": 223088
+      },
+      {
+        "templateId": "2230106",
+        "bodyImages": 18,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 18,
+        "unionDecodedBytesUpperBound": 254136
+      },
+      {
+        "templateId": "2230107",
+        "bodyImages": 19,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 19,
+        "unionDecodedBytesUpperBound": 204160
+      },
+      {
+        "templateId": "2230108",
+        "bodyImages": 21,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 22,
+        "unionDecodedBytesUpperBound": 235852
+      },
+      {
+        "templateId": "2230109",
+        "bodyImages": 13,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 13,
+        "unionDecodedBytesUpperBound": 217184
+      },
+      {
+        "templateId": "2230200",
+        "bodyImages": 20,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 20,
+        "unionDecodedBytesUpperBound": 502344
+      },
+      {
+        "templateId": "3000000",
+        "bodyImages": 39,
+        "auxiliaryReferenceUpperBound": 12,
+        "unionImageUpperBound": 51,
+        "unionDecodedBytesUpperBound": 478548
+      },
+      {
+        "templateId": "3000001",
+        "bodyImages": 16,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 16,
+        "unionDecodedBytesUpperBound": 175612
+      },
+      {
+        "templateId": "3000002",
+        "bodyImages": 16,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 16,
+        "unionDecodedBytesUpperBound": 175612
+      },
+      {
+        "templateId": "3000006",
+        "bodyImages": 18,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 18,
+        "unionDecodedBytesUpperBound": 381604
+      },
+      {
+        "templateId": "3210200",
+        "bodyImages": 14,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 14,
+        "unionDecodedBytesUpperBound": 88720
+      },
+      {
+        "templateId": "3210201",
+        "bodyImages": 14,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 14,
+        "unionDecodedBytesUpperBound": 88720
+      },
+      {
+        "templateId": "3210202",
+        "bodyImages": 14,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 14,
+        "unionDecodedBytesUpperBound": 88720
+      },
+      {
+        "templateId": "3210208",
+        "bodyImages": 25,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 25,
+        "unionDecodedBytesUpperBound": 276124
+      },
+      {
+        "templateId": "3210450",
+        "bodyImages": 19,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 19,
+        "unionDecodedBytesUpperBound": 188004
+      },
+      {
+        "templateId": "3230104",
+        "bodyImages": 13,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 13,
+        "unionDecodedBytesUpperBound": 238080
+      },
+      {
+        "templateId": "3230200",
+        "bodyImages": 34,
+        "auxiliaryReferenceUpperBound": 9,
+        "unionImageUpperBound": 43,
+        "unionDecodedBytesUpperBound": 578608
+      },
+      {
+        "templateId": "3230405",
+        "bodyImages": 19,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 19,
+        "unionDecodedBytesUpperBound": 107476
+      },
+      {
+        "templateId": "4130102",
+        "bodyImages": 16,
+        "auxiliaryReferenceUpperBound": 7,
+        "unionImageUpperBound": 23,
+        "unionDecodedBytesUpperBound": 257352
+      },
+      {
+        "templateId": "4130104",
+        "bodyImages": 16,
+        "auxiliaryReferenceUpperBound": 7,
+        "unionImageUpperBound": 23,
+        "unionDecodedBytesUpperBound": 257352
+      },
+      {
+        "templateId": "4230105",
+        "bodyImages": 16,
+        "auxiliaryReferenceUpperBound": 7,
+        "unionImageUpperBound": 23,
+        "unionDecodedBytesUpperBound": 219056
+      },
+      {
+        "templateId": "4230106",
+        "bodyImages": 34,
+        "auxiliaryReferenceUpperBound": 9,
+        "unionImageUpperBound": 43,
+        "unionDecodedBytesUpperBound": 598616
+      },
+      {
+        "templateId": "4230107",
+        "bodyImages": 14,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 14,
+        "unionDecodedBytesUpperBound": 147964
+      },
+      {
+        "templateId": "4230122",
+        "bodyImages": 16,
+        "auxiliaryReferenceUpperBound": 7,
+        "unionImageUpperBound": 23,
+        "unionDecodedBytesUpperBound": 219056
+      },
+      {
+        "templateId": "4230123",
+        "bodyImages": 48,
+        "auxiliaryReferenceUpperBound": 3,
+        "unionImageUpperBound": 51,
+        "unionDecodedBytesUpperBound": 1506736
+      },
+      {
+        "templateId": "4230124",
+        "bodyImages": 48,
+        "auxiliaryReferenceUpperBound": 5,
+        "unionImageUpperBound": 53,
+        "unionDecodedBytesUpperBound": 1703848
+      },
+      {
+        "templateId": "4230200",
+        "bodyImages": 23,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 24,
+        "unionDecodedBytesUpperBound": 485968
+      },
+      {
+        "templateId": "4230201",
+        "bodyImages": 23,
+        "auxiliaryReferenceUpperBound": 2,
+        "unionImageUpperBound": 25,
+        "unionDecodedBytesUpperBound": 506000
+      },
+      {
+        "templateId": "4230300",
+        "bodyImages": 31,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 32,
+        "unionDecodedBytesUpperBound": 450424
+      },
+      {
+        "templateId": "5100000",
+        "bodyImages": 20,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 20,
+        "unionDecodedBytesUpperBound": 229428
+      },
+      {
+        "templateId": "5100001",
+        "bodyImages": 31,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 31,
+        "unionDecodedBytesUpperBound": 561876
+      },
+      {
+        "templateId": "5100003",
+        "bodyImages": 19,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 19,
+        "unionDecodedBytesUpperBound": 377756
+      },
+      {
+        "templateId": "5100004",
+        "bodyImages": 35,
+        "auxiliaryReferenceUpperBound": 5,
+        "unionImageUpperBound": 40,
+        "unionDecodedBytesUpperBound": 1077472
+      },
+      {
+        "templateId": "5100005",
+        "bodyImages": 40,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 41,
+        "unionDecodedBytesUpperBound": 1582268
+      },
+      {
+        "templateId": "5120000",
+        "bodyImages": 39,
+        "auxiliaryReferenceUpperBound": 11,
+        "unionImageUpperBound": 50,
+        "unionDecodedBytesUpperBound": 880524
+      },
+      {
+        "templateId": "5120001",
+        "bodyImages": 26,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 27,
+        "unionDecodedBytesUpperBound": 549488
+      },
+      {
+        "templateId": "5120002",
+        "bodyImages": 25,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 26,
+        "unionDecodedBytesUpperBound": 535972
+      },
+      {
+        "templateId": "5120003",
+        "bodyImages": 26,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 27,
+        "unionDecodedBytesUpperBound": 539200
+      },
+      {
+        "templateId": "5130104",
+        "bodyImages": 20,
+        "auxiliaryReferenceUpperBound": 8,
+        "unionImageUpperBound": 28,
+        "unionDecodedBytesUpperBound": 610268
+      },
+      {
+        "templateId": "5140000",
+        "bodyImages": 20,
+        "auxiliaryReferenceUpperBound": 8,
+        "unionImageUpperBound": 28,
+        "unionDecodedBytesUpperBound": 610268
+      },
+      {
+        "templateId": "5200000",
+        "bodyImages": 20,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 20,
+        "unionDecodedBytesUpperBound": 71516
+      },
+      {
+        "templateId": "5200001",
+        "bodyImages": 45,
+        "auxiliaryReferenceUpperBound": 2,
+        "unionImageUpperBound": 47,
+        "unionDecodedBytesUpperBound": 597972
+      },
+      {
+        "templateId": "5200002",
+        "bodyImages": 45,
+        "auxiliaryReferenceUpperBound": 2,
+        "unionImageUpperBound": 47,
+        "unionDecodedBytesUpperBound": 599432
+      },
+      {
+        "templateId": "5300000",
+        "bodyImages": 17,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 17,
+        "unionDecodedBytesUpperBound": 89216
+      },
+      {
+        "templateId": "5300001",
+        "bodyImages": 17,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 17,
+        "unionDecodedBytesUpperBound": 90344
+      },
+      {
+        "templateId": "5400000",
+        "bodyImages": 24,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 24,
+        "unionDecodedBytesUpperBound": 106012
+      },
+      {
+        "templateId": "6090001",
+        "bodyImages": 29,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 29,
+        "unionDecodedBytesUpperBound": 2542120
+      },
+      {
+        "templateId": "6090003",
+        "bodyImages": 24,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 24,
+        "unionDecodedBytesUpperBound": 2297752
+      },
+      {
+        "templateId": "6130103",
+        "bodyImages": 15,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 15,
+        "unionDecodedBytesUpperBound": 250948
+      },
+      {
+        "templateId": "6130201",
+        "bodyImages": 24,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 24,
+        "unionDecodedBytesUpperBound": 278992
+      },
+      {
+        "templateId": "6300000",
+        "bodyImages": 25,
+        "auxiliaryReferenceUpperBound": 4,
+        "unionImageUpperBound": 29,
+        "unionDecodedBytesUpperBound": 1622736
+      },
+      {
+        "templateId": "7130000",
+        "bodyImages": 28,
+        "auxiliaryReferenceUpperBound": 1,
+        "unionImageUpperBound": 29,
+        "unionDecodedBytesUpperBound": 875564
+      },
+      {
+        "templateId": "7130102",
+        "bodyImages": 23,
+        "auxiliaryReferenceUpperBound": 4,
+        "unionImageUpperBound": 27,
+        "unionDecodedBytesUpperBound": 2539476
+      },
+      {
+        "templateId": "8140555",
+        "bodyImages": 36,
+        "auxiliaryReferenceUpperBound": 3,
+        "unionImageUpperBound": 39,
+        "unionDecodedBytesUpperBound": 3149960
+      },
+      {
+        "templateId": "8140600",
+        "bodyImages": 42,
+        "auxiliaryReferenceUpperBound": 5,
+        "unionImageUpperBound": 47,
+        "unionDecodedBytesUpperBound": 1858584
+      },
+      {
+        "templateId": "8141300",
+        "bodyImages": 31,
+        "auxiliaryReferenceUpperBound": 6,
+        "unionImageUpperBound": 37,
+        "unionDecodedBytesUpperBound": 1031532
+      },
+      {
+        "templateId": "8142100",
+        "bodyImages": 33,
+        "auxiliaryReferenceUpperBound": 5,
+        "unionImageUpperBound": 38,
+        "unionDecodedBytesUpperBound": 1375220
+      },
+      {
+        "templateId": "8150100",
+        "bodyImages": 40,
+        "auxiliaryReferenceUpperBound": 5,
+        "unionImageUpperBound": 45,
+        "unionDecodedBytesUpperBound": 2055016
+      },
+      {
+        "templateId": "8150101",
+        "bodyImages": 41,
+        "auxiliaryReferenceUpperBound": 3,
+        "unionImageUpperBound": 44,
+        "unionDecodedBytesUpperBound": 2866816
+      },
+      {
+        "templateId": "8220001",
+        "bodyImages": 56,
+        "auxiliaryReferenceUpperBound": 8,
+        "unionImageUpperBound": 64,
+        "unionDecodedBytesUpperBound": 8432036
+      },
+      {
+        "templateId": "9300101",
+        "bodyImages": 12,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 12,
+        "unionDecodedBytesUpperBound": 166876
+      },
+      {
+        "templateId": "9410051",
+        "bodyImages": 40,
+        "auxiliaryReferenceUpperBound": 5,
+        "unionImageUpperBound": 45,
+        "unionDecodedBytesUpperBound": 2055016
+      },
+      {
+        "templateId": "9500200",
+        "bodyImages": 11,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 11,
+        "unionDecodedBytesUpperBound": 1217320
+      },
+      {
+        "templateId": "9500201",
+        "bodyImages": 16,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 16,
+        "unionDecodedBytesUpperBound": 713768
+      },
+      {
+        "templateId": "9500202",
+        "bodyImages": 12,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 12,
+        "unionDecodedBytesUpperBound": 263340
+      },
+      {
+        "templateId": "9500203",
+        "bodyImages": 10,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 10,
+        "unionDecodedBytesUpperBound": 123212
+      },
+      {
+        "templateId": "9500204",
+        "bodyImages": 10,
+        "auxiliaryReferenceUpperBound": 0,
+        "unionImageUpperBound": 10,
+        "unionDecodedBytesUpperBound": 135104
+      }
+    ],
+    "notChecked": [
+      "final Render data bytes",
+      "per-map/world/rank limits",
+      "all-map and two-map budgets",
+      "Canvas/device pixels",
+      "formal installation bytes",
+      "runtime behavior"
+    ]
+  },
+  "scope": {
+    "runtimeCodeChanged": false,
+    "fsdbChanged": false,
+    "loomRealmChanged": false,
+    "historicalEvidenceChanged": false,
+    "gameTestsRun": false,
+    "formalBundleBuilt": false,
+    "pwaDeployed": false
+  }
+}

@@ -3,6 +3,11 @@
  */
 import { wrapSceneWithViewportFrame } from "./viewport-frame.mjs";
 
+/** A rejected external tree publication leaves both map authorities unchanged. */
+export class PortalRenderPublicationError extends Error {
+  constructor(cause){super(cause instanceof Error?cause.message:String(cause),{cause});this.name='PortalRenderPublicationError';}
+}
+
 /**
  * @param {object} commit planCrossMapPortalCommit result
  * @param {{ replace: (state: object) => void }} domain
@@ -11,7 +16,8 @@ export function applyCrossMapPortalRenderReplace(commit, domain, presentation) {
   if (commit === null || typeof commit !== "object" || !commit.renderRoot) {
     throw new TypeError("cross-map commit must carry renderRoot");
   }
-  domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(commit.renderRoot, presentation)] });
+  try{domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(commit.renderRoot, presentation)] });}
+  catch(cause){throw new PortalRenderPublicationError(cause);}
 }
 
 /**

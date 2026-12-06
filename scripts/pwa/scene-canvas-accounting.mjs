@@ -9,6 +9,7 @@ import {applyProjectionPatches} from '../../systems/adventure-map/render-node-pa
 import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
 import {validatePlayerAttackContentPlan} from '../../systems/adventure-map/player-attack-content-plan.mjs';
 import {auditAttackFeedbackSlots} from './attack-feedback-budget.mjs';
+import {ordinaryMapEnvelope} from './mob-ordinary-publication-budget.mjs';
 
 const clipPixels=clip=>Math.max(...clip.frames.map(f=>f.width*f.height));
 const actionPixels=actions=>Math.max(...Object.values(actions).map(clipPixels));
@@ -30,7 +31,7 @@ function avatarPixels(body,ratio) {
 }
 
 export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,height:720},paintRatio=1,attackPlan=null}={}) {
-  if(!attackPlan&&plans.some(p=>p.mobPlan?.formatVersion===3))throw new TypeError('M8.4 Canvas accounting requires the published attack plan');
+  if(!attackPlan&&plans.some(p=>p.mobPlan?.formatVersion>=3))throw new TypeError('combat Canvas accounting requires the published attack plan');
   const attack=attackPlan&&validatePlayerAttackContentPlan(attackPlan),feedbackSlots=attack&&auditAttackFeedbackSlots(skillPlan,attack);
   const effectSlots=Object.entries(ATTACK_PRESENTATIONS).map(([skillId,p])=>{
     const body=attackClipAtSpeed(skillPlan.morph.actions[p.action],PRESENTATION_ATTACK_SPEED);
@@ -93,6 +94,15 @@ export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,heigh
       add('mobBody',1,actionPixels(templates.get(p.templateId).actions));
       add('mobHandoff',1,handoffDefault);
     }
+    if(plan.mobPlan.formatVersion===4){
+      if(attack.formatVersion!==2)throw new TypeError('map v4 requires player attack content v2');
+      const ordinary=ordinaryMapEnvelope(plan);
+      for(const source of ordinary.sources){
+        if(source.kinds.effect.length)add('ordinarySourceEffect',2,2*source.effectPixels);
+        if(source.kinds.ball.length)add('ordinaryBall',2,2*source.ballPixels);
+      }
+      if(ordinary.hits)add('ordinaryPlayerHit',2,2*ordinary.hitPixels);
+    }
     for(const e of effectSlots)add('effects',2*e.slots,2*e.slots*e.pixelsPerCanvas);
     add('effects',2,2*transformPixels);
     add('damageNumbers',8,8*128*64);
@@ -107,12 +117,24 @@ export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,heigh
       preparationRgbaBytes:Object.values(groups).reduce((sum,g)=>sum+g.preparationRgbaBytes,0),
       canvases:Object.values(groups).reduce((sum,g)=>sum+g.canvases,0),paintScratchRgbaBytes:paintScratchPixels*4,rejections});
   }
-  return {viewport,paintRatio,effectSlots,feedbackSlots,maps,rejectedMaps:maps.filter(m=>m.rejections.length).map(m=>m.mapId),
+  const pairs=[];
+  for(let i=0;i<maps.length;i++)for(let j=i;j<maps.length;j++){
+    const a=maps[i],b=maps[j];pairs.push({maps:[a.mapId,b.mapId],canvases:a.canvases+b.canvases,
+      retainedRgbaBytes:a.retainedRgbaBytes+b.retainedRgbaBytes,preparationRgbaBytes:a.preparationRgbaBytes+b.preparationRgbaBytes,
+      paintScratchRgbaBytes:a.paintScratchRgbaBytes+b.paintScratchRgbaBytes,rejected:a.rejections.length>0||b.rejections.length>0});
+  }
+  const acceptedPairs=pairs.filter(p=>!p.rejected);
+  return {viewport,paintRatio,effectSlots,feedbackSlots,maps,pairs,pairCount:pairs.length,rejectedPairCount:pairs.length-acceptedPairs.length,
+    maximumPair:acceptedPairs.sort((a,b)=>b.retainedRgbaBytes-a.retainedRgbaBytes)[0]??null,
+    maximumPreparationPair:[...acceptedPairs].sort((a,b)=>b.preparationRgbaBytes-a.preparationRgbaBytes)[0]??null,
+    rejectedMaps:maps.filter(m=>m.rejections.length).map(m=>m.mapId),
     maximumMap:maps.filter(m=>!m.rejections.length).sort((a,b)=>b.retainedRgbaBytes-a.retainedRgbaBytes)[0]??null,
     maximumPreparationMap:maps.filter(m=>!m.rejections.length).sort((a,b)=>b.preparationRgbaBytes-a.preparationRgbaBytes)[0]??null,
     notes:['RGBA estimates, not measured GPU/JS/heap allocation. No aggregate Canvas hard limit exists.',
       'All frames including hit/die, expressions/facings; per-instance Mob canvases and hidden handoffs; Morph/effect visible plus retained private stage.',
       'Incoming and outgoing numbers have eight separate maximum-size surfaces each; Hit and mob each have eight visible/stage pairs.',
+      'M8.5 adds source effect/ball visible+private-stage pairs only for capable placements, and one global ordinary player-hit pair. Attack body frames share the existing Mob body canvas.',
+      'Two-scene Canvas envelopes are summed per owner, without sharing surfaces even when bitmap resources are shared. Rejected pairs are partial estimates, never qualified envelopes.',
       'Preparation separately takes the larger of drawn surfaces and default 300x150 constructors. It is an alternative envelope, not extra bytes to add to retained totals.',
       'Mob/number paint directly; Skill paints through its already-counted stage, without an additional transient Canvas. Image preparation has no Canvas.',
       'Effect concurrency is bounded conservatively per skill by ceil(effect duration / reuse interval), plus one transform slot; body busy rules can only reduce this.',

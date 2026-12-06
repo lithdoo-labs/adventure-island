@@ -1,7 +1,7 @@
 import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
-import { collectRenderResources, renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
+import { renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
 import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
-import { validateMobData, validateMobAttrs } from "./validate.mjs";
+import { validateMobData, validateMobAttrs, collectMobRenderResources } from "./validate.mjs";
 
 const MobHTMLElement = globalThis.HTMLElement ?? class {};
 
@@ -33,7 +33,8 @@ export class MsMob extends MobHTMLElement {
       const signature = JSON.stringify(data);
       if (signature === this._signature) return;
       this.cancelRenderPreparation(); this._clear();
-      this._data = structuredClone(data); this._signature = signature; this._error = null;
+      this._data = structuredClone(data); this._preparationResources = collectMobRenderResources(this._data).map(d => ({ ...d, mime: 'image/png' }));
+      this._signature = signature; this._error = null;
       this.removeAttribute("data-render-error"); this.setAttribute("data-render-state", "loading"); this._schedule();
     } catch (error) {
       this.cancelRenderPreparation(); this._data = null; this._signature = null; this._clear(); this._fail(error, "invalid");
@@ -56,7 +57,7 @@ export class MsMob extends MobHTMLElement {
     this._schedule();
   }
   getRenderPreparation() {
-    return { state: this.getAttribute("data-render-state"), resources: collectRenderResources(this._data).map((d) => ({ ...d, mime: "image/png" })), error: this._error };
+    return { state: this.getAttribute("data-render-state"), resources: this._data ? this._preparationResources : [], error: this._error };
   }
   cancelRenderPreparation({ suspend = false, token } = {}) {
     if (suspend) this._renderSuspension = token;

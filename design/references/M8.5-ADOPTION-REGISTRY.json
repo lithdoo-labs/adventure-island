@@ -1,0 +1,2238 @@
+{
+  "date": "2026-12-06",
+  "status": "DESIGN-ADOPTED-NOT-IMPLEMENTED",
+  "basis": "PRODUCT-DECISION for all runtime mappings/constants; source metadata remains CMS079 content facts",
+  "baselineCommit": "1cab69ab7adba481d1dad9af18ec93e25eb65468",
+  "auditPath": "design/references/M8.5-CONTENT-AUDIT.json",
+  "auditSha256": "91d7213e5a57f7b5729d391e29a91fd99af0a8276d54d514bd4b8ce0dd6ca67a",
+  "rules": {
+    "policyId": "m85-mob-combat-v1",
+    "snapshotFormat": 4,
+    "mapSimulationPlanFormat": 4,
+    "ordinaryAttackContentFormat": 1,
+    "tickMs": 20,
+    "missingDelayOverrideMs": 100,
+    "aggroLeaseMs": 12000,
+    "disengageDistancePx": 600,
+    "blockedTimeoutMs": 2000,
+    "chaseStopDistancePx": 16,
+    "recoveryAfterBodyMs": 1000,
+    "projectileDefaultSpeedPxPerSec": 240,
+    "projectileSourceBulletSpeedScale": 1,
+    "projectileMaxPerMob": 1,
+    "sourceEffectMaxPerMob": 1,
+    "incomingHitEffectMax": 1,
+    "maxPopulation": 128,
+    "newAuxiliarySlotsFormula": "2 * admittedPopulation + 1",
+    "incomingProtectionMs": 1500,
+    "incomingAmount": "equal-probability MISS or integers 1..200; shared existing incoming result/jitter streams",
+    "aggroTrigger": "committed positive player-attack node; MISS does not acquire or refresh",
+    "sourceNonlethalHit": "retain ordinary-attack pose and pending impact; independent hit/recoil clock",
+    "death": "cancel own pending attack, projectile and source effect before incoming arbitration",
+    "attackAdmission": "engaged target + scene ready + no Portal preparing + pose free + zero recovery + geometric eligibility; no firstAttack admission",
+    "returnPolicy": "clear target and resume patrol at current legal position; no home teleport or heal",
+    "mobSkillEnabled": false,
+    "diseaseEnabled": false,
+    "jumpAttackMotionEnabled": false,
+    "mpConsumptionEnabled": false,
+    "nativeDamageFormulaEnabled": false,
+    "playerAttackPolicyId": "m85-player-attack-v3",
+    "playerAttackContentFormat": 2,
+    "playerAttackGameplay": "CR-01 unchanged; only snapshot/marker/tick-order metadata revised",
+    "incomingPolicyId": "m85-incoming-v1",
+    "targetContext": "logical player id + private Frame-session token + sceneEpoch + successful-Portal revision",
+    "bodyExitMinAfterReleaseMs": 20,
+    "delayOverrideUnknownPathPolicy": "reject-publication",
+    "ordinaryEffects": "ms-effect with resource.Mob auxiliary whitelist; no platform ABI additions",
+    "incomingMaxCandidatesFormula": "2 * admittedPopulation <= 256; ordinary and contact may share source identity",
+    "blockedPredicate": "no ordinary geometry or contact reach and cannot approach; pause during cooldown/protection/empty player frame/hit/attack; reset on reachable or positive node",
+    "initialAttackSerial": 1,
+    "attackAutonomousMovement": "pause; zero free patrol velocity at start; retain one recoil integration",
+    "firstAttackEnabled": false,
+    "aggroReturnHealsOrResetsSkillCount": false,
+    "ordinaryAuxiliaryPreparation": "ms-mob auxiliaryResources union with body actions in existing scene preparation; no new independent skill domain"
+  },
+  "delayOverrides": [
+    {
+      "templateId": "3230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/3230200.img/attack1/info/effect/0",
+      "kind": "effect",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "3230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/3230200.img/attack1/info/effect/1",
+      "kind": "effect",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230106",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230106.img/attack1/info/effect/0",
+      "kind": "effect",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230106",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230106.img/attack1/info/effect/1",
+      "kind": "effect",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/4",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/5",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/6",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/7",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/8",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/9",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/10",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1/11",
+      "kind": "body",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5130104",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5130104.img/attack1/info/hit/1",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5130104",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5130104.img/attack1/info/hit/2",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5130104",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5130104.img/attack1/info/hit/3",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5130104",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5130104.img/attack1/info/hit/4",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5140000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5140000.img/attack1/info/hit/1",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5140000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5140000.img/attack1/info/hit/2",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5140000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5140000.img/attack1/info/hit/3",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "5140000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5140000.img/attack1/info/hit/4",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "6300000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/6300000.img/attack1/info/hit/0",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "6300000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/6300000.img/attack1/info/hit/1",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "6300000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/6300000.img/attack1/info/hit/2",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "6300000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/6300000.img/attack1/info/hit/3",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "7130102",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/7130102.img/attack1/info/hit/0",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "7130102",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/7130102.img/attack1/info/hit/1",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "7130102",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/7130102.img/attack1/info/hit/2",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "7130102",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/7130102.img/attack1/info/hit/3",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8140555",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8140555.img/attack1/info/hit/0",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8140555",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8140555.img/attack1/info/hit/1",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8140555",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8140555.img/attack1/info/hit/2",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8140600",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8140600.img/attack1/info/hit/0",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8140600",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8140600.img/attack1/info/hit/1",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8142100",
+      "action": "attack2",
+      "sourcePath": "Mob.wz/8142100.img/attack2/info/hit/2",
+      "kind": "hit",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8150100",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8150100.img/attack1/info/ball/0",
+      "kind": "ball",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8150100",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8150100.img/attack1/info/ball/1",
+      "kind": "ball",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "8150100",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8150100.img/attack1/info/ball/2",
+      "kind": "ball",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "9410051",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/9410051.img/attack1/info/ball/0",
+      "kind": "ball",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "9410051",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/9410051.img/attack1/info/ball/1",
+      "kind": "ball",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    },
+    {
+      "templateId": "9410051",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/9410051.img/attack1/info/ball/2",
+      "kind": "ball",
+      "sourceDelay": null,
+      "adoptedDelayMs": 100,
+      "basis": "PRODUCT-DECISION; explicit source-absent override, not native default"
+    }
+  ],
+  "actions": [
+    {
+      "templateId": "2230108",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/2230108.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -99,
+          -89
+        ],
+        "rb": [
+          113,
+          42
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "bodyDurationMs": 1170,
+      "attackAfterSourceMs": 400,
+      "releaseAgeMs": 400,
+      "bodyExitAgeMs": 1180,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 100
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "3000000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/3000000.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -14,
+          -32
+        ],
+        "radius": 280
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        200,
+        100,
+        100,
+        100,
+        80,
+        80,
+        80,
+        80,
+        480
+      ],
+      "bodyDurationMs": 1600,
+      "attackAfterSourceMs": 1520,
+      "releaseAgeMs": 1520,
+      "bodyExitAgeMs": 1600,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 1040,
+      "effectStartAgeMs": 1040,
+      "clips": {
+        "hit": {
+          "frameRefs": 5,
+          "durationMs": 750
+        },
+        "effect": {
+          "frameRefs": 7,
+          "durationMs": 560
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "3230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/3230200.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 2,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -24,
+          -37
+        ],
+        "radius": 200
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        250,
+        130,
+        140,
+        150,
+        150,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "bodyDurationMs": 2200,
+      "attackAfterSourceMs": 850,
+      "releaseAgeMs": 860,
+      "bodyExitAgeMs": 2200,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 980,
+      "effectStartAgeMs": 980,
+      "clips": {
+        "ball": {
+          "frameRefs": 3,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 4,
+          "durationMs": 440
+        },
+        "effect": {
+          "frameRefs": 2,
+          "durationMs": 200
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": false,
+      "projectileSpeedPxPerSec": 240,
+      "projectileMaxDistancePx": 200,
+      "projectileMaxAgeMs": 840,
+      "projectileCollision": "zero-radius point; relative segment against current player main rectangle; no bitmap-derived box"
+    },
+    {
+      "templateId": "4130102",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4130102.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -40,
+          -54
+        ],
+        "radius": 200
+      },
+      "bodyFrameDurationsMs": [
+        300,
+        150,
+        400,
+        100,
+        150,
+        300,
+        500
+      ],
+      "bodyDurationMs": 1900,
+      "attackAfterSourceMs": 850,
+      "releaseAgeMs": 860,
+      "bodyExitAgeMs": 1900,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 850,
+      "effectStartAgeMs": 860,
+      "clips": {
+        "effect": {
+          "frameRefs": 1,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 6,
+          "durationMs": 600
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4130104",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4130102.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -40,
+          -54
+        ],
+        "radius": 200
+      },
+      "bodyFrameDurationsMs": [
+        300,
+        150,
+        400,
+        100,
+        150,
+        300,
+        500
+      ],
+      "bodyDurationMs": 1900,
+      "attackAfterSourceMs": 850,
+      "releaseAgeMs": 860,
+      "bodyExitAgeMs": 1900,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 850,
+      "effectStartAgeMs": 860,
+      "clips": {
+        "effect": {
+          "frameRefs": 1,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 6,
+          "durationMs": 600
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4230105",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230105.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -40,
+          -54
+        ],
+        "radius": 200
+      },
+      "bodyFrameDurationsMs": [
+        300,
+        150,
+        400,
+        100,
+        150,
+        300,
+        500
+      ],
+      "bodyDurationMs": 1900,
+      "attackAfterSourceMs": 850,
+      "releaseAgeMs": 860,
+      "bodyExitAgeMs": 1900,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 850,
+      "effectStartAgeMs": 860,
+      "clips": {
+        "effect": {
+          "frameRefs": 1,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 6,
+          "durationMs": 600
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4230106",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230106.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 2,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -24,
+          -37
+        ],
+        "radius": 210
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        250,
+        130,
+        140,
+        150,
+        150,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "bodyDurationMs": 2200,
+      "attackAfterSourceMs": 850,
+      "releaseAgeMs": 860,
+      "bodyExitAgeMs": 2200,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 980,
+      "effectStartAgeMs": 980,
+      "clips": {
+        "ball": {
+          "frameRefs": 3,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 4,
+          "durationMs": 440
+        },
+        "effect": {
+          "frameRefs": 2,
+          "durationMs": 200
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": true,
+      "projectileSpeedPxPerSec": 240,
+      "projectileMaxDistancePx": 210,
+      "projectileMaxAgeMs": 880,
+      "projectileCollision": "zero-radius point; relative segment against current player main rectangle; no bitmap-derived box"
+    },
+    {
+      "templateId": "4230122",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230105.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -40,
+          -54
+        ],
+        "radius": 200
+      },
+      "bodyFrameDurationsMs": [
+        300,
+        150,
+        400,
+        100,
+        150,
+        300,
+        500
+      ],
+      "bodyDurationMs": 1900,
+      "attackAfterSourceMs": 850,
+      "releaseAgeMs": 860,
+      "bodyExitAgeMs": 1900,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 850,
+      "effectStartAgeMs": 860,
+      "clips": {
+        "effect": {
+          "frameRefs": 1,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 6,
+          "durationMs": 600
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4230123",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230123.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -26,
+          -39
+        ],
+        "radius": 190
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "bodyDurationMs": 1700,
+      "attackAfterSourceMs": 600,
+      "releaseAgeMs": 600,
+      "bodyExitAgeMs": 1700,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 3,
+          "durationMs": 360
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 2
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4230124",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230124.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -28,
+          -31
+        ],
+        "radius": 190
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "bodyDurationMs": 1700,
+      "attackAfterSourceMs": 600,
+      "releaseAgeMs": 600,
+      "bodyExitAgeMs": 1700,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 5,
+          "durationMs": 600
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 2
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4230200",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230200.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -162,
+          -69
+        ],
+        "rb": [
+          158,
+          24
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "bodyDurationMs": 1280,
+      "attackAfterSourceMs": 600,
+      "releaseAgeMs": 600,
+      "bodyExitAgeMs": 1280,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4230201",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230201.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -162,
+          -69
+        ],
+        "rb": [
+          160,
+          24
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "bodyDurationMs": 1440,
+      "attackAfterSourceMs": 600,
+      "releaseAgeMs": 600,
+      "bodyExitAgeMs": 1440,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 2,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {
+        "desease": 125,
+        "level": 1,
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "4230300",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/4230300.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -27,
+          -20
+        ],
+        "radius": 40
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "bodyDurationMs": 600,
+      "attackAfterSourceMs": 180,
+      "releaseAgeMs": 180,
+      "bodyExitAgeMs": 600,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 120
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "5100004",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5100004.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -4,
+          -29
+        ],
+        "radius": 190
+      },
+      "bodyFrameDurationsMs": [
+        170,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "bodyDurationMs": 1790,
+      "attackAfterSourceMs": 650,
+      "releaseAgeMs": 660,
+      "bodyExitAgeMs": 1800,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 5,
+          "durationMs": 460
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": true
+    },
+    {
+      "templateId": "5100005",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5100005.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -51,
+          -28
+        ],
+        "radius": 60
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "bodyDurationMs": 2020,
+      "attackAfterSourceMs": 500,
+      "releaseAgeMs": 500,
+      "bodyExitAgeMs": 2020,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 250
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": true
+    },
+    {
+      "templateId": "5120000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5120000.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 2,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -24,
+          -37
+        ],
+        "radius": 210
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        120,
+        140,
+        160,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "bodyDurationMs": 2160,
+      "attackAfterSourceMs": 960,
+      "releaseAgeMs": 960,
+      "bodyExitAgeMs": 2160,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 960,
+      "effectStartAgeMs": 960,
+      "clips": {
+        "ball": {
+          "frameRefs": 3,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 4,
+          "durationMs": 440
+        },
+        "effect": {
+          "frameRefs": 4,
+          "durationMs": 400
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": true,
+      "projectileSpeedPxPerSec": 240,
+      "projectileMaxDistancePx": 210,
+      "projectileMaxAgeMs": 880,
+      "projectileCollision": "zero-radius point; relative segment against current player main rectangle; no bitmap-derived box"
+    },
+    {
+      "templateId": "5120001",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5120001.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -28,
+          -29
+        ],
+        "radius": 220
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        700
+      ],
+      "bodyDurationMs": 1800,
+      "attackAfterSourceMs": 800,
+      "releaseAgeMs": 800,
+      "bodyExitAgeMs": 1800,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "5120002",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5120002.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -28,
+          -29
+        ],
+        "radius": 220
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        700
+      ],
+      "bodyDurationMs": 1700,
+      "attackAfterSourceMs": 800,
+      "releaseAgeMs": 800,
+      "bodyExitAgeMs": 1700,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "5120003",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5120003.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -28,
+          -29
+        ],
+        "radius": 220
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        700
+      ],
+      "bodyDurationMs": 1800,
+      "attackAfterSourceMs": 800,
+      "releaseAgeMs": 800,
+      "bodyExitAgeMs": 1800,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "5130104",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5130104.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -161,
+          -58
+        ],
+        "rb": [
+          50,
+          0
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        150,
+        150,
+        150,
+        150,
+        300,
+        150,
+        150,
+        300
+      ],
+      "bodyDurationMs": 1500,
+      "attackAfterSourceMs": 900,
+      "releaseAgeMs": 900,
+      "bodyExitAgeMs": 1500,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 900,
+      "effectStartAgeMs": 900,
+      "clips": {
+        "hit": {
+          "frameRefs": 5,
+          "durationMs": 420
+        },
+        "effect": {
+          "frameRefs": 3,
+          "durationMs": 440
+        }
+      },
+      "excludedSideEffects": {
+        "jumpAttack": 1,
+        "conMP": 30
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "5140000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5140000.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -161,
+          -58
+        ],
+        "rb": [
+          50,
+          0
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        150,
+        150,
+        150,
+        150,
+        300,
+        150,
+        150,
+        300
+      ],
+      "bodyDurationMs": 1500,
+      "attackAfterSourceMs": 900,
+      "releaseAgeMs": 900,
+      "bodyExitAgeMs": 1500,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 900,
+      "effectStartAgeMs": 900,
+      "clips": {
+        "hit": {
+          "frameRefs": 5,
+          "durationMs": 420
+        },
+        "effect": {
+          "frameRefs": 3,
+          "durationMs": 440
+        }
+      },
+      "excludedSideEffects": {
+        "jumpAttack": 1,
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "5200001",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5200001.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -14,
+          -32
+        ],
+        "radius": 280
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        200,
+        100,
+        100,
+        100,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "bodyDurationMs": 1760,
+      "attackAfterSourceMs": 1500,
+      "releaseAgeMs": 1500,
+      "bodyExitAgeMs": 1760,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 2,
+          "durationMs": 350
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "5200002",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/5200002.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -14,
+          -32
+        ],
+        "radius": 280
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        200,
+        100,
+        100,
+        100,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "bodyDurationMs": 1760,
+      "attackAfterSourceMs": 1500,
+      "releaseAgeMs": 1500,
+      "bodyExitAgeMs": 1760,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 2,
+          "durationMs": 350
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 1
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "6300000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/6300000.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -190,
+          -97
+        ],
+        "rb": [
+          50,
+          0
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        250,
+        120,
+        120,
+        200,
+        120,
+        120,
+        150,
+        200,
+        300
+      ],
+      "bodyDurationMs": 1580,
+      "attackAfterSourceMs": 690,
+      "releaseAgeMs": 700,
+      "bodyExitAgeMs": 1580,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 4,
+          "durationMs": 400
+        }
+      },
+      "excludedSideEffects": {
+        "jumpAttack": 1
+      },
+      "mobSkillReferencedButExcluded": true
+    },
+    {
+      "templateId": "7130000",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/7130000.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -28,
+          -29
+        ],
+        "radius": 300
+      },
+      "bodyFrameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        200
+      ],
+      "bodyDurationMs": 1500,
+      "attackAfterSourceMs": 1000,
+      "releaseAgeMs": 1000,
+      "bodyExitAgeMs": 1500,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 1,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "7130102",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/7130102.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -330,
+          -97
+        ],
+        "rb": [
+          50,
+          0
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        250,
+        120,
+        120,
+        200,
+        120,
+        120,
+        150,
+        200,
+        300
+      ],
+      "bodyDurationMs": 1580,
+      "attackAfterSourceMs": 690,
+      "releaseAgeMs": 700,
+      "bodyExitAgeMs": 1580,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 4,
+          "durationMs": 400
+        }
+      },
+      "excludedSideEffects": {
+        "jumpAttack": 1
+      },
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "8140555",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8140555.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -280,
+          -142
+        ],
+        "rb": [
+          280,
+          0
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        150,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "bodyDurationMs": 2340,
+      "attackAfterSourceMs": 770,
+      "releaseAgeMs": 780,
+      "bodyExitAgeMs": 2340,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 3,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": true
+    },
+    {
+      "templateId": "8140600",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8140600.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -274,
+          -110
+        ],
+        "rb": [
+          60,
+          4
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+      ],
+      "bodyDurationMs": 2500,
+      "attackAfterSourceMs": 500,
+      "releaseAgeMs": 500,
+      "bodyExitAgeMs": 2500,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": 500,
+      "effectStartAgeMs": 500,
+      "clips": {
+        "effect": {
+          "frameRefs": 3,
+          "durationMs": 180
+        },
+        "hit": {
+          "frameRefs": 2,
+          "durationMs": 200
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 2
+      },
+      "mobSkillReferencedButExcluded": true
+    },
+    {
+      "templateId": "8141300",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8141300.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 1,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -40,
+          -54
+        ],
+        "radius": 300
+      },
+      "bodyFrameDurationsMs": [
+        300,
+        150,
+        150,
+        200,
+        150,
+        150,
+        150
+      ],
+      "bodyDurationMs": 1250,
+      "attackAfterSourceMs": 950,
+      "releaseAgeMs": 960,
+      "bodyExitAgeMs": 1260,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 6,
+          "durationMs": 600
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": true
+    },
+    {
+      "templateId": "8142100",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8142100.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -220,
+          -125
+        ],
+        "rb": [
+          70,
+          10
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        150,
+        150,
+        100,
+        100,
+        100,
+        100
+      ],
+      "bodyDurationMs": 700,
+      "attackAfterSourceMs": 300,
+      "releaseAgeMs": 300,
+      "bodyExitAgeMs": 700,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 2,
+          "durationMs": 350
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "8142100",
+      "action": "attack2",
+      "sourcePath": "Mob.wz/8142100.img/attack2",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -206,
+          -123
+        ],
+        "rb": [
+          63,
+          0
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "bodyDurationMs": 1050,
+      "attackAfterSourceMs": 450,
+      "releaseAgeMs": 460,
+      "bodyExitAgeMs": 1060,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 3,
+          "durationMs": 450
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": false
+    },
+    {
+      "templateId": "8150100",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8150100.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 2,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -55,
+          -55
+        ],
+        "radius": 270
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "bodyDurationMs": 2160,
+      "attackAfterSourceMs": 720,
+      "releaseAgeMs": 720,
+      "bodyExitAgeMs": 2160,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "ball": {
+          "frameRefs": 3,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 2,
+          "durationMs": 380
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 2
+      },
+      "mobSkillReferencedButExcluded": true,
+      "projectileSpeedPxPerSec": 240,
+      "projectileMaxDistancePx": 270,
+      "projectileMaxAgeMs": 1140,
+      "projectileCollision": "zero-radius point; relative segment against current player main rectangle; no bitmap-derived box"
+    },
+    {
+      "templateId": "8150101",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8150101.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 0,
+      "geometry": {
+        "kind": "rectangle",
+        "lt": [
+          -297,
+          -112
+        ],
+        "rb": [
+          131,
+          1
+        ]
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "bodyDurationMs": 2280,
+      "attackAfterSourceMs": 960,
+      "releaseAgeMs": 960,
+      "bodyExitAgeMs": 2280,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "hit": {
+          "frameRefs": 3,
+          "durationMs": 300
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 2
+      },
+      "mobSkillReferencedButExcluded": true
+    },
+    {
+      "templateId": "8220001",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/8220001.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 2,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -59,
+          -59
+        ],
+        "radius": 250
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "bodyDurationMs": 3480,
+      "attackAfterSourceMs": 1200,
+      "releaseAgeMs": 1200,
+      "bodyExitAgeMs": 3480,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "ball": {
+          "frameRefs": 3,
+          "durationMs": 270
+        },
+        "hit": {
+          "frameRefs": 5,
+          "durationMs": 450
+        }
+      },
+      "excludedSideEffects": {},
+      "mobSkillReferencedButExcluded": true,
+      "projectileSpeedPxPerSec": 140,
+      "projectileMaxDistancePx": 250,
+      "projectileMaxAgeMs": 1800,
+      "projectileCollision": "zero-radius point; relative segment against current player main rectangle; no bitmap-derived box"
+    },
+    {
+      "templateId": "9410051",
+      "action": "attack1",
+      "sourcePath": "Mob.wz/9410051.img/attack1",
+      "status": "ADOPTED-PENDING-IMPLEMENTATION-AND-BUDGET",
+      "family": 2,
+      "geometry": {
+        "kind": "circle-admission",
+        "sp": [
+          -55,
+          -55
+        ],
+        "radius": 270
+      },
+      "bodyFrameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "bodyDurationMs": 2160,
+      "attackAfterSourceMs": 720,
+      "releaseAgeMs": 720,
+      "bodyExitAgeMs": 2160,
+      "postBodyRecoveryMs": 1000,
+      "effectAfterSourceMs": null,
+      "effectStartAgeMs": 0,
+      "clips": {
+        "ball": {
+          "frameRefs": 3,
+          "durationMs": 300
+        },
+        "hit": {
+          "frameRefs": 2,
+          "durationMs": 380
+        }
+      },
+      "excludedSideEffects": {
+        "conMP": 2
+      },
+      "mobSkillReferencedButExcluded": true,
+      "projectileSpeedPxPerSec": 240,
+      "projectileMaxDistancePx": 270,
+      "projectileMaxAgeMs": 1140,
+      "projectileCollision": "zero-radius point; relative segment against current player main rectangle; no bitmap-derived box"
+    }
+  ],
+  "noOrdinaryAttackTemplates": [
+    "2130100",
+    "2230105",
+    "2230106",
+    "2230107",
+    "2230109",
+    "2230200",
+    "3000001",
+    "3000002",
+    "3000006",
+    "3210200",
+    "3210201",
+    "3210202",
+    "3210208",
+    "3210450",
+    "3230104",
+    "3230405",
+    "4230107",
+    "5100000",
+    "5100001",
+    "5100003",
+    "5200000",
+    "5300000",
+    "5300001",
+    "5400000",
+    "6090001",
+    "6090003",
+    "6130103",
+    "6130201",
+    "9300101",
+    "9500200",
+    "9500201",
+    "9500202",
+    "9500203",
+    "9500204"
+  ],
+  "excludedSkillReferenceTemplates": [
+    "3000001",
+    "3000002",
+    "4230106",
+    "5100004",
+    "5100005",
+    "5120000",
+    "6090001",
+    "6090003",
+    "6300000",
+    "8140555",
+    "8140600",
+    "8141300",
+    "8150100",
+    "8150101",
+    "8220001",
+    "9410051"
+  ],
+  "summary": {
+    "actions": 35,
+    "types": {
+      "0": 12,
+      "1": 17,
+      "2": 6
+    },
+    "delayOverrides": {
+      "effect": 4,
+      "body": 8,
+      "hit": 22,
+      "ball": 6
+    },
+    "noOrdinaryAttackTemplates": 34,
+    "excludedSkillReferenceTemplates": 16
+  }
+}

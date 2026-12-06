@@ -1,6 +1,18 @@
+> **2026-12-07 当前：M8.5 DR-01至08 CLOSED。** 最终包同拍普通/接触仲裁与共享保护已补齐真实PWA证据，合并此前分项和追击修复验证完成范围内验收；历史OPEN/失败段落保留当时状态。怪物技能MobSkill排除，未部署。见[最终验收](./architecture/M8.5-DR08-FINAL-ACCEPTANCE.md)。
+
+> **2026-12-07 最新：追击接线已修复，新包安装成功，DR-08 OPEN。** 45项定向回归通过，真实追击/脱战行为补证；正式PWA同拍仲裁保护画面仍未取得。怪物技能排除。见[修复与发布记录](./architecture/M8.5-PURSUIT-FIX-AND-RELEASE.md)。
+
+> **2026-12-07 最新：DR-08 OPEN，DR-06 追击接线待修。** 已排除攻击占用和地图边界；同包正式 owner 未把追击意图传给运动，怪物有目标后停步。零构建；追击/脱战与正式同拍仲裁保护尚未通过，MobSkill排除。见[定位与证据](./architecture/M8.5-DR08-PURSUIT-GATES.md)。
+
+> **2026-12-07 最新：DR-08 OPEN。** 身份/入口/Morph前提修复后，0型入伤、攻击中受击、死亡取消与保留伤亡的完整返图已补证；追击/脱战及正式同拍仲裁保护仍缺证据。零构建，MobSkill排除。见[脚本修复与验收](./architecture/M8.5-DR08-SCRIPT-REPAIR.md)。
+
+> **2026-12-06 DR-08 续验：OPEN。** 本轮补齐 2 型普通 hit/入伤事件关联（60），结合上轮已确认 1/2 型；0 型及 AI/仲裁/取消/脱战/完整返图等仍缺证据。零构建，怪物技能排除。见[续验记录](./architecture/M8.5-DR08-CONTINUATION.md)。
+
+> **2026-12-06 最新：安装阻塞已修复，DR-08 仍 OPEN。** 保留完整 5,076 条 Content，PWA 条目上限有界调整为 8,192，单对象/总字节预算不变；新包真实安装成功、1 型普通入伤及两次 Portal/Retry 已取证，0/2 型归因与完整返图等仍待验收。怪物技能持续排除。见 [安装修复与本轮验收](./architecture/M8.5-PWA-INSTALLATION-LIMIT-FIX.md)。
+
 # Adventure Island 设计文档
 
-> **当前状态（2026-12-06）：M8.4 CR-01[最终收尾](./architecture/M8.4-CR01-FINAL-CLOSEOUT.md)完成，DR-01至07受影响部分CLOSED-CR01。正式PWA验证同目标X/X/V、返图伤亡和Retry，第三个完整X末节点死亡采用定向/Chromium证据。本地PWA已部署新包并在右侧打开，人工验证待反馈；未提交、推送或远程发布，M8.5未启动。**
+> **2026-12-06当前：M8.5 DR-01至07 CLOSED，DR-08 OPEN。** [DR-07正式发布/成本](./architecture/M8.5-PUBLICATION-AND-BUDGET-IMPLEMENTATION.md)已切换地图v4/普通v1/玩家v2，最终包5,076条Content、1,768张Mob图，122图/7,503双图预算及拒绝核对、41项检查通过。正式本地staging与归档已生成，DR-08复用同一包；尚未安装/部署。**怪物技能MobSkill持续排除。**
 
 ## 1. 设计目标
 
@@ -38,6 +50,17 @@
 - [M8.2 子系统进程内地图状态缓存](./architecture/M8.2-MAP-STATE-CACHE.md)：已接入独立于图片缓存的有限地图快照、TTL/LRU、返图恢复和非活动地图暂停模拟。
 - [M8.2 设计审查问题记录](./architecture/M8.2-DESIGN-REVIEW-ISSUES.md)：DR-01 至 DR-05 功能交付已关闭，保留各阶段证据、性能和协议身份历史后续项；正式结果见[发布验收](./architecture/M8.2-RELEASE-VALIDATION.md)。
 - [全局渲染资源加载与切图显示改造计划](./architecture/GLOBAL-RENDER-RESOURCE-PLAN.md)：保持现有组件树和 ABI，已接入共享图片读取/解码、租用、闲置缓存及首帧显示门控；§8 记录专项/PWA 验证、配置与全量测试限制。
+- [M8.5 基线与怪物受击后战斗行为需求范围](./architecture/M8.5-REQUIREMENTS-AND-BASELINE.md)：锁定 `1cab69ab`，十项需求、七项DQ设计处理及总验收预算；前三步完成、第四步DR-01至07 CLOSED，DR-08 OPEN。覆盖各运动类型的仇恨、追击、普通主动攻击与脱战，排除MobSkill，保留玩家无HP及CR-01规则。
+- [M8.5 三源行为研究与普通攻击内容核对](./references/M8.5-MOB-COMBAT-RESEARCH.md)：CMS079台账/固定WZ、GMS062候选状态和固定OpenMS实际读取；34模板35组attackN、461身体帧、160条附属引用及缺失/发布缺口见[机器审计](./references/M8.5-CONTENT-AUDIT.json)。MobSkill仅登记排除引用，不导入或实现；七项DQ研究已记录，原版缺口不伪作关闭。
+- [M8.5 内容与行为采用规则](./architecture/M8.5-CONTENT-AND-PRODUCT-DECISIONS.md)：三家族几何/投射物、正节点仇恨、受限追击/原地恢复巡逻及40条缺delay派生100ms；[逐条采用清单](./references/M8.5-ADOPTION-REGISTRY.json)保留源缺失与产品映射，不开放技能、疾病或跳跃物理。
+- [M8.5 状态、20ms时序与缓存](./architecture/M8.5-STATE-TIMING-AND-CACHE.md)：AI/反应/攻击分离、统一入伤及75拍保护、攻击中非致命受击保留/死亡取消、快照v4、Portal成功后清理和返图目标重绑。
+- [M8.5 Render与实施合同](./architecture/M8.5-RENDER-AND-IMPLEMENTATION-CONTRACT.md)：普通源表/派生闭包、ms-mob与ms-effect最小扩展、共享资源/源owner排序、成本门及八项实施DR；DR-01至07 CLOSED，DR-08 OPEN，[设计复核](./references/M8.5-DESIGN-REVIEW.json)保留第三步历史时点，不代表正式包或运行验收。
+- [M8.5 DR-01普通源内容实施](./architecture/M8.5-ORDINARY-CONTENT-IMPLEMENTATION.md)：ordinary-only源字段/像素核对、35定义/160附属引用/144 PNG、216新文件及原内容保留；7项Python检查和1项FSDB实读通过，见[机器证据](./references/M8.5-DR01-VALIDATION.json)。该步未做派生delay覆盖或正式循环接线，后续派生见DR-02；MobSkill排除。
+- [M8.5 DR-02派生计划、兼容与准备内容](./architecture/M8.5-DERIVED-PLAN-AND-PREPARATION-IMPLEMENTATION.md)：35定义、40逐路径采用、地图v4/普通v1/玩家v2和122图序列化Content闭包，78项检查通过；[机器证据](./references/M8.5-DR02-VALIDATION.json)记录最终候选身份。完整v4状态/AI、真实准备及正式循环仍待后续，MobSkill排除。
+- [M8.5 DR-03 AI、独立反应与快照纯状态](./architecture/M8.5-AI-REACTION-AND-SNAPSHOT-IMPLEMENTATION.md)：正节点仇恨、各类运动追击/脱战、独立hit/recoil/普通占用和完整v4快照；95项合并检查、122图/2,133实例往返通过，见[机器证据](./references/M8.5-DR03-VALIDATION.json)。该步未做普通释放/统一入伤，后续见DR-04；正式接线与真实Render仍待后续，MobSkill排除。
+- [M8.5 DR-04普通几何与统一入伤](./architecture/M8.5-ORDINARY-GEOMETRY-AND-INCOMING-IMPLEMENTATION.md)：35条普通定义逐拍释放、相对点弹道、普通/接触单一入伤及私有提交门；156项合并检查通过，旧随机/保护与C/X/V保持。见[机器证据](./references/M8.5-DR04-VALIDATION.json)。以上为DR-04交付时点；Render/准备现已完成，见下一项。MobSkill排除。
+- [M8.5 DR-05 Render与资源准备](./architecture/M8.5-RENDER-AND-PREPARATION-IMPLEMENTATION.md)：完整普通身体/附属预加载、effect opacity与共享资源、普通反馈/稳定投影、显式owner层级和reaction-active兼容；155项检查通过，见[机器证据](./references/M8.5-DR05-VALIDATION.json)。以上保留DR-05交付时点，正式接线现见下一项。MobSkill持续排除。
+- [M8.5 DR-06正式主循环与地图事务](./architecture/M8.5-FORMAL-LOOP-AND-MAP-TRANSACTIONS-IMPLEMENTATION.md)：统一20ms候选、普通/一次incoming、玩家致死优先、Portal成功清理/失败重试、v4返图和Frame关闭；220项合并检查通过，见[机器证据](./references/M8.5-DR06-VALIDATION.json)。下一项DR-07发布内容切换/最终成本，MobSkill排除。
 - [M8.4 CR-01最终收尾](./architecture/M8.4-CR01-FINAL-CLOSEOUT.md)：DR-01至07逐项状态、源码/产物身份、分层验证、人工反馈与继承遗留；机器审计见[M8.4-CR01-FINAL-CLOSEOUT.json](./references/M8.4-CR01-FINAL-CLOSEOUT.json)。
 - [M8.4 基线与人物技能攻击怪物需求范围](./architecture/M8.4-REQUIREMENTS-AND-BASELINE.md)：第一步完成；X金手指/V索命的攻击、受击、死亡退役及缓存边界，十项行为需求、七项待研究问题和验收总成本约束。玩家继续无HP；出伤固定随机MISS/1–200、>100击退、累计3次合格技能在收束后死亡（每次至少一段非MISS），真实命中率与伤害公式移出范围；不进入M8.5仇恨/追击。
 - [M8.4 人物技能攻击怪物三源研究](./references/M8.4-PLAYER-ATTACK-RESEARCH.md)：第二步研究记录与[内容审计](./references/M8.4-CONTENT-AUDIT.json)；重核1,211个怪物帧、43个技能帧、22个Morph帧，列明缺框、缺delay、20个info嵌套差异及NoRed来源限制。七项DQ的研究依据已登记；原版时间表/索命轨迹缺口保留，产品处理现见第三步合同。
@@ -246,3 +269,6 @@ Business Custom Elements
 - [M8.3 受击反弹距离复核](./architecture/M8.3-KNOCKBACK-REVIEW.md)：人工反馈UA-01保留OPEN；10组轨迹对比、普通平地约1.54%差异及当前1.34181倍显示缩放，区分重建参考与原客户端运行证据。
 - [M8.3最终收尾与历史验收证据](./architecture/M8.3-RELEASE-VALIDATION.md#20-m83已完成并结束用户决定)：已完成并结束，DR-10按用户决定关闭。各轮结果原样保留，G-05和UA-01作为收尾遗留，不再阻塞本阶段。
 - [水中绳梯与pt3自动传送修复](./architecture/M8.3-UNDERWATER-CLIMB-PORTAL-REVIEW.md#6-授权修复与验证完成)：用户新授权的验收问题修复；三源依据、水中状态链、自动入口、失败/取消隔离及4张真实水图浏览器证据。已重建4183预览使用的PWA，不重开原DR-10。
+
+
+- [M8.5 DR-07正式发布、资源和成本](./architecture/M8.5-PUBLICATION-AND-BUDGET-IMPLEMENTATION.md)：最终字节重装配、完整普通闭包、122图/7,503双图的共享图片/Canvas/rank/data/缓存及超限拒绝完成，41项检查通过；见[机器证据](./references/M8.5-DR07-VALIDATION.json)。下一项DR-08，同一最终包不重建，怪物技能继续排除。

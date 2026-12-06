@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Hong_Kong",
+  "id": "M85-DR-08-FINAL",
+  "status": "CLOSED",
+  "monsterSkillsExcluded": true,
+  "builds": 0,
+  "runtimeChanges": 0,
+  "publication": {
+    "appId": "adventure-island",
+    "basePath": "/pwa/adventure-island/",
+    "bundleId": "loomrealm-pwa-sha256-f331f02efe8d63d57512b8f0175ba303804b900dbaf7f6d8709a55d128272bd3",
+    "generation": "pwa-v1-792ab5ea3f1a688f7ef1248ed3d44812",
+    "outputDir": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\dist\\m85-pursuit-fix/pwa",
+    "oldBundleId": "loomrealm-pwa-sha256-11a7876734185fa259422c29e5a7c3137a7fb2631dd460c4f395c85c7118f6b8",
+    "sha256": "476133a6b1e9b8deb767b60f54612fc98d1b384223e296969e2b631dcc2ff2cc",
+    "bytes": 230020455,
+    "contentByteIdentical": true,
+    "contentCount": 5076,
+    "executables": [
+      {
+        "module": "subsystems/base.mjs",
+        "version": "sha256:4105706ab14d2c97ade61147dea98d71057555d6694e3de82e9b0cc6dc06c1b5",
+        "bytes": 952
+      },
+      {
+        "module": "subsystems/adventure-map.mjs",
+        "version": "sha256:86b7566078da1b041b0423c4e7330fc42fd279e20e32c760ec65e5ad54d2ca30",
+        "bytes": 564856
+      }
+    ],
+    "budget": {
+      "contentCount": 5076,
+      "executableCount": 2,
+      "conservativeInstallationBytes": 172029340
+    },
+    "builds": 1,
+    "fullContentBuilds": 0
+  },
+  "scope": "Final remaining formal PWA same-tick arbitration and protection; previous unaffected evidence reused with explicit lineage",
+  "nativeRuns": [
+    {
+      "path": "dist/m85-final-arbitration/run.json",
+      "fixtureBundleId": "loomrealm-pwa-sha256-6a629146f491e77570b93a39ebb4e4fa7f2b1acfedf732c152d7b325dcab3862",
+      "steps": [
+        {
+          "name": "Package and authored contact expansion qualification; real ready and identity",
+          "status": "passed"
+        },
+        {
+          "name": "Positive real V acquires qualified source at live stand-off distance",
+          "status": "passed"
+        },
+        {
+          "name": "Ordinary hit while eligible contact overlaps in its age20 birth frame",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "dist/m85-final-arbitration/protection/run.json",
+      "fixtureBundleId": "loomrealm-pwa-sha256-6a629146f491e77570b93a39ebb4e4fa7f2b1acfedf732c152d7b325dcab3862",
+      "steps": [
+        {
+          "name": "Package and authored contact expansion qualification; real ready and identity",
+          "status": "passed"
+        },
+        {
+          "name": "Positive real V acquires qualified source at live stand-off distance",
+          "status": "passed"
+        },
+        {
+          "name": "Ordinary hit while eligible contact overlaps in its age20 birth frame",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "arbitration": {
+    "source": {
+      "map": "211040100",
+      "placementId": "211040100:18",
+      "index": 17,
+      "targetKey": "mob:e0:v18:body",
+      "templateId": "6300000"
+    },
+    "event": {
+      "id": "0:6",
+      "age": 20,
+      "time": 11040.600000023842,
+      "player": {
+        "worldX": 297.415,
+        "worldY": 274,
+        "facing": "right",
+        "action": "jump",
+        "age": 0
+      },
+      "frame": {
+        "left": -27,
+        "top": -80,
+        "right": 30,
+        "bottom": -30
+      },
+      "source": {
+        "key": "mob:e0:v18:body",
+        "x": 414.1250000000084,
+        "y": 274,
+        "action": "attack1",
+        "frame": "4",
+        "elapsed": 700,
+        "facing": "left"
+      },
+      "mobFrame": {
+        "sourceFrame": "4",
+        "bodyRectStatus": "source",
+        "mainRect": {
+          "left": -128,
+          "top": -88,
+          "right": 42,
+          "bottom": -1
+        },
+        "contactRects": []
+      },
+      "overlap": true,
+      "allStandFramesOverlap": true
+    },
+    "amount": 144,
+    "birthAgeMs": 20,
+    "sourceReleaseAgeMs": 700,
+    "sourceAttackFrame": 4,
+    "canonicalContactEligible": true,
+    "allStandFramesBothFacingsIntersect": true,
+    "effect": "ordinary hit identity and incoming eventId exactly correlate",
+    "singleIncomingBirth": true,
+    "screenshot": "dist/m85-final-arbitration/same-tick.png"
+  },
+  "protection": {
+    "event": "0:4",
+    "robustOverlapSamples": 8,
+    "overlapSpanMs": 1338.300000011921,
+    "nextIncoming": {
+      "id": "0:5",
+      "amount": 62,
+      "at": 9291.899999976158
+    },
+    "wallIntervalMs": 1502.8999999761581,
+    "geometry": "dist/m85-final-arbitration/protection/protection-review.json",
+    "screenshot": "dist/m85-final-arbitration/protection/protection-contact.png",
+    "clockBoundary": "Live wall interval corroborates shared protection; exact 75 executed 20ms ticks are covered by formal owner regression, not inferred from screenshot wall time"
+  },
+  "reviewFixes": [
+    "Map visual keys from first complete population snapshot; initial observer snapshot may be empty",
+    "Jump age under90ms uses its exact published frame0; other actions require every possible published frame to intersect conservatively"
+  ],
+  "reused": [
+    {
+      "report": "M8.5-INSTALLATION-FIX-VALIDATION.json",
+      "coverage": "ordinary type1, installed framework limits, Retry"
+    },
+    {
+      "report": "M8.5-DR08-CONTINUATION-VALIDATION.json",
+      "coverage": "ordinary type2 event attribution"
+    },
+    {
+      "report": "M8.5-DR08-SCRIPT-REPAIR-VALIDATION.json",
+      "coverage": "ordinary type0, independent reaction while attacking, death cancellation and casualty Portal return"
+    },
+    {
+      "report": "M8.5-PURSUIT-FIX-VALIDATION.json",
+      "coverage": "current final package install, pursuit and behavioral disengagement, committed intents/context management, 45 unique regressions, formal simultaneous contact/ordinary + exact75 tick protection"
+    },
+    {
+      "report": "M8.5-DR07-VALIDATION.json",
+      "coverage": "unchanged Content/host resource closure, 122 maps and 7503 pairs budgets"
+    }
+  ],
+  "lineage": "Older ordinary/Render/Portal visual evidence is retained as prior-package evidence. Pursuit fix changed the game executable; final package install/pursuit/disengage and current ordinary/contact integration are directly verified. No assertion that all older screenshots were recaptured on the current executable.",
+  "cleanupErrors": [],
+  "browsersAndServersClosed": true,
+  "checks": {
+    "scriptSyntax": "passed",
+    "postrunGeometryAndProtectionAssertions": "passed",
+    "canonicalAndDefaultStagingSHA256": "matched"
+  },
+  "remaining": [],
+  "legacyLimits": [
+    "No deployment, long-duration performance claim, HP system or MobSkill",
+    "Browser durable-storage permission remained denied in prior installation proof; no persistent-storage guarantee"
+  ],
+  "budget": {
+    "startedMs": 1796577334204,
+    "deadlineMs": 1796577934204,
+    "budgetMs": 600000,
+    "recordedAt": "2026-12-06T17:24:29.974Z",
+    "elapsedMs": 535771,
+    "withinBudget": true
+  }
+}

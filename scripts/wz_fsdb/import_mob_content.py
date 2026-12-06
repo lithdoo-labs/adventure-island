@@ -76,16 +76,28 @@ def property_value(node):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--maps", type=Path, default=REPO / "scripts/wz_fsdb/village-walk-map-ids.txt")
-    parser.add_argument("--life", type=Path, required=True, help="Audited CMS079 [group]Life directory")
-    parser.add_argument("--map-wz", type=Path, required=True)
+    parser.add_argument("--life", type=Path, help="Audited CMS079 [group]Life directory; required for full import")
+    parser.add_argument("--map-wz", type=Path, help="Required for full import")
     parser.add_argument("--mob-wz", type=Path, required=True)
-    parser.add_argument("--string-wz", type=Path, required=True)
+    parser.add_argument("--string-wz", type=Path, help="Required for full import")
+    parser.add_argument("--ordinary-only", action="store_true", help="Only add ordinary attack definitions and auxiliary artwork; never import MobSkill")
+    parser.add_argument("--source-fsdb", type=Path, default=REPO / "content/[FSDB]adventure",
+                        help="Existing audited map/template/body source for ordinary-only mode")
     parser.add_argument("--wzpy-root", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="New, empty FSDB root; stage before publishing")
     args = parser.parse_args()
 
     if args.out.exists() and any(args.out.iterdir()):
         raise ValueError(f"output must be empty: {args.out}")
+    if args.ordinary_only:
+        if any(value is not None for value in (args.life, args.map_wz, args.string_wz)):
+            parser.error("--ordinary-only does not accept --life, --map-wz or --string-wz")
+        from import_mob_ordinary_content import import_ordinary_content
+        manifest = import_ordinary_content(args.mob_wz, args.wzpy_root, args.source_fsdb, args.out)
+        print(json.dumps(manifest, ensure_ascii=False))
+        return
+    if any(value is None for value in (args.life, args.map_wz, args.string_wz)):
+        parser.error("full import requires --life, --map-wz and --string-wz")
     if digest(args.map_wz) != EXPECTED_MAP_SHA256:
         raise ValueError("Map.wz differs from the audited CMS079 source")
     if digest(args.mob_wz) != EXPECTED_MOB_SHA256:

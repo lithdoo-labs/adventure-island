@@ -52,6 +52,7 @@ class SkillSprite extends HTMLElementBase {
 
   retryRenderPreparation() {
     this.cancelRenderPreparation(); this._renderSuspension = null;
+    this.removeAttribute('data-render-error'); this.removeAttribute('data-resource-error');
     this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule();
   }
 
@@ -125,6 +126,7 @@ class SkillSprite extends HTMLElementBase {
     if (oldValue === newValue) return;
     if (name === "opacity") {
       this._syncOpacity();
+      if (this._kind === 'effect' && this._data) { this._coordinator.invalidate(); this._schedule(); }
       return;
     }
     if (name === "elapsed-ms") {
@@ -180,7 +182,7 @@ class SkillSprite extends HTMLElementBase {
   }
 
   _syncOpacity() {
-    if (!this._canvas || this._kind !== "morph") return;
+    if (!this._canvas) return;
     const raw = this.getAttribute("opacity");
     const value = raw === null || raw.trim() === "" ? 255 : Number(raw);
     const opacity = Number.isFinite(value) ? Math.min(255, Math.max(0, value)) : 255;
@@ -214,6 +216,7 @@ class SkillSprite extends HTMLElementBase {
       facing: this.getAttribute("facing"),
       "frame-index": this.getAttribute("frame-index"),
       "elapsed-ms": this.getAttribute("elapsed-ms"),
+      opacity: this.getAttribute("opacity") ?? "255",
     }, this._data);
     return { frame: this._data.clip.frames[attrs.frameIndex], facing: attrs.facing, sourceFacing: this._data.clip.sourceFacing };
   }
@@ -324,7 +327,7 @@ export class MsMorph extends SkillSprite {
 
 export class MsEffect extends SkillSprite {
   static get observedAttributes() {
-    return ["world-x", "world-y", "stack-rank", "visible", "facing", "frame-index", "elapsed-ms"];
+    return ["world-x", "world-y", "stack-rank", "visible", "facing", "frame-index", "elapsed-ms", "opacity"];
   }
 
   constructor() {

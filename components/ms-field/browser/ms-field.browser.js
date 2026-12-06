@@ -2865,6 +2865,10 @@ const SKILL_VISUAL_LIMITS = Object.freeze({
 const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
 
+/** Effect-only Mob capability. Body/skill/regen paths never enter the skill cache. */
+const isMobOrdinaryAuxResource = ref => ref?.namespace === 'resource.Mob'
+  && typeof ref.key === 'string' && /^mob\/[0-9]+\/attack[1-9][0-9]*\/(hit|effect|ball)\/[0-9]+$/u.test(ref.key);
+
 function fail(message) {
   const error = new TypeError(message);
   error.code = "INPUT_INVALID";
@@ -2882,7 +2886,7 @@ function skillResourceRef(resource, label, effect = false) {
     if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
   }
   if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
-  if (resource.namespace !== "resource.Skill" && !(effect && resource.namespace === "resource.Effect")) {
+  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect" || isMobOrdinaryAuxResource(resource)))) {
     fail(`${label}.namespace is not allowed`);
   }
 }
@@ -2965,7 +2969,8 @@ function validateMorphAttrs(attrs, data) {
 
 function validateEffectAttrs(attrs, data) {
   const allowed = ["elapsed-ms", "facing", "frame-index", "stack-rank", "visible", "world-x", "world-y"];
-  if (!attrs || Object.keys(attrs).sort().join() !== allowed.join()) fail("ms-effect attrs are not the closed set");
+  if (attrs?.opacity !== undefined) allowed.push('opacity');
+  if (!attrs || Object.keys(attrs).sort().join() !== allowed.sort().join()) fail("ms-effect attrs are not the closed set");
   if (attrs.visible !== "true" && attrs.visible !== "false") fail("ms-effect visible is invalid");
   if (attrs.facing !== "left" && attrs.facing !== "right") fail("ms-effect facing is invalid");
   for (const name of ["world-x", "world-y", "stack-rank"]) {
@@ -2978,7 +2983,10 @@ function validateEffectAttrs(attrs, data) {
     fail("ms-effect frame-index is invalid");
   }
   if (!Number.isSafeInteger(elapsed) || elapsed < 0) fail("ms-effect elapsed-ms is invalid");
-  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true" };
+  const opacity = attrs.opacity === undefined ? 255 : Number(attrs.opacity);
+  if ((attrs.opacity !== undefined && (typeof attrs.opacity !== 'string' || !/^(0|[1-9][0-9]*)$/u.test(attrs.opacity)))
+    || !Number.isInteger(opacity) || opacity < 0 || opacity > 255) fail('ms-effect opacity is invalid');
+  return { facing: attrs.facing, frameIndex, elapsedMs: elapsed, visible: attrs.visible === "true", opacity };
 }
 
 /** Closed Paint Unit contract. No combat rules or random values enter Render. */
@@ -3068,15 +3076,16 @@ function mobIdentifier(value) {
 const mobFacing = (value) => mobCheck(value === "left" || value === "right", "invalid Mob facing");
 
 /** Shared with business plan admission, preventing a second incompatible frame schema. */
-function validateMobAppearance(data) {
+function validateMobAppearance(data, { ordinary = false } = {}) {
   mobExact(data, ["mirroring", "actions"]);
   mobCheck(["directional", "fixed"].includes(data.mirroring), "invalid Mob mirroring");
   mobObject(data.actions);
   const names = Object.keys(data.actions);
-  mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name)), "unsupported Mob action");
+  mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name)
+    || (ordinary && /^attack[1-9][0-9]*$/u.test(name))), "unsupported Mob action");
   const resources = new Map();
   for (const [name, action] of Object.entries(data.actions)) {
-    const reaction = ["hit1", "die1"].includes(name);
+    const reaction = ["hit1", "die1"].includes(name) || (ordinary && /^attack[1-9][0-9]*$/u.test(name));
     mobExact(action, ["sourceFacing", "playback", "frames"]); mobFacing(action.sourceFacing);
     mobExact(action.playback, ["mode"]);
     mobCheck(["loop", "freeze-first", "once"].includes(action.playback.mode), "invalid Mob playback");
@@ -3108,12 +3117,46 @@ function validateMobAppearance(data) {
 }
 
 function validateMobData(data) {
-  mobExact(data, ["presentation", "mirroring", "actions"]);
+  mobExact(data, ["presentation", "mirroring", "actions"], ["auxiliaryResources"]);
   mobExact(data.presentation, ["sceneEpoch", "bodyKey"]);
   mobInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER); mobIdentifier(data.presentation.bodyKey);
-  validateMobAppearance({ mirroring: data.mirroring, actions: data.actions });
+  validateMobAppearance({ mirroring: data.mirroring, actions: data.actions }, { ordinary: data.auxiliaryResources !== undefined });
+  const resources = collectMobRenderResources(data);
+  mobCheck(resources.length <= MOB_RENDER_LIMITS.maxImages, "Mob image count exceeded");
+  mobCheck(resources.reduce((n, f) => n + f.width * f.height * 4, 0) <= MOB_RENDER_LIMITS.maxDecodedBytes, "Mob image budget exceeded");
   mobCheck(new TextEncoder().encode(JSON.stringify(data)).length <= MOB_RENDER_LIMITS.maxDataBytes, "Mob data byte budget exceeded");
   return data;
+}
+
+/** Flat preparation declarations share the body's existing count/decoded-byte budget. */
+function collectMobRenderResources(data) {
+  if (!data) return [];
+  const resources = new Map();
+  const add = (frame) => {
+    const ref = frame.resource, prior = resources.get(ref.key);
+    mobCheck(!prior || (prior.width === frame.width && prior.height === frame.height
+      && prior.resource.contentVersion === ref.contentVersion), "conflicting Mob image declaration");
+    resources.set(ref.key, { resource: ref, width: frame.width, height: frame.height });
+  };
+  const artwork = new Set();
+  for (const action of Object.values(data.actions)) for (const frame of action.frames) {
+    artwork.add(frame.resource.key.split('/')[1]); add(frame);
+  }
+  if (data.auxiliaryResources !== undefined) {
+    mobCheck(Array.isArray(data.auxiliaryResources) && data.auxiliaryResources.length <= MOB_RENDER_LIMITS.maxImages, "invalid Mob auxiliary list");
+    const keys = new Set();
+    for (const entry of data.auxiliaryResources) {
+      mobExact(entry, ["namespace", "key", "contentVersion", "width", "height"]);
+      const match = typeof entry.key === 'string' && /^mob\/([0-9]+)\/(attack[1-9][0-9]*)\/(hit|effect|ball)\/[0-9]+$/u.exec(entry.key);
+      mobCheck(entry.namespace === 'resource.Mob' && match && artwork.has(match[1])
+        && !keys.has(entry.key), "invalid Mob auxiliary identity");
+      mobCheck(/^sha256:[0-9a-f]{64}$/u.test(entry.contentVersion), "invalid Mob auxiliary version");
+      mobInteger(entry.width, 1, MOB_RENDER_LIMITS.maxDimension); mobInteger(entry.height, 1, MOB_RENDER_LIMITS.maxDimension);
+      keys.add(entry.key);
+      const { width, height, ...resource } = entry; add({ width, height, resource });
+    }
+  }
+  return [...resources.values()];
 }
 
 function mobDecimalAttr(value, integerOnly = false, max = Number.MAX_SAFE_INTEGER) {

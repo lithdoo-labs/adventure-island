@@ -59,7 +59,9 @@ import { build as esbuild } from "esbuild";
 import { assertPublishedPlayerAttackContent } from "./validate-player-attack-content.mjs";
 import { auditPublishedSceneResources } from "./scene-resource-budget.mjs";
 import { accountSceneCanvases } from "./scene-canvas-accounting.mjs";
+import { buildM85PreparedContent, assertPublishedM85PreparedContent } from './build-m85-prepared-content.mjs';
 import { ADVENTURE_DATABASE_PATH } from "../../systems/adventure-map/content-database.mjs";
+import { assertInstallationBudget } from './assert-installation-budget.mjs';
 
 import {
   AVATAR_PLAN_DATA_BYTE_LIMIT,
@@ -69,7 +71,6 @@ import {
 } from "./read-adventure-fsdb.mjs";
 import { collectMapResourceRefsFromFieldTree } from "./collect-field-plan-map-resources.mjs";
 import { buildCanonicalAdventureMapResourceContent } from "./read-adventure-map-resource-content.mjs";
-import { buildCanonicalAdventureSkillContent } from "./read-adventure-skill-content.mjs";
 import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
@@ -481,7 +482,6 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
         || image.bytes.toString("ascii", 12, 16) !== "IHDR") throw new TypeError("invalid published hit resource");
     }
   }
-  assertPublishedPlayerAttackContent(content);
   const glyphEntry = byIdentity.get("group\0group.effect.DamageGlyph\0incoming.violet");
   if (!glyphEntry) throw new TypeError("missing published incoming glyph group");
   const glyphs = validateDamageGlyphRows(glyphEntry.bytes.toString("utf8").trim().split(/\r?\n/u).map(JSON.parse));
@@ -545,12 +545,22 @@ async function assembleAdventureContent({ scriptEntries, adventureContent }) {
   }
 
   const mobRefs = new Map();
+  const v4=fieldPlan.mobPlan?.formatVersion===4;
+  assertPublishedPlayerAttackContent(content,{formatVersion:v4?2:1});
+  const rebuilt=v4?await assertPublishedM85PreparedContent({formatVersion:1,entries:content}):null;
   for (const mapPlan of allFieldPlans) {
     if (!mapPlan.mobPlan || !mapPlan.worldDepthPlan) throw new TypeError("published FieldPlan is missing Mob/depth plans");
+    if((mapPlan.mobPlan.formatVersion===4)!==v4)throw new TypeError('mixed published map combat versions');
+    if(v4 && JSON.stringify(mapPlan.mobPlan)!==JSON.stringify(rebuilt.maps.find(p=>p.mapId===mapPlan.mapId)))throw new TypeError('published Field/Mob plan differs from final source bytes');
     for (const template of mapPlan.mobPlan.templates) for (const action of Object.values(template.actions)) for (const frame of action.frames) {
       const prior = mobRefs.get(frame.resource.key);
       if (prior && (prior.width !== frame.width || prior.height !== frame.height || prior.resource.contentVersion !== frame.resource.contentVersion)) throw new TypeError("conflicting published Mob image declarations");
       mobRefs.set(frame.resource.key, frame);
+    }
+    if(v4)for(const template of mapPlan.mobPlan.templates)for(const entry of template.auxiliaryResources){
+      const {width,height,...resource}=entry,prior=mobRefs.get(resource.key);
+      if(prior&&(prior.width!==width||prior.height!==height||prior.resource.contentVersion!==resource.contentVersion))throw new TypeError('conflicting published Mob auxiliary declaration');
+      mobRefs.set(resource.key,{width,height,resource});
     }
   }
   const images = content.filter((entry) => entry.kind === "resource" && entry.namespace === "resource.Mob");
@@ -581,11 +591,11 @@ function compareContentEntries(left, right) {
  * Canonical Avatar plan + map 222000000 resource closure for the M3 Field PWA.
  */
 export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}) {
-  const [avatar, fieldBundle, skill] = await Promise.all([
+  const [avatar,combat] = await Promise.all([
     buildCanonicalAdventureAvatarContent({ gameRoot }),
-    buildAllCanonicalAdventureFieldPlans({ gameRoot, repoRoot: root, includeMobs: true }),
-    buildCanonicalAdventureSkillContent({ gameRoot }),
+    buildM85PreparedContent({gameRoot}),
   ]);
+  const fieldBundle=await buildAllCanonicalAdventureFieldPlans({gameRoot,repoRoot:root,includeMobs:true,mobPlans:combat.maps});
   const bootstrapPlan = fieldBundle.plans.find((plan) => plan.mapId === "222000000")
     ?? fieldBundle.plans[0];
   const map = await buildCanonicalAdventureMapResourceContent({
@@ -603,7 +613,7 @@ export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}
   });
   const byIdentity = new Set();
   const entries = [];
-  for (const entry of [...avatar.entries, ...map.entries, ...field.entries, ...skill.entries, ...fieldBundle.mobResources]) {
+  for (const entry of [...avatar.entries, ...map.entries, ...field.entries, ...combat.entries]) {
     const identity = `${entry.kind}\0${entry.namespace}\0${entry.key}`;
     if (byIdentity.has(identity)) {
       throw new TypeError(`duplicate Content identity while merging Avatar, map, Field, and skill closures: ${identity}`);
@@ -616,7 +626,7 @@ export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}
     entries: Object.freeze(entries),
     plan: avatar.plan,
     fieldPlan: field.plan,
-    sources: Object.freeze([...avatar.sources, ...map.sources, ...field.sources, ...skill.sources]),
+    sources: Object.freeze([...new Set([...avatar.sources, ...map.sources, ...field.sources, ...combat.sources])]),
   });
 }
 
@@ -1124,6 +1134,8 @@ export async function buildAdventureIslandInstallationBundle({
   });
 
   const destination = resolve(outputFile);
+  // Reject installer-incompatible publication before atomically replacing output.
+  assertInstallationBudget(payload);
   const canonical = await writeBundleSafely(destination, game, `${JSON.stringify(payload)}\n`);
   return Object.freeze({
     outputFile: canonical,

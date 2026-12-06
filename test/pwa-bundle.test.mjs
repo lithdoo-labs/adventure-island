@@ -478,7 +478,9 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
         assert.deepEqual(bytes.subarray(1, 4), Buffer.from([0x50, 0x4e, 0x47]), "image resources must be PNGs");
       } else if (entry.kind === "record") {
         assert.ok(
-          ["struct.avatar.Part", "struct.avatar.DrawOrder", "struct.avatar.LayerSlot", AVATAR_PLAN_NAMESPACE, FIELD_PLAN_NAMESPACE].includes(entry.namespace),
+          ["struct.avatar.Part", "struct.avatar.DrawOrder", "struct.avatar.LayerSlot", AVATAR_PLAN_NAMESPACE, FIELD_PLAN_NAMESPACE,
+            'struct.AdventurePlayerAttackPlan','struct.AdventureMobOrdinaryAttackPlan','struct.AdventureMapSimulationPlan',
+            'struct.mob.Mob','struct.map.Map','struct.physics.Default'].includes(entry.namespace),
           "records must be the FSDB part/order tables or the derived plan",
         );
         assert.ok(!entry.key.includes("/"), "record keys must be flat");
@@ -486,7 +488,8 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
         JSON.parse(bytes.toString("utf8"));
       } else {
         assert.equal(entry.kind, "group");
-        assert.ok(["group.avatar.PartFrame", "group.avatar.Resource", "group.skill.Level", "group.skill.MorphFrame", "group.skill.VisualFrame", "group.effect.Frame"].includes(entry.namespace), "groups must be the FSDB frame/resource tables");
+        assert.ok(["group.avatar.PartFrame", "group.avatar.Resource", "group.skill.Level", "group.skill.MorphFrame", "group.skill.VisualFrame", "group.effect.Frame",
+          'group.effect.DamageGlyph','group.mob.ActionFrame','group.mob.Attack','group.mob.AttackVisualFrame','group.mob.Placement','group.map.Foothold'].includes(entry.namespace), "groups must be the admitted FSDB frame/resource tables");
         assert.ok(!entry.key.includes("/"), "group keys must be flat");
         assert.equal(entry.mime, "application/x-ndjson; charset=utf-8");
         for (const line of bytes.toString("utf8").split(/\r?\n/u)) {

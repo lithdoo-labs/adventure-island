@@ -42,6 +42,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { buildAdventureIslandInstallationBundle } from "./build-installation-bundle.mjs";
 import { INSTALL_BASE_PATH, assertInstallShell, writeInstallShell } from "./install-shell.mjs";
+import { assertInstallationBudget } from './assert-installation-budget.mjs';
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -71,7 +72,17 @@ const RUNTIME_ARTIFACTS = Object.freeze([
 /** Verified upstream revision that provides the generic builder. */
 const UPSTREAM_GENERIC_BUILDER_REVISION = "93648192323bf5f57996b7b54cbae641d8a53fdb";
 
-const SENSITIVE_MARKERS = Object.freeze(["research", ".wz", ".raw", "glm-work", "task/"]);
+const SENSITIVE_MARKERS = Object.freeze(["research", ".raw", "glm-work", "task/"]);
+
+/** M8.5 retains validated Mob.wz source-location labels in JSON/validators. No raw archive is published. */
+export function assertNoRawArchiveEntries(payload){
+  for(const entry of payload.content??[]){
+    if(/\.wz(?:$|[/\\])/iu.test(`${entry.namespace}/${entry.key}`)||/wz|octet-stream/iu.test(entry.mime??''))
+      throw new Error('raw WZ/archive Content is not publishable');
+    if(entry.kind==='resource'&&Buffer.from(entry.body??'','base64').subarray(0,4).toString('ascii')==='PKG1')
+      throw new Error('raw WZ archive bytes are not publishable');
+  }
+}
 
 function git(directory, ...args) {
   return execFileSync("git", ["-C", directory, ...args], { encoding: "utf8" }).trim();
@@ -261,6 +272,7 @@ async function verifyStagingOutput(stagingDir, payload, payloadPath) {
     }
   }
   const bundleText = JSON.stringify(bundle);
+  assertNoRawArchiveEntries(bundle);
   for (const marker of SENSITIVE_MARKERS) {
     if (bundleText.includes(marker)) {
       throw new Error(`the staging bundle unexpectedly contains "${marker}"`);
@@ -306,6 +318,7 @@ export async function buildAdventureIslandPwaStaging({
   // Payload: safe, deterministic, schema-validated product input.
   const payloadSummary = await runPayloadBuilder({ gameRoot: game, frameworkRoot: framework, outputFile: payloadPath });
   const payload = JSON.parse(await readFile(payloadSummary.outputFile ?? payloadPath, "utf8"));
+  assertInstallationBudget(payload); // Protect injected/prebuilt paths before staging deletion.
 
   // Real generic builder with pinned arguments and the fixed staging target.
   // The builder deletes the output directory, so the install shell is written

@@ -12,6 +12,12 @@
 
 # Adventure Island 设计文档
 
+## M8.6 / M8.7 接续入口（2026-12-07）
+
+[M8 路线图](../docs/roadmap/M8-FIVE-PHASE-PLAN.md)已从五阶段扩展至七阶段。**M8.5 CLOSED；M8.6 怪物技能、M8.7 NPC 地图渲染均为 PLANNED。** 页首旧 OPEN 通知与下文各分项进度保留历史时点；MobSkill 排除仅指 M8.5，不适用于新增 M8.6。
+
+[M8.6/M8.7 接续计划](./architecture/M8.6-M8.7-EXTENSION-PLAN.md)列出基线、三源研究与采用门、技能家族及无 HP/MP 的冲突处理建议、NPC 身体/名称/头顶状态与显式显示输入、每阶段八项 DR、发布和有限验收要求。M8.7 不包含 NPC 对话、商店、任务接取/提交等交互。本次仅更新计划文档，未启动运行实现。
+
 > **2026-12-06当前：M8.5 DR-01至07 CLOSED，DR-08 OPEN。** [DR-07正式发布/成本](./architecture/M8.5-PUBLICATION-AND-BUDGET-IMPLEMENTATION.md)已切换地图v4/普通v1/玩家v2，最终包5,076条Content、1,768张Mob图，122图/7,503双图预算及拒绝核对、41项检查通过。正式本地staging与归档已生成，DR-08复用同一包；尚未安装/部署。**怪物技能MobSkill持续排除。**
 
 ## 1. 设计目标

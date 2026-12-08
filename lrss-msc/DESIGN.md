@@ -587,8 +587,8 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 | Avatar — MovementState | 本模块推进的当前运动状态 |
 | Avatar — AvatarSkill | 0..N 项已注册技能 |
 | AvatarSkill — SkillDefinition | 每项引用 1 个定义 |
-| Avatar — SkillCast | 战斗系统后置，本轮不确定基数和生命周期 |
-| SkillCast — 效果/结果 | 战斗模型后置，本轮不确定关系 |
+| Avatar — SkillExecution | 0..N 个执行实例；具体并发/取消策略见第 19–25 节 |
+| SkillExecution — AttackExecution | 0..N 个攻击阶段；非攻击技能可以没有 AttackExecution |
 
 “MobSlot 最多一只在场 Mob”是建议的占用关系，不等于删除所有退场记录。当前固定人口模型仍保留每个 placement 的 Mob 记录；未来重生需定义历史记录与当前占用的关系。
 
@@ -599,7 +599,7 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 | Avatar 身份、装备外观、当前运动配置、技能注册 | 归 Handler 持有的 Avatar，建议跨图持续；业务方可独立更新配置 |
 | Avatar 位置与碰撞接触 | 按目标 EntryPoint 和目标 Map 环境重新建立；不恢复为该地图缓存中的旧玩家坐标 |
 | Map 的 Mob 人口和已有运行状态 | 按地图缓存策略保留或重建；同图传送不重新生成 Mob |
-| 当前 SkillCast、战斗目标、投射物 | 战斗系统后置，传送专题不决定其迁移和清理协议 |
+| 当前 SkillExecution、战斗目标、投射物 | 执行取消/恢复与跨图清理策略见第 19–25 节；不随 MapSnapshot 盲目恢复 |
 | 身体形态、保护等运行状态、冷却 | 逐项决定保留还是清理；业务属性和状态来源不由模块缓存 |
 | 渲染对象身份 | 随表现重建，不能替代业务实例身份 |
 
@@ -610,7 +610,7 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 1. Handler 持有一个 Avatar，并管理当前 Map。
 2. Map 的两个 MobSlot 可以引用同一个 MobTemplate，生成身份、位置和运动状态各自独立的 Mob。
 3. 业务方计算移动/跳跃参数，将 MovementConfig 交给 Avatar；独立选择 EquipmentSet。模块使用这些最终配置，不追踪装备如何造成属性变化。
-4. Avatar 可以登记 SkillDefinition；战斗执行过程留待后续专题。
+4. Avatar 持有外部业务登记的 AvatarSkill；玩家主动触发 SkillExecution，Mob 根据 MobSkillSet 与 BehaviorDefinition 自动触发，执行与结算关系见第 19–25 节。
 5. Avatar 来到地图 222000000 的 in00。Map 根据脚点、输入和运行状态判断是否满足触发条件。
 6. in00 的目标为地图 222000001 的 st00。st00 本身不能触发传送，但可以作为 EntryPoint。
 7. Handler 准备目标 Map；目标 Map 根据 st00 的锚点和环境计算待提交的落点与运动状态。准备及发布成功后，统一提交当前地图、Avatar 到达状态和访问关系。

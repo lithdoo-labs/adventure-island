@@ -337,19 +337,23 @@ BodyForm 不自动派生移动或跳跃加成。业务方若希望某个形态�
 
 当前 activeBody 已经区分 avatar/morph，动作选择和接触几何也使用这一上下文，这是形态模型的基础。[S11][s11]
 
-## 7. Skill 模型（初步范围，战斗执行设计暂缓）
+## 7. Skill 模型（外部注册，执行模型见第 19–24 节）
 
-当前只保留一个高层认识：Avatar 可以登记本模块支持的技能定义，供外部业务选择、绑定和触发。技能登记不等同于业务上的学习、解锁或属性计算。
+SkillDefinition 由外部调用方注册到模块可访问的定义集合。模块不负责技能学习、解锁、职业归属、等级成长、MP 消耗或属性加成；这些由外部业务决定。
 
-| Model | 当前讨论范围 | 状态 |
+AvatarSkill 表达当前 Avatar 被外部业务登记为可使用的技能引用/配置。它不是业务上的“已学习技能”权威记录。MobTemplate 可以引用其可自动使用的技能定义，Mob 的行为状态决定何时选择和触发。
+
+ActionBinding 与技能登记是不同关系：输入 action 可以选择某个 AvatarSkill，也可以触发非技能行为。玩家技能由 Avatar/Handler 的受控触发能力发起；Mob 技能由 Map 内 Mob Behavior Runtime 自动选择和触发。
+
+| Model | 语义 | 所有权/来源 |
 | --- | --- | --- |
-| SkillDefinition | 模块可识别的技能动作/表现定义及其内容引用 | 概念保留，具体内容结构待定 |
-| AvatarSkill | 某个 Avatar 当前登记了哪些模块可执行/表现的技能 | 概念保留，等级、冷却等细节暂不确定 |
-| SkillCast | 一次技能执行过程 | 暂缓设计 |
+| SkillDefinition | 可复用的技能执行与表现定义，不包含 HP/伤害业务公式 | 外部注册，模块验证并索引 |
+| AvatarSkill | 当前 Avatar 可由玩家触发的技能引用/配置 | Avatar 持有，业务方决定登记内容 |
+| MobSkillSet | MobTemplate 可自动选择的技能引用集合 | MobTemplate 引用外部注册定义 |
+| SkillExecution | 一次技能执行过程，可能包含一个或多个攻击阶段 | 模块运行时创建 |
+| AttackExecution | SkillExecution 中的一次具体攻击执行；也可由 Mob 普通攻击等非 Skill 来源创建 | Map Combat Runtime 管理 |
 
-ActionBinding 与技能登记仍是不同概念：一个逻辑 action 可以绑定某项 AvatarSkill，也可以绑定非技能行为；技能登记本身不决定输入按键。
-
-**战斗系统整体后置。** 本轮不确定 SkillCast 的阶段和生命周期、攻击执行、命中检测、HitResult、Projectile、伤害/HP/死亡、玩家技能与怪物攻击是否共用模型。当前 Adventure Island 的实现只作为未来专题设计时的行为参考，不作为 lrss-msc 公共模型已经定稿的依据。
+技能执行和战斗模型的进一步定义见第 19–24 节。业务属性、HP、伤害、死亡和成长规则仍由外部业务负责。
 
 ## 8. Action、运行状态与画面效果
 
@@ -645,7 +649,7 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 1. **Avatar 的所有权**：Handler 持有 Avatar；当前 Map 可访问它，并通过 Avatar 提供的能力控制状态。Avatar 是角色状态的唯一权威。
 2. **共同基础接口**：Avatar 和 Mob 具有共同基础接口；Actor 是建议名称，具体能力仍需收敛。
 3. **属性边界**：业务方负责属性定义、计算和变化来源。模块只接收直接影响自身运行的配置，维护运行状态。
-4. **战斗系统暂缓**：当前不确定 SkillCast、攻击、命中结算、Projectile、HP、伤害、死亡协议或玩家/怪物攻击的统一方式。
+4. **战斗业务结算边界已明确，执行模型见第 19–24 节**：技能/Mob 内容外部注册；玩家技能主动触发，Mob 技能由行为运行时自动触发；模块产生执行和命中事实，外部负责伤害/HP/死亡等业务结算，模块落实经验证的反应。
 
 ### 当前草案建议，尚待后续讨论收敛
 
@@ -943,7 +947,7 @@ flowchart TD
 - **Avatar 所有权**：继续由 Handler 持有；Map 只访问并通过 Avatar 的受控能力推进状态。
 - **Mob 所有权**：Map 管理 Mob 实例、Slot 占用和 Mob Registry。
 - **Presentation 边界**：FieldPlan/RenderNode/WorldDepthPlan 是内容计划或表现投影，不等同于 Map 或 Actor 领域模型。
-- **战斗系统**：本轮继续后置，不通过 Actor/Map 设计提前冻结 Projectile、HitResult、HP、伤害或死亡模型。
+- **战斗系统**：执行、命中与事件协作进入本轮设计；HP、伤害、死亡等业务规则仍由外部负责。Projectile 的通用身份、生命周期与跨图策略需结合第 19–24 节进一步细化。
 
 ### 后续待讨论
 
@@ -954,3 +958,425 @@ flowchart TD
 - Map Runtime Clock 在离图、暂停、恢复时的推进语义。
 - Runtime Effect 的非战斗范围与生命周期。
 - CameraState 的最终所有权和多视口扩展需求。
+
+
+## 19. 战斗系统定位与外部注册模型
+
+本节基于 Adventure Island M8.1–M8.5 现有实现，并结合已经确定的 Actor、Map 和属性边界，提出 lrss-msc 战斗执行模型。它是领域模型建议，不是已实现 API。
+
+### 19.1 战斗系统的职责边界
+
+lrss-msc 是实时地图运行模块，负责战斗执行，不负责完整 RPG 战斗业务规则。
+
+| 职责 | 权威方 | 内容 |
+| --- | --- | --- |
+| 内容定义 | 外部提供，模块验证和执行 | SkillDefinition、MobTemplate、Mob Behavior Definition、动作/攻击几何/表现资源引用 |
+| 玩家技能触发 | 外部业务发起，模块校验运行准入 | 外部决定玩家是否拥有/允许使用技能；模块判断当前动作、场景和资源是否允许开始 |
+| Mob 技能触发 | 模块自动运行 | Mob Behavior Runtime 根据目标、距离、状态、冷却和注册技能选择并触发 |
+| 实时执行 | lrss-msc | 时间轴、动作、攻击阶段、Hitbox、投射物运动（若纳入）、碰撞与命中检测 |
+| 命中事实 | lrss-msc | 哪次执行在何时与哪个 Actor 的哪一几何区域发生交叠 |
+| 业务结算 | 外部业务 | HP、伤害、暴击、抗性、护盾、死亡、经验、掉落、任务等 |
+| 结算后的运行反应 | 外部选择，模块验证并执行 | 受击动作、运动冲量、保护/硬直、死亡表现、反馈表现等模块支持的反应 |
+| 纯 UI/叙事反馈 | 外部业务决定，产品表现层呈现 | Miss 文案、伤害数字格式、音效、业务提示等 |
+
+核心原则：**模块报告可验证的运行事实，外部业务决定游戏规则结果；外部不能直接改写 Actor/Mob 内部状态，而是提交与事实事件关联的受控 Resolution。**
+
+外部注册表示调用方提供并注册可执行定义，不意味着模块必须执行任意外部 JavaScript。首版优先使用经过 schema 验证的数据定义和有限的行为配置；不可信脚本、任意插件代码和远程执行策略不属于本模型。
+
+### 19.2 Definition Catalog
+
+建议由 Handler/模块运行配置建立一个不可变或版本化的 Definition Catalog，至少包含：
+
+- SkillDefinition：技能的执行时间轴、动作引用、攻击阶段、几何和表现引用。
+- MobTemplate：怪物身体/动作、运动定义、碰撞定义、Behavior Definition 和 MobSkillSet。
+- MobSkillSet：MobTemplate 可以自动选择的 SkillDefinition 引用及选择元数据。
+- AttackDefinition：一次攻击阶段的执行定义。可由 SkillDefinition 引用，也可用于 Mob 普通攻击等非 Skill 攻击。
+- 共享的 Animation、Effect、Geometry 内容引用。
+
+注册时应验证：
+1. ID 在对应 Registry 内唯一；Skill ID 和 Mob Template ID 属于不同命名空间。
+2. 所有跨定义引用都能解析，禁止悬空 Skill ID、资源引用和动作引用。
+3. 时间轴、帧序、几何、目标类别、并发策略和资源版本符合模块支持的 schema/ABI。
+4. Definition Catalog 在一个 Handler 运行期间具有稳定的版本/内容身份；运行中的定义更新应通过显式版本切换，不原地修改正在执行的实例。
+5. 通用验证只检查格式、边界和引用闭包；Adventure 的来源指纹、固定技能数量、68 个怪物模板、35 个攻击等产品审计断言留在产品构建/验收工具，不进入通用模块 validator。
+
+外部注册内容可以来自不同数据库或内容包。Definition Catalog 只负责建立运行期可解析的身份与引用，不接管外部数据库、CMS/WZ 解析或产品内容所有权。
+
+### 19.3 SkillDefinition 与 MobTemplate 的关系
+
+建议模型关系：
+
+    DefinitionCatalog
+      ├── SkillRegistry
+      │     ├── SkillDefinition A
+      │     ├── SkillDefinition B
+      │     └── SkillDefinition C
+      └── MobTemplateRegistry
+            ├── MobTemplate X
+            │     ├── Body / Movement / Collision
+            │     ├── BehaviorDefinition
+            │     └── MobSkillSet -> SkillDefinition A, B
+            └── MobTemplate Y
+                  └── MobSkillSet -> SkillDefinition C
+
+Avatar 不需要复制 SkillDefinition，只持有外部业务为它登记的 AvatarSkill 引用/配置。MobTemplate 同样引用技能定义，不复制定义内容。一个 SkillDefinition 可以被多个 Avatar 或 MobTemplate 复用。
+
+MobTemplate 不应携带某只 Mob 的 HP、当前冷却、目标、施放进度等运行状态；这些分别属于外部业务和 Mob 实例状态。
+
+### 19.4 AvatarSkill 与 MobSkillSet 的区别
+
+| 维度 | AvatarSkill | MobSkillSet |
+| --- | --- | --- |
+| 所属 | Avatar | MobTemplate / Mob Behavior |
+| 内容来源 | 外部业务登记 | 外部注册的 MobTemplate 引用 |
+| 触发方 | 玩家输入经产品映射后主动触发 | Mob Behavior Runtime 自动选择 |
+| 业务资格 | 外部业务决定是否登记/允许 | 外部内容决定技能是否属于该模板；运行条件由行为配置表达 |
+| 运行准入 | 模块检查 Actor 当前能否执行 | 模块检查 Mob 状态、目标、距离、冷却和执行占用 |
+| 成长/属性 | 外部业务 | 外部业务 |
+
+AvatarSkill 不应被解释为模块的职业/学习/解锁系统。若技能需要等级、MP 或装备条件，产品先处理这些条件，再决定是否向模块提交触发请求。模块仍执行自己的 busy、body、scene、资源和动作合法性校验。
+
+Mob 的技能集合也不意味着每只 Mob 同时施放全部技能。选择由 Mob Behavior Runtime 根据模板配置和当前运行状态决定。
+
+---
+
+## 20. 玩家技能与 Mob 自动技能的触发模型
+
+### 20.1 玩家技能：外部主动触发
+
+玩家触发路径建议为：
+
+    Player Input
+      -> Product ActionBinding
+      -> External Business Qualification
+      -> AvatarSkill reference
+      -> Module Admission
+      -> SkillExecution
+
+外部业务负责输入如何映射、角色是否已学习/装备/解锁技能，以及 MP、等级、职业、装备、任务和外部业务冷却等资格。
+
+模块负责 SkillDefinition 是否已注册且兼容、Avatar 是否仍有效、当前 BodyForm/MovementMode/动作占用/场景准备/转场状态是否允许执行，以及执行冲突、执行时钟、动作和攻击阶段。
+
+现有 Adventure 的 SKILL_BY_BUTTON、admitSkill、applyAdmission 将按钮、固定技能 ID、变身形态、地面条件、冷却和表现定义放在同一产品实现中。抽取时应把按钮映射与业务资格移出模块；将运行时合法性保留在模块。现有 Morph 既是技能又改变 BodyForm，说明不应假设所有 SkillDefinition 都会创建 AttackExecution；可以存在只改变角色身体/表现状态的技能类型。[S11][s11]
+
+### 20.2 Mob 技能：行为运行时自动触发
+
+建议 MobTemplate 引用 BehaviorDefinition 和 MobSkillSet。Map 中每只 Mob 持有独立 BehaviorState，例如：
+- 当前目标与目标有效上下文。
+- Aggro / disengage 状态。
+- 当前行为阶段（patrol、pursuit、windup、recovery 等）。
+- 技能选择游标或策略状态。
+- 每项技能的模块执行冷却/占用状态。
+- 被阻挡时长、重试或放弃状态。
+
+Mob 技能自动触发路径：
+
+    Mob Behavior Tick
+      -> Validate Target
+      -> Evaluate Behavior Conditions
+      -> Select Registered Mob Skill
+      -> Check Module Admission
+      -> Create SkillExecution
+      -> Advance Execution
+
+外部提供技能列表和数据驱动的行为参数；模块负责执行通用的巡逻、追击、距离判断、技能选择和冷却机制。首版不建议注入任意外部 AI 脚本或远程 AI 回调，因为它会把不确定耗时和业务代码带入 20ms 实时模拟。若以后需要自定义决策，应另设受限的纯函数/异步 Decision Port，并明确它不直接修改运行状态。
+
+当前 M8.5 的 decideMobCombat、stepMobOrdinaryAttacks 已具备 target、aggro、pursuit、blocked、cooldown、attackCursor 和自动普通攻击选择机制，可作为数据驱动 Behavior Runtime 的基础。但目前它绑定单一玩家 target context、Adventure 的攻击策略与固定普通攻击内容，不能原样视为通用 Mob Skill 系统。[S7][s7]
+
+### 20.3 普通攻击与 Skill 的关系
+
+不应把“所有攻击都是玩家 Skill”，也不应把“Mob 普通攻击一定不是 Skill”写死。
+
+建议区分：
+- SkillDefinition：可由 Avatar 或 Mob 的技能集合引用的可注册能力。
+- AttackDefinition：某个执行阶段实际采用的攻击时间轴和几何。
+- Mob Basic Attack：可以是 MobTemplate 的默认攻击定义，不一定需要经过玩家 Skill 注册关系。
+- SkillExecution：一次完整技能使用，可能包含零个、一个或多个 AttackExecution。
+
+因此一个变身/移动技能可能没有攻击；一个多段 Skill 可以创建多个 AttackExecution；Mob 的普通近身攻击可以使用 AttackDefinition 而没有 SkillExecution；Mob 的火球技能则可由 MobSkillSet 选择 SkillDefinition，再产生 SkillExecution 和 AttackExecution。
+
+---
+
+## 21. SkillExecution、AttackExecution 与几何模型
+
+### 21.1 两层执行实例
+
+建议分开 SkillExecution 和 AttackExecution：
+
+| 模型 | 代表什么 | 生命周期 |
+| --- | --- | --- |
+| SkillExecution | 一次技能使用，包括起手、阶段推进、完成/取消 | 从技能准入到技能流程结束 |
+| AttackExecution | 一次具体攻击阶段，负责攻击时间轴、有效窗口、目标检测和命中记录 | 从该攻击阶段开始到命中窗口关闭/攻击阶段结束 |
+
+SkillExecution 可引用 0..N 个 AttackDefinition/AttackExecution。攻击阶段可按技能时间轴顺序或配置触发。SkillExecution 完成不必然意味着由它生成的所有投射物或视觉效果同时结束；这些对象的生命周期需要独立管理，战斗后续再确定通用 Projectile 模型。
+
+一次 AttackExecution 应具有稳定 executionId、sourceActorId、definitionRef、开始时间、当前阶段/年龄、朝向/方向、有效窗口和命中记录。目标引用必须使用 Actor 实例身份，不能使用 MobTemplate ID 或 Slot ID 代替。
+
+### 21.2 Hitbox、Hurtbox、Body 与 Contact 分开
+
+| 几何概念 | 用途 | 由谁定义/消费 |
+| --- | --- | --- |
+| Body Geometry | 身体空间、地形碰撞、定位锚点 | Actor 身体定义 + Map Movement |
+| Hurtbox | 允许攻击命中的受击区域 | Actor 当前身体/动作帧定义 |
+| Hitbox | 某个 AttackExecution 在有效窗口中的攻击区域 | AttackDefinition / 动作帧 |
+| Contact Geometry | Actor 与 Actor 身体接触，不等同于攻击 | Actor 身体/接触定义 + Map Contact Runtime |
+| Map Collision Geometry | Foothold、Rope、静态阻挡等 | Map Static World |
+
+它们可以共用矩形、圆形、线段、扫掠测试等几何算法，但不能因为底层算法相同就合并业务语义。玩家与怪物身体接触不自动生成 AttackExecution；攻击 Hitbox 与目标 Hurtbox 相交才产生攻击命中事实。
+
+当前代码已经根据 Avatar/Mob 的动作帧选择 Contact Frame，并对前后位置做 swept contact；普通攻击另外使用 rectangle/circle/projectile 几何。说明帧相关碰撞已存在，但目前 Contact 和 Attack Geometry 的内容格式、仲裁和反馈仍有产品耦合。[S7][s7]
+
+### 21.3 HitResult 表达几何/执行事实，不表达伤害
+
+建议 HitResult 至少关联：
+- eventId（当前 Handler 会话内唯一）。
+- mapInstanceId / mapGeneration。
+- simulationTick / eventSequence。
+- attackExecutionId，可选 skillExecutionId。
+- sourceActorId、targetActorId。
+- hitPoint / intersection / hitboxId / hurtboxId。
+- contact kind 和目标有效性上下文。
+
+HitResult 不应包含模块自己计算的 HP damage、暴击或死亡结论。外部业务可以在 Resolution 中带回用于 UI 的显示数值，但该数值不是模块权威属性。
+
+### 21.4 Hit、Miss、Blocked 的定义
+
+- **Hit**：攻击有效窗口内，Hitbox 与一个或多个合法目标 Hurtbox 几何相交，产生 HitResult。
+- **Miss**：攻击有效窗口关闭时，没有产生任何 HitResult。Miss 是一次攻击执行的汇总结果，不应每个 Tick 重复发送。
+- **Blocked**：攻击被地图静态阻挡或明确的阻挡几何终止/截断；是否作为玩家可见事件由攻击定义决定。
+
+几何 Hit 不等于业务命中成功。外部业务仍可将其判定为 Dodge、Evade、Immune、Guard 或业务 Miss。多段攻击的每个 AttackExecution 分别汇总 Hit/Miss；同一攻击命中多个目标产生多个 HitResult。若一次执行命中过至少一个目标，不再额外产生该执行的整体 Miss。
+
+---
+
+## 22. Combat Event 与外部 Resolution
+
+### 22.1 双向协作，不让事件监听器直接改写状态
+
+建议采用两阶段协作：
+
+1. 模块提交运行 Tick 和命中事实，随后发布不可变 CombatEvent。
+2. 外部业务消费事件、执行自己的结算，再提交与 eventId 对应的 HitResolution / Reaction 指令。
+
+事件监听是通知，不是隐式 RPC；监听器抛错不能回滚已提交的运行状态。不要在 20ms Tick 内直接 await 任意事件监听器或远程业务请求。
+
+同步、确定性的本地业务若未来需要同 Tick 结算，可以单独设计显式同步 resolver/preflight 扩展，但不能把它和普通异步事件订阅混为一谈。
+
+### 22.2 事件类别
+
+| 事件 | 产生方 | 含义 |
+| --- | --- | --- |
+| skill.started | 模块 | SkillExecution 正式创建 |
+| skill.phase.changed | 模块 | 技能进入配置阶段 |
+| skill.completed | 模块 | 技能流程完成 |
+| skill.cancelled | 模块 | 技能流程取消，携带原因 |
+| mob.skill.selected | 模块 | Mob 行为已选择注册技能；可作为诊断事件 |
+| attack.started | 模块 | AttackExecution 开始 |
+| attack.hit | 模块 | 一条几何命中事实 |
+| attack.missed | 模块 | AttackExecution 结束且没有命中目标 |
+| attack.blocked | 模块 | 攻击被阻挡，且定义要求报告 |
+| actor.contacted | 模块 | 两个 Actor 发生身体接触；不等同于伤害 |
+| attack.resolution.applied | 模块 | 外部 Resolution 已验证并应用 |
+| attack.resolution.rejected | 模块 | 外部结果因过期、重复、上下文不匹配或非法反应被拒绝 |
+
+命中/未命中反馈应区分事实事件和视觉呈现命令：
+- attack.hit / attack.missed 是模块产生的执行事实。
+- 外部业务可以决定显示伤害数字、Miss、闪避、免疫、格挡、音效或其他产品反馈。
+- 模块只执行已支持的表现请求，不自行决定某个游戏应显示什么文字或数值。
+
+### 22.3 HitResolution 与 Reaction 的分层
+
+建议将外部返回内容概念上拆成两部分。
+
+**Business Resolution（业务结算结果）**
+- 对应 eventId / targetActorId。
+- 业务结果：accepted hit、evaded、immune、guarded 等。
+- 可选 display payload（例如显示伤害数值、文本 key、颜色/图标 key）；这些只用于表现。
+- 外部业务自己的 HP/状态更新在外部完成，不复制到 Actor。
+
+**Runtime Reaction（模块运行反应）**
+- 选择一个模块支持的受击/动作反应。
+- 可选运动冲量/击退参数。
+- 可选短时执行保护/硬直参数（需定义其对运动、碰撞和后续攻击的作用）。
+- 可选死亡/退场表现请求。
+- 可选反馈表现资源/锚点引用。
+
+Reaction 必须经过模块校验，不能传入任意函数、任意内部状态快照或任意 RenderNode 树。外部不能直接设置 Mob 的 motion、life、AI target、actionElapsedMs 等内部字段。
+
+如果业务结果是 Evade/Immune/Guard，模块仍可以收到不产生伤害的 Resolution，并执行外部选择的反馈。几何 attack.missed 没有目标，不需要 HitResolution；外部可订阅该事实并单独提交视觉反馈命令。
+
+### 22.4 事件身份、顺序与幂等
+
+所有 CombatEvent 至少需要：
+- handlerSessionId。
+- mapInstanceId / mapGeneration。
+- simulationTick。
+- 单调 eventSequence。
+- eventId。
+- sourceActorId（系统事件可为空）。
+- executionId（适用时）。
+
+外部 Resolution 必须携带对应 eventId 和目标身份。模块应：
+1. 拒绝未知或过期 eventId。
+2. 拒绝目标已退役或 Map generation 不匹配的结果。
+3. 对重复 eventId 保证幂等，不重复应用反应。
+4. 限制待处理 Resolution 的数量和存活时间。
+5. 对同一目标的多个 Resolution 使用明确提交顺序，不以 Promise 完成先后决定状态。
+6. 在 Map 离开、Actor 退役、执行取消或 Handler 关闭时，使相关未完成请求失效，并报告取消原因。
+
+### 22.5 异步结算与 20ms Tick
+
+现有 M8.5 Combat Runtime 在 20ms Tick 内构造私有候选，将 Mob Simulation、玩家攻击、怪物攻击、Incoming Hit、反馈状态和事件序号一起校验后提交。这个原子候选边界应保留。[S8][s8]
+
+但外部事件处理可能异步，不能让 Tick 等待 HTTP、LLM 或任意 Promise。建议：
+- Tick 先提交执行进度和 HitResult 事实，再发布事件。
+- HitResult 进入有界 Pending Resolution 集合。
+- 外部返回结果时按 eventId、Actor 身份、Map generation 和执行状态校验。
+- 有效结果在明确的模拟提交边界应用；过期结果拒绝。
+- 同一目标多个待处理命中按 eventSequence 或明确的业务顺序串行应用。
+- 是否在 Pending 期间暂时锁定目标的重复受击、允许后续命中排队，或允许并行结算，需要作为产品可配置的 Combat Policy 决策；不能默认冻结整个 Map。
+
+首版推荐支持同步快速本地结算适配器和异步事件/Resolution 通道两种模式。异步模式必须定义 pending、过期、重复和目标退役行为；不能只发布事件然后无限等待外部回调。
+
+### 22.6 Miss 与反馈
+
+Miss 有两种来源：
+
+1. 模块几何 Miss：攻击窗口结束没有 HitResult。
+2. 外部业务 Miss：几何上已 Hit，但业务判定为闪避、免疫、格挡或无效。
+
+两者应保留不同事实来源。外部可以为两种 Miss 选择不同反馈：
+- 几何 Miss：挥空动作、挥空音效、弹道消失。
+- 业务 Miss：闪避动作、Miss 文案、免疫特效、格挡效果。
+
+模块不应根据 HP 或伤害结果反推命中，也不应强制每次 Hit 都显示伤害数字。
+
+---
+
+## 23. Mob 自动技能与行为模型
+
+### 23.1 外部提供定义，模块执行行为
+
+建议 MobTemplate 引用 MobMovementDefinition、MobAppearanceDefinition、MobCollisionDefinition、MobBehaviorDefinition 和 MobSkillSet。
+
+每个 Mob 实例持有独立 BehaviorState。行为定义是共享内容，状态是实例运行事实。
+
+首版 BehaviorDefinition 建议采用数据驱动有限状态/优先级规则，而不是任意脚本。可能包含：
+- idle/patrol 条件。
+- target acquisition 与 disengage 距离。
+- pursuit 条件。
+- 可选技能的优先级、距离范围、目标条件。
+- 技能冷却与 recovery。
+- 被阻挡时的等待/放弃策略。
+
+模块负责从 Map Actor Registry 获取目标候选、验证目标仍有效、评估行为条件、选择技能、通过 SkillExecution Runtime 启动执行，并维护每只 Mob 自己的 BehaviorState。
+
+### 23.2 AI 决策与技能执行分离
+
+Mob Behavior 决定“是否以及选择哪个技能”；SkillExecution 决定“这个技能如何执行”。
+
+    MobBehaviorState
+      -> target valid?
+      -> target within skill range?
+      -> cooldown ready?
+      -> choose SkillDefinition
+      -> SkillExecution
+           -> phases
+           -> AttackExecution
+           -> Hit Detection
+
+这允许同一个 SkillDefinition 被 Avatar 主动使用，也被 Mob 自动使用，但双方的触发来源和资格规则不同。
+
+### 23.3 现有 M8.5 的可复用与产品耦合
+
+可复用的机制：
+- Aggro lease、目标有效性上下文。
+- Ground/Free/Stationary 不同移动模型。
+- Pursuit intent 只在 Tick 成功提交后保留。
+- Attack cursor、serial、cooldown。
+- 普通攻击 release / projectile / recovery 时间线。
+- 同一 Combat Owner 中统一推进移动和攻击。
+
+必须从通用模型移出的产品耦合：
+- 固定 playerId 和 Adventure player session / scene context。
+- 固定 68 个 MobTemplate、35 个普通攻击和特定素材来源闭包。
+- skillHitCount 达到 3 次的死亡规则。
+- 固定玩家技能 ID、Morph ID、按钮映射。
+- 固定 damage number、颜色和反馈资源。
+
+当前 Mob 普通攻击 validator 明确要求完整 68-template 闭包、35 个攻击和固定来源统计。这是 Adventure 内容审计，不是通用 Skill/Mob Registry 的合法约束。[S7][s7] 当前玩家技能 admission 也将 west/east/north、固定技能 ID、Morph 身体和产品运动条件写在同一模块中，需要拆成产品绑定与通用执行准入。[S11][s11]
+
+---
+
+## 24. 与 PokeMan Battle 的关系及首版建议
+
+### 24.1 可借鉴的设计
+
+PokeMan Battle 的价值主要在于：
+- Definition/Resolved Battle 输入先验证，再创建 Simulation。
+- Simulation 是其 Battle 领域事实的权威。
+- DecisionPort 只提交 Plan，Simulation 验证和执行。
+- PresentationPort 负责展示，不反向成为业务状态权威。
+- Replay、事件序列和确定性模拟具有明确边界。
+
+这些原则适合借鉴到 lrss-msc 的候选状态、事件顺序、输入验证和 Presentation 隔离。
+
+### 24.2 不应直接照搬的部分
+
+PokeMan Battle 自己管理 HP、Team、Skill Damage、Protection 和 BattleResult，因为它的目标是独立的回合制 Battle Simulation。lrss-msc 的既定边界则是地图运行模块，HP、伤害、死亡等仍由外部游戏业务负责。
+
+因此不应直接把 PokeMan 的 HP/maxHP、Team、BaseDamage/Coefficient、Turn/Plan/BattleResult 或 Grid Position 搬进 lrss-msc 的 Actor 或 CombatContext。
+
+可复用的是 Simulation 的权威边界和确定性提交思想，而不是它的 RPG 领域模型。
+
+### 24.3 首版范围建议
+
+首版战斗执行模型建议覆盖：
+1. 外部注册 SkillDefinition 和 MobTemplate。
+2. AvatarSkill 引用与玩家主动触发。
+3. MobTemplate 的 MobSkillSet 和数据驱动自动行为。
+4. SkillExecution 与 AttackExecution 的基本生命周期。
+5. 动作帧/时间窗驱动的 Hitbox 与 Actor Hurtbox 检测。
+6. HitResult、几何 Miss、可选 Blocked 事实。
+7. 外部业务通过 eventId 提交 HitResolution。
+8. 模块验证并执行有限的 Runtime Reaction。
+9. 有界 pending、重复提交幂等、Map/Actor generation 过期检查。
+10. 统一 Tick 候选、事件序列和提交后发布。
+
+首版不包括：
+- 模块内置 HP、伤害、暴击、属性、经验、掉落。
+- 通用 Buff/Debuff/状态属性系统。
+- 任意外部 AI 脚本。
+- 多人网络权威、服务器回滚和分布式战斗同步。
+- 完整 Boss 阶段/复杂技能脚本语言。
+- 必须统一所有 Skill 与 Mob Basic Attack 的内部数据格式。
+
+---
+
+## 25. 当前战斗模型决策与待确认问题
+
+### 已确认的方向
+
+1. SkillDefinition 与 MobTemplate 由外部注册，模块负责验证、索引和执行。
+2. AvatarSkill 表达当前 Avatar 可使用的技能引用；玩家技能由外部输入/业务主动触发。
+3. Mob 的技能由 Mob Behavior Runtime 自动选择和触发，MobTemplate 提供行为和技能集合定义。
+4. 模块负责 Skill/Attack 执行、动作时间轴、攻击几何、命中与接触事实。
+5. 外部业务负责 HP、伤害、暴击、死亡、经验和其他游戏规则。
+6. 模块通过事件报告事实；外部通过与事件身份关联的 Resolution/Reaction 请求模块执行受控反应。
+7. 普通攻击与身体接触、Skill Attack 的语义需要区分；可共享几何算法和运行时基础设施。
+8. 战斗仍属于 Map 的实时运行上下文；Combat Runtime 不拥有 Avatar/Mob，只引用 Actor 身份并参与统一 Tick。
+
+### 仍需决定
+
+1. **外部结算同步性**：首版是否同时支持同步本地 resolver 和异步 Event/Resolution，还是先只支持异步。
+2. **Pending Hit 的目标策略**：等待结算期间是否允许同一目标继续被命中；若允许，多个 Resolution 如何按序应用。
+3. **Mob Behavior 可配置程度**：首版支持哪些通用行为状态/条件；是否支持外部自定义决策扩展。
+4. **Skill 与 Attack 的分层**：SkillExecution 的阶段编排是否首版必须支持多段攻击，还是先限制一个 Skill 对应一个 AttackExecution。
+5. **Hurtbox 动态性**：是否所有目标 Hurtbox 都随动作帧变化；哪些 Body Geometry 与 Hurtbox 可以共享。
+6. **Miss / Blocked 的产品反馈**：模块只报告事实，反馈表现由外部选择；模块首版支持哪些标准化视觉反应。
+7. **Reaction 的标准范围**：受击动作、击退、硬直、保护、死亡表现是否全部首版纳入，及其组合/优先级。
+8. **Projectile 生命周期**：投射物是否由 AttackExecution 生成但由 Map 持有；跨图、攻击取消、命中后分别如何处理。
+9. **Mob 普通攻击是否统一为 AttackDefinition**：建议统一执行语义，但允许普通攻击没有 SkillExecution。
+10. **战斗事件交付保证**：事件只保证当前 Handler 会话内顺序和一次性消费，还是需要持久化/重放；首版建议有界内存、顺序、幂等，不承诺跨进程持久消息。
+
+在这些问题确认之前，不冻结具体 TypeScript/JavaScript API、事件名称的最终拼写或 Reaction 字段结构。

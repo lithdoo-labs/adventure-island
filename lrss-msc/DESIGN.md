@@ -252,7 +252,7 @@ EquipmentSet、AvatarSkill、BodyForm 与 MovementConfig 之间不存在属性�
 - 所在 Map 实例。
 - 世界位置、朝向与实际运动。
 - 地面、绳梯、水域等接触关系。
-- 当前地图内的目标、施放关联和临时对象关联。
+- 当前地图内的目标关联和模块运行所需的临时对象关联；战斗施放关联后续另行设计。
 
 这些状态只有一份权威数据。Map 通过 Avatar 的受控能力推进运动与接触状态，Avatar 保持角色状态的唯一权威；Map 不另存玩家坐标副本。业务方仍可在切图时更新运动配置；模块不会根据装备或技能重新计算它。
 
@@ -389,8 +389,8 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 | Avatar — MovementState | 本模块推进的当前运动状态 |
 | Avatar — AvatarSkill | 0..N 项已注册技能 |
 | AvatarSkill — SkillDefinition | 每项引用 1 个定义 |
-| Avatar — 活动 SkillCast | 首轮按当前单次攻击模型限制为 0..1 |
-| SkillCast — 效果/结果 | 战斗模型暂缓设计，本轮不确定关系 |
+| Avatar — SkillCast | 战斗系统后置，本轮不确定基数和生命周期 |
+| SkillCast — 效果/结果 | 战斗模型后置，本轮不确定关系 |
 
 “MobSlot 最多一只在场 Mob”是建议的占用关系，不等于删除所有退场记录。当前固定人口模型仍保留每个 placement 的 Mob 记录；未来重生需定义历史记录与当前占用的关系。
 
@@ -466,7 +466,7 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 
 首轮不需要同时加入完整背包、交易、任务、掉落、多人、通用存档或统一 Entity/Component 框架。需要扩展时，基于已明确的定义、实例和状态关系再增加模型。
 
-## 14. 当前确认项与待设计范围\n\n### 已确认\n\n1. Handler 持有一个 Avatar，并管理当前 Map。\n2. 当前 Map 可以访问 Handler 持有的 Avatar，通过 Avatar 提供的受控能力推进其状态。Avatar 是角色状态的唯一权威，Map 不保存重复副本。\n3. Avatar 与 Mob 具有共同的 Actor 基础接口；共同接口仅覆盖模块确实共享的空间、运动、身体/碰撞和动作能力。\n4. 业务属性及装备/技能影响的计算由外部业务负责；模块只接收其运行所需的最终配置。\n\n### 暂缓设计\n\n战斗系统整体后置。本轮不确定 SkillCast、攻击、命中结算、HP、伤害、死亡协议、Projectile 以及玩家技能和怪物攻击的统一方式。当前代码仅作为未来分析的参考，不作为这些模型已经定稿的依据。\n\n### 仍需补充的核心模型问题\n\n- Map 的 Static World、Dynamic Actor、Runtime Effects 如何分组。\n- Actor 共同接口的准确范围，以及 Avatar/Mob 特有状态的边界。\n- Avatar 由 Map 访问和控制时，受控能力覆盖哪些状态，哪些状态变化仍由 Handler 或外部业务发起。\n- MovementConfig 的具体配置维度，以及配置变化与 MovementState 的同步语义。\n- BodyForm、Appearance、Animation 与 Collision Profile 的关系。\n- NPC、Reactor、可交互物件是否作为 Actor 特化或独立 Map Object。\n- Map、Actor、Projectile/Effect（如后续保留）的生命周期和快照规则。\n\n## 15. 分析基线与源码依据
+## 14. 分析基线与源码依据
 
 本文本轮设计基线为分支 `design/lrss-msc` 当前 HEAD 的父提交 `b79bbc66ca793e0e939b3d3073dfadb8b957958e`；运行代码仍基于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照固定为 `ee7c60ef1fd715e73b2125e425091b9374a195b4`。本文只调整设计文档，没有实现上述新增模型或运行行为。
 

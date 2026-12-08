@@ -1,6 +1,6 @@
 # lrss-msc Model 与关系设计草案
 
-状态：DRAFT v0.8；沿用三源审查结论，完成多节点攻击、迟到命中、持续接触、阶段授权、传送恢复、身体切换、派生对象与外部提交的静态场景推演。第 28 节记录模型不变量、建议工作基线和通过判据；新增建议不追记为用户逐项确认或原版已证行为。暂不设计具体接口，也未实现或运行这些场景。
+状态：DRAFT v0.9；第 29 节将模型映射到真实玩家内容、怪物普通攻击、MobSkill 缺闭包样例及 OpenMS 扩展样例，明确首批抽取范围。补充模板技能绑定、能力前置条件与来源后续步骤的关系。第 27、28 节的证据等级和模型不变量继续有效；新增内容为设计建议，不追记为用户逐项确认或原版已证行为。暂不设计具体接口，未实现新的 Registry / Runtime 或运行新增场景。
 
 日期：2026-12-08（Asia/Hong_Kong）。
 
@@ -367,8 +367,9 @@ BodyForm 不自动派生移动或跳跃加成。业务方若希望某个形态�
 | PlayerSkillDefinition | 玩家技能的动作、运行能力及表现内容；可由多个 AvatarSkill 引用 | 不继承共同技能基类，也不承担学习/属性系统 |
 | AvatarSkill | 某个 Avatar 的技能登记，引用一个 PlayerSkillDefinition | 由 Avatar 持有；外部业务决定登记和业务使用资格 |
 | MobSkillRegistry | 索引并验证怪物领域定义，采用自己的标识、内容结构与规则 | 已确认与玩家领域独立 |
-| MobSkillDefinition | 怪物技能的执行与表现定义；可由多个 MobTemplate 引用 | 不复用 PlayerSkillDefinition 的基础定义、等级结构或校验器 |
-| MobSkillSet | MobTemplate 的怪物技能引用集合及选择配置 | 只引用 MobSkillDefinition；不保存实例目标或进度 |
+| MobSkillDefinition | 怪物技能自身的执行与表现定义；可被多个模板绑定引用 | 不复用 PlayerSkillDefinition 的基础定义、等级结构或校验器 |
+| MobSkillSet | MobTemplate 的技能绑定集合及选择配置 | 只进入怪物领域；不保存实例目标或进度 |
+| MobSkillBinding（暂名） | 模板怎样使用一项怪物技能：定义/变体引用、身体动作关联及已解释的时序/选择要求 | MobSkillSet 内的关联值，不要求公开 class；不把模板动作压入跨模板共享定义 |
 | MobSkillState | 某只 Mob 的技能选择、占用及必要的执行间隔等状态 | 建议作为 MobState 的组成部分，不要求独立公开对象 |
 | Skill Runtime | 解析所属领域、组织准入与执行进度，协调 Capability | 统一调度方向已确认；建议由 Handler 持有 |
 | SkillExecution | 一次已接受的技能使用，记录来源、上下文、阶段和执行关联 | 共用运行概念；不要求两域的阶段细节或内部结构一致 |
@@ -388,7 +389,7 @@ flowchart TD
   PI["玩家输入 / 外部业务"] --> AS["AvatarSkill"]
   AS --> PP["玩家领域解析与准入"]
   PR["PlayerSkillRegistry"] --> PP
-  MB["Mob Behavior"] --> MS["MobSkillSet"]
+  MB["Mob Behavior"] --> MS["MobSkillSet 中的模板绑定"]
   MS --> MP["怪物领域解析与准入"]
   MR["MobSkillRegistry"] --> MP
   PP --> SR["Skill Runtime"]
@@ -399,7 +400,7 @@ flowchart TD
 
 图中的领域解析是内部职责边界，不要求新增公开 Adapter 类。玩家解析不会读取 MobSkillDefinition；怪物解析也不会读取 PlayerSkillDefinition。两者将**本次执行需要做什么**交给 Runtime，而不是先产出第三套统一的技能内容 schema。
 
-ActionBinding 只选择 AvatarSkill 或非技能行为。外部业务判断学习、职业、MP、装备、业务冷却等资格，模块判断当前身体、地图、运动、动作占用和资源是否允许执行。Mob Behavior 从本模板的 MobSkillSet 中选择怪物技能，再经过怪物领域的准入；它不模拟玩家按键。
+ActionBinding 只选择 AvatarSkill 或非技能行为。外部业务判断学习、职业、MP、装备、业务冷却等资格，模块判断当前身体、地图、运动、动作占用和资源是否允许执行。Mob Behavior 从本模板的 MobSkillSet 中选择使用绑定，再解析所引用的怪物技能并经过怪物领域准入；它不模拟玩家按键。
 
 启动请求与持续输入也要分开：按下、保持、释放、取消表达不同意图；是否蓄力、连发或引导，由领域定义和模块支持的执行能力决定，不把所有技能压成一次按钮事件。纯业务被动技能无需登记、无需持续创建 SkillExecution；被动触发若确实产生模块动作，由外部业务判断触发后再请求一次执行。
 
@@ -413,6 +414,8 @@ ActionBinding 只选择 AvatarSkill 或非技能行为。外部业务判断学�
 | Map | 创建/移除召唤 Actor、固定区域、陷阱或其他受支持的地图对象 | Map 持有生成实例；涉及 Portal 仍沿用 Handler 协调的传送过程 |
 
 一个冲刺攻击可以同时涉及 Movement、Actor 与 Combat。召唤技能可先经 Actor 播放施放动作，再经 Map 创建召唤物。能力之间可以有先后依赖，不能因为某项先准备好，就提前提交依赖它的后一项。
+
+步骤前置条件还要区分逻辑阶段完成、有效几何事实和外部业务最终许可。前置事实可以已经提交，也可以处于同一有效私有候选中并与后续步骤共同提交；不要求同步路径先发布事实再等一拍。若来源后续运动依赖业务结果，Runtime 只消费对已声明能力的许可，不读取伤害/HP。来源后续步骤与目标 Reaction 可关联同一结果，但分别验证自己的 Actor、Map 和阶段作用域；不能把目标退役一概传播成来源步骤失效，见第 29.7 节。这是执行依赖关系，不增加共同技能定义或通用条件脚本。
 
 VisualEffect、动画和音效是这些执行的表现关联，由表现层消费运行进度，不增加第五个技能属性系统。表现完成与否不能决定攻击结算、角色位置或召唤物业务存活。
 
@@ -764,7 +767,8 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 | Avatar — MovementState | 本模块推进的当前运动状态 |
 | Avatar — AvatarSkill | 0..N 项已注册技能 |
 | AvatarSkill — PlayerSkillDefinition | 每项只引用 1 个玩家领域定义 |
-| MobTemplate — MobSkillSet | 0..1 份怪物技能选择配置；集合内可有 0..N 个 MobSkillDefinition 引用 |
+| MobTemplate — MobSkillSet | 0..1 份怪物技能选择配置；集合内可有 0..N 个模板使用绑定 |
+| MobSkillBinding — MobSkillDefinition | 每项绑定引用怪物领域的一项定义/已选变体，并关联本模板动作与使用要求；多绑定可引用同一定义 |
 | Mob — MobSkillState | 每只 Mob 独立维护必要运行状态，不写入模板 |
 | Skill Runtime — SkillExecution | 管理 0..N 个执行实例，各自关联发起者及 Map 上下文 |
 | Actor — SkillExecution | 发起/当前占用关系，不是 Actor 再拥有第二份执行状态；按实际占用决定并发，冲突默认拒绝的建议见第 28.6 节 |
@@ -863,7 +867,7 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 
 ## 15. 分析基线与源码依据
 
-本轮编辑起点为分支 `design/lrss-msc` 的 v0.7 文档提交 `fde1e9de959d04ed3ee68155b6c9c8283db9a42e`；运行代码及 CMS079 仓库研究资料固定于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照保持 `ee7c60ef1fd715e73b2125e425091b9374a195b4`；GMS062 参考为 `colemancda/MapleStory-v62-Decomp@e7e4ca75337fbb9581127614f7de8b6bfa83e4be`；OpenMS 为 `tensorfish/openms@07994de02756356e3e025e3aca9e79433898d2c8`。第 27 节保留上一轮三源审查及证据分级，本轮在其基础上推演第 28 节场景，未重新运行/反汇编原始 079 映像或运行 062 parity。固定参考不证明跨版本行为相同。本文只调整设计文档，没有实现新增模型或更改运行行为。
+本轮编辑起点为分支 `design/lrss-msc` 的 v0.8 文档提交 `6ea1fec794cdf8465630e64e419566863b62ac64`；运行代码及 CMS079 仓库研究资料固定于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照保持 `ee7c60ef1fd715e73b2125e425091b9374a195b4`；GMS062 参考为 `colemancda/MapleStory-v62-Decomp@e7e4ca75337fbb9581127614f7de8b6bfa83e4be`；OpenMS 为 `tensorfish/openms@07994de02756356e3e025e3aca9e79433898d2c8`。第 27 节保留三源审查及证据分级，第 28 节记录场景推演，本轮直接核对正式 FSDB、固定运行源码及已登记内容审计，形成第 29 节。未重新运行/反汇编原始 079 映像、打开原始 WZ 或运行 062 parity。固定参考不证明跨版本行为相同。本文只调整设计文档，没有实现新增模型或更改运行行为。
 
 - [S1：PokeMan 地图运行与 Handler][s1]
 - [S2：PokeMan 产品 Map 组合][s2]
@@ -992,6 +996,42 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 [o14]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-riding-composition.js
 [o15]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-resources.js
 [o16]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/docs/client-evidence.md
+
+### 内容样例补充依据
+
+- 玩家样例直接核对 Skill / Level、Morph 和导入记录，并以运行代码与产品采用说明判断实际范围。
+- 怪物样例核对普通攻击、身体/表现及模板引用审计；源审计不是本轮重新打开 WZ 的结果。
+- OpenMS 补充具体族映射、Rush、召唤弹道和区域路径；其工程实现不升级为 CMS079 证据。
+
+[c1]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bstruct%5Dskill.Skill/skill.5121003.json
+[c2]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bstruct%5Dskill.Skill/skill.5121004.json
+[c3]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bstruct%5Dskill.Skill/skill.5121005.json
+[c4]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/player-attack-policy.mjs
+[c5]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bstruct%5Dskill.Morph/morph.1001.json
+[c6]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dskill.MorphFrame/morph.1001.jsonl
+[c7]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/research/result/m8/skill-import-manifest-snatch.json
+[c8]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmob.Attack/mob.2230108.jsonl
+[c9]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmob.Attack/mob.3230200.jsonl
+[c10]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/design/references/M8.5-CONTENT-AUDIT.json
+[c11]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bstruct%5Dmob.Mob/mob.3000001.json
+[c12]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bstruct%5Dmob.Mob/mob.8220001.json
+[c13]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/mob-ordinary-attack-adoption.mjs
+[c14]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmob.Attack/mob.4230201.jsonl
+[c15]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-world-rules.js
+[c16]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-combat-rules.js
+[c17]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/physics/skill-rush.js
+[c18]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-summon-projectile.js
+[c19]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-areas.js
+[c20]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/mob-skill-status.js
+[c21]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dskill.Level/skill.5121003.jsonl
+[c22]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dskill.Level/skill.5121004.jsonl
+[c23]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dskill.Level/skill.5121005.jsonl
+[c24]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/design/architecture/M8.4-CONTENT-AND-PRODUCT-DECISIONS.md
+[c25]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmob.Attack/mob.3000000.jsonl
+[c26]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmob.ActionFrame/mob.3230200.jsonl
+[c27]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmob.ActionFrame/mob.2230108.jsonl
+[c28]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmob.AttackVisualFrame/mob.3230200.jsonl
+
 
 ## 16. Actor 共同基础模型：结合现有实现的建议
 
@@ -1216,7 +1256,7 @@ MapObject 包括固定区域、陷阱和相应交互对象，不因有位置或�
 | --- | --- | --- |
 | 内容提供 | 外部提供，各领域分别验证 | PlayerSkillDefinition、MobSkillDefinition、MobTemplate，以及动作、运动、几何和表现内容 |
 | 玩家技能触发 | 外部业务发起，模块校验运行准入 | 外部决定学习/消耗/业务冷却等资格；玩家领域与 Runtime 判断当前场景、身体和能力是否允许开始 |
-| Mob 技能选择 | 内置 Mob Behavior | 根据该 Mob 的目标、距离、状态和已配置行为选择 MobSkillSet 中的定义 |
+| Mob 技能选择 | 内置 Mob Behavior | 根据该 Mob 的目标、距离、状态和已配置行为选择 MobSkillSet 中的使用绑定 |
 | 技能协调 | Skill Runtime | 组织一次执行的阶段、依赖、占用与 Capability 分发 |
 | 实际运行 | Combat / Movement / Actor / Map | 推进攻击、运动、身体、地图对象等事实，参与统一模拟提交 |
 | 业务结算 | 外部业务 | HP、伤害、暴击、护盾、Buff/被动属性、死亡资格、经验和其他游戏规则 |
@@ -1232,7 +1272,7 @@ Handler 的运行配置可以组合地图、模板、外观等目录，以及两
 | 定义集合 | 只负责解析的内容 | 允许的关系 |
 | --- | --- | --- |
 | PlayerSkillRegistry | PlayerSkillDefinition | AvatarSkill 引用玩家定义；玩家领域解释动作与能力需求 |
-| MobSkillRegistry | MobSkillDefinition | MobSkillSet 引用怪物定义；怪物领域解释选择要求与执行需求 |
+| MobSkillRegistry | MobSkillDefinition | MobSkillSet 中的绑定引用怪物定义；怪物领域分别解释定义与模板使用要求 |
 | MobTemplate 集合 | 怪物身体、运动、碰撞、行为、普通攻击与 MobSkillSet | MobTemplate 可引用怪物技能，不能引用玩家技能作为兜底 |
 | 其他内容目录 | 身体/动作、地图、外观、几何、表现与必要的能力内容 | 两域可以使用相同底层资源或执行机制，但不因此共享技能基础定义 |
 
@@ -1247,8 +1287,8 @@ AttackDefinition 是既有 Combat 模型中的候选内容概念，不是两类�
 | 玩家领域 | 怪物领域 |
 | --- | --- |
 | PlayerSkillRegistry 索引 PlayerSkillDefinition | MobSkillRegistry 索引 MobSkillDefinition |
-| Avatar 持有 AvatarSkill，后者引用玩家定义 | MobTemplate 持有 MobSkillSet，后者引用怪物定义 |
-| 玩家输入/外部业务选择 AvatarSkill | Mob Behavior 从本模板集合中选择 MobSkillDefinition |
+| Avatar 持有 AvatarSkill，后者引用玩家定义 | MobTemplate 持有 MobSkillSet，集合中的模板绑定引用怪物定义 |
+| 玩家输入/外部业务选择 AvatarSkill | Mob Behavior 从本模板集合中选择绑定，再解析所引用定义 |
 | 玩家领域完成定义解释与运行准入 | 怪物领域完成定义解释与运行准入 |
 | Skill Runtime 协调本次执行 | Skill Runtime 协调本次执行 |
 
@@ -1261,7 +1301,7 @@ MobTemplate 不携带某只 Mob 的当前目标、选择游标、施放进度或
 | 维度 | AvatarSkill | MobSkillSet / MobSkillState |
 | --- | --- | --- |
 | 登记归属 | Avatar | 集合归 MobTemplate，状态归每只 Mob |
-| 定义引用 | 仅 PlayerSkillDefinition | 仅 MobSkillDefinition |
+| 定义引用 | 仅 PlayerSkillDefinition | 绑定仅引用 MobSkillDefinition，并关联模板自身动作/使用要求 |
 | 使用选择 | 外部业务或已映射的玩家输入 | 内置 Mob Behavior 自动选择 |
 | 业务资格 | 学习、MP、装备和业务冷却在外部 | 不引入怪物 HP/MP/疾病公式；内容配置与最终运行状态由外部提供 |
 | 模块内限制 | 身体/场景/动作/能力和资源合法性 | 目标/距离/当前行为、必要执行间隔及同类运行合法性 |
@@ -1276,6 +1316,14 @@ MobSkillState 是对每只 Mob 的技能运行状态的归类，建议复用或�
 当前玩家路径具有 skillPlan、playerAttackContentPlan 和特定技能 admission；怪物路径是 MobTemplate.ordinaryAttacks 及内置普通攻击行为。两者并未实现上述两套 Registry，更未实现通用 MobSkill。[S11][s11] [K1][k1] [K3][k3] [K4][k4]
 
 抽取时保留可验证的运行机制，拆出产品绑定和业务结算，再逐步补齐独立的怪物技能内容解释。不能把 ordinaryAttacks 改个字段名就宣称完成 MobSkill，也不能先复制玩家技能 schema 再称两个领域完全独立。
+
+### 19.6 模板技能绑定与内容闭包
+
+真实内容要求 MobSkillSet 不只保存一组技能 ID。建议以 MobSkillBinding 表达“本模板怎样使用某项怪物领域定义”：引用该领域的稳定定义/变体，关联本模板的身体动作、明确解释后的释放要求和选择条件。它是模板层的关联值，不持有某只 Mob 的目标、当前占用或阶段进度。
+
+共享 MobSkillDefinition 保留技能自身的含义；模板动作及其使用关系归 Binding；实例选择与执行仍归 MobSkillState / BehaviorState 及 SkillExecution。不同技能可以使用相同动作，同一技能也允许被不同模板以不同绑定使用，不能以动作名称代替技能身份。
+
+第 29.5 节的固定来源审计给出 3000001 对 110/1、123/1 的引用，以及 8220001 中多技能共享 action 值的记录；正式 FSDB 尚未保留这些技能引用，完整 MobSkill 定义和执行也未闭合。这里收敛的是关系，不证明这些技能已经可注册执行，也不从 action 数字或 effectAfter 值猜出运行时序。[C10][c10] [C11][c11] [C12][c12]
 
 ## 20. 玩家技能、怪物技能与普通攻击的入口
 
@@ -1293,7 +1341,7 @@ MobSkillState 是对每只 Mob 的技能运行状态的归类，建议复用或�
 
 MobTemplate 引用 BehaviorDefinition 和 MobSkillSet。每只 Mob 维护自己的目标、追击/脱离状态、选择进度、执行占用及必要计时；这些与普通行为状态协调，不能存入模板。
 
-自动行为先验证目标和行为条件，在自己的 MobSkillSet 中选择已登记 MobSkillDefinition，经怪物领域解析/准入后，交给 Skill Runtime。选择成功、准入成功和执行完成是三个不同事实；内容缺失或不支持不能静默转成玩家技能。
+自动行为先验证目标和行为条件，在自己的 MobSkillSet 中选择绑定，解析其中引用的已登记 MobSkillDefinition 和本模板使用关系，经怪物领域准入后交给 Skill Runtime。选择成功、准入成功和执行完成是三个不同事实；内容缺失或不支持不能静默转成玩家技能。
 
 保留此前决定：首版使用内置状态机/决策算法，外部提供数据配置；不提供任意外部 AI 代码或回调。业务属性仍在外部，行为算法消费的是已给定的运行条件和参数。
 
@@ -1304,7 +1352,7 @@ MobTemplate 引用 BehaviorDefinition 和 MobSkillSet。每只 Mob 维护自己�
 | 来源 | 是否需要技能登记 | 执行关系 |
 | --- | --- | --- |
 | AvatarSkill | 需要玩家领域登记 | PlayerSkillDefinition 经 Skill Runtime 执行，可产生 0..N 个攻击阶段 |
-| MobSkillSet 选择的技能 | 需要怪物领域登记 | MobSkillDefinition 经 Skill Runtime 执行，可组合多个能力 |
+| MobSkillSet 选择的绑定 | 需要怪物领域登记 | 绑定引用的 MobSkillDefinition 及模板使用要求经 Skill Runtime 执行，可组合多个能力 |
 | MobTemplate 的普通攻击 | 不必注册成 MobSkill | 内置行为可直接启动 Combat 过程，同时取得必要动作占用 |
 | 召唤物行动或陷阱触发 | 由该对象的内容与行为决定 | 可以直接调用已支持的 Combat 能力；不必继承创造者的技能集合 |
 | Actor 身体接触 | 不要求技能或攻击登记 | 接触事实与攻击执行分别表达 |
@@ -1474,6 +1522,8 @@ M8.4 源研究明确区分 demolition 的身体、命中表现和专用业务段
 
 Reaction 必须经过模块校验，不能传入任意函数、任意内部状态快照或任意 RenderNode 树。外部不能直接设置 Mob 的 motion、life、AI target、actionElapsedMs 等内部字段。
 
+部分技能还存在“业务结果许可来源后续步骤”的关系，它与对目标应用 Reaction 分开。同一次合法结果可以分别关联两者；Runtime 仅推进定义中已声明的受支持步骤，继续验证来源执行及阶段窗口，不接受任意业务回调。这里的结果接受指轮到该事件、完成关联和作用域校验并进入本次提交，不包括仅收到或暂存合法载荷。目标被本次有效结果退役，不自动撤销来源仍满足条件的后续步骤；其他尚未处理 Pending 仍按原目标退役规则失效。来源阶段过期也不能触发迟到后续。完整条件依赖样例见第 29.7 节。
+
 如果业务结果是 Evade/Immune/Guard，模块仍可以收到不产生伤害的 Resolution，并执行外部选择的反馈。合法结果也可以不请求任何运行反应或表现；按无操作完成处理并释放顺序位置，不强制制造受击动作。
 
 几何 Miss 没有获准 HitResult，因此不进入该命中事实的结算；仍可以保留已选目标等诊断关联，不要求总是没有目标引用。外部可订阅该事实并单独选择视觉反馈。
@@ -1562,13 +1612,13 @@ Miss 有两种来源：
 
 ### 23.2 AI 决策与技能执行分离
 
-Mob Behavior 决定是否行动、选择普通攻击还是本模板的一项 MobSkillDefinition；怪物领域解释该技能；Skill Runtime 决定本次能力步骤如何协调；Combat / Movement / Actor / Map 推进各自过程。
+Mob Behavior 决定是否行动、选择普通攻击还是本模板的一项技能绑定；怪物领域解释绑定引用的定义和模板使用关系；Skill Runtime 决定本次能力步骤如何协调；Combat / Movement / Actor / Map 推进各自过程。
 
 | 层次 | 负责的事实 |
 | --- | --- |
 | Mob BehaviorState | 目标、距离判断、受阻、选择进度和行为阶段 |
-| MobSkillSet | 该模板可以选择哪些怪物技能及选择配置 |
-| 怪物领域解析 | 本次 MobSkillDefinition 的内容含义和运行要求 |
+| MobSkillSet / MobSkillBinding | 该模板可选择的定义引用、动作/时序使用关联与选择配置 |
+| 怪物领域解析 | 本次 MobSkillDefinition 的含义及所选模板绑定的运行要求 |
 | Skill Runtime / SkillExecution | 执行身份、阶段依赖、能力协调与结束/取消 |
 | 各能力域 | 攻击、运动、身体或世界对象的实际运行 |
 
@@ -1617,6 +1667,8 @@ PokeMan Battle 自己管理 HP、Team、Skill Damage、Protection 和 BattleResu
 可复用的是 Simulation 的权威边界和确定性提交思想，而不是它的 RPG 领域模型。
 
 ### 24.3 首版范围建议
+
+以下是完整技能执行模块的目标范围。第 29.9 节进一步划分首个抽取切片和后续扩展；当前真实 MobSkill 内容尚未闭合，不能因保留该目标就宣称双领域执行已实现。
 
 首版战斗执行模型建议覆盖：
 1. 外部分别提供 PlayerSkillDefinition、MobSkillDefinition 和 MobTemplate，经各自 Registry / 内容目录验证。
@@ -1680,7 +1732,9 @@ PokeMan Battle 自己管理 HP、Team、Skill Damage、Protection 和 BattleResu
 
 | 问题 | 当前方向 | 尚未决定的内容 |
 | --- | --- | --- |
-| 两域定义与 Capability 的映射 | 各自解释，仅在执行层汇合 | 每个领域首批支持的能力及内容验证闭包 |
+| 两域定义与 Capability 的映射 | 各自解释；第29节已有玩家/普通攻击正例与真实MobSkill缺闭包样例 | 第一条完整MobSkill正例，以及扩展能力的内容验证闭包 |
+| 模板技能使用关系 | MobSkillSet 内的 Binding 关联独立定义与模板动作/使用要求 | 源 action 数字映射、释放语义及实际注册支持 |
+| 业务结果驱动后续 | 来源后续步骤与目标 Reaction 共享必要关联，各自校验，支持同候选共同提交 | 具体能力的来源等待窗口、异步失效和条件分支采用 |
 | 同一 Actor 的执行并发 | 按实际占用约束；第 28.6 节建议冲突默认拒绝 | 哪些能力可并行、显式排队/替换与中断优先级 |
 | 执行取值与阶段授权 | 许可覆盖本次阶段发生；不足时默认停止未提交后续段 | 每项能力的锁定时点、首批持续/蓄力及有界待授权范围 |
 | 目标与接触准入 | 资格/选择分层；重复记录与事实同提交，攻击/接触共用目标顺序 | 首批能力的锁定/重选、重复作用范围、候选数量和优先级 |
@@ -1724,7 +1778,7 @@ OpenMS 的 SkillSystem.controllerFor 将执行交给不同 controller，世界 c
 
 **变身。** 玩家领域定义提供可执行的身体/表现内容。外部决定本次采用的形态及最终移速、跳跃、碰撞配置；Skill Runtime 经 Actor 能力执行切换。Avatar 身份与 EquipmentSet 保持，BodyForm 改变，过渡动画可以独立结束。业务形态到期时，外部提交新的最终状态，不由模块撤销技能加成或恢复旧配置。
 
-**冲刺攻击。** 一次 SkillExecution 协调 Actor 动作、Movement 持续运动与 Combat 攻击阶段。Movement 使用当前 Map 几何推进同一 Actor；Combat 使用推进后的合法位置和约定的攻击节点。运动被阻挡时，后续阶段如何继续由明确执行规则决定，不通过播放距离或动画终点直接设置角色坐标。
+**运动先行的冲刺攻击（概念样例）。** 一次 SkillExecution 协调 Actor 动作、Movement 持续运动与 Combat 攻击阶段。Movement 使用当前 Map 几何推进同一 Actor；Combat 使用推进后的合法位置和约定的攻击节点。运动被阻挡时，后续阶段如何继续由明确执行规则决定，不通过播放距离或动画终点直接设置角色坐标。该顺序不是所有 rush 的共同规则；第 29.7 节的 OpenMS 样例先取得业务命中结果许可，再启动来源运动，需要另一种明确依赖。
 
 **召唤。** 玩家或怪物领域各用自己的定义启动本次执行。Map 能力创建具备独立运动、碰撞、动作的召唤 Actor，赋予独立实例身份并记录创造者/来源。施放动作和 SkillExecution 可以先结束，召唤物由 Map 继续推进；它不自动继承玩家技能集合，也不必成为 MobSlot 的占用者。
 
@@ -2085,6 +2139,242 @@ OpenMS 的 summons/world controller 与 SkillResources 提供独立推进、逐�
 | 模块候选被拒绝 | 未公开事实，业务私有候选不变成已提交 HP |
 | 异步反应被拒绝但业务已写入 | 保留双方不同处理结果，不宣称自动回滚业务 |
 
-**后续重点转向内容支持闭包。** 在两套独立领域中分别选真实内容样例，列清所需 Capability、输入取值节点、占用、目标规则、阶段许可、取消依赖、资源与离图规则。需要覆盖普通攻击、多节点/飞行、受控运动、身体切换和生成对象；某一领域没有对应能力时明确缺项，不为填表建立共同技能 schema。
+**本项内容支持闭包计划已在第 29 节推进。** 两套独立领域分别核对真实内容、执行机制和缺口，列清 Capability、取值节点、占用、目标规则、阶段许可、取消依赖、资源与离图要求。普通攻击与真正 MobSkill、已存在内容与扩展工程样例分别记录，不为填表建立共同技能 schema。
 
 尚未冻结的是各能力的具体内容和数值、支持组合、目标/接触优先级、Pending 限额与拥塞处理、召唤物离图/快照范围，以及宿主提交适配。先证明所选样例能完整表达，再据此设计 Registry、Avatar、Skill Runtime 与 Map 的接口；不以顶层 Model 数量继续扩张代替这些具体关系。
+
+## 29. 真实内容样例、支持闭包与首批抽取范围
+
+### 29.1 本轮结论与“闭包”的含义
+
+本节直接核对固定 Adventure 正式 FSDB、当前消费者/采用规则、既有来源审计，以及固定 OpenMS 工程链。目的在于回答：一个具体内容要被声明为支持，哪些定义、参数、动作、几何、许可、执行与退出关系必须一起成立。
+
+**内容闭包**是一个声明支持的能力切片所需依赖和语义均有明确解释；不等同于原始数据已导入、图片能找到、类名存在或参考项目能执行。这里的审查主题供两个领域分别使用，不构成共同技能基础定义、统一 schema、通用脚本或公开 SupportManager。调用者提供自定义内容时同样可以声明明确采用规则，无需向核心提交本项目的 WZ 指纹、原版证据等级或固定技能清单。
+
+本轮收敛两处新增关系：
+
+1. **MobSkillSet 内需要模板使用绑定。** 怪物技能身份与模板的身体动作/使用时序不是一一对应。
+2. **Capability 依赖需要说明所依赖的事实。** 动画阶段完成、几何事实成立、外部业务许可是不同条件；来源后续步骤与目标 Reaction 分别校验。
+
+首批抽取建议选择已有 Adventure 内容和明确运行机制；OpenMS 的瞬移、持续/蓄力、召唤、区域作为后续内容样例；真正 MobSkill 以已经找到的具体引用作为缺闭包样例继续取证。这些是范围建议，不表示新的两套 Registry 或统一 Runtime 已实现。
+
+### 29.2 真实样例总表
+
+| 样例 | 来源及当前范围 | 对模型的验证 | 本轮定位 |
+| --- | --- | --- | --- |
+| 玩家 5121003 超级变身 | 正式玩家内容关联 Morph1001，已有身体/表现路径 | Actor 身体切换；最终参数外置；身体资源独立持有 | 首批抽取候选 |
+| 玩家 5121004 金手指 | 正式内容；当前产品采用八个命中节点 | Actor 占用与 Combat 多节点分离，锁定后复核 | 首批抽取候选；保留产品时序标签 |
+| 玩家 5121005 索命 | 已正式导入；只有普通攻击兼容切片，特殊移动禁用 | 单节点多目标；声明支持切片而非按名称补齐能力 | 首批仅纳入明确兼容范围 |
+| 怪物 2230108 / attack1 | 矩形普通攻击，已有内容和执行 | 普通攻击入口、释放节点、身体与攻击几何分开 | 首批抽取候选，不登记为 MobSkill |
+| 怪物 3230200 / attack1 | 固定方向飞行普通攻击 | 释放时取值、独立飞行、来源依赖、三条进度分开 | 首批飞行样例，不扩成通用追踪弹 |
+| 怪物 3000001 → 110/1、123/1 | 来源审计有引用，正式模板 skill 为 null，MobSkill 禁用 | 独立怪物定义与模板绑定；不完整内容明确拒绝 | 真实缺闭包样例 |
+| OpenMS 2101002 / 3121004 / 3221001 | 分别有 teleport / continuous / charge 工程链 | Movement、阶段许可与保持/释放 | 后续内容候选，非 Adventure 已支持 |
+| OpenMS 2121005 / 3111002 | 跟随召唤与固定站位 puppet | Actor 分类看实际能力，静止不是 MapObject 判据 | 召唤内容候选/分类反例 |
+| OpenMS 2111003 / 4221006 | 两种区域路径，作用方式不同 | 固定 MapObject 不自动等于周期直接伤害 | 区域候选，不冒充陷阱 |
+| OpenMS 1121006 Rush | 业务命中结果之后启动来源冲刺 | 结果许可依赖、来源与目标两条作用关系 | 复杂组合后置 |
+
+玩家三份 Skill/Level 均已在固定提交读取；历史 M8.1 文档中的“5121005 尚未导入”不再代表当前内容状态。OpenMS 例子都属于其玩家技能工程路径，不因使用相同底层能力而变成怪物领域的正例。[C1][c1] [C2][c2] [C3][c3] [C7][c7] [C15][c15] [C16][c16]
+
+### 29.3 玩家领域的三个完整映射样例
+
+#### 29.3.1 超级变身：定义关联身体，业务负责最终配置
+
+5121003 的 20 个等级行均引用 Morph1001；Skill 自身 actions、visualNodes 为空。身体动作与几何来自 Morph，切换表现还使用公共 Transform / TransformOnLadder 内容。不能因为技能没有自身 effect 分支就认为不存在身体能力，也不能制造不存在的技能视觉节点。[C1][c1] [C21][c21] [C5][c5] [S11][s11]
+
+| 闭包项 | 本样例应明确的关系 |
+| --- | --- |
+| 定义与能力 | AvatarSkill 引用玩家定义；定义关联身体内容；主要调用 Actor，不必产生 AttackExecution 或 Map 生成对象 |
+| 外部输入 | 已选 BodyForm、最终 MovementConfig 及确需的运行限制；学习、MP、属性加成、业务有效期和冷却由外部解释 |
+| 取值与提交 | 本次身体内容版本稳定；准备完成后复核当前请求和 Actor/Map，按第 28.8 节一致安装 |
+| 占用 | 切换及过渡有自己的阶段；身体业务存续不等于一直占用施法动作 |
+| 目标 | 当前 Avatar 本身；不选敌，不生成虚构命中事实 |
+| 退出与资源 | 外部给后续最终身体选择；旧准备不能覆盖新配置；当前身体继续持有动作/几何资源，切换表现独立收尾 |
+
+当前实现仍在 morphStatsFromLevelRows / tickMorph / scaledMovementConfig 中读取等级1、维护形态期限并计算跳跃修正，这些业务需要移到外部兼容层。抽取出的核心消费最终配置，不保存加成来源，不按旧缓存自行恢复。[S11][s11]
+
+Morph1001 源有 33 个动作、239 个逻辑帧；当前 presentation 只选择 10 个动作、93 帧。首批支持需要列明实际动作集合，不能把源目录存在等同整个动作目录可运行。invisible 根字段也不直接表示人物透明、无碰撞或业务无敌。[C5][c5] [C6][c6] [S11][s11]
+
+#### 29.3.2 金手指：多节点采用规则与业务数值分开
+
+5121004 正式内容含 demolition 动作、attackCount=8、mobCount=1，以及 effect / hit/0 / mob 分支。当前兼容路径以 Morph1001/demolition 为身体，Actor 管理动作占用，Combat 管理节点、目标与事实。这里的 mob 是目标表现分支，不表示创建 Mob。[C2][c2] [C22][c22] [S11][s11]
+
+| 发生位置 | 本样例采用关系 |
+| --- | --- |
+| 开始 | 固定玩家领域定义/变体、采用的动作节奏与朝向；验证身体、地图、动作和资源；外部给最终业务许可 |
+| 首个作用节点 | 使用当时合法来源位置形成原点，按当前资格/主受击框选择目标，并保存本次原点和目标生命 |
+| 后续节点 | 复核原集合的当前生命、资格和几何；本样例不补选；节点/目标的重复记录与事实共同提交 |
+| 占用与许可 | 身体占用与攻击节点各自推进；一次许可可以明确覆盖全部八节点，不要求八次扣费或外部往返 |
+| 取消 | 停止未提交节点；已提交事实继续处理；失去必需身体/Map 条件时按本能力依赖结束 |
+| 资源 | 身体、使用表现、目标命中表现、目标标记各有消费者；循环表现必须有明确结束依据 |
+
+固定 policy 的节点为 540、720、900、1080、1260、1440、1620、1800ms，采用等级30、攻速6。这组时刻是产品采用；attackCount=8、动画帧数或 Hit 表现时长都不提供这八个原版时点。具体数值可作为当前兼容样例记录，不进入通用 Registry 合法性规则。062 专用表值的证据缺口沿用第 27 节。[C4][c4] [C24][c24] [S12][s12]
+
+demolition 的第1、2、3帧缺源 lt/rb，其中第3帧还是持续1620ms的1×1图。必须保留 source-absent 与明确几何采用规则，不能按图片补框、自动赋予无敌或删除小图以改变时序。[C6][c6] [A8][a8]
+
+现有随机结果0–200、超过阈值击退、按技能命中次数死亡属于产品业务。首批抽取要将这些放入外部兼容结算，核心只生成事实、验证 Reaction 并执行受控运动；已有 legacy 路径不等于已经外置完成。[C4][c4] [S12][s12]
+
+#### 29.3.3 索命：有界兼容切片不冒充完整特殊移动
+
+5121005 已有正式 Skill、30级数据及视觉内容。当前采用 Actor + Combat：270ms 单节点、最多6目标、首节点确定原点/目标、普通反馈与普通击退。源没有 attackCount 字段，不能补一个“默认1”再声称它来自源；单节点来自明确采用规则。270ms 还需按当前模拟步覆盖该节点，不能把资源时间和实际执行提交拍混为一个概念。[C3][c3] [C23][c23] [C4][c4] [C24][c24]
+
+本样例沿用金手指的准入、占用、事实和资源分层，但不因此创建 MovementExecution、投射物或 MapObject。当前 snatchSpecial 明确 disabled；牵引、玩家冲刺、怪物瞬移和眩晕没有因普通击退存在而完成。time=1、mob repeat/pos 等源值不能独立证明一秒状态、无限持续或特殊位置处理。[C4][c4] [C24][c24]
+
+首批可声明“索命普通攻击兼容切片”；如果请求完整特殊移动，则明确不支持。后续至少要补齐移动谁、轨迹/终点、取值时点、与命中或业务许可的依赖、目标/地形限制、占用冲突和退出规则，不能按名字或相似特效静默补成通用冲刺。[A11][a11]
+
+### 29.4 怪物普通攻击正例：入口独立，几何与时序明确
+
+| 闭包项 | 2230108 / attack1 | 3230200 / attack1 |
+| --- | --- | --- |
+| 正式内容类型 | type 0 矩形普通攻击 | type 2 飞行普通攻击 |
+| 入口 | MobTemplate 普通攻击，经内置 Behavior 选择 | 同左；magic、conMP 和 ball 不使它成为 MobSkill |
+| 能力 | Actor 动作占用 + Combat 释放节点/几何 | Actor 占用 + Combat 释放与后续飞行过程 |
+| 源时间 | attackAfter=400ms，身体9帧共1170ms | attackAfter=850ms，effectAfter=980ms，身体16帧共2200ms |
+| 当前采用 | 400ms释放，20ms步下身体退出取1180ms；恢复另有产品规则 | 850ms量化到860ms释放；缺 effect delay 明确采用100ms；缺 bulletSpeed 明确采用240px/s |
+| 取值 | 起手保存方向/目标上下文，释放读取当前来源位置和玩家身体 | 起手保存方向；释放从当前来源位置构造发射点并瞄准当时目标框中心，发出后方向固定 |
+| 几何/重复 | 使用声明矩形；一次执行只解决一次释放 | 逻辑点相对线段对当前主框；出生点内命中或后续一次碰撞尝试；不用 ball 图片尺寸作物理半径 |
+| 生命周期 | 身体占用、释放事实、目标表现分别结束 | 身体、effect、飞行进度分别结束；本样例要求来源 alive 及目标上下文有效，致死/脱离会取消自身飞行 |
+| 外部业务 | HP、伤害、防御、死亡、业务资格在外部 | 同左；MP、magic 解释及其他业务副作用也在外部 |
+
+表中源值与显式采用值分别来自正式记录、派生和当前 runtime。它们解释两个具体切片，不成为所有 Mob 的20ms节拍、弹速、恢复时间或飞行算法。当前 runtime 确实已有普通攻击链，不能用历史报告的“尚未实现”概述替代固定源码。[C8][c8] [C9][c9] [C13][c13] [C26][c26] [C27][c27] [C28][c28] [K4][k4] [K5][k5]
+
+当前可以明确支持固定方向、有限寿命/距离的普通飞行策略；追踪、穿透、反弹、多弹或来源退场后持续，不因第 28 节允许独立过程就自动进入该样例范围。来源依赖属于此切片的显式规则，不能在抽取时悄悄改变。
+
+两个分类反例也应保留：3000000 / attack1 有 magic=1，仍是 type 1 圆形普通攻击；4230201 / attack1 有源拼写 desease=125、level、conMP，当前采用排除这些副作用。普通几何能力可以单独支持，但不能因此建立 MobSkill 或内部 Buff 系统。[C25][c25] [C14][c14] [C13][c13]
+
+### 29.5 真正 MobSkill 的已知引用与模板绑定
+
+固定仓库的 M8.5-CONTENT-AUDIT.json 记录了以下来源值：
+
+| MobTemplate | 技能 ID / 源等级 | 模板 action 值 | 当前正式 FSDB |
+| --- | --- | --- | --- |
+| 3000001 | 110 / 1；123 / 1 | 两项均为1 | actions 有 skill1，info.skill 为 null，没有普通 attackN |
+| 8220001 | 200 / 77；123 / 8；131 / 7 | 分别为1、2、2 | 有 attack1、skill1、skill2，info.skill 为 null |
+
+该审计的源 WZ 记录包含 region=EMS、version=79，并明确 SkillWzOpened=false、MobSkill 在排除范围。本轮只读取已有审计和正式 FSDB，不将元数据推导成新的目标客户端行为证明。上述 effectAfter=0 只保留为源值，不据此决定释放/结算时点，也不猜这些技能 ID 的名称、伤害、状态或召唤效果。[C10][c10] [C11][c11] [C12][c12]
+
+action 数字与 skill1/skill2 动作共存，足以提示需要模板使用关系，但当前消费者并未闭合 action 数字如何映射到动作。因此本轮的自动映射也不记为已证事实。
+
+建议关系如下：
+
+```mermaid
+flowchart TD
+  T["MobTemplate"] -->|"持有"| S["MobSkillSet"]
+  T -->|"提供"| A["身体动作内容"]
+  S -->|"包含"| B["MobSkillBinding"]
+  B -->|"引用定义或变体"| D["MobSkillDefinition"]
+  B -->|"关联本模板用法"| A
+  I["Mob BehaviorState"] -->|"选择绑定"| B
+  B -->|"解析并准入"| E["SkillExecution"]
+  I -.->|"关联当前执行"| E
+```
+
+这里的 Binding 是 MobSkillSet 内的关联值，不要求公开类。它保存模板如何使用独立怪物定义，包括所选变体、身体动作关联、已经解释的释放/选择要求。目标、选择和占用状态由 Mob 的唯一权威状态维护；技能阶段进度由 SkillExecution 维护，Binding 和 BehaviorState 不复制一份。不同定义可共用模板动作，动作不能作为技能 ID；源等级77也不能被玩家最大等级30之类规则拒绝。
+
+当前缺口可以明确到具体层次：
+
+| 所需关系 | 已有证据 | 仍需补齐 |
+| --- | --- | --- |
+| 模板引用与绑定 | 具体 ID/等级/action 的来源审计 | 正式怪物领域引用和模板使用解释 |
+| 独立定义 | MobSkill 管线路径形式已有研究 | 对应 ID/等级的实际内容及能力语义 |
+| 身体与作用阶段 | 模板有动作资源线索及 effectAfter 源值 | 动作映射、占用、释放、目标/资格、必要业务许可 |
+| 执行与资源 | 普通攻击机制存在，但 MobSkill 被禁用 | 必需能力组合、资源闭包、实例有效性和取消/离图规则 |
+
+因此110/1、123/1目前是**明确拒绝样例**。Mob 的显示、运动或其他已支持普通攻击可以独立启用；如果调用者声明启用某条技能绑定，则缺闭包必须明确失败，不能悄悄删除绑定、改成 attack1、借用玩家定义或用空效果冒充支持。[K3][k3] [K6][k6]
+
+OpenMS 的 mob-skill-status.js 处理的是玩家技能作用于 Mob 的状态，包含属性/DOT逻辑，不是独立的怪物施法 Registry。它不能填补这里的怪物技能正例，也不会改变属性外置边界。[C20][c20]
+
+### 29.6 扩展样例：Movement、阶段技能与生成对象
+
+以下均只取得固定 OpenMS 的工程路径，没有取得对应 Adventure 正式内容与完整资源准备。ID用于定位样例，不作为核心内置支持清单。[C15][c15] [C16][c16]
+
+| 样例 | 已明确的能力关系 | 正式支持前必须补齐 |
+| --- | --- | --- |
+| 2101002 teleport | 当前 Map 内选合法目标，离散迁移后按能力绑定已选支撑；不创建 Portal | 最终范围、方向/地形取值时点、合法落点与失败规则、必要资源；不复用 Portal 的所有默认值 |
+| 3121004 continuous | 保持阶段反复产生脉冲，已释放弹道有自己的寿命 | 每次阶段发生与许可覆盖、脉冲内容、占用/取消、弹道与资源；MP/弹药外置 |
+| 3221001 charge | 保持与释放分别准入；有效保持时长是运行事实 | 释放窗口、一次释放内容和结束规则；时长对应伤害倍率由业务解释 |
+| 2121005 follow summon | Map 生成独立 Actor；位置、动作、目标与攻击进度独立 | 自身用途几何/碰撞支持、行为参数、目标生命检查、失去创造者及离图规则 |
+| 3111002 stationary puppet | 固定站位仍有独立位置、受击动作和接触参与 | 按实际 Actor 能力分类，明确支持的身体/运动模式；不搬入其 HP/仇恨业务 |
+| 2111003 / 4221006 area | 固定 MapObject，但一个有周期作用，另一个由保护范围查询使用 | 空间作用事实、目标/重复规则、业务最终资格、资源与离图；不统一为周期扣HP |
+
+三个不能靠借用类名补齐的关系：
+
+- **静止召唤不自动是 MapObject。** stationary 可以只是 Actor 的运动模式。纯固定区域、陷阱继续属于 MapObject，不能为了覆盖名词把 puppet 当陷阱。[O3][o3]
+- **召唤飞行需单独闭合生命检查。** 已读 stepSummonProjectile 只显式检查 target.alive 和寿命，没有普通 shots 的同样代次字段。不能把普通投射物的验证直接视为召唤路径也已满足；接入时要独立验证来源/目标关联，并解除逻辑进度对表现槽位剩余时间的依赖。[C18][c18] [O3][o3] [O6][o6]
+- **区域作用不自动是直接伤害。** OfflineField.externalSkillImpact → SkillAttack.external 的 area 分支走目标状态作用；4221006还跳过一般周期分支。模块可以维护空间查询与明确作用事实，业务决定状态/伤害或最终限制，不把原工程的免疫与属性规则装入 MapObject。[C19][c19] [O6][o6] [O7][o7]
+
+本轮没有取得完整的“等待触发 → 触发一次 → 退场”陷阱内容链。陷阱模型继续保留，尚不作为已具备可发布内容的正例。
+
+### 29.7 Rush 样例：来源后续步骤与目标反应分开
+
+OpenMS 将1121006归为 rush。实际顺序为：发起攻击、选择目标、保存飞行/作用记录、核验目标生命、执行本地伤害，再由 resolveStatus 的 total>0（或相应status路径）调用 onRushHit。对1121006，onRushHit 启动 Avatar 自身冲刺；目标位移由后续 displaceImpact / displaceMobSkill 另外处理。[C15][c15] [O2][o2] [O6][o6] [C17][c17] [O8][o8]
+
+这说明该工程例子的 Movement 不是几何相交后无条件启动。lrss-msc 不读取 total、HP 或伤害公式，模型应表达外部业务结果给出的最终许可。
+
+| 关联 | Runtime 应判断什么 |
+| --- | --- |
+| 前置阶段完成 | 本次执行的明确逻辑阶段已完成；不能用实际绘制/声音完成替代 |
+| 运行事实条件 | 前置事实已提交，或已在同一有效私有候选中验证并与后续步骤共同提交；满足该能力声明的运行关系 |
+| 业务结果条件 | 轮到该事件，关联及作用域校验通过并进入本次结果提交，且许可覆盖来源后续步骤；仅收到或暂存载荷不满足此条件 |
+| 来源后续步骤 | 来源 Actor、Map、执行、占用与阶段窗口仍有效，只能启动预先声明的受支持能力 |
+| 目标 Reaction | 原目标生命及当前状态仍允许对应反应，独立处理其退出或拒绝 |
+
+一个具体反例：目标可能被本次伤害击杀，但 Avatar 的 rush 仍启动；目标位移则因 dead 被拒绝。因此本次合法结果导致目标退役，不能无条件取消来源后续步骤。反过来，尚在等待处理的结果已关联失效目标、来自未知事件或来源窗口已经过去，也不能用“来源独立”绕过校验。[O6][o6] [O2][o2] [O8][o8]
+
+同步路径可在同一私有候选中依次验证前置事实、业务候选和后续步骤，最后共同提交；放弃候选不能留下公开的冲刺或其他副作用。异步路径中，F2 的合法载荷即使先到，也只处于待序状态；若 F1 后来使目标退役，F2 仍失效。仅当正在处理的本次有效结果自身导致目标退役时，已声明来源步骤才可在自身作用域仍有效的条件下随同次提交处理。
+
+能力必须说明各条件分支：例如目标在本次结果中退役而不再位移，可以是正常的不执行分支；非法参数或不受支持的 Reaction 仍属于结果/候选失败，不能以“各分支独立”为由悄悄部分提交。来源窗口过期也需明确该来源分支的终结，不隐式改写其他合法事实；这些策略在纳入具体能力时给定。
+
+该例的取值也不同：Avatar 冲刺使用回调时的 sim.facing 和 system.info(id).lt.x；目标位移使用 shot 中的朝向/内容，以及当时双方位置。参考代码并未替 lrss-msc 定义完整异步窗口或 Map 代次保护。接入前必须决定哪些输入在执行中稳定、哪些实时读取，不能按同 ID 临时解析最新定义。[O2][o2] [O6][o6]
+
+若采用异步业务结果，需要有来源等待窗口、占用和取消规则；超过窗口时不倒带 Avatar、不默认补发冲刺，也不作用于下一次同名技能。来源后续步骤和目标 Reaction 共用必要的因果/结果关联，各自拥有实际运行责任；不是允许业务传任意回调。这种组合先保留关系，暂不进入首个抽取切片。
+
+### 29.8 支持判定、源字段与失败边界
+
+一个样例声明“支持”前，应按本领域依次完成下列检查主题。两个领域各有自己的定义与验证，不因此要求相同字段结构或继承共同基类。
+
+| 层次 | 必须回答的问题 | 缺失时的边界 |
+| --- | --- | --- |
+| 来源/自定义采用 | 内容事实是什么，哪些语义和数值是产品明确选择？ | 来源未明不猜字段；自定义内容可用明确规范，无需仿造原版来源 |
+| 领域解释 | 玩家定义或怪物定义/模板绑定究竟表示哪些能力？ | 不能跨领域查同 ID，不因同资源/动作就视为同定义 |
+| 静态依赖 | 需要的身体动作、用途几何、时序、目标/重复规则、资源与退出条件是否完整？ | 缺必需依赖不能登记为可执行支持；不把可选表现变成隐式物理兜底 |
+| 能力支持 | 各步骤及其依赖方式是否在模块支持范围内？ | 能识别不等于能执行；完整能力请求不静默降级成兼容切片 |
+| 本次准备 | 资源绑定及其请求/Map/Actor作用域是否仍有效？ | 迟到准备不覆盖新状态，不半安装身体或对象 |
+| 执行准入 | 当前运行条件、占用、最终许可及节点有效性是否满足？ | 单次拒绝不篡改稳定定义，不伪造 Miss，不提交半个阶段 |
+
+源字段分流必须依据已知消费者和明确采用，不能按名称统一解释：
+
+| 源内容例子 | 本模块边界 |
+| --- | --- |
+| damage、MP/conMP、HP、防御、经验、业务冷却、Buff持续期 | 由外部业务读取并计算；核心不重建来源属性系统 |
+| speed/jump 的加成或等级数值 | 外部计算最终 MovementConfig；核心使用最终值推进状态 |
+| 已解释的 lt/rb、mobCount、身体动作与节点时间 | 可以形成该能力的几何/选择/动作内容或最终输入；不要求核心读取原始等级表 |
+| attackCount、time、invisible、repeat、pos、effectAfter | 保留源语义与采用范围；单独存在不证明节点时点、免疫、状态时长、位移或释放 |
+| 玩家视觉分支 mob、怪物 magic、skill1 动作 | 分别不等于生成 Mob、真正 MobSkill、完整技能定义 |
+
+来源目录可以保留未支持资料；可执行内容集合必须明确哪些切片已经闭合。调用方可以显式只启用模板的普通行为，但不能在其要求某项技能时静默删去未支持绑定。资源“存在”也不等于已经准备好或解释正确：本轮只核对所选引用在固定仓库树中的存在性，没有把它升级为图像解码、整个游戏资源闭包或运行验收。
+
+### 29.9 首批抽取顺序与范围
+
+| 顺序 | 建议内容 | 完成这一项应意味着什么 |
+| --- | --- | --- |
+| 第一组：沿用现有内容机制 | 5121003身体切换、5121004多节点、5121005普通攻击兼容切片；Mob矩形/圆形/固定方向飞行普通攻击及已有接触 | 分别解释内容，剥离产品属性/伤害/固定清单，保持第28节身份、提交和生命周期不变量；不宣称恢复完整079技能 |
+| 第二组：独立 Movement | 2101002型瞬移作为明确后续样例 | 补齐目标版本内容或显式产品采用，验证地形、当前Avatar、迁移连续性与资源；不用伤害回调驱动第一例 |
+| 第三组：阶段与生成 | 有限持续段、一个召唤Actor、一个固定区域，分别闭合 | 每项都有许可范围、独立身份/目标规则、取消、资源与离图说明；不把区域或静止召唤改称陷阱 |
+| 怪物技能独立推进 | 从3000001的110/1、123/1等真实引用取得第一条正例 | 补正式定义、模板绑定、作用阶段、必需资源和运行验证；ordinaryAttacks不能替代完成 |
+| 复杂结果依赖后置 | 1121006型Rush、完整索命特殊移动、其他组合 | 明确外部结果许可、来源阶段窗口、目标反应及异步退出后再进入支持集合 |
+
+第一组是可开始抽取的内容候选，不是已发布功能。当前 legacy 代码尚未成为独立 PlayerSkillRegistry / MobSkillRegistry、统一 Skill Runtime 或完整外置 Resolver。第24节的双领域目标保持；首个切片可以暂时只有怪物普通攻击，但能力说明必须准确，不能标成“玩家与怪物技能均已支持”。
+
+各能力的量化规则、目标排序和兼容数值在对应内容采用中保留；它们不成为所有调用方的固定常数。首批身体缺框帧的合法采用、宿主业务提交、Pending限额和资源准备等仍须在实现前完成具体支持说明，不能仅凭样例有源文件就跳过。
+
+### 29.10 本轮产出与后续落点
+
+本轮已取得三类结果：
+
+- 玩家三例、怪物普通攻击两例的定义—动作—执行映射；明确当前机制和需外置产品业务。
+- 真正 MobSkill 的具体引用缺口及模板绑定关系；普通攻击、技能引用、目标状态副作用各自分类。
+- Movement、阶段技能、召唤、区域的真实扩展样例，以及 Rush 所要求的结果许可依赖。
+
+下一步可围绕第一组样例整理各 Model 必须提供/观察的能力和状态变化：PlayerSkillRegistry 解释独立定义；Avatar 持有登记、最终配置与占用；Skill Runtime 协调声明步骤与有效期；Combat 产生事实；Movement/Actor 应用受控变化；Map 持有空间和对象；宿主完成业务结算。MobSkillRegistry 和模板绑定单独验证，不用普通攻击把缺口隐藏。
+
+需要进一步决策的事项已具体到能力：首批缺框帧采用、业务结果驱动步骤的异步窗口、Pending拥塞、召唤/区域的离图规则，以及第一条 MobSkill 内容取得。其余已有关系可作为后续接口设计依据；本轮仍不冻结方法、字段schema、注册参数或回调协议。

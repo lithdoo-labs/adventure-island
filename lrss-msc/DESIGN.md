@@ -1,6 +1,6 @@
 # lrss-msc Model 与关系设计草案
 
-状态：DRAFT v0.6；按已确认的四项技能架构决策收敛模型关系：玩家与怪物技能定义完全独立、业务属性外置、召唤物按 Actor / MapObject 分类、统一 Skill Runtime 按 Capability 分发。保留已有 Avatar / Map 所有权、Portal 与战斗结算决策；暂不设计具体接口。
+状态：DRAFT v0.7；完成基于 CMS079 台账、GMS062 固定参考及 OpenMS 固定源码的模型审查。保留已确认的所有权、双技能领域、属性外置、召唤物分类与统一 Runtime 决策；补充目标/命中准入、接触结算、几何与迁移、执行取值时点和阶段授权关系。证据范围、兼容差异及未决项见第 27 节；暂不设计具体接口。
 
 日期：2026-12-08（Asia/Shanghai）。
 
@@ -147,6 +147,8 @@ Actor 不承载 HP、等级、攻防、经验、背包等业务属性，也不�
 Map 面向 Actor 的共同基础能力处理空间模拟，但需要访问 Avatar 特有能力时，仍通过 Avatar 自己的边界完成；不能因为二者共享 Actor，就把 Avatar 的所有权转交给 Map。
 
 这一抽象应以真正重复且由地图运行模块共同消费的能力为限。若某项能力只是字段名称相似、生命周期或语义不同，则不应为了统一而强行放入 Actor。
+
+“独立运动能力”按实体的状态与控制语义判断，不要求每帧产生位移。具有独立身体、碰撞、动作和实例身份的角色可以采用 stationary 运动模式；固定区域和陷阱仍按已确认决定归 MapObject。
 
 ### 4.2 MobSlot：地图上的生成位
 
@@ -330,7 +332,11 @@ MobTemplate 同样可以带本模块使用的默认运动配置；Mob 的实际�
 - AvatarAppearance：基础外观与装备部件组合得到的外观描述。
 - BodyForm：当前采用的身体形态，例如普通身体或变身身体。
 
-BodyForm 可以直接决定动作资源、身体几何和碰撞配置，它仍属于同一个 Avatar。变身隐藏装备外观不等于业务上卸下了装备。
+BodyForm 关联当前身体的表现组合、动作映射及相应用途的几何选择，它仍属于同一个 Avatar。变身隐藏装备外观不等于业务上卸下了装备。
+
+身体变化可以是表现替换，也可以是复合表现。OpenMS 的形态路径隐藏原 Avatar 表现，而骑乘组合路径会将 rider、mount、saddle 按锚点和图层合成；因此 BodyForm 不能在实现时被收窄为单个 Morph 资源 ID。是否将组合规则命名为 BodyComposition 可后定，不增加第二个玩家实例；坐骑属性、疲劳和业务有效期仍在外部。[O4][o4] [O14][o14]
+
+表现轮廓、运动脚点/地形接触、受击身体框分别表达，不能因画布大小改变就自动修改全部碰撞。普通身体可以按姿态选择受击框，形态或复合身体可以使用明确的帧/组合几何；具体关系见第 21.2 节。
 
 BodyForm 不自动派生移动或跳跃加成。业务方若希望某个形态移动更快或跳得更高，需要独立提供相应 MovementConfig。
 
@@ -444,6 +450,8 @@ Buff 叠加、被动计算、到期撤销、形态的业务持续时间和最终
 
 运动能力还需区分：一次冲量、持续受控运动、离散位置迁移和运动模式变化。**技能瞬移属于当前地图内的 Movement 能力**；Portal 表达地图触发点、目标连接及可能的跨图迁移，不能为了实现瞬移临时造一个门。若技能本身创建传送门，创建动作属于 Map 能力，门的使用仍按第 9 节处理。
 
+离散位置迁移必须处理运动连续性：安装新位置时，重置旧位置/接触历史，防止接触或投射物检测把整段传送距离当作实际运动。当前 Adventure 的 resetContactMotion 和 OpenMS 的 relocateSimulation 均有相应机制；同图 sceneEpoch 不变也不能省略。具体目标接触是否立即建立，由该迁移能力的到达规则决定；技能瞬移与 Portal 可以不同。[A7][a7] [O10][o10] [O11][o11]
+
 ### 7.7 召唤物、固定区域与陷阱
 
 | 对象 | 类型与归属 | 关系 |
@@ -484,7 +492,27 @@ WZ/FSDB 的原始字段和目录不是公共技能模型。各领域的内容适
 
 OpenMS 固定提交可作为“协调器委派执行、运动/身体/生成对象分开推进”的工程参考；其学习、HP/MP、TemporaryStats、Buff 和形态到期业务不移入本模块，也不作为本项目目标版本行为已获证明的依据。[O1][o1] [O2][o2] [O3][o3] [O4][o4]
 
+定义引用与资源准备的生命周期也需要分开。Registry 保存稳定内容引用；运行中的资源绑定/就绪状态属于当前执行或实例上下文，不写回共享定义。一个 SkillExecution 结束后，仍在场的召唤物、陷阱或尾效需要继续持有所需资源关系；地图快照保存逻辑引用和必要状态，不保存已失效的加载任务或表现句柄。可以由资源适配层维护引用与释放，不要求核心增加通用资源管理器。OpenMS SkillResources 的准备、资源持有和显示槽位分离可供参考，不直接复制其技能业务所有权。[O15][o15]
+
 本节确定的是模型关系，不承诺首版同时实现所有 Capability；具体支持集合、阶段编排形式和接口签名另行设计。
+
+### 7.10 执行上下文与阶段授权（本轮审查建议）
+
+一个执行引用稳定定义，并不意味着所有输入都在开始时冻结，也不意味着每个阶段都读取最新数据。建议明确两类关系：
+
+| 输入/事实 | 取值关系 |
+| --- | --- |
+| 所属技能领域、定义版本、本次已选变体 | 本次执行保持稳定；不得中途按同 ID 自动换定义 |
+| 业务提供的动作节奏、位移量等已选执行参数 | 明确在施放开始还是具体阶段开始时固定；不在模块内重新计算属性来源 |
+| 释放朝向、攻击原点、目标集合 | 由该能力规定锁定/跟随/重选时点；不是所有技能使用同一策略 |
+| Actor 当前位置、接触、Map 环境及对象有效性 | 在需要它们的运行节点查询并验证，不能用施放前的整份 Actor 快照覆盖当前状态 |
+| 当前 MovementConfig、BodyForm 与外部限制 | 保持 Actor 单一权威；对进行中过程何时生效由明确执行规则决定 |
+
+这里的 ExecutionContext 是本次执行所采用的输入与引用关系，不是第二份角色状态，也不记录装备/Buff 来源。OpenMS 在持续施放时保留 info/rank，在 impact 时读取当前模拟位置，并在 reserveShot 时保存目标代次与释放方向；当前 Adventure 的首次节点则会固定原点与目标集合。来源表明取值时点必须显式表达，不能笼统约定全部快照或全部实时。[O5][o5] [O6][o6] [S12][s12]
+
+持续、蓄力或分阶段技能还需要**业务阶段授权**。最初允许开始，不自动代表每个后续脉冲或最终释放均已获得业务许可。外部继续负责 MP、道具、业务冷却及其他成本/资格，模块只消费该阶段的最终许可或已授权条件，在产生该阶段运行事实前检查许可与自身准入是否仍有效。
+
+OpenMS 的 commitPulse / commitRelease 在持续段和释放段分别检查并消费业务成本；lrss-msc 借鉴阶段边界，保留属性外置。授权如何提交、失败时结束还是暂停、首版支持哪些阶段模式仍待决定；未建立这种关系前，不能宣称已支持所有持续/蓄力技能，也不能先提交攻击再补问该段是否允许。[O5][o5]
 
 ## 8. Action、运行状态与画面效果
 
@@ -612,7 +640,7 @@ PortalDefinition 需要表达触发方式和空间范围，不能只保存坐标
 
 EntryPoint 是空间锚点，不生成新的 Avatar，也不承担 MobSlot 的生成/占用职责。目标 Map 根据锚点、地形、环境和到达规则形成待提交的 Avatar 状态；提交后仍由同一个 Avatar 保存唯一的权威状态。
 
-建议首轮保留当前到达行为：
+当前工程的到达行为如下，先作为兼容方案记录；模块默认到达策略需结合下述 CMS079 证据收敛：
 
 1. 由目标锚点计算候选脚点；当前兼容规则为 x 不变、y 减 10，最终位置仍经过目标环境和支撑查询处理。
 2. 速度归零，保留到达前朝向；若将来需要入口指定朝向，再明确覆盖规则。
@@ -620,9 +648,15 @@ EntryPoint 是空间锚点，不生成新的 Avatar，也不承担 MobSlot 的�
 4. 不强制所有落点 grounded。当前代码会避免把角色吸附到明显更高的平台；需要时从到达点自然下落。
 5. 相机跟随新的位置，并受目标 Map 边界约束。
 
-10 像素偏移是现有内容兼容规则，不必固化成所有外部地图格式的通用要求。Arrival 的几何合法性、支持查询和运动初始化由模块处理；外部业务不应为落点伪造地面接触或运动状态。[P5][p5] [P6][p6]
+10 像素偏移是现有内容兼容规则，不必固化成所有外部地图格式的通用要求。Arrival 的几何合法性、支撑查询和运动初始化由模块处理；外部业务不应为落点伪造地面接触或运动状态。[P5][p5] [P6][p6]
+
+**三源审查补充：到达提交与首次运动恢复是两个阶段。** CMS079 的 G38 已 CLOSED-STATIC：C-054/061 的同图路径清接触后写坐标、清速度；C-055/062 的跨图到达参数不执行立即地形绑定；C-088 闭合首次物理推进中的接触重建。当前 buildArrivalMovementState 会预先查询支撑，不能与该链直接等同。建议模型允许提交“位置合法、旧接触已清理、等待目标地图物理推进建立新接触”的状态；CMS079 对齐优先使用这一方向，现有预查询作为明确的兼容规则保留，默认采用哪条仍需决定。[A2][a2] [A3][a3] [A6][a6] [P5][p5]
+
+迁移提交还需标记运动不连续并重置用于扫掠检测的旧位置历史；否则同图传送可能在两端之间产生虚假接触。空间连续性的变化不自动撤销之前已提交的命中事实；目标锁定、执行取消与 Pending 有效性按各自作用域处理。[A7][a7]
 
 **首次进入与指定传送目标应分开。** 可以建议 MapDefinition 具有一个明确的默认 EntryPoint，供首次进入或调用方明确选择缺省入口时使用；这是新增设计。对于已经指定但缺失/歧义的落点，维持拒绝，不退回 sp、第一条记录或地图默认出生点。[P4][p4] [P11][p11]
+
+严格拒绝是本模块采用的明确策略。OpenMS arrivalPosition 对缺失的命名目标存在回退 portal ID 0 的路径；不能将本文策略写成三源共同要求，也不因该参考就加入静默回退。[O13][o13]
 
 Avatar 身份、装备外观、当前 MovementConfig 与技能登记建议跨图持续；目标 Map 只改变地图环境和需要重建的空间状态。当前跨图路径通过 authorityAfterCrossMapReplace 取目标 FieldPlan 的 movementConfig，并在 Subsystem 中重建玩家表现上下文，抽取时必须调整这些产品耦合，避免覆盖业务方已经提交的角色配置。身体形态、技能执行、保护等状态的跨图规则另行讨论，不在本节确定。[P8][p8] [S8][s8]
 
@@ -649,7 +683,9 @@ Avatar 身份、装备外观、当前 MovementConfig 与技能登记建议跨图
 | 不增加当前 sceneEpoch | 表现上下文使用新的场景代次 |
 | 仍可能为同步表现而重新发布渲染树 | 准备并发布目标场景后安装当前权威状态 |
 
-“同图传送”不能实现为无条件重新进入地图，否则会意外重置怪物或地图状态。[P6][p6] [S5][s5] [S8][s8]
+本文当前支持的“同图传送”指复用活动 Map 实例的位置迁移，不能无条件重新进入地图并重置怪物或地图状态。[P6][p6] [S5][s5] [S8][s8]
+
+目标地图定义身份、所选 Map 实例和迁移方式是不同事实。OpenMS 对部分脚本/type 4/5 路线即使目标地图 ID 相同，也走 field/packet 入口。这仅作为模型扩展参考：不能把“mapId 相同”永久定义为所有传送类型必须复用当前实例；当前未支持类型显式保持不支持，无需本轮增加实例地图或网络协议。[O12][o12]
 
 失败语义也要准确：当前跨图准备期间源地图仍继续运动，内容拒绝/取消只结束本次传送；不会把角色倒退到发起请求时的位置。发布失败不会安装目标地图和缓存，但部分异常仍会终止当前运行，因此现有代码并未保证“任何失败都可以继续玩”。新模块后续需要明确可恢复拒绝和运行故障的边界。[P7][p7] [P8][p8] [S5][s5] [S8][s8]
 
@@ -691,6 +727,9 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 | SummonedActor | Map | 具有独立运动、碰撞、动作的召唤实例；来源引用与所有权分开 |
 | MapObject | Map | 固定区域、陷阱及其他世界交互对象；可触发运行能力但不强制实现 Actor |
 | Skill Runtime | 建议由 Handler 持有 | 管理 SkillExecution，引用当前 Map，协调四个 Capability 职责域 |
+| ExecutionContext / 阶段授权关系 | 所属 SkillExecution | 区分已选输入、实时查询和每阶段业务许可，不复制 Actor 或业务属性 |
+| TargetSelectionRule / State | 执行定义/所属执行 | 候选数量、顺序与锁定关系；最终业务资格由外部提供 |
+| ContactFact | 一次获准接触的结果值 | 无需 AttackExecution，也可进入外部结算与受控 Reaction |
 | VisualEffect | 当前场景，关联实体或世界位置 | 画面表现，不持有伤害真相 |
 | CameraState | Handler 当前场景的表现上下文 | 跟随 Avatar，受 Map 边界约束 |
 | MapSnapshot | Handler 的缓存 | 保存非活动地图状态，不自行推进时间 |
@@ -822,7 +861,7 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 
 ## 15. 分析基线与源码依据
 
-本轮编辑起点为分支 `design/lrss-msc` 的文档提交 `2440fd71d4e4afa56fc39d57e60cb18ba8b504da`；运行代码分析固定基于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照固定为 `ee7c60ef1fd715e73b2125e425091b9374a195b4`；OpenMS 技能工程参考固定为 `07994de02756356e3e025e3aca9e79433898d2c8`。固定参考只支持对应源码事实，不代表不同版本的行为完全一致。本文只调整设计文档，没有实现上述新增模型或运行行为。
+本轮编辑起点为分支 `design/lrss-msc` 的文档提交 `879652f6e0c14a705ea6ca025e232021a4d1d55e`；运行代码及 CMS079 仓库研究资料固定于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照保持 `ee7c60ef1fd715e73b2125e425091b9374a195b4`；GMS062 参考为 `colemancda/MapleStory-v62-Decomp@e7e4ca75337fbb9581127614f7de8b6bfa83e4be`；OpenMS 为 `tensorfish/openms@07994de02756356e3e025e3aca9e79433898d2c8`。本轮静态复核公开固定源码、079 台账和来源记录，未重新运行/反汇编原始 079 映像或运行 062 parity。固定参考不证明跨版本行为相同，具体分级见第 27 节。本文只调整设计文档，没有实现新增模型或更改运行行为。
 
 - [S1：PokeMan 地图运行与 Handler][s1]
 - [S2：PokeMan 产品 Map 组合][s2]
@@ -868,6 +907,14 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 - [O3：OpenMS 召唤物独立状态与推进][o3]
 - [O4：OpenMS 身体形态与原角色表现关联][o4]
 
+### 三源审查补充依据
+
+- [A1：三源对齐方法][a1]；[A2：079 声明台账][a2]；[A3：079 缺口台账][a3]；[A4：证据登记][a4]；[A5：文档分类][a5]。
+- [A6：079 到达首拍研究][a6]；[A7：当前运动连续性与接触几何][a7]；[A8：当前几何源状态][a8]；[A9：当前 Combat 私有候选][a9]。
+- [A10：接触三源研究][a10]；[A11：玩家攻击三源研究][a11]。
+- [V1：062 工程与状态说明][v1]；[V2：固定函数状态表][v2]。本轮具体函数及限制见第 27.5 节。
+- OpenMS 的 [阶段执行][o5]、[目标与攻击][o6]、[接触结算][o7]、[Mob 生命周期][o8]、[几何][o9]、[运动][o10]、[技能位移][o11]、[Portal][o12]、[到达][o13]、[骑乘组合][o14]、[资源持有][o15]、[版本证据][o16]。
+
 [s1]: https://github.com/lithdoo-labs/pokeman/blob/ee7c60ef1fd715e73b2125e425091b9374a195b4/game-libs/map/src/runtime.ts
 [s2]: https://github.com/lithdoo-labs/pokeman/blob/ee7c60ef1fd715e73b2125e425091b9374a195b4/subsystems/map.mjs
 [s3]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/map-simulation-plan.mjs
@@ -907,6 +954,42 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 [o2]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-world-controller.js
 [o3]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-summons.js
 [o4]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-forms.js
+
+[a1]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/design/references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md
+[a2]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/research/source-of-truth/claims.csv
+[a3]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/research/source-of-truth/gaps.csv
+[a4]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/research/source-of-truth/evidence.csv
+[a5]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/research/source-of-truth/documents.csv
+[a6]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/research/result/stage-readiness/T085-G38-FIRST-TICK-CONTEXT.md
+[a7]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/contact-geometry.mjs
+[a8]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/contact-plan.mjs
+[a9]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/map-combat-runtime.mjs
+[a10]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/design/references/M8.3-PLAYER-CONTACT-RESEARCH.md
+[a11]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/design/references/M8.4-PLAYER-ATTACK-RESEARCH.md
+[v1]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/README.md
+[v2]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/PROGRESS.csv
+[v3]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_0043f3d6.c
+[v4]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_00409842.c
+[v5]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_005c5b12.c
+[v6]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_005d5a8e.c
+[v7]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain/chunk_001e9.c
+[v8]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain/chunk_001ea.c
+[v9]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_0067db5b.c
+[v10]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_00444e82.c
+[v11]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_005cbf42.c
+[v12]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_007a9287.c
+[o5]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-combat-controller.js
+[o6]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-attack.js
+[o7]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/offline-field.js
+[o8]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/combat/offline-mobs.js
+[o9]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/physics/hitboxes.js
+[o10]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/physics/simulation.js
+[o11]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/physics/skill-relocation.js
+[o12]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/world/portal-system.js
+[o13]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/world/field-arrival.js
+[o14]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-riding-composition.js
+[o15]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-resources.js
+[o16]: https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/docs/client-evidence.md
 
 ## 16. Actor 共同基础模型：结合现有实现的建议
 
@@ -1044,7 +1127,7 @@ NPC 也不应预先强制归入 Mob。只有当 NPC 需要与 Avatar/Mob 共享�
 
 | 模型 | 归属 | 说明 |
 | --- | --- | --- |
-| Map Runtime Clock | Map | 当前地图模拟时间；离图暂停/恢复策略需要明确 |
+| Map Runtime Clock | Map | 当前地图的逻辑时间，接受统一模拟推进；离图暂停/恢复与时间偏移需明确，不另开权威调度循环 |
 | MapSnapshot | Handler 管理的缓存值 | 保存非活动 Map 的可恢复运行事实，不是后台运行的 Map |
 | Map Instance Generation | Map Runtime | 区分同一 MapDefinition 的不同运行实例 |
 | Runtime Effect | 当前 Map/场景 | 短期表现与运行产物分别管理；不等同于业务 Buff |
@@ -1198,7 +1281,7 @@ MobSkillState 是对每只 Mob 的技能运行状态的归类，建议复用或�
 
 玩家输入通过 ActionBinding 选择 AvatarSkill；外部完成业务资格判断后，玩家领域解析其 PlayerSkillDefinition，模块验证场景、身体、动作占用与资源条件，再由 Skill Runtime 创建并推进 SkillExecution。没有按键的外部主动触发也使用同一玩家领域关系。
 
-外部负责是否学习、解锁、满足 MP/职业/装备/任务和业务冷却条件。模块负责定义是否已登记、所需能力是否支持，以及当前执行条件是否允许；业务资格通过不等于本次运行准入必然成功。
+外部负责是否学习、解锁、满足 MP/职业/装备/任务和业务冷却条件。模块负责定义是否已登记、所需能力是否支持，以及当前执行条件是否允许；业务资格通过不等于本次运行准入必然成功。持续/蓄力等能力还需按第 7.10 节表达后续阶段授权，不能默认第一次许可永久覆盖全部阶段。
 
 现有 SKILL_BY_BUTTON、admitSkill、applyAdmission 将 west/east/north、固定技能 ID、变身身体、地面限制、重用时间和表现计划放在一起。应将产品按键与业务条件拆出，保留本领域的资源解释与模块的运行准入。[S11][s11]
 
@@ -1257,23 +1340,29 @@ SkillExecution 可关联 0..N 个领域内过程，不强制创建 AttackExecuti
 
 SkillExecution 正常完成不自动销毁已生成的投射物、召唤物或特效，也不撤销已提交 HitResult。具体取消传播及 Projectile 生命周期继续见第 7.8、22.4、25 节。
 
-### 21.2 Hitbox、Hurtbox、Body 与 Contact 分开
+### 21.2 运动接触、受击几何与表现几何分开
 
-| 几何概念 | 用途 | 由谁定义/消费 |
+| 几何视角 | 用途 | 关系 |
 | --- | --- | --- |
-| Body Geometry | 身体空间、地形碰撞、定位锚点 | Actor 身体定义 + Map Movement |
-| Hurtbox | 允许攻击命中的受击区域 | Actor 当前身体/动作帧定义 |
-| Hitbox | 某个 AttackExecution 在有效窗口中的攻击区域 | AttackDefinition / 动作帧 |
-| Contact Geometry | Actor 与 Actor 身体接触，不等同于攻击 | Actor 身体/接触定义 + Map Contact Runtime |
-| Map Collision Geometry | Foothold、Rope、静态阻挡等 | Map Static World |
+| 运动锚点与地形接触 | 脚点、Foothold/Rope、layer/platform 和运动查询需要的参数 | 属于 Actor 运动状态及 Map 空间约束，不由受击框或图片轮廓代替 |
+| Hurtbox / 受击身体几何 | 攻击检测使用的目标区域 | 按身体/姿态或明确动作帧规则选择；普通身体不必随每个动画帧变化 |
+| Hitbox / 攻击几何 | 某个攻击节点或有效窗口的区域/轨迹 | 由该攻击能力的内容与运行位置产生；不等同于特效图片范围 |
+| Actor 接触几何 | 身体接触候选，可能包含主框与额外接触框 | 可有独立内容与收缩/扫掠规则；不自动等于一次攻击 |
+| 地图空间几何 | Foothold、Rope、边界及已支持的阻挡 | 不要求全部表示为通用实体 AABB 碰撞 |
+| 表现几何 | 图片尺寸、origin、部件 anchors 与图层 | 供外观合成和绘制使用，不授权伤害、不自动决定地形支撑 |
 
-它们可以共用矩形、圆形、线段、扫掠测试等几何算法，但不能因为底层算法相同就合并业务语义。玩家与怪物身体接触不自动生成 AttackExecution；攻击 Hitbox 与目标 Hurtbox 相交才产生攻击命中事实。
+Actor 的 Body / Shape 能力应提供这些视角所需的内容或查询，不要求所有用途共用一个矩形。CMS079 C-058 的运动查询宽度是调用方参数；OpenMS hitboxes 的普通受击框、morph 替换和 mount 组合也与脚点分开。062 FUN_0043f3d6 呈现类似分支，但 RAW-src 只表示编译状态，不是 CMS079 完整身体行为证明。[A2][a2] [O9][o9] [V3][v3]
 
-当前代码已经根据 Avatar/Mob 的动作帧选择 Contact Frame，并对前后位置做 swept contact；普通攻击另外使用 rectangle/circle/projectile 几何。说明帧相关碰撞已存在，但目前 Contact 和 Attack Geometry 的内容格式、仲裁和反馈仍有产品耦合。[S7][s7]
+需要保留四种不同事实：源数据是否存在、模块是否支持解释、当前运行几何是否可参与、外部业务是否允许命中/如何结算。Adventure contact-plan 中 mainRect 为 null 表示 source-absent，且当前校验拒绝零面积矩形；不能把它自动改称合法空框或业务无敌。特定缺框帧采用运行空几何时，应保留源缺失事实与明确采用规则。缺资源、缺定义或缺几何不能用 PNG 边界、上一帧框或另一版本数据静默补齐。[A8][a8] [A10][a10]
+
+普通身体可按姿态选择固定受击框，形态或组合身体可以使用明确帧/锚点几何；实际选择规则来自对应内容能力。逻辑动作进度驱动几何，Renderer 的迟到加载或实际绘制完成不能反向成为碰撞权威。
+
+扫掠检测需要区分连续运动与离散迁移。当前 Adventure 接触计算使用当前帧两端包围范围，并不等于所有攻击都采用精确连续碰撞检测；普通投射物另有相对线段路径。各能力应明确采样/扫掠规则，不能把当前 helper 宣称为所有原版碰撞的共同算法。[A7][a7] [K4][k4]
 
 ### 21.3 HitResult 表达几何/执行事实，不表达伤害
 
-建议 HitResult 至少关联：
+下列关联用于攻击产生的 HitResult；身体接触使用第 21.6 节的 ContactFact，二者均可进入外部结算。建议攻击 HitResult 至少关联：
+
 - eventId（当前 Handler 会话内唯一）。
 - mapInstanceId / mapGeneration。
 - simulationTick / eventSequence。
@@ -1284,13 +1373,49 @@ SkillExecution 正常完成不自动销毁已生成的投射物、召唤物或�
 
 HitResult 不应包含模块自己计算的 HP damage、暴击或死亡结论。外部业务可以在 Resolution 中带回用于 UI 的显示数值，但该数值不是模块权威属性。
 
-### 21.4 Hit、Miss、Blocked 的定义
+### 21.4 Hit、Miss、Blocked 与结束原因
 
-- **Hit**：攻击有效窗口内，Hitbox 与一个或多个合法目标 Hurtbox 几何相交，产生 HitResult。
-- **Miss**：攻击有效窗口关闭时，没有产生任何 HitResult。Miss 是一次攻击执行的汇总结果，不应每个 Tick 重复发送。
-- **Blocked**：攻击被地图静态阻挡或明确的阻挡几何终止/截断；是否作为玩家可见事件由攻击定义决定。
+- **Hit**：在明确的判定节点或有效窗口中，对已进入本次目标集合且通过运行准入/重复命中约束的目标，几何检测成立，产生 HitResult。仅存在矩形交叠不足以决定是否报告。
+- **Miss**：约定的攻击判定阶段正常完成，未产生获准的 HitResult；按该阶段的汇总策略报告，不能每个 Tick 重复发送。
+- **Blocked**：本能力明确支持的地图/对象阻挡导致攻击终止或截断；并非所有技能都必须做同一种遮挡判断。
+- **取消、拒绝、上下文失效**：保留各自的结束原因，不因为 HitResult 数量为零就自动归为 Miss。
 
-几何 Hit 不等于业务命中成功。外部业务仍可将其判定为 Dodge、Evade、Immune、Guard 或业务 Miss。多段攻击的每个 AttackExecution 分别汇总 Hit/Miss；同一攻击命中多个目标产生多个 HitResult。若一次执行命中过至少一个目标，不再额外产生该执行的整体 Miss。
+几何 Hit 不等于业务伤害成立。外部仍可判定闪避、免疫、格挡或业务 Miss；业务选择是否将某类对象排除在候选外，与命中后怎样结算是不同关系，均不能通过篡改几何来混淆。
+
+### 21.5 目标选择与命中准入（本轮审查补充）
+
+“合法目标”需要有明确来源，不应只依赖 Actor Registry 枚举或命中后的 HP 结算。
+
+| 关系/状态 | 负责的内容 | 边界 |
+| --- | --- | --- |
+| 最终目标资格/关系输入 | 外部给出本次允许作用的对象关系或资格 | 阵营、业务免疫来源等留在外部；模块不建立属性系统 |
+| 空间候选 | Map 和相应几何查询找到当前可能参与的实例 | 不以屏幕是否可见决定目标存在 |
+| TargetSelectionRule | 本次能力的数量上限、顺序、锁定/跟随/重选规则 | 是执行内容/规则，不是通用敌我业务 |
+| TargetSelectionState | 已选择的实例、必要原点/方向与代次关联 | 归所属执行；不持有第二份 Actor 状态 |
+| 命中准入与重复命中记录 | 当前节点/窗口、目标有效性、每目标次数或间隔等约束 | 先通过准入再形成获准几何事实；不会因每帧重叠而无限报告 |
+
+这些名称首先表示关系与状态值，不要求新增一组公开 Manager。目标资格变化、目标退场/重生、地图变化或位移不连续时，需要按该能力规则复核；是否补选新目标不能隐含由枚举顺序决定。
+
+当前 Adventure 在首次业务节点固定 selection.origin 和 targets，后续节点只复核原集合；OpenMS 则明确拆出 select / eligible / targetBody，并在投射物到达时检查目标生命代次。079 G47 的目标接收与命中准入仍 OPEN-STATIC；062 FUN_005d5a8e 只提供先条件门、后几何的 RAW 结构参考，不能据此冻结所有原版目标规则。[S12][s12] [O6][o6] [A3][a3] [V6][v6]
+
+### 21.6 身体接触到外部结算的闭环
+
+身体接触不需要伪造 SkillExecution 或 AttackExecution。建议 ContactFact 表达通过接触准入后的来源、目标、地图实例、接触类别及事件身份；它与攻击 HitResult 保留不同事实类型，但都可以进入第 22 节的受控外部结算 / Runtime Reaction。
+
+接触有自己的准入、候选优先级和重复触发规则。连续重叠不意味着每帧都结算；外部业务给出的最终可参与状态与模块的接触节奏分别生效。外部选择不造成业务伤害时，也可以按需返回表现或运行反应。
+
+因此，attackExecutionId 对攻击 HitResult 有意义，对 ContactFact 不适用。共用结算关联与 Reaction 验证，不代表共用技能定义或将全部接触升级为攻击。OpenMS 的 contactDamage 与普通攻击通过不同来源进入 proposeMobHit / prepareMobHitAdmission / commitHitOutcome，说明可以共用入伤边界而保留事实区别；其 HP、保护常数及具体策略不移入本模块。[O7][o7]
+
+### 21.7 阶段、节点、目标与显示行的基数
+
+SkillExecution、AttackExecution、命中节点、HitResult、业务结果与数字显示行之间不固定为一一对应。
+
+- 一个攻击阶段可以有一个或多个明确节点/窗口。
+- 一个节点可以作用于零个或多个目标，形成各自的事实。
+- 一次业务结算可以生成多条显示行；显示行数不决定 AttackExecution 数量。
+- 动画帧数、attackCount、特效总时长也不自动定义命中节点。
+
+M8.4 源研究明确区分 demolition 的身体、命中表现和专用业务段时间；062 存在独立表读取路径，但本轮没有取得可作为 CMS079 定时依据的完整原始表值。OpenMS resolve 在一次 shot 到达后循环多条 damage line，也说明不能按数字显示行反推运行实例。具体多段策略继续由内容采用与执行规则明确。[A11][a11] [V7][v7] [O6][o6]
 
 ---
 
@@ -1298,7 +1423,7 @@ HitResult 不应包含模块自己计算的 HP damage、暴击或死亡结论。
 
 ### 22.1 同步 Resolver 与异步 Event/Resolution 分开
 
-沿用第 22.5 节已记录的决定：默认使用本地同步 Resolver，按需启用异步 Event/Resolution。二者共享事实与运行反应的含义，但提交时机不同。
+沿用第 22.5 节已记录的决定：默认使用本地同步 Resolver，按需启用异步 Event/Resolution。二者共享事实与运行反应的含义，但提交时机不同。攻击 HitResult 和获准的 ContactFact 都可进入这条协作关系，事实类型和有效作用域继续保留。
 
 同步路径在私有 Tick 候选中形成命中事实，调用有界、确定性的外部 Resolver，将验证后的 Resolution 与候选一起提交。提交成功后再发布事实通知。
 
@@ -1316,10 +1441,10 @@ HitResult 不应包含模块自己计算的 HP damage、暴击或死亡结论。
 | skill.cancelled | 模块 | 技能流程取消，携带原因 |
 | mob.skill.selected | 模块 | Mob 行为已选择注册技能；可作为诊断事件 |
 | attack.started | 模块 | AttackExecution 开始 |
-| attack.hit | 模块 | 一条几何命中事实 |
-| attack.missed | 模块 | AttackExecution 结束且没有命中目标 |
+| attack.hit | 模块 | 一条通过目标/节点准入的几何命中事实 |
+| attack.missed | 模块 | 约定判定阶段正常完成，未产生获准 HitResult；取消、拒绝和上下文失效分别表达 |
 | attack.blocked | 模块 | 攻击被阻挡，且定义要求报告 |
-| actor.contacted | 模块 | 两个 Actor 发生身体接触；不等同于伤害 |
+| actor.contacted | 模块 | 一条获准的 ContactFact，可进入外部结算；不要求 AttackExecution，也不等同于伤害 |
 | attack.resolution.applied | 模块 | 外部 Resolution 已验证并应用 |
 | attack.resolution.rejected | 模块 | 外部结果因过期、重复、上下文不匹配或非法反应被拒绝 |
 
@@ -1330,7 +1455,7 @@ HitResult 不应包含模块自己计算的 HP damage、暴击或死亡结论。
 
 ### 22.3 HitResolution 与 Reaction 的分层
 
-建议将外部返回内容概念上拆成两部分。
+建议将外部返回内容概念上拆成两部分，分别关联攻击 HitResult 或 ContactFact 的事件身份。HitResolution 是原文攻击场景下的候选名称，不要求接触事实补造 attackExecutionId；具体公共命名未定。
 
 **Business Resolution（业务结算结果）**
 - 对应 eventId / targetActorId。
@@ -1371,13 +1496,15 @@ Reaction 必须经过模块校验，不能传入任意函数、任意内部状�
 
 ### 22.5 异步结算与 20ms Tick
 
-现有 M8.5 Combat Runtime 在 20ms Tick 内构造私有候选，将 Mob Simulation、玩家攻击、怪物攻击、Incoming Hit、反馈状态和事件序号一起校验后提交。这个原子候选边界应保留。[S8][s8]
+现有 M8.5 Combat Runtime 在 20ms Tick 内构造私有候选，将 Mob Simulation、玩家攻击、怪物攻击、Incoming Hit、反馈状态和事件序号一起校验后提交。这个模块内部候选边界应保留。20ms 是当前工程采用值；079 的运动步进证据或 OpenMS 的 30ms 不能直接要求整个 lrss-msc 采用同一原版节拍。[S8][s8] [A9][a9] [A2][a2] [O10][o10]
 
 **默认采用同步结算，允许按需启用异步结算。**
 
 - **同步默认路径**：模块在命中事实形成后调用外部提供的本地同步 Resolver。Resolver 必须是有界、快速、确定性的计算，不执行网络/文件 I/O，不返回 Promise，不重入修改 Handler/Map。其返回的 Resolution 作为同一业务候选的一部分校验，并与该 Tick 的状态一起提交。若 Resolver 抛错或返回非法结果，整个候选不提交，遵循现有 Combat Runtime 的原子提交语义。
 - **异步可选路径**：模块先提交执行进度和 HitResult 事实，再发布事件；HitResult 进入有界 Pending Resolution 集合。外部可以稍后提交与 eventId 对应的 Resolution。20ms Tick 不等待异步结果，网络/AI/远程服务只能使用此路径。
 - 两种模式共享 HitResult、Resolution 验证和 Reaction 应用语义，区别仅在结果何时返回、在哪个提交边界应用。
+
+**模块候选与外部业务状态的提交边界仍需明确。** 现有原子性只覆盖模块持有的候选，不能自动回滚 Resolver 已经写入的外部 HP、背包或数据库。建议 Resolver 在候选阶段只形成结算建议或业务私有候选，再按明确成功确认应用外部状态；若同一 Tick 内后续命中依赖前次结算，应使用对应业务候选，不能混用部分已提交状态。具体确认、失败和幂等关系待后续设计，不宣称跨系统事务已经解决；这不改变同步默认、异步可选的决定。[A9][a9]
 
 **Pending 期间允许同一目标继续受到后续攻击。** 不因为某个命中等待外部结算而冻结目标、停止 Mob/Avatar 模拟或禁止后续 Hit Detection。每个命中事件独立拥有 eventId 和 Pending 状态。
 
@@ -1394,7 +1521,7 @@ Reaction 必须经过模块校验，不能传入任意函数、任意内部状�
 
 Miss 有两种来源：
 
-1. 模块几何 Miss：攻击窗口结束没有 HitResult。
+1. 模块几何 Miss：约定判定阶段正常完成而没有获准 HitResult；取消、拒绝或上下文失效分别报告。
 2. 外部业务 Miss：几何上已 Hit，但业务判定为闪避、免疫、格挡或无效。
 
 两者应保留不同事实来源。外部可以为两种 Miss 选择不同反馈：
@@ -1550,12 +1677,17 @@ PokeMan Battle 自己管理 HP、Team、Skill Damage、Protection 和 BattleResu
 | --- | --- | --- |
 | 两域定义与 Capability 的映射 | 各自解释，仅在执行层汇合 | 每个领域首批支持的能力及内容验证闭包 |
 | 同一 Actor 的执行并发 | 以动作/运动/身体等实际占用约束为基础 | 哪些能力可并行、冲突时拒绝/排队/替换、中断优先级 |
+| 执行取值与阶段授权 | 分开已选输入、实时状态和阶段许可 | 每项能力的锁定时点、业务条件失效处理、首版持续/蓄力范围 |
+| 目标与接触准入 | 资格、空间候选、选择及重复约束分层 | 首批能力的锁定/重选策略、接触结算与优先级 |
+| 外部业务提交 | 模块候选原子性不覆盖外部副作用 | Resolver 业务候选、成功确认与异常后的幂等关系 |
 | 多阶段和持续输入 | 模型容纳多步骤、保持/释放/取消 | 首版是否支持蓄力、引导、多段攻击和组合依赖 |
-| 身体与碰撞切换 | Actor 保持单一状态权威，外部给最终目标状态 | 与进行中动作/运动冲突时的切换时点和合法落位 |
+| 身体与碰撞切换 | Actor 保持单一状态权威；表现、脚点、受击框分开 | 替换/复合身体、几何可用性、切换时点和合法落位 |
 | 召唤物行为 | 成为 Actor 不自动获得某种技能集合 | 内置跟随/行动范围、是否需要独立生成定义 |
 | 来源与目标类型 | 陷阱/区域可作为 MapObject 攻击来源 | 是否有可受击 MapObject；创造者退场后的来源保留策略 |
 | 执行取消与派生对象 | 分别管理生命周期 | 已发攻击、投射物、召唤物、陷阱的取消传播 |
 | 跨图与快照 | Avatar 继续由 Handler 持有；生成对象归 Map | 跟随迁移、固定对象缓存、恢复后的定义/来源校验 |
+| 到达与运动恢复 | 提交位置/连续性与首次接触重建分阶段 | CMS079 对齐路径与当前预查询兼容路径的默认选择 |
+| 资源关系 | 定义引用、准备绑定与实例使用分开 | 生成对象存活时的引用保持、地图快照恢复与迟到加载失效 |
 | Combat 几何与反应 | 保留第 21、22 节边界 | Hurtbox 动态性、Reaction 组合、Miss/Blocked 表现范围 |
 | 普通攻击内容 | 可以直接调用 Combat，无需变成 Skill | 是否统一为 AttackDefinition，以及不同来源内容如何适配 |
 | 事件与结算保存 | 有界 Pending、顺序与幂等 | 是否需要跨进程持久化/重放；本轮不新增此承诺 |
@@ -1602,3 +1734,115 @@ OpenMS 的 SkillSystem.controllerFor 将执行交给不同 controller，世界 c
 3. 两个技能领域各自的首批内容样例与支持闭包，用普通攻击、变身、受控运动、召唤/陷阱等真实内容检验关系；未支持内容明确保留为缺口。
 
 这三组关系落实后，再设计 Registry、Avatar、Skill Runtime 和 Map 的具体接口。
+
+## 27. CMS079、GMS062、OpenMS 整体审查记录
+
+### 27.1 结论与本次范围
+
+**现有架构主线可以保留；它具备独立地图运行模块所需的定义、实例、状态和业务边界，但不能据此宣称已经覆盖三类参考的完整行为。** 本轮没有发现需要推翻用户四项技能决策、Handler/Avatar 所有权或属性外置边界的证据。
+
+本轮对 v0.6 做静态交叉核对，将实际影响关系闭环的缺口补到正文，并在本节保留证据与差异。新增文字是模型建议和证据修正，不表示已经实现能力，也不将未决的默认策略改记为用户已确认。
+
+核对范围覆盖：Handler/Avatar、MapDefinition/Map/MapSnapshot、Actor、MobSlot/Template/Mob、身体/外观、运动/几何、Portal、双技能领域、Skill Runtime/执行生命周期、召唤物/MapObject、目标/接触/结算、Mob Behavior，以及时间与资源关系。
+
+### 27.2 三类来源的使用等级
+
+| 来源 | 本次实际依据 | 可支持的结论 | 不能据此声称 |
+| --- | --- | --- | --- |
+| CMS079 | 固定仓库 claims/evidence/gaps/documents 台账、已登记来源审计和首拍研究 | 已闭合声明范围内的目标版本事实，及明确仍未闭合的范围 | 本轮重新验证了原始二进制/WZ；内容字段存在就证明完整运行行为 |
+| GMS062 | 固定提交的 raw C、相关 lifted 指令、已核对的部分 PROGRESS 行、项目方法说明 | 相邻版本的条件门、几何、时序和调用结构参考 | RAW-src 已有行为 parity；匿名字段可直接按报告猜名；等同 CMS079 |
+| OpenMS | 固定提交的物理、Portal、技能、身体、召唤与战斗实现 | 该工程实际如何组织和执行；可对照的可行机制 | 其所有权、HP/属性系统、常数、服务器规则或本地策略是 lrss-msc 必须采用的原版结构 |
+| lrss-msc 自主设计 | 用户决策及本文建议 | 模块化边界、API 所需模型关系与明确的产品采用规则 | 因合理、可运行或两类参考一致就升级为 CMS079-PROVEN |
+
+079 台账优先于历史单篇报告；GMS062 与 OpenMS 相互一致也不能补成目标版本已证。OpenMS 证据页标明其所研究客户端为版本 83；本轮不能把 OpenMS 简称为“079 源码”。各来源固定身份见第 15 节。[A1][a1] [A2][a2] [A3][a3] [A4][a4] [A5][a5] [V1][v1] [O16][o16]
+
+079 中与本设计关系最直接的状态：
+
+- **G38：CLOSED-STATIC**，Portal 到达写入与首次运动接触重建已闭合，不能继续笼统标为未知。
+- **G41：CLOSED-STATIC**，目标范围内绳梯、坐下/站起及相应输入分支已闭合。
+- **G40：PARTIAL-STATIC**，运动有较强底座证据，但部分特殊分支与鞋属性安装仍有缺口。
+- **G43–G49：OPEN-STATIC**，Mob 池/协议、运动、动作、战斗、MobSkill/状态及生命周期尚未取得完整目标版本闭环。台账部分 implementation_impact 描述的是 M8.2 当时范围，不能反推当前工程仍没有战斗。
+- **C-030/C-034/C-035/C-039** 的 A 级事实分别有明确作用域，不能从运动步进/物理数据或攻击随机输入推广出完整技能/怪物算法。
+- **C-043/C-100** 支持外观图层和部件组合数据；不证明技能骑乘或整个 Actor 类结构。
+- **G10：PARTIAL-STATIC**，相机共享状态及部分变换/写入有证据，完整跟随节奏等仍需采用规则。[A2][a2] [A3][a3]
+
+### 27.3 整体模型审查矩阵
+
+| 模型主题 | 审查判断 | 证据或差异 | 处理位置 |
+| --- | --- | --- | --- |
+| Handler 拥有 Avatar，Map 受控访问 | 保留，属于模块所有权决定 | 原客户端跨图重建运动上下文不要求重建玩家身份；OpenMS 持有方式也不构成强制边界 | 第 2、5 节 |
+| MapDefinition / Map / Snapshot | 保留 | 共享内容、活动状态、暂停快照是不同关系；不声称对应原版服务器地图池 | 第 3、17 节 |
+| MobSlot / Template / 实例生命 | 保留，完整生成/重生策略待定 | 079 G43/G49 未闭合；OpenMS 使用生命代次避免旧攻击命中新生命，不要求相同对象复用方式 | 第 4 节 |
+| Actor 与身体外观 | 保留并补复合身体 | 普通、morph 与 riding 的组合和几何选择不同；stationary 模式仍可有角色实体语义 | 第 4.1、6.3 节 |
+| 运动与碰撞 | 补充分离关系 | 脚点/地形、受击/接触框与图片边界不是一个 Shape；缺源不等于免疫 | 第 21.2 节 |
+| Portal / EntryPoint / TransferState | 保留，明确到达策略差异 | 079 首拍重建与当前预查询不同；严格名称拒绝也不同于 OpenMS 的缺名回退 | 第 9.5、9.6 节 |
+| 玩家与怪物技能领域 | 保留完全独立 | 参考不要求共享基础定义；当前 ordinaryAttacks 不等于 MobSkill 已实现 | 第 7、19、20 节 |
+| Skill Runtime / Capability | 保留统一协调 | 共享执行机制不统一定义；要补输入取值时点和阶段授权 | 第 7.10 节 |
+| 召唤 Actor / MapObject | 保留用户分类 | OpenMS 的 summons 由世界 controller 持有；Map 持有是本模块选择，来源引用不决定生命周期 | 第 7.7、7.8 节 |
+| 攻击、目标与命中 | 补齐选择/准入 | 资格、空间候选、数量/排序、锁定与重复命中是独立关系 | 第 21.5、21.7 节 |
+| 身体接触与外部结算 | 补齐闭环 | 接触可进入受控结算/反应，无需伪造 AttackExecution | 第 21.6、22 节 |
+| Mob Behavior / 外部 Resolver | 保留既定方向 | 内置 AI、同步默认与异步协议是模块决策；三源不证明其具体协议 | 第 22、23、25 节 |
+| 运行时间、表现与资源 | 保留分层并注明作用域 | 统一推进不等于所有过程共用一个进度变量；20ms 和资源持有策略属于工程选择 | 第 7.5、7.9、17.4、22.5 节 |
+
+该矩阵用于判定模型是否完整，不是“功能已完成”列表。资料中的常数、支持数量、重生时间和版本特例没有转成 lrss-msc 公共默认值。
+
+### 27.4 需要在接口设计前补齐的关系
+
+**一、目标选择与命中准入。** 当前“相交即 Hit”的描述不足以约束实际执行。已补最终资格输入、空间候选、选择规则/状态、节点准入及重复命中关系。现有 Adventure 的第一次节点锁定与 OpenMS 的选择/飞行到达复核各有依据；不选择某一种为全部技能的默认。[S12][s12] [O6][o6] [V6][v6]
+
+**二、接触到结算。** ContactFact 与攻击 HitResult 分开，但都能关联外部结算和 Runtime Reaction。接触不需要 attackExecutionId；连续重叠也不自动意味着每拍结算。OpenMS contactDamage 与普通攻击共享入伤边界，提供工程参考。[O7][o7]
+
+**三、身体/运动/表现几何与源缺失。** 已改正将 Body Geometry 同时泛指所有碰撞用途的写法。普通身体、形态帧、骑乘组合与运动锚点分别选择；源缺失、显式采用空几何、不支持/未准备和业务资格各自记录。当前 Adventure 不接受用画布边界补缺框，也不能将 null 矩形直接当免疫。[A8][a8] [A10][a10] [O9][o9] [V3][v3] [V4][v4]
+
+**四、离散迁移与到达恢复。** 已补旧位置历史和接触连续性重置，并区分迁移提交与首拍接触重建。否则同图传送可能留下贯穿两端的虚假扫掠范围。079 G38 有明确证据，当前预查询兼容路径与首拍路径的默认选择仍需决定。[A6][a6] [A7][a7] [O10][o10] [O11][o11]
+
+**五、执行上下文与阶段许可。** 已补哪些输入锁定、哪些事实实时查询，以及持续段/释放段的业务授权关系。不会将 MP、道具、Buff 或属性公式移回模块。首版若不具备这些关系，应明确暂不支持对应持续/蓄力能力。[O5][o5] [O6][o6]
+
+**六、外部结算提交边界。** 同步 Resolver 默认继续保留，但内部候选不提交不能自动撤销外部已写入的 HP。文档已将该范围说清：业务私有候选、成功确认和异常后的幂等仍需设计。此项来自当前原子候选机制的作用域分析，不假称三源已有通用外部事务方案。[A9][a9]
+
+这些补充主要是规则、关联与运行状态值，不要求立即增设六套顶层子系统或公开 class。
+
+### 27.5 062 直接核对记录与证据局限
+
+本轮读取 raw 文件时同时保留文件头“未经审定”说明；部分函数又与固定 PROGRESS.csv 或 lifted 指令对照。以下状态不代表原版运行或完整 parity：
+
+| 固定参考位置 | 本轮核对状态 | 可使用范围 |
+| --- | --- | --- |
+| FUN_0043f3d6 | PROGRESS：RAW-src | 普通身体、形态缓存、组合、朝向与旧位置几何的结构观察 |
+| FUN_00409842 | PROGRESS：RAW-draft | 资源/矩形读取及特定空矩形分支导航，不推广为所有缺源的处理 |
+| FUN_005c5b12 | PROGRESS：RAW-src | Mob 当前/旧位置几何处理的结构观察 |
+| FUN_0067db5b | PROGRESS：RAW-src | 输入运动分量与既有状态合并的结构参考；不据此推断全部状态下的冲量规则 |
+| FUN_00444e82 | PROGRESS：RAW-draft | 身体形态切换的局部结构参考，不据此恢复完整业务有效期 |
+| FUN_005cbf42 | PROGRESS：RAW-draft | 待处理命中记录的局部结构参考，不据此冻结通用结算协议 |
+| FUN_007a9287 | PROGRESS：RAW-src，并与 lifted 对照 | 专用重用截止计算的局部参考；raw 变量名存在合并问题 |
+| lifted f_msmain_007a9287 与 f_msmain_007a71f1 相关指令 | 已直接读固定 chunk_001ea / chunk_001e9 | 区分独立重用截止与专用段时间表读取，不作为 CMS079 数值依据 |
+
+七条已核对 PROGRESS 行来自 blob a6f11ff6f5177583110d539fed28e5d2c01d9a90。RAW-src 的含义只是该层通过编译；062 项目 README 与 PARITY 说明没有将这种状态等同于行为正确。本轮未运行其 parity harness。[V1][v1] [V2][v2] [V3][v3] [V4][v4] [V5][v5] [V9][v9] [V10][v10] [V11][v11] [V12][v12]
+
+需要特别避免把 raw 命名当已恢复语义：FUN_007a9287 的 raw 输出将相关 ID 比较合并成相同指针名，而 lifted 指令区分相邻技能 ID 及其返回值。该例只支持“核对实际指令和作用域”，不支持从某个额外时间值推导通用冷却或多段命中时序。[V7][v7] [V8][v8] [V12][v12]
+
+### 27.6 明确保留的自主选择与后续验证点
+
+以下内容不因参考资料包含另一种实现就被替换：
+
+- Handler 拥有 Avatar；Actor 只统一必要能力，内部表示可以不同。
+- 玩家/怪物技能连基础定义也不共享；统一的是 Skill Runtime 与底层能力。
+- 属性、被动、Buff、HP 和伤害业务在外部。
+- 召唤角色与固定区域/陷阱按已确认语义分类；Map 持有其运行实例。
+- 同步结算默认、异步可选、Pending 期间继续模拟，以及内置 Mob Behavior。
+- 当前普通同图传送保留 Map 实例，缺失/歧义命名目标严格拒绝。
+
+同时明确下列采用范围：
+
+| 事项 | 本轮结论 |
+| --- | --- |
+| 20ms / 30ms | Adventure 当前20ms与OpenMS30ms分别记录；079 C-030是特定运动步进证据，不是全系统统一时钟结论 |
+| Portal 到达 | 079已证首拍重建可作为对齐方向；当前提前查询支撑为兼容策略，默认选择待定 |
+| 地图 ID 相同 | 不永久等同于复用同一实例；普通位置迁移与脚本/特殊进入路径有不同作用域 |
+| 名称回退 | OpenMS缺名回退ID0不移入当前严格解析策略 |
+| Aggro / 冷却 / 重生 | OpenMS含本地与服务端参考规则；不采用其常数为通用默认，也不要求复用同一对象表示新生命 |
+| Camera | 跟随与边界可保留当前策略，不宣称已恢复079全部跟随节奏 |
+| 资源与世界对象 | 执行结束、对象退场和资源释放分别明确；共享定义不保存可变就绪状态 |
+| 三源历史文档 | 其“当时未实现”的覆盖说明不替代固定提交实际源码；模型建议也不反向升级原版证据 |
+
+下一轮可用明确场景检验模型，而不先冻结 API：单目标与多节点攻击、持续段授权失败、身体接触反应、同图瞬移经过怪物、跨图首次落地、骑乘与变身、召唤物先后退场、目标重生后的迟到攻击，以及外部结算候选失败。这些是后续验证题目，本轮没有执行这些运行测试。

@@ -1,6 +1,6 @@
 # lrss-msc Model 与关系设计草案
 
-状态：DRAFT v0.4；已确认 Avatar / Map 所有权关系、Avatar 与 Mob 的共同基础接口；战斗系统模型暂缓设计。
+状态：DRAFT v0.5；保留已确认的 Avatar / Map 所有权、共同基础接口和业务属性边界；补充基于现有代码的 Portal 模型建议。战斗系统继续暂缓设计。
 
 日期：2026-12-08（Asia/Shanghai）。
 
@@ -17,7 +17,7 @@
 | 类别 | 回答的问题 | 例子 |
 | --- | --- | --- |
 | 定义 | 模块需要哪些地图、身体、动作和表现定义？ | MapDefinition、MobTemplate、EquipmentAppearanceDefinition、SkillDefinition |
-| 运行实例 | 这次运行中的哪一个对象？ | Handler、Map、Avatar、Mob、SkillCast |
+| 运行实例 | 这次运行中的哪一个对象？ | Handler、Map、Avatar、Mob、Portal |
 | 配置、状态与关系值 | 模块收到什么运行配置，对象现在是什么情况？ | MovementConfig、MobState、MovementState、EquipmentSet、AvatarSkill、InputIntent |
 
 同一内容版本的定义视为稳定数据，可以被多个实例共享；每个实例有自己的状态。Model 是业务概念，不意味着每一项都必须立即实现为独立 class 或外部对象。
@@ -32,6 +32,7 @@ flowchart TD
   S -->|"提供出生位置与约束"| B
   T["MobTemplate"] -->|"提供怪物定义"| B
   A -.->|"当前位于"| M
+  M -.->|"访问并通过受控能力推进"| A
 ```
 
 图中“管理/拥有”表示生命周期与归属，“提供定义/当前位于”表示引用关系。
@@ -67,7 +68,15 @@ Handler 是 Avatar 的唯一所有者，也是当前 Map 的协调者。Map 可�
 
 PokeMan 可借鉴的是“外层 Handler 组织一次地图运行，产品负责输入与业务组合”的边界。其地图 Handler 内部持有运行状态，产品层组织输入及子流程；本轮不照搬具体方法，也不假定 PokeMan 已提供这里讨论的完整 Avatar 装备模型。[S1][s1] [S2][s2]
 
-### Avatar 与 Map 的访问和控制关系\n\n已确认的所有权关系是：**Handler 持有 Avatar；Handler 管理当前 Map；当前 Map 可以访问这个 Avatar，并通过 Avatar 提供的受控能力影响其运行状态。**\n\n这不是 Map 持有 Avatar，也不是 Map 和 Avatar 各自保存一份玩家状态。Map 提供地图环境、地形与碰撞条件；Avatar 持有自身位置、运动和身体状态。Map 的模拟过程需要推动角色时，使用 Avatar 所提供的控制边界完成状态推进。\n\n这种安排允许 Avatar 在 Map 切换时保持同一个角色身份，同时让不同 Map 在自己的环境中驱动该 Avatar。Handler 负责确保 Map 当前访问的是正确的 Avatar，并协调地图切换期间的绑定关系。\n\n### 输入与输出是两个方向
+### Avatar 与 Map 的访问和控制关系
+
+已确认的所有权关系是：**Handler 持有 Avatar；Handler 管理当前 Map；当前 Map 可以访问这个 Avatar，并通过 Avatar 提供的受控能力影响其运行状态。**
+
+这不是 Map 持有 Avatar，也不是 Map 和 Avatar 各自保存一份玩家状态。Map 提供地图环境、地形与碰撞条件；Avatar 持有自身位置、运动和身体状态。Map 的模拟过程需要推动角色时，使用 Avatar 所提供的控制边界完成状态推进。
+
+这种安排允许 Avatar 在 Map 切换时保持同一个角色身份，同时让不同 Map 在自己的环境中驱动该 Avatar。Handler 负责确保 Map 当前访问的是正确的 Avatar，并协调地图切换期间的绑定关系。
+
+### 输入与输出是两个方向
 
 Handler 接收的上下左右/action 是用户意图。Avatar 移动、技能开始、Mob 受击、地图切换等才是模型推进后的结果。
 
@@ -82,7 +91,7 @@ MapDefinition 是可共享的地图定义，主要包含：
 - 地图标识、边界与环境。
 - 地形、平台、绳梯与碰撞结构。
 - 背景、场景物件和表现所需的定义。
-- Portal 与目标连接。
+- PortalDefinition、EntryPoint 与目标连接；详细模型建议见第 9 节。
 - 预置 MobSlot 的静态定义。
 - 该地图默认的怪物生成配置。
 
@@ -97,7 +106,7 @@ MapDefinition 不保存某只怪物当前被打了几次、正在追击谁，或
 - 当前地图的 MobSlot 运行状态。
 - Mob 实例及其状态。
 - 对 Handler 当前 Avatar 的访问关系；Map 不拥有 Avatar，也不保存重复的角色状态。
-- 地图内的投射物、临时效果和其他运行对象。
+- Portal 的运行视图与地图内临时表现；战斗对象的具体归属留待战斗专题确定。
 - 当前地图运行时间和需要保留的场景状态。
 
 同一个 MapDefinition 可以在不同运行中产生不同 Map 实例。地图定义身份与运行实例身份应分别理解。
@@ -112,7 +121,31 @@ MapSnapshot 是状态值，不是另一个仍在后台推进的地图对象。�
 
 “返回同一地图”“恢复旧实例状态”“创建新的地图实例”是三个需要区分的事实。
 
-## 4. Actor 基础模型，以及 MobSlot、MobTemplate 与 Mob\n\n### 4.1 Actor：Avatar 与 Mob 的共同基础接口\n\n已确认 **Avatar 和 Mob 具有共同的基础接口**。建议将其概念命名为 `Actor`，用于表达地图中具有空间位置、运动和身体表现的运行实体。这里首先确定的是共同模型/接口边界，不意味着必须建立一个包含所有行为的继承型基类。\n\n共同基础能力候选包括：\n\n- 稳定的运行实例身份。\n- 当前世界位置、朝向和实际运动状态。\n- 当前身体/形态及其碰撞轮廓。\n- 当前动作状态及其表现所需信息。\n- 可供 Map 查询或推进的空间与运动状态。\n\nAvatar 与 Mob 在共同基础接口之上保留各自的特有部分：\n\n| 共同基础 Actor | Avatar 特有 | Mob 特有 |\n| --- | --- | --- |\n| Identity、MovementState、Body/BodyForm、ActionState、Collision Profile | 玩家输入意图、MovementConfig、装备外观、AvatarSkill | MobTemplate、MobSlot 来源、BehaviorState、Mob 专属运行配置 |\n\nActor 不承载 HP、等级、攻防、经验、背包等业务属性，也不强迫 Avatar 拥有 Mob AI 或 Mob 拥有玩家输入/技能登记。MobTemplate 仍然是 Mob 的类型定义；Avatar 的初始化定义可选用 AvatarDefinition。\n\nMap 面向 Actor 的共同基础能力处理空间模拟，但需要访问 Avatar 特有能力时，仍通过 Avatar 自己的边界完成；不能因为二者共享 Actor，就把 Avatar 的所有权转交给 Map。\n\n这一抽象应以真正重复且由地图运行模块共同消费的能力为限。若某项能力只是字段名称相似、生命周期或语义不同，则不应为了统一而强行放入 Actor。\n\n### 4.2 MobSlot：地图上的生成位
+## 4. Actor 基础模型，以及 MobSlot、MobTemplate 与 Mob
+
+### 4.1 Actor：Avatar 与 Mob 的共同基础接口
+
+已确认 **Avatar 和 Mob 具有共同的基础接口**。建议将其概念命名为 `Actor`，用于表达地图中具有空间位置、运动和身体表现的运行实体。这里首先确定的是共同模型/接口边界，不意味着必须建立一个包含所有行为的继承型基类。
+
+共同基础能力候选包括：
+
+- 稳定的运行实例身份。
+- 当前世界位置、朝向和实际运动状态。
+- 当前身体/形态及其碰撞轮廓。
+- 当前动作状态及其表现所需信息。
+- 可供 Map 查询或推进的空间与运动状态。
+
+Avatar 与 Mob 在共同基础接口之上保留各自的特有部分：
+
+| 共同基础 Actor | Avatar 特有 | Mob 特有 |
+| --- | --- | --- |
+| Identity、MovementState、Body/BodyForm、ActionState、Collision Profile | 玩家输入意图、MovementConfig、装备外观、AvatarSkill | MobTemplate、MobSlot 来源、BehaviorState、Mob 专属运行配置 |
+
+Actor 不承载 HP、等级、攻防、经验、背包等业务属性，也不强迫 Avatar 拥有 Mob AI 或 Mob 拥有玩家输入/技能登记。MobTemplate 仍然是 Mob 的类型定义；Avatar 的初始化定义可选用 AvatarDefinition。
+
+Map 面向 Actor 的共同基础能力处理空间模拟，但需要访问 Avatar 特有能力时，仍通过 Avatar 自己的边界完成；不能因为二者共享 Actor，就把 Avatar 的所有权转交给 Map。
+
+这一抽象应以真正重复且由地图运行模块共同消费的能力为限。若某项能力只是字段名称相似、生命周期或语义不同，则不应为了统一而强行放入 Actor。
 
 ### 4.2 MobSlot：地图上的生成位
 
@@ -158,11 +191,10 @@ MobTemplate 可被多个 Slot 和多个 Mob 共享，主要描述：
 - 怪物类型标识。
 - 身体、动作、动画和碰撞相关定义。
 - 运动类型与默认运动配置，即本模块直接消费的参数。
-- 普通攻击定义。
-- 默认行为参数，例如巡逻、追击和攻击条件。
+- 默认行为参数，例如巡逻；战斗相关行为和攻击定义的公共模型后置。
 - 相关表现资源。
 
-“在哪里巡逻”属于地图和 Slot；“这类怪物可以怎样移动和攻击”属于模板。模板的运动参数可由调用方预先选定或计算，不包含装备/技能加成来源或通用属性公式。当前目标、剩余冷却和受击状态不放进共享模板。
+“在哪里巡逻”属于地图和 Slot；“这类怪物具有哪些运动和动作能力”属于模板。模板的运动参数可由调用方预先选定或计算，不包含装备/技能加成来源或通用属性公式。当前目标、剩余冷却和受击状态不放进共享模板。
 
 当前代码的 templates 已含 motionKind、speedPercent、actions、contact、attack 与普通攻击定义，能够直接支撑这个区分。[S3][s3]
 
@@ -177,7 +209,7 @@ Mob 是实现 Actor 共同基础接口的运行实例。在这个 Slot 生成模
 
 不同 Mob 可以引用相同模板，也可以先后出生于同一个 Slot，但不是同一个生命。
 
-MobState 建议按以下信息组理解：
+现有 Mob 运行状态可以按以下信息组理解。身份、运动和基本动作是本轮模型基础；涉及攻击、受击、死亡的分组仅记录现有实现，其公共模型和协议继续后置：
 
 | 状态组 | 例子 |
 | --- | --- |
@@ -190,11 +222,11 @@ MobState 建议按以下信息组理解：
 
 读取 MobState 是观察这一只怪物的状态；它不是另一份可独立修改的怪物真相。Map 的运行过程统一维护这些状态之间的一致性。调用方可以结合这些状态和自己的数据处理业务；MobState 不因此扩展为 HP、攻防或属性计算系统。
 
-当前 Mob 状态已有 instanceId、placementId、templateId、motion、action、combat 和 AI/普通攻击状态。当前产品用有效技能命中计数处理死亡，尚不是通用 HP 系统。这是现有产品规则，不能据此把完整的属性、伤害或死亡数值公式纳入模块；命中检测、攻击执行和生命阶段本身仍可保留。[S7][s7]
+当前 Mob 状态已有 instanceId、placementId、templateId、motion、action、combat 和 AI/普通攻击状态。当前产品用有效技能命中计数处理死亡，尚不是通用 HP 系统。这是现有产品规则，不能据此把属性、伤害或死亡数值公式纳入模块；命中检测、攻击执行和生命阶段的具体公共模型留待战斗专题确定。[S7][s7]
 
-### 4.6 死亡、退场与再次生成
+### 4.6 再次生成与身份（生命周期协议待定）
 
-建议首轮把“死亡过程中”与“已退场”分开：Mob 处于 dying 业务阶段时仍占用 Slot；业务状态进入 retired 后 Slot 才可空闲。画面是否已绘制完成不单独决定占用。是否再次生成，由 SpawnRule 决定。
+再次生成需要明确 Slot 何时释放、旧实例何时停止参与运行以及历史记录如何保留。上一版提出的 dying/retired 与占用释放时机不作为本轮已确定协议；涉及死亡和战斗的生命周期留待后续专题。
 
 但需准确区分现状与新增能力：当前每个 admitted placement 保留一条 Mob 运行记录，即使变为 retired 也仍在状态/快照中；当前没有自动重生。动态复用 Slot、改变模板或再次生成，需要扩展现有固定人口模型。[S7][s7]
 
@@ -233,8 +265,6 @@ flowchart TD
   A -->|"维护模拟结果"| M["MovementState"]
   A -->|"注册执行能力"| S["AvatarSkill"]
   S -->|"引用定义"| T["SkillDefinition"]
-  A -->|"发起一次施放"| C["SkillCast"]
-  C -->|"本次采用的定义"| T
 ```
 
 EquipmentSet、AvatarSkill、BodyForm 与 MovementConfig 之间不存在属性加成或自动推导关系。业务方知道参数变化的原因，模块消费最终配置。
@@ -350,7 +380,165 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 
 当前已存在变身、保护、受击等状态；抽取时按是否直接影响模块执行判断其归属，不把现有产品状态统一升级为通用属性效果系统。
 
-## 9. 需要纳入关系图的配套模型
+## 9. Portal、EntryPoint 与传送过程（本轮建议）
+
+本节以现有实现为依据提出模型建议，不新增接口签名，也不决定战斗中的传送规则。需要区分三个问题：**在什么地方、满足什么条件可以离开；要去哪张地图的哪个落点；怎样让同一个 Avatar 安全地完成迁移。**
+
+### 9.1 现有代码的事实
+
+| 方面 | 当前实现 | 对模型的约束 |
+| --- | --- | --- |
+| 内容定义 | portalLogicalIndex 保留 sourceOrder、name、type、锚点、targetMap、targetName、enabled、自动范围 | 内容事实与传送过程状态分开 |
+| 传送源可用性 | 非 type 0、目标名非空、目标地图不是禁用哨兵且已发布 | 这是内容可用性，不是任务/装备准入，也不保证目标名称一定存在 |
+| 目标解析 | 源 tm + tn 对应目标地图中的 pn；空、缺失、重复匹配均拒绝 | 目标必须被准确解析，不静默选择第一项 |
+| 落点能力 | 查找目标时不要求目标 enabled | 不能从这里离开，仍可到达这里 |
+| 同图传送 | 复用当前地图，更新位置、运动和相机；不增加 sceneEpoch | 传送不必发生地图切换 |
+| 跨图传送 | 准备目标，成功发布后才安装当前地图、坐标和缓存 | 准备中的目标不能提前成为当前 Map |
+| 到达 | 目标锚点 y 减 10、速度归零、保留源朝向，按目标环境重建运动状态 | EntryPoint 坐标与实际到达处理是不同概念 |
+| 首次进入 | 当前使用 FieldPlan 中的玩家 seed，默认值是固定的 222000000 出生坐标 | 并未实现“动态选择第一个 sp”，不能将其视为通用默认入口 |
+
+依据：传送索引、目标解析、事务规划、到达处理、MapSession 和初始状态源码。[P1][p1] [P4][p4] [P5][p5] [P6][p6] [S5][s5] [P11][p11]
+
+### 9.2 建议涉及的 Model
+
+| Model / 概念 | 持有者 | 负责表达 |
+| --- | --- | --- |
+| PortalDefinition | MapDefinition | 地图内身份、世界锚点、触发方式与范围、目标引用、必要表现定义 |
+| Portal | 当前 Map | 这张地图中传送点的运行视图，以及显式启停等需要维护的状态 |
+| EntryPoint | MapDefinition；由目标 Map 解释 | 一个可到达的地图锚点及到达配置；允许没有向外传送能力 |
+| PortalDestination | Portal 的目标值；也可由业务方单独给出 | 目标地图及目标 EntryPoint 的引用，允许同图 |
+| TransferState | Handler | 当前一次传送的来源、目标、准备/提交结果与过期请求识别 |
+| 到达处理规则 | 地图进入过程使用的配置/值 | 锚点偏移、朝向、速度和目标环境中的接触初始化 |
+
+这些名称用于明确职责，不要求新增六个独立公开对象。到达处理可以先是一组内部规则；Portal 的运行视图也可以只是 Map 提供的对象视图，按需增加状态。
+
+**Portal 与 EntryPoint 在概念上分开，但可以由同一条地图内容记录组合表达，复用同一个锚点。** 不必为了两个名称保存两份可相互矛盾的坐标；也不要求所有 EntryPoint 都有出口。
+
+Portal 是地图交互/连接对象，不纳入当前建议的运动实体 Actor。共享 Actor 接口也不意味着 Mob 自动获得跨图传送行为；当前触发代码针对玩家，Mob 迁移留待有实际需求时再定义。
+
+```mermaid
+flowchart TD
+  H["Handler"] -->|"持有"| A["Avatar"]
+  H -->|"管理当前实例"| M["Map"]
+  H -->|"协调进行中的迁移"| T["TransferState"]
+  M -->|"管理"| P["Portal"]
+  M -.->|"访问并控制状态"| A
+  P -->|"提供目标值"| D["PortalDestination"]
+  D -.->|"解析为"| E["目标 EntryPoint"]
+  T -.->|"准备目标并提交绑定"| M
+  T -.->|"提交到达状态"| A
+```
+
+图中的目标引用不会直接持有另一张活动 Map。EntryPoint 的定义属于目标 MapDefinition；同图时由当前 Map 解释，跨图时由准备中的目标 Map 解释。
+
+### 9.3 身份、目标引用与连接关系
+
+**传送点身份不能直接使用名称。** 真实 222000000 数据有多个 sp 和多个 tp。现有自动门禁使用 mapId + sourceOrder 区分记录；sourceOrder 只在同一内容版本内稳定。[P9][p9] [P3][p3]
+
+建议在模型上区分：
+
+- 传送点的地图内身份，用于运行对象引用与门禁记忆。
+- 原始名称 pn，用于内容兼容和命名落点解析。
+- PortalDestination 中的目标地图和落点引用。
+
+第一步可沿用内容版本内的来源身份；若以后需要跨内容更新保持身份，再增加明确的内容 ID。保留名称寻址时，只要求被引用的目标名称唯一匹配，不应因为重复 sp 就拒绝整张地图。若规范化阶段转换为明确的 EntryPoint ID，必须先完成同样的唯一性校验。
+
+连接是**有方向的引用**。多个出口可以指向同一个落点；同一个点可以兼作入口和出口；反向通路需独立存在。无需 PortalPair、世界图管理器或让所有地图互相持有运行实例。
+
+例如 222000000/in00 指向 222000001/st00，但 st00 没有向外目标；返回使用另一条 out00 → 222000000/in00。真实数据已经体现了“进入地点”和“返回出口”可以不同。[P9][p9] [P10][p10]
+
+### 9.4 触发条件、可用状态与表现分开
+
+PortalDefinition 需要表达触发方式和空间范围，不能只保存坐标与目标。当前可观察到的两条路径如下：
+
+| 路径 | 当前规则 | 设计含义 |
+| --- | --- | --- |
+| 按键触发 | 非重复 Up 按下；脚点落在 x ± 20、y ± 50；重叠候选按 sourceOrder 升序选取 | 输入是一次触发意图，不是一直按住就每帧传送 |
+| 范围自动触发 | type 3；使用 hRange/vRange，缺省整体范围 100 × 100；截断脚点、右下边界不包含；重叠候选按 sourceOrder 降序选取 | 与按键路径分开，不应统一成“按上”或“最近的门” |
+| 水中按键准入 | 需要 grounded 且存在地面 contact；陆地图没有同样的强制落地门槛 | 准入会读取 Avatar 运动状态与 Map 环境 |
+| 水中自动出口 | 可以在梯顶、没有地面 contact 时触发 | 不能把“水中必须站地”升级为所有 Portal 的共同条件 |
+
+这些是当前内容适配/运行规则。新模型可以表达按键、自动、仅落点等能力，但不直接把原始 pt 数字当作公共行为接口。[P2][p2] [P3][p3] [P7][p7] [P13][p13] [P14][p14]
+
+需保留一项现状差异：Up selector 只排除 type 0，仍可能选中 type 3。现有实现并没有严格保证 type 3 只能自动触发。抽取时需要决定兼容现状还是收紧类型映射，并补充相应行为约束；本节不悄然改变它。
+
+运行中至少分清：
+
+- **内容可用**：目标地图是否属于可用内容，目标引用能否解析。
+- **业务启用**：业务方是否允许这条连接被使用；动态启停是建议新增能力。
+- **本次可触发**：Avatar 是否在范围内，输入/运动条件是否满足，Handler 是否已有传送。
+- **表现状态**：是否显示、是否处于隐藏门显现动画；不决定传送资格。
+
+现有隐藏门显现范围与传送触发范围已经分开，逻辑索引也独立于渲染节点。[P2][p2] [S8][s8] 对外读取“当前可触发”时，它是上述条件的评估结果，不应维护成第二份容易失真的权威布尔状态。
+
+自动门还需要**针对本次运行和 Avatar 的重触发记忆**：当前连续重叠期间只尝试一次，失败也不反复请求；到达时重叠的自动门先抑制，离开后再进入才恢复。它不是固定时长冷却，也不属于共享 PortalDefinition。可作为 Handler 的当前交互上下文实现，离图后是否持久化再按实际需求决定。[P3][p3]
+
+### 9.5 EntryPoint 与 Avatar 的到达状态
+
+EntryPoint 是空间锚点，不生成新的 Avatar，也不承担 MobSlot 的生成/占用职责。目标 Map 根据锚点、地形、环境和到达规则形成待提交的 Avatar 状态；提交后仍由同一个 Avatar 保存唯一的权威状态。
+
+建议首轮保留当前到达行为：
+
+1. 由目标锚点计算候选脚点；当前兼容规则为 x 不变、y 减 10，最终位置仍经过目标环境和支撑查询处理。
+2. 速度归零，保留到达前朝向；若将来需要入口指定朝向，再明确覆盖规则。
+3. 解除源地图的地面/绳梯接触，按目标地图的陆地或水域状态重新建立运动关系。
+4. 不强制所有落点 grounded。当前代码会避免把角色吸附到明显更高的平台；需要时从到达点自然下落。
+5. 相机跟随新的位置，并受目标 Map 边界约束。
+
+10 像素偏移是现有内容兼容规则，不必固化成所有外部地图格式的通用要求。Arrival 的几何合法性、支持查询和运动初始化由模块处理；外部业务不应为落点伪造地面接触或运动状态。[P5][p5] [P6][p6]
+
+**首次进入与指定传送目标应分开。** 可以建议 MapDefinition 具有一个明确的默认 EntryPoint，供首次进入或调用方明确选择缺省入口时使用；这是新增设计。对于已经指定但缺失/歧义的落点，维持拒绝，不退回 sp、第一条记录或地图默认出生点。[P4][p4] [P11][p11]
+
+Avatar 身份、装备外观、当前 MovementConfig 与技能登记建议跨图持续；目标 Map 只改变地图环境和需要重建的空间状态。当前跨图路径通过 authorityAfterCrossMapReplace 取目标 FieldPlan 的 movementConfig，并在 Subsystem 中重建玩家表现上下文，抽取时必须调整这些产品耦合，避免覆盖业务方已经提交的角色配置。身体形态、技能执行、保护等状态的跨图规则另行讨论，不在本节确定。[P8][p8] [S8][s8]
+
+### 9.6 Handler、Map、Avatar 如何完成一次传送
+
+建议一次传送按以下职责协作：
+
+1. **来源 Map 评估触发。** 访问当前 Avatar 的脚点、运动状态，结合 Portal、环境和输入得到传送意图。
+2. **Handler 接纳一次迁移。** 持有进行中的 TransferState，记录来源 Map 实例和目标引用，避免重叠启动多个迁移。
+3. **准备目标与落点。** 同图复用当前 Map；跨图加载并验证目标定义，按缓存策略恢复或创建 Map，计算到达状态。准备值还不改变 Avatar 的当前绑定。
+4. **统一提交。** 先完成可能失败的准备与表现发布；发布成功后，Handler 一次安装当前 Map、Avatar 的到达状态和地图访问关系。源 Map 在此之前仍是当前 Map；目标 Map 不能提前驱动同一个 Avatar。
+5. **完成或结束本次尝试。** 成功后记录实际到达结果、设置自动门重触发记忆；拒绝或取消不能留下半张地图、半份角色状态。
+
+当前实现已有准备票据、travelToken、prepareGeneration 和来源实例代次检查，可以阻止迟到加载结果覆盖新场景；MapSession 在发布成功后才安装活动实例和缓存。这些都是上述职责的实现基础，不要求把这些内部字段直接公开。[P7][p7] [P8][p8] [S5][s5] [S8][s8]
+
+异步准备完成后，还应根据提交时仍有效的 Map 实例和最新 Avatar 状态形成最终到达结果。当前代码会先推进到最新时间，再规划提交；TransferState 不应保存一份触发时的 Avatar 快照并整份覆盖后来更新的角色配置或状态。[S8][s8]
+
+两条路径要保留不同效果：
+
+| 同图传送 | 跨图传送 |
+| --- | --- |
+| Map 实例、Mob 人口和地图运行状态继续存在 | 目标 Map 按缓存策略恢复或新建 |
+| 更新 Avatar 落点、运动接触与相机 | 同时更新当前 Map 与 Avatar 的地图绑定 |
+| 不增加当前 sceneEpoch | 表现上下文使用新的场景代次 |
+| 仍可能为同步表现而重新发布渲染树 | 准备并发布目标场景后安装当前权威状态 |
+
+“同图传送”不能实现为无条件重新进入地图，否则会意外重置怪物或地图状态。[P6][p6] [S5][s5] [S8][s8]
+
+失败语义也要准确：当前跨图准备期间源地图仍继续运动，内容拒绝/取消只结束本次传送；不会把角色倒退到发起请求时的位置。发布失败不会安装目标地图和缓存，但部分异常仍会终止当前运行，因此现有代码并未保证“任何失败都可以继续玩”。新模块后续需要明确可恢复拒绝和运行故障的边界。[P7][p7] [P8][p8] [S5][s5] [S8][s8]
+
+MapSnapshot 只保留地图自己的运行事实。通过 Portal 返回地图时，Avatar 按本次目标入口到达，不把缓存中的某个旧玩家坐标重新当成角色真相。准备中的传送和过期异步结果也不应随地图快照复活。
+
+### 9.7 与 PokeMan 及外部业务的边界
+
+PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目标地图、目标坐标、朝向分开；MapEntry 也能表达首次进入或业务主动切图。可以借鉴“触发规则与进入过程分离、Handler 统一协调”的关系，但其当前实现没有命名 Portal/EntryPoint 实体，不能据此要求 Adventure 改为格子坐标直连。[P12][p12] [S1][s1]
+
+因此 PortalDestination 应能脱离来源 Portal 单独表达一次进入目标。业务主动切图可以使用同一进入过程，不必在旧地图临时创建一个门。首轮先覆盖现有命名落点；任意世界坐标、动态目标选择和入口覆盖可作为后续扩展，暂不设计其接口形式。
+
+任务、等级、装备资格、消耗道具和脚本路由由业务方判断。模块只需要最终启用状态或已选定目标，负责空间触发、目标解析、迁移和运动状态。若业务需要成功后结算，可以依据已提交的到达结果；本节不创建属性、任务、脚本或交易系统。
+
+### 9.8 尚需收敛的 Portal 问题
+
+- 原始 pt 与模块触发能力的映射，尤其 type 3 的 Up 兼容行为。
+- 是否首轮就支持动态启停/目标变更；变化发生在准备中时如何使旧请求失效。
+- 默认 EntryPoint 的内容定义，以及未来是否支持直接指定世界坐标。
+- 重叠候选的优先规则是否原样兼容；当前两条路径的排序不同。
+- 自动门触发记忆、MapSnapshot 和离图/返回的关系。
+- 可恢复传送拒绝与运行故障的区分；是否允许业务配置加载期间的运动限制。
+- 身体形态与短时执行状态的跨图规则；涉及战斗的部分继续后置。
+
+## 10. 需要纳入关系图的配套模型
 
 这些概念有助于保持主模型完整，优先作为组成部分或值对象，不必全部成为顶层公开对象。
 
@@ -358,26 +546,32 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 | --- | --- | --- |
 | Terrain / CollisionGeometry | MapDefinition | 约束 Avatar 与 Mob 的运动和合法出生位置 |
 | MapEnvironment | MapDefinition | 水域、边界、地图限制等影响当前模拟 |
-| Portal / EntryPoint | MapDefinition | 连接目标地图与出生位置，触发 Avatar 地图关联变化 |
+| PortalDefinition / EntryPoint | MapDefinition | 定义传送源、落点与目标引用，详见第 9 节 |
+| Portal | 当前 Map | 访问传送点定义与本次运行的可用状态 |
+| TransferState | Handler | 一次传送的准备、提交、拒绝或取消，不拥有另一份 Avatar |
 | SpawnRule | Map 的生成配置 | 关联 Slot、Template 与生成条件 |
 | BehaviorDefinition / BehaviorState | 前者在 MobTemplate，后者在 Mob | 分开行为规则与当前追击/巡逻/攻击状态 |
-| Projectile | Map | 有来源、位置、轨迹和寿命，可继续独立飞行；当前普通攻击已有对应状态 |
+| Projectile | 战斗专题待定 | 当前代码已有投射物状态，本轮不确定其公共模型和所有权 |
 | RuntimeStatus | 被作用的 Avatar/Mob | 记录动作限制、受击恢复等直接执行状态，不计算属性加成 |
 | VisualEffect | 当前场景，关联实体或世界位置 | 画面表现，不持有伤害真相 |
 | CameraState | Handler 当前场景的表现上下文 | 跟随 Avatar，受 Map 边界约束 |
 | MapSnapshot | Handler 的缓存 | 保存非活动地图状态，不自行推进时间 |
 | DefinitionCatalog | 共享运行/表现定义集合 | 索引地图、模板、装备外观、技能执行定义，方便引用与复用 |
-| HitResult / GameEvent | 临时结果值 | 关联来源与目标，表达检测到的命中/接触及运行事实，供外部处理业务 |
+| GameEvent | 临时结果值 | 表达已发生的地图、运动和交互事实；HitResult 的具体模型留待战斗专题 |
 
 普通攻击投射物和行为状态已存在于当前运行模型中，但完整的上述统一命名与对象组织属于本次设计方向。[S7][s7]
 
-## 10. 所有权、基数与跨图关系
+## 11. 所有权、基数与跨图关系
 
 | 关系 | 建议基数与含义 |
 | --- | --- |
 | Handler — Avatar | 1 个玩家实例 |
 | Handler — 当前 Map | 0..1 个活动实例 |
 | Handler — MapSnapshot | 0..N 份缓存状态 |
+| Handler — TransferState | 建议最多 1 个进行中的传送过程 |
+| MapDefinition — PortalDefinition / EntryPoint | 0..N 个传送点定义和落点能力，可由同一记录组合 |
+| Map — Portal | 管理当前地图中的传送点运行视图 |
+| PortalDestination — EntryPoint | 一个已选定目标引用对应一个落点；多个来源可指向同一落点 |
 | Map — MapDefinition | 引用 1 份定义 |
 | MapDefinition — SlotDefinition | 0..N 个生成位定义 |
 | Map — MobSlot | 管理本次运行的预置/临时生成位及占用状态 |
@@ -399,28 +593,27 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 | 内容 | 建议归属/处理方向 |
 | --- | --- |
 | Avatar 身份、装备外观、当前运动配置、技能注册 | 归 Handler 持有的 Avatar，建议跨图持续；业务方可独立更新配置 |
-| Avatar 位置与碰撞接触 | 按目标 Map 重新建立 |
-| Map 的 Mob 人口和死亡状态 | 按地图缓存策略保留或重建 |
-| 当前 SkillCast、目标引用、投射物 | 按地图上下文规则结束或转移，不能默认跟随 |
+| Avatar 位置与碰撞接触 | 按目标 EntryPoint 和目标 Map 环境重新建立；不恢复为该地图缓存中的旧玩家坐标 |
+| Map 的 Mob 人口和已有运行状态 | 按地图缓存策略保留或重建；同图传送不重新生成 Mob |
+| 当前 SkillCast、战斗目标、投射物 | 战斗系统后置，传送专题不决定其迁移和清理协议 |
 | 身体形态、保护等运行状态、冷却 | 逐项决定保留还是清理；业务属性和状态来源不由模块缓存 |
 | 渲染对象身份 | 随表现重建，不能替代业务实例身份 |
 
-## 11. 一个贯穿模型的例子
+## 12. 一个贯穿模型的例子
 
-以下是概念示例，不表示仓库已经存在这些具体装备或技能内容。
+以下是概念示例，传送关系使用真实地图数据；装备和怪物描述只用于说明模型关系。
 
-1. Handler 持有玩家 Avatar，并进入一份村外地图定义对应的 Map。
-2. 地图有两个 MobSlot：地面左侧与地面右侧，各自有出生位置、朝向和活动范围。
-3. 两个 Slot 的默认生成配置都引用同一个“蜗牛”MobTemplate。
-4. Map 生成蜗牛 A 与蜗牛 B。它们共享定义，但位置、目标、动作、受击累计和死亡状态各自独立。
-5. 业务方读取自己的装备、技能和属性数据，计算当前所需移动/跳跃参数，将最终 MovementConfig 交给 Avatar；同时通过 EquipmentSet 选择武器外观。模块只组合外观、使用运动配置，不追踪两者是否有业务因果关系。
-6. Avatar 注册“斩击”SkillDefinition，形成属于自己的 AvatarSkill；action 的绑定指向这项技能。
-7. 用户触发 action，运行条件允许时开始一次 SkillCast。模块检测对蜗牛 A 的命中，记录执行状态并产生相应表现与结果事件；业务方读取这些信息并结合自己的数据处理数值业务。若业务决定改变移动/跳跃参数，再独立更新 MovementConfig。
-8. 蜗牛 B 不因共享同一个模板而受到状态污染。
-9. A 进入死亡、退场阶段。若将来允许该 Slot 再生成，新的蜗牛 C 使用新的 Mob 身份；旧技能目标不会自动变成 C。
-10. 玩家切图，Avatar 的身份、装备外观和当前运动配置持续；旧地图保存或丢弃运行状态，由地图缓存规则决定。返回并恢复旧状态，与生成新的蜗牛，是不同过程。
+1. Handler 持有一个 Avatar，并管理当前 Map。
+2. Map 的两个 MobSlot 可以引用同一个 MobTemplate，生成身份、位置和运动状态各自独立的 Mob。
+3. 业务方计算移动/跳跃参数，将 MovementConfig 交给 Avatar；独立选择 EquipmentSet。模块使用这些最终配置，不追踪装备如何造成属性变化。
+4. Avatar 可以登记 SkillDefinition；战斗执行过程留待后续专题。
+5. Avatar 来到地图 222000000 的 in00。Map 根据脚点、输入和运行状态判断是否满足触发条件。
+6. in00 的目标为地图 222000001 的 st00。st00 本身不能触发传送，但可以作为 EntryPoint。
+7. Handler 准备目标 Map；目标 Map 根据 st00 的锚点和环境计算待提交的落点与运动状态。准备及发布成功后，统一提交当前地图、Avatar 到达状态和访问关系。
+8. 提交后仍是同一个 Avatar，已经位于目标落点；装备外观与业务方给定的运动配置保持。旧地图是否保留快照由地图缓存策略决定。
+9. 从 out00 返回时，目标是原地图的 in00；返回路线是独立连接，不由前一条连接自动生成。若恢复旧 Map，恢复的是地图运行状态，Avatar 的位置仍按本次目标入口确定。
 
-## 12. 与现有代码的对应
+## 13. 与现有代码的对应
 
 | 现有代码/数据 | 对应 Model | 当前成熟度与设计差距 |
 | --- | --- | --- |
@@ -430,6 +623,10 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 | templates | MobTemplate | 已有动作、运动、接触和普通攻击定义 |
 | runtime.mobs | Mob + MobState | 已有独立实例、运动、AI、战斗与生命阶段 |
 | fieldState、movementState、presentation | AvatarState 的不同部分 | 尚未整理成独立完整 Avatar 聚合 |
+| portalLogicalIndex、原始 map.Portal 行 | PortalDefinition + EntryPoint | 现有记录合写出口与落点；name 允许重复，目标引用要求唯一匹配 |
+| portal-trigger、portal-automatic | 传送触发条件与门禁 | 已区分按键与自动路径，类型兼容和候选优先级仍需明确 |
+| portal-target-resolve、portal-arrival | PortalDestination 与到达处理 | 严格目标名解析；按目标环境重建位置与运动接触 |
+| portalTravel、异步准备票据、map-session | TransferState 的实现基础 | 状态散布在 Subsystem/FieldState 中，抽取后建议由 Handler 协调 |
 | AvatarPlan、内部 paint plan | 外观、身体与动画定义 | 用于装备外观与身体组合；业务装备属性不纳入模块 |
 | movementConfig 与当前变身运动修正 | MovementConfig 的输入基础 | 运动参数可保留，装备/技能造成的加成计算应由业务方完成 |
 | skillPlan、playerAttackContentPlan | SkillDefinition 的执行基础 | 当前具体技能集合与产品规则仍固定；抽取执行内容，不吸收业务属性公式 |
@@ -441,17 +638,22 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 
 对应依据见地图计划、运行状态、地图会话、角色模型、技能表现及攻击业务状态源码。[S3][s3] [S5][s5] [S7][s7] [S9][s9] [S11][s11] [S12][s12]
 
-## 13. 当前模型决策状态
+## 14. 当前模型决策状态
 
-### 已确认
+### 用户已确认
 
-1. **Map 的含义**：对外讨论的 Map 表示当前运行实例；MapDefinition 是共享定义。
-2. **Slot 的职责**：空间与占用归 Slot；模板选择和生成时机归生成配置。首轮模型先按一个默认模板、单只在场占用考虑。
-3. **Mob 的身份**：模板、生成位、某一次出生分别有身份；未来再次生成不会复用旧生命身份。
-4. **Avatar 的所有权**：Handler 持有 Avatar；当前 Map 可以访问这个 Avatar，并通过 Avatar 提供的受控能力推进或改变其运行状态。Avatar 是角色状态的唯一权威，Map 不保存重复副本。
-5. **Actor 共同基础接口**：Avatar 和 Mob 具有共同基础接口，先覆盖真正共享的身份、空间、运动、身体/碰撞和动作能力；各自特有能力留在 Avatar、Mob 专属模型。
-6. **属性边界**：业务方负责属性定义、计算和变化来源。模块只接收 MovementConfig 等直接影响自身运行的配置，并维护 MovementState；装备、技能、形态不自动推导运动加成。
-7. **战斗系统暂缓**：不在当前模型阶段确定 SkillCast、攻击、命中结算、Projectile、HP、伤害、死亡协议或玩家/怪物攻击的统一方式。
+1. **Avatar 的所有权**：Handler 持有 Avatar；当前 Map 可访问它，并通过 Avatar 提供的能力控制状态。Avatar 是角色状态的唯一权威。
+2. **共同基础接口**：Avatar 和 Mob 具有共同基础接口；Actor 是建议名称，具体能力仍需收敛。
+3. **属性边界**：业务方负责属性定义、计算和变化来源。模块只接收直接影响自身运行的配置，维护运行状态。
+4. **战斗系统暂缓**：当前不确定 SkillCast、攻击、命中结算、Projectile、HP、伤害、死亡协议或玩家/怪物攻击的统一方式。
+
+### 当前草案建议，尚待后续讨论收敛
+
+- Map 表示运行实例，MapDefinition 表示共享定义。
+- MobSlot 表达生成空间和占用，MobTemplate 表达怪物种类，生成配置关联二者；默认模板、单只占用、动态生成等属于建议。
+- 模板身份、生成位身份、某次出生身份分开；具体生命周期与重生协议仍需设计。
+- Portal 归 Map；EntryPoint 表达到达能力；PortalDestination 以值引用目标；TransferState 归 Handler，详见第 9 节。
+- Avatar 身份、装备外观、业务方提交的 MovementConfig 和技能登记跨图持续；目标 Map 重新建立其空间状态。当前产品实现仍需调整，不能视为已经达到该模型。
 
 ### 仍需补充的模型问题
 
@@ -463,12 +665,13 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 - NPC、Reactor、可交互物件是否作为 Actor 特化或独立 Map Object。
 - Map、Actor、Runtime Effect 的生命周期和快照规则。
 - MobSlot 是否支持临时创建、动态换模板、重生，以及离图后的生成计时策略。
+- Portal 类型与触发能力的归一化、默认 EntryPoint、运行时启停/重定向、传送失败分类，以及自动门离图后的重触发记忆是否需要快照化。
 
 首轮不需要同时加入完整背包、交易、任务、掉落、多人、通用存档或统一 Entity/Component 框架。需要扩展时，基于已明确的定义、实例和状态关系再增加模型。
 
-## 14. 分析基线与源码依据
+## 15. 分析基线与源码依据
 
-本文本轮设计基线为分支 `design/lrss-msc` 当前 HEAD 的父提交 `b79bbc66ca793e0e939b3d3073dfadb8b957958e`；运行代码仍基于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照固定为 `ee7c60ef1fd715e73b2125e425091b9374a195b4`。本文只调整设计文档，没有实现上述新增模型或运行行为。
+本轮编辑起点为分支 `design/lrss-msc` 的文档提交 `034da6c4c4a7c177bc21cb9225cd2baff697533e`；运行代码分析固定基于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照固定为 `ee7c60ef1fd715e73b2125e425091b9374a195b4`。本文只调整设计文档，没有实现上述新增模型或运行行为。
 
 - [S1：PokeMan 地图运行与 Handler][s1]
 - [S2：PokeMan 产品 Map 组合][s2]
@@ -483,6 +686,23 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 - [S11：技能、施放、形态与表现状态][s11]
 - [S12：玩家攻击业务状态][s12]
 
+### Portal 专题源码
+
+- [P1：传送点逻辑索引][p1]
+- [P2：按键触发与隐藏门显现范围][p2]
+- [P3：自动传送与重触发门禁][p3]
+- [P4：传送目标严格解析][p4]
+- [P5：到达位置与运动状态][p5]
+- [P6：同图与跨图传送规划][p6]
+- [P7：传送运行桥接与异步准备][p7]
+- [P8：跨图发布与权威状态安装][p8]
+- [P9：真实地图 222000000 传送内容][p9]
+- [P10：真实地图 222000001 传送内容][p10]
+- [P11：当前玩家初始 seed][p11]
+- [P12：PokeMan 传送规则定义][p12]
+- [P13：Up 事件与移动意图][p13]
+- [P14：传送触发范围常量][p14]
+
 [s1]: https://github.com/lithdoo-labs/pokeman/blob/ee7c60ef1fd715e73b2125e425091b9374a195b4/game-libs/map/src/runtime.ts
 [s2]: https://github.com/lithdoo-labs/pokeman/blob/ee7c60ef1fd715e73b2125e425091b9374a195b4/subsystems/map.mjs
 [s3]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/map-simulation-plan.mjs
@@ -495,3 +715,18 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 [s10]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/components/ms-avatar/src/compose-internal-plan.mjs
 [s11]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/skill-presentation.mjs
 [s12]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/player-attack-state.mjs
+
+[p1]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-logical-index.mjs
+[p2]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-trigger.mjs
+[p3]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-automatic.mjs
+[p4]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-target-resolve.mjs
+[p5]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-arrival.mjs
+[p6]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-transaction.mjs
+[p7]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-runtime-bridge.mjs
+[p8]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-cross-map-commit.mjs
+[p9]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmap.Portal/map.222000000.jsonl
+[p10]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/content/%5BFSDB%5Dadventure/%5Bgroup%5Dmap.Portal/map.222000001.jsonl
+[p11]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/components/ms-field/src/field-state.mjs
+[p12]: https://github.com/lithdoo-labs/pokeman/blob/ee7c60ef1fd715e73b2125e425091b9374a195b4/game-libs/map/src/semantics.ts
+[p13]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-controls.mjs
+[p14]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-constants.mjs

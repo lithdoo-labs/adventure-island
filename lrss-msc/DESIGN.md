@@ -730,3 +730,227 @@ PokeMan 的 MapTransferRecord 将踩格、接触和边缘触发规则，与目�
 [p12]: https://github.com/lithdoo-labs/pokeman/blob/ee7c60ef1fd715e73b2125e425091b9374a195b4/game-libs/map/src/semantics.ts
 [p13]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-controls.mjs
 [p14]: https://github.com/lithdoo-labs/adventure-island/blob/9841bfea1598db0d93dbadaf43e3fff6c1981246/systems/adventure-map/portal-constants.mjs
+
+## 16. Actor 共同基础模型：结合现有实现的建议
+
+本节把 Avatar 与 Mob 的共同基础能力进一步收敛为模型建议。已确认二者需要共同基础接口；本节不要求采用继承型基类，也不要求内部状态使用完全相同的数据结构。
+
+### 16.1 现有实现呈现的共同点与差异
+
+| 维度 | Avatar 当前实现 | Mob 当前实现 | 模型判断 |
+| --- | --- | --- | --- |
+| 身份 | 玩家身份及场景表现身份 | instanceId、placementId、templateId | 需要共同的运行实例身份，但身份来源不同 |
+| 世界位置 | worldX / worldY | 根据 stationary/ground/free motion 推导 | 需要共同的世界位置观察能力，不要求内部表示相同 |
+| 朝向 | facing，受运动/动作影响 | motion、reactionFacing、template mirroring 共同决定 | 需要共同的朝向观察能力，朝向决策仍可不同 |
+| 运动 | 地面、跳跃、下落、攀爬、游泳等 | stationary、ground route、free roaming | 需要共同的运动状态边界，不应强行统一 MovementState 结构 |
+| 身体 | 普通身体、变身身体、装备纸娃娃 | MobTemplate 提供动作和外观 | 需要共同的 Body/Appearance 引用或观察能力，组合规则不同 |
+| 动作 | locomotion、技能/反应表现 | stand、move、fly、hit1、die1 等 | 需要共同的当前动作观察能力，动作集合不必相同 |
+| 碰撞 | 身体边界、脚点、Foothold/Rope 接触 | Mob contact profile、地图支撑与接触 | 需要共同的碰撞查询/几何语义，具体碰撞配置可以不同 |
+| 输入/行为 | 外部输入形成意图 | Mob AI 产生移动目标和行为意图 | 不属于共同基础接口 |
+
+现有依据包括 AvatarPlan 对动作、帧、层、锚点的约束，以及 Mob runtime 对不同 motion kind、动作时钟和实例身份的管理。[S9][s9] [S7][s7]
+
+### 16.2 建议的共同基础能力
+
+Actor 建议只覆盖地图运行模块确实需要同时处理 Avatar 和 Mob 的能力：
+
+| 共同能力 | 语义 | 不应包含 |
+| --- | --- | --- |
+| Identity | 本次运行中可稳定引用的实体身份 | 内容模板 ID 不能代替实例 ID |
+| WorldPose | 世界坐标与朝向的统一观察语义 | 不要求底层坐标存储结构一致 |
+| Motion Observation | 当前运动模式、实际速度及运动相关事实 | 不把 Avatar 与 Mob 的运动算法合并 |
+| Body / Shape | 当前身体形态及其空间轮廓引用 | 不把装备业务、MobTemplate 全部塞入 Actor |
+| Collision Capability | 提供碰撞形状、接触查询或地图模拟所需的几何信息 | 不让 Renderer 成为碰撞权威 |
+| Action Observation | 当前动作身份、播放阶段或动作呈现所需状态 | 不统一所有动作名称和动作规则 |
+
+这里的“接口”首先是共同的模型语义和可观察/可控制能力边界。它可以由组合式对象、协议或适配器实现；不预设必须有 Actor 父类。
+
+### 16.3 Avatar 与 Mob 的专有部分
+
+| Avatar 专有 | Mob 专有 |
+| --- | --- |
+| MovementConfig：由外部业务提供的最终移动/跳跃等配置 | MobTemplate：类型定义及默认运动/表现定义 |
+| 玩家输入意图及输入边沿 | BehaviorDefinition / BehaviorState |
+| EquipmentSet 与 AvatarAppearance 组合 | MobSlot 来源与 SpawnRule 关联 |
+| AvatarSkill 登记 | 怪物专属行为配置 |
+| BodyForm 的玩家形态切换 | Mob 专属动作集合和运动类型 |
+
+业务属性仍在模块外。Actor 不承载 HP、等级、攻防、经验、背包、装备加成或技能属性计算。战斗相关状态与能力也不在本节定义。
+
+### 16.4 Actor 不等于所有动态对象
+
+Actor 的判定标准不是“地图里会动”，而是对象是否具有角色式的空间运动、身体/碰撞和动作语义。
+
+因此：
+- Avatar、Mob 是 Actor。
+- Projectile 是否属于 Actor 暂缓到战斗专题；不能仅因它有位置和速度就自动纳入。
+- Portal、MobSlot、EntryPoint 不是 Actor。
+- VisualEffect 通常不是 Actor。
+- NPC 是否属于 Actor，取决于是否需要角色式运动、碰撞和动作；仅静态站立或对话触发的 NPC 可以先作为 MapObject。
+
+### 16.5 现有实现需要整理的地方
+
+1. Avatar 的世界位置、运动接触和表现动作目前分散在 fieldState、movementState、presentation 等结构中；抽取时需要形成一个明确的 Avatar 聚合，但不能把 renderer 的 paint plan 当作 Actor 状态。
+2. Mob 的 motion 是按 stationary/ground/free 分类的专有状态；应通过 Actor 的共同观察语义暴露位置、朝向和运动事实，而不是强制重写成 Avatar 的 movement schema。
+3. AvatarPlan 与 Mob appearance 都有动作帧和资源引用，但两者的内容格式及播放策略不同。可以共享表现能力语义，不应为了统一接口而抹平资源/动作差异。
+4. 碰撞系统应使用 Actor 当前身体/碰撞配置和地图静态几何；碰撞结果更新 Actor 状态，但碰撞几何本身不属于 Renderer。
+
+---
+
+## 17. Map 内部对象体系：结合现有实现的建议
+
+Map 是一张地图在当前 Handler 运行中的实例。它引用 MapDefinition，拥有地图内运行状态和地图对象的生命周期；它可以访问 Handler 持有的 Avatar，但不拥有 Avatar。
+
+建议按职责将 Map 内部组织为四个区域。它们是概念分区，不要求实现为四个 Manager 或四个独立包。
+
+### 17.1 Static World：静态世界定义与空间查询
+
+| 模型 | 主要职责 | 当前代码依据 |
+| --- | --- | --- |
+| MapEnvironment | 水域、地图边界和影响模拟的环境条件 | map-environment / FieldPlan |
+| Terrain / Foothold | 地面支撑、平台连接、路线和接触查询 | foothold-collision-plan |
+| Ladder / Rope | 攀爬和绳索空间查询 | rope-collision-plan |
+| CollisionGeometry | 统一描述地图静态碰撞输入的概念 | 目前分散在 foothold/rope plans |
+| Static Scene Object | Back、Tile、Obj 等静态地图内容及表现引用 | FieldPlan root、map projection、world depth plan |
+
+静态世界至少有两个不同视角：
+
+- **Spatial World**：Movement、碰撞、落点和地图边界需要的数据。
+- **Static Presentation**：背景、Tile、Obj 等绘制内容与排序信息。
+
+它们可以来自同一地图内容源，但不是同一份模型。Foothold 是空间支撑结构；它的可视化表示（如果有）只是表现，不是碰撞权威。RenderNode tree 也不是 MapDefinition 本身。
+
+当前 FieldPlan 将 root RenderNode、fieldState、Foothold/Rope、MapEnvironment、Portal index、Mob plan 和 WorldDepthPlan 聚合在一起。它是现有启动/发布计划，不宜直接成为最终 Map 的领域模型。[S4][s4]
+
+### 17.2 Dynamic World：动态实体与生成
+
+| 模型 | 所有权/关系 | 说明 |
+| --- | --- | --- |
+| Actor Registry | Map 组织查询；不改变各 Actor 的所有权 | 统一发现当前地图中的 Actor |
+| Avatar | Handler 持有，Map 访问并通过 Avatar 的受控能力推进 | 不复制 Avatar 状态 |
+| Mob Registry | Map 管理 | 管理当前地图生成的 Mob 实例 |
+| MobSlot | Map 管理运行占用；静态 Slot 定义来自 MapDefinition | 表达出生位置、支撑/活动范围及占用 |
+| SpawnRule | Slot 的生成配置 | 关联默认 MobTemplate、生成条件和数量策略 |
+| MobTemplate | DefinitionCatalog / 内容定义 | 可被多个 Slot/Mob 引用 |
+| Mob | Map 管理的 Actor 实例 | 有独立实例身份和 Mob 专属状态 |
+
+现有 placements 同时携带出生位置、运动类型、templateId、路线/活动范围等信息，接近 SlotDefinition 与 SpawnRule 的合并结果；templates 对应 MobTemplate；runtime.mobs 对应 Mob 实例及其状态。[S3][s3] [S7][s7]
+
+需要明确当前能力与目标模型的差异：
+
+- 当前主要是静态 placements 在 Map Runtime 创建时一次性形成固定 Mob population。
+- 当前 snapshot 要求完整 admitted population，并按 placement 恢复。
+- 当前没有通用的运行时 Slot 创建、任意换模板、自动重生机制。
+
+因此，MobSlot/SpawnRule 的独立运行管理属于抽取后的模型整理和后续能力，不应描述为当前已经完整实现。
+
+### 17.3 Map Interaction：地图交互与连接对象
+
+| 模型 | 归属 | 说明 |
+| --- | --- | --- |
+| Portal | 当前 Map 的交互对象/运行视图 | 提供触发条件和目标连接 |
+| PortalDefinition | MapDefinition | 静态传送内容 |
+| EntryPoint | MapDefinition | 可到达的锚点，不要求具有出口能力 |
+| NPC | Map 管理的 MapObject；是否为 Actor 待按运动需求决定 | NPC 身份、位置、外观和交互触发可分开 |
+| Reactor / Interactive Object | Map 管理的 MapObject | 具有独立状态或触发行为，但不必是 Actor |
+| Trigger Region | MapDefinition / Map | 表达区域触发条件，可关联 Portal、NPC 或其他交互 |
+
+Portal/EntryPoint 的具体关系与传送过程见第 9 节。本节强调：**Map Interaction 不等同于 Actor Registry**。Portal、MobSlot、EntryPoint 不因为有坐标就成为 Actor。
+
+NPC 也不应预先强制归入 Mob。只有当 NPC 需要与 Avatar/Mob 共享角色式运动、身体碰撞和动作能力时，才适合实现 Actor 共同接口；静态 NPC 可以先作为地图交互对象。
+
+### 17.4 Runtime Context：地图运行上下文
+
+| 模型 | 归属 | 说明 |
+| --- | --- | --- |
+| Map Runtime Clock | Map | 当前地图模拟时间；离图暂停/恢复策略需要明确 |
+| MapSnapshot | Handler 管理的缓存值 | 保存非活动 Map 的可恢复运行事实，不是后台运行的 Map |
+| Map Instance Generation | Map Runtime | 区分同一 MapDefinition 的不同运行实例 |
+| Runtime Effect | 当前 Map/场景 | 非战斗的短期地图表现可归此处；战斗效果暂缓 |
+| CameraState | 场景表现上下文 | 由 Handler/Presentation 侧持有；Map 提供边界和空间约束 |
+| World Depth / Render Projection | Presentation Support | 从静态对象和 Actor 的空间状态推导排序/RenderNode，不作为领域实体 |
+
+MapSnapshot 应保存 Map 自己拥有的事实，例如 Mob、Slot 占用、地图内机关状态和模拟时间；不应保存一份 Avatar 的权威副本。恢复地图时，Handler 将当前 Avatar 重新关联到恢复后的 Map，并按当前入口/位置规则处理。
+
+### 17.5 Map 内部总体关系
+
+```mermaid
+flowchart TD
+  H["Handler"] -->|"owns"| A["Avatar"]
+  H -->|"current instance"| M["Map"]
+  MD["MapDefinition"] --> M
+
+  M --> SW["Static World"]
+  M --> DW["Dynamic World"]
+  M --> MI["Map Interaction"]
+  M --> RC["Runtime Context"]
+
+  SW --> ENV["MapEnvironment"]
+  SW --> GEO["Terrain / Foothold / Rope"]
+  SW --> STATIC["Static Scene Objects"]
+
+  DW --> REG["Actor Registry"]
+  REG -.-> A
+  REG --> MR["Mob Registry"]
+  MR --> MOB["Mob"]
+  DW --> SLOT["MobSlot"]
+  SLOT --> RULE["SpawnRule"]
+  RULE --> TEMPLATE["MobTemplate"]
+
+  MI --> PORTAL["Portal"]
+  MI --> ENTRY["EntryPoint"]
+  MI --> NPC["NPC / Reactor / MapObject"]
+
+  RC --> SNAP["MapSnapshot"]
+  RC --> CLOCK["Map Runtime Clock"]
+  M -.->|"access & controlled update"| A
+```
+
+图中 Actor Registry 是 Map 对当前地图实体的组织/查询视图，不改变 Handler 对 Avatar 的所有权。MapSnapshot 也不拥有仍在运行的 Map 对象。
+
+### 17.6 与当前代码目录的职责映射
+
+| 当前实现 | 建议归属 | 抽取时的处理 |
+| --- | --- | --- |
+| field-plan-model.mjs | MapDefinition admission / plan validation | 将空间计划、静态表现计划和运行初始化输入分开 |
+| map-simulation-plan.mjs | MapDefinition 的 Mob/空间模拟定义 | 保留内容验证；将 Adventure 产品清单断言移出通用模块 |
+| map-runtime-state.mjs | Mob Registry / Mob Runtime | 保留实例身份、状态和快照验证；未来再引入 SlotState |
+| map-session.mjs | Map Runtime / MapSnapshot 管理 | 可作为 Map 运行实例管理的实现基础，但不等同于完整 Map 模型 |
+| foothold-collision-plan.mjs | Static World / Terrain | 作为运动与碰撞权威输入 |
+| rope-collision-plan.mjs | Static World / Ladder-Rope | 作为攀爬与接触权威输入 |
+| portal-logical-index.mjs | Map Interaction / PortalDefinition | 保留逻辑身份，不依赖 RenderNode 身份 |
+| world-depth-plan.mjs | Presentation Support | 保留世界排序，不作为 Map 领域对象 |
+| field-scene-runtime.mjs | Presentation / Camera Projection | 从 Map 状态与静态表现计划生成场景投影 |
+| components/ms-avatar、components/ms-mob | Renderer Components | 消费 Actor 的表现投影，不拥有 Actor 业务状态 |
+
+### 17.7 本轮建议的 Map 边界
+
+1. Map 拥有地图实例自己的运行状态、Mob Registry、MobSlot 运行占用和地图交互对象状态。
+2. Handler 拥有 Avatar；Map 通过 Avatar 的受控能力参与地图模拟，不保存第二份玩家状态。
+3. MapDefinition 提供静态空间、环境、Portal/EntryPoint、Slot 定义和静态场景内容。
+4. Map 的空间模拟依赖 Static World；表现系统消费静态场景和 Actor 投影。
+5. Camera、WorldDepthPlan、RenderNode、Custom Element 不作为 Map 领域对象。
+6. 战斗相关对象（Projectile、SkillCast、HitResult、DamageNumber 等）的最终归属和统一模型继续后置；本节不以当前 M8.5 实现强行确定通用战斗体系。
+
+---
+
+## 18. 当前模型决策状态补充
+
+### 本轮建议收敛
+
+- **Actor**：Avatar 与 Mob 共享 Identity、WorldPose、Motion Observation、Body/Shape、Collision Capability、Action Observation 等基础语义；不要求统一内部状态结构，也不要求建立继承型父类。
+- **Map**：按 Static World、Dynamic World、Map Interaction、Runtime Context 四个职责区组织；这些是内部分区，不是强制的 Manager 划分。
+- **Avatar 所有权**：继续由 Handler 持有；Map 只访问并通过 Avatar 的受控能力推进状态。
+- **Mob 所有权**：Map 管理 Mob 实例、Slot 占用和 Mob Registry。
+- **Presentation 边界**：FieldPlan/RenderNode/WorldDepthPlan 是内容计划或表现投影，不等同于 Map 或 Actor 领域模型。
+- **战斗系统**：本轮继续后置，不通过 Actor/Map 设计提前冻结 Projectile、HitResult、HP、伤害或死亡模型。
+
+### 后续待讨论
+
+- Actor 共同基础能力的最小集合，以及 Avatar/Mob 各自的运动状态是否需要适配层。
+- Map 的静态场景对象是否需要统一 MapObject 身份。
+- NPC 在什么条件下成为 Actor，Reactor/机关是否采用独立模型。
+- MobSlot 的动态创建、占用释放、重生和快照规则。
+- Map Runtime Clock 在离图、暂停、恢复时的推进语义。
+- Runtime Effect 的非战斗范围与生命周期。
+- CameraState 的最终所有权和多视口扩展需求。

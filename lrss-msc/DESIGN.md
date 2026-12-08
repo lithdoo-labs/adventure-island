@@ -1,6 +1,6 @@
 # lrss-msc Model 与关系设计草案
 
-状态：DRAFT v0.3；属性职责边界已按用户意见明确，其余模型关系供讨论。
+状态：DRAFT v0.4；已确认 Avatar / Map 所有权关系、Avatar 与 Mob 的共同基础接口；战斗系统模型暂缓设计。
 
 日期：2026-12-08（Asia/Shanghai）。
 
@@ -63,11 +63,11 @@ Handler 代表模块的一次运行，主要关联：
 - 按策略保存的非活动地图快照。
 - 本次运行引用的地图、怪物、装备外观、技能执行等定义。
 
-Handler 负责协调 Avatar 与当前 Map，避免两者各自保存一份不同的角色位置或战斗结果。具体运动与战斗状态仍归各模型，并由同一运行过程推进。
+Handler 是 Avatar 的唯一所有者，也是当前 Map 的协调者。Map 可以访问当前 Avatar，但不复制或拥有第二份 Avatar。Map 对 Avatar 的地图内控制（例如推进移动、更新接触状态或切换动作）通过 Avatar 提供的受控能力完成；Avatar 自身仍是角色状态的唯一权威。具体受控能力的边界和调用方式留待接口设计阶段确定。
 
 PokeMan 可借鉴的是“外层 Handler 组织一次地图运行，产品负责输入与业务组合”的边界。其地图 Handler 内部持有运行状态，产品层组织输入及子流程；本轮不照搬具体方法，也不假定 PokeMan 已提供这里讨论的完整 Avatar 装备模型。[S1][s1] [S2][s2]
 
-### 输入与输出是两个方向
+### Avatar 与 Map 的访问和控制关系\n\n已确认的所有权关系是：**Handler 持有 Avatar；Handler 管理当前 Map；当前 Map 可以访问这个 Avatar，并通过 Avatar 提供的受控能力影响其运行状态。**\n\n这不是 Map 持有 Avatar，也不是 Map 和 Avatar 各自保存一份玩家状态。Map 提供地图环境、地形与碰撞条件；Avatar 持有自身位置、运动和身体状态。Map 的模拟过程需要推动角色时，使用 Avatar 所提供的控制边界完成状态推进。\n\n这种安排允许 Avatar 在 Map 切换时保持同一个角色身份，同时让不同 Map 在自己的环境中驱动该 Avatar。Handler 负责确保 Map 当前访问的是正确的 Avatar，并协调地图切换期间的绑定关系。\n\n### 输入与输出是两个方向
 
 Handler 接收的上下左右/action 是用户意图。Avatar 移动、技能开始、Mob 受击、地图切换等才是模型推进后的结果。
 
@@ -96,7 +96,7 @@ MapDefinition 不保存某只怪物当前被打了几次、正在追击谁，或
 
 - 当前地图的 MobSlot 运行状态。
 - Mob 实例及其状态。
-- 当前 Avatar 的地图关联。
+- 对 Handler 当前 Avatar 的访问关系；Map 不拥有 Avatar，也不保存重复的角色状态。
 - 地图内的投射物、临时效果和其他运行对象。
 - 当前地图运行时间和需要保留的场景状态。
 
@@ -112,9 +112,9 @@ MapSnapshot 是状态值，不是另一个仍在后台推进的地图对象。�
 
 “返回同一地图”“恢复旧实例状态”“创建新的地图实例”是三个需要区分的事实。
 
-## 4. MobSlot、MobTemplate 与 Mob
+## 4. Actor 基础模型，以及 MobSlot、MobTemplate 与 Mob\n\n### 4.1 Actor：Avatar 与 Mob 的共同基础接口\n\n已确认 **Avatar 和 Mob 具有共同的基础接口**。建议将其概念命名为 `Actor`，用于表达地图中具有空间位置、运动和身体表现的运行实体。这里首先确定的是共同模型/接口边界，不意味着必须建立一个包含所有行为的继承型基类。\n\n共同基础能力候选包括：\n\n- 稳定的运行实例身份。\n- 当前世界位置、朝向和实际运动状态。\n- 当前身体/形态及其碰撞轮廓。\n- 当前动作状态及其表现所需信息。\n- 可供 Map 查询或推进的空间与运动状态。\n\nAvatar 与 Mob 在共同基础接口之上保留各自的特有部分：\n\n| 共同基础 Actor | Avatar 特有 | Mob 特有 |\n| --- | --- | --- |\n| Identity、MovementState、Body/BodyForm、ActionState、Collision Profile | 玩家输入意图、MovementConfig、装备外观、AvatarSkill | MobTemplate、MobSlot 来源、BehaviorState、Mob 专属运行配置 |\n\nActor 不承载 HP、等级、攻防、经验、背包等业务属性，也不强迫 Avatar 拥有 Mob AI 或 Mob 拥有玩家输入/技能登记。MobTemplate 仍然是 Mob 的类型定义；Avatar 的初始化定义可选用 AvatarDefinition。\n\nMap 面向 Actor 的共同基础能力处理空间模拟，但需要访问 Avatar 特有能力时，仍通过 Avatar 自己的边界完成；不能因为二者共享 Actor，就把 Avatar 的所有权转交给 Map。\n\n这一抽象应以真正重复且由地图运行模块共同消费的能力为限。若某项能力只是字段名称相似、生命周期或语义不同，则不应为了统一而强行放入 Actor。\n\n### 4.2 MobSlot：地图上的生成位
 
-### 4.1 MobSlot：地图上的生成位
+### 4.2 MobSlot：地图上的生成位
 
 MobSlot 回答：**怪物可以在哪里出现，以及这个位置允许怎样的活动。**
 
@@ -136,7 +136,7 @@ Slot 不能只有二维坐标。地面怪需要合法地面与路线，飞行/�
 
 模型也可以容纳运行时创建的临时生成位：它的定义与状态都由当前 Map 管理，不因此改写共享 MapDefinition。预置 Slot 与临时 Slot 的来源不同，但都可以与兼容模板结合生成 Mob；运行时创建属于需要新增的能力。
 
-### 4.2 Slot 与模板通过生成配置关联
+### 4.3 Slot 与模板通过生成配置关联
 
 建议 Slot 不永久等同于某一种怪物。用一个轻量的 **SpawnRule / 生成配置** 关联 Slot 与 MobTemplate，表达：
 
@@ -151,7 +151,7 @@ Slot 不能只有二维坐标。地面怪需要合法地面与路线，飞行/�
 
 当前 placement 同时带有空间数据和 templateId，等价于已经把生成位与固定默认模板写在一条记录中。概念上分开即可，不要求第一步就拆成许多文件。[S3][s3]
 
-### 4.3 MobTemplate：一种怪物的定义
+### 4.4 MobTemplate：一种怪物的定义
 
 MobTemplate 可被多个 Slot 和多个 Mob 共享，主要描述：
 
@@ -166,9 +166,9 @@ MobTemplate 可被多个 Slot 和多个 Mob 共享，主要描述：
 
 当前代码的 templates 已含 motionKind、speedPercent、actions、contact、attack 与普通攻击定义，能够直接支撑这个区分。[S3][s3]
 
-### 4.4 Mob：某一次出生的怪物
+### 4.5 Mob：某一次出生的怪物
 
-Mob 是运行实例。在这个 Slot 生成模型中，每个 Mob 关联：
+Mob 是实现 Actor 共同基础接口的运行实例。在这个 Slot 生成模型中，每个 Mob 关联：
 
 - 一个 MobTemplate。
 - 一个出生来源 MobSlot。
@@ -192,7 +192,7 @@ MobState 建议按以下信息组理解：
 
 当前 Mob 状态已有 instanceId、placementId、templateId、motion、action、combat 和 AI/普通攻击状态。当前产品用有效技能命中计数处理死亡，尚不是通用 HP 系统。这是现有产品规则，不能据此把完整的属性、伤害或死亡数值公式纳入模块；命中检测、攻击执行和生命阶段本身仍可保留。[S7][s7]
 
-### 4.5 死亡、退场与再次生成
+### 4.6 死亡、退场与再次生成
 
 建议首轮把“死亡过程中”与“已退场”分开：Mob 处于 dying 业务阶段时仍占用 Slot；业务状态进入 retired 后 Slot 才可空闲。画面是否已绘制完成不单独决定占用。是否再次生成，由 SpawnRule 决定。
 
@@ -212,7 +212,7 @@ MobState 建议按以下信息组理解：
 
 ## 5. Avatar：Handler 持有的玩家实例
 
-Avatar 作为独立角色模型，建议由 Handler 持有。Map 只关联它当前的地图内状态，不再创建第二份玩家对象。
+Avatar 是实现 Actor 共同基础接口的玩家角色实例，由 Handler 持有。当前 Map 可以访问 Handler 持有的 Avatar，并通过 Avatar 提供的受控能力推动其地图内状态；Map 不拥有 Avatar，也不创建第二份玩家对象。
 
 Avatar 主要包含：
 
@@ -254,7 +254,7 @@ EquipmentSet、AvatarSkill、BodyForm 与 MovementConfig 之间不存在属性�
 - 地面、绳梯、水域等接触关系。
 - 当前地图内的目标、施放关联和临时对象关联。
 
-这些状态只有一份权威数据。Map 使用它推进物理与交互，Avatar 展示同一份结果，不能各自维护一份玩家坐标。业务方仍可在切图时更新运动配置；模块不会根据装备或技能重新计算它。
+这些状态只有一份权威数据。Map 通过 Avatar 的受控能力推进运动与接触状态，Avatar 保持角色状态的唯一权威；Map 不另存玩家坐标副本。业务方仍可在切图时更新运动配置；模块不会根据装备或技能重新计算它。
 
 角色身份持续不意味着所有状态都保留。身体形态、冷却、施放中的技能、投射物和保护状态如何跨图处理，需要分别制定规则。当前跨图路径会重新建立 presentation；完整的独立 Avatar 聚合仍是本次设计目标。[S8][s8]
 
@@ -315,7 +315,7 @@ BodyForm 不自动派生移动或跳跃加成。业务方若希望某个形态�
 | --- | --- | --- |
 | SkillDefinition | 动作要求、执行时间线、命中/接触规则、投射物与表现描述 | 可共享的执行定义，不含通用属性加成公式 |
 | AvatarSkill / RegisteredSkill | 这个 Avatar 在模块中登记了哪项技能，以及业务方选择的执行变体/配置 | 属于 Avatar，保存必要的技能运行状态 |
-| SkillCast | 这一次实际施放：施放者、本次采用的定义/变体、方向、时刻、阶段和已处理的目标等 | 临时执行实例 |
+| SkillCast | 一次技能执行过程的候选概念 | 暂缓设计，不作为当前已确定模型 |
 
 业务上的技能等级、成长、属性效果和伤害公式由调用方定义。若等级会改变动画或执行范围，调用方选定本模块需要的变体或配置后提供；模块不根据技能等级计算角色属性，也不自动把技能效果加入 MovementConfig。
 
@@ -420,7 +420,7 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 | Avatar — AvatarSkill | 0..N 项已注册技能 |
 | AvatarSkill — SkillDefinition | 每项引用 1 个定义 |
 | Avatar — 活动 SkillCast | 首轮按当前单次攻击模型限制为 0..1 |
-| SkillCast — 效果/结果 | 可产生多个结果，部分效果可比施放存活更久 |
+| SkillCast — 效果/结果 | 战斗模型暂缓设计，本轮不确定关系 |
 
 “MobSlot 最多一只在场 Mob”是建议的占用关系，不等于删除所有退场记录。当前固定人口模型仍保留每个 placement 的 Mob 记录；未来重生需定义历史记录与当前占用的关系。
 
@@ -485,9 +485,9 @@ VisualEffect 表示画面效果，例如变身烟雾、命中特效和业务方�
 
 首轮不需要同时加入完整背包、交易、任务、掉落、多人、通用存档或统一 Entity/Component 框架。需要扩展时，基于已明确的定义、实例和状态关系再增加模型。
 
-## 14. 分析基线与源码依据
+## 14. 当前确认项与待设计范围\n\n### 已确认\n\n1. Handler 持有一个 Avatar，并管理当前 Map。\n2. 当前 Map 可以访问 Handler 持有的 Avatar，通过 Avatar 提供的受控能力推进其状态。Avatar 是角色状态的唯一权威，Map 不保存重复副本。\n3. Avatar 与 Mob 具有共同的 Actor 基础接口；共同接口仅覆盖模块确实共享的空间、运动、身体/碰撞和动作能力。\n4. 业务属性及装备/技能影响的计算由外部业务负责；模块只接收其运行所需的最终配置。\n\n### 暂缓设计\n\n战斗系统整体后置。本轮不确定 SkillCast、攻击、命中结算、HP、伤害、死亡协议、Projectile 以及玩家技能和怪物攻击的统一方式。当前代码仅作为未来分析的参考，不作为这些模型已经定稿的依据。\n\n### 仍需补充的核心模型问题\n\n- Map 的 Static World、Dynamic Actor、Runtime Effects 如何分组。\n- Actor 共同接口的准确范围，以及 Avatar/Mob 特有状态的边界。\n- Avatar 由 Map 访问和控制时，受控能力覆盖哪些状态，哪些状态变化仍由 Handler 或外部业务发起。\n- MovementConfig 的具体配置维度，以及配置变化与 MovementState 的同步语义。\n- BodyForm、Appearance、Animation 与 Collision Profile 的关系。\n- NPC、Reactor、可交互物件是否作为 Actor 特化或独立 Map Object。\n- Map、Actor、Projectile/Effect（如后续保留）的生命周期和快照规则。\n\n## 15. 分析基线与源码依据
 
-本文写入前设计分支 HEAD 为 `8884a9526fbf2e37fa1f5ac9170905d90b84dec5`；运行代码仍基于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照固定为 `ee7c60ef1fd715e73b2125e425091b9374a195b4`。本文只调整设计文档，没有实现上述新增模型或运行行为。
+本文本轮设计基线为分支 `design/lrss-msc` 当前 HEAD 的父提交 `b79bbc66ca793e0e939b3d3073dfadb8b957958e`；运行代码仍基于 Adventure `9841bfea1598db0d93dbadaf43e3fff6c1981246`。PokeMan 参照固定为 `ee7c60ef1fd715e73b2125e425091b9374a195b4`。本文只调整设计文档，没有实现上述新增模型或运行行为。
 
 - [S1：PokeMan 地图运行与 Handler][s1]
 - [S2：PokeMan 产品 Map 组合][s2]

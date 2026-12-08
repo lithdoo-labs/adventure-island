@@ -1228,15 +1228,22 @@ Reaction 必须经过模块校验，不能传入任意函数、任意内部状�
 
 现有 M8.5 Combat Runtime 在 20ms Tick 内构造私有候选，将 Mob Simulation、玩家攻击、怪物攻击、Incoming Hit、反馈状态和事件序号一起校验后提交。这个原子候选边界应保留。[S8][s8]
 
-但外部事件处理可能异步，不能让 Tick 等待 HTTP、LLM 或任意 Promise。建议：
-- Tick 先提交执行进度和 HitResult 事实，再发布事件。
-- HitResult 进入有界 Pending Resolution 集合。
-- 外部返回结果时按 eventId、Actor 身份、Map generation 和执行状态校验。
-- 有效结果在明确的模拟提交边界应用；过期结果拒绝。
-- 同一目标多个待处理命中按 eventSequence 或明确的业务顺序串行应用。
-- 是否在 Pending 期间暂时锁定目标的重复受击、允许后续命中排队，或允许并行结算，需要作为产品可配置的 Combat Policy 决策；不能默认冻结整个 Map。
+**默认采用同步结算，允许按需启用异步结算。**
 
-首版推荐支持同步快速本地结算适配器和异步事件/Resolution 通道两种模式。异步模式必须定义 pending、过期、重复和目标退役行为；不能只发布事件然后无限等待外部回调。
+- **同步默认路径**：模块在命中事实形成后调用外部提供的本地同步 Resolver。Resolver 必须是有界、快速、确定性的计算，不执行网络/文件 I/O，不返回 Promise，不重入修改 Handler/Map。其返回的 Resolution 作为同一业务候选的一部分校验，并与该 Tick 的状态一起提交。若 Resolver 抛错或返回非法结果，整个候选不提交，遵循现有 Combat Runtime 的原子提交语义。
+- **异步可选路径**：模块先提交执行进度和 HitResult 事实，再发布事件；HitResult 进入有界 Pending Resolution 集合。外部可以稍后提交与 eventId 对应的 Resolution。20ms Tick 不等待异步结果，网络/AI/远程服务只能使用此路径。
+- 两种模式共享 HitResult、Resolution 验证和 Reaction 应用语义，区别仅在结果何时返回、在哪个提交边界应用。
+
+**Pending 期间允许同一目标继续受到后续攻击。** 不因为某个命中等待外部结算而冻结目标、停止 Mob/Avatar 模拟或禁止后续 Hit Detection。每个命中事件独立拥有 eventId 和 Pending 状态。
+
+异步结果可能乱序返回，因此需要同时区分“结果到达顺序”和“业务应用顺序”：
+1. 外部 Resolution 可以先到达，但模块按同一目标的命中 eventSequence 串行应用，避免较晚命中先覆盖较早命中的反应。
+2. 不同目标之间不必相互等待，可分别推进各自的结算队列。
+3. 较早事件超时、被明确拒绝或因目标退役而失效时，必须产生终结状态（expired/rejected/cancelled），使后续事件不被永久阻塞。
+4. 事件过期、目标退役、Map generation 改变或 Handler 关闭时，未完成 Pending 结果失效；迟到结果拒绝。
+5. Pending 队列必须有容量和期限上限，避免外部长期不响应造成无限积累。
+
+这意味着异步模式下，**世界模拟继续前进，但同一目标的 Reaction 按事件顺序提交**。它不会冻结目标，也不承诺外部 HP 业务数据在远程响应前已经更新；产品需要接受这一短暂业务延迟，或对显示层采用 pending/预测反馈。
 
 ### 22.6 Miss 与反馈
 
@@ -1261,15 +1268,20 @@ Miss 有两种来源：
 
 每个 Mob 实例持有独立 BehaviorState。行为定义是共享内容，状态是实例运行事实。
 
-首版 BehaviorDefinition 建议采用数据驱动有限状态/优先级规则，而不是任意脚本。可能包含：
-- idle/patrol 条件。
-- target acquisition 与 disengage 距离。
-- pursuit 条件。
-- 可选技能的优先级、距离范围、目标条件。
-- 技能冷却与 recovery。
-- 被阻挡时的等待/放弃策略。
+首版采用**固定的内置行为模型 + 外部数据配置**，不支持外部自定义 AI 代码或任意决策回调。这里的“固定”指状态机和决策算法由模块定义，不是把所有 Mob 的行为参数写死。
 
-模块负责从 Map Actor Registry 获取目标候选、验证目标仍有效、评估行为条件、选择技能、通过 SkillExecution Runtime 启动执行，并维护每只 Mob 自己的 BehaviorState。
+首版内置有限的行为状态/转换，例如：
+- Idle / Stand：无有效目标时待机。
+- Patrol：按 MobTemplate / Slot 的移动定义巡逻。
+- Aggro：获得目标并维持有限时长的仇恨/关注关系。
+- Pursuit：在允许范围内追踪目标。
+- Windup / Attack：满足条件后自动选择并触发已注册技能或普通攻击。
+- Recovery：攻击后恢复，等待冷却或重新决策。
+- Disengage / Return：目标失效、超出脱离范围或持续受阻时结束追击并返回基础行为。
+
+外部通过 BehaviorDefinition 配置状态转换阈值、目标筛选范围、追击/脱离距离、技能优先级、距离区间、冷却、恢复时间和受阻策略；不能替换模块的状态机算法。模块负责从 Map Actor Registry 获取目标候选、验证目标仍有效、评估配置条件、选择技能、通过 SkillExecution Runtime 启动执行，并维护每只 Mob 自己的 BehaviorState。
+
+以后如果出现确切需求，再单独设计受限的自定义 Decision Port；不把它纳入首版，也不让不确定耗时的外部代码进入 20ms 实时模拟。
 
 ### 23.2 AI 决策与技能执行分离
 
@@ -1366,11 +1378,14 @@ PokeMan Battle 自己管理 HP、Team、Skill Damage、Protection 和 BattleResu
 7. 普通攻击与身体接触、Skill Attack 的语义需要区分；可共享几何算法和运行时基础设施。
 8. 战斗仍属于 Map 的实时运行上下文；Combat Runtime 不拥有 Avatar/Mob，只引用 Actor 身份并参与统一 Tick。
 
+### 已确认的决策
+
+1. **外部结算同步性**：默认使用本地同步 Resolver；按需允许异步 Event/Resolution。两种模式共用结果契约。
+2. **Pending Hit 的目标策略**：异步结算等待期间允许同一目标继续被攻击；同一目标的 Reaction 按命中 eventSequence 串行应用，不同目标可独立结算。
+3. **Mob Behavior**：首版采用模块内置固定状态机/决策模型，外部提供 BehaviorDefinition 参数和技能集合；不支持任意外部 AI 代码或决策回调。
+
 ### 仍需决定
 
-1. **外部结算同步性**：首版是否同时支持同步本地 resolver 和异步 Event/Resolution，还是先只支持异步。
-2. **Pending Hit 的目标策略**：等待结算期间是否允许同一目标继续被命中；若允许，多个 Resolution 如何按序应用。
-3. **Mob Behavior 可配置程度**：首版支持哪些通用行为状态/条件；是否支持外部自定义决策扩展。
 4. **Skill 与 Attack 的分层**：SkillExecution 的阶段编排是否首版必须支持多段攻击，还是先限制一个 Skill 对应一个 AttackExecution。
 5. **Hurtbox 动态性**：是否所有目标 Hurtbox 都随动作帧变化；哪些 Body Geometry 与 Hurtbox 可以共享。
 6. **Miss / Blocked 的产品反馈**：模块只报告事实，反馈表现由外部选择；模块首版支持哪些标准化视觉反应。

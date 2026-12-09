@@ -1,6 +1,6 @@
 # lrss-msc Model 与关系设计草案
 
-状态：DRAFT v0.11；第 31 节补充接口前的最小 FSDB、派生定义与资源契约，详细提案见 MINIMAL-FSDB.md。第 30 节模型权威、候选范围与验收保持，首批自然往返补充攀爬的数据依赖。第 27–29 节证据等级继续有效；新增数据格式与采用为建议，不追记为用户逐项确认或原版已证行为。当前只整理内容数据结构，尚未设计运行 API 或实施内容包与运行验收。
+状态：DRAFT v0.12；第 32 节收敛 Actor、Body 与 Movement 的首批模型决策，并新增 ADR-001 至 ADR-003。第 31 节最小 FSDB 与资源契约继续有效；尚未完成内容包物化、接口设计或运行验收。Actor 是共同能力契约，不要求 Avatar/Mob 继承同一实现类；BodyDefinition、Appearance 与用途几何分离；MovementState 与 ActionState 正交。
 
 日期：2026-12-09（Asia/Hong_Kong）。
 
@@ -8,7 +8,7 @@
 
 本轮围绕以下目标展开：最外层 Handler 接收上下左右和 action 输入；Handler 管理当前 Map 和 Avatar；Map 上有 MobSlot，结合 MobTemplate 生成具有独立状态的 Mob；Avatar 管理装备外观、移动/跳跃等运行配置和已注册的 Skill。业务方自行定义属性、读取数据并计算装备或技能的影响，只将本模块需要的最终配置交给模块。
 
-阅读首批抽取工作基线时，第 30 节明确运行职责与验收，第 31 节及 [最小 FSDB 与内容资源契约](MINIMAL-FSDB.md) 明确接口之前的数据前置；第 1–26 节保留模型结构和决策来由，第 27–29 节保留来源审查、场景不变量和内容证据。
+阅读顺序建议：第 32 节与 [ADR-001 Actor](decisions/ADR-001-actor-model.md)、[ADR-002 Body](decisions/ADR-002-body-definition.md)、[ADR-003 Movement](decisions/ADR-003-movement-model.md) 是本轮首批模型工作基线；第 30 节明确运行职责与验收；第 31 节及 [最小 FSDB 与内容资源契约](MINIMAL-FSDB.md) 明确接口之前的数据前置；第 1–26 节保留模型结构和决策来由，第 27–29 节保留来源审查、场景不变量和内容证据。
 
 ## 1. 总体模型
 
@@ -2603,3 +2603,122 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 建议先物化 ground profile、相应 adoption 和合法试验 Slot，再使现有只读适配器按该选择生成定义与资源清单。校验顺序为：行结构与存在性、跨表及动作/几何语义、最终发布包与实际资源准备、最小运行主链。双图自然往返作为含 rope 的独立场景验证。
 
 得到可重复导出的最小包后，运行接口即可依据实际稳定输入和第 30 节受控变化收敛。真正 MobSkill、demolition、多阶段/召唤/区域等依各自能力补齐，不为形式完整引入虚构默认定义。原有用户确认清单保持不变；本轮完成内容契约提案与静态核对，尚未完成内容导出、图片解码或运行验收。
+
+
+## 32. Actor、Body 与 Movement 首批模型决策
+
+### 32.1 本轮结论与决策记录
+
+本轮按“先冻结共同基础，再用首批 FSDB 和运行场景验证”的顺序，收敛三个基础模型。详细决策理由、代码依据、边界和验收分别记录在：
+
+- [ADR-001：Actor 共同基础模型](decisions/ADR-001-actor-model.md)
+- [ADR-002：BodyDefinition、Appearance 与 Action](decisions/ADR-002-body-definition.md)
+- [ADR-003：Movement 状态、配置与世界环境](decisions/ADR-003-movement-model.md)
+
+这些 ADR 当前状态为 PROPOSED，作为首批设计基线；它们不宣称现有代码已经实现通用模型，也不把 062/OpenMS 参考规则标记为 CMS079 原版事实。
+
+### 32.2 Actor：共同能力契约，不采用强制继承模型
+
+**Actor 是 Avatar、Mob 以及符合条件的召唤角色共同遵守的能力语义，不要求建立一个包含所有状态和行为的共同父类。**
+
+首批共同语义：
+
+| 能力 | 共同含义 | 内部实现约束 |
+| --- | --- | --- |
+| Identity | 某次运行生命的稳定身份 | Mob 每次出生身份不同；Template/Slot 不代替实例身份 |
+| WorldPose | 世界位置与朝向 | 统一观察语义，不要求相同字段布局 |
+| Movement Observation | 当前实际速度、模式及环境接触事实 | Avatar 与 Mob 保留各自 MovementState schema |
+| Body / Collision | 当前身体定义和用途几何 | 不由 Renderer 图片边界推导 |
+| Action State | 当前逻辑动作与播放进度 | 与 MovementState 分开 |
+| Lifecycle | 有效、退场、退役等生命阶段 | 业务死亡资格与模块退场执行分开 |
+
+所有权继续保持：
+
+- Handler 持有 Avatar 的身份和生命周期。
+- Map 管理本图 Mob 与 MapObject；当前 Avatar 可被 Map 查询和协调，但 Map 不拥有它。
+- MobTemplate 是稳定定义；MobSlot 是生成位置与占用；Mob 是某次出生的 Actor。
+- 有独立运动、身体/碰撞和动作能力的召唤物属于 Actor，由 Map 管理；固定陷阱、区域和纯表现对象不因此成为 Actor。
+
+共同能力不引入共同 SkillDefinition、Attributes、HP、Inventory、AI 或 Renderer 状态。PlayerSkill 与 MobSkill 继续完全独立。
+
+### 32.3 Body：身体定义、外观与用途几何分离
+
+首批明确区分四个概念：
+
+1. **BodyDefinition**：当前身体/形态所支持的动作、身体能力、用途几何引用及切换兼容关系。
+2. **AppearanceDefinition**：纸娃娃部件、装备部件、图集裁剪、锚点、图层和遮挡。
+3. **ActionDefinition / ActionState**：动作可用帧、播放规则、当前动作及进度。
+4. **Geometry Definition**：Body/Movement Collision、Hurtbox、ContactGeometry、Hitbox、Map Collision 各自表达不同用途。
+
+Morph 是身体选择/替换的一种来源，不等于普通装备部件。Riding 可组合人物与坐骑的身体表现，但骑乘的运动和碰撞语义必须另行明确。Mob 身体内容使用自己的定义格式，不要求复用 Avatar 纸娃娃 schema。
+
+缺失几何、显式空几何、内容不支持、当前不激活和资源未准备必须分别表达。任何情况下都不能从 PNG 尺寸、origin、anchor 或图集裁剪自动补造碰撞框。
+
+身体准备期间保留当前有效身体；新请求取代旧请求后，旧准备不得安装。Body、Action 与用途几何在支持范围内一致安装；身体切换不自动搬动 Actor 或重置速度。必需身体资源失败拒绝安装，可选效果失败不撤销已安装身体。
+
+### 32.4 Movement：Actor 保存状态，Map 提供空间，宿主提供 Avatar 最终配置
+
+Movement Runtime 是由当前 Map 推进上下文调用的确定性状态转换能力。它不拥有 Actor、不保存第二份位置/速度，也不自行创建模拟时钟。
+
+首批输入/状态关系：
+
+| 概念 | 归属 | 作用 |
+| --- | --- | --- |
+| MovementProfile | Avatar 的最终配置，由宿主提供 | 移速、跳跃等模块直接消费的参数与限制；不携带装备/Buff 来源 |
+| Mob Movement Definition | MobTemplate | 怪物专有运动定义，不要求采用 Avatar MovementProfile schema |
+| Map Spatial Definition | MapDefinition / Map | Foothold、Rope/Ladder、Seat、MapEnvironment、边界和静态碰撞 |
+| Movement Intent | Handler / Map 协调输入 | 方向、跳跃、下蹲、攀爬等意图及边沿事件 |
+| MovementState | Actor | 唯一实际位置、速度、朝向、运动模式、接触和必要历史 |
+| ActionState | Actor | 当前动作、播放进度及动作占用；不由 MovementState 或 Renderer 反向推导 |
+
+首批 Avatar Movement 范围建议为 Land/Grounded、Airborne/Jump/Fall、Prone 与 Rope Climb。Water/Swim、Seat/Sit 只有在对应 Map/内容 profile 明确启用后才进入验收。Mob 的 stationary/ground/free 继续保留专有语义。
+
+配置更新在下一适用运动边界生效，不直接改写既有位置、实际速度或已经发生的起跳冲量。即时冲量或击退属于独立受控 Movement Reaction。离散传送/瞬移必须切断旧连续运动历史，防止 Sweep 将两端之间整段路径当作真实经过。
+
+首批可采用 Adventure 20ms 兼容 profile，但 20ms 不是所有宿主必须遵守的公共帧率。CMS079 G40 仍有未闭合范围；GMS062 RAW-draft 不足以单独冻结物理常数；OpenMS83 仅作工程交叉参考。
+
+### 32.5 与现有代码的映射及抽取判断
+
+| 现有代码 | 可以直接复用的机制 | 抽取时必须分离的部分 |
+| --- | --- | --- |
+| `movement-sim.mjs` | 纯状态转换、Foothold 支撑、落地 sweep、跳跃/下落和实际运动状态 | 固定 20ms 与物理常数成为兼容 profile/输入；FieldState 合并和产品事件外移 |
+| `movement-step.mjs`、`movement-rope.mjs` | Map 环境选择、Rope 捕获、攀爬、离绳与跳离 | 将 Adventure 地图内容依赖转成通用空间定义 |
+| `movement-config.mjs` | 配置校验、内容版本关联 | physics.default 是 Adventure 内容输入，不是通用装备/Buff 合成器 |
+| `foothold-collision-plan.mjs`、`rope-collision-plan.mjs` | 渲染无关的空间几何与查询 | 从 FieldPlan/产品数据库读取的适配层外移 |
+| `contact-plan.mjs`、`contact-geometry.mjs` | 动作帧几何、显式 source-absent、前后位置 sweep | 区分 Contact/Hurtbox/BodyCollision；OpenMS 采用和 Adventure 产品资格规则不能伪装成 CMS079 原版 |
+| `avatar-model.mjs`、`adventure-adapter.mjs` | 纸娃娃帧、资源、锚点、DrawOrder 与表现计划验证 | AvatarPlan/RenderNode 是表现投影，不是完整 Body/Actor 状态 |
+| `ms-mob/validate.mjs`、Mob runtime | Mob 独立动作帧、motion 与生命/行为状态 | Mob 外观、运动和战斗状态进一步分层；不要求套用 Avatar schema |
+
+特别注意：当前 movement state 里同时出现 `mode` 与 `locomotion`。在抽取前必须分别解释它们的物理状态与表现映射，不应直接将字段名作为通用公共枚举。当前 Avatar 的运动事实也分散在 FieldState.player 与 movement authority；当前 Mob 有独立 motion/action 结构。因此本节冻结的是目标模型语义，不是现有代码已经有一个统一 Actor 对象。
+
+### 32.6 首批验证顺序
+
+1. 普通 Avatar：使用最小 FSDB 的纸娃娃组合，验证 stand/walk、下蹲、跳跃、落地、方向与实际速度。
+2. Morph1001：验证五项已选动作、58 个逻辑帧、52 个资源引用，身体/动作/几何准备后一起安装。
+3. Rope：在独立 roundtrip profile 中验证攀爬、离绳、跳离与 Portal 返回；不把地面战斗 profile 自动扩大为攀爬支持。
+4. Mob：验证 2230108 的模板动作、固定 Slot、实例身份与普通攻击；只验证 Actor 共同语义，不据此宣称 MobSkill 已支持。
+5. 连续性：验证同图瞬移后无虚假 sweep 接触；普通动作帧切换不会重置运动历史；身体几何改变时只重置受影响的采样关系。
+
+每项必须同时验证无 Renderer 的逻辑状态轨迹和接入表现后的视觉结果。资源加载成功不等于身体几何正确；动作画面正确也不等于 Movement 状态正确。
+
+### 32.7 本轮决策状态与下一步
+
+**本轮可以冻结为首批设计基线的内容：**
+
+- Actor 是共同能力契约，不要求共同继承实现类。
+- Handler 持有 Avatar；Map 访问并通过受控能力协调，不拥有 Avatar。
+- BodyDefinition、AppearanceDefinition、ActionState 和各用途几何分离。
+- Movement Runtime 计算状态转换；Actor 持有唯一 MovementState；Map 提供空间；宿主提供 Avatar 最终 MovementProfile。
+- MovementState 与 ActionState 正交；表现层不能成为运动/碰撞权威。
+- Avatar 与 Mob 保留各自内部 schema；Player Skill 与 Mob Skill 继续完全独立。
+
+**仍需在最小内容与运行样例中验证：**
+
+- 首批通用 MovementProfile 的最小参数集合。
+- 运动模式与动作映射的完整表，以及 `mode` / `locomotion` 的产品字段拆分。
+- 身体变化对当前 Foothold、Rope、Hurtbox 和 Contact 采样的重验证策略。
+- Riding 的身体组合与运动语义。
+- CMS079 未闭合运动行为与 GMS062 候选函数的进一步 parity。
+- 不同 MapEnvironment 下 Water/Swim、Seat 等扩展能力。
+
+**下一步不继续增加 Actor/Body/Movement 顶层模型，而是物化 MINIMAL-FSDB 的 ground profile 与 portal-roundtrip profile，按第 32.6 节运行验证。** 通过后再根据真实稳定输入整理最小运行接口；本轮仍未设计方法签名、回调、Builder 参数或发布协议。

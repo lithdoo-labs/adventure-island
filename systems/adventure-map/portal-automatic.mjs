@@ -21,9 +21,13 @@ function overlapping(index, player) {
  * These rearming rules are browser transaction policy, not native retry timing.
  */
 export function createAutomaticPortalGate() {
-  let attempted = new Set();
+  return automaticPortalGate(new Set());
+}
+
+function automaticPortalGate(attempted) {
   const key = (index, p) => `${index.mapId}:${p.sourceOrder}`;
   return {
+    fork() { return automaticPortalGate(new Set(attempted)); },
     poll(index, player, blocked = false) {
       const entries = overlapping(index, player);
       const keys = new Set(entries.map(p => key(index, p)));

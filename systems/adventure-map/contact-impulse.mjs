@@ -42,7 +42,7 @@ export function applyContactOutcomeToMovement(movement, outcome) {
   if (outcome === null) return movement;
   requireMob([CONTACT_RULES_VERSION, MOB_ORDINARY_POLICY.incomingPolicyId].includes(outcome?.rulesVersion), 'unknown contact rules');
   if (outcome.rulesVersion === MOB_ORDINARY_POLICY.incomingPolicyId) {
-    oneOf(outcome.sourceKind, ['contact', 'ordinary']);
+    oneOf(outcome.sourceKind, ['contact', 'ordinary', 'mob-mist']);
     if (outcome.sourceKind === 'ordinary') number(outcome.castSerial, 1, Number.MAX_SAFE_INTEGER, true);
   }
   oneOf(outcome.kind, ['miss', 'damage']);

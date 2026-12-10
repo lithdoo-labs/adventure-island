@@ -1,3 +1,4 @@
+import { mobPlacement } from "./mob-placement.mjs";
 /** Sidecar depth contract: content keys, never scene-epoch keys or renderer objects. */
 import { compareWorldOrder, mobWorldOrderKey, playerWorldOrderKey, staticWorldOrderKey, validateWorldOrderKey } from "../../components/ms-map-adapter/src/world-order.mjs";
 import { record, id, stamp, list, requireMob, freezeDeep, uniqueBy } from "./mob-contract.mjs";
@@ -72,12 +73,13 @@ export function validateWorldDepthPlan(value, inputMobPlan, { root, mapProjectio
 
 /** Only current ground support affects ground depth; free always uses its spawn anchor. */
 export function mobDynamicOrderKeys(plan, snapshot, depthPlan, bindings) {
-  const state = copyMapRuntimeSnapshot(plan, snapshot), placements = new Map(plan.placements.map((p) => [p.placementId, p]));
+  const state = copyMapRuntimeSnapshot(plan, snapshot);
   return state.mobs.map((mob) => {
-    const p = placements.get(mob.placementId), support = mob.motion.kind === "ground"
+    const p = mobPlacement(plan,mob), support = mob.motion.kind === "ground"
       ? plan.footholdCollisionPlan.segments.find((s) => s.id === mobPosition(plan, mob).supportId) : p.depthAnchor;
     const orderKey = mobWorldOrderKey(p, support);
-    requireMob(depthPlan.reachableOrderKeys[p.placementId]?.some((k) => compareWorldOrder(k, orderKey) === 0), "Mob depth outside declared reachability");
+    requireMob(mob.summon ? plan.routes.find(r=>r.routeId===p.routeId)?.segments.some(s=>s.supportId===support.id)
+      : depthPlan.reachableOrderKeys[p.placementId]?.some((k) => compareWorldOrder(k, orderKey) === 0), "Mob depth outside declared reachability");
     requireMob(bindings[mob.instanceId], "missing live Mob binding");
     return { key: bindings[mob.instanceId].hostKey, orderKey };
   });

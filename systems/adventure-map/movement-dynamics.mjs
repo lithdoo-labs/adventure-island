@@ -47,7 +47,7 @@ export function accelerate(value, drive, limit, seconds) {
  * Along-foothold speed. key is world horizontal, -1, 0 or +1.
  * L = 0 on these maps, so a released key brakes and a held key accelerates.
  */
-export function stepAlongSpeed(speed, key, ty, config, dt, swim, friction = 1, conveyor = 0) {
+export function stepAlongSpeed(speed, key, ty, config, dt, swim, friction = 1, conveyor = 0, activeScale = 1) {
   if (key * conveyor < 0 && Math.abs(conveyor) < 1) return speed;
   const walkForce = coeff(config, "walkForce");
   const walkDrag = coeff(config, "walkDrag");
@@ -55,8 +55,9 @@ export function stepAlongSpeed(speed, key, ty, config, dt, swim, friction = 1, c
   const slopeSign = ty < 0 ? 1 : -1;
   const square = ty * ty;
   const slopeFactor = ty < 0 ? 1 - square : 1 + square;
-  const drive = slopeFactor * conveyorDrive(conveyor, key, swimScale) * walkForce;
-  const endpoint = config.walkSpeed * swimScale * conveyorScale(conveyor, key);
+  const inputScale = key === 0 ? 1 : activeScale;
+  const drive = inputScale * slopeFactor * conveyorDrive(conveyor, key, swimScale) * walkForce;
+  const endpoint = inputScale * config.walkSpeed * swimScale * conveyorScale(conveyor, key);
   const delta = ((walkDrag * frictionDragScale(friction, config)) / MASS) * dt;
   let along = speed;
 
@@ -134,7 +135,7 @@ export function footholdTangent(segment) {
 }
 
 /** One ground sample along the current foothold, before endpoint links. */
-export function integrateFoothold(worldX, worldY, velocityX, velocityY, segment, key, config, dt, swim) {
+export function integrateFoothold(worldX, worldY, velocityX, velocityY, segment, key, config, dt, swim, activeScale = 1) {
   const tangent = footholdTangent(segment);
   const slot0 = (worldX - tangent.x1) * tangent.tx + (worldY - tangent.y1) * tangent.ty;
   const along0 = velocityX * tangent.tx + velocityY * tangent.ty;
@@ -147,6 +148,7 @@ export function integrateFoothold(worldX, worldY, velocityX, velocityY, segment,
     swim,
     segment.friction ?? 1,
     segment.conveyor ?? 0,
+    activeScale,
   );
   const slot1 = slot0 + ((along0 + along1) * dt * 0.5);
   const placed = projectAlong(segment, slot1, along1);
@@ -281,7 +283,7 @@ export function dropVerticalSpeed(jumpSpeed) {
 }
 
 /** Land air branch. Steering limit is walkSpeed / walkForce * floatDrag2. */
-export function stepAirVelocity(velocityX, velocityY, direction, config, dt) {
+export function stepAirVelocity(velocityX, velocityY, direction, config, dt, activeScale = 1) {
   const drag = coeff(config, "floatDrag2");
   const fall = config.fallSpeed;
   let vy = velocityY;
@@ -289,8 +291,8 @@ export function stepAirVelocity(velocityX, velocityY, direction, config, dt) {
   vy = accelerate(vy, config.gravityAcc * MASS, fall, dt);
   let vx = velocityX;
   if (direction !== 0) {
-    const limit = (config.walkSpeed / coeff(config, "walkForce")) * drag;
-    vx = accelerate(vx, direction * drag * 2, limit, dt);
+    const limit = (config.walkSpeed / coeff(config, "walkForce")) * drag * activeScale;
+    vx = accelerate(vx, direction * drag * 2 * activeScale, limit, dt);
   } else {
     const coefficient = vy < fall ? coeff(config, "floatCoefficient") : 1;
     vx = approach(vx, 0, ((drag * coefficient) / MASS) * dt);

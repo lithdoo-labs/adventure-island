@@ -1,4 +1,6 @@
-/** M85-DR-03 pure state and pursuit decisions. No damage, timers, Renderer or MobSkill. */
+import { mobPlacement } from "./mob-placement.mjs";
+/** Combat state, body occupancy and pursuit decisions for active monsters. */
+import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { number, oneOf, record, requireMob, id, freezeDeep } from './mob-contract.mjs';
 import { MOB_ORDINARY_POLICY as policy } from './mob-ordinary-attack-policy.mjs';
 import { groundPosition, mobSpeed } from './map-simulation-plan.mjs';
@@ -18,7 +20,7 @@ export const sameMobTargetContext = (a, b) => !!a && !!b && ['playerId', 'player
 export const createMobAiState = () => ({ target: null, aggroRemainingMs: 0, blockedMs: 0, cooldownRemainingMs: 0,
   attackCursor: 0, nextAttackSerial: policy.initialAttackSerial });
 export function combatMobPosition(plan, mob) {
-  const p = plan.placements.find(p => p.placementId === mob.placementId);
+  const p = mobPlacement(plan,mob);
   requireMob(p, 'unknown combat placement');
   if (mob.motion.kind === 'ground') return groundPosition(plan, plan.routes.find(r => r.routeId === mob.motion.routeId), mob.motion.distancePx);
   return mob.motion.kind === 'free' ? { worldX: mob.motion.worldX, worldY: mob.motion.worldY }
@@ -26,27 +28,39 @@ export function combatMobPosition(plan, mob) {
 }
 export function combatMobFacing(template, placement, mob) {
   if (template.mirroring === 'fixed') return 'left';
-  return mob.ordinaryAttack?.facing ?? mob.combat.reactionFacing ?? (mob.motion.kind === 'free' ? mob.motion.facing
+  return mob.skill?.cast?.facing ?? mob.ordinaryAttack?.facing ?? mob.combat.reactionFacing ?? (mob.motion.kind === 'free' ? mob.motion.facing
     : mob.motion.kind === 'ground' ? (mob.motion.direction < 0 ? 'left' : 'right') : placement.facing);
 }
 function patrol(plan, mob, template) {
   mob.action = mob.motion.kind === 'free' ? 'fly' : mob.motion.kind === 'ground' && mobSpeed(plan, template) > 0 ? 'move' : 'stand';
   mob.actionElapsedMs = 0; mob.combat.pose = 'patrol';
 }
+export function finishMobSkill(plan,mob) {
+  if(!mob.skill?.cast)return;
+  mob.skill.cast=null;
+  mob.ai.cooldownRemainingMs=policy.recoveryAfterBodyMs;
+  resumeMobBody(plan,mob);
+}
+
+function resumeMobBody(plan,mob) {
+  const template=plan.templates.find(t=>t.templateId===mob.templateId);
+  if(mob.combat.reactionRemainingMs>0){
+    mob.combat.pose='hit';mob.action='hit1';
+    mob.actionElapsedMs=duration(template.actions.hit1)-mob.combat.reactionRemainingMs;
+  } else patrol(plan,mob,template);
+}
+
 export function leaveMobOrdinaryOccupancy(plan, mob, { cancelled = false } = {}) {
-  const template = plan.templates.find(t => t.templateId === mob.templateId);
   const hadBody = mob.ordinaryAttack !== null, hadProjectile = mob.projectile !== null;
   mob.ordinaryAttack = null;
   if (cancelled) mob.projectile = null;
   if (hadBody || (cancelled && hadProjectile)) mob.ai.cooldownRemainingMs = policy.recoveryAfterBodyMs;
   if (mob.combat.life !== 'alive') return;
   if (!hadBody && mob.combat.pose !== 'attack') return;
-  if (mob.combat.reactionRemainingMs > 0) {
-    mob.combat.pose = 'hit'; mob.action = 'hit1';
-    mob.actionElapsedMs = duration(template.actions.hit1) - mob.combat.reactionRemainingMs;
-  } else patrol(plan, mob, template);
+  resumeMobBody(plan,mob);
 }
 export function disengageMobCombat(plan, mob) {
+  finishMobSkill(plan,mob);
   mob.ai.target = null; mob.ai.aggroRemainingMs = 0; mob.ai.blockedMs = 0;
   if (mob.ordinaryAttack || mob.projectile) leaveMobOrdinaryOccupancy(plan, mob, { cancelled: true });
   if (mob.motion.kind === 'free') mob.motion.goalRemainingMs = 0;
@@ -60,7 +74,7 @@ export function finishMobOrdinaryOccupancy(plan, mob) {
 }
 /** State acceptance only; DR-04 owns ready/travel/geometry admission and actual release. */
 export function beginMobOrdinaryOccupancy(plan, mob, actionIndex, facing) {
-  requireMob(plan.formatVersion === 4, 'ordinary state requires map v4');
+  requireMob(hasOrdinaryCombat(plan), 'ordinary state requires a combat-enabled map');
   const template = plan.templates.find(t => t.templateId === mob.templateId);
   number(actionIndex, 0, template.ordinaryAttacks.length - 1, true); oneOf(facing, ['left', 'right']);
   const ai = mob.ai;
@@ -80,7 +94,7 @@ export function beginMobOrdinaryOccupancy(plan, mob, actionIndex, facing) {
 /** Apply only a committed player node/terminal reaction to the owner's PRIVATE candidate. */
 export function applyMobCombatReaction(plan, mob, reaction, count, context) {
   validateMobTargetContext(context);
-  requireMob(plan.formatVersion === 4 && mob?.combat.life === 'alive', 'reaction requires an alive v4 source');
+  requireMob(hasOrdinaryCombat(plan) && mob?.combat.life === 'alive', 'reaction requires a living source on a combat-enabled map');
   record(reaction, ['eventId', 'targetInstanceId', 'action', 'restart', 'direction', 'recoil', 'terminal', 'clearTargetEffects']);
   id(reaction.eventId); oneOf(reaction.restart, [true]); oneOf(reaction.terminal, [true, false]);
   oneOf(reaction.direction, [-1, 1]); oneOf(reaction.recoil, ['replace', 'preserve', 'clear']);
@@ -93,13 +107,16 @@ export function applyMobCombatReaction(plan, mob, reaction, count, context) {
   c.recoil = reaction.recoil === 'replace' ? { direction: reaction.direction, elapsedMs: 0 } : reaction.recoil === 'clear' ? null : c.recoil;
   if (mob.motion.kind === 'free') mob.motion.velocityX = mob.motion.velocityY = 0;
   if (reaction.terminal) {
+    if(mob.skill)mob.skill.cast=null;
+    if (mob.skill?.immunityMs) mob.skill.immunityMs=0;
+    if (mob.skill?.mist) delete mob.skill.mist;
     c.life = 'dying'; c.pose = 'die'; c.reactionRemainingMs = 0; c.reactionFacing = terminalFacing;
     mob.ai.target = null; mob.ai.aggroRemainingMs = mob.ai.blockedMs = mob.ai.cooldownRemainingMs = 0;
     mob.ordinaryAttack = mob.projectile = null; mob.action = 'die1'; mob.actionElapsedMs = 0;
   } else {
     c.life = 'alive'; c.reactionRemainingMs = duration(template.actions.hit1); c.reactionFacing = incomingFacing;
     mob.ai.target = { ...context }; mob.ai.aggroRemainingMs = policy.aggroLeaseMs; mob.ai.blockedMs = 0;
-    if (!mob.ordinaryAttack) { c.pose = 'hit'; mob.action = 'hit1'; mob.actionElapsedMs = 0; }
+    if (!mob.ordinaryAttack && !mob.skill?.cast) { c.pose = 'hit'; mob.action = 'hit1'; mob.actionElapsedMs = 0; }
   }
 }
 
@@ -129,6 +146,46 @@ export function validateMobCombatState(plan, mob, template, placement, { snapsho
     requireMob(mob.projectile === null || c.life === 'alive', 'dead source retains projectile');
     if (mob.ai.target && context !== undefined) requireMob(sameMobTargetContext(mob.ai.target, context), 'foreign active target context');
   }
+  if (plan.formatVersion===5) {
+    const binding=admittedSkillBinding(template,mob.skill.cast?.bindingIndex);
+    const bindings=template.skillBindings;
+    const hasImmunityClock = bindings.some(isImmunity) && Object.hasOwn(mob.skill,'immunityMs');
+    record(mob.skill,['cooldownMs','nextSerial','ordinaryFirst','cast',...(hasImmunityClock ? ['immunityMs'] : [])],
+      [...(bindings.length>1 ? ['cursor','extraCooldowns',...(bindings.some(isImmunity) ? ['immunityIndex','immunitySerial'] : [])] : []), ...(bindings.some(b=>b.family==='mist') && !snapshot ? ['mist'] : [])]);
+    requireMob((mob.skill.cursor!==undefined)===(mob.skill.extraCooldowns!==undefined),'incomplete skill rotation');
+    if (mob.skill.immunityIndex!==undefined) {
+      number(mob.skill.immunityIndex,0,bindings.length-1,true);
+      requireMob(isImmunity(bindings[mob.skill.immunityIndex]),'invalid immunity binding');
+      number(mob.skill.immunitySerial,1,mob.skill.nextSerial-1,true);
+    }
+    if (mob.skill.cursor!==undefined) {
+      number(mob.skill.cursor,0,bindings.length-1,true);
+      requireMob(mob.skill.extraCooldowns?.length===bindings.length-1,'invalid skill cooldowns');
+      mob.skill.extraCooldowns.forEach((ms,i)=>tickValue(ms,bindings[i+1].cooldownMs));
+    }
+    if (hasImmunityClock) {
+      tickValue(mob.skill.immunityMs, c.life === 'alive' ? admittedSkillBinding(template,mob.skill.immunityIndex).sourceFields.time * 1000 : 0);
+      requireMob(!mob.skill.immunityMs || mob.skill.nextSerial > 1, 'immunity requires an accepted cast');
+    }
+    tickValue(mob.skill.cooldownMs,bindings[0]?.cooldownMs ?? 0);
+    number(mob.skill.nextSerial,1,binding ? Number.MAX_SAFE_INTEGER : 1,true);oneOf(mob.skill.ordinaryFirst,[true,false]);
+    const mist=mob.skill.mist;
+    if (mist) {
+      const b=bindings[mist.index];
+      requireMob(b?.family==='mist' && c.life==='alive','invalid mist owner');
+      tickValue(mist.remainingMs,b.sourceFields.time*1000);number(mist.serial,1,mob.skill.nextSerial-1,true);
+      oneOf(mist.inside,[true,false]);
+    }
+    const cast=mob.skill.cast;
+    requireMob(binding || !mob.skill.ordinaryFirst,'unbound source retains skill preference');
+    requireMob((cast!==null)===(c.pose==='skill'),'skill occupancy/pose mismatch');
+    if(cast){
+      requireMob(c.life==='alive' && binding && !snapshot && !mob.ordinaryAttack && !mob.projectile && sameMobTargetContext(cast.target,mob.ai.target),'invalid skill occupancy');
+      record(cast,['serial','ageMs','facing','target'],bindings.length>1 ? ['bindingIndex'] : []);oneOf(cast.facing,['left','right']);
+      number(cast.serial,1,mob.skill.nextSerial-1,true);tickValue(cast.ageMs,binding.bodyExitAgeMs);
+      requireMob(mob.action===binding.action && mob.actionElapsedMs===Math.min(cast.ageMs,binding.bodyDurationMs-1),'invalid skill phase');
+    }
+  }
   if (c.life !== 'alive') {
     requireMob((snapshot ? mob.ai.targetSessionToken : mob.ai.target) === null && mob.ai.cooldownRemainingMs === 0
       && c.reactionRemainingMs === 0, 'dead AI/reaction must be empty');
@@ -136,7 +193,7 @@ export function validateMobCombatState(plan, mob, template, placement, { snapsho
     if (c.life === 'retired') requireMob(mob.action === null && mob.actionElapsedMs === 0 && c.recoil === null && c.reactionFacing === null, 'retired source retains state');
     else { requireMob(mob.action === 'die1', 'dying action mismatch'); oneOf(c.reactionFacing, ['left', 'right']); }
   } else {
-    oneOf(c.pose, snapshot ? ['patrol', 'hit'] : ['patrol', 'hit', 'attack']);
+    oneOf(c.pose, snapshot ? ['patrol', 'hit'] : ['patrol', 'hit', 'attack', ...(template.skillBindings?.length ? ['skill'] : [])]);
     if (c.reactionRemainingMs > 0) oneOf(c.reactionFacing, ['left', 'right']);
     else requireMob(c.reactionFacing === null, 'expired reaction facing');
     if (c.pose === 'hit') requireMob(c.reactionRemainingMs > 0 && mob.action === 'hit1'
@@ -193,6 +250,12 @@ function worldRect(local, facing, position) {
     right: position.worldX + (facing === 'right' ? -local.left : local.right), top: position.worldY + local.top, bottom: position.worldY + local.bottom };
 }
 /** Admission reach only. DR-04 reuses this geometry when it implements release/settlement. */
+export function mobSkillGeometryReaches(binding,source,facing,playerRect) {
+  if (isImmunity(binding) || binding.family==='summon') return true; // Self-targeted on an existing positive aggro lease.
+  const {lt,rb}=binding.geometry ?? binding.sourceFields;
+  const local={left:lt[0],top:lt[1],right:rb[0],bottom:rb[1]};
+  return playerRect!==null && contactRectsIntersect(worldRect(local,facing,source),playerRect);
+}
 export function mobOrdinaryGeometryReaches(definition, source, facing, playerWorldRect) {
   if (playerWorldRect === null) return false;
   const g = definition.geometry;
@@ -238,7 +301,7 @@ export function validateMobCombatDecisionInput(input) {
 /** Phase 3: call once after the committed player nodes; it never integrates motion. */
 const decisionClocks = new WeakMap();
 export function decideMobCombat(runtime, input) {
-  validateMobCombatDecisionInput(input); requireMob(runtime.plan.formatVersion === 4, 'combat decisions require map v4');
+  validateMobCombatDecisionInput(input); requireMob(hasOrdinaryCombat(runtime.plan), 'combat decisions require a combat-enabled map');
   tickValue(runtime.simulationTimeMs);
   requireMob(decisionClocks.get(runtime) !== runtime.simulationTimeMs, 'combat decision already taken for this tick');
   runtime.combatContext = input.context ? { ...input.context } : null;
@@ -246,14 +309,16 @@ export function decideMobCombat(runtime, input) {
   for (const mob of runtime.mobs) {
     const ai = mob.ai;
     if (mob.combat.life !== 'alive' || !ai.target) continue;
-    const placement = plan.placements.find(p => p.placementId === mob.placementId), source = combatMobPosition(plan, mob);
+    const placement = mobPlacement(plan,mob), source = combatMobPosition(plan, mob);
     let reason = !sameMobTargetContext(ai.target, input.context) ? 'target-context' : ai.aggroRemainingMs === 0 ? 'lease-expired'
       : Math.hypot(input.player.worldX - source.worldX, input.player.worldY - source.worldY) > policy.disengageDistancePx ? 'distance' : null;
     if (reason) { disengageMobCombat(plan, mob); reasons.push({ instanceId: mob.instanceId, reason }); continue; }
     const template = plan.templates.find(t => t.templateId === mob.templateId), playerRect = worldRect(input.player.mainRect, input.player.facing, input.player);
     const facing = input.player.worldX < source.worldX ? 'left' : input.player.worldX > source.worldX ? 'right'
       : mob.motion.kind === 'free' ? mob.motion.facing : placement.facing;
+    const bindings = template.skillBindings ?? [];
     const reachable = template.ordinaryAttacks.some(a => mobOrdinaryGeometryReaches(a, source, facing, playerRect))
+      || bindings.some(b=>mobSkillGeometryReaches(b,source,facing,playerRect))
       || contactReach(template, placement, mob, source, playerRect);
     const intent = pursuit(plan, mob, placement, input.player);
     const paused = ai.cooldownRemainingMs > 0 || input.protectionActive || playerRect === null

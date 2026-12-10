@@ -37,6 +37,8 @@ import { copyFile, lstat, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeF
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { assertPublishableBundleContent } from "../scripts/pwa/build-staging.mjs";
+import { copyPwaContentInputs } from "./pwa-content-fixture.mjs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -199,11 +201,7 @@ async function makeIsolatedGameRoot() {
     controlsSource,
     path.join(isolatedRoot, ...CONTROLS_RELATIVE_SEGMENTS),
   );
-  for (const relativeFile of canonicalAdventure.sources) {
-    const target = path.join(isolatedRoot, relativeFile);
-    await mkdir(path.dirname(target), { recursive: true });
-    await copyFile(path.join(repoRootPath, relativeFile), target);
-  }
+  await copyPwaContentInputs(repoRootPath, isolatedRoot, canonicalAdventure.sources);
   const build = (outputFile, options = {}) => buildAdventureIslandInstallationBundle({
     gameRoot: isolatedRoot,
     outputFile,
@@ -340,6 +338,15 @@ function validatePwaBundlePayload(value) {
 // Deterministic base validation
 // ---------------------------------------------------------------------------
 
+test("handoff attributes are data and cannot hide an executable module edge", () => {
+  const logicalModule = "subsystems/adventure-map.mjs";
+  const source = 'export const attrs = {"handoff-from":"200030000"};';
+  assert.doesNotThrow(() => assertExecutableGraph([{ logicalModule, source }]));
+  for (const edge of ["export * from './missing.mjs'", "import './missing.mjs'", "void import('./missing.mjs')"]) {
+    assert.throws(() => assertExecutableGraph([{ logicalModule, source: source + edge }]), /dependency-free/);
+  }
+});
+
 test("the CLI builds a byte-deterministic installation-bundle v1 payload", async () => {
   const temp = await makeTempDir();
   try {
@@ -411,7 +418,7 @@ test("the payload schema and provenance are exact", async () => {
       assert.notEqual(executable.source, mapShimSource);
       assert.notEqual(executable.source, baseSource, "the executable must be the BUNDLED source, not the raw file");
       assert.notEqual(executable.source, mapSource, "the executable must be the BUNDLED source, not the raw file");
-      assert.doesNotMatch(executable.source, /\bfrom\s*["']/u, "the bundle must be dependency-free (no import edges)");
+      assert.doesNotThrow(() => assertExecutableGraph([executable]), "the bundle must be dependency-free");
       assert.doesNotMatch(executable.source, /\bimport\s*\(/u, "the bundle must not dynamically import");
       assert.doesNotMatch(executable.source, /\bprocess\.\w/u, "the bundle must not reference Node-only globals");
     }
@@ -536,7 +543,7 @@ test("T4: the plan and every referenced PNG round-trip from the FINAL published 
       "the published plan must equal the adapter-derived plan",
     );
     const plan = validateAvatarPlan(JSON.parse(planBytes.toString("utf8")));
-    assert.deepEqual(Object.keys(plan.actions).sort(), ["dragonstrike", "fly", "jump", "ladder", "prone", "rope", "sit", "stand1", "walk1"], "M7.1 swim + M7.3 climb + prone, sit, and dragonstrike actions");
+    assert.deepEqual(Object.keys(plan.actions).sort(), ["alert", "dragonstrike", "fly", "jump", "ladder", "prone", "rope", "sit", "stand1", "walk1"], "the published avatar includes locomotion, combat and incoming-hit feedback");
     assert.equal(plan.actions.jump.loop, false, "jump is the one-shot action");
     assert.equal(plan.actions.dragonstrike.loop, false, "dragonstrike holds on its last frame");
     assert.equal(plan.actions.sit.loop, false, "sit holds on its last frame");
@@ -1143,11 +1150,7 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
         path.join(repoRootPath, ...CONTROLS_RELATIVE_SEGMENTS),
         path.join(fixture, ...CONTROLS_RELATIVE_SEGMENTS),
       );
-      for (const relativeFile of canonicalAdventure.sources) {
-        const target = path.join(fixture, relativeFile);
-        await mkdir(path.dirname(target), { recursive: true });
-        await copyFile(path.join(repoRootPath, relativeFile), target);
-      }
+      await copyPwaContentInputs(repoRootPath, fixture, canonicalAdventure.sources);
 
       await rejectFixture(
         { "game.json": JSON.stringify({ formatVersion: 1, initial: { subsystem: "base", input: null }, subsystems: [{ key: "base" }, { key: "adventure-map" }, { key: "ghost" }] }) },
@@ -1341,18 +1344,24 @@ test("output path safety: rebuilding over an existing regular artifact stays leg
   }
 });
 
+test("bundle screening distinguishes source labels from archive entries and raw paths", () => {
+  const bundle = {executables:[{source:'const copy = {...raw, path: "Mob.wz/123.img"}'}], content:[]};
+  assert.doesNotThrow(() => assertPublishableBundleContent(bundle));
+  for (const key of ["mob.wz", "mob.raw", ".raw/private.png", "nested\\.raw\\private.png"]) {
+    assert.throws(() => assertPublishableBundleContent({...bundle, content:[{kind:"resource", key}]}), /raw|archive/i);
+  }
+  assert.throws(() => assertPublishableBundleContent({...bundle, executables:[{source:'read("./.raw/input")'}]}), /raw/);
+  assert.throws(() => assertPublishableBundleContent({...bundle, content:[{kind:"resource", key:"icon.png", body:"UEtHMQ=="}]}), /archive/);
+});
+
 test("the artifact carries no research material or sensitive markers", async () => {
   const temp = await makeTempDir();
   try {
     const run = runCli(["--output", path.join(temp, "bundle.json")]);
     assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
     const text = await readText(path.join(temp, "bundle.json"));
+    assertPublishableBundleContent(JSON.parse(text));
     const forbidden = [
-      "research",
-      ".wz",
-      ".raw",
-      "glm-work",
-      "task/",
       fileURLToPath(repoRoot),
       tmpdir(),
     ];

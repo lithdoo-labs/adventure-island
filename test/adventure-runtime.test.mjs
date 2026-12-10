@@ -70,9 +70,13 @@ const outgoingNumbers = root => root.children.filter(n=>n.tag==='ms-damage-numbe
 const incomingNumbers = root => root.children.filter(n=>n.tag==='ms-damage-number' && n.data.glyphs[0].resource.key.includes('NoViolet'));
 const targetEffects = root => root.children.filter(n=>n.key.startsWith('attack:'));
 const firstMob = root => root.children.find(n=>n.children?.[0]?.tag==='ms-mob' && Number(n.attrs['world-x'])>=-712 && Number(n.attrs['world-x'])<=-668);
-function contactMissSeed(t) {
+function contactMissSeed(t, skillSeed) {
   let seed=0;while(drawContactAmount(createContactRandom({id:'probe',seed})).amount!==0)seed++;
-  t.mock.method(globalThis.crypto,'getRandomValues',array=>{array[0]=seed;array[1]=7;return array;});
+  t.mock.method(globalThis.crypto,'getRandomValues',array=>{
+    array[0]=array.length===1 ? skillSeed ?? seed : seed;
+    if(array.length>1)array[1]=7;
+    return array;
+  });
 }
 
 test('M8.4 formal clock: loading rejects new casts; accepted X runs through loading/error, kills and retires',async t=>{
@@ -584,7 +588,7 @@ function createSessionEventHarness() {
         listeners.push(entry);
         return {
           close() { entry.closed = true; },
-          closed: Promise.resolve({ reason: "closed" }),
+          closed: channels.includes('adventure.skill-handoff') ? new Promise(()=>{}) : Promise.resolve({ reason: "closed" }),
         };
       },
     }),
@@ -597,7 +601,16 @@ function createSessionEventHarness() {
   };
 }
 
-function startMapFrame({ content, viewport, events, sessionEvents, domains, failOnAttr, params } = {}) {
+async function packagedMapSubsystem(file) {
+  const {readFile} = await import('node:fs/promises');
+  const bundle = JSON.parse(await readFile(file, 'utf8'));
+  const worker = bundle.executables.find(entry => entry.logicalModule === 'subsystems/adventure-map.mjs');
+  return (await import('data:text/javascript;base64,' + Buffer.from(worker.source).toString('base64'))).default;
+}
+const runtimeUnderTest = process.env.M86_FINAL_WORKER
+  ? await packagedMapSubsystem(process.env.M86_FINAL_WORKER) : mapSubsystem;
+
+function startMapFrame({ content, viewport, events, sessionEvents, domains, failOnAttr, params, subsystem=runtimeUnderTest } = {}) {
   const domainHarness = domains ?? createDomainHarness({ failOnAttr });
   const viewportHarness = viewport ?? createViewportHarness();
   const eventsHarness = events ?? createPresentationEventsHarness();
@@ -612,11 +625,17 @@ function startMapFrame({ content, viewport, events, sessionEvents, domains, fail
     content: contentHarness,
     viewport: viewportHarness.viewport,
     presentationEvents: eventsHarness.client,
-    createRenderDomain: domainHarness.createRenderDomain,
+    createRenderDomain(state) {
+      const domain=domainHarness.createRenderDomain(state);
+      const node=state.roots[0], token=node.attrs?.['handoff-token'];
+      if(token && !sessionEvents)queueMicrotask(()=>sessionHarness.dispatch('adventure.skill-handoff','skill.handoff',
+        {domainId:'test-resource-domain',targetKey:node.key,data:{token,state:'ready'}}));
+      return domain;
+    },
   });
   return {
     frame,
-    outcome: mapSubsystem(scope).frame(frame),
+    outcome: subsystem(scope).frame(frame),
     domains: domainHarness.domains,
     domain: () => domainHarness.domains.find((domain) => domain.initialState.roots[0].tag === "ms-viewport-frame"),
     viewportHarness,
@@ -1501,4 +1520,1195 @@ test('M8.5 formal scheduler drain of eight ticks equals eight 20ms wakeups durin
     h.frame.abort();await h.outcome;
   }
   assert.deepEqual(results[0],results[1]);
+});
+
+for(const method of ['update','replace']){
+  test('M8.6 formal Controls retry a rejected '+method+' without advancing actors or feedback twice',async t=>{
+    const fixture=await m85FormalFixture(),clock=controlledBusinessClock(t);
+    const h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());
+    await waitFor(()=>h.domain(),'M86 scheduler initialized');openContactGate(h);
+    pressDirection(h,'west',[]);pressDirection(h,'north',[]);
+    const domain=h.domain(),publish=domain[method];
+    // For replace, wait for the real V result so a rejected event also exercises the glyph cache.
+    let rejected=null,accepted=null;
+    domain[method]=value=>{
+      if(!rejected && (method==='update'||outgoingNumbers(value.roots[0].children[0]).length)){
+        rejected=value;throw Error('controlled render rejection');
+      }
+      if(rejected&&!accepted)accepted=value;
+      return publish(value);
+    };
+    for(let i=0;i<30 && !rejected;i++){
+      const count=domain.publications.length;
+      clock.advance(40,40);
+      if(rejected)assert.equal(domain.publications.length,count,'nothing else published from the rejected batch');
+    }
+    assert.ok(rejected,'real publication rejected');
+    assert.equal(domain.closed,false);
+    const count=domain.publications.length;
+    clock.advance(4,4); // Wake again before another complete 20 ms has elapsed.
+    assert.equal(domain.closed,false);
+    assert.equal(domain.publications.length,count+1);
+    assert.deepEqual(accepted,rejected,'retry publishes identical poses, event identities, ranks and ages');
+    if(method==='replace')assert.ok(outgoingNumbers(currentField(h)).length);
+    h.frame.abort();await h.outcome;assert.equal(clock.timers,0);
+  });
+}
+
+test('M8.6 formal automatic Portal survives rejected source motion and carries the unspent ticks to arrival',async t=>{
+  const {plan,content}=await m85FormalFixture();
+  plan.portalLogicalIndex.entries[0].type=3;
+  plan.portalLogicalIndex.entries[1].enabled=true;
+  const clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+  await waitFor(()=>h.domain(),'automatic v4 source');openContactGate(h);
+  const domain=h.domain(),update=domain.update,count=domain.publications.length;
+  domain.update=()=>{throw Error('reject source tick');};
+  clock.advance(160,160);
+  assert.equal(domain.closed,false);
+  assert.equal(domain.publications.length,count);
+  domain.update=update;
+  const player=()=>currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+  clock.advance(4,4);
+  assert.equal(Number(player().attrs['world-x']),plan.portalLogicalIndex.entries[1].x);
+  const age=Number(player().children[0].attrs['elapsed-ms']);
+  clock.advance(4,4);
+  assert.equal(Number(player().children[0].attrs['elapsed-ms'])-age,140);
+  assert.equal(Number(player().attrs['world-x']),plan.portalLogicalIndex.entries[1].x,'arrival overlap cannot bounce back');
+  assert.equal(domain.closed,false);
+});
+
+async function reviewedSkillRecords() {
+  const {readFile}=await import('node:fs/promises');
+  const archive=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
+  const record=(ns,key,entries=archive.entries)=>JSON.parse(Buffer.from(entries.find(e=>e.namespace===ns && e.key===key).body,'base64'));
+  return {record,baseline:archive.inputs.base.baseline.entries};
+}
+
+test('DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions', {
+  skip: !process.env.M86_HANDOFF_BUNDLE && 'requires the isolated handoff installation package',
+},async t=>{
+  const {readFile}=await import('node:fs/promises');
+  const bundle=JSON.parse(await readFile(process.env.M86_HANDOFF_BUNDLE,'utf8'));
+  const worker=bundle.executables.find(e=>e.logicalModule==='subsystems/adventure-map.mjs').source;
+  const subsystem=(await import('data:text/javascript;base64,'+Buffer.from(worker).toString('base64'))).default;
+  const record=(ns,key)=>JSON.parse(Buffer.from(bundle.content.find(e=>e.namespace===ns && e.key===key).body,'base64'));
+  const clock=controlledBusinessClock(t);
+  for (const [from,to] of [['211040101','230040200'],['230040200','211040101']]){
+    const field=record(FIELD_PLAN_NAMESPACE,fieldPlanContentKey(from));
+    const target=record(FIELD_PLAN_NAMESPACE,fieldPlanContentKey(to));
+    // Provide a deterministic portal edge and grounded departure for the swim map.
+    for(const [map,other] of [[field,target],[target,field]]){
+      const p=map.fieldState.player;
+      if(map.mapId==='230040200'){
+        const clearance=s=>Math.min(...map.mobPlan.placements.map(m=>
+          Math.hypot((s.x1+s.x2)/2-m.worldX,s.y1-m.worldY)));
+        const floor=map.footholdCollisionPlan.segments.filter(s=>s.x2-s.x1>=30 && s.y1===s.y2)
+          .sort((s,t)=>clearance(t)-clearance(s))[0];
+        Object.assign(p,{worldX:Math.round((floor.x1+floor.x2)/2),worldY:floor.y1-1,layer:floor.layer,zM:floor.platform});
+      }
+      map.portalLogicalIndex={formatVersion:1,mapId:map.mapId,entries:[
+        {sourceOrder:0,name:'handoff',type:2,x:p.worldX,y:p.worldY+10,targetMap:Number(other.mapId),targetName:'handoff',enabled:true}]};
+    }
+    const content=createContentHarness({fieldPlan:field,targetFieldPlan:target});
+    const original=content.record;
+    content.record=async(db,ns,key,opts)=>ns===FIELD_PLAN_NAMESPACE?original(db,ns,key,opts):{value:record(ns,key)};
+    const sessionEvents=createSessionEventHarness(),subscribe=sessionEvents.client.subscribe;
+    sessionEvents.client={...sessionEvents.client,subscribe(channels,listener){
+      const sub=subscribe(channels,listener);
+      if(!channels.includes('adventure.skill-handoff'))return sub;
+      let finish;
+      return {closed:new Promise(resolve=>{finish=resolve;}),close(){sub.close();finish({reason:'closed'});}};
+    }};
+    const domains=createDomainHarness(),createDomain=domains.createRenderDomain;
+    let rejectOpen=false;
+    domains.createRenderDomain=state=>{
+      if(rejectOpen && state.roots[0].attrs['handoff-from']===from){
+        rejectOpen=false;
+        throw Error('injected target domain rejection');
+      }
+      return createDomain(state);
+    };
+    const h=startMapFrame({content,sessionEvents,subsystem,domains});t.after(()=>h.frame.abort());
+    await Promise.race([waitFor(()=>h.domain(),'candidate worker initialization'),h.outcome.then(v=>assert.fail(JSON.stringify(v)))]);
+    const source=h.domains.find(d=>d.initialState.roots[0].attrs['handoff-map']===from);
+    assert.ok(source);
+    openContactGate(h);
+    if(from==='230040200')clock.advance(400);
+    const replace=h.domain().replace;
+    for(const fault of ['open','read','replace','none']){
+      rejectOpen=fault==='open';
+      pressDirection(h,'up',[]);pressDirection(h,'up',['up']);
+      if(fault==='open'){
+        await waitFor(()=>!rejectOpen,'rejected target resource domain');
+        assert.equal(currentField(h).data.mapId,from);assert.equal(source.closed,false);
+        continue;
+      }
+      const arriving=await waitFor(()=>h.domains.find(d=>!d.closed && d.initialState.roots[0].attrs['handoff-from']===from),`pending target manifest ${from} → ${to} (${fault})`);
+      assert.equal(currentField(h).data.mapId,from);assert.equal(source.closed,false);
+      const node=arriving.initialState.roots[0];
+      assert.equal(node.attrs['handoff-map'],to);
+      if(fault==='replace')h.domain().replace=()=>{throw Error('injected replace failure');};
+      sessionEvents.dispatch('adventure.skill-handoff','skill.handoff',{domainId:'candidate',targetKey:node.key,
+        data:{token:node.attrs['handoff-token'],state:fault==='read'?'error':'ready'}});
+      await waitFor(()=>fault==='none'?source.closed:arriving.closed,'manifest retirement');
+      h.domain().replace=replace;
+      assert.equal(currentField(h).data.mapId,fault==='none'?to:from);
+      assert.equal(source.closed,fault==='none');assert.equal(arriving.closed,fault!=='none');
+    }
+    h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});
+  }
+});
+
+async function startReviewedSkillField(t,field,record,baseline,...targetFields) {
+  const legacy=createContentHarness({fieldPlan:field});
+  const fields=new Map([field,...targetFields.filter(Boolean)].map(plan=>[fieldPlanContentKey(plan.mapId),plan]));
+  let bootstrapped=false;
+  const content={...legacy,async record(db,ns,key,opts){
+    if(ns===FIELD_PLAN_NAMESPACE && !bootstrapped && key===FIELD_PLAN_KEY) {
+      bootstrapped=true;return {value:field};
+    }
+    if(ns===FIELD_PLAN_NAMESPACE && fields.has(key))return {value:fields.get(key)};
+    if((ns==='struct.AdventurePlayerAttackPlan'&&key==='m86.player-attack') ||
+        (ns==='struct.AdventureMobSkillPlan'&&key==='m86.mob-skill.v2'))return {value:record(ns,key)};
+    if(ns==='struct.AdventureMobOrdinaryAttackPlan'||ns==='struct.AdventurePlayerAttackPlan')return {value:record(ns,key,baseline)};
+    return legacy.record(db,ns,key,opts);
+  }};
+  const h=startMapFrame({content});t.after(()=>h.frame.abort());
+  await Promise.race([waitFor(()=>h.domain(),'initialized'),h.outcome.then(value=>assert.fail(JSON.stringify(value)))]);
+  return h;
+}
+
+test('M8.6 formal 126/1 uses a real V hit, projects skill1 and slows held Controls movement', {
+  skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
+},async t=>{
+  const {prepareSkillMap,prepareSkillField,loadSkillPlayer}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {record,baseline}=await reviewedSkillRecords();
+  const mapId='222010100',raw=record('struct.AdventureMapSimulationPlan','map.'+mapId);
+  const mob5=await prepareSkillMap(raw);
+  const forged=structuredClone(raw);forged.templates.at(-1).skillBindings[0].activeMotionScale=0.1;
+  await assert.rejects(prepareSkillMap(forged),/payload differs/);
+  const badPlayer=record('struct.AdventurePlayerAttackPlan','m86.player-attack');
+  badPlayer.skills['5121005'].level=1;
+  await assert.rejects(loadSkillPlayer({record:async()=>({value:badPlayer})},undefined,mob5),/payload differs/);
+  await assert.rejects(prepareSkillField({mobPlan:mob5,movementConfig:{}}),/physics source mismatch/);
+  const badSkill=record('struct.AdventureMobSkillPlan','m86.mob-skill.v2');
+  badSkill.templates.find(t=>t.templateId==='5100005').bindings[0].releaseAgeMs=40;
+  await assert.rejects(prepareSkillField({mobPlan:mob5,movementConfig:{source:{contentVersion:mob5.motionConfig.physicsVersion}}},
+    {record:async()=>({value:badSkill})}),/payload differs/);
+  const mob4=record('struct.AdventureMapSimulationPlan','map.'+mapId,baseline);
+  const clock=controlledBusinessClock(t);contactMissSeed(t);
+  const frames=[],gates=[];
+  for(const mobPlan of [mob5,mob4]){
+    const field=structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan);
+    const spawn=raw.placements.find(p=>p.templateId==='5100005');
+    Object.assign(field.fieldState.player,{worldX:spawn.worldX-90,worldY:spawn.worldY,facing:'right',layer:4,zM:3});
+    const h=await startReviewedSkillField(t,field,record,baseline);
+    gates.push(openContactGate(h));frames.push(h);
+  }
+  const [game,base]=frames;
+  for(const h of frames){pressDirection(h,'west',[]);pressDirection(h,'north',[]);}
+  const player=h=>currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+  const status=h=>currentField(h).children.find(n=>n.key.startsWith('m86:slow:'));
+  const casting=()=>currentField(game).children.find(n=>n.children?.[0]?.attrs?.action==='skill1');
+  clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(game)).length,'positive V hit');
+  // Keep the accepted V running through loading so its body has finished when the source starts.
+  for(const gate of gates)gate();
+  clock.advance(760,80);
+  assert.equal(casting(),undefined);
+  for(const gate of gates)gate.ready();
+  clock.advance(20);
+  const source=casting();
+  assert.ok(source,'skill1 started from the committed aggro');
+  assert.equal(source.children[0].attrs['elapsed-ms'],'0');
+  assert.equal(status(game),undefined);
+  const domain=game.domain(),original=domain.replace;
+  let rejected=null;
+  domain.replace=value=>{
+    if(!rejected && value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:slow:'))){
+      rejected=value;throw Error('reject slow release');
+    }
+    return original(value);
+  };
+  clock.advance(20);
+  assert.ok(rejected);
+  assert.equal(status(game),undefined,'rejected release retains previous body and slot');
+  assert.equal(casting().children[0].attrs['elapsed-ms'],'0');
+  domain.replace=original;
+  clock.advance(4,4);
+  assert.equal(casting().children[0].attrs['elapsed-ms'],'20');
+  assert.deepEqual(domain.replacements.at(-1),rejected,'identical release on retry');
+  const birth=status(game);
+  assert.equal(birth.attrs['elapsed-ms'],'0');
+  assert.equal(birth.data.clip.frames[0].resource.key,'mobSkill/126/1/affected/0');
+  const resources=game.domains.find(d=>d.initialState.roots[0].tag==='ms-skill-resources').initialState.roots[0].data.resources;
+  for(const f of birth.data.clip.frames)assert.ok(resources.some(r=>r.resource.contentVersion===f.resource.contentVersion && r.resource.key===f.resource.key));
+  assert.equal(validateFieldTree(currentField(game)).ok,true);
+  const xs=frames.map(h=>Number(player(h).attrs['world-x']));
+  for(const h of frames)pressDirection(h,'right',['right']);
+  clock.advance(16);
+  const [slow,full]=frames.map((h,i)=>Number(player(h).attrs['world-x'])-xs[i]);
+  assert.ok(full>0 && Math.abs(slow-full*0.8)<1e-6,[slow,full]);
+  assert.equal(status(game).key,birth.key);
+  assert.equal(status(base),undefined);
+  t.diagnostic(JSON.stringify({releaseMs:20,nextStepDx:slow,baselineDx:full}));
+  base.frame.abort();await base.outcome;
+  pressDirection(game,'west',[]);
+  const rebound=status(game);
+  assert.equal(player(game).children[0].tag,'ms-avatar');
+  assert.notEqual(rebound.key,birth.key,'restored body gets a new visual binding');
+  assert.equal(rebound.attrs['elapsed-ms'],'20','body switch keeps the committed slot age');
+  gates[0]();
+  game.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+  clock.advance(9960,160);
+  assert.equal(status(game)?.key,rebound.key,'still active at 9980 ms');
+  clock.advance(20);
+  assert.equal(status(game),undefined,'expires at 10000 ms during loading');
+  assert.equal(game.domain().closed,false);
+});
+
+const reviewedCandidate = {
+  skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
+};
+
+async function combinationField(record,mapId,nextMap,{templateId,climb,arrival}) {
+  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
+  const field=structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan);
+  let x,y;
+  if (templateId) {
+    const spawn=mobPlan.placements.find(p=>p.templateId===templateId);
+    x=spawn.worldX-90; y=spawn.worldY;
+    Object.assign(field.fieldState.player,{worldX:x,worldY:y,layer:spawn.depthAnchor.layer,zM:spawn.depthAnchor.platform,facing:'right'});
+  } else if (arrival) {
+    [x,y]=arrival;
+  } else {
+    const segment=field.ropeCollisionPlan.segments.find(r=>r.l===Number(climb==='ladder'));
+    x=segment.x; y=Math.floor((segment.y1+segment.y2)/2);
+  }
+  // Put arrival feet at the measurement point. No exit at the climb segment, so Up can grab it.
+  field.portalLogicalIndex={formatVersion:1,mapId,entries:[
+    {sourceOrder:0,name:'next',type:2,x,y,targetMap:Number(nextMap),targetName:'arrival',enabled:Boolean(templateId)},
+    {sourceOrder:1,name:'arrival',type:0,x,y:y+10,targetMap:Number(mapId),targetName:'arrival',enabled:false},
+  ]};
+  return field;
+}
+
+async function startCombinationRoute(t,clock,fields,record,baseline) {
+  const h=await startReviewedSkillField(t,fields[0],record,baseline,...fields.slice(1));
+  let gate=openContactGate(h);
+  const player=()=>currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+  const slot=family=>currentField(h).children.find(n=>n.key.startsWith('m86:'+family+':'));
+  const age=family=>Number(slot(family).attrs['elapsed-ms']);
+  const x=()=>Number(player().attrs['world-x']);
+  function establishAggro() {
+    if (player().children[0].tag==='ms-avatar') pressDirection(h,'west',[]);
+    pressDirection(h,'north',[]);
+    clock.advance(280);
+    assert.ok(outgoingNumbers(currentField(h)).length,'positive V on '+currentField(h).data.mapId);
+    gate();clock.advance(760,80);gate.ready();
+  }
+  async function travel(mapId) {
+    pressDirection(h,'up',['up']);
+    await waitFor(()=>currentField(h).data.mapId===mapId,'combination travel to '+mapId);
+    h.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+    gate=openContactGate(h);
+  }
+  return {h,player,slot,age,x,establishAggro,travel,closeGate:()=>gate(),readyGate:()=>gate.ready()};
+}
+
+test('M8.6 formal combination carries slow and seal into cached stun, rolls back release and expires each slot', reviewedCandidate, async t=>{
+  const {record,baseline}=await reviewedSkillRecords();
+  const fields=await Promise.all([
+    combinationField(record,'200020000','222010100',{templateId:'3000001'}),
+    combinationField(record,'222010100','200030000',{templateId:'5100005'}),
+    combinationField(record,'200030000','200020000',{templateId:'3000002'}),
+  ]);
+  const clock=controlledBusinessClock(t);
+  contactMissSeed(t,5);
+  const {h,player,slot,age,x,establishAggro,travel,closeGate,readyGate}=await startCombinationRoute(t,clock,fields,record,baseline);
+  establishAggro();
+  await travel('222010100');
+  establishAggro();
+  clock.advance(40);
+  assert.equal(age('slow'),0);
+  await travel('200030000');
+  assert.equal(age('slow'),0);
+  establishAggro();
+  clock.advance(40);
+  assert.equal(age('seal'),0);
+  const slowAtDeparture=age('slow');
+  await travel('200020000');
+  assert.equal(age('slow'),slowAtDeparture);
+  assert.equal(age('seal'),0);
+  clock.advance(20);
+  const domain=h.domain(),replace=domain.replace;
+  let rejected;
+  domain.replace=value=>{
+    if(value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:stun:'))){
+      rejected=value;throw Error('reject combined stun release');
+    }
+    return replace(value);
+  };
+  clock.advance(20);
+  assert.ok(rejected,'cached aggro produces stun without a new player attack');
+  assert.equal(slot('stun'),undefined);
+  assert.equal(age('seal'),20);
+  assert.equal(age('slow'),slowAtDeparture+20);
+  domain.replace=replace;
+  clock.advance(4,4);
+  assert.deepEqual(domain.replacements.at(-1),rejected);
+  const actors=['seal','stun','slow'].map(slot);
+  assert.equal(new Set(actors.map(n=>n.key)).size,3);
+  assert.deepEqual(actors.map(n=>Number(n.attrs['world-x'])-x()),[-16,0,16]);
+  assert.deepEqual(actors.map(n=>Number(n.attrs['elapsed-ms'])),[40,0,slowAtDeparture+40]);
+  assert.equal(validateFieldTree(currentField(h)).ok,true);
+  closeGate();
+  const initialX=x();
+  pressDirection(h,'right',['right']);
+  clock.advance(4976,160);
+  assert.equal(slot('stun').key,actors[1].key,'stun still active at 4980 ms');
+  clock.advance(20);
+  assert.equal(slot('stun'),undefined);
+  assert.equal(x(),initialX,'entry stun blocks held motion on its last tick');
+  clock.advance(20);
+  assert.ok(Math.abs(x()-initialX-0.224)<1e-6,'held movement resumes at 80% with seal and slow');
+  h.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+  const slowAge=1080+40+5020; // Seal setup, cached stun release, then one tick beyond stun expiry.
+  clock.advance(9980-slowAge,160);
+  assert.equal(slot('slow').key,actors[2].key,'slow still active at 9980 ms');
+  clock.advance(20);
+  assert.equal(slot('slow'),undefined);
+  readyGate();
+  if(player().children[0].tag==='ms-morph') pressDirection(h,'west',[]);
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-avatar','seal alone still blocks a fresh morph');
+  closeGate();
+  clock.advance(29980-(10000-1080),160);
+  assert.ok(slot('seal'),'seal still active at 29980 ms');
+  clock.advance(20);
+  assert.equal(slot('seal'),undefined);
+  readyGate();
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-morph');
+});
+
+for (const [family,mapId,templateId] of [['slow','222010100','5100005'],['seal','200030000','3000002']]) {
+  test('M8.6 formal combination stun with '+family+' restores only the permitted action',reviewedCandidate,async t=>{
+    const {record,baseline}=await reviewedSkillRecords();
+    const fields=await Promise.all([
+      combinationField(record,'200020000',mapId,{templateId:'3000001'}),
+      combinationField(record,mapId,'200020000',{templateId}),
+    ]);
+    const clock=controlledBusinessClock(t);
+    contactMissSeed(t,16);
+    const {h,player,slot,x,establishAggro,travel,closeGate,readyGate}=await startCombinationRoute(t,clock,fields,record,baseline);
+    establishAggro();
+    await travel(mapId);
+    establishAggro();clock.advance(40);
+    assert.ok(slot(family));
+    await travel('200020000');clock.advance(40);
+    assert.ok(slot('stun') && slot(family));
+    assert.equal(slot(family==='slow'?'seal':'slow'),undefined);
+    // Cancel any carried morph, then attempt a fresh cast with both controls active.
+    if(player().children[0].tag==='ms-morph') pressDirection(h,'west',[]);
+    pressDirection(h,'west',[]);
+    assert.equal(player().children[0].tag,'ms-avatar');
+    pressDirection(h,'right',['right']);
+    closeGate();
+    const releaseX=x();
+    clock.advance(1000,160);
+    const heldX=x();
+    if(family==='seal') assert.ok(heldX<releaseX,'passive recoil survives stun despite held Right');
+    clock.advance(4000,160);
+    assert.equal(x(),heldX);
+    assert.equal(slot('stun'),undefined);
+    assert.ok(slot(family));
+    clock.advance(20);
+    assert.ok(Math.abs(x()-heldX-(family==='slow'?0.224:0.280))<1e-6);
+    readyGate();pressDirection(h,'west',[]);
+    assert.equal(player().children[0].tag,family==='slow'?'ms-morph':'ms-avatar');
+  });
+}
+
+for (const climb of ['rope','ladder']) {
+  test('M8.6 formal combination carried slow scales airborne drive and '+climb+' motion',reviewedCandidate,async t=>{
+    const {record,baseline}=await reviewedSkillRecords();
+    const fields=await Promise.all([
+      combinationField(record,'222010100','211000000',{templateId:'5100005'}),
+      combinationField(record,'211000000','222010100',{climb}),
+    ]);
+    const clock=controlledBusinessClock(t);
+    contactMissSeed(t);
+    const slow=await startCombinationRoute(t,clock,fields,record,baseline);
+    slow.establishAggro();clock.advance(40);
+    await slow.travel('211000000');
+    const base=await startCombinationRoute(t,clock,fields,record,baseline);
+    await base.travel('211000000');
+    assert.ok(slow.slot('slow'));
+    assert.equal(base.slot('slow'),undefined);
+    const pair=[slow,base];
+    for (const f of pair) {
+      if (f.player().children[0].tag==='ms-morph') pressDirection(f.h,'west',[]);
+      f.closeGate();
+      pressDirection(f.h,'right',['right']);
+    }
+    const y=f=>Number(f.player().attrs['world-y']);
+    const [originX,originY]=[base.x(),y(base)];
+    clock.advance(60);
+    assert.ok(base.x()>originX && y(base)>originY,'free fall with steering');
+    assert.equal(y(slow),y(base),'unchanged gravity');
+    assert.ok(Math.abs(slow.x()-originX-(base.x()-originX)*0.8)<0.002,'scaled air steering');
+    for(const f of pair) pressDirection(f.h,'up',['up']);
+    clock.advance(20);
+    for(const f of pair) assert.equal(f.player().children[0].attrs.action,climb);
+    const starts=pair.map(y);
+    clock.advance(100);
+    assert.ok(Math.abs(y(slow)-starts[0]+12)<1e-6);
+    assert.equal(y(base)-starts[1],-15);
+    assert.ok(slow.slot('slow'));
+  });
+}
+
+for (const [templateId,arrival,family] of [
+  ['8150101',[410,1749],'slow'],['8150100',[55,821],'dispel'],
+]) {
+  test('M8.6 formal combination carried 126/1 meets water '+family,reviewedCandidate,async t=>{
+    const {record,baseline}=await reviewedSkillRecords();
+    const fields=await Promise.all([
+      combinationField(record,'222010100','230040400',{templateId:'5100005'}),
+      combinationField(record,'230040400','222010100',{arrival}),
+    ]);
+    const clock=controlledBusinessClock(t);
+    contactMissSeed(t);
+    const f=await startCombinationRoute(t,clock,fields,record,baseline);
+    f.establishAggro();clock.advance(40);
+    await f.travel('230040400');
+    clock.advance(200);
+    f.establishAggro();clock.advance(20);
+    const caster=currentField(f.h).children.find(n=>n.children?.[0]?.data.skillTemplate===templateId && n.children[0].attrs.action==='skill1');
+    assert.equal(caster?.children[0].attrs['elapsed-ms'],'0','water caster starts its reviewed skill');
+    const carriedKey=f.slot('slow').key;
+    clock.advance(20);
+    if(family==='dispel') {
+      assert.ok(f.slot('dispel'));
+      assert.equal(f.player().children[0].tag,'ms-avatar');
+    } else {
+      assert.equal(f.slot('slow').key,carriedKey,'126/2 cannot replace a live 126/1');
+    }
+    assert.equal(currentField(f.h).children.filter(n=>n.key.startsWith('m86:slow:')).length,1);
+    f.closeGate();clock.advance(9980-1280,160);
+    assert.ok(f.slot('slow'),'original 10 s slot survives until its last tick');
+    clock.advance(20);assert.equal(f.slot('slow'),undefined,'neither release refreshes the original timer');
+  });
+}
+
+test('M8.6 formal combination banishment carries slow into the authored destination',reviewedCandidate,async t=>{
+  const {record,baseline}=await reviewedSkillRecords();
+  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const targetMap='211000000';
+  const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+targetMap));
+  const target=(await buildCanonicalAdventureFieldPlanContent({mapId:targetMap,mobPlan})).plan;
+  const fields=await Promise.all([
+    combinationField(record,'222010100','211010000',{templateId:'5100005'}),
+    combinationField(record,'211010000',targetMap,{arrival:[1285,-206]}),
+  ]);
+  const clock=controlledBusinessClock(t);
+  contactMissSeed(t,0);
+  const f=await startCombinationRoute(t,clock,[...fields,target],record,baseline);
+  f.establishAggro();clock.advance(40);
+  await f.travel('211010000');
+  clock.advance(200);
+  f.establishAggro();clock.advance(20);
+  const before=f.slot('slow');
+  clock.advance(20);
+  await waitFor(()=>currentField(f.h).data.mapId===targetMap,'129/4 commit with active slow');
+  assert.equal(f.x(),-1297);
+  assert.equal(f.player().attrs['world-y'],'-7');
+  assert.ok(f.slot('banish'));
+  assert.notEqual(f.slot('slow').key,before.key);
+  clock.advance(9980-1280,160);
+  assert.ok(f.slot('slow'));
+  assert.equal(f.slot('banish'),undefined);
+  clock.advance(20);assert.equal(f.slot('slow'),undefined);
+});
+
+test('M8.6 formal combination stun holds an attached rope and resumes held climb on expiry',reviewedCandidate,async t=>{
+  const {record,baseline}=await reviewedSkillRecords();
+  const mapId='200020000';
+  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
+  const field=structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan);
+  const spawn=mobPlan.placements.find(p=>p.templateId==='3000001');
+  const rope=field.ropeCollisionPlan.segments.find(r=>r.x===910);
+  const x=spawn.worldX+70;
+  Object.assign(field.fieldState.player,{worldX:x,worldY:spawn.worldY,layer:spawn.depthAnchor.layer,zM:spawn.depthAnchor.platform,facing:'left'});
+  field.portalLogicalIndex={formatVersion:1,mapId,entries:[
+    {sourceOrder:0,name:'toRope',type:2,x,y:spawn.worldY,targetMap:Number(mapId),targetName:'rope',enabled:true},
+    {sourceOrder:1,name:'rope',type:0,x:rope.x,y:rope.y1+30,targetMap:Number(mapId),targetName:'rope',enabled:false},
+  ]};
+  const clock=controlledBusinessClock(t);
+  contactMissSeed(t,5);
+  const f=await startCombinationRoute(t,clock,[field],record,baseline);
+  f.establishAggro();
+  pressDirection(f.h,'up',['up']);
+  assert.equal(f.x(),rope.x);
+  clock.advance(40);
+  assert.equal(f.player().children[0].attrs.action,'rope');
+  f.h.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+  for(let tick=0;tick<120 && !f.slot('stun');tick++)clock.advance(20);
+  assert.ok(f.slot('stun'),'the remembered caster reaches the attached player');
+  pressDirection(f.h,'up',['up']);
+  const y=()=>Number(f.player().attrs['world-y']);
+  const releaseY=y();
+  f.closeGate();clock.advance(5000,160);
+  assert.equal(f.slot('stun'),undefined);
+  assert.equal(f.player().children[0].attrs.action,'rope');
+  assert.equal(y(),releaseY);
+  clock.advance(20);
+  assert.equal(y(),releaseY-3);
+});
+
+async function startStunCast(t, seed, portalAtRelease=false) {
+  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { record, baseline } = await reviewedSkillRecords();
+  const mapId = '200020000';
+  const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
+  const field = structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan);
+  const spawn = mobPlan.placements.find(p => p.templateId === '3000001');
+  const x = spawn.worldX - 90, y = spawn.worldY, arrivalX = x-100;
+  Object.assign(field.fieldState.player,{worldX:x,worldY:y,layer:3,zM:68,facing:'right'});
+  // Two controlled triggers on the actual foothold: Up at rest, automatic during ascent.
+  const portal = (sourceOrder,name,type,px,py) => ({sourceOrder,name,type,x:px,y:py,targetMap:Number(mapId),targetName:'arrival',enabled:true});
+  field.portalLogicalIndex = {formatVersion:1,mapId,entries:[
+    portal(0,'manual',2,x,y), {...portal(1,'air',3,x,portalAtRelease ? y-8 : y-45),hRange:80,vRange:portalAtRelease ? 14 : 24},
+    {...portal(2,'arrival',0,arrivalX,y),enabled:false},
+  ]};
+  const clock = controlledBusinessClock(t);
+  contactMissSeed(t,seed);
+  const h = await startReviewedSkillField(t,field,record,baseline), gate=openContactGate(h);
+  const player = () => currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+  const stun = () => currentField(h).children.find(n=>n.key.startsWith('m86:stun:'));
+  const pos = axis => Number(player().attrs['world-'+axis]);
+  pressDirection(h,'west',[]);pressDirection(h,'north',[]);
+  clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(h)).length,'V connected');
+  gate();clock.advance(760,80);gate.ready();clock.advance(20);
+  const body = currentField(h).children.find(n=>n.children?.[0]?.attrs?.action==='skill1');
+  assert.equal(body?.children[0].attrs['elapsed-ms'],'0','monster starts stun');
+  return { h, gate, clock, player, stun, pos, x, y, arrivalX };
+}
+
+test('M8.6 formal 123/1 preserves an accepted X sequence', reviewedCandidate, async t=>{
+  const { h, clock, player, stun } = await startStunCast(t,5);
+  pressDirection(h,'east',[]);
+  assert.equal(player().children[0].attrs.action,'demolition','X admitted before release');
+  clock.advance(20);
+  assert.ok(stun());
+  assert.equal(player().children[0].attrs.action,'demolition','release preserves ongoing attack');
+  clock.advance(520,80);
+  assert.ok(outgoingNumbers(currentField(h)).length,'accepted X continues to its damage nodes');
+});
+
+test('M8.6 formal 123/1 carries stun through an automatic portal accepted on release', reviewedCandidate, async t=>{
+  const { h, clock, pos, arrivalX, stun } = await startStunCast(t,4,true);
+  pressDirection(h,'south',['south']);clock.advance(20);
+  assert.equal(pos('x'),arrivalX,'automatic portal admitted on the release tick completes');
+  assert.equal(Number(stun().attrs['world-x']),arrivalX,'same-map arrival retains stun and moves its anchor');
+  assert.equal(stun().attrs['elapsed-ms'],'0');
+});
+
+test('M8.6 formal 123/1 failed probability leaves motion and automatic travel available', reviewedCandidate, async t=>{
+  const { h, clock, pos, y, arrivalX, stun } = await startStunCast(t,0);
+  pressDirection(h,'south',['south']);clock.advance(20);
+  assert.equal(stun(),undefined,'first word 2812521609 misses the 50% threshold');
+  assert.ok(pos('y')<y,'accepted jump takes effect on the release tick');
+  clock.advance(160);
+  assert.equal(pos('x'),arrivalX,'unstunned ascent enters the automatic portal');
+});
+
+test('M8.6 formal 123/1 retries atomically and gates input and portals until expiry', reviewedCandidate, async t=>{
+  const { h, gate, clock, player, stun, pos, x, y, arrivalX } = await startStunCast(t,1);
+  const domain=h.domain(), replace=domain.replace;
+  let rejected;
+  domain.replace=payload=>{
+    if(payload.roots[0].children[0].children.some(n=>n.key.startsWith('m86:stun:'))){
+      rejected=payload;
+      throw Error('reject first stun release');
+    }
+    return replace(payload);
+  };
+  pressDirection(h,'south',['south']);clock.advance(20);
+  assert.ok(rejected);
+  assert.equal(stun(),undefined);
+  assert.equal(pos('y'),y,'rejected release also rolls back the jump');
+  domain.replace=replace;
+  clock.advance(4,4);
+  assert.deepEqual(domain.replacements.at(-1),rejected,'retry commits the same roll and physics');
+  assert.ok(pos('y')<y,'accepted jump takes effect on the release tick');
+  assert.equal(stun()?.data.clip.frames[0].resource.key,'mobSkill/123/1/affected/0');
+  assert.equal(Number(stun().attrs['world-x']),pos('x'));
+  assert.equal(validateFieldTree(currentField(h)).ok,true);
+  const releaseY=pos('y');
+  pressDirection(h,'left',['left']);
+  clock.advance(160);
+  assert.ok(pos('y')<releaseY,'existing vertical motion continues through the automatic trigger');
+  assert.equal(pos('x'),x,'held left and automatic travel are blocked');
+  gate();clock.advance(4820,160);
+  assert.ok(stun(),'still active at 4980 ms');
+  assert.equal(pos('y'),y,'gravity returns the player to the foothold');
+  gate.ready();
+  pressDirection(h,'east',[]);pressDirection(h,'north',[]);
+  assert.equal(player().children[0].attrs.action,'stand','new grounded X/V are blocked');
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-avatar','C cancellation remains available');
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-avatar','new C is blocked');
+  pressDirection(h,'up',['up']);pressDirection(h,'south',['south']);
+  h.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+  gate(); // Keep ordinary contact from adding its own impulse on the expiry tick.
+  clock.advance(20);
+  assert.equal(stun(),undefined,'expires at exactly 5000 ms');
+  assert.equal(pos('x'),x,'stunned Up does not travel');
+  clock.advance(20);
+  assert.equal(pos('y'),y,'blocked jump is not replayed');
+  gate.ready();
+  pressDirection(h,'up',['up']);
+  assert.equal(pos('x'),arrivalX,'fresh Up after expiry travels');
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-morph','C admission recovered');
+});
+
+async function startSealCast(t, seed, { testExit=false, rejectStart=false }={}) {
+  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { record, baseline } = await reviewedSkillRecords();
+  const mapId = '200030000';
+  const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
+  const field = structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan);
+  const spawn = mobPlan.placements.find(p=>p.templateId==='3000002');
+  Object.assign(field.fieldState.player,{worldX:spawn.worldX-90,worldY:spawn.worldY,layer:spawn.depthAnchor.layer,
+    zM:spawn.depthAnchor.platform,facing:'right'});
+  let target;
+  if (testExit) {
+    const exit=field.portalLogicalIndex.entries.find(p=>p.name==='west00');
+    Object.assign(exit,{x:field.fieldState.player.worldX,y:spawn.worldY});
+    const mapId=String(exit.targetMap);
+    const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
+    target=(await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan;
+  }
+  const clock = controlledBusinessClock(t);
+  contactMissSeed(t,seed);
+  const h = await startReviewedSkillField(t,field,record,baseline,target), gate=openContactGate(h);
+  const find = predicate => currentField(h).children.find(predicate);
+  const player = () => find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+  const caster = () => find(n=>n.key.startsWith('m86:caster:'));
+  const seal = () => find(n=>n.key.startsWith('m86:seal:'));
+  pressDirection(h,'west',[]);pressDirection(h,'north',[]);
+  clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(h)).length,'V establishes aggro');
+  gate();clock.advance(760,80);gate.ready();
+  const domain=h.domain(), replace=domain.replace;
+  let rejected;
+  if (rejectStart) domain.replace=value=>{
+    if (value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:caster:'))) {
+      rejected=value;
+      throw Error('reject seal start');
+    }
+    return replace(value);
+  };
+  clock.advance(20);
+  if (rejectStart) {
+    assert.ok(rejected);
+    assert.equal(caster(),undefined);
+    assert.equal(find(n=>n.children?.[0]?.attrs.action==='skill1'),undefined);
+    domain.replace=replace;
+    clock.advance(4,4);
+    assert.deepEqual(domain.replacements.at(-1),rejected,'identical caster key, poses and ranks on retry');
+  }
+  const source = find(n=>n.children?.[0]?.attrs.action==='skill1');
+  assert.ok(source,'3000002 starts its skill body');
+  const birth = caster();
+  assert.equal(birth.attrs['elapsed-ms'],'0');
+  assert.equal(birth.attrs.facing,source.children[0].attrs.facing);
+  for (const axis of ['world-x','world-y']) assert.equal(birth.attrs[axis],source.attrs[axis]);
+  assert.ok(Number(birth.attrs['stack-rank'])>Number(source.attrs['stack-rank']));
+  assert.equal(seal(),undefined);
+  const manifest = h.domains.find(d=>d.initialState.roots[0].tag==='ms-skill-resources').initialState.roots[0].data.resources;
+  for (const [i,f] of birth.data.clip.frames.entries()) {
+    assert.equal(f.resource.key,'mobSkill/120/1/effect/'+i);
+    assert.ok(manifest.some(r=>r.resource.key===f.resource.key && r.resource.contentVersion===f.resource.contentVersion));
+  }
+  assert.equal(birth.data.clip.frames.length,8);
+  return {h,clock,gate,player,caster,seal,source:()=>find(n=>n.key===source.key)};
+}
+
+test('M8.6 formal 120/1 seal blocks new casts for 30 seconds and permits walking and jumping', reviewedCandidate, async t=>{
+  const {h,clock,gate,player,caster,seal,source}=await startSealCast(t,0);
+  clock.advance(20);
+  assert.equal(seal()?.data.clip.frames.length,10);
+  assert.equal(seal().data.clip.frames[0].resource.key,'mobSkill/120/1/affected/0');
+  assert.equal(Number(seal().attrs['world-x']),Number(player().attrs['world-x'])-16);
+  const pos = axis=>Number(player().attrs['world-'+axis]);
+  const x=pos('x'), y=pos('y');
+  pressDirection(h,'right',['right']);clock.advance(20);
+  assert.ok(Math.abs(pos('x')-x-0.280)<1e-6,'full ground acceleration under seal');
+  pressDirection(h,'south',['right','south']);clock.advance(20);
+  assert.ok(pos('x')>x && pos('y')<y,'jump and horizontal motion are admitted');
+  h.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+  gate();clock.advance(720,80);
+  assert.equal(caster().attrs['frame-index'],'7');
+  assert.equal(caster().attrs['elapsed-ms'],'780');
+  clock.advance(20);
+  assert.equal(caster(),undefined,'800 ms retires the caster clip');
+  assert.equal(source().children[0].attrs.action,'skill1','body continues until 900 ms');
+  clock.advance(2200,160);gate.ready();
+  assert.equal(pos('y'),y);
+  pressDirection(h,'east',[]);pressDirection(h,'north',[]);
+  assert.equal(player().children[0].attrs.action,'stand','grounded X and V are blocked');
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-avatar','existing morph can be cancelled');
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-avatar','fresh C is blocked');
+  gate();clock.advance(27000,160);
+  assert.ok(seal(),'active at 29980 ms');
+  clock.advance(20);
+  assert.equal(seal(),undefined,'expires at 30000 ms');
+  gate.ready();pressDirection(h,'west',[]);pressDirection(h,'east',[]);
+  assert.equal(player().children[0].attrs.action,'demolition','C and X recover on a new input');
+  assert.equal(validateFieldTree(currentField(h)).ok,true);
+});
+
+test('M8.6 formal 120/1 probability miss still plays the caster clip', reviewedCandidate, async t=>{
+  const {h,clock,caster,seal,player,source}=await startSealCast(t,2,{rejectStart:true});
+  clock.advance(20);
+  assert.equal(seal(),undefined);
+  pressDirection(h,'east',[]);
+  assert.equal(player().children[0].attrs.action,'demolition');
+  const facing=caster().attrs.facing;
+  for (let frame=1; frame<8; frame++) {
+    clock.advance(frame===1 ? 80 : 100);
+    const {attrs}=caster();
+    assert.equal(attrs['frame-index'],String(frame));
+    assert.equal(attrs.facing,facing);
+    for (const axis of ['world-x','world-y']) assert.equal(attrs[axis],source().attrs[axis]);
+  }
+  clock.advance(100);
+  assert.equal(caster(),undefined);
+  assert.equal(seal(),undefined);
+});
+
+test('M8.6 formal 120/1 preserves X accepted before the seal release', reviewedCandidate, async t=>{
+  const {h,clock,player,seal}=await startSealCast(t,1);
+  pressDirection(h,'east',[]);
+  clock.advance(20);
+  assert.ok(seal());
+  assert.equal(player().children[0].attrs.action,'demolition');
+  clock.advance(520,80);
+  assert.ok(outgoingNumbers(currentField(h)).length,'ongoing X reaches a damage node');
+});
+
+test('M8.6 formal 120/1 permits Portal travel and retains seal through return', reviewedCandidate, async t=>{
+  const {h,clock,player,seal,caster}=await startSealCast(t,0,{testExit:true});
+  clock.advance(120);
+  const original=seal();
+  assert.equal(original.attrs['elapsed-ms'],'100');
+  const resourceDomains=()=>h.domains.filter(d=>d.initialState.roots[0].tag==='ms-skill-resources');
+  const departure=resourceDomains()[0];
+  const domain=h.domain(), replace=domain.replace;
+  let rejected=false;
+  domain.replace=value=>{
+    if(value.roots[0].children[0].data.mapId==='200020000'){
+      rejected=true;
+      throw Error('reject sealed travel');
+    }
+    return replace(value);
+  };
+  pressDirection(h,'up',['up']);
+  await waitFor(()=>rejected,'rejected target scene');
+  assert.equal(currentField(h).data.mapId,'200030000');
+  assert.equal(seal().key,original.key);
+  assert.ok(caster());
+  assert.deepEqual(resourceDomains().filter(d=>!d.closed).map(d=>d===departure),[true]);
+  domain.replace=replace;
+  pressDirection(h,'up',['up']);
+  await waitFor(()=>currentField(h).data.mapId==='200020000','sealed travel');
+  assert.equal(caster(),undefined);
+  assert.notEqual(seal().key,original.key);
+  assert.equal(seal().attrs['elapsed-ms'],'100');
+  assert.equal(Number(seal().attrs['world-x']),Number(player().attrs['world-x'])-16);
+  assert.equal(departure.closed,true);
+  const targetGate=openContactGate(h);
+  pressDirection(h,'west',[]);
+  assert.equal(player().children[0].tag,'ms-avatar','seal still blocks C on target');
+  targetGate();clock.advance(60);
+  pressDirection(h,'up',['up']);
+  await waitFor(()=>currentField(h).data.mapId==='200030000','sealed return');
+  assert.equal(seal().attrs['elapsed-ms'],'160','return uses the current player clock');
+  assert.equal(caster(),undefined,'interrupted source effect cannot return');
+  const resources=resourceDomains().filter(d=>!d.closed);
+  assert.equal(resources.length,1);
+  assert.ok(resources[0].initialState.roots[0].data.resources.some(r=>r.resource.key==='mobSkill/120/1/effect/7'));
+});
+
+async function startControlField(t, mapId, record, baseline, playerStart, destination) {
+  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
+  const field = structuredClone((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan);
+  Object.assign(field.fieldState.player, playerStart, {facing:'right'});
+  let target;
+  if (destination) {
+    const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+destination));
+    target=(await buildCanonicalAdventureFieldPlanContent({mapId:destination,mobPlan})).plan;
+  }
+  const h = await startReviewedSkillField(t,field,record,baseline,target);
+  const find = fn => currentField(h).children.find(fn);
+  const player = () => find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+  const pos = axis => Number(player().attrs['world-'+axis]);
+  const effect = family => find(n=>n.key.startsWith('m86:'+family+':'));
+  return {h, gate:openContactGate(h), find, player, pos, effect, mobPlan};
+}
+
+async function startWaterCast(t, count) {
+  const {record,baseline}=await reviewedSkillRecords(), clock=controlledBusinessClock(t);
+  contactMissSeed(t);
+  const start={worldX:410,worldY:1749,layer:4,zM:0};
+  const pair=[];
+  for(let i=0;i<count;i++) pair.push(await startControlField(t,'230040400',record,baseline,start));
+  const [slow]=pair;
+  const press=(button,down)=>pair.forEach(f=>pressDirection(f.h,button,down));
+  const release=()=>pair.forEach(f=>f.h.eventsHarness.dispatch('controls.state','input.state',{down:[]}));
+  clock.advance(200);
+  press('west',[]);press('north',[]);clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(slow.h)).length,'positive V on the sea floor');
+  pair.forEach(f=>f.gate());clock.advance(760,80);
+  pair.forEach(f=>f.gate.ready());clock.advance(20);
+  const source=slow.find(n=>n.children?.[0]?.attrs.action==='skill1');
+  assert.equal(source?.children[0].data.skillTemplate,'8150101');
+  assert.equal(source.children[0].attrs['elapsed-ms'],'0');
+  return {pair,clock,press,release,source};
+}
+
+test('M8.6 formal 126/2 starts before attack1, then yields to the ordinary attack on recovery', reviewedCandidate, async t=>{
+  const {pair:[field],clock,source}=await startWaterCast(t,1);
+  assert.deepEqual(field.mobPlan.templates.map(t=>[t.templateId,t.skillBindings.map(b=>[b.skillId,b.level])]),[
+    ['8140555',[[140,4]]],['8150100',[[127,3]]],['8150101',[[126,2]]],
+  ]);
+  const sourceBody=()=>field.find(n=>n.key===source.key).children[0];
+  clock.advance(20);
+  assert.ok(field.effect('slow'));
+  clock.advance(860,80);assert.equal(sourceBody().attrs.action,'skill1');
+  clock.advance(20);assert.notEqual(sourceBody().attrs.action,'skill1');
+  clock.advance(980,80);
+  assert.notEqual(sourceBody().attrs.action,'attack1','still in shared recovery at cast age 1880');
+  clock.advance(20);
+  assert.equal(sourceBody().attrs.action,'attack1','ordinary attack follows while the skill is cooling down');
+  assert.equal(sourceBody().attrs['elapsed-ms'],'0');
+});
+
+test('M8.6 formal 126/2 reduces active swimming and restores the first post-expiry stroke', reviewedCandidate, async t=>{
+  const {pair,clock,press,release}=await startWaterCast(t,2);
+  const [slow,base]=pair;
+  base.gate(); // Same cast, with only its release denied.
+  clock.advance(20);slow.gate();
+  const releaseTime=performance.now();
+  assert.equal(slow.effect('slow')?.data.clip.frames[0].resource.key,'mobSkill/126/2/affected/0');
+  assert.equal(base.effect('slow'),undefined);
+  const swimStroke=()=>{
+    press('south',['south']);clock.advance(20);release();
+    assert.equal(slow.player().children[0].attrs.action,'fly','waterborne Morph');
+    const xs=pair.map(f=>f.pos('x')), ys=pair.map(f=>f.pos('y'));
+    press('right',['right']);clock.advance(20);release();
+    const dx=pair.map((f,i)=>f.pos('x')-xs[i]);
+    assert.ok(dx.every(v=>v>0));
+    assert.ok(Math.abs((slow.pos('y')-ys[0])-(base.pos('y')-ys[1]))<0.001,'passive vertical motion matches');
+    return dx;
+  };
+  const [scaled,full]=swimStroke();
+  assert.ok(Math.abs(scaled-0.8*full)<0.001,[scaled,full]);
+  const upwardStroke=()=>{
+    press('up',['up']);clock.advance(1600,160);
+    const ys=pair.map(f=>f.pos('y'));
+    clock.advance(20);release();
+    return pair.map((f,i)=>ys[i]-f.pos('y'));
+  };
+  const [scaledUp,fullUp]=upwardStroke();
+  assert.ok(fullUp>0 && Math.abs(scaledUp-0.8*fullUp)<0.001,[scaledUp,fullUp]);
+  clock.advance(14980-(performance.now()-releaseTime),160);
+  assert.ok(slow.effect('slow'),'active at 14980 ms');
+  clock.advance(20);
+  assert.equal(slow.effect('slow'),undefined);
+  const [restored,reference]=swimStroke();
+  assert.ok(Math.abs(restored-full)<0.001 && Math.abs(restored-reference)<0.001,[restored,reference]);
+  const [restoredUp,referenceUp]=upwardStroke();
+  assert.ok(Math.abs(restoredUp-fullUp)<0.001 && Math.abs(restoredUp-referenceUp)<0.001);
+  t.diagnostic(JSON.stringify({scaled,full,restored,scaledUp,fullUp,restoredUp}));
+});
+
+for (const [seed,applied] of [[2,true],[0,false]]) test('M8.6 formal 123/8 selects skill2 and '+(applied?'stuns for 2000 ms':'misses'),reviewedCandidate,async t=>{
+  const {record,baseline}=await reviewedSkillRecords(), clock=controlledBusinessClock(t);
+  contactMissSeed(t,seed);
+  const f=await startControlField(t,'211040101',record,baseline,{worldX:266,worldY:274,layer:5,zM:0});
+  const boss=f.mobPlan.templates.find(t=>t.templateId==='8220001');
+  assert.deepEqual(boss.skillBindings.map(b=>[b.sourceIndex,b.skillId,b.level,b.action]),
+    [[0,200,77,'skill1'],[1,123,8,'skill2'],[2,131,7,'skill2']]);
+  const stun=boss.skillBindings.find(b=>b.family==='stun');
+  assert.deepEqual([stun.probabilityPercent,stun.durationMs,stun.cooldownMs],[60,2000,15000]);
+  pressDirection(f.h,'west',[]);pressDirection(f.h,'north',[]);
+  clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(f.h)).length,'positive V');
+  f.gate();clock.advance(760,80);f.gate.ready();clock.advance(20);
+  assert.equal(f.find(n=>n.children?.[0]?.attrs.action==='skill1')?.children[0].data.skillTemplate,'8220001');
+  clock.advance(20);
+  if (f.h.domain().closed) assert.fail(JSON.stringify(await f.h.outcome));
+  assert.equal(currentField(f.h).children.filter(n=>n.key.startsWith('m86:summon:')).length,2);
+  f.gate();clock.advance(2760,120);f.gate.ready();clock.advance(20);
+  assert.equal(f.find(n=>n.children?.[0]?.attrs.action==='attack1')?.children[0].data.skillTemplate,'8220001');
+  f.gate();clock.advance(4460,120);f.gate.ready();clock.advance(20);
+  const source=f.find(n=>n.children?.[0]?.attrs.action==='skill2');
+  assert.equal(source?.children[0].data.skillTemplate,'8220001');
+  assert.equal(source.children[0].attrs['elapsed-ms'],'0');
+  clock.advance(20);
+  if (applied) {
+    assert.equal(f.effect('stun')?.data.clip.frames[0].resource.key,'mobSkill/123/8/affected/0');
+    pressDirection(f.h,'east',[]);pressDirection(f.h,'right',['right']);
+    f.gate();clock.advance(680,80);
+    const body=()=>f.find(n=>n.key===source.key).children[0];
+    assert.equal(body().attrs.action,'skill2');
+    clock.advance(20);assert.notEqual(body().attrs.action,'skill2','720 ms body ends before the stun');
+    clock.advance(900,100); // Let the previously accepted contact impulse settle.
+    const settledX=f.pos('x');
+    clock.advance(380,100);assert.equal(f.pos('x'),settledX);assert.ok(f.effect('stun'));
+    assert.equal(f.player().children[0].attrs.action,'stand');
+    clock.advance(20);assert.equal(f.effect('stun'),undefined);
+    assert.equal(f.pos('x'),settledX);
+    clock.advance(20);assert.ok(f.pos('x')>settledX,'held direction resumes');
+    f.gate.ready();pressDirection(f.h,'east',[]);
+    assert.equal(f.player().children[0].attrs.action,'demolition','fresh X after expiry is admitted');
+  } else {
+    assert.equal(f.effect('stun'),undefined);
+    f.gate();clock.advance(1000,100);f.gate.ready();
+    pressDirection(f.h,'east',[]);
+    assert.equal(f.player().children[0].attrs.action,'demolition');
+  }
+});
+
+async function startWaterSupportCast(t, templateId, waitAfterHitMs=760) {
+  const {record,baseline}=await reviewedSkillRecords(), clock=controlledBusinessClock(t);
+  contactMissSeed(t);
+  // These two footholds put the authored caster inside V range without moving any monster.
+  const start=templateId==='8140555' ? {worldX:180,worldY:30,layer:4,zM:66} : {worldX:55,worldY:821,layer:4,zM:43};
+  const f=await startControlField(t,'230040400',record,baseline,start);
+  clock.advance(200);
+  pressDirection(f.h,'west',[]);pressDirection(f.h,'north',[]);clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(f.h)).length,'V establishes positive aggro');
+  f.gate();clock.advance(waitAfterHitMs,80);f.gate.ready();clock.advance(20);
+  const source=f.find(n=>n.children?.[0]?.data.skillTemplate===templateId && n.children[0].attrs.action==='skill1');
+  assert.ok(source,'expected water caster '+templateId);
+  assert.equal(source.children[0].attrs['elapsed-ms'],'0');
+  return {...f,clock,source:()=>f.find(n=>n.key===source.key)};
+}
+
+test('M8.6 formal 140/4 publishes its caster effect and an 8000 ms self immunity',reviewedCandidate,async t=>{
+  const {clock,effect,source,gate,h}=await startWaterSupportCast(t,'8140555');
+  const cast=effect('caster');
+  assert.equal(cast.data.clip.frames.length,10);
+  assert.equal(cast.data.clip.frames[0].resource.key,'mobSkill/140/4/effect/0');
+  assert.equal(effect('physical'),undefined);
+  clock.advance(20);
+  const icon=effect('physical');
+  assert.equal(icon.data.clip.frames[0].resource.key,'mobSkill/140/4/mob/0');
+  assert.equal(icon.attrs['world-x'],source().attrs['world-x']);
+  assert.ok(Number(icon.attrs['stack-rank'])>Number(source().attrs['stack-rank']));
+  assert.equal(validateFieldTree(currentField(h)).ok,true);
+  gate();clock.advance(1480,100);
+  assert.equal(effect('caster'),undefined);
+  assert.notEqual(source().children[0].attrs.action,'skill1');
+  clock.advance(6500,100);
+  assert.equal(effect('physical').key,icon.key,'still immune 7980 ms after release');
+  clock.advance(20);assert.equal(effect('physical'),undefined);
+});
+
+test('M8.6 formal 140/4 preserves X/V numbers, recoil and three-cast retirement',reviewedCandidate,async t=>{
+  const {clock,effect,source,h,gate}=await startWaterSupportCast(t,'8140555');
+  clock.advance(20);
+  const x=source().attrs['world-x'];
+  pressDirection(h,'east',[]);gate();clock.advance(540,60);
+  assert.ok(outgoingNumbers(currentField(h)).some(n=>n.attrs['elapsed-ms']==='0'),'first X node');
+  clock.advance(1260,60);
+  assert.ok(effect('physical'),'one multi-node X counts once');
+  assert.notEqual(source().attrs['world-x'],x,'positive knockback displaces the immune source');
+  clock.advance(1320,120); // X body ends at 3120 ms; its last damage node was at 1800 ms.
+  gate.ready();pressDirection(h,'north',[]);gate();clock.advance(280,40);
+  assert.equal(source().children[0].attrs.action,'die1','initial V, X, final V settle three casts');
+  assert.equal(effect('physical'),undefined);
+});
+
+test('M8.6 formal 127/3 dispels C while accepted X completes on the avatar',reviewedCandidate,async t=>{
+  const {clock,effect,player,h}=await startWaterSupportCast(t,'8150100');
+  pressDirection(h,'east',[]);
+  assert.equal(player().children[0].attrs.action,'demolition');
+  clock.advance(20);
+  assert.equal(player().children[0].tag,'ms-avatar');
+  const burst=effect('dispel');
+  assert.equal(burst.data.clip.frames[0].resource.key,'mobSkill/127/1/affected/0');
+  assert.equal(burst.attrs['elapsed-ms'],'0');
+  assert.equal(validateFieldTree(currentField(h)).ok,true);
+  clock.advance(80);
+  assert.equal(effect('dispel').attrs['elapsed-ms'],'80');
+  clock.advance(20);assert.equal(effect('dispel'),undefined);
+  clock.advance(420,60);
+  assert.ok(outgoingNumbers(currentField(h)).some(n=>n.attrs['elapsed-ms']==='0'),'first accepted X node after dispel');
+  clock.advance(1260,60);
+  assert.ok(outgoingNumbers(currentField(h)).some(n=>n.attrs['elapsed-ms']==='0'),'last accepted X node');
+  pressDirection(h,'north',[]);pressDirection(h,'east',[]);
+  assert.equal(player().children[0].tag,'ms-avatar');
+  clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(h)).every(n=>n.attrs['elapsed-ms']!=='0'),'new V rejected');
+  pressDirection(h,'west',[]);assert.equal(player().children[0].tag,'ms-morph','fresh C can transform again');
+});
+
+test('M8.6 formal 127/3 retries the body swap and preserves an admitted V',reviewedCandidate,async t=>{
+  const {clock,effect,player,h}=await startWaterSupportCast(t,'8150100',1400);
+  pressDirection(h,'north',[]);
+  assert.equal(player().children[0].attrs.action,'snatch');
+  const domain=h.domain(), replace=domain.replace;
+  let rejected;
+  domain.replace=value=>{
+    if (value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:dispel:'))) {
+      rejected=value;
+      throw Error('reject dispel publication');
+    }
+    return replace(value);
+  };
+  clock.advance(20);assert.ok(rejected);
+  assert.equal(player().children[0].tag,'ms-morph');
+  assert.equal(effect('dispel'),undefined);
+  domain.replace=replace;clock.advance(4,4);
+  assert.deepEqual(domain.replacements.at(-1),rejected);
+  assert.equal(player().children[0].tag,'ms-avatar');
+  clock.advance(260,20);
+  assert.ok(outgoingNumbers(currentField(h)).some(n=>n.attrs['elapsed-ms']==='0'),'accepted V settles after the swap');
+});
+
+async function startRemainingBinding(t,mapId,templateId,[worldX,worldY,layer,zM],seed=0,destination) {
+  const {record,baseline}=await reviewedSkillRecords(), clock=controlledBusinessClock(t);
+  contactMissSeed(t,seed);
+  const f=await startControlField(t,mapId,record,baseline,{worldX,worldY,layer,zM},destination);
+  clock.advance(200);
+  pressDirection(f.h,'west',[]);pressDirection(f.h,'north',[]);clock.advance(280);
+  assert.ok(outgoingNumbers(currentField(f.h)).length,'positive V at '+mapId);
+  f.gate();clock.advance(760,80);f.gate.ready();clock.advance(20);
+  const mob=f.find(n=>n.children?.[0]?.attrs.action==='skill1' && n.children[0].data.skillTemplate===templateId);
+  assert.ok(mob,'actual skill1 by '+templateId);
+  return {...f,clock,source:()=>f.find(n=>n.key===mob.key)};
+}
+
+test('M8.6 formal remaining 9410051 dispels its own target',reviewedCandidate,async t=>{
+  const f=await startRemainingBinding(t,'230030200','9410051',[-98,580,3,48]);
+  f.clock.advance(20);
+  assert.equal(f.player().children[0].tag,'ms-avatar');
+  assert.equal(f.effect('dispel').data.clip.frames[0].resource.key,'mobSkill/127/1/affected/0');
+  f.clock.advance(100);assert.equal(f.effect('dispel'),undefined);
+});
+
+for (const [level,mapId,id,start,dest,x,y] of [
+  [4,'211010000','6090001',[1285,-206,5,0],'211000000',-1297,-7],
+  [9,'222010300','6090003',[1756,153,5,1],'222000000',-92,284],
+]) test('M8.6 formal remaining 129/'+level+' banishes to first authored spawn',reviewedCandidate,async t=>{
+  const f=await startRemainingBinding(t,mapId,id,start,0,dest);
+  f.clock.advance(20);
+  await waitFor(()=>currentField(f.h).data.mapId===dest,'banishment arrival '+dest);
+  assert.equal(f.pos('x'),x);assert.equal(f.pos('y'),y);
+  const burst=f.effect('banish');
+  assert.ok(burst.data.clip.frames[0].resource.key.startsWith('mobSkill/129/'));
+  const ms=burst.data.clip.frames.reduce((sum,a)=>sum+a.durationMs,0);
+  assert.equal(ms,level===4?1050:1320);
+  f.clock.advance(Math.ceil(ms/20)*20,100);assert.equal(f.effect('banish'),undefined);
+});
+
+test('M8.6 formal remaining 140/3 and 141/3 keep distinct cooldowns and exclusive icons',reviewedCandidate,async t=>{
+  const f=await startRemainingBinding(t,'230040000','8140600',[-915,330.8,4,32]);
+  f.clock.advance(1080,120);assert.equal(f.effect('physical'),undefined);
+  f.clock.advance(20);assert.equal(f.effect('physical')?.data.clip.frames[0].resource.key,'mobSkill/140/3/mob/0');
+  // Keep the selector closed until the prior immunity expires, preserving the aggro lease.
+  f.gate();f.clock.advance(8500,100);f.gate.ready();pressDirection(f.h,'north',[]);f.gate();f.clock.advance(1500,100);
+  assert.equal(f.effect('physical'),undefined);
+  f.gate.ready();f.clock.advance(20);
+  if (f.source().children[0].attrs.action==='attack1') {
+    f.gate();f.clock.advance(3480,120);f.gate.ready();f.clock.advance(20);
+  }
+  assert.equal(f.source().children[0].attrs.action,'skill1');
+  f.clock.advance(1100,100);
+  assert.equal(f.effect('magic')?.data.clip.frames[0].resource.key,'mobSkill/141/3/mob/0');
+  assert.equal(f.effect('physical'),undefined);
+});
+
+test('M8.6 formal remaining 131/3 releases its field at 760 ms for five seconds',reviewedCandidate,async t=>{
+  const f=await startRemainingBinding(t,'230040300','8141300',[-182,431.7,4,26],1);
+  f.clock.advance(740,100);assert.equal(f.effect('tile'),undefined);
+  f.clock.advance(20);
+  const tiles=currentField(f.h).children.filter(n=>n.key.startsWith('m86:tile:'));
+  assert.ok(tiles.length>1);
+  assert.ok(f.effect('mist'),'entry emits the affected clip');
+  assert.ok(incomingNumbers(currentField(f.h)).length,'entry uses an existing incoming number');
+  assert.ok(tiles.every(n=>n.data.clip.frames[0].resource.key.startsWith('mobSkill/131/3/tile/')));
+  assert.equal(validateFieldTree(currentField(f.h)).ok,true);
+  f.gate();f.clock.advance(4980,120);assert.ok(f.effect('tile'));
+  f.clock.advance(20);assert.equal(f.effect('tile'),undefined);
+});
+
+test('M8.6 formal remaining 200/77 and 131/7 rotate through summons, stun and mist',reviewedCandidate,async t=>{
+  const f=await startRemainingBinding(t,'211040101','8220001',[266,274,5,0],1);
+  const mobs=()=>currentField(f.h).children.filter(n=>n.children?.[0]?.tag==='ms-mob');
+  const before=new Set(mobs().map(n=>n.key));
+  const nextStart=ms=>{f.gate();f.clock.advance(ms-20,120);f.gate.ready();f.clock.advance(20);return f.source().children[0].attrs.action;};
+  f.clock.advance(20);
+  const children=mobs().filter(n=>!before.has(n.key));
+  assert.equal(children.length,2);
+  assert.notEqual(children[0].data.actorVisualId,children[1].data.actorVisualId);
+  assert.ok(children.every(n=>n.children[0].data.actions.stand.frames[0].resource.key.includes('5100000')));
+  const births=currentField(f.h).children.filter(n=>n.key.startsWith('m86:summon:'));
+  assert.equal(births.length,2);
+  assert.ok(births.every(n=>n.data.clip.frames[0].resource.key==='reference/Summon/1/0'));
+  const prepared=f.h.domains.find(d=>d.initialState.roots[0].tag==='ms-skill-resources').initialState.roots[0].data.resources;
+  assert.ok(births[0].data.clip.frames.every(frame=>prepared.some(p=>p.resource.key===frame.resource.key
+    && p.resource.contentVersion===frame.resource.contentVersion)));
+  assert.equal(nextStart(2780),'attack1');
+  f.gate();f.clock.advance(1000,100);f.gate.ready();
+  // Refresh the source's 12 s aggro lease with a second real V during ordinary occupancy.
+  pressDirection(f.h,'north',[]);f.gate();f.clock.advance(280,40);
+  assert.ok(outgoingNumbers(currentField(f.h)).some(n=>n.attrs['elapsed-ms']==='0'));
+  assert.equal(nextStart(3200),'skill2');f.clock.advance(20);
+  assert.equal(f.effect('stun'),undefined,'seed 1 misses the 60 percent stun');
+  assert.equal(nextStart(1700),'attack1');
+  f.gate();f.clock.advance(1000,100);
+  // Walk to the caster so the asymmetric third binding can reach our current body.
+  const dx=Number(f.source().attrs['world-x'])-f.pos('x');
+  const dir=dx>0?'right':'left';
+  pressDirection(f.h,dir,[dir]);
+  for(let i=0;i<120 && Math.abs(Number(f.source().attrs['world-x'])-f.pos('x'))>8;i++) f.clock.advance(20);
+  f.h.eventsHarness.dispatch('controls.state','input.state',{down:[]});
+  let age=Number(f.source().children[0].attrs['elapsed-ms']);
+  f.clock.advance(4480-age-20,120);f.gate.ready();f.clock.advance(20);
+  assert.equal(f.source().children[0].attrs.action,'skill2','third skill follows the second attack1');
+  f.clock.advance(20);
+  const tile=f.effect('tile');
+  assert.ok(tile?.data.clip.frames[0].resource.key.startsWith('mobSkill/131/7/tile/'),'80 percent mist roll');
+  assert.equal(validateFieldTree(currentField(f.h)).ok,true);
+  f.gate();f.clock.advance(9980,120);assert.ok(f.effect('tile'));
+  f.clock.advance(20);assert.equal(f.effect('tile'),undefined);
+});
+
+test('M8.6 formal remaining summoned population retires with its caster on a real V',reviewedCandidate,async t=>{
+  const f=await startRemainingBinding(t,'211040101','8220001',[266,274,5,0],1);
+  const population=()=>currentField(f.h).children.filter(n=>n.children?.[0]?.tag==='ms-mob').map(n=>n.key);
+  const authored=new Set(population());f.clock.advance(20);
+  const children=population().filter(k=>!authored.has(k));
+  assert.equal(children.length,2);
+  for (let count=2;count<=3;count++) {
+    f.gate();f.clock.advance(1500,120);f.gate.ready();pressDirection(f.h,'north',[]);f.gate();f.clock.advance(280,40);
+    assert.ok(outgoingNumbers(currentField(f.h)).some(n=>n.attrs['elapsed-ms']==='0'),'V '+count+' settled');
+  }
+  assert.equal(f.source().children[0].attrs.action,'die1');
+  assert.ok(children.every(k=>!population().includes(k)),'both independent children removed on parent death');
 });

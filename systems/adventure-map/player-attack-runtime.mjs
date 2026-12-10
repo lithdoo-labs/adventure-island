@@ -25,7 +25,7 @@ export function cancelPlayerAttackRuntime(owner, { numbers = false, runtime = nu
 export function stepPlayerAttackRuntime(session, owner, { presentation, player, eventSequence, atMs = presentation.elapsedMs + 20, morphExpired }) {
   const runtime = session.active.runtime;
   const expired = morphExpired ?? (presentation.activeBody.kind === "morph" && presentation.morphRemainingMs <= 20);
-  const cancelled = expired || presentation.activeBody.kind !== "morph";
+  const cancelled = !owner.dispelledCast && (expired || presentation.activeBody.kind !== "morph");
   let feedback = advanceAttackFeedback(owner.feedback, runtime, atMs);
   if (cancelled) feedback = clearAttackFeedback(feedback);
   const result = session.settleAttack(owner.state, { sceneEpoch: presentation.sceneEpoch,
@@ -33,6 +33,7 @@ export function stepPlayerAttackRuntime(session, owner, { presentation, player, 
     cancel: cancelled ? "morph-expired" : null, eventSequence, numberSlots: attackFeedbackSlots(feedback) },
   (draft, outcome) => commitAttackFeedback(feedback, draft, outcome));
   if (result.kind === "stale") throw new Error("formal attack tick is stale");
-  return { owner: { state: result.state, feedback: result.feedback ?? feedback },
+  return { owner: { state: result.state, feedback: result.feedback ?? feedback,
+    ...(owner.dispelledCast && result.state.cast && { dispelledCast: true }) },
     eventSequence: result.eventSequence, error: result.state.error };
 }

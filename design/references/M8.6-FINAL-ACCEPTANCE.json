@@ -1,0 +1,477 @@
+{
+  "installation": {
+    "contentCount": 5311,
+    "executableCount": 2,
+    "conservativeInstallationBytes": 180756267,
+    "bundleId": "loomrealm-pwa-sha256-bc2cbf24011bf7f867a98483c817b981013a56b3d13647d947ec70c22ffee996",
+    "generation": "pwa-v1-792ab5ea3f1a688f7ef1248ed3d44812",
+    "fileBytes": 241742059,
+    "sha256": "2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567",
+    "candidateSha256": "54916b1316eac6c552d0926029a17d50fa734888853884c6535fe70e17c5bba4",
+    "baseSha256": "4072c0a1e184c48be46005e2a3afea41471e0a83eb5a600966c54f814e16751b",
+    "contentStamp": "sha256:b3f3aff9c5b2661f687903282684352a7393ede6a72eb0b0ade823a89e9158e6",
+    "largestContent": {
+      "key": "struct.AdventureFieldPlan/map230020200",
+      "bytes": 1109760
+    },
+    "contentBytes": 180363438,
+    "gameEntryBytes": 163,
+    "launchManifestBytes": 184,
+    "executableBytes": [
+      {
+        "module": "subsystems/base.mjs",
+        "bytes": 553
+      },
+      {
+        "module": "subsystems/adventure-map.mjs",
+        "bytes": 391929
+      }
+    ]
+  },
+  "formalMaps": {
+    "sha256": "2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567",
+    "maps": [
+      "200000000",
+      "200000001",
+      "200000002",
+      "200000100",
+      "200000200",
+      "200000201",
+      "200000202",
+      "200000203",
+      "200000300",
+      "200000301",
+      "200010000",
+      "200010100",
+      "200010110",
+      "200010111",
+      "200010120",
+      "200010121",
+      "200010130",
+      "200010131",
+      "200010200",
+      "200010300",
+      "200010301",
+      "200010302",
+      "200020000",
+      "200030000",
+      "200040000",
+      "200040001",
+      "200050000",
+      "200050001",
+      "200060000",
+      "200070000",
+      "200080000",
+      "200080100",
+      "200080101",
+      "200080200",
+      "200080300",
+      "200080400",
+      "200080500",
+      "200080600",
+      "200080700",
+      "200080800",
+      "200080900",
+      "200081000",
+      "200081100",
+      "200081200",
+      "200081201",
+      "200081300",
+      "200081400",
+      "200081500",
+      "200081600",
+      "200081700",
+      "200081800",
+      "200081900",
+      "200082000",
+      "200082100",
+      "200082200",
+      "200082300",
+      "200082301",
+      "211000000",
+      "211000001",
+      "211000100",
+      "211000101",
+      "211000102",
+      "211000200",
+      "211010000",
+      "211020000",
+      "211030000",
+      "211040000",
+      "211040001",
+      "211040100",
+      "211040101",
+      "211040102",
+      "211040200",
+      "211050000",
+      "222000000",
+      "222000001",
+      "222010000",
+      "222010001",
+      "222010002",
+      "222010100",
+      "222010101",
+      "222010102",
+      "222010200",
+      "222010201",
+      "222010300",
+      "222010310",
+      "222010400",
+      "222010401",
+      "222010402",
+      "222020000",
+      "222020100",
+      "230000000",
+      "230000001",
+      "230000002",
+      "230000003",
+      "230010000",
+      "230010001",
+      "230010100",
+      "230010200",
+      "230010201",
+      "230010300",
+      "230010400",
+      "230020000",
+      "230020100",
+      "230020101",
+      "230020200",
+      "230020201",
+      "230020300",
+      "230030000",
+      "230030001",
+      "230030100",
+      "230030101",
+      "230030200",
+      "230040000",
+      "230040001",
+      "230040100",
+      "230040200",
+      "230040300",
+      "230040301",
+      "230040400",
+      "230040401",
+      "230040410",
+      "922200000"
+    ],
+    "entered": 122,
+    "ticked": 122,
+    "restored": 122,
+    "tamperedRejected": 122
+  },
+  "costReport": "M8.6-DR07-FINAL.json",
+  "costReportSha256": "b87e38fe8681031c5e520b8f982c8720d9cdf16012070091a8e29974bfa7ab38",
+  "pairCount": 7503,
+  "budgetViolations": 0,
+  "browser": [
+    {
+      "map": "222000000",
+      "actualKeyboardCast": "snatch",
+      "scenario": "startup",
+      "browser": "153.0.8010.12"
+    },
+    {
+      "map": "222000000",
+      "error": "RESOURCE_LIMIT scene image lower bound exceeds decoded budget",
+      "beforeAttempt": 0,
+      "afterAttempt": 2,
+      "scenario": "retry",
+      "browser": "153.0.8010.12"
+    },
+    {
+      "start": "200030000",
+      "authoredRoute": [
+        {
+          "map": "200020000",
+          "x": 1095,
+          "y": 131
+        },
+        {
+          "map": "200030000",
+          "x": -972,
+          "y": 73
+        }
+      ],
+      "scenario": "portals",
+      "browser": "153.0.8010.12"
+    },
+    {
+      "map": "200030000",
+      "body": "ms-morph",
+      "hit": true,
+      "path": "mobSkill/120/1/affected/0",
+      "frames": 10,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:caster",
+        "m86:seal"
+      ],
+      "paint": {
+        "paintedPixels": 1435,
+        "width": 47,
+        "height": 42,
+        "inViewport": true
+      },
+      "controlDx": 1.1199999999999974,
+      "carriedReturn": true,
+      "scenario": "seal",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/seal.png",
+      "screenshotSha256": "a46dd5b55898e23edfc3beaa2ffc4e4e362f965b01939e1120c7308ba5cf1e9a"
+    },
+    {
+      "map": "200020000",
+      "body": "ms-morph",
+      "hit": true,
+      "path": "mobSkill/123/1/affected/0",
+      "frames": 3,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:stun"
+      ],
+      "paint": {
+        "paintedPixels": 304,
+        "width": 66,
+        "height": 18,
+        "inViewport": true
+      },
+      "controlDx": 0,
+      "scenario": "stun",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/stun.png",
+      "screenshotSha256": "94258bb47c92506dc2849835d3fed6ae65e15b3fb245397c43e5013027fe6450"
+    },
+    {
+      "map": "222010100",
+      "body": "ms-morph",
+      "hit": true,
+      "path": "mobSkill/126/1/affected/0",
+      "frames": 5,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:slow"
+      ],
+      "paint": {
+        "paintedPixels": 1453,
+        "width": 48,
+        "height": 38,
+        "inViewport": true
+      },
+      "controlDx": 0.8959999999999582,
+      "scenario": "slow",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/slow.png",
+      "screenshotSha256": "bac71d28aeaac0157658c8ef62c0053acaccf1c7fb479356e5fb55670455b0a9"
+    },
+    {
+      "map": "230040400",
+      "body": "ms-morph",
+      "hit": true,
+      "path": "mobSkill/140/4/mob/0",
+      "frames": 1,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:caster",
+        "m86:physical"
+      ],
+      "paint": {
+        "paintedPixels": 956,
+        "width": 34,
+        "height": 34,
+        "inViewport": true
+      },
+      "scenario": "physical",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/physical.png",
+      "screenshotSha256": "f156bc80d247f07ddcb0121bda47ec072717020fbec7af4a3ff6e6e10de94c00"
+    },
+    {
+      "map": "230040000",
+      "body": "ms-morph",
+      "hit": true,
+      "path": "mobSkill/141/3/mob/0",
+      "frames": 1,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:physical",
+        "ordinary:e0",
+        "m86:magic"
+      ],
+      "paint": {
+        "paintedPixels": 949,
+        "width": 34,
+        "height": 34,
+        "inViewport": true
+      },
+      "replacedPhysical": "m86:physical:0:mob:230040000:1:230040000:0:1",
+      "scenario": "magic",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/magic.png",
+      "screenshotSha256": "34633e464ec029c26fe06e28a2f16b95a2c2962edb42de08dc667f3f4923c8a5"
+    },
+    {
+      "map": "230040400",
+      "body": "ms-avatar",
+      "hit": true,
+      "path": "mobSkill/127/1/affected/0",
+      "frames": 1,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:dispel"
+      ],
+      "paint": {
+        "paintedPixels": 3576,
+        "width": 74,
+        "height": 77,
+        "inViewport": true
+      },
+      "scenario": "dispel",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/dispel.png",
+      "screenshotSha256": "2729dcc190cd0bb64759857c55b644ee0bc9a7604567f4d0a752e2a4520a82e4"
+    },
+    {
+      "map": "211000000",
+      "body": "ms-avatar",
+      "hit": true,
+      "path": "mobSkill/129/4/affected/0",
+      "frames": 7,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:banish"
+      ],
+      "paint": {
+        "paintedPixels": 4012,
+        "width": 93,
+        "height": 81,
+        "inViewport": true
+      },
+      "scenario": "banish",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/banish.png",
+      "screenshotSha256": "d82fcb9d13c675f9ae20483c37c0cebbc35e095109e1a41496b0b2da5db48877"
+    },
+    {
+      "map": "230040300",
+      "body": "ms-morph",
+      "hit": true,
+      "path": "mobSkill/131/3/tile/6/0",
+      "frames": 2,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:tile",
+        "m86:mist"
+      ],
+      "paint": {
+        "paintedPixels": 3097,
+        "width": 55,
+        "height": 80,
+        "inViewport": true
+      },
+      "scenario": "tile",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/tile.png",
+      "screenshotSha256": "f2a43aaecf784c001062d1deacd8d494b2030b99318ed9012bcf631517505331"
+    },
+    {
+      "map": "211040101",
+      "body": "ms-morph",
+      "hit": true,
+      "path": "reference/Summon/1/0",
+      "frames": 4,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:summon"
+      ],
+      "paint": {
+        "paintedPixels": 1737,
+        "width": 48,
+        "height": 55,
+        "inViewport": true
+      },
+      "additionalMobs": 2,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "scenario": "summon",
+      "browser": "153.0.8010.12",
+      "screenshot": "pwa/summon.png",
+      "screenshotSha256": "82009471c7ef2f8378f3846ec123299532ba747c263eca40b007226bb442989f"
+    }
+  ],
+  "packagedWorker": {
+    "file": "packaged.tap",
+    "sha256": "f78aa7614bc8696d21d3c4340f4822436fb0e8580234ce5a3c679cbf8d94d3be",
+    "tests": 36,
+    "pass": 36,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "skippedCases": []
+  },
+  "regression": [
+    {
+      "file": "core.tap",
+      "sha256": "5ef88b581f9873f1df87603c45a9f2baecd0864bb979819ec994469580b5f356",
+      "tests": 694,
+      "pass": 694,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "skippedCases": []
+    },
+    {
+      "file": "bundle-final.tap",
+      "sha256": "45737f2f516ae0f01a17bfdc7a9ee42bb6867cd3c9430a918de02a0d74ff6147",
+      "tests": 20,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 2,
+      "todo": 0,
+      "skippedCases": [
+        "ok 14 - output path safety: a symlink destination (including dangling) is rejected without following it # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped",
+        "ok 15 - output path safety: parent-directory symlinks are rejected before any directory is created # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped"
+      ]
+    },
+    {
+      "file": "staging.tap",
+      "sha256": "b47a32df96f65f2686b864b3c67f9e6b43130b46eeac674ab734e43d8973118d",
+      "tests": 8,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0,
+      "skippedCases": [
+        "ok 5 - staging refuses a symlinked staging target or ancestor without deleting anything # SKIP symlink creation unavailable on this platform (EPERM); symlink staging tests skipped"
+      ]
+    }
+  ],
+  "sourceImportTests": 7,
+  "sourceEvidence": {
+    "summon": "Effect.wz/Summon.img/1",
+    "projectFrameDurationsMs": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "nativeSkillToClipMapping": "unverified",
+    "nativeFrameTiming": "unverified"
+  }
+}

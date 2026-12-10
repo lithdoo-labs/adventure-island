@@ -1,5 +1,6 @@
+import { acquireManifest } from './handoff-cache.mjs';
 import { collectRenderResources } from "../../ms-field/src/render-preparation.mjs";
-import { acquireSkillResourceLease, validateSkillResources } from "./skill-resource-cache.mjs";
+import { validateSkillResources } from "./skill-resource-cache.mjs";
 
 const SkillResourcesHTMLElement = globalThis.HTMLElement ?? class {};
 
@@ -64,7 +65,7 @@ export class MsSkillResources extends SkillResourcesHTMLElement {
     if (!this._connected || !this._context || !this._data) return;
     const signature = JSON.stringify(this._data);
     if (signature === this._signature) return;
-    this._lease ??= acquireSkillResourceLease(this._context.resources, { manifest: true });
+    this._lease ??= acquireManifest(this._context.resources, this);
     this._lease.retain(this._data.resources);
     this._signature = signature;
     const generation = ++this._generation;

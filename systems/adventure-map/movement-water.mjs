@@ -111,21 +111,21 @@ function accelerateTowardLimit(speed, acceleration, limit, dt) {
   return speed;
 }
 
-function integrateSwim(velocityX, velocityY, horizontal, vertical, config, dt) {
+function integrateSwim(velocityX, velocityY, horizontal, vertical, config, dt, activeScale = 1) {
   const limit = config.swimSpeed;
   const force = config.swimForce / 100;
   const brake = (config.floatDrag1 / 100) * dt;
-  let vx = recoverPastLimit(velocityX, limit, brake);
+  let vx = recoverPastLimit(velocityX, horizontal ? limit * activeScale : limit, brake);
   if (horizontal === 0) vx = moveToward(vx, 0, brake);
-  else vx = accelerateTowardLimit(vx, horizontal * force, limit, dt);
+  else vx = accelerateTowardLimit(vx, horizontal * force * activeScale, limit * activeScale, dt);
 
   let vy = recoverPastLimit(velocityY, limit, brake);
   if (vertical === 0) {
     vy = accelerateTowardLimit(vy, force, limit, dt);
     return { velocityX: vx, velocityY: vy };
   }
-  const target = vertical < 0 ? -limit * 0.3 : limit * 1.5;
-  const rate = force * (vy < target ? 0.5 : 1);
+  const target = (vertical < 0 ? -limit * 0.3 : limit * 1.5) * activeScale;
+  const rate = force * activeScale * (vy < target ? 0.5 : 1);
   vy = moveToward(vy, target, rate * dt);
   return { velocityX: vx, velocityY: vy };
 }
@@ -203,6 +203,7 @@ export function stepWaterMovement(state, intent, movementConfig, edges = {}) {
     verticalDirection(intent),
     { swimSpeed, swimForce, floatDrag1 },
     dt,
+    edges.activeMotionScale,
   );
   velocityX = integrated.velocityX;
   velocityY = integrated.velocityY;
@@ -334,6 +335,7 @@ export function stepSwimMapMovement(state, intent, footholdCollisionPlan, moveme
           movementConfig,
           dt,
           true,
+          edges.activeMotionScale,
         );
         const settled = settleGroundTravel(moved, support.segment, segments, dt, bounds);
         worldX = settled.worldX;

@@ -1,3 +1,5 @@
+import { mobPlacement } from "./mob-placement.mjs";
+import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
 /** DR-05 bounded ordinary presentation state. Explicit 20ms business input; no Render/ready clock. */
 import { freezeDeep, number, record, requireMob } from './mob-contract.mjs';
 import { validateMapRuntime, mobPosition } from './map-runtime-state.mjs';
@@ -19,7 +21,7 @@ const live = (runtime, mob) => mob?.combat.life === 'alive' && mob.ai.aggroRemai
 const keyFor = (state, source, serial, kind) => `ordinary:e${state.context.sceneEpoch}:g${state.mapGeneration}:${source}:c${serial}:${kind}`;
 function check(state, runtime) {
   requireMob(owned.has(state), 'expected owned ordinary feedback'); validateMapRuntime(runtime);
-  requireMob(runtime.plan.formatVersion === 4 && runtime.plan.compatibilityStamp === state.plan.compatibilityStamp
+  requireMob(hasOrdinaryCombat(runtime.plan) && runtime.plan.compatibilityStamp === state.plan.compatibilityStamp
     && runtime.instanceGeneration === state.mapGeneration && sameMobTargetContext(runtime.combatContext, state.context), 'foreign ordinary feedback context');
 }
 function playerCenter(player, previous = null) {
@@ -39,11 +41,19 @@ export function effectOwnerOrderKey(runtime, owner, playerOrderKey) {
   }
   record(owner, ['kind', 'instanceId'], ['depthKey']); requireMob(owner.kind === 'mob', 'invalid effect owner');
   const mob = mobById(runtime, owner.instanceId); requireMob(mob?.combat.life === 'alive', 'retired effect source');
-  const placement = runtime.plan.placements.find(p => p.placementId === mob.placementId);
+  const placement = mobPlacement(runtime.plan,mob);
   const anchor = mob.motion.kind === 'ground'
     ? runtime.plan.footholdCollisionPlan.segments.find(s => s.id === mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
   const key = owner.depthKey ?? mobWorldOrderKey(placement, anchor);
   validateWorldOrderKey(key);
+  if (mob.summon) {
+    if (owner.depthKey) {
+      const route=runtime.plan.routes.find(r=>r.routeId===placement.routeId);
+      requireMob(route.segments.some(part=>compareWorldOrder(key,mobWorldOrderKey(placement,
+        runtime.plan.footholdCollisionPlan.segments.find(s=>s.id===part.supportId)))===0),'unreachable summon depth');
+    }
+    return key;
+  }
   let reachable = depths.get(runtime.plan);
   if (!reachable) { reachable = reachableMobOrderKeys(runtime.plan); depths.set(runtime.plan, reachable); }
   requireMob(reachable[placement.placementId].some(k => compareWorldOrder(k, key) === 0), 'effect depth outside source reachability');
@@ -51,7 +61,7 @@ export function effectOwnerOrderKey(runtime, owner, playerOrderKey) {
 }
 
 export function createMobOrdinaryFeedback(runtime) {
-  validateMapRuntime(runtime); requireMob(runtime.plan.formatVersion === 4 && runtime.combatContext, 'ordinary feedback requires active v4 context');
+  validateMapRuntime(runtime); requireMob(hasOrdinaryCombat(runtime.plan) && runtime.combatContext, 'ordinary feedback requires active v4 context');
   return own({ plan: runtime.plan, context: { ...runtime.combatContext }, mapGeneration: runtime.instanceGeneration,
     atMs: runtime.simulationTimeMs, processed: false, closed: false, lastEventSequence: 0,
     serials: Object.fromEntries(runtime.mobs.map(m => [m.instanceId, 0])), casts: [], effects: [], balls: [], hit: null });
@@ -66,10 +76,11 @@ export function stepMobOrdinaryFeedback(state, runtime, { ordinary, outcome = nu
   requireMob(player.targetId === state.context.playerId, 'foreign feedback player');
   const atMs = runtime.simulationTimeMs, delta = state.processed ? 20 : atMs - state.atMs;
   requireMob((state.processed ? atMs === state.atMs + 20 : delta === 0 || delta === 20), 'ordinary feedback requires each executed tick exactly once');
-  record(ordinary, ['starts', 'sourceEffects', 'retiredProjectiles', 'candidates']);
+  record(ordinary, ['starts', 'sourceEffects', 'retiredProjectiles', 'candidates', ...(runtime.plan.formatVersion===5 ? ['skillReleases'] : [])]);
   for (const name of ['starts', 'sourceEffects', 'retiredProjectiles', 'candidates'])
     requireMob(Array.isArray(ordinary[name]) && ordinary[name].length <= runtime.mobs.length, 'ordinary feedback event budget exceeded');
-  const serials = { ...state.serials }, casts = new Map(state.casts.filter(c => live(runtime, mobById(runtime, c.sourceInstanceId))).map(c => [c.sourceInstanceId, c]));
+  const serials=Object.fromEntries(runtime.mobs.map(m=>[m.instanceId,state.serials[m.instanceId] ?? 0]));
+  const casts = new Map(state.casts.filter(c => live(runtime, mobById(runtime, c.sourceInstanceId))).map(c => [c.sourceInstanceId, c]));
   let effects = state.effects.flatMap(e => live(runtime, mobById(runtime, e.sourceInstanceId)) && e.ageMs + delta < e.clip.durationMs
     ? [{ ...e, ageMs: e.ageMs + delta }] : []);
   let hit = state.hit && state.hit.ageMs + delta < state.hit.clip.durationMs ? { ...state.hit, ageMs: state.hit.ageMs + delta } : null;
@@ -81,7 +92,7 @@ export function stepMobOrdinaryFeedback(state, runtime, { ordinary, outcome = nu
   for (const e of ordinary.starts) {
     record(e, ['sourceInstanceId', 'castSerial', 'action', 'facing', 'ageMs']);
     const mob = mobById(runtime, e.sourceInstanceId); requireMob(live(runtime, mob) && !starts.has(mob.instanceId), 'foreign/duplicate ordinary start');
-    definition(runtime, mob, e.action); number(e.castSerial, serials[mob.instanceId] + 1, Number.MAX_SAFE_INTEGER, true);
+    definition(runtime, mob, e.action); number(e.castSerial, (serials[mob.instanceId] ?? 0) + 1, Number.MAX_SAFE_INTEGER, true);
     requireMob(e.castSerial === mob.ai.nextAttackSerial - 1 && mob.ordinaryAttack?.serial === e.castSerial
       && mob.ordinaryAttack.facing === e.facing && e.ageMs === 0, 'stale ordinary start');
     starts.add(mob.instanceId); serials[mob.instanceId] = e.castSerial; casts.set(mob.instanceId, { ...e });

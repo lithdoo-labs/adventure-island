@@ -1,4 +1,5 @@
 import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
+import { permittedMobSkillImage } from "./mob-skill-permissions.mjs";
 
 const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
@@ -18,13 +19,15 @@ function integer(value, label, min, max) {
   return value;
 }
 
-function skillResourceRef(resource, label, effect = false) {
+function skillResourceRef(visualFrame, label, effect = false) {
+  const resource = visualFrame.resource;
   if (!resource || typeof resource !== "object" || Array.isArray(resource)) fail(`${label} must be an object`);
   for (const key of ["namespace", "key", "contentVersion"]) {
     if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
   }
   if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
-  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect" || isMobOrdinaryAuxResource(resource)))) {
+  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect"
+      || isMobOrdinaryAuxResource(resource) || permittedMobSkillImage(visualFrame)))) {
     fail(`${label}.namespace is not allowed`);
   }
 }
@@ -40,7 +43,7 @@ function frame(value, label, effect = false) {
   if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
   integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
   integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
-  skillResourceRef(value.resource, `${label}.resource`, effect);
+  skillResourceRef(value, `${label}.resource`, effect);
 }
 
 function clip(value, label, effect = false) {

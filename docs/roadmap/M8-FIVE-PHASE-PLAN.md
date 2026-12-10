@@ -1,4 +1,6 @@
-> **2026-12-07 接续规划：M8.5 CLOSED；M8.6 怪物技能、M8.7 NPC 地图渲染均为 PLANNED。** M8.7 包含头顶灯泡等显示状态，不包括 NPC 交互。详见[两阶段范围、依赖与实施计划](../../design/architecture/M8.6-M8.7-EXTENSION-PLAN.md)。本次只更新文档；以下旧进度通知保留历史时点，不表示重开 M8.5，也不表示新阶段已研究或实现。
+> **2026-12-10 M8.6 本地 CLOSED，未发布。** DR-07、DR-08 已在同一安装包验收。 122/122 张地图已正式准入，最终本地包的 7,503 个组合全部通过预算。召唤采用四帧、每帧 100 ms 的项目规则。各阶段正文保留当时结论，最新状态、回归和同包 PWA 证据见 [M8.6 最终验收](../../design/architecture/M8.6-FINAL-ACCEPTANCE.md)。
+
+> **2026-12-09 当前：M8.5 CLOSED；M8.6 DR-01/02 隔离子工作已核对、两项仍 OPEN；M8.7 PLANNED。** 基线 `9841bfea`，分支 `codex/m8.6-design-implementation`，见[源 staging](../../design/architecture/M8.6-SOURCE-CONTENT-IMPLEMENTATION.md)及[派生/兼容/闭包](../../design/architecture/M8.6-DERIVED-PLAN-AND-CLOSURE-IMPLEMENTATION.md)。[九条技能已完成隔离实现](../../design/architecture/M8.6-REFERENCE-SKILL-IMPLEMENTATION.md)，v2 为 14 采用、8 禁用。完整隔离候选已合并 15 条绑定，122 图均通过每图源图像预算。DR-01 仍待召唤效果原版映射，[DR-03 隔离选技、控制和返图快照已验证](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr03-implementation)，[DR-04 已验证控制移动和三类入伤仲裁](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr04-implementation)，[DR-05 已验证技能 Canvas 绘制与资源准备](../../design/architecture/M8.6-RENDER-AND-IMPLEMENTATION-CONTRACT.md#dr05-implementation)，DR-06 已在正式 Controls 验证 [126/1 减速](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-slow)、[123/1 眩晕](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-stun)和 [120/1 封印、起手特效与移动](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-seal)。[126/2 水中减速与 123/8 眩晕](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-controls)也已验证，五条控制绑定全部通过正式 Controls，[水图 140/4 物理免疫和 127/3 驱散](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-support)已通过正式 Controls，[其余八条主动绑定](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-remaining-bindings)也已验证，DR-06 主动绑定进度为 15/15，[跨状态组合总验收](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-combinations)已完成，DR-06 正式主循环与地图事务 CLOSED。2026-12-10 已推进 [DR-07 安装包与本地 staging 回归](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr07-installation-regression)。 [v5 全图成本核算](../../design/architecture/M8.6-DR07-PUBLICATION-COSTS.md)已完成，[320 张交接候选](../../design/architecture/M8.6-DR07-PUBLICATION-COSTS.md#handoff-320)已验证双向提交与回滚，7,503 组共享技能缓存均在限额内，DR-07 仍 OPEN。M8.7 只显示、不含 NPC 交互；以下旧通知保留历史时点。
 
 > **2026-12-07 当前：M8.5 DR-01至08 CLOSED。** 最终包同拍普通/接触仲裁与共享保护已补齐真实PWA证据，合并此前分项和追击修复验证完成范围内验收；历史OPEN/失败段落保留当时状态。怪物技能MobSkill排除，未部署。见[最终验收](../../design/architecture/M8.5-DR08-FINAL-ACCEPTANCE.md)。
 
@@ -174,13 +176,15 @@ M8.4原规则最终状态、变更/证据和剩余边界见[最终收尾核对](
 
 继续保留玩家无HP、既有随机入伤/保护，以及CR-01按三次合格技能收束死亡的规则。后续按三源研究与内容核对 → 采用规则/状态时序/缓存及Render合同 → 分项实施 → 有限代表路径验收推进；普通攻击与接触伤害仲裁、受击中断、脱战和返图目标有效性必须先设计，MobSkill不作为前置依赖。复用前阶段有效证据，准备、执行与记录共享总收尾预算，不重开已结束阶段。
 
-### M8.6 怪物技能（PLANNED）
+### M8.6 怪物技能（DR-01/02 隔离子工作已核对，两项仍 OPEN）
 
-以已提交并验收的 M8.5 `ba7980f1` 为起点，补充获准 MobSkill 的选择、施放、实际效果/状态、到期/取消及资源生命周期。当前 122 图的技能引用为审计起点，普通攻击与技能独立分类；历史 M8.5 的 MobSkill 排除结论保持。
+实际开发基线为 M8.5 提交 `9841bfea1598db0d93dbadaf43e3fff6c1981246`，包含验收源码 `ba7980f1`、接续规划及变身梯子动作/接触帧修复；LoomRealm 为 `2967d434`。已创建 `codex/m8.6-design-implementation`，完成[第一步需求](../../design/architecture/M8.6-REQUIREMENTS-AND-BASELINE.md)、[第二步研究](../../design/references/M8.6-MOB-SKILL-RESEARCH.md)及[第三步采用合同](../../design/architecture/M8.6-CONTENT-AND-PRODUCT-DECISIONS.md)。九项 DQ 设计处理已记录，含未解锁能力；旧验收包未包含梯子修复，不提升为当前 HEAD 的发布验证。
 
-重点包括施放与普通攻击的占用/冷却、技能及接触的统一入伤、状态应用与解除、获准召唤及其有界人口、受击/死亡取消、缓存和 Portal 事务。源内容、派生计划、纯状态、效果结算、Render/准备、正式接线、发布成本、PWA 验收分为 M86-DR-01 至 08，当前全部 OPEN。
+目标为获准 MobSkill 的选择、施放、实际效果/状态、到期/取消及资源生命周期。[第二步机器审计](../../design/references/M8.6-CONTENT-AUDIT.json)重核当前 122 图/68 模板：16 模板含 24 主动引用、16 ID/21 等级，加普通副作用 125/1 共 22 定义，17 组身体/172 帧匹配，202 定义画布已解码。第三步[采用清单](../../design/references/M8.6-ADOPTION-REGISTRY.json)明确 5 条封印/眩晕/减速采用、8 条攻防/经验/DOT 禁用、9 条特殊/区域/HP 门/召唤阻塞；不把素材数量或采用数量当已实现数量。普通与技能独立分类，历史 M8.5 排除边界保持。
 
-保留现有无 HP/MP、随机入伤与 CR-01 模型；治疗、持续扣血、HP 条件等冲突能力建议延后实际执行，须在三源研究后逐技能明确采用/禁用/阻塞，不能只放特效就算支持，也不能静默忽略范围内能力。具体范围建议、待决合同与关闭条件见[接续计划 §3](../../design/architecture/M8.6-M8.7-EXTENSION-PLAN.md#3-m86怪物技能)。
+[DR-01 源导入](../../design/architecture/M8.6-SOURCE-CONTENT-IMPLEMENTATION.md)已核对 22 定义/202 PNG、172 身体帧及 16 个 info.skill staging 修复；[DR-02 隔离派生](../../design/architecture/M8.6-DERIVED-PLAN-AND-CLOSURE-IMPLEMENTATION.md)重建 122 图/68 模板的 v5、技能 v1/玩家 v3，普通 v1 原字节保留，34 获准 MobSkill 图进入准备声明。完整 22/24 去向和九条阻塞、DR-01 外部映射均在候选保留；两项 DR 仍 OPEN，DR-03 至 08 未开始。未 promotion、接循环或发布。
+
+保留无 HP/MP、随机入伤与 CR-01；仅五条控制明文采用不检查/扣减 MP 的成本策略，带 HP 门与未明特殊能力不执行、不偷换原条件。[状态/时序/缓存](../../design/architecture/M8.6-STATE-TIMING-AND-CACHE.md)和[Render/实施合同](../../design/architecture/M8.6-RENDER-AND-IMPLEMENTATION-CONTRACT.md)明确输入实际作用、唯一 20ms 候选、切图/Retry、资源与版本；九条 BLOCK 未解除时正式包发布/阶段关闭均失败，可推进不依赖它们的实施子工作。
 
 ### M8.7 NPC 地图渲染（PLANNED，仅渲染、无 NPC 交互）
 
@@ -202,7 +206,7 @@ NPC 状态由明确的内容/会话显示输入提供，Renderer 不计算任务
 
 M8.1 人物技能释放展示 → M8.2 怪物地图巡逻 → M8.3 人物与怪物碰撞、人物受击 → M8.4 人物技能攻击怪物 → M8.5 怪物仇恨与普通战斗 → M8.6 怪物技能 → M8.7 NPC 地图渲染（含头顶状态，无 NPC 交互）。
 
-下一步为 M8.6 第一步的基线与完整需求复核，再做 CMS079/GMS062/OpenMS 三源专项研究。新阶段的资源、数据、Canvas、安装条目与总字节必须重新核算，DR-08 复用各自 DR-07 的可安装最终包；见[发布与成本规则](../../design/architecture/M8.6-M8.7-EXTENSION-PLAN.md#5-发布验收与总成本控制)。
+M8.6 前三步合同及 DR-01/02 隔离子工作已记录；九条范围内 BLOCK 与召唤外部映射继续保留，不能关闭完整阶段或发布。后续可在获授权范围内推进 DR-03 的五项纯状态/选择/缓存，完整 v5 状态、实际输入/运动/Render/事务及 DR-07/08 仍未实施。源图准入和候选字节不代替最终 Canvas/双图/安装预算，见[当前边界](../../design/architecture/M8.6-DERIVED-PLAN-AND-CLOSURE-IMPLEMENTATION.md#6-当前状态与下一步)。
 
 ### M8.2 实施阶段历史（2026-12-03）
 

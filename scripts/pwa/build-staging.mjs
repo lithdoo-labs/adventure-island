@@ -72,15 +72,27 @@ const RUNTIME_ARTIFACTS = Object.freeze([
 /** Verified upstream revision that provides the generic builder. */
 const UPSTREAM_GENERIC_BUILDER_REVISION = "93648192323bf5f57996b7b54cbae641d8a53fdb";
 
-const SENSITIVE_MARKERS = Object.freeze(["research", ".raw", "glm-work", "task/"]);
+const SENSITIVE_MARKERS = Object.freeze(["research", "glm-work", "task/"]);
 
 /** M8.5 retains validated Mob.wz source-location labels in JSON/validators. No raw archive is published. */
 export function assertNoRawArchiveEntries(payload){
   for(const entry of payload.content??[]){
-    if(/\.wz(?:$|[/\\])/iu.test(`${entry.namespace}/${entry.key}`)||/wz|octet-stream/iu.test(entry.mime??''))
+    if(/\.(?:wz|raw)(?:$|[/\\])/iu.test(`${entry.namespace}/${entry.key}`)||/wz|octet-stream/iu.test(entry.mime??''))
       throw new Error('raw WZ/archive Content is not publishable');
     if(entry.kind==='resource'&&Buffer.from(entry.body??'','base64').subarray(0,4).toString('ascii')==='PKG1')
       throw new Error('raw WZ archive bytes are not publishable');
+  }
+}
+
+export function assertPublishableBundleContent(bundle) {
+  assertNoRawArchiveEntries(bundle);
+  const text = JSON.stringify(bundle);
+  for (const marker of SENSITIVE_MARKERS) {
+    if (text.includes(marker)) throw new Error(`the staging bundle unexpectedly contains "${marker}"`);
+  }
+  // Match a .raw path component, including escaped Windows separators, without matching JS spread.
+  if (/(?:^|[/\\"'\x60])\.raw(?=$|[/\\"'\x60])/iu.test(text)) {
+    throw new Error('the staging bundle unexpectedly contains a ".raw" path');
   }
 }
 
@@ -271,13 +283,7 @@ async function verifyStagingOutput(stagingDir, payload, payloadPath) {
       throw new Error(`installation-bundle.json diverges from the generated payload at "${key}" (${payloadPath})`);
     }
   }
-  const bundleText = JSON.stringify(bundle);
-  assertNoRawArchiveEntries(bundle);
-  for (const marker of SENSITIVE_MARKERS) {
-    if (bundleText.includes(marker)) {
-      throw new Error(`the staging bundle unexpectedly contains "${marker}"`);
-    }
-  }
+  assertPublishableBundleContent(bundle);
   for (const artifact of RUNTIME_ARTIFACTS) {
     const facts = await pathFacts(join(stagingDir, artifact));
     if (facts === null || !facts.isFile()) {

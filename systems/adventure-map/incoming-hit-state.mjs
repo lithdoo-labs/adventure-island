@@ -1,3 +1,4 @@
+import { mobPlacement } from "./mob-placement.mjs";
 /** One incoming reducer for ordinary + body contact. Same RNG, clocks, feedback and impulse request. */
 import { createContactState, setContactAdmission, synchronizeContactSequence, resetContactContext,
   validateContactTickInput, settleIncomingSelection, contactFeedback } from './contact-state.mjs';
@@ -28,7 +29,7 @@ export const incomingHitFeedback = (state, input) => { contextOf(state); return 
 
 export function incomingMobSources(runtime) {
   return runtime.mobs.map(m => {
-    const placement = runtime.plan.placements.find(p => p.placementId === m.placementId);
+    const placement = mobPlacement(runtime.plan,m);
     // Motion coordinates are supplied separately by the ordinary owner to avoid any duplicated simulation.
     return { instanceId: m.instanceId, sourcePlacementId: m.placementId, sourceOrder: placement.sourceOrder,
       alive: m.combat.life === 'alive', issuedSerial: m.ai.nextAttackSerial - 1, target: m.ai.target ? { ...m.ai.target } : null };
@@ -43,8 +44,9 @@ function validateIntersection(value, type) {
   }
 }
 
-export function stepIncomingHitTick(state, input) {
-  const context = contextOf(state);
+/** Select before settlement so an encounter can arbitrate an additional area entry. */
+export function selectIncomingHit(state, input, context) {
+  validateMobTargetContext(context);
   record(input, ['tick', 'sceneEpoch', 'geometryRevision', 'player', 'candidates', 'ordinaryCandidates', 'context', 'sources']);
   validateMobTargetContext(input.context); requireMob(sameMobTargetContext(context, input.context), 'stale incoming target context');
   validateContactTickInput(state, { tick: input.tick, sceneEpoch: input.sceneEpoch, geometryRevision: input.geometryRevision,
@@ -98,8 +100,16 @@ export function stepIncomingHitTick(state, input) {
       if (intersection) { selected = c; break; }
     }
   }
-  const result = settleIncomingSelection(state, { player: input.player, selected, intersection, reason,
-    sourceKind, ordinaryIdentity, rulesVersion: INCOMING_POLICY_ID });
+  return { player: input.player, selected, intersection, reason, sourceKind, ordinaryIdentity, rulesVersion: INCOMING_POLICY_ID };
+}
+
+export function stepIncomingHitTick(state, input, mistEntry) {
+  const context = contextOf(state);
+  const selection=selectIncomingHit(state,input,context);
+  if (mistEntry && !selection.selected && selection.reason==='no-contact') {
+    Object.assign(selection,{selected:mistEntry.selected,intersection:mistEntry.intersection,sourceKind:'mob-mist'});
+  }
+  const result = settleIncomingSelection(state,selection);
   bind(result.state, context); return result;
 }
 

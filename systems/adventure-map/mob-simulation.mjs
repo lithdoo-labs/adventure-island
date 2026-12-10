@@ -1,3 +1,5 @@
+import { mobPlacement } from "./mob-placement.mjs";
+import { admittedSkillBinding, hasOrdinaryCombat } from "./mob-skill-content.mjs";
 import { mobSpeed, resolveMobMedium } from "./map-simulation-plan.mjs";
 import { mobActionDuration, validateMapRuntime } from "./map-runtime-state.mjs";
 import { number, oneOf, record, requireMob, list, uniqueBy } from './mob-contract.mjs';
@@ -25,7 +27,7 @@ function stepRecoil(plan, mob, placement, routes, deltaMs) {
 }
 
 function stepReaction(plan, mob, template, idx, deltaMs) {
-  stepRecoil(plan, mob, idx.placements.get(mob.placementId), idx.routes, deltaMs);
+  stepRecoil(plan, mob, mobPlacement(plan,mob), idx.routes, deltaMs);
   mob.actionElapsedMs += deltaMs;
   if (mob.actionElapsedMs < mobActionDuration(template.actions[mob.action])) return;
   const c = mob.combat;
@@ -40,7 +42,7 @@ function stepReaction(plan, mob, template, idx, deltaMs) {
 const indexes = new WeakMap();
 function index(plan) {
   let value = indexes.get(plan);
-  if (!value) { value = { placements: new Map(plan.placements.map((p) => [p.placementId, p])),
+  if (!value) { value = {
     templates: new Map(plan.templates.map((t) => [t.templateId, t])), routes: new Map(plan.routes.map((r) => [r.routeId, r])) }; indexes.set(plan, value); }
   return value;
 }
@@ -88,12 +90,16 @@ function stepV4(runtime, intents) {
     validateMobTargetContext(intent.target); oneOf(intent.kind, [mob.motion.kind]); oneOf(intent.canApproach, [true, false]);
     if (intent.kind === 'ground') number(intent.goalDistancePx, 0, idx.routes.get(mob.motion.routeId).lengthPx);
     if (intent.kind === 'free') {
-      const b = idx.placements.get(mob.placementId).roamingBounds; number(intent.goalX, b.left, b.right); number(intent.goalY, b.top, b.bottom);
+      const b = mobPlacement(plan,mob).roamingBounds; number(intent.goalX, b.left, b.right); number(intent.goalY, b.top, b.bottom);
     }
   }
   for (const mob of runtime.mobs) {
     const c = mob.combat; if (c.life === 'retired') continue;
-    const m = mob.motion, t = idx.templates.get(mob.templateId), p = idx.placements.get(mob.placementId), speed = mobSpeed(plan, t);
+    const m = mob.motion, t = idx.templates.get(mob.templateId), p = mobPlacement(plan,mob), speed = mobSpeed(plan, t);
+    if(mob.skill)mob.skill.cooldownMs=Math.max(0,mob.skill.cooldownMs-20);
+    if (mob.skill?.mist && (mob.skill.mist.remainingMs-=20)<=0) delete mob.skill.mist;
+    if (mob.skill?.extraCooldowns) mob.skill.extraCooldowns=mob.skill.extraCooldowns.map(ms=>Math.max(0,ms-20));
+    if (mob.skill?.immunityMs) mob.skill.immunityMs -= 20;
     mob.ai.aggroRemainingMs = Math.max(0, mob.ai.aggroRemainingMs - 20);
     mob.ai.cooldownRemainingMs = Math.max(0, mob.ai.cooldownRemainingMs - 20);
     if (c.life === 'dying') { stepReaction(plan, mob, t, idx, 20); continue; }
@@ -119,7 +125,11 @@ function stepV4(runtime, intents) {
         else integrateFree(m, p.roamingBounds, currentIntent?.goalX ?? m.worldX, currentIntent?.goalY ?? m.worldY, speed, config, .02, plan.ordinaryPolicy.chaseStopDistancePx);
       }
     }
-    if (mob.ordinaryAttack) {
+    if (mob.skill?.cast) {
+      const cast=mob.skill.cast,binding=admittedSkillBinding(t,cast.bindingIndex);
+      cast.ageMs+=20;
+      mob.actionElapsedMs=Math.min(cast.ageMs,binding.bodyDurationMs-1);
+    } else if (mob.ordinaryAttack) {
       const a = mob.ordinaryAttack, definition = t.ordinaryAttacks[a.actionIndex];
       requireMob(a.ageMs < definition.bodyExitAgeMs, 'finish ordinary occupancy before another motion tick');
       a.ageMs += 20; mob.actionElapsedMs = Math.min(a.ageMs, definition.bodyDurationMs - 1);
@@ -132,13 +142,14 @@ function stepV4(runtime, intents) {
     }
     if (c.reactionRemainingMs === 0) c.reactionFacing = null;
   }
+  if (runtime.mobs.some(m=>m.summon && m.combat.life==='retired')) runtime.mobs=runtime.mobs.filter(m=>!m.summon || m.combat.life!=='retired');
   runtime.simulationTimeMs += 20;
 }
 
 /** One authoritative 20ms step; inactive snapshots are never passed here. */
 export function stepMobSimulation(runtime, deltaMs = 20, { combatIntents = [] } = {}) {
   if (deltaMs !== 20) throw new TypeError("Mob simulation requires a 20ms business tick");
-  if (runtime.plan.formatVersion === 4) { stepV4(runtime, combatIntents); return; }
+  if (hasOrdinaryCombat(runtime.plan)) { stepV4(runtime, combatIntents); return; }
   const plan = runtime.plan, idx = index(plan), dt = deltaMs / 1000;
   const config = plan.motionConfig[resolveMobMedium(plan.mapEnvironment)];
   for (const mob of runtime.mobs) {
@@ -151,7 +162,7 @@ export function stepMobSimulation(runtime, deltaMs = 20, { combatIntents = [] } 
       patrolGround(m, length, speed, dt);
       mob.action = speed === 0 ? "stand" : "move";
     } else if (m.kind === "free") {
-      const bounds = idx.placements.get(mob.placementId).roamingBounds;
+      const bounds = mobPlacement(plan,mob).roamingBounds;
       freePatrol(m, bounds, speed, config, dt, deltaMs);
     }
     const action = template.actions[mob.action];

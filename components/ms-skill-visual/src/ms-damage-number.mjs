@@ -1,5 +1,5 @@
 import { DAMAGE_NUMBER_ATTRS, validateDamageNumberAttrs, validateDamageNumberData, damageNumberMotion } from './damage-number-contract.mjs';
-import { acquireSkillResourceLease } from './skill-resource-cache.mjs';
+import { acquireSprite } from './handoff-cache.mjs';
 import { collectRenderResources, renderPreparationSuspended } from '../../ms-field/src/render-preparation.mjs';
 
 const DamageNumberHTMLElement = globalThis.HTMLElement ?? class {};
@@ -64,7 +64,7 @@ export class MsDamageNumber extends DamageNumberHTMLElement {
       }
       if (this._painted === this._data) { this._canvas.hidden = attrs.visible === 'false'; return; }
       if (this._pending === this._data) return;
-      this._lease ??= acquireSkillResourceLease(this._context.resources);
+      this._lease = acquireSprite(this._context.resources, this._lease, this._data.presentation.sceneEpoch);
       this._lease.assertDamageManifest(this._data.glyphs);
       this._lease.retain(this._data.glyphs);
       const data = this._data, lease = this._lease, generation = ++this._generation, entries = [];

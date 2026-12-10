@@ -1,0 +1,1438 @@
+{
+  "date": "2026-12-07",
+  "phase": "M8.6-step4-M86-DR-02",
+  "status": "ISOLATED-DERIVATION-VERIFIED-DR02-OPEN",
+  "head": "9841bfea1598db0d93dbadaf43e3fff6c1981246",
+  "branch": "codex/m8.6-design-implementation",
+  "dr01Status": "OPEN",
+  "dr02Status": "OPEN",
+  "scope": "Five adopted controls only; full 22 definition and 24 reference decisions retained; not full-stage completion.",
+  "upstreamOpenReason": "200/77 summonEffect=1 external resource mapping and approved source/product disposition remain unresolved.",
+  "publishable": false,
+  "runtimeIntegrated": false,
+  "sourcePromotion": false,
+  "candidate": {
+    "path": ".work/m8.6-dr02/candidate.json",
+    "bytes": 57282311,
+    "sha256": "5f6949f6a06e6400ad6328ec6730fb1590bc490c6eff4e501247aace28665038",
+    "isInstallationBundle": false
+  },
+  "versions": {
+    "map": 5,
+    "snapshot": 5,
+    "skill": 1,
+    "player": 3,
+    "ordinary": 1,
+    "playerControlSession": 1
+  },
+  "sourceViews": {
+    "baselineEntries": 2624,
+    "baselineInventory": "sha256:7ad3349ace559da7df1a5dab844a6c0936fa1c6d1c76d9f885c4ea67ab74210a",
+    "stagingFiles": 241,
+    "bodySourceFiles": 42
+  },
+  "counts": {
+    "maps": 122,
+    "templates": 68,
+    "mapsWithAdoptedSkill": 14,
+    "definitions": 22,
+    "activeReferences": 24,
+    "adoptedBindings": 5,
+    "adoptedVisualResources": 34,
+    "carriedStatusResources": 26,
+    "bodyFrameReferences": 46,
+    "entries": 2150,
+    "entriesByNamespace": {
+      "struct.AdventureMapSimulationPlan": 122,
+      "struct.AdventureMobOrdinaryAttackPlan": 1,
+      "struct.AdventureMobSkillPlan": 1,
+      "struct.AdventurePlayerAttackPlan": 1,
+      "resource.Effect": 56,
+      "resource.Mob": 1805,
+      "resource.MobSkill": 34,
+      "resource.Skill": 130
+    },
+    "resourceCount": 2025
+  },
+  "identities": {
+    "sourceStamp": "sha256:6483159122b2bccbaba1ba4876f7c6a3a6364c7c8593a81d754fc8d93ace6c35",
+    "contentStamp": "sha256:8e641090fdb42c4dc837d7f0f644fbe46e82d62d514eea062b4b445d6936e9b6",
+    "skillStamp": "sha256:84bfdb9f746352a044eaaf49047305b148217f2228acaf87c5b85e12c417be08",
+    "playerStamp": "sha256:013859b59e5c53b7e25a2f83b40f290f5bc446f41f86c121e91eee6547ef72ec",
+    "ordinaryStamp": "sha256:8a6aebfdee400a45a06495723bd17e58b1bf52acfed4142c9dba81d74ff2b056"
+  },
+  "historicalInputs": {
+    "M8.6-CONTENT-AUDIT.json": "ddf99d00a5f859c4b4d6e922f9d0cafcf33ad5f0281d44e30cbfb2e751c2556a",
+    "M8.6-ADOPTION-REGISTRY.json": "6607dcc74bd502e865c085f42e64a63205f54b1fcd52275ab8ca99087f4f259a",
+    "M8.6-DESIGN-REVIEW.json": "84d3a39cf0ec21191a6ea50308556dfc71570a7beac152f3ca5d9a4c2ed71f2f",
+    "M8.6-DR01-SOURCE-IMPORT-VERIFICATION.json": "a7e8efae78056f7c8d6fc3afb590364a94fa452ef61527bda74d13aa452de150"
+  },
+  "bindings": [
+    {
+      "templateId": "3000001",
+      "sourceIndex": 1,
+      "skillId": 123,
+      "level": 1,
+      "action": "skill1",
+      "releaseAgeMs": 20,
+      "durationMs": 5000,
+      "probabilityPercent": 50,
+      "cooldownMs": 10000,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900,
+      "sourceStamp": "sha256:989d53976867b085ba3e44a39799bf70aea03daf48ad190b566bc6b4c468c1e4"
+    },
+    {
+      "templateId": "3000002",
+      "sourceIndex": 1,
+      "skillId": 120,
+      "level": 1,
+      "action": "skill1",
+      "releaseAgeMs": 20,
+      "durationMs": 30000,
+      "probabilityPercent": 50,
+      "cooldownMs": 10000,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900,
+      "sourceStamp": "sha256:39481b9064cdc4e0ac00a0c2cd85cc6c6aa442ac3c41c6d20a96cb915bedd352"
+    },
+    {
+      "templateId": "5100005",
+      "sourceIndex": 0,
+      "skillId": 126,
+      "level": 1,
+      "action": "skill1",
+      "releaseAgeMs": 20,
+      "durationMs": 10000,
+      "probabilityPercent": 100,
+      "cooldownMs": 5000,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900,
+      "sourceStamp": "sha256:aad4c9b5050a09462c007bb34dfca02fd76519680fab806aab8f05592a78de25"
+    },
+    {
+      "templateId": "8150101",
+      "sourceIndex": 0,
+      "skillId": 126,
+      "level": 2,
+      "action": "skill1",
+      "releaseAgeMs": 20,
+      "durationMs": 15000,
+      "probabilityPercent": 100,
+      "cooldownMs": 20000,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900,
+      "sourceStamp": "sha256:2d32bab15ac1c543b94315add4c0ee32406e05cb07d94bb2c86a8ce681104d94"
+    },
+    {
+      "templateId": "8220001",
+      "sourceIndex": 1,
+      "skillId": 123,
+      "level": 8,
+      "action": "skill2",
+      "releaseAgeMs": 20,
+      "durationMs": 2000,
+      "probabilityPercent": 60,
+      "cooldownMs": 15000,
+      "bodyDurationMs": 720,
+      "bodyExitAgeMs": 720,
+      "sourceStamp": "sha256:8f71971438827e0328019492e51b4bae381e17da41427c1c82df95364c64540c"
+    }
+  ],
+  "definitions": [
+    {
+      "skillId": 100,
+      "level": 1,
+      "status": "DISABLE",
+      "reason": "NO_STAT_FORMULA"
+    },
+    {
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "reason": "NO_STAT_FORMULA"
+    },
+    {
+      "skillId": 102,
+      "level": 1,
+      "status": "DISABLE",
+      "reason": "NO_STAT_FORMULA"
+    },
+    {
+      "skillId": 103,
+      "level": 1,
+      "status": "DISABLE",
+      "reason": "NO_STAT_FORMULA"
+    },
+    {
+      "skillId": 110,
+      "level": 1,
+      "status": "DISABLE",
+      "reason": "NO_STAT_FORMULA"
+    },
+    {
+      "skillId": 111,
+      "level": 1,
+      "status": "DISABLE",
+      "reason": "NO_STAT_FORMULA"
+    },
+    {
+      "skillId": 120,
+      "level": 1,
+      "status": "ADOPT",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP"
+    },
+    {
+      "skillId": 123,
+      "level": 1,
+      "status": "ADOPT",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP"
+    },
+    {
+      "skillId": 123,
+      "level": 8,
+      "status": "ADOPT",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP"
+    },
+    {
+      "skillId": 124,
+      "level": 4,
+      "status": "DISABLE",
+      "reason": "NO_EXPERIENCE_SYSTEM"
+    },
+    {
+      "skillId": 125,
+      "level": 1,
+      "status": "DISABLE",
+      "reason": "NO_HP_DOT"
+    },
+    {
+      "skillId": 126,
+      "level": 1,
+      "status": "ADOPT",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP"
+    },
+    {
+      "skillId": 126,
+      "level": 2,
+      "status": "ADOPT",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP"
+    },
+    {
+      "skillId": 127,
+      "level": 3,
+      "status": "BLOCK",
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS"
+    },
+    {
+      "skillId": 129,
+      "level": 4,
+      "status": "BLOCK",
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS"
+    },
+    {
+      "skillId": 129,
+      "level": 9,
+      "status": "BLOCK",
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS"
+    },
+    {
+      "skillId": 131,
+      "level": 3,
+      "status": "BLOCK",
+      "reason": "UNRESOLVED_TILE_AND_DAMAGE_SEMANTICS"
+    },
+    {
+      "skillId": 131,
+      "level": 7,
+      "status": "BLOCK",
+      "reason": "UNRESOLVED_TILE_AND_DAMAGE_SEMANTICS"
+    },
+    {
+      "skillId": 140,
+      "level": 3,
+      "status": "BLOCK",
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED"
+    },
+    {
+      "skillId": 140,
+      "level": 4,
+      "status": "BLOCK",
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED"
+    },
+    {
+      "skillId": 141,
+      "level": 3,
+      "status": "BLOCK",
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED"
+    },
+    {
+      "skillId": 200,
+      "level": 77,
+      "status": "BLOCK",
+      "reason": "HP_GATE_SUMMON_CONTRACT_AND_EFFECT_MAPPING"
+    }
+  ],
+  "activeReferences": [
+    {
+      "templateId": "3000001",
+      "sourceIndex": 0,
+      "skillId": 110,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "3000001",
+      "sourceIndex": 1,
+      "skillId": 123,
+      "level": 1,
+      "status": "ADOPT",
+      "action": "skill1"
+    },
+    {
+      "templateId": "3000002",
+      "sourceIndex": 0,
+      "skillId": 111,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "3000002",
+      "sourceIndex": 1,
+      "skillId": 120,
+      "level": 1,
+      "status": "ADOPT",
+      "action": "skill1"
+    },
+    {
+      "templateId": "4230106",
+      "sourceIndex": 0,
+      "skillId": 103,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "5100004",
+      "sourceIndex": 0,
+      "skillId": 124,
+      "level": 4,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "5100005",
+      "sourceIndex": 0,
+      "skillId": 126,
+      "level": 1,
+      "status": "ADOPT",
+      "action": "skill1"
+    },
+    {
+      "templateId": "5120000",
+      "sourceIndex": 0,
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "6090001",
+      "sourceIndex": 0,
+      "skillId": 129,
+      "level": 4,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "6090003",
+      "sourceIndex": 0,
+      "skillId": 129,
+      "level": 9,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "6300000",
+      "sourceIndex": 0,
+      "skillId": 100,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "6300000",
+      "sourceIndex": 1,
+      "skillId": 102,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8140555",
+      "sourceIndex": 0,
+      "skillId": 140,
+      "level": 4,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8140600",
+      "sourceIndex": 0,
+      "skillId": 140,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8140600",
+      "sourceIndex": 1,
+      "skillId": 141,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8141300",
+      "sourceIndex": 0,
+      "skillId": 131,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8150100",
+      "sourceIndex": 0,
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8150100",
+      "sourceIndex": 1,
+      "skillId": 127,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8150101",
+      "sourceIndex": 0,
+      "skillId": 126,
+      "level": 2,
+      "status": "ADOPT",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8220001",
+      "sourceIndex": 0,
+      "skillId": 200,
+      "level": 77,
+      "status": "BLOCK",
+      "action": "skill1"
+    },
+    {
+      "templateId": "8220001",
+      "sourceIndex": 1,
+      "skillId": 123,
+      "level": 8,
+      "status": "ADOPT",
+      "action": "skill2"
+    },
+    {
+      "templateId": "8220001",
+      "sourceIndex": 2,
+      "skillId": 131,
+      "level": 7,
+      "status": "BLOCK",
+      "action": "skill2"
+    },
+    {
+      "templateId": "9410051",
+      "sourceIndex": 0,
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "action": "skill1"
+    },
+    {
+      "templateId": "9410051",
+      "sourceIndex": 1,
+      "skillId": 127,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1"
+    }
+  ],
+  "publicationBlockers": [
+    {
+      "skillId": 127,
+      "level": 3,
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS"
+    },
+    {
+      "skillId": 129,
+      "level": 4,
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS"
+    },
+    {
+      "skillId": 129,
+      "level": 9,
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS"
+    },
+    {
+      "skillId": 131,
+      "level": 3,
+      "reason": "UNRESOLVED_TILE_AND_DAMAGE_SEMANTICS"
+    },
+    {
+      "skillId": 131,
+      "level": 7,
+      "reason": "UNRESOLVED_TILE_AND_DAMAGE_SEMANTICS"
+    },
+    {
+      "skillId": 140,
+      "level": 3,
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED"
+    },
+    {
+      "skillId": 140,
+      "level": 4,
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED"
+    },
+    {
+      "skillId": 141,
+      "level": 3,
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED"
+    },
+    {
+      "skillId": 200,
+      "level": 77,
+      "reason": "HP_GATE_SUMMON_CONTRACT_AND_EFFECT_MAPPING"
+    }
+  ],
+  "upstreamOpenItems": [
+    {
+      "kind": "external-summon-effect-mapping-open",
+      "sourcePath": "Skill.wz/MobSkill.img/200/level/77/summonEffect",
+      "value": 1
+    }
+  ],
+  "mapStamps": {
+    "200000000": "sha256:70122ada902ad0b1bd8a818c12823d92b1ba05c2aed28aed938e3954fb74265f",
+    "200000001": "sha256:13f7f2fe5d4e660db10fbaa18b23b551c02746e2c898a848fb7f119f16d7762b",
+    "200000002": "sha256:7b82ba93a13fbe3f7041fee2d3d6630eb19c5fbe6093c91f4d819be706d7b554",
+    "200000100": "sha256:f5d5f969f6960279e13e6fd4a59f3f9ffa8be67325856a1d7172138d92efc845",
+    "200000200": "sha256:302ad7f47f3bc81285a8034efb5075c46bb418f3adb3e7839f4c625d2dde048f",
+    "200000201": "sha256:f60e960c8c0e78f9aa8ebc3e50eceb551ac8f3a8f9d0374b2ea358342a1f5d3d",
+    "200000202": "sha256:09fded5b3fb18c8d531ccbc6db79b18fd20ad09855a09ba0140bcad22f029510",
+    "200000203": "sha256:7b683a7297c617c3ed16a5279aee1b35442d5879fd87b93c2847fabaeba5f5d4",
+    "200000300": "sha256:d982f3d65f8ba25146b410c60211fd835e27a3af8130966ac6b7fb039f293221",
+    "200000301": "sha256:fa79f68666e8848bc963f7298fca9c19fc488746770998363f3e271f1e56b175",
+    "200010000": "sha256:59c9706776ced750e4640ae60a3c62ffe298fc9ca4b74acc088e2a398be7cd60",
+    "200010100": "sha256:4602123b07a091789efc5999023f9f71f6e210cc946f6343153e6a3139dd3880",
+    "200010110": "sha256:f49860e27f9839fc0aeacc0b3705a0e647cc5d2025331f520e47a8770e1175e8",
+    "200010111": "sha256:247a191ed20d656e14f922e974ca166788e8b38187f60db8d5fca85d559d27cf",
+    "200010120": "sha256:6ca906594864d204ac627ece441c65cd347bc478add13eb7b2190534a0caee00",
+    "200010121": "sha256:3dc166a66f8f5616e18403495acfe150238fe7b15bb39b683ea4b79ada5c52dd",
+    "200010130": "sha256:3fb5302f702bf9469a0211e172fcd142a7b81098f753c7069615fa44040902e7",
+    "200010131": "sha256:2a930c668b42824abbbbf7a466592bfe267133774abee19a629319952a7d60f1",
+    "200010200": "sha256:11aa42fefcb54c9438d89fc1f77ba123a06cabe99a5b5edfecbd6d06e93c71d3",
+    "200010300": "sha256:beaef0b2b829335f7d80a5b0ddf5fb386664fad5849b332449796b51ae615e66",
+    "200010301": "sha256:b5710b6a82bc529af429de4b4aef13b7c938f9d9bd7211f795b76a69261f8bed",
+    "200010302": "sha256:3aa500d9a149c56f10bf8d6201c7980f9de8065d766d2b2ee452fc2ac32f3398",
+    "200020000": "sha256:ccdb9f0f10621510c0062bb293f6a9fab62323f1ceea2f26eaa5e4554c66bf0d",
+    "200030000": "sha256:b56d547a82e4e783f8cee27ad93eb2aa3e08e9b5063fa927828d471d0fe771c6",
+    "200040000": "sha256:5c8ba815e2b0fcbe8ac0e99eaf1f9d786d0cbb6653dd0df43a4bde616822827d",
+    "200040001": "sha256:e9b0f9715f5a83f6b108052706e9a17eb12e57440001cb191596c7af878532c4",
+    "200050000": "sha256:bb020115f1b9fe5d6121e933b1516195fd134703a9f5cb5f20c8160794d5a72b",
+    "200050001": "sha256:9d0423746e39e25a4169834acafeb49f4aee075bb2f51472d467f0fe54b65070",
+    "200060000": "sha256:a1ba0972ae2efb69792be6c625a9fd607055de6b366110d67689a53cb25b82e8",
+    "200070000": "sha256:a9a28f7e7795fdfa7ea7f124be0d4b40a62a46f3247577d47b3c26cc3233cc14",
+    "200080000": "sha256:28011620106e8ee4f2bc7914333069dd917adfe3a19b099d8166c0ff051b5f6c",
+    "200080100": "sha256:6b9ed3db2ab22a50a909ba43f9a1f5e4d5f0dd60c095f78f80b1f41cb4ffd718",
+    "200080101": "sha256:02ef63d0da0d36a697d21395085582ba6bbfa90ffdae991cbf724020f4437afe",
+    "200080200": "sha256:628c54b765cfa3243700d8dd16080f54e14691b7f726ee159e6c94b5a68d3e17",
+    "200080300": "sha256:c5507035b9ab9f65c1f133aaf3a3a3de8879bf3491d9e81a8fde4747aa7f808e",
+    "200080400": "sha256:c6d3f2c8501ff50dc986c9fc01119e1e0ba3f0bf9b21b60108bd8ac81d282af0",
+    "200080500": "sha256:dc6d5cb4861b181033816a3043f86f3913f8da65e9d1dd3e7415e90393a2072d",
+    "200080600": "sha256:d85f2efaf7f608ac4347f38a01135b255a738ce257ad625a4e18198c384ed7a8",
+    "200080700": "sha256:d6d650504b004ade129ebd71a59cd20fdd74a609664ba3fb6db588763abae0e1",
+    "200080800": "sha256:0d86ced65017734ec0aa5f15bd59748f740aa32e98f7e1c94fe1d31a2d2a0d4f",
+    "200080900": "sha256:c3714d4abf75f977f0df04278e6b4ebb3185b8b23d9ec571d8bc5b226efc5869",
+    "200081000": "sha256:998dfc7ac05d68dd9602c045ebbc4ebf99df153e613a5f107198f6bd27b9f46f",
+    "200081100": "sha256:23e12a0f426c673353135fe59d0bb7f2d4cc2329fd87c50f0fc72e94971f95b3",
+    "200081200": "sha256:c81d1cc4f0d5dd9dc754ca38bda1effc73fab07f854d3561c8f1681754e3d97a",
+    "200081201": "sha256:38ef01c4b575857425066e062268e4e7b4e5833f3bbc1e473abb922d29deb93d",
+    "200081300": "sha256:d73d6b578764a2f32d0c80244ef8b26a34adc4bcc03744c99ca002b16ae39566",
+    "200081400": "sha256:096c62075a989a78e93ff43b62ef0f14b5e3bd0342fb539f8fc251b0784ca89b",
+    "200081500": "sha256:730b81a5456b93d9b05f18500257a80bcc93a4ad3d949a0abf8a16e6199728b8",
+    "200081600": "sha256:8f82d1963b66c3fce9298a8f8767250967af1964c371e4b13bf296951102f206",
+    "200081700": "sha256:fc3c176fea8c804b2d207f4fe856f6c549b6083123c47b0c7e8f046d3251db05",
+    "200081800": "sha256:d9ee89e9e815a6e6cf060dbf88bd6ed199379d090b75252020c4cf257a71f15c",
+    "200081900": "sha256:5faa868333e82b69879aa5fbd886f56c462a664ab13c51e7d6eafbb69317c0c4",
+    "200082000": "sha256:6520c66632cf4f5fbdc487a6522f48eeddea2dadcc50e99eeb2c99c98d1d31aa",
+    "200082100": "sha256:11e742c8adabb8e6f6ac580fbc0887be84f010c1e389c55d364d165f5477064a",
+    "200082200": "sha256:299b19dd44fcd9af36f291e200cb6fb832097dfc687ab0e5d94ca1dc97f5eb43",
+    "200082300": "sha256:d4ac19f1e6b8592b388abb660ae21e69bd45bff76d90e7e5bf71dd626340d1b5",
+    "200082301": "sha256:0f3926c8a9e9ce17e79f794feb805e6968b25896bafd04ee3d3d4cd5bc6bbeba",
+    "211000000": "sha256:406879133dd5841d1ade4533f6b78635d5cece026cf7c08e0670f8df1c133d40",
+    "211000001": "sha256:aa29efcfa329c406667bd6e2479bd6fd111893903064c26147d49a75a5a101e8",
+    "211000100": "sha256:64277da043006fd2d6376e307ac114ae86c9f16be2a71cbf146e4b2158f8f2f2",
+    "211000101": "sha256:b29b58d779d8e95b4a7c4b4f694553788ad6d1def03a79d3d306109f7931e0ac",
+    "211000102": "sha256:9589e5e5449dda36ec4d564f1dc3efef5b82d3f68af812b10f2a5655cb7cba8a",
+    "211000200": "sha256:826ef537eb520fcf1c13d9cf6339c1c558abc3afe5abc7fbf4bdfaaa912042ed",
+    "211010000": "sha256:597c6aebd5d8c6882aaea4f6a2aebe9ba70927240bc2eeaea0b8a675c78c40b7",
+    "211020000": "sha256:598e825d95ef53a9ae476f8aa9185ee9e59a64e15c2f7b5f71254fb9e663c3fd",
+    "211030000": "sha256:070a5188fd84a051ee646116bdd04e7f062e758498ee3fc2eb9bafdce6e366af",
+    "211040000": "sha256:f4f7832b5704bacb570e8c126cae1b597e8e515ca81854906558ad7596c05bae",
+    "211040001": "sha256:8845397b991b17ef0c6d7c6e67c6b8e415293a7eccf0791e9d66d9d9a6b58676",
+    "211040100": "sha256:e5fb55359be5069f440db8004d8b57348468d49887c97ca62486d3697bb4bfdf",
+    "211040101": "sha256:7c66bb046f58b7add8bd44df83a5ed49c821822b8b86394cef8d8720adf2a12b",
+    "211040102": "sha256:c7ed1777c2404358df3924d215b42663308082a67ee32d5ec02fe4b4dbff1fb4",
+    "211040200": "sha256:6ad2dc1e4fc4d2e0eeebacdc7568869e84f47ec7012e7cbf0a31bd8753dc9680",
+    "211050000": "sha256:6a7bc4e0082c5fb6400987c6270a1e5f249fdb3ad55eed90bfc61e274895c3c1",
+    "222000000": "sha256:fa7d054de680915526afe45ca01b109387e3f3512aaf5aa2848b74d970f62bdd",
+    "222000001": "sha256:bf540c96966b994610ad86f5e7fe9a18c476d3640cc93e64b6901ce47b9664d4",
+    "222010000": "sha256:2a7f25aade818f8c44ec807ec28a3dc0b91fe6b71fa3910fd6c6864bc3562637",
+    "222010001": "sha256:65d5b0ec94bb183c532044828c656c6d3d0ac83ece91d45c0eed62bfe0573f45",
+    "222010002": "sha256:0a2997eaa5b51bc191bc424affc68ac38ada9dee4887edc76d617a805b9aa283",
+    "222010100": "sha256:96a18cd63952f51716d7f96787a75a1cf202e522f258d2dc22735c40f69a3714",
+    "222010101": "sha256:b7e1fc188ce47f31f202fb477d163a8f0d5bf23798283dd17b3bf42327e843a0",
+    "222010102": "sha256:ec4c855cba48530aa74c50dad3485463485c45d2bf41965b3abd93bed0a46e02",
+    "222010200": "sha256:c56556bb64a1ea08bb2be3c176ca0108b095f92b3eb294619a33d138d449aade",
+    "222010201": "sha256:cdda66dd005c77047e2ab584d9cce54962c2729b02c3c1fac792e083834ea126",
+    "222010300": "sha256:200b2c62811ea8d9e16c6dc650aac3fdebc9cd83becc9aa6c04c1b81cce8802f",
+    "222010310": "sha256:1a2fc552b786194fb9ffbc90a0978f49beb845cbe8c1733ce443782df3fa3f75",
+    "222010400": "sha256:03b26e23fb1f1d869d4878397270197954e141ed439e39cbb4b0210581643db9",
+    "222010401": "sha256:62d369c2723829061c407d650a35132f62540df7087a97c303d55917f492d2f5",
+    "222010402": "sha256:55c7167a0f77c87a118db54fc2123a1dcbbff98badd4069f3e41351cb16ca766",
+    "222020000": "sha256:9f8b44e7214662387b6583ad4c2cd6542a5e05fef032ef0c7e7957a844a7deab",
+    "222020100": "sha256:0b8ee31654e387c303852c6aec8199ac36637dd57c4871558cc4e0af891d2f72",
+    "230000000": "sha256:ee3f3b9b26cf5a667d8aabf118d652fb5dadaac9e1e4f61611a9e8e986392d16",
+    "230000001": "sha256:0e625f6c824fcf36cf86c5f96ef9f454e5d777415ba209ef5dd9b143390db5ca",
+    "230000002": "sha256:65b1637a645c912c81265148ea09b3eb9ee51219975b9f2f9233db9cf2edad69",
+    "230000003": "sha256:62af06eaaec8952ba168e3f3386023997ff940c07aaa1f69e77ae3ae6578f5fa",
+    "230010000": "sha256:677f3938b2107684fbd8b9b615805a5f552e06cc91dc7ff69cef057f98073e67",
+    "230010001": "sha256:a962e5792f2199ead5872748fcc096a0835a37217b454dcec6919efca1ed45b0",
+    "230010100": "sha256:f15a7bc3b2c7019571b26c65cc70ec2357f1759c278d75a5e006789a4916c8f3",
+    "230010200": "sha256:c4935f3b2700bdce5a3bd047f7e3bd4faf75ff3579e6568108d1579e30fe2fee",
+    "230010201": "sha256:9796a1eab16b5662a015c851050d693a934299698d79ab9e66d8dbff357bd4dd",
+    "230010300": "sha256:d6a151aa15bdf7744cfa41da4afd4f2642b963e9c9c44b58266adc096e8bee78",
+    "230010400": "sha256:478c40605942f13215504e53acca657a3253b428fd2e6be07cac3ae4e8be393c",
+    "230020000": "sha256:74909212cce90648a0e21c9dbf2fd29777bedaeff578c55d02f1489013e07ac0",
+    "230020100": "sha256:8057c047ad1f1f737fcee95d87b93b8e96b1862e4cfb7e76f0b54ae67ed93478",
+    "230020101": "sha256:e50862a21055cd6602e28a62a1794f7dd3b0ed1a8e88b8d92089f87cd4d10bc4",
+    "230020200": "sha256:8deea4de700678afc974cdd02bd501e8475800b5586f74f30c90180959ba1ece",
+    "230020201": "sha256:fe612ebfc3f3ad7c6b2a16c4cc853ece131fa74e0402562a3b5de967b4623707",
+    "230020300": "sha256:a2e30dc109acab9a41a8ec9458eeeccd1e19edb869fd1dae142b8b27f582ef00",
+    "230030000": "sha256:f1dd8ee366a8c846e5881f1fa9fcbc360c93994fb754504d843eeb5f23293e66",
+    "230030001": "sha256:f025c0fef23aaa3b3afb5c07ce90a8514b658e502cdecbb141f8c7e4b600ae0b",
+    "230030100": "sha256:f7c7a769b0bd8a8aa81c43e091830d99011d5d0295a5b85fe729606dcda40bea",
+    "230030101": "sha256:eb16c2b783096fdeef2dcb8eedf6e47212340e666c3c5a1f108e2e75db6cdf3b",
+    "230030200": "sha256:9c1fb80f3566d1e92c6b9e31fe8ed3d141bcadce3f799e954bbb9ba0674d81c5",
+    "230040000": "sha256:d7949b5d0ad032b9a6416ca0e40fe778ae41daadba1d080c1b1c7dc4375c6024",
+    "230040001": "sha256:231bece9c54b69b93c727282e1dc9f3a55db862a42f1d4105f74bf7daf2cbd6f",
+    "230040100": "sha256:e017a37a42bfda0a2c53d5b6063d1d906f072e1ecd0302c3448ab9bb2c60abd2",
+    "230040200": "sha256:b93e32459b49692ee7210dd4c35e1e1a93dcfdc36c8f9f9a3788bafe19a65a22",
+    "230040300": "sha256:7e12be1db3bc4e994d95a0ad42fe7db0c4f4cd4364ed125ce98e3756a8bdc0ba",
+    "230040301": "sha256:57ed2a56b633fd47251eee64eaac47e943dc5dcf4967e7355584efff93db6053",
+    "230040400": "sha256:f5d0ac7834c2dba6f80cd4936c75190613b78d50d09d09d26ecf2d2f5db11188",
+    "230040401": "sha256:ea97f5b3ecb5a5ff477777542cfd67245e03c2a023e325ca7b9dc20ffcfa9132",
+    "230040410": "sha256:e0345e0638cdba509eb3fd4912cdfe5d4594ace81e085ad51e12631f5ff981a3",
+    "922200000": "sha256:373e3b4ac0acbb5a9e5e6c40c3c715bf4d764cdaa4ae55879c502fbeb672a0a4"
+  },
+  "resourceQualification": {
+    "maxMapImages": {
+      "mapId": "211040101",
+      "images": 172,
+      "rgbaBytes": 13850340
+    },
+    "maxMapRgba": {
+      "mapId": "211040101",
+      "images": 172,
+      "rgbaBytes": 13850340
+    },
+    "maps": [
+      {
+        "mapId": "200000000",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000001",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000002",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000100",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000200",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000201",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000202",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000203",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000300",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200000301",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200010000",
+        "images": 69,
+        "rgbaBytes": 756944
+      },
+      {
+        "mapId": "200010100",
+        "images": 68,
+        "rgbaBytes": 444496
+      },
+      {
+        "mapId": "200010110",
+        "images": 40,
+        "rgbaBytes": 267056
+      },
+      {
+        "mapId": "200010111",
+        "images": 53,
+        "rgbaBytes": 727824
+      },
+      {
+        "mapId": "200010120",
+        "images": 40,
+        "rgbaBytes": 267056
+      },
+      {
+        "mapId": "200010121",
+        "images": 52,
+        "rgbaBytes": 714308
+      },
+      {
+        "mapId": "200010130",
+        "images": 40,
+        "rgbaBytes": 267056
+      },
+      {
+        "mapId": "200010131",
+        "images": 53,
+        "rgbaBytes": 717536
+      },
+      {
+        "mapId": "200010200",
+        "images": 106,
+        "rgbaBytes": 1802996
+      },
+      {
+        "mapId": "200010300",
+        "images": 55,
+        "rgbaBytes": 1053900
+      },
+      {
+        "mapId": "200010301",
+        "images": 55,
+        "rgbaBytes": 1053900
+      },
+      {
+        "mapId": "200010302",
+        "images": 55,
+        "rgbaBytes": 1053900
+      },
+      {
+        "mapId": "200020000",
+        "images": 137,
+        "rgbaBytes": 1634900
+      },
+      {
+        "mapId": "200030000",
+        "images": 168,
+        "rgbaBytes": 2193532
+      },
+      {
+        "mapId": "200040000",
+        "images": 137,
+        "rgbaBytes": 1634900
+      },
+      {
+        "mapId": "200040001",
+        "images": 72,
+        "rgbaBytes": 654744
+      },
+      {
+        "mapId": "200050000",
+        "images": 137,
+        "rgbaBytes": 1634900
+      },
+      {
+        "mapId": "200050001",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200060000",
+        "images": 135,
+        "rgbaBytes": 1612912
+      },
+      {
+        "mapId": "200070000",
+        "images": 152,
+        "rgbaBytes": 2276392
+      },
+      {
+        "mapId": "200080000",
+        "images": 144,
+        "rgbaBytes": 1936816
+      },
+      {
+        "mapId": "200080100",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200080101",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200080200",
+        "images": 46,
+        "rgbaBytes": 249852
+      },
+      {
+        "mapId": "200080300",
+        "images": 46,
+        "rgbaBytes": 249852
+      },
+      {
+        "mapId": "200080400",
+        "images": 46,
+        "rgbaBytes": 249852
+      },
+      {
+        "mapId": "200080500",
+        "images": 95,
+        "rgbaBytes": 715756
+      },
+      {
+        "mapId": "200080600",
+        "images": 95,
+        "rgbaBytes": 715756
+      },
+      {
+        "mapId": "200080700",
+        "images": 75,
+        "rgbaBytes": 644240
+      },
+      {
+        "mapId": "200080800",
+        "images": 75,
+        "rgbaBytes": 644240
+      },
+      {
+        "mapId": "200080900",
+        "images": 73,
+        "rgbaBytes": 776308
+      },
+      {
+        "mapId": "200081000",
+        "images": 120,
+        "rgbaBytes": 1375740
+      },
+      {
+        "mapId": "200081100",
+        "images": 73,
+        "rgbaBytes": 777768
+      },
+      {
+        "mapId": "200081200",
+        "images": 120,
+        "rgbaBytes": 1375740
+      },
+      {
+        "mapId": "200081201",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200081300",
+        "images": 93,
+        "rgbaBytes": 849284
+      },
+      {
+        "mapId": "200081400",
+        "images": 93,
+        "rgbaBytes": 847824
+      },
+      {
+        "mapId": "200081500",
+        "images": 43,
+        "rgbaBytes": 267552
+      },
+      {
+        "mapId": "200081600",
+        "images": 43,
+        "rgbaBytes": 267552
+      },
+      {
+        "mapId": "200081700",
+        "images": 60,
+        "rgbaBytes": 357896
+      },
+      {
+        "mapId": "200081800",
+        "images": 43,
+        "rgbaBytes": 268680
+      },
+      {
+        "mapId": "200081900",
+        "images": 43,
+        "rgbaBytes": 268680
+      },
+      {
+        "mapId": "200082000",
+        "images": 67,
+        "rgbaBytes": 374692
+      },
+      {
+        "mapId": "200082100",
+        "images": 50,
+        "rgbaBytes": 284348
+      },
+      {
+        "mapId": "200082200",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "200082300",
+        "images": 45,
+        "rgbaBytes": 366340
+      },
+      {
+        "mapId": "200082301",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "211000000",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "211000001",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "211000100",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "211000101",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "211000102",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "211000200",
+        "images": 67,
+        "rgbaBytes": 373564
+      },
+      {
+        "mapId": "211010000",
+        "images": 103,
+        "rgbaBytes": 3560152
+      },
+      {
+        "mapId": "211020000",
+        "images": 134,
+        "rgbaBytes": 4122028
+      },
+      {
+        "mapId": "211030000",
+        "images": 82,
+        "rgbaBytes": 1398872
+      },
+      {
+        "mapId": "211040000",
+        "images": 82,
+        "rgbaBytes": 1398872
+      },
+      {
+        "mapId": "211040001",
+        "images": 69,
+        "rgbaBytes": 1039552
+      },
+      {
+        "mapId": "211040100",
+        "images": 134,
+        "rgbaBytes": 3202644
+      },
+      {
+        "mapId": "211040101",
+        "images": 172,
+        "rgbaBytes": 13850340
+      },
+      {
+        "mapId": "211040102",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "211040200",
+        "images": 82,
+        "rgbaBytes": 4340548
+      },
+      {
+        "mapId": "211050000",
+        "images": 111,
+        "rgbaBytes": 3940992
+      },
+      {
+        "mapId": "222000000",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "222000001",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "222010000",
+        "images": 68,
+        "rgbaBytes": 828436
+      },
+      {
+        "mapId": "222010001",
+        "images": 87,
+        "rgbaBytes": 1206192
+      },
+      {
+        "mapId": "222010002",
+        "images": 87,
+        "rgbaBytes": 1206192
+      },
+      {
+        "mapId": "222010100",
+        "images": 109,
+        "rgbaBytes": 2913860
+      },
+      {
+        "mapId": "222010101",
+        "images": 109,
+        "rgbaBytes": 2913860
+      },
+      {
+        "mapId": "222010102",
+        "images": 109,
+        "rgbaBytes": 2913860
+      },
+      {
+        "mapId": "222010200",
+        "images": 99,
+        "rgbaBytes": 2714184
+      },
+      {
+        "mapId": "222010201",
+        "images": 120,
+        "rgbaBytes": 3413900
+      },
+      {
+        "mapId": "222010300",
+        "images": 90,
+        "rgbaBytes": 3553560
+      },
+      {
+        "mapId": "222010310",
+        "images": 66,
+        "rgbaBytes": 1255808
+      },
+      {
+        "mapId": "222010400",
+        "images": 50,
+        "rgbaBytes": 457328
+      },
+      {
+        "mapId": "222010401",
+        "images": 50,
+        "rgbaBytes": 457328
+      },
+      {
+        "mapId": "222010402",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "222020000",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "222020100",
+        "images": 51,
+        "rgbaBytes": 454460
+      },
+      {
+        "mapId": "230000000",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230000001",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230000002",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230000003",
+        "images": 85,
+        "rgbaBytes": 2631080
+      },
+      {
+        "mapId": "230010000",
+        "images": 88,
+        "rgbaBytes": 959784
+      },
+      {
+        "mapId": "230010001",
+        "images": 69,
+        "rgbaBytes": 852308
+      },
+      {
+        "mapId": "230010100",
+        "images": 70,
+        "rgbaBytes": 791812
+      },
+      {
+        "mapId": "230010200",
+        "images": 104,
+        "rgbaBytes": 2388184
+      },
+      {
+        "mapId": "230010201",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230010300",
+        "images": 102,
+        "rgbaBytes": 2191072
+      },
+      {
+        "mapId": "230010400",
+        "images": 130,
+        "rgbaBytes": 3388920
+      },
+      {
+        "mapId": "230020000",
+        "images": 39,
+        "rgbaBytes": 416416
+      },
+      {
+        "mapId": "230020100",
+        "images": 57,
+        "rgbaBytes": 798020
+      },
+      {
+        "mapId": "230020101",
+        "images": 64,
+        "rgbaBytes": 1062284
+      },
+      {
+        "mapId": "230020200",
+        "images": 59,
+        "rgbaBytes": 897864
+      },
+      {
+        "mapId": "230020201",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230020300",
+        "images": 59,
+        "rgbaBytes": 897864
+      },
+      {
+        "mapId": "230030000",
+        "images": 63,
+        "rgbaBytes": 636632
+      },
+      {
+        "mapId": "230030001",
+        "images": 62,
+        "rgbaBytes": 655560
+      },
+      {
+        "mapId": "230030100",
+        "images": 85,
+        "rgbaBytes": 841436
+      },
+      {
+        "mapId": "230030101",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230030200",
+        "images": 111,
+        "rgbaBytes": 2692292
+      },
+      {
+        "mapId": "230040000",
+        "images": 112,
+        "rgbaBytes": 5186880
+      },
+      {
+        "mapId": "230040001",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230040100",
+        "images": 112,
+        "rgbaBytes": 5186880
+      },
+      {
+        "mapId": "230040200",
+        "images": 140,
+        "rgbaBytes": 5735048
+      },
+      {
+        "mapId": "230040300",
+        "images": 101,
+        "rgbaBytes": 2585088
+      },
+      {
+        "mapId": "230040301",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230040400",
+        "images": 163,
+        "rgbaBytes": 8963460
+      },
+      {
+        "mapId": "230040401",
+        "images": 26,
+        "rgbaBytes": 178336
+      },
+      {
+        "mapId": "230040410",
+        "images": 40,
+        "rgbaBytes": 326300
+      },
+      {
+        "mapId": "922200000",
+        "images": 92,
+        "rgbaBytes": 2503304
+      }
+    ],
+    "imageLimit": 256,
+    "decodedSourceByteLimit": 16777216,
+    "boundary": "Per-map/template source images only. No scene Canvas, independent instances, two-map preparation or installation budget approval."
+  },
+  "validation": {
+    "newSuite": {
+      "command": "node --test test/m86-isolated-content.test.mjs",
+      "environment": {
+        "M86_DR02_CANDIDATE": ".work/m8.6-dr02/candidate.json"
+      },
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 47.0663702
+    },
+    "existingRegression": {
+      "command": "node --test systems/adventure-map/test/mob-ordinary-content.test.mjs systems/adventure-map/test/player-attack-content.test.mjs systems/adventure-map/test/map-simulation-plan.test.mjs",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 16.422332
+    },
+    "totalDistinctPassing": 45,
+    "serializedBytesRederived": true,
+    "zeroSourceFallback": {
+      "status": "PASS",
+      "method": "Node --permission child process",
+      "allowedReads": [
+        "scripts/",
+        "systems/",
+        "components/",
+        "node_modules/",
+        "exact candidate file"
+      ],
+      "fsdbWzDesignAndStageReadsAllowed": false,
+      "mapsRebuilt": 122,
+      "contentStamp": "sha256:8e641090fdb42c4dc837d7f0f644fbe46e82d62d514eea062b4b445d6936e9b6"
+    },
+    "publicationGate": {
+      "status": "EXPECTED-REJECTION-PASS",
+      "entry": "scripts/m86/build-isolated-content.mjs --check-publication",
+      "code": "M86_SKILL_SCOPE_BLOCKED",
+      "allNineListed": true,
+      "candidateFileUnchanged": true,
+      "shippingInstallerChanged": false
+    },
+    "forgedPlanWithRecomputedHashesRejected": true,
+    "missingAdoptedPngRejected": true,
+    "sourceAndEntryOrderIndependent": true,
+    "legacyRuntimeRejectsV5BeforeGeneration": true,
+    "legacyPlayerLoaderRejectsV3BeforeRead": true,
+    "snapshotHeaderIsNotFullStateRestoration": true,
+    "ordinaryV1BytesPreserved": true,
+    "ordinaryMapMetadataAdaptedFields": [
+      "snapshotFormat",
+      "mapSimulationPlanFormat",
+      "playerAttackPolicyId",
+      "playerAttackContentFormat"
+    ],
+    "sourceImageLimitsNotRaised": true,
+    "correctedPreflight": "Portable historical inventory initially compared using locale ordering; changed to lexical identity ordering. Source bytes unchanged; no candidate written by the rejected preflight.",
+    "repeatAccounting": "Earlier 15-test pass was extended with map-budget rejection coverage; only the final 16-test pass counted."
+  },
+  "preservation": {
+    "fsdb": {
+      "files": 6310,
+      "sha256": "a2b5f9457ac3cc1ad974b7f6eca0e447a2cc56045f1a3a24ce23528a473ddc3f"
+    },
+    "runtimeLedgerAndHistoricalReports": {
+      "files": 521,
+      "sha256": "8211228a74fb4609e0dc811106a9802b02206f34e97600c39197335059428ccf"
+    }
+  },
+  "priorDr01ToolingUnchanged": {
+    "scripts/wz_fsdb/import_mob_skill_content.py": "2ee0b272778dd157df596cc12389d25b4a0bd951094412fc5dc9a24bd4d7ad0e",
+    "test/test_mob_skill_content_import.py": "4edc18e272da39763090a53634c14e876d9e268a6f255514fddc357eb0d7d8f6",
+    "test/mob-skill-staging-fsdb.test.mjs": "1765a37ae61bc976f06fd05bb47c4e1affe5bbda17fa52db079662e941e8d2fc"
+  },
+  "priorDr01StageFilesUnchanged": {
+    "artifacts": 2,
+    "filesPerArtifact": 241
+  },
+  "loomRealm": {
+    "gitlink": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+    "head": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+    "status": ""
+  },
+  "codeSha256": {
+    "scripts/m86/derive-isolated-content.mjs": "78cdff533185f88b8bf0b8be614a24c881e7c67f5d869b5af2b1cffbac9b119e",
+    "scripts/m86/build-isolated-content.mjs": "f664f454a7449aec53f2862038af6ca0592221bf926a08bd2963ca55763a6909",
+    "test/m86-isolated-content.test.mjs": "e5d80aaa0df418163e0917dbcb0f1cf1ba7c46fb04caa20128a16a3aac7c1056"
+  },
+  "documents": {
+    "README.md": "ce966d890005a140f96609f70c9a91003a6cd37a3f253b56b9033457f4dc8342",
+    "design/README.md": "1e7af83164d2ac143f1347ba832c029c7c6eb17126271d13337c749ea75bce26",
+    "design/roadmap/IMPLEMENTATION-ROADMAP.md": "da6696ce2c57efe69b2875a960662b5bdd9d8c76db1317eb8d9a809a855d8a78",
+    "docs/roadmap/M8-FIVE-PHASE-PLAN.md": "773e331116053b8e422f68cfbbcfb86077b60c51f58fcd76e216ab9790d408ac",
+    "design/architecture/M8.6-M8.7-EXTENSION-PLAN.md": "2ef5e875e37b7e7fb97854435dc1ef55bd9e2d204b24fea3e0df71faf411193e",
+    "design/architecture/M8.6-REQUIREMENTS-AND-BASELINE.md": "7bb5fdf1679af2ea9bd775b9b4a70c73c90666726a36012640516874395b219c",
+    "design/references/M8.6-MOB-SKILL-RESEARCH.md": "ffb89361b97208c1beaafca8bbc9c9491fd78fe57f7579920cf2b874d5cac878",
+    "design/architecture/M8.6-CONTENT-AND-PRODUCT-DECISIONS.md": "9e539e3cf04a9ae43bfadb02a75826aa8937216dc75464d243a83ab6b0d9eefd",
+    "design/architecture/M8.6-STATE-TIMING-AND-CACHE.md": "f19035dff08b5db09458b5edb69e326164e803080ea89b7fb8376a920654a9e7",
+    "design/architecture/M8.6-RENDER-AND-IMPLEMENTATION-CONTRACT.md": "b2e6d87e300c99c8a47e299394aa8e14b32fb3302fea87c7d123c45ed0796c26",
+    "design/architecture/M8.6-SOURCE-CONTENT-IMPLEMENTATION.md": "37618d6d305fd9d6bf6cbc9dae712b645ee4beaab161d03e76a60833c5974039",
+    "design/architecture/M8.6-DERIVED-PLAN-AND-CLOSURE-IMPLEMENTATION.md": "bd1dd7c98ffeb94d4a1ea34633667cac8aa4dd875a8af96e4b9d756553269219"
+  },
+  "documentationLinks": {
+    "documents": 12,
+    "localFileTargetsChecked": 353,
+    "headingFragmentsChecked": false
+  },
+  "implementationReviews": [
+    {
+      "id": "M86-DR-01",
+      "status": "OPEN",
+      "progress": "source-staging-verified; external dependency unresolved"
+    },
+    {
+      "id": "M86-DR-02",
+      "status": "OPEN",
+      "progress": "five-control isolated derivation/compatibility/closure verified; full scope blocked"
+    },
+    {
+      "id": "M86-DR-03",
+      "status": "OPEN",
+      "progress": "not-started"
+    },
+    {
+      "id": "M86-DR-04",
+      "status": "OPEN",
+      "progress": "not-started"
+    },
+    {
+      "id": "M86-DR-05",
+      "status": "OPEN",
+      "progress": "not-started"
+    },
+    {
+      "id": "M86-DR-06",
+      "status": "OPEN",
+      "progress": "not-started"
+    },
+    {
+      "id": "M86-DR-07",
+      "status": "OPEN",
+      "progress": "not-started"
+    },
+    {
+      "id": "M86-DR-08",
+      "status": "OPEN",
+      "progress": "not-started"
+    }
+  ],
+  "notPerformed": [
+    "formal FSDB modification or promotion",
+    "runtime/Controls/Subsystem/component modification",
+    "complete v5 state or snapshot restore",
+    "Render/Canvas/resource-service activation",
+    "game/render/PWA validation",
+    "scene/two-map/installation budget approval",
+    "installation bundle build",
+    "installation",
+    "release",
+    "deployment",
+    "commit",
+    "push"
+  ]
+}

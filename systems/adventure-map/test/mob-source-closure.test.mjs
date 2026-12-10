@@ -22,16 +22,19 @@ function allFiles(folder) {
   });
 }
 
-function contentDigest() {
-  const hash = createHash("sha256");
-  for (const path of tables.flatMap((table) => allFiles(join(root, table))).sort()) {
-    hash.update(relative(root, path).replaceAll("\\", "/"), "utf8");
-    hash.update(Buffer.from([0]));
-    // Source regression is checkout-EOL independent; published resource versions remain exact bytes.
-    const bytes = path.endsWith(".png") ? readFileSync(path) : Buffer.from(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
-    hash.update(createHash("sha256").update(bytes).digest());
+function contentDigests(bodyResources) {
+  const body = createHash("sha256"), complete = createHash("sha256");
+  const paths = tables.flatMap(table => allFiles(join(root, table))).map(path => relative(root,path).replaceAll("\\","/")).sort();
+  for (const path of paths) {
+    const file = join(root,path);
+    const bytes = path.endsWith(".png") ? readFileSync(file) : Buffer.from(readFileSync(file, "utf8").replaceAll("\r\n", "\n"));
+    const digest = createHash("sha256").update(bytes).digest();
+    complete.update(path).update("\0").update(digest);
+    if (!path.endsWith(".png") || bodyResources.has(path.slice("[resource]Mob/".length,-4))) {
+      body.update(path).update("\0").update(digest);
+    }
   }
-  return hash.digest("hex");
+  return {body:body.digest("hex"),complete:complete.digest("hex")};
 }
 
 test("published CMS079 mob records close over every authored map placement and animation resource", () => {
@@ -84,7 +87,10 @@ test("published CMS079 mob records close over every authored map placement and a
   assert.equal(missingBodyRects, 39);
   assert.equal(manifest.contentSha256, contactManifest.priorMobContentSha256);
   // Verified against the unchanged M8.3 source tree; see M8.4-SOURCE-BASELINE-COMPARISON.json.
-  assert.equal(contentDigest(), "3d48c0c1d5e248dba1471bb8c476f4db664cb94c655b68d7b7860baa012a8c7e");
+  const digests = contentDigests(resources);
+  assert.equal(digests.body, "3d48c0c1d5e248dba1471bb8c476f4db664cb94c655b68d7b7860baa012a8c7e");
+  // Git baseline 9841bfea also includes the 144 M8.5 ordinary attack effect PNGs.
+  assert.equal(digests.complete, "1161907bd99e67d394d2d390da6d7a52e4ca5a1f1772577543202d921562f38e");
   for (const id of ["9500200", "9500201", "9500202", "9500203", "9500204"]) {
     const mob = JSON.parse(readFileSync(join(root, "[struct]mob.Mob", `mob.${id}.json`), "utf8"));
     assert.equal(mob.gameplayBodyRectStatus, "source-incomplete");

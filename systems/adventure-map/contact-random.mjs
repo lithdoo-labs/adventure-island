@@ -30,12 +30,16 @@ function draw(source) {
   }
   // Full-period uint32 LCG, followed by a bijective xor/odd-multiply mixer.
   // The mixer avoids using the LCG's alternating low bit as glyph jitter.
-  const wordState = (Math.imul(source.wordState, 1664525) + 1013904223) >>> 0;
+  const { wordState, word } = nextLcgWord(source.wordState);
+  return { word, source: own({ ...source, wordState, cursor: source.cursor + 1 }) };
+}
+export function nextLcgWord(previous) {
+  const wordState = (Math.imul(previous, 1664525) + 1013904223) >>> 0;
   let word = wordState;
   word = Math.imul(word ^ (word >>> 16), 0x85ebca6b) >>> 0;
   word = Math.imul(word ^ (word >>> 13), 0xc2b2ae35) >>> 0;
   word = (word ^ (word >>> 16)) >>> 0;
-  return { word, source: own({ ...source, wordState, cursor: source.cursor + 1 }) };
+  return { word, wordState };
 }
 function trace(before, after, words) {
   return freezeDeep({ sourceId: before.id, algorithm: before.algorithm, seed: before.seed ?? null,

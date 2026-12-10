@@ -12,6 +12,31 @@ const MOB_RENDER_LIMITS = Object.freeze({ maxFramesPerAction: 256, maxImages: 25
   maxDecodedBytes: 16 * 1024 * 1024, maxDataBytes: 256 * 1024,
   maxDimension: 4096, maxCoordinate: 1_000_000, maxDurationMs: 60000, maxIdLength: 256 });
 
+// Generated from verified M8.6 bindings by scripts/m86/render-permissions.mjs.
+const skillBodies = new Map([
+  ["3000001/skill1", [["mob/3000001/skill1/0","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/1","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/2","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/3","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/4","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/5","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/6","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/7","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/8","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60]]],
+  ["3000002/skill1", [["mob/3000001/skill1/0","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/1","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/2","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/3","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/4","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/5","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/6","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/7","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/8","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60]]],
+  ["5100005/skill1", [["mob/5100005/attack1/10","sha256:283ef3fd20957a2b4d4cd8f3b7c7078e31bf6e721a6c358f59f8ca753804f29e",91,89],["mob/5100005/skill1/1","sha256:c87e8c482c06ec59ee84cffdcffc75ce6c4458838f61deb92a4f32f3889682a7",96,88],["mob/5100005/skill1/2","sha256:5307aa25ecc532409f2f2e9bdfa853029518c8de583fb528610b5421d7387eb5",103,103],["mob/5100005/skill1/3","sha256:5c82f7fdd447864f0e6e10319273c3055ac89478bdc4d1e19bc327a3c8798863",100,102],["mob/5100005/skill1/4","sha256:7760212b13d3545be51491a292a16d6bfd56687937436838f86f67584cadea7e",103,107],["mob/5100005/skill1/5","sha256:f1f7e9fcf5f91e71962b353c2fba6e28eeeb0e4f37a9a244e2ee29ab09ccefba",108,108],["mob/5100005/skill1/6","sha256:706703ea83771564be303ae2bfe849429af982cfcf841989a517091f10e43b44",113,109],["mob/5100005/skill1/7","sha256:5af681f172614a8b04291fcfc1f0269b82cdb26279baa723f6c6e0a5e19ee3e8",114,103],["mob/5100005/skill1/8","sha256:094e6ab4cb604ce647325841700d74b540f8c491d4393dc65d58ef5e4b41f45d",119,102],["mob/5100005/skill1/9","sha256:ad7762fb739f8645764ac99328300650b7df7b5ef61f0bceee44cf5b9ee519ed",121,102],["mob/5100005/skill1/10","sha256:4b4d3222e594e896df088eeb1f2dc1932f3b1bcca75b204e2ac56a420e06ee92",122,102],["mob/5100005/skill1/11","sha256:86099d4c799f09a4c0878d82f0eaec9dc3673087b2abf1dc4a3bfc8a9f6a1040",120,101],["mob/5100005/skill1/12","sha256:6a72bb00ff2cd3124daca84396cba25103793bd7a27f8248f82ff4b582e2b140",106,102]]],
+  ["6090001/skill1", [["mob/6090001/move/0","sha256:5f36629739eb0177959eba8883d461f972d4a64993c64891f681c1621dac9877",141,158],["mob/6090001/skill1/1","sha256:1b6911d5fd31ecd599dc66aad1710d8e9af8516b3cfff3fd1765bd397a31a5d4",158,173],["mob/6090001/skill1/2","sha256:6681dc9fe9794a72c53615eca831e195873dd9e365eb1c5fdf19f2e5d855c764",161,178],["mob/6090001/skill1/3","sha256:9e6c8375874e2486118a26ff403e1f73fc36d086f90e9a178130786b26e738e5",163,180],["mob/6090001/skill1/4","sha256:9588866c982057a01818e442f76ca18fa5a506aac05ad37c2aad6b1889ea8204",165,184],["mob/6090001/skill1/5","sha256:e260bc71fd7bb23afcc0fb52fe8e38a05b856be90b4c9d156b1d53229c23cfa4",165,188],["mob/6090001/skill1/6","sha256:ab212c6e14ac6050ce2bf260e5f7565ab184a075b2c5733d3653d54bf014f367",165,190],["mob/6090001/skill1/7","sha256:2b1e86ef2fe9b529e511f795a1bebbb2a44d5809dc00ef3700dccad5b00b9362",165,190],["mob/6090001/skill1/8","sha256:956dc45893899d2996b8ff301f1e9224c5edc010dfd7c626c4d533bd60b7ed44",200,168],["mob/6090001/skill1/9","sha256:a0a32dec5dfb24ce9c73c6634c57dffdb2eae8278c52cde9b662e6250b581e4a",202,179],["mob/6090001/skill1/10","sha256:9256761b1c6f699da05e40f9ac9e089bea2a343609e3d69b4947c823350fd7c0",207,187],["mob/6090001/skill1/11","sha256:e13b003d8c17a099260e085a53a4679860d2195de2f57739c9a81869feba3c8d",206,187],["mob/6090001/skill1/12","sha256:5c582157a00773149c8a45db9dc8cc5b135008abc9cefa346def0bf51f2e912c",169,150],["mob/6090001/skill1/13","sha256:94d565060770e0d98f06c09cb12680050ff6269ec6a3a5b8c753b7c9b0ffe019",151,159]]],
+  ["6090003/skill1", [["mob/6090003/skill1/0","sha256:10c462f1f6abbf9cdd72870f56c45629748920880afae6185e90b19a27aa53cf",128,172],["mob/6090003/skill1/1","sha256:e08a4da54a4183921af08126818637805c6e4278c04ccf1f79d980bf6a0f8286",181,170],["mob/6090003/skill1/2","sha256:9f498fd09125fcbb22f032ed00578e9a484eaaea42c0859ceffeff384c525c0f",157,180],["mob/6090003/skill1/3","sha256:951c370b8fbd6c9e0950fcdb8665ee05e3007cc51c3799a35605622f67422f54",148,178],["mob/6090003/skill1/4","sha256:f0f631dcf4f2061a9d13199c43f8962df7e650422e9e6515b640cf19035d20c1",142,172],["mob/6090003/skill1/5","sha256:8ef3f8c3c86444e8a9ec1fbd2544c9f777e2912c9a58e2dc4ad9189b25d42801",129,173],["mob/6090003/skill1/6","sha256:22368aa295b6ce61f4b01596933c9620efa4bc46417fc48f5f52a0af1860297c",125,172],["mob/6090003/skill1/7","sha256:3960c8ca9b41103f472b9e4cb273f3d16c7f2c394e34bec712fcd093ea495854",125,172],["mob/6090003/skill1/8","sha256:963d7e4755e5c82275e32f8c3f7a457cef724bb3958734ed0cad07239d5e6694",160,181],["mob/6090003/skill1/9","sha256:bd81f78f3793faf1a0d699fc5ac190ceb4935b29d9b56590780431197c451111",165,182],["mob/6090003/skill1/10","sha256:e3f9fcb6d3d3f6b2e1bc6bfaad4200db7765129a6580b364b381dd198448d021",139,173],["mob/6090003/skill1/11","sha256:c199e31a89962bcbe5c627f4ba939664aa9e68e2e164e5aa93f29b6bd44c5bf6",125,176],["mob/6090003/skill1/12","sha256:d43c748c962b85ebbb1a1857780839ff2ab31c526b11bd6bbac10a8879891045",125,172],["mob/6090003/skill1/13","sha256:2acb5d55d0ee6378fc57faedc9955610dfeeebe912d46f621d2d49c58e64c577",123,170]]],
+  ["8140555/skill1", [["mob/8140555/skill1/0","sha256:eddb9708e9b06b5f528bd677aaa6a1ee24d716ed97012ec37865b38095f794f8",146,121],["mob/8140555/skill1/1","sha256:14b7dc025bb95940e11454bafefe998d6ec316da2024b367db19cc9504ab7cbd",147,121],["mob/8140555/skill1/2","sha256:80e62b89101eb23c0074b6b588a32819e3eaf20170c8113d8df7b295fb398819",148,125],["mob/8140555/skill1/3","sha256:66782fa22d63590a2da8118a0467f51ceaa5f7320a6bf784f402578479b70f46",147,127],["mob/8140555/skill1/4","sha256:37cb9be46af4738ea44eee972fd633a17117831803bf4dd92a4dcf8505816e4b",147,129],["mob/8140555/skill1/5","sha256:038f8c489845d0fb1d39d3ca034f0d71115b0f85c06dfc7815ab56cd7950e0e7",146,121],["mob/8140555/skill1/6","sha256:e4600d3ea6cc6e081f5b3fb90f3778655080abff196432b0f11975959248abe3",145,121],["mob/8140555/skill1/7","sha256:7dcdb8585405e71a20f1ba1f54e1dcdf3f8dfcb9984977b3a7dd54c67dfd272d",147,121],["mob/8140555/skill1/8","sha256:389502763fdf08bc692c21f337d8de23be7e881c13ad0caaa0015e8a59c25c72",146,121],["mob/8140555/attack1/13","sha256:f1658d692287b5762542ed804321fc12b51f5ee23140af377d35dcab167076d6",139,121]]],
+  ["8140600/skill1", [["mob/8140600/attack1/8","sha256:f0b720fa28fcdf7aac428ba49564d78bb09f94b1d6ff527618b472b257a1aa24",109,69],["mob/8140600/skill1/1","sha256:09950e773f27b9f8265ba18c941ee8ffad97fdd73c25562900f5472c4b75def6",108,67],["mob/8140600/skill1/2","sha256:69c8c049e6a023a9933a0f7472fe6c79051d65b881bfd2305296b870df90a65f",108,67],["mob/8140600/skill1/3","sha256:929454f932df565f9ea1815d85024e8c108e0073dbc7148cea40aa1f2f016f6d",109,65],["mob/8140600/skill1/4","sha256:b2be772ef961756565f4dcee18031ac12663ad462f35a0eb485df5c2ee1918d3",177,132],["mob/8140600/skill1/5","sha256:c5ad96bec0e0908dbd1f116b7c44616aeb911a0369005c4d01022df389ff1333",191,147],["mob/8140600/skill1/6","sha256:d12d1242786cf6c19776b7e3375e79de66a25bce5fadc34eaf130ca62b4b0abb",192,146],["mob/8140600/skill1/7","sha256:ed42cc13fb8f080b6ed4bf5fc2d93f251b49aea415e661b728ff200bbc247f50",181,141],["mob/8140600/skill1/8","sha256:42a2cf831e553a1f4f16116925ca978e377f1959d03246a0c54417fba99dabc5",183,142],["mob/8140600/skill1/9","sha256:e5a40b63c67af80d2dc4f8e5eeb73d0bb90700ff4d36db754447201a0e99ab8d",181,138]]],
+  ["8141300/skill1", [["mob/8141300/attack1/0","sha256:bf8b1b5c09133b2badd4f6b802bf64fe1e05450e897e9ec60ec8ec67ab496f06",102,76],["mob/8141300/attack1/1","sha256:35c410337dff145d2bb0ed28afeb5bcd2010feb0336af09533537d343e21e724",105,77],["mob/8141300/attack1/2","sha256:2dcd8edb4c3315bdc4a374c3dec3683e5a0778f37cd586a341a2595fe1233227",108,78],["mob/8141300/attack1/3","sha256:67dab86e364dcab15478893c29541fdf35c68f028a52f6bcf5d88353e91e4cff",108,78],["mob/8141300/skill1/4","sha256:368c6c2023401f4446b78755d2fdc7c5f62c04c228f3b1bf57c8febfd68da566",121,85],["mob/8141300/skill1/5","sha256:7a2a425722b10af728bea26227c444d7e4668be26fdcc4d2a82a8005ad2a93fe",129,83],["mob/8141300/skill1/6","sha256:586db3376d8f4569543b84034728210edc1e038bfeec11e5ae3df158a6aeffc7",126,86]]],
+  ["8150100/skill1", [["mob/8150100/skill1/0","sha256:c15f6707ebb57a28906da4d028a50213553566382b355046291309e6d0fa0aac",119,95],["mob/8150100/skill1/1","sha256:f53e549055b112eda66c340d7e944353fb52efcca64ffa4310259a5618493770",114,94],["mob/8150100/skill1/2","sha256:01d165d70fe69c72ca172af3f6c958575fcda6ba3e5189c0569198d6b4651f53",186,126],["mob/8150100/skill1/3","sha256:9a6fc874b8e274c4e53f828e0fbc4fe350ec0cdbb550d7702146369a961b20ba",200,116],["mob/8150100/skill1/4","sha256:cec3525ebc9de3a0c9d3771e590ef230019df87330886a3fba895a33aa216c87",207,123],["mob/8150100/skill1/5","sha256:d168fd6911cf1a3948e7ab86079e7394d7d7f45dc835751c73c46bad52102401",212,126],["mob/8150100/skill1/6","sha256:bda587721729a7d7e66f3ad5df1d8e7d8d605d1d7f346d49036a0da461f590ec",147,126],["mob/8150100/skill1/7","sha256:ef9e505a2d010ce675914cb33ab601528a236ffda01552291fb9c769ef107f39",157,110],["mob/8150100/skill1/8","sha256:043754e48549c4888736f926564fd42f48da8455161ba265c158c292d15f0da0",122,98]]],
+  ["8150101/skill1", [["mob/8150101/skill1/0","sha256:25ac27f20d3ce5ada63273efc18ba873541c92836cdad15c56bb4f3b296af910",136,102],["mob/8150101/skill1/1","sha256:83c8e81843352e259a63f3ef32fff1b0e3443978c5ae3287d5e9ea2ecbfd8dcb",132,100],["mob/8150101/skill1/2","sha256:526b8cb4d4dd2724b369fb903a65d0d2ba6f87de920a6787d18a9fcf48d7a941",186,126],["mob/8150101/skill1/3","sha256:168d71b29d555003a4ba245dfeb02691e2ceaccd065a2166c7735a66879cfa2f",200,116],["mob/8150101/skill1/4","sha256:bdebabe123efb00a26f1fd554dadcc6f2cc8d40de28caff96f729d480ae93aa8",207,123],["mob/8150101/skill1/5","sha256:f8750c04337b9e1bfa22377ef7a2986e7d143c338c30e1a86f781a269c31dc9e",212,126],["mob/8150101/skill1/6","sha256:259eced81b380d9428f1cb9fe88aacf4cc3f87693e6318cdf3810b0c76ef776b",161,126],["mob/8150101/skill1/7","sha256:69ecc524f851df27390b43fea275f12036f67e9956368f35f55cf904a90678e0",161,110],["mob/8150101/skill1/8","sha256:fd96227cd5b78ad90005b969554ceab8800d2e511b98d929285607d4e95b2091",139,104]]],
+  ["8220001/skill1", [["mob/8220001/attack1/0","sha256:6e78bff13d095b82ce5b0da8558d3322eec765bcf810200675a6291902dd59bc",189,175],["mob/8220001/skill1/1","sha256:bcff46c66f2fa60429cfdd6f3f2166266d48632b80df827a1eb593a3e62a4ff0",189,174],["mob/8220001/skill1/2","sha256:cb9e44d2240b4982936ddf895a8f9a17dae6c9ade771c8e4b13bba7bd05435b7",189,173],["mob/8220001/skill1/3","sha256:e5579dbc664e2e746058d1b783b5e641e3a31211adec122d46dbbc6d6c293188",189,172],["mob/8220001/skill1/4","sha256:bd44efd93dad7c73fdf215234580f84c83c0e5f993d794295fd588c43ed2e537",189,180],["mob/8220001/skill1/5","sha256:1aca0a4cc181c5f6dcc5b3e3d9a6c3059a69631ec4023c6ae86abd25ad0ccb94",189,190],["mob/8220001/skill1/6","sha256:635a3a04043f83d6f7da09e03625182b84c475b4a5f3687051203be26543ece8",189,192],["mob/8220001/skill1/7","sha256:2424e56cf552fed478a4debf4aa60ada699cc64362441d6ab56c14069176cd9d",189,193],["mob/8220001/skill1/8","sha256:6e3ea09e9c9f3486e0af9fd98feb204c453d91d61216e709657936a23fe27302",315,184],["mob/8220001/skill1/9","sha256:85715657cf4dcfb3a464ea310a4c9edd3e09b4a6ba663a1ded8984963bce6181",317,184],["mob/8220001/skill1/10","sha256:adb7f1c587725e902f7926f6efde83ab49401e2159dda269cc23e78bff83335e",318,181],["mob/8220001/skill1/11","sha256:e519dec0e5262759c4dbec13e2b6fc6262eb97358053daa386d53a7b608f10b5",319,179],["mob/8220001/skill1/12","sha256:521e355a71d2cc11bf65271953aa88ce91e5f0a732980e7b24eaf2c48dad215e",321,175],["mob/8220001/skill1/13","sha256:050fa5854f91f6c3ca0d685d5718b1e39ccc93cd16f4a243f4a78837fd66aa06",323,175],["mob/8220001/skill1/14","sha256:18c97c225c6d224b40e37a327ff8a96a3d83f9917b3bbde869eefd4157037b13",324,175]]],
+  ["8220001/skill2", [["mob/8220001/attack1/17","sha256:b0f571447799693bdc9c5a132d7d43377bd0e508c3fc0949f6f315e37499238c",209,175],["mob/8220001/attack1/18","sha256:7ee781527d884d618a4a7d9c76540f7d7fa395e1a6435845802d3f894f1f6706",209,176],["mob/8220001/attack1/19","sha256:e6bcb74a1adafa3cc9b24b693862d30aa271b72aa666f6bcd88f77fbed5e81d7",189,176],["mob/8220001/attack1/20","sha256:7830fd6030d1658d67ddaa2506024ffc29aa04f699c38dfba6a27acbc7c5c332",189,175],["mob/8220001/attack1/21","sha256:218116dbb18921434cf2f49cf799c753c0f7c366c440a1bb46799c0578abff1b",207,174],["mob/8220001/attack1/22","sha256:e84dafbf2bc5d44f235d7ef83283afacabefcebf697cf8bf29ba2d027c41f1f5",209,174]]],
+  ["9410051/skill1", [["mob/9410051/skill1/0","sha256:d040c69e7277cff850fe4bf1f28497e00c65d6764fec8d6b6ea9a3b85cdd8f35",119,95],["mob/9410051/skill1/1","sha256:0b80ebc4797b09ed0d1a70cbb1c5f5ff6bb81986c6e5607c43b01714d4f5eed5",114,94],["mob/9410051/skill1/2","sha256:621ac3515541bf0d52fb8e7ad61a8d7be858ee1bf7ed66d24a5f60efa5de771b",186,126],["mob/9410051/skill1/3","sha256:77b09cf438cd9c2f311852e9c10c0d52ff2f3682af6b235411c46ce301815702",200,116],["mob/9410051/skill1/4","sha256:747baf0d09dd4ab7f93bfb0feaad377ee4bd6352d0a5054a3e48e6b15354afa0",207,123],["mob/9410051/skill1/5","sha256:455a883a1662ca118ca7a13f600f13407de5c0cf056a8cd8066f64f55c614e1f",212,126],["mob/9410051/skill1/6","sha256:14ab325c7950a7592f06df96dea89615631e1de5f2a75b5d8e7b05cdbfab989e",147,126],["mob/9410051/skill1/7","sha256:e084597dd52f9dfdceff05354073a130e35ffd6ae3c1606b261db6974096e50d",157,110],["mob/9410051/skill1/8","sha256:406cea25ad340fc0b3c1768114a17920acdee8b70f7c2e5cf86a2f5522769bbb",122,98]]]
+]);
+
+function permittedSkillBody(template, name, frames) {
+  const rows = skillBodies.get(template + '/' + name);
+  return rows && rows.length === frames?.length && rows.every(([key, version, width, height], i) => {
+    const f = frames[i];
+    return f?.resource?.key === key && f.resource.contentVersion === version && f.width === width && f.height === height;
+  });
+}
+
 /**
  * M3 field scene input and Canvas budgets (candidate / not product ABI).
  */
@@ -2862,6 +2887,139 @@ const SKILL_VISUAL_LIMITS = Object.freeze({
   maxDurationMs: 600_000,
 });
 
+// Generated from verified M8.6 bindings by scripts/m86/render-permissions.mjs.
+const skillImages = new Map([
+  ["mobSkill/120/1/affected/0", ["sha256:e412df43bd8a1fd4af253a047050caf34404a232aca36349377d57acfca73fa7",47,42]],
+  ["mobSkill/120/1/affected/1", ["sha256:bcdc0d53210bb26e62d5cebc98113e3b63690bffdd8d93a94721b28de1c40ace",59,42]],
+  ["mobSkill/120/1/affected/2", ["sha256:079a04498700f0aa148a2365c2e8f9294feabe935cf7fa4df644b06c723f0995",56,42]],
+  ["mobSkill/120/1/affected/3", ["sha256:761146fcb44145cf0b6e22172a059b8c8bb43f2d96b886362914e05ef7f9cc4e",50,42]],
+  ["mobSkill/120/1/affected/4", ["sha256:ac59b74ef2d4857d8e313e4e894a46b74f7f54f8e6fd406abbce5a4ef6fb5641",44,42]],
+  ["mobSkill/120/1/affected/5", ["sha256:11b7ad31538b6b9a87f4e13315c7189515936f5bc57c6774a8c57dc6060b64de",47,42]],
+  ["mobSkill/120/1/affected/6", ["sha256:9ec9607b516ab859ebf35edc7dc7e8224e6c969c82dd90b83cae01cf8f28a30d",53,42]],
+  ["mobSkill/120/1/affected/7", ["sha256:dd75076153badd8f7699201802171ad9848839e66cc5b19ace19d8281e9b262c",54,42]],
+  ["mobSkill/120/1/affected/8", ["sha256:244df567df34ce02c2bfd3a97ddaab8be6f7dbdbfb184583c4f486f7516e133a",54,42]],
+  ["mobSkill/120/1/affected/9", ["sha256:822ace68564dafe783087d7d5f82b23f21cdd353aae5953ae511376b3616121d",52,42]],
+  ["mobSkill/120/1/effect/0", ["sha256:4c3acb042f144820ee94f01f4ad3bdb0f73c0037e25fd19c2e3840597190edb2",109,103]],
+  ["mobSkill/120/1/effect/1", ["sha256:10f402d57305283decd7e98c2106310bc7852a4ff4ae1955cdae540c9c36d044",109,103]],
+  ["mobSkill/120/1/effect/2", ["sha256:7876903328881aa75e9e3fbc700bd7dbc47cf51f7d5479c5ea31c26b23dee36a",109,113]],
+  ["mobSkill/120/1/effect/3", ["sha256:bfc83368b5c1868fddb87c89d62816421917c87671c18800cb136cf52216379e",111,113]],
+  ["mobSkill/120/1/effect/4", ["sha256:7dd12b07b27cc519a58cbbbe46fefd8e8cffdfee6c4181f00df2b1fc06e83505",110,113]],
+  ["mobSkill/120/1/effect/5", ["sha256:569e2a53911bfc2d05c62c12b96a83c23cb4c4091421c35fa288b0328be935ae",110,113]],
+  ["mobSkill/120/1/effect/6", ["sha256:a23404690e716cf6970b882dc911f3ca764a5e92cc2b0ba78500ccaa424d3964",58,126]],
+  ["mobSkill/120/1/effect/7", ["sha256:e2970b12ed365290358dfe0addb5187de222e41fa46d1b16429af1ec8c6dde50",33,164]],
+  ["mobSkill/123/1/affected/0", ["sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",66,18]],
+  ["mobSkill/123/1/affected/1", ["sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",58,17]],
+  ["mobSkill/123/1/affected/2", ["sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",58,17]],
+  ["mobSkill/123/8/affected/0", ["sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",66,18]],
+  ["mobSkill/123/8/affected/1", ["sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",58,17]],
+  ["mobSkill/123/8/affected/2", ["sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",58,17]],
+  ["mobSkill/126/1/affected/0", ["sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",48,38]],
+  ["mobSkill/126/1/affected/1", ["sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",46,38]],
+  ["mobSkill/126/1/affected/2", ["sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",45,38]],
+  ["mobSkill/126/1/affected/3", ["sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",45,36]],
+  ["mobSkill/126/1/affected/4", ["sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",41,34]],
+  ["mobSkill/126/2/affected/0", ["sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",48,38]],
+  ["mobSkill/126/2/affected/1", ["sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",46,38]],
+  ["mobSkill/126/2/affected/2", ["sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",45,38]],
+  ["mobSkill/126/2/affected/3", ["sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",45,36]],
+  ["mobSkill/126/2/affected/4", ["sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",41,34]],
+  ["mobSkill/127/1/affected/0", ["sha256:4c68b2b1cabd44341ee73aae6ae4435f72cca3a3197c11a20fd0a9cada5c57a8",74,77]],
+  ["mobSkill/129/4/affected/0", ["sha256:162dcf62aabafc32420dfd8b987aee53c9dd9a16d9b313d638825600639fce63",93,81]],
+  ["mobSkill/129/4/affected/1", ["sha256:139266bed6ff5c9195f7550a397cf4a1a10bf92ad99146f55ed3239ddde396fd",99,87]],
+  ["mobSkill/129/4/affected/2", ["sha256:a4bd8e4c1cf0931832a8b10429e85ac08e5578f78fd178166a46805523a079a5",106,89]],
+  ["mobSkill/129/4/affected/3", ["sha256:17fb26c5baad93ea7e50e44283093a1346d47b9373f93e881f885fcac3153fb9",110,88]],
+  ["mobSkill/129/4/affected/4", ["sha256:59f0ac2074273430fa85501c376b47ca74758528b57e54853e02740181ccff63",113,84]],
+  ["mobSkill/129/4/affected/5", ["sha256:431b3cb9c16202c8b51c14cdfd3a47a86fc0e8e1fd4b05f5336c1fe265306394",111,80]],
+  ["mobSkill/129/4/affected/6", ["sha256:ebb526d41ea88fe4f260d114c8947c37bf7946abe33d320e92de17380db42df9",29,71]],
+  ["mobSkill/129/9/affected/0", ["sha256:b1522af1b51b8a98cdc72957f4184c7319615c037c06b4455f34c65de7408095",77,76]],
+  ["mobSkill/129/9/affected/1", ["sha256:46afe5421936fe530a69aa2308b48e750d0171256a583b769938169d255e0100",64,71]],
+  ["mobSkill/129/9/affected/10", ["sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",4,4]],
+  ["mobSkill/129/9/affected/2", ["sha256:70d302b38330ad7d74999bb0a372e32bda5487833802759d47e8daec7915a936",65,69]],
+  ["mobSkill/129/9/affected/3", ["sha256:0f9bc826735510d54ebee070af06c466148b0745c53212ddad907d583b88cc9c",68,66]],
+  ["mobSkill/129/9/affected/4", ["sha256:531ac076be963ef3372cd8051e8767ef83ad37f9bd5d3978ddd1c155d76fc41f",71,64]],
+  ["mobSkill/129/9/affected/5", ["sha256:40b103ed8cb75ebe5dd79cd18f88978c6e9e4f1c7b6d1d58452590722e8bc3f7",65,45]],
+  ["mobSkill/129/9/affected/6", ["sha256:5bf6e189536bd6f9f0099df1c5abf75aae58be025024fb838427fd8abfae8e40",38,37]],
+  ["mobSkill/129/9/affected/7", ["sha256:e7a990b1ca69b28ac187463a85b9c03714201bf9a1b8d13a66f8d93e4a654b08",53,18]],
+  ["mobSkill/129/9/affected/8", ["sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",4,4]],
+  ["mobSkill/129/9/affected/9", ["sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",4,4]],
+  ["mobSkill/131/3/affected/0", ["sha256:fc72772c361fa908a362d2099f5f68632f1284160998fae3d6300d88be9ec322",24,33]],
+  ["mobSkill/131/3/affected/1", ["sha256:03b16f33c6f9b3a9655810125c8e165a526662f3fe0390f4667c36036487c1b2",27,35]],
+  ["mobSkill/131/3/affected/2", ["sha256:ec4c91a80f70f8dc90b01f73b58acd00c738396e422aae6a3b9948ca072a2263",34,36]],
+  ["mobSkill/131/3/affected/3", ["sha256:18abb36cf49c454835c11a8693bf5b6ff884e568c20294de6e332780117c186d",34,35]],
+  ["mobSkill/131/3/affected/4", ["sha256:2f0a2a7f69856040c0e9b118995b56ace419872adb7a9b0f2150c6b09af4702a",31,32]],
+  ["mobSkill/131/3/tile/0/0", ["sha256:cbfca9ef1b67143d758de5561bc71b387fb6d84796b9a9451a85e8f8200a1977",137,97]],
+  ["mobSkill/131/3/tile/0/1", ["sha256:cbfca9ef1b67143d758de5561bc71b387fb6d84796b9a9451a85e8f8200a1977",137,97]],
+  ["mobSkill/131/3/tile/1/0", ["sha256:25fd6c9201bfedd25bbe30db1b762226a777145a8218fb570ffff784deea26b8",87,91]],
+  ["mobSkill/131/3/tile/1/1", ["sha256:25fd6c9201bfedd25bbe30db1b762226a777145a8218fb570ffff784deea26b8",87,91]],
+  ["mobSkill/131/3/tile/10/0", ["sha256:80f8d8bc5e3f04b3bcb326f20ecd21eecf23a13e5bb1eb413f346f44e44f9aa7",48,47]],
+  ["mobSkill/131/3/tile/10/1", ["sha256:80f8d8bc5e3f04b3bcb326f20ecd21eecf23a13e5bb1eb413f346f44e44f9aa7",48,47]],
+  ["mobSkill/131/3/tile/2/0", ["sha256:d39ed8cb987ca87784a07dae0d63959000851a1f0801e3443cd883866ead539f",103,84]],
+  ["mobSkill/131/3/tile/2/1", ["sha256:d39ed8cb987ca87784a07dae0d63959000851a1f0801e3443cd883866ead539f",103,84]],
+  ["mobSkill/131/3/tile/3/0", ["sha256:ecb4b9cb8f7497250f7971e81e12b2e343e7a10001eda8de49cc7520c86aa73a",101,73]],
+  ["mobSkill/131/3/tile/3/1", ["sha256:ecb4b9cb8f7497250f7971e81e12b2e343e7a10001eda8de49cc7520c86aa73a",101,73]],
+  ["mobSkill/131/3/tile/4/0", ["sha256:e8248917880043a3a7f365842b3dd9c19ec458bcd1cb9e1e6072699dd6ffc633",60,59]],
+  ["mobSkill/131/3/tile/4/1", ["sha256:e8248917880043a3a7f365842b3dd9c19ec458bcd1cb9e1e6072699dd6ffc633",60,59]],
+  ["mobSkill/131/3/tile/5/0", ["sha256:3b6329b6fc3f9dfe06e7ae9374491c03d712fae66288c6adcb97125705d721cd",106,79]],
+  ["mobSkill/131/3/tile/5/1", ["sha256:3b6329b6fc3f9dfe06e7ae9374491c03d712fae66288c6adcb97125705d721cd",106,79]],
+  ["mobSkill/131/3/tile/6/0", ["sha256:80345a71627240660b5c864cf03139a533e820f22d5b7cc845ed6a3b8740e408",55,80]],
+  ["mobSkill/131/3/tile/6/1", ["sha256:80345a71627240660b5c864cf03139a533e820f22d5b7cc845ed6a3b8740e408",55,80]],
+  ["mobSkill/131/3/tile/7/0", ["sha256:6a9d99740e0326918d24dd540c7a5fad5e782f7694267c794e917d9fa7a5133e",74,52]],
+  ["mobSkill/131/3/tile/7/1", ["sha256:6a9d99740e0326918d24dd540c7a5fad5e782f7694267c794e917d9fa7a5133e",74,52]],
+  ["mobSkill/131/3/tile/8/0", ["sha256:7845b057ae5790d922fe1aea03069e2fba91327e13ae6a3f526dcc94f0d32de3",91,93]],
+  ["mobSkill/131/3/tile/8/1", ["sha256:7845b057ae5790d922fe1aea03069e2fba91327e13ae6a3f526dcc94f0d32de3",91,93]],
+  ["mobSkill/131/3/tile/9/0", ["sha256:9ea1becfab67ee3c8f212b8ab95fafefd419b78ec5f281ab4b77828b524235df",47,45]],
+  ["mobSkill/131/3/tile/9/1", ["sha256:9ea1becfab67ee3c8f212b8ab95fafefd419b78ec5f281ab4b77828b524235df",47,45]],
+  ["mobSkill/131/7/affected/0", ["sha256:56ff8baac6a1d06f29bf64352c96bd316e857b72521e10b78f25390a4abf9a63",26,37]],
+  ["mobSkill/131/7/affected/1", ["sha256:ac429ae3b4256732443e075609143ba00ac9adefd8e1e4ffd59d518b9e7335a1",29,41]],
+  ["mobSkill/131/7/affected/2", ["sha256:36a330beb8e6a525a64e2493cac7e65cfeaaaf8e598bf47517b4faa5d9287ce9",37,40]],
+  ["mobSkill/131/7/affected/3", ["sha256:8d940f406aacc642aba23df63c1ef6d8eeed0f0895cbee01021671da6ad7e5dd",38,42]],
+  ["mobSkill/131/7/affected/4", ["sha256:aedf30ff0be8fa451fd4e05b5ca34f2dc6ef1a922edb568e98ffcd55689874d6",33,36]],
+  ["mobSkill/131/7/tile/0/0", ["sha256:55f44f4a80c902efa2030bf06691c2160608e9599893916bae566b45cc204350",154,98]],
+  ["mobSkill/131/7/tile/0/1", ["sha256:55f44f4a80c902efa2030bf06691c2160608e9599893916bae566b45cc204350",154,98]],
+  ["mobSkill/131/7/tile/1/0", ["sha256:b4d3d7cf1aae7f7877afce06ac104b5dc6749b18c985cab4bc14812847c414e6",106,92]],
+  ["mobSkill/131/7/tile/1/1", ["sha256:b4d3d7cf1aae7f7877afce06ac104b5dc6749b18c985cab4bc14812847c414e6",106,92]],
+  ["mobSkill/131/7/tile/10/0", ["sha256:15e17dc2ac94538239a501018701d7a2b9724fb2f0c17921aae78d0398e9f25c",54,56]],
+  ["mobSkill/131/7/tile/10/1", ["sha256:15e17dc2ac94538239a501018701d7a2b9724fb2f0c17921aae78d0398e9f25c",54,56]],
+  ["mobSkill/131/7/tile/2/0", ["sha256:3a7ba21c66e4b8e83ee0e7b84503793f1192d57a93ba44960f3c2759613b234b",110,84]],
+  ["mobSkill/131/7/tile/2/1", ["sha256:3a7ba21c66e4b8e83ee0e7b84503793f1192d57a93ba44960f3c2759613b234b",110,84]],
+  ["mobSkill/131/7/tile/3/0", ["sha256:1e55fa8e17a69f206a48fec624714594c5f75455bd762a857b367647a75a8d36",102,92]],
+  ["mobSkill/131/7/tile/3/1", ["sha256:1e55fa8e17a69f206a48fec624714594c5f75455bd762a857b367647a75a8d36",102,92]],
+  ["mobSkill/131/7/tile/4/0", ["sha256:ae8baf471e643e5960b23cbd7d7ccb51f713136900bad1c8fa3352aeaf16951f",96,64]],
+  ["mobSkill/131/7/tile/4/1", ["sha256:ae8baf471e643e5960b23cbd7d7ccb51f713136900bad1c8fa3352aeaf16951f",96,64]],
+  ["mobSkill/131/7/tile/5/0", ["sha256:a9841487eacf4ca5f9a49f686ad15e7d4188b6b568850e1f8a7ec510d2469094",122,80]],
+  ["mobSkill/131/7/tile/5/1", ["sha256:a9841487eacf4ca5f9a49f686ad15e7d4188b6b568850e1f8a7ec510d2469094",122,80]],
+  ["mobSkill/131/7/tile/6/0", ["sha256:5d018375b090d37a3d755c26ad4a05f230f6cbf1ff062c2c2e05dd37832ae0b4",72,98]],
+  ["mobSkill/131/7/tile/6/1", ["sha256:5d018375b090d37a3d755c26ad4a05f230f6cbf1ff062c2c2e05dd37832ae0b4",72,98]],
+  ["mobSkill/131/7/tile/7/0", ["sha256:d56d44772ee791a37dd48e53714b06ad1ed5e75b77fdded417a6d032ca7bc349",76,67]],
+  ["mobSkill/131/7/tile/7/1", ["sha256:d56d44772ee791a37dd48e53714b06ad1ed5e75b77fdded417a6d032ca7bc349",76,67]],
+  ["mobSkill/131/7/tile/8/0", ["sha256:9cdd74e5b8ef3121e4ce6b5e93be77850d9bf811e35b2e3cd41bf97db80d479d",109,98]],
+  ["mobSkill/131/7/tile/8/1", ["sha256:9cdd74e5b8ef3121e4ce6b5e93be77850d9bf811e35b2e3cd41bf97db80d479d",109,98]],
+  ["mobSkill/131/7/tile/9/0", ["sha256:0ecdcf7947a15a16dcea3387199a849215c17ce007cba4be68556ba0d71ad8e4",96,60]],
+  ["mobSkill/131/7/tile/9/1", ["sha256:0ecdcf7947a15a16dcea3387199a849215c17ce007cba4be68556ba0d71ad8e4",96,60]],
+  ["mobSkill/140/3/mob/0", ["sha256:1235e5138e153bbefe940060f78f931f2e428e01fb68d3365f2bd0d0857ded4b",34,34]],
+  ["mobSkill/140/4/effect/0", ["sha256:cd609dd1a6c2fdfa4de1d027bded69a7f0f0c2b71f9a86e0919c7fc6d3562284",86,83]],
+  ["mobSkill/140/4/effect/1", ["sha256:70005e44619f2e377b83c10fb2a4a0cf6f2583d4a90a087e22e684c2b1d0a469",84,88]],
+  ["mobSkill/140/4/effect/2", ["sha256:e213e409a1b316484bc91d8fafac18ac8baac9122db27f5b4206fbb5856990ef",85,89]],
+  ["mobSkill/140/4/effect/3", ["sha256:7d6e823d2cd9801f33375f82be68373cbfa1e26c38eba455f55c8da0c9e7dc4e",87,95]],
+  ["mobSkill/140/4/effect/4", ["sha256:11c929f9f0daa45e486a13dd2ec3bb71b3c57ffde292adf7135ec6a3dc0f3355",87,94]],
+  ["mobSkill/140/4/effect/5", ["sha256:b58e275c9d521a361894d2311f0d9a305ce7310871adc9d30d0198ebdd31e4f9",86,92]],
+  ["mobSkill/140/4/effect/6", ["sha256:351c1406f11d1882014c7b56f9c442d45044272fbb65a49f20d426a52227d69a",85,91]],
+  ["mobSkill/140/4/effect/7", ["sha256:4cdc736cb2d0b10370cf1616c5e5502ba1f42864dc77206e756ecea86467618b",84,90]],
+  ["mobSkill/140/4/effect/8", ["sha256:7b395f102c58d77fd14b804a65753dff6d3fd53b6e86dd14b2bb7e3eb215d3a6",84,90]],
+  ["mobSkill/140/4/effect/9", ["sha256:ec729d051935b920adc5f2b19ba86f170fe496e2abb0c331a519fab89cb98827",83,88]],
+  ["mobSkill/140/4/mob/0", ["sha256:1235e5138e153bbefe940060f78f931f2e428e01fb68d3365f2bd0d0857ded4b",34,34]],
+  ["mobSkill/141/3/mob/0", ["sha256:2a8054dd0535d56d1003302d0dc1081a66a00a95c34bb987e19b665d9fbc2e28",34,34]],
+  ["reference/Summon/1/0", ["sha256:2b22f081d96af861e37531a659410cf44d838160e0392be1f486829ea0f401f8",48,55]],
+  ["reference/Summon/1/1", ["sha256:beb6aa6f83de0fe894edd377272be57f5031a8c5ea15ab1dde57899c91f5444d",61,43]],
+  ["reference/Summon/1/2", ["sha256:c2cfba13838e6a906eb63b61983b3a86cb6167e9ef8f0818e5b8b1317bd7c4b7",67,28]],
+  ["reference/Summon/1/3", ["sha256:15da7863772cdbaf0b4cc24285e45ac20059e68120d158d1195de6a1fd034a0a",64,27]]
+]);
+
+function permittedMobSkillImage(frame) {
+  const ref = frame?.resource, row = ref?.namespace === 'resource.MobSkill' && skillImages.get(ref.key);
+  return !!row && row[0] === ref.contentVersion && row[1] === frame.width && row[2] === frame.height;
+}
+
 const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
 
@@ -2880,13 +3038,15 @@ function integer(value, label, min, max) {
   return value;
 }
 
-function skillResourceRef(resource, label, effect = false) {
+function skillResourceRef(visualFrame, label, effect = false) {
+  const resource = visualFrame.resource;
   if (!resource || typeof resource !== "object" || Array.isArray(resource)) fail(`${label} must be an object`);
   for (const key of ["namespace", "key", "contentVersion"]) {
     if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
   }
   if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
-  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect" || isMobOrdinaryAuxResource(resource)))) {
+  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect"
+      || isMobOrdinaryAuxResource(resource) || permittedMobSkillImage(visualFrame)))) {
     fail(`${label}.namespace is not allowed`);
   }
 }
@@ -2902,7 +3062,7 @@ function frame(value, label, effect = false) {
   if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
   integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
   integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
-  skillResourceRef(value.resource, `${label}.resource`, effect);
+  skillResourceRef(value, `${label}.resource`, effect);
 }
 
 function clip(value, label, effect = false) {
@@ -3076,16 +3236,17 @@ function mobIdentifier(value) {
 const mobFacing = (value) => mobCheck(value === "left" || value === "right", "invalid Mob facing");
 
 /** Shared with business plan admission, preventing a second incompatible frame schema. */
-function validateMobAppearance(data, { ordinary = false } = {}) {
+function validateMobAppearance(data, { ordinary = false, skillTemplate } = {}) {
   mobExact(data, ["mirroring", "actions"]);
   mobCheck(["directional", "fixed"].includes(data.mirroring), "invalid Mob mirroring");
   mobObject(data.actions);
   const names = Object.keys(data.actions);
   mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name)
-    || (ordinary && /^attack[1-9][0-9]*$/u.test(name))), "unsupported Mob action");
+    || (ordinary && /^attack[1-9][0-9]*$/u.test(name))
+    || (typeof skillTemplate === 'string' && permittedSkillBody(skillTemplate, name, data.actions[name]?.frames))), "unsupported Mob action");
   const resources = new Map();
   for (const [name, action] of Object.entries(data.actions)) {
-    const reaction = ["hit1", "die1"].includes(name) || (ordinary && /^attack[1-9][0-9]*$/u.test(name));
+    const reaction = ["hit1", "die1", "skill1", "skill2"].includes(name) || (ordinary && /^attack[1-9][0-9]*$/u.test(name));
     mobExact(action, ["sourceFacing", "playback", "frames"]); mobFacing(action.sourceFacing);
     mobExact(action.playback, ["mode"]);
     mobCheck(["loop", "freeze-first", "once"].includes(action.playback.mode), "invalid Mob playback");
@@ -3117,10 +3278,15 @@ function validateMobAppearance(data, { ordinary = false } = {}) {
 }
 
 function validateMobData(data) {
-  mobExact(data, ["presentation", "mirroring", "actions"], ["auxiliaryResources"]);
+  mobExact(data, ["presentation", "mirroring", "actions"], ["auxiliaryResources", "skillTemplate"]);
   mobExact(data.presentation, ["sceneEpoch", "bodyKey"]);
   mobInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER); mobIdentifier(data.presentation.bodyKey);
-  validateMobAppearance({ mirroring: data.mirroring, actions: data.actions }, { ordinary: data.auxiliaryResources !== undefined });
+  if (Object.hasOwn(data, 'skillTemplate')) {
+    mobCheck(typeof data.skillTemplate === 'string' && ['skill1','skill2'].some(name =>
+      permittedSkillBody(data.skillTemplate,name,data.actions?.[name]?.frames)), 'unknown Mob skill template');
+  }
+  validateMobAppearance({ mirroring: data.mirroring, actions: data.actions },
+    { ordinary: data.auxiliaryResources !== undefined, skillTemplate: data.skillTemplate });
   const resources = collectMobRenderResources(data);
   mobCheck(resources.length <= MOB_RENDER_LIMITS.maxImages, "Mob image count exceeded");
   mobCheck(resources.reduce((n, f) => n + f.width * f.height * 4, 0) <= MOB_RENDER_LIMITS.maxDecodedBytes, "Mob image budget exceeded");

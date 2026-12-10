@@ -17,28 +17,33 @@ export function ordinaryClipTiming(clip, ageMs) {
 
 export function createMobOrdinaryFeedbackProjection() {
   let dataByKey = new Map();
-  return {
-    project(state, runtime, playerOrderKey) {
-      assertMobOrdinaryFeedback(state, runtime);
-      const nodes = [], effects = [], dynamics = [], next = new Map();
-      for (const [kind, records] of [['effect', state.effects], ['ball', state.balls], ['hit', state.hit ? [state.hit] : []]]) {
-        for (const e of records) {
-          const old = dataByKey.get(e.key);
-          const data = old ?? freezeDeep({ presentation: { sceneEpoch: state.context.sceneEpoch, effectKey: e.key }, clip: ordinaryBodyAppearance(e.clip) });
-          next.set(e.key, data);
-          const attrs = { 'world-x': mobDecimalAttr(e.anchor.worldX), 'world-y': mobDecimalAttr(e.anchor.worldY),
-            'stack-rank': '1', visible: 'true', facing: e.facing, ...ordinaryClipTiming(e.clip, e.ageMs) };
-          validateEffectData(data); validateEffectAttrs(attrs, data);
-          nodes.push(freezeDeep({ key: e.key, tag: 'ms-effect', attrs, data, children: [] }));
-          const descriptor = { key: e.key, relation: 'after', orderSerial: e.castSerial, componentIndex: { effect: 0, ball: 1, hit: 2 }[kind],
-            owner: kind === 'hit' ? { kind: 'player' } : e.owner ?? { kind: 'mob', instanceId: e.sourceInstanceId } };
-          effects.push(descriptor);
-          dynamics.push({ key: e.key, orderKey: attachedEffectOrderKey(effectOwnerOrderKey(runtime, descriptor.owner, playerOrderKey),
-            { relation: descriptor.relation, castSerial: descriptor.orderSerial, componentIndex: descriptor.componentIndex }) });
-        }
+  function prepare(state, runtime, playerOrderKey) {
+    assertMobOrdinaryFeedback(state, runtime);
+    const nodes = [], effects = [], dynamics = [], next = new Map();
+    for (const [kind, records] of [['effect', state.effects], ['ball', state.balls], ['hit', state.hit ? [state.hit] : []]]) {
+      for (const e of records) {
+        const old = dataByKey.get(e.key);
+        const data = old ?? freezeDeep({ presentation: { sceneEpoch: state.context.sceneEpoch, effectKey: e.key }, clip: ordinaryBodyAppearance(e.clip) });
+        next.set(e.key, data);
+        const attrs = { 'world-x': mobDecimalAttr(e.anchor.worldX), 'world-y': mobDecimalAttr(e.anchor.worldY),
+          'stack-rank': '1', visible: 'true', facing: e.facing, ...ordinaryClipTiming(e.clip, e.ageMs) };
+        validateEffectData(data); validateEffectAttrs(attrs, data);
+        nodes.push(freezeDeep({ key: e.key, tag: 'ms-effect', attrs, data, children: [] }));
+        const descriptor = { key: e.key, relation: 'after', orderSerial: e.castSerial, componentIndex: { effect: 0, ball: 1, hit: 2 }[kind],
+          owner: kind === 'hit' ? { kind: 'player' } : e.owner ?? { kind: 'mob', instanceId: e.sourceInstanceId } };
+        effects.push(descriptor);
+        dynamics.push({ key: e.key, orderKey: attachedEffectOrderKey(effectOwnerOrderKey(runtime, descriptor.owner, playerOrderKey),
+          { relation: descriptor.relation, castSerial: descriptor.orderSerial, componentIndex: descriptor.componentIndex }) });
       }
-      dataByKey = next;
-      return freezeDeep({ nodes, effects, dynamics });
+    }
+    return {output:freezeDeep({ nodes, effects, dynamics }),commit(){dataByKey=next;}};
+  }
+  return {
+    prepare,
+    project(state, runtime, playerOrderKey) {
+      const ticket = prepare(state, runtime, playerOrderKey);
+      ticket.commit();
+      return ticket.output;
     },
     clear() { dataByKey.clear(); },
   };

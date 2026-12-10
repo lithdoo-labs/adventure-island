@@ -55,7 +55,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { build as esbuild } from "esbuild";
+import { build as esbuild, buildSync } from "esbuild";
 import { assertPublishedPlayerAttackContent } from "./validate-player-attack-content.mjs";
 import { auditPublishedSceneResources } from "./scene-resource-budget.mjs";
 import { accountSceneCanvases } from "./scene-canvas-accounting.mjs";
@@ -665,11 +665,12 @@ function readModuleEdges(source, label) {
   if (/\bprocess\.\w/u.test(source) || /\brequire\s*\(/u.test(source) || /["']node:/u.test(source)) {
     throw new TypeError(`${label}: source must be loadable in Chromium (no process.*/require()/node: references)`);
   }
-  const edges = new Set();
-  for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/gu)) edges.add(match[1]);
-  for (const match of source.matchAll(/\bimport\s*\(\s*(["'])([^"']+)\1/gu)) edges.add(match[2]);
-  for (const match of source.matchAll(/^\s*import\s+["']([^"']+)["']/gmu)) edges.add(match[1]);
-  return [...edges];
+  // Use module syntax to distinguish imports from render attribute names such as "handoff-from".
+  const { metafile } = buildSync({
+    stdin: { contents: source }, bundle: true, external: ["*"], format: "esm",
+    metafile: true, write: false, logLevel: "silent",
+  });
+  return [...new Set(metafile.inputs["<stdin>"].imports.map(edge => edge.path))];
 }
 
 /**
@@ -955,7 +956,7 @@ async function writeBundleSafely(destination, gameRoot, data) {
  * point, bundling, ESM, browser platform, chrome140, no sourcemap, no write.
  * Exactly one output is expected; the returned text is the published source.
  */
-async function bundleExecutableSource(game, entryPoint, label) {
+export async function bundleExecutableSource(game, entryPoint, label) {
   const result = await esbuild({
     absWorkingDir: game,
     entryPoints: [entryPoint],
@@ -963,6 +964,8 @@ async function bundleExecutableSource(game, entryPoint, label) {
     format: "esm",
     platform: "browser",
     target: "chrome140",
+    minify: true,
+    keepNames: true,
     sourcemap: false,
     write: false,
   });

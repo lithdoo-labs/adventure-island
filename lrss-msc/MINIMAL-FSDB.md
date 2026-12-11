@@ -732,19 +732,19 @@ Map 逻辑兼容戳必须覆盖会改变 Mob 运动、生成空间、Portal 到�
 
 ### 14.11 当前结论与待验证项
 
-本节可以作为最小 Map 内容模型的 PROPOSED 基线：
+本节可以作为最小 Map 内容模型的 PROPOSED 基线；静态候选已生成，尚未完成资源准备和运行验证：
 - MapDefinition 是 mapId 的稳定内容根；
 - SpatialDefinition、InteractionDefinition、PopulationDefinition、PresentationDefinition 分离引用；
 - MobSlotDefinition + SpawnRule + MobTemplate 决定 Mob 出生，SlotState 与 Mob 实例状态留在运行时；
 - Portal 通过 mapId + entryPointId 连接，不依赖 bootstrap key 或可能重复的 pn；
 - Presentation 可关闭且独立版本化；
-- fixture 明确标记来源，不伪装原始 FSDB。
+- fixture 明确标记来源，不伪装原始 FSDB；\n- 两图 Foothold 静态检查分别覆盖 376/18 条记录，无重复 ID、悬空 prev/next 或零长度段；VR 外端点保留，不作为硬裁剪。
 
 仍待验证：
-- 222000000 试验 Slot 的合法坐标、支撑 Foothold 和出生几何；
+- 候选 fixture Slot (45,333)/Foothold 312 的 Mob 身体净空、碰撞和运行 Spawn；
 - 两图 Portal 目标入口在最小导出包中的完整唯一性与兼容戳；
 - Map 逻辑兼容戳与 Presentation stamp 的具体输入规范；
 - 2230108 的 21 条 ActionFrame、1 条普通攻击、1 条攻击表现帧已形成 source-bound candidate，22 个资源 key 尚待实际字节准备与 PNG 解码；
 - ground profile 与 portal-roundtrip profile 的实际导出、资源解码及运行轨迹。
 
-候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，包括双图 Profile、MapDefinition 候选、MobSlot fixture、Mob 2230108 adoption 与 Git object source lock。它们是 source-bound candidate，不是完整派生 SpatialDefinition、资源 manifest 或可安装包。\n\n候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。\n\n本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。
+候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。\n\n本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。

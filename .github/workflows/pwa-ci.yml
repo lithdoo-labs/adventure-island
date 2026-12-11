@@ -221,71 +221,16 @@ jobs:
           done
           python -X utf8 -m unittest discover -s tests/wz_fsdb -v
 
-      - name: Install Chromium for component and PWA browser tests
+      - name: Install Chromium and Noto CJK font for component and PWA browser tests
         shell: bash
         run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-cache -f
+          fc-list : family fullname | grep -i "Noto Sans CJK SC" | head -n 10
           cd loom-realm
           npx playwright install --with-deps chromium
-
-      - name: cms-actor — Node tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --test components/cms-actor/test/avatar-model.test.mjs components/cms-actor/test/browser-artifact.test.mjs components/cms-actor/test/adventure-adapter.test.mjs components/cms-actor/test/adventure-clock.test.mjs | tee "$RUNNER_TEMP/cms-actor-node.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-node.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-node.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-node.tap"
-
-      - name: cms-actor — real Chromium integration tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --test components/cms-actor/test/integration.chromium.test.mjs components/cms-actor/test/adventure-chromium.test.mjs | tee "$RUNNER_TEMP/cms-actor-chromium.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-chromium.tap"
-
-      - name: M7.8 — fourth-map Chromium release budget
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run test:release-chromium | tee "$RUNNER_TEMP/m78-release-chromium.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/m78-release-chromium.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/m78-release-chromium.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/m78-release-chromium.tap"
-
-      - name: Root tests — zero skips with from-source fixtures
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm test | tee "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-tests.tap"
-
-      - name: From-source M8.6, M8.7 and Free Market targeted suites (zero skips)
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --test --test-concurrency=1 \
-            test/mob-skill-staging-fsdb.test.mjs \
-            test/npc-staging-fsdb.test.mjs \
-            test/m86-isolated-content.test.mjs \
-            test/m86-complete-skills.test.mjs \
-            test/m86-skill-effects.test.mjs \
-            test/m86-skill-render.test.mjs \
-            test/m86-skill-session.test.mjs \
-            test/m86-reference-skills.test.mjs \
-            test/m87-isolated-content.test.mjs \
-            test/m87-npc-registration.test.mjs \
-            test/test-hub-content.test.mjs | tee "$RUNNER_TEMP/source-milestones.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/source-milestones.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/source-milestones.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/source-milestones.tap"
 
       - name: Current Free Market hub PWA — real Chromium E2E and bounded soak
         shell: bash
@@ -333,6 +278,66 @@ jobs:
           grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
           grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
           rm -rf "$legacy_root"
+
+      - name: cms-actor — Node tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test components/cms-actor/test/avatar-model.test.mjs components/cms-actor/test/browser-artifact.test.mjs components/cms-actor/test/adventure-adapter.test.mjs components/cms-actor/test/adventure-clock.test.mjs | tee "$RUNNER_TEMP/cms-actor-node.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-node.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-node.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-node.tap"
+
+      - name: cms-actor — real Chromium integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test components/cms-actor/test/integration.chromium.test.mjs components/cms-actor/test/adventure-chromium.test.mjs | tee "$RUNNER_TEMP/cms-actor-chromium.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-chromium.tap"
+
+      - name: M7.8 — fourth-map Chromium release budget
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run test:release-chromium | tee "$RUNNER_TEMP/m78-release-chromium.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/m78-release-chromium.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/m78-release-chromium.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/m78-release-chromium.tap"
+
+      - name: From-source M8.6, M8.7 and Free Market targeted suites (zero skips)
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-concurrency=1 \
+            test/mob-skill-staging-fsdb.test.mjs \
+            test/npc-staging-fsdb.test.mjs \
+            test/m86-isolated-content.test.mjs \
+            test/m86-complete-skills.test.mjs \
+            test/m86-skill-effects.test.mjs \
+            test/m86-skill-render.test.mjs \
+            test/m86-skill-session.test.mjs \
+            test/m86-reference-skills.test.mjs \
+            test/m87-isolated-content.test.mjs \
+            test/m87-npc-registration.test.mjs \
+            test/test-hub-content.test.mjs | tee "$RUNNER_TEMP/source-milestones.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/source-milestones.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/source-milestones.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/source-milestones.tap"
+
+      - name: Root tests — zero skips with from-source fixtures
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test | tee "$RUNNER_TEMP/adventure-island-tests.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-tests.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-tests.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-tests.tap"
 
       - name: Verify qualified staging tree was not altered by tests
         shell: bash

@@ -39,11 +39,31 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     if (response.status() >= 400) diagnostics.push(`http:${response.status()}:${response.url()}`);
   });
 
-  const ready = () => page.waitForFunction(
-    () => document.querySelector("ms-viewport-frame")?.diagnostics?.().presentation?.state === "ready",
-    null,
-    { timeout: 90_000 },
-  );
+  const ready = async (label = "scene ready", { allowTransientError = false } = {}) => {
+    try {
+      await page.waitForFunction(
+        ({ allowError }) => {
+          const frame = document.querySelector("ms-viewport-frame");
+          const state = frame?.diagnostics?.().presentation?.state;
+          const product = document.documentElement.dataset.loomrealmProduct;
+          if (state === "ready") return true;
+          if (!allowError && (state === "error" || product === "failed")) return true;
+          return false;
+        },
+        { allowError: allowTransientError },
+        { timeout: 90_000 },
+      );
+    } catch (cause) {
+      const state = await snapshot().catch(() => null);
+      throw new Error(`${label}: ${cause.message}\n${JSON.stringify({ state, diagnostics, pageErrors }, null, 2)}`);
+    }
+    const state = await snapshot();
+    assert.equal(
+      state.frameDiagnostics?.presentation?.state,
+      "ready",
+      `${label} did not reach ready: ${JSON.stringify({ state, diagnostics, pageErrors }, null, 2)}`,
+    );
+  };
   const snapshot = () => page.evaluate(() => {
     const frame = document.querySelector("ms-viewport-frame");
     const body = document.querySelector("ms-avatar,ms-morph");
@@ -51,6 +71,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     return {
       productState: document.documentElement.dataset.loomrealmProduct ?? null,
       presentationState: document.documentElement.dataset.loomrealmPresentation ?? null,
+      presentationError: document.documentElement.dataset.loomrealmPresentationError ?? null,
       controlled: navigator.serviceWorker.controller !== null,
       controllerScript: navigator.serviceWorker.controller?.scriptURL ?? null,
       map: document.querySelector("ms-scene-view")?._data?.mapId ?? null,
@@ -70,6 +91,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
         npc: typeof customElements.get("ms-npc"),
         controls: typeof customElements.get("game-controls-input"),
       },
+      frameDiagnostics: frame?.diagnostics?.() ?? null,
       failure: window.__loomrealmPwa?.failure ?? null,
     };
   });
@@ -160,7 +182,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   await page.waitForFunction(() => document.querySelector("ms-viewport-frame")?.diagnostics().preparation.state === "error", null, { timeout: 20_000 });
   await page.evaluate((previous) => document.querySelector("ms-viewport-frame").getRenderResourceService().configure({ maxDecodedBytes: previous }), limit);
   await page.getByRole("button", { name: "Retry", exact: true }).click();
-  await ready();
+  await ready("retry recovery", { allowTransientError: true });
 
   // Removed left exit (`out00`) cannot leave the hub.
   await moveX(-950);

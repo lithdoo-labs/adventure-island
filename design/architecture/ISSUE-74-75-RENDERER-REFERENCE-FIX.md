@@ -4,7 +4,7 @@
 
 ## 结论
 
-LoomRealm 的持续深比较根因已修复，当前项目已完成集成、重新打包和桌面 Chromium 验证。框架 [#158](https://github.com/lithdoo/loom-realm/issues/158) 可以按框架级完成口径关闭；Adventure Island [#74](https://github.com/lithdoo-labs/adventure-island/issues/74) / [#75](https://github.com/lithdoo-labs/adventure-island/issues/75) 的桌面功能与性能验证通过，但原报告指定的 AYANEO 掌机验收尚未执行，建议保留待实机验收。本轮没有修改或关闭这些 issues，也没有推送或部署。
+LoomRealm 的持续深比较根因已修复，当前项目已完成集成、重新打包和桌面 Chromium 验证。维护者随后明确要求推送并关闭原问题、将未完成事项单独跟踪：框架 [#158](https://github.com/lithdoo/loom-realm/issues/158) 及 Adventure Island [#74](https://github.com/lithdoo-labs/adventure-island/issues/74) / [#75](https://github.com/lithdoo-labs/adventure-island/issues/75) 已写入验证结果，并以 completed 关闭。原报告指定的 AYANEO 掌机验收仍未执行，已移交新的 [#77](https://github.com/lithdoo-labs/adventure-island/issues/77)，没有将桌面结果当成实机通过。子仓库与主项目代码均已推送，没有部署线上。
 
 [#76](https://github.com/lithdoo-labs/adventure-island/issues/76) 的 GPU 背压入图超时不属于本次完成范围。
 
@@ -15,7 +15,7 @@ LoomRealm 的持续深比较根因已修复，当前项目已完成集成、重�
 - 在本地子仓库分支 `codex/adventure-renderer-158-integration` 中，将最新 main 合入原固定版本，无冲突。集成 SHA 为 `069ae58ec8ce11bbbc15a10ad9919d8c0d395d59`，同时包含两边历史。
 - 根项目显式 Controls 依赖更新为 `0.1.0-beta.1`，同步 lockfile；依赖安装成功，审计 0 漏洞。
 - 根项目集成提交 `14f2bcba` 记录该 gitlink 与依赖，以满足正式构建器“HEAD gitlink 必须等于实际 checkout”的要求。
-- 以上均为本地提交。后续发布根项目指针前，需要先发布子仓库集成提交，保证其他 checkout 能取得它。
+- 已先推送子仓库 `codex/adventure-renderer-158-integration` 的 `069ae58e`，再推送主项目 `codex/free-market-test-hub` 的集成与验证提交，确保其他 checkout 能取得 gitlink。共享安装额度正式纳入上游 main 的事项已开 [LoomRealm #159](https://github.com/lithdoo/loom-realm/issues/159)，本项目继续固定可运行的集成版本。
 
 ## 框架与产品回归
 
@@ -63,13 +63,48 @@ LoomRealm 的持续深比较根因已修复，当前项目已完成集成、重�
 
 ## 后续关闭条件
 
-框架 #158 的修复代码、确定性回归、消费项目集成和桌面 PWA 均有证据，可以提交框架级完成结论。
+框架 #158 的修复代码、确定性回归、消费项目集成和桌面 PWA 均有证据，已按框架级完成关闭。维护者选择关闭 #74/#75 的已修复缺陷，将下列未完成设备验收保留在新 #77 中。
 
 #74 / #75 仍需要原类设备的最终确认：
 
 1. 前台 AYANEO/同类设备，记录构建 SHA、bundle/generation、DPR 与视口。执行变身、取消、C/V/X，比较前后帧率、主线程 busy，并确认场景仍 ready。
 2. 在 `200082300` 先检查首次受击，然后分别记录静止受击与受击加游动的 150 秒窗口。按原 issue 口径确认静止受击不低于 45fps、取消/停止后恢复基线、无卡死或持续积压，RTT 目标小于 100ms。
-3. 记录实际结果后决定关闭 #74/#75；没有实机时标为 DEVICE UNVERIFIED，不用本轮桌面数据替代。
+3. 记录实际结果后决定关闭 #77；没有实机时标为 DEVICE UNVERIFIED，不用本轮桌面数据替代。如发现修复后的新故障，以实际构建、步骤与根因新开缺陷 issue；只有证明同一根因仍在时才考虑重开 #74/#75。
+
+## 关闭原问题后的遗留项分析
+
+本项目当前保留 #66、#70、#76、#77；上游另有新 #159。这里分析下一步，不修改这些问题对应的运行逻辑。
+
+### #66：优先做当前版本视觉复验，再收敛余下范围
+
+旧 issue 描述的是临时 `backDepthIndex` 湖面补偿。当前源码已没有该函数，`2ce3191b1` 已采用 WZ 子节点名对应的深度索引并调整导出顺序：童话村湖面现在在草地、近树之前，不再是旧记录中的最后一项。因此，此前“当前仍只有局部湖面补偿”的判断不适用于现在的版本。
+
+本轮重新运行 `components/ms-map-adapter/test/map-222000000.test.mjs`：2/2 通过，包括 WZ 子节点名背景排序回归。该测试里的排序用例是塔内云层，不是童话村湖面逐像素验收，不能由它直接关闭 #66。
+
+建议先在 222000000 的多个相机位置、800×600 与当前逻辑视口下复验湖面遮挡，核对现有位置公式与原版/参考画面。若水带截断已消失，可收尾这个具体现象；若仍要求原生绝对视差或像素等价，应给出独立对照与采用合同。它比继续从头研究整个排序系统更适合先做一次小范围复验。
+
+### #70：明确的视觉能力缺口，采用合同需要先更新
+
+当前 `obj-flow.mjs` 仍只接受 flow=1，flow=2/3 明确 unsupported。现有 FSDB 仍恰有两图五条 flow=2（230010001 两条、230010200 三条），未发现 flow=3，是有界的独立功能任务。
+
+旧 issue 按垂直/双轴平铺提出需求，但当前 flow=1 的产品实现是 authored anchor 上的单个动画 sprite，`layout=null`，不按 rx/cx 滚动铺满视口。不能直接把旧需求当成当前已确认合同，也不能只把白名单改成 [1,2,3]。
+
+建议先确认这五个对象的源参数和产品采用规则，决定如何处理 cx/cy=0、origin、裁剪、动画、预算及相机更新；随后实现并补两图真实 PWA 与合成 flow=3 回归，最后更新 publishability 降级清单。工作量中等，不依赖 NPC 交互。
+
+### #76：影响入图的高优先专项，不能靠 #158 的结果关闭
+
+原设备 trace 证明 GPU 背压阻塞主线程、拖住资源准备；当前 `ms-mob` 仍使用各自默认 2D Canvas，机制仍值得关注，但本轮没有在原设备上复现当前构建，不能声称当前版本仍必现或已解决。
+
+建议先用已经修复 reconcile 的新包复测 230030200，分开记录准备期与稳态的 GPU 同步等待、任务延迟、租约周转和帧率。若仍复现，可试验准备阶段的首帧优先、视觉绘制节流/分批提交与公平调度；必须保留业务时钟推进、正确的 ready 合同和就绪后的最新视觉状态，再评估是否需要减少独立画布/共享绘制结构。
+
+原报告已排除简单保留 backing store；全量切软件 Canvas 虽能入图，却让稳态 CPU 接近满载、帧率约 27–33，不应直接采用。提高超时也不能替代修复。这项影响地图可用性，优先级高，但需要实机与渲染专项验证。
+
+### #77 与上游 #159：把未完成验收、已知兼容阻塞分开
+
+- [#77](https://github.com/lithdoo-labs/adventure-island/issues/77)：没有声称发现修复后的新 bug，只保留上述原设备验收。当前无需继续改代码，先取得设备证据。
+- [LoomRealm #159](https://github.com/lithdoo/loom-realm/issues/159)：官方 main 仍有 4096 条 Content 上限，当前 6245 条产品依赖集成分支。已有 `2967d434` 和两项安装额度测试可复用，建议优先在上游正式采用，同时维持 64MiB 单对象和 256MiB 总字节预算。完成后再切回官方 main，不能现在丢弃兼容补丁。
+
+推荐安排：先处理上游 #159 的现成补丁采用，并快速复验 #66；把 #76 作为地图可用性的高优先专项；#70 是独立的中等范围功能补齐；#77 按设备可用性完成验收。
 
 ## 复验命令
 

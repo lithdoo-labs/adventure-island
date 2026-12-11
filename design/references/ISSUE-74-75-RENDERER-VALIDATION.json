@@ -781,12 +781,18 @@
     }
   },
   "assessment": {
-    "framework158": "ready for framework-level closure",
-    "adventure74": "desktop verified; handheld acceptance pending",
-    "adventure75": "desktop verified; handheld acceptance pending",
+    "framework158": "closed completed after framework and consumer verification",
+    "adventure74": "closed completed per maintainer; device acceptance moved to adventure-island#77",
+    "adventure75": "closed completed per maintainer; device acceptance moved to adventure-island#77",
     "device": "DEVICE UNVERIFIED",
     "issue76": "excluded",
-    "issuesChanged": false,
-    "pushed": false
+    "deviceFollowup": "https://github.com/lithdoo-labs/adventure-island/issues/77",
+    "installationFollowup": "https://github.com/lithdoo/loom-realm/issues/159",
+    "issuesChanged": true,
+    "pushed": true,
+    "deployed": false,
+    "publishedFrameworkBranch": "codex/adventure-renderer-158-integration",
+    "publishedProjectBranch": "codex/free-market-test-hub",
+    "publishedValidationCommit": "10062321dada8e590c5f71dbd9c74282dbf150c5"
   }
 }

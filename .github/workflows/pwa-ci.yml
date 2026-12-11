@@ -122,7 +122,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --no-cache-dir -r scripts/source-build/requirements.lock
+          python -m pip install -r scripts/source-build/requirements.lock
           # Pillow 12.3.0 is compiled against zlib-ng 2.3.3 in zlib-compat mode,
           # which Windows wheels link statically while manylinux auditwheel
           # leaves libz.so.1 dynamically linked to the host OS's classic zlib.

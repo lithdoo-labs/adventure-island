@@ -495,7 +495,7 @@ Buff 叠加、被动计算、到期撤销、形态的业务持续时间和最终
 
 一个定义“存在于源数据”不等于模块能执行。需要分别判断：所属领域能否解释定义、所需 Capability 是否支持、资源是否就绪、当前场景和 Actor 是否允许开始。缺失能力不能静默退回普通攻击，缺失 MobSkill 不能借同 ID 的 PlayerSkill 补齐。
 
-WZ/FSDB 的原始字段和目录不是公共技能模型。各领域的内容适配保留来源事实，并只发布已确认的执行含义；字段名 hit、ball、affected 等本身不证明完整行为。当前 Mob 普通攻击策略明确 mobSkillEnabled 为 false；已有 attackN 普通攻击链路不能当作 MobSkillRegistry 已实现。[K3][k3] [K4][k4] [K6][k6]
+WZ/FSDB 的原始字段和目录不是公共技能模型。各领域的内容适配保留来源事实，并只发布已确认的执行含义；字段名 hit、ball、affected 等本身不证明完整行为。原始 M8.5/v4 普通攻击基线曾明确 mobSkillEnabled 为 false；main 的 M8.6 v5 已增加独立 MobSkillPlan 准入和技能执行路径。已有 attackN 普通攻击链路本身仍不能当作 MobSkillRegistry。[K3][k3] [K4][k4] [K6][k6]
 
 OpenMS 固定提交可作为“协调器委派执行、运动/身体/生成对象分开推进”的工程参考；其学习、HP/MP、TemporaryStats、Buff 和形态到期业务不移入本模块，也不作为本项目目标版本行为已获证明的依据。[O1][o1] [O2][o2] [O3][o3] [O4][o4]
 
@@ -1097,7 +1097,7 @@ Actor 的判定标准不是“地图里会动”，而是对象是否具有角�
 - Projectile 的身份与生命周期仍待收敛；不能仅因它有位置和速度就自动纳入 Actor。
 - Portal、MobSlot、EntryPoint 不是 Actor。
 - VisualEffect 通常不是 Actor。
-- NPC 是否属于 Actor，取决于是否需要角色式运动、碰撞和动作；仅静态站立或对话触发的 NPC 可以先作为 MapObject。
+- main 的 M8.7 已明确纯显示 NPC 属于 MapPresentationItem，不是 Actor 或 Gameplay MapObject；若未来增加移动/碰撞/受击/交互，必须重新设计其能力和生命周期。见 ADR-004。
 
 ### 16.5 现有实现需要整理的地方
 
@@ -1322,7 +1322,7 @@ MobSkillState 是对每只 Mob 的技能运行状态的归类，建议复用或�
 
 ### 19.5 当前实现与目标结构的距离
 
-当前玩家路径具有 skillPlan、playerAttackContentPlan 和特定技能 admission；怪物路径是 MobTemplate.ordinaryAttacks 及内置普通攻击行为。两者并未实现上述两套 Registry，更未实现通用 MobSkill。[S11][s11] [K1][k1] [K3][k3] [K4][k4]
+在原始 9841bfea/M8.5 基线中，玩家路径具有 skillPlan、playerAttackContentPlan 和特定技能 admission；怪物路径主要是 MobTemplate.ordinaryAttacks。main 后续 M8.6 已在 v5 地图计划上增加 Adventure 专用 MobSkillPlan 与执行路径，但这仍不是 lrss-msc 的独立 Registry/通用 Skill Runtime。[S11][s11] [K1][k1] [K3][k3] [K4][k4]
 
 抽取时保留可验证的运行机制，拆出产品绑定和业务结算，再逐步补齐独立的怪物技能内容解释。不能把 ordinaryAttacks 改个字段名就宣称完成 MobSkill，也不能先复制玩家技能 schema 再称两个领域完全独立。
 
@@ -1332,7 +1332,7 @@ MobSkillState 是对每只 Mob 的技能运行状态的归类，建议复用或�
 
 共享 MobSkillDefinition 保留技能自身的含义；模板动作及其使用关系归 Binding；实例选择与执行仍归 MobSkillState / BehaviorState 及 SkillExecution。不同技能可以使用相同动作，同一技能也允许被不同模板以不同绑定使用，不能以动作名称代替技能身份。
 
-第 29.5 节的固定来源审计给出 3000001 对 110/1、123/1 的引用，以及 8220001 中多技能共享 action 值的记录；正式 FSDB 尚未保留这些技能引用，完整 MobSkill 定义和执行也未闭合。这里收敛的是关系，不证明这些技能已经可注册执行，也不从 action 数字或 effectAfter 值猜出运行时序。[C10][c10] [C11][c11] [C12][c12]
+第 29.5 节的固定来源审计给出 3000001 对 110/1、123/1 的引用，以及 8220001 中多技能共享 action 值的记录；这些描述的是原始 9841bfea/M8.5 内容基线。main 的 M8.6 已通过独立 staging/adoption 生成 MobSkillPlan v2，并为部分引用建立可执行绑定；仍须区分 ADOPT 与 DISABLE，不能从 action 数字或 effectAfter 源值自行猜运行时序。[C10][c10] [C11][c11] [C12][c12]
 
 ## 20. 玩家技能、怪物技能与普通攻击的入口
 
@@ -1354,7 +1354,7 @@ MobTemplate 引用 BehaviorDefinition 和 MobSkillSet。每只 Mob 维护自己�
 
 保留此前决定：首版使用内置状态机/决策算法，外部提供数据配置；不提供任意外部 AI 代码或回调。业务属性仍在外部，行为算法消费的是已给定的运行条件和参数。
 
-当前 decideMobCombat / stepMobOrdinaryAttacks 已具备目标、仇恨、追击、受阻、冷却和普通攻击选择机制，可以作为行为运行基础。但当前实际选择的是 ordinaryAttacks，mobSkillEnabled 为 false；这不是已经存在的 MobSkillRegistry。[S7][s7] [K3][k3] [K4][k4]
+原始 M8.5/v4 的 decideMobCombat / stepMobOrdinaryAttacks 主要选择 ordinaryAttacks。main 的 M8.6 v5 已增加基于 MobSkillBinding 的选择、冷却/游标、cast 状态、技能随机流及效果投影；但该实现仍嵌入 Adventure Map runtime，并通过审查过的内容戳白名单准入，不等于已抽出可独立发布的 MobSkillRegistry。[S7][s7] [K3][k3] [K4][k4]
 
 ### 20.3 普通攻击可以直接使用 Combat 能力
 
@@ -1677,7 +1677,7 @@ PokeMan Battle 自己管理 HP、Team、Skill Damage、Protection 和 BattleResu
 
 ### 24.3 首版范围建议
 
-以下是完整技能执行模块的目标范围。第 29.9 节进一步划分首个抽取切片和后续扩展；当前真实 MobSkill 内容尚未闭合，不能因保留该目标就宣称双领域执行已实现。
+以下是 lrss-msc 完整技能执行模块的目标范围。main 的 M8.6 已有 Adventure MobSkill 内容与执行正例，但尚未抽取为 lrss-msc 独立模块；第 29.9 节进一步划分首个抽取切片和后续扩展。
 
 首版战斗执行模型建议覆盖：
 1. 外部分别提供 PlayerSkillDefinition、MobSkillDefinition 和 MobTemplate，经各自 Registry / 内容目录验证。
@@ -1741,7 +1741,7 @@ PokeMan Battle 自己管理 HP、Team、Skill Damage、Protection 和 BattleResu
 
 | 问题 | 当前方向 | 尚未决定的内容 |
 | --- | --- | --- |
-| 两域定义与 Capability 的映射 | 各自解释；第29节已有玩家/普通攻击正例与真实MobSkill缺闭包样例 | 第一条完整MobSkill正例，以及扩展能力的内容验证闭包 |
+| 两域定义与 Capability 的映射 | 各自解释；main 的 M8.6 已有 MobSkill 正例和能力采用 | 将 Adventure 绑定/执行关系映射为 lrss-msc 独立怪物领域，并补齐未采用能力的闭包 |
 | 模板技能使用关系 | MobSkillSet 内的 Binding 关联独立定义与模板动作/使用要求 | 源 action 数字映射、释放语义及实际注册支持 |
 | 业务结果驱动后续 | 来源后续步骤与目标 Reaction 共享必要关联，各自校验，支持同候选共同提交 | 具体能力的来源等待窗口、异步失效和条件分支采用 |
 | 同一 Actor 的执行并发 | 按实际占用约束；第 28.6 节建议冲突默认拒绝 | 哪些能力可并行、显式排队/替换与中断优先级 |
@@ -1831,7 +1831,7 @@ OpenMS 的 SkillSystem.controllerFor 将执行交给不同 controller，世界 c
 - **G38：CLOSED-STATIC**，Portal 到达写入与首次运动接触重建已闭合，不能继续笼统标为未知。
 - **G41：CLOSED-STATIC**，目标范围内绳梯、坐下/站起及相应输入分支已闭合。
 - **G40：PARTIAL-STATIC**，运动有较强底座证据，但部分特殊分支与鞋属性安装仍有缺口。
-- **G43–G49：OPEN-STATIC**，Mob 池/协议、运动、动作、战斗、MobSkill/状态及生命周期尚未取得完整目标版本闭环。台账部分 implementation_impact 描述的是 M8.2 当时范围，不能反推当前工程仍没有战斗。
+- **G43–G49：OPEN-STATIC**，CMS079 目标版本的 Mob 池/协议、运动、动作、战斗、MobSkill/状态及生命周期尚未取得完整原版证据闭环。main 的 M8.6 产品实现和本地验收不关闭这些原版证据缺口；台账部分 implementation_impact 描述的是 M8.2 当时范围，也不能反推当前工程仍没有战斗。
 - **C-030/C-034/C-035/C-039** 的 A 级事实分别有明确作用域，不能从运动步进/物理数据或攻击随机输入推广出完整技能/怪物算法。
 - **C-043/C-100** 支持外观图层和部件组合数据；不证明技能骑乘或整个 Actor 类结构。
 - **G10：PARTIAL-STATIC**，相机共享状态及部分变换/写入有证据，完整跟随节奏等仍需采用规则。[A2][a2] [A3][a3]
@@ -2148,7 +2148,7 @@ OpenMS 的 summons/world controller 与 SkillResources 提供独立推进、逐�
 | 模块候选被拒绝 | 未公开事实，业务私有候选不变成已提交 HP |
 | 异步反应被拒绝但业务已写入 | 保留双方不同处理结果，不宣称自动回滚业务 |
 
-**本项内容支持闭包计划已在第 29 节推进。** 两套独立领域分别核对真实内容、执行机制和缺口，列清 Capability、取值节点、占用、目标规则、阶段许可、取消依赖、资源与离图要求。普通攻击与真正 MobSkill、已存在内容与扩展工程样例分别记录，不为填表建立共同技能 schema。
+**本项内容支持闭包计划已在第 29 节推进。** 两套独立领域分别核对真实内容、执行机制和缺口，列清 Capability、取值节点、占用、目标规则、阶段许可、取消依赖、资源与离图要求。main 的 M8.6 提供了 MobSkill 产品正例；lrss-msc 的独立 MobSkill 定义/绑定/运行状态仍需抽取，不为填表建立共同技能 schema。
 
 尚未冻结的是各能力的具体内容和数值、支持组合、目标/接触优先级、Pending 限额与拥塞处理、召唤物离图/快照范围，以及宿主提交适配。先证明所选样例能完整表达，再据此设计 Registry、Avatar、Skill Runtime 与 Map 的接口；不以顶层 Model 数量继续扩张代替这些具体关系。
 
@@ -2165,7 +2165,7 @@ OpenMS 的 summons/world controller 与 SkillResources 提供独立推进、逐�
 1. **MobSkillSet 内需要模板使用绑定。** 怪物技能身份与模板的身体动作/使用时序不是一一对应。
 2. **Capability 依赖需要说明所依赖的事实。** 动画阶段完成、几何事实成立、外部业务许可是不同条件；来源后续步骤与目标 Reaction 分别校验。
 
-首批抽取建议选择已有 Adventure 内容和明确运行机制；OpenMS 的瞬移、持续/蓄力、召唤、区域作为后续内容样例；真正 MobSkill 以已经找到的具体引用作为缺闭包样例继续取证。这些是范围建议，不表示新的两套 Registry 或统一 Runtime 已实现。
+首批抽取建议选择已有 Adventure 内容和明确运行机制；OpenMS 的瞬移、持续/蓄力、召唤、区域作为后续内容样例；M8.6 的 MobSkill 作为怪物领域正例映射来源。这些是内容与架构参考，不表示 lrss-msc 的两套 Registry 或统一 Runtime 已实现。
 
 ### 29.2 真实样例总表
 
@@ -2176,7 +2176,7 @@ OpenMS 的 summons/world controller 与 SkillResources 提供独立推进、逐�
 | 玩家 5121005 索命 | 已正式导入；只有普通攻击兼容切片，特殊移动禁用 | 单节点多目标；声明支持切片而非按名称补齐能力 | 首批仅纳入明确兼容范围 |
 | 怪物 2230108 / attack1 | 矩形普通攻击，已有内容和执行 | 普通攻击入口、释放节点、身体与攻击几何分开 | 首批抽取候选，不登记为 MobSkill |
 | 怪物 3230200 / attack1 | 固定方向飞行普通攻击 | 释放时取值、独立飞行、来源依赖、三条进度分开 | 首批飞行样例，不扩成通用追踪弹 |
-| 怪物 3000001 → 110/1、123/1 | 来源审计有引用，正式模板 skill 为 null，MobSkill 禁用 | 独立怪物定义与模板绑定；不完整内容明确拒绝 | 真实缺闭包样例 |
+| 怪物 3000001 → 110/1、123/1 | 原始基线有两条引用；M8.6 最终采用中 110/1 禁用、123/1 可作为已采用绑定 | 同一模板内区分禁用与已采用绑定，核对 sourceIndex/action 与运行状态 | MobSkill 正例与禁用分支样例 |
 | OpenMS 2101002 / 3121004 / 3221001 | 分别有 teleport / continuous / charge 工程链 | Movement、阶段许可与保持/释放 | 后续内容候选，非 Adventure 已支持 |
 | OpenMS 2121005 / 3111002 | 跟随召唤与固定站位 puppet | Actor 分类看实际能力，静止不是 MapObject 判据 | 召唤内容候选/分类反例 |
 | OpenMS 2111003 / 4221006 | 两种区域路径，作用方式不同 | 固定 MapObject 不自动等于周期直接伤害 | 区域候选，不冒充陷阱 |
@@ -2385,11 +2385,7 @@ OpenMS 将1121006归为 rush。实际顺序为：发起攻击、选择目标、�
 
 ### 29.10 本轮产出与后续落点
 
-本轮已取得三类结果：
-
-- 玩家三例、怪物普通攻击两例的定义—动作—执行映射；明确当前机制和需外置产品业务。
-- 真正 MobSkill 的具体引用缺口及模板绑定关系；普通攻击、技能引用、目标状态副作用各自分类。
-- Movement、阶段技能、召唤、区域的真实扩展样例，以及 Rush 所要求的结果许可依赖。
+本轮最初已取得玩家三例、怪物普通攻击两例的定义—动作—执行映射；main 同步后新增 M8.6 MobSkill 正例与 M8.7 NPC 显示正例，分别见 ADR-005、ADR-004。Movement、阶段技能、召唤、区域和 Rush 的扩展关系继续按具体能力验证。
 
 **上述模型职责与状态变化已在第 30 节具体化。** PlayerSkillRegistry、Avatar、Skill Runtime、Combat、Movement/Actor、Map 及宿主业务分别明确持有者、受控变化和提交边界。main 的 M8.6 已为 MobSkill 提供真实项目正例，见 ADR-005；lrss-msc 仍需独立映射该领域，不能把普通攻击或 Adventure MobSkillPlan 直接等同于通用技能运行时。
 
@@ -2555,7 +2551,7 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 | 跨图与返回 | 当前 Map、同一 Avatar、最新配置、快照和准备关联 | 准备中改配置后换图保留最新值；返回只恢复地图事实，Avatar 按本次入口到达；旧请求不复活；首运动步无支撑时不伪造 grounded |
 | 独立最小宿主 | 模块依赖、内容/业务输入、状态轨迹及场景 | 可以单独装配运行主链，无需导入 Adventure 产品 Subsystem、写私有 runtime 或由核心读取固定 FSDB 路径；可选绘制关闭后逻辑轨迹保持，接入表现后动作与状态一致 |
 
-真实 MobSkill 的 3000001 引用继续作为“已知引用但定义/执行闭包不足”的拒绝样例；普通攻击通过不能改写该状态。5121004 多节点、3230200 固定飞行、接触组合及异步结算分别追加自己的验收，不由本表自动通过。
+3000001 的 110/1 与 123/1 应按 M8.6 最终采用清单分别处理：禁用绑定明确拒绝，已采用绑定按其完整计划准入；不能再把整个模板一概列为 MobSkill 拒绝样例。5121004 多节点、3230200 固定飞行、接触组合及异步结算仍需各自验收，不由 M8.6 通过自动覆盖。
 
 ### 30.8 本轮完成状态与下一步
 
@@ -2603,7 +2599,7 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 
 建议先物化 ground profile、相应 adoption 和合法试验 Slot，再使现有只读适配器按该选择生成定义与资源清单。校验顺序为：行结构与存在性、跨表及动作/几何语义、最终发布包与实际资源准备、最小运行主链。双图自然往返作为含 rope 的独立场景验证。
 
-得到可重复导出的最小包后，运行接口即可依据实际稳定输入和第 30 节受控变化收敛。真正 MobSkill、demolition、多阶段/召唤/区域等依各自能力补齐，不为形式完整引入虚构默认定义。原有用户确认清单保持不变；本轮完成内容契约提案与静态核对，尚未完成内容导出、图片解码或运行验收。
+得到可重复导出的最小包后，运行接口即可依据实际稳定输入和第 30 节受控变化收敛。lrss-msc 的 MobSkill 适配可参考 M8.6 已采用的绑定和能力，但需独立建立定义/执行闭包；demolition、多阶段/召唤/区域等仍按各自能力补齐，不为形式完整引入虚构默认定义。原有用户确认清单保持不变；本轮完成内容契约提案与静态核对，尚未完成内容导出、图片解码或运行验收。
 
 
 ## 32. Actor、Body 与 Movement 首批模型决策

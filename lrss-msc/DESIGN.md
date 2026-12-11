@@ -2844,7 +2844,7 @@ CMS079 原版事实、GMS062 反编译候选、OpenMS 参考与 Adventure 产品
 
 ### 33.8 后续推进顺序
 
-1. 以 ADR-006 为基线，物化最小 MapDefinition、SpatialDefinition、MobSlotDefinition、SpawnRule 与 MobTemplate 样例。
+1. 以 ADR-007 与 MINIMAL-FSDB.md 第 14 节为内容基线，物化最小 MapDefinition、SpatialDefinition、MobSlotDefinition、SpawnRule 与 MobTemplate 样例。
 2. 先验证一个 Handler、一个 Avatar、一个活动 Map、一个 Slot 和一个 Mob 的创建/移动/退役/再生。
 3. 加入第二张地图与 Portal 往返，验证同一 Avatar、目标准备失败回滚、MapSnapshot 恢复及运动连续性重置。
 4. 独立验证 Presentation sidecar：NPC 状态恢复失败不影响有效 Mob/MapSnapshot；WorldDepth 不改变逻辑事实。

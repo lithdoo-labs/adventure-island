@@ -509,3 +509,242 @@ main 的 Obj flow 采用 flow/rx/ry 和地图范围生成有界重复绘制。�
 M8.6 与 M8.7 均有最终本地 CLOSED 记录，但都未部署、未 promotion 正式 FSDB。M8.7 最终包为 6,084 条 Content、2 个 executable，安装计量 196,278,250 bytes；正式 FSDB 仍为 6,310 文件且保持原整树摘要。未跟踪的 .work staging、候选和安装包不会因 main 分支同步而自动进入新的构建环境。
 
 因此，最小内容包的可重复构建必须明确输入源、adoption、派生器版本和资源字节；不能将本地最终包的存在写成正式 FSDB 已包含 NPC/MobSkill 内容。
+
+
+## 14. Map 内容模型：Definition、Spatial、Slot 与 Presentation
+
+状态：PROPOSED — 最小内容模型草案，待 ground profile 导出与运行验证  
+依据：本文件第 2–4、8、11、13 节；DESIGN.md 第 17、31、33 节；ADR-006；main 的 MapSimulationPlan、MapEnvironment、PortalLogicalIndex、Mob placement 与 NPC Plan
+
+本节将 ADR-006 的 Map 所有权边界落实为内容层模型。它定义的是构建期/安装期可读取的稳定内容，不是 MapInstance 的运行状态 schema，也不是 LoomRealm Content API 或 AdventureFieldPlan 的替代品。
+
+### 14.1 内容层分区
+
+最小 Map 内容按以下层次组织：
+
+| 内容层 | 核心定义 | 生命周期 | 是否可变 |
+| --- | --- | --- | --- |
+| Map identity / metadata | mapId、来源、内容兼容戳、地图边界/环境输入 | 安装内容 | 否 |
+| Spatial Definition | Foothold、Rope/Ladder、Seat（仅 profile 启用时）、WorldBounds、MapEnvironment | 安装内容 | 否 |
+| Map Interaction Definition | PortalDefinition、EntryPointDefinition、目标 mapId/entryPointId | 安装内容 | 否 |
+| Population Definition | MobSlotDefinition、SpawnRule、MobTemplate 引用 | 安装内容 | 否 |
+| Presentation Definition（可选） | Tile/Obj/Back/Portal visuals、NPC display placement/template、WorldDepth 输入 | 安装内容 | 否 |
+| Runtime State | Slot occupancy、Mob、PortalState、NPC phase、对象执行状态 | MapInstance | 是，不写回内容 |
+
+内容构建产物应将这些定义分别派生并以显式引用组合。可以在同一安装包中存放多个 definition record，但不能因为物理上放在一个 JSON 中就合并其身份、语义和版本。
+
+MapDefinition 是某个 mapId 的内容根/组合定义。它引用 Spatial、Interaction、Population 以及可选 Presentation 定义；它不包含 Avatar 当前状态、Mob 实例、Slot 占用、Portal 当前可用状态或 Renderer RenderNode 树。
+
+### 14.2 MapDefinition：稳定地图内容根
+
+MapDefinition 至少表达：
+
+- 稳定 mapId；bootstrap key 只作为启动/兼容读取别名，不参与身份。
+- 来源和内容版本/兼容戳。
+- 对应 SpatialDefinition 的逻辑引用。
+- 对应 MapInteractionDefinition 的逻辑引用；没有 Portal 时可明确为空集合。
+- 对应 PopulationDefinition 的逻辑引用；不支持 Mob 时可明确为空集合。
+- 可选 PresentationDefinition 引用及 profile 能力声明。
+- 地图边界和环境事实的来源引用；边界/环境的派生采用需可追溯。
+
+概念形状（非冻结 JSON Schema）：
+
+```ts
+type MapDefinition = {
+  mapId: MapId;
+  contentStamp: ContentStamp;
+  source: SourceReference;
+  spatial: DefinitionReference<SpatialDefinition>;
+  interaction: DefinitionReference<MapInteractionDefinition>;
+  population: DefinitionReference<PopulationDefinition>;
+  presentation?: DefinitionReference<MapPresentationDefinition>;
+};
+```
+
+MapDefinition 的兼容戳必须覆盖会改变运行解释的空间、连接、人口准入和采用规则；纯视觉资源变化可以由 Presentation 自己的版本/兼容戳管理，不应无条件使 Mob 运行快照失效。若某个显示变化会改变逻辑身份或空间语义，则必须提升对应逻辑兼容戳，而不是仅更新显示戳。
+
+### 14.3 SpatialDefinition：只描述地图空间
+
+SpatialDefinition 的最小内容：
+
+- WorldBounds：运行空间边界及其来源/采用方式。
+- Foothold：稳定的地图内身份、layer/platform、端点、prev/next 和存在的物理属性。
+- Rope/Ladder：稳定身份、端点、层/页关系及来源字段；仅当 profile 声明相应运动能力时要求闭包。
+- MapEnvironment：例如 swim 等已采用环境事实及来源版本。
+- 可选 Seat / 静态阻挡：只有首批场景确实消费时才加入。
+
+Foothold 的身份只在所属 MapDefinition 内有效；Rope 同理。跨地图引用必须使用 mapId + 局部定义身份，不能只传一个可能冲突的数字 id。空间索引、长度、方向、支撑路线等可以派生，但必须可由锁定输入和采用规则重建。
+
+SpatialDefinition 不包含：
+- Avatar/Mob 当前坐标、速度、接触状态；
+- Mob 巡逻当前进度；
+- NPC 显示位置或 Obj flow 当前相位；
+- PNG 图片边界推导出的碰撞框；
+- Renderer 节点、相机状态或 DOM 布局。
+
+地面战斗 profile 可以只要求 Foothold；portal-roundtrip profile 若要求自然绳梯往返，则必须同时选择 Rope 内容、攀爬能力采用和所需身体动作/资源。不能因为源表存在 Rope 就声称该 profile 支持攀爬。
+
+### 14.4 MobSlotDefinition 与 SpawnRule：定义生成空间，不保存运行占用
+
+MobSlotDefinition 表达地图中一个稳定的 Mob 生成位置/约束：
+
+- slotId（仅在 mapId 内唯一）；
+- spawn anchor / world position；
+- 所在 layer/platform，以及可验证的 Foothold 支撑或明确采用的空间锚点；
+- 可选活动范围/route reference；
+- 允许的运动种类或空间约束；
+- 来源身份：原生 FSDB placement，或明确的 fixture/author overlay。
+
+SpawnRule 将 Slot 与一个或多个已准入 MobTemplate 关联，表达初始生成、再生策略及容量。首批 profile 收敛为一个 Slot 一个默认 Template、maxAlive = 1；首批不启用随机模板池、动态 Slot 创建或复杂波次系统。
+
+概念形状（非冻结 JSON Schema）：
+
+```ts
+type MobSlotDefinition = {
+  slotId: string;
+  spawnAnchor: { x: number; y: number; facing: "left" | "right" };
+  spatialAnchor: { footholdId: string; layer: number; platform: number };
+  source: SourceReference | FixtureReference;
+};
+
+type SpawnRule = {
+  slotId: string;
+  defaultTemplateId: string;
+  maxAlive: 1;
+  initialSpawn: boolean;
+  respawn: "disabled" | { policyId: string; parameters: unknown };
+};
+```
+
+这里的 `respawn` 是内容策略，不是运行计时器；实际倒计时、当前占用、生成次数和当前 Mob Identity 属于 MapInstance 的 MobSlotState。Mob 退役释放占用；重新出生分配新的 Mob Identity 和 birth generation。
+
+**当前双图没有原生 mob.Placement。** 因此 2230108 试验 Slot 必须通过显式 fixture overlay 提供。Overlay 要有自己的 fixture identity/version/sourceType，记录作者输入和理由；不得伪造 sourceIndex、原始 placement 行或 CMS079 原版事实。试验坐标尚未在本节冻结：必须从 222000000 的实际 Foothold 与出生几何校验中选定，再写入 fixture。无合法支撑或空间约束不匹配时拒绝 fixture，不能自动吸附到最近平台来掩盖输入错误。
+
+### 14.5 MobTemplate：共享类型定义与运行能力
+
+MobTemplate 是可被多个 Slot/MapInstance 引用的共享定义，至少包括：
+
+- 稳定 templateId、来源身份和 contentStamp；
+- Mob 自身的身体/动作定义引用；
+- Mob 专属 Movement Definition（例如 stationary/ground/free 能力类别及其采用参数）；
+- 明确准入的 Behavior Definition；
+- 可选普通攻击定义引用；
+- 可选 MobSkillSet / MobSkillBinding 内容引用；
+- 实际使用的资源依赖闭包。
+
+MobTemplate 不包含 Mob 实例身份、出生位置、当前运动、目标、仇恨、CombatState、Skill cooldown 或当前施放阶段。Mob 的外观/动作内容不要求复用 Avatar 纸娃娃 schema。MobSkillBinding 属于模板使用关系，MobSkillState 属于 Mob 实例，遵循 ADR-005。
+
+首批 ground profile 选择 2230108 的已审查 Mob 身体动作和普通攻击能力；不因 main M8.6 有 MobSkill 正例，就自动将 MobSkill 纳入首批 Profile。首批 MobSkill 集合可明确为空。
+
+### 14.6 Portal 与 EntryPoint 内容关系
+
+PortalDefinition 由源 MapDefinition 拥有，至少引用：
+- mapId + portal local identity；
+- 原始 sourceOrder/source identity；
+- 触发类型与坐标/范围；
+- targetMapId；
+- targetEntryPointId；
+- profile 中的可用/不可用准入结果及原因。
+
+EntryPointDefinition 由目标 MapDefinition 拥有，使用 mapId 内稳定 entryPointId 表示到达位置、朝向及所需空间条件。Portal 不直接引用目标 MapInstance，也不把目标启动 bootstrap key 当作身份。
+
+源 Portal 的 `pn` 可能重复，不能假设它是全局唯一主键。最小 profile 可用已核对的 sourceOrder + 源记录身份解析候选，再由构建器绑定稳定的 portalId；目标入口 `tn` 也必须在目标 Map 的入口集合内解析为唯一 entryPointId。歧义、包外目标和缺失入口必须显式报告，不改写源目标、不静默回退默认出生点。
+
+对已知双图往返：
+- 222000000 的 in00 连接 222000001 的 st00；
+- 222000001 的 out00 连接 222000000 的 in00；
+- 首批 profile 保留其他包外 Portal 源记录，但将其标记为当前包不可用，不删除或改写源数据。
+
+Portal 视觉资源是可选 Presentation 依赖，不是 Portal 逻辑连接存在的前提。
+
+### 14.7 MapPresentationDefinition：可选且独立版本化
+
+MapPresentationDefinition 是可选内容域。它可以引用地图布局、Tile/Obj/Back/Portal 的表现帧，以及 NPC display plan/template。其显示位置、显示相位、名称/标记、媒体、VisualFlow 和 WorldDepth 输入均属于表现语义。
+
+Presentation Profile 可以关闭而不影响 Spatial、Actor、Gameplay 或 Interaction 的逻辑定义。若启用，则必须对其声明的资源依赖闭包；准备失败按消费者失败处理，不改变已提交的 Map/Actor/Combat 事实。
+
+NPC placement identity、显示模板引用和每放置独立状态遵循 ADR-004。纯显示 NPC 不属于 MobSlot、MobTemplate、Actor Registry 或 Gameplay MapObject。WorldDepth 是这些可显示对象共同使用的投影，不是 MapDefinition 的业务身份层。
+
+### 14.8 两图最小 Profile 的内容闭包
+
+最小逻辑双图 Profile 建议声明：
+
+| 根 | 222000000 | 222000001 |
+| --- | --- | --- |
+| MapDefinition | 必需 | 必需 |
+| Spatial / Foothold | 必需 | 必需 |
+| Rope | 地面 profile 不要求；roundtrip profile 按能力要求 | roundtrip profile 必需 |
+| Portal / EntryPoint | in00 → st00 | out00 → in00 |
+| MobSlot / SpawnRule | 一个显式 fixture Slot | 首批为空 |
+| MobTemplate | 2230108 | 可为空 |
+| Mob population initial state | 由 SpawnRule 在 MapInstance 创建时生成 | 空 |
+| MapPresentation | 可关闭 | 可关闭 |
+| NPC display | 可选 profile | 可选 profile |
+
+两图自然往返 profile 需要 Rope 能力及对应 Avatar 身体动作资源；仅验证 Portal 事务时可以使用明确的测试到达策略，但不得将其结果描述为自然操作往返。
+
+### 14.9 构建期验证顺序
+
+构建器/适配器应按以下顺序拒绝不一致内容：
+
+1. **来源与身份**：mapId、源记录存在性、sourceOrder、fixture identity/version、模板身份。
+2. **局部定义**：Foothold/Rope 结构、边界、连接关系、Portal/EntryPoint 引用。
+3. **人口闭包**：Slot 唯一性、SpawnRule 指向、Template 存在、运动类别兼容、出生点/活动范围满足空间约束。
+4. **能力闭包**：所选 Mob 动作、Behavior、普通攻击和可选 MobSkill 定义完整；未选择的能力不隐式成为必需。
+5. **资源闭包**：只扫描所选定义实际引用的资源，校验 namespace/key/contentVersion、尺寸/MIME 和最终包可读取性。
+6. **兼容戳**：逻辑空间、连接、人口规则与派生定义形成 Map 逻辑 compatibilityStamp；Presentation 使用独立 stamp，避免纯视觉变化无条件使 Mob Snapshot 失效。
+7. **运行样例**：实际创建 MapInstance、生成 Mob、退役/再生、Portal 往返及快照恢复。静态内容通过不能替代运行验收。
+
+构建失败不得静默：
+- 用最近 Foothold 修正非法 Slot；
+- 用 pn 作为唯一 Portal identity；
+- 删除包外 Portal 源行；
+- 把缺少的 MobTemplate 当空人口；
+- 将资源准备失败解释为 Presentation 已关闭；
+- 将 Map bootstrap alias 写入 MapIdentity。
+
+### 14.10 内容身份与版本依赖关系
+
+建议按以下关系计算，而不冻结具体 hash 算法/序列化 ABI：
+
+```text
+MapDefinition stamp
+  = mapId
+  + source record stamps
+  + SpatialDefinition stamp
+  + InteractionDefinition stamp
+  + PopulationDefinition stamp
+  + adoption / adapter versions
+
+Presentation stamp
+  = selected layout / NPC display definitions
+  + presentation adoption / adapter versions
+  + actual presentation resource versions
+
+MobTemplate stamp
+  = source Mob records
+  + selected actions / ordinary attack / optional MobSkill bindings
+  + Mob-specific adoption / adapter versions
+  + actual Mob resource versions
+```
+
+Map 逻辑兼容戳必须覆盖会改变 Mob 运动、生成空间、Portal 到达或 Gameplay 状态解释的输入。纯显示变化优先改变 Presentation stamp；若显示定义实际参与逻辑碰撞/交互，则该能力必须显式迁入对应逻辑定义并更新其兼容戳。
+
+### 14.11 当前结论与待验证项
+
+本节可以作为最小 Map 内容模型的 PROPOSED 基线：
+- MapDefinition 是 mapId 的稳定内容根；
+- SpatialDefinition、InteractionDefinition、PopulationDefinition、PresentationDefinition 分离引用；
+- MobSlotDefinition + SpawnRule + MobTemplate 决定 Mob 出生，SlotState 与 Mob 实例状态留在运行时；
+- Portal 通过 mapId + entryPointId 连接，不依赖 bootstrap key 或可能重复的 pn；
+- Presentation 可关闭且独立版本化；
+- fixture 明确标记来源，不伪装原始 FSDB。
+
+仍待验证：
+- 222000000 试验 Slot 的合法坐标、支撑 Foothold 和出生几何；
+- 两图 Portal 目标入口在最小导出包中的完整唯一性与兼容戳；
+- Map 逻辑兼容戳与 Presentation stamp 的具体输入规范；
+- 选中 MobTemplate 的动作/资源准备和最终包闭包；
+- ground profile 与 portal-roundtrip profile 的实际导出、资源解码及运行轨迹。
+
+本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。

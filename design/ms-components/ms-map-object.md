@@ -3,11 +3,13 @@
 
 
 > 状态：PROPOSED / NON-NORMATIVE / IMPLEMENTED SLICE / ABI NOT APPROVED。本阶段**按内容与遮挡需要启用**；并非每个静态 Obj 都要有独立 DOM。
-> M2 仅在纯数据 Adapter/Projection 中为 `222000000` 的 25 个多帧 Obj 生成 `ms-map-object` candidate，以防静态合批吞掉局部动画帧；Custom Element 与 `flow=1` 浏览器呈现已实现并取证，正式动画 data ABI 仍未批准；`flow=2/3` 在当前村庄发布图中仅以诊断降级。见 [M2 证据](../roadmap/M2-ADAPTER-EVIDENCE.md)。
+> M2 为 `222000000` 的 25 个多帧 Obj 生成独立 candidate，保留局部动画。2026-12-11 已实现 flow=2/3 的固定参考采用，两图 5 处 flow=2 不再诊断降级；100 处现有 flow=1 保持单锚点帧动画。正式动画 data ABI 仍未批准；[M2 证据](../roadmap/M2-ADAPTER-EVIDENCE.md)保留历史结论。
 > 参见 [组件树](./FIELD-COMPONENT-TREE-DRAFT.md)、[ms-map-batch](./ms-map-batch.md)。
 > Obj placement/frame 来源见 [FSDB 内容模型](../content/FSDB-CONTENT-MODEL.md)；静态 Obj 是否合批、是否需要独立 Paint Unit 由 [Field 投影管线](../architecture/FIELD-PROJECTION-PIPELINE.md) 决定。
 
 ## 1. 与 ms-map-batch 的明确区别
+
+当前 flow=2/3 的候选 source 闭集为 `flow,rx,ry,cx,cy,repeatBounds,policy`；flow=1 保持原四字段。`policy` 标记参考采用来源，不协商 ABI。正周期按源值，零周期按原始 foothold 场景矩形；不按单帧/动画包围填充周期。flow=2 使用 ry，flow=3 按固定 GMS062 参考使用 rx 同步双轴，rate0 静止。layout 保存有界 Canvas、锚点和经过源参数复算的 `flowMotion`；每 placement 一个 Paint Unit，副本在内部绘制。帧尺寸、origin、flip、delay、camera、relayout、预算与失败/退役规则详见 [采用及验证合同](../architecture/ISSUE-70-78-REFERENCE-ADOPTION-VERIFICATION.md)。
 
 大量 Tile/普通静态 Obj 使用 ms-map-batch 的局部 Canvas；ms-map-object 仅表示**需要独立深度/局部更新/裁剪/视觉处理的 Obj**，让浏览器将其作为一个可独立叠放的 DOM Paint Unit。
 

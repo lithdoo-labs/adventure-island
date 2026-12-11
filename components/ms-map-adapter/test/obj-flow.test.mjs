@@ -15,7 +15,8 @@ const SUITE = "obj-flow";
 test("objFlowUnsupportedMessage fail-closes unknown flow modes", () => {
   assert.equal(objFlowUnsupportedMessage({ flow: 0 }), null);
   assert.equal(objFlowUnsupportedMessage({ flow: 1, rx: 10 }), null);
-  assert.match(objFlowUnsupportedMessage({ flow: 2, rx: 1 }), /not implemented/u);
+  assert.equal(objFlowUnsupportedMessage({ flow: 2, ry: -15 }), null);
+  assert.match(objFlowUnsupportedMessage({ flow: 4, rx: 1 }), /not implemented/u);
   assert.match(objFlowUnsupportedMessage({ flow: 1 }), /rx/u);
 });
 

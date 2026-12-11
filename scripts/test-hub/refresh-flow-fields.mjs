@@ -1,0 +1,20 @@
+/** Rebuild only the adopted flow=2 maps; keep accepted NPC/Mob contracts. */
+import assert from 'node:assert/strict';
+import {buildCanonicalAdventureFieldPlanContent} from '../pwa/read-adventure-field-plan.mjs';
+import {upgradeNpcField} from '../m87/derive-content.mjs';
+import {OBJ_FLOW_POLICY} from '../../components/ms-map-adapter/src/obj-flow-geometry.mjs';
+import {prepareSkillMap} from '../../systems/adventure-map/mob-skill-content.mjs';
+export const FLOW_FIELD_COUNTS=Object.freeze({'230010001':2,'230010200':3});
+export async function refreshFlowField(field){
+ if(!Object.hasOwn(FLOW_FIELD_COUNTS,field.mapId))return field;
+ const layout=field.root.children.find(n=>n.data?.layout?.viewportWidth)?.data.layout;
+ assert.ok(layout,'accepted viewport required');
+ const mobPlan=await prepareSkillMap(field.mobPlan);
+ const rebuilt=await buildCanonicalAdventureFieldPlanContent({mapId:field.mapId,mobPlan,fieldState:field.fieldState,
+  viewport:{width:layout.viewportWidth,height:layout.viewportHeight}});
+ const upgraded=upgradeNpcField(rebuilt.plan,field.npcPlan).field;
+ const nodes=upgraded.root.children.filter(n=>n.tag==='ms-map-object'&&n.data.source?.policy===OBJ_FLOW_POLICY);
+ assert.equal(nodes.length,FLOW_FIELD_COUNTS[field.mapId],'adopted flow placement count');
+ assert.deepEqual(upgraded.mobPlan,field.mobPlan);assert.deepEqual(upgraded.npcPlan,field.npcPlan);
+ return upgraded;
+}

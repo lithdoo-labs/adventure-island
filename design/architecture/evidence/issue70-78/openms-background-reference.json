@@ -1,0 +1,5918 @@
+{
+  "reference": {
+    "repository": "https://github.com/tensorfish/openms",
+    "commit": "07994de02756356e3e025e3aca9e79433898d2c8",
+    "path": "client/src/rendering/animation.js",
+    "methods": {
+      "configureBackground": "2708ff37a96765d6f2e7a55530e20b767c5234c2076105d99101deec7b0ec9cc",
+      "positionBackground": "2d49e321cfd1c55acb6f4bfec21a5f63aa5ae8206d56caa334387289f1a09382",
+      "layoutBackground": "f836d3dcf418265b2c9a6b9cf642fd44a2573b6590e6ef5652ba3fe4272a7571"
+    }
+  },
+  "cases": [
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -23,
+        "screenY": 318,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -23,
+        "screenY": 318,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -23,
+        "screenY": 318,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 41,
+        "screenY": 341,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 41,
+        "screenY": 341,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 41,
+        "screenY": 341,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -23,
+        "screenY": 318,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -23,
+        "screenY": 318,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -23,
+        "screenY": 318,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 41,
+        "screenY": 341,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 41,
+        "screenY": 341,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 41,
+        "screenY": 341,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 493,
+        "screenY": 317,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 3,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 513,
+        "screenY": 317,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 3,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 593,
+        "screenY": 317,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -8,
+        "lastX": 2,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 42,
+        "screenY": 138,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -3,
+        "lastY": 7
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 42,
+        "screenY": 213,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -4,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 42,
+        "screenY": 513,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -9,
+        "lastY": 1
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 493,
+        "screenY": 317,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 3,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 513,
+        "screenY": 317,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 3,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 593,
+        "screenY": 317,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -8,
+        "lastX": 2,
+        "firstY": -6,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 42,
+        "screenY": 138,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": -3,
+        "lastY": 7
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 42,
+        "screenY": 213,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": -4,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 42,
+        "screenY": 513,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -1,
+        "lastX": 9,
+        "firstY": -9,
+        "lastY": 1
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 20,
+        "screenY": 288,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 20,
+        "screenY": 288,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 20,
+        "screenY": 288,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -36,
+        "screenY": 379,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -36,
+        "screenY": 379,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -36,
+        "screenY": 379,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 20,
+        "screenY": 288,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 20,
+        "screenY": 288,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 20,
+        "screenY": 288,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -36,
+        "screenY": 379,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -7,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -36,
+        "screenY": 379,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -7,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -36,
+        "screenY": 379,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -7,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -620,
+        "screenY": 287,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 18,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -600,
+        "screenY": 287,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 17,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -520,
+        "screenY": 287,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 6,
+        "lastX": 16,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -37,
+        "screenY": -112,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 1,
+        "lastY": 12
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -37,
+        "screenY": -37,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 10
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -37,
+        "screenY": 263,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -620,
+        "screenY": 287,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 18,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -600,
+        "screenY": 287,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 17,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -520,
+        "screenY": 287,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 6,
+        "lastX": 16,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -37,
+        "screenY": -112,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 1,
+        "lastY": 12
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -37,
+        "screenY": -37,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 10
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -37,
+        "screenY": 263,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 14.75,
+        "screenY": 289.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 14.75,
+        "screenY": 289.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 14.75,
+        "screenY": 289.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -24.25,
+        "screenY": 374.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -24.25,
+        "screenY": 374.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -24.25,
+        "screenY": 374.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 14.75,
+        "screenY": 289.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 14.75,
+        "screenY": 289.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 14.75,
+        "screenY": 289.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -24.25,
+        "screenY": 374.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -7,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -24.25,
+        "screenY": 374.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -7,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -24.25,
+        "screenY": 374.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -7,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -457.25,
+        "screenY": 288.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 15,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -437.25,
+        "screenY": 288.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 15,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -357.25,
+        "screenY": 288.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 4,
+        "lastX": 14,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -25.25,
+        "screenY": -90.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 1,
+        "lastY": 11
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -25.25,
+        "screenY": -15.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 10
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -25.25,
+        "screenY": 284.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -457.25,
+        "screenY": 288.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 15,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -437.25,
+        "screenY": 288.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 15,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -357.25,
+        "screenY": 288.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 4,
+        "lastX": 14,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -25.25,
+        "screenY": -90.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 1,
+        "lastY": 11
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -25.25,
+        "screenY": -15.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": 0,
+        "lastY": 10
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 800,
+        "height": 600
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -25.25,
+        "screenY": 284.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 10,
+        "firstY": -5,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 121,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 121,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 121,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 170,
+        "screenY": 410,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 170,
+        "screenY": 410,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 170,
+        "screenY": 410,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 121,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -7,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 121,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -7,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 121,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -7,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 170,
+        "screenY": 410,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": -7,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 170,
+        "screenY": 410,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": -7,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 170,
+        "screenY": 410,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": -7,
+        "lastY": 5
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 493,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 7,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 513,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 7,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 593,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -8,
+        "lastX": 6,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 171,
+        "screenY": 138,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -3,
+        "lastY": 9
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 171,
+        "screenY": 213,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -4,
+        "lastY": 8
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 171,
+        "screenY": 513,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -9,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 493,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 7,
+        "firstY": -7,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 513,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -7,
+        "lastX": 7,
+        "firstY": -7,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 593,
+        "screenY": 370,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -8,
+        "lastX": 6,
+        "firstY": -7,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 171,
+        "screenY": 138,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": -3,
+        "lastY": 9
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 171,
+        "screenY": 213,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": -4,
+        "lastY": 8
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -993,
+        "y": -210
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 171,
+        "screenY": 513,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -3,
+        "lastX": 11,
+        "firstY": -9,
+        "lastY": 3
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 165,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 165,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 165,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 93,
+        "screenY": 448,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 93,
+        "screenY": 448,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 93,
+        "screenY": 448,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 165,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 165,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 165,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 93,
+        "screenY": 448,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -8,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 93,
+        "screenY": 448,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -8,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 93,
+        "screenY": 448,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -8,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -620,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 21,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -600,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 21,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -520,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 6,
+        "lastX": 20,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 92,
+        "screenY": -112,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 1,
+        "lastY": 14
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 92,
+        "screenY": -37,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 12
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 92,
+        "screenY": 263,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 7
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -620,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 21,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -600,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 7,
+        "lastX": 21,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -520,
+        "screenY": 340,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 6,
+        "lastX": 20,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 92,
+        "screenY": -112,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 1,
+        "lastY": 14
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 92,
+        "screenY": -37,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 12
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": 120,
+        "y": 40
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 92,
+        "screenY": 263,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -5,
+        "lastY": 7
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 158.75,
+        "screenY": 342.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 158.75,
+        "screenY": 342.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 0,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 158.75,
+        "screenY": 342.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 105.75,
+        "screenY": 443.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 105.75,
+        "screenY": 443.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 1,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 105.75,
+        "screenY": 443.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 158.75,
+        "screenY": 342.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 158.75,
+        "screenY": 342.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 2,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 158.75,
+        "screenY": 342.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 105.75,
+        "screenY": 443.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -8,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 105.75,
+        "screenY": 443.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -8,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 3,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 105.75,
+        "screenY": 443.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -8,
+        "lastY": 4
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -457.25,
+        "screenY": 341.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 19,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -437.25,
+        "screenY": 341.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 19,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 4,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -357.25,
+        "screenY": 341.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 4,
+        "lastX": 18,
+        "firstY": 0,
+        "lastY": 0
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 104.75,
+        "screenY": -90.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 1,
+        "lastY": 13
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 104.75,
+        "screenY": -15.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": 0,
+        "lastY": 12
+      }
+    },
+    {
+      "background": {
+        "type": 5,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 104.75,
+        "screenY": 284.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 0,
+        "lastX": 0,
+        "firstY": -5,
+        "lastY": 7
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": -457.25,
+        "screenY": 341.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 19,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": -437.25,
+        "screenY": 341.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 5,
+        "lastX": 19,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 6,
+        "rx": 4,
+        "ry": -12,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": -357.25,
+        "screenY": 341.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": 4,
+        "lastX": 18,
+        "firstY": -6,
+        "lastY": 6
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 0,
+      "expected": {
+        "screenX": 104.75,
+        "screenY": -90.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 1,
+        "lastY": 13
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 1000,
+      "expected": {
+        "screenX": 104.75,
+        "screenY": -15.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": 0,
+        "lastY": 12
+      }
+    },
+    {
+      "background": {
+        "type": 7,
+        "rx": -7,
+        "ry": 15,
+        "cx": 0,
+        "cy": 0,
+        "canvas": {
+          "width": 80,
+          "height": 60,
+          "scale": 1
+        }
+      },
+      "baseX": -400,
+      "baseY": 28,
+      "geometry": {
+        "x": -5,
+        "y": -6,
+        "width": 80,
+        "height": 60
+      },
+      "viewport": {
+        "width": 1078,
+        "height": 720
+      },
+      "camera": {
+        "x": -42.75,
+        "y": 18.5
+      },
+      "elapsedMs": 5000,
+      "expected": {
+        "screenX": 104.75,
+        "screenY": 284.5,
+        "cx": 79,
+        "cy": 59,
+        "firstX": -2,
+        "lastX": 12,
+        "firstY": -5,
+        "lastY": 7
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import {collectRenderResources} from '../../components/ms-field/src/render-prepa
 import {CONTENT_SCRIPT_SOURCE_BINDINGS,bundleExecutableSource,assertExecutableGraph} from '../pwa/build-installation-bundle.mjs';
 import {buildAdventureIslandPwaStaging,assertPublishableBundleContent} from '../pwa/build-staging.mjs';
 import {assertInstallationBudget} from '../pwa/assert-installation-budget.mjs';
+import {refreshFlowField} from './refresh-flow-fields.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
 export const BASELINE_SHA='0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3';
 const basePath='.work/m87-dr07/final-v2/staging/installation-bundle.json';
@@ -32,7 +33,7 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
   assert.equal(sha(await readFile('content/test-hub/'+path)),admission[key],path);
  const route=JSON.parse(await readFile('content/test-hub/routes.json'));
  const content=new Map(base.content.map(e=>[e.namespace+'/'+e.key,e]));
- const fields=base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(decode);
+ const fields=[];for(const e of base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan'))fields.push(await refreshFlowField(decode(e)));
  const free=JSON.parse(await readFile('content/test-hub/free-market-field.json'));fields.push(free);
  const ids=new Set(fields.map(f=>f.mapId));assert.equal(ids.size,123);
  const put=e=>content.set(e.namespace+'/'+e.key,e);
@@ -41,7 +42,7 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
  put(record('struct.AdventureNpcMapPlan','map'+free.mapId,free.npcPlan));
  put(record('struct.AdventureMapSimulationPlan','map.'+free.mapId,free.mobPlan));
  put(record('struct.map.Map','map.'+free.mapId,JSON.parse(await readFile('content/[FSDB]adventure/[struct]map.Map/map.'+free.mapId+'.json'))));
- for(const d of collectRenderResources(free)){
+ for(const field of fields)for(const d of collectRenderResources(field)){
   const r=d.resource,key=r.namespace+'/'+r.key;if(content.has(key)){assert.equal('sha256:'+sha(Buffer.from(content.get(key).body,'base64')),r.contentVersion,key);continue;}
   assert.ok(['resource.Map','resource.Npc'].includes(r.namespace),'unknown extra resource '+key);
   const png=await readFile('content/[FSDB]adventure/[resource]'+r.namespace.slice('resource.'.length)+'/'+r.key+'.png');

@@ -1,0 +1,816 @@
+{
+  "publishedBundleId": "loomrealm-pwa-sha256-d715a042397c903572ee4ddeb6f5684fcf70c7a97e080892ca39eda9ef573333",
+  "fixtureBundleId": "loomrealm-pwa-sha256-ca22458492d171fa3e1a4acf2e01f17ad003c796900761fc8c06b392255a5892",
+  "fixtureDifferences": [
+    "bootstrap",
+    "initial mapStateCache",
+    "two player entry positions",
+    "two logical portal rings"
+  ],
+  "arrivals": [
+    {
+      "mapId": "230010001",
+      "result": [
+        {
+          "key": "obj:map230010001:21",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 5000,
+            "ry": -15,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1350,
+              "top": -800,
+              "right": 1440,
+              "bottom": 640
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -575,
+            "worldTop": 458,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 600,
+            "viewportWidth": 800,
+            "viewportHeight": 600,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 5000,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.07501875468867217
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "diagnostics": {
+            "state": "ready",
+            "code": null,
+            "detail": "",
+            "paintCommits": 1,
+            "clearCommits": 1,
+            "resourceReads": 6,
+            "visible": true,
+            "animationPaints": 111
+          }
+        },
+        {
+          "key": "obj:map230010001:22",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 4500,
+            "ry": -20,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1350,
+              "top": -800,
+              "right": 1440,
+              "bottom": 640
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": 723,
+            "worldTop": -87,
+            "frameWidth": 47,
+            "frameHeight": 62,
+            "canvasWidth": 47,
+            "canvasHeight": 600,
+            "viewportWidth": 800,
+            "viewportHeight": 600,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 4500,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 24,
+            "anchorOffsetY": 32,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.1
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "diagnostics": {
+            "state": "ready",
+            "code": null,
+            "detail": "",
+            "paintCommits": 1,
+            "clearCommits": 1,
+            "resourceReads": 6,
+            "visible": true,
+            "animationPaints": 110
+          }
+        }
+      ],
+      "after": [
+        {
+          "state": "ready",
+          "reads": 6,
+          "oldReads": 6,
+          "sameClock": true,
+          "advanced": true,
+          "sameCanvas": true,
+          "sameBitmaps": true,
+          "elapsed": 2268.8999999999996,
+          "canvas": {
+            "w": 25,
+            "h": 720
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -575,
+            "worldTop": 458,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 5000,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.07501875468867217
+            }
+          }
+        },
+        {
+          "state": "ready",
+          "reads": 6,
+          "oldReads": 6,
+          "sameClock": true,
+          "advanced": true,
+          "sameCanvas": true,
+          "sameBitmaps": true,
+          "elapsed": 2246.4999999977645,
+          "canvas": {
+            "w": 47,
+            "h": 720
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": 723,
+            "worldTop": -87,
+            "frameWidth": 47,
+            "frameHeight": 62,
+            "canvasWidth": 47,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 4500,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 24,
+            "anchorOffsetY": 32,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mapId": "230010200",
+      "result": [
+        {
+          "key": "obj:map230010200:0",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 0,
+            "ry": -6,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1890,
+              "top": -590,
+              "right": 1710,
+              "bottom": 700
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -161,
+            "worldTop": 325,
+            "frameWidth": 64,
+            "frameHeight": 48,
+            "canvasWidth": 64,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 32,
+            "anchorOffsetY": 24,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.030003000300030003
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "diagnostics": {
+            "state": "ready",
+            "code": null,
+            "detail": "",
+            "paintCommits": 1,
+            "clearCommits": 1,
+            "resourceReads": 6,
+            "visible": true,
+            "animationPaints": 14
+          }
+        },
+        {
+          "key": "obj:map230010200:206",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 0,
+            "ry": -10,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1890,
+              "top": -590,
+              "right": 1710,
+              "bottom": 700
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -665,
+            "worldTop": 256,
+            "frameWidth": 44,
+            "frameHeight": 26,
+            "canvasWidth": 44,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 22,
+            "anchorOffsetY": 13,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.05
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "diagnostics": {
+            "state": "ready",
+            "code": null,
+            "detail": "",
+            "paintCommits": 1,
+            "clearCommits": 1,
+            "resourceReads": 6,
+            "visible": true,
+            "animationPaints": 2
+          }
+        },
+        {
+          "key": "obj:map230010200:213",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 0,
+            "ry": -11,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1890,
+              "top": -590,
+              "right": 1710,
+              "bottom": 700
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -1687,
+            "worldTop": 378,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.05500550055005501
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "diagnostics": {
+            "state": "ready",
+            "code": null,
+            "detail": "",
+            "paintCommits": 1,
+            "clearCommits": 1,
+            "resourceReads": 6,
+            "visible": true,
+            "animationPaints": 44
+          }
+        }
+      ],
+      "after": [
+        {
+          "state": "ready",
+          "reads": 6,
+          "oldReads": 6,
+          "sameClock": true,
+          "advanced": true,
+          "sameCanvas": true,
+          "sameBitmaps": true,
+          "elapsed": 845.1999999999998,
+          "canvas": {
+            "w": 64,
+            "h": 720
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -161,
+            "worldTop": 325,
+            "frameWidth": 64,
+            "frameHeight": 48,
+            "canvasWidth": 64,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 32,
+            "anchorOffsetY": 24,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.030003000300030003
+            }
+          }
+        },
+        {
+          "state": "ready",
+          "reads": 6,
+          "oldReads": 6,
+          "sameClock": true,
+          "advanced": true,
+          "sameCanvas": true,
+          "sameBitmaps": true,
+          "elapsed": 476.0000000007449,
+          "canvas": {
+            "w": 44,
+            "h": 720
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -665,
+            "worldTop": 256,
+            "frameWidth": 44,
+            "frameHeight": 26,
+            "canvasWidth": 44,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 22,
+            "anchorOffsetY": 13,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.05
+            }
+          }
+        },
+        {
+          "state": "ready",
+          "reads": 6,
+          "oldReads": 6,
+          "sameClock": true,
+          "advanced": true,
+          "sameCanvas": true,
+          "sameBitmaps": true,
+          "elapsed": 1255.7999999977646,
+          "canvas": {
+            "w": 25,
+            "h": 720
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -1687,
+            "worldTop": 378,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.05500550055005501
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mapId": "230010001",
+      "result": [
+        {
+          "key": "obj:map230010001:21",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 5000,
+            "ry": -15,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1350,
+              "top": -800,
+              "right": 1440,
+              "bottom": 640
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -575,
+            "worldTop": 458,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 5000,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.07501875468867217
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "diagnostics": {
+            "state": "ready",
+            "code": null,
+            "detail": "",
+            "paintCommits": 1,
+            "clearCommits": 1,
+            "resourceReads": 6,
+            "visible": true,
+            "animationPaints": 4
+          }
+        },
+        {
+          "key": "obj:map230010001:22",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 4500,
+            "ry": -20,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1350,
+              "top": -800,
+              "right": 1440,
+              "bottom": 640
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": 723,
+            "worldTop": -87,
+            "frameWidth": 47,
+            "frameHeight": 62,
+            "canvasWidth": 47,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 4500,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 24,
+            "anchorOffsetY": 32,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.1
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "diagnostics": {
+            "state": "ready",
+            "code": null,
+            "detail": "",
+            "paintCommits": 1,
+            "clearCommits": 1,
+            "resourceReads": 6,
+            "visible": true,
+            "animationPaints": 4
+          }
+        }
+      ],
+      "after": [
+        {
+          "state": "ready",
+          "reads": 6,
+          "oldReads": 6,
+          "sameClock": true,
+          "advanced": true,
+          "sameCanvas": true,
+          "sameBitmaps": true,
+          "elapsed": 601.8000000007451,
+          "canvas": {
+            "w": 25,
+            "h": 720
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -575,
+            "worldTop": 458,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 5000,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.07501875468867217
+            }
+          }
+        },
+        {
+          "state": "ready",
+          "reads": 6,
+          "oldReads": 6,
+          "sameClock": true,
+          "advanced": true,
+          "sameCanvas": true,
+          "sameBitmaps": true,
+          "elapsed": 601.5999999977648,
+          "canvas": {
+            "w": 47,
+            "h": 720
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": 723,
+            "worldTop": -87,
+            "frameWidth": 47,
+            "frameHeight": 62,
+            "canvasWidth": 47,
+            "canvasHeight": 720,
+            "viewportWidth": 1078,
+            "viewportHeight": 720,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 4500,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 24,
+            "anchorOffsetY": 32,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "release": [
+    {
+      "connected": false,
+      "bitmaps": 0,
+      "canvasPixels": 0,
+      "raf": null
+    },
+    {
+      "connected": false,
+      "bitmaps": 0,
+      "canvasPixels": 0,
+      "raf": null
+    },
+    {
+      "connected": false,
+      "bitmaps": 0,
+      "canvasPixels": 0,
+      "raf": null
+    }
+  ]
+}

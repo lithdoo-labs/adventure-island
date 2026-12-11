@@ -1,4 +1,5 @@
 import { validateDamageNumberData, validateDamageNumberAttrs } from "../../ms-skill-visual/src/damage-number-contract.mjs";
+import { OBJ_FLOW_POLICY, objFlowMotion, assertObjCopyBudget } from "../../ms-map-adapter/src/obj-flow-geometry.mjs";
 import {
   FIELD_CANVAS_LIMITS,
   FIELD_INPUT_LIMITS,
@@ -672,6 +673,29 @@ export function validateMapObjectData(data) {
   if (!layout.ok) return layout;
   let source = null;
   if (data.source !== undefined && data.source !== null) {
+    if (plainObject(data.source) && data.source.policy === OBJ_FLOW_POLICY) {
+      const s = data.source, l = layout.value;
+      if (!sameKeys(s, ["cx", "cy", "flow", "rx", "ry", "repeatBounds", "policy"]) || ![2, 3].includes(s.flow)
+        || !plainObject(s.repeatBounds) || !sameKeys(s.repeatBounds, ["left", "top", "right", "bottom"])) return invalid("INPUT_INVALID", "data.source", "invalid reference Obj source");
+      for (const k of ["rx", "ry"]) if (s[k] !== null && (!Number.isSafeInteger(s[k]) || Math.abs(s[k]) > 200)) return invalid("INPUT_INVALID", `data.source.${k}`, "invalid Obj rate");
+      for (const k of ["cx", "cy"]) if (!Number.isSafeInteger(s[k]) || s[k] < 0 || s[k] > FIELD_INPUT_LIMITS.maxCoordinate) return invalid("INPUT_INVALID", `data.source.${k}`, "invalid Obj spacing");
+      const r = s.repeatBounds;
+      if (!Object.values(r).every(v => Number.isSafeInteger(v) && Math.abs(v) <= FIELD_INPUT_LIMITS.maxCoordinate)
+        || r.right <= r.left || r.bottom <= r.top || !l?.flowMotion) return invalid("INPUT_INVALID", "data.source.repeatBounds", "invalid Obj field rectangle/layout");
+      const motion = objFlowMotion(s.flow, s.rx, s.ry), horizontal = Boolean(s.flow & 1), vertical = Boolean(s.flow & 2);
+      if (l.kind !== (s.flow === 2 ? "flow-vertical" : "flow-both") || l.tileHorizontal !== horizontal || l.tileVertical !== vertical
+        || l.canvasWidth !== (horizontal ? l.viewportWidth : l.frameWidth) || l.canvasHeight !== (vertical ? l.viewportHeight : l.frameHeight)
+        || l.tileStepX !== (horizontal ? s.cx || r.right - r.left : 0) || l.tileStepY !== (vertical ? s.cy || r.bottom - r.top : 0)
+        || l.parallaxRx !== null || l.parallaxRy !== null || l.scroll !== null
+        || Object.keys(motion).some(k => l.flowMotion[k] !== motion[k])) return invalid("INPUT_INVALID", "data.layout", "Obj layout disagrees with reference source");
+      for (const f of frames) {
+        const left = l.anchorOffsetX - (f.draw.flip ? f.image.source.w - f.draw.origin[0] : f.draw.origin[0]);
+        const top = l.anchorOffsetY - f.draw.origin[1];
+        if (left < 0 || top < 0 || left + f.image.source.w > l.frameWidth || top + f.image.source.h > l.frameHeight) return invalid("INPUT_INVALID", "data.layout", "Obj frame exceeds animation envelope");
+      }
+      try { assertObjCopyBudget(l); } catch (error) { return invalid("RESOURCE_LIMIT", "data.layout", error.message); }
+      source = Object.freeze({ ...s, repeatBounds: Object.freeze({ ...r }) });
+    } else {
     if (!plainObject(data.source) || !sameKeys(data.source, ["cx", "cy", "flow", "rx"])) {
       return invalid("INPUT_INVALID", "data.source", "map object source must be a plain object");
     }
@@ -691,7 +715,9 @@ export function validateMapObjectData(data) {
       cx: cx.value,
       cy: cy.value,
     });
+    }
   }
+  if (layout.value?.flowMotion && source?.policy !== OBJ_FLOW_POLICY) return invalid("INPUT_INVALID", "data.source", "reference Obj source required");
   return valid({
     placementId: placementId.value,
     mode: "local-animation",
@@ -711,7 +737,7 @@ function validateMapObjectLayout(layout, path = "data.layout") {
   }
   const base = {};
   for (const [key, value] of Object.entries(layout)) {
-    if (!anchorKeys.includes(key)) base[key] = value;
+    if (!anchorKeys.includes(key) && key !== "flowMotion") base[key] = value;
   }
   const validated = validateBackLayout(base, path);
   if (!validated.ok) return validated;
@@ -719,10 +745,19 @@ function validateMapObjectLayout(layout, path = "data.layout") {
   if (!anchorOffsetX.ok) return anchorOffsetX;
   const anchorOffsetY = finiteNumber(layout.anchorOffsetY, `${path}.anchorOffsetY`);
   if (!anchorOffsetY.ok) return anchorOffsetY;
+  let flowMotion;
+  if (layout.flowMotion !== undefined) {
+    const m = layout.flowMotion;
+    if (!plainObject(m) || !sameKeys(m, ["initialX", "initialY", "pixelsPerMsX", "pixelsPerMsY"])
+      || !["initialX", "initialY"].every(k => [0, -100, 100].includes(m[k]))
+      || !["pixelsPerMsX", "pixelsPerMsY"].every(k => Number.isFinite(m[k]) && Math.abs(m[k]) <= 1)) return invalid("INPUT_INVALID", `${path}.flowMotion`, "invalid bounded Obj motion");
+    flowMotion = Object.freeze({ ...m });
+  }
   return valid(Object.freeze({
     ...validated.value,
     anchorOffsetX: anchorOffsetX.value,
     anchorOffsetY: anchorOffsetY.value,
+    ...(flowMotion ? { flowMotion } : {}),
   }));
 }
 
@@ -742,7 +777,7 @@ function validateBackLayout(layout, path = "data.layout") {
   const kinds = new Set([
     "static-type0", "tile-horizontal", "tile-vertical", "tile-both", "scroll-horizontal",
     "scroll-vertical", "scroll-horizontal-both", "scroll-vertical-both",
-    "flow-horizontal", "flow-vertical",
+    "flow-horizontal", "flow-vertical", "flow-both",
   ]);
   if (!kinds.has(layout.kind)) {
     return invalid("INPUT_INVALID", `${path}.kind`, "layout.kind is not supported");

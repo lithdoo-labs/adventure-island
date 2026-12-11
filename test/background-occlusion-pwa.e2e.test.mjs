@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {setup,canonical} from './mob-pwa-shared.mjs';
 
 const dir='.work/issue66';await mkdir(dir,{recursive:true});
+const sourceBacks=(await readFile('content/[FSDB]adventure/[group]map.Back/map.222000000.jsonl','utf8')).split('\n').filter(Boolean).map(JSON.parse);
 test('issue66 current background occlusion with old-order positive control',{timeout:180000},async t=>{
  const {page,bundleId}=await setup(t,{originalRoute:true,viewport:{width:800,height:600},transformPayload:p=>{
   p.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap').body=p.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map222000000').body;
@@ -26,6 +27,22 @@ test('issue66 current background occlusion with old-order positive control',{tim
    ranks:[2,3,4,5,6].map(n=>({no:n,rank:+backNo(n).getAttribute('stack-rank'),computed:+getComputedStyle(backNo(n)).zIndex,resource:backNo(n)._data.image.resource.key})),
    obj66:[...document.querySelectorAll('ms-map-batch')].some(b=>b._data.placements?.some(p=>p.placementId==='obj:map222000000:66'))}));
   assert.equal(info.product,'ready');assert.equal(info.preparation,'ready');assert.equal(info.obj66,true);
+  // Independent source placement + fixed OpenMS reference equation. Compare
+  // absolute anchors, including cloud phase, rather than only layer ordering.
+  const reference=await page.evaluate(rows=>[...document.querySelectorAll('ms-map-back')].map(h=>{
+   const row=rows[h._data.provenance.sourceOrder],frame=h._currentFrame(),l=h._validated.layout;
+   const scene=document.querySelector('ms-scene-view'),camera={x:+scene.getAttribute('camera-x'),y:+scene.getAttribute('camera-y')};
+   const vp={width:l.viewportWidth,height:l.viewportHeight},cx=Math.trunc(camera.x)+Math.trunc(vp.width/2),cy=Math.trunc(camera.y)+Math.trunc(vp.height/2);
+   const autoX=row.type===4||row.type===6,autoY=row.type===5||row.type===7,speed=autoX?row.rx:autoY?row.ry:0;
+   const elapsed=h._scrollLastTs===null?0:Math.max(0,h._scrollLastTs-h._presentationStart),step=Math.sign(speed)*100,duration=speed===0?0:Math.trunc(20000/Math.abs(speed));
+   const scroll=duration===0?0:-step+Math.trunc(elapsed*step/duration);
+   const px=row.x+(autoX?scroll:autoY?Math.trunc(cx*(row.rx+100)/100):cx+Math.trunc(cx*row.rx/100));
+   const py=row.y+(autoY?scroll:autoX?Math.trunc(cy*(row.ry+100)/100):cy+Math.trunc(cy*row.ry/100));
+   const expected={x:px-frame.draw.origin[0]-camera.x,y:py-frame.draw.origin[1]-camera.y};
+   const actual={x:h._horizontalAnchor()??h._box.viewX-camera.x,y:h._verticalAnchor()??h._box.viewY-camera.y};
+   return {no:row.no,type:row.type,camera,viewport:vp,presentationStart:h._presentationStart,elapsedMs:elapsed,expected,actual};
+  }),sourceBacks);
+  for(const r of reference){if([4,5,6,7].includes(r.type))assert.ok(r.presentationStart>0,'static scrolling Back owns a local adoption clock');assert.ok(Math.abs(r.actual.x-r.expected.x)<1e-8,JSON.stringify(r));assert.ok(Math.abs(r.actual.y-r.expected.y)<1e-8,JSON.stringify(r));}
   for(const n of [4,5,6])assert.ok(info.ranks[0].computed<info.ranks.find(r=>r.no===n).computed);
   await page.screenshot({path:`${dir}/${name}-current.png`});
   // Keep a full-scene screenshot above; isolate static backgrounds for pixel
@@ -54,7 +71,7 @@ test('issue66 current background occlusion with old-order positive control',{tim
   assert.ok(pixels.oldOrderChanges>100,JSON.stringify(pixels));
   assert.ok(pixels.matchRatio>.99,JSON.stringify(pixels));
   await page.evaluate(()=>style66.textContent='');
-  report.cases.push({name,...info,pixels});console.log(name,JSON.stringify({camera:info.camera,pixels}));
+  report.cases.push({name,...info,pixels,reference});console.log(name,JSON.stringify({camera:info.camera,pixels,referenceAnchors:reference.length}));
  }
  await capture('native-start');
  await page.keyboard.down('ArrowLeft');await page.waitForTimeout(2100);await page.keyboard.up('ArrowLeft');await capture('native-left');

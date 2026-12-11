@@ -1,5 +1,7 @@
 # M3 static Field + M4 Avatar + M5 Movement/Camera integration
 
+2026-12-11：Obj flow=2/3 已按固定 GMS062/场景矩形采用集成，Back 自动滚动相位与 camera 项按固定 OpenMS 校正。Camera、resize、帧序、4096 副本门、退役及正式 PWA 联合证据见 [#70/#78 采用合同](../../design/architecture/ISSUE-70-78-REFERENCE-ADOPTION-VERIFICATION.md)。flow=1 保持单锚点动画；CMS079 实机像素等价及正式组件 ABI 未批准。
+
 > **状态：M3–M6 路线图验证通过（见 `design/roadmap/M3-FIELD-EVIDENCE.md` … `M6-PORTAL-EVIDENCE.md`）/ 实验实现 / NOT APPROVED / 不是正式组件 ABI。**
 > 把 `components/ms-map-adapter/` 的纯投影接入真实 `RendererRenderStore` + `WebProjector`。根 `presentation.json` 注册 `ms-field`；`adventure-map` Frame 以 FieldPlan 为 seed，在 Subsystem 内维护 Movement/Camera 权威并投影 `222000000` 场景树。
 

@@ -3419,6 +3419,68 @@ function npcMapTask(data) {
     resources:p.resources.map(({namespace,key,contentVersion,width,height})=>({resource:{namespace,key,contentVersion},width,height,mime:'image/png'}))};
 }
 
+// CMS079 axes/rect differences; fixed GMS062 motion reference. The concrete
+// field rectangle below is an explicit product adoption, not a CMS runtime dump.
+
+const OBJ_FLOW_POLICY = "obj-flow-reference-v1";
+const OBJ_FLOW_MAX_COPIES = 4096;
+
+function objRepeatBounds(footholds) {
+  if (!Array.isArray(footholds) || !footholds.length) throw new TypeError("Obj flow needs field foothold bounds");
+  const xs = footholds.flatMap(f => [Number(f.x1), Number(f.x2)]);
+  const ys = footholds.flatMap(f => [Number(f.y1), Number(f.y2)]);
+  if (![...xs, ...ys].every(Number.isFinite)) throw new TypeError("invalid Obj field bounds");
+  const bounds = { left: Math.floor(Math.min(...xs)), top: Math.floor(Math.min(...ys)),
+    right: Math.ceil(Math.max(...xs)), bottom: Math.ceil(Math.max(...ys)) };
+  if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) throw new RangeError("empty Obj field bounds");
+  return Object.freeze(bounds);
+}
+
+function objFlowMotion(flow, rx, ry) {
+  if (![1, 2, 3].includes(flow)) throw new TypeError("invalid Obj flow axes");
+  const rate = Number((flow === 2 ? ry : rx) ?? 0);
+  if (!Number.isInteger(rate) || Math.abs(rate) > 200) throw new RangeError("Obj flow rate exceeds reference budget");
+  const duration = rate === 0 ? 0 : Math.trunc(20000 / Math.abs(rate));
+  const initial = rate === 0 ? 0 : -Math.sign(rate) * 100;
+  const speed = duration === 0 ? 0 : Math.sign(rate) * 100 / duration;
+  return Object.freeze({ initialX: flow & 1 ? initial : 0, initialY: flow & 2 ? initial : 0,
+    pixelsPerMsX: flow & 1 ? speed : 0, pixelsPerMsY: flow & 2 ? speed : 0 });
+}
+
+function assertObjCopyBudget(layout) {
+  const columns = layout.tileHorizontal ? Math.ceil((layout.canvasWidth + layout.frameWidth) / layout.tileStepX) + 1 : 1;
+  const rows = layout.tileVertical ? Math.ceil((layout.canvasHeight + layout.frameHeight) / layout.tileStepY) + 1 : 1;
+  if (!Number.isSafeInteger(columns * rows) || columns * rows > OBJ_FLOW_MAX_COPIES) throw new RangeError("Obj flow copy budget exceeded");
+}
+
+/** Visible copies only; unscaled source pixels, stable world anchors and phase. */
+function objFlowCopies(layout, frame, cameraX, cameraY, elapsedMs) {
+  assertObjCopyBudget(layout);
+  if (![cameraX, cameraY, elapsedMs].every(Number.isFinite) || elapsedMs < 0) throw new TypeError("invalid Obj flow sample");
+  const { width, height, origin, flip } = frame;
+  const left = flip ? origin[0] - width : -origin[0], top = -origin[1];
+  const motion = layout.flowMotion;
+  const phase = (initial, speed) => initial + referenceMotionOffset(speed, elapsedMs);
+  const anchorX = layout.tileHorizontal
+    ? layout.worldLeft + layout.anchorOffsetX - cameraX + phase(motion.initialX, motion.pixelsPerMsX)
+    : layout.anchorOffsetX;
+  const anchorY = layout.tileVertical
+    ? layout.worldTop + layout.anchorOffsetY - cameraY + phase(motion.initialY, motion.pixelsPerMsY)
+    : layout.anchorOffsetY;
+  const range = (repeat, anchor, low, size, extent, step) => repeat
+    ? [Math.floor((-anchor - low - size) / step) + 1, Math.ceil((extent - anchor - low) / step) - 1]
+    : [0, 0];
+  const [x0, x1] = range(layout.tileHorizontal, anchorX, left, width, layout.canvasWidth, layout.tileStepX);
+  const [y0, y1] = range(layout.tileVertical, anchorY, top, height, layout.canvasHeight, layout.tileStepY);
+  const copies = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    copies.push({ x: anchorX + (layout.tileHorizontal ? x * layout.tileStepX : 0) + left,
+      y: anchorY + (layout.tileVertical ? y * layout.tileStepY : 0) + top });
+  }
+  if (copies.length > OBJ_FLOW_MAX_COPIES) throw new RangeError("Obj flow copy budget exceeded");
+  return copies;
+}
+
 const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
 const RANK = /^[1-9][0-9]*$/;
 const MAP_ID = /^(?:0|[1-9][0-9]*)$/;
@@ -4075,6 +4137,29 @@ function validateMapObjectData(data) {
   if (!layout.ok) return layout;
   let source = null;
   if (data.source !== undefined && data.source !== null) {
+    if (plainObject(data.source) && data.source.policy === OBJ_FLOW_POLICY) {
+      const s = data.source, l = layout.value;
+      if (!sameKeys(s, ["cx", "cy", "flow", "rx", "ry", "repeatBounds", "policy"]) || ![2, 3].includes(s.flow)
+        || !plainObject(s.repeatBounds) || !sameKeys(s.repeatBounds, ["left", "top", "right", "bottom"])) return invalid("INPUT_INVALID", "data.source", "invalid reference Obj source");
+      for (const k of ["rx", "ry"]) if (s[k] !== null && (!Number.isSafeInteger(s[k]) || Math.abs(s[k]) > 200)) return invalid("INPUT_INVALID", `data.source.${k}`, "invalid Obj rate");
+      for (const k of ["cx", "cy"]) if (!Number.isSafeInteger(s[k]) || s[k] < 0 || s[k] > FIELD_INPUT_LIMITS.maxCoordinate) return invalid("INPUT_INVALID", `data.source.${k}`, "invalid Obj spacing");
+      const r = s.repeatBounds;
+      if (!Object.values(r).every(v => Number.isSafeInteger(v) && Math.abs(v) <= FIELD_INPUT_LIMITS.maxCoordinate)
+        || r.right <= r.left || r.bottom <= r.top || !l?.flowMotion) return invalid("INPUT_INVALID", "data.source.repeatBounds", "invalid Obj field rectangle/layout");
+      const motion = objFlowMotion(s.flow, s.rx, s.ry), horizontal = Boolean(s.flow & 1), vertical = Boolean(s.flow & 2);
+      if (l.kind !== (s.flow === 2 ? "flow-vertical" : "flow-both") || l.tileHorizontal !== horizontal || l.tileVertical !== vertical
+        || l.canvasWidth !== (horizontal ? l.viewportWidth : l.frameWidth) || l.canvasHeight !== (vertical ? l.viewportHeight : l.frameHeight)
+        || l.tileStepX !== (horizontal ? s.cx || r.right - r.left : 0) || l.tileStepY !== (vertical ? s.cy || r.bottom - r.top : 0)
+        || l.parallaxRx !== null || l.parallaxRy !== null || l.scroll !== null
+        || Object.keys(motion).some(k => l.flowMotion[k] !== motion[k])) return invalid("INPUT_INVALID", "data.layout", "Obj layout disagrees with reference source");
+      for (const f of frames) {
+        const left = l.anchorOffsetX - (f.draw.flip ? f.image.source.w - f.draw.origin[0] : f.draw.origin[0]);
+        const top = l.anchorOffsetY - f.draw.origin[1];
+        if (left < 0 || top < 0 || left + f.image.source.w > l.frameWidth || top + f.image.source.h > l.frameHeight) return invalid("INPUT_INVALID", "data.layout", "Obj frame exceeds animation envelope");
+      }
+      try { assertObjCopyBudget(l); } catch (error) { return invalid("RESOURCE_LIMIT", "data.layout", error.message); }
+      source = Object.freeze({ ...s, repeatBounds: Object.freeze({ ...r }) });
+    } else {
     if (!plainObject(data.source) || !sameKeys(data.source, ["cx", "cy", "flow", "rx"])) {
       return invalid("INPUT_INVALID", "data.source", "map object source must be a plain object");
     }
@@ -4094,7 +4179,9 @@ function validateMapObjectData(data) {
       cx: cx.value,
       cy: cy.value,
     });
+    }
   }
+  if (layout.value?.flowMotion && source?.policy !== OBJ_FLOW_POLICY) return invalid("INPUT_INVALID", "data.source", "reference Obj source required");
   return valid({
     placementId: placementId.value,
     mode: "local-animation",
@@ -4114,7 +4201,7 @@ function validateMapObjectLayout(layout, path = "data.layout") {
   }
   const base = {};
   for (const [key, value] of Object.entries(layout)) {
-    if (!anchorKeys.includes(key)) base[key] = value;
+    if (!anchorKeys.includes(key) && key !== "flowMotion") base[key] = value;
   }
   const validated = validateBackLayout(base, path);
   if (!validated.ok) return validated;
@@ -4122,10 +4209,19 @@ function validateMapObjectLayout(layout, path = "data.layout") {
   if (!anchorOffsetX.ok) return anchorOffsetX;
   const anchorOffsetY = finiteNumber(layout.anchorOffsetY, `${path}.anchorOffsetY`);
   if (!anchorOffsetY.ok) return anchorOffsetY;
+  let flowMotion;
+  if (layout.flowMotion !== undefined) {
+    const m = layout.flowMotion;
+    if (!plainObject(m) || !sameKeys(m, ["initialX", "initialY", "pixelsPerMsX", "pixelsPerMsY"])
+      || !["initialX", "initialY"].every(k => [0, -100, 100].includes(m[k]))
+      || !["pixelsPerMsX", "pixelsPerMsY"].every(k => Number.isFinite(m[k]) && Math.abs(m[k]) <= 1)) return invalid("INPUT_INVALID", `${path}.flowMotion`, "invalid bounded Obj motion");
+    flowMotion = Object.freeze({ ...m });
+  }
   return valid(Object.freeze({
     ...validated.value,
     anchorOffsetX: anchorOffsetX.value,
     anchorOffsetY: anchorOffsetY.value,
+    ...(flowMotion ? { flowMotion } : {}),
   }));
 }
 
@@ -4145,7 +4241,7 @@ function validateBackLayout(layout, path = "data.layout") {
   const kinds = new Set([
     "static-type0", "tile-horizontal", "tile-vertical", "tile-both", "scroll-horizontal",
     "scroll-vertical", "scroll-horizontal-both", "scroll-vertical-both",
-    "flow-horizontal", "flow-vertical",
+    "flow-horizontal", "flow-vertical", "flow-both",
   ]);
   if (!kinds.has(layout.kind)) {
     return invalid("INPUT_INVALID", `${path}.kind`, "layout.kind is not supported");
@@ -4622,9 +4718,9 @@ function hiddenPortalClipAfterFinish(clip, desired) {
  * type 0–3 pass (rx, ry); type 4 and 6 pass (0, ry+100); type 5 and 7 pass
  * (rx+100, 0). Type 4 and 6 scroll on rx, type 5 and 7 on ry. The distance
  * is the CMS 20000 divisor and the OpenMS 100px period. The +0x98 body is
- * not in the image. A repeated axis keeps a viewport-sized surface and a
- * pinned host. Rate -100 stays on the authored edge. Rate 0 stays on the
- * screen, which is how a type 4 cloud keeps floating while the map moves.
+ * not in the image. Dynamic placement adopts OpenMS 07994de. A repeated axis
+ * keeps a viewport-sized surface and a pinned host; copies still include world
+ * camera subtraction. Ordinary rate -100 stays on the authored edge.
  */
 
 /** CMS079 0x66A56E divisor. OpenMS 0063df23 travels 100px in trunc(divisor/|rx|) ms. */
@@ -4724,7 +4820,7 @@ function parallaxScreenOffset(rate, cameraEdge, viewportExtent) {
   if (!Number.isInteger(rate)) return 0;
   if (!Number.isFinite(cameraEdge) || !Number.isSafeInteger(viewportExtent) || viewportExtent <= 0) return 0;
   const center = Math.trunc(cameraEdge) + Math.trunc(viewportExtent / 2);
-  return Math.trunc(viewportExtent / 2) + Math.trunc((center * rate) / 100);
+  return center - cameraEdge + Math.trunc((center * rate) / 100);
 }
 
 /**
@@ -4743,7 +4839,8 @@ function verticalParallaxOffset(ry, cameraY, viewportHeight, combined = false) {
 
 /**
  * Screen X of a horizontally repeated copy.
- * Type 4 and 6 use horizontal rate 0, then subtract the integrated rx offset.
+ * Type 4 and 6 use world placement plus signed initial 100px phase, then subtract
+ * the integrated inverse rx offset and actual camera edge.
  * scrollPixelsPerMs stores the opposite of the rate, so a positive rate moves
  * the picture toward +X. Type 5 and 7 tile with the rx+100 term and do not
  * scroll this axis. Other types use rx. The host stays pinned, so this value
@@ -4753,13 +4850,13 @@ function horizontalScreenAnchor(layout, cameraX, scrollPixels = 0) {
   if (!layout?.tileHorizontal || !Number.isFinite(cameraX)) return null;
   const scroll = Number.isFinite(scrollPixels) ? Math.trunc(scrollPixels) : 0;
   if (horizontalScrollKind(layout.kind)) {
-    return layout.worldLeft + parallaxScreenOffset(0, cameraX, layout.viewportWidth) - scroll;
+    return layout.worldLeft - cameraX + Math.sign(layout.scroll?.pixelsPerMs ?? 0) * 100 - scroll;
   }
   if (verticalScrollKind(layout.kind)) {
     if (!Number.isInteger(layout.parallaxRx)) return null;
     return layout.worldLeft
       + combinedCameraTerm(layout.parallaxRx, cameraX, layout.viewportWidth)
-      - Math.trunc(cameraX);
+      - cameraX;
   }
   if (!Number.isInteger(layout.parallaxRx)) return null;
   return layout.worldLeft + parallaxScreenOffset(layout.parallaxRx, cameraX, layout.viewportWidth);
@@ -4768,7 +4865,8 @@ function horizontalScreenAnchor(layout, cameraX, scrollPixels = 0) {
 /**
  * Screen Y of a vertically repeated copy. The host stays pinned, so this
  * value is a screen Y inside that surface. Rate -100 is worldTop - cameraY.
- * Type 5 and 7 use vertical rate 0 and subtract the integrated ry offset.
+ * Type 5 and 7 use signed initial 100px phase, subtracting the inverse ry offset
+ * and actual camera edge, as in the pinned reference's world placement.
  * Type 6 uses the ry+100 term. Returns null when this layout does not tile
  * vertically.
  */
@@ -4777,13 +4875,13 @@ function verticalScreenAnchor(layout, cameraY, scrollPixels = 0) {
   if (!Number.isSafeInteger(layout.viewportHeight) || layout.viewportHeight <= 0) return null;
   const scroll = Number.isFinite(scrollPixels) ? Math.trunc(scrollPixels) : 0;
   if (verticalScrollKind(layout.kind)) {
-    return layout.worldTop + parallaxScreenOffset(0, cameraY, layout.viewportHeight) - scroll;
+    return layout.worldTop - cameraY + Math.sign(layout.scroll?.pixelsPerMs ?? 0) * 100 - scroll;
   }
   if (horizontalScrollKind(layout.kind)) {
     if (!Number.isInteger(layout.parallaxRy)) return null;
     return layout.worldTop
       + combinedCameraTerm(layout.parallaxRy, cameraY, layout.viewportHeight)
-      - Math.trunc(cameraY);
+      - cameraY;
   }
   if (!Number.isInteger(layout.parallaxRy)) return null;
   return layout.worldTop + parallaxScreenOffset(layout.parallaxRy, cameraY, layout.viewportHeight);
@@ -4795,6 +4893,16 @@ function scrollPixelsPerMs(rx) {
   if (!Number.isSafeInteger(durationMs) || durationMs <= 0) return null;
   const distance = rx > 0 ? -BACK_SCROLL_DISTANCE_PX : BACK_SCROLL_DISTANCE_PX;
   return distance / durationMs;
+}
+
+/** Recover the integer 100px duration before multiplication. Multiplying by
+ * a pre-rounded velocity can lose one pixel at exact native cycle boundaries. */
+function referenceMotionOffset(pixelsPerMs, elapsedMs) {
+  if (!Number.isFinite(pixelsPerMs) || !Number.isFinite(elapsedMs) || elapsedMs < 0) throw new TypeError("invalid reference motion sample");
+  if (pixelsPerMs === 0) return 0;
+  const durationMs = Math.round(BACK_SCROLL_DISTANCE_PX / Math.abs(pixelsPerMs));
+  if (durationMs <= 0) throw new RangeError("invalid reference motion duration");
+  return Math.trunc(elapsedMs * Math.sign(pixelsPerMs) * BACK_SCROLL_DISTANCE_PX / durationMs);
 }
 
 function integerParallaxRate(value) {
@@ -5868,8 +5976,20 @@ function mapObjectFramesToDecode(validated) {
   return frames.slice(0, 1);
 }
 
-function paintMapObjectFrame(context, bitmap, image, draw, layout, scrollOffsetX = 0) {
+function paintMapObjectFrame(context, bitmap, image, draw, layout, scrollOffsetX = 0, camera = { x: 0, y: 0 }, elapsedMs = 0) {
   const source = image.source;
+  if (layout?.flowMotion) {
+    context.clearRect(0, 0, layout.canvasWidth, layout.canvasHeight);
+    context.globalAlpha = draw.opacity / 255;
+    for (const copy of objFlowCopies(layout, { width: source.w, height: source.h, origin: draw.origin, flip: draw.flip }, camera.x, camera.y, elapsedMs)) {
+      if (draw.flip) {
+        context.save(); context.translate(copy.x + source.w, copy.y); context.scale(-1, 1);
+        context.drawImage(bitmap, source.x, source.y, source.w, source.h, 0, 0, source.w, source.h); context.restore();
+      } else context.drawImage(bitmap, source.x, source.y, source.w, source.h, copy.x, copy.y, source.w, source.h);
+    }
+    context.globalAlpha = 1;
+    return;
+  }
   const frameW = layout?.frameWidth ?? source.w;
   const frameH = layout?.frameHeight ?? source.h;
   if (!layout) {
@@ -6317,9 +6437,8 @@ class MsMapBack extends SpikeElement {
       let dirty = false;
       let advanced = false;
       if (scroll) {
-        if (this._scrollLastTs !== null) {
-          const delta = ts - this._scrollLastTs;
-          this._scrollOffsetX += scroll * delta;
+        {
+          this._scrollOffsetX = referenceMotionOffset(scroll, Math.max(0, ts - this._presentationStart));
           const pixel = Math.trunc(this._scrollOffsetX);
           if (pixel !== this._scrollPixel) {
             this._scrollPixel = pixel;
@@ -6460,6 +6579,7 @@ class MsMapBack extends SpikeElement {
       this._sourceBitmap = bitmap;
       bitmap = null;
       this._validated = validated;
+      this._presentationStart = performance.now();
       this._scrollOffsetX = 0;
       this._scrollPixel = 0;
       this._redrawBack();
@@ -6690,6 +6810,7 @@ class MsMapObject extends SpikeElement {
     this._validated = null;
     this._frameBitmaps = [];
     this._presentationStart = 0;
+    this._flowElapsedMs = 0;
     this._animFrame = null;
     this._scrollOffsetX = 0;
     this._scrollLastTs = null;
@@ -6806,7 +6927,9 @@ class MsMapObject extends SpikeElement {
         this._layoutSignature = layoutSignature;
         return;
       }
+      const cameraChanged = this._box?.worldX !== box.worldX || this._box?.worldY !== box.worldY;
       this._writeHost(attrs.value.visible, box);
+      if (validated.layout?.flowMotion && cameraChanged) this._redrawFrame(false);
       this._syncAnimLoop();
       return;
     }
@@ -6859,6 +6982,7 @@ class MsMapObject extends SpikeElement {
     this._canvas.style.width = cssPx(canvasW);
     this._canvas.style.height = cssPx(canvasH);
     this._validated = validated;
+    this._box = box;
     this._redrawFrame();
     this._writeHost(visible, box);
     this._syncAnimLoop();
@@ -6885,7 +7009,9 @@ class MsMapObject extends SpikeElement {
     const animate = (this._validated?.frames?.length ?? 0) > 1
       && mapObjectCycleDurationMs(this._validated.frames) > 0;
     const scroll = layout?.scroll?.pixelsPerMs;
-    if (!animate && !scroll) {
+    const motion = layout?.flowMotion;
+    const moving = motion && (motion.pixelsPerMsX !== 0 || motion.pixelsPerMsY !== 0);
+    if (!animate && !scroll && !moving) {
       this._stopAnim();
       return;
     }
@@ -6896,6 +7022,12 @@ class MsMapObject extends SpikeElement {
         return;
       }
       let dirty = false;
+      if (moving) {
+        const elapsed = Math.max(0, ts - this._presentationStart);
+        if (referenceMotionOffset(motion.pixelsPerMsX, elapsed) !== referenceMotionOffset(motion.pixelsPerMsX, this._flowElapsedMs)
+          || referenceMotionOffset(motion.pixelsPerMsY, elapsed) !== referenceMotionOffset(motion.pixelsPerMsY, this._flowElapsedMs)) dirty = true;
+        this._flowElapsedMs = elapsed;
+      }
       if (scroll) {
         if (this._scrollLastTs !== null) {
           const delta = ts - this._scrollLastTs;
@@ -6950,6 +7082,8 @@ class MsMapObject extends SpikeElement {
       frame.draw,
       this._validated.layout,
       this._scrollOffsetX,
+      { x: this._box.worldX, y: this._box.worldY },
+      this._flowElapsedMs,
     );
     if (countCommit) this._paintCommits += 1;
   }
@@ -7014,6 +7148,8 @@ class MsMapObject extends SpikeElement {
       this._validated = validated;
       this._displayFrame = 0;
       this._presentationStart = performance.now();
+      this._flowElapsedMs = 0;
+      this._box = box;
       this._scrollOffsetX = 0;
       this._scrollPixel = 0;
       this._redrawFrame();

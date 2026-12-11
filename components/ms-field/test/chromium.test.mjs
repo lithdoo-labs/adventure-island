@@ -811,6 +811,15 @@ test("M7.6 viewport relayout retains decoded Content and bounded animation clock
   const afterReady = await page.evaluate(() => {
     const hosts = [...document.querySelectorAll("ms-map-back, ms-map-object")];
     const canvases = hosts.map((host) => host.shadowRoot?.querySelector("canvas")).filter(Boolean);
+    // Legacy anchor-only animations resize to the current frame. Compare a
+    // stable peak-frame proxy across arbitrary animation phases; actual live
+    // Canvas totals remain checked separately on every relayout above.
+    window.__relayoutCanvasProxy = (items) => items.reduce((sum, host) => {
+      const canvas = host.shadowRoot?.querySelector("canvas"), frames = host._validated?.frames;
+      const pixels = canvas ? canvas.width * canvas.height : 0;
+      return sum + (host.localName === "ms-map-object" && !host._validated?.layout && frames?.length
+        ? Math.max(...frames.map(f => f.image.source.w * f.image.source.h)) : pixels);
+    }, 0);
     const domNodes = document.getElementsByTagName("*").length;
     return {
       resourceReads: hosts.reduce((sum, host) => sum + host.diagnostics().resourceReads, 0),
@@ -820,7 +829,7 @@ test("M7.6 viewport relayout retains decoded Content and bounded animation clock
       objAnims: hosts.filter((host) => host.localName === "ms-map-object")
         .map((host) => host.diagnostics().animationPaints ?? 0),
       domNodes,
-      heapProxy: domNodes + canvases.reduce((sum, canvas) => sum + canvas.width * canvas.height, 0) / 1_000,
+      heapProxy: domNodes + window.__relayoutCanvasProxy(hosts) / 1_000,
     };
   });
   let liveChildren = tree.children;
@@ -905,7 +914,7 @@ test("M7.6 viewport relayout retains decoded Content and bounded animation clock
       objAnims: hosts.filter((host) => host.localName === "ms-map-object")
         .map((host) => host.diagnostics().animationPaints ?? 0),
       domNodes,
-      heapProxy: domNodes + canvases.reduce((sum, canvas) => sum + canvas.width * canvas.height, 0) / 1_000,
+      heapProxy: domNodes + window.__relayoutCanvasProxy(hosts) / 1_000,
     };
   });
   assert.equal(afterSoak.resourceReads, afterReady.resourceReads,

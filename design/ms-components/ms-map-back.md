@@ -3,6 +3,7 @@
 
 
 > 状态：PROPOSED / NON-NORMATIVE / IMPLEMENTED SLICE / ABI NOT APPROVED。首阶段必需；当前实现覆盖 Back type 0–7 和有界动态布局，CMS079 `+0x98` 方法体与像素等价性仍未取证。
+> 2026-12-11：按固定 OpenMS `07994de` 完成参考采用。自动轴从 signed ±100 相位做世界运动并减实际 camera，普通轴保留中心视差；非整数 camera 余数也参与最终屏幕位置。普通 Obj 不使用 Back 中心公式。144 组原参考数字样本及 222000000 的 native/宽屏稳定 camera 对照见 [#70/#78 验证](../architecture/ISSUE-70-78-REFERENCE-ADOPTION-VERIFICATION.md)。这不等于 CMS079 原版像素 parity 或 ABI 批准。
 > 参见 [组件树](./FIELD-COMPONENT-TREE-DRAFT.md) 与 [World Rendering Architecture](./WORLD-RENDERING-ARCHITECTURE-DRAFT.md)。
 > 内容字段见 [FSDB 内容模型](../content/FSDB-CONTENT-MODEL.md)，OpenMS 动画/背景行为见 [开发参考](../references/OPENMS-DEVELOPMENT-REFERENCE.md)。FSDB 的 `type/rx/ry/cx/cy/front` 是内容事实；最终视差、时间和 rank 由投影及产品决策给出。
 

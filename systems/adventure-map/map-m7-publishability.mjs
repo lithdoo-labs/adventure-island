@@ -184,10 +184,7 @@ export function assertM7AquaLinkFieldPlanPublishable(mapId, projection) {
   }
 }
 
-export const WALK_MAP_KNOWN_UNSUPPORTED = new Set([
-  "obj flow mode 2 is not implemented",
-  "obj flow mode 3 is not implemented",
-]);
+export const WALK_MAP_KNOWN_UNSUPPORTED = new Set();
 
 function unresolvedBackIsEmpty(drawable) {
   return drawable?.sourceKind === "back"

@@ -1,0 +1,348 @@
+{
+  "policy": "obj-flow-reference-v1",
+  "baselineSha256": "0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3",
+  "legacyFlow1": 100,
+  "unchangedStaticMaps": 120,
+  "maps": [
+    {
+      "mapId": "230010001",
+      "previousFieldHash": "sha256:0b8441b4f32a4e2c77075f4dbd7cb87e577d210fdc79931a587f501a0f23a704",
+      "fieldHash": "sha256:c2ebe054abbb1f614aba10b9ce1ddbbd92fe07c18234acb26c8525885fe65518",
+      "objects": [
+        {
+          "key": "obj:map230010001:21",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 5000,
+            "ry": -15,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1350,
+              "top": -800,
+              "right": 1440,
+              "bottom": 640
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -575,
+            "worldTop": 458,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 700,
+            "viewportWidth": 1000,
+            "viewportHeight": 700,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 5000,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.07501875468867217
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "key": "obj:map230010001:22",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 4500,
+            "ry": -20,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1350,
+              "top": -800,
+              "right": 1440,
+              "bottom": 640
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": 723,
+            "worldTop": -87,
+            "frameWidth": 47,
+            "frameHeight": 62,
+            "canvasWidth": 47,
+            "canvasHeight": 700,
+            "viewportWidth": 1000,
+            "viewportHeight": 700,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 4500,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 24,
+            "anchorOffsetY": 32,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.1
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "mapId": "230010200",
+      "previousFieldHash": "sha256:b7c1bc94cfb37ad0ff9c597876397fdb8b29de2ab9ed24528129bdedbf6affb1",
+      "fieldHash": "sha256:98771b26744be284548d3c229e700e700c81bfbcfd55fd34187a8ec7e7a6a28c",
+      "objects": [
+        {
+          "key": "obj:map230010200:0",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 0,
+            "ry": -6,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1890,
+              "top": -590,
+              "right": 1710,
+              "bottom": 700
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -161,
+            "worldTop": 325,
+            "frameWidth": 64,
+            "frameHeight": 48,
+            "canvasWidth": 64,
+            "canvasHeight": 700,
+            "viewportWidth": 1000,
+            "viewportHeight": 700,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 32,
+            "anchorOffsetY": 24,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.030003000300030003
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "key": "obj:map230010200:206",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 0,
+            "ry": -10,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1890,
+              "top": -590,
+              "right": 1710,
+              "bottom": 700
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -665,
+            "worldTop": 256,
+            "frameWidth": 44,
+            "frameHeight": 26,
+            "canvasWidth": 44,
+            "canvasHeight": 700,
+            "viewportWidth": 1000,
+            "viewportHeight": 700,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 22,
+            "anchorOffsetY": 13,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.05
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "key": "obj:map230010200:213",
+          "source": {
+            "flow": 2,
+            "rx": null,
+            "cx": 0,
+            "cy": 0,
+            "ry": -11,
+            "policy": "obj-flow-reference-v1",
+            "repeatBounds": {
+              "left": -1890,
+              "top": -590,
+              "right": 1710,
+              "bottom": 700
+            }
+          },
+          "layout": {
+            "kind": "flow-vertical",
+            "worldLeft": -1687,
+            "worldTop": 378,
+            "frameWidth": 25,
+            "frameHeight": 34,
+            "canvasWidth": 25,
+            "canvasHeight": 700,
+            "viewportWidth": 1000,
+            "viewportHeight": 700,
+            "tileHorizontal": false,
+            "tileVertical": true,
+            "pinToViewportX": false,
+            "pinToViewportY": true,
+            "tileStepX": 0,
+            "tileStepY": 1290,
+            "tileOriginX": 0,
+            "tileOriginY": 0,
+            "parallaxRx": null,
+            "parallaxRy": null,
+            "scroll": null,
+            "anchorOffsetX": 12,
+            "anchorOffsetY": 17,
+            "flowMotion": {
+              "initialX": 0,
+              "initialY": 100,
+              "pixelsPerMsX": 0,
+              "pixelsPerMsY": -0.05500550055005501
+            }
+          },
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "addedPngs": [
+    {
+      "key": "obj/acc5/aquaRoad/fish/0/0",
+      "sha256": "dea8de907d150c8c7c35a792c790973dff600f70e0c117060af0d94bdf9a6995"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/0/1",
+      "sha256": "2635e7ab14060a6789b1e5f7e1397e41ccce4cabe2d2323889a2daabca10e636"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/0/2",
+      "sha256": "4e47931325cb38b99cafaeb713f8ec06652f6f14408a80e5672b936fb2df7064"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/0/3",
+      "sha256": "edeea2719029f230cd083d577ba728a5131747935855798414142810134339fa"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/0/4",
+      "sha256": "53a9758c163bcbe636b324fd8e570df8adb233c3b657007a296a44f4c4c84316"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/0/5",
+      "sha256": "1996ae59fd82ad691ef027c774d94d3699e9a6648df8cffc18bc99f3d6776539"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/3/0",
+      "sha256": "233126d2d64bb300d40b4c04bf353d81a1de1d8b9e8d369b0e03de9dd46f86f1"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/3/1",
+      "sha256": "0f28795f942aa8594183bdd910d6ae6aa90f1c9326040ec5c2219c942c3c33f9"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/3/2",
+      "sha256": "cecea0f1b4e07b9f47fae5adb96ba3891535502dfb3803129821e25e3cd66dd0"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/3/3",
+      "sha256": "e24fd579f04092c1e3ed5d0b1cff503275e28104afcf72376e5d9617aebfe569"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/3/4",
+      "sha256": "22b913b9934467644563cb933e5e086c63243b5a602aaf6039aca4fc16c38341"
+    },
+    {
+      "key": "obj/acc5/aquaRoad/fish/3/5",
+      "sha256": "00fb3cd678c146727156e32ba784ccc82545d402151f4543280d4b8c67fc1f86"
+    }
+  ],
+  "addedPngBytes": 38397
+}

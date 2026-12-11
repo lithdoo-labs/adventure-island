@@ -17,6 +17,7 @@ import {
   backPresentation,
 } from "./back-layout.mjs";
 import { objFlowUnsupportedMessage } from "./obj-flow.mjs";
+import { OBJ_FLOW_POLICY, objRepeatBounds } from "./obj-flow-geometry.mjs";
 import {
   NO_VISUAL_PORTAL,
   RESOURCE_MISSING,
@@ -548,6 +549,8 @@ export function resolveMapScene(facts) {
         rx: row.rx === undefined ? null : Number(row.rx),
         cx: row.cx === undefined ? 0 : Number(row.cx),
         cy: row.cy === undefined ? 0 : Number(row.cy),
+        ...(Number(row.flow) === 1 ? {} : { ry: row.ry === undefined ? null : Number(row.ry),
+          policy: OBJ_FLOW_POLICY, repeatBounds: objRepeatBounds(facts.groups.foothold.rows) }),
       }) : null,
       frames: resolvedFrames,
       bounds: resource

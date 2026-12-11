@@ -1,0 +1,1810 @@
+{
+  "publishedBundleId": "loomrealm-pwa-sha256-d715a042397c903572ee4ddeb6f5684fcf70c7a97e080892ca39eda9ef573333",
+  "fixtureBundleId": "loomrealm-pwa-sha256-9e7f4f5275c9f35bca55dec3ce2a0c21b12597b33d2efb29498dc81f0b610a7e",
+  "fixtureDifferences": [
+    "bootstrap map222000000",
+    "initial mapStateCache"
+  ],
+  "cases": [
+    {
+      "name": "native-start",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -492,
+        "y": -107
+      },
+      "player": {
+        "x": -92,
+        "y": 243
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 800,
+        "height": 600,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 800,
+        "screenHeight": 600,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "5e8ce864-877f-4bdc-ad1f-67f1dfecd565",
+            "requestId": "a37b3596-f352-41ca-9d54-b9f34f749977"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 11259,
+        "oldOrderChanges": 11258,
+        "currentMatchesHidden": 11258,
+        "matchRatio": 1
+      },
+      "reference": [
+        {
+          "no": 0,
+          "type": 3,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2830.199999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 375,
+            "y": 275
+          },
+          "actual": {
+            "x": 375,
+            "y": 275
+          }
+        },
+        {
+          "no": 1,
+          "type": 1,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2850.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 430,
+            "y": 7
+          },
+          "actual": {
+            "x": 430,
+            "y": 7
+          }
+        },
+        {
+          "no": 15,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2865.599999997765,
+          "elapsedMs": 7663.400000002235,
+          "expected": {
+            "x": 196,
+            "y": -59
+          },
+          "actual": {
+            "x": 196,
+            "y": -59
+          }
+        },
+        {
+          "no": 14,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2886.099999997765,
+          "elapsedMs": 7642.900000002235,
+          "expected": {
+            "x": 625,
+            "y": 43
+          },
+          "actual": {
+            "x": 625,
+            "y": 43
+          }
+        },
+        {
+          "no": 13,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2907.5,
+          "elapsedMs": 7621.5,
+          "expected": {
+            "x": 239,
+            "y": 64
+          },
+          "actual": {
+            "x": 239,
+            "y": 64
+          }
+        },
+        {
+          "no": 12,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2929,
+          "elapsedMs": 7600,
+          "expected": {
+            "x": 707,
+            "y": -66
+          },
+          "actual": {
+            "x": 707,
+            "y": -66
+          }
+        },
+        {
+          "no": 11,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2943.2999999970198,
+          "elapsedMs": 7585.70000000298,
+          "expected": {
+            "x": 1,
+            "y": 38
+          },
+          "actual": {
+            "x": 1,
+            "y": 38
+          }
+        },
+        {
+          "no": 10,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2981.199999999255,
+          "elapsedMs": 7547.800000000745,
+          "expected": {
+            "x": 804,
+            "y": 6
+          },
+          "actual": {
+            "x": 804,
+            "y": 6
+          }
+        },
+        {
+          "no": 9,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3014.599999997765,
+          "elapsedMs": 7514.400000002235,
+          "expected": {
+            "x": -121,
+            "y": -179
+          },
+          "actual": {
+            "x": -121,
+            "y": -179
+          }
+        },
+        {
+          "no": 8,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2996,
+          "elapsedMs": 7533,
+          "expected": {
+            "x": 250,
+            "y": 165
+          },
+          "actual": {
+            "x": 250,
+            "y": 165
+          }
+        },
+        {
+          "no": 7,
+          "type": 4,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3051.699999999255,
+          "elapsedMs": 7477.300000000745,
+          "expected": {
+            "x": 88,
+            "y": 205
+          },
+          "actual": {
+            "x": 88,
+            "y": 205
+          }
+        },
+        {
+          "no": 2,
+          "type": 1,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3068.5,
+          "elapsedMs": 0,
+          "expected": {
+            "x": -80,
+            "y": 172
+          },
+          "actual": {
+            "x": -80,
+            "y": 172
+          }
+        },
+        {
+          "no": 3,
+          "type": 1,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3081.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 64,
+            "y": 211
+          },
+          "actual": {
+            "x": 64,
+            "y": 211
+          }
+        },
+        {
+          "no": 4,
+          "type": 1,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3105.2999999970198,
+          "elapsedMs": 0,
+          "expected": {
+            "x": -142,
+            "y": 160
+          },
+          "actual": {
+            "x": -142,
+            "y": 160
+          }
+        },
+        {
+          "no": 5,
+          "type": 1,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3162.099999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 881,
+            "y": 165
+          },
+          "actual": {
+            "x": 881,
+            "y": 165
+          }
+        },
+        {
+          "no": 6,
+          "type": 1,
+          "camera": {
+            "x": -492,
+            "y": -107
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3117.699999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 239,
+            "y": 193
+          },
+          "actual": {
+            "x": 239,
+            "y": 193
+          }
+        }
+      ]
+    },
+    {
+      "name": "native-left",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -745,
+        "y": -90
+      },
+      "player": {
+        "x": -373.826,
+        "y": 333
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 800,
+        "height": 600,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 800,
+        "screenHeight": 600,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "5e8ce864-877f-4bdc-ad1f-67f1dfecd565",
+            "requestId": "a37b3596-f352-41ca-9d54-b9f34f749977"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 11331,
+        "oldOrderChanges": 11331,
+        "currentMatchesHidden": 11331,
+        "matchRatio": 1
+      },
+      "reference": [
+        {
+          "no": 0,
+          "type": 3,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2830.199999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 375,
+            "y": 275
+          },
+          "actual": {
+            "x": 375,
+            "y": 275
+          }
+        },
+        {
+          "no": 1,
+          "type": 1,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2850.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 430,
+            "y": 5
+          },
+          "actual": {
+            "x": 430,
+            "y": 5
+          }
+        },
+        {
+          "no": 15,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2865.599999997765,
+          "elapsedMs": 13613.100000002236,
+          "expected": {
+            "x": 509,
+            "y": -61
+          },
+          "actual": {
+            "x": 509,
+            "y": -61
+          }
+        },
+        {
+          "no": 14,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2886.099999997765,
+          "elapsedMs": 13592.600000002236,
+          "expected": {
+            "x": 967,
+            "y": 41
+          },
+          "actual": {
+            "x": 967,
+            "y": 41
+          }
+        },
+        {
+          "no": 13,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2907.5,
+          "elapsedMs": 13571.2,
+          "expected": {
+            "x": 611,
+            "y": 61
+          },
+          "actual": {
+            "x": 611,
+            "y": 61
+          }
+        },
+        {
+          "no": 12,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2929,
+          "elapsedMs": 13549.7,
+          "expected": {
+            "x": 1108,
+            "y": -69
+          },
+          "actual": {
+            "x": 1108,
+            "y": -69
+          }
+        },
+        {
+          "no": 11,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2943.2999999970198,
+          "elapsedMs": 13535.400000002981,
+          "expected": {
+            "x": 373,
+            "y": 35
+          },
+          "actual": {
+            "x": 373,
+            "y": 35
+          }
+        },
+        {
+          "no": 10,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2981.199999999255,
+          "elapsedMs": 13497.500000000746,
+          "expected": {
+            "x": 1146,
+            "y": 3
+          },
+          "actual": {
+            "x": 1146,
+            "y": 3
+          }
+        },
+        {
+          "no": 9,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3014.599999997765,
+          "elapsedMs": 13464.100000002236,
+          "expected": {
+            "x": 191,
+            "y": -182
+          },
+          "actual": {
+            "x": 191,
+            "y": -182
+          }
+        },
+        {
+          "no": 8,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2996,
+          "elapsedMs": 13482.7,
+          "expected": {
+            "x": 652,
+            "y": 162
+          },
+          "actual": {
+            "x": 652,
+            "y": 162
+          }
+        },
+        {
+          "no": 7,
+          "type": 4,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3051.699999999255,
+          "elapsedMs": 13427.000000000746,
+          "expected": {
+            "x": 490,
+            "y": 201
+          },
+          "actual": {
+            "x": 490,
+            "y": 201
+          }
+        },
+        {
+          "no": 2,
+          "type": 1,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3068.5,
+          "elapsedMs": 0,
+          "expected": {
+            "x": -29,
+            "y": 166
+          },
+          "actual": {
+            "x": -29,
+            "y": 166
+          }
+        },
+        {
+          "no": 3,
+          "type": 1,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3081.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 115,
+            "y": 205
+          },
+          "actual": {
+            "x": 115,
+            "y": 205
+          }
+        },
+        {
+          "no": 4,
+          "type": 1,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3105.2999999970198,
+          "elapsedMs": 0,
+          "expected": {
+            "x": -79,
+            "y": 153
+          },
+          "actual": {
+            "x": -79,
+            "y": 153
+          }
+        },
+        {
+          "no": 5,
+          "type": 1,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3162.099999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 944,
+            "y": 158
+          },
+          "actual": {
+            "x": 944,
+            "y": 158
+          }
+        },
+        {
+          "no": 6,
+          "type": 1,
+          "camera": {
+            "x": -745,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3117.699999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 341,
+            "y": 181
+          },
+          "actual": {
+            "x": 341,
+            "y": 181
+          }
+        }
+      ]
+    },
+    {
+      "name": "native-right",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -258,
+        "y": -90
+      },
+      "player": {
+        "x": 170.415,
+        "y": 333
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 800,
+        "height": 600,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 800,
+        "screenHeight": 600,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "5e8ce864-877f-4bdc-ad1f-67f1dfecd565",
+            "requestId": "a37b3596-f352-41ca-9d54-b9f34f749977"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 11329,
+        "oldOrderChanges": 11329,
+        "currentMatchesHidden": 11329,
+        "matchRatio": 1
+      },
+      "reference": [
+        {
+          "no": 0,
+          "type": 3,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2830.199999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 375,
+            "y": 275
+          },
+          "actual": {
+            "x": 375,
+            "y": 275
+          }
+        },
+        {
+          "no": 1,
+          "type": 1,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2850.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 430,
+            "y": 5
+          },
+          "actual": {
+            "x": 430,
+            "y": 5
+          }
+        },
+        {
+          "no": 15,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2865.599999997765,
+          "elapsedMs": 21696.100000002236,
+          "expected": {
+            "x": 102,
+            "y": -61
+          },
+          "actual": {
+            "x": 102,
+            "y": -61
+          }
+        },
+        {
+          "no": 14,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2886.099999997765,
+          "elapsedMs": 21675.600000002236,
+          "expected": {
+            "x": 602,
+            "y": 41
+          },
+          "actual": {
+            "x": 602,
+            "y": 41
+          }
+        },
+        {
+          "no": 13,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2907.5,
+          "elapsedMs": 21654.2,
+          "expected": {
+            "x": 286,
+            "y": 61
+          },
+          "actual": {
+            "x": 286,
+            "y": 61
+          }
+        },
+        {
+          "no": 12,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2929,
+          "elapsedMs": 21632.7,
+          "expected": {
+            "x": 823,
+            "y": -69
+          },
+          "actual": {
+            "x": 823,
+            "y": -69
+          }
+        },
+        {
+          "no": 11,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2943.2999999970198,
+          "elapsedMs": 21618.40000000298,
+          "expected": {
+            "x": 48,
+            "y": 35
+          },
+          "actual": {
+            "x": 48,
+            "y": 35
+          }
+        },
+        {
+          "no": 10,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2981.199999999255,
+          "elapsedMs": 21580.500000000746,
+          "expected": {
+            "x": 780,
+            "y": 3
+          },
+          "actual": {
+            "x": 780,
+            "y": 3
+          }
+        },
+        {
+          "no": 9,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3014.599999997765,
+          "elapsedMs": 21547.100000002236,
+          "expected": {
+            "x": -215,
+            "y": -182
+          },
+          "actual": {
+            "x": -215,
+            "y": -182
+          }
+        },
+        {
+          "no": 8,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 2996,
+          "elapsedMs": 21565.7,
+          "expected": {
+            "x": 367,
+            "y": 162
+          },
+          "actual": {
+            "x": 367,
+            "y": 162
+          }
+        },
+        {
+          "no": 7,
+          "type": 4,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3051.699999999255,
+          "elapsedMs": 21510.000000000746,
+          "expected": {
+            "x": 205,
+            "y": 201
+          },
+          "actual": {
+            "x": 205,
+            "y": 201
+          }
+        },
+        {
+          "no": 2,
+          "type": 1,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3068.5,
+          "elapsedMs": 0,
+          "expected": {
+            "x": -126,
+            "y": 166
+          },
+          "actual": {
+            "x": -126,
+            "y": 166
+          }
+        },
+        {
+          "no": 3,
+          "type": 1,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3081.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 18,
+            "y": 205
+          },
+          "actual": {
+            "x": 18,
+            "y": 205
+          }
+        },
+        {
+          "no": 4,
+          "type": 1,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3105.2999999970198,
+          "elapsedMs": 0,
+          "expected": {
+            "x": -200,
+            "y": 153
+          },
+          "actual": {
+            "x": -200,
+            "y": 153
+          }
+        },
+        {
+          "no": 5,
+          "type": 1,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3162.099999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 823,
+            "y": 158
+          },
+          "actual": {
+            "x": 823,
+            "y": 158
+          }
+        },
+        {
+          "no": 6,
+          "type": 1,
+          "camera": {
+            "x": -258,
+            "y": -90
+          },
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "presentationStart": 3117.699999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 147,
+            "y": 181
+          },
+          "actual": {
+            "x": 147,
+            "y": 181
+          }
+        }
+      ]
+    },
+    {
+      "name": "wide-right",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -397,
+        "y": -210
+      },
+      "player": {
+        "x": 170.415,
+        "y": 333
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 1078,
+        "height": 720,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 1078,
+        "screenHeight": 720,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "5e8ce864-877f-4bdc-ad1f-67f1dfecd565",
+            "requestId": "a37b3596-f352-41ca-9d54-b9f34f749977"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 14272,
+        "oldOrderChanges": 14272,
+        "currentMatchesHidden": 14272,
+        "matchRatio": 1
+      },
+      "reference": [
+        {
+          "no": 0,
+          "type": 3,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2830.199999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 514,
+            "y": 335
+          },
+          "actual": {
+            "x": 514,
+            "y": 335
+          }
+        },
+        {
+          "no": 1,
+          "type": 1,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2850.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 569,
+            "y": 71
+          },
+          "actual": {
+            "x": 569,
+            "y": 71
+          }
+        },
+        {
+          "no": 15,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2865.599999997765,
+          "elapsedMs": 23162.800000002237,
+          "expected": {
+            "x": 256,
+            "y": 7
+          },
+          "actual": {
+            "x": 256,
+            "y": 7
+          }
+        },
+        {
+          "no": 14,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2886.099999997765,
+          "elapsedMs": 23142.300000002237,
+          "expected": {
+            "x": 763,
+            "y": 110
+          },
+          "actual": {
+            "x": 763,
+            "y": 110
+          }
+        },
+        {
+          "no": 13,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2907.5,
+          "elapsedMs": 23120.9,
+          "expected": {
+            "x": 454,
+            "y": 131
+          },
+          "actual": {
+            "x": 454,
+            "y": 131
+          }
+        },
+        {
+          "no": 12,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2929,
+          "elapsedMs": 23099.4,
+          "expected": {
+            "x": 999,
+            "y": 1
+          },
+          "actual": {
+            "x": 999,
+            "y": 1
+          }
+        },
+        {
+          "no": 11,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2943.2999999970198,
+          "elapsedMs": 23085.10000000298,
+          "expected": {
+            "x": 216,
+            "y": 106
+          },
+          "actual": {
+            "x": 216,
+            "y": 106
+          }
+        },
+        {
+          "no": 10,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2981.199999999255,
+          "elapsedMs": 23047.200000000747,
+          "expected": {
+            "x": 941,
+            "y": 74
+          },
+          "actual": {
+            "x": 941,
+            "y": 74
+          }
+        },
+        {
+          "no": 9,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 3014.599999997765,
+          "elapsedMs": 23013.800000002237,
+          "expected": {
+            "x": -61,
+            "y": -111
+          },
+          "actual": {
+            "x": -61,
+            "y": -111
+          }
+        },
+        {
+          "no": 8,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 2996,
+          "elapsedMs": 23032.4,
+          "expected": {
+            "x": 542,
+            "y": 234
+          },
+          "actual": {
+            "x": 542,
+            "y": 234
+          }
+        },
+        {
+          "no": 7,
+          "type": 4,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 3051.699999999255,
+          "elapsedMs": 22976.700000000747,
+          "expected": {
+            "x": 381,
+            "y": 274
+          },
+          "actual": {
+            "x": 381,
+            "y": 274
+          }
+        },
+        {
+          "no": 2,
+          "type": 1,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 3068.5,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 13,
+            "y": 244
+          },
+          "actual": {
+            "x": 13,
+            "y": 244
+          }
+        },
+        {
+          "no": 3,
+          "type": 1,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 3081.599999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 157,
+            "y": 286
+          },
+          "actual": {
+            "x": 157,
+            "y": 286
+          }
+        },
+        {
+          "no": 4,
+          "type": 1,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 3105.2999999970198,
+          "elapsedMs": 0,
+          "expected": {
+            "x": -61,
+            "y": 237
+          },
+          "actual": {
+            "x": -61,
+            "y": 237
+          }
+        },
+        {
+          "no": 5,
+          "type": 1,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 3162.099999997765,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 962,
+            "y": 242
+          },
+          "actual": {
+            "x": 962,
+            "y": 242
+          }
+        },
+        {
+          "no": 6,
+          "type": 1,
+          "camera": {
+            "x": -397,
+            "y": -210
+          },
+          "viewport": {
+            "width": 1078,
+            "height": 720
+          },
+          "presentationStart": 3117.699999999255,
+          "elapsedMs": 0,
+          "expected": {
+            "x": 286,
+            "y": 283
+          },
+          "actual": {
+            "x": 286,
+            "y": 283
+          }
+        }
+      ]
+    }
+  ]
+}

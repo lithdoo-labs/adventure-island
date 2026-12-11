@@ -1,5 +1,5 @@
 /**
- * Viewport-bounded relayout for ms-map-back type 1-4 and ms-map-object flow=1 only.
+ * Viewport-bounded relayout for repeated Back and reference Obj flow=2/3.
  * Camera counter-position and local Canvas geometry change; Content identity stays put.
  */
 import { layoutBackView, backViewAttrsForCamera, SUPPORTED_BACK_LAYOUT_TYPES } from "../../components/ms-map-adapter/src/back-layout.mjs";

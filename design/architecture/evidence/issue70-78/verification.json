@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-11",
+  "baseCommit": "04ad6223d159a50f8faf08a3802feb4fbdb0b181",
+  "testedWorkingTree": true,
+  "framework": "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59",
+  "adoption": {
+    "approved": "fixed GMS062 Obj and OpenMS Back reference adoption",
+    "cms079PixelEquivalenceVerified": false,
+    "npcInteraction": false
+  },
+  "references": {
+    "openms": {
+      "repository": "https://github.com/tensorfish/openms",
+      "commit": "07994de02756356e3e025e3aca9e79433898d2c8",
+      "path": "client/src/rendering/animation.js",
+      "methods": {
+        "configureBackground": "2708ff37a96765d6f2e7a55530e20b767c5234c2076105d99101deec7b0ec9cc",
+        "positionBackground": "2d49e321cfd1c55acb6f4bfec21a5f63aa5ae8206d56caa334387289f1a09382",
+        "layoutBackground": "f836d3dcf418265b2c9a6b9cf642fd44a2573b6590e6ef5652ba3fe4272a7571"
+      }
+    },
+    "gms062": {
+      "commit": "e7e4ca75337fbb9581127614f7de8b6bfa83e4be",
+      "files": {
+        "src/c/gmsv62/FUN_005a08cb.c": "0866e8ae553338e4bd88d596bea7e7189bcf0a1716321988547a0ca2e85a54be",
+        "src/c/gmsv62/FUN_005a1a4d.c": "f68320fcb19f3648632e6ca2bcd5d2148fa970a0a4b4f195db0481a76cf330a2",
+        "src/c/gmsv62/FUN_005a3a5d.c": "c55e22fd2b8760c3b547b3f27cf14c07339f7e9bf3ba5011b7f71fbfb6f2ffcb",
+        "src/c/gmsv62/FUN_005a4e8c.c": "a5c7da0546576b670a012ecb7e3a85a1170c4be36e688d40c0af7ccc10fbd3ab"
+      }
+    }
+  },
+  "sources": {
+    "components/ms-map-adapter/src/obj-flow-geometry.mjs": "78d6f6d260610355a8e3459dafe35f12a5dc48e03b8f9c59e2c202ac6897b649",
+    "components/ms-map-adapter/src/obj-flow.mjs": "f74c8a3fd42d3475ebbc93ef82d6a710d74aa5bcdbb0639809b1f493dd1be001",
+    "components/ms-map-adapter/src/resolve.mjs": "b5da73b69fdd0ea7bd1e5ed529ac9170bc5418aa351c7080fd6b0d64ce74e806",
+    "components/ms-map-adapter/src/project.mjs": "e4924d2562aed2bd661dc821dda4617e070dde34a1b9f4baab360d0b820edbd4",
+    "components/ms-map-adapter/src/back-layout.mjs": "cc8666fc64e7fd509e3225a3a037a6ff481a71fad2e7ac624eaec379559d8c2c",
+    "components/ms-field/src/validate.mjs": "c79e69f5a705066fd44c06adf99d306e44b78a770ce1639238c06dbcd894550d",
+    "components/ms-field/src/elements.mjs": "2607476962329aa0d172bae07932a0fe8944b9c211db4ad460ad53c6ad85ea47",
+    "components/ms-field/browser/ms-field.browser.js": "1d1b6f056d2ed7786a0b72a48f5273f020988e99245ff2ac038c135f5d4cdbd7",
+    "systems/adventure-map/viewport-view-projection.mjs": "f54bff1a6ac4b6cc9f553ec4d8a9d21069a5e1f673d13953a114c77113889c39",
+    "systems/adventure-map/map-m7-publishability.mjs": "9da2ac62ccae2745dca6b26f0d963a8c9486ddb861b934a556920aa00da75a1a",
+    "scripts/test-hub/refresh-flow-fields.mjs": "64b522d0e9941b52e4c3931bf7dd0a7bfd512307b82328e76e5766a74a70fb3a",
+    "scripts/test-hub/build.mjs": "572c82938c759603ba40685a6e55d365f2850d2bb9fb74c07a93aa8d7cf88411",
+    "scripts/test-hub/verify-flow-fields.mjs": "a956780ec1a9a3ed8db8b7f5f76e1f4fbd9432ba3d547563d1389e4918ba71dd"
+  },
+  "installation": {
+    "bundleId": "loomrealm-pwa-sha256-d715a042397c903572ee4ddeb6f5684fcf70c7a97e080892ca39eda9ef573333",
+    "sha256": "84f0bfd062b95da4612ae510d2a0155a5887d940ddc4fc9c01a9ca0ea750537e",
+    "fileBytes": 269171260,
+    "initialMapId": "910000000",
+    "classicArtifacts": 8,
+    "workerSha256": "716beb6d5a0fe4f6854b9b60f4bb22f62a8a6f3f51005b763e71b0b1e0ad49c8",
+    "contentCount": 6257,
+    "executableCount": 2,
+    "conservativeInstallationBytes": 201443304
+  },
+  "content": {
+    "legacyFlow1": 100,
+    "unchangedStaticMaps": 120,
+    "restoredFlow2": 5,
+    "addedPngs": 12,
+    "addedPngBytes": 38397
+  },
+  "supplementalLegacySuites": {
+    "status": "stopped; not counted as passing full suites",
+    "portalSubtestsPassed": 6,
+    "stagingPreflightPassed": true,
+    "scope": "The old CLI repeated full regeneration and stub staging suites were stopped; acceptance uses the current test-hub production staging/verify and real PWA tests."
+  },
+  "backReferenceCases": 144,
+  "objPixelCases": 2160,
+  "background": {
+    "cameras": [
+      {
+        "x": -492,
+        "y": -107
+      },
+      {
+        "x": -745,
+        "y": -90
+      },
+      {
+        "x": -258,
+        "y": -90
+      },
+      {
+        "x": -397,
+        "y": -210
+      }
+    ],
+    "anchors": 64,
+    "positiveControlChanges": 48190,
+    "matches": 48190
+  },
+  "checks": {
+    "referenceAndPixels": {
+      "path": ".work/flow-reference-final.log",
+      "sha256": "a8dd937fe443a23a2c149a3ade24a4625e1ba4ec1992a9a23cde56a27027bcd2",
+      "tests": 61,
+      "passed": 61,
+      "skipped": 0
+    },
+    "fieldAndMapRegression": {
+      "path": ".work/flow-regression-final.log",
+      "sha256": "9bc480bf6fc94e6007a3b1970482437edec1bc20cfe235a973a3abced44ee224",
+      "tests": 504,
+      "passed": 488,
+      "skipped": 16
+    },
+    "pwaJoint": {
+      "path": ".work/flow-joint-pwa-final.log",
+      "sha256": "d5370febf50cbab68e6607f9ec22f8e329fcb5a6f0f441b98d8e4bd9c9b52052",
+      "tests": 2,
+      "passed": 2,
+      "skipped": 0
+    },
+    "postClockCorrectionBrowser": {
+      "path": ".work/flow-browser-final.log",
+      "sha256": "966e03753885b636e40e89fa05001f6ffce0f48febee92458c7f425e94518479",
+      "tests": 15,
+      "passed": 15,
+      "skipped": 0
+    },
+    "hub": {
+      "path": ".work/flow-hub-final.log",
+      "sha256": "da8b1fd4467fb99277678fbf1dceaccee8fbdf5d718ddde736cb929138bc8cd3",
+      "tests": 8,
+      "passed": 8,
+      "skipped": 0
+    }
+  },
+  "screenshots": {
+    "native-current.png": "6ea07d248f211c20764dab4cf4d66601e6bf6ba8f9f12ebfba767c2beded8d31",
+    "wide-current.png": "71dca148e0485415fdaf4a12ded0afaf8f3c3b71394b2b48098ce62e5f9e00ce",
+    "old-order-positive-control.png": "452545dc0c724e372846cd6304c3606615f4713091350c99e3a20d0b85fe386c",
+    "water-map.png": "41e065509ce401e4c1e7bfef258b36bbf357dece2af2fa1bf8141037b9467447"
+  },
+  "preliminaryFixtureCorrection": "The second PWA run missed a one-shot test Portal within 10 seconds. Final fixture uses an authored flat support farthest from initial Mob spawns and the existing 30s preparation envelope, preserving all AI/business clocks; final A-B-A passed."
+}

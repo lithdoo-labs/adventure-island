@@ -1,5 +1,7 @@
 # Adventure Island 实施路线图
 
+> **2026-12-11 #70/#78：固定参考采用已实施并完成本地联合验证。** 两图 5 处 Obj flow=2 恢复，flow=3 合成能力验证；100 处 flow=1 保持现状。Back 自动轴相位/camera 与非整数 camera 余数按固定 OpenMS 校正；正式测试包为 123 图、6257 Content，7626 个组合通过预算。CMS079 实机像素等价仍未验证，不含 NPC 交互。采用规则、内容刷新和当前证据见 [联合实施结果](../architecture/ISSUE-70-78-REFERENCE-ADOPTION-VERIFICATION.md)。下文日期较早的里程碑保留历史状态。
+
 > **2026-12-10 M8.6 本地 CLOSED，未发布。** DR-07、DR-08 已在同一安装包验收。 122/122 张地图已正式准入，最终本地包的 7,503 个组合全部通过预算。召唤采用四帧、每帧 100 ms 的项目规则。各阶段正文保留当时结论，最新状态、回归和同包 PWA 证据见 [M8.6 最终验收](../architecture/M8.6-FINAL-ACCEPTANCE.md)。
 
 > **2026-12-09 M8 接续入口：** 以 [M8.1–M8.7 计划](../../docs/roadmap/M8-FIVE-PHASE-PLAN.md)为准：M8.5 范围内验收完成；M8.6 分支 `codex/m8.6-design-implementation`、基线 `9841bfea`，[DR-01 源 staging](../architecture/M8.6-SOURCE-CONTENT-IMPLEMENTATION.md)与[DR-02 隔离派生/兼容/资源闭包](../architecture/M8.6-DERIVED-PLAN-AND-CLOSURE-IMPLEMENTATION.md)子工作已核对。DR-01/02 仍 OPEN，[九条技能已完成隔离实现](../architecture/M8.6-REFERENCE-SKILL-IMPLEMENTATION.md)，v2 为 14 采用、8 禁用。完整隔离候选已合并 15 条绑定，122 图均通过每图源图像预算。DR-01 仍待召唤效果原版映射；[DR-03 隔离选技、控制和返图快照已验证](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr03-implementation)，[DR-04 已验证控制移动和三类入伤仲裁](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr04-implementation)，[DR-05 已验证技能 Canvas 绘制与资源准备](../architecture/M8.6-RENDER-AND-IMPLEMENTATION-CONTRACT.md#dr05-implementation)，DR-06 已在正式 Controls 验证 [126/1 减速](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-slow)、[123/1 眩晕](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-stun)和 [120/1 封印、起手特效与移动](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-seal)。[126/2 水中减速与 123/8 眩晕](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-controls)也已验证，五条控制绑定全部通过正式 Controls，[水图 140/4 物理免疫和 127/3 驱散](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-support)已通过正式 Controls，[其余八条主动绑定](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-remaining-bindings)也已验证，DR-06 主动绑定进度为 15/15，[跨状态组合总验收](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-combinations)已完成，DR-06 正式主循环与地图事务 CLOSED。2026-12-10 已推进 [DR-07 安装包与本地 staging 回归](../architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr07-installation-regression)。 [v5 全图成本核算](../architecture/M8.6-DR07-PUBLICATION-COSTS.md)已完成，[320 张交接候选](../architecture/M8.6-DR07-PUBLICATION-COSTS.md#handoff-320)已验证双向提交与回滚，7,503 组共享技能缓存均在限额内，DR-07 仍 OPEN。M8.7 PLANNED；[接续计划](../architecture/M8.6-M8.7-EXTENSION-PLAN.md)及下文旧状态不表示新功能已运行或 ABI 获批。
@@ -56,7 +58,7 @@ FSDB 内容事实
 
 `scripts/wz_fsdb/village-walk-map-ids.txt` 是发布地图清单，现含 122 个唯一 ID。构建器逐图生成 FieldPlan；M7.8 证据中的四图及 `resource.Map` 并集 397 是 2026-11-28 版本的历史切片，不是当前发布总量或当前 HEAD 全图预算。现有 Node 测试检查发布记录数，但 M7.8 逐图投影预算和 Chromium 旅行仍以原四图为重点。
 
-Back type 0–7、纸娃娃、移动/Camera、Portal、局部 Canvas、全屏 PWA 和 Android TWA 构建配置均已进入主线。用户已对当前产品体验手动验证。Obj `flow=2/3` 仍由适配器标记不支持；当前内容有五条 `flow=2`，村庄地图发布门允许该明确诊断。`+0x98` 方法体及 CMS079 像素 parity 仍是来源/等价性缺口；逻辑 viewport 只支持 640×480…1280×720，原始屏幕由 frame 适配。
+Back type 0–7、纸娃娃、移动/Camera、Portal、局部 Canvas、全屏 PWA 和 Android TWA 构建配置均已进入主线。2026-12-11 已完成 Obj `flow=2/3` 的固定参考采用，两图五条 `flow=2` 不再诊断降级；flow=1 单锚点采用不变。`+0x98` 方法体及 CMS079 像素 parity 仍是来源/等价性缺口；逻辑 viewport 支持 640×480…1280×720，原始屏幕由 frame 适配。
 
 **验证层级：** M0–M7.8 Evidence 保留原提交、日期、地图和预算的历史结论。2026-11-28 的 229 项根测试与 30 分钟 soak 不代表当前 HEAD 已通过同样的门；本轮文档修订不新增自动化发布验收。用户手动验证与自动化、远端 CI、正式 ABI 审批分别记录。
 
@@ -97,7 +99,7 @@ M8.2 及后续怪物运行时以 CMS079 台账为目标版本权威，并可使�
 | M0–M6 | 对应 Evidence 的 Node/浏览器切片 | 历史里程碑完成 | 新 `ms-*` 未批准 |
 | M7.1–M7.8 | 各编号切片按当日范围完成；M7.8 为四图发布验证 | 证据有效但不自动覆盖后续提交 | 未批准 |
 | M7.8 后 | 122 图 FieldPlan 发布构建、Back type 0–7、PWA 安装、TWA 配置；用户已手动验证产品体验 | 新增实现和人工验证；需要按当前 HEAD 另记自动化结果 | 未批准 |
-| 已知降级 | Obj `flow=2/3`，当前五条 `flow=2` 有明确诊断 | 可发布地图不等于完整视觉等价 | 未批准 |
+| Obj flow | 固定参考采用支持 2/3，当前五条 2 已恢复；100 条 1 保留单锚点动画 | 原版像素等价未验证，见 #70/#78 实施结果 | 未批准 |
 | 原版等价性 | CMS079 `+0x98` 方法体与逐像素 parity 未取证 | 不把产品实现升级为原版证明 | 不适用 |
 
 “完成”必须附带切片范围、验证方式和版本。产品人工验收不等于全部旧路线图条目逐项取证；也不冻结 FieldPlan、Movement 或组件字段。
@@ -396,7 +398,7 @@ validate trigger
 - 无完整 VR 时的 effective bounds fallback；
 - 三图 Portal graph、资源闭包和存在性审计；
 - Back repeat/parallax/auto-scroll/动画（M7.4：type1–4 有界产品切片已在 230030200 取证；M7.6：envelope 内 `800×600`↔`1000×700` relayout 已取证；M7.7：type0–4 `ani` 全帧 + `delay` 循环已在 13 图 scope 取证；`+0x98` 视差、envelope 外 relayout 与 type5–7 仍缺口）；
-- 独立动态 Obj 与 Portal visual phase（M7.5：`flow=1` 有界切片已在 230030200 取证；`flow=2/3`、完整 0x66A8D5 子实例与 Portal phase 仍缺口）；
+- 独立动态 Obj 与 Portal visual phase（M7.5 的 `flow=1` 为历史切片；2026-12-11 已采用并验证 `flow=2/3`，完整 CMS079 0x66A8D5 子实例及其原版像素等价仍有证据边界）；
 - Renderer-local transition；
 - Canvas、DOM、decode、CPU、内存和 composite 性能预算；
 - 三图稳定后扩展现有 13 图。
@@ -497,7 +499,7 @@ Foothold、Rope、Seat、Camera 和 Portal travel 是业务能力，不因存在
 
 ## 15. 下一阶段交接
 
-当前产品体验已由用户手动验证；现行实现与历史验收的差异见 §2、§3.1。结束此阶段前，应把当前 HEAD 的 CI/浏览器结果作为独立记录补上，并明确五条 `flow=2` 视觉降级是否进入下一阶段范围。`+0x98`/像素 parity 是原版证据边界，不可从手动游玩直接推断已证明。
+现行实现与历史验收的差异见 §2、§3.1。五条 `flow=2` 已在 2026-12-11 的固定参考采用中恢复，当前本地浏览器/正式包结果另行记录；远端 CI 不从本地结果推断。`+0x98`/像素 parity 是原版证据边界，不可从手动游玩直接推断已证明。
 
 如需正式批准 `ms-*`、FieldPlan、FieldState、Movement 等 ABI，应按 §13 单独审查并同步具体组件规范；历史 Evidence 或用户验收都不能代替该流程。既有 M3–M7.8 回归门不应降低。
 

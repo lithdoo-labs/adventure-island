@@ -1,0 +1,414 @@
+{
+  "publishedBundleId": "loomrealm-pwa-sha256-41648c7ca898897fd76480d80ac6c7dd5e0d9cf0b771c3f9ad74439f841cf045",
+  "fixtureBundleId": "loomrealm-pwa-sha256-fec41aa11ea14178326c706e78057026346b3ab23ac8e298eb541cf0ddfeff74",
+  "fixtureDifferences": [
+    "bootstrap map222000000",
+    "initial mapStateCache"
+  ],
+  "cases": [
+    {
+      "name": "native-start",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -492,
+        "y": -107
+      },
+      "player": {
+        "x": -92,
+        "y": 243
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 800,
+        "height": 600,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 800,
+        "screenHeight": 600,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "88a5540f-2640-4121-9389-cfd65651b8cc",
+            "requestId": "670bc01e-2688-48cd-b0d4-8b7d3a2590d2"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 11259,
+        "oldOrderChanges": 11258,
+        "currentMatchesHidden": 11258,
+        "matchRatio": 1
+      }
+    },
+    {
+      "name": "native-left",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -745,
+        "y": -90
+      },
+      "player": {
+        "x": -373.826,
+        "y": 333
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 800,
+        "height": 600,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 800,
+        "screenHeight": 600,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "88a5540f-2640-4121-9389-cfd65651b8cc",
+            "requestId": "670bc01e-2688-48cd-b0d4-8b7d3a2590d2"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 11331,
+        "oldOrderChanges": 11331,
+        "currentMatchesHidden": 11331,
+        "matchRatio": 1
+      }
+    },
+    {
+      "name": "native-right",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -258,
+        "y": -90
+      },
+      "player": {
+        "x": 170.415,
+        "y": 333
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 800,
+        "height": 600,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 800,
+        "screenHeight": 600,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "88a5540f-2640-4121-9389-cfd65651b8cc",
+            "requestId": "670bc01e-2688-48cd-b0d4-8b7d3a2590d2"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 11329,
+        "oldOrderChanges": 11329,
+        "currentMatchesHidden": 11329,
+        "matchRatio": 1
+      }
+    },
+    {
+      "name": "wide-right",
+      "product": "ready",
+      "preparation": "ready",
+      "camera": {
+        "x": -397,
+        "y": -210
+      },
+      "player": {
+        "x": 170.415,
+        "y": 333
+      },
+      "viewport": {
+        "state": "ready",
+        "mode": "uniform",
+        "width": 1078,
+        "height": 720,
+        "scaleX": 1,
+        "scaleY": 1,
+        "screenWidth": 1078,
+        "screenHeight": 720,
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 741,
+          "error": null,
+          "admission": {
+            "images": 741,
+            "bytes": 75466236
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 320,
+            "bytes": 39647528
+          }
+        },
+        "presentation": {
+          "binding": {
+            "sceneRootKey": "scene:map222000000",
+            "sceneEpoch": 0,
+            "bindingId": "88a5540f-2640-4121-9389-cfd65651b8cc",
+            "requestId": "670bc01e-2688-48cd-b0d4-8b7d3a2590d2"
+          },
+          "connection": 1,
+          "attempt": 0,
+          "sequence": 2,
+          "state": "ready",
+          "accepted": true,
+          "registry": {
+            "counter": 1,
+            "active": 1
+          }
+        }
+      },
+      "dpr": 1,
+      "ranks": [
+        {
+          "no": 2,
+          "rank": 780,
+          "computed": 780,
+          "resource": "back/folkvillige/back/2"
+        },
+        {
+          "no": 3,
+          "rank": 845,
+          "computed": 845,
+          "resource": "back/folkvillige/back/3"
+        },
+        {
+          "no": 4,
+          "rank": 910,
+          "computed": 910,
+          "resource": "back/folkvillige/back/4"
+        },
+        {
+          "no": 5,
+          "rank": 975,
+          "computed": 975,
+          "resource": "back/folkvillige/back/5"
+        },
+        {
+          "no": 6,
+          "rank": 1040,
+          "computed": 1040,
+          "resource": "back/folkvillige/back/6"
+        }
+      ],
+      "obj66": true,
+      "pixels": {
+        "overlaps": 14272,
+        "oldOrderChanges": 14272,
+        "currentMatchesHidden": 14272,
+        "matchRatio": 1
+      }
+    }
+  ],
+  "date": "2026-12-11",
+  "testedCommit": "28ebecd0714ed282496992d2798052bef15b24fc",
+  "scope": "desktop Chromium PWA; four stable camera/viewport cases; background occlusion only, no original-client pixel parity claim",
+  "method": "Full-scene screenshots preserve object66/actors/NPCs. Diagnostic pixel comparisons mask non-background hosts through a temporary document stylesheet, compare current/hidden-lake/old-order-lake, and restore all CSS before moving. No Render attributes or production data are changed.",
+  "sourceFix": "2ce3191b1",
+  "effectiveSamples": 48190,
+  "screenshots": [
+    {
+      "file": "current-800x600.png",
+      "sha256": "2e23584192e00a5c3b8c2547f04e704d4261726de0ca33e69762baad7ff6ee88"
+    },
+    {
+      "file": "current-1078x720.png",
+      "sha256": "a782603ee2ff9c041c064c7542da7f06aaa3bd6cb40c2cd9fd2b0b62f6e7c3fa"
+    },
+    {
+      "file": "old-order-background-control.png",
+      "sha256": "a908693ec5545f1f733a7a9505402a9c329796e813c776ba690aa64716157940"
+    }
+  ]
+}

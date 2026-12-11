@@ -1108,128 +1108,165 @@ Actor 的判定标准不是“地图里会动”，而是对象是否具有角�
 
 ---
 
-## 17. Map 内部对象体系：结合现有实现的建议
+## 17. Map 内部对象体系与所有权关系
 
-Map 是一张地图在当前 Handler 运行中的实例。它引用 MapDefinition，拥有地图内运行状态和地图对象的生命周期；它可以访问 Handler 持有的 Avatar，但不拥有 Avatar。
+本节与 [ADR-006：Map 内部对象体系与所有权](decisions/ADR-006-map-internal-ownership.md)共同构成当前 Map 模型基线。ADR-001 至 ADR-005 分别定义 Actor、Body、Movement、MapPresentation 与 MobSkill 的专门边界；本节将这些约束组合为 Map 的内部领域和生命周期关系。
 
-建议按职责将 Map 内部组织为四个区域。它们是概念分区，不要求实现为四个 Manager 或四个独立包。
+**MapInstance 是地图范围的运行容器与协调边界，不是所有地图对象的统一父类，也不是所有相关状态的唯一所有者。** Map 管理本地图拥有的运行实例和状态域；Handler 持有 Avatar 并管理当前 Map；不可变定义由 Content/Definition Catalog 提供；Renderer 只消费表现投影。
 
-### 17.1 Static World：静态世界定义与空间查询
+### 17.1 MapInstance 的职责边界
 
-| 模型 | 主要职责 | 当前代码依据 |
+MapDefinition 描述一张地图是什么；MapInstance 描述这张地图在一次运行中的状态。MapInstance 引用稳定的 mapId 和兼容版本，并拥有本地图的运行状态协调能力。
+
+MapInstance 负责：
+- 管理本地图拥有的 Mob、SummonedActor、Gameplay MapObject、MobSlotState、PortalState 和 MapPresentation 运行状态；
+- 提供 Spatial Definition 的查询上下文，供 Movement、Collision、Combat 等能力使用；
+- 将 Handler 持有的当前 Avatar 纳入本地图的空间查询与模拟协调，但不取得 Avatar 所有权；
+- 协调本地图运行状态的捕获、快照恢复和表现投影；
+- 在 Handler 的运行推进安排下推进本地图状态，不自行创建独立 wall-clock timer 或第二套模拟时钟。
+
+MapInstance 不负责：
+- 创建或拥有 Handler 的 Avatar；
+- 拥有共享的 MapDefinition、MobTemplate、BodyDefinition 或 SkillDefinition；
+- 计算 HP、MP、伤害、等级、装备加成等外部业务属性；
+- 充当 Renderer、DOM 或资源下载状态的权威；
+- 决定跨地图迁移的最终提交。跨图事务由 Handler 协调。
+
+### 17.2 五个内部领域
+
+Map 内部按语义分为五个领域。它们是职责与状态边界，不要求一一对应独立 Manager、package 或 class。
+
+| 领域 | 主要内容 | 主要运行所有者 | 明确不代表 |
+| --- | --- | --- | --- |
+| Spatial World | Foothold、Rope/Ladder、Seat、WorldBounds、MapEnvironment、静态空间约束 | MapDefinition 提供定义；MapInstance 提供查询上下文 | Actor 或可变角色位置 |
+| Actor World | 本地图 Mob、SummonedActor，以及当前 Avatar 的受控引用/参与关系 | Map 拥有 Mob/SummonedActor；Handler 拥有 Avatar | 所有可见对象的集合 |
+| Gameplay World | Trap、AreaEffect、Turret/机关等非 Actor 游戏逻辑对象 | Map | 强制继承 Actor 的 MapObject 基类 |
+| MapPresentation | NPCDisplay、Static Obj、装饰、VisualFlow 及其显示相位/资源身份 | MapInstance 中独立的 Presentation 状态域 | Actor、碰撞对象或交互权限 |
+| MapInteraction | Portal、EntryPoint、触发条件和地图内连接状态 | 定义归 MapDefinition；运行状态归 MapInstance；跨图事务归 Handler | 自行提交跨图切换的 Portal |
+
+Simulation、Combat、WorldDepth、Snapshot/Restore 是跨领域能力或协调机制，不是额外的世界对象类别，也不因此取得各领域对象的所有权。
+
+### 17.3 定义、运行实例与状态值
+
+必须区分共享定义、运行实例和状态/关系值：
+
+| 类别 | 代表 | 生命周期与身份 |
 | --- | --- | --- |
-| MapEnvironment | 水域、地图边界和影响模拟的环境条件 | map-environment / FieldPlan |
-| Terrain / Foothold | 地面支撑、平台连接、路线和接触查询 | foothold-collision-plan |
-| Ladder / Rope | 攀爬和绳索空间查询 | rope-collision-plan |
-| CollisionGeometry | 统一描述地图静态碰撞输入的概念 | 目前分散在 foothold/rope plans |
-| Static Scene Object | Back、Tile、Obj 等静态地图内容及表现引用 | FieldPlan root、map projection、world depth plan |
+| 共享定义 | MapDefinition、SpatialDefinition、MobTemplate、MobSkillDefinition、PortalDefinition、NPCDisplayTemplate | 由内容版本确定；可被多个运行实例引用 |
+| Map 运行实例 | MapInstance、Mob、SummonedActor、Gameplay MapObject 实例 | 有独立运行身份；由相应运行所有者创建和退役 |
+| 状态/关系值 | MobSlotState、PortalState、MobSkillBinding、WorldDepth key、MapSnapshot | 表达关系或状态，不自动成为独立实体或拥有者 |
 
-静态世界至少有两个不同视角：
+MapDefinition 使用稳定 mapId 识别地图逻辑身份。bootstrap key 只是启动/兼容读取别名，不是 MapIdentity。MapInstance 使用独立 mapInstanceId（或等价 generation 身份）区分一次运行生命；Mob 的实例身份不能由 mapId、slotId、templateId 或坐标代替。
 
-- **Spatial World**：Movement、碰撞、落点和地图边界需要的数据。
-- **Static Presentation**：背景、Tile、Obj 等绘制内容与排序信息。
+MobTemplate 和其他 Definition 不保存运行实例状态。相同定义可以被多个 MapInstance 或多个 Mob 共享，但运行状态不得写回共享定义。
 
-它们可以来自同一地图内容源，但不是同一份模型。Foothold 是空间支撑结构；它的可视化表示（如果有）只是表现，不是碰撞权威。RenderNode tree 也不是 MapDefinition 本身。
+### 17.4 所有权与访问权
 
-当前 FieldPlan 将 root RenderNode、fieldState、Foothold/Rope、MapEnvironment、Portal index、Mob plan 和 WorldDepthPlan 聚合在一起。它是现有启动/发布计划，不宜直接成为最终 Map 的领域模型。[S4][s4]
+| 对象/状态 | 定义归属 | 运行所有者/权威 | Map 的关系 |
+| --- | --- | --- | --- |
+| Avatar | Content 提供初始化定义 | Handler | 受控访问；当前地图 residency，不拥有 |
+| MapInstance | MapDefinition | Handler 创建并管理当前实例 | 本身是地图运行边界 |
+| Mob | MobTemplate | MapInstance | 拥有、推进、退役 |
+| SummonedActor | 对应 Actor/Body/Movement 定义 | MapInstance | 拥有独立身份和生命周期 |
+| MobSlotState | MobSlotDefinition / SpawnRule | MapInstance | 拥有占用、出生代次等状态 |
+| Gameplay MapObject | 对应对象定义 | MapInstance | 拥有对象实例及其局部状态 |
+| NPCDisplay / PresentationItem 状态 | MapPresentation Definition | MapInstance 的 Presentation 域 | 拥有显示状态，不授予 Actor 能力 |
+| PortalState | PortalDefinition | MapInstance | 拥有本地图交互状态 |
+| MapTransition | 不适用 | Handler | 参与源/目标地图准备，不拥有迁移事务 |
+| SkillExecution | Skill Definition / Binding | Skill Runtime | 提供 Map 上下文；不拥有其产生的地图对象 |
+| AttackExecution | Attack/Combat 能力定义 | Combat Runtime | 提供空间与目标上下文 |
 
-### 17.2 Dynamic World：动态实体与生成
+**所有权（ownership）不等于驻留/参与（residency）。** Avatar 可在当前 Map 的 Actor 查询和模拟中参与，但其身份、生命周期和唯一 MovementState 仍归 Handler/Avatar。Map 获得的是受限的 Avatar Runtime Access，而不是可销毁、可复制的 Avatar 所有权对象。
 
-| 模型 | 所有权/关系 | 说明 |
-| --- | --- | --- |
-| Actor Registry | Map 组织查询；不改变各 Actor 的所有权 | 统一发现当前地图中的 Actor |
-| Avatar | Handler 持有，Map 访问并通过 Avatar 的受控能力推进 | 不复制 Avatar 状态 |
-| Mob Registry | Map 管理 | 管理当前地图生成的 Mob 实例 |
-| MobSlot | Map 管理运行占用；静态 Slot 定义来自 MapDefinition | 表达出生位置、支撑/活动范围及占用 |
-| SpawnRule | Slot 的生成配置 | 关联默认 MobTemplate、生成条件和数量策略 |
-| MobTemplate | DefinitionCatalog / 内容定义 | 可被多个 Slot/Mob 引用 |
-| Mob | Map 管理的 Actor 实例 | 有独立实例身份和 Mob 专属状态 |
-| SummonedActor | Map 管理，Actor Registry 可查询 | 有独立运动、碰撞、动作；创造者不是所有者，不自动继承 MobTemplate/技能集合 |
+Map 不保存 Avatar 的第二份位置、速度、Body 或 Action 权威副本。Map 快照也不复制 Avatar 的玩家会话状态。
 
-现有 placements 同时携带出生位置、运动类型、templateId、路线/活动范围等信息，接近 SlotDefinition 与 SpawnRule 的合并结果；templates 对应 MobTemplate；runtime.mobs 对应 Mob 实例及其状态。[S3][s3] [S7][s7]
+### 17.5 Actor World：Mob、SummonedActor 与 Avatar Reference
 
-需要明确当前能力与目标模型的差异：
+Actor 是 ADR-001 定义的共同能力语义，不要求继承同一个实现父类。Actor World 管理本地图参与空间模拟的 Actor 视图，但按所有权区分：
+- Avatar 由 Handler 持有；Map 仅在当前地图绑定期间查询和协调；
+- Mob 由 Map 创建和拥有；
+- 具有独立身份、身体/碰撞、动作及其所需运动能力的 SummonedActor 由 Map 创建和拥有；
+- NPCDisplay、静态装饰、固定区域和 Trap 不因具有位置、动画或视觉顺序而进入 Actor World。
 
-- 当前主要是静态 placements 在 Map Runtime 创建时一次性形成固定 Mob population。
-- 当前 snapshot 要求完整 admitted population，并按 placement 恢复。
-- 当前没有通用的运行时 Slot 创建、任意换模板、自动重生机制。
+MobTemplate 描述怪物类型；MobSlot 表达出生空间和占用；SpawnRule 将 Slot 与可准入 Template 关联；Mob 是某次出生的 Actor 实例。首批建议一个 Slot 默认关联一个 Template、同时最多容纳一只 Mob。Slot 的运行占用属于 MobSlotState；Mob 退役释放占用；再次出生必须分配新的 Mob Identity 和出生代次。
 
-因此，MobSlot/SpawnRule 的独立运行管理属于抽取后的模型整理和后续能力，不应描述为当前已经完整实现。
+Spawn 由 Map 协调：检查 Slot 可用性、Template 准入、出生位置及空间约束，再创建 Mob 并提交 Slot 占用。Template 不自行创建 Mob，Mob 也不自行寻找出生 Slot。首批不要求支持运行时动态创建 Slot；若未来加入，动态 Slot 的定义和状态均由当前 Map 管理，不回写共享 MapDefinition。
 
-### 17.3 Map Interaction：地图交互与连接对象
+### 17.6 Gameplay World 与 MapPresentation
 
-| 模型 | 归属 | 说明 |
-| --- | --- | --- |
-| Portal | 当前 Map 的交互对象/运行视图 | 提供触发条件和目标连接 |
-| PortalDefinition | MapDefinition | 静态传送内容 |
-| EntryPoint | MapDefinition | 可到达的锚点，不要求具有出口能力 |
-| NPC | Map 管理的 MapObject；是否为 Actor 待按运动需求决定 | NPC 身份、位置、外观和交互触发可分开 |
-| Reactor / Interactive Object | Map 管理的 MapObject | 具有独立状态或触发行为，但不必是 Actor |
-| 固定区域 / 陷阱 | Map 管理的 MapObject | 可有触发、攻击、碰撞与表现；由技能生成也不改变对象分类 |
-| Trigger Region | MapDefinition / Map | 表达区域触发条件，可关联 Portal、NPC 或其他交互 |
+Gameplay MapObject 是具有明确游戏逻辑生命周期、但不一定具备 Actor 完整能力的对象，例如 Trap、AreaEffect 或固定机关。它可以拥有位置/区域、激活状态和专属行为，但不自动拥有 MovementState、Actor Identity、Body/Action 全套能力。
 
-Portal/EntryPoint 的具体关系与传送过程见第 9 节。本节强调：**Map Interaction 不等同于 Actor Registry**。Portal、MobSlot、EntryPoint 不因为有坐标就成为 Actor。
+MapPresentationItem 只参与地图显示，例如 M8.7 NPC、普通 Obj、背景/前景装饰和视觉流动对象。多个放置可以引用同一显示模板，但每个 placement 的身份、位置、显示相位和视觉 key 独立。NPC 显示不进入 Mob population、MobSlot、Actor Registry、碰撞、选敌、仇恨、受击、死亡、召唤、任务或交互。
 
-NPC 也不应预先强制归入 Mob。只有当 NPC 需要与 Avatar/Mob 共享角色式运动、身体碰撞和动作能力时，才适合实现 Actor 共同接口；静态 NPC 可以先作为地图交互对象。
+Gameplay World 与 MapPresentation 可以共享 mapId、资源服务和 WorldDepth 排序输入，但不能共享未经定义的业务能力。Presentation 资源准备或绘制失败不得回写 Actor/Gameplay 状态，也不得改变命中、移动或地图连接事实。
 
-### 17.4 Runtime Context：地图运行上下文
+Projectile 暂不冻结为 Actor 或 Gameplay MapObject。首批可由 Combat Runtime 作为独立 Attack/Projectile Execution 管理；只有当真实能力要求其具有独立 Actor 身份、运动/碰撞/动作及生命周期时，才重新评估 Actor 分类。
 
-| 模型 | 归属 | 说明 |
-| --- | --- | --- |
-| Map Runtime Clock | Map | 当前地图的逻辑时间，接受统一模拟推进；离图暂停/恢复与时间偏移需明确，不另开权威调度循环 |
-| MapSnapshot | Handler 管理的缓存值 | 保存非活动 Map 的可恢复运行事实，不是后台运行的 Map |
-| Map Instance Generation | Map Runtime | 区分同一 MapDefinition 的不同运行实例 |
-| Runtime Effect | 当前 Map/场景 | 短期表现与运行产物分别管理；不等同于业务 Buff |
-| Skill Runtime 的地图执行上下文 | Handler 的协调器引用当前 Map | 与 Combat / Movement / Actor / Map 参与统一模拟，执行不拥有另一份地图状态 |
-| CameraState | 场景表现上下文 | 由 Handler/Presentation 侧持有；Map 提供边界和空间约束 |
-| World Depth / Render Projection | Presentation Support | 从静态对象和 Actor 的空间状态推导排序/RenderNode，不作为领域实体 |
+### 17.7 WorldDepth 与 Presentation Projection
 
-MapSnapshot 应保存 Map 自己拥有的事实，例如 Mob、Slot 占用、地图内机关状态和模拟时间；不应保存一份 Avatar 的权威副本。恢复地图时，Handler 将当前 Avatar 重新关联到恢复后的 Map，并按当前入口/位置规则处理。
+WorldDepth 是跨 Actor、Gameplay Object 和 MapPresentation 的表现排序能力，不是对象集合、身份系统或所有权者。参与排序的对象向投影提供必要的深度锚点/排序关系；WorldDepth 输出绘制顺序，不改变：
+- 世界位置、MovementState 或连续运动历史；
+- Foothold、Collision、Hurtbox、Hitbox 或命中资格；
+- 对象类别、所有权、生命周期或交互权限。
 
-### 17.5 Map 内部所有权与查询关系
+Obj flow 等视觉复制/流动只属于 Presentation Projection，不是 Movement、Foothold 运动或地图碰撞。Renderer/DOM 是投影结果的消费者，不成为 MapPresentation 或 Actor 状态权威。
 
-Static World、Dynamic World、Map Interaction、Runtime Context 是组织职责；所有权和查询视图另行表达：
+### 17.8 MapSnapshot 与 Presentation Sidecars
 
-```mermaid
-flowchart TD
-  H["Handler"] -->|"拥有"| A["Avatar"]
-  H -->|"管理活动实例"| M["Map"]
-  M -->|"拥有"| B["Mob"]
-  M -->|"拥有"| S["召唤 Actor"]
-  M -->|"拥有"| O["MapObject"]
-  M -->|"组织查询"| R["Actor Registry"]
-  R -.->|"访问"| A
-  R -.->|"查询"| B
-  R -.->|"查询"| S
-```
+MapSnapshot 是非活动地图局部状态的不可变值，不是仍在后台推进的 MapInstance。它按定义版本、兼容戳和对象身份恢复，不承载 Avatar 会话状态或 Renderer/DOM 状态。
 
-MapObject 包括固定区域、陷阱和相应交互对象，不因有位置或触发能力进入 Actor Registry。MapSnapshot 仍由 Handler 管理；Map 中运行上下文可以提供快照数据，不拥有另一个持续推进的 Map。
+建议逻辑上包含：
+- MapIdentity、MapInstance identity/generation 与 compatibilityStamp；
+- Map 局部运行状态；
+- Mob population 与 Mob 自身的 Behavior、Combat、MobSkill 状态；
+- MobSlot 占用和出生代次；
+- 已声明可恢复的 Gameplay MapObject 状态；
+- 其他明确属于 Map 的可恢复状态。
 
-### 17.6 与当前代码目录的职责映射
+MapPresentation 的可恢复状态以独立 sidecar 表达，例如 NPC display phase、marker override、media phase 和显示版本。Sidecar 与 MapSnapshot 可以由同一 MapCacheEntry 协调，但有独立 schema、兼容戳、验证和恢复结果。Presentation sidecar miss 不应丢弃有效 Mob/MapSnapshot，也不得改变 Mob Snapshot schema 或占用 Mob 名额。
 
-| 当前实现 | 建议归属 | 抽取时的处理 |
-| --- | --- | --- |
-| field-plan-model.mjs | MapDefinition admission / plan validation | 将空间计划、静态表现计划和运行初始化输入分开 |
-| map-simulation-plan.mjs | MapDefinition 的 Mob/空间模拟定义 | 保留内容验证；将 Adventure 产品清单断言移出通用模块 |
-| map-runtime-state.mjs | Mob Registry / Mob Runtime | 保留实例身份、状态和快照验证；未来再引入 SlotState |
-| map-session.mjs | Map Runtime / MapSnapshot 管理 | 可作为 Map 运行实例管理的实现基础，但不等同于完整 Map 模型 |
-| foothold-collision-plan.mjs | Static World / Terrain | 作为运动与碰撞权威输入 |
-| rope-collision-plan.mjs | Static World / Ladder-Rope | 作为攀爬与接触权威输入 |
-| portal-logical-index.mjs | Map Interaction / PortalDefinition | 保留逻辑身份，不依赖 RenderNode 身份 |
-| world-depth-plan.mjs | Presentation Support | 保留世界排序，不作为 Map 领域对象 |
-| field-scene-runtime.mjs | Presentation / Camera Projection | 从 Map 状态与静态表现计划生成场景投影 |
-| components/ms-avatar、components/ms-mob | Renderer Components | 消费 Actor 的表现投影，不拥有 Actor 业务状态 |
+Avatar 的位置、速度、身体选择、MovementProfile、玩家技能登记及玩家会话执行状态不进入 MapSnapshot。Portal 的静态目标属于 MapDefinition；需要恢复的 Portal 运行状态才进入 MapSnapshot。未声明可恢复的对象状态不得被默认为可恢复。
 
-### 17.7 本轮建议的 Map 边界
+恢复必须验证 mapId、兼容戳、实例/出生身份、定义引用和所需状态结构。有效快照可以恢复原地图运行事实；不存在或不兼容时按 Handler 策略创建新 MapInstance，不静默把旧状态拼入新定义。恢复与新建必须区分，Mob 的身份不得因普通渲染重建而变化。
 
-1. Map 拥有地图实例自己的运行状态、Mob Registry、MobSlot 运行占用和地图交互对象状态。
-2. Handler 拥有 Avatar；Map 通过 Avatar 的受控能力参与地图模拟，不保存第二份玩家状态。
-3. MapDefinition 提供静态空间、环境、Portal/EntryPoint、Slot 定义和静态场景内容。
-4. Map 的空间模拟依赖 Static World；表现系统消费静态场景和 Actor 投影。
-5. Camera、WorldDepthPlan、RenderNode、Custom Element 不作为 Map 领域对象。
-6. Skill Runtime 由 Handler 协调，具体执行受当前 Map 上下文约束；战斗过程与结算见第 21–25 节。召唤 Actor、固定区域和陷阱由 Map 管理；Projectile 的通用身份和跨图策略仍待决定。
+### 17.9 Portal 与跨地图事务
 
----
+PortalDefinition 和 EntryPointDefinition 属于 MapDefinition；PortalState 属于对应 MapInstance。Portal 负责提供触发/连接事实，不自行替换 Handler 的 Current Map。
+
+一次跨图由 Handler 协调：
+1. 验证源 Portal、目标 mapId 和目标 EntryPoint；
+2. 准备目标 MapDefinition/MapInstance，校验内容兼容性和必需资源；
+3. 捕获源 MapSnapshot 及独立 Presentation sidecars；
+4. 准备 Avatar 在目标地图的到达状态，并保留同一个 Avatar 身份；
+5. 在受控提交边界切换 Current Map 与 Avatar residency；
+6. 只有提交成功后，才将源地图快照安装到非活动缓存并退休不再使用的临时准备资源。
+
+准备失败时保留源地图和 Avatar 的有效绑定。准备期间产生的新 Avatar 配置必须在提交时得到保留，不能被准备开始时的旧值覆盖。离散传送必须重置不连续运动/接触历史，不能 sweep 源终点与目标起点之间的虚构路径。
+
+MapTransition 首批是 Handler 管理的一次事务，不要求成为长期运行的 Map 子对象。Map 不负责跨图事务最终提交，也不自行创建第二个 Handler 或 Avatar。
+
+### 17.10 首批边界与待验证项
+
+首批建议支持：
+- 一个 Handler 持有一个 Avatar，并协调一个当前活动 Map；
+- MapDefinition / MapInstance 分离；
+- 静态 Spatial Definition 与动态 Actor/Gameplay/Presentation 状态分离；
+- 预置 MobSlot、一个 Slot 一个 Mob 的最小 SpawnRule；
+- Mob 普通攻击及 Map 内部必要的 Combat 协调；
+- Portal 目标解析、目标准备、同一 Avatar 跨图与 MapSnapshot 恢复；
+- 可关闭的 MapPresentation profile，不要求基础 Actor/Movement 测试加载 NPC。
+
+暂不作为首批承诺：
+- 动态创建 Slot；
+- 任意 Projectile 的 Actor 化；
+- 通用陷阱/机关脚本系统；
+- NPC 对话、任务、商店、交互热区和自主 AI；
+- 所有 Gameplay MapObject 自动可快照；
+- 所有 MobSkill 家族和召唤/区域的通用生命周期；
+- 多活动 Map 并行推进。
+
+首批验证至少覆盖：Mob 退役后 Slot 释放与新身份再生；NPC sidecar 失败不影响 Mob snapshot；WorldDepth 不改变碰撞/位置；Portal 准备失败保留源地图；跨图保留同一 Avatar；恢复地图不复制 Avatar 或复活已取消的执行。
+
 
 ## 18. 当前模型决策状态补充
 
@@ -2722,101 +2759,96 @@ Movement Runtime 是由当前 Map 推进上下文调用的确定性状态转换�
 
 
 
-## 33. main 同步后的整体复核与设计修正
+## 33. main 同步后的整体复核与 Map 所有权收敛
 
 ### 33.1 复核结论
 
-main 同步后，v0.12 的 Actor、Body、Movement、Handler、Map 和双技能领域主干仍成立；需要更新的是能力内容事实和 Map 世界对象分类，而不是推翻顶层架构。
+main 同步后的 Actor、Body、Movement、Handler、Map 和双技能领域主干仍成立。本节将 M8.6/M8.7 的产品事实转化为 LRSS 的边界约束，并结合 §17、ADR-001 至 ADR-006 收敛 Map 内部对象体系。
 
-本节的完整复核记录见 [MAIN-SYNC-REVIEW.md](MAIN-SYNC-REVIEW.md)。本轮新增：
-- [ADR-004：MapPresentation 与非 Actor 世界显示对象](decisions/ADR-004-map-presentation.md)
-- [ADR-005：MobSkill 内容绑定、执行状态与 M8.6 参考边界](decisions/ADR-005-mob-skill-runtime.md)
+本节不是 Adventure 产品 Plan/Cache/Renderer ABI 的移植，也不表示 LRSS 已经实现通用 Map Runtime。相关决策仍处于 PROPOSED，须由最小内容包和独立运行样例验证。
 
-### 33.2 M8.6：MobSkill 已有项目正例，但不是通用库
+### 33.2 M8.6：MobSkill 有项目正例，但不是通用库
 
-main 已合入 M8.6 的最终本地验收结果：
+main 的 M8.6 本地验收记录：
 - 22 条等级定义：14 ADOPT、8 DISABLE；
 - 24 条主动引用：15 ADOPT、9 DISABLE；
 - 普通攻击附带的 125/1 另行禁用；
-- 召唤 200/77 采用四帧、每帧 100ms 的项目出场规则；
-- Adventure 派生计划为 struct.AdventureMobSkillPlan / m86.mob-skill.v2，formatVersion=2；
+- 召唤 200/77 采用四帧、每帧 100ms 的 Adventure 产品出场规则；
+- Adventure 派生计划为 `struct.AdventureMobSkillPlan / m86.mob-skill.v2`，formatVersion=2；
 - Map/Mob snapshot v5、PlayerAttack v3、OrdinaryAttack v1；
 - M8.6 DR-01 至 DR-08 本地 CLOSED，未部署、未 promotion 正式 FSDB。
 
-因此，29.5 的早期“没有正例”仅代表初始研究基线，不代表当前 main。现在可以直接用 M8.6 的封印、眩晕、减速、驱散、驱逐、免疫、雾区和召唤等采用切片研究 MobSkill 的绑定、执行、状态与资源关系。
+对 LRSS 的约束：
+1. MobSkill 不再是“没有项目正例”的研究占位；
+2. PlayerSkillDefinition/Registry 与 MobSkillDefinition/Registry 继续完全独立；
+3. MobTemplate 持有 MobSkillBinding，实例选择/冷却/执行状态归对应 Mob/Skill Runtime；
+4. SkillExecution 结束不自动结束其召唤物、区域或已提交结果；
+5. M8.6 的内容清单、时序、RNG、20ms、快照和版本号均是 Adventure 产品合同，不是 LRSS 公共 ABI 或 CMS079 原版证明。
 
-但必须保留三个边界：
-1. ADOPT/DISABLE 是 Adventure 产品采用，不是 CMS079 原版行为全部证明。
-2. M8.6 的计划、状态、RNG、20ms、冷却、缓存和快照均与 Adventure 产品运行时耦合。
-3. lrss-msc 仍需独立 MobSkillDefinition、MobSkillBinding、MobBehavior 选择状态和执行协调；不能直接复制 M8.6 的版本号或大对象 schema。
+### 33.3 M8.7：NPC 显示确立 MapPresentation 边界
 
-### 33.3 M8.7：NPC 显示补齐 MapPresentation 领域
-
-main 已合入 M8.7 最终本地验收：
-- 122 张地图、176 个放置、175 可见/1 硬隐藏、132 个可见模板；
+main 的 M8.7 本地验收记录：
+- 122 张地图、176 个 NPC 放置，其中 175 可见、1 永久硬隐藏；
+- 132 个显示模板；
 - 3,071 条源画布引用，971 ADOPT、2,100 SOURCE_ONLY；
-- 90 条缺失 delay 以 180ms 作显式产品采用；
-- NPC plan v1、WorldDepthPlan v2、Field capability 成套准入；
-- M8.6 的 Map/Mob snapshot v5、MobSkill v2、PlayerAttack v3、OrdinaryAttack v1 保持；
+- 90 条缺失 delay 以 180ms 作明确产品采用；
+- NPC plan v1、WorldDepthPlan v2 与 Field capability 成套准入；
 - M8.7 DR-01 至 DR-08 本地 CLOSED，未部署、未 promotion 正式 FSDB。
 
-NPC 显示只提供位置、身体帧、名称/称号、标记、TV、显示相位和视觉资源。它不进入 Actor、MobSlot、碰撞、选敌、仇恨、受击、死亡、召唤、任务或交互。由此 Map 内部应区分 Actor、Gameplay MapObject 与 MapPresentationItem。WorldDepth 可以统一排序它们，但不赋予游戏能力。
+这些事实要求 Map 内部明确区分 Actor、Gameplay MapObject 与 MapPresentationItem。NPC display 不进入 Actor、MobSlot、碰撞、选敌、仇恨、受击、死亡、召唤、任务或交互。NPC 的身体帧、名称/标记、TV 和显示相位是 Presentation 状态，不是 Actor BodyDefinition 或 ActionState。
 
-main 的 Obj flow 也是视觉复制/投影，不是 Movement 或物理碰撞。地图显示内容不能因为具有动画、坐标或顺序就自动进入 Actor。
+NPC/Obj 与 Actor 可以共享 WorldDepth 投影，但排序不赋予运动、碰撞或交互能力。Obj flow 是视觉投影，不是 Movement 或 Foothold 物理。
 
-### 33.4 Map 内容读取与身份需要从 bootstrap 解耦
+### 33.4 MapIdentity 与 bootstrap 解耦
 
-main 的 field-plan-keys 和 Portal runtime bridge 支持：
-- 启动地图可通过 bootstrap 兼容别名读取；
-- 其他地图按 map + mapId 独立读取；
-- 计划内部 mapId 是地图身份，bootstrap 只是启动记录别名。
+MapDefinition、MapInstance、MapSnapshot 和 Portal 关系使用稳定 mapId/实例身份。bootstrap key 仅是启动/兼容记录别名，不能成为地图逻辑身份。
 
-lrss-msc 的 MapDefinition、MapInstance、MapSnapshot 和 Portal 关联都应使用稳定 mapId/实例身份，不把 bootstrap key 作为世界身份。最小 FSDB profile 可以选择有限地图集合，但每份地图定义及其依赖必须独立校验。Free Market Test Hub 的 910000000 和多图 Portal 环只作为多地图装配证据，不扩大首批 ground profile。
+最小 FSDB profile 可以选择有限地图集合，但每份 MapDefinition 及其依赖必须独立校验。Free Market Test Hub 的 910000000 和多图 Portal 环是多地图装配证据，不扩大首批 ground profile。
 
-### 33.5 对三个基础模型的修正
+### 33.5 Map 内部对象体系与所有权决策
 
-**Actor**
-- 保留 ADR-001 的共同能力契约，不要求继承。
-- NPC display 明确排除 Actor。
-- Map 需要同时管理 Actor 查询与 MapPresentation 生命周期，但两者不合并。
+本轮按 §17 和 [ADR-006：Map 内部对象体系与所有权](decisions/ADR-006-map-internal-ownership.md)形成以下基线：
 
-**Body**
-- 保留 ADR-002 的 BodyDefinition、Appearance、Action、Geometry 分离。
-- NPC bodyClip 是纯显示 clip，不是 Actor BodyDefinition/Hurtbox。
-- MobSkill 的起手/affected/tile/mob 分支按各自消费者分类，不以视觉分支名推断碰撞或战斗语义。
+1. MapInstance 是地图范围的运行容器与协调边界，不是万能 MapObject 基类，也不是所有状态的唯一所有者。
+2. Map 内部区分 Spatial World、Actor World、Gameplay World、MapPresentation、MapInteraction 五个领域；Simulation、Combat、WorldDepth、Snapshot/Restore 是跨领域能力。
+3. Handler 拥有 Avatar；Map 只取得受控 Runtime Access，并在当前 residency 中参与空间查询和模拟。Map 不复制 Avatar 状态，不将 Avatar 写入 MapSnapshot。
+4. Map 拥有本图 Mob、SummonedActor、Gameplay MapObject、MobSlotState、PortalState 和 Presentation 运行状态；定义仍由 Content/Definition Catalog 提供。
+5. MobSlot 表达出生空间/占用，SpawnRule 关联 Template；首批一个 Slot 最多容纳一只 Mob，退役释放占用，再生分配新 Mob Identity。
+6. NPCDisplay 属于 MapPresentation；Presentation 状态可作为独立 sidecar 恢复，不污染 Mob/MapSnapshot schema。
+7. WorldDepth 只输出表现顺序，不改变位置、碰撞、命中资格、对象身份或生命周期。
+8. Portal 的定义/状态归地图；跨地图准备和最终提交由 Handler 协调。
+9. Skill Runtime 管理 SkillExecution；技能生成的 Actor 或 Gameplay Object 取得独立身份，由 Map 管理其后续生命周期。
+10. Projectile 是否采用 Actor 能力保持开放，按真实身份、运动、碰撞和生命周期需求判断。
 
-**Movement**
-- 保留 ADR-003 的 MovementProfile 与 MovementState 分离。
-- M8.6 slow 说明还要区分基础物理参数与临时主动控制通道：减速可以只缩放主动地面驱动、空中转向或攀爬控制，不应全局缩放重力、惯性、既有冲量或地图力。
-- 这种 Active Movement Control 的资格/期限归属尚需按用户业务边界确定；它不是通用属性 Modifier，也不能把装备/Buff 来源移入核心。
+上述决策定义的是所有权与语义，不要求首版建立五套 Manager、继承体系或独立 package。
 
-### 33.6 当前设计确定度调整
+### 33.6 当前设计确定度
 
-| 领域 | main 同步后的判断 | 下一步 |
+| 领域 | 当前判断 | 下一步 |
 | --- | --- | --- |
-| Actor / Body / Movement | 基础模型可继续冻结 | 用最小 FSDB 与真实状态轨迹验证 |
-| Map / Actor / MapPresentation | 需要明确三类对象分离 | 按 ADR-004 整理 Map 内部集合和 WorldDepth 边界 |
-| MobTemplate / MobSlot / Mob | 仍然成立 | 对照 M8.6 v5 动态技能状态/快照验证 |
-| PlayerSkill / MobSkill | 双领域独立已确定；MobSkill 有真实项目正例 | 按 ADR-005 选一个最小控制技能映射 |
-| 最小 FSDB | 需要扩展可选 MobSkill/NPC 内容域 | 见 MINIMAL-FSDB.md 第 13 节 |
-| 运行接口 | 仍未冻结 | 等 MapPresentation、MobSkill 与最小内容输入边界稳定后整理 |
+| Actor / Body / Movement | 基础语义可作为首批设计基线 | 用最小 FSDB 和状态轨迹验证 |
+| Map 内部领域与所有权 | 已形成 ADR-006 PROPOSED 基线 | 验证 Slot、快照 sidecar、Portal 和 Avatar residency |
+| MobTemplate / MobSlot / Mob | 定义、生成位、运行实例已分离 | 通过 Mob 退役/再生场景验证身份与占用 |
+| MapPresentation / WorldDepth | 与 Actor/Gameplay 分离 | 验证 sidecar 独立恢复和纯投影不变量 |
+| PlayerSkill / MobSkill | 双领域独立；MobSkill 有 Adventure 正例 | 选择一个控制技能做独立映射 |
+| 最小 FSDB | 需要覆盖 MapDefinition、Slot/Template 和可选 Presentation | 完成 ground 与 portal-roundtrip profile |
+| 运行接口 | 尚未冻结 | 待内容输入和运行场景稳定后整理 |
 
-### 33.7 验收状态与证据纪律
+### 33.7 证据与验收边界
 
-M8.6 与 M8.7 的 CLOSED 均指 Adventure 项目本地验收范围：
-- M8.6 最终计划/安装与行为在其记录的 122 图/技能候选范围内通过；
-- M8.7 NPC 的源导入、派生、显示、资源准备、正式地图事务、安装和代表 Controls 路线通过；
-- 两项均未部署，也未 promotion 正式 FSDB；
-- 未跟踪的 .work staging、最终包、截图和临时源文件不因 main 合并而进入 lrss-msc 构建输入。
+M8.6/M8.7 的 CLOSED 只表示 Adventure 项目各自记录范围内的本地验收通过，不代表已部署、正式 FSDB 已晋升或 LRSS 已实现。
 
-CMS079 原版行为、GMS062 反编译候选、OpenMS 参考和 Adventure 产品采用仍需分级。任何 M8.6/M8.7 数值、缺省、显示语义、缓存合同或版本号都不能未经独立采用直接变成 lrss-msc 默认。
+CMS079 原版事实、GMS062 反编译候选、OpenMS 参考与 Adventure 产品采用必须继续分级。任何产品专用数值、缺省、缓存合同、Plan schema 或版本号都不能未经独立采用直接变成 LRSS 默认。
 
-### 33.8 下一步
+本次文档收敛不修改运行代码、正式 FSDB 或 LoomRealm，不代表完成本地构建、端到端运行或资格认证。
 
-1. 按 ADR-004 收敛 Map 的 Actor、Gameplay MapObject、MapPresentation 三类集合与快照 sidecar 关系。
-2. 按 ADR-005 选择一个最小 MobSkill 控制样例，验证独立定义、模板绑定、Mob 运行状态、资源与外部业务边界。
-3. 更新最小 FSDB 的 mapId/计划版本和可选 NPC/MobSkill 内容 profile。
-4. 仍以普通 Avatar + Morph + Movement + Map + Mob ordinary attack 作为基础抽取主线；NPC 显示和 MobSkill 作为后续可选能力，不阻塞基础 Actor/Movement。
-5. 以上收敛后再整理运行接口，不复制 Adventure 的 Frame、Renderer、Content ABI 或 M8.6/M8.7 产品计划 schema。
+### 33.8 后续推进顺序
 
-本轮没有修改运行代码、正式 FSDB 或 LoomRealm，也没有执行本地 PWA/游戏回归；本次是 main 同步后的静态设计复核与文档更新。
+1. 以 ADR-006 为基线，物化最小 MapDefinition、SpatialDefinition、MobSlotDefinition、SpawnRule 与 MobTemplate 样例。
+2. 先验证一个 Handler、一个 Avatar、一个活动 Map、一个 Slot 和一个 Mob 的创建/移动/退役/再生。
+3. 加入第二张地图与 Portal 往返，验证同一 Avatar、目标准备失败回滚、MapSnapshot 恢复及运动连续性重置。
+4. 独立验证 Presentation sidecar：NPC 状态恢复失败不影响有效 Mob/MapSnapshot；WorldDepth 不改变逻辑事实。
+5. 之后再选一个 M8.6 MobSkill 控制样例，验证 Binding、Mob 状态、SkillExecution 和外部业务边界。
+6. 上述关系与最小内容输入稳定后，再整理运行接口；不复制 Adventure 的 Frame、Renderer、Content ABI 或产品专用 Plan schema。
+
+本轮仍不宣称 LRSS 已有可发布包、运行演示或 CMS079 原版一致性结果。

@@ -33,6 +33,8 @@ BodyDefinition 不保存 Actor 世界位置、实际速度、HP、装备资格�
 
 AppearanceDefinition 不产生运动、碰撞或命中事实。图片宽高、origin、anchor 和图集裁剪框不能自动推导 Hurtbox 或地形碰撞。
 
+M8.7 NPC 的 bodyClip 是纯显示 clip：它使用源 origin、flip、帧和资源绘制 NPC 身体，不代表 Actor BodyDefinition，也不提供 Hurtbox、ContactGeometry、Movement Collision 或动作占用。NPC 的身体显示相位由 MapPresentation owner 管理，不进入 Actor ActionState。
+
 ### ActionDefinition / ActionState
 
 ActionDefinition 描述动作可用帧、播放模式、帧时长和表现引用；ActionState 是某个 Actor 当前动作及播放进度的运行事实。
@@ -68,6 +70,7 @@ ActionState 与 MovementState 正交。Movement 状态可以通过显式映射�
 - `systems/adventure-map/contact-plan.mjs` 将源帧主框与额外接触矩形分别解释，并显式记录 `source-absent`；该接触几何不等于 AvatarPlan 的图片边界。
 - `systems/adventure-map/skill-presentation.mjs` 当前把 Morph 选择、表现过渡、业务期限及部分运动加成耦合在一起；抽取时须把业务期限/属性计算外移。
 - `components/ms-mob/src/validate.mjs` 以 Mob 自身动作/帧/资源 schema 校验表现输入，说明 Mob 不必复用 Avatar 纸娃娃 schema。
+- main 的 `components/ms-npc` 与 `systems/adventure-map/npc-plan.mjs` 使用独立 NPC 显示计划；其 BodyClip/NamePlan/MarkerClips/ScreenPlan 是非 Actor 呈现数据，不得并入 Avatar/Mob BodyDefinition。
 
 ## 079 / 062 / OpenMS 证据边界
 

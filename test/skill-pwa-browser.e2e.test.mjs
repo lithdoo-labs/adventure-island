@@ -50,7 +50,7 @@ test("canonical PWA: prepared resources survive C/X/V, retain facing, paint smal
       return { action: body?.getAttribute("action"), facing: body?.getAttribute("facing"),
         frame: body?.getAttribute("frame-index"), elapsed: Number(body?.getAttribute("elapsed-ms")),
         sameBody: body === window.skillTestBody,
-        x: Number(document.querySelector("ms-world-item")?.getAttribute("world-x")),
+        x: Number(body?.closest("ms-world-item")?.getAttribute("world-x")),
         size: canvas ? [canvas.width, canvas.height] : null };
     });
     // Ground movement establishes a facing; subsequent opposite input must not flip the cast.

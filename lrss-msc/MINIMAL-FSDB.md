@@ -444,3 +444,68 @@ Adventure 源码/内容基线：9841bfea1598db0d93dbadaf43e3fff6c1981246。OpenM
 [v1]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/README.md
 [v2]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_0043f3d6.c
 [v3]: https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/c/gmsv62/FUN_00409842.c
+
+
+## 13. main 同步后的内容域补充（2026-12-11）
+
+本节记录 main 的 M8.6/M8.7 新证据对最小 FSDB 契约的影响。它们扩展可选内容域，不改变 ground profile 必须先闭合的原则；M8.6/M8.7 的本地验收不等于正式 FSDB promotion 或 lrss-msc 已实现。
+
+### 13.1 多地图内容身份与 bootstrap alias
+
+main 的 field-plan-keys 与 Portal runtime bridge 已支持按 mapId 读取多份地图计划：
+
+- 每份 MapDefinition 的逻辑身份仍是 mapId（当前 Adventure 发布地图为九位数字字符串）。
+- 启动入口可将首图记录使用兼容别名 bootstrap；其他地图按 map + mapId 读取。
+- bootstrap 是启动/内容记录别名，不是 MapDefinition identity，也不能作为 Portal 目标、缓存 key 或 MapSnapshot 的地图身份。
+- 读取到的计划必须在内容内部再次核对 mapId、compatibility stamp 和依赖版本；不能仅因记录 key 匹配就接受内容。
+
+Free Market Test Hub（map 910000000）与 main 的多地图测试路径证明了多地图装配与跨图的实际需求；它不意味着最小 ground profile 必须打包整个 123 图集合。
+
+### 13.2 MobSkill 派生计划与源内容的分层
+
+main 的 M8.6 已完成本地验收，最终内容合同使用：
+
+- Map/Mob snapshot v5；
+- AdventureMobSkillPlan：namespace/type 为 struct.AdventureMobSkillPlan，key 为 m86.mob-skill.v2，formatVersion=2；
+- Player attack plan v3；
+- Ordinary attack plan v1。
+
+最终采用清单的当前口径为 22 条等级定义中 14 ADOPT、8 DISABLE；24 条主动引用中 15 ADOPT、9 DISABLE；普通攻击附带的 125/1 另行禁用。召唤 200/77 的四帧、每帧 100ms 是 Adventure 项目采用，不是 CMS079 已证原版映射。
+
+这份 AdventureMobSkillPlan 是从经核验源数据、MobTemplate 引用、adoption 和资源派生出的运行计划，不是 MobSkill 原始 WZ/FSDB 表，也不是 lrss-msc 公共 MobSkillDefinition schema。最小 FSDB 应区分：
+
+1. 原始 MobSkill 来源记录与资源（保留原字段、UOL、缺失、来源版本）；
+2. MobTemplate 的有序技能引用及 sourceIndex/action 绑定；
+3. 独立 MobSkillDefinition/等级或能力内容；
+4. adoption 决定（ADOPT/DISABLE、能力语义、单位、时序、目标、几何、概率、资源分支）；
+5. 经准入的派生运行计划及其 source/adoption/content stamp；
+6. 每只 Mob 的运行时 cast、冷却、游标、RNG、召唤/区域状态（绝不写回静态 FSDB）。
+
+MobSkill 与 PlayerSkill 的源域、定义、等级解释和 Registry 仍完全独立。M8.6 的 v2、v5 等版本号仅是 Adventure 当前兼容合同，不作为 lrss-msc 通用 schema 版本。
+
+### 13.3 NPC 显示作为可选 MapPresentation profile
+
+main 的 M8.7 已完成本地 DR-01 至 DR-08 验收，纯显示范围包括 122 张地图、176 个放置、175 可见/1 硬隐藏、132 个可见模板。源审计包含 3,071 条画布引用，971 条采用、2,100 条 SOURCE_ONLY；90 条身体帧缺 delay 以 180ms 作为项目采用。NPC 对话、商店、任务资格、脚本、点击热区、传送交互和自主 AI 均未包含。
+
+NPC 的可选内容域应与 Actor/Mob 分开：
+
+- 原始来源表：struct.npc.Npc、group.npc.Placement、group.npc.VisualFrame、struct.npc.Name、group.npc.UiFrame；
+- 资源域：resource.Npc、resource.NpcUi；
+- 派生定义：NpcMapPlan v1，按 mapId 组织放置、模板、clip、名称/标记/TV 计划、资源白名单及兼容戳；
+- 运行显示状态：每个地图放置独立的身体/标记/媒体相位、显示覆盖与 revision；
+- 视觉身份：sceneEpoch/visualSerial，仅供当前场景 Render owner 使用；
+- 地图缓存：NPC 显示快照作为 Mob cache entry 的独立 sidecar，共享地图缓存名额和 TTL，不修改 MobSnapshot schema。
+
+M8.7 的 WorldDepthPlan v2 与 Field capability/NPC plan v1 必须成套校验。它们是 Adventure 的派生发布合同；lrss-msc 可以借鉴“显示计划独立、资源白名单、稳定顺序、快照 sidecar”的关系，但不能照搬其组件字段或 Renderer ABI。
+
+NPC body clip 是纯显示帧，不进入 Actor BodyDefinition、Hurtbox、ContactGeometry 或 ActionState。若未来 NPC 加入移动/碰撞/受击/交互，应另行建立能力和身份合同。
+
+### 13.4 地图 Obj flow 与逻辑地形分离
+
+main 的 Obj flow 采用 flow/rx/ry 和地图范围生成有界重复绘制。该过程是 MapPresentation 的视觉采样，不是 Movement、Foothold、Rope、碰撞或力。源数据可由地图适配器消费，但派生的 flowMotion 不得写入 Actor MovementState 或 Map Spatial Collision。
+
+### 13.5 发布与证据状态
+
+M8.6 与 M8.7 均有最终本地 CLOSED 记录，但都未部署、未 promotion 正式 FSDB。M8.7 最终包为 6,084 条 Content、2 个 executable，安装计量 196,278,250 bytes；正式 FSDB 仍为 6,310 文件且保持原整树摘要。未跟踪的 .work staging、候选和安装包不会因 main 分支同步而自动进入新的构建环境。
+
+因此，最小内容包的可重复构建必须明确输入源、adoption、派生器版本和资源字节；不能将本地最终包的存在写成正式 FSDB 已包含 NPC/MobSkill 内容。

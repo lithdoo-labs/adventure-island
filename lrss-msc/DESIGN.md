@@ -1,6 +1,6 @@
 # lrss-msc Model 与关系设计草案
 
-状态：DRAFT v0.12；第 32 节收敛 Actor、Body 与 Movement 的首批模型决策，并新增 ADR-001 至 ADR-003。第 31 节最小 FSDB 与资源契约继续有效；尚未完成内容包物化、接口设计或运行验收。Actor 是共同能力契约，不要求 Avatar/Mob 继承同一实现类；BodyDefinition、Appearance 与用途几何分离；MovementState 与 ActionState 正交。
+状态：DRAFT v0.13；main 已同步。第 33 节记录 main 的 M8.6/M8.7 变化与整体复核；新增 ADR-004 MapPresentation、ADR-005 MobSkill Runtime。M8.6/M8.7 均有本地 CLOSED 验收，但未部署/未 promotion 正式 FSDB；这些 Adventure 产品合同不等于 CMS079 原版事实或 lrss-msc 已实现。
 
 日期：2026-12-09（Asia/Hong_Kong）。
 
@@ -8,7 +8,7 @@
 
 本轮围绕以下目标展开：最外层 Handler 接收上下左右和 action 输入；Handler 管理当前 Map 和 Avatar；Map 上有 MobSlot，结合 MobTemplate 生成具有独立状态的 Mob；Avatar 管理装备外观、移动/跳跃等运行配置和已注册的 Skill。业务方自行定义属性、读取数据并计算装备或技能的影响，只将本模块需要的最终配置交给模块。
 
-阅读顺序建议：第 32 节与 [ADR-001 Actor](decisions/ADR-001-actor-model.md)、[ADR-002 Body](decisions/ADR-002-body-definition.md)、[ADR-003 Movement](decisions/ADR-003-movement-model.md) 是本轮首批模型工作基线；第 30 节明确运行职责与验收；第 31 节及 [最小 FSDB 与内容资源契约](MINIMAL-FSDB.md) 明确接口之前的数据前置；第 1–26 节保留模型结构和决策来由，第 27–29 节保留来源审查、场景不变量和内容证据。
+阅读顺序建议：第 33 节与 [main 同步复核](MAIN-SYNC-REVIEW.md) 是当前主线复核；第 32 节及 [ADR-001 Actor](decisions/ADR-001-actor-model.md)、[ADR-002 Body](decisions/ADR-002-body-definition.md)、[ADR-003 Movement](decisions/ADR-003-movement-model.md)、[ADR-004 MapPresentation](decisions/ADR-004-map-presentation.md)、[ADR-005 MobSkill](decisions/ADR-005-mob-skill-runtime.md) 是当前模型工作基线；第 30 节明确首批运行职责与验收；第 31 节及 [最小 FSDB 与内容资源契约](MINIMAL-FSDB.md) 明确数据前置；第 1–26 节保留模型结构和决策来由，第 27–29 节保留来源审查、场景不变量和内容历史。
 
 ## 1. 总体模型
 
@@ -2292,6 +2292,7 @@ flowchart TD
 
 OpenMS 的 mob-skill-status.js 处理的是玩家技能作用于 Mob 的状态，包含属性/DOT逻辑，不是独立的怪物施法 Registry。它不能填补这里的怪物技能正例，也不会改变属性外置边界。[C20][c20]
 
+**main 后续更新（2026-12-11）：本节“没有 MobSkill 正例”的结论只描述本设计最初核对的 9841bfea 内容基线，不再代表当前 main。** main 已合入 M8.6，完成 MobSkill 内容采用、模板绑定、Mob 运行状态、反馈资源、独立随机流和正式入口的本地验收。当前最终口径为 22 条等级定义中 14 ADOPT/8 DISABLE，24 条主动引用中 15 ADOPT/9 DISABLE，普通攻击附带 125/1 另行禁用；计划版本为 Adventure 专用 m86.mob-skill.v2。具体模型影响见 [ADR-005](decisions/ADR-005-mob-skill-runtime.md) 和第 33 节。M8.6 已有项目正例，但它仍是 Adventure 产品采用，不是 CMS079 原版语义全部闭合，也不是 lrss-msc 已经抽取了独立 MobSkill Runtime。
 ### 29.6 扩展样例：Movement、阶段技能与生成对象
 
 以下均只取得固定 OpenMS 的工程路径，没有取得对应 Adventure 正式内容与完整资源准备。ID用于定位样例，不作为核心内置支持清单。[C15][c15] [C16][c16]
@@ -2375,7 +2376,7 @@ OpenMS 将1121006归为 rush。实际顺序为：发起攻击、选择目标、�
 | 后续既有内容 | 5121004 多节点、3230200 固定飞行、圆形普通攻击及接触组合 | 分别补目标复核、缺框采用、独立飞行和接触准入验收 |
 | 独立 Movement | 2101002 型瞬移 | 补齐目标版本内容或显式采用，验证地形、当前 Avatar、迁移连续性与资源 |
 | 阶段与生成 | 有限持续段、一个召唤 Actor、一个固定区域，分别闭合 | 每项明确许可、身份/目标规则、取消、资源及离图；不把区域或静止召唤改称陷阱 |
-| 怪物技能独立推进 | 从 3000001 的 110/1、123/1 等真实引用取得第一条正例 | 补正式定义、模板绑定、作用阶段、必需资源和运行验证；ordinaryAttacks 不能替代 |
+| 怪物技能独立推进 | main 的 M8.6 已有 14/22 等级定义、15/24 主动绑定的项目采用正例及 MobSkillPlan v2 | 不再从零寻找第一条正例；应将 M8.6 的绑定/执行/状态/资源关系映射为 lrss-msc 独立 MobSkill 领域，但不复制 Adventure schema 或产品数值 |
 | 复杂结果依赖后置 | 1121006 型 Rush、完整索命特殊移动等组合 | 明确外部结果许可、来源阶段窗口、目标反应与异步退出后再进入支持集合 |
 
 当前 legacy 代码尚未成为独立 Registry、统一 Skill Runtime 或完整外置 Resolver；上表不是已发布功能清单。第 24 节的双领域目标保持，普通攻击完成不能标成“玩家与怪物技能均已支持”。
@@ -2390,7 +2391,7 @@ OpenMS 将1121006归为 rush。实际顺序为：发起攻击、选择目标、�
 - 真正 MobSkill 的具体引用缺口及模板绑定关系；普通攻击、技能引用、目标状态副作用各自分类。
 - Movement、阶段技能、召唤、区域的真实扩展样例，以及 Rush 所要求的结果许可依赖。
 
-**上述模型职责与状态变化已在第 30 节具体化。** PlayerSkillRegistry、Avatar、Skill Runtime、Combat、Movement/Actor、Map 及宿主业务分别明确持有者、受控变化和提交边界；MobSkillRegistry 与模板绑定继续单独验证。
+**上述模型职责与状态变化已在第 30 节具体化。** PlayerSkillRegistry、Avatar、Skill Runtime、Combat、Movement/Actor、Map 及宿主业务分别明确持有者、受控变化和提交边界。main 的 M8.6 已为 MobSkill 提供真实项目正例，见 ADR-005；lrss-msc 仍需独立映射该领域，不能把普通攻击或 Adventure MobSkillPlan 直接等同于通用技能运行时。
 
 首批通过限定身体动作集合避开尚未采用的 demolition 缺框帧，并明确默认同步路径的候选范围。业务结果驱动步骤的异步窗口、Pending 拥塞、召唤/区域离图及第一条真正 MobSkill 内容仍按对应能力推进。下一步先按第 31 节闭合所选数据与资源，再由第 30 节工作基线导出最小运行接口；本文尚未冻结运行方法、事件字段、注册参数或回调协议。
 
@@ -2534,7 +2535,7 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 | 宿主业务 | skill-presentation.mjs、player-attack-policy.mjs、mob-ordinary-attack-policy.mjs 中的业务分支 | 移出等级加成、变身期限、伤害随机数、业务保护、击退阈值和死亡计数。节点/范围/身体恢复时序与 Behavior 数据参数分别归内容及运行规则，不能把整个 policy 都归业务或都搬进核心。[S11][s11] [C4][c4] [K3][k3] |
 | 表现适配 | skill-presentation.mjs、map-session.mjs、subsystem.mjs 的投影/发布，以及现有 Avatar/Mob Renderer | 保留绘制资源、效果、数字、透明度和排序；拆出逻辑身体、动作进度及用途几何给 Actor/Runtime。必需资源准入可参与准备，实际绘制完成不成为命中或运动的判据。[S5][s5] [S8][s8] [S10][s10] [S11][s11] |
 
-两个 Registry 按各自领域逐步抽取。普通攻击可先完成运行能力，仍不提供怪物技能领域的实现证明。首批无任意外部 AI 回调、共享技能基础定义或通用属性框架。
+两个 Registry 按各自领域逐步抽取。main 的 M8.6 已经提供 Adventure MobSkill 正式入口和内容闭包；抽取时可参考 mob-skill-content.mjs、mob-combat-state.mjs、mob-ordinary-attack-runtime.mjs、mob-skill-feedback.mjs、mob-skill-random.mjs，但这些实现与 Adventure Map v5、固定产品准入和快照强耦合，不能直接作为独立库接口。普通攻击与 MobSkill 仍分别有定义入口，首批无共享技能基础定义或通用属性框架。
 
 ### 30.7 首批验收清单
 
@@ -2573,7 +2574,7 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 
 内容契约分为源 FSDB、支持 profile/采用规则、派生运行定义及资源准备。源表可保留完整字节和业务原字段；核心只消费已解释的运行定义、最终业务输入与资源绑定，不读取装备/Buff 来源或自行计算属性。当前 AdventureFieldPlan、AvatarPlan、SkillPresentationPlan 等提供抽取依据，但合写产品状态/Renderer 内容的旧计划不整体升级为通用源格式。
 
-本轮设计的是内容格式与依赖语义，不是运行方法、回调或事件协议。新 profile/lock/fixture 为建议资料，未实现导出器或发布包；来源证据继续区分 CMS079、EMS79 内容、GMS062 与 OpenMS83。
+本轮设计的是内容格式与依赖语义，不是运行方法、回调或事件协议。新 profile/lock/fixture 为建议资料，未实现 lrss-msc 导出器或发布包。main 的 M8.6/M8.7 已有 Adventure 本地内容计划和验收产物，但未 promotion 正式 FSDB；它们作为可核对的产品实例和派生合同参考，不替代 lrss-msc 自己的 profile/adoption/lock。来源证据继续区分 CMS079、EMS79 内容、GMS062 与 OpenMS83。
 
 ### 31.2 数据核对带来的具体补充
 
@@ -2615,7 +2616,7 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 - [ADR-002：BodyDefinition、Appearance 与 Action](decisions/ADR-002-body-definition.md)
 - [ADR-003：Movement 状态、配置与世界环境](decisions/ADR-003-movement-model.md)
 
-这些 ADR 当前状态为 PROPOSED，作为首批设计基线；它们不宣称现有代码已经实现通用模型，也不把 062/OpenMS 参考规则标记为 CMS079 原版事实。
+这些 ADR 当前状态为 PROPOSED，作为首批设计基线；ADR-004/005 根据 main 新增的 M8.7/M8.6 实现补充 MapPresentation 与 MobSkill 关系。它们不宣称现有代码已经实现 lrss-msc 通用模型，也不把 062/OpenMS 或 Adventure 产品采用标记为 CMS079 原版事实。
 
 ### 32.2 Actor：共同能力契约，不采用强制继承模型
 
@@ -2639,7 +2640,7 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 - MobTemplate 是稳定定义；MobSlot 是生成位置与占用；Mob 是某次出生的 Actor。
 - 有独立运动、身体/碰撞和动作能力的召唤物属于 Actor，由 Map 管理；固定陷阱、区域和纯表现对象不因此成为 Actor。
 
-共同能力不引入共同 SkillDefinition、Attributes、HP、Inventory、AI 或 Renderer 状态。PlayerSkill 与 MobSkill 继续完全独立。
+共同能力不引入共同 SkillDefinition、Attributes、HP、Inventory、AI 或 Renderer 状态。PlayerSkill 与 MobSkill 继续完全独立。M8.7 的 NPC display 明确属于 MapPresentation，不属于 Actor；地图世界排序共享不意味着 Actor 身份或碰撞资格，见 ADR-004。
 
 ### 32.3 Body：身体定义、外观与用途几何分离
 
@@ -2650,7 +2651,7 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 3. **ActionDefinition / ActionState**：动作可用帧、播放规则、当前动作及进度。
 4. **Geometry Definition**：Body/Movement Collision、Hurtbox、ContactGeometry、Hitbox、Map Collision 各自表达不同用途。
 
-Morph 是身体选择/替换的一种来源，不等于普通装备部件。Riding 可组合人物与坐骑的身体表现，但骑乘的运动和碰撞语义必须另行明确。Mob 身体内容使用自己的定义格式，不要求复用 Avatar 纸娃娃 schema。
+Morph 是身体选择/替换的一种来源，不等于普通装备部件。Riding 可组合人物与坐骑的身体表现，但骑乘的运动和碰撞语义必须另行明确。Mob 身体内容使用自己的定义格式，不要求复用 Avatar 纸娃娃 schema。 NPC 的 M8.7 bodyClip 是纯显示内容，不属于 Actor BodyDefinition，不提供碰撞或动作占用。
 
 缺失几何、显式空几何、内容不支持、当前不激活和资源未准备必须分别表达。任何情况下都不能从 PNG 尺寸、origin、anchor 或图集裁剪自动补造碰撞框。
 
@@ -2722,3 +2723,104 @@ Movement Runtime 是由当前 Map 推进上下文调用的确定性状态转换�
 - 不同 MapEnvironment 下 Water/Swim、Seat 等扩展能力。
 
 **下一步不继续增加 Actor/Body/Movement 顶层模型，而是物化 MINIMAL-FSDB 的 ground profile 与 portal-roundtrip profile，按第 32.6 节运行验证。** 通过后再根据真实稳定输入整理最小运行接口；本轮仍未设计方法签名、回调、Builder 参数或发布协议。
+
+
+
+## 33. main 同步后的整体复核与设计修正
+
+### 33.1 复核结论
+
+main 同步后，v0.12 的 Actor、Body、Movement、Handler、Map 和双技能领域主干仍成立；需要更新的是能力内容事实和 Map 世界对象分类，而不是推翻顶层架构。
+
+本节的完整复核记录见 [MAIN-SYNC-REVIEW.md](MAIN-SYNC-REVIEW.md)。本轮新增：
+- [ADR-004：MapPresentation 与非 Actor 世界显示对象](decisions/ADR-004-map-presentation.md)
+- [ADR-005：MobSkill 内容绑定、执行状态与 M8.6 参考边界](decisions/ADR-005-mob-skill-runtime.md)
+
+### 33.2 M8.6：MobSkill 已有项目正例，但不是通用库
+
+main 已合入 M8.6 的最终本地验收结果：
+- 22 条等级定义：14 ADOPT、8 DISABLE；
+- 24 条主动引用：15 ADOPT、9 DISABLE；
+- 普通攻击附带的 125/1 另行禁用；
+- 召唤 200/77 采用四帧、每帧 100ms 的项目出场规则；
+- Adventure 派生计划为 struct.AdventureMobSkillPlan / m86.mob-skill.v2，formatVersion=2；
+- Map/Mob snapshot v5、PlayerAttack v3、OrdinaryAttack v1；
+- M8.6 DR-01 至 DR-08 本地 CLOSED，未部署、未 promotion 正式 FSDB。
+
+因此，29.5 的早期“没有正例”仅代表初始研究基线，不代表当前 main。现在可以直接用 M8.6 的封印、眩晕、减速、驱散、驱逐、免疫、雾区和召唤等采用切片研究 MobSkill 的绑定、执行、状态与资源关系。
+
+但必须保留三个边界：
+1. ADOPT/DISABLE 是 Adventure 产品采用，不是 CMS079 原版行为全部证明。
+2. M8.6 的计划、状态、RNG、20ms、冷却、缓存和快照均与 Adventure 产品运行时耦合。
+3. lrss-msc 仍需独立 MobSkillDefinition、MobSkillBinding、MobBehavior 选择状态和执行协调；不能直接复制 M8.6 的版本号或大对象 schema。
+
+### 33.3 M8.7：NPC 显示补齐 MapPresentation 领域
+
+main 已合入 M8.7 最终本地验收：
+- 122 张地图、176 个放置、175 可见/1 硬隐藏、132 个可见模板；
+- 3,071 条源画布引用，971 ADOPT、2,100 SOURCE_ONLY；
+- 90 条缺失 delay 以 180ms 作显式产品采用；
+- NPC plan v1、WorldDepthPlan v2、Field capability 成套准入；
+- M8.6 的 Map/Mob snapshot v5、MobSkill v2、PlayerAttack v3、OrdinaryAttack v1 保持；
+- M8.7 DR-01 至 DR-08 本地 CLOSED，未部署、未 promotion 正式 FSDB。
+
+NPC 显示只提供位置、身体帧、名称/称号、标记、TV、显示相位和视觉资源。它不进入 Actor、MobSlot、碰撞、选敌、仇恨、受击、死亡、召唤、任务或交互。由此 Map 内部应区分 Actor、Gameplay MapObject 与 MapPresentationItem。WorldDepth 可以统一排序它们，但不赋予游戏能力。
+
+main 的 Obj flow 也是视觉复制/投影，不是 Movement 或物理碰撞。地图显示内容不能因为具有动画、坐标或顺序就自动进入 Actor。
+
+### 33.4 Map 内容读取与身份需要从 bootstrap 解耦
+
+main 的 field-plan-keys 和 Portal runtime bridge 支持：
+- 启动地图可通过 bootstrap 兼容别名读取；
+- 其他地图按 map + mapId 独立读取；
+- 计划内部 mapId 是地图身份，bootstrap 只是启动记录别名。
+
+lrss-msc 的 MapDefinition、MapInstance、MapSnapshot 和 Portal 关联都应使用稳定 mapId/实例身份，不把 bootstrap key 作为世界身份。最小 FSDB profile 可以选择有限地图集合，但每份地图定义及其依赖必须独立校验。Free Market Test Hub 的 910000000 和多图 Portal 环只作为多地图装配证据，不扩大首批 ground profile。
+
+### 33.5 对三个基础模型的修正
+
+**Actor**
+- 保留 ADR-001 的共同能力契约，不要求继承。
+- NPC display 明确排除 Actor。
+- Map 需要同时管理 Actor 查询与 MapPresentation 生命周期，但两者不合并。
+
+**Body**
+- 保留 ADR-002 的 BodyDefinition、Appearance、Action、Geometry 分离。
+- NPC bodyClip 是纯显示 clip，不是 Actor BodyDefinition/Hurtbox。
+- MobSkill 的起手/affected/tile/mob 分支按各自消费者分类，不以视觉分支名推断碰撞或战斗语义。
+
+**Movement**
+- 保留 ADR-003 的 MovementProfile 与 MovementState 分离。
+- M8.6 slow 说明还要区分基础物理参数与临时主动控制通道：减速可以只缩放主动地面驱动、空中转向或攀爬控制，不应全局缩放重力、惯性、既有冲量或地图力。
+- 这种 Active Movement Control 的资格/期限归属尚需按用户业务边界确定；它不是通用属性 Modifier，也不能把装备/Buff 来源移入核心。
+
+### 33.6 当前设计确定度调整
+
+| 领域 | main 同步后的判断 | 下一步 |
+| --- | --- | --- |
+| Actor / Body / Movement | 基础模型可继续冻结 | 用最小 FSDB 与真实状态轨迹验证 |
+| Map / Actor / MapPresentation | 需要明确三类对象分离 | 按 ADR-004 整理 Map 内部集合和 WorldDepth 边界 |
+| MobTemplate / MobSlot / Mob | 仍然成立 | 对照 M8.6 v5 动态技能状态/快照验证 |
+| PlayerSkill / MobSkill | 双领域独立已确定；MobSkill 有真实项目正例 | 按 ADR-005 选一个最小控制技能映射 |
+| 最小 FSDB | 需要扩展可选 MobSkill/NPC 内容域 | 见 MINIMAL-FSDB.md 第 13 节 |
+| 运行接口 | 仍未冻结 | 等 MapPresentation、MobSkill 与最小内容输入边界稳定后整理 |
+
+### 33.7 验收状态与证据纪律
+
+M8.6 与 M8.7 的 CLOSED 均指 Adventure 项目本地验收范围：
+- M8.6 最终计划/安装与行为在其记录的 122 图/技能候选范围内通过；
+- M8.7 NPC 的源导入、派生、显示、资源准备、正式地图事务、安装和代表 Controls 路线通过；
+- 两项均未部署，也未 promotion 正式 FSDB；
+- 未跟踪的 .work staging、最终包、截图和临时源文件不因 main 合并而进入 lrss-msc 构建输入。
+
+CMS079 原版行为、GMS062 反编译候选、OpenMS 参考和 Adventure 产品采用仍需分级。任何 M8.6/M8.7 数值、缺省、显示语义、缓存合同或版本号都不能未经独立采用直接变成 lrss-msc 默认。
+
+### 33.8 下一步
+
+1. 按 ADR-004 收敛 Map 的 Actor、Gameplay MapObject、MapPresentation 三类集合与快照 sidecar 关系。
+2. 按 ADR-005 选择一个最小 MobSkill 控制样例，验证独立定义、模板绑定、Mob 运行状态、资源与外部业务边界。
+3. 更新最小 FSDB 的 mapId/计划版本和可选 NPC/MobSkill 内容 profile。
+4. 仍以普通 Avatar + Morph + Movement + Map + Mob ordinary attack 作为基础抽取主线；NPC 显示和 MobSkill 作为后续可选能力，不阻塞基础 Actor/Movement。
+5. 以上收敛后再整理运行接口，不复制 Adventure 的 Frame、Renderer、Content ABI 或 M8.6/M8.7 产品计划 schema。
+
+本轮没有修改运行代码、正式 FSDB 或 LoomRealm，也没有执行本地 PWA/游戏回归；本次是 main 同步后的静态设计复核与文档更新。

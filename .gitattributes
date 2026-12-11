@@ -1,0 +1,2 @@
+# Frozen CMS079 source bytes; Git LFS stores the archive bodies.
+/source-assets/cms079/*.wz filter=lfs diff=lfs merge=lfs -text

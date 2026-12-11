@@ -2807,7 +2807,7 @@ MapDefinition、MapInstance、MapSnapshot 和 Portal 关系使用稳定 mapId/�
 
 ### 33.5 Map 内部对象体系与所有权决策
 
-本轮按 §17 和 [ADR-006：Map 内部对象体系与所有权](decisions/ADR-006-map-internal-ownership.md)形成以下基线：
+本轮按 §17、[ADR-006：Map 内部对象体系与所有权](decisions/ADR-006-map-internal-ownership.md)及 [ADR-007：最小 Map 内容定义与引用闭包](decisions/ADR-007-map-content-model.md)形成以下基线：
 
 1. MapInstance 是地图范围的运行容器与协调边界，不是万能 MapObject 基类，也不是所有状态的唯一所有者。
 2. Map 内部区分 Spatial World、Actor World、Gameplay World、MapPresentation、MapInteraction 五个领域；Simulation、Combat、WorldDepth、Snapshot/Restore 是跨领域能力。
@@ -2831,7 +2831,7 @@ MapDefinition、MapInstance、MapSnapshot 和 Portal 关系使用稳定 mapId/�
 | MobTemplate / MobSlot / Mob | 定义、生成位、运行实例已分离 | 通过 Mob 退役/再生场景验证身份与占用 |
 | MapPresentation / WorldDepth | 与 Actor/Gameplay 分离 | 验证 sidecar 独立恢复和纯投影不变量 |
 | PlayerSkill / MobSkill | 双领域独立；MobSkill 有 Adventure 正例 | 选择一个控制技能做独立映射 |
-| 最小 FSDB | 需要覆盖 MapDefinition、Slot/Template 和可选 Presentation | 完成 ground 与 portal-roundtrip profile |
+| 最小 FSDB / Map 内容 | 已形成 ADR-007 与 MINIMAL-FSDB §14 PROPOSED 基线 | 物化 profile、fixture 与可重复导出 |
 | 运行接口 | 尚未冻结 | 待内容输入和运行场景稳定后整理 |
 
 ### 33.7 证据与验收边界

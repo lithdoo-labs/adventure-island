@@ -11,7 +11,7 @@
       "mapId": "222000000",
       "path": "content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
       "gitBlobSha": "5a4d503c04b0a403ac2d4875ba0ee6a40aa6aac5",
-      "contentSha256": null
+      "contentSha256": "5947d775517a234d7a2e612559ae751046a5bcefbe2c16af403602315c15880f"
     },
     {
       "role": "portal-source",
@@ -19,7 +19,7 @@
       "path": "content/[FSDB]adventure/[group]map.Portal/map.222000000.jsonl",
       "gitBlobSha": "bd71405aca7fb2bd8cb991f6fff54ab4f2cb55bc",
       "recordCount": 23,
-      "contentSha256": null
+      "contentSha256": "c69d23fa280b8b23ff71d961395db9dc13be872a6cfaa589a36abdc8c526d613"
     },
     {
       "role": "rope-source-optional",
@@ -27,14 +27,14 @@
       "path": "content/[FSDB]adventure/[group]map.Rope/map.222000000.jsonl",
       "gitBlobSha": "f0d139943de46db4d4abda5aed9ffdba9f701e85",
       "recordCount": 1,
-      "contentSha256": null
+      "contentSha256": "379c36449e9acb02c8607c869f3d68a3d3fac5bbd30c9d76d1b2cce35de1c138"
     },
     {
       "role": "map-definition",
       "mapId": "222000001",
       "path": "content/[FSDB]adventure/[struct]map.Map/map.222000001.json",
       "gitBlobSha": "389e1ebb33a95c7996542880cee62960a4c4ca23",
-      "contentSha256": null
+      "contentSha256": "c99839895c5b1ffca341e99b21f4f468f02542ccd5f6615a3d342df623b140e3"
     },
     {
       "role": "portal-source",
@@ -42,7 +42,7 @@
       "path": "content/[FSDB]adventure/[group]map.Portal/map.222000001.jsonl",
       "gitBlobSha": "c6ec02e8cf69f21a4a1259ba71d7e818fec414f5",
       "recordCount": 4,
-      "contentSha256": null
+      "contentSha256": "46d360e446c56f9fd11b10cf7f2d5f088a2ccce9bb83034ca0533b09d5f3f576"
     },
     {
       "role": "rope-source-optional",
@@ -50,14 +50,14 @@
       "path": "content/[FSDB]adventure/[group]map.Rope/map.222000001.jsonl",
       "gitBlobSha": "fccdbd337f68365a82b8c0b0e16cd56e134eb730",
       "recordCount": 1,
-      "contentSha256": null
+      "contentSha256": "f925702c709ceb5fbb23ddc95c9ed7696a4677343e2d1628cb25c9a8d0ce5253"
     },
     {
       "role": "mob-template-source",
       "templateId": "2230108",
       "path": "content/[FSDB]adventure/[struct]mob.Mob/mob.2230108.json",
       "gitBlobSha": "1cc0a8d4b9680dea892528b2bca414b6b7b19118",
-      "contentSha256": null
+      "contentSha256": "71708783781c5163fec9db26605ea660c01aef56b165f7f03e3591b779226b44"
     },
     {
       "role": "foothold-source",

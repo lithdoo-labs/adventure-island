@@ -1,0 +1,58 @@
+{
+  "mapId": "910000000",
+  "info": {
+    "version": 10,
+    "cloud": 0,
+    "town": 1,
+    "returnMap": 910000000,
+    "forcedReturn": 999999999,
+    "mobRate": 1.0,
+    "bgm": "Bgm00/FloralLife",
+    "mapMark": "Henesys",
+    "hideMinimap": 0,
+    "fieldLimit": 232,
+    "swim": 0,
+    "fly": 0,
+    "onFirstUserEnter": "",
+    "onUserEnter": ""
+  },
+  "vr": {
+    "VRLeft": -1311,
+    "VRTop": -1380,
+    "VRRight": 1665,
+    "VRBottom": 143
+  },
+  "miniMap": {
+    "width": 3048,
+    "height": 1465,
+    "centerX": 1341,
+    "centerY": 1155,
+    "mag": 4,
+    "resource": "minimap/910000000"
+  },
+  "layers": {
+    "0": {},
+    "1": {
+      "tileSet": "woodMarble",
+      "tSMag": 1
+    },
+    "2": {
+      "tileSet": "woodMarble",
+      "tSMag": 1
+    },
+    "3": {
+      "tileSet": "woodMarble",
+      "tSMag": 1
+    },
+    "4": {
+      "tileSet": "woodMarble",
+      "tSMag": 1
+    },
+    "5": {
+      "tileSet": "woodMarble",
+      "tSMag": 1
+    },
+    "6": {},
+    "7": {}
+  }
+}

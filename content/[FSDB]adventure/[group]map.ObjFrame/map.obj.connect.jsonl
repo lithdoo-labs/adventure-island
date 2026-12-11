@@ -111,3 +111,5 @@
 {"l0":"rope","l1":"13","l2":"3","frame":"0","origin":[6,30],"z":0,"width":13,"height":61,"resource":"obj/connect/rope/13/3/0"}
 {"l0":"rope","l1":"13","l2":"2","frame":"0","origin":[4,54],"z":0,"width":9,"height":108,"resource":"obj/connect/rope/13/2/0"}
 {"l0":"rope","l1":"13","l2":"1","frame":"0","origin":[4,24],"z":0,"width":9,"height":48,"resource":"obj/connect/rope/13/1/0"}
+{"l0":"ladder","l1":"2","l2":"0","frame":"0","origin":[25,18],"z":0,"width":50,"height":37,"resource":"obj/connect/ladder/2/0/0"}
+{"l0":"ladder","l1":"2","l2":"1","frame":"0","origin":[26,21],"z":0,"width":52,"height":42,"resource":"obj/connect/ladder/2/1/0"}

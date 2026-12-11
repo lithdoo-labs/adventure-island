@@ -39,7 +39,7 @@ import {
 } from "../systems/adventure-map/field-plan-model.mjs";
 import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/field-scene-runtime.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
-import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mjs";
+import { fieldPlanContentKey,fieldPlanRecordKeyForMap } from "../systems/adventure-map/field-plan-keys.mjs";
 import { fileURLToPath } from "node:url";
 
 const repoRootPath = fileURLToPath(new URL("../", import.meta.url));
@@ -1007,7 +1007,11 @@ test("M7.3: a fresh Up edge in the out00 rope band commits B to A", async (t) =>
   const content = createContentHarness({ fieldPlan: source, targetFieldPlan: canonicalFieldPlan });
   const baseRecord = content.record.bind(content);
   let bootstrapReads = 0;
+  let villageReads = 0;
   content.record = async (databasePath, namespace, key, options) => {
+    if(namespace===FIELD_PLAN_NAMESPACE&&key==='map222000000'){
+      villageReads++;return Object.freeze({value:canonicalFieldPlan});
+    }
     if (namespace === FIELD_PLAN_NAMESPACE && key === FIELD_PLAN_KEY) {
       bootstrapReads += 1;
       return Object.freeze({ value: bootstrapReads === 1 ? source : canonicalFieldPlan });
@@ -1032,7 +1036,8 @@ test("M7.3: a fresh Up edge in the out00 rope band commits B to A", async (t) =>
   assert.equal(player.attrs["world-x"], "-508");
   assert.equal(player.attrs["world-y"], "234", "arrival is the in00 anchor minus 10");
   assert.equal(harness.domain().replacements.length, 1);
-  assert.equal(bootstrapReads, 2, "the return edge reloads the canonical bootstrap record");
+  assert.equal(bootstrapReads, 1, "bootstrap belongs only to the actual initial map");
+  assert.equal(villageReads, 1, "the return edge loads the village by its canonical map key");
 });
 
 test("M6: failed prepare keeps source movement monotonic instead of rewinding a stale snapshot", async (t) => {
@@ -1661,7 +1666,7 @@ test('DR-07 isolated packaged worker waits for target readiness and rolls back b
 
 async function startReviewedSkillField(t,field,record,baseline,...targetFields) {
   const legacy=createContentHarness({fieldPlan:field});
-  const fields=new Map([field,...targetFields.filter(Boolean)].map(plan=>[fieldPlanContentKey(plan.mapId),plan]));
+  const fields=new Map([field,...targetFields.filter(Boolean)].map(plan=>[fieldPlanRecordKeyForMap(plan.mapId,field.mapId),plan]));
   let bootstrapped=false;
   const content={...legacy,async record(db,ns,key,opts){
     if(ns===FIELD_PLAN_NAMESPACE && !bootstrapped && key===FIELD_PLAN_KEY) {

@@ -1,0 +1,5460 @@
+{
+  "formatVersion": 1,
+  "mapId": "910000000",
+  "policyId": "m87-npc-display-v1",
+  "policyStamp": "sha256:dee8804456b1415615f441662f25435b74309706d820e5663b4b623345c3a4f6",
+  "sourceStamp": "sha256:8ecf318296a83a0c1da55974d9b0d0e4332e74a6062199bf859c4657622e34f9",
+  "adoptionStamp": "sha256:3f601ece5ed6fd11d0c95eccefcc4242ebdf012ff70e2d1c02519e5b003bf9fe",
+  "displayConfigStamp": "sha256:7383a8cf3126e8e7721c179fcd19987d45262abc84002f1d7355eeee2f703a2c",
+  "source": {
+    "mapVersion": "sha256:81243922e41da21b061d23824953954658ed2e95a9de8c6759223f6d91cdf7a6",
+    "footholdHash": "sha256:0aac281514332fd5eaeb8c4e06c3c0e6a0d86fc93cd47a81a4e397e34c51edfc",
+    "placementVersion": "sha256:0baa8733d31e6bac2fccc224e45778bc3e8e328e437e7ee090102a03cd6c939a"
+  },
+  "placements": [
+    {
+      "placementId": "npc:910000000:life:0",
+      "templateId": "9030000",
+      "sourceIndex": "0",
+      "sourceOrder": 0,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -254,
+      "worldY": -176,
+      "layer": 2,
+      "platform": 20,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/0"
+    },
+    {
+      "placementId": "npc:910000000:life:1",
+      "templateId": "9030100",
+      "sourceIndex": "1",
+      "sourceOrder": 1,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -97,
+      "worldY": -176,
+      "layer": 2,
+      "platform": 20,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/1"
+    },
+    {
+      "placementId": "npc:910000000:life:2",
+      "templateId": "9250025",
+      "sourceIndex": "2",
+      "sourceOrder": 2,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": 286,
+      "worldY": 34,
+      "layer": 5,
+      "platform": 0,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/2"
+    },
+    {
+      "placementId": "npc:910000000:life:3",
+      "templateId": "9310073",
+      "sourceIndex": "3",
+      "sourceOrder": 3,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -681,
+      "worldY": -33,
+      "layer": 4,
+      "platform": 16,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/3"
+    },
+    {
+      "placementId": "npc:910000000:life:4",
+      "templateId": "9310074",
+      "sourceIndex": "4",
+      "sourceOrder": 4,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -569,
+      "worldY": -65,
+      "layer": 2,
+      "platform": 18,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/4"
+    },
+    {
+      "placementId": "npc:910000000:life:5",
+      "templateId": "9310072",
+      "sourceIndex": "5",
+      "sourceOrder": 5,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -462,
+      "worldY": -27,
+      "layer": 4,
+      "platform": 14,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/5"
+    },
+    {
+      "placementId": "npc:910000000:life:6",
+      "templateId": "9310071",
+      "sourceIndex": "6",
+      "sourceOrder": 6,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -570,
+      "worldY": -199,
+      "layer": 3,
+      "platform": 23,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/6"
+    },
+    {
+      "placementId": "npc:910000000:life:7",
+      "templateId": "9310070",
+      "sourceIndex": "7",
+      "sourceOrder": 7,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -570,
+      "worldY": -336,
+      "layer": 4,
+      "platform": 37,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/7"
+    },
+    {
+      "placementId": "npc:910000000:life:8",
+      "templateId": "9310082",
+      "sourceIndex": "8",
+      "sourceOrder": 8,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": 168,
+      "worldY": -33,
+      "layer": 1,
+      "platform": 15,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/8"
+    },
+    {
+      "placementId": "npc:910000000:life:9",
+      "templateId": "9310059",
+      "sourceIndex": "9",
+      "sourceOrder": 9,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -102,
+      "worldY": 34,
+      "layer": 5,
+      "platform": 0,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/9"
+    },
+    {
+      "placementId": "npc:910000000:life:10",
+      "templateId": "9310022",
+      "sourceIndex": "10",
+      "sourceOrder": 10,
+      "hidden": false,
+      "hiddenReason": null,
+      "worldX": -238,
+      "worldY": 34,
+      "layer": 5,
+      "platform": 0,
+      "flipX": false,
+      "sourcePath": "Map.wz:Map/Map9/910000000.img/life/10"
+    }
+  ],
+  "templates": [
+    {
+      "templateId": "9030000",
+      "sourceStamp": "sha256:e13cdf27106ea90c756b287eb9f3fe467bc122db324068cb7d0f36aba225c277",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/0",
+              "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 1500,
+            "sourcePath": "Npc.wz:9030000.img/stand/0",
+            "resolvedPath": "9030000.img/stand/0",
+            "delayMs": 1500,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/1",
+              "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 100,
+            "sourcePath": "Npc.wz:9030000.img/stand/1",
+            "resolvedPath": "9030000.img/stand/1",
+            "delayMs": 100,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/2",
+              "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 250,
+            "sourcePath": "Npc.wz:9030000.img/stand/2",
+            "resolvedPath": "9030000.img/stand/2",
+            "delayMs": 250,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/3",
+              "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 100,
+            "sourcePath": "Npc.wz:9030000.img/stand/3",
+            "resolvedPath": "9030000.img/stand/1",
+            "delayMs": 100,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/4",
+              "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 250,
+            "sourcePath": "Npc.wz:9030000.img/stand/4",
+            "resolvedPath": "9030000.img/stand/2",
+            "delayMs": 250,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/5",
+              "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 100,
+            "sourcePath": "Npc.wz:9030000.img/stand/5",
+            "resolvedPath": "9030000.img/stand/1",
+            "delayMs": 100,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/6",
+              "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 800,
+            "sourcePath": "Npc.wz:9030000.img/stand/6",
+            "resolvedPath": "9030000.img/stand/6",
+            "delayMs": 800,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/7",
+              "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 100,
+            "sourcePath": "Npc.wz:9030000.img/stand/7",
+            "resolvedPath": "9030000.img/stand/1",
+            "delayMs": 100,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/8",
+              "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 250,
+            "sourcePath": "Npc.wz:9030000.img/stand/8",
+            "resolvedPath": "9030000.img/stand/2",
+            "delayMs": 250,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/9",
+              "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 100,
+            "sourcePath": "Npc.wz:9030000.img/stand/9",
+            "resolvedPath": "9030000.img/stand/1",
+            "delayMs": 100,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/10",
+              "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 250,
+            "sourcePath": "Npc.wz:9030000.img/stand/10",
+            "resolvedPath": "9030000.img/stand/2",
+            "delayMs": 250,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/11",
+              "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 100,
+            "sourcePath": "Npc.wz:9030000.img/stand/11",
+            "resolvedPath": "9030000.img/stand/1",
+            "delayMs": 100,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/12",
+              "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 800,
+            "sourcePath": "Npc.wz:9030000.img/stand/12",
+            "resolvedPath": "9030000.img/stand/6",
+            "delayMs": 800,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030000/stand/13",
+              "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+            },
+            "width": 95,
+            "height": 94,
+            "origin": [
+              48,
+              94
+            ],
+            "sourceDelay": 100,
+            "sourcePath": "Npc.wz:9030000.img/stand/13",
+            "resolvedPath": "9030000.img/stand/1",
+            "delayMs": 100,
+            "delayProvenance": "SOURCE_INTEGER"
+          }
+        ],
+        "durationMs": 4800,
+        "bounds": {
+          "left": -48,
+          "top": -94,
+          "right": 47,
+          "bottom": 0
+        }
+      },
+      "namePlan": {
+        "sourceName": "生命树",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9030100",
+      "sourceStamp": "sha256:91721eb9e9b822f092c80e12aca104398891101a9303e94ac4fb6d1e4b7cdd19",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030100/stand/0",
+              "contentVersion": "sha256:b016bc4bb4fad98c5504ea77e52ebe6d97fd92bfcca86eaf8b7c20c12899d6df"
+            },
+            "width": 115,
+            "height": 71,
+            "origin": [
+              93,
+              71
+            ],
+            "sourceDelay": 130,
+            "sourcePath": "Npc.wz:9030100.img/stand/0",
+            "resolvedPath": "9030100.img/stand/0",
+            "delayMs": 130,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030100/stand/1",
+              "contentVersion": "sha256:2b822c881e6765de4034d9b69ccee8e201c937d21105eec7110c93e40d1d6bc1"
+            },
+            "width": 115,
+            "height": 71,
+            "origin": [
+              93,
+              71
+            ],
+            "sourceDelay": 130,
+            "sourcePath": "Npc.wz:9030100.img/stand/1",
+            "resolvedPath": "9030100.img/stand/1",
+            "delayMs": 130,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9030100/stand/2",
+              "contentVersion": "sha256:cda48251bf805308675f1f4e24a51a6dfcbcf4175899a7d17c78b8a1ad7a2a45"
+            },
+            "width": 115,
+            "height": 71,
+            "origin": [
+              93,
+              71
+            ],
+            "sourceDelay": 130,
+            "sourcePath": "Npc.wz:9030100.img/stand/2",
+            "resolvedPath": "9030100.img/stand/2",
+            "delayMs": 130,
+            "delayProvenance": "SOURCE_INTEGER"
+          }
+        ],
+        "durationMs": 390,
+        "bounds": {
+          "left": -93,
+          "top": -71,
+          "right": 22,
+          "bottom": 0
+        }
+      },
+      "namePlan": {
+        "sourceName": "轮回是道",
+        "sourceFunc": "仓库管理员",
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9250025",
+      "sourceStamp": "sha256:acb77282cf3ad61431cd160cfa72945eba3a5a6e9da936a93431b3875a47cb53",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9250025/stand/0",
+              "contentVersion": "sha256:d0c75aea9e77a81ad0a16eb24d8d1da8499f989bd3096d1c616f0de6d365a141"
+            },
+            "width": 442,
+            "height": 570,
+            "origin": [
+              321,
+              569
+            ],
+            "sourceDelay": 120,
+            "sourcePath": "Npc.wz:9250025.img/stand/0",
+            "resolvedPath": "9250025.img/stand/0",
+            "delayMs": 120,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9250025/stand/1",
+              "contentVersion": "sha256:36f670a138a6deebcaee5fc4c2adb71856d0fab0567838860dd8ceb0ced4a118"
+            },
+            "width": 442,
+            "height": 570,
+            "origin": [
+              321,
+              569
+            ],
+            "sourceDelay": 120,
+            "sourcePath": "Npc.wz:9250025.img/stand/1",
+            "resolvedPath": "9250025.img/stand/1",
+            "delayMs": 120,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9250025/stand/2",
+              "contentVersion": "sha256:44feb5cdbdc1f9a03671e18fd0deeb21bb761d739dce92c3764626e848b345e5"
+            },
+            "width": 442,
+            "height": 570,
+            "origin": [
+              321,
+              569
+            ],
+            "sourceDelay": 120,
+            "sourcePath": "Npc.wz:9250025.img/stand/2",
+            "resolvedPath": "9250025.img/stand/2",
+            "delayMs": 120,
+            "delayProvenance": "SOURCE_INTEGER"
+          }
+        ],
+        "durationMs": 360,
+        "bounds": {
+          "left": -321,
+          "top": -569,
+          "right": 121,
+          "bottom": 1
+        }
+      },
+      "namePlan": {
+        "sourceName": null,
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": {
+        "media": {
+          "frames": [
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/0",
+                "contentVersion": "sha256:04a73a1469c31dd85a20d5be642ceadec205973808cf6587c836e491d05168a2"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/0",
+              "resolvedPath": "MapleTV.img/TVmedia/0/0",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/1",
+                "contentVersion": "sha256:8587c55fe505dc9004f1e5d886f60d03e6a3e96a295330305d808eea1b8cf5f3"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/1",
+              "resolvedPath": "MapleTV.img/TVmedia/0/1",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/2",
+                "contentVersion": "sha256:6ebd02828ae2b8436705d9a742c090aab60183ad61cff9ed891f60986dc32238"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/2",
+              "resolvedPath": "MapleTV.img/TVmedia/0/2",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/3",
+                "contentVersion": "sha256:767339da928c652559e1d9efaed17ffca8b6caeb1b6344b110bc9c49ccd68347"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/3",
+              "resolvedPath": "MapleTV.img/TVmedia/0/3",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/4",
+                "contentVersion": "sha256:12ee8b4922a93afcf2533456f3fcd73b9a3b1274fd7a2220cacc44c5aff3dd2a"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/4",
+              "resolvedPath": "MapleTV.img/TVmedia/0/4",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/5",
+                "contentVersion": "sha256:f6bfe1ee311feeec77515b6bdf21874513ba522fb73465ab05f6792c5c1f808d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/5",
+              "resolvedPath": "MapleTV.img/TVmedia/0/5",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/6",
+                "contentVersion": "sha256:3cab6de6ad2ad50e720a8498f33c7728c09c5ada6c4fbb409f7640b3f0b0491d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/6",
+              "resolvedPath": "MapleTV.img/TVmedia/0/6",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/7",
+                "contentVersion": "sha256:c886ed1d54e829bfb449e15057d649de23318aac9761bc29c9b398b264befa63"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/7",
+              "resolvedPath": "MapleTV.img/TVmedia/0/7",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/8",
+                "contentVersion": "sha256:353d8060b4a525924489d1b74e047c8b27f3ec6c8e1c880460d97918b87ab591"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/8",
+              "resolvedPath": "MapleTV.img/TVmedia/0/8",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/9",
+                "contentVersion": "sha256:581d67bdbce5b9330682831fe05a4c239379501f2a73cce9a8b5378fffa658fc"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/9",
+              "resolvedPath": "MapleTV.img/TVmedia/0/9",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/10",
+                "contentVersion": "sha256:aa7a71de244ccedc44e542a0854fa27d7d2567d34624f87c81f24988965d914c"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/10",
+              "resolvedPath": "MapleTV.img/TVmedia/0/10",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/11",
+                "contentVersion": "sha256:a43a8a6c021454b40754d75ec9fd6ff24fdba13509e0f1b5d5197eb03ff2e309"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/11",
+              "resolvedPath": "MapleTV.img/TVmedia/0/11",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/12",
+                "contentVersion": "sha256:e40dbfec2f9a67020e62e8e79f9769d087ece9538d7664a39c511a901d464c17"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/12",
+              "resolvedPath": "MapleTV.img/TVmedia/0/12",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/13",
+                "contentVersion": "sha256:12fdb2f11c6b4888c656377977cceb45ec5a9e49b6962749e5ed83c726496923"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/13",
+              "resolvedPath": "MapleTV.img/TVmedia/0/13",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/14",
+                "contentVersion": "sha256:3fed81fa125b01c2cdc93721b01f82a19410a0e5821dd61cfa3acd5a1fcc53aa"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/14",
+              "resolvedPath": "MapleTV.img/TVmedia/0/14",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/15",
+                "contentVersion": "sha256:67c1ddfa76008301dd9b2ca6da1392fa6a7ea230af9c69424f50e639eb5006f9"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/15",
+              "resolvedPath": "MapleTV.img/TVmedia/0/15",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/16",
+                "contentVersion": "sha256:9d0011f63c1434ef6a7db6a453b05e42915fae84e4b2cc37e2aaf86ac01c4dcd"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/16",
+              "resolvedPath": "MapleTV.img/TVmedia/0/16",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/17",
+                "contentVersion": "sha256:e04ac6ced72aa9709ca220a4f24d3ec9b4a20e3a474df6824e60be80120fae1e"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/17",
+              "resolvedPath": "MapleTV.img/TVmedia/0/17",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/18",
+                "contentVersion": "sha256:55d01663361e37a93666d8d282ebd3d1a02df6edbbbc531f327ce298cec5088a"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/18",
+              "resolvedPath": "MapleTV.img/TVmedia/0/18",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/19",
+                "contentVersion": "sha256:50d964d411ce3e4e1440532a2f1a094f024ff570c9c41427e73de87fba733822"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/19",
+              "resolvedPath": "MapleTV.img/TVmedia/0/19",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/20",
+                "contentVersion": "sha256:1c6407d9f34a7ee51992532a42b28924b89b7e09b1181a86919824a1b8e91a36"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/20",
+              "resolvedPath": "MapleTV.img/TVmedia/0/20",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/21",
+                "contentVersion": "sha256:c5cb618feb92a2edcab2ad056a64f651761253a2544b7e9e592c629634494c17"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/21",
+              "resolvedPath": "MapleTV.img/TVmedia/0/21",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/22",
+                "contentVersion": "sha256:1f3e05fcd824e3c3869e52153afdc690c791430515828a4a295f448245c0cab3"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/22",
+              "resolvedPath": "MapleTV.img/TVmedia/0/22",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/23",
+                "contentVersion": "sha256:dff84f9e37ce8a09be3eb3f902599010fd01a1976c4ca34757625686c35cc438"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/23",
+              "resolvedPath": "MapleTV.img/TVmedia/0/23",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/24",
+                "contentVersion": "sha256:5346a1f2f137cd4c71c74200de169d2c6914ea694eb4ca55219d40f7b76c050d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/24",
+              "resolvedPath": "MapleTV.img/TVmedia/0/24",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/25",
+                "contentVersion": "sha256:9d10667b1388e835b992cc18fab07b04c0007673dea7d48bd3544377314f54b9"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/25",
+              "resolvedPath": "MapleTV.img/TVmedia/0/25",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/26",
+                "contentVersion": "sha256:4bad6969f1fa3add719a68c36a9e901c8e9a4cf6fde9b9491db1e69a13853cbe"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/26",
+              "resolvedPath": "MapleTV.img/TVmedia/0/26",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/27",
+                "contentVersion": "sha256:5adc9833d97f487c0a7a9cf192b172227dd781d19a97011ad4cb44625f8fed0d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/27",
+              "resolvedPath": "MapleTV.img/TVmedia/0/27",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/28",
+                "contentVersion": "sha256:3dd359af952c61ab8d3040e09f5907916e5dbaaaffa856ffaafa5063c8e33368"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/28",
+              "resolvedPath": "MapleTV.img/TVmedia/0/28",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/29",
+                "contentVersion": "sha256:eb8df59a57a86239798c017542c99e70b7227f824e9860599e10f22dca6ead31"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/29",
+              "resolvedPath": "MapleTV.img/TVmedia/0/29",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/30",
+                "contentVersion": "sha256:10de9ac0117a916b1c85052870fac630110510fd436b3f588e5b115aca0185e8"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/30",
+              "resolvedPath": "MapleTV.img/TVmedia/0/30",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/31",
+                "contentVersion": "sha256:4367080c13afceb6c5f7e1646a95b7d1316edd41a00608c4812ff8888ea2c0f4"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/31",
+              "resolvedPath": "MapleTV.img/TVmedia/0/31",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/32",
+                "contentVersion": "sha256:44ba318d16a097b470b4468dafe8c551e0919b1b6e21fc03f1f3a35d61fd085b"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/32",
+              "resolvedPath": "MapleTV.img/TVmedia/0/32",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/33",
+                "contentVersion": "sha256:e732cb568563c3c62dc0711bf2871d095e2150c649af654b604cc30534674279"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/33",
+              "resolvedPath": "MapleTV.img/TVmedia/0/33",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/34",
+                "contentVersion": "sha256:9e0e8d74b4db0d54fb8e24fe51af534bdc5ec76e51c3bc6dbd43dff94c3a9f8b"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/34",
+              "resolvedPath": "MapleTV.img/TVmedia/0/34",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/35",
+                "contentVersion": "sha256:712668d050bab235811f0a265ee1a0ae5622b5d19347d0701330462486229bde"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/35",
+              "resolvedPath": "MapleTV.img/TVmedia/0/35",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/36",
+                "contentVersion": "sha256:5497f07c730e7a72e2e8a5255010b4fe1633fe7cdac12fdb0fb2d1b9fab760cf"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/36",
+              "resolvedPath": "MapleTV.img/TVmedia/0/36",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/37",
+                "contentVersion": "sha256:f003eea55062a690b443947ad62db66b7689f819497d3a0dd8f5f1acddf4564a"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/37",
+              "resolvedPath": "MapleTV.img/TVmedia/0/37",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/38",
+                "contentVersion": "sha256:12d15c493e53b74516d2ad93fca8e066098e077b6bddfba787dbf519bb4c46db"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/38",
+              "resolvedPath": "MapleTV.img/TVmedia/0/38",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/39",
+                "contentVersion": "sha256:431177e89a67969c8a8b94ad04574949da60ac2bd48de6c9bb5e54de9e76dc96"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/39",
+              "resolvedPath": "MapleTV.img/TVmedia/0/39",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/40",
+                "contentVersion": "sha256:16b827d46ce47fdcc89a9e9f17b61bf5a8278456d37de9ba9295f22c6b5a672d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/40",
+              "resolvedPath": "MapleTV.img/TVmedia/0/40",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/41",
+                "contentVersion": "sha256:2bfd1cb05577169b1f27961637df8e8545fd8cbb8da96e4f275030f1cc5df5b6"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/41",
+              "resolvedPath": "MapleTV.img/TVmedia/0/41",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/42",
+                "contentVersion": "sha256:5c2bed822dc0468fcf2ceda52a2e905ae8ba37e9b671b429a75dfb9afecce702"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/42",
+              "resolvedPath": "MapleTV.img/TVmedia/0/42",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/43",
+                "contentVersion": "sha256:4cdfca712734a1504d8d73686bb7c4cae6188f5af62e2add70a6cc822d9c0183"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/43",
+              "resolvedPath": "MapleTV.img/TVmedia/0/43",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/44",
+                "contentVersion": "sha256:04067a6c15ae92eb1bcb5e07e889bbf40880dcd734a5cd2836870a64e8b6c3f6"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/44",
+              "resolvedPath": "MapleTV.img/TVmedia/0/44",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/45",
+                "contentVersion": "sha256:9df5af31ef8c2c11eaf81ad678db48b9beda7b4a8a988d0457b0b1433a12d8fa"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/45",
+              "resolvedPath": "MapleTV.img/TVmedia/0/45",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/46",
+                "contentVersion": "sha256:1172182d02bef4581ee57a5949d7d89a6957caad449cf23a6bb15cf82cd984c4"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/46",
+              "resolvedPath": "MapleTV.img/TVmedia/0/46",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/47",
+                "contentVersion": "sha256:07d8ee6dfa5995e042d60cea203ddc5d99dda7b36f7c288f51df74070034a654"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/47",
+              "resolvedPath": "MapleTV.img/TVmedia/0/47",
+              "sourceDelay": 150,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 150
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/48",
+                "contentVersion": "sha256:ef84df9ad2be1bc6a8fd28bfacfb64137c9129cfd1200185cdb04667540865b4"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/48",
+              "resolvedPath": "MapleTV.img/TVmedia/0/48",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/49",
+                "contentVersion": "sha256:b8dca03139c64eca9ca3b2c8d70c8b9a6193e9514441dcdce1068798afb402cc"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/49",
+              "resolvedPath": "MapleTV.img/TVmedia/0/49",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/50",
+                "contentVersion": "sha256:ef84df9ad2be1bc6a8fd28bfacfb64137c9129cfd1200185cdb04667540865b4"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/50",
+              "resolvedPath": "MapleTV.img/TVmedia/0/50",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/51",
+                "contentVersion": "sha256:beea9e4adf0e8a090c816207df1c024bac5642cb2806328ea694c29334dd78aa"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/51",
+              "resolvedPath": "MapleTV.img/TVmedia/0/51",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/52",
+                "contentVersion": "sha256:e510f222f57f6506c7f6534495a72827019169fa34d3584eaa2c791691fcfdf6"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/52",
+              "resolvedPath": "MapleTV.img/TVmedia/0/52",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/53",
+                "contentVersion": "sha256:c66d7041f7136315419848c2f31828beb0a4021d8c860378eccb5f3d3e952fc5"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/53",
+              "resolvedPath": "MapleTV.img/TVmedia/0/53",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/54",
+                "contentVersion": "sha256:1bb315e25ccf2de4c92c70f7f4db6dba486f8d37645b715f43687df97136e9a1"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/54",
+              "resolvedPath": "MapleTV.img/TVmedia/0/54",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/55",
+                "contentVersion": "sha256:584dbc8a4205e8324d0bb6c8c61a3dc10beaf215ac9babb16c276320729e15ff"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/55",
+              "resolvedPath": "MapleTV.img/TVmedia/0/55",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/56",
+                "contentVersion": "sha256:95c9765e91f4361f117627297fa0ecc5432c21960bccef58b4924e31f0c1ab64"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/56",
+              "resolvedPath": "MapleTV.img/TVmedia/0/56",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/57",
+                "contentVersion": "sha256:023ca78bce1c3f4b28d2cd8b1cf450f14bfc65564d3e5e9b6a05693f023e4b83"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/57",
+              "resolvedPath": "MapleTV.img/TVmedia/0/57",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/58",
+                "contentVersion": "sha256:f93798cf4cf66a6cdfddb80b1622d0b3b5128114d37d5943b9a6bac8169e86b7"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/58",
+              "resolvedPath": "MapleTV.img/TVmedia/0/58",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/59",
+                "contentVersion": "sha256:04a73a1469c31dd85a20d5be642ceadec205973808cf6587c836e491d05168a2"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/59",
+              "resolvedPath": "MapleTV.img/TVmedia/0/59",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/60",
+                "contentVersion": "sha256:5d58f01cda94e07c1278bfb8dbf4c619d281cac4cda1fb37cb9d922a5fdba186"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/60",
+              "resolvedPath": "MapleTV.img/TVmedia/0/60",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/61",
+                "contentVersion": "sha256:2093e96d75a46e57b5b4260d3d5dd802a29749e13ff8187e71c8424656695b4c"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/61",
+              "resolvedPath": "MapleTV.img/TVmedia/0/61",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/62",
+                "contentVersion": "sha256:c6e036fa5fa70515c9652a018952309a2a477d9d97518b64171298e93939e1fe"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/62",
+              "resolvedPath": "MapleTV.img/TVmedia/0/62",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/63",
+                "contentVersion": "sha256:a9004baffc11b3e35daab4a242400e1704681dad3ec772af4b2d1d9f3bb1fdea"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/63",
+              "resolvedPath": "MapleTV.img/TVmedia/0/63",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/64",
+                "contentVersion": "sha256:0fba08f3032813a70126557c9c10092e9ffdfa4e7b222f7d54b6226ad09ca3c3"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/64",
+              "resolvedPath": "MapleTV.img/TVmedia/0/64",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/65",
+                "contentVersion": "sha256:04a73a1469c31dd85a20d5be642ceadec205973808cf6587c836e491d05168a2"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/65",
+              "resolvedPath": "MapleTV.img/TVmedia/0/65",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/66",
+                "contentVersion": "sha256:3a231c4ff249990bd38e3f655953f09ec6d62bf2eccfe80ebf7fc4f6b7a8e529"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/66",
+              "resolvedPath": "MapleTV.img/TVmedia/0/66",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/67",
+                "contentVersion": "sha256:630e0e668e47fc12b6fb3ac7f7d371b430405fb04fb801fa5dc0a7511e5338db"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/67",
+              "resolvedPath": "MapleTV.img/TVmedia/0/67",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/68",
+                "contentVersion": "sha256:73f7022cc5869964d87a5a6e8d67eaf003a2402fae127e5ede0d30118eaa8269"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/68",
+              "resolvedPath": "MapleTV.img/TVmedia/0/68",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/69",
+                "contentVersion": "sha256:1a0231a491ca04b388963168e4056236020db005688862d9774da6fda87e0ca4"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/69",
+              "resolvedPath": "MapleTV.img/TVmedia/0/69",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/70",
+                "contentVersion": "sha256:66df4d16ee8bc780f49bddec33c4136d64c20be476c9f32dff4ee998286f8c00"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/70",
+              "resolvedPath": "MapleTV.img/TVmedia/0/70",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/71",
+                "contentVersion": "sha256:b0dd6c10a22c6a1e4859d15c14db1257cff881359767dca6b63e1a7417ee530e"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/71",
+              "resolvedPath": "MapleTV.img/TVmedia/0/71",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/72",
+                "contentVersion": "sha256:7206c8ad53081eb881594996c3c469738b5c1505392e71463deeaa5611101ae7"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/72",
+              "resolvedPath": "MapleTV.img/TVmedia/0/72",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/73",
+                "contentVersion": "sha256:8ca027a935b31617bfe19104cc158b08ae97a0cc1c9e5a965844f8dc87911a6c"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/73",
+              "resolvedPath": "MapleTV.img/TVmedia/0/73",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/74",
+                "contentVersion": "sha256:73a8e78befaf2e7dbc59fd958ed3cda8752a142e071457ccd5c4ceac2b4965b7"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/74",
+              "resolvedPath": "MapleTV.img/TVmedia/0/74",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/75",
+                "contentVersion": "sha256:767fa32d2b2d406b88ef396b64f2017e27ca6c3c55dbc075d1ac57d3830ebc30"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/75",
+              "resolvedPath": "MapleTV.img/TVmedia/0/75",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/76",
+                "contentVersion": "sha256:a03cfa9b79a93974bacc45c9ac2947c92415139cc3501ee9b6cdfcff6030949a"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/76",
+              "resolvedPath": "MapleTV.img/TVmedia/0/76",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/77",
+                "contentVersion": "sha256:6ceb79840a6757fc74802817d2aa2bbb3daf77ccafaabc368333f7d1d75b3757"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/77",
+              "resolvedPath": "MapleTV.img/TVmedia/0/77",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/78",
+                "contentVersion": "sha256:6524037437edc41b1dec8382697b2cc29b3d4dc00e7d7776312dbff7d8c5e86a"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/78",
+              "resolvedPath": "MapleTV.img/TVmedia/0/78",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/79",
+                "contentVersion": "sha256:9277fd75d8b69857f74b7d60a65ae9eb2228c3017dc3e44959fec059083f430a"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/79",
+              "resolvedPath": "MapleTV.img/TVmedia/0/79",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/80",
+                "contentVersion": "sha256:6ca28be392511f6855500eccf51c7ac5bf5177f6d1f8b9051e53015632624b43"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/80",
+              "resolvedPath": "MapleTV.img/TVmedia/0/80",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/81",
+                "contentVersion": "sha256:9b5d7b538fafeee3c88f14cda995ad9d874adb4361e9faba56b3eb80747d4b55"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/81",
+              "resolvedPath": "MapleTV.img/TVmedia/0/81",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/82",
+                "contentVersion": "sha256:991ab1c2f1aa6ed4ac5fc69837d7c74de20e203bad6fb01e99a933b16dae5bb9"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/82",
+              "resolvedPath": "MapleTV.img/TVmedia/0/82",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/83",
+                "contentVersion": "sha256:340b0ec71c5ff922704b7949524f6f9a65c31e1388a3784d3cc5fd7aa93d9e9e"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/83",
+              "resolvedPath": "MapleTV.img/TVmedia/0/83",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/84",
+                "contentVersion": "sha256:991ab1c2f1aa6ed4ac5fc69837d7c74de20e203bad6fb01e99a933b16dae5bb9"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/84",
+              "resolvedPath": "MapleTV.img/TVmedia/0/84",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/85",
+                "contentVersion": "sha256:9d23928a06142cc4936c31cbd57d2ede19abee3be0d097b17c3db1b1dc43468b"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/85",
+              "resolvedPath": "MapleTV.img/TVmedia/0/85",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/86",
+                "contentVersion": "sha256:340b0ec71c5ff922704b7949524f6f9a65c31e1388a3784d3cc5fd7aa93d9e9e"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/86",
+              "resolvedPath": "MapleTV.img/TVmedia/0/86",
+              "sourceDelay": 180,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 180
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/87",
+                "contentVersion": "sha256:017ed1cd0b4233df0d5b4a9c8505a3e246760f6cbd12b6846d7f2368ae164f12"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/87",
+              "resolvedPath": "MapleTV.img/TVmedia/0/87",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/88",
+                "contentVersion": "sha256:3cf6ac654e544e2952372a31c5fdd0941c1b917e2a3dc3aae4a8ca3ab532736f"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/88",
+              "resolvedPath": "MapleTV.img/TVmedia/0/88",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/89",
+                "contentVersion": "sha256:d25ee08e798db92bc6fd1c95ecc5d1dedc4db5f109280d413c3ac48d416a1095"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/89",
+              "resolvedPath": "MapleTV.img/TVmedia/0/89",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/90",
+                "contentVersion": "sha256:40177ca70edfbe4f00667494ec7ee78af72d47aca13c4ee450a9bdbc25fa8ec9"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/90",
+              "resolvedPath": "MapleTV.img/TVmedia/0/90",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/91",
+                "contentVersion": "sha256:4f4dea43559034ac3efb8d81d085fb75fefda34f092f7c3c0242c88d81749551"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/91",
+              "resolvedPath": "MapleTV.img/TVmedia/0/91",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/92",
+                "contentVersion": "sha256:a2ded2e535b6fbe249974b09db5a4c65cda02a4ba0b01562cabad4e2b3c6296f"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/92",
+              "resolvedPath": "MapleTV.img/TVmedia/0/92",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/93",
+                "contentVersion": "sha256:c6970d1b00f5512c4cfa7b10dcd635a0b7a48ed25a89b85ee83b6f5403136345"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/93",
+              "resolvedPath": "MapleTV.img/TVmedia/0/93",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/94",
+                "contentVersion": "sha256:6127110e6017c2b83cbe0e0a5f6487f57182193ba2e612f37ca8a1e4b6952ce6"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/94",
+              "resolvedPath": "MapleTV.img/TVmedia/0/94",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/95",
+                "contentVersion": "sha256:2c8a40a624f66939efbe1598e51bcefc0482a08c9b9a52cb676da28e94de4754"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/95",
+              "resolvedPath": "MapleTV.img/TVmedia/0/95",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/96",
+                "contentVersion": "sha256:046fcb31c42fddb609daf52515679c74d4c00740b69fc2ed6ac6469a16c304a6"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/96",
+              "resolvedPath": "MapleTV.img/TVmedia/0/96",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/97",
+                "contentVersion": "sha256:ab7ed484987fbdc129a5f7e364c7d55e3ecb46be9880c113941810e8d02a8d64"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/97",
+              "resolvedPath": "MapleTV.img/TVmedia/0/97",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/98",
+                "contentVersion": "sha256:538d2b4ea00effe758ee933912e1ce77d1a6d4e19cdeb8fbdc3233701520a901"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/98",
+              "resolvedPath": "MapleTV.img/TVmedia/0/98",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/99",
+                "contentVersion": "sha256:3619f66477218b6aa5dc461335f93c57d6952191491a9cdd922fbde8729f1c5d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/99",
+              "resolvedPath": "MapleTV.img/TVmedia/0/99",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/100",
+                "contentVersion": "sha256:8a93dea181253fbbb5abd2b8e9431645f4ca32d1ecc734b8737ddf43fd78601d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/100",
+              "resolvedPath": "MapleTV.img/TVmedia/0/100",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/101",
+                "contentVersion": "sha256:181bbef095a99ffa1d25a5dfe464ace5dae0c828262fae1be244533f39382f5e"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/101",
+              "resolvedPath": "MapleTV.img/TVmedia/0/101",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/102",
+                "contentVersion": "sha256:e383774002f1047d1b34f29a7ef5d86f526746408b22f8930b83df43f579e2ce"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/102",
+              "resolvedPath": "MapleTV.img/TVmedia/0/102",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/103",
+                "contentVersion": "sha256:6ead1eca9a8f645b56531f4e95543bbcbef80ad488d57862e3ac236c22b66286"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/103",
+              "resolvedPath": "MapleTV.img/TVmedia/0/103",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/104",
+                "contentVersion": "sha256:903f14cd2ac16560863c83836280860b1467a586ae04e3f98935c24b1182c63e"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/104",
+              "resolvedPath": "MapleTV.img/TVmedia/0/104",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/105",
+                "contentVersion": "sha256:ea3c1257c1fcd951d9f55e5d286f2c21ef355915d3548e0362bb7dc1f29e0d9d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/105",
+              "resolvedPath": "MapleTV.img/TVmedia/0/105",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/106",
+                "contentVersion": "sha256:78cf6d6fa404e125d3aabaf5c4fffc439b90a8dd432fdf7064e46d2c44a6722d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/106",
+              "resolvedPath": "MapleTV.img/TVmedia/0/106",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/107",
+                "contentVersion": "sha256:2e1d31cd13c73fe17eeea93675a528036eb72e3569d4cb18c0716a82b455e0c7"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/107",
+              "resolvedPath": "MapleTV.img/TVmedia/0/107",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/108",
+                "contentVersion": "sha256:c41acdeacad58d6dfe004b1e011396f6b7e202c995fc9a41154934d05d7b345d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/108",
+              "resolvedPath": "MapleTV.img/TVmedia/0/108",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/109",
+                "contentVersion": "sha256:34b157f755ccd2b031a9eba7c2ada7ee9cae251f770178f52e65af62a993add9"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/109",
+              "resolvedPath": "MapleTV.img/TVmedia/0/109",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/110",
+                "contentVersion": "sha256:6901764eb85fc530498cc8e16de819669ee9cc61035ec9a444e036c4d329eb6f"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/110",
+              "resolvedPath": "MapleTV.img/TVmedia/0/110",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/111",
+                "contentVersion": "sha256:7bdc1a06c898edb483f1e4952474dd220f94961edf72101a84b25b1d2c67160d"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/111",
+              "resolvedPath": "MapleTV.img/TVmedia/0/111",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/112",
+                "contentVersion": "sha256:04135ecccc3192ba4083859980563ae7711254bc28394487d9d7a9b02eaa31e3"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/112",
+              "resolvedPath": "MapleTV.img/TVmedia/0/112",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/113",
+                "contentVersion": "sha256:2c701dc66e2a1659c3e2d54e4d065a4e7f0bbd6556b246787914a4405f996a71"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/113",
+              "resolvedPath": "MapleTV.img/TVmedia/0/113",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/114",
+                "contentVersion": "sha256:603e29ae825fade69990576ba9533b1b1de5db5211cda89deea002c112c54c74"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/114",
+              "resolvedPath": "MapleTV.img/TVmedia/0/114",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/115",
+                "contentVersion": "sha256:5e473e48cc188ee6f5ef24752e0f3b6561c03b240d35660a1a6d4a38cdab7ecb"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/115",
+              "resolvedPath": "MapleTV.img/TVmedia/0/115",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/116",
+                "contentVersion": "sha256:12becc7dd29730c8398aed07447e6913b1ece37db178179f1ccd44c0e7a53acf"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/116",
+              "resolvedPath": "MapleTV.img/TVmedia/0/116",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/117",
+                "contentVersion": "sha256:693adc5031e28b4be755168a3645d7a018436b9d8732a385bb044e6d5e9080b7"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/117",
+              "resolvedPath": "MapleTV.img/TVmedia/0/117",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/118",
+                "contentVersion": "sha256:6901764eb85fc530498cc8e16de819669ee9cc61035ec9a444e036c4d329eb6f"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/118",
+              "resolvedPath": "MapleTV.img/TVmedia/0/118",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/119",
+                "contentVersion": "sha256:a9e9690e3b1c6a4c18625ab4fefc0409c1ef38a27e5853c7f829c99198683752"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/119",
+              "resolvedPath": "MapleTV.img/TVmedia/0/119",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/120",
+                "contentVersion": "sha256:cb0d5e342dd28c4f555eed0b081ee9cf965a8c63c6c089a71ef38611ec41234b"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/120",
+              "resolvedPath": "MapleTV.img/TVmedia/0/120",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/121",
+                "contentVersion": "sha256:206da4551abcdf33201d4dd2611c96390511633684c56a475ffd0fd2582366f8"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/121",
+              "resolvedPath": "MapleTV.img/TVmedia/0/121",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/122",
+                "contentVersion": "sha256:ef0d5a77b36e6faeea24e26bd39974282d0cb520f32384ad187042a55029ca44"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/122",
+              "resolvedPath": "MapleTV.img/TVmedia/0/122",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/123",
+                "contentVersion": "sha256:de7fc65f01d404ca85e5c69b1a353a6cf5d8547596959e0c9993ad0720b3d7aa"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/123",
+              "resolvedPath": "MapleTV.img/TVmedia/0/123",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/124",
+                "contentVersion": "sha256:ac6309a44828e6558d4da8ed9d350d0104690341c9c8867bfe7875b71d89ff12"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/124",
+              "resolvedPath": "MapleTV.img/TVmedia/0/124",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/125",
+                "contentVersion": "sha256:9aae7aa2e95d9563ee1ee6827ba99323e104f3031e2e91f30aa6257940f058bf"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/125",
+              "resolvedPath": "MapleTV.img/TVmedia/0/125",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/126",
+                "contentVersion": "sha256:034e306a144f411e093717d07fc843a522e07003129f6fd6a237877438a95afe"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/126",
+              "resolvedPath": "MapleTV.img/TVmedia/0/126",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/127",
+                "contentVersion": "sha256:d384c6100fb62aac08782f461c6d032fdc06bddb951ac290eeff6d6e19dca1db"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/127",
+              "resolvedPath": "MapleTV.img/TVmedia/0/127",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/128",
+                "contentVersion": "sha256:9606936facc3a518b444637adfc0b51354b28d7af9f429d88ae71c9f76a01c84"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/128",
+              "resolvedPath": "MapleTV.img/TVmedia/0/128",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/129",
+                "contentVersion": "sha256:5b568bfae2d36a10d2eb7f89a3a4bd9f31e0f05496cd6ce99eee7cd3b4439ff8"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/129",
+              "resolvedPath": "MapleTV.img/TVmedia/0/129",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/130",
+                "contentVersion": "sha256:95059a3383c5186adbc439edeb54299784c45f88e96519e2ddaa6bbb4fec4c03"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/130",
+              "resolvedPath": "MapleTV.img/TVmedia/0/130",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/131",
+                "contentVersion": "sha256:e42840781bfdb8c2a25e26d96dd96223a979f69573c5b45d26740baa17fc283f"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/131",
+              "resolvedPath": "MapleTV.img/TVmedia/0/131",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/132",
+                "contentVersion": "sha256:cb3f1fb9b863e1e1c26f21afdba702f1df756934ca2470be5fd6cce5cea4288e"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/132",
+              "resolvedPath": "MapleTV.img/TVmedia/0/132",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/133",
+                "contentVersion": "sha256:a33a98fb9fe5a04eee3228f9a1fdd539b5fc23f1d96f11ed125fc1201412d159"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/133",
+              "resolvedPath": "MapleTV.img/TVmedia/0/133",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            },
+            {
+              "resource": {
+                "namespace": "resource.NpcUi",
+                "key": "npc-ui/mapletv/media/0/134",
+                "contentVersion": "sha256:b80e9b93d94b35476dff7063f8a7f47b5b84f349fde69f04159ec8c44f4b59cc"
+              },
+              "width": 240,
+              "height": 180,
+              "origin": [
+                0,
+                180
+              ],
+              "sourcePath": "UI.wz:MapleTV.img/TVmedia/0/134",
+              "resolvedPath": "MapleTV.img/TVmedia/0/134",
+              "sourceDelay": 120,
+              "delayProvenance": "SOURCE_INTEGER",
+              "delayMs": 120
+            }
+          ],
+          "durationMs": 19980,
+          "bounds": {
+            "left": 0,
+            "top": -180,
+            "right": 240,
+            "bottom": 0
+          }
+        },
+        "banner": {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/mapletv/off/10",
+            "contentVersion": "sha256:82f3c59ec9a7eedda740ce67ceddd34f71c365ad4bab995ad942ac3ff33037f2"
+          },
+          "width": 240,
+          "height": 90,
+          "origin": [
+            0,
+            89
+          ],
+          "sourcePath": "UI.wz:MapleTV.img/TVoff/10",
+          "resolvedPath": "MapleTV.img/TVoff/10",
+          "sourceDelay": null,
+          "delayProvenance": "STATIC_NO_DURATION"
+        },
+        "mediaOffset": [
+          -237,
+          -81
+        ],
+        "bannerOffset": [
+          -232,
+          -289
+        ]
+      },
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310022",
+      "sourceStamp": "sha256:b75f56b3e6b581c3b9d7e8b377eb27a49519f5118df6ced2fef05989556b0695",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/0",
+              "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 1100,
+            "sourcePath": "Npc.wz:9310022.img/stand/0",
+            "resolvedPath": "9310022.img/stand/0",
+            "delayMs": 1100,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/1",
+              "contentVersion": "sha256:93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 110,
+            "sourcePath": "Npc.wz:9310022.img/stand/1",
+            "resolvedPath": "9310022.img/stand/1",
+            "delayMs": 110,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/2",
+              "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 110,
+            "sourcePath": "Npc.wz:9310022.img/stand/2",
+            "resolvedPath": "9310022.img/stand/2",
+            "delayMs": 110,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/3",
+              "contentVersion": "sha256:93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 110,
+            "sourcePath": "Npc.wz:9310022.img/stand/3",
+            "resolvedPath": "9310022.img/stand/3",
+            "delayMs": 110,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/4",
+              "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 600,
+            "sourcePath": "Npc.wz:9310022.img/stand/4",
+            "resolvedPath": "9310022.img/stand/4",
+            "delayMs": 600,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/5",
+              "contentVersion": "sha256:310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 110,
+            "sourcePath": "Npc.wz:9310022.img/stand/5",
+            "resolvedPath": "9310022.img/stand/5",
+            "delayMs": 110,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/6",
+              "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 110,
+            "sourcePath": "Npc.wz:9310022.img/stand/6",
+            "resolvedPath": "9310022.img/stand/6",
+            "delayMs": 110,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310022/stand/7",
+              "contentVersion": "sha256:310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25"
+            },
+            "width": 83,
+            "height": 82,
+            "origin": [
+              40,
+              81
+            ],
+            "sourceDelay": 110,
+            "sourcePath": "Npc.wz:9310022.img/stand/7",
+            "resolvedPath": "9310022.img/stand/7",
+            "delayMs": 110,
+            "delayProvenance": "SOURCE_INTEGER"
+          }
+        ],
+        "durationMs": 2360,
+        "bounds": {
+          "left": -40,
+          "top": -81,
+          "right": 43,
+          "bottom": 1
+        }
+      },
+      "namePlan": {
+        "sourceName": "金猪",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310059",
+      "sourceStamp": "sha256:31f3144e6adda178654808e9d29a229bc9a5f295716460852583e0bafe54aaf2",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310059/stand/0",
+              "contentVersion": "sha256:958e1368e43fc7ebcb4bf19ae124237710c7d02cb1d44231ec5c43ea33fc4ade"
+            },
+            "width": 106,
+            "height": 82,
+            "origin": [
+              47,
+              85
+            ],
+            "sourceDelay": 180,
+            "sourcePath": "Npc.wz:9310059.img/stand/0",
+            "resolvedPath": "9310059.img/stand/0",
+            "delayMs": 180,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310059/stand/1",
+              "contentVersion": "sha256:48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90"
+            },
+            "width": 106,
+            "height": 81,
+            "origin": [
+              47,
+              85
+            ],
+            "sourceDelay": 180,
+            "sourcePath": "Npc.wz:9310059.img/stand/1",
+            "resolvedPath": "9310059.img/stand/1",
+            "delayMs": 180,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310059/stand/2",
+              "contentVersion": "sha256:71f526d7999545a923ebefbddb3c5eb5b423ae51e5a9fb4edd45e1c38d4135af"
+            },
+            "width": 105,
+            "height": 81,
+            "origin": [
+              47,
+              85
+            ],
+            "sourceDelay": 180,
+            "sourcePath": "Npc.wz:9310059.img/stand/2",
+            "resolvedPath": "9310059.img/stand/2",
+            "delayMs": 180,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310059/stand/3",
+              "contentVersion": "sha256:6666ddcb4e6cb4a74f7d43582d1fe0f4049058e1af393c10eb2c74a307cbcdd8"
+            },
+            "width": 105,
+            "height": 80,
+            "origin": [
+              47,
+              85
+            ],
+            "sourceDelay": 180,
+            "sourcePath": "Npc.wz:9310059.img/stand/3",
+            "resolvedPath": "9310059.img/stand/3",
+            "delayMs": 180,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310059/stand/4",
+              "contentVersion": "sha256:fba82eb275bd08a2e1efa2075e856a2f516bdbe016dc12ec542c3b2f3ee74da8"
+            },
+            "width": 105,
+            "height": 81,
+            "origin": [
+              47,
+              85
+            ],
+            "sourceDelay": 180,
+            "sourcePath": "Npc.wz:9310059.img/stand/4",
+            "resolvedPath": "9310059.img/stand/4",
+            "delayMs": 180,
+            "delayProvenance": "SOURCE_INTEGER"
+          },
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310059/stand/5",
+              "contentVersion": "sha256:48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90"
+            },
+            "width": 106,
+            "height": 81,
+            "origin": [
+              47,
+              85
+            ],
+            "sourceDelay": 180,
+            "sourcePath": "Npc.wz:9310059.img/stand/5",
+            "resolvedPath": "9310059.img/stand/5",
+            "delayMs": 180,
+            "delayProvenance": "SOURCE_INTEGER"
+          }
+        ],
+        "durationMs": 1080,
+        "bounds": {
+          "left": -47,
+          "top": -85,
+          "right": 59,
+          "bottom": -3
+        }
+      },
+      "namePlan": {
+        "sourceName": "段段",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310070",
+      "sourceStamp": "sha256:9e92e9251f281e4bd60cedc1cabc73f138cc3b6854767a417700dbe864237b64",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310070/stand/0",
+              "contentVersion": "sha256:57495d8e724a0be7ce8ed461d746889fc987951beec8613b24fe512dfabfd4d9"
+            },
+            "width": 272,
+            "height": 130,
+            "origin": [
+              136,
+              133
+            ],
+            "sourceDelay": null,
+            "sourcePath": "Npc.wz:9310070.img/stand/0",
+            "resolvedPath": "9310070.img/stand/0",
+            "delayMs": 180,
+            "delayProvenance": "PRODUCT-DECISION:180"
+          }
+        ],
+        "durationMs": 180,
+        "bounds": {
+          "left": -136,
+          "top": -133,
+          "right": 136,
+          "bottom": -3
+        }
+      },
+      "namePlan": {
+        "sourceName": "河神→江浩",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310071",
+      "sourceStamp": "sha256:22a3cc09bafd0576e5ec19a05084818057adb3cce40e40c4e704d6431c23ba07",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310071/stand/0",
+              "contentVersion": "sha256:bc86fcb050aeda10a3eb69eda9326284006f4734b9f7a943e6501e35013c7cba"
+            },
+            "width": 101,
+            "height": 171,
+            "origin": [
+              49,
+              144
+            ],
+            "sourceDelay": null,
+            "sourcePath": "Npc.wz:9310071.img/stand/0",
+            "resolvedPath": "9310071.img/stand/0",
+            "delayMs": 180,
+            "delayProvenance": "PRODUCT-DECISION:180"
+          }
+        ],
+        "durationMs": 180,
+        "bounds": {
+          "left": -49,
+          "top": -144,
+          "right": 52,
+          "bottom": 27
+        }
+      },
+      "namePlan": {
+        "sourceName": "河魔→阿木",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310072",
+      "sourceStamp": "sha256:d2c40af1749322fe37a43b8243cfa59958e8fff3c1d0e02e95d336a94fd48092",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310072/stand/0",
+              "contentVersion": "sha256:06575c66fcc00fb762ddfd1407918ad09929c81e8ac522de2c13b3fb04c777a7"
+            },
+            "width": 101,
+            "height": 296,
+            "origin": [
+              46,
+              295
+            ],
+            "sourceDelay": null,
+            "sourcePath": "Npc.wz:9310072.img/stand/0",
+            "resolvedPath": "9310072.img/stand/0",
+            "delayMs": 180,
+            "delayProvenance": "PRODUCT-DECISION:180"
+          }
+        ],
+        "durationMs": 180,
+        "bounds": {
+          "left": -46,
+          "top": -295,
+          "right": 55,
+          "bottom": 1
+        }
+      },
+      "namePlan": {
+        "sourceName": "河大洋→老冒险家",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310073",
+      "sourceStamp": "sha256:f72cc2f0b4e21996b936b0f54bc35e77ea531c647ba87e0007a4a34908aaa8f2",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310073/stand/0",
+              "contentVersion": "sha256:084172fdc8a2c06f9e48b87b8764af682bc538b2851d68ec9faef6c415067742"
+            },
+            "width": 101,
+            "height": 296,
+            "origin": [
+              48,
+              295
+            ],
+            "sourceDelay": null,
+            "sourcePath": "Npc.wz:9310073.img/stand/0",
+            "resolvedPath": "9310073.img/stand/0",
+            "delayMs": 180,
+            "delayProvenance": "PRODUCT-DECISION:180"
+          }
+        ],
+        "durationMs": 180,
+        "bounds": {
+          "left": -48,
+          "top": -295,
+          "right": 53,
+          "bottom": 1
+        }
+      },
+      "namePlan": {
+        "sourceName": "河大喵→不纯",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310074",
+      "sourceStamp": "sha256:d21bb6ed302f7bcdbb6015022fb6a76d0885b6cc6a7f253c910df949b7a695d4",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310074/stand/0",
+              "contentVersion": "sha256:47b549fddaab299ccc3bd9308ca91d85f11aea6fbd01c596e896b21356b36525"
+            },
+            "width": 101,
+            "height": 101,
+            "origin": [
+              50,
+              109
+            ],
+            "sourceDelay": null,
+            "sourcePath": "Npc.wz:9310074.img/stand/0",
+            "resolvedPath": "9310074.img/stand/0",
+            "delayMs": 180,
+            "delayProvenance": "PRODUCT-DECISION:180"
+          }
+        ],
+        "durationMs": 180,
+        "bounds": {
+          "left": -50,
+          "top": -109,
+          "right": 51,
+          "bottom": -8
+        }
+      },
+      "namePlan": {
+        "sourceName": "河尊→虚无天尊",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    },
+    {
+      "templateId": "9310082",
+      "sourceStamp": "sha256:0ea2c01173440a62d46a76271bc5189dc0cafc72584508191e44f6120a7d7d73",
+      "bodyClip": {
+        "frames": [
+          {
+            "resource": {
+              "namespace": "resource.Npc",
+              "key": "npc/9310082/stand/0",
+              "contentVersion": "sha256:86e97b189684fb71a64bfe804066b253ae10bfbb37aa2987bcdd52dcf16c3f15"
+            },
+            "width": 3,
+            "height": 2,
+            "origin": [
+              1,
+              1
+            ],
+            "sourcePath": "Npc.wz:9310082.img/stand/0",
+            "resolvedPath": "9310082.img/stand/0",
+            "sourceDelay": null,
+            "delayProvenance": "PRODUCT-DECISION:180",
+            "delayMs": 180
+          }
+        ],
+        "durationMs": 180,
+        "bounds": {
+          "left": -1,
+          "top": -1,
+          "right": 2,
+          "bottom": 1
+        }
+      },
+      "namePlan": {
+        "sourceName": "请双击冒险TV查看官网新闻",
+        "sourceFunc": null,
+        "hideName": false,
+        "fontPolicy": "m87-local-cjk-v1",
+        "sizePx": 12,
+        "color": "#ffff00",
+        "backgroundAlpha": 160,
+        "maxCanvas": {
+          "width": 512,
+          "height": 64
+        }
+      },
+      "screenPlan": null,
+      "floatPolicy": "GIVEN_FLOOR"
+    }
+  ],
+  "markerClips": {
+    "available": {
+      "frames": [
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/0",
+            "contentVersion": "sha256:dbad15af6558b3fe122ffe9657b1c4f6957b11cdb82feefff0ee504772b9849a"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            21,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/0",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/0",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/1",
+            "contentVersion": "sha256:78e637b06e646e54bc2996cc3a0209d3746732413241679b4cea8cce506b8102"
+          },
+          "width": 44,
+          "height": 46,
+          "origin": [
+            21,
+            24
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/1",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/1",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/2",
+            "contentVersion": "sha256:5d3a3ed420d46183745270779666494f58dbd72e0114cef436a9ea5b63e0860b"
+          },
+          "width": 44,
+          "height": 46,
+          "origin": [
+            21,
+            24
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/2",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/2",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/3",
+            "contentVersion": "sha256:190872b0c5c59648fe5d43017e8058bcd15b2418b87cadb077b6259eef158056"
+          },
+          "width": 44,
+          "height": 46,
+          "origin": [
+            21,
+            24
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/3",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/3",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/4",
+            "contentVersion": "sha256:dbad15af6558b3fe122ffe9657b1c4f6957b11cdb82feefff0ee504772b9849a"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            21,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/4",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/4",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/5",
+            "contentVersion": "sha256:78e637b06e646e54bc2996cc3a0209d3746732413241679b4cea8cce506b8102"
+          },
+          "width": 44,
+          "height": 46,
+          "origin": [
+            21,
+            24
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/5",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/5",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/6",
+            "contentVersion": "sha256:5d3a3ed420d46183745270779666494f58dbd72e0114cef436a9ea5b63e0860b"
+          },
+          "width": 44,
+          "height": 46,
+          "origin": [
+            21,
+            24
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/6",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/6",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/0/7",
+            "contentVersion": "sha256:190872b0c5c59648fe5d43017e8058bcd15b2418b87cadb077b6259eef158056"
+          },
+          "width": 44,
+          "height": 46,
+          "origin": [
+            21,
+            24
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/0/7",
+          "resolvedPath": "UIWindow.img/QuestIcon/0/7",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        }
+      ],
+      "durationMs": 1200,
+      "bounds": {
+        "left": -21,
+        "top": -24,
+        "right": 23,
+        "bottom": 22
+      }
+    },
+    "in-progress": {
+      "frames": [
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/1/0",
+            "contentVersion": "sha256:d0136d3a69a10cd59e4dc0ee82cf7130f4678df00122bf7dde5b8e899ad50fad"
+          },
+          "width": 42,
+          "height": 44,
+          "origin": [
+            21,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/1/0",
+          "resolvedPath": "UIWindow.img/QuestIcon/1/0",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/1/1",
+            "contentVersion": "sha256:5101b7373705f0a71d5d11bc2981bd8cefe2637c72f114c6ddf3841e9dad92d9"
+          },
+          "width": 42,
+          "height": 44,
+          "origin": [
+            21,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/1/1",
+          "resolvedPath": "UIWindow.img/QuestIcon/1/1",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/1/2",
+            "contentVersion": "sha256:d124d9ac5524bc2a6ef941fa1243f87968b5e3b348a681c439a6f4657ba43353"
+          },
+          "width": 42,
+          "height": 44,
+          "origin": [
+            21,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/1/2",
+          "resolvedPath": "UIWindow.img/QuestIcon/1/2",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/1/3",
+            "contentVersion": "sha256:86e028b84f4cc88697c723c6ca0f6b770fcc03ea9a4a78127e295e1f5325b41c"
+          },
+          "width": 42,
+          "height": 44,
+          "origin": [
+            21,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/1/3",
+          "resolvedPath": "UIWindow.img/QuestIcon/1/3",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        }
+      ],
+      "durationMs": 600,
+      "bounds": {
+        "left": -21,
+        "top": -22,
+        "right": 21,
+        "bottom": 22
+      }
+    },
+    "ready": {
+      "frames": [
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/0",
+            "contentVersion": "sha256:b800b8233b80357eb76756fdb9072259db36d394aa8f92d774d0e60b572957c3"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/0",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/0",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/1",
+            "contentVersion": "sha256:b6b9481d52a8e419efa67b4e3a8053bd53d6d06be917a79b506626509c59a7fa"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/1",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/1",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/2",
+            "contentVersion": "sha256:ae3cd5d1690f5122f16d8373a8a33e8815c83c5f72a52aabd23079f147fd6ae9"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/2",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/2",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/3",
+            "contentVersion": "sha256:ec88f2f2fbe873551dfce438a8cbf1f6de28aefb441d7f0c88611b91b9e98112"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/3",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/3",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/4",
+            "contentVersion": "sha256:b800b8233b80357eb76756fdb9072259db36d394aa8f92d774d0e60b572957c3"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/4",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/4",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/5",
+            "contentVersion": "sha256:b6b9481d52a8e419efa67b4e3a8053bd53d6d06be917a79b506626509c59a7fa"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/5",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/5",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/6",
+            "contentVersion": "sha256:ae3cd5d1690f5122f16d8373a8a33e8815c83c5f72a52aabd23079f147fd6ae9"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/6",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/6",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        },
+        {
+          "resource": {
+            "namespace": "resource.NpcUi",
+            "key": "npc-ui/quest-marker/2/7",
+            "contentVersion": "sha256:ec88f2f2fbe873551dfce438a8cbf1f6de28aefb441d7f0c88611b91b9e98112"
+          },
+          "width": 44,
+          "height": 44,
+          "origin": [
+            22,
+            22
+          ],
+          "sourcePath": "UI.wz:UIWindow.img/QuestIcon/2/7",
+          "resolvedPath": "UIWindow.img/QuestIcon/2/7",
+          "sourceDelay": 150,
+          "delayProvenance": "SOURCE_INTEGER",
+          "delayMs": 150
+        }
+      ],
+      "durationMs": 1200,
+      "bounds": {
+        "left": -22,
+        "top": -22,
+        "right": 22,
+        "bottom": 22
+      }
+    }
+  },
+  "resourceManifest": [
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/0",
+      "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/1",
+      "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/10",
+      "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/11",
+      "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/12",
+      "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/13",
+      "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/2",
+      "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/3",
+      "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/4",
+      "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/5",
+      "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/6",
+      "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/7",
+      "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/8",
+      "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030000/stand/9",
+      "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+      "width": 95,
+      "height": 94
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030100/stand/0",
+      "contentVersion": "sha256:b016bc4bb4fad98c5504ea77e52ebe6d97fd92bfcca86eaf8b7c20c12899d6df",
+      "width": 115,
+      "height": 71
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030100/stand/1",
+      "contentVersion": "sha256:2b822c881e6765de4034d9b69ccee8e201c937d21105eec7110c93e40d1d6bc1",
+      "width": 115,
+      "height": 71
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9030100/stand/2",
+      "contentVersion": "sha256:cda48251bf805308675f1f4e24a51a6dfcbcf4175899a7d17c78b8a1ad7a2a45",
+      "width": 115,
+      "height": 71
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9250025/stand/0",
+      "contentVersion": "sha256:d0c75aea9e77a81ad0a16eb24d8d1da8499f989bd3096d1c616f0de6d365a141",
+      "width": 442,
+      "height": 570
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9250025/stand/1",
+      "contentVersion": "sha256:36f670a138a6deebcaee5fc4c2adb71856d0fab0567838860dd8ceb0ced4a118",
+      "width": 442,
+      "height": 570
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9250025/stand/2",
+      "contentVersion": "sha256:44feb5cdbdc1f9a03671e18fd0deeb21bb761d739dce92c3764626e848b345e5",
+      "width": 442,
+      "height": 570
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/0",
+      "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/1",
+      "contentVersion": "sha256:93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/2",
+      "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/3",
+      "contentVersion": "sha256:93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/4",
+      "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/5",
+      "contentVersion": "sha256:310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/6",
+      "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310022/stand/7",
+      "contentVersion": "sha256:310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25",
+      "width": 83,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310059/stand/0",
+      "contentVersion": "sha256:958e1368e43fc7ebcb4bf19ae124237710c7d02cb1d44231ec5c43ea33fc4ade",
+      "width": 106,
+      "height": 82
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310059/stand/1",
+      "contentVersion": "sha256:48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90",
+      "width": 106,
+      "height": 81
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310059/stand/2",
+      "contentVersion": "sha256:71f526d7999545a923ebefbddb3c5eb5b423ae51e5a9fb4edd45e1c38d4135af",
+      "width": 105,
+      "height": 81
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310059/stand/3",
+      "contentVersion": "sha256:6666ddcb4e6cb4a74f7d43582d1fe0f4049058e1af393c10eb2c74a307cbcdd8",
+      "width": 105,
+      "height": 80
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310059/stand/4",
+      "contentVersion": "sha256:fba82eb275bd08a2e1efa2075e856a2f516bdbe016dc12ec542c3b2f3ee74da8",
+      "width": 105,
+      "height": 81
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310059/stand/5",
+      "contentVersion": "sha256:48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90",
+      "width": 106,
+      "height": 81
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310070/stand/0",
+      "contentVersion": "sha256:57495d8e724a0be7ce8ed461d746889fc987951beec8613b24fe512dfabfd4d9",
+      "width": 272,
+      "height": 130
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310071/stand/0",
+      "contentVersion": "sha256:bc86fcb050aeda10a3eb69eda9326284006f4734b9f7a943e6501e35013c7cba",
+      "width": 101,
+      "height": 171
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310072/stand/0",
+      "contentVersion": "sha256:06575c66fcc00fb762ddfd1407918ad09929c81e8ac522de2c13b3fb04c777a7",
+      "width": 101,
+      "height": 296
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310073/stand/0",
+      "contentVersion": "sha256:084172fdc8a2c06f9e48b87b8764af682bc538b2851d68ec9faef6c415067742",
+      "width": 101,
+      "height": 296
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310074/stand/0",
+      "contentVersion": "sha256:47b549fddaab299ccc3bd9308ca91d85f11aea6fbd01c596e896b21356b36525",
+      "width": 101,
+      "height": 101
+    },
+    {
+      "namespace": "resource.Npc",
+      "key": "npc/9310082/stand/0",
+      "contentVersion": "sha256:86e97b189684fb71a64bfe804066b253ae10bfbb37aa2987bcdd52dcf16c3f15",
+      "width": 3,
+      "height": 2
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/0",
+      "contentVersion": "sha256:04a73a1469c31dd85a20d5be642ceadec205973808cf6587c836e491d05168a2",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/1",
+      "contentVersion": "sha256:8587c55fe505dc9004f1e5d886f60d03e6a3e96a295330305d808eea1b8cf5f3",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/10",
+      "contentVersion": "sha256:aa7a71de244ccedc44e542a0854fa27d7d2567d34624f87c81f24988965d914c",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/100",
+      "contentVersion": "sha256:8a93dea181253fbbb5abd2b8e9431645f4ca32d1ecc734b8737ddf43fd78601d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/101",
+      "contentVersion": "sha256:181bbef095a99ffa1d25a5dfe464ace5dae0c828262fae1be244533f39382f5e",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/102",
+      "contentVersion": "sha256:e383774002f1047d1b34f29a7ef5d86f526746408b22f8930b83df43f579e2ce",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/103",
+      "contentVersion": "sha256:6ead1eca9a8f645b56531f4e95543bbcbef80ad488d57862e3ac236c22b66286",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/104",
+      "contentVersion": "sha256:903f14cd2ac16560863c83836280860b1467a586ae04e3f98935c24b1182c63e",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/105",
+      "contentVersion": "sha256:ea3c1257c1fcd951d9f55e5d286f2c21ef355915d3548e0362bb7dc1f29e0d9d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/106",
+      "contentVersion": "sha256:78cf6d6fa404e125d3aabaf5c4fffc439b90a8dd432fdf7064e46d2c44a6722d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/107",
+      "contentVersion": "sha256:2e1d31cd13c73fe17eeea93675a528036eb72e3569d4cb18c0716a82b455e0c7",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/108",
+      "contentVersion": "sha256:c41acdeacad58d6dfe004b1e011396f6b7e202c995fc9a41154934d05d7b345d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/109",
+      "contentVersion": "sha256:34b157f755ccd2b031a9eba7c2ada7ee9cae251f770178f52e65af62a993add9",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/11",
+      "contentVersion": "sha256:a43a8a6c021454b40754d75ec9fd6ff24fdba13509e0f1b5d5197eb03ff2e309",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/110",
+      "contentVersion": "sha256:6901764eb85fc530498cc8e16de819669ee9cc61035ec9a444e036c4d329eb6f",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/111",
+      "contentVersion": "sha256:7bdc1a06c898edb483f1e4952474dd220f94961edf72101a84b25b1d2c67160d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/112",
+      "contentVersion": "sha256:04135ecccc3192ba4083859980563ae7711254bc28394487d9d7a9b02eaa31e3",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/113",
+      "contentVersion": "sha256:2c701dc66e2a1659c3e2d54e4d065a4e7f0bbd6556b246787914a4405f996a71",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/114",
+      "contentVersion": "sha256:603e29ae825fade69990576ba9533b1b1de5db5211cda89deea002c112c54c74",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/115",
+      "contentVersion": "sha256:5e473e48cc188ee6f5ef24752e0f3b6561c03b240d35660a1a6d4a38cdab7ecb",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/116",
+      "contentVersion": "sha256:12becc7dd29730c8398aed07447e6913b1ece37db178179f1ccd44c0e7a53acf",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/117",
+      "contentVersion": "sha256:693adc5031e28b4be755168a3645d7a018436b9d8732a385bb044e6d5e9080b7",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/118",
+      "contentVersion": "sha256:6901764eb85fc530498cc8e16de819669ee9cc61035ec9a444e036c4d329eb6f",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/119",
+      "contentVersion": "sha256:a9e9690e3b1c6a4c18625ab4fefc0409c1ef38a27e5853c7f829c99198683752",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/12",
+      "contentVersion": "sha256:e40dbfec2f9a67020e62e8e79f9769d087ece9538d7664a39c511a901d464c17",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/120",
+      "contentVersion": "sha256:cb0d5e342dd28c4f555eed0b081ee9cf965a8c63c6c089a71ef38611ec41234b",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/121",
+      "contentVersion": "sha256:206da4551abcdf33201d4dd2611c96390511633684c56a475ffd0fd2582366f8",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/122",
+      "contentVersion": "sha256:ef0d5a77b36e6faeea24e26bd39974282d0cb520f32384ad187042a55029ca44",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/123",
+      "contentVersion": "sha256:de7fc65f01d404ca85e5c69b1a353a6cf5d8547596959e0c9993ad0720b3d7aa",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/124",
+      "contentVersion": "sha256:ac6309a44828e6558d4da8ed9d350d0104690341c9c8867bfe7875b71d89ff12",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/125",
+      "contentVersion": "sha256:9aae7aa2e95d9563ee1ee6827ba99323e104f3031e2e91f30aa6257940f058bf",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/126",
+      "contentVersion": "sha256:034e306a144f411e093717d07fc843a522e07003129f6fd6a237877438a95afe",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/127",
+      "contentVersion": "sha256:d384c6100fb62aac08782f461c6d032fdc06bddb951ac290eeff6d6e19dca1db",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/128",
+      "contentVersion": "sha256:9606936facc3a518b444637adfc0b51354b28d7af9f429d88ae71c9f76a01c84",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/129",
+      "contentVersion": "sha256:5b568bfae2d36a10d2eb7f89a3a4bd9f31e0f05496cd6ce99eee7cd3b4439ff8",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/13",
+      "contentVersion": "sha256:12fdb2f11c6b4888c656377977cceb45ec5a9e49b6962749e5ed83c726496923",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/130",
+      "contentVersion": "sha256:95059a3383c5186adbc439edeb54299784c45f88e96519e2ddaa6bbb4fec4c03",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/131",
+      "contentVersion": "sha256:e42840781bfdb8c2a25e26d96dd96223a979f69573c5b45d26740baa17fc283f",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/132",
+      "contentVersion": "sha256:cb3f1fb9b863e1e1c26f21afdba702f1df756934ca2470be5fd6cce5cea4288e",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/133",
+      "contentVersion": "sha256:a33a98fb9fe5a04eee3228f9a1fdd539b5fc23f1d96f11ed125fc1201412d159",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/134",
+      "contentVersion": "sha256:b80e9b93d94b35476dff7063f8a7f47b5b84f349fde69f04159ec8c44f4b59cc",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/14",
+      "contentVersion": "sha256:3fed81fa125b01c2cdc93721b01f82a19410a0e5821dd61cfa3acd5a1fcc53aa",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/15",
+      "contentVersion": "sha256:67c1ddfa76008301dd9b2ca6da1392fa6a7ea230af9c69424f50e639eb5006f9",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/16",
+      "contentVersion": "sha256:9d0011f63c1434ef6a7db6a453b05e42915fae84e4b2cc37e2aaf86ac01c4dcd",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/17",
+      "contentVersion": "sha256:e04ac6ced72aa9709ca220a4f24d3ec9b4a20e3a474df6824e60be80120fae1e",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/18",
+      "contentVersion": "sha256:55d01663361e37a93666d8d282ebd3d1a02df6edbbbc531f327ce298cec5088a",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/19",
+      "contentVersion": "sha256:50d964d411ce3e4e1440532a2f1a094f024ff570c9c41427e73de87fba733822",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/2",
+      "contentVersion": "sha256:6ebd02828ae2b8436705d9a742c090aab60183ad61cff9ed891f60986dc32238",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/20",
+      "contentVersion": "sha256:1c6407d9f34a7ee51992532a42b28924b89b7e09b1181a86919824a1b8e91a36",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/21",
+      "contentVersion": "sha256:c5cb618feb92a2edcab2ad056a64f651761253a2544b7e9e592c629634494c17",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/22",
+      "contentVersion": "sha256:1f3e05fcd824e3c3869e52153afdc690c791430515828a4a295f448245c0cab3",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/23",
+      "contentVersion": "sha256:dff84f9e37ce8a09be3eb3f902599010fd01a1976c4ca34757625686c35cc438",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/24",
+      "contentVersion": "sha256:5346a1f2f137cd4c71c74200de169d2c6914ea694eb4ca55219d40f7b76c050d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/25",
+      "contentVersion": "sha256:9d10667b1388e835b992cc18fab07b04c0007673dea7d48bd3544377314f54b9",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/26",
+      "contentVersion": "sha256:4bad6969f1fa3add719a68c36a9e901c8e9a4cf6fde9b9491db1e69a13853cbe",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/27",
+      "contentVersion": "sha256:5adc9833d97f487c0a7a9cf192b172227dd781d19a97011ad4cb44625f8fed0d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/28",
+      "contentVersion": "sha256:3dd359af952c61ab8d3040e09f5907916e5dbaaaffa856ffaafa5063c8e33368",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/29",
+      "contentVersion": "sha256:eb8df59a57a86239798c017542c99e70b7227f824e9860599e10f22dca6ead31",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/3",
+      "contentVersion": "sha256:767339da928c652559e1d9efaed17ffca8b6caeb1b6344b110bc9c49ccd68347",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/30",
+      "contentVersion": "sha256:10de9ac0117a916b1c85052870fac630110510fd436b3f588e5b115aca0185e8",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/31",
+      "contentVersion": "sha256:4367080c13afceb6c5f7e1646a95b7d1316edd41a00608c4812ff8888ea2c0f4",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/32",
+      "contentVersion": "sha256:44ba318d16a097b470b4468dafe8c551e0919b1b6e21fc03f1f3a35d61fd085b",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/33",
+      "contentVersion": "sha256:e732cb568563c3c62dc0711bf2871d095e2150c649af654b604cc30534674279",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/34",
+      "contentVersion": "sha256:9e0e8d74b4db0d54fb8e24fe51af534bdc5ec76e51c3bc6dbd43dff94c3a9f8b",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/35",
+      "contentVersion": "sha256:712668d050bab235811f0a265ee1a0ae5622b5d19347d0701330462486229bde",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/36",
+      "contentVersion": "sha256:5497f07c730e7a72e2e8a5255010b4fe1633fe7cdac12fdb0fb2d1b9fab760cf",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/37",
+      "contentVersion": "sha256:f003eea55062a690b443947ad62db66b7689f819497d3a0dd8f5f1acddf4564a",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/38",
+      "contentVersion": "sha256:12d15c493e53b74516d2ad93fca8e066098e077b6bddfba787dbf519bb4c46db",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/39",
+      "contentVersion": "sha256:431177e89a67969c8a8b94ad04574949da60ac2bd48de6c9bb5e54de9e76dc96",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/4",
+      "contentVersion": "sha256:12ee8b4922a93afcf2533456f3fcd73b9a3b1274fd7a2220cacc44c5aff3dd2a",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/40",
+      "contentVersion": "sha256:16b827d46ce47fdcc89a9e9f17b61bf5a8278456d37de9ba9295f22c6b5a672d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/41",
+      "contentVersion": "sha256:2bfd1cb05577169b1f27961637df8e8545fd8cbb8da96e4f275030f1cc5df5b6",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/42",
+      "contentVersion": "sha256:5c2bed822dc0468fcf2ceda52a2e905ae8ba37e9b671b429a75dfb9afecce702",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/43",
+      "contentVersion": "sha256:4cdfca712734a1504d8d73686bb7c4cae6188f5af62e2add70a6cc822d9c0183",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/44",
+      "contentVersion": "sha256:04067a6c15ae92eb1bcb5e07e889bbf40880dcd734a5cd2836870a64e8b6c3f6",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/45",
+      "contentVersion": "sha256:9df5af31ef8c2c11eaf81ad678db48b9beda7b4a8a988d0457b0b1433a12d8fa",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/46",
+      "contentVersion": "sha256:1172182d02bef4581ee57a5949d7d89a6957caad449cf23a6bb15cf82cd984c4",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/47",
+      "contentVersion": "sha256:07d8ee6dfa5995e042d60cea203ddc5d99dda7b36f7c288f51df74070034a654",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/48",
+      "contentVersion": "sha256:ef84df9ad2be1bc6a8fd28bfacfb64137c9129cfd1200185cdb04667540865b4",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/49",
+      "contentVersion": "sha256:b8dca03139c64eca9ca3b2c8d70c8b9a6193e9514441dcdce1068798afb402cc",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/5",
+      "contentVersion": "sha256:f6bfe1ee311feeec77515b6bdf21874513ba522fb73465ab05f6792c5c1f808d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/50",
+      "contentVersion": "sha256:ef84df9ad2be1bc6a8fd28bfacfb64137c9129cfd1200185cdb04667540865b4",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/51",
+      "contentVersion": "sha256:beea9e4adf0e8a090c816207df1c024bac5642cb2806328ea694c29334dd78aa",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/52",
+      "contentVersion": "sha256:e510f222f57f6506c7f6534495a72827019169fa34d3584eaa2c791691fcfdf6",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/53",
+      "contentVersion": "sha256:c66d7041f7136315419848c2f31828beb0a4021d8c860378eccb5f3d3e952fc5",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/54",
+      "contentVersion": "sha256:1bb315e25ccf2de4c92c70f7f4db6dba486f8d37645b715f43687df97136e9a1",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/55",
+      "contentVersion": "sha256:584dbc8a4205e8324d0bb6c8c61a3dc10beaf215ac9babb16c276320729e15ff",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/56",
+      "contentVersion": "sha256:95c9765e91f4361f117627297fa0ecc5432c21960bccef58b4924e31f0c1ab64",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/57",
+      "contentVersion": "sha256:023ca78bce1c3f4b28d2cd8b1cf450f14bfc65564d3e5e9b6a05693f023e4b83",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/58",
+      "contentVersion": "sha256:f93798cf4cf66a6cdfddb80b1622d0b3b5128114d37d5943b9a6bac8169e86b7",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/59",
+      "contentVersion": "sha256:04a73a1469c31dd85a20d5be642ceadec205973808cf6587c836e491d05168a2",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/6",
+      "contentVersion": "sha256:3cab6de6ad2ad50e720a8498f33c7728c09c5ada6c4fbb409f7640b3f0b0491d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/60",
+      "contentVersion": "sha256:5d58f01cda94e07c1278bfb8dbf4c619d281cac4cda1fb37cb9d922a5fdba186",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/61",
+      "contentVersion": "sha256:2093e96d75a46e57b5b4260d3d5dd802a29749e13ff8187e71c8424656695b4c",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/62",
+      "contentVersion": "sha256:c6e036fa5fa70515c9652a018952309a2a477d9d97518b64171298e93939e1fe",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/63",
+      "contentVersion": "sha256:a9004baffc11b3e35daab4a242400e1704681dad3ec772af4b2d1d9f3bb1fdea",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/64",
+      "contentVersion": "sha256:0fba08f3032813a70126557c9c10092e9ffdfa4e7b222f7d54b6226ad09ca3c3",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/65",
+      "contentVersion": "sha256:04a73a1469c31dd85a20d5be642ceadec205973808cf6587c836e491d05168a2",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/66",
+      "contentVersion": "sha256:3a231c4ff249990bd38e3f655953f09ec6d62bf2eccfe80ebf7fc4f6b7a8e529",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/67",
+      "contentVersion": "sha256:630e0e668e47fc12b6fb3ac7f7d371b430405fb04fb801fa5dc0a7511e5338db",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/68",
+      "contentVersion": "sha256:73f7022cc5869964d87a5a6e8d67eaf003a2402fae127e5ede0d30118eaa8269",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/69",
+      "contentVersion": "sha256:1a0231a491ca04b388963168e4056236020db005688862d9774da6fda87e0ca4",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/7",
+      "contentVersion": "sha256:c886ed1d54e829bfb449e15057d649de23318aac9761bc29c9b398b264befa63",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/70",
+      "contentVersion": "sha256:66df4d16ee8bc780f49bddec33c4136d64c20be476c9f32dff4ee998286f8c00",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/71",
+      "contentVersion": "sha256:b0dd6c10a22c6a1e4859d15c14db1257cff881359767dca6b63e1a7417ee530e",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/72",
+      "contentVersion": "sha256:7206c8ad53081eb881594996c3c469738b5c1505392e71463deeaa5611101ae7",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/73",
+      "contentVersion": "sha256:8ca027a935b31617bfe19104cc158b08ae97a0cc1c9e5a965844f8dc87911a6c",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/74",
+      "contentVersion": "sha256:73a8e78befaf2e7dbc59fd958ed3cda8752a142e071457ccd5c4ceac2b4965b7",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/75",
+      "contentVersion": "sha256:767fa32d2b2d406b88ef396b64f2017e27ca6c3c55dbc075d1ac57d3830ebc30",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/76",
+      "contentVersion": "sha256:a03cfa9b79a93974bacc45c9ac2947c92415139cc3501ee9b6cdfcff6030949a",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/77",
+      "contentVersion": "sha256:6ceb79840a6757fc74802817d2aa2bbb3daf77ccafaabc368333f7d1d75b3757",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/78",
+      "contentVersion": "sha256:6524037437edc41b1dec8382697b2cc29b3d4dc00e7d7776312dbff7d8c5e86a",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/79",
+      "contentVersion": "sha256:9277fd75d8b69857f74b7d60a65ae9eb2228c3017dc3e44959fec059083f430a",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/8",
+      "contentVersion": "sha256:353d8060b4a525924489d1b74e047c8b27f3ec6c8e1c880460d97918b87ab591",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/80",
+      "contentVersion": "sha256:6ca28be392511f6855500eccf51c7ac5bf5177f6d1f8b9051e53015632624b43",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/81",
+      "contentVersion": "sha256:9b5d7b538fafeee3c88f14cda995ad9d874adb4361e9faba56b3eb80747d4b55",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/82",
+      "contentVersion": "sha256:991ab1c2f1aa6ed4ac5fc69837d7c74de20e203bad6fb01e99a933b16dae5bb9",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/83",
+      "contentVersion": "sha256:340b0ec71c5ff922704b7949524f6f9a65c31e1388a3784d3cc5fd7aa93d9e9e",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/84",
+      "contentVersion": "sha256:991ab1c2f1aa6ed4ac5fc69837d7c74de20e203bad6fb01e99a933b16dae5bb9",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/85",
+      "contentVersion": "sha256:9d23928a06142cc4936c31cbd57d2ede19abee3be0d097b17c3db1b1dc43468b",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/86",
+      "contentVersion": "sha256:340b0ec71c5ff922704b7949524f6f9a65c31e1388a3784d3cc5fd7aa93d9e9e",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/87",
+      "contentVersion": "sha256:017ed1cd0b4233df0d5b4a9c8505a3e246760f6cbd12b6846d7f2368ae164f12",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/88",
+      "contentVersion": "sha256:3cf6ac654e544e2952372a31c5fdd0941c1b917e2a3dc3aae4a8ca3ab532736f",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/89",
+      "contentVersion": "sha256:d25ee08e798db92bc6fd1c95ecc5d1dedc4db5f109280d413c3ac48d416a1095",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/9",
+      "contentVersion": "sha256:581d67bdbce5b9330682831fe05a4c239379501f2a73cce9a8b5378fffa658fc",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/90",
+      "contentVersion": "sha256:40177ca70edfbe4f00667494ec7ee78af72d47aca13c4ee450a9bdbc25fa8ec9",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/91",
+      "contentVersion": "sha256:4f4dea43559034ac3efb8d81d085fb75fefda34f092f7c3c0242c88d81749551",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/92",
+      "contentVersion": "sha256:a2ded2e535b6fbe249974b09db5a4c65cda02a4ba0b01562cabad4e2b3c6296f",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/93",
+      "contentVersion": "sha256:c6970d1b00f5512c4cfa7b10dcd635a0b7a48ed25a89b85ee83b6f5403136345",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/94",
+      "contentVersion": "sha256:6127110e6017c2b83cbe0e0a5f6487f57182193ba2e612f37ca8a1e4b6952ce6",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/95",
+      "contentVersion": "sha256:2c8a40a624f66939efbe1598e51bcefc0482a08c9b9a52cb676da28e94de4754",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/96",
+      "contentVersion": "sha256:046fcb31c42fddb609daf52515679c74d4c00740b69fc2ed6ac6469a16c304a6",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/97",
+      "contentVersion": "sha256:ab7ed484987fbdc129a5f7e364c7d55e3ecb46be9880c113941810e8d02a8d64",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/98",
+      "contentVersion": "sha256:538d2b4ea00effe758ee933912e1ce77d1a6d4e19cdeb8fbdc3233701520a901",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/media/0/99",
+      "contentVersion": "sha256:3619f66477218b6aa5dc461335f93c57d6952191491a9cdd922fbde8729f1c5d",
+      "width": 240,
+      "height": 180
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/mapletv/off/10",
+      "contentVersion": "sha256:82f3c59ec9a7eedda740ce67ceddd34f71c365ad4bab995ad942ac3ff33037f2",
+      "width": 240,
+      "height": 90
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/0",
+      "contentVersion": "sha256:dbad15af6558b3fe122ffe9657b1c4f6957b11cdb82feefff0ee504772b9849a",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/1",
+      "contentVersion": "sha256:78e637b06e646e54bc2996cc3a0209d3746732413241679b4cea8cce506b8102",
+      "width": 44,
+      "height": 46
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/2",
+      "contentVersion": "sha256:5d3a3ed420d46183745270779666494f58dbd72e0114cef436a9ea5b63e0860b",
+      "width": 44,
+      "height": 46
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/3",
+      "contentVersion": "sha256:190872b0c5c59648fe5d43017e8058bcd15b2418b87cadb077b6259eef158056",
+      "width": 44,
+      "height": 46
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/4",
+      "contentVersion": "sha256:dbad15af6558b3fe122ffe9657b1c4f6957b11cdb82feefff0ee504772b9849a",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/5",
+      "contentVersion": "sha256:78e637b06e646e54bc2996cc3a0209d3746732413241679b4cea8cce506b8102",
+      "width": 44,
+      "height": 46
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/6",
+      "contentVersion": "sha256:5d3a3ed420d46183745270779666494f58dbd72e0114cef436a9ea5b63e0860b",
+      "width": 44,
+      "height": 46
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/0/7",
+      "contentVersion": "sha256:190872b0c5c59648fe5d43017e8058bcd15b2418b87cadb077b6259eef158056",
+      "width": 44,
+      "height": 46
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/1/0",
+      "contentVersion": "sha256:d0136d3a69a10cd59e4dc0ee82cf7130f4678df00122bf7dde5b8e899ad50fad",
+      "width": 42,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/1/1",
+      "contentVersion": "sha256:5101b7373705f0a71d5d11bc2981bd8cefe2637c72f114c6ddf3841e9dad92d9",
+      "width": 42,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/1/2",
+      "contentVersion": "sha256:d124d9ac5524bc2a6ef941fa1243f87968b5e3b348a681c439a6f4657ba43353",
+      "width": 42,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/1/3",
+      "contentVersion": "sha256:86e028b84f4cc88697c723c6ca0f6b770fcc03ea9a4a78127e295e1f5325b41c",
+      "width": 42,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/0",
+      "contentVersion": "sha256:b800b8233b80357eb76756fdb9072259db36d394aa8f92d774d0e60b572957c3",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/1",
+      "contentVersion": "sha256:b6b9481d52a8e419efa67b4e3a8053bd53d6d06be917a79b506626509c59a7fa",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/2",
+      "contentVersion": "sha256:ae3cd5d1690f5122f16d8373a8a33e8815c83c5f72a52aabd23079f147fd6ae9",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/3",
+      "contentVersion": "sha256:ec88f2f2fbe873551dfce438a8cbf1f6de28aefb441d7f0c88611b91b9e98112",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/4",
+      "contentVersion": "sha256:b800b8233b80357eb76756fdb9072259db36d394aa8f92d774d0e60b572957c3",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/5",
+      "contentVersion": "sha256:b6b9481d52a8e419efa67b4e3a8053bd53d6d06be917a79b506626509c59a7fa",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/6",
+      "contentVersion": "sha256:ae3cd5d1690f5122f16d8373a8a33e8815c83c5f72a52aabd23079f147fd6ae9",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "namespace": "resource.NpcUi",
+      "key": "npc-ui/quest-marker/2/7",
+      "contentVersion": "sha256:ec88f2f2fbe873551dfce438a8cbf1f6de28aefb441d7f0c88611b91b9e98112",
+      "width": 44,
+      "height": 44
+    }
+  ],
+  "demo": null,
+  "compatibilityStamp": "sha256:385d753e605f6e51b47d122edaaf8054114969d2911bfaf0d15197f09ea1b229"
+}

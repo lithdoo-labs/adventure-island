@@ -1,9 +1,11 @@
 /** Verify the reviewed skill maps before allocating their population or using player v3. */
 import { canonicalJson } from '../../components/ms-map-adapter/src/canonical-json.mjs';
 import { freezeDeep, requireMob } from './mob-contract.mjs';
+import { FREE_MARKET_MOB_STAMP } from './test-hub-admission.mjs';
 
 // Exact map digests from the reviewed complete v5 candidate.
 const mapStamps = new Map([
+  ['910000000', FREE_MARKET_MOB_STAMP],
   ['200000000', 'sha256:7aa1df470ea80c19c27267cd0e774db25bdb8f9bc8cb378831e502518ba90055'],
   ['200000001', 'sha256:c6b7e41b4c10a5d2ff6971e21f9c39a379471e328e76638f390f7f30ed14d359'],
   ['200000002', 'sha256:94d754d9a0456063ccef5be5ca8f87df2f22c46f0723e35165cbaf93f342e55b'],

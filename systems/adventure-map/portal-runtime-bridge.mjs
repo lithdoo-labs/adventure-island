@@ -109,6 +109,7 @@ export async function prepareCrossMapPortalCommit({
   banish, deferCommit = false,
   prepareGeneration = 0,
   sourceInstanceGeneration = null,
+  bootstrapMapId,
 }) {
   const targetMapId = String(sourcePortal.targetMap);
   const content = scope.content ?? scope;
@@ -117,7 +118,7 @@ export async function prepareCrossMapPortalCommit({
     record = await content.record(
       ADVENTURE_DATABASE_PATH,
       FIELD_PLAN_NAMESPACE,
-      fieldPlanRecordKeyForMap(targetMapId),
+      fieldPlanRecordKeyForMap(targetMapId, bootstrapMapId),
       { signal },
     );
     if(record.value?.mobPlan?.formatVersion===5){

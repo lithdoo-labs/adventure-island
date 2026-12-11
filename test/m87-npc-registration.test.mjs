@@ -14,7 +14,7 @@ test('canonical presentation declares one NPC classic artifact with exact builde
 test('render permission catalog exactly covers DR02 plans, templates and canonical adopted resource triples',async()=>{
   const proof=JSON.parse(await readFile('design/references/M8.7-DR02-ISOLATED-CONTENT-VERIFICATION.json','utf8'));
   const plans=JSON.parse(await readFile(proof.plans.path,'utf8'));
-  assert.equal(Object.keys(NPC_RENDER_CATALOG.templates).length,132);assert.equal(Object.keys(NPC_RENDER_CATALOG.plans).length,122);
+  assert.equal(Object.keys(NPC_RENDER_CATALOG.templates).length,142);assert.equal(Object.keys(NPC_RENDER_CATALOG.plans).length,123);
   for(const plan of plans){const p=NPC_RENDER_CATALOG.plans[plan.compatibilityStamp];assert.ok(p);assert.equal(p.mapId,plan.mapId);
     assert.deepEqual(p.resources,plan.resourceManifest);assert.deepEqual(p.templates,plan.templates.map(t=>t.templateId));}
 });

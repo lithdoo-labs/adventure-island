@@ -1,5 +1,7 @@
 # Adventure Island
 
+> **2026-12-11 当前测试入口：自由市场。** 最下排1/2/3号门分别双向连接天空之城、雪域集市、水下世界，左侧旧入口已移除；完整包123图，保留M8.7 NPC与M8.6战斗能力。运行`npm run pwa:staging`、`npm run pwa:verify`、`npm run pwa:serve`，打开`http://127.0.0.1:4173/pwa/adventure-island/`。构建依赖已验收本地M8.7归档，详见[实施与验证](design/architecture/FREE-MARKET-TEST-HUB.md)。下文阶段说明保留历史时点。
+
 > **2026-12-10 M8.6 本地 CLOSED，未发布。** DR-07、DR-08 已在同一安装包验收。 122/122 张地图已正式准入，最终本地包的 7,503 个组合全部通过预算。召唤采用四帧、每帧 100 ms 的项目规则。各阶段正文保留当时结论，最新状态、回归和同包 PWA 证据见 [M8.6 最终验收](design/architecture/M8.6-FINAL-ACCEPTANCE.md)。
 
 Adventure Island 是基于 LoomRealm 的 CMS079 风格客户端项目。当前正式入口位于仓库根目录：`game.json`、`launch.*.json` 和 `presentation.json`；`base → adventure-map` Subsystem 负责输入、Field、Movement、Camera 和 Portal，Renderer 通过 `ms-*` Custom Elements 呈现地图与人物。`cms-actor` 仍注册用于历史兼容回归。

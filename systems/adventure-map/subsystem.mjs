@@ -1003,6 +1003,7 @@ export default defineSubsystem((scope) => ({
               scope,
               signal: abortController.signal,
               sourcePlan: activePlan,
+              bootstrapMapId: bootstrap.value.mapId,
               fieldState,
               movementState,
               sourcePortal: cross.sourcePortal, banish:cross.banish,

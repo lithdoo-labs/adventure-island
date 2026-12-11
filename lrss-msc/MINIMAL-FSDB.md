@@ -747,4 +747,6 @@ Map 逻辑兼容戳必须覆盖会改变 Mob 运动、生成空间、Portal 到�
 - 2230108 的 21 条 ActionFrame、1 条普通攻击、1 条攻击表现帧已形成 source-bound candidate，22 个资源 key 尚待实际字节准备与 PNG 解码；
 - ground profile 与 portal-roundtrip profile 的实际导出、资源解码及运行轨迹。
 
-候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。\n\n本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。
+候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。
+
+本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。

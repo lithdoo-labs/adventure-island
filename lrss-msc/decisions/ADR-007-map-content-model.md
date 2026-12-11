@@ -87,7 +87,7 @@ Portal-roundtrip profile 是额外能力组合：
 - 增加 Avatar 身体动作/资源；
 - 分开验收自然操作往返，不能用直接修改位置替代。
 
-## 验收条件
+## 当前静态候选证据\n\n- 两图 Foothold 分别为 376/18 条；无重复局部 ID、悬空 prev/next 或零长度段。\n- map0 的 2 条、map1 的 4 条 Foothold 具有 VR 外端点；候选 SpatialDefinition 保留它们，并明确 VR 不是硬裁剪边界。\n- 2230108 选中 21 条 ActionFrame、1 条普通攻击、1 条攻击表现帧，合计 22 个不同逻辑资源 key。\n- 证据和 SHA-256/source Git blob pin 位于 examples/minimal-map-content-v0；未执行 PNG 解码、资源准备或运行验证。\n\n## 验收条件
 
 1. 两份 MapDefinition 由 mapId 唯一识别，bootstrap alias 不参与逻辑身份。
 2. Foothold/Rope 局部身份在 mapId 范围内唯一，引用无悬空。

@@ -2844,7 +2844,7 @@ CMS079 原版事实、GMS062 反编译候选、OpenMS 参考与 Adventure 产品
 
 ### 33.8 后续推进顺序
 
-1. 以 ADR-007 与 MINIMAL-FSDB.md 第 14 节为内容基线；候选双图 Profile、MapDefinition、MobSlot fixture 和 2230108 adoption 已放入 examples/minimal-map-content-v0，下一步完成空间派生、资源闭包和运行验证。
+1. 以 ADR-007 与 MINIMAL-FSDB.md 第 14 节为内容基线；候选双图 Profile、MapDefinition、完整 Foothold SpatialDefinition、MobSlot fixture 和 2230108 source-bound MobTemplate 已放入 examples/minimal-map-content-v0；下一步完成资源字节准备、出生几何和运行验证。
 2. 先验证一个 Handler、一个 Avatar、一个活动 Map、一个 Slot 和一个 Mob 的创建/移动/退役/再生。
 3. 加入第二张地图与 Portal 往返，验证同一 Avatar、目标准备失败回滚、MapSnapshot 恢复及运动连续性重置。
 4. 独立验证 Presentation sidecar：NPC 状态恢复失败不影响有效 Mob/MapSnapshot；WorldDepth 不改变逻辑事实。

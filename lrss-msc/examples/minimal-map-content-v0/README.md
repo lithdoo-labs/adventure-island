@@ -35,3 +35,16 @@ The proposed Slot anchor is (45, 333), on map 222000000 Foothold (layer 5, platf
 - PNG decode/resource preparation: not run.
 - Runtime create/spawn/retire/respawn: not run.
 - Portal roundtrip: not run.
+
+
+## Spatial and Mob source-bound candidates
+
+- `spatial/spatial-definitions.candidate.json`: all 376 Foothold rows from map 222000000 and all 18 rows from map 222000001, retaining source order and local IDs.
+- `mob/mob-template.2230108.candidate.json`: 21 source ActionFrame rows, one ordinary attack row, one attack visual frame and 22 unique logical resource keys.
+
+Static checks on the selected source text:
+- Both Foothold groups have unique local IDs, no dangling prev/next references and no zero-length segments.
+- Two endpoints in map 222000000 (Foothold IDs 328 and 360) and four endpoints in map 222000001 (IDs 1, 2, 15, 16) lie outside the Map.info.vr rectangle. They are deliberately retained. **VR is a reference/camera bounds input here, not a hard collision clamp.** The source does not justify clipping these spatial records.
+- The candidate Slot support is Foothold 312, (0,333)–(90,333), and the proposed anchor (45,333) is its midpoint.
+
+The static checks do not validate generated movement routes, actor body clearance, collision response, spawn execution, Portal arrival, PNG bytes or runtime behavior.

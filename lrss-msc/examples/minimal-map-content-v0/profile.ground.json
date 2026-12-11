@@ -69,10 +69,13 @@
   },
   "readiness": {
     "contentDefinitions": "candidate",
-    "sourceDigestLock": "git-blob-pinned-only",
-    "derivedSpatialPackage": "not-built",
+    "sourceDigestLock": "utf8-sha256-and-git-blob-pinned",
+    "derivedSpatialPackage": "static-candidate-generated",
     "resourcePreparation": "not-run",
     "portalArrivalAdoption": "pending",
-    "runtime": "not-validated"
-  }
+    "runtime": "not-validated",
+    "mobTemplate": "source-bound-candidate-generated"
+  },
+  "mobTemplateCandidate": "mob/mob-template.2230108.candidate.json",
+  "spatialDefinitionsCandidate": "spatial/spatial-definitions.candidate.json"
 }

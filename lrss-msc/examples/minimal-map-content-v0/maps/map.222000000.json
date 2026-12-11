@@ -29,11 +29,13 @@
         "namespace": "group.map.Foothold",
         "key": "map.222000000",
         "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
-        "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157"
+        "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157",
+        "contentSha256": "679583675ec0dd8da6bede70de2a1ed680d584e0cbb6a41d558d8803af3d436b"
       },
       "recordCount": 376,
       "rope": null,
-      "derivation": "not-yet-materialized"
+      "derivation": "not-yet-materialized",
+      "derivedCandidatePath": "spatial/spatial-definitions.candidate.json#/maps/222000000"
     },
     "interaction": {
       "id": "interaction:222000000",
@@ -55,7 +57,9 @@
       "slotFixture": "fixtures/map.222000000.mob-slots.json",
       "templateIds": [
         "2230108"
-      ]
+      ],
+      "mobTemplateCandidatePath": "mob/mob-template.2230108.candidate.json",
+      "fixtureStatus": "static-anchor-identified-runtime-clearance-pending"
     },
     "presentation": null
   },

@@ -4,21 +4,13 @@
   "repository": "lithdoo-labs/adventure-island",
   "ref": "design/lrss-msc",
   "sourceCommit": "526ed439c3612fac61bf8bd66aef8f7edde3627c",
-  "digestSemantics": "gitBlobSha pins Git objects only; it is not a SHA-256 content digest. contentSha256 intentionally null pending byte-level exporter.",
+  "digestSemantics": "contentSha256 is SHA-256 of exact UTF-8 file content; gitBlobSha separately pins the Git blob object.",
   "records": [
     {
       "role": "map-definition",
       "mapId": "222000000",
       "path": "content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
       "gitBlobSha": "5a4d503c04b0a403ac2d4875ba0ee6a40aa6aac5",
-      "contentSha256": null
-    },
-    {
-      "role": "foothold-source",
-      "mapId": "222000000",
-      "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
-      "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157",
-      "recordCount": 376,
       "contentSha256": null
     },
     {
@@ -45,14 +37,6 @@
       "contentSha256": null
     },
     {
-      "role": "foothold-source",
-      "mapId": "222000001",
-      "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000001.jsonl",
-      "gitBlobSha": "5598998c750e3b05a81b6f1e833d86fead2ed9d6",
-      "recordCount": 18,
-      "contentSha256": null
-    },
-    {
       "role": "portal-source",
       "mapId": "222000001",
       "path": "content/[FSDB]adventure/[group]map.Portal/map.222000001.jsonl",
@@ -76,28 +60,44 @@
       "contentSha256": null
     },
     {
+      "role": "foothold-source",
+      "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
+      "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157",
+      "contentSha256": "679583675ec0dd8da6bede70de2a1ed680d584e0cbb6a41d558d8803af3d436b",
+      "mapId": "222000000",
+      "recordCount": 376
+    },
+    {
+      "role": "foothold-source",
+      "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000001.jsonl",
+      "gitBlobSha": "5598998c750e3b05a81b6f1e833d86fead2ed9d6",
+      "contentSha256": "02c452daa794572e5b56582bf13e6df36e414f6cee07adc57671d67253539c05",
+      "mapId": "222000001",
+      "recordCount": 18
+    },
+    {
       "role": "mob-action-frames",
-      "templateId": "2230108",
       "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230108.jsonl",
       "gitBlobSha": "a20294979153779dd08acb30c9d7bb72b6a210ce",
-      "recordCount": 21,
-      "contentSha256": null
+      "contentSha256": "0fea97632ec71ad263e59cef9c58c36eb3c51cad38960e02b997180178e0c749",
+      "templateId": "2230108",
+      "recordCount": 21
     },
     {
       "role": "mob-ordinary-attack",
-      "templateId": "2230108",
       "path": "content/[FSDB]adventure/[group]mob.Attack/mob.2230108.jsonl",
       "gitBlobSha": "3b602213bdb7d0cb04a7278fa2507579657dfab7",
-      "recordCount": 1,
-      "contentSha256": null
+      "contentSha256": "10c86ff58e415b9d2c196b9e8363e5401887c5a559edbf22eff7bd538ad67c14",
+      "templateId": "2230108",
+      "recordCount": 1
     },
     {
       "role": "mob-attack-visual",
-      "templateId": "2230108",
       "path": "content/[FSDB]adventure/[group]mob.AttackVisualFrame/mob.2230108.jsonl",
       "gitBlobSha": "54fe1b845c60fbecf9f90567b1537f294cefbe52",
-      "recordCount": 1,
-      "contentSha256": null
+      "contentSha256": "04f23dcb1da21ab5e6d0d38530591162046bee5e92ab18c628dad07d3f85e285",
+      "templateId": "2230108",
+      "recordCount": 1
     }
   ]
 }

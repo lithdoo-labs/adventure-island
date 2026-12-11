@@ -46,7 +46,7 @@ ADR-006 已确定 MapInstance 的五个内部领域及其所有权。下一步�
 - 首批一个 Slot 一个默认 Template，maxAlive=1；复杂模板池、动态 Slot 与波次系统暂不纳入。
 - Slot occupancy、出生代次和当前 Mob Identity 属于 MapInstance 的 SlotState，不进入内容定义。
 - 当前两图没有原生 mob.Placement；试验 Slot 必须是带独立 identity/version/sourceType 的 fixture overlay，不伪造原生 sourceIndex。
-- 试验 Slot 的坐标必须经过实际 Foothold/出生几何验证，本 ADR 不冻结猜测坐标。
+- 候选 fixture anchor 选为 map 222000000 的 (45,333)，Foothold (layer 5, platform 0, id 312) 中点；这是静态 source geometry 候选，身体净空/碰撞/运行 Spawn 仍待验证。
 
 ### MapInteractionDefinition
 

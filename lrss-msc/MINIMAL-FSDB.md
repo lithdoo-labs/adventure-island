@@ -513,7 +513,7 @@ M8.6 与 M8.7 均有最终本地 CLOSED 记录，但都未部署、未 promotion
 
 ## 14. Map 内容模型：Definition、Spatial、Slot 与 Presentation
 
-状态：PROPOSED — 最小内容模型草案，待 ground profile 导出与运行验证  
+状态：PROPOSED — 最小内容模型草案；候选 Profile/Fixture 已物化，待导出与运行验证  
 依据：本文件第 2–4、8、11、13 节；DESIGN.md 第 17、31、33 节；ADR-006；main 的 MapSimulationPlan、MapEnvironment、PortalLogicalIndex、Mob placement 与 NPC Plan
 
 本节将 ADR-006 的 Map 所有权边界落实为内容层模型。它定义的是构建期/安装期可读取的稳定内容，不是 MapInstance 的运行状态 schema，也不是 LoomRealm Content API 或 AdventureFieldPlan 的替代品。
@@ -618,7 +618,7 @@ type SpawnRule = {
 
 这里的 `respawn` 是内容策略，不是运行计时器；实际倒计时、当前占用、生成次数和当前 Mob Identity 属于 MapInstance 的 MobSlotState。Mob 退役释放占用；重新出生分配新的 Mob Identity 和 birth generation。
 
-**当前双图没有原生 mob.Placement。** 因此 2230108 试验 Slot 必须通过显式 fixture overlay 提供。Overlay 要有自己的 fixture identity/version/sourceType，记录作者输入和理由；不得伪造 sourceIndex、原始 placement 行或 CMS079 原版事实。试验坐标尚未在本节冻结：必须从 222000000 的实际 Foothold 与出生几何校验中选定，再写入 fixture。无合法支撑或空间约束不匹配时拒绝 fixture，不能自动吸附到最近平台来掩盖输入错误。
+**当前双图没有原生 mob.Placement。** 因此 2230108 试验 Slot 必须通过显式 fixture overlay 提供。Overlay 要有自己的 fixture identity/version/sourceType，记录作者输入和理由；不得伪造 sourceIndex、原始 placement 行或 CMS079 原版事实。候选坐标已选为 map 222000000 的 (45,333)，位于 Foothold (layer 5, platform 0, id 312) 的水平线段 (0,333)–(90,333) 中点；这只证明静态支撑引用与几何居中，不代表身体净空、碰撞或运行生成已通过。正式准入仍需校验 Mob 身体/出生几何、空间约束和运行时 Spawn。无合法支撑或空间约束不匹配时拒绝 fixture，不能自动吸附到最近平台来掩盖输入错误。
 
 ### 14.5 MobTemplate：共享类型定义与运行能力
 
@@ -747,4 +747,4 @@ Map 逻辑兼容戳必须覆盖会改变 Mob 运动、生成空间、Portal 到�
 - 选中 MobTemplate 的动作/资源准备和最终包闭包；
 - ground profile 与 portal-roundtrip profile 的实际导出、资源解码及运行轨迹。
 
-本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。
+候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，包括双图 Profile、MapDefinition 候选、MobSlot fixture、Mob 2230108 adoption 与 Git object source lock。它们是 source-bound candidate，不是完整派生 SpatialDefinition、资源 manifest 或可安装包。\n\n本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。

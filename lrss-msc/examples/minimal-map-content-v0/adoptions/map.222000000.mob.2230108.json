@@ -1,0 +1,87 @@
+{
+  "formatVersion": 1,
+  "adoptionId": "adoption:mob.2230108-ground-ordinary-v0",
+  "status": "candidate-product-adoption-not-runtime-validated",
+  "templateId": "2230108",
+  "source": {
+    "mobRecord": {
+      "namespace": "struct.mob.Mob",
+      "key": "mob.2230108",
+      "gitBlobSha": "1cc0a8d4b9680dea892528b2bca414b6b7b19118"
+    },
+    "actionFrames": {
+      "namespace": "group.mob.ActionFrame",
+      "key": "mob.2230108",
+      "gitBlobSha": "a20294979153779dd08acb30c9d7bb72b6a210ce"
+    },
+    "ordinaryAttack": {
+      "namespace": "group.mob.Attack",
+      "key": "mob.2230108",
+      "gitBlobSha": "3b602213bdb7d0cb04a7278fa2507579657dfab7"
+    },
+    "attackVisual": {
+      "namespace": "group.mob.AttackVisualFrame",
+      "key": "mob.2230108",
+      "gitBlobSha": "54fe1b845c60fbecf9f90567b1537f294cefbe52"
+    }
+  },
+  "selectedActions": [
+    "stand",
+    "attack1",
+    "hit1",
+    "die1"
+  ],
+  "movement": {
+    "kind": "stationary",
+    "basis": "source info.speed = 0",
+    "requiresRuntimeConfirmation": true
+  },
+  "combat": {
+    "ordinaryAttack": "attack1",
+    "sourceAttackAfterMs": 400,
+    "sourceRange": {
+      "lt": [
+        -99,
+        -89
+      ],
+      "rb": [
+        113,
+        42
+      ]
+    },
+    "sourceAttackType": 0,
+    "firstAttackSourceValue": 1,
+    "firstAttackAdoption": "disabled-for-this-profile"
+  },
+  "excludedBusinessFields": [
+    "HP",
+    "MP",
+    "PADamage",
+    "PDDamage",
+    "MADamage",
+    "MDDamage",
+    "accuracy",
+    "evasion",
+    "experience",
+    "level",
+    "aggro policy"
+  ],
+  "excludedCapabilities": [
+    "MobSkill",
+    "summoning",
+    "free-roaming-AI",
+    "respawn"
+  ],
+  "resourceGroups": [
+    "group.mob.ActionFrame",
+    "group.mob.AttackVisualFrame"
+  ],
+  "sourceActionFrameCount": 21,
+  "sourceAttackCount": 1,
+  "sourceAttackVisualFrameCount": 1,
+  "notes": [
+    "die1 body rectangles are source-absent; do not infer immunity or synthesize a rectangle.",
+    "Ordinary attack remains distinct from MobSkill.",
+    "Source firstAttack=1 is retained as source fact; disabling its behavior is an explicit profile adoption, not a source correction."
+  ]
+}

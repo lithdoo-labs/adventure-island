@@ -1,0 +1,78 @@
+{
+  "formatVersion": 1,
+  "profileId": "lrss-ground-two-map-v0",
+  "status": "candidate-not-publishable",
+  "purpose": "Map identity, spatial content, one fixture MobSlot, Mob 2230108 and Portal target linkage; no natural Rope traversal claim.",
+  "sourceLock": "source-lock.json",
+  "maps": [
+    "222000000",
+    "222000001"
+  ],
+  "initialMapId": "222000000",
+  "capabilities": {
+    "spatial": [
+      "foothold",
+      "map-environment"
+    ],
+    "actor": [
+      "avatar",
+      "mob"
+    ],
+    "population": [
+      "single-template-single-slot"
+    ],
+    "combat": [
+      "mob-ordinary-attack"
+    ],
+    "interaction": [
+      "portal-linkage"
+    ],
+    "rope": false,
+    "presentation": false,
+    "mobSkills": []
+  },
+  "mapRoles": {
+    "222000000": "initial-ground-and-mob-fixture",
+    "222000001": "portal-target-and-return-source"
+  },
+  "fixtureOverlays": [
+    "fixtures/map.222000000.mob-slots.json"
+  ],
+  "adoptions": [
+    "adoptions/map.222000000.mob.2230108.json"
+  ],
+  "portalRoutes": [
+    {
+      "source": {
+        "mapId": "222000000",
+        "portalId": "portal:222000000:row:6"
+      },
+      "target": {
+        "mapId": "222000001",
+        "entryPointId": "entry:222000001:row:1"
+      }
+    },
+    {
+      "source": {
+        "mapId": "222000001",
+        "portalId": "portal:222000001:row:3"
+      },
+      "target": {
+        "mapId": "222000000",
+        "entryPointId": "entry:222000000:row:6"
+      }
+    }
+  ],
+  "presentation": {
+    "enabled": false,
+    "reason": "Not required for the logical Map/Actor/Movement/ordinary-attack slice."
+  },
+  "readiness": {
+    "contentDefinitions": "candidate",
+    "sourceDigestLock": "git-blob-pinned-only",
+    "derivedSpatialPackage": "not-built",
+    "resourcePreparation": "not-run",
+    "portalArrivalAdoption": "pending",
+    "runtime": "not-validated"
+  }
+}

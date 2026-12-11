@@ -10,12 +10,16 @@
 
 Movement Runtime 不拥有 Actor，不创建第二份位置/速度，不自行启动独立时钟，也不从装备、Buff 或技能等级推导属性。
 
+M8.6 的 MobSkill slow 提供了重要补充：它只缩放主动控制通道，不等于把基础 MovementProfile 全局乘以一个系数。地面主动驱动、空中主动转向和绳索主动攀爬可以受限，而重力、既有惯性、跳跃起跳冲量、击退和地图力保持各自规则。该细节是 Adventure 产品采用，不自动成为 lrss-msc 默认；但模型应为基础参数与临时主动控制状态留出明确分离。
+
 ### 三类输入与一个权威结果
 
-1. **MovementProfile**：Avatar 的最终运动参数与宿主提供的限制/能力配置。装备、被动、Buff 和职业计算全部在外部。
-2. **Map Spatial Definition**：Foothold、Rope/Ladder、Seat、MapEnvironment、边界等地图空间输入。
-3. **Movement Intent / Events**：方向、跳跃、下蹲、攀爬等输入意图与边沿事件，由 Handler/Map 协调。
-4. **MovementState**：Actor 当前唯一实际状态，包括位置、速度、朝向、运动模式、支撑/绳索接触和必要的运动历史。
+1. **MovementProfile**：Avatar 的最终基础运动参数，由宿主提供。装备、被动、Buff 和职业计算全部在外部。
+2. **Active Movement Control**：可选的临时输入/动作控制状态，例如禁止主动输入、限制主动地面驱动/空中转向/攀爬速度。它不是基础物理参数，也不是通用属性 Modifier；来源、资格、期限和是否应用由宿主业务或明确启用的技能能力决定。模块只执行已经确定的控制状态。
+3. **Map Spatial Definition**：Foothold、Rope/Ladder、Seat、MapEnvironment、边界等地图空间输入。
+4. **Movement Intent / Events**：方向、跳跃、下蹲、攀爬等输入意图与边沿事件，由 Handler/Map 协调。
+5. **MovementState**：Actor 当前唯一实际状态，包括位置、速度、朝向、运动模式、支撑/绳索接触和必要的运动历史。
+
 
 Map 的静态空间定义不覆盖 Avatar 的最终 MovementProfile。Mob 使用 MobTemplate 的运动定义或明确的 Mob 运动采用，不要求与 Avatar 的 MovementProfile schema 相同；两者只共享必要的观察/推进语义。
 
@@ -38,7 +42,8 @@ ActionState 表达当前动作、播放进度及占用，例如 stand、walk、j
 - 一个 Handler/Map 逻辑推进协调当前 Actor 的运动；首批可采用 Adventure 的 20ms 兼容步长，但它是内容/兼容 profile 的选择，不是所有宿主的强制频率。
 - Movement 需要 Map 的静态空间查询；Foothold 支撑、落地 sweep、Rope 抓取/攀爬与 Water 运动是不同环境能力。
 - 连续运动使用前后位置/扫掠历史；离散传送或瞬移必须重置连续性历史，避免跨越整条路径产生虚假接触。
-- 运动配置变更在下一适用推进边界生效；不直接重写实际速度、位置或已经发生的起跳冲量。若需要即时改变运动，必须是明确的 Movement Reaction/Impulse。
+- MovementProfile 变更在下一适用推进边界生效；不直接重写实际速度、位置或已经发生的起跳冲量。若需要即时改变运动，必须是明确的 Movement Reaction/Impulse。
+- Active Movement Control 只影响其明确声明的控制通道；不得隐式改写重力、既有速度或与该控制无关的运动过程。
 - 运动推进输出新的 MovementState 候选；候选通过校验后才提交，ActionState/Presentation 随后依据已提交状态更新。
 - Movement Runtime 不判定 HP、伤害、暴击或业务死亡。
 
@@ -61,6 +66,7 @@ Mob 的 stationary/ground/free 是现有 Mob 专有运动定义，不强制映�
 - `systems/adventure-map/movement-rope.mjs`：独立 Rope 接触、攀爬、离绳和跳离处理。
 - `systems/adventure-map/foothold-collision-plan.mjs`、`rope-collision-plan.mjs`：渲染无关的地图空间定义与查询。
 - `systems/adventure-map/movement-config.mjs`：当前 Adventure 从 physics.default 派生并验证运动常数；通用 Avatar 最终配置仍须由宿主提供，不能把该产品默认记录当作装备/Buff 合成器。
+- main 的 M8.6 MobSkill slow/ seal/ stun 通过玩家控制会话与 movement intent/active control 路径协作；它证明临时控制不应被误建模为基础物理属性加成。其 80% 等具体比例和各模式规则是产品采用，不是 CMS079 通用默认。
 - `systems/adventure-map/portal-arrival.mjs` 与 `contact-geometry.mjs`：到达位置、运动初始化和连续接触历史需要明确处理。
 - 当前 Avatar 状态仍分散在 FieldState.player 与 movement authority；Mob 使用自己的 motion 结构。因此这是要抽取的共同能力边界，不是声称已经存在统一 Actor Movement 对象。
 

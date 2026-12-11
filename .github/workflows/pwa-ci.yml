@@ -118,11 +118,42 @@ jobs:
             fi
           fi
 
-      - name: Install locked Python dependencies and pinned wz-python parser
+      - name: Install locked Python dependencies, zlib-ng 2.3.3 and pinned wz-python parser
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install --no-cache-dir -r scripts/source-build/requirements.lock
+          # Pillow 12.3.0 is compiled against zlib-ng 2.3.3 in zlib-compat mode,
+          # which Windows wheels link statically while manylinux auditwheel
+          # leaves libz.so.1 dynamically linked to the host OS's classic zlib.
+          # Build the exact pinned zlib-ng 2.3.3 shared library so Linux Pillow
+          # emits byte-identical PNG DEFLATE streams without relaxing admission.
+          zlib_dir="$RUNNER_TEMP/zlib-ng-2.3.3"
+          rm -rf "$zlib_dir"
+          git clone --depth 1 --branch 2.3.3 https://github.com/zlib-ng/zlib-ng.git "$zlib_dir"
+          test "$(git -C "$zlib_dir" rev-parse HEAD)" = "12731092979c6d07f42da27da673a9f6c7b13586"
+          cmake -S "$zlib_dir" -B "$zlib_dir/build" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON \
+            -DZLIB_COMPAT=ON \
+            -DZLIB_ENABLE_TESTS=OFF
+          cmake --build "$zlib_dir/build" --parallel
+          zlib_lib="$(readlink -f "$zlib_dir/build/libz.so.1")"
+          test -s "$zlib_lib"
+          LD_PRELOAD="$zlib_lib" python -X utf8 -c "
+          import io, pathlib, PIL.features
+          from PIL import Image
+          v = PIL.features.version('zlib')
+          print('PIL zlib:', v)
+          assert v == '1.3.1.zlib-ng', v
+          p = pathlib.Path('content/[FSDB]adventure/[resource]Skill/skill/5121005/mob/2.png')
+          b = p.read_bytes()
+          buf = io.BytesIO()
+          Image.open(io.BytesIO(b)).save(buf, format='PNG', compress_level=1)
+          assert buf.getvalue() == b, f'PNG mismatch: {len(buf.getvalue())} vs {len(b)}'
+          print('zlib-ng 2.3.3 PNG byte-identity verified')
+          "
+          echo "ZLIB_NG_LIB=$zlib_lib" >> "$GITHUB_ENV"
           parser_dir="$RUNNER_TEMP/wz-python"
           rm -rf "$parser_dir"
           git clone --no-checkout https://github.com/Leonana69/wz-python.git "$parser_dir"
@@ -166,7 +197,7 @@ jobs:
         run: |
           set -euo pipefail
           test ! -d .work
-          node --max-old-space-size=6144 scripts/source-build/build.mjs --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
+          LD_PRELOAD="$ZLIB_NG_LIB" node --max-old-space-size=6144 scripts/source-build/build.mjs --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
           node scripts/source-build/test-env.mjs --check
           node scripts/source-build/test-env.mjs >> "$GITHUB_ENV"
           npm run pwa:verify

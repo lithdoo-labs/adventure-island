@@ -6,7 +6,7 @@
 
 - **WZ 原始存档**：`source-assets/cms079/*.wz`，全部由 `source-assets/cms079/manifest.json` 固定字节长度与 SHA-256。当前 123 图产品范围实际读取 11 份存档（`Base.wz`、`Character.wz`、`Effect.wz`、`Map.wz`、`Mob.wz`、`Morph.wz`、`Npc.wz`、`Quest.wz`、`Skill.wz`、`String.wz`、`UI.wz`）；原始 WZ 仍禁止进入运行包（`assertNoRawArchiveEntries` 保持 fail-closed）。
 - **解析器**：`Leonana69/wz-python` 固定提交 `79344c95774a911adf93a4d43c67e5fc51fa6e76`。`scripts/source-build/parser-view.mjs` 在隔离目录物化 23 个解析器源文件并按 `scripts/source-build/reviewed-pins.json` 恢复已审阅字节身份。
-- **Python 依赖**：Python 3.12 + `scripts/source-build/requirements.lock`（固定 `pillow`、`numpy`、`pycryptodome`）。
+- **Python 依赖**：Python 3.12 + `scripts/source-build/requirements.lock`（固定 `pillow==12.3.0`、`numpy`、`pycryptodome`）。Pillow 12.3.0 编译期使用 `zlib-ng 2.3.3`（`ZLIB_COMPAT=ON`），Windows wheel 静态内嵌该库，而 manylinux `auditwheel` 依规范剥离 `libz.so.1` 使 Linux 运行期落回宿主经典 `zlib`。Linux CI 编译同一固定提交的 `zlib-ng 2.3.3`（`12731092`）并通过 `LD_PRELOAD` 提供给源生成阶段，使 PNG 保持逐字节一致，不放宽 PNG 字节准入门禁。
 - **LoomRealm 框架**：固定于 `HEAD:loom-realm` gitlink（`069ae58ec8ce11bbbc15a10ad9919d8c0d395d59`）。
 
 ## 2. 跨平台源视图与换行符处理

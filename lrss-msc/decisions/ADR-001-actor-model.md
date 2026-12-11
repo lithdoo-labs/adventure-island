@@ -26,6 +26,7 @@
 - MobTemplate 是定义，不是 Actor 实例；MobSlot 是生成位置/占用关系，不是 Actor。
 - 每次 Mob 出生必须获得新的生命身份。SlotId、TemplateId 和位置都不能代替 Actor Identity。
 - SummonedActor 若具有独立运动、身体/碰撞和动作能力，使用 Actor 共同语义；其生命周期由 Map 管理。固定陷阱和区域不因能产生攻击而成为 Actor。
+- M8.7 的 NPC display 明确不是 Actor：它有地图放置身份、位置、身体帧、名称/标记相位和视觉 key，但没有碰撞、选敌、仇恨、受击、死亡、召唤或交互。它属于 MapPresentation，不因 ms-npc 使用 world item body 就进入 Actor Registry。
 
 ## 运动与动作不合并
 
@@ -63,6 +64,6 @@ Movement Runtime 负责计算运动转换；Actor 保存唯一的实际运动状
 
 ## 后续待定
 
-- NPC 是否实现 Actor 共同能力，按其是否需要角色式运动/身体/碰撞决定。
+- M8.7 纯显示 NPC 不实现 Actor；若未来增加自主运动、碰撞、受击或交互，必须作为新能力重新审查，不能把现有 NPC display plan 直接升级为 Actor。
 - Projectile 是否需要 Actor 能力，按首批实际投射物需求另行判断。
 - Actor 共同能力的最终最小集合，应在首批 Map/Avatar/Mob 运行样例通过后复核。

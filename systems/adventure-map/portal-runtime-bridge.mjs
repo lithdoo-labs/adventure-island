@@ -1,4 +1,4 @@
-import { prepareSkillField } from "./mob-skill-content.mjs";
+import { prepareAdventureField as prepareSkillField } from './prepare-field-content.mjs';
 import { ContentReadError } from "@loomrealm/subsystem";
 import { ADVENTURE_DATABASE_PATH } from "./content-database.mjs";
 import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "./field-plan-model.mjs";
@@ -140,6 +140,7 @@ export async function prepareCrossMapPortalCommit({
     throw cause;
   }
   const sourceVersion=sourcePlan.mobPlan?.formatVersion, targetVersion=targetPlan.mobPlan?.formatVersion;
+  if(sourcePlan.npcCapability!==targetPlan.npcCapability)return Object.freeze({ok:false,kind:'rejected',code:'PORTAL_TARGET_PLAN_INVALID',travelToken});
   if (targetPlan.mobPlan && sourceVersion !== targetVersion && [sourceVersion,targetVersion].includes(5)) {
     return Object.freeze({ok:false,kind:"rejected",code:"PORTAL_TARGET_PLAN_INVALID",travelToken});
   }

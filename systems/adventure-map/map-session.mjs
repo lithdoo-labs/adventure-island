@@ -15,6 +15,9 @@ import { validateFieldPlan } from "./field-plan-model.mjs";
 import { stepMobSimulation } from "./mob-simulation.mjs";
 import { effectOwnerOrderKey } from "./mob-ordinary-feedback.mjs";
 import { projectCasterEffects } from "./mob-skill-feedback.mjs";
+import { createNpcVisualAllocator } from './npc-visual-identity.mjs';
+import { advanceNpcRuntime } from './npc-runtime-state.mjs';
+import { prepareNpcSession,npcSessionKeys,npcSessionNodes,npcSessionAttributes,stageNpcTicks } from './npc-map-session.mjs';
 
 export const MAP_SESSION_DEFAULT_CONFIG = Object.freeze({ maxInactiveMaps: 3, inactiveTtlMs: 300000 });
 export function mapSessionDynamicKeys(active, player, effects, numbers = []) {
@@ -23,7 +26,7 @@ export function mapSessionDynamicKeys(active, player, effects, numbers = []) {
     const placement = mobPlacement(plan,mob);
     const anchor = mob.motion.kind === "ground" ? active.supports.get(mobPosition(plan, mob).supportId) : placement.depthAnchor;
     return { key: active.bindings[mob.instanceId].hostKey, orderKey: mobWorldOrderKey(placement, anchor) };
-  }), ...effects.map((e) => ({ key: e.key, orderKey: attachedEffectOrderKey(
+  }), ...npcSessionKeys(active.npc), ...effects.map((e) => ({ key: e.key, orderKey: attachedEffectOrderKey(
     effectOwnerOrderKey(active.runtime, e.owner, owner),
     { relation: e.relation, castSerial: e.orderSerial, componentIndex: e.componentIndex ?? 0 }) })), ...numbers];
 }
@@ -33,8 +36,9 @@ function ranksFor(active, player, effects = [], numbers = []) {
 export function createMapSession(config) {
   let cache = createMapStateCache(config), active = null, closed = false, revision = 0, lastCleanup = 0, lastEpoch = -1;
   const instances = createMapInstanceAllocator(), visuals = createMobVisualAllocator(), candidates = new WeakMap();
+  const npcVisuals=createNpcVisualAllocator();let npcPendingBatch=null;
   let sessionSkillSeed;
-  function prepareRender(player, effects = [], numbers = [], runtime = active.runtime, retired = active.retiredBindings, bindings=active.bindings) {
+  function prepareRender(player, effects = [], numbers = [], runtime = active.runtime, retired = active.retiredBindings, bindings=active.bindings,npcState=active.npc?.state) {
     const owner = active, stamp = revision, baseRanks = active.ranks, baseAttrs = active.attrs, attrsCache = new Map(active.attrs);
     const nodes = [], plan = runtime.plan;
     function changed(key, attrs) {
@@ -48,6 +52,8 @@ export function createMapSession(config) {
       const facing = mobFacing(plan, mob);
       changed(binding.bodyKey, { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob)) });
     }
+    const npcSequence=active.npc?active.npc.sequence+1:null;
+    if(active.npc)for(const patch of npcSessionAttributes(active.npc,npcState,npcSequence))changed(patch.key,patch.attrs);
     const ranks = ranksFor({ ...active, runtime, bindings }, player, effects, numbers);
     let births=[];
     if (Object.keys(bindings).some(id=>!active.bindings[id])) {
@@ -64,10 +70,20 @@ export function createMapSession(config) {
     return {nodes,ranks,births,removeKeys,assertCurrent,commit() {
       assertCurrent();
       owner.ranks=ranks;owner.attrs=attrsCache;owner.retiredBindings=[];
+      if(owner.npc)owner.npc.sequence=npcSequence;
     }};
   }
   return {
     get active() { return active; },
+    replaceNpcDisplayBatch(batch){
+      if(closed||!active?.npc)throw new TypeError('NPC Frame owner unavailable');
+      const n=active.npc,next=advanceNpcRuntime(n.plan,n.state,{ticks:1,batch,contextRevision:n.contextRevision});
+      if(next.displayRevision===n.state.displayRevision)return {kind:'idempotent',revision:n.state.displayRevision};
+      if(npcPendingBatch){const prior=advanceNpcRuntime(n.plan,n.state,{ticks:1,batch:npcPendingBatch,contextRevision:n.contextRevision});
+        if(prior.lastBatch.key!==next.lastBatch.key)throw new TypeError('conflicting pending NPC batch');
+        return {kind:'pending',revision:batch.revision};}
+      npcPendingBatch=structuredClone(batch);return {kind:'pending',revision:batch.revision};
+    },
     nextEpoch() { return ++lastEpoch; },
     async prepareSkillSeed(plan) {
       sessionSkillSeed ??= crypto.getRandomValues(new Uint32Array(1))[0];
@@ -87,7 +103,7 @@ export function createMapSession(config) {
         && (skillSeed?.plan !== plan || skillSeed.generation !== instances.nextGeneration)) throw new TypeError('missing or stale map skill seed');
       const runtime = sameMap ? active.runtime : restored?.kind === "restored" ? restored.runtime : createMapRuntime(plan, instances, {combatContext, skillSeed:skillSeed?.seed});
       const nextCache = active ? planTransition(cache, { sourcePlan: active.runtime.plan,
-        sourceSnapshot: captureSnapshot(sourceRuntime), targetMapId: plan.mapId }, now) : cache;
+        sourceSnapshot: captureSnapshot(sourceRuntime), targetMapId: plan.mapId,sourceNpc:active.npc }, now) : cache;
       const scene = visuals.createScene(sceneEpoch), reservation = scene.prepareBindings(activeMobs(runtime).map((m) => m.instanceId));
       // This binding owner is private until publication; no live owner is mutated.
       scene.commitBindings(reservation);
@@ -95,6 +111,8 @@ export function createMapSession(config) {
       const staticUnits = bindStaticDepthUnits(depth, Object.fromEntries(depth.staticUnits.map((u) => [u.planKey, sceneEpoch ? `${u.planKey}:e${sceneEpoch}` : u.planKey])));
       const next = { runtime, scene, bindings: reservation.bindings, retiredBindings: [], depth, staticUnits, ranks: null, attrs: new Map(),
         supports: new Map(plan.footholdCollisionPlan.segments.map((s) => [s.id, s])) };
+      next.npc=prepareNpcSession(fieldPlan.npcPlan,fieldPlan.npcPlan?npcVisuals.createScene(sceneEpoch):null,null,hit.kind==='hit'?hit.entry:null,
+        sameMap&&active?.npc?.plan.compatibilityStamp===fieldPlan.npcPlan?.compatibilityStamp?active.npc:null);
       const entryEffects = [...carriedEffects, ...projectCasterEffects(runtime)];
       next.ranks = ranksFor(next, player, entryEffects.map(entry=>entry.effect));
       const ranks = Object.fromEntries(activeMobs(runtime).map((m) => [m.instanceId, Number(next.ranks.ranks[next.bindings[m.instanceId].hostKey])]));
@@ -104,25 +122,28 @@ export function createMapSession(config) {
         const body = n.children[0], presentation = { sceneEpoch, bodyKey: body.key };
         return { ...n, data: { ...n.data, presentation }, children: [{ ...body, data: { ...body.data, presentation } }] };
       });
-      const renderRoot = { ...baseRoot, children: applyWorldRankPlan([...baseChildren, ...projected.nodes, ...entryEffects.map(entry=>entry.node)], next.ranks) };
+      const npcNodes=npcSessionNodes(next.npc,next.ranks);
+      const renderRoot = { ...baseRoot,data:{...baseRoot.data,...(next.npc?{npcSource:{planStamp:next.npc.plan.compatibilityStamp,sceneEpoch}}:{})}, children: applyWorldRankPlan([...baseChildren, ...projected.nodes,...npcNodes, ...entryEffects.map(entry=>entry.node)], next.ranks) };
       const validation = validateFieldTree(renderRoot);
-      if (!validation.ok) { scene.retire(); throw new TypeError(`invalid target scene: ${validation.path}: ${validation.detail}`); }
-      for (const node of projected.nodes) { next.attrs.set(node.key, node.attrs); next.attrs.set(node.children[0].key, node.children[0].attrs); }
+      if (!validation.ok) { scene.retire();next.npc?.scene.retire(); throw new TypeError(`invalid target scene: ${validation.path}: ${validation.detail}`); }
+      for (const node of [...projected.nodes,...npcNodes]) { next.attrs.set(node.key, node.attrs); next.attrs.set(node.children[0].key, node.children[0].attrs); }
       const candidate = { renderRoot, next, nextCache, cacheResult: sameMap ? "same-map" : restored?.kind === "restored" ? "restored" : hit.kind === "miss" ? hit.reason : "invalid-snapshot" };
       candidates.set(candidate, revision); return candidate;
     },
     publish(candidate, publish) {
       if (closed || candidates.get(candidate) !== revision) {
-        if (candidates.has(candidate)) { candidate.next.scene.retire(); candidates.delete(candidate); }
+        if (candidates.has(candidate)) { candidate.next.scene.retire();candidate.next.npc?.scene.retire(); candidates.delete(candidate); }
         throw new Error("stale map candidate");
       }
       try { publish(candidate.renderRoot); }
-      catch (error) { candidate.next.scene.retire(); candidates.delete(candidate); throw error; }
+      catch (error) { candidate.next.scene.retire();candidate.next.npc?.scene.retire(); candidates.delete(candidate); throw error; }
       // No allocation, parsing, validation or await after the local publication.
-      active?.scene.retire(); active = candidate.next; cache = candidate.nextCache; revision++; candidates.delete(candidate);
+      active?.scene.retire();active?.npc?.scene.retire(); active = candidate.next; cache = candidate.nextCache;npcPendingBatch=null; revision++; candidates.delete(candidate);
     },
     tick() { if (!closed && active) {
+      const nextNpc=stageNpcTicks(active.npc,1,npcPendingBatch);
       stepMobSimulation(active.runtime);
+      if(active.npc){active.npc.state=nextNpc;npcPendingBatch=null;}
       const live = activeMobs(active.runtime).map(m => m.instanceId), liveIds = new Set(live);
       const retired = Object.entries(active.bindings).filter(([id]) => !liveIds.has(id)).map(([, binding]) => binding);
       if (retired.length) {
@@ -136,6 +157,8 @@ export function createMapSession(config) {
     prepareBusiness(work) {
       if(closed || !active)throw new Error('map session is not active');
       const owner=active,stamp=revision,ticket=prepareMapBusinessCandidate(active.runtime,work);
+      const npcTicks=(ticket.runtime.simulationTimeMs-active.runtime.simulationTimeMs)/20;
+      const npcBatch=npcPendingBatch,npcState=stageNpcTicks(active.npc,npcTicks,npcBatch);
       const live=activeMobs(ticket.runtime).map(m=>m.instanceId),ids=new Set(live);
       const retired=Object.entries(active.bindings).filter(([id])=>!ids.has(id)).map(([,b])=>b);
       const reservation=retired.length || live.some(id=>!active.bindings[id]) ? active.scene.prepareBindings(live):null;
@@ -149,13 +172,14 @@ export function createMapSession(config) {
         ticket.publish(callback);
         render?.commit();
         if(reservation)owner.scene.commitBindings(reservation);
+        if(owner.npc){owner.npc.state=npcState;if(npcTicks&&npcPendingBatch===npcBatch)npcPendingBatch=null;}
         owner.bindings=reservation?.bindings ?? owner.bindings;
         owner.retiredBindings=render ? [] : retiredBindings;
         revision++;
       };
       return {runtime:ticket.runtime,result:ticket.result,assertCurrent,publish,commit:()=>publish(()=>{}),
         prepareRender(player,effects,numbers){
-          assertCurrent();render=prepareRender(player,effects,numbers,ticket.runtime,retiredBindings,reservation?.bindings ?? owner.bindings);
+          assertCurrent();render=prepareRender(player,effects,numbers,ticket.runtime,retiredBindings,reservation?.bindings ?? owner.bindings,npcState);
           return {nodes:render.nodes,births:render.births,ranks:render.ranks,removeKeys:render.removeKeys};
         }};
     },
@@ -185,7 +209,8 @@ export function createMapSession(config) {
     },
     diagnostics() { return { activeMapId: active?.runtime.plan.mapId ?? null, population: active?.runtime.mobs.length ?? 0,
       generation: active?.runtime.instanceGeneration ?? null, simulationTimeMs: active?.runtime.simulationTimeMs ?? null,
-      cached: cache.entries.map((e) => ({ mapId: e.mapId, leftAtMs: e.leftAtMs, generation: e.snapshot.instanceGeneration, simulationTimeMs: e.snapshot.simulationTimeMs })), config: cache.config }; },
-    close(now) { active?.scene.retire(); active = null; cache = clearMapStateCache(cache, now); closed = true; revision++; },
+      npc:active?.npc?{planStamp:active.npc.plan.compatibilityStamp,contextRevision:active.npc.contextRevision,state:active.npc.state,cacheResult:active.npc.cacheResult,pending:Boolean(npcPendingBatch)}:null,
+      cached: cache.entries.map((e) => ({ mapId: e.mapId, leftAtMs: e.leftAtMs, generation: e.snapshot.instanceGeneration, simulationTimeMs: e.snapshot.simulationTimeMs,...(e.npcSidecar?{npc:e.npcSidecar.snapshot}: {}) })), config: cache.config }; },
+    close(now) { active?.scene.retire();active?.npc?.scene.retire();npcPendingBatch=null; active = null; cache = clearMapStateCache(cache, now); closed = true; revision++; },
   };
 }

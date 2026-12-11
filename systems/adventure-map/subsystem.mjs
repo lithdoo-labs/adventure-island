@@ -97,6 +97,11 @@ import { validateFootholdCollisionPlan } from "./foothold-collision-plan.mjs";
 import { validateRopeCollisionPlan } from "./rope-collision-plan.mjs";
 import { projectControlFeedback, projectCasterEffects } from "./mob-skill-feedback.mjs";
 import { prepareSkillField, hasOrdinaryCombat } from "./mob-skill-content.mjs";
+import { prepareAdventureField } from './prepare-field-content.mjs';
+import { prepareNpcTarget } from './npc-preparation-owner.mjs';
+const npcFrameOwners=new WeakMap();
+export function replaceNpcDisplayBatch(frame,batch){const session=npcFrameOwners.get(frame);if(!session)throw new TypeError('NPC Frame is not active');return session.replaceNpcDisplayBatch(batch);}
+export function npcFrameDiagnostics(frame){return npcFrameOwners.get(frame)?.diagnostics()??null;}
 import { planSchedulerDrain } from "./simulation-scheduler.mjs";
 import { validateMovementConfig } from "./movement-config.mjs";
 import {
@@ -261,7 +266,7 @@ export default defineSubsystem((scope) => ({
     const abortWait = createAbortWait(frame.signal);
 
     try {
-      const portalBootstrap = bootstrapPortalState(await prepareSkillField(bootstrap.value,scope.content,frame.signal));
+      const portalBootstrap = bootstrapPortalState(await prepareAdventureField(bootstrap.value,scope.content,frame.signal));
       activePlan = portalBootstrap.activePlan;
       portalIndex = portalBootstrap.portalIndex;
       sceneEpoch = portalBootstrap.sceneEpoch;
@@ -386,6 +391,7 @@ export default defineSubsystem((scope) => ({
       });
 
       if (initialMapCandidate) mapSession.publish(initialMapCandidate, () => {});
+      if(mapSession?.active.npc)npcFrameOwners.set(frame,mapSession);
 
       // A moving body, its effects and the camera describe one presentation
       // sample. Submit their attribute changes together so they cannot queue
@@ -556,6 +562,7 @@ export default defineSubsystem((scope) => ({
           }
         }
         const root={...projection.root,key:sceneRootKey,
+          data:{...projection.root.data,...(mapSession?.active.npc?{npcSource:{planStamp:mapSession.active.npc.plan.compatibilityStamp,sceneEpoch}}:{})},
           attrs:{...projection.root.attrs,'camera-x':decimalAttr(camera.cameraX),'camera-y':decimalAttr(camera.cameraY)},children};
         return {root,patches,structural,commit() {
           renderCandidate?.commit?.();numberTicket.commit();attackTicket?.commit();ordinaryTicket?.commit();
@@ -990,7 +997,7 @@ export default defineSubsystem((scope) => ({
         const onFrameAbort = () => abortController.abort();
         frame.signal.addEventListener("abort", onFrameAbort, { once: true });
         void (async () => {
-          let preparedResources = null;
+          let preparedResources = null,npcPrepared=null;
           try {
             const prepared = await prepareCrossMapPortalCommit({
               scope,
@@ -1034,6 +1041,11 @@ export default defineSubsystem((scope) => ({
                 return;
               }
             }
+            if(prepared.ticket.targetPlan.npcPlan){
+              handoffEpoch??=mapSession.nextEpoch();
+              npcPrepared=await prepareNpcTarget(scope,domain,prepared.ticket.targetPlan,handoffEpoch,abortController.signal);
+              if(!npcPrepared||closed||frame.signal.aborted||generation!==portalPrepareGeneration||travelToken!==fieldState.portalTravel?.activeToken){fieldState=idlePortalTravelAfterFailedPrepare(fieldState);return;}
+            }
             applySafely(() => {
               try {
                 const ticket = prepared.ticket;
@@ -1067,6 +1079,7 @@ export default defineSubsystem((scope) => ({
             }
             applySafely(() => { throw cause; }, ADVENTURE_FAILURE_CODES.portalSceneReplaceFailed);
           } finally {
+            npcPrepared?.close();
             preparedResources?.close();
             frame.signal.removeEventListener("abort", onFrameAbort);
             if (portalPrepareAbort === abortController) portalPrepareAbort = null;
@@ -1233,6 +1246,7 @@ export default defineSubsystem((scope) => ({
         message: failureMessage("field scene initialization failed", cause),
       });
     } finally {
+      npcFrameOwners.delete(frame);
       closed = true;
       if (portalPrepareAbort !== null) {
         portalPrepareAbort.abort();

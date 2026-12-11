@@ -23,7 +23,7 @@ export function wrapSceneWithViewportFrame(sceneRoot, presentation) {
     key: VIEWPORT_FRAME_KEY,
     tag: "ms-viewport-frame",
     attrs: Object.freeze({}),
-    data: Object.freeze(presentation ? {presentation} : {}),
+    data: Object.freeze({...presentation?{presentation}:{},...(sceneRoot.data?.npcSource?{npcSource:sceneRoot.data.npcSource}:{})}),
     children: Object.freeze([sceneRoot]),
   });
 }

@@ -1,0 +1,161 @@
+{
+  "checks": {
+    "allSourcePngRgbaReadback": true,
+    "freshAuditMatchesReviewedSource": true,
+    "historicalEvidenceAndM86PackagesUnchanged": true,
+    "loomRealmCleanAndUnchanged": true,
+    "manifestClosure": true,
+    "officialFsdbUnchanged": true,
+    "originalWzInputsUnchanged": true,
+    "targetedPythonBoundariesAndRealFsdbReadback": true,
+    "twoIndependentExportsByteIdentical": true
+  },
+  "counts": {
+    "maps": 122,
+    "missingDelayReferences": 192,
+    "missingNames": 4,
+    "names": 133,
+    "npcFrameReferences": 2866,
+    "placements": 176,
+    "stringDelayReferences": 96,
+    "templates": 133,
+    "uiFrameReferences": 205,
+    "uolReferences": 1484
+  },
+  "date": "2026-12-10",
+  "environment": {
+    "pillow": "12.3.0",
+    "pngEncoding": {
+      "compress_level": 9,
+      "format": "PNG",
+      "mode": "RGBA",
+      "optimize": false
+    },
+    "python": "3.12.10"
+  },
+  "head": "4cb3a261fb4a05f92edbf7eda8f10c44c7047db0",
+  "milestone": "M87-DR-01",
+  "officialContentBeforeAndAfter": {
+    "files": 6310,
+    "sha256": "38540c43d12cc862a0aa555bec1b30dc1afa973a516e7c28690052a0d742bade"
+  },
+  "parserSources": {
+    "wzpy/canvas.py": "b18a92a848089c588b5208ce5ce13f57d3ba64d14b12f700e112d6bf8ef8033a",
+    "wzpy/properties.py": "ff72064ee2fa5c3bf541730e871cdd35e499c94d4dd4568d78e731bbced89b38",
+    "wzpy/wz_file.py": "a464869fb2ef2619be2acd405dc01ec37c969bf1eaaccfd48e33ce3e69177b72"
+  },
+  "png": {
+    "bytes": 12693327,
+    "files": 1587,
+    "rgbaBytes": 97456628
+  },
+  "promotionPerformed": false,
+  "protectedBeforeAndAfter": {
+    ".work/m8.6-dr02/complete-skills-v2.json": "54916b1316eac6c552d0926029a17d50fa734888853884c6535fe70e17c5bba4",
+    ".work/m8.6-dr07/audit-cXHyo6/staging/installation-bundle.json": "2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567",
+    "design/architecture/M8.7-CONTENT-AND-PRODUCT-DECISIONS.md": "cb8cbc39881e41d0f753d245eea053ab68e1e968d3d0c47d8f5053f4f6811d47",
+    "design/architecture/M8.7-RENDER-AND-IMPLEMENTATION-CONTRACT.md": "cc2dcf316d66a4d9379c0b10df2d22ada78821c0aae35be9b64352355fb781b6",
+    "design/architecture/M8.7-STATE-TIMING-AND-CACHE.md": "21b7b397db34313a3887cc76a88915e678e0c2a323c9f54a921008823db1eb1a",
+    "design/references/M8.7-ADOPTION-REGISTRY.json": "fe913472ca96e5df4939d57fe44b579b50893bb32274432fcae4c3fb850beade",
+    "design/references/M8.7-DESIGN-REVIEW.json": "42169854d01ed730a28fa5047b5149ef677dd074e3d2850954adadc4fca54033",
+    "design/references/M8.7-NPC-CONTENT-AUDIT.json": "bfeadd719727c351b0ef0e9b3c78c29ca55415545317822c5ef6519c9001467b",
+    "design/references/M8.7-NPC-RESEARCH-VERIFICATION.json": "9692faa398c27f5cc8ce0cd9e7261415a865d2bf301dbf1a91a5d90a41976011",
+    "research/scripts/audit_m87_npc.py": "47234fd56ec837853b6393298e8ad54f83b9f963823549318460ff7bcb648edc"
+  },
+  "publishable": false,
+  "remainingDrs": {
+    "M87-DR-02": "OPEN",
+    "M87-DR-03": "OPEN",
+    "M87-DR-04": "OPEN",
+    "M87-DR-05": "OPEN",
+    "M87-DR-06": "OPEN",
+    "M87-DR-07": "OPEN",
+    "M87-DR-08": "OPEN"
+  },
+  "runtimeIntegrated": false,
+  "schemaVersion": 1,
+  "scope": "raw source staging only; source import is not runtime adoption",
+  "sourceAuditSha256": "bfeadd719727c351b0ef0e9b3c78c29ca55415545317822c5ef6519c9001467b",
+  "sourceRoots": [
+    "D:\\Coding\\data-store\\.mxd_resource\\wz_files",
+    "D:\\HomeCode\\data-store\\.mxd_resource\\wz_files"
+  ],
+  "sources": {
+    "Map": {
+      "bytes": 835954262,
+      "file": "Map.wz",
+      "sha256": "9e0d2a0fcecac2c99ee3cb15b03c41b5617d7d0637b55fb132f0eeed27155f69",
+      "version": 79
+    },
+    "Npc": {
+      "bytes": 53772873,
+      "file": "Npc.wz",
+      "sha256": "19562193d7cb93213110f4a54cc62568ec536251e8b7d546bd3915b3a009df65",
+      "version": 79
+    },
+    "Quest": {
+      "bytes": 3726297,
+      "file": "Quest.wz",
+      "sha256": "48716b137d84b7e80dc4e6a4ef7e1cf4f908e90370d48ad4cb9aad9052fbeffe",
+      "version": 79
+    },
+    "String": {
+      "bytes": 9608592,
+      "file": "String.wz",
+      "sha256": "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510",
+      "version": 79
+    },
+    "UI": {
+      "bytes": 33744089,
+      "file": "UI.wz",
+      "sha256": "f5d804c30a707c968d1d7d1f522935cd7c3fd455e3d02891e996abc7c033848d",
+      "version": 79
+    }
+  },
+  "stages": [
+    ".work/m87-dr01/first-v4/[FSDB]adventure",
+    ".work/m87-dr01/second/[FSDB]adventure"
+  ],
+  "status": "CLOSED",
+  "submoduleHead": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+  "tests": [
+    {
+      "command": [
+        "C:\\Users\\lithd\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "test",
+        "-p",
+        "test_npc_content_import.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "output": "test_invalid_uol_and_nonreviewed_resource_paths_are_rejected (test_npc_content_import.NpcSourceBoundaries.test_invalid_uol_and_nonreviewed_resource_paths_are_rejected) ... ok\ntest_output_cannot_target_formal_sources_or_existing_staging (test_npc_content_import.NpcSourceBoundaries.test_output_cannot_target_formal_sources_or_existing_staging) ... ok\ntest_raw_missing_properties_and_string_delays_remain_distinct (test_npc_content_import.NpcSourceBoundaries.test_raw_missing_properties_and_string_delays_remain_distinct) ... ok\ntest_uol_keeps_original_chain_and_shares_only_resolved_source (test_npc_content_import.NpcSourceBoundaries.test_uol_keeps_original_chain_and_shares_only_resolved_source) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.005s\n\nOK\n"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "test/npc-staging-fsdb.test.mjs"
+      ],
+      "exitCode": 0,
+      "output": "TAP version 13\n# Subtest: M87 raw NPC staging round-trips every record/resource through real FSDB without adoption defaults\nok 1 - M87 raw NPC staging round-trips every record/resource through real FSDB without adoption defaults\n  ---\n  duration_ms: 1884.563\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1959.2323\n"
+    }
+  ],
+  "toolHashes": {
+    "research/scripts/verify_m87_npc_staging.py": "b057786704acf8844291c657adf661fd80326f6f5050b47116372e588c3aeae4",
+    "scripts/wz_fsdb/import_npc_content.py": "4cfc0f8d3ee477080012b91299857b293d19bd4096c2fc7c97c888d010b25579",
+    "test/npc-staging-fsdb.test.mjs": "c6187bbe9329c2b8273466532f6b156e787108a39a0237e15d2a157ab3887aa9",
+    "test/test_npc_content_import.py": "84a888705c4a15a72f5835334f51db0012720e1fb68509f263dbbeb171f506c2"
+  },
+  "totalPhysicalBytes": 19128667,
+  "treeIdentity": {
+    "files": 2140,
+    "sha256": "9db0946506a43b91d0ce41fe84381a8a652295989b9e5720fb3059e980aeb055"
+  }
+}

@@ -134,6 +134,8 @@ export const AVATAR_SCRIPT_PATH = "components/ms-avatar/browser/ms-avatar.browse
 /** Logical Content key of the skill visual classic IIFE. */
 export const MOB_SCRIPT_KEY = "ms-mob/ms-mob.browser.js";
 export const MOB_SCRIPT_PATH = "components/ms-mob/browser/ms-mob.browser.js";
+export const NPC_SCRIPT_KEY = 'ms-npc/ms-npc.browser.js';
+export const NPC_SCRIPT_PATH = 'components/ms-npc/browser/ms-npc.browser.js';
 
 export const SKILL_VISUAL_SCRIPT_KEY = "ms-skill-visual/ms-skill-visual.browser.js";
 /** Physical artifact (generated), relative to the game root. */
@@ -163,6 +165,7 @@ export const CONTENT_SCRIPT_SOURCE_BINDINGS = Object.freeze(
     [`resource\0resource.Presentation\0${AVATAR_SCRIPT_KEY}`]: AVATAR_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${SKILL_VISUAL_SCRIPT_KEY}`]: SKILL_VISUAL_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${MOB_SCRIPT_KEY}`]: MOB_SCRIPT_PATH,
+    [`resource\0resource.Presentation\0${NPC_SCRIPT_KEY}`]: NPC_SCRIPT_PATH,
     [`resource\0resource.Presentation\0${ACTOR_SCRIPT_KEY}`]: ACTOR_SCRIPT_PATH,
   }),
 );

@@ -50,6 +50,7 @@ import {
   FIELD_SCRIPT_KEY,
   SKILL_VISUAL_SCRIPT_KEY,
   MOB_SCRIPT_KEY,
+  NPC_SCRIPT_KEY,
   VIEWPORT_SCRIPT_KEY,
   assertExecutableGraph,
   buildAdventureIslandInstallationBundle,
@@ -102,6 +103,7 @@ const EXPECTED_PRESENTATION = Object.freeze({
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: MOB_SCRIPT_KEY }),
+    Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: NPC_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY }),
     Object.freeze({ databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY }),
   ]),
@@ -119,6 +121,7 @@ const expectedContentIdentities = () => [
   `resource\0resource.Presentation\0${AVATAR_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${SKILL_VISUAL_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${MOB_SCRIPT_KEY}`,
+  `resource\0resource.Presentation\0${NPC_SCRIPT_KEY}`,
   `resource\0resource.Presentation\0${ACTOR_SCRIPT_KEY}`,
 ].sort();
 
@@ -185,6 +188,8 @@ async function makeIsolatedGameRoot() {
   );
   await mkdir(path.join(isolatedRoot, "components", "cms-actor", "browser"), { recursive: true });
   await mkdir(path.join(isolatedRoot, "components", "ms-mob", "browser"), { recursive: true });
+  await mkdir(path.join(isolatedRoot, "components", "ms-npc", "browser"), { recursive: true });
+  await copyFile(path.join(repoRootPath,'components','ms-npc','browser','ms-npc.browser.js'),path.join(isolatedRoot,'components','ms-npc','browser','ms-npc.browser.js'));
   await copyFile(
     path.join(repoRootPath, "components", "ms-mob", "browser", "ms-mob.browser.js"),
     path.join(isolatedRoot, "components", "ms-mob", "browser", "ms-mob.browser.js"),
@@ -449,6 +454,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
     const viewportScriptBytes = await readFile(fileURLToPath(new URL("components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)));
     const avatarScriptBytes = await readFile(fileURLToPath(new URL("components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)));
     const mobScriptBytes = await readFile(fileURLToPath(new URL("components/ms-mob/browser/ms-mob.browser.js", repoRoot)));
+    const npcScriptBytes = await readFile(fileURLToPath(new URL("components/ms-npc/browser/ms-npc.browser.js", repoRoot)));
     const skillScriptBytes = await readFile(fileURLToPath(new URL("components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)));
     const actorScriptBytes = await readFile(fileURLToPath(new URL("components/cms-actor/browser/cms-actor.browser.js", repoRoot)));
     const controlsScriptBytes = await readFile(fileURLToPath(
@@ -462,7 +468,7 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
       const bytes = Buffer.from(entry.body, "base64");
       assert.equal(bytes.toString("base64"), entry.body, "content bodies must be canonical base64");
       if (entry.kind === "resource" && entry.namespace === "resource.Presentation") {
-        assert.ok([CONTROLS_SCRIPT_KEY, VIEWPORT_SCRIPT_KEY, FIELD_SCRIPT_KEY, AVATAR_SCRIPT_KEY, SKILL_VISUAL_SCRIPT_KEY, MOB_SCRIPT_KEY, ACTOR_SCRIPT_KEY].includes(entry.key));
+        assert.ok([CONTROLS_SCRIPT_KEY, VIEWPORT_SCRIPT_KEY, FIELD_SCRIPT_KEY, AVATAR_SCRIPT_KEY, SKILL_VISUAL_SCRIPT_KEY, MOB_SCRIPT_KEY, NPC_SCRIPT_KEY, ACTOR_SCRIPT_KEY].includes(entry.key));
         assert.equal(entry.mime, "text/javascript; charset=utf-8");
         const expected = entry.key === CONTROLS_SCRIPT_KEY
           ? controlsScriptBytes
@@ -474,6 +480,8 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
               ? avatarScriptBytes
               : entry.key === MOB_SCRIPT_KEY
                 ? mobScriptBytes
+              : entry.key === NPC_SCRIPT_KEY
+                ? npcScriptBytes
               : entry.key === SKILL_VISUAL_SCRIPT_KEY
                 ? skillScriptBytes
                 : actorScriptBytes;
@@ -1137,6 +1145,8 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
       );
       await mkdir(path.join(fixture, "components", "cms-actor", "browser"), { recursive: true });
       await mkdir(path.join(fixture, "components", "ms-mob", "browser"), { recursive: true });
+      await mkdir(path.join(fixture, "components", "ms-npc", "browser"), { recursive: true });
+      await copyFile(path.join(repoRootPath,'components','ms-npc','browser','ms-npc.browser.js'),path.join(fixture,'components','ms-npc','browser','ms-npc.browser.js'));
       await copyFile(
         path.join(repoRootPath, "components", "ms-mob", "browser", "ms-mob.browser.js"),
         path.join(fixture, "components", "ms-mob", "browser", "ms-mob.browser.js"),
@@ -1381,7 +1391,7 @@ test("the artifact carries no research material or sensitive markers", async () 
     for (const input of whitelisted) {
       assert.match(
         input,
-        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|components\/(ms-field|ms-avatar|ms-viewport|ms-skill-visual|ms-mob|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
+        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|components\/(ms-field|ms-avatar|ms-viewport|ms-skill-visual|ms-mob|ms-npc|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
         `input whitelist entry must stay canonical: ${input}`,
       );
     }

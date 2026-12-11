@@ -4,6 +4,7 @@ import { compareWorldOrder, mobWorldOrderKey, playerWorldOrderKey, staticWorldOr
 import { record, id, stamp, list, requireMob, freezeDeep, uniqueBy } from "./mob-contract.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { copyMapRuntimeSnapshot, mobPosition } from "./map-runtime-state.mjs";
+import { validateNpcMapPlan,npcWorldOrderKey } from './npc-plan.mjs';
 
 export function reachableMobOrderKeys(inputPlan) {
   const plan = validateMapSimulationPlan(inputPlan), result = {};
@@ -16,10 +17,14 @@ export function reachableMobOrderKeys(inputPlan) {
   return freezeDeep(result);
 }
 
-export function validateWorldDepthPlan(value, inputMobPlan, { root, mapProjectionHash, playerPoints } = {}) {
+export function validateWorldDepthPlan(value, inputMobPlan, { root, mapProjectionHash, playerPoints,npcPlan } = {}) {
   const mobPlan = validateMapSimulationPlan(inputMobPlan);
-  record(value, ["formatVersion", "mapId", "mobCompatibilityStamp", "staticProjectionHash", "staticUnits", "reachableOrderKeys", "playerOrderKeys"]);
-  requireMob(value.formatVersion === 1 && value.mapId === mobPlan.mapId && value.mobCompatibilityStamp === mobPlan.compatibilityStamp, "incompatible WorldDepthPlan");
+  record(value, ["formatVersion", "mapId", "mobCompatibilityStamp", "staticProjectionHash", "staticUnits", "reachableOrderKeys", "playerOrderKeys",...(npcPlan?['npcCompatibilityStamp','npcOrderKeys']:[])]);
+  requireMob(value.formatVersion === (npcPlan?2:1) && value.mapId === mobPlan.mapId && value.mobCompatibilityStamp === mobPlan.compatibilityStamp, "incompatible WorldDepthPlan");
+  let npcKeys=[];
+  if(npcPlan){validateNpcMapPlan(npcPlan);requireMob(npcPlan.mapId===mobPlan.mapId&&value.npcCompatibilityStamp===npcPlan.compatibilityStamp,'NPC depth stamp');
+    npcKeys=npcPlan.placements.filter(p=>!p.hidden).map(npcWorldOrderKey);record(value.npcOrderKeys,npcKeys.map(k=>k.stableOwnerId));
+    for(const k of npcKeys){validateWorldOrderKey(value.npcOrderKeys[k.stableOwnerId]);requireMob(compareWorldOrder(k,value.npcOrderKeys[k.stableOwnerId])===0,'NPC depth key');}}
   stamp(value.staticProjectionHash);
   if (mapProjectionHash !== undefined) requireMob(value.staticProjectionHash === mapProjectionHash, "static projection stamp mismatch");
   const expected = reachableMobOrderKeys(mobPlan);
@@ -44,7 +49,7 @@ export function validateWorldDepthPlan(value, inputMobPlan, { root, mapProjectio
     requireMob(expectedPlayer.length === value.playerOrderKeys.length
       && expectedPlayer.every((key, i) => compareWorldOrder(key, value.playerOrderKeys[i]) === 0), "incomplete player foothold/rope reachability");
   }
-  const allKeys = [...Object.values(expected).flat(), ...value.playerOrderKeys];
+  const allKeys = [...Object.values(expected).flat(), ...value.playerOrderKeys,...npcKeys];
   const units = list(value.staticUnits, 8192); uniqueBy(units, "planKey");
   for (let i = 0; i < units.length; i++) {
     const u = units[i]; record(u, ["planKey", "firstOrderKey", "lastOrderKey"]); id(u.planKey);

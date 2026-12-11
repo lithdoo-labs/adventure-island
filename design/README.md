@@ -1,3 +1,5 @@
+> **2026-12-11 M8.7 本地 CLOSED，DR-01 至 08 全部 CLOSED。** 同一 final-v2 包完成正式 PWA 四态/覆盖清除、返图/缓存驱逐、六图特殊 NPC/四 TV、Retry及真实技能驱逐；持续排除 NPC 交互，未提交/推送/部署。最新结论见[最终验收](./architecture/M8.7-FINAL-ACCEPTANCE.md)；下文保留历史时点。
+
 > **2026-12-10 M8.6 本地 CLOSED，未发布。** DR-07、DR-08 已在同一安装包验收。 122/122 张地图已正式准入，最终本地包的 7,503 个组合全部通过预算。召唤采用四帧、每帧 100 ms 的项目规则。各阶段正文保留当时结论，最新状态、回归和同包 PWA 证据见 [M8.6 最终验收](architecture/M8.6-FINAL-ACCEPTANCE.md)。
 
 > **2026-12-07 当前：M8.5 DR-01至08 CLOSED。** 最终包同拍普通/接触仲裁与共享保护已补齐真实PWA证据，合并此前分项和追击修复验证完成范围内验收；历史OPEN/失败段落保留当时状态。怪物技能MobSkill排除，未部署。见[最终验收](./architecture/M8.5-DR08-FINAL-ACCEPTANCE.md)。
@@ -14,7 +16,13 @@
 
 # Adventure Island 设计文档
 
-## M8.6 / M8.7 接续入口（2026-12-07）
+## M8.7 当前入口（2026-12-11）
+
+已从 M8.6 收尾提交 `4cb3a261fb4a05f92edbf7eda8f10c44c7047db0` 创建 `codex/m8.7-design-implementation`，LoomRealm 保持 `2967d434`。M8.7 [需求](./architecture/M8.7-REQUIREMENTS-AND-BASELINE.md)、[第二步研究](./references/M8.7-NPC-RESEARCH.md)和第三步[采用规则](./architecture/M8.7-CONTENT-AND-PRODUCT-DECISIONS.md)/[状态与缓存](./architecture/M8.7-STATE-TIMING-AND-CACHE.md)/[Render 与实施合同](./architecture/M8.7-RENDER-AND-IMPLEMENTATION-CONTRACT.md)均已记录。[逐项清单](./references/M8.7-ADOPTION-REGISTRY.json)覆盖 122 图、176 放置、133 模板、3,071 条源画布引用：175 放置显示、1 硬隐藏，971 引用采用、2,100 SOURCE_ONLY，90 条实际身体缺时长采用 180ms。九项 DQ 为 DESIGN-RECORDED；[DR-01 源 staging](./architecture/M8.7-SOURCE-CONTENT-IMPLEMENTATION.md)、[DR-02 派生与闭包](./architecture/M8.7-DERIVED-PLAN-AND-CLOSURE-IMPLEMENTATION.md)、[DR-03 显示状态](./architecture/M8.7-DISPLAY-STATE-IMPLEMENTATION.md)及[DR-04/05 绘制与准备](./architecture/M8.7-NPC-RENDER-AND-PREPARATION-IMPLEMENTATION.md)及[DR-06/07 正式接线与最终成本](./architecture/M8.7-FORMAL-INTEGRATION-AND-PUBLICATION-COSTS.md)均 CLOSED，DR-08亦已完成，见[最终验收](./architecture/M8.7-FINAL-ACCEPTANCE.md)；无 NPC 交互。
+
+M8.6 [本地验收已关闭](./architecture/M8.6-FINAL-ACCEPTANCE.md)，未发布。DR-06 已接通正式 NPC owner、同拍输入/相位/Render、Portal/同图/驱逐和共享 Mob/NPC 缓存。DR-07 最终包 6,084 条 Content、2 个 executable，122 图/7,503 组合成本和真实安装、全部地图字体准备通过；33 项最终定向回归、5 项正式 NPC Frame 检查通过，广泛回归 518 通过/0 失败/13 跳过的细项及补验见[实施记录](./architecture/M8.7-FORMAL-INTEGRATION-AND-PUBLICATION-COSTS.md)。见[DR-06](./references/M8.7-DR06-FORMAL-INTEGRATION-VERIFICATION.json)/[DR-07](./references/M8.7-DR07-PUBLICATION-COSTS-VERIFICATION.json)机器证据。DR-08 已复用 final-v2 同一包完成正式 PWA Controls 收尾；正式 FSDB、前阶段包与 LoomRealm 原样，未部署。
+
+### M8.6 / M8.7 接续过程（2026-12-07 至 09，历史）
 
 [M8 路线图](../docs/roadmap/M8-FIVE-PHASE-PLAN.md)已扩展至七阶段。**M8.5 CLOSED；M8.6 DR-01 源 staging、DR-02 隔离派生子工作已核对，DR-01/02 仍 OPEN；M8.7 PLANNED。** [九条技能已完成隔离实现](./architecture/M8.6-REFERENCE-SKILL-IMPLEMENTATION.md)，v2 为 14 采用、8 禁用。完整隔离候选已合并 15 条绑定，122 图均通过每图源图像预算。DR-01 仍待召唤效果原版映射，[DR-03 隔离选技、控制和返图快照已验证](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr03-implementation)，[DR-04 已验证控制移动和三类入伤仲裁](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr04-implementation)，[DR-05 已验证技能 Canvas 绘制与资源准备](./architecture/M8.6-RENDER-AND-IMPLEMENTATION-CONTRACT.md#dr05-implementation)，DR-06 已在正式 Controls 验证 [126/1 减速](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-slow)、[123/1 眩晕](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-stun)和 [120/1 封印、起手特效与移动](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-seal)。[126/2 水中减速与 123/8 眩晕](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-controls)也已验证，五条控制绑定全部通过正式 Controls，[水图 140/4 物理免疫和 127/3 驱散](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-support)已通过正式 Controls，[其余八条主动绑定](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-remaining-bindings)也已验证，DR-06 主动绑定进度为 15/15，[跨状态组合总验收](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-combinations)已完成，DR-06 正式主循环与地图事务 CLOSED。2026-12-10 已推进 [DR-07 安装包与本地 staging 回归](./architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr07-installation-regression)。 [v5 全图成本核算](architecture/M8.6-DR07-PUBLICATION-COSTS.md)已完成，[320 张交接候选](architecture/M8.6-DR07-PUBLICATION-COSTS.md#handoff-320)已验证双向提交与回滚，7,503 组共享技能缓存均在限额内，DR-07 仍 OPEN。页首旧通知与下文分项保留历史时点，MobSkill 排除仅指 M8.5。
 

@@ -7,12 +7,14 @@ import {
   MS_EFFECT_TAG,
   MS_MORPH_TAG,
   MS_MOB_TAG,
+  MS_NPC_TAG,
   FIELD_SCENE_CHILD_TAGS,
 } from "./limits.mjs";
 import { validateAvatarRenderData, validateMsActionData } from "../../ms-avatar/src/avatar-render-data.mjs";
 import { AVATAR_RENDER_LIMITS } from "../../ms-avatar/src/limits.mjs";
 import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "../../ms-skill-visual/src/validate.mjs";
 import { MobRenderInputError, validateMobData, validateMobAttrs } from "../../ms-mob/src/validate.mjs";
+import { validateNpcData, validateNpcAttrs } from '../../ms-npc/src/validate.mjs';
 
 const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
 const RANK = /^[1-9][0-9]*$/;
@@ -1036,10 +1038,10 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     const body = child.children[0];
     const bodyShape = nodeShape(body);
     if (!bodyShape.ok) return bodyShape;
-    if (![MS_AVATAR_TAG, MS_MORPH_TAG, MS_MOB_TAG].includes(body.tag)) {
-      return invalid("INPUT_INVALID", "tag", "world item body must be ms-avatar, ms-morph or ms-mob");
+    if (![MS_AVATAR_TAG, MS_MORPH_TAG, MS_MOB_TAG, MS_NPC_TAG].includes(body.tag)) {
+      return invalid("INPUT_INVALID", "tag", "world item body must be ms-avatar, ms-morph, ms-mob or ms-npc");
     }
-    if (data.value.anchor !== (body.tag === MS_MOB_TAG ? "origin" : "feet")) {
+    if (data.value.anchor !== ([MS_MOB_TAG,MS_NPC_TAG].includes(body.tag) ? "origin" : "feet")) {
       return invalid("INPUT_INVALID", "data.anchor", "body type does not match host anchor");
     }
     if (keys.has(body.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
@@ -1051,6 +1053,12 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     }
     if (hostBinding && (hostBinding.bodyKey !== bodyBinding.bodyKey || hostBinding.sceneEpoch !== bodyBinding.sceneEpoch || hostBinding.bodyKey !== body.key)) {
       return invalid("INPUT_INVALID", "data.presentation", "presentation binding does not match the body");
+    }
+    if (body.tag === MS_NPC_TAG) {
+      if(body.children.length!==0)return invalid('INPUT_INVALID','children','ms-npc children must be empty');
+      try{validateNpcData(body.data);validateNpcAttrs(body.attrs,body.data);}
+      catch(cause){return invalid('INPUT_INVALID','data',cause.message);}
+      return valid(null);
     }
     if (body.tag === MS_MOB_TAG) {
       if (body.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-mob children must be empty");

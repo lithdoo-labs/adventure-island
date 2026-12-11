@@ -121,6 +121,8 @@ async function makeStagingFixture() {
   );
   await mkdir(path.join(game, "components", "cms-actor", "browser"), { recursive: true });
   await mkdir(path.join(game, "components", "ms-mob", "browser"), { recursive: true });
+  await mkdir(path.join(game, "components", "ms-npc", "browser"), { recursive: true });
+  await copyFile(path.join(repoRootPath,'components','ms-npc','browser','ms-npc.browser.js'),path.join(game,'components','ms-npc','browser','ms-npc.browser.js'));
   await copyFile(
     path.join(repoRootPath, "components", "ms-mob", "browser", "ms-mob.browser.js"),
     path.join(game, "components", "ms-mob", "browser", "ms-mob.browser.js"),

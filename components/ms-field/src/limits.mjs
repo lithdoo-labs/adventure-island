@@ -23,6 +23,7 @@ export const MS_AVATAR_TAG = "ms-avatar";
 export const MS_ACTION_TAG = "ms-action";
 export const MS_MORPH_TAG = "ms-morph";
 export { MS_MOB_TAG } from "../../ms-mob/src/limits.mjs";
+export const MS_NPC_TAG = 'ms-npc';
 export const MS_EFFECT_TAG = "ms-effect";
 
 export const FIELD_SCENE_CHILD_TAGS = Object.freeze([

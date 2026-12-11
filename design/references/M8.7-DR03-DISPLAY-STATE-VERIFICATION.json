@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M87-DR-03",
+  "status": "CLOSED",
+  "date": "2026-12-10",
+  "branch": "codex/m8.7-design-implementation",
+  "head": "4cb3a261fb4a05f92edbf7eda8f10c44c7047db0",
+  "submoduleHead": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+  "publishable": false,
+  "runtimeIntegrated": false,
+  "promotionPerformed": false,
+  "formalContentUnchanged": {
+    "files": 6310,
+    "sha256": "38540c43d12cc862a0aa555bec1b30dc1afa973a516e7c28690052a0d742bade"
+  },
+  "sourceAndHistoricalContractsUnchanged": true,
+  "dr01EvidenceSha256": "4dc1947b43ad96b15334ad44d03432125a155195fafb606518a94cda4cbc1438",
+  "candidate": {
+    "path": ".work/m87-dr02/candidate.json",
+    "bytes": 367730299,
+    "sha256": "c7e07e1abb94cd4a2d277d56b0fa54edbd8e09fca703b900010482660882cd86",
+    "contentStamp": "sha256:3c1bf662013a83c7ab280a6eb777da10f719d5f4bcaf1bce175fe4e9dd3106c0"
+  },
+  "toolHashes": {
+    "systems/adventure-map/npc-plan.mjs": "8083a096afac916e53f18137d3fb8d5b56afc2d55e62bf968d8d623d6ee19991",
+    "systems/adventure-map/npc-field-plan.mjs": "3ee158bbcdff8694db8e3e370573e975bfaee659c8e3e3ea70d1cbc0acc0e88d",
+    "systems/adventure-map/npc-runtime-state.mjs": "e79b70f7c6769e04b9a39f8502394e69ce065327d250093fd736f9ed3b49b4b9",
+    "systems/adventure-map/npc-projection.mjs": "e4eeb0d9c1d9d04bd372e3670af168e334e940170baf0b43074d0b6865419cb2",
+    "systems/adventure-map/npc-visual-identity.mjs": "bc79d92aa59e5c54f1a2eaced970671dce6329bb8560300b343d06d088a752ec",
+    "scripts/m87/build-content.mjs": "f63437a6238704371ff69cbccc6fd6cc8a0672285fd76a50e8c50fa8af686f8b",
+    "scripts/m87/derive-content.mjs": "b644432b7fd16b5321aa64f8f017c4816305630070b0666d77bd9482554fb095",
+    "scripts/m87/record-dr02-dr03.mjs": "49d9065d336d8c8aaf1947da7aec55a7aaf949533b750207df5850a1747d7e04",
+    "test/m87-isolated-content.test.mjs": "bbcf5b754c4278e288b4ed0db45f1ab94a0104aae9605346e1fe51d089e34f18",
+    "systems/adventure-map/test/npc-display.test.mjs": "c0f35abc9ad5d47c84a7f0702c5e3302ceb999f909965101cd838c4ad65eea5a"
+  },
+  "tests": [
+    {
+      "file": "systems/adventure-map/test/npc-display.test.mjs",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "--test",
+        "--test-reporter=tap",
+        "systems/adventure-map/test/npc-display.test.mjs"
+      ],
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "stdout": "TAP version 13\n# Subtest: all 122 real plans initialize and advance with bounded independent phases; hidden/empty maps have no active actors\nok 1 - all 122 real plans initialize and advance with bounded independent phases; hidden/empty maps have no active actors\n  ---\n  duration_ms: 22.0133\n  type: 'test'\n  ...\n# Subtest: demo observes exact 6000/12000/18000/24000 boundaries and reset marker phase only on semantic change\nok 2 - demo observes exact 6000/12000/18000/24000 boundaries and reset marker phase only on semantic change\n  ---\n  duration_ms: 52.0915\n  type: 'test'\n  ...\n# Subtest: source cumulative 150ms frames remain 1200ms loops; observations at 140/160ms select without per-frame rounding\nok 3 - source cumulative 150ms frames remain 1200ms loops; observations at 140/160ms select without per-frame rounding\n  ---\n  duration_ms: 1.7913\n  type: 'test'\n  ...\n# Subtest: batching actual ticks equals sequential ticks through demo and media wrap, with no wall-clock input\nok 4 - batching actual ticks equals sequential ticks through demo and media wrap, with no wall-clock input\n  ---\n  duration_ms: 253.7259\n  type: 'test'\n  ...\n# Subtest: ready > available > in-progress, none override and clearing resume the current demo clock\nok 5 - ready > available > in-progress, none override and clearing resume the current demo clock\n  ---\n  duration_ms: 11.6069\n  type: 'test'\n  ...\n# Subtest: same-revision reordered changes/candidates are idempotent and same semantics do not replay\nok 6 - same-revision reordered changes/candidates are idempotent and same semantics do not replay\n  ---\n  duration_ms: 1.0174\n  type: 'test'\n  ...\n# Subtest: invalid batches reject atomically: stale context/stamp/revision, duplicates, hidden, unknown fields or semantics\nok 7 - invalid batches reject atomically: stale context/stamp/revision, duplicates, hidden, unknown fields or semantics\n  ---\n  duration_ms: 1.2868\n  type: 'test'\n  ...\n# Subtest: publication failure/cancel/stale candidates leave phases, revision and idempotence available for retry\nok 8 - publication failure/cancel/stale candidates leave phases, revision and idempotence available for retry\n  ---\n  duration_ms: 1.2317\n  type: 'test'\n  ...\n# Subtest: snapshot round trip pauses exactly and rejects unknown version/stamp/config and invalid phase/override/schema\nok 9 - snapshot round trip pauses exactly and rejects unknown version/stamp/config and invalid phase/override/schema\n  ---\n  duration_ms: 7.8576\n  type: 'test'\n  ...\n# Subtest: stable world positions/flip and marker clip anchors survive phases; one closed visual-state covers all layers\nok 10 - stable world positions/flip and marker clip anchors survive phases; one closed visual-state covers all layers\n  ---\n  duration_ms: 6.2734\n  type: 'test'\n  ...\n# Subtest: visual scene/serial never recycle after retirement or cancellation; failed projection does not consume sequence\nok 11 - visual scene/serial never recycle after retirement or cancellation; failed projection does not consume sequence\n  ---\n  duration_ms: 5.6043\n  type: 'test'\n  ...\n# Subtest: all four TVs keep complete independent 19980ms media and static banner; no info/default or hidden body is projected\nok 12 - all four TVs keep complete independent 19980ms media and static banner; no info/default or hidden body is projected\n  ---\n  duration_ms: 49.2934\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 507.1484\n",
+      "stderr": ""
+    }
+  ],
+  "plansSha256": "5613a5d0ce4490e3b0484cecd31278c8e2f8f9a94ff4b97124e463ba438c212f",
+  "snapshotFormat": 1,
+  "clockStepMs": 20,
+  "displayBatchSummaryMaxBytes": 16384,
+  "advanceMaxActualTicks": 1500,
+  "browserModuleCheck": {
+    "platform": "browser",
+    "nodeShims": false,
+    "outputs": [
+      {
+        "file": "npc-runtime-state.js",
+        "bytes": 20019,
+        "sha256": "3c40907caa6ff862203fd09cbad4e5b5cb50942b4ebbdeba571699084a77d368"
+      },
+      {
+        "file": "npc-projection.js",
+        "bytes": 20537,
+        "sha256": "cbbc4b04f28cf4d838f3ed1768f6388d3a9bf172de1b85840aefcef53b70f1e4"
+      }
+    ]
+  },
+  "coverage": [
+    "122 real plans / 175 live placements / hidden and empty maps",
+    "6000/12000/18000/24000 demo boundaries",
+    "150ms cumulative source timing / 180ms derived gaps",
+    "aggregated and sequential actual ticks",
+    "marker priority / none / clear / unchanged semantics",
+    "closed bounded batches / canonical idempotence / invalid context",
+    "failed publication / stale or cancelled candidate / retry / close",
+    "JSON snapshot round trip / incompatible or malformed miss / no wall-clock catchup",
+    "epoch and serial retirement / exhaustion",
+    "stable descriptors / independent media / marker anchors / bounded static and dynamic data"
+  ],
+  "limitations": [
+    "pure state owner and projection descriptors only",
+    "shared Mob/NPC cache entry and Portal/eviction lifecycle integration remain DR-06",
+    "ms-npc component/render/font/resource readiness remain DR-04/05"
+  ]
+}

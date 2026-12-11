@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "stageStatus": "DESIGN-RECORDED; implementation not started",
+  "baseline": {
+    "branch": "codex/m8.7-design-implementation",
+    "head": "4cb3a261fb4a05f92edbf7eda8f10c44c7047db0",
+    "loomRealm": "2967d43476e98286efcf17498e721f12c1f4cdb1"
+  },
+  "policy": "m87-npc-display-v1",
+  "designFiles": {
+    "design/architecture/M8.7-CONTENT-AND-PRODUCT-DECISIONS.md": "cb8cbc39881e41d0f753d245eea053ab68e1e968d3d0c47d8f5053f4f6811d47",
+    "design/architecture/M8.7-STATE-TIMING-AND-CACHE.md": "21b7b397db34313a3887cc76a88915e678e0c2a323c9f54a921008823db1eb1a",
+    "design/architecture/M8.7-RENDER-AND-IMPLEMENTATION-CONTRACT.md": "cc2dcf316d66a4d9379c0b10df2d22ada78821c0aae35be9b64352355fb781b6",
+    "design/references/M8.7-ADOPTION-REGISTRY.json": "fe913472ca96e5df4939d57fe44b579b50893bb32274432fcae4c3fb850beade"
+  },
+  "protectedSecondStepFiles": {
+    "design/references/M8.7-NPC-CONTENT-AUDIT.json": "bfeadd719727c351b0ef0e9b3c78c29ca55415545317822c5ef6519c9001467b",
+    "design/references/M8.7-NPC-RESEARCH-VERIFICATION.json": "9692faa398c27f5cc8ce0cd9e7261415a865d2bf301dbf1a91a5d90a41976011",
+    "research/scripts/audit_m87_npc.py": "47234fd56ec837853b6393298e8ad54f83b9f963823549318460ff7bcb648edc"
+  },
+  "summary": {
+    "maps": 122,
+    "mapsWithNpcs": 46,
+    "placements": 176,
+    "visiblePlacements": 175,
+    "hardHiddenPlacements": 1,
+    "templates": 133,
+    "visibleTemplates": 132,
+    "sourceFrameReferences": 3071,
+    "frameDecisions": {
+      "SOURCE_ONLY": 2100,
+      "ADOPT_BODY": 815,
+      "ADOPT_MARKER": 20,
+      "ADOPT_MEDIA": 135,
+      "ADOPT_BANNER": 1
+    },
+    "adoptedFrameReferences": 971,
+    "adoptedUniqueSourceImages": 650,
+    "product180msOverrides": 90,
+    "staticWithoutDuration": 1,
+    "bodyStandStringDelays": 0,
+    "semanticBlockers": 0
+  },
+  "staticChecks": {
+    "scope": "source metadata and declarative design only; no production behavior or final budget proof",
+    "frameDecisionCoverage": 3071,
+    "placementDecisionCoverage": 176,
+    "templateDecisionCoverage": 133,
+    "visiblePlacements": 175,
+    "hardHiddenPlacements": 1,
+    "sourceOnlyReferences": 2100,
+    "adoptedReferences": 971,
+    "bodyDelayOverrides180ms": 90,
+    "tvMediaDurationMs": 19980,
+    "sourceBudget": {
+      "scope": "NPC source images only; no existing scene, font, canvas, installation or encoded PNG proof",
+      "pairCount": 7503,
+      "singleImagePeak": [
+        320,
+        "222000000"
+      ],
+      "singleRgbaPeak": [
+        39647528,
+        "222000000"
+      ],
+      "pairImagePeak": {
+        "images": 389,
+        "maps": [
+          "200000000",
+          "222000000"
+        ]
+      },
+      "pairRgbaPeak": {
+        "bytes": 49390276,
+        "maps": [
+          "222000000",
+          "230000000"
+        ]
+      },
+      "withinNewNpcSourceCaps": true
+    },
+    "validDemoPhases": true,
+    "implementationDrsAllOpen": true
+  },
+  "dqResults": [
+    {
+      "id": "M87-DQ-01",
+      "topic": "placement/source closure",
+      "status": "DESIGN-RECORDED",
+      "contract": "adoption §1–2, registry placementDecisions/frameDecisions",
+      "decision": "all 176 placements, 133 templates, 3071 references have a destination",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-02",
+      "topic": "position/facing/hide",
+      "status": "DESIGN-RECORDED",
+      "contract": "adoption §2–3",
+      "decision": "given finite floor, integer projection, f=1 mirror, one hard mask, no procedural float",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-03",
+      "topic": "actions/default/timing/TV",
+      "status": "DESIGN-RECORDED",
+      "contract": "adoption §3, state §3–4",
+      "decision": "stand only, 90 body defaults at180ms, 135-frame local programme0 loop, off10 static",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-04",
+      "topic": "names/fonts",
+      "status": "DESIGN-RECORDED",
+      "contract": "adoption §4.1, render §4",
+      "decision": "source name/func, hideName, four absent-name TVs, bounded explicit local Chinese fonts",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-05",
+      "topic": "marker semantics/display input",
+      "status": "DESIGN-RECORDED",
+      "contract": "adoption §4.2–3, state §3",
+      "decision": "available/in-progress/ready/none, priority, 24s labelled formal demo and bounded override",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-06",
+      "topic": "world rank/overlays",
+      "status": "DESIGN-RECORDED",
+      "contract": "render §2–3",
+      "decision": "product NPC key, depth v2, owner-local labels/screens/markers, static split and stable DOM",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-07",
+      "topic": "state/cache/travel",
+      "status": "DESIGN-RECORDED",
+      "contract": "state §1–6",
+      "decision": "20ms pure state, independent NPC snapshot, shared3-map/300000ms cache scheduling, Portal/banish/Retry",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-08",
+      "topic": "render/preload/compatibility",
+      "status": "DESIGN-RECORDED",
+      "contract": "render §1–4, state §1",
+      "decision": "ms-npc, one small visual-state attr, shared resources/font readiness, M8.6 v5 retained",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    },
+    {
+      "id": "M87-DQ-09",
+      "topic": "publication/acceptance",
+      "status": "DESIGN-RECORDED",
+      "contract": "render §5–7",
+      "decision": "new NPC manifest caps within global unchanged limits, final122/7503/install gates, same-package total10min budget",
+      "targetVersionProof": "existing evidence unchanged; product decisions explicitly distinguished"
+    }
+  ],
+  "implementationDrStatus": {
+    "M87-DR-01": "OPEN",
+    "M87-DR-02": "OPEN",
+    "M87-DR-03": "OPEN",
+    "M87-DR-04": "OPEN",
+    "M87-DR-05": "OPEN",
+    "M87-DR-06": "OPEN",
+    "M87-DR-07": "OPEN",
+    "M87-DR-08": "OPEN"
+  },
+  "publishable": false,
+  "next": "M87-DR-01 source staging; do not automatically begin implementation",
+  "boundaries": {
+    "runtimeCodeModified": false,
+    "formalFsdbModified": false,
+    "frameworkModified": false,
+    "secondStepEvidenceModified": false,
+    "originalSourcesModified": false,
+    "targetVersionLedgerModified": false,
+    "gameTestsRun": false,
+    "pwaBuiltOrInstalled": false,
+    "deployed": false,
+    "committedOrPushed": false
+  },
+  "documentationValidation": {
+    "documents": 8,
+    "localLinks": 369,
+    "fragments": 56,
+    "issues": 0,
+    "whitespaceAndEncoding": "pass",
+    "changeScope": "design/research paths only; previous research script unchanged"
+  }
+}

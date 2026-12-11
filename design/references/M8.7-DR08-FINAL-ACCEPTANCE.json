@@ -1,0 +1,569 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "CLOSED",
+  "milestone": "M87-DR-08",
+  "localOnly": true,
+  "deployed": false,
+  "promotionPerformed": false,
+  "npcInteraction": false,
+  "head": "4cb3a261fb4a05f92edbf7eda8f10c44c7047db0",
+  "submoduleHead": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+  "branch": "codex/m8.7-design-implementation",
+  "installation": {
+    "contentCount": 6084,
+    "executableCount": 2,
+    "conservativeInstallationBytes": 196278250,
+    "bundleId": "loomrealm-pwa-sha256-15f52111fe8432b5b7e9e050a0106d0cf17be33062dc8489850afc11a0b51335",
+    "generation": "pwa-v1-792ab5ea3f1a688f7ef1248ed3d44812",
+    "fileBytes": 262286846,
+    "sha256": "0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3",
+    "candidateSha256": "c7e07e1abb94cd4a2d277d56b0fa54edbd8e09fca703b900010482660882cd86",
+    "m86Sha256": "2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567",
+    "contentStamp": "sha256:3c1bf662013a83c7ab280a6eb777da10f719d5f4bcaf1bce175fe4e9dd3106c0",
+    "executables": [
+      {
+        "module": "subsystems/base.mjs",
+        "bytes": 553,
+        "sha256": "1ab654638f132589a381b29ef07eb5b90b9d6c150226546c93129e890fc53e96"
+      },
+      {
+        "module": "subsystems/adventure-map.mjs",
+        "bytes": 1312001,
+        "sha256": "afd022659d0e0f33d0c460c36ece72a275de177a0b75a84472515e2203557c32"
+      }
+    ]
+  },
+  "priorEvidence": {
+    "design/references/M8.7-DR01-SOURCE-IMPORT-VERIFICATION.json": "4dc1947b43ad96b15334ad44d03432125a155195fafb606518a94cda4cbc1438",
+    "design/references/M8.7-DR02-ISOLATED-CONTENT-VERIFICATION.json": "e2db49f24ff7d3a0d86aab778947c123ca5ea941ac28847250a5a7df3cdc9b72",
+    "design/references/M8.7-DR03-DISPLAY-STATE-VERIFICATION.json": "0cd42a0f24b03d8067e15c2fb85fc5dece92c8ac5864d1ec35c7e690c62062b4",
+    "design/references/M8.7-DR04-NPC-RENDER-VERIFICATION.json": "def9d38547c491a4331e87318e2531a4fd8d84b4e63104caef5f39d97babc719",
+    "design/references/M8.7-DR05-NPC-PREPARATION-VERIFICATION.json": "d42edc178d0b76500e0c81adca6b492b1dadf9035fb88304465425ede3a87570",
+    "design/references/M8.7-DR06-FORMAL-INTEGRATION-VERIFICATION.json": "b8de58a0d23bf3741534a209030f7b50c684938bfb6dac90acabad688d277dc7",
+    "design/references/M8.7-DR07-PUBLICATION-COSTS-VERIFICATION.json": "929396fd0a9e5bb902d396ca2ebd2e44b28aaffca95e94a5f956bf998964d6c0"
+  },
+  "artifacts": {
+    ".work/m87-dr08/full-run.json": {
+      "bytes": 288425,
+      "sha256": "12ed8590699b063a7c2bd114139bce79a2308697c4e64bedd699de0882ebf494"
+    },
+    ".work/m87-dr08/run.json": {
+      "bytes": 228569,
+      "sha256": "8fba11d578a26e85f2c33bffab25514b8c2170c0e8ae1550fa4d3148f2e8159e"
+    },
+    ".work/m87-dr08/first-fixture-error.json": {
+      "bytes": 911,
+      "sha256": "b042128900fdca1e121f8a69b7befc3b314d7c7b395948a500a3889349a1d7da"
+    },
+    ".work/m87-dr08/demo-0.png": {
+      "bytes": 760478,
+      "sha256": "dcdfd440f881c41781a1d1fcd2ab6dcaab71a384ea4a15b8a9df3b781f7207de"
+    },
+    ".work/m87-dr08/demo-1.png": {
+      "bytes": 782010,
+      "sha256": "14e7d41964ea99bc2b4837e386133d2431ae479f991fdfc157ce364b7b692818"
+    },
+    ".work/m87-dr08/demo-2.png": {
+      "bytes": 784262,
+      "sha256": "91b78ed040f08ab657a63faf8a93e27e8ba3091e65727603de80191b8eebaca8"
+    },
+    ".work/m87-dr08/demo-3.png": {
+      "bytes": 761302,
+      "sha256": "1fe87891690d9a6788afec58036e26d11349bdc7a52994a384785580cd50b5be"
+    },
+    ".work/m87-dr08/222000000.png": {
+      "bytes": 778424,
+      "sha256": "f0192d942fe2551bd0733794d8d01470218b4c2a537f3d4c9aead338d3b54f59"
+    },
+    ".work/m87-dr08/200000001.png": {
+      "bytes": 531109,
+      "sha256": "91a46a4ed44f7ff1185645c278948291839b4aa8758399bd6c88c647d584c880"
+    },
+    ".work/m87-dr08/200000300.png": {
+      "bytes": 494676,
+      "sha256": "3caf7786b05b8e0ddbac35376057230676ce8b18c9ed2d58c00f3a4e15dd0c21"
+    },
+    ".work/m87-dr08/230000000.png": {
+      "bytes": 756187,
+      "sha256": "a6ac42b5cb3d4e3fb0e28bc1688ed6aa3ffd5497c2e4201a4f3181d25748dec5"
+    },
+    ".work/m87-dr08/211000000.png": {
+      "bytes": 474781,
+      "sha256": "fb937d3233fc210121bf5ee854b42ddc2835ed5aae5563d3e376079d3c5bba6a"
+    },
+    ".work/m87-dr08/200000000.png": {
+      "bytes": 513284,
+      "sha256": "b9c71a06c143d7294b3d3dff0d7a6cab92e055154dbf9c70d9711d83559cd22b"
+    },
+    ".work/m87-dr07/final-v2/pwa/banish.json": {
+      "bytes": 484,
+      "sha256": "f64170376281bd3d547ac19bb10237add9ebf821ad5709f1dd5fd4210bb7ce64"
+    },
+    ".work/m87-dr07/final-v2/pwa/banish.png": {
+      "bytes": 490793,
+      "sha256": "b33a676b7782bb0c6fd94a0ec15312c01995c7c220a5d29c561754d8f3983a92"
+    }
+  },
+  "sourceChecks": {
+    "dr07SourceHashesUnchanged": 244,
+    "installationUnchanged": true,
+    "formalContent": {
+      "files": 6310,
+      "sha256": "38540c43d12cc862a0aa555bec1b30dc1afa973a516e7c28690052a0d742bade"
+    }
+  },
+  "budget": {
+    "startedAt": "2026-12-11T01:15:29Z",
+    "deadline": "2026-12-11T01:25:29Z",
+    "recordedAt": "2026-12-11T01:23:50.930Z",
+    "scope": "preparation, fixture correction, installation, execution, diagnosis, screenshot review, cleanup and documentation"
+  },
+  "coverage": {
+    "fullRun": [
+      "demo four authored semantics through accepted business ticks",
+      "trusted display override, explicit none and use-config reset",
+      "real Controls Portal A-B-A restores paused NPC phase with fresh body identity",
+      "actual clicks and C X V have no NPC display input or interaction UI",
+      "installed resource rejection and real Retry preserve current NPC phases",
+      "six-map real Portal ring: special NPCs, four TVs, hidden/float/names and cache eviction"
+    ],
+    "supplement": [
+      "six-map real Portal ring: special NPCs, four TVs, hidden/float/names and cache eviction"
+    ],
+    "maps": [
+      {
+        "map": "222000000",
+        "npcCount": 32
+      },
+      {
+        "map": "200000001",
+        "npcCount": 2
+      },
+      {
+        "map": "200000300",
+        "npcCount": 1
+      },
+      {
+        "map": "230000000",
+        "npcCount": 15
+      },
+      {
+        "map": "211000000",
+        "npcCount": 26
+      },
+      {
+        "map": "200000000",
+        "npcCount": 30
+      }
+    ],
+    "tvs": [
+      "9250023",
+      "9250024",
+      "9250046",
+      "9270004"
+    ],
+    "longNameCodePoints": 13,
+    "longTitleCodePoints": 11,
+    "hideNameVerified": true,
+    "bothSourceFlips": true,
+    "crossMapTemplateReuse": [
+      {
+        "templateId": "9330042",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v20:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v56:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v84:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9010000",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v24:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v40:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9310057",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v15:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v57:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v87:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9310082",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v25:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v41:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v64:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v94:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9310084",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v26:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v50:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v76:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v106:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9000036",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v27:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v97:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9310088",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v28:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v67:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v98:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9310060",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v23:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v39:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v62:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v90:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9000018",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v29:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v42:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v68:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v99:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9330078",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v30:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v43:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v69:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v100:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9330090",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v31:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v44:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v70:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v101:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9209103",
+        "placements": [
+          {
+            "map": "222000000",
+            "key": "npc:e0:v32:body"
+          },
+          {
+            "map": "230000000",
+            "key": "npc:e3:v49:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v75:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v105:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9040004",
+        "placements": [
+          {
+            "map": "200000300",
+            "key": "npc:e2:v35:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v60:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9010009",
+        "placements": [
+          {
+            "map": "230000000",
+            "key": "npc:e3:v38:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v61:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v85:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9310100",
+        "placements": [
+          {
+            "map": "230000000",
+            "key": "npc:e3:v46:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v71:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9000021",
+        "placements": [
+          {
+            "map": "230000000",
+            "key": "npc:e3:v48:body"
+          },
+          {
+            "map": "211000000",
+            "key": "npc:e4:v73:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v102:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9000020",
+        "placements": [
+          {
+            "map": "211000000",
+            "key": "npc:e4:v59:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v86:body"
+          }
+        ]
+      },
+      {
+        "templateId": "2091006",
+        "placements": [
+          {
+            "map": "211000000",
+            "key": "npc:e4:v65:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v95:body"
+          }
+        ]
+      },
+      {
+        "templateId": "9310085",
+        "placements": [
+          {
+            "map": "211000000",
+            "key": "npc:e4:v66:body"
+          },
+          {
+            "map": "200000000",
+            "key": "npc:e5:v96:body"
+          }
+        ]
+      }
+    ],
+    "sameMapDuplicateTemplates": "No same-map duplicate visible template in any of the 122 reviewed plans; no invented NPC placement was added for acceptance.",
+    "banishment": {
+      "scenario": "banish",
+      "map": "211000000",
+      "body": "ms-avatar",
+      "hit": true,
+      "path": "mobSkill/129/4/affected/0",
+      "frames": 7,
+      "observed": [
+        "player:adventure",
+        "attack:e0",
+        "m86:banish"
+      ],
+      "paint": {
+        "paintedPixels": 4012,
+        "width": 93,
+        "height": 81,
+        "inViewport": true
+      }
+    },
+    "foreground": "Reuse final DR04/05 real-browser composited foreground pixel checks from the 33 final regressions and exact DR07 classic-byte equality; DR08 adds formal scene screenshots, not a new synthetic foreground.",
+    "controls": "Real page keyboard and mouse. ArrowUp operates the existing world Portal; click/C/X/V never mutate NPC display revision or open a dialog.",
+    "cache": "A-B-A pauses/restores body/marker phase with fresh visuals; six-map ring evicts initial map from 3-entry shared cache and returns NPC demo phase 0.",
+    "tvTiming": "Supplement advances 2000 accepted ms per map; all installed TV media indices change while media/banner canvases remain prepared."
+  },
+  "fixture": {
+    "scope": "loopback worker-runner: player entry, Portal ring, controlled business clock, trusted owner batch API only; installed Content/executables unchanged",
+    "workerAdapterSha256": "cd40ebb4d63781a87ab36be32b36e50f4c1f8a5cb49f76be318974722874f2e1",
+    "skillAdapter": "Existing scripts/m86/validate-final-pwa.mjs + pwa-fixture-worker.mjs, banish scenario only; same final-v2 installation.",
+    "firstAttempt": "Retained first-fixture-error.json: initial fixture incorrectly requested absent map222000000 instead of bootstrap; fixed outside installed bytes. No production repair or package rebuild."
+  },
+  "inheritedValidation": {
+    "broad": [
+      {
+        "command": "M86_COMPLETE_CANDIDATE=.work/m8.6-dr02/complete-skills-v2.json M87_DR02_CANDIDATE=.work/m87-dr02/candidate.json node --max-old-space-size=4096 --test --test-concurrency=2 test/adventure-runtime.test.mjs systems/adventure-map/test/*.test.mjs components/ms-field/test/validate.test.mjs",
+        "tests": 531,
+        "passed": 518,
+        "failed": 0,
+        "skipped": 13,
+        "durationMs": 217957.9584,
+        "capture": "Executed in this work session; terminal footer collected from command session 94199, exit 0. Full raw stream was not persisted.",
+        "skips": "12 NPC pure checks lacked M87_NPC_PLANS and subsequently passed separately; 1 old M86 isolated handoff check lacked M86_HANDOFF_BUNDLE. No skipped check is claimed passed.",
+        "boundary": "Broad run precedes only the viewport resource-client cancellation fix and two additional NPC formal tests; 33 final targeted regressions cover that fix. Production worker unchanged, freshly re-bundled equality checked."
+      }
+    ],
+    "targeted": [
+      {
+        "path": ".work/m87-dr07/final-regressions.tap",
+        "passed": 33,
+        "note": "NPC contracts/classic registration/8 real-browser cases/viewport layout/Field preparation"
+      },
+      {
+        "path": ".work/m87-dr07/final-v1/formal-npc.tap",
+        "passed": 6,
+        "note": "5 formal Frame cases; one empty filtered file-level subtest; not 6 NPC cases"
+      },
+      {
+        "path": ".work/m87-dr07/final-v1/npc-state.tap",
+        "passed": 12,
+        "note": "All pure NPC display checks, including 12 omitted by the broad run without M87_NPC_PLANS"
+      }
+    ],
+    "maps": 122,
+    "pairs": 7503
+  },
+  "boundaries": [
+    "No NPC interaction, quest logic or original-CMS behavior claim",
+    "System local fonts required; only this Windows Chromium environment accepted",
+    "Existing high-DPR Canvas refusals retained",
+    "Controlled clock/entry/Portal/owner-input fixtures are not unmodified world travel or live quest conditions",
+    "No runtime code, official FSDB, LoomRealm or final package changed during DR08",
+    "No commit, push or deployment"
+  ],
+  "remainingDrs": []
+}

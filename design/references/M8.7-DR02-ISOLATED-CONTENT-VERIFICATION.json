@@ -1,0 +1,1069 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M87-DR-02",
+  "status": "CLOSED",
+  "date": "2026-12-10",
+  "branch": "codex/m8.7-design-implementation",
+  "head": "4cb3a261fb4a05f92edbf7eda8f10c44c7047db0",
+  "submoduleHead": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+  "publishable": false,
+  "runtimeIntegrated": false,
+  "promotionPerformed": false,
+  "formalContentUnchanged": {
+    "files": 6310,
+    "sha256": "38540c43d12cc862a0aa555bec1b30dc1afa973a516e7c28690052a0d742bade"
+  },
+  "sourceAndHistoricalContractsUnchanged": true,
+  "dr01EvidenceSha256": "4dc1947b43ad96b15334ad44d03432125a155195fafb606518a94cda4cbc1438",
+  "candidate": {
+    "path": ".work/m87-dr02/candidate.json",
+    "bytes": 367730299,
+    "sha256": "c7e07e1abb94cd4a2d277d56b0fa54edbd8e09fca703b900010482660882cd86",
+    "contentStamp": "sha256:3c1bf662013a83c7ab280a6eb777da10f719d5f4bcaf1bce175fe4e9dd3106c0"
+  },
+  "toolHashes": {
+    "systems/adventure-map/npc-plan.mjs": "8083a096afac916e53f18137d3fb8d5b56afc2d55e62bf968d8d623d6ee19991",
+    "systems/adventure-map/npc-field-plan.mjs": "3ee158bbcdff8694db8e3e370573e975bfaee659c8e3e3ea70d1cbc0acc0e88d",
+    "systems/adventure-map/npc-runtime-state.mjs": "e79b70f7c6769e04b9a39f8502394e69ce065327d250093fd736f9ed3b49b4b9",
+    "systems/adventure-map/npc-projection.mjs": "e4eeb0d9c1d9d04bd372e3670af168e334e940170baf0b43074d0b6865419cb2",
+    "systems/adventure-map/npc-visual-identity.mjs": "bc79d92aa59e5c54f1a2eaced970671dce6329bb8560300b343d06d088a752ec",
+    "scripts/m87/build-content.mjs": "f63437a6238704371ff69cbccc6fd6cc8a0672285fd76a50e8c50fa8af686f8b",
+    "scripts/m87/derive-content.mjs": "b644432b7fd16b5321aa64f8f017c4816305630070b0666d77bd9482554fb095",
+    "scripts/m87/record-dr02-dr03.mjs": "49d9065d336d8c8aaf1947da7aec55a7aaf949533b750207df5850a1747d7e04",
+    "test/m87-isolated-content.test.mjs": "bbcf5b754c4278e288b4ed0db45f1ab94a0104aae9605346e1fe51d089e34f18",
+    "systems/adventure-map/test/npc-display.test.mjs": "c0f35abc9ad5d47c84a7f0702c5e3302ceb999f909965101cd838c4ad65eea5a"
+  },
+  "tests": [
+    {
+      "file": "test/m87-isolated-content.test.mjs",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "--test",
+        "--test-reporter=tap",
+        "test/m87-isolated-content.test.mjs"
+      ],
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "stdout": "TAP version 13\n# Subtest: 122 Field/NPC/depth records form one stamped capability, including 76 empty maps and exact 175/1 placement scope\nok 1 - 122 Field/NPC/depth records form one stamped capability, including 76 empty maps and exact 175/1 placement scope\n  ---\n  duration_ms: 3872.4034\n  type: 'test'\n  ...\n# Subtest: all 5189 non-Field M86 entries and all v5 Mob plans/physics/player/skill bytes are inherited unchanged\nok 2 - all 5189 non-Field M86 entries and all v5 Mob plans/physics/player/skill bytes are inherited unchanged\n  ---\n  duration_ms: 497.5075\n  type: 'test'\n  ...\n# Subtest: 650 adopted image bytes and versions exactly close every potential body/marker/TV resource, with no SOURCE_ONLY promotion\nok 3 - 650 adopted image bytes and versions exactly close every potential body/marker/TV resource, with no SOURCE_ONLY promotion\n  ---\n  duration_ms: 28.5808\n  type: 'test'\n  ...\n# Subtest: capability/depth/independent plan and payload drift reject before accepting any mixed legacy plan\nok 4 - capability/depth/independent plan and payload drift reject before accepting any mixed legacy plan\n  ---\n  duration_ms: 111.5397\n  type: 'test'\n  ...\n# Subtest: closed candidate, reviewed input identity and complete source archive reject new/altered sources and missing resources\nok 5 - closed candidate, reviewed input identity and complete source archive reject new/altered sources and missing resources\n  ---\n  duration_ms: 3142.6295\n  type: 'test'\n  ...\n# Subtest: source file order does not affect compiled runtime content or compatibility stamps\nok 6 - source file order does not affect compiled runtime content or compatibility stamps\n  ---\n  duration_ms: 2377.286\n  type: 'test'\n  ...\n# Subtest: serialized archive verifies with filesystem permission restricted to compiler modules and the candidate\nok 7 - serialized archive verifies with filesystem permission restricted to compiler modules and the candidate\n  ---\n  duration_ms: 3110.4215\n  type: 'test'\n  ...\n# Subtest: batch split uses the complete comparator even with equal primary, preserving original placements and sprite bounds\nok 8 - batch split uses the complete comparator even with equal primary, preserving original placements and sprite bounds\n  ---\n  duration_ms: 0.7195\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 13311.7461\n",
+      "stderr": ""
+    }
+  ],
+  "versions": {
+    "npcMapPlan": 1,
+    "worldDepthPlan": 2,
+    "npcCapability": "m87-npc-display-v1",
+    "mobMapPlan": 5,
+    "mobSnapshot": 5,
+    "mobSkillContent": 2,
+    "playerAttack": 3,
+    "ordinaryAttack": 1
+  },
+  "versionCorrection": "Historical M87 design said MobSkill v1; accepted M86 package actually uses m86.mob-skill.v2 formatVersion=2, retained byte-for-byte.",
+  "counts": {
+    "maps": 122,
+    "placements": 176,
+    "visible": 175,
+    "hidden": 1,
+    "templates": 132,
+    "images": 650,
+    "deltaEntries": 894,
+    "inheritedNonFieldEntries": 5189,
+    "materializedEntries": 6083
+  },
+  "namespaces": {
+    "resource.Npc": 494,
+    "resource.NpcUi": 156,
+    "struct.AdventureFieldPlan": 122,
+    "struct.AdventureNpcMapPlan": 122
+  },
+  "qualifications": [
+    {
+      "mapId": "200000000",
+      "placements": 30,
+      "visible": 30,
+      "images": 300,
+      "rgbaBytes": 38217204,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000001",
+      "placements": 2,
+      "visible": 2,
+      "images": 26,
+      "rgbaBytes": 306964,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000002",
+      "placements": 2,
+      "visible": 2,
+      "images": 29,
+      "rgbaBytes": 520448,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000100",
+      "placements": 2,
+      "visible": 2,
+      "images": 22,
+      "rgbaBytes": 179428,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000200",
+      "placements": 5,
+      "visible": 5,
+      "images": 33,
+      "rgbaBytes": 435248,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000201",
+      "placements": 2,
+      "visible": 2,
+      "images": 25,
+      "rgbaBytes": 209320,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000202",
+      "placements": 2,
+      "visible": 2,
+      "images": 24,
+      "rgbaBytes": 217040,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000203",
+      "placements": 1,
+      "visible": 1,
+      "images": 22,
+      "rgbaBytes": 185744,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000300",
+      "placements": 2,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 386896,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200000301",
+      "placements": 3,
+      "visible": 3,
+      "images": 33,
+      "rgbaBytes": 337000,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010000",
+      "placements": 2,
+      "visible": 2,
+      "images": 31,
+      "rgbaBytes": 287216,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010100",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 158384,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010110",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010111",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010120",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010121",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010130",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010131",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010301",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200010302",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200020000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200030000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200040000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200040001",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200050000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200050001",
+      "placements": 2,
+      "visible": 2,
+      "images": 26,
+      "rgbaBytes": 256936,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200060000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200070000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080000",
+      "placements": 1,
+      "visible": 1,
+      "images": 23,
+      "rgbaBytes": 193600,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080100",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080101",
+      "placements": 1,
+      "visible": 1,
+      "images": 23,
+      "rgbaBytes": 230464,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080200",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 180544,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080400",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080500",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080600",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080700",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080800",
+      "placements": 1,
+      "visible": 1,
+      "images": 23,
+      "rgbaBytes": 226792,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200080900",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081100",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081201",
+      "placements": 1,
+      "visible": 1,
+      "images": 25,
+      "rgbaBytes": 298384,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081400",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 249664,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081500",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081600",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081700",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081800",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200081900",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200082000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200082100",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 180544,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200082200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200082300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "200082301",
+      "placements": 1,
+      "visible": 1,
+      "images": 25,
+      "rgbaBytes": 261844,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211000000",
+      "placements": 26,
+      "visible": 26,
+      "images": 281,
+      "rgbaBytes": 34315572,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211000001",
+      "placements": 6,
+      "visible": 6,
+      "images": 37,
+      "rgbaBytes": 496744,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211000100",
+      "placements": 4,
+      "visible": 4,
+      "images": 27,
+      "rgbaBytes": 293464,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211000101",
+      "placements": 2,
+      "visible": 2,
+      "images": 22,
+      "rgbaBytes": 180724,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211000102",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 173760,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211000200",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 158384,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211010000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211020000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211030000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211040000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211040001",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211040100",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 185152,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211040101",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211040102",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 213612,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211040200",
+      "placements": 2,
+      "visible": 2,
+      "images": 25,
+      "rgbaBytes": 224192,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "211050000",
+      "placements": 1,
+      "visible": 1,
+      "images": 23,
+      "rgbaBytes": 191224,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222000000",
+      "placements": 32,
+      "visible": 32,
+      "images": 320,
+      "rgbaBytes": 39647528,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222000001",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010001",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010002",
+      "placements": 1,
+      "visible": 1,
+      "images": 22,
+      "rgbaBytes": 211344,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010100",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 158384,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010101",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010102",
+      "placements": 1,
+      "visible": 1,
+      "images": 22,
+      "rgbaBytes": 189184,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010201",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010310",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010400",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010401",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222010402",
+      "placements": 3,
+      "visible": 3,
+      "images": 38,
+      "rgbaBytes": 1242244,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222020000",
+      "placements": 1,
+      "visible": 1,
+      "images": 24,
+      "rgbaBytes": 200384,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "222020100",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230000000",
+      "placements": 15,
+      "visible": 15,
+      "images": 237,
+      "rgbaBytes": 37940232,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230000001",
+      "placements": 2,
+      "visible": 2,
+      "images": 35,
+      "rgbaBytes": 359488,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230000002",
+      "placements": 4,
+      "visible": 4,
+      "images": 34,
+      "rgbaBytes": 506068,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230000003",
+      "placements": 2,
+      "visible": 2,
+      "images": 29,
+      "rgbaBytes": 300368,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230010000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230010001",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230010100",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230010200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230010201",
+      "placements": 1,
+      "visible": 1,
+      "images": 29,
+      "rgbaBytes": 402112,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230010300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230010400",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230020000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230020100",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230020101",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230020200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230020201",
+      "placements": 1,
+      "visible": 1,
+      "images": 23,
+      "rgbaBytes": 217024,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230020300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230030000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230030001",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230030100",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230030101",
+      "placements": 1,
+      "visible": 1,
+      "images": 21,
+      "rgbaBytes": 172480,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230030200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040001",
+      "placements": 1,
+      "visible": 1,
+      "images": 24,
+      "rgbaBytes": 277184,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040100",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040200",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040300",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040301",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040400",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040401",
+      "placements": 1,
+      "visible": 1,
+      "images": 24,
+      "rgbaBytes": 221056,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "230040410",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    },
+    {
+      "mapId": "922200000",
+      "placements": 0,
+      "visible": 0,
+      "images": 0,
+      "rgbaBytes": 0,
+      "splitBatches": 0
+    }
+  ],
+  "plans": {
+    "path": ".work/m87-dr02/plans.json",
+    "bytes": 1541828,
+    "sha256": "5613a5d0ce4490e3b0484cecd31278c8e2f8f9a94ff4b97124e463ba438c212f"
+  },
+  "limitations": [
+    "isolated source archive is not an installation package",
+    "full final-package Canvas/handoff/installer budgets remain DR-07",
+    "renderer/formal scene owner not integrated"
+  ]
+}

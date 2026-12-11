@@ -588,7 +588,7 @@ function createSessionEventHarness() {
         listeners.push(entry);
         return {
           close() { entry.closed = true; },
-          closed: channels.includes('adventure.skill-handoff') ? new Promise(()=>{}) : Promise.resolve({ reason: "closed" }),
+          closed: (channels.includes('adventure.skill-handoff')||channels.includes('adventure.npc-preparation')) ? new Promise(()=>{}) : Promise.resolve({ reason: "closed" }),
         };
       },
     }),
@@ -2711,4 +2711,133 @@ test('M8.6 formal remaining summoned population retires with its caster on a rea
   }
   assert.equal(f.source().children[0].attrs.action,'die1');
   assert.ok(children.every(k=>!population().includes(k)),'both independent children removed on parent death');
+});
+
+
+// M87 uses the actual Frame owner and clock; NPC input has no Controls/DOM channel.
+import {replaceNpcDisplayBatch,npcFrameDiagnostics} from '../systems/adventure-map/subsystem.mjs';
+let m87Archive;
+async function m87FormalContent(){
+  const {readFile}=await import('node:fs/promises');
+  m87Archive??=JSON.parse(await readFile(process.env.M87_DR02_CANDIDATE,'utf8'));
+  const base=JSON.parse(m87Archive.inputs.baselineText),all=new Map([...base.content,...m87Archive.entries].map(e=>[e.namespace+'/'+e.key,e]));
+  const value=(ns,key)=>{const e=all.get(ns+'/'+key);if(!e)throw Error('missing M87 record '+ns+'/'+key);return JSON.parse(Buffer.from(e.body,'base64'));};
+  const plan=value(FIELD_PLAN_NAMESPACE,'bootstrap');
+  return {plan,content:{...contactContent,record:async(_db,ns,key)=>({value:ns===FIELD_PLAN_NAMESPACE&&key==='bootstrap'?plan:value(ns,key)})}};
+}
+test('M8.7 formal Frame advances NPC on accepted combat ticks, consumes bounded owner input, and keeps phase through loading/error',{
+  skip:!process.env.M87_DR02_CANDIDATE&&'set M87_DR02_CANDIDATE to the reviewed NPC archive'
+},async t=>{
+  const {content}=await m87FormalContent(),clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+  await Promise.race([waitFor(()=>h.domain(),'M87 formal scene'),h.outcome.then(v=>assert.fail(JSON.stringify(v)))]);
+  const state=()=>npcFrameDiagnostics(h.frame).npc,find=()=>state().state.placements.find(p=>p.placementId==='npc:222000000:life:12');
+  assert.equal(find().markerSemantic,'available');assert.equal(currentField(h).children.filter(n=>n.children?.[0]?.tag==='ms-npc').length,32);
+  const gate=openContactGate(h);clock.advance(6000,160);assert.equal(state().state.demoPhaseMs,6000);assert.equal(find().markerSemantic,'in-progress');
+  const input={mapId:'222000000',expectedPlanStamp:state().planStamp,expectedContextRevision:state().contextRevision,revision:1,
+    changes:[{placementId:find().placementId,markerCandidates:['available','ready']}]};
+  assert.equal(replaceNpcDisplayBatch(h.frame,input).kind,'pending');clock.advance(20);assert.equal(find().markerSemantic,'ready');
+  assert.equal(state().state.displayRevision,1);const age=find().bodyPhaseMs;
+  gate.error();clock.advance(160,160);assert.notEqual(find().bodyPhaseMs,age);gate.ready();
+  const body=currentField(h).children.find(n=>n.children?.[0]?.data.templateId==='2071000').children[0];
+  assert.equal(JSON.parse(body.attrs['visual-state']).bodyPhaseMs,find().bodyPhaseMs);
+  assert.equal(JSON.parse(body.attrs['visual-state']).markerSemantic,'ready');
+  assert.throws(()=>replaceNpcDisplayBatch(h.frame,{...input,changes:[{...input.changes[0],markerCandidates:[]}]}));
+  h.frame.abort();assert.deepEqual(await h.outcome,{type:'cancelled'});assert.equal(npcFrameDiagnostics(h.frame),null);assert.throws(()=>replaceNpcDisplayBatch(h.frame,input));
+});
+test('M8.7 formal rejected publication preserves NPC phase/revision/pending batch and retries the identical visual sample',{
+  skip:!process.env.M87_DR02_CANDIDATE&&'set M87_DR02_CANDIDATE'
+},async t=>{
+  const {content}=await m87FormalContent(),clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+  await Promise.race([waitFor(()=>h.domain(),'M87 atomic owner'),h.outcome.then(v=>assert.fail(JSON.stringify(v)))]);openContactGate(h);
+  const before=npcFrameDiagnostics(h.frame).npc,input={mapId:'222000000',expectedPlanStamp:before.planStamp,expectedContextRevision:before.contextRevision,revision:1,
+    changes:[{placementId:'npc:222000000:life:12',markerCandidates:['ready']}]};
+  replaceNpcDisplayBatch(h.frame,input);const d=h.domain(),update=d.update;let rejected;
+  d.update=patch=>{rejected=structuredClone(patch);throw Error('reject M87 co-publication');};clock.advance(20);
+  assert.ok(rejected);assert.deepEqual(npcFrameDiagnostics(h.frame).npc.state,before.state);assert.equal(npcFrameDiagnostics(h.frame).npc.pending,true);
+  let accepted;d.update=patch=>{accepted=structuredClone(patch);return update(patch);};clock.advance(4,4);
+  assert.deepEqual(accepted,rejected);assert.equal(npcFrameDiagnostics(h.frame).npc.state.displayRevision,1);assert.equal(npcFrameDiagnostics(h.frame).npc.pending,false);
+});
+
+test('M8.7 formal Portal waits for NPC preparation, preserves source on failure, and A-B-A restores the latest phase with fresh visuals',{
+ skip:!process.env.M87_DR02_CANDIDATE&&'set M87_DR02_CANDIDATE'
+},async t=>{
+ const fixture=await m87FormalContent(),{content}=fixture,read=content.record;
+ const source=structuredClone(fixture.plan),target=structuredClone((await read('adventure',FIELD_PLAN_NAMESPACE,'map200000000')).value);
+ for(const [p,other] of [[source,target],[target,source]]){const a=p.fieldState.player,fh=p.footholdCollisionPlan.segments.find(f=>f.y1===f.y2&&f.x2-f.x1>40);
+  Object.assign(a,{worldX:Math.round((fh.x1+fh.x2)/2),worldY:fh.y1,layer:fh.layer,zM:fh.platform});
+  p.portalLogicalIndex={formatVersion:1,mapId:p.mapId,entries:[{sourceOrder:0,name:'npc-test',type:2,x:a.worldX,y:a.worldY,targetMap:Number(other.mapId),targetName:'npc-test',enabled:true}]};}
+ content.record=async(db,ns,key,opts)=>ns===FIELD_PLAN_NAMESPACE?{value:key==='bootstrap'||key==='map222000000'?source:target}:read(db,ns,key,opts);
+ const clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+ await Promise.race([waitFor(()=>h.domain(),'M87 travel'),h.outcome.then(v=>assert.fail(JSON.stringify(v)))]);openContactGate(h);clock.advance(100);
+ const originalBody=currentField(h).children.find(n=>n.children?.[0]?.tag==='ms-npc').children[0].key;
+ const request=()=>h.domain().updates.flatMap(u=>u.nodes).filter(n=>n.data?.set?.npcPreparation).at(-1)?.data.set.npcPreparation;
+ const answer=state=>h.sessionHarness.dispatch('adventure.npc-preparation','npc.preparation',{domainId:'field',targetKey:'viewport:frame',data:{token:request().token,state}});
+ pressDirection(h,'up',['up']);await waitFor(request,'NPC target preparation');
+ assert.equal(currentField(h).data.mapId,'222000000');const before=npcFrameDiagnostics(h.frame).npc.state.demoPhaseMs;clock.advance(40);
+ assert.equal(npcFrameDiagnostics(h.frame).npc.state.demoPhaseMs,before+40);answer('error');
+ await waitFor(()=>h.domain().updates.some(u=>u.nodes.some(n=>n.data?.set?.npcPreparation===null)),'failed NPC preparation cleanup');
+ assert.equal(currentField(h).data.mapId,'222000000');
+ pressDirection(h,'up',[]);pressDirection(h,'up',['up']);
+ const oldToken=request().token;await waitFor(()=>request()?.token!==oldToken,'new NPC target token');answer('ready');
+ await waitFor(()=>currentField(h).data.mapId==='200000000','NPC target commit');
+ const cached=npcFrameDiagnostics(h.frame).cached.find(e=>e.mapId==='222000000');assert.ok(cached.npc);const frozen=structuredClone(cached.npc);
+ openContactGate(h);clock.advance(100);pressDirection(h,'up',[]);pressDirection(h,'up',['up']);
+ const token=request().token;await waitFor(()=>request()?.token!==token,'NPC return preparation');answer('ready');
+ await waitFor(()=>currentField(h).data.mapId==='222000000','NPC return commit');
+ assert.deepEqual(npcFrameDiagnostics(h.frame).npc.state.placements,frozen.placements);
+ assert.equal(npcFrameDiagnostics(h.frame).npc.state.demoPhaseMs,frozen.demoPhaseMs);
+ assert.notEqual(currentField(h).children.find(n=>n.children?.[0]?.tag==='ms-npc').children[0].key,originalBody);
+ assert.equal(npcFrameDiagnostics(h.frame).cached.length,1);
+});
+
+test('M8.7 formal same-map Portal retains NPC body identities, phases and display override',{
+ skip:!process.env.M87_DR02_CANDIDATE&&'set M87_DR02_CANDIDATE'
+},async t=>{
+ const {content,plan:original}=await m87FormalContent(),read=content.record,plan=structuredClone(original);
+ const player=plan.fieldState.player,fh=plan.footholdCollisionPlan.segments.find(f=>f.y1===f.y2&&f.x2-f.x1>140);
+ Object.assign(player,{worldX:Math.round((fh.x1+fh.x2)/2),worldY:fh.y1,layer:fh.layer,zM:fh.platform});
+ plan.portalLogicalIndex={formatVersion:1,mapId:plan.mapId,entries:[
+  {sourceOrder:0,name:'npc-from',type:2,x:player.worldX,y:player.worldY,targetMap:Number(plan.mapId),targetName:'npc-to',enabled:true},
+  {sourceOrder:1,name:'npc-to',type:0,x:player.worldX+60,y:player.worldY,targetMap:999999999,targetName:'',enabled:true},
+ ]};
+ content.record=async(db,ns,key,options)=>ns===FIELD_PLAN_NAMESPACE?{value:plan}:read(db,ns,key,options);
+ const clock=controlledBusinessClock(t),h=startMapFrame({content});t.after(()=>h.frame.abort());
+ await waitFor(()=>h.domain(),'M87 same-map');openContactGate(h);clock.advance(100);
+ const npc=()=>npcFrameDiagnostics(h.frame).npc;
+ replaceNpcDisplayBatch(h.frame,{mapId:plan.mapId,expectedPlanStamp:npc().planStamp,expectedContextRevision:npc().contextRevision,revision:1,
+  changes:[{placementId:'npc:222000000:life:12',markerCandidates:['ready']}]});clock.advance(20);
+ const before=structuredClone(npc()),bodies=()=>currentField(h).children.filter(n=>n.children?.[0]?.tag==='ms-npc').map(n=>n.children[0].key),ids=bodies();
+ pressDirection(h,'up',['up']);
+ assert.equal(Number(currentField(h).children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).attrs['world-x']),player.worldX+60);
+ assert.deepEqual(npc().state,before.state);assert.equal(npc().contextRevision,before.contextRevision);assert.deepEqual(bodies(),ids);
+ assert.equal(npcFrameDiagnostics(h.frame).cached.length,0);
+ clock.advance(20);assert.equal(npc().state.demoPhaseMs,before.state.demoPhaseMs+20);
+ assert.equal(npc().state.placements.find(p=>p.placementId==='npc:222000000:life:12').markerSemantic,'ready');
+});
+
+test('M8.7 formal 129/4 banishment prepares NPC target before arrival and caches the latest source sidecar',{
+ skip:!process.env.M87_DR02_CANDIDATE&&'set M87_DR02_CANDIDATE'
+},async t=>{
+ const {content}=await m87FormalContent(),read=content.record;
+ const source=structuredClone((await read('adventure',FIELD_PLAN_NAMESPACE,'map211010000')).value);
+ Object.assign(source.fieldState.player,{worldX:1285,worldY:-206,layer:5,zM:0,facing:'right'});
+ content.record=async(db,ns,key,options)=>ns===FIELD_PLAN_NAMESPACE&&key==='bootstrap'?{value:source}:read(db,ns,key,options);
+ const clock=controlledBusinessClock(t);contactMissSeed(t,0);const h=startMapFrame({content});t.after(()=>h.frame.abort());
+ await waitFor(()=>h.domain(),'M87 banishment');const gate=openContactGate(h);clock.advance(200);
+ pressDirection(h,'west',[]);pressDirection(h,'north',[]);clock.advance(280);
+ assert.ok(outgoingNumbers(currentField(h)).length);gate();clock.advance(760,80);gate.ready();clock.advance(20);
+ assert.ok(currentField(h).children.some(n=>n.children?.[0]?.attrs.action==='skill1'&&n.children[0].data.skillTemplate==='6090001'));
+ clock.advance(20);
+ const request=()=>h.domain().updates.flatMap(u=>u.nodes).filter(n=>n.data?.set?.npcPreparation).at(-1)?.data.set.npcPreparation;
+ await waitFor(request,'banishment NPC target');assert.equal(currentField(h).data.mapId,'211010000');
+ const before=structuredClone(npcFrameDiagnostics(h.frame));clock.advance(40);
+ assert.equal(npcFrameDiagnostics(h.frame).simulationTimeMs,before.simulationTimeMs+40);
+ const paused=structuredClone(npcFrameDiagnostics(h.frame).npc.state);
+ h.sessionHarness.dispatch('adventure.npc-preparation','npc.preparation',{domainId:'field',targetKey:'viewport:frame',data:{token:request().token,state:'ready'}});
+ await waitFor(()=>currentField(h).data.mapId==='211000000','NPC banishment arrival');
+ const root=currentField(h),actor=root.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY);
+ assert.equal(Number(actor.attrs['world-x']),-1297);assert.equal(Number(actor.attrs['world-y']),-7);
+ assert.ok(root.children.some(n=>n.key.startsWith('m86:banish:')));assert.ok(root.children.some(n=>n.children?.[0]?.tag==='ms-npc'));
+ assert.deepEqual(npcFrameDiagnostics(h.frame).cached.find(e=>e.mapId==='211010000').npc.placements,paused.placements);
+ assert.equal(validateFieldTree(root).ok,true);
 });

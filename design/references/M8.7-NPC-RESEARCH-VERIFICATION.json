@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "stageStatus": "RESEARCH-RECORDED; adoption contracts not started",
+  "baseline": {
+    "branch": "codex/m8.7-design-implementation",
+    "head": "4cb3a261fb4a05f92edbf7eda8f10c44c7047db0",
+    "loomRealm": "2967d43476e98286efcf17498e721f12c1f4cdb1"
+  },
+  "audit": {
+    "path": "design/references/M8.7-NPC-CONTENT-AUDIT.json",
+    "sha256": "bfeadd719727c351b0ef0e9b3c78c29ca55415545317822c5ef6519c9001467b",
+    "script": "research/scripts/audit_m87_npc.py",
+    "scriptSha256": "47234fd56ec837853b6393298e8ad54f83b9f963823549318460ff7bcb648edc",
+    "twoSourceRootsSameBytes": true,
+    "repeatAuditSha256": "bfeadd719727c351b0ef0e9b3c78c29ca55415545317822c5ef6519c9001467b",
+    "summary": {
+      "delayTypes": {
+        "NoneType": 192,
+        "int": 2783,
+        "str": 96
+      },
+      "explicitZeroDelayReferences": 0,
+      "functionPresent": 52,
+      "hiddenPlacements": 1,
+      "issues": 0,
+      "linkedTemplates": 0,
+      "mapleTvFrameReferences": 178,
+      "maps": 122,
+      "mapsWithNpcs": 46,
+      "markerFrameReferences": 27,
+      "markerStates": 10,
+      "missingDelayReferences": 192,
+      "nameMissingOrEmpty": [
+        "9250023",
+        "9250024",
+        "9250046",
+        "9270004"
+      ],
+      "npcAuxiliaryFrameReferences": 4,
+      "npcFrameReferences": 2862,
+      "placementHideAbsent": 43,
+      "placements": 176,
+      "questEndpointReferences": 1075,
+      "reachableArtworkIds": 133,
+      "sourceRgbaBytes": 97456628,
+      "templateInfoKeys": {
+        "MapleTV": 4,
+        "MapleTVadX": 4,
+        "MapleTVadY": 4,
+        "MapleTVmsgX": 4,
+        "MapleTVmsgY": 4,
+        "dcBottom": 21,
+        "dcLeft": 24,
+        "dcMark": 2,
+        "dcRight": 24,
+        "dcTop": 24,
+        "default": 4,
+        "float": 5,
+        "guildRank": 1,
+        "hideName": 5,
+        "noNpcShop": 1,
+        "parcel": 1,
+        "reg": 2,
+        "script": 68,
+        "speak": 77,
+        "speed": 1,
+        "talkMouseOnly": 2,
+        "trunkPut": 4
+      },
+      "templates": 133,
+      "uniquePixelHashes": 1035,
+      "uniqueSourceCanvases": 1587
+    }
+  },
+  "checks": {
+    "all122MapsCovered": true,
+    "uniquePlacementIds": 176,
+    "templateCoverage": 133,
+    "uniqueFrameReferencePaths": 3071,
+    "canvasDecodeErrors": 0,
+    "allFramesHaveOrigin": true,
+    "allTemplatesHaveStand": true,
+    "uolFrameReferences": 1484,
+    "ev82Ev85CanonicalGitHashesMatch": true,
+    "workingEvidenceMatchesCanonicalAfterCrLfNormalization": true
+  },
+  "preview": {
+    "path": ".work/m87/quest-icons.png",
+    "sha256": "bac9db394b6300a0a6653a6458106543767eac0d253754e152c0793c97afe365",
+    "visuallyInspected": true,
+    "scope": "source contact sheet; not game/browser validation"
+  },
+  "representativeCandidate": {
+    "mapId": "222000000",
+    "sourceIndex": "12",
+    "sourceOrder": 4,
+    "npcId": "2071000",
+    "questId": "3610",
+    "checkStage": "0",
+    "rawLevelMinimum": 60,
+    "status": "candidate only; no eligibility evaluated; product display input requires step 3 contract"
+  },
+  "dqResults": [
+    {
+      "id": "M87-DQ-01",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "adopted display/resource subset"
+    },
+    {
+      "id": "M87-DQ-02",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "target placement, facing, hide and float semantics"
+    },
+    {
+      "id": "M87-DQ-03",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "delay defaults and non-stand/MapleTV behavior"
+    },
+    {
+      "id": "M87-DQ-04",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "Chinese font/layout and empty-name behavior"
+    },
+    {
+      "id": "M87-DQ-05",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "semantic marker mapping, priority, anchor and explicit display input"
+    },
+    {
+      "id": "M87-DQ-06",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "NPC key attribution, label/marker grouping and stable rank"
+    },
+    {
+      "id": "M87-DQ-07",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "session/map state, travel/Retry/cache lifecycle"
+    },
+    {
+      "id": "M87-DQ-08",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "NPC render/version contract and reproducible M8.6 v5 inheritance"
+    },
+    {
+      "id": "M87-DQ-09",
+      "status": "RESEARCH-RECORDED",
+      "remaining": "final build/install/cache/pair costs and same-package visual acceptance"
+    }
+  ],
+  "implementationDrStatus": {
+    "M87-DR-01": "OPEN",
+    "M87-DR-02": "OPEN",
+    "M87-DR-03": "OPEN",
+    "M87-DR-04": "OPEN",
+    "M87-DR-05": "OPEN",
+    "M87-DR-06": "OPEN",
+    "M87-DR-07": "OPEN",
+    "M87-DR-08": "OPEN"
+  },
+  "references": [
+    {
+      "sourceClass": "GMS062-RECOMP-REFERENCE",
+      "path": ".work/references/maplestory-v62-decomp/src/c/gmsv62/FUN_005e93b5.c",
+      "sha256": "e3122da30b01c0a4b27b7b65347e1da9a5280315cc4a5710f19df687b0dbe0f9",
+      "address": "0x005e93b5",
+      "progressStatus": "RAW-draft",
+      "parityVerified": false
+    },
+    {
+      "sourceClass": "GMS062-RECOMP-REFERENCE",
+      "path": ".work/references/maplestory-v62-decomp/src/c/gmsv62/FUN_005eacbe.c",
+      "sha256": "0c1f60156fa168b977feccddb7035ed7dac62bba41e696ac9cf22322a8b29d86",
+      "address": "0x005eacbe",
+      "progressStatus": "RAW-draft",
+      "parityVerified": false
+    },
+    {
+      "sourceClass": "GMS062-RECOMP-REFERENCE",
+      "path": ".work/references/maplestory-v62-decomp/src/c/gmsv62/FUN_004d1daf.c",
+      "sha256": "4728372a5cf2c91b83144e7d54d2383d5418333cdfdec0a990f4257863a985f3",
+      "address": "0x004d1daf",
+      "progressStatus": "RAW-src",
+      "parityVerified": false
+    },
+    {
+      "sourceClass": "GMS062-RECOMP-REFERENCE",
+      "path": ".work/references/maplestory-v62-decomp/src/c/gmsv62/FUN_005eac7f.c",
+      "sha256": "47906d233a8f5919b9e55d5840d4658a273bac5533b0bb8646cf0a5e32a66660",
+      "address": "0x005eac7f",
+      "progressStatus": "RAW-src",
+      "parityVerified": false
+    },
+    {
+      "sourceClass": "GMS062-RECOMP-REFERENCE",
+      "path": ".work/references/maplestory-v62-decomp/src/c/gmsv62/FUN_005ea930.c",
+      "sha256": "1dc1d1e2dd73b3060d913570b82d4fc37d49b97cd79fcd517e7a7fdf242e2a8d",
+      "address": "0x005ea930",
+      "progressStatus": "RAW-src",
+      "parityVerified": false
+    },
+    {
+      "sourceClass": "GMS062-RECOMP-REFERENCE",
+      "path": ".work/references/maplestory-v62-decomp/src/lifted/msmain/chunk_0017a.c",
+      "workingBytesSha256": "6d0d5776fb47fbbafda8ef33d3af97f6b96a8d04ccfacfa014f721417d1dd027"
+    },
+    {
+      "sourceClass": "GMS062-RECOMP-REFERENCE",
+      "path": ".work/references/maplestory-v62-decomp/PROGRESS.csv",
+      "workingBytesSha256": "08f401350b785075bee2b1a451b57080478cbb4eea4849129cbe2cb6f9a3e5a7"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/client/tools/life-data.js",
+      "workingBytesSha256": "b612de82e5846de257d5e715405ada54a93476c58687660f67da299e4dec2e3f"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/client/tools/mapletv-data.js",
+      "workingBytesSha256": "f2922d749127d3134027451333f2762b779cd2f8d9e0da247a68d63a469375eb"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/client/src/npc/npc-world-presentation.js",
+      "workingBytesSha256": "82f033da700b14fd4687629f1dd7646ad1ee0db474ca354eb85b746cf04e6699"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/client/src/world/life-system.js",
+      "workingBytesSha256": "6a42bee5618353d90a5223b7bdef1715d5a02536eacfb7deaa99acfacf04f4a3"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/client/src/quests/quest-system.js",
+      "workingBytesSha256": "78c959a60c6cae0e80689a1dc42d416dc6656fbd06d44c019daebd7f899ad804"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/docs/client-evidence.md",
+      "workingBytesSha256": "66901075f14e44ae2922add41fb933cf81c4e572431b2eea99b204c744337ad4"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/docs/ingame-life.md",
+      "workingBytesSha256": "4b9459bdabefccbb9457fcee5bd0ce05af996d39949c3302d25f66eb627e69ee"
+    },
+    {
+      "sourceClass": "OPENMS-REFERENCE",
+      "path": ".work/references/openms/docs/ingame-quests.md",
+      "workingBytesSha256": "609db29e53946bbad1bdf4efb6e5fb08f39d356406edcf2e9f7f71d9638fbbc6"
+    },
+    {
+      "sourceClass": "EXISTING-CMS079-LEDGER",
+      "path": "research/source-of-truth/claims.csv",
+      "workingBytesSha256": "b910bd34d9244417e76f0f9f359a1772fccd4a5705de1877c17fa2663ecc8c39"
+    },
+    {
+      "sourceClass": "EXISTING-CMS079-LEDGER",
+      "path": "research/source-of-truth/gaps.csv",
+      "workingBytesSha256": "cb69dfc8d247f1303c8c2d0dea0ea0611b07b0684bd2a26871499ef5dedffb87"
+    },
+    {
+      "sourceClass": "EXISTING-CMS079-LEDGER",
+      "path": "research/result/stage-readiness/forensics/T0861-G08-KEY-CONSTANT-AUDIT.txt",
+      "workingBytesSha256": "38948a911cfa283af5d21c775d43f814cded799e9c3bbbc78dfbce8a3ba6d1ba"
+    },
+    {
+      "sourceClass": "EXISTING-CMS079-LEDGER",
+      "id": "EV-82",
+      "path": "research/result/stage-readiness/forensics/T086-EV82-NODE-CLASS-INSERT-COMPARATOR.txt",
+      "workingBytesSha256": "5a62eb9da593a1fbcaf98b48eb47d01d6b0125f1909d61e70405a41379c084e0",
+      "canonicalGitBlobSha256": "f68f7fe9d1458624b3a9b5b1a76731b41d23b322864f98d3f795c6b3ef8ba45e",
+      "workingDifference": "CRLF only; LF bytes equal Git HEAD blob and ledger pin",
+      "claimRefs": "C-096;C-097;C-098",
+      "scope": "existing ledger only; no new claim"
+    },
+    {
+      "sourceClass": "EXISTING-CMS079-LEDGER",
+      "id": "EV-85",
+      "path": "research/result/stage-readiness/forensics/T086-G08-KEY-SITES-DISASM.txt",
+      "workingBytesSha256": "6b2278b43bc3a1e9a49d995063439a48bc692dce43ad6e49fd65c18bfcf6cab2",
+      "canonicalGitBlobSha256": "bfb10bb9b63577f5535d42c217d95372395f468457762af5bb2f6dd61b658705",
+      "workingDifference": "CRLF only; LF bytes equal Git HEAD blob and ledger pin",
+      "claimRefs": "C-099",
+      "scope": "existing ledger only; no new claim"
+    }
+  ],
+  "boundaries": {
+    "targetVersionLedgerModified": false,
+    "runtimeCodeModified": false,
+    "formalFsdbModified": false,
+    "frameworkModified": false,
+    "referenceSourcesModified": false,
+    "gameTestsRun": false,
+    "pwaBuiltOrInstalled": false,
+    "deployed": false,
+    "committedOrPushed": false
+  },
+  "documentationValidation": {
+    "localLinks": 325,
+    "fragments": 54,
+    "missingTargets": 0,
+    "scope": "five changed requirements/research/navigation documents; explicit HTML anchors included",
+    "whitespaceAndEncoding": "pass",
+    "changedPaths": "documents, research metadata and read-only audit script only"
+  }
+}

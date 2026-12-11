@@ -1,0 +1,1783 @@
+{
+  "date": "2026-12-07",
+  "stage": "M8.6 step 3 design only",
+  "status": "DESIGN-RECORDED-PUBLICATION-BLOCKED",
+  "head": "9841bfea1598db0d93dbadaf43e3fff6c1981246",
+  "sourceAudit": {
+    "path": "design/references/M8.6-CONTENT-AUDIT.json",
+    "sha256": "ddf99d00a5f859c4b4d6e922f9d0cafcf33ad5f0281d44e30cbfb2e751c2556a"
+  },
+  "policyId": "m86-mob-skill-v1",
+  "evidenceBoundary": "PRODUCT-DECISION; not CMS079-PROVEN or ABI approval",
+  "definitions": [
+    {
+      "skillId": 100,
+      "level": 1,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/100/level/1",
+      "sourceFields": {
+        "x": 115,
+        "mpCon": 5,
+        "interval": 40,
+        "time": 30
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "6300000",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_STAT_FORMULA",
+      "adoption": null
+    },
+    {
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/101/level/2",
+      "sourceFields": {
+        "x": 130,
+        "mpCon": 5,
+        "interval": 40,
+        "time": 30
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "5120000",
+          "sourceIndex": "0"
+        },
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8150100",
+          "sourceIndex": "0"
+        },
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "9410051",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_STAT_FORMULA",
+      "adoption": null
+    },
+    {
+      "skillId": 102,
+      "level": 1,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/102/level/1",
+      "sourceFields": {
+        "x": 85,
+        "mpCon": 5,
+        "interval": 40,
+        "time": 30
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "6300000",
+          "sourceIndex": "1"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_STAT_FORMULA",
+      "adoption": null
+    },
+    {
+      "skillId": 103,
+      "level": 1,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/103/level/1",
+      "sourceFields": {
+        "x": 85,
+        "mpCon": 5,
+        "interval": 40,
+        "time": 30
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "4230106",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_STAT_FORMULA",
+      "adoption": null
+    },
+    {
+      "skillId": 110,
+      "level": 1,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/110/level/1",
+      "sourceFields": {
+        "x": 115,
+        "mpCon": 5,
+        "interval": 10,
+        "time": 30,
+        "lt": [
+          -300,
+          -200
+        ],
+        "rb": [
+          300,
+          200
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "3000001",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_STAT_FORMULA",
+      "adoption": null
+    },
+    {
+      "skillId": 111,
+      "level": 1,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/111/level/1",
+      "sourceFields": {
+        "x": 115,
+        "mpCon": 5,
+        "interval": 10,
+        "time": 30,
+        "lt": [
+          -300,
+          -200
+        ],
+        "rb": [
+          300,
+          200
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "3000002",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_STAT_FORMULA",
+      "adoption": null
+    },
+    {
+      "skillId": 120,
+      "level": 1,
+      "status": "ADOPT",
+      "sourcePath": "Skill.wz/MobSkill.img/120/level/1",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 10,
+        "time": 30,
+        "prop": 50,
+        "lt": [
+          -300,
+          -120
+        ],
+        "rb": [
+          300,
+          120
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "3000002",
+          "sourceIndex": "1"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP",
+      "adoption": {
+        "family": "seal",
+        "target": "current-player-session",
+        "durationMs": 30000,
+        "probabilityPercent": 50,
+        "geometry": {
+          "kind": "strict-current-main-rect",
+          "lt": [
+            -300,
+            -120
+          ],
+          "rb": [
+            300,
+            120
+          ]
+        },
+        "activeMotionScale": null,
+        "mpPolicy": "explicit-no-mp-ledger-no-cost",
+        "hpPolicy": "no-hp-field-present",
+        "sameFamily": "ignore-active-no-refresh",
+        "requiresPositiveIncoming": false,
+        "usesIncomingProtection": false,
+        "releasePolicy": "max(20,ceil20(sourceEffectAfter))",
+        "cooldownPolicy": "interval-seconds-from-committed-cast-start",
+        "visualBranches": [
+          "affected",
+          "effect"
+        ],
+        "cooldownMs": 10000,
+        "commonRecoveryMs": 1000,
+        "visualClips": [
+          {
+            "branch": "affected",
+            "sourcePos": 1,
+            "sourceRepeat": 1,
+            "adoptedPlayback": "loop-full-clip-until-status-end",
+            "sourceDurationMs": 1000,
+            "frames": [
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/0",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/0",
+                "width": 47,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    29,
+                    42
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "f1f0cd1407193d8c8aad1155c34727c5541a521a420208933628d0b51f44ffb9"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/1",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/1",
+                "width": 59,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    41,
+                    43
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "e33ed3226e2c53801789d1f23c42b3f763a2f1b332cc5914b62fce6a31ed6b39"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/2",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/2",
+                "width": 56,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    38,
+                    44
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "efd61e43d3fac818e90fb9f10e3e50682d6b5063851673821920eea5f2b58cd1"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/3",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/3",
+                "width": 50,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    32,
+                    45
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "71b778b908993314553ef96ae4a0bea043a26e74c1df8b87683f2f9f32987d43"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/4",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/4",
+                "width": 44,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    24,
+                    46
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "c8b6dfdbed567e84e733e1558aca535624eab840477aaed2dbb21eac23ac13ec"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/5",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/5",
+                "width": 47,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    22,
+                    47
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "587ff6c28c0fa5ff6921ba2e9a49b074dfdda54305180a8b174b21d2942464f3"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/6",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/6",
+                "width": 53,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    22,
+                    46
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "93335857721430e99827b89d886aec4551cdef0383dc0a800bdc60dc082cc07a"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/7",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/7",
+                "width": 54,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    22,
+                    45
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "4f0ffe0c5bb2a0df50cba1b3c5478b2b54ea63a0947c27899fdf1acd74f15fd6"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/8",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/8",
+                "width": 54,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    22,
+                    44
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "0be26323d58d075937093fd61e35a7642659ff793b870cf5b4c253ff6595fd4a"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/affected/9",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/affected/9",
+                "width": 52,
+                "height": 42,
+                "sourceProperties": {
+                  "origin": [
+                    22,
+                    43
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "0b2df82322e756c1f8eb1233ff16e693a80d2772b64f27a34b5d6ac8cfd389fe"
+              }
+            ]
+          },
+          {
+            "branch": "effect",
+            "sourcePos": 3,
+            "sourceRepeat": null,
+            "adoptedPlayback": "once-from-cast-start",
+            "sourceDurationMs": 800,
+            "frames": [
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/0",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/0",
+                "width": 109,
+                "height": 103,
+                "sourceProperties": {
+                  "origin": [
+                    54,
+                    51
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "468a730fd66556cef8df2929d6f25984d05651a20d4d1686f2b463e9446885ab"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/1",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/1",
+                "width": 109,
+                "height": 103,
+                "sourceProperties": {
+                  "origin": [
+                    54,
+                    51
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "92054e45ce1126dd631d31d6ae204d2dab81b6912aa9c6f50f33f1782d0abdcc"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/2",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/2",
+                "width": 109,
+                "height": 113,
+                "sourceProperties": {
+                  "origin": [
+                    54,
+                    58
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "e8bc584bbe171a894b65d59d32b8d6c217130734ecb6667282d67ec8c35bdcac"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/3",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/3",
+                "width": 111,
+                "height": 113,
+                "sourceProperties": {
+                  "origin": [
+                    55,
+                    58
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "f98017ce2695dbf28d9706b65c0226ef12aa4ab772b8cfd82f98864c20a9d78d"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/4",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/4",
+                "width": 110,
+                "height": 113,
+                "sourceProperties": {
+                  "origin": [
+                    54,
+                    58
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "12f8759c3f9ae7b434bd2d8d83acc24aa30b1c34f2d98531744103d82a6938a6"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/5",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/5",
+                "width": 110,
+                "height": 113,
+                "sourceProperties": {
+                  "origin": [
+                    54,
+                    58
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "14f9da162f908b4e01f83c665270fe1216f63fd0084a2f88e5c7f2023164cf74"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/6",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/6",
+                "width": 58,
+                "height": 126,
+                "sourceProperties": {
+                  "origin": [
+                    29,
+                    71
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "d580705429c8060ec48e80e1d9fb73e8a2789e20293a113e8d9e69ec6ebfb6be"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/120/level/1/effect/7",
+                "resolvedSource": "Skill.wz/MobSkill.img/120/level/1/effect/7",
+                "width": 33,
+                "height": 164,
+                "sourceProperties": {
+                  "origin": [
+                    16,
+                    99
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "5df5541ce07cd023e90c8af2ed37d2e7d4979cfd07e5926ca4454dd9e0e0a97a"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 123,
+      "level": 1,
+      "status": "ADOPT",
+      "sourcePath": "Skill.wz/MobSkill.img/123/level/1",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 10,
+        "time": 5,
+        "prop": 50,
+        "lt": [
+          -300,
+          -120
+        ],
+        "rb": [
+          300,
+          120
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "3000001",
+          "sourceIndex": "1"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP",
+      "adoption": {
+        "family": "stun",
+        "target": "current-player-session",
+        "durationMs": 5000,
+        "probabilityPercent": 50,
+        "geometry": {
+          "kind": "strict-current-main-rect",
+          "lt": [
+            -300,
+            -120
+          ],
+          "rb": [
+            300,
+            120
+          ]
+        },
+        "activeMotionScale": null,
+        "mpPolicy": "explicit-no-mp-ledger-no-cost",
+        "hpPolicy": "no-hp-field-present",
+        "sameFamily": "ignore-active-no-refresh",
+        "requiresPositiveIncoming": false,
+        "usesIncomingProtection": false,
+        "releasePolicy": "max(20,ceil20(sourceEffectAfter))",
+        "cooldownPolicy": "interval-seconds-from-committed-cast-start",
+        "visualBranches": [
+          "affected"
+        ],
+        "cooldownMs": 10000,
+        "commonRecoveryMs": 1000,
+        "visualClips": [
+          {
+            "branch": "affected",
+            "sourcePos": 1,
+            "sourceRepeat": 1,
+            "adoptedPlayback": "loop-full-clip-until-status-end",
+            "sourceDurationMs": 300,
+            "frames": [
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/123/level/1/affected/0",
+                "resolvedSource": "Skill.wz/MobSkill.img/123/level/1/affected/0",
+                "width": 66,
+                "height": 18,
+                "sourceProperties": {
+                  "origin": [
+                    30,
+                    9
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "be407aea226f49b413fbe030a5567d9ab6bf5240f94d36a35c24bea5da2e7a8e"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/123/level/1/affected/1",
+                "resolvedSource": "Skill.wz/MobSkill.img/123/level/1/affected/1",
+                "width": 58,
+                "height": 17,
+                "sourceProperties": {
+                  "origin": [
+                    26,
+                    9
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "e010770a81b84ef2331803d28050354485865c49f5be007061fcdc499b06e34f"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/123/level/1/affected/2",
+                "resolvedSource": "Skill.wz/MobSkill.img/123/level/1/affected/2",
+                "width": 58,
+                "height": 17,
+                "sourceProperties": {
+                  "origin": [
+                    25,
+                    9
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "29ccfe31bad0176ecb62515e8d61d73506fcbf7cdfabc875e9af21abed3a7e4e"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 123,
+      "level": 8,
+      "status": "ADOPT",
+      "sourcePath": "Skill.wz/MobSkill.img/123/level/8",
+      "sourceFields": {
+        "mpCon": 3,
+        "interval": 15,
+        "time": 2,
+        "prop": 60,
+        "lt": [
+          -200,
+          -120
+        ],
+        "rb": [
+          200,
+          20
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8220001",
+          "sourceIndex": "1"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP",
+      "adoption": {
+        "family": "stun",
+        "target": "current-player-session",
+        "durationMs": 2000,
+        "probabilityPercent": 60,
+        "geometry": {
+          "kind": "strict-current-main-rect",
+          "lt": [
+            -200,
+            -120
+          ],
+          "rb": [
+            200,
+            20
+          ]
+        },
+        "activeMotionScale": null,
+        "mpPolicy": "explicit-no-mp-ledger-no-cost",
+        "hpPolicy": "no-hp-field-present",
+        "sameFamily": "ignore-active-no-refresh",
+        "requiresPositiveIncoming": false,
+        "usesIncomingProtection": false,
+        "releasePolicy": "max(20,ceil20(sourceEffectAfter))",
+        "cooldownPolicy": "interval-seconds-from-committed-cast-start",
+        "visualBranches": [
+          "affected"
+        ],
+        "cooldownMs": 15000,
+        "commonRecoveryMs": 1000,
+        "visualClips": [
+          {
+            "branch": "affected",
+            "sourcePos": 1,
+            "sourceRepeat": 1,
+            "adoptedPlayback": "loop-full-clip-until-status-end",
+            "sourceDurationMs": 300,
+            "frames": [
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/123/level/8/affected/0",
+                "resolvedSource": "Skill.wz/MobSkill.img/123/level/8/affected/0",
+                "width": 66,
+                "height": 18,
+                "sourceProperties": {
+                  "origin": [
+                    30,
+                    9
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "be407aea226f49b413fbe030a5567d9ab6bf5240f94d36a35c24bea5da2e7a8e"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/123/level/8/affected/1",
+                "resolvedSource": "Skill.wz/MobSkill.img/123/level/8/affected/1",
+                "width": 58,
+                "height": 17,
+                "sourceProperties": {
+                  "origin": [
+                    26,
+                    9
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "e010770a81b84ef2331803d28050354485865c49f5be007061fcdc499b06e34f"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/123/level/8/affected/2",
+                "resolvedSource": "Skill.wz/MobSkill.img/123/level/8/affected/2",
+                "width": 58,
+                "height": 17,
+                "sourceProperties": {
+                  "origin": [
+                    25,
+                    9
+                  ],
+                  "delay": 100
+                },
+                "rgbaSha256": "29ccfe31bad0176ecb62515e8d61d73506fcbf7cdfabc875e9af21abed3a7e4e"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 124,
+      "level": 4,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/124/level/4",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 50,
+        "time": 15,
+        "prop": 30,
+        "lt": [
+          -300,
+          -120
+        ],
+        "rb": [
+          300,
+          120
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "5100004",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_EXPERIENCE_SYSTEM",
+      "adoption": null
+    },
+    {
+      "skillId": 125,
+      "level": 1,
+      "status": "DISABLE",
+      "sourcePath": "Skill.wz/MobSkill.img/125/level/1",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 10,
+        "time": 60,
+        "prop": 50,
+        "x": 15,
+        "lt": [
+          -150,
+          -90
+        ],
+        "rb": [
+          0,
+          0
+        ]
+      },
+      "users": [
+        {
+          "kind": "ordinary-side-effect",
+          "templateId": "4230201",
+          "action": "attack1",
+          "sourceField": "desease",
+          "skillId": 125,
+          "level": 1
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "NO_HP_DOT",
+      "adoption": null
+    },
+    {
+      "skillId": 126,
+      "level": 1,
+      "status": "ADOPT",
+      "sourcePath": "Skill.wz/MobSkill.img/126/level/1",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 5,
+        "time": 10,
+        "prop": 100,
+        "x": 80,
+        "lt": [
+          -300,
+          -120
+        ],
+        "rb": [
+          300,
+          120
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "5100005",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP",
+      "adoption": {
+        "family": "slow",
+        "target": "current-player-session",
+        "durationMs": 10000,
+        "probabilityPercent": 100,
+        "geometry": {
+          "kind": "strict-current-main-rect",
+          "lt": [
+            -300,
+            -120
+          ],
+          "rb": [
+            300,
+            120
+          ]
+        },
+        "activeMotionScale": 0.8,
+        "mpPolicy": "explicit-no-mp-ledger-no-cost",
+        "hpPolicy": "no-hp-field-present",
+        "sameFamily": "ignore-active-no-refresh",
+        "requiresPositiveIncoming": false,
+        "usesIncomingProtection": false,
+        "releasePolicy": "max(20,ceil20(sourceEffectAfter))",
+        "cooldownPolicy": "interval-seconds-from-committed-cast-start",
+        "visualBranches": [
+          "affected"
+        ],
+        "cooldownMs": 5000,
+        "commonRecoveryMs": 1000,
+        "visualClips": [
+          {
+            "branch": "affected",
+            "sourcePos": 1,
+            "sourceRepeat": 1,
+            "adoptedPlayback": "loop-full-clip-until-status-end",
+            "sourceDurationMs": 350,
+            "frames": [
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/1/affected/0",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/1/affected/0",
+                "width": 48,
+                "height": 38,
+                "sourceProperties": {
+                  "origin": [
+                    22,
+                    30
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "ddf16ff8f1af9f3aceebff690144e4ad670cbf3bfc6588efcea164ecc77b1acb"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/1/affected/1",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/1/affected/1",
+                "width": 46,
+                "height": 38,
+                "sourceProperties": {
+                  "origin": [
+                    21,
+                    30
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "7cf3b2185bc1d5bda8ade214922f693ab20c3892172363daf7e8d9a060a21db1"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/1/affected/2",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/1/affected/2",
+                "width": 45,
+                "height": 38,
+                "sourceProperties": {
+                  "origin": [
+                    20,
+                    30
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "e38e31bb9e4045786859c77f02a71964033dd311a451776ce09cec90f162293c"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/1/affected/3",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/1/affected/3",
+                "width": 45,
+                "height": 36,
+                "sourceProperties": {
+                  "origin": [
+                    20,
+                    29
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "d8e169a9c705f60e4d301c55229652600d5f5e39afa9073907721b0fafca1af3"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/1/affected/4",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/1/affected/4",
+                "width": 41,
+                "height": 34,
+                "sourceProperties": {
+                  "origin": [
+                    18,
+                    28
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "d9416df161a9ff7858a4d0534a2c7199734d1f25d003775960cece51d1b0b75c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 126,
+      "level": 2,
+      "status": "ADOPT",
+      "sourcePath": "Skill.wz/MobSkill.img/126/level/2",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 20,
+        "time": 15,
+        "prop": 100,
+        "x": 80,
+        "lt": [
+          -300,
+          -120
+        ],
+        "rb": [
+          300,
+          120
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8150101",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "OBSERVABLE_CONTROL_WITHOUT_HP_MP",
+      "adoption": {
+        "family": "slow",
+        "target": "current-player-session",
+        "durationMs": 15000,
+        "probabilityPercent": 100,
+        "geometry": {
+          "kind": "strict-current-main-rect",
+          "lt": [
+            -300,
+            -120
+          ],
+          "rb": [
+            300,
+            120
+          ]
+        },
+        "activeMotionScale": 0.8,
+        "mpPolicy": "explicit-no-mp-ledger-no-cost",
+        "hpPolicy": "no-hp-field-present",
+        "sameFamily": "ignore-active-no-refresh",
+        "requiresPositiveIncoming": false,
+        "usesIncomingProtection": false,
+        "releasePolicy": "max(20,ceil20(sourceEffectAfter))",
+        "cooldownPolicy": "interval-seconds-from-committed-cast-start",
+        "visualBranches": [
+          "affected"
+        ],
+        "cooldownMs": 20000,
+        "commonRecoveryMs": 1000,
+        "visualClips": [
+          {
+            "branch": "affected",
+            "sourcePos": 1,
+            "sourceRepeat": 1,
+            "adoptedPlayback": "loop-full-clip-until-status-end",
+            "sourceDurationMs": 350,
+            "frames": [
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/2/affected/0",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/2/affected/0",
+                "width": 48,
+                "height": 38,
+                "sourceProperties": {
+                  "origin": [
+                    22,
+                    30
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "ddf16ff8f1af9f3aceebff690144e4ad670cbf3bfc6588efcea164ecc77b1acb"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/2/affected/1",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/2/affected/1",
+                "width": 46,
+                "height": 38,
+                "sourceProperties": {
+                  "origin": [
+                    21,
+                    30
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "7cf3b2185bc1d5bda8ade214922f693ab20c3892172363daf7e8d9a060a21db1"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/2/affected/2",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/2/affected/2",
+                "width": 45,
+                "height": 38,
+                "sourceProperties": {
+                  "origin": [
+                    20,
+                    30
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "e38e31bb9e4045786859c77f02a71964033dd311a451776ce09cec90f162293c"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/2/affected/3",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/2/affected/3",
+                "width": 45,
+                "height": 36,
+                "sourceProperties": {
+                  "origin": [
+                    20,
+                    29
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "d8e169a9c705f60e4d301c55229652600d5f5e39afa9073907721b0fafca1af3"
+              },
+              {
+                "sourcePath": "Skill.wz/MobSkill.img/126/level/2/affected/4",
+                "resolvedSource": "Skill.wz/MobSkill.img/126/level/2/affected/4",
+                "width": 41,
+                "height": 34,
+                "sourceProperties": {
+                  "origin": [
+                    18,
+                    28
+                  ],
+                  "delay": 70
+                },
+                "rgbaSha256": "d9416df161a9ff7858a4d0534a2c7199734d1f25d003775960cece51d1b0b75c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 127,
+      "level": 3,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/127/level/3",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 5,
+        "prop": 100,
+        "lt": [
+          -300,
+          -120
+        ],
+        "rb": [
+          300,
+          120
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8150100",
+          "sourceIndex": "1"
+        },
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "9410051",
+          "sourceIndex": "1"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 129,
+      "level": 4,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/129/level/4",
+      "sourceFields": {
+        "interval": 3,
+        "prop": 100,
+        "count": 5,
+        "lt": [
+          -200,
+          -150
+        ],
+        "rb": [
+          200,
+          50
+        ],
+        "time": 1
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "6090001",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 129,
+      "level": 9,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/129/level/9",
+      "sourceFields": {
+        "interval": 3,
+        "prop": 100,
+        "count": 5,
+        "lt": [
+          -200,
+          -150
+        ],
+        "rb": [
+          200,
+          50
+        ],
+        "time": 1
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "6090003",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "UNRESOLVED_EFFECT_SEMANTICS",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 131,
+      "level": 3,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/131/level/3",
+      "sourceFields": {
+        "x": 150,
+        "mpCon": 5,
+        "interval": 15,
+        "time": 5,
+        "prop": 70,
+        "lt": [
+          -135,
+          -80
+        ],
+        "rb": [
+          135,
+          40
+        ]
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8141300",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "UNRESOLVED_TILE_AND_DAMAGE_SEMANTICS",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 131,
+      "level": 7,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/131/level/7",
+      "sourceFields": {
+        "x": 500,
+        "mpCon": 5,
+        "interval": 30,
+        "time": 10,
+        "prop": 80,
+        "lt": [
+          -50,
+          -160
+        ],
+        "rb": [
+          300,
+          40
+        ],
+        "elemAttr": "I"
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8220001",
+          "sourceIndex": "2"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "UNRESOLVED_TILE_AND_DAMAGE_SEMANTICS",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 140,
+      "level": 3,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/140/level/3",
+      "sourceFields": {
+        "x": 1,
+        "hp": 50,
+        "mpCon": 5,
+        "interval": 35,
+        "time": 10
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8140600",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 140,
+      "level": 4,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/140/level/4",
+      "sourceFields": {
+        "x": 1,
+        "hp": 99,
+        "mpCon": 5,
+        "interval": 30,
+        "time": 8
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8140555",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 141,
+      "level": 3,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/141/level/3",
+      "sourceFields": {
+        "x": 1,
+        "hp": 50,
+        "mpCon": 5,
+        "interval": 30,
+        "time": 10
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8140600",
+          "sourceIndex": "1"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "HP_GATE_AND_IMMUNITY_UNRESOLVED",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    },
+    {
+      "skillId": 200,
+      "level": 77,
+      "status": "BLOCK",
+      "sourcePath": "Skill.wz/MobSkill.img/200/level/77",
+      "sourceFields": {
+        "interval": 10,
+        "hp": 70,
+        "limit": 30,
+        "summonEffect": 1,
+        "0": 5100000,
+        "1": 5100000
+      },
+      "users": [
+        {
+          "kind": "mob-skill-reference",
+          "templateId": "8220001",
+          "sourceIndex": "0"
+        }
+      ],
+      "label": "PRODUCT-DECISION",
+      "reason": "HP_GATE_SUMMON_CONTRACT_AND_EFFECT_MAPPING",
+      "adoption": null,
+      "unblockRequiresContractRevision": true,
+      "blocksFullM86Publication": true
+    }
+  ],
+  "activeReferences": [
+    {
+      "templateId": "3000001",
+      "sourceIndex": "0",
+      "skillId": 110,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "3000001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "3000001",
+      "sourceIndex": "1",
+      "skillId": 123,
+      "level": 1,
+      "status": "ADOPT",
+      "action": "skill1",
+      "artworkId": "3000001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": 20,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900
+    },
+    {
+      "templateId": "3000002",
+      "sourceIndex": "0",
+      "skillId": 111,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "3000001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "3000002",
+      "sourceIndex": "1",
+      "skillId": 120,
+      "level": 1,
+      "status": "ADOPT",
+      "action": "skill1",
+      "artworkId": "3000001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": 20,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900
+    },
+    {
+      "templateId": "4230106",
+      "sourceIndex": "0",
+      "skillId": 103,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "4230106",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "5100004",
+      "sourceIndex": "0",
+      "skillId": 124,
+      "level": 4,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "5100004",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 1010,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "5100005",
+      "sourceIndex": "0",
+      "skillId": 126,
+      "level": 1,
+      "status": "ADOPT",
+      "action": "skill1",
+      "artworkId": "5100005",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": 20,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900
+    },
+    {
+      "templateId": "5120000",
+      "sourceIndex": "0",
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "5120000",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "6090001",
+      "sourceIndex": "0",
+      "skillId": 129,
+      "level": 4,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "6090001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 2520,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "6090003",
+      "sourceIndex": "0",
+      "skillId": 129,
+      "level": 9,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "6090003",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 1680,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "6300000",
+      "sourceIndex": "0",
+      "skillId": 100,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "6300000",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "6300000",
+      "sourceIndex": "1",
+      "skillId": 102,
+      "level": 1,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "6300000",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8140555",
+      "sourceIndex": "0",
+      "skillId": 140,
+      "level": 4,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "8140555",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 1500,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8140600",
+      "sourceIndex": "0",
+      "skillId": 140,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "8140600",
+      "sourceEffectAfterPresent": false,
+      "sourceEffectAfter": null,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 1100,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8140600",
+      "sourceIndex": "1",
+      "skillId": 141,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "8140600",
+      "sourceEffectAfterPresent": false,
+      "sourceEffectAfter": null,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 1100,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8141300",
+      "sourceIndex": "0",
+      "skillId": 131,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "8141300",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 750,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 1050,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8150100",
+      "sourceIndex": "0",
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "8150100",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8150100",
+      "sourceIndex": "1",
+      "skillId": 127,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "8150100",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8150101",
+      "sourceIndex": "0",
+      "skillId": 126,
+      "level": 2,
+      "status": "ADOPT",
+      "action": "skill1",
+      "artworkId": "8150101",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": 20,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": 900
+    },
+    {
+      "templateId": "8220001",
+      "sourceIndex": "0",
+      "skillId": 200,
+      "level": 77,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "8220001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 1800,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "8220001",
+      "sourceIndex": "1",
+      "skillId": 123,
+      "level": 8,
+      "status": "ADOPT",
+      "action": "skill2",
+      "artworkId": "8220001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": 20,
+      "bodyDurationMs": 720,
+      "bodyExitAgeMs": 720
+    },
+    {
+      "templateId": "8220001",
+      "sourceIndex": "2",
+      "skillId": 131,
+      "level": 7,
+      "status": "BLOCK",
+      "action": "skill2",
+      "artworkId": "8220001",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 720,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "9410051",
+      "sourceIndex": "0",
+      "skillId": 101,
+      "level": 2,
+      "status": "DISABLE",
+      "action": "skill1",
+      "artworkId": "9410051",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    },
+    {
+      "templateId": "9410051",
+      "sourceIndex": "1",
+      "skillId": 127,
+      "level": 3,
+      "status": "BLOCK",
+      "action": "skill1",
+      "artworkId": "9410051",
+      "sourceEffectAfterPresent": true,
+      "sourceEffectAfter": 0,
+      "adoptedReleaseAgeMs": null,
+      "bodyDurationMs": 900,
+      "bodyExitAgeMs": null
+    }
+  ],
+  "ordinarySideEffectDecisions": [
+    {
+      "templateId": "4230201",
+      "action": "attack1",
+      "sourceField": "desease",
+      "skillId": 125,
+      "level": 1,
+      "status": "DISABLE",
+      "reason": "NO_HP_DOT",
+      "ordinaryDamageRemainsEnabled": true
+    }
+  ],
+  "missingDelayDecisions": [
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/110/level/1/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/111/level/1/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/103/level/1/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/101/level/2/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/100/level/1/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/102/level/1/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/140/level/4/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/140/level/3/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    },
+    {
+      "sourcePath": "Skill.wz/MobSkill.img/141/level/3/mob/0",
+      "sourceDelay": null,
+      "adoptedDelayMs": null,
+      "treatment": "not-in-adopted-visual-closure; no fallback; reconsider only with contract revision"
+    }
+  ],
+  "summary": {
+    "definitions": {
+      "DISABLE": 8,
+      "ADOPT": 5,
+      "BLOCK": 9
+    },
+    "activeReferences": {
+      "DISABLE": 9,
+      "ADOPT": 5,
+      "BLOCK": 10
+    },
+    "fullM86Publishable": false,
+    "blockedDefinitionKeys": [
+      "127/3",
+      "129/4",
+      "129/9",
+      "131/3",
+      "131/7",
+      "140/3",
+      "140/4",
+      "141/3",
+      "200/77"
+    ]
+  },
+  "versions": {
+    "mapPlan": 5,
+    "mapSnapshot": 5,
+    "mobSkillPlan": 1,
+    "playerAttackContentPlan": 3,
+    "playerAttackPolicy": "m86-player-attack-v4",
+    "ordinaryAttackPlan": 1,
+    "playerControlSession": 1
+  },
+  "runtimeModified": false,
+  "formalContentModified": false
+}

@@ -109,7 +109,7 @@ test("type 1 with cx zero repeats horizontally and keeps the authored vertical f
   assert.equal(laidOut.viewY, 280);
 });
 
-test("horizontal repeat anchor follows rx and type 4 stays on the screen", () => {
+test("horizontal repeat anchor follows rx and type 4 uses reference world motion", () => {
   const meadow = layoutBackView({
     type: 1,
     bounds: { x: -565, y: 0, width: 100, height: 40 },
@@ -133,9 +133,9 @@ test("horizontal repeat anchor follows rx and type 4 stays on the screen", () =>
     viewport: { width: 1078, height: 720 },
   });
   assert.equal(mountains.layout.parallaxRx, null);
-  const parked = -400 + Math.trunc(1078 / 2);
+  const parked = -400 - (-993) - 100;
   assert.equal(horizontalScreenAnchor(mountains.layout, -993, 0), parked);
-  assert.equal(horizontalScreenAnchor(mountains.layout, 200, 0), parked);
+  assert.equal(horizontalScreenAnchor(mountains.layout, 200, 0), -400 - 200 - 100);
   assert.equal(horizontalScreenAnchor(mountains.layout, -993, 6), parked - 6);
   assert.ok(mountains.layout.scroll.pixelsPerMs < 0);
   const start = horizontalScreenAnchor(mountains.layout, -993, 0);
@@ -190,9 +190,9 @@ test("type 5 scrolls on ry and keeps horizontal rate rx+100", () => {
   assert.equal(column.layout.tileHorizontal, false);
   assert.equal(column.layout.parallaxRy, 0);
   assert.equal(column.viewY, 80);
-  assert.equal(verticalScreenAnchor(column.layout, 80, 0), -139 + 300);
-  assert.equal(verticalScreenAnchor(column.layout, 400, 0), -139 + 300);
-  assert.equal(verticalScreenAnchor(column.layout, 80, 6), -139 + 300 - 6);
+  assert.equal(verticalScreenAnchor(column.layout, 80, 0), -139 - 80 - 100);
+  assert.equal(verticalScreenAnchor(column.layout, 400, 0), -139 - 400 - 100);
+  assert.equal(verticalScreenAnchor(column.layout, 80, 6), -139 - 80 - 100 - 6);
   assert.equal(column.viewX, -218 + 40 + 400);
   assert.ok(column.layout.scroll.pixelsPerMs < 0);
 });
@@ -213,8 +213,8 @@ test("type 7 tiles both axes and scrolls only vertically", () => {
   assert.equal(both.layout.tileVertical, true);
   assert.equal(both.viewX, 100);
   assert.equal(both.viewY, 50);
-  assert.equal(verticalScreenAnchor(both.layout, 50, 0), 20 + 300);
-  assert.equal(verticalScreenAnchor(both.layout, 900, 0), 20 + 300);
+  assert.equal(verticalScreenAnchor(both.layout, 50, 0), 20 - 50 + 100);
+  assert.equal(verticalScreenAnchor(both.layout, 900, 0), 20 - 900 + 100);
   const centerX = 100 + 400;
   const expectedX = 10 + Math.trunc((centerX * 20) / 100) - 100;
   assert.equal(horizontalScreenAnchor(both.layout, 100, 0), expectedX);

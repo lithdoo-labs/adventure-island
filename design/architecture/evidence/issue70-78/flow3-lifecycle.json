@@ -1,0 +1,47 @@
+{
+  "before": {
+    "reads": 6,
+    "start": 229.40000000223517,
+    "elapsed": 0
+  },
+  "after": {
+    "state": "ready",
+    "reads": 6,
+    "start": 229.40000000223517,
+    "elapsed": 203.9999999977648,
+    "x": -450,
+    "y": 320,
+    "layout": {
+      "kind": "flow-both",
+      "worldLeft": -575,
+      "worldTop": 458,
+      "frameWidth": 25,
+      "frameHeight": 34,
+      "canvasWidth": 1000,
+      "canvasHeight": 700,
+      "viewportWidth": 1000,
+      "viewportHeight": 700,
+      "tileHorizontal": true,
+      "tileVertical": true,
+      "pinToViewportX": true,
+      "pinToViewportY": true,
+      "tileStepX": 2790,
+      "tileStepY": 1440,
+      "tileOriginX": 0,
+      "tileOriginY": 0,
+      "parallaxRx": null,
+      "parallaxRy": null,
+      "scroll": null,
+      "anchorOffsetX": 12,
+      "anchorOffsetY": 17,
+      "flowMotion": {
+        "initialX": 100,
+        "initialY": 100,
+        "pixelsPerMsX": -0.1,
+        "pixelsPerMsY": -0.1
+      }
+    },
+    "rank": 1
+  },
+  "retired": true
+}

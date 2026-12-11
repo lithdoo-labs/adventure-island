@@ -1,5 +1,5 @@
 import { collectRenderResources, renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
-import { acquireSkillResourceLease } from "./skill-resource-cache.mjs";
+import { acquireSprite } from "./handoff-cache.mjs";
 import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
 import { publishBodyReady, publishEffectState } from "../../ms-avatar/src/body-presentation.mjs";
 import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "./validate.mjs";
@@ -115,7 +115,7 @@ class SkillSprite extends HTMLElementBase {
   _retainResources() {
     if (renderPreparationSuspended(this)) return;
     if (!this._connected || !this._context || !this._data) return;
-    this._resources ??= acquireSkillResourceLease(this._context.resources);
+    this._resources = acquireSprite(this._context.resources, this._resources, this._data.presentation?.sceneEpoch);
     this._resources.retain(this._kind === "morph"
       ? Object.values(this._data.actions).flatMap((action) => action.frames)
       : this._data.clip.frames);

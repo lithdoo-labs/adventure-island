@@ -1,0 +1,9 @@
+# M8.6 verification hashes identify the original report bytes on every platform.
+M8.6-CONTENT-AUDIT.json text eol=lf
+M8.6-BLOCKED-SOURCE-REPAIRS.json text eol=lf
+M8.6-ADOPTION-REGISTRY.json text eol=crlf
+M8.6-DESIGN-REVIEW.json text eol=crlf
+M8.6-DR01-SOURCE-IMPORT-VERIFICATION.json text eol=crlf
+M8.6-DR02-ISOLATED-CONTENT-VERIFICATION.json text eol=crlf
+M8.6-DR07-FINAL.json text eol=lf
+M8.6-FINAL-ACCEPTANCE.json text eol=lf

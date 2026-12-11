@@ -172,7 +172,7 @@ export function stepClimbMovement(state, intent, ropeCollisionPlan, footholdColl
         }, intent, footholdCollisionPlan, config, { ...edges, jumpPressed: false, jumpHeld: false });
       }
       const dt = BUSINESS_TICK_MS / 1000;
-      const air = stepAirVelocity(velocityX, velocityY, direction, config, dt);
+      const air = stepAirVelocity(velocityX, velocityY, direction, config, dt, edges.activeMotionScale);
       const worldX = state.worldX + ((velocityX + air.velocityX) * dt * 0.5);
       const worldY = state.worldY + ((velocityY + air.velocityY) * dt * 0.5);
       return leaveClimb(state, rope, facing, worldX, worldY, air.velocityX, air.velocityY);
@@ -181,7 +181,7 @@ export function stepClimbMovement(state, intent, ropeCollisionPlan, footholdColl
 
   let worldY = state.worldY;
   if (verticalKey !== 0) {
-    worldY = q(worldY + (CLIMB_DELTA_PER_TICK * verticalKey));
+    worldY = q(worldY + (CLIMB_DELTA_PER_TICK * verticalKey * (edges.activeMotionScale ?? 1)));
     if (verticalKey > 0 && worldY > rope.y2) {
       return leaveClimb(state, rope, facing, rope.x, rope.y2 + 1, 0, 0);
     }

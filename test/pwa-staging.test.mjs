@@ -30,6 +30,7 @@ import { access, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { copyPwaContentInputs } from "./pwa-content-fixture.mjs";
 import { fileURLToPath } from "node:url";
 
 import { STAGING_APP_ID, STAGING_BASE_PATH, buildAdventureIslandPwaStaging } from "../scripts/pwa/build-staging.mjs";
@@ -120,6 +121,8 @@ async function makeStagingFixture() {
   );
   await mkdir(path.join(game, "components", "cms-actor", "browser"), { recursive: true });
   await mkdir(path.join(game, "components", "ms-mob", "browser"), { recursive: true });
+  await mkdir(path.join(game, "components", "ms-npc", "browser"), { recursive: true });
+  await copyFile(path.join(repoRootPath,'components','ms-npc','browser','ms-npc.browser.js'),path.join(game,'components','ms-npc','browser','ms-npc.browser.js'));
   await copyFile(
     path.join(repoRootPath, "components", "ms-mob", "browser", "ms-mob.browser.js"),
     path.join(game, "components", "ms-mob", "browser", "ms-mob.browser.js"),
@@ -134,11 +137,7 @@ async function makeStagingFixture() {
     path.join(repoRootPath, ...controlsSegments),
     path.join(game, ...controlsSegments),
   );
-  for (const relativeFile of canonicalAdventure.sources) {
-    const target = path.join(game, relativeFile);
-    await mkdir(path.dirname(target), { recursive: true });
-    await copyFile(path.join(repoRootPath, relativeFile), target);
-  }
+  await copyPwaContentInputs(repoRootPath, game, canonicalAdventure.sources);
 
   const framework = path.join(game, "loom-realm");
   await mkdir(path.join(framework, "apps", "pwa"), { recursive: true });
@@ -337,32 +336,12 @@ test("staging orchestrates payload and generic builder with pinned arguments", a
         && entry.key === "cms-actor/cms-actor.browser.js"),
       "the staged bundle must retain the cms-actor classic IIFE for Avatar compatibility",
     );
-    assert.ok(
-      payload.content.every((entry) => {
-        if (entry.kind === "record") {
-          return entry.namespace === "struct.avatar.Part"
-            || entry.namespace === "struct.avatar.DrawOrder"
-            || entry.namespace === "struct.avatar.LayerSlot"
-            || entry.namespace === AVATAR_PLAN_NAMESPACE
-            || entry.namespace === FIELD_PLAN_NAMESPACE;
-        }
-        if (entry.kind === "group") {
-          return entry.namespace === "group.avatar.PartFrame"
-            || entry.namespace === "group.avatar.Resource"
-            || entry.namespace === "group.skill.Level"
-            || entry.namespace === "group.skill.MorphFrame"
-            || entry.namespace === "group.skill.VisualFrame"
-            || entry.namespace === "group.effect.Frame";
-        }
-        return entry.namespace === "resource.Presentation"
-          || entry.namespace === "resource.Avatar"
-          || entry.namespace === "resource.Map"
-          || entry.namespace === "resource.Skill"
-          || entry.namespace === "resource.Effect"
-          || entry.namespace === "resource.Mob";
-      }),
-      "no unrelated Content may enter the staged bundle",
-    );
+    const identity = entry => [entry.kind, entry.namespace, entry.key].join("\0");
+    const expectedIdentities = [
+      ...canonicalAdventure.entries.map(identity),
+      ...Object.keys(CONTENT_SCRIPT_SOURCE_BINDINGS),
+    ].sort();
+    assert.deepEqual(payload.content.map(identity).sort(), expectedIdentities, "staging includes exactly the reviewed content identities");
 
     // The builder output verifies against the product inputs.
     const generation = JSON.parse(await readText(path.join(stagingDir, "generation.json")));

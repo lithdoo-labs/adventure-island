@@ -164,6 +164,17 @@ describe("real map 222000000 closure + projection", () => {
 });
 
 describe("back depth index follows the WZ child name", () => {
+  it("paints the Folkvillage lake behind grass and near trees", async () => {
+    const map = await buildMapProjection({ mapId: "222000000", gameRoot: repoRoot });
+    const backs = map.ordered.filter((item) => item.sourceKind === "back");
+    const lake = backs.findIndex((item) => item.placement.bS === "folkvillige" && Number(item.placement.no) === 2);
+    assert.ok(lake >= 0, "the lake must remain in the scene");
+    for (const no of [4, 5, 6]) {
+      const foreground = backs.findIndex((item) => item.placement.bS === "folkvillige" && Number(item.placement.no) === no);
+      assert.ok(foreground > lake, `folkvillige/${no} must paint over the lake`);
+    }
+  });
+
   it("puts the tower cloud named back/2 behind the brick walls", async () => {
     const map = await buildMapProjection({ mapId: "222020100", gameRoot: repoRoot });
     const rows = map.facts.groups.back.rows;

@@ -1,3 +1,4 @@
+import { mobPlacement } from "./mob-placement.mjs";
 /** Shared attack projection/publication boundary, consumed by the formal scene owner. */
 import { createDamageNumberProjection } from "./damage-number-projection.mjs";
 import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
@@ -15,10 +16,11 @@ import { attackFeedbackReactionActive } from "./attack-feedback.mjs";
 import { playerDynamicOrderKey } from "./world-depth-plan.mjs";
 
 /** Extend the existing shared preparation owner, preserving its key and all incoming/Use resources. */
-export function withAttackResources(manifest, inputContent) {
+export function withAttackResources(manifest, inputContent, skillResources=[]) {
   const content = validatePlayerAttackContentPlan(inputContent);
   requireMob(manifest.tag === "ms-skill-resources", "expected existing shared skill manifest");
-  const all = [...manifest.data.resources, ...Object.values(content.skills).flatMap(s => Object.values(s.effects).flatMap(e => e.clip.frames)), ...content.glyphs];
+  const all = [...manifest.data.resources, ...Object.values(content.skills).flatMap(s => Object.values(s.effects).flatMap(e => e.clip.frames)), ...content.glyphs,
+    ...skillResources.map(({width,height,...resource})=>({width,height,resource}))];
   const resources = [...validateSkillResources({ resources: all.map(({ width, height, resource }) => ({ width, height, resource })) }).values()];
   return freezeDeep(structuredClone({ ...manifest, data: { resources } }));
 }
@@ -26,30 +28,36 @@ export function withAttackResources(manifest, inputContent) {
 export function createAttackFeedbackProjection(inputContent) {
   const content = validatePlayerAttackContentPlan(inputContent), numberProjection = createDamageNumberProjection(content.glyphs);
   let effectData = new Map();
+  function prepare(state, runtime) {
+    requireMob(state.contentPlan.compatibilityStamp === content.compatibilityStamp && state.mapId === runtime.plan.mapId
+      && state.mapGeneration === runtime.instanceGeneration, "foreign feedback projection");
+    const numbers = numberProjection.prepare(state.numbers), projected = numbers.output, next = new Map();
+    const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m]));
+    for (const [type, records] of [["hit", state.hits], ["mob", state.markers]]) for (const record of records) {
+      const mob = mobs.get(record.targetInstanceId);
+      if (!mob || mob.combat.life !== "alive" || type === "mob" && !attackFeedbackReactionActive(content, mob)) continue;
+      const clip = content.skills[record.skillId].effects[type].clip, key = record.key;
+      const placement = mobPlacement(runtime.plan,mob);
+      const anchor = mob.motion.kind === "ground"
+        ? runtime.plan.footholdCollisionPlan.segments.find(s => s.id === mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
+      const owner = mobWorldOrderKey(placement, anchor);
+      const cached = effectData.get(key), data = cached?.clip === clip ? cached : Object.freeze({ clip,
+        presentation: Object.freeze({ sceneEpoch: state.sceneEpoch, effectKey: key }) });
+      next.set(key, data);
+      const node = effectRenderNode({ key, worldX: mobDecimalAttr(record.anchor.worldX), worldY: mobDecimalAttr(record.anchor.worldY),
+        rank: 1, facing: record.facing, timing: presentationTimingAttrs(clip, record.ageMs), clip, presentation: data.presentation });
+      projected.nodes.push(Object.freeze({ ...node, data }));
+      projected.dynamics.push({ key, orderKey: attachedEffectOrderKey(owner,
+        { relation: "after", castSerial: record.castSerial, componentIndex: type === "hit" ? 0 : 1 }) });
+    }
+    return {output:projected,commit(){numbers.commit();effectData=next;}};
+  }
   return {
+    prepare,
     project(state, runtime) {
-      requireMob(state.contentPlan.compatibilityStamp === content.compatibilityStamp && state.mapId === runtime.plan.mapId
-        && state.mapGeneration === runtime.instanceGeneration, "foreign feedback projection");
-      const projected = numberProjection.project(state.numbers), next = new Map();
-      const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m]));
-      for (const [type, records] of [["hit", state.hits], ["mob", state.markers]]) for (const record of records) {
-        const mob = mobs.get(record.targetInstanceId);
-        if (!mob || mob.combat.life !== "alive" || type === "mob" && !attackFeedbackReactionActive(content, mob)) continue;
-        const clip = content.skills[record.skillId].effects[type].clip, key = record.key;
-        const placement = runtime.plan.placements.find(p => p.placementId === mob.placementId);
-        const anchor = mob.motion.kind === "ground"
-          ? runtime.plan.footholdCollisionPlan.segments.find(s => s.id === mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
-        const owner = mobWorldOrderKey(placement, anchor);
-        const cached = effectData.get(key), data = cached?.clip === clip ? cached : Object.freeze({ clip,
-          presentation: Object.freeze({ sceneEpoch: state.sceneEpoch, effectKey: key }) });
-        next.set(key, data);
-        const node = effectRenderNode({ key, worldX: mobDecimalAttr(record.anchor.worldX), worldY: mobDecimalAttr(record.anchor.worldY),
-          rank: 1, facing: record.facing, timing: presentationTimingAttrs(clip, record.ageMs), clip, presentation: data.presentation });
-        projected.nodes.push(Object.freeze({ ...node, data }));
-        projected.dynamics.push({ key, orderKey: attachedEffectOrderKey(owner,
-          { relation: "after", castSerial: record.castSerial, componentIndex: type === "hit" ? 0 : 1 }) });
-      }
-      effectData = next; return projected;
+      const ticket = prepare(state, runtime);
+      ticket.commit();
+      return ticket.output;
     },
     clear() { effectData.clear(); numberProjection.clear(); },
   };

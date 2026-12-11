@@ -1,4 +1,5 @@
 /** Immutable attack content only: no RNG, target selection, state or tick processing. */
+import { isReviewedSkillPlayer,loadSkillPlayer } from "./mob-skill-content.mjs";
 import { freezeDeep, list, number, record, requireMob, stamp } from "./mob-contract.mjs";
 import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
 import { contactRectFromPoints } from "./contact-plan.mjs";
@@ -10,7 +11,8 @@ export const PLAYER_ATTACK_PLAN_KEY = "m84.player-attack";
 export const M85_PLAYER_ATTACK_PLAN_KEY = "m85.player-attack";
 const validated = new WeakSet();
 
-export async function loadPlayerAttackContentPlan(content, signal, formatVersion = 1) {
+export async function loadPlayerAttackContentPlan(content, signal, formatVersion = 1, map) {
+  if(formatVersion===3)return loadSkillPlayer(content,signal,map);
   requireMob([1, 2].includes(formatVersion), 'unsupported player attack version');
   const result = await content.record("adventure", PLAYER_ATTACK_PLAN_NAMESPACE, formatVersion === 2 ? M85_PLAYER_ATTACK_PLAN_KEY : PLAYER_ATTACK_PLAN_KEY, { signal });
   requireMob(result.value.formatVersion === formatVersion, 'player attack Content key/version mismatch');
@@ -19,7 +21,7 @@ export async function loadPlayerAttackContentPlan(content, signal, formatVersion
 const expectedClips = { "5121004": { hit: [23, 2070], mob: [3, 300] }, "5121005": { hit: [3, 270], mob: [3, 300] } };
 
 export function validatePlayerAttackContentPlan(value) {
-  if (validated.has(value)) return value;
+  if (validated.has(value) || isReviewedSkillPlayer(value)) return value;
   record(value, ["formatVersion", "compatibilityStamp", "policy", "skills", "glyphSourceVersion", "glyphs"]);
   requireMob([1, 2].includes(value.formatVersion), "unsupported attack content version"); stamp(value.compatibilityStamp);
   assertAdoptedValue(value.policy, value.formatVersion === 2 ? M85_PLAYER_ATTACK_POLICY : PLAYER_ATTACK_POLICY);

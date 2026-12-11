@@ -20,6 +20,8 @@ export function fieldPlanContentKey(mapId) {
   return `map${mapId}`;
 }
 
-export function fieldPlanRecordKeyForMap(mapId) {
-  return fieldPlanContentKey(mapId);
+export function fieldPlanRecordKeyForMap(mapId, bootstrapMapId = FIELD_MAP_222000000) {
+  assertPublishableMapId(mapId);
+  assertPublishableMapId(bootstrapMapId, 'bootstrapMapId');
+  return mapId === bootstrapMapId ? FIELD_PLAN_KEY : `map${mapId}`;
 }

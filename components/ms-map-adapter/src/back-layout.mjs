@@ -5,9 +5,9 @@
  * type 0–3 pass (rx, ry); type 4 and 6 pass (0, ry+100); type 5 and 7 pass
  * (rx+100, 0). Type 4 and 6 scroll on rx, type 5 and 7 on ry. The distance
  * is the CMS 20000 divisor and the OpenMS 100px period. The +0x98 body is
- * not in the image. A repeated axis keeps a viewport-sized surface and a
- * pinned host. Rate -100 stays on the authored edge. Rate 0 stays on the
- * screen, which is how a type 4 cloud keeps floating while the map moves.
+ * not in the image. Dynamic placement adopts OpenMS 07994de. A repeated axis
+ * keeps a viewport-sized surface and a pinned host; copies still include world
+ * camera subtraction. Ordinary rate -100 stays on the authored edge.
  */
 
 /** CMS079 0x66A56E divisor. OpenMS 0063df23 travels 100px in trunc(divisor/|rx|) ms. */
@@ -107,7 +107,7 @@ export function parallaxScreenOffset(rate, cameraEdge, viewportExtent) {
   if (!Number.isInteger(rate)) return 0;
   if (!Number.isFinite(cameraEdge) || !Number.isSafeInteger(viewportExtent) || viewportExtent <= 0) return 0;
   const center = Math.trunc(cameraEdge) + Math.trunc(viewportExtent / 2);
-  return Math.trunc(viewportExtent / 2) + Math.trunc((center * rate) / 100);
+  return center - cameraEdge + Math.trunc((center * rate) / 100);
 }
 
 /**
@@ -126,7 +126,8 @@ export function verticalParallaxOffset(ry, cameraY, viewportHeight, combined = f
 
 /**
  * Screen X of a horizontally repeated copy.
- * Type 4 and 6 use horizontal rate 0, then subtract the integrated rx offset.
+ * Type 4 and 6 use world placement plus signed initial 100px phase, then subtract
+ * the integrated inverse rx offset and actual camera edge.
  * scrollPixelsPerMs stores the opposite of the rate, so a positive rate moves
  * the picture toward +X. Type 5 and 7 tile with the rx+100 term and do not
  * scroll this axis. Other types use rx. The host stays pinned, so this value
@@ -136,13 +137,13 @@ export function horizontalScreenAnchor(layout, cameraX, scrollPixels = 0) {
   if (!layout?.tileHorizontal || !Number.isFinite(cameraX)) return null;
   const scroll = Number.isFinite(scrollPixels) ? Math.trunc(scrollPixels) : 0;
   if (horizontalScrollKind(layout.kind)) {
-    return layout.worldLeft + parallaxScreenOffset(0, cameraX, layout.viewportWidth) - scroll;
+    return layout.worldLeft - cameraX + Math.sign(layout.scroll?.pixelsPerMs ?? 0) * 100 - scroll;
   }
   if (verticalScrollKind(layout.kind)) {
     if (!Number.isInteger(layout.parallaxRx)) return null;
     return layout.worldLeft
       + combinedCameraTerm(layout.parallaxRx, cameraX, layout.viewportWidth)
-      - Math.trunc(cameraX);
+      - cameraX;
   }
   if (!Number.isInteger(layout.parallaxRx)) return null;
   return layout.worldLeft + parallaxScreenOffset(layout.parallaxRx, cameraX, layout.viewportWidth);
@@ -151,7 +152,8 @@ export function horizontalScreenAnchor(layout, cameraX, scrollPixels = 0) {
 /**
  * Screen Y of a vertically repeated copy. The host stays pinned, so this
  * value is a screen Y inside that surface. Rate -100 is worldTop - cameraY.
- * Type 5 and 7 use vertical rate 0 and subtract the integrated ry offset.
+ * Type 5 and 7 use signed initial 100px phase, subtracting the inverse ry offset
+ * and actual camera edge, as in the pinned reference's world placement.
  * Type 6 uses the ry+100 term. Returns null when this layout does not tile
  * vertically.
  */
@@ -160,13 +162,13 @@ export function verticalScreenAnchor(layout, cameraY, scrollPixels = 0) {
   if (!Number.isSafeInteger(layout.viewportHeight) || layout.viewportHeight <= 0) return null;
   const scroll = Number.isFinite(scrollPixels) ? Math.trunc(scrollPixels) : 0;
   if (verticalScrollKind(layout.kind)) {
-    return layout.worldTop + parallaxScreenOffset(0, cameraY, layout.viewportHeight) - scroll;
+    return layout.worldTop - cameraY + Math.sign(layout.scroll?.pixelsPerMs ?? 0) * 100 - scroll;
   }
   if (horizontalScrollKind(layout.kind)) {
     if (!Number.isInteger(layout.parallaxRy)) return null;
     return layout.worldTop
       + combinedCameraTerm(layout.parallaxRy, cameraY, layout.viewportHeight)
-      - Math.trunc(cameraY);
+      - cameraY;
   }
   if (!Number.isInteger(layout.parallaxRy)) return null;
   return layout.worldTop + parallaxScreenOffset(layout.parallaxRy, cameraY, layout.viewportHeight);
@@ -178,6 +180,16 @@ export function scrollPixelsPerMs(rx) {
   if (!Number.isSafeInteger(durationMs) || durationMs <= 0) return null;
   const distance = rx > 0 ? -BACK_SCROLL_DISTANCE_PX : BACK_SCROLL_DISTANCE_PX;
   return distance / durationMs;
+}
+
+/** Recover the integer 100px duration before multiplication. Multiplying by
+ * a pre-rounded velocity can lose one pixel at exact native cycle boundaries. */
+export function referenceMotionOffset(pixelsPerMs, elapsedMs) {
+  if (!Number.isFinite(pixelsPerMs) || !Number.isFinite(elapsedMs) || elapsedMs < 0) throw new TypeError("invalid reference motion sample");
+  if (pixelsPerMs === 0) return 0;
+  const durationMs = Math.round(BACK_SCROLL_DISTANCE_PX / Math.abs(pixelsPerMs));
+  if (durationMs <= 0) throw new RangeError("invalid reference motion duration");
+  return Math.trunc(elapsedMs * Math.sign(pixelsPerMs) * BACK_SCROLL_DISTANCE_PX / durationMs);
 }
 
 function integerParallaxRate(value) {

@@ -1,5 +1,6 @@
 /** Browser-safe, closed Mob appearance/ABI validation. No AI or resource acquisition. */
 import { MOB_RENDER_LIMITS } from "./limits.mjs";
+import { permittedSkillBody } from "./skill-body-permissions.mjs";
 
 export class MobRenderInputError extends TypeError {
   constructor(message) { super(message); this.code = "INPUT_INVALID"; }
@@ -25,16 +26,17 @@ function mobIdentifier(value) {
 const mobFacing = (value) => mobCheck(value === "left" || value === "right", "invalid Mob facing");
 
 /** Shared with business plan admission, preventing a second incompatible frame schema. */
-export function validateMobAppearance(data, { ordinary = false } = {}) {
+export function validateMobAppearance(data, { ordinary = false, skillTemplate } = {}) {
   mobExact(data, ["mirroring", "actions"]);
   mobCheck(["directional", "fixed"].includes(data.mirroring), "invalid Mob mirroring");
   mobObject(data.actions);
   const names = Object.keys(data.actions);
   mobCheck(names.length > 0 && names.every((name) => ["stand", "move", "fly", "hit1", "die1"].includes(name)
-    || (ordinary && /^attack[1-9][0-9]*$/u.test(name))), "unsupported Mob action");
+    || (ordinary && /^attack[1-9][0-9]*$/u.test(name))
+    || (typeof skillTemplate === 'string' && permittedSkillBody(skillTemplate, name, data.actions[name]?.frames))), "unsupported Mob action");
   const resources = new Map();
   for (const [name, action] of Object.entries(data.actions)) {
-    const reaction = ["hit1", "die1"].includes(name) || (ordinary && /^attack[1-9][0-9]*$/u.test(name));
+    const reaction = ["hit1", "die1", "skill1", "skill2"].includes(name) || (ordinary && /^attack[1-9][0-9]*$/u.test(name));
     mobExact(action, ["sourceFacing", "playback", "frames"]); mobFacing(action.sourceFacing);
     mobExact(action.playback, ["mode"]);
     mobCheck(["loop", "freeze-first", "once"].includes(action.playback.mode), "invalid Mob playback");
@@ -66,10 +68,15 @@ export function validateMobAppearance(data, { ordinary = false } = {}) {
 }
 
 export function validateMobData(data) {
-  mobExact(data, ["presentation", "mirroring", "actions"], ["auxiliaryResources"]);
+  mobExact(data, ["presentation", "mirroring", "actions"], ["auxiliaryResources", "skillTemplate"]);
   mobExact(data.presentation, ["sceneEpoch", "bodyKey"]);
   mobInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER); mobIdentifier(data.presentation.bodyKey);
-  validateMobAppearance({ mirroring: data.mirroring, actions: data.actions }, { ordinary: data.auxiliaryResources !== undefined });
+  if (Object.hasOwn(data, 'skillTemplate')) {
+    mobCheck(typeof data.skillTemplate === 'string' && ['skill1','skill2'].some(name =>
+      permittedSkillBody(data.skillTemplate,name,data.actions?.[name]?.frames)), 'unknown Mob skill template');
+  }
+  validateMobAppearance({ mirroring: data.mirroring, actions: data.actions },
+    { ordinary: data.auxiliaryResources !== undefined, skillTemplate: data.skillTemplate });
   const resources = collectMobRenderResources(data);
   mobCheck(resources.length <= MOB_RENDER_LIMITS.maxImages, "Mob image count exceeded");
   mobCheck(resources.reduce((n, f) => n + f.width * f.height * 4, 0) <= MOB_RENDER_LIMITS.maxDecodedBytes, "Mob image budget exceeded");

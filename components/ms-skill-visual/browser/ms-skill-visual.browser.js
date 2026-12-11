@@ -846,6 +846,139 @@ const SKILL_VISUAL_LIMITS = Object.freeze({
   maxDurationMs: 600_000,
 });
 
+// Generated from verified M8.6 bindings by scripts/m86/render-permissions.mjs.
+const skillImages = new Map([
+  ["mobSkill/120/1/affected/0", ["sha256:e412df43bd8a1fd4af253a047050caf34404a232aca36349377d57acfca73fa7",47,42]],
+  ["mobSkill/120/1/affected/1", ["sha256:bcdc0d53210bb26e62d5cebc98113e3b63690bffdd8d93a94721b28de1c40ace",59,42]],
+  ["mobSkill/120/1/affected/2", ["sha256:079a04498700f0aa148a2365c2e8f9294feabe935cf7fa4df644b06c723f0995",56,42]],
+  ["mobSkill/120/1/affected/3", ["sha256:761146fcb44145cf0b6e22172a059b8c8bb43f2d96b886362914e05ef7f9cc4e",50,42]],
+  ["mobSkill/120/1/affected/4", ["sha256:ac59b74ef2d4857d8e313e4e894a46b74f7f54f8e6fd406abbce5a4ef6fb5641",44,42]],
+  ["mobSkill/120/1/affected/5", ["sha256:11b7ad31538b6b9a87f4e13315c7189515936f5bc57c6774a8c57dc6060b64de",47,42]],
+  ["mobSkill/120/1/affected/6", ["sha256:9ec9607b516ab859ebf35edc7dc7e8224e6c969c82dd90b83cae01cf8f28a30d",53,42]],
+  ["mobSkill/120/1/affected/7", ["sha256:dd75076153badd8f7699201802171ad9848839e66cc5b19ace19d8281e9b262c",54,42]],
+  ["mobSkill/120/1/affected/8", ["sha256:244df567df34ce02c2bfd3a97ddaab8be6f7dbdbfb184583c4f486f7516e133a",54,42]],
+  ["mobSkill/120/1/affected/9", ["sha256:822ace68564dafe783087d7d5f82b23f21cdd353aae5953ae511376b3616121d",52,42]],
+  ["mobSkill/120/1/effect/0", ["sha256:4c3acb042f144820ee94f01f4ad3bdb0f73c0037e25fd19c2e3840597190edb2",109,103]],
+  ["mobSkill/120/1/effect/1", ["sha256:10f402d57305283decd7e98c2106310bc7852a4ff4ae1955cdae540c9c36d044",109,103]],
+  ["mobSkill/120/1/effect/2", ["sha256:7876903328881aa75e9e3fbc700bd7dbc47cf51f7d5479c5ea31c26b23dee36a",109,113]],
+  ["mobSkill/120/1/effect/3", ["sha256:bfc83368b5c1868fddb87c89d62816421917c87671c18800cb136cf52216379e",111,113]],
+  ["mobSkill/120/1/effect/4", ["sha256:7dd12b07b27cc519a58cbbbe46fefd8e8cffdfee6c4181f00df2b1fc06e83505",110,113]],
+  ["mobSkill/120/1/effect/5", ["sha256:569e2a53911bfc2d05c62c12b96a83c23cb4c4091421c35fa288b0328be935ae",110,113]],
+  ["mobSkill/120/1/effect/6", ["sha256:a23404690e716cf6970b882dc911f3ca764a5e92cc2b0ba78500ccaa424d3964",58,126]],
+  ["mobSkill/120/1/effect/7", ["sha256:e2970b12ed365290358dfe0addb5187de222e41fa46d1b16429af1ec8c6dde50",33,164]],
+  ["mobSkill/123/1/affected/0", ["sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",66,18]],
+  ["mobSkill/123/1/affected/1", ["sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",58,17]],
+  ["mobSkill/123/1/affected/2", ["sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",58,17]],
+  ["mobSkill/123/8/affected/0", ["sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",66,18]],
+  ["mobSkill/123/8/affected/1", ["sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",58,17]],
+  ["mobSkill/123/8/affected/2", ["sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",58,17]],
+  ["mobSkill/126/1/affected/0", ["sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",48,38]],
+  ["mobSkill/126/1/affected/1", ["sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",46,38]],
+  ["mobSkill/126/1/affected/2", ["sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",45,38]],
+  ["mobSkill/126/1/affected/3", ["sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",45,36]],
+  ["mobSkill/126/1/affected/4", ["sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",41,34]],
+  ["mobSkill/126/2/affected/0", ["sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",48,38]],
+  ["mobSkill/126/2/affected/1", ["sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",46,38]],
+  ["mobSkill/126/2/affected/2", ["sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",45,38]],
+  ["mobSkill/126/2/affected/3", ["sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",45,36]],
+  ["mobSkill/126/2/affected/4", ["sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",41,34]],
+  ["mobSkill/127/1/affected/0", ["sha256:4c68b2b1cabd44341ee73aae6ae4435f72cca3a3197c11a20fd0a9cada5c57a8",74,77]],
+  ["mobSkill/129/4/affected/0", ["sha256:162dcf62aabafc32420dfd8b987aee53c9dd9a16d9b313d638825600639fce63",93,81]],
+  ["mobSkill/129/4/affected/1", ["sha256:139266bed6ff5c9195f7550a397cf4a1a10bf92ad99146f55ed3239ddde396fd",99,87]],
+  ["mobSkill/129/4/affected/2", ["sha256:a4bd8e4c1cf0931832a8b10429e85ac08e5578f78fd178166a46805523a079a5",106,89]],
+  ["mobSkill/129/4/affected/3", ["sha256:17fb26c5baad93ea7e50e44283093a1346d47b9373f93e881f885fcac3153fb9",110,88]],
+  ["mobSkill/129/4/affected/4", ["sha256:59f0ac2074273430fa85501c376b47ca74758528b57e54853e02740181ccff63",113,84]],
+  ["mobSkill/129/4/affected/5", ["sha256:431b3cb9c16202c8b51c14cdfd3a47a86fc0e8e1fd4b05f5336c1fe265306394",111,80]],
+  ["mobSkill/129/4/affected/6", ["sha256:ebb526d41ea88fe4f260d114c8947c37bf7946abe33d320e92de17380db42df9",29,71]],
+  ["mobSkill/129/9/affected/0", ["sha256:b1522af1b51b8a98cdc72957f4184c7319615c037c06b4455f34c65de7408095",77,76]],
+  ["mobSkill/129/9/affected/1", ["sha256:46afe5421936fe530a69aa2308b48e750d0171256a583b769938169d255e0100",64,71]],
+  ["mobSkill/129/9/affected/10", ["sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",4,4]],
+  ["mobSkill/129/9/affected/2", ["sha256:70d302b38330ad7d74999bb0a372e32bda5487833802759d47e8daec7915a936",65,69]],
+  ["mobSkill/129/9/affected/3", ["sha256:0f9bc826735510d54ebee070af06c466148b0745c53212ddad907d583b88cc9c",68,66]],
+  ["mobSkill/129/9/affected/4", ["sha256:531ac076be963ef3372cd8051e8767ef83ad37f9bd5d3978ddd1c155d76fc41f",71,64]],
+  ["mobSkill/129/9/affected/5", ["sha256:40b103ed8cb75ebe5dd79cd18f88978c6e9e4f1c7b6d1d58452590722e8bc3f7",65,45]],
+  ["mobSkill/129/9/affected/6", ["sha256:5bf6e189536bd6f9f0099df1c5abf75aae58be025024fb838427fd8abfae8e40",38,37]],
+  ["mobSkill/129/9/affected/7", ["sha256:e7a990b1ca69b28ac187463a85b9c03714201bf9a1b8d13a66f8d93e4a654b08",53,18]],
+  ["mobSkill/129/9/affected/8", ["sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",4,4]],
+  ["mobSkill/129/9/affected/9", ["sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",4,4]],
+  ["mobSkill/131/3/affected/0", ["sha256:fc72772c361fa908a362d2099f5f68632f1284160998fae3d6300d88be9ec322",24,33]],
+  ["mobSkill/131/3/affected/1", ["sha256:03b16f33c6f9b3a9655810125c8e165a526662f3fe0390f4667c36036487c1b2",27,35]],
+  ["mobSkill/131/3/affected/2", ["sha256:ec4c91a80f70f8dc90b01f73b58acd00c738396e422aae6a3b9948ca072a2263",34,36]],
+  ["mobSkill/131/3/affected/3", ["sha256:18abb36cf49c454835c11a8693bf5b6ff884e568c20294de6e332780117c186d",34,35]],
+  ["mobSkill/131/3/affected/4", ["sha256:2f0a2a7f69856040c0e9b118995b56ace419872adb7a9b0f2150c6b09af4702a",31,32]],
+  ["mobSkill/131/3/tile/0/0", ["sha256:cbfca9ef1b67143d758de5561bc71b387fb6d84796b9a9451a85e8f8200a1977",137,97]],
+  ["mobSkill/131/3/tile/0/1", ["sha256:cbfca9ef1b67143d758de5561bc71b387fb6d84796b9a9451a85e8f8200a1977",137,97]],
+  ["mobSkill/131/3/tile/1/0", ["sha256:25fd6c9201bfedd25bbe30db1b762226a777145a8218fb570ffff784deea26b8",87,91]],
+  ["mobSkill/131/3/tile/1/1", ["sha256:25fd6c9201bfedd25bbe30db1b762226a777145a8218fb570ffff784deea26b8",87,91]],
+  ["mobSkill/131/3/tile/10/0", ["sha256:80f8d8bc5e3f04b3bcb326f20ecd21eecf23a13e5bb1eb413f346f44e44f9aa7",48,47]],
+  ["mobSkill/131/3/tile/10/1", ["sha256:80f8d8bc5e3f04b3bcb326f20ecd21eecf23a13e5bb1eb413f346f44e44f9aa7",48,47]],
+  ["mobSkill/131/3/tile/2/0", ["sha256:d39ed8cb987ca87784a07dae0d63959000851a1f0801e3443cd883866ead539f",103,84]],
+  ["mobSkill/131/3/tile/2/1", ["sha256:d39ed8cb987ca87784a07dae0d63959000851a1f0801e3443cd883866ead539f",103,84]],
+  ["mobSkill/131/3/tile/3/0", ["sha256:ecb4b9cb8f7497250f7971e81e12b2e343e7a10001eda8de49cc7520c86aa73a",101,73]],
+  ["mobSkill/131/3/tile/3/1", ["sha256:ecb4b9cb8f7497250f7971e81e12b2e343e7a10001eda8de49cc7520c86aa73a",101,73]],
+  ["mobSkill/131/3/tile/4/0", ["sha256:e8248917880043a3a7f365842b3dd9c19ec458bcd1cb9e1e6072699dd6ffc633",60,59]],
+  ["mobSkill/131/3/tile/4/1", ["sha256:e8248917880043a3a7f365842b3dd9c19ec458bcd1cb9e1e6072699dd6ffc633",60,59]],
+  ["mobSkill/131/3/tile/5/0", ["sha256:3b6329b6fc3f9dfe06e7ae9374491c03d712fae66288c6adcb97125705d721cd",106,79]],
+  ["mobSkill/131/3/tile/5/1", ["sha256:3b6329b6fc3f9dfe06e7ae9374491c03d712fae66288c6adcb97125705d721cd",106,79]],
+  ["mobSkill/131/3/tile/6/0", ["sha256:80345a71627240660b5c864cf03139a533e820f22d5b7cc845ed6a3b8740e408",55,80]],
+  ["mobSkill/131/3/tile/6/1", ["sha256:80345a71627240660b5c864cf03139a533e820f22d5b7cc845ed6a3b8740e408",55,80]],
+  ["mobSkill/131/3/tile/7/0", ["sha256:6a9d99740e0326918d24dd540c7a5fad5e782f7694267c794e917d9fa7a5133e",74,52]],
+  ["mobSkill/131/3/tile/7/1", ["sha256:6a9d99740e0326918d24dd540c7a5fad5e782f7694267c794e917d9fa7a5133e",74,52]],
+  ["mobSkill/131/3/tile/8/0", ["sha256:7845b057ae5790d922fe1aea03069e2fba91327e13ae6a3f526dcc94f0d32de3",91,93]],
+  ["mobSkill/131/3/tile/8/1", ["sha256:7845b057ae5790d922fe1aea03069e2fba91327e13ae6a3f526dcc94f0d32de3",91,93]],
+  ["mobSkill/131/3/tile/9/0", ["sha256:9ea1becfab67ee3c8f212b8ab95fafefd419b78ec5f281ab4b77828b524235df",47,45]],
+  ["mobSkill/131/3/tile/9/1", ["sha256:9ea1becfab67ee3c8f212b8ab95fafefd419b78ec5f281ab4b77828b524235df",47,45]],
+  ["mobSkill/131/7/affected/0", ["sha256:56ff8baac6a1d06f29bf64352c96bd316e857b72521e10b78f25390a4abf9a63",26,37]],
+  ["mobSkill/131/7/affected/1", ["sha256:ac429ae3b4256732443e075609143ba00ac9adefd8e1e4ffd59d518b9e7335a1",29,41]],
+  ["mobSkill/131/7/affected/2", ["sha256:36a330beb8e6a525a64e2493cac7e65cfeaaaf8e598bf47517b4faa5d9287ce9",37,40]],
+  ["mobSkill/131/7/affected/3", ["sha256:8d940f406aacc642aba23df63c1ef6d8eeed0f0895cbee01021671da6ad7e5dd",38,42]],
+  ["mobSkill/131/7/affected/4", ["sha256:aedf30ff0be8fa451fd4e05b5ca34f2dc6ef1a922edb568e98ffcd55689874d6",33,36]],
+  ["mobSkill/131/7/tile/0/0", ["sha256:55f44f4a80c902efa2030bf06691c2160608e9599893916bae566b45cc204350",154,98]],
+  ["mobSkill/131/7/tile/0/1", ["sha256:55f44f4a80c902efa2030bf06691c2160608e9599893916bae566b45cc204350",154,98]],
+  ["mobSkill/131/7/tile/1/0", ["sha256:b4d3d7cf1aae7f7877afce06ac104b5dc6749b18c985cab4bc14812847c414e6",106,92]],
+  ["mobSkill/131/7/tile/1/1", ["sha256:b4d3d7cf1aae7f7877afce06ac104b5dc6749b18c985cab4bc14812847c414e6",106,92]],
+  ["mobSkill/131/7/tile/10/0", ["sha256:15e17dc2ac94538239a501018701d7a2b9724fb2f0c17921aae78d0398e9f25c",54,56]],
+  ["mobSkill/131/7/tile/10/1", ["sha256:15e17dc2ac94538239a501018701d7a2b9724fb2f0c17921aae78d0398e9f25c",54,56]],
+  ["mobSkill/131/7/tile/2/0", ["sha256:3a7ba21c66e4b8e83ee0e7b84503793f1192d57a93ba44960f3c2759613b234b",110,84]],
+  ["mobSkill/131/7/tile/2/1", ["sha256:3a7ba21c66e4b8e83ee0e7b84503793f1192d57a93ba44960f3c2759613b234b",110,84]],
+  ["mobSkill/131/7/tile/3/0", ["sha256:1e55fa8e17a69f206a48fec624714594c5f75455bd762a857b367647a75a8d36",102,92]],
+  ["mobSkill/131/7/tile/3/1", ["sha256:1e55fa8e17a69f206a48fec624714594c5f75455bd762a857b367647a75a8d36",102,92]],
+  ["mobSkill/131/7/tile/4/0", ["sha256:ae8baf471e643e5960b23cbd7d7ccb51f713136900bad1c8fa3352aeaf16951f",96,64]],
+  ["mobSkill/131/7/tile/4/1", ["sha256:ae8baf471e643e5960b23cbd7d7ccb51f713136900bad1c8fa3352aeaf16951f",96,64]],
+  ["mobSkill/131/7/tile/5/0", ["sha256:a9841487eacf4ca5f9a49f686ad15e7d4188b6b568850e1f8a7ec510d2469094",122,80]],
+  ["mobSkill/131/7/tile/5/1", ["sha256:a9841487eacf4ca5f9a49f686ad15e7d4188b6b568850e1f8a7ec510d2469094",122,80]],
+  ["mobSkill/131/7/tile/6/0", ["sha256:5d018375b090d37a3d755c26ad4a05f230f6cbf1ff062c2c2e05dd37832ae0b4",72,98]],
+  ["mobSkill/131/7/tile/6/1", ["sha256:5d018375b090d37a3d755c26ad4a05f230f6cbf1ff062c2c2e05dd37832ae0b4",72,98]],
+  ["mobSkill/131/7/tile/7/0", ["sha256:d56d44772ee791a37dd48e53714b06ad1ed5e75b77fdded417a6d032ca7bc349",76,67]],
+  ["mobSkill/131/7/tile/7/1", ["sha256:d56d44772ee791a37dd48e53714b06ad1ed5e75b77fdded417a6d032ca7bc349",76,67]],
+  ["mobSkill/131/7/tile/8/0", ["sha256:9cdd74e5b8ef3121e4ce6b5e93be77850d9bf811e35b2e3cd41bf97db80d479d",109,98]],
+  ["mobSkill/131/7/tile/8/1", ["sha256:9cdd74e5b8ef3121e4ce6b5e93be77850d9bf811e35b2e3cd41bf97db80d479d",109,98]],
+  ["mobSkill/131/7/tile/9/0", ["sha256:0ecdcf7947a15a16dcea3387199a849215c17ce007cba4be68556ba0d71ad8e4",96,60]],
+  ["mobSkill/131/7/tile/9/1", ["sha256:0ecdcf7947a15a16dcea3387199a849215c17ce007cba4be68556ba0d71ad8e4",96,60]],
+  ["mobSkill/140/3/mob/0", ["sha256:1235e5138e153bbefe940060f78f931f2e428e01fb68d3365f2bd0d0857ded4b",34,34]],
+  ["mobSkill/140/4/effect/0", ["sha256:cd609dd1a6c2fdfa4de1d027bded69a7f0f0c2b71f9a86e0919c7fc6d3562284",86,83]],
+  ["mobSkill/140/4/effect/1", ["sha256:70005e44619f2e377b83c10fb2a4a0cf6f2583d4a90a087e22e684c2b1d0a469",84,88]],
+  ["mobSkill/140/4/effect/2", ["sha256:e213e409a1b316484bc91d8fafac18ac8baac9122db27f5b4206fbb5856990ef",85,89]],
+  ["mobSkill/140/4/effect/3", ["sha256:7d6e823d2cd9801f33375f82be68373cbfa1e26c38eba455f55c8da0c9e7dc4e",87,95]],
+  ["mobSkill/140/4/effect/4", ["sha256:11c929f9f0daa45e486a13dd2ec3bb71b3c57ffde292adf7135ec6a3dc0f3355",87,94]],
+  ["mobSkill/140/4/effect/5", ["sha256:b58e275c9d521a361894d2311f0d9a305ce7310871adc9d30d0198ebdd31e4f9",86,92]],
+  ["mobSkill/140/4/effect/6", ["sha256:351c1406f11d1882014c7b56f9c442d45044272fbb65a49f20d426a52227d69a",85,91]],
+  ["mobSkill/140/4/effect/7", ["sha256:4cdc736cb2d0b10370cf1616c5e5502ba1f42864dc77206e756ecea86467618b",84,90]],
+  ["mobSkill/140/4/effect/8", ["sha256:7b395f102c58d77fd14b804a65753dff6d3fd53b6e86dd14b2bb7e3eb215d3a6",84,90]],
+  ["mobSkill/140/4/effect/9", ["sha256:ec729d051935b920adc5f2b19ba86f170fe496e2abb0c331a519fab89cb98827",83,88]],
+  ["mobSkill/140/4/mob/0", ["sha256:1235e5138e153bbefe940060f78f931f2e428e01fb68d3365f2bd0d0857ded4b",34,34]],
+  ["mobSkill/141/3/mob/0", ["sha256:2a8054dd0535d56d1003302d0dc1081a66a00a95c34bb987e19b665d9fbc2e28",34,34]],
+  ["reference/Summon/1/0", ["sha256:2b22f081d96af861e37531a659410cf44d838160e0392be1f486829ea0f401f8",48,55]],
+  ["reference/Summon/1/1", ["sha256:beb6aa6f83de0fe894edd377272be57f5031a8c5ea15ab1dde57899c91f5444d",61,43]],
+  ["reference/Summon/1/2", ["sha256:c2cfba13838e6a906eb63b61983b3a86cb6167e9ef8f0818e5b8b1317bd7c4b7",67,28]],
+  ["reference/Summon/1/3", ["sha256:15da7863772cdbaf0b4cc24285e45ac20059e68120d158d1195de6a1fd034a0a",64,27]]
+]);
+
+function permittedMobSkillImage(frame) {
+  const ref = frame?.resource, row = ref?.namespace === 'resource.MobSkill' && skillImages.get(ref.key);
+  return !!row && row[0] === ref.contentVersion && row[1] === frame.width && row[2] === frame.height;
+}
+
 const SKILL_CONTENT_VERSION = /^sha256:[0-9a-f]{64}$/;
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
 
@@ -864,13 +997,15 @@ function integer(value, label, min, max) {
   return value;
 }
 
-function skillResourceRef(resource, label, effect = false) {
+function skillResourceRef(visualFrame, label, effect = false) {
+  const resource = visualFrame.resource;
   if (!resource || typeof resource !== "object" || Array.isArray(resource)) fail(`${label} must be an object`);
   for (const key of ["namespace", "key", "contentVersion"]) {
     if (typeof resource[key] !== "string" || resource[key].length === 0) fail(`${label}.${key} is required`);
   }
   if (!SKILL_CONTENT_VERSION.test(resource.contentVersion)) fail(`${label}.contentVersion is invalid`);
-  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect" || isMobOrdinaryAuxResource(resource)))) {
+  if (resource.namespace !== "resource.Skill" && !(effect && (resource.namespace === "resource.Effect"
+      || isMobOrdinaryAuxResource(resource) || permittedMobSkillImage(visualFrame)))) {
     fail(`${label}.namespace is not allowed`);
   }
 }
@@ -886,7 +1021,7 @@ function frame(value, label, effect = false) {
   if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
   integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
   integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
-  skillResourceRef(value.resource, `${label}.resource`, effect);
+  skillResourceRef(value, `${label}.resource`, effect);
 }
 
 function clip(value, label, effect = false) {
@@ -1055,7 +1190,7 @@ function validateSkillResources(data) {
       throw new TypeError("invalid skill resource dimensions");
     }
     const r = frame.resource;
-    if (!r || (!["resource.Skill", "resource.Effect"].includes(r.namespace) && !isMobOrdinaryAuxResource(r))
+    if (!r || (!["resource.Skill", "resource.Effect"].includes(r.namespace) && !isMobOrdinaryAuxResource(r) && !permittedMobSkillImage(frame))
       || typeof r.key !== "string" || !r.key || !/^sha256:[0-9a-f]{64}$/.test(r.contentVersion)) {
       throw new TypeError("invalid skill resource identity");
     }
@@ -1090,12 +1225,12 @@ class SkillResourceCache {
 
   get reads() {
     const counts = this.service.diagnostics().reads.byNamespace;
-    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0);
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0) + (counts["resource.MobSkill"] ?? 0);
   }
 
   get decodes() {
     const counts = this.service.decodesByNamespace;
-    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0);
+    return (counts["resource.Skill"] ?? 0) + (counts["resource.Effect"] ?? 0) + (counts["resource.Mob"] ?? 0) + (counts["resource.MobSkill"] ?? 0);
   }
 
   _retained(replacing, frames) {
@@ -1185,6 +1320,110 @@ function acquireSkillResourceLease(client, options) {
   return cache.createLease(options);
 }
 
+const HANDOFF_IMAGES = 320;
+const clients = new WeakMap();
+
+// The renderer binds v5
+// manifest ownership to the map transaction and effect ownership to sceneEpoch.
+class HandoffCache extends SkillResourceCache {
+  createLease({manifest = false, epoch, mapId, fromMapId} = {}) {
+    const live = [...this.leases].filter(l => l.manifest);
+    if (!manifest && live.some(l => l.mapId !== undefined) && !live.some(l => l.epoch === epoch))
+      throw new Error('unrelated resource lease during handoff');
+    if (manifest && mapId !== undefined) {
+      if (!/^\d{9}$/.test(mapId) || !Number.isSafeInteger(epoch) || epoch < 0)
+        throw new TypeError('invalid handoff map identity');
+      if (live.length && (live.length !== 1 || live[0].mapId !== fromMapId ||
+        fromMapId === mapId || epoch <= live[0].epoch))
+        throw new Error('invalid concurrent map handoff');
+    }
+    const lease = super.createLease({manifest});
+    Object.assign(lease, {epoch, mapId, fromMapId});
+    if (manifest && mapId !== undefined) {
+      const close = lease.close.bind(lease);
+      lease.close = () => {
+        if (lease.closed) return;
+        // A late render disconnect must not keep the retired scene's budget alive.
+        for (const child of [...this.leases])
+          if (!child.manifest && child.epoch === epoch) child.close();
+        close();
+      };
+    }
+    return lease;
+  }
+
+  _retained(replacing, frames) {
+    const manifests = [...this.leases].filter(l => l.manifest && l.mapId !== undefined &&
+      (l === replacing ? frames : l.frames).size);
+    if (manifests.length !== 2) {
+      const retained = super._retained(replacing, frames);
+      this.owner.maxEntries = SKILL_PRELOAD_LIMITS.maxResources;
+      return retained;
+    }
+    const [source, target] = manifests;
+    if (source.mapId !== target.fromMapId || source.epoch >= target.epoch)
+      throw new Error('unrelated resource domains');
+    const byEpoch = new Map([[source.epoch, new Set()], [target.epoch, new Set()]]);
+    const union = new Map();
+    let bytes = 0;
+    for (const lease of this.leases) {
+      const resources = lease === replacing ? frames : lease.frames;
+      if (!resources.size) continue;
+      const group = byEpoch.get(lease.epoch);
+      if (!group) throw new Error('unrelated resource lease during handoff');
+      for (const [key, frame] of resources) {
+        group.add(key);
+        const prior = union.get(key);
+        if (prior && (prior.width !== frame.width || prior.height !== frame.height))
+          throw new TypeError('conflicting skill resource dimensions');
+        if (!prior) bytes += frame.width * frame.height * 4;
+        union.set(key, frame);
+      }
+      if (group.size > SKILL_PRELOAD_LIMITS.maxResources) throw new RangeError('single scene exceeds 256 skill images');
+    }
+    if (union.size > HANDOFF_IMAGES) throw new RangeError('handoff exceeds 320 skill images');
+    if (bytes > SKILL_PRELOAD_LIMITS.maxBytes) throw new RangeError('skill resource decoded byte budget exceeded');
+    this.owner.maxEntries = HANDOFF_IMAGES;
+    return union;
+  }
+}
+
+function cacheFor(client) {
+  if (!clients.has(client)) clients.set(client, new HandoffCache(client));
+  return clients.get(client);
+}
+
+function acquireManifest(client, element) {
+  const mapId = element.getAttribute('handoff-map');
+  const token = element.getAttribute('handoff-token');
+  const report = state => {
+    if (token) element._context.emitCustomEvent('skill.handoff',{token,state},
+      {broadcast:false,channel:'adventure.skill-handoff'});
+  };
+  let lease;
+  try { lease = cacheFor(client).createLease(mapId === null ? {manifest:true} : {
+    manifest:true, mapId, fromMapId:element.getAttribute('handoff-from'),
+    epoch:Number(element.getAttribute('handoff-epoch')),
+  }); } catch (error) { report('error'); throw error; }
+  if (token) {
+    const retain = lease.retain.bind(lease), prepare = lease.prepare.bind(lease);
+    lease.retain = frames => {
+      try { retain(frames); } catch (error) { report('error'); throw error; }
+    };
+    lease.prepare = async () => {
+      try { await prepare(); } catch (error) { report('error'); throw error; }
+      report('ready');
+    };
+  }
+  return lease;
+}
+
+function acquireSprite(client, prior, epoch) {
+  if (prior && !prior.closed && prior.epoch === epoch) return prior;
+  prior?.close();
+  return cacheFor(client).createLease({epoch});
+}
+
 const SkillResourcesHTMLElement = globalThis.HTMLElement ?? class {};
 
 /** Invisible preparation owner; no action clock, body readiness or skill rules. */
@@ -1248,7 +1487,7 @@ class MsSkillResources extends SkillResourcesHTMLElement {
     if (!this._connected || !this._context || !this._data) return;
     const signature = JSON.stringify(this._data);
     if (signature === this._signature) return;
-    this._lease ??= acquireSkillResourceLease(this._context.resources, { manifest: true });
+    this._lease ??= acquireManifest(this._context.resources, this);
     this._lease.retain(this._data.resources);
     this._signature = signature;
     const generation = ++this._generation;
@@ -1379,7 +1618,7 @@ class SkillSprite extends HTMLElementBase {
   _retainResources() {
     if (renderPreparationSuspended(this)) return;
     if (!this._connected || !this._context || !this._data) return;
-    this._resources ??= acquireSkillResourceLease(this._context.resources);
+    this._resources = acquireSprite(this._context.resources, this._resources, this._data.presentation?.sceneEpoch);
     this._resources.retain(this._kind === "morph"
       ? Object.values(this._data.actions).flatMap((action) => action.frames)
       : this._data.clip.frames);
@@ -1666,7 +1905,7 @@ class MsDamageNumber extends DamageNumberHTMLElement {
       }
       if (this._painted === this._data) { this._canvas.hidden = attrs.visible === 'false'; return; }
       if (this._pending === this._data) return;
-      this._lease ??= acquireSkillResourceLease(this._context.resources);
+      this._lease = acquireSprite(this._context.resources, this._lease, this._data.presentation.sceneEpoch);
       this._lease.assertDamageManifest(this._data.glyphs);
       this._lease.retain(this._data.glyphs);
       const data = this._data, lease = this._lease, generation = ++this._generation, entries = [];

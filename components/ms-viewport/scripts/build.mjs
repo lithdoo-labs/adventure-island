@@ -16,6 +16,11 @@ const sources = [
   path.join(componentRoot, "src", "layout.mjs"),
   path.join(componentRoot, "src", "scene-presentation-contract.mjs"),
   path.join(componentRoot, "src", "scene-presentation-session.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "admission.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "fonts.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "permissions.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "paint.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "target-preparation.mjs"),
   path.join(componentRoot, "src", "scene-preparation.mjs"),
   path.join(componentRoot, "src", "element.mjs"),
 ];

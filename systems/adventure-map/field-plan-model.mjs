@@ -9,6 +9,7 @@ import { validatePortalLogicalIndex } from "./portal-logical-index.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { validateWorldDepthPlan } from "./world-depth-plan.mjs";
 import { UNCONTACTED_LAYER } from "./movement-sim.mjs";
+import { validateNpcMapPlan,NPC_POLICY } from './npc-plan.mjs';
 
 export const FIELD_PLAN_NAMESPACE = "struct.AdventureFieldPlan";
 export const FIELD_PLAN_KEY = "bootstrap";
@@ -73,7 +74,12 @@ export function validateFieldPlan(value) {
       || ["left", "right", "top", "bottom"].some((key) => mob.worldBounds[key] !== value.sourceBounds[key])) {
       throw new TypeError("Mob plan does not match its FieldPlan");
     }
-    validateWorldDepthPlan(value.worldDepthPlan, mob, { root, mapProjectionHash: value.mapProjectionHash,
+    const npc=value.npcPlan;
+    if(value.npcCapability!==undefined||npc!==undefined||value.worldDepthPlan?.formatVersion===2){
+      if(value.npcCapability!==NPC_POLICY||!npc||value.worldDepthPlan?.formatVersion!==2)throw new TypeError('NPC capability/plan/depth must appear together');
+      validateNpcMapPlan(npc);if(npc.mapId!==value.mapId||npc.source.footholdHash!==value.footholdCollisionPlan.hash||npc.source.mapVersion!==value.mapEnvironment.source.contentVersion)throw new TypeError('NPC Field source mismatch');
+    }
+    validateWorldDepthPlan(value.worldDepthPlan, mob, { root, mapProjectionHash: value.mapProjectionHash,npcPlan:npc,
       playerPoints: [...value.footholdCollisionPlan.segments.map((s) => ({ layer: s.layer, zM: s.platform })),
         ...value.ropeCollisionPlan.segments.map((s) => ({ layer: s.page, zM: 0 })), value.fieldState.player,
         { layer: 0, zM: 0 }, { layer: UNCONTACTED_LAYER, zM: 0 }] });

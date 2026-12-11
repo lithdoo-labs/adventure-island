@@ -2,6 +2,9 @@ import { validateViewportData } from "./scene-presentation-contract.mjs";
 import { ScenePresentationSession, sceneConnectionDiagnostics } from "./scene-presentation-session.mjs";
 import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
 import { ScenePreparation } from "./scene-preparation.mjs";
+import { closeNpcFontContext } from '../../ms-npc/src/fonts.mjs';
+import { NPC_RENDER_CATALOG } from '../../ms-npc/src/permissions.mjs';
+import { prepareNpcTargetFrame } from '../../ms-npc/src/target-preparation.mjs';
 import {
   resolveViewportFrame,
   VIEWPORT_RESOLUTION_CHANNEL,
@@ -102,8 +105,12 @@ export class MsViewportFrame extends HTMLElement {
       throw new TypeError("Invalid WebPresentationContext");
     }
     if (this._context?.resources !== context.resources) {
+      const request=this._npcRequest;
+      this._npcTarget?.close();this._npcTarget=null;this._npcRequest=null;
       this._session?.close(); this._session = null; this._sessionClient = null;
       this._preparation.reset(null);
+      if(request)context.emitCustomEvent('npc.preparation',{token:request.token,state:'error'},
+        {broadcast:false,channel:'adventure.npc-preparation'});
     }
     this._context = context;
     this._preparation.schedule();
@@ -114,6 +121,15 @@ export class MsViewportFrame extends HTMLElement {
   receiveRenderData(data) {
     try {
       const binding = validateViewportData(data);
+      const npcChanged=JSON.stringify(this._npcSource)!==JSON.stringify(data.npcSource);
+      const request=Object.hasOwn(data,'npcPreparation')?data.npcPreparation:(npcChanged?null:this._npcRequest??null);
+      if(npcChanged||JSON.stringify(request)!==JSON.stringify(this._npcRequest)){
+        this._npcTarget?.close();this._npcTarget=null;this._npcRequest=request;this._npcSource=data.npcSource??null;
+        if(request){const pending=prepareNpcTargetFrame(this,request);this._npcTarget=pending;
+          pending.ready.then(()=>{if(this.isConnected&&this._npcTarget===pending)this._context.emitCustomEvent('npc.preparation',{token:request.token,state:'ready'},{broadcast:false,channel:'adventure.npc-preparation'});},()=>{
+            if(this.isConnected&&this._npcTarget===pending)this._context.emitCustomEvent('npc.preparation',{token:request.token,state:'error'},{broadcast:false,channel:'adventure.npc-preparation'});
+          });}
+      }
       const changed = JSON.stringify(binding) !== JSON.stringify(this._binding);
       this._binding = binding; this._bindingInvalid = false;
       if (changed) this._bindingRoot = this.firstElementChild;
@@ -163,11 +179,16 @@ export class MsViewportFrame extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._npcTarget?.close();this._npcTarget=null;
+    closeNpcFontContext(this);
     this._session?.close(); this._session=null;this._sessionClient=null;
     this._preparation.disconnect();
     this._observer?.disconnect();
     this._observer = null;
   }
+  getNpcSourceTask(){const p=NPC_RENDER_CATALOG.plans[this._npcSource?.planStamp];if(!p)return [];
+    return [{id:'npc-resources',mapId:p.mapId,planStamp:this._npcSource.planStamp,sceneEpoch:this._npcSource.sceneEpoch,
+      resources:p.resources.map(({namespace,key,contentVersion,width,height})=>({resource:{namespace,key,contentVersion},width,height,mime:'image/png'}))}];}
 
   attributeChangedCallback() {
     this._apply();

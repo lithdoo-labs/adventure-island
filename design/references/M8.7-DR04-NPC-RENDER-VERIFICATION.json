@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "head": "4cb3a261fb4a05f92edbf7eda8f10c44c7047db0",
+  "submoduleHead": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+  "branch": "codex/m8.7-design-implementation",
+  "runtimeIntegrated": false,
+  "publishable": false,
+  "promotionPerformed": false,
+  "formalContentUnchanged": {
+    "files": 6310,
+    "sha256": "38540c43d12cc862a0aa555bec1b30dc1afa973a516e7c28690052a0d742bade"
+  },
+  "sourceAndHistoricalContractsUnchanged": true,
+  "priorEvidence": {
+    "M8.7-DR01-SOURCE-IMPORT-VERIFICATION.json": "4dc1947b43ad96b15334ad44d03432125a155195fafb606518a94cda4cbc1438",
+    "M8.7-DR02-ISOLATED-CONTENT-VERIFICATION.json": "e2db49f24ff7d3a0d86aab778947c123ca5ea941ac28847250a5a7df3cdc9b72",
+    "M8.7-DR03-DISPLAY-STATE-VERIFICATION.json": "0cd42a0f24b03d8067e15c2fb85fc5dece92c8ac5864d1ec35c7e690c62062b4"
+  },
+  "sourceHashes": {
+    "components/ms-npc/browser/ms-npc.browser.js": "05ee1a1dbfbfbd1110cee07500f0e176689c3fce4ec61540042f81bec169546e",
+    "components/ms-npc/scripts/build.mjs": "bedeab7400282eeb7ed9152c588409a71d47e6bc1079e3d5d9a000c002e11a72",
+    "components/ms-npc/scripts/permissions.mjs": "bedecd5da700f2549df744b8f73dd0bf7dd2a4a44df434be549a178fd2fc08c1",
+    "components/ms-npc/src/admission.mjs": "d42f7fb2fda0e173d5528027e69dd67f570fc73651c30e7e1bc517a105dc1bc8",
+    "components/ms-npc/src/fonts.mjs": "6c0f873ffdd1de965c198df444a987628d2b4ade437ba8b3a5434cd953013fb3",
+    "components/ms-npc/src/ms-npc.mjs": "ab0fb9128275b6c712008aed696681557dc239b2287e445d6008c51ab80002ce",
+    "components/ms-npc/src/permissions.mjs": "efc4153a4b895afd5e16bfb066e50a62a39696f29d7d8dca2cc0317e6f5b0a49",
+    "components/ms-npc/src/validate.mjs": "7f9b9fe2030cee92ca7d4e44a72c6f636d5058c314651ddf8fa226a86d7de11d",
+    "components/ms-npc/test/contracts.test.mjs": "f6e19856c30bea1a78378823653bb8344d814bcb83b2d53397ad033a6651f444",
+    "components/ms-field/src/validate.mjs": "4baabfbb878000e8c1c70c1ae839090aae1c428a397a3d11f0fab204f7a25533",
+    "components/ms-field/src/limits.mjs": "070c8bc5f8234e34b583f0c0c1b8e4b62d2532bcb9ea7f189273d894bc7dcc9d",
+    "components/ms-field/scripts/build.mjs": "4543df323fde440c887943721b5a83b7e693edb1d717d0cef15925f0e8c19df4",
+    "components/ms-field/browser/ms-field.browser.js": "3f46d09e0a0c162b4f06e727093748fbf9c9c291d604ba9d744ad293e70531e9",
+    "components/ms-viewport/src/element.mjs": "269b16b96b93d724ec03c52a7db6e9ab9be08a5ce5e95fecb789abb324be0a45",
+    "components/ms-viewport/src/scene-preparation.mjs": "1ae34da98786b22f84050f4b96eca77ff290e5df085e9ec12498806d9ad40683",
+    "components/ms-viewport/scripts/build.mjs": "005a3b26f475ce9ef60b5208255a20b74d7c27572ec18105eb4807a62b97abfb",
+    "components/ms-viewport/browser/ms-viewport.browser.js": "31b4ed154e765e8601f75f03a84a4cba82fd2e3506d5198b5280e1abf4ec0c25",
+    "presentation.json": "06216a2eec9f4fddb758f99dd225b29b495b9d027c4d0a35ab4b82fa6bacb877",
+    "scripts/pwa/build-installation-bundle.mjs": "19339d40ee910670d9fbae3b16d5ef611b78a31a636a05b544a0bc07f38aa7cd",
+    "systems/adventure-map/npc-render-tree.mjs": "a300e1c838805d88f89bb7a1df9dc95d0f5bd6cb58f2ce2add6b78ce7ae0824a",
+    "test/m87-npc-browser.e2e.test.mjs": "fa6d7d68153cea2f7fbc2ad0abff15fa296efaddb69b0d1beb8f8cae5706d728",
+    "test/m87-npc-registration.test.mjs": "80f73550efc4173776b9778ad3a9ddb331816817f71a78c52559e72073fdc332",
+    "test/m87-isolated-content.test.mjs": "39805c581df384a418209c2fa56ef25ba8f31730194f47231094b30e3742ccff",
+    "test/presentation.test.mjs": "4ee78e28876bca63f4464480d182cdad4c126cb6925a83bb6e080c5ab570eec7",
+    "test/pwa-bundle.test.mjs": "18664402dd7de6963180f5381f34668d6f8f978af96d39d2b7eea3a555486751",
+    "test/pwa-staging.test.mjs": "3a209a16e86bbbdc843e62d343e8bb8cf016352fc8fcd19d3ae203e5c13c13d9",
+    "scripts/m87/record-dr04-dr05.mjs": "7123ba11443b07e7922554364d7a1834330d321185395f1acccaa185443d546a"
+  },
+  "buildChecks": [
+    {
+      "command": [
+        "node",
+        "components/ms-npc/scripts/permissions.mjs",
+        "--check"
+      ],
+      "stdout": "{\"templates\":132,\"plans\":122,\"bytes\":953619,\"sha256\":\"efc4153a4b895afd5e16bfb066e50a62a39696f29d7d8dca2cc0317e6f5b0a49\"}\n"
+    },
+    {
+      "command": [
+        "node",
+        "components/ms-npc/scripts/build.mjs",
+        "--check"
+      ],
+      "stdout": "ms-npc browser build matches sources\n"
+    },
+    {
+      "command": [
+        "node",
+        "components/ms-field/scripts/build.mjs",
+        "--check"
+      ],
+      "stdout": "browser/ms-field.browser.js matches sources\n"
+    },
+    {
+      "command": [
+        "node",
+        "components/ms-viewport/scripts/build.mjs",
+        "--check"
+      ],
+      "stdout": "browser/ms-viewport.browser.js matches sources\n"
+    }
+  ],
+  "tests": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "components/ms-npc/test/contracts.test.mjs"
+      ],
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "stdout": "TAP version 13\n# Subtest: all 132 reviewed templates and all plan memberships validate; source-only/default/hidden are not render permissions\nok 1 - all 132 reviewed templates and all plan memberships validate; source-only/default/hidden are not render permissions\n  ---\n  duration_ms: 29.6318\n  type: 'test'\n  ...\n# Subtest: closed NPC data rejects invented key/version/origin/duration, unknown fields, missing name, changed policy or template\nok 2 - closed NPC data rejects invented key/version/origin/duration, unknown fields, missing name, changed policy or template\n  ---\n  duration_ms: 1.2906\n  type: 'test'\n  ...\n# Subtest: visual-state is closed, cumulative and bounded; none/media/semantic/frame combinations reject instead of clamping\nok 3 - visual-state is closed, cumulative and bounded; none/media/semantic/frame combinations reject instead of clamping\n  ---\n  duration_ms: 0.4768\n  type: 'test'\n  ...\n# Subtest: Field whole tree accepts exactly one origin NPC body and enforces bidirectional identity, children, actor and rank uniqueness\nok 4 - Field whole tree accepts exactly one origin NPC body and enforces bidirectional identity, children, actor and rank uniqueness\n  ---\n  duration_ms: 1.8353\n  type: 'test'\n  ...\n# Subtest: one explicit map task coalesces actor duplicates and reserves source plus exactly one declared target\nok 5 - one explicit map task coalesces actor duplicates and reserves source plus exactly one declared target\n  ---\n  duration_ms: 0.641\n  type: 'test'\n  ...\n# Subtest: NPC single/handoff count and byte admission are atomic and leave global/skill budgets unchanged\nok 6 - NPC single/handoff count and byte admission are atomic and leave global/skill budgets unchanged\n  ---\n  duration_ms: 2.6605\n  type: 'test'\n  ...\n# Subtest: font selection uses explicit local load order once per Frame; same text shares a bounded reference-counted raster\nok 7 - font selection uses explicit local load order once per Frame; same text shares a bounded reference-counted raster\n  ---\n  duration_ms: 0.859\n  type: 'test'\n  ...\n# Subtest: missing all explicit fonts, missing glyphs and oversized metrics fail; hidden/absent name does not load fonts\nok 8 - missing all explicit fonts, missing glyphs and oversized metrics fail; hidden/absent name does not load fonts\n  ---\n  duration_ms: 0.8882\n  type: 'test'\n  ...\n# Subtest: a font finishing after Frame close is discarded and never leaves a font or raster reference\nok 9 - a font finishing after Frame close is discarded and never leaves a font or raster reference\n  ---\n  duration_ms: 0.2417\n  type: 'test'\n  ...\n1..9\n# tests 9\n# suites 0\n# pass 9\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 127.2153\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "test/m87-npc-registration.test.mjs",
+        "test/presentation.test.mjs",
+        "components/ms-field/test/validate.test.mjs",
+        "components/ms-field/test/render-preparation.test.mjs"
+      ],
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "stdout": "TAP version 13\n# Subtest: scene preflight counts physical images once while enforcing every consumer size contract\nok 1 - scene preflight counts physical images once while enforcing every consumer size contract\n  ---\n  duration_ms: 1.0486\n  type: 'test'\n  ...\n# Subtest: field tree validator rejects broken stack-ranks\nok 2 - field tree validator rejects broken stack-ranks\n  ---\n  duration_ms: 50.8193\n  type: 'test'\n  ...\n# Subtest: Back layout validator rejects forged surfaces and zero-step repetition\nok 3 - Back layout validator rejects forged surfaces and zero-step repetition\n  ---\n  duration_ms: 266.9011\n  type: 'test'\n  ...\n# Subtest: animated Back validator accepts ordered frames and rejects forged identity mixing\nok 4 - animated Back validator accepts ordered frames and rejects forged identity mixing\n  ---\n  duration_ms: 242.5661\n  type: 'test'\n  ...\n# Subtest: Obj flow validator bounds frames and rejects forged source/layout values\nok 5 - Obj flow validator bounds frames and rejects forged source/layout values\n  ---\n  duration_ms: 235.4209\n  type: 'test'\n  ...\n# Subtest: canonical presentation declares one NPC classic artifact with exact builder binding before Field\nok 6 - canonical presentation declares one NPC classic artifact with exact builder binding before Field\n  ---\n  duration_ms: 5.5796\n  type: 'test'\n  ...\n# Subtest: render permission catalog exactly covers DR02 plans, templates and canonical adopted resource triples\nok 7 - render permission catalog exactly covers DR02 plans, templates and canonical adopted resource triples\n  ---\n  duration_ms: 9.6731\n  type: 'test'\n  ...\n# Subtest: the root presentation manifest registers Controls, ms-avatar, ms-field, and cms-actor classic scripts in order\nok 8 - the root presentation manifest registers Controls, ms-avatar, ms-field, and cms-actor classic scripts in order\n  ---\n  duration_ms: 12.9329\n  type: 'test'\n  ...\n# Subtest: the mirrored Web Presentation Config rules reject malformed documents\nok 9 - the mirrored Web Presentation Config rules reject malformed documents\n  ---\n  duration_ms: 2.1162\n  type: 'test'\n  ...\n# Subtest: the built LoomRealm renderer validator accepts the root presentation manifest\nok 10 - the built LoomRealm renderer validator accepts the root presentation manifest\n  ---\n  duration_ms: 2.9709\n  type: 'test'\n  ...\n1..10\n# tests 10\n# suites 0\n# pass 10\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1160.7309\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "test/m87-npc-browser.e2e.test.mjs"
+      ],
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "stdout": "TAP version 13\n# Subtest: real classic Field renders ordinary/flip/float/stone/default/hidden-name and all four local TVs with source pixels\nok 1 - real classic Field renders ordinary/flip/float/stone/default/hidden-name and all four local TVs with source pixels\n  ---\n  duration_ms: 3274.1281\n  type: 'test'\n  ...\n# Subtest: potential markers are ready up front; hot visual-state changes preserve all owners and perform zero reads/decodes\nok 2 - potential markers are ready up front; hot visual-state changes preserve all owners and perform zero reads/decodes\n  ---\n  duration_ms: 1781.1633\n  type: 'test'\n  ...\n# Subtest: missing explicit fonts fail scene readiness; Retry keeps phases and empty maps never request fonts\nok 3 - missing explicit fonts fail scene readiness; Retry keeps phases and empty maps never request fonts\n  ---\n  duration_ms: 1737.9528\n  type: 'test'\n  ...\n# Subtest: delayed resources render only the newest visual state; stale sequence fails and Retry cannot reset the chosen phase\nok 4 - delayed resources render only the newest visual state; stale sequence fails and Retry cannot reset the chosen phase\n  ---\n  duration_ms: 1654.246\n  type: 'test'\n  ...\n# Subtest: world foreground occludes body, name and marker as one actor overlay group\nok 5 - world foreground occludes body, name and marker as one actor overlay group\n  ---\n  duration_ms: 1718.8502\n  type: 'test'\n  ...\n# Subtest: declared target failure releases only target references, preserves source, and retries without another NPC domain or skill cache\nok 6 - declared target failure releases only target references, preserves source, and retries without another NPC domain or skill cache\n  ---\n  duration_ms: 2153.6634\n  type: 'test'\n  ...\n# Subtest: close while font is delayed ignores late work and high-DPR oversized TV rejects then recovers on Retry\nok 7 - close while font is delayed ignores late work and high-DPR oversized TV rejects then recovers on Retry\n  ---\n  duration_ms: 1705.2252\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 14509.9588\n",
+      "stderr": ""
+    }
+  ],
+  "browserEvidence": {
+    "directory": ".work/m87-dr04",
+    "filesSha256": {
+      "2012003.png": "7fa84072593486aa6dcd8d0e2b4f167841040f02ba110befe98c3862cfa7c011",
+      "9040004.png": "d92c07a95e00b4d19e85ffdc105c9a697ddf3e8b8ccedcc874113d7daa876c22",
+      "9250023.png": "94db62f7ef316d060b6c9ad833f42ee5afc9cdea3747fe3fbd77e0a89ff9228d",
+      "foreground.json": "5b3eaec049cde97697085ba90f513e87a6b64f1cca2e0c0bb231130385990529",
+      "foreground.png": "55c073157e712b0a99853bd3a01ef9131b551acfa55035092edbcdbd56d33c00",
+      "hot-switch.json": "8be062f5fa594384074ad439061c3714f170019a40b8eb0f26fdc460570a0a1f",
+      "pixels.json": "0ab94264a695fcec6a6974af3c6d0ef6ce86b9533c8ebc3fefc60e55edb82361"
+    },
+    "probeViewport": {
+      "width": 1000,
+      "height": 900,
+      "scale": 1,
+      "devicePixelRatio": 1
+    },
+    "limits": "isolated full map NPC populations; selected actor repositioned for pixel checks; not formal Controls or Portal evidence"
+  },
+  "separatelyExecutedRegressions": [
+    {
+      "command": "M87_DR02_CANDIDATE=.work/m87-dr02/candidate.json M87_NPC_PLANS=.work/m87-dr02/plans.json node --max-old-space-size=4096 --test --test-concurrency=1 test/m87-isolated-content.test.mjs systems/adventure-map/test/npc-display.test.mjs",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Executed in this work session; only DR02 permission allowlist adds components/ms-npc/src for the new Field validator dependency. Historical DR02/03 records are retained."
+    },
+    {
+      "command": "node --test --test-name-pattern='Content whitelist is exact|manifest and subsystem keys round-trip|non-sanctioned Content script sources' test/pwa-bundle.test.mjs",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 146125.9093,
+      "note": "Generic registration/payload contracts executed earlier in this session; final artifact bytes additionally checked by current build --check and registration tests."
+    }
+  ],
+  "milestone": "M87-DR-04",
+  "status": "CLOSED",
+  "coverage": [
+    "single origin body / bidirectional binding / Field whole tree",
+    "closed reviewed catalog: 132 templates, 122 plans, 650 resources",
+    "body/name/marker/TV local Canvas group",
+    "source pixels / mirror / origin / alpha / stable marker anchor",
+    "ordinary / float / stone / source-only default / hideName / four missing-name TVs",
+    "real composited foreground covers body, name and marker",
+    "classic script registration and generated build consistency"
+  ],
+  "remainingDrs": [
+    "M87-DR-06",
+    "M87-DR-07",
+    "M87-DR-08"
+  ]
+}

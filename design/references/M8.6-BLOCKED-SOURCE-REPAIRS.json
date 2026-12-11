@@ -1,0 +1,5287 @@
+{
+  "formatVersion": 1,
+  "purpose": "isolated-source-repair",
+  "runtimeIntegrated": false,
+  "sourceHashes": {
+    "Mob.wz": "6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec",
+    "Map.wz": "9e0d2a0fcecac2c99ee3cb15b03c41b5617d7d0637b55fb132f0eeed27155f69",
+    "Effect.wz": "46702f06c45a3198c36d810aabc4241ad267ee30346f541b76d802b64078ad82",
+    "Skill.wz": "c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f"
+  },
+  "stageManifestSha256": "11a978a869aec30b49028bc4359b9e5068e0e8002a13a86ae8769c76fc9ec33f",
+  "adoptionRegistrySha256": "6607dcc74bd502e865c085f42e64a63205f54b1fcd52275ab8ca99087f4f259a",
+  "levels": [
+    {
+      "skillId": 127,
+      "level": 3,
+      "source": "Skill.wz/MobSkill.img/127/level/3",
+      "sourceFields": {
+        "mpCon": 5,
+        "interval": 5,
+        "prop": 100,
+        "lt": [
+          -300,
+          -120
+        ],
+        "rb": [
+          300,
+          120
+        ]
+      },
+      "activeReferences": [
+        {
+          "templateId": "8150100",
+          "sourceIndex": "1",
+          "skillId": 127,
+          "level": 3,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "8150100",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 0,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 900,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/8150100.img/skill1/0",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/0",
+              "uol": null,
+              "width": 119,
+              "height": 95,
+              "rgbaSha256": "2ae062af7ca19e679b81aa4e64e9fd1e4cdf4e9f1bbb2e544b160d7045e00161",
+              "properties": {
+                "origin": [
+                  59,
+                  95
+                ],
+                "lt": [
+                  -59,
+                  -95
+                ],
+                "rb": [
+                  59,
+                  0
+                ],
+                "head": [
+                  -4,
+                  -80
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/8150100.img/skill1/1",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/1",
+              "uol": null,
+              "width": 114,
+              "height": 94,
+              "rgbaSha256": "6b0ab4eb257b638ee624f7088af07c4f1096456abeeafec6ffe44e51e60e690b",
+              "properties": {
+                "origin": [
+                  52,
+                  94
+                ],
+                "lt": [
+                  -52,
+                  -94
+                ],
+                "rb": [
+                  62,
+                  0
+                ],
+                "head": [
+                  0,
+                  -80
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/8150100.img/skill1/2",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/2",
+              "uol": null,
+              "width": 186,
+              "height": 126,
+              "rgbaSha256": "ffb9ad77d530ed03ab4345092580b31b62d33f62d03a5fbb1ba54f5da5a5a689",
+              "properties": {
+                "origin": [
+                  127,
+                  123
+                ],
+                "lt": [
+                  -83,
+                  -93
+                ],
+                "rb": [
+                  56,
+                  2
+                ],
+                "head": [
+                  -32,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/8150100.img/skill1/3",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/3",
+              "uol": null,
+              "width": 200,
+              "height": 116,
+              "rgbaSha256": "a98e741482963e3b84dc047bf2000e9f38468007ceb310eb763a78b7b5c48421",
+              "properties": {
+                "origin": [
+                  141,
+                  113
+                ],
+                "head": [
+                  -30,
+                  -76
+                ],
+                "lt": [
+                  -86,
+                  -94
+                ],
+                "rb": [
+                  49,
+                  3
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/8150100.img/skill1/4",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/4",
+              "uol": null,
+              "width": 207,
+              "height": 123,
+              "rgbaSha256": "7b80bace8e8d490cb6e3c932473f3ffcc54b21c6fc1137689ba28c149541fbe1",
+              "properties": {
+                "origin": [
+                  148,
+                  117
+                ],
+                "lt": [
+                  -86,
+                  -95
+                ],
+                "rb": [
+                  45,
+                  5
+                ],
+                "head": [
+                  -30,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/8150100.img/skill1/5",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/5",
+              "uol": null,
+              "width": 212,
+              "height": 126,
+              "rgbaSha256": "1b863770c71c4a938bf5aa669b1aebe0c01c89a2c5393448b3c502562363d14f",
+              "properties": {
+                "origin": [
+                  153,
+                  118
+                ],
+                "lt": [
+                  -85,
+                  -96
+                ],
+                "rb": [
+                  41,
+                  0
+                ],
+                "head": [
+                  -31,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/8150100.img/skill1/6",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/6",
+              "uol": null,
+              "width": 147,
+              "height": 126,
+              "rgbaSha256": "aefbb26ef1e2065705902acd34e1a30e8b988ca9054474172eae8f8383f1dd81",
+              "properties": {
+                "origin": [
+                  88,
+                  123
+                ],
+                "lt": [
+                  -88,
+                  -96
+                ],
+                "rb": [
+                  39,
+                  0
+                ],
+                "head": [
+                  -31,
+                  -78
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/8150100.img/skill1/7",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/7",
+              "uol": null,
+              "width": 157,
+              "height": 110,
+              "rgbaSha256": "15be2a60bd0d1b0130e56afae23c7b3951a06f0fc220c3fb0bc7d1a85c62d60f",
+              "properties": {
+                "origin": [
+                  98,
+                  108
+                ],
+                "lt": [
+                  -87,
+                  -96
+                ],
+                "rb": [
+                  37,
+                  0
+                ],
+                "head": [
+                  -29,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/8150100.img/skill1/8",
+              "resolvedSource": "Mob.wz/8150100.img/skill1/8",
+              "uol": null,
+              "width": 122,
+              "height": 98,
+              "rgbaSha256": "86fdcf0a21dcef405e0014fc28a7f438dfac9513d29d476ee6bcc699ca2eef4d",
+              "properties": {
+                "origin": [
+                  66,
+                  98
+                ],
+                "lt": [
+                  -66,
+                  -98
+                ],
+                "rb": [
+                  56,
+                  0
+                ],
+                "head": [
+                  -10,
+                  -81
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8150100/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        },
+        {
+          "templateId": "9410051",
+          "sourceIndex": "1",
+          "skillId": 127,
+          "level": 3,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "9410051",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 0,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 900,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/9410051.img/skill1/0",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/0",
+              "uol": null,
+              "width": 119,
+              "height": 95,
+              "rgbaSha256": "8e562cc02c9da4ab4d3ad47ab30a53d67d39285ca3accdbabe0fbb0e34ef03a9",
+              "properties": {
+                "origin": [
+                  50,
+                  95
+                ],
+                "lt": [
+                  -59,
+                  -95
+                ],
+                "rb": [
+                  59,
+                  0
+                ],
+                "head": [
+                  -4,
+                  -80
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/9410051.img/skill1/1",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/1",
+              "uol": null,
+              "width": 114,
+              "height": 94,
+              "rgbaSha256": "cecbcdc0988d6bec678e65e64d94723db13b08a8039dde090f1b4c5a5d72671f",
+              "properties": {
+                "origin": [
+                  43,
+                  94
+                ],
+                "lt": [
+                  -52,
+                  -94
+                ],
+                "rb": [
+                  62,
+                  0
+                ],
+                "head": [
+                  0,
+                  -80
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/9410051.img/skill1/2",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/2",
+              "uol": null,
+              "width": 186,
+              "height": 126,
+              "rgbaSha256": "78e8019b034dfc915e1a34aaf007b168c49a4d6d0e23f4e43528c01b61655717",
+              "properties": {
+                "origin": [
+                  118,
+                  123
+                ],
+                "lt": [
+                  -83,
+                  -93
+                ],
+                "rb": [
+                  56,
+                  2
+                ],
+                "head": [
+                  -32,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/9410051.img/skill1/3",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/3",
+              "uol": null,
+              "width": 200,
+              "height": 116,
+              "rgbaSha256": "ecfa5edabf2d11007ebef7dca76027fda3fcafdcd5265850730c3a42dbf1d279",
+              "properties": {
+                "origin": [
+                  132,
+                  113
+                ],
+                "head": [
+                  -30,
+                  -76
+                ],
+                "lt": [
+                  -86,
+                  -94
+                ],
+                "rb": [
+                  49,
+                  3
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/9410051.img/skill1/4",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/4",
+              "uol": null,
+              "width": 207,
+              "height": 123,
+              "rgbaSha256": "3b3c7dc5d494a03d66502b70ba46da5b3d64ac21f676e4d2c8d673e614857645",
+              "properties": {
+                "origin": [
+                  139,
+                  117
+                ],
+                "lt": [
+                  -86,
+                  -95
+                ],
+                "rb": [
+                  45,
+                  5
+                ],
+                "head": [
+                  -30,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/9410051.img/skill1/5",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/5",
+              "uol": null,
+              "width": 212,
+              "height": 126,
+              "rgbaSha256": "f33cb8e526c83c9c6c165a27bcf0e95a98c140f075ddf9f8ba29b17c7cc67da3",
+              "properties": {
+                "origin": [
+                  144,
+                  118
+                ],
+                "lt": [
+                  -85,
+                  -96
+                ],
+                "rb": [
+                  41,
+                  0
+                ],
+                "head": [
+                  -31,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/9410051.img/skill1/6",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/6",
+              "uol": null,
+              "width": 147,
+              "height": 126,
+              "rgbaSha256": "25a76b3e3e88e9aac73c30b87d7efaee4ca4435c7dfedef704f62a4594e542ca",
+              "properties": {
+                "origin": [
+                  79,
+                  123
+                ],
+                "lt": [
+                  -88,
+                  -96
+                ],
+                "rb": [
+                  39,
+                  0
+                ],
+                "head": [
+                  -31,
+                  -78
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/9410051.img/skill1/7",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/7",
+              "uol": null,
+              "width": 157,
+              "height": 110,
+              "rgbaSha256": "b1c9a0ad63b0fb6bb34c043d0fb99ef5375e1df6a11956775b2e4529c2237f43",
+              "properties": {
+                "origin": [
+                  89,
+                  108
+                ],
+                "lt": [
+                  -87,
+                  -96
+                ],
+                "rb": [
+                  37,
+                  0
+                ],
+                "head": [
+                  -29,
+                  -77
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/9410051.img/skill1/8",
+              "resolvedSource": "Mob.wz/9410051.img/skill1/8",
+              "uol": null,
+              "width": 122,
+              "height": 98,
+              "rgbaSha256": "800da1b05fa56ca92ff860d71b2c478025dc77e40671e2836a220e2dc96ab1b4",
+              "properties": {
+                "origin": [
+                  57,
+                  98
+                ],
+                "lt": [
+                  -66,
+                  -98
+                ],
+                "rb": [
+                  56,
+                  0
+                ],
+                "head": [
+                  -10,
+                  -81
+                ],
+                "delay": 100
+              },
+              "fsdbPresent": true,
+              "resource": "mob/9410051/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "affected/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/127/level/1/affected/0",
+          "sourceDelay": 100,
+          "properties": {
+            "origin": [
+              37,
+              39
+            ],
+            "delay": 100
+          },
+          "width": 74,
+          "height": 77,
+          "resource": "mobSkill/127/1/affected/0"
+        }
+      ]
+    },
+    {
+      "skillId": 129,
+      "level": 4,
+      "source": "Skill.wz/MobSkill.img/129/level/4",
+      "sourceFields": {
+        "interval": 3,
+        "prop": 100,
+        "count": 5,
+        "lt": [
+          -200,
+          -150
+        ],
+        "rb": [
+          200,
+          50
+        ],
+        "time": 1
+      },
+      "activeReferences": [
+        {
+          "templateId": "6090001",
+          "sourceIndex": "0",
+          "skillId": 129,
+          "level": 4,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "6090001",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 0,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 2520,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/6090001.img/skill1/0",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/0",
+              "uol": null,
+              "width": 141,
+              "height": 158,
+              "rgbaSha256": "85feac94b024262657f8186645850992411108c093062dd247e64380ecc7de1c",
+              "properties": {
+                "origin": [
+                  60,
+                  170
+                ],
+                "lt": [
+                  -60,
+                  -170
+                ],
+                "rb": [
+                  81,
+                  -12
+                ],
+                "head": [
+                  -16,
+                  -110
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/6090001.img/skill1/1",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/1",
+              "uol": null,
+              "width": 158,
+              "height": 173,
+              "rgbaSha256": "68fc71b88ca861698c3adb0c26680fe89df4ea2af9bf5e710ce4db8ba6b0da06",
+              "properties": {
+                "origin": [
+                  68,
+                  187
+                ],
+                "lt": [
+                  -68,
+                  -187
+                ],
+                "rb": [
+                  90,
+                  -14
+                ],
+                "head": [
+                  -16,
+                  -118
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/6090001.img/skill1/2",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/2",
+              "uol": null,
+              "width": 161,
+              "height": 178,
+              "rgbaSha256": "116a31ae628bfd0a917b57316ae0a8776fd51b07d7b0e5eea38dfec67921f6cd",
+              "properties": {
+                "origin": [
+                  70,
+                  195
+                ],
+                "lt": [
+                  -70,
+                  -195
+                ],
+                "rb": [
+                  91,
+                  -17
+                ],
+                "head": [
+                  -16,
+                  -126
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/6090001.img/skill1/3",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/3",
+              "uol": null,
+              "width": 163,
+              "height": 180,
+              "rgbaSha256": "ef8f2f9278475769ec05b78847f0840d21ffe6a15f0e8fc669cb10700f224cea",
+              "properties": {
+                "origin": [
+                  71,
+                  200
+                ],
+                "lt": [
+                  -71,
+                  -200
+                ],
+                "rb": [
+                  92,
+                  -20
+                ],
+                "head": [
+                  -16,
+                  -129
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/6090001.img/skill1/4",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/4",
+              "uol": null,
+              "width": 165,
+              "height": 184,
+              "rgbaSha256": "ddae4b1a7ee9b7732369893515b8dfb9c40c2ce490af464c0d2a826e8c529337",
+              "properties": {
+                "origin": [
+                  72,
+                  203
+                ],
+                "lt": [
+                  -72,
+                  -203
+                ],
+                "rb": [
+                  93,
+                  -19
+                ],
+                "head": [
+                  -16,
+                  -130
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/6090001.img/skill1/5",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/5",
+              "uol": null,
+              "width": 165,
+              "height": 188,
+              "rgbaSha256": "07dafbc17ede01eaa86049bc75bfd156ad1af7c4c20d4c2242ada6926696a30f",
+              "properties": {
+                "origin": [
+                  72,
+                  205
+                ],
+                "lt": [
+                  -72,
+                  -205
+                ],
+                "rb": [
+                  93,
+                  -17
+                ],
+                "head": [
+                  -16,
+                  -131
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/6090001.img/skill1/6",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/6",
+              "uol": null,
+              "width": 165,
+              "height": 190,
+              "rgbaSha256": "0f6cdf0d1473368a1b8bd94b83b08c70bfa743a8a86487c0d3cecf1f220dbad4",
+              "properties": {
+                "origin": [
+                  72,
+                  206
+                ],
+                "lt": [
+                  -72,
+                  -206
+                ],
+                "rb": [
+                  93,
+                  -16
+                ],
+                "head": [
+                  -16,
+                  -133
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/6090001.img/skill1/7",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/7",
+              "uol": null,
+              "width": 165,
+              "height": 190,
+              "rgbaSha256": "d759d4ecc339500da0acc12ad14e9a0e23073bf42a7e7bd6085882f9425f9634",
+              "properties": {
+                "origin": [
+                  72,
+                  206
+                ],
+                "lt": [
+                  -72,
+                  -206
+                ],
+                "rb": [
+                  93,
+                  -16
+                ],
+                "head": [
+                  -16,
+                  -133
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/6090001.img/skill1/8",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/8",
+              "uol": null,
+              "width": 200,
+              "height": 168,
+              "rgbaSha256": "7f5cc0211be460216f29127c1185a85219d3ed0478dd8c0fb990199e9f36693a",
+              "properties": {
+                "origin": [
+                  92,
+                  162
+                ],
+                "lt": [
+                  -92,
+                  -162
+                ],
+                "rb": [
+                  108,
+                  6
+                ],
+                "head": [
+                  -19,
+                  -76
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "9",
+              "sourcePath": "Mob.wz/6090001.img/skill1/9",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/9",
+              "uol": null,
+              "width": 202,
+              "height": 179,
+              "rgbaSha256": "fe31d7aa7bfb7432cff0193c5286e76a8f6bdae75546e96ef2ce3a9394218ad3",
+              "properties": {
+                "origin": [
+                  93,
+                  162
+                ],
+                "lt": [
+                  -93,
+                  -163
+                ],
+                "rb": [
+                  109,
+                  17
+                ],
+                "head": [
+                  -16,
+                  -71
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/9",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "10",
+              "sourcePath": "Mob.wz/6090001.img/skill1/10",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/10",
+              "uol": null,
+              "width": 207,
+              "height": 187,
+              "rgbaSha256": "57e58e1a6a943e7c391d9265697e6c5060fd7ad8e695e67a57c4c3b75eeae9e1",
+              "properties": {
+                "origin": [
+                  93,
+                  162
+                ],
+                "lt": [
+                  -93,
+                  -162
+                ],
+                "rb": [
+                  114,
+                  25
+                ],
+                "head": [
+                  -16,
+                  -69
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/10",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "11",
+              "sourcePath": "Mob.wz/6090001.img/skill1/11",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/11",
+              "uol": null,
+              "width": 206,
+              "height": 187,
+              "rgbaSha256": "79e7a7361497ed5c73246cf10762e325d733f98e1ac3e73f240bacca120d4046",
+              "properties": {
+                "origin": [
+                  88,
+                  158
+                ],
+                "lt": [
+                  -88,
+                  -158
+                ],
+                "rb": [
+                  118,
+                  29
+                ],
+                "head": [
+                  -15,
+                  -72
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/11",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "12",
+              "sourcePath": "Mob.wz/6090001.img/skill1/12",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/12",
+              "uol": null,
+              "width": 169,
+              "height": 150,
+              "rgbaSha256": "28561463c5323fb4ad58fd47cad30eeb29b0fa96df3ead0ef06a45a6bb4d7df2",
+              "properties": {
+                "origin": [
+                  76,
+                  147
+                ],
+                "lt": [
+                  -76,
+                  -148
+                ],
+                "rb": [
+                  93,
+                  3
+                ],
+                "head": [
+                  -16,
+                  -80
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/12",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "13",
+              "sourcePath": "Mob.wz/6090001.img/skill1/13",
+              "resolvedSource": "Mob.wz/6090001.img/skill1/13",
+              "uol": null,
+              "width": 151,
+              "height": 159,
+              "rgbaSha256": "854804ef0e9690a16b777b1076762d8443ac9d263f1adb6814bc05dab10dec5d",
+              "properties": {
+                "origin": [
+                  65,
+                  163
+                ],
+                "lt": [
+                  -65,
+                  -163
+                ],
+                "rb": [
+                  86,
+                  -4
+                ],
+                "head": [
+                  -16,
+                  -103
+                ],
+                "delay": 180
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090001/skill1/13",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "affected/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/4/affected/0",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              43,
+              79
+            ],
+            "delay": 150
+          },
+          "width": 93,
+          "height": 81,
+          "resource": "mobSkill/129/4/affected/0"
+        },
+        {
+          "path": "affected/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/4/affected/1",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 150
+          },
+          "width": 99,
+          "height": 87,
+          "resource": "mobSkill/129/4/affected/1"
+        },
+        {
+          "path": "affected/2",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/4/affected/2",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              50,
+              86
+            ],
+            "delay": 150
+          },
+          "width": 106,
+          "height": 89,
+          "resource": "mobSkill/129/4/affected/2"
+        },
+        {
+          "path": "affected/3",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/4/affected/3",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              53,
+              85
+            ],
+            "delay": 150
+          },
+          "width": 110,
+          "height": 88,
+          "resource": "mobSkill/129/4/affected/3"
+        },
+        {
+          "path": "affected/4",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/4/affected/4",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              53,
+              83
+            ],
+            "delay": 150
+          },
+          "width": 113,
+          "height": 84,
+          "resource": "mobSkill/129/4/affected/4"
+        },
+        {
+          "path": "affected/5",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/4/affected/5",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              54,
+              79
+            ],
+            "delay": 150
+          },
+          "width": 111,
+          "height": 80,
+          "resource": "mobSkill/129/4/affected/5"
+        },
+        {
+          "path": "affected/6",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/4/affected/6",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              12,
+              71
+            ],
+            "delay": 150
+          },
+          "width": 29,
+          "height": 71,
+          "resource": "mobSkill/129/4/affected/6"
+        }
+      ],
+      "sourceRepair": {
+        "baseStageFile": "[struct]mob.Mob/mob.6090001.json",
+        "baseSha256": "685eabdcee0f2753829b82c78233af1e013e406c487090145936a833d1a1128b",
+        "source": "Mob.wz/6090001.img/info/ban",
+        "patch": [
+          {
+            "op": "test",
+            "path": "/info/ban",
+            "value": null
+          },
+          {
+            "op": "replace",
+            "path": "/info/ban",
+            "value": {
+              "banMsg": "由于魔女的诅咒，移动到了其他地方。",
+              "banMap": {
+                "0": {
+                  "field": 211000000,
+                  "portal": "sp"
+                }
+              }
+            }
+          }
+        ],
+        "portalSource": "Map.wz/Map/Map2/211000000.img/portal",
+        "matchingPortals": [
+          {
+            "sourceIndex": 0,
+            "pn": "sp",
+            "pt": 0,
+            "x": -1297,
+            "y": 3
+          },
+          {
+            "sourceIndex": 1,
+            "pn": "sp",
+            "pt": 0,
+            "x": -3835,
+            "y": -275
+          },
+          {
+            "sourceIndex": 2,
+            "pn": "sp",
+            "pt": 0,
+            "x": -3313,
+            "y": 20
+          },
+          {
+            "sourceIndex": 3,
+            "pn": "sp",
+            "pt": 0,
+            "x": -2417,
+            "y": 29
+          },
+          {
+            "sourceIndex": 4,
+            "pn": "sp",
+            "pt": 0,
+            "x": -689,
+            "y": 15
+          },
+          {
+            "sourceIndex": 5,
+            "pn": "sp",
+            "pt": 0,
+            "x": 286,
+            "y": 36
+          },
+          {
+            "sourceIndex": 6,
+            "pn": "sp",
+            "pt": 0,
+            "x": 432,
+            "y": -155
+          },
+          {
+            "sourceIndex": 7,
+            "pn": "sp",
+            "pt": 0,
+            "x": 9,
+            "y": -562
+          },
+          {
+            "sourceIndex": 8,
+            "pn": "sp",
+            "pt": 0,
+            "x": 940,
+            "y": 5
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 129,
+      "level": 9,
+      "source": "Skill.wz/MobSkill.img/129/level/9",
+      "sourceFields": {
+        "interval": 3,
+        "prop": 100,
+        "count": 5,
+        "lt": [
+          -200,
+          -150
+        ],
+        "rb": [
+          200,
+          50
+        ],
+        "time": 1
+      },
+      "activeReferences": [
+        {
+          "templateId": "6090003",
+          "sourceIndex": "0",
+          "skillId": 129,
+          "level": 9,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "6090003",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 0,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 1680,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/6090003.img/skill1/0",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/0",
+              "uol": null,
+              "width": 128,
+              "height": 172,
+              "rgbaSha256": "5d94539e20a2b43613203c736d3c141d2cdf841d2d22c5528628c2fc6d6604be",
+              "properties": {
+                "origin": [
+                  67,
+                  173
+                ],
+                "lt": [
+                  -67,
+                  -173
+                ],
+                "rb": [
+                  61,
+                  -1
+                ],
+                "head": [
+                  -11,
+                  -146
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/6090003.img/skill1/1",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/1",
+              "uol": null,
+              "width": 181,
+              "height": 170,
+              "rgbaSha256": "2556f8fe19c414b44b532b9dcd1810a475a3b2d0a24edd4c1577a17ac837ae88",
+              "properties": {
+                "origin": [
+                  82,
+                  174
+                ],
+                "lt": [
+                  -82,
+                  -174
+                ],
+                "rb": [
+                  99,
+                  -4
+                ],
+                "head": [
+                  -10,
+                  -147
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/6090003.img/skill1/2",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/2",
+              "uol": null,
+              "width": 157,
+              "height": 180,
+              "rgbaSha256": "d0c4f8227de98513cde181b3a5fdbabafcc6dfcdf8f537d5bdc8f32c6af8a57f",
+              "properties": {
+                "origin": [
+                  71,
+                  175
+                ],
+                "lt": [
+                  -71,
+                  -175
+                ],
+                "rb": [
+                  86,
+                  5
+                ],
+                "head": [
+                  -8,
+                  -148
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/6090003.img/skill1/3",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/3",
+              "uol": null,
+              "width": 148,
+              "height": 178,
+              "rgbaSha256": "c1f0d1386928972ef06c016163848d52e03217009d830c7fbc39e02324905486",
+              "properties": {
+                "origin": [
+                  67,
+                  176
+                ],
+                "lt": [
+                  -67,
+                  -176
+                ],
+                "rb": [
+                  81,
+                  2
+                ],
+                "head": [
+                  -5,
+                  -149
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/6090003.img/skill1/4",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/4",
+              "uol": null,
+              "width": 142,
+              "height": 172,
+              "rgbaSha256": "4e4dd23e39a687fdbcec5e6b04e85be942cf90bfbe6f381c936173ccea18dbc6",
+              "properties": {
+                "origin": [
+                  69,
+                  177
+                ],
+                "lt": [
+                  -69,
+                  -177
+                ],
+                "rb": [
+                  73,
+                  -5
+                ],
+                "head": [
+                  -2,
+                  -150
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/6090003.img/skill1/5",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/5",
+              "uol": null,
+              "width": 129,
+              "height": 173,
+              "rgbaSha256": "8c24156049af98b0fa68aacf28da834a5c68e25a9b79e5ce010cdf1c9452558a",
+              "properties": {
+                "origin": [
+                  66,
+                  178
+                ],
+                "lt": [
+                  -66,
+                  -178
+                ],
+                "rb": [
+                  63,
+                  -5
+                ],
+                "head": [
+                  -1,
+                  -151
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/6090003.img/skill1/6",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/6",
+              "uol": null,
+              "width": 125,
+              "height": 172,
+              "rgbaSha256": "39a2e8589c59bd9cf49d09f4b719b05579e8e18ed7effa87b8defc309acf0f38",
+              "properties": {
+                "origin": [
+                  66,
+                  179
+                ],
+                "lt": [
+                  -66,
+                  -179
+                ],
+                "rb": [
+                  59,
+                  -7
+                ],
+                "head": [
+                  1,
+                  -152
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/6090003.img/skill1/7",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/7",
+              "uol": null,
+              "width": 125,
+              "height": 172,
+              "rgbaSha256": "8fc00faae5605fd448df97134d99f1051ea6b8e01f2649bbdbd8359a15dab843",
+              "properties": {
+                "origin": [
+                  66,
+                  179
+                ],
+                "lt": [
+                  -66,
+                  -179
+                ],
+                "rb": [
+                  59,
+                  -7
+                ],
+                "head": [
+                  1,
+                  -152
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/6090003.img/skill1/8",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/8",
+              "uol": null,
+              "width": 160,
+              "height": 181,
+              "rgbaSha256": "35bc351bccba45f05283204ffe3bdd2e7004822f33b955ed10f67599cd8daf5f",
+              "properties": {
+                "origin": [
+                  87,
+                  172
+                ],
+                "lt": [
+                  -87,
+                  -172
+                ],
+                "rb": [
+                  73,
+                  9
+                ],
+                "head": [
+                  -12,
+                  -143
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "9",
+              "sourcePath": "Mob.wz/6090003.img/skill1/9",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/9",
+              "uol": null,
+              "width": 165,
+              "height": 182,
+              "rgbaSha256": "b5025342dd8d47e3d18ddcf96bc5f803cd11b3a75f98cf9ae66bf826720bff84",
+              "properties": {
+                "origin": [
+                  90,
+                  173
+                ],
+                "lt": [
+                  -90,
+                  -173
+                ],
+                "rb": [
+                  75,
+                  9
+                ],
+                "head": [
+                  -13,
+                  -140
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/9",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "10",
+              "sourcePath": "Mob.wz/6090003.img/skill1/10",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/10",
+              "uol": null,
+              "width": 139,
+              "height": 173,
+              "rgbaSha256": "ab448ff577b339505acea21e568fcd337d0f9cb00db89178dbf514b734c86c1d",
+              "properties": {
+                "origin": [
+                  73,
+                  170
+                ],
+                "lt": [
+                  -73,
+                  -170
+                ],
+                "rb": [
+                  66,
+                  3
+                ],
+                "head": [
+                  -13,
+                  -143
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/10",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "11",
+              "sourcePath": "Mob.wz/6090003.img/skill1/11",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/11",
+              "uol": null,
+              "width": 125,
+              "height": 176,
+              "rgbaSha256": "3067e210450c0f285f4195c333b3a9dbd9fa51ef7fb183d99d57420fe537e5c7",
+              "properties": {
+                "origin": [
+                  63,
+                  173
+                ],
+                "lt": [
+                  -63,
+                  -173
+                ],
+                "rb": [
+                  62,
+                  3
+                ],
+                "head": [
+                  -12,
+                  -147
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/11",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "12",
+              "sourcePath": "Mob.wz/6090003.img/skill1/12",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/12",
+              "uol": null,
+              "width": 125,
+              "height": 172,
+              "rgbaSha256": "b539353571fd7d5df44686a5582378250ccce071009e4262ca5961ca30b3c887",
+              "properties": {
+                "origin": [
+                  63,
+                  172
+                ],
+                "lt": [
+                  -63,
+                  -172
+                ],
+                "rb": [
+                  62,
+                  0
+                ],
+                "head": [
+                  -12,
+                  -144
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/12",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "13",
+              "sourcePath": "Mob.wz/6090003.img/skill1/13",
+              "resolvedSource": "Mob.wz/6090003.img/skill1/13",
+              "uol": null,
+              "width": 123,
+              "height": 170,
+              "rgbaSha256": "e93678e5a930b9ee9d7a544f0296cd45de3a7868933298cd398223e8ed3aaac7",
+              "properties": {
+                "origin": [
+                  63,
+                  171
+                ],
+                "lt": [
+                  -63,
+                  -171
+                ],
+                "rb": [
+                  60,
+                  -1
+                ],
+                "head": [
+                  -12,
+                  -144
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/6090003/skill1/13",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "affected/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/0",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              33,
+              72
+            ],
+            "delay": 120
+          },
+          "width": 77,
+          "height": 76,
+          "resource": "mobSkill/129/9/affected/0"
+        },
+        {
+          "path": "affected/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/1",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              27,
+              67
+            ],
+            "delay": 120
+          },
+          "width": 64,
+          "height": 71,
+          "resource": "mobSkill/129/9/affected/1"
+        },
+        {
+          "path": "affected/2",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/2",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              28,
+              65
+            ],
+            "delay": 120
+          },
+          "width": 65,
+          "height": 69,
+          "resource": "mobSkill/129/9/affected/2"
+        },
+        {
+          "path": "affected/3",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/3",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              30,
+              62
+            ],
+            "delay": 120
+          },
+          "width": 68,
+          "height": 66,
+          "resource": "mobSkill/129/9/affected/3"
+        },
+        {
+          "path": "affected/4",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/4",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              32,
+              62
+            ],
+            "delay": 120
+          },
+          "width": 71,
+          "height": 64,
+          "resource": "mobSkill/129/9/affected/4"
+        },
+        {
+          "path": "affected/5",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/5",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              27,
+              44
+            ],
+            "delay": 120
+          },
+          "width": 65,
+          "height": 45,
+          "resource": "mobSkill/129/9/affected/5"
+        },
+        {
+          "path": "affected/6",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/6",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              16,
+              36
+            ],
+            "delay": 120
+          },
+          "width": 38,
+          "height": 37,
+          "resource": "mobSkill/129/9/affected/6"
+        },
+        {
+          "path": "affected/7",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/7",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              24,
+              17
+            ],
+            "delay": 120
+          },
+          "width": 53,
+          "height": 18,
+          "resource": "mobSkill/129/9/affected/7"
+        },
+        {
+          "path": "affected/8",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/8",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              0,
+              4
+            ],
+            "delay": 120
+          },
+          "width": 4,
+          "height": 4,
+          "resource": "mobSkill/129/9/affected/8"
+        },
+        {
+          "path": "affected/9",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/9",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              0,
+              4
+            ],
+            "delay": 120
+          },
+          "width": 4,
+          "height": 4,
+          "resource": "mobSkill/129/9/affected/9"
+        },
+        {
+          "path": "affected/10",
+          "resolvedSource": "Skill.wz/MobSkill.img/129/level/9/affected/10",
+          "sourceDelay": 120,
+          "properties": {
+            "origin": [
+              0,
+              4
+            ],
+            "delay": 120
+          },
+          "width": 4,
+          "height": 4,
+          "resource": "mobSkill/129/9/affected/10"
+        }
+      ],
+      "sourceRepair": {
+        "baseStageFile": "[struct]mob.Mob/mob.6090003.json",
+        "baseSha256": "a175cacc6ffe9e6e646098118a43ed96a6c28edc2bfdbc9f3c35ad8313bf8c4c",
+        "source": "Mob.wz/6090003.img/info/ban",
+        "patch": [
+          {
+            "op": "test",
+            "path": "/info/ban",
+            "value": null
+          },
+          {
+            "op": "replace",
+            "path": "/info/ban",
+            "value": {
+              "banMsg": "由于蘑菇神社的怨灵，移动到了其他地方。",
+              "banMap": {
+                "0": {
+                  "field": 222000000,
+                  "portal": "sp"
+                }
+              }
+            }
+          }
+        ],
+        "portalSource": "Map.wz/Map/Map2/222000000.img/portal",
+        "matchingPortals": [
+          {
+            "sourceIndex": 0,
+            "pn": "sp",
+            "pt": 0,
+            "x": -92,
+            "y": 294
+          },
+          {
+            "sourceIndex": 1,
+            "pn": "sp",
+            "pt": 0,
+            "x": -2522,
+            "y": -104
+          },
+          {
+            "sourceIndex": 2,
+            "pn": "sp",
+            "pt": 0,
+            "x": -2185,
+            "y": 195
+          },
+          {
+            "sourceIndex": 3,
+            "pn": "sp",
+            "pt": 0,
+            "x": 1487,
+            "y": 306
+          },
+          {
+            "sourceIndex": 4,
+            "pn": "sp",
+            "pt": 0,
+            "x": 3220,
+            "y": -435
+          },
+          {
+            "sourceIndex": 5,
+            "pn": "sp",
+            "pt": 0,
+            "x": 3278,
+            "y": -430
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 131,
+      "level": 3,
+      "source": "Skill.wz/MobSkill.img/131/level/3",
+      "sourceFields": {
+        "x": 150,
+        "mpCon": 5,
+        "interval": 15,
+        "time": 5,
+        "prop": 70,
+        "lt": [
+          -135,
+          -80
+        ],
+        "rb": [
+          135,
+          40
+        ]
+      },
+      "activeReferences": [
+        {
+          "templateId": "8141300",
+          "sourceIndex": "0",
+          "skillId": 131,
+          "level": 3,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "8141300",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 750,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 1050,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/8141300.img/skill1/0",
+              "resolvedSource": "Mob.wz/8141300.img/skill1/0",
+              "uol": null,
+              "width": 102,
+              "height": 76,
+              "rgbaSha256": "3ac19250e48628499db5163c1c6b4dc284c20bb23be8341a9021cd42e02b8684",
+              "properties": {
+                "origin": [
+                  48,
+                  76
+                ],
+                "lt": [
+                  -37,
+                  -64
+                ],
+                "rb": [
+                  48,
+                  1
+                ],
+                "head": [
+                  4,
+                  -68
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8141300/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/8141300.img/skill1/1",
+              "resolvedSource": "Mob.wz/8141300.img/skill1/1",
+              "uol": null,
+              "width": 105,
+              "height": 77,
+              "rgbaSha256": "69ec36edea437c4c987f56297b099a3ee4a11ec6f331e054f9b7417db3018445",
+              "properties": {
+                "origin": [
+                  45,
+                  77
+                ],
+                "lt": [
+                  -31,
+                  -65
+                ],
+                "rb": [
+                  54,
+                  -6
+                ],
+                "head": [
+                  9,
+                  -69
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8141300/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/8141300.img/skill1/2",
+              "resolvedSource": "Mob.wz/8141300.img/skill1/2",
+              "uol": null,
+              "width": 108,
+              "height": 78,
+              "rgbaSha256": "15b3ebb1343b790484fd5d60d4d56c9c4fa0d804ae949a5725dadb2d99182f0a",
+              "properties": {
+                "origin": [
+                  44,
+                  78
+                ],
+                "lt": [
+                  -23,
+                  -70
+                ],
+                "rb": [
+                  58,
+                  -4
+                ],
+                "head": [
+                  13,
+                  -70
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8141300/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/8141300.img/skill1/3",
+              "resolvedSource": "Mob.wz/8141300.img/skill1/3",
+              "uol": null,
+              "width": 108,
+              "height": 78,
+              "rgbaSha256": "a4e078bf5ac7cbc959827f2484922f13e45ea2478701fc66071edfe004982025",
+              "properties": {
+                "origin": [
+                  43,
+                  78
+                ],
+                "lt": [
+                  -18,
+                  -69
+                ],
+                "rb": [
+                  58,
+                  -5
+                ],
+                "head": [
+                  15,
+                  -70
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8141300/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/8141300.img/skill1/4",
+              "resolvedSource": "Mob.wz/8141300.img/skill1/4",
+              "uol": null,
+              "width": 121,
+              "height": 85,
+              "rgbaSha256": "75a0cc1a892a5e064bcb592da6f89ab229021b74dd5efc7a86328176f0047330",
+              "properties": {
+                "origin": [
+                  87,
+                  77
+                ],
+                "lt": [
+                  -42,
+                  -69
+                ],
+                "rb": [
+                  28,
+                  0
+                ],
+                "head": [
+                  -16,
+                  -69
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8141300/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/8141300.img/skill1/5",
+              "resolvedSource": "Mob.wz/8141300.img/skill1/5",
+              "uol": null,
+              "width": 129,
+              "height": 83,
+              "rgbaSha256": "c63b471e0b00f59c7a0fe472b0394b2e486d17c6a3d4bb973bf69b8372f853dd",
+              "properties": {
+                "origin": [
+                  98,
+                  76
+                ],
+                "lt": [
+                  -49,
+                  -65
+                ],
+                "rb": [
+                  26,
+                  0
+                ],
+                "head": [
+                  -19,
+                  -68
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8141300/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/8141300.img/skill1/6",
+              "resolvedSource": "Mob.wz/8141300.img/skill1/6",
+              "uol": null,
+              "width": 126,
+              "height": 86,
+              "rgbaSha256": "c76e7a91a7a8ee5a0586931226e0801a9a8b3a86b6285b9e4104fbb2601aefa7",
+              "properties": {
+                "origin": [
+                  92,
+                  74
+                ],
+                "lt": [
+                  -49,
+                  -64
+                ],
+                "rb": [
+                  29,
+                  0
+                ],
+                "head": [
+                  -16,
+                  -65
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8141300/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "affected/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/affected/0",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              11,
+              25
+            ],
+            "delay": 70
+          },
+          "width": 24,
+          "height": 33,
+          "resource": "mobSkill/131/3/affected/0"
+        },
+        {
+          "path": "affected/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/affected/1",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              12,
+              25
+            ],
+            "delay": 70
+          },
+          "width": 27,
+          "height": 35,
+          "resource": "mobSkill/131/3/affected/1"
+        },
+        {
+          "path": "affected/2",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/affected/2",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              15,
+              29
+            ],
+            "delay": 70
+          },
+          "width": 34,
+          "height": 36,
+          "resource": "mobSkill/131/3/affected/2"
+        },
+        {
+          "path": "affected/3",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/affected/3",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              16,
+              29
+            ],
+            "delay": 70
+          },
+          "width": 34,
+          "height": 35,
+          "resource": "mobSkill/131/3/affected/3"
+        },
+        {
+          "path": "affected/4",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/affected/4",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              15,
+              26
+            ],
+            "delay": 70
+          },
+          "width": 31,
+          "height": 32,
+          "resource": "mobSkill/131/3/affected/4"
+        },
+        {
+          "path": "tile/0/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/0/0",
+          "sourceDelay": 900,
+          "properties": {
+            "origin": [
+              67,
+              47
+            ],
+            "delay": 900,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 137,
+          "height": 97,
+          "resource": "mobSkill/131/3/tile/0/0"
+        },
+        {
+          "path": "tile/0/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/0/1",
+          "sourceDelay": 900,
+          "properties": {
+            "origin": [
+              67,
+              47
+            ],
+            "delay": 900,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 137,
+          "height": 97,
+          "resource": "mobSkill/131/3/tile/0/1"
+        },
+        {
+          "path": "tile/1/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/1/0",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              42,
+              45
+            ],
+            "delay": 700,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 87,
+          "height": 91,
+          "resource": "mobSkill/131/3/tile/1/0"
+        },
+        {
+          "path": "tile/1/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/1/1",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              42,
+              45
+            ],
+            "delay": 700,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 87,
+          "height": 91,
+          "resource": "mobSkill/131/3/tile/1/1"
+        },
+        {
+          "path": "tile/2/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/2/0",
+          "sourceDelay": 750,
+          "properties": {
+            "origin": [
+              51,
+              41
+            ],
+            "delay": 750,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 103,
+          "height": 84,
+          "resource": "mobSkill/131/3/tile/2/0"
+        },
+        {
+          "path": "tile/2/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/2/1",
+          "sourceDelay": 750,
+          "properties": {
+            "origin": [
+              51,
+              41
+            ],
+            "delay": 750,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 103,
+          "height": 84,
+          "resource": "mobSkill/131/3/tile/2/1"
+        },
+        {
+          "path": "tile/3/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/3/0",
+          "sourceDelay": 800,
+          "properties": {
+            "origin": [
+              50,
+              36
+            ],
+            "delay": 800,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 101,
+          "height": 73,
+          "resource": "mobSkill/131/3/tile/3/0"
+        },
+        {
+          "path": "tile/3/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/3/1",
+          "sourceDelay": 800,
+          "properties": {
+            "origin": [
+              50,
+              36
+            ],
+            "delay": 800,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 101,
+          "height": 73,
+          "resource": "mobSkill/131/3/tile/3/1"
+        },
+        {
+          "path": "tile/4/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/4/0",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              29,
+              28
+            ],
+            "delay": 650,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 60,
+          "height": 59,
+          "resource": "mobSkill/131/3/tile/4/0"
+        },
+        {
+          "path": "tile/4/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/4/1",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              29,
+              28
+            ],
+            "delay": 650,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 60,
+          "height": 59,
+          "resource": "mobSkill/131/3/tile/4/1"
+        },
+        {
+          "path": "tile/5/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/5/0",
+          "sourceDelay": 720,
+          "properties": {
+            "origin": [
+              52,
+              38
+            ],
+            "delay": 720,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 106,
+          "height": 79,
+          "resource": "mobSkill/131/3/tile/5/0"
+        },
+        {
+          "path": "tile/5/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/5/1",
+          "sourceDelay": 720,
+          "properties": {
+            "origin": [
+              52,
+              38
+            ],
+            "delay": 720,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 106,
+          "height": 79,
+          "resource": "mobSkill/131/3/tile/5/1"
+        },
+        {
+          "path": "tile/6/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/6/0",
+          "sourceDelay": 680,
+          "properties": {
+            "origin": [
+              26,
+              39
+            ],
+            "delay": 680,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 55,
+          "height": 80,
+          "resource": "mobSkill/131/3/tile/6/0"
+        },
+        {
+          "path": "tile/6/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/6/1",
+          "sourceDelay": 680,
+          "properties": {
+            "origin": [
+              26,
+              39
+            ],
+            "delay": 680,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 55,
+          "height": 80,
+          "resource": "mobSkill/131/3/tile/6/1"
+        },
+        {
+          "path": "tile/7/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/7/0",
+          "sourceDelay": 640,
+          "properties": {
+            "origin": [
+              37,
+              25
+            ],
+            "delay": 640,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 74,
+          "height": 52,
+          "resource": "mobSkill/131/3/tile/7/0"
+        },
+        {
+          "path": "tile/7/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/7/1",
+          "sourceDelay": 640,
+          "properties": {
+            "origin": [
+              37,
+              25
+            ],
+            "delay": 640,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 74,
+          "height": 52,
+          "resource": "mobSkill/131/3/tile/7/1"
+        },
+        {
+          "path": "tile/8/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/8/0",
+          "sourceDelay": 780,
+          "properties": {
+            "origin": [
+              44,
+              46
+            ],
+            "delay": 780,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 91,
+          "height": 93,
+          "resource": "mobSkill/131/3/tile/8/0"
+        },
+        {
+          "path": "tile/8/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/8/1",
+          "sourceDelay": 780,
+          "properties": {
+            "origin": [
+              44,
+              46
+            ],
+            "delay": 780,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 91,
+          "height": 93,
+          "resource": "mobSkill/131/3/tile/8/1"
+        },
+        {
+          "path": "tile/9/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/9/0",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              23,
+              22
+            ],
+            "delay": 700,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 47,
+          "height": 45,
+          "resource": "mobSkill/131/3/tile/9/0"
+        },
+        {
+          "path": "tile/9/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/9/1",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              23,
+              22
+            ],
+            "delay": 700,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 47,
+          "height": 45,
+          "resource": "mobSkill/131/3/tile/9/1"
+        },
+        {
+          "path": "tile/10/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/10/0",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              23,
+              22
+            ],
+            "delay": 650,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 48,
+          "height": 47,
+          "resource": "mobSkill/131/3/tile/10/0"
+        },
+        {
+          "path": "tile/10/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/3/tile/10/1",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              23,
+              22
+            ],
+            "delay": 650,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 48,
+          "height": 47,
+          "resource": "mobSkill/131/3/tile/10/1"
+        }
+      ]
+    },
+    {
+      "skillId": 131,
+      "level": 7,
+      "source": "Skill.wz/MobSkill.img/131/level/7",
+      "sourceFields": {
+        "x": 500,
+        "mpCon": 5,
+        "interval": 30,
+        "time": 10,
+        "prop": 80,
+        "lt": [
+          -50,
+          -160
+        ],
+        "rb": [
+          300,
+          40
+        ],
+        "elemAttr": "I"
+      },
+      "activeReferences": [
+        {
+          "templateId": "8220001",
+          "sourceIndex": "2",
+          "skillId": 131,
+          "level": 7,
+          "status": "BLOCK",
+          "action": "skill2",
+          "artworkId": "8220001",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 0,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 720,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/8220001.img/skill2/0",
+              "resolvedSource": "Mob.wz/8220001.img/stand/0",
+              "uol": "../stand/0",
+              "width": 209,
+              "height": 175,
+              "rgbaSha256": "d08195213554d6f10a078304a053aafa413d63bb759fa4f50a3661388f923865",
+              "properties": {
+                "origin": [
+                  98,
+                  175
+                ],
+                "lt": [
+                  -74,
+                  -164
+                ],
+                "rb": [
+                  80,
+                  0
+                ],
+                "head": [
+                  -4,
+                  -170
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill2/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/8220001.img/skill2/1",
+              "resolvedSource": "Mob.wz/8220001.img/stand/1",
+              "uol": "../stand/1",
+              "width": 209,
+              "height": 176,
+              "rgbaSha256": "cc7418e56c61272fee14afa4bded3faed69cb6285d3a0f9729f043c011785cb9",
+              "properties": {
+                "origin": [
+                  98,
+                  176
+                ],
+                "lt": [
+                  -74,
+                  -165
+                ],
+                "rb": [
+                  88,
+                  -1
+                ],
+                "head": [
+                  -3,
+                  -170
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill2/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/8220001.img/skill2/2",
+              "resolvedSource": "Mob.wz/8220001.img/stand/2",
+              "uol": "../stand/2",
+              "width": 189,
+              "height": 176,
+              "rgbaSha256": "88aba3fe45d400fb2cd0993d6f6c78481ece7f969a467b8e0d43abe76af14201",
+              "properties": {
+                "origin": [
+                  78,
+                  176
+                ],
+                "lt": [
+                  -73,
+                  -165
+                ],
+                "rb": [
+                  88,
+                  -1
+                ],
+                "head": [
+                  -8,
+                  -170
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill2/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/8220001.img/skill2/3",
+              "resolvedSource": "Mob.wz/8220001.img/stand/3",
+              "uol": "../stand/3",
+              "width": 189,
+              "height": 175,
+              "rgbaSha256": "c14b5e43f3786600fe0784701c368bb91a26f7dbe2e519f86a25c0e463a8c08e",
+              "properties": {
+                "origin": [
+                  78,
+                  175
+                ],
+                "lt": [
+                  -72,
+                  -165
+                ],
+                "rb": [
+                  86,
+                  0
+                ],
+                "head": [
+                  -6,
+                  -170
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill2/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/8220001.img/skill2/4",
+              "resolvedSource": "Mob.wz/8220001.img/stand/4",
+              "uol": "../stand/4",
+              "width": 207,
+              "height": 174,
+              "rgbaSha256": "9dba436448b7ff224eab2c5f46322f8101514cb68b901501d03ed532bb07e4b4",
+              "properties": {
+                "origin": [
+                  96,
+                  174
+                ],
+                "lt": [
+                  -71,
+                  -162
+                ],
+                "rb": [
+                  87,
+                  -1
+                ],
+                "head": [
+                  -5,
+                  -168
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill2/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/8220001.img/skill2/5",
+              "resolvedSource": "Mob.wz/8220001.img/stand/5",
+              "uol": "../stand/5",
+              "width": 209,
+              "height": 174,
+              "rgbaSha256": "9fd9479b108faa6eb85745b4e7b77adfdd2e4a48769b0d73688ecf617aadf32d",
+              "properties": {
+                "origin": [
+                  98,
+                  174
+                ],
+                "lt": [
+                  -77,
+                  -162
+                ],
+                "rb": [
+                  85,
+                  -1
+                ],
+                "head": [
+                  -5,
+                  -167
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill2/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "affected/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/affected/0",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              13,
+              28
+            ],
+            "delay": 70
+          },
+          "width": 26,
+          "height": 37,
+          "resource": "mobSkill/131/7/affected/0"
+        },
+        {
+          "path": "affected/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/affected/1",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              14,
+              28
+            ],
+            "delay": 70
+          },
+          "width": 29,
+          "height": 41,
+          "resource": "mobSkill/131/7/affected/1"
+        },
+        {
+          "path": "affected/2",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/affected/2",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              17,
+              30
+            ],
+            "delay": 70
+          },
+          "width": 37,
+          "height": 40,
+          "resource": "mobSkill/131/7/affected/2"
+        },
+        {
+          "path": "affected/3",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/affected/3",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              19,
+              30
+            ],
+            "delay": 70
+          },
+          "width": 38,
+          "height": 42,
+          "resource": "mobSkill/131/7/affected/3"
+        },
+        {
+          "path": "affected/4",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/affected/4",
+          "sourceDelay": 70,
+          "properties": {
+            "origin": [
+              16,
+              28
+            ],
+            "z": 0,
+            "delay": 70
+          },
+          "width": 33,
+          "height": 36,
+          "resource": "mobSkill/131/7/affected/4"
+        },
+        {
+          "path": "tile/0/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/0/0",
+          "sourceDelay": 900,
+          "properties": {
+            "origin": [
+              77,
+              49
+            ],
+            "delay": 900,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 154,
+          "height": 98,
+          "resource": "mobSkill/131/7/tile/0/0"
+        },
+        {
+          "path": "tile/0/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/0/1",
+          "sourceDelay": 900,
+          "properties": {
+            "origin": [
+              77,
+              49
+            ],
+            "delay": 900,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 154,
+          "height": 98,
+          "resource": "mobSkill/131/7/tile/0/1"
+        },
+        {
+          "path": "tile/1/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/1/0",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              53,
+              46
+            ],
+            "delay": 700,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 106,
+          "height": 92,
+          "resource": "mobSkill/131/7/tile/1/0"
+        },
+        {
+          "path": "tile/1/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/1/1",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              53,
+              46
+            ],
+            "delay": 700,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 106,
+          "height": 92,
+          "resource": "mobSkill/131/7/tile/1/1"
+        },
+        {
+          "path": "tile/2/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/2/0",
+          "sourceDelay": 750,
+          "properties": {
+            "origin": [
+              55,
+              42
+            ],
+            "delay": 750,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 110,
+          "height": 84,
+          "resource": "mobSkill/131/7/tile/2/0"
+        },
+        {
+          "path": "tile/2/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/2/1",
+          "sourceDelay": 750,
+          "properties": {
+            "origin": [
+              55,
+              42
+            ],
+            "delay": 750,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 110,
+          "height": 84,
+          "resource": "mobSkill/131/7/tile/2/1"
+        },
+        {
+          "path": "tile/3/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/3/0",
+          "sourceDelay": 800,
+          "properties": {
+            "origin": [
+              51,
+              46
+            ],
+            "delay": 800,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 102,
+          "height": 92,
+          "resource": "mobSkill/131/7/tile/3/0"
+        },
+        {
+          "path": "tile/3/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/3/1",
+          "sourceDelay": 800,
+          "properties": {
+            "origin": [
+              51,
+              46
+            ],
+            "delay": 800,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 102,
+          "height": 92,
+          "resource": "mobSkill/131/7/tile/3/1"
+        },
+        {
+          "path": "tile/4/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/4/0",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              48,
+              32
+            ],
+            "delay": 650,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 96,
+          "height": 64,
+          "resource": "mobSkill/131/7/tile/4/0"
+        },
+        {
+          "path": "tile/4/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/4/1",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              48,
+              32
+            ],
+            "delay": 650,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 96,
+          "height": 64,
+          "resource": "mobSkill/131/7/tile/4/1"
+        },
+        {
+          "path": "tile/5/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/5/0",
+          "sourceDelay": 720,
+          "properties": {
+            "origin": [
+              61,
+              40
+            ],
+            "delay": 720,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 122,
+          "height": 80,
+          "resource": "mobSkill/131/7/tile/5/0"
+        },
+        {
+          "path": "tile/5/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/5/1",
+          "sourceDelay": 720,
+          "properties": {
+            "origin": [
+              61,
+              40
+            ],
+            "delay": 720,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 122,
+          "height": 80,
+          "resource": "mobSkill/131/7/tile/5/1"
+        },
+        {
+          "path": "tile/6/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/6/0",
+          "sourceDelay": 680,
+          "properties": {
+            "origin": [
+              36,
+              49
+            ],
+            "delay": 680,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 72,
+          "height": 98,
+          "resource": "mobSkill/131/7/tile/6/0"
+        },
+        {
+          "path": "tile/6/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/6/1",
+          "sourceDelay": 680,
+          "properties": {
+            "origin": [
+              36,
+              49
+            ],
+            "delay": 680,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 72,
+          "height": 98,
+          "resource": "mobSkill/131/7/tile/6/1"
+        },
+        {
+          "path": "tile/7/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/7/0",
+          "sourceDelay": 640,
+          "properties": {
+            "origin": [
+              38,
+              33
+            ],
+            "delay": 640,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 76,
+          "height": 67,
+          "resource": "mobSkill/131/7/tile/7/0"
+        },
+        {
+          "path": "tile/7/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/7/1",
+          "sourceDelay": 640,
+          "properties": {
+            "origin": [
+              38,
+              33
+            ],
+            "delay": 640,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 76,
+          "height": 67,
+          "resource": "mobSkill/131/7/tile/7/1"
+        },
+        {
+          "path": "tile/8/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/8/0",
+          "sourceDelay": 780,
+          "properties": {
+            "origin": [
+              54,
+              49
+            ],
+            "delay": 780,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 109,
+          "height": 98,
+          "resource": "mobSkill/131/7/tile/8/0"
+        },
+        {
+          "path": "tile/8/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/8/1",
+          "sourceDelay": 780,
+          "properties": {
+            "origin": [
+              54,
+              49
+            ],
+            "delay": 780,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 109,
+          "height": 98,
+          "resource": "mobSkill/131/7/tile/8/1"
+        },
+        {
+          "path": "tile/9/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/9/0",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              48,
+              30
+            ],
+            "delay": 700,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 96,
+          "height": 60,
+          "resource": "mobSkill/131/7/tile/9/0"
+        },
+        {
+          "path": "tile/9/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/9/1",
+          "sourceDelay": 700,
+          "properties": {
+            "origin": [
+              48,
+              30
+            ],
+            "delay": 700,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 96,
+          "height": 60,
+          "resource": "mobSkill/131/7/tile/9/1"
+        },
+        {
+          "path": "tile/10/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/10/0",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              27,
+              28
+            ],
+            "delay": 650,
+            "a0": 128,
+            "a1": 255
+          },
+          "width": 54,
+          "height": 56,
+          "resource": "mobSkill/131/7/tile/10/0"
+        },
+        {
+          "path": "tile/10/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/131/level/7/tile/10/1",
+          "sourceDelay": 650,
+          "properties": {
+            "origin": [
+              27,
+              28
+            ],
+            "delay": 650,
+            "a0": 255,
+            "a1": 128
+          },
+          "width": 54,
+          "height": 56,
+          "resource": "mobSkill/131/7/tile/10/1"
+        }
+      ]
+    },
+    {
+      "skillId": 140,
+      "level": 3,
+      "source": "Skill.wz/MobSkill.img/140/level/3",
+      "sourceFields": {
+        "x": 1,
+        "hp": 50,
+        "mpCon": 5,
+        "interval": 35,
+        "time": 10
+      },
+      "activeReferences": [
+        {
+          "templateId": "8140600",
+          "sourceIndex": "0",
+          "skillId": 140,
+          "level": 3,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "8140600",
+          "sourceEffectAfterPresent": false,
+          "sourceEffectAfter": null,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 1100,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/8140600.img/skill1/0",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/0",
+              "uol": null,
+              "width": 109,
+              "height": 69,
+              "rgbaSha256": "7a0c2e70b692f2a8c820c6f0ad4446a699ec9a0cfbdd877d2fbda5c00dc0bf2a",
+              "properties": {
+                "origin": [
+                  55,
+                  96
+                ],
+                "lt": [
+                  -55,
+                  -91
+                ],
+                "rb": [
+                  54,
+                  -27
+                ],
+                "head": [
+                  -27,
+                  -79
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/8140600.img/skill1/1",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/1",
+              "uol": null,
+              "width": 108,
+              "height": 67,
+              "rgbaSha256": "e1a37b94ecfb6db1a7b5022c0006f70ae357dc1173825b17c75b39325d472f9d",
+              "properties": {
+                "origin": [
+                  55,
+                  95
+                ],
+                "lt": [
+                  -55,
+                  -91
+                ],
+                "rb": [
+                  53,
+                  -28
+                ],
+                "head": [
+                  -26,
+                  -78
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/8140600.img/skill1/2",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/2",
+              "uol": null,
+              "width": 108,
+              "height": 67,
+              "rgbaSha256": "c73e38643fe431f9131187bf63c912d493a7b1ae676cda79de0fb1a827b3b69c",
+              "properties": {
+                "origin": [
+                  55,
+                  95
+                ],
+                "lt": [
+                  -55,
+                  -92
+                ],
+                "rb": [
+                  53,
+                  -27
+                ],
+                "head": [
+                  -28,
+                  -77
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/8140600.img/skill1/3",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/3",
+              "uol": null,
+              "width": 109,
+              "height": 65,
+              "rgbaSha256": "1a69bd15a55defbc6ad3ba9f9ef5de4df80bc04ec776ac76d945cd9ada631b83",
+              "properties": {
+                "origin": [
+                  55,
+                  94
+                ],
+                "head": [
+                  -27,
+                  -76
+                ],
+                "lt": [
+                  -55,
+                  -92
+                ],
+                "rb": [
+                  54,
+                  -29
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/8140600.img/skill1/4",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/4",
+              "uol": null,
+              "width": 177,
+              "height": 132,
+              "rgbaSha256": "d7712a20c6104ffc45b50abc99bfc004cb595eb5ae58946d9f9fab1a575bcb20",
+              "properties": {
+                "origin": [
+                  121,
+                  118
+                ],
+                "lt": [
+                  -55,
+                  -91
+                ],
+                "rb": [
+                  56,
+                  -32
+                ],
+                "head": [
+                  -28,
+                  -76
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/8140600.img/skill1/5",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/5",
+              "uol": null,
+              "width": 191,
+              "height": 147,
+              "rgbaSha256": "fd394aebcf060f1a82d3708d4710be7694560f1d614b77d30a642afd01cfbb4c",
+              "properties": {
+                "origin": [
+                  137,
+                  130
+                ],
+                "lt": [
+                  -54,
+                  -99
+                ],
+                "rb": [
+                  53,
+                  -17
+                ],
+                "head": [
+                  -27,
+                  -83
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/8140600.img/skill1/6",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/6",
+              "uol": null,
+              "width": 192,
+              "height": 146,
+              "rgbaSha256": "d5e55cf178f30aabfd0c7332583f2d22f3e3306ba3569e98cf2da3735911f488",
+              "properties": {
+                "origin": [
+                  138,
+                  128
+                ],
+                "lt": [
+                  -55,
+                  -102
+                ],
+                "rb": [
+                  54,
+                  -19
+                ],
+                "head": [
+                  -28,
+                  -83
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/8140600.img/skill1/7",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/7",
+              "uol": null,
+              "width": 181,
+              "height": 141,
+              "rgbaSha256": "7f8b4bc4da5c6b018bab8c2a98c674fd2e49431217b011fce6287314fc95b168",
+              "properties": {
+                "origin": [
+                  127,
+                  127
+                ],
+                "lt": [
+                  -55,
+                  -95
+                ],
+                "rb": [
+                  52,
+                  -18
+                ],
+                "head": [
+                  -27,
+                  -82
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/8140600.img/skill1/8",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/8",
+              "uol": null,
+              "width": 183,
+              "height": 142,
+              "rgbaSha256": "8e9e9ec2d7301b49a187b8439b1fece03d0bcaf94f731603311090d4012e89f1",
+              "properties": {
+                "origin": [
+                  129,
+                  126
+                ],
+                "head": [
+                  -27,
+                  -81
+                ],
+                "lt": [
+                  -55,
+                  -92
+                ],
+                "rb": [
+                  52,
+                  -18
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "9",
+              "sourcePath": "Mob.wz/8140600.img/skill1/9",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/9",
+              "uol": null,
+              "width": 181,
+              "height": 138,
+              "rgbaSha256": "ae55ea4f97d6e27383f5dd851070e6b22b31d9559357ea9df03f163244054f1c",
+              "properties": {
+                "origin": [
+                  127,
+                  125
+                ],
+                "head": [
+                  -27,
+                  -80
+                ],
+                "lt": [
+                  -57,
+                  -90
+                ],
+                "rb": [
+                  54,
+                  -17
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/9",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "mob/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/3/mob/0",
+          "sourceDelay": null,
+          "properties": {
+            "origin": [
+              17,
+              44
+            ]
+          },
+          "width": 34,
+          "height": 34,
+          "resource": "mobSkill/140/3/mob/0"
+        }
+      ]
+    },
+    {
+      "skillId": 140,
+      "level": 4,
+      "source": "Skill.wz/MobSkill.img/140/level/4",
+      "sourceFields": {
+        "x": 1,
+        "hp": 99,
+        "mpCon": 5,
+        "interval": 30,
+        "time": 8
+      },
+      "activeReferences": [
+        {
+          "templateId": "8140555",
+          "sourceIndex": "0",
+          "skillId": 140,
+          "level": 4,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "8140555",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 0,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 1500,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/8140555.img/skill1/0",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/0",
+              "uol": null,
+              "width": 146,
+              "height": 121,
+              "rgbaSha256": "952202c2639acca188ba5b8c8229200c8936d5e522512dbe06fe2a9056a24e39",
+              "properties": {
+                "origin": [
+                  78,
+                  120
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  54,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/8140555.img/skill1/1",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/1",
+              "uol": null,
+              "width": 147,
+              "height": 121,
+              "rgbaSha256": "a803e61d9bcdfc8a87abdbdaca0f16ce20ab806ab2f4243ac545f54ce7249a5b",
+              "properties": {
+                "origin": [
+                  78,
+                  120
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  65,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/8140555.img/skill1/2",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/2",
+              "uol": null,
+              "width": 148,
+              "height": 125,
+              "rgbaSha256": "aa3571eec57a871a3488911d301600b72033a491afc3bd809fb60862e22c87a6",
+              "properties": {
+                "origin": [
+                  78,
+                  124
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  67,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/8140555.img/skill1/3",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/3",
+              "uol": null,
+              "width": 147,
+              "height": 127,
+              "rgbaSha256": "f7b552890a44f072d4abde40206aa1053ffae377f42c3686ea8c01df775f60e4",
+              "properties": {
+                "origin": [
+                  78,
+                  126
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  64,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/8140555.img/skill1/4",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/4",
+              "uol": null,
+              "width": 147,
+              "height": 129,
+              "rgbaSha256": "850834a08ddcbb0ed494802f302354e64f610755ca3ebedfb377c0ebe26cc182",
+              "properties": {
+                "origin": [
+                  78,
+                  128
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  65,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/8140555.img/skill1/5",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/5",
+              "uol": null,
+              "width": 146,
+              "height": 121,
+              "rgbaSha256": "2bf44e779f17ff0469872b1f0881a6c3547aa9332fa2d0f999fca82fe16b361f",
+              "properties": {
+                "origin": [
+                  78,
+                  120
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  63,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/8140555.img/skill1/6",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/6",
+              "uol": null,
+              "width": 145,
+              "height": 121,
+              "rgbaSha256": "3e4e58029f27ca0d119cac414dbbc609f0697efee0aaeaacabb7bcaf176aa545",
+              "properties": {
+                "origin": [
+                  78,
+                  120
+                ],
+                "lt": [
+                  -69,
+                  -64
+                ],
+                "rb": [
+                  63,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/8140555.img/skill1/7",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/7",
+              "uol": null,
+              "width": 147,
+              "height": 121,
+              "rgbaSha256": "14145361a1716add0dbd53a01589c6380a63db16ee28e23ee9032d81b857a697",
+              "properties": {
+                "origin": [
+                  78,
+                  120
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  62,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/8140555.img/skill1/8",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/8",
+              "uol": null,
+              "width": 146,
+              "height": 121,
+              "rgbaSha256": "953127b05e87783ac814e720d83dcadfbf12adf36585c3169300a09a25a183ff",
+              "properties": {
+                "origin": [
+                  78,
+                  120
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  54,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "9",
+              "sourcePath": "Mob.wz/8140555.img/skill1/9",
+              "resolvedSource": "Mob.wz/8140555.img/skill1/9",
+              "uol": null,
+              "width": 139,
+              "height": 121,
+              "rgbaSha256": "11aa40e692238eddbcb6053d6159922a065fb32eedd3d686f3b49b7faf2b3e74",
+              "properties": {
+                "origin": [
+                  78,
+                  120
+                ],
+                "lt": [
+                  -64,
+                  -64
+                ],
+                "rb": [
+                  54,
+                  0
+                ],
+                "head": [
+                  1,
+                  -102
+                ],
+                "delay": 150
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140555/skill1/9",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "effect/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/0",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              41,
+              99
+            ],
+            "delay": 150
+          },
+          "width": 86,
+          "height": 83,
+          "resource": "mobSkill/140/4/effect/0"
+        },
+        {
+          "path": "effect/1",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/1",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              41,
+              104
+            ],
+            "delay": 150
+          },
+          "width": 84,
+          "height": 88,
+          "resource": "mobSkill/140/4/effect/1"
+        },
+        {
+          "path": "effect/2",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/2",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              42,
+              104
+            ],
+            "delay": 150
+          },
+          "width": 85,
+          "height": 89,
+          "resource": "mobSkill/140/4/effect/2"
+        },
+        {
+          "path": "effect/3",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/3",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              43,
+              108
+            ],
+            "delay": 150
+          },
+          "width": 87,
+          "height": 95,
+          "resource": "mobSkill/140/4/effect/3"
+        },
+        {
+          "path": "effect/4",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/4",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              43,
+              107
+            ],
+            "delay": 150
+          },
+          "width": 87,
+          "height": 94,
+          "resource": "mobSkill/140/4/effect/4"
+        },
+        {
+          "path": "effect/5",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/5",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              43,
+              106
+            ],
+            "delay": 150
+          },
+          "width": 86,
+          "height": 92,
+          "resource": "mobSkill/140/4/effect/5"
+        },
+        {
+          "path": "effect/6",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/6",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              42,
+              106
+            ],
+            "delay": 150
+          },
+          "width": 85,
+          "height": 91,
+          "resource": "mobSkill/140/4/effect/6"
+        },
+        {
+          "path": "effect/7",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/7",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              41,
+              106
+            ],
+            "delay": 150
+          },
+          "width": 84,
+          "height": 90,
+          "resource": "mobSkill/140/4/effect/7"
+        },
+        {
+          "path": "effect/8",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/8",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              41,
+              106
+            ],
+            "delay": 150
+          },
+          "width": 84,
+          "height": 90,
+          "resource": "mobSkill/140/4/effect/8"
+        },
+        {
+          "path": "effect/9",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/effect/9",
+          "sourceDelay": 150,
+          "properties": {
+            "origin": [
+              41,
+              104
+            ],
+            "delay": 150
+          },
+          "width": 83,
+          "height": 88,
+          "resource": "mobSkill/140/4/effect/9"
+        },
+        {
+          "path": "mob/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/140/level/4/mob/0",
+          "sourceDelay": null,
+          "properties": {
+            "origin": [
+              17,
+              54
+            ]
+          },
+          "width": 34,
+          "height": 34,
+          "resource": "mobSkill/140/4/mob/0"
+        }
+      ]
+    },
+    {
+      "skillId": 141,
+      "level": 3,
+      "source": "Skill.wz/MobSkill.img/141/level/3",
+      "sourceFields": {
+        "x": 1,
+        "hp": 50,
+        "mpCon": 5,
+        "interval": 30,
+        "time": 10
+      },
+      "activeReferences": [
+        {
+          "templateId": "8140600",
+          "sourceIndex": "1",
+          "skillId": 141,
+          "level": 3,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "8140600",
+          "sourceEffectAfterPresent": false,
+          "sourceEffectAfter": null,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 1100,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/8140600.img/skill1/0",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/0",
+              "uol": null,
+              "width": 109,
+              "height": 69,
+              "rgbaSha256": "7a0c2e70b692f2a8c820c6f0ad4446a699ec9a0cfbdd877d2fbda5c00dc0bf2a",
+              "properties": {
+                "origin": [
+                  55,
+                  96
+                ],
+                "lt": [
+                  -55,
+                  -91
+                ],
+                "rb": [
+                  54,
+                  -27
+                ],
+                "head": [
+                  -27,
+                  -79
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/8140600.img/skill1/1",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/1",
+              "uol": null,
+              "width": 108,
+              "height": 67,
+              "rgbaSha256": "e1a37b94ecfb6db1a7b5022c0006f70ae357dc1173825b17c75b39325d472f9d",
+              "properties": {
+                "origin": [
+                  55,
+                  95
+                ],
+                "lt": [
+                  -55,
+                  -91
+                ],
+                "rb": [
+                  53,
+                  -28
+                ],
+                "head": [
+                  -26,
+                  -78
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/8140600.img/skill1/2",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/2",
+              "uol": null,
+              "width": 108,
+              "height": 67,
+              "rgbaSha256": "c73e38643fe431f9131187bf63c912d493a7b1ae676cda79de0fb1a827b3b69c",
+              "properties": {
+                "origin": [
+                  55,
+                  95
+                ],
+                "lt": [
+                  -55,
+                  -92
+                ],
+                "rb": [
+                  53,
+                  -27
+                ],
+                "head": [
+                  -28,
+                  -77
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/8140600.img/skill1/3",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/3",
+              "uol": null,
+              "width": 109,
+              "height": 65,
+              "rgbaSha256": "1a69bd15a55defbc6ad3ba9f9ef5de4df80bc04ec776ac76d945cd9ada631b83",
+              "properties": {
+                "origin": [
+                  55,
+                  94
+                ],
+                "head": [
+                  -27,
+                  -76
+                ],
+                "lt": [
+                  -55,
+                  -92
+                ],
+                "rb": [
+                  54,
+                  -29
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/8140600.img/skill1/4",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/4",
+              "uol": null,
+              "width": 177,
+              "height": 132,
+              "rgbaSha256": "d7712a20c6104ffc45b50abc99bfc004cb595eb5ae58946d9f9fab1a575bcb20",
+              "properties": {
+                "origin": [
+                  121,
+                  118
+                ],
+                "lt": [
+                  -55,
+                  -91
+                ],
+                "rb": [
+                  56,
+                  -32
+                ],
+                "head": [
+                  -28,
+                  -76
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/8140600.img/skill1/5",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/5",
+              "uol": null,
+              "width": 191,
+              "height": 147,
+              "rgbaSha256": "fd394aebcf060f1a82d3708d4710be7694560f1d614b77d30a642afd01cfbb4c",
+              "properties": {
+                "origin": [
+                  137,
+                  130
+                ],
+                "lt": [
+                  -54,
+                  -99
+                ],
+                "rb": [
+                  53,
+                  -17
+                ],
+                "head": [
+                  -27,
+                  -83
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/8140600.img/skill1/6",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/6",
+              "uol": null,
+              "width": 192,
+              "height": 146,
+              "rgbaSha256": "d5e55cf178f30aabfd0c7332583f2d22f3e3306ba3569e98cf2da3735911f488",
+              "properties": {
+                "origin": [
+                  138,
+                  128
+                ],
+                "lt": [
+                  -55,
+                  -102
+                ],
+                "rb": [
+                  54,
+                  -19
+                ],
+                "head": [
+                  -28,
+                  -83
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/8140600.img/skill1/7",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/7",
+              "uol": null,
+              "width": 181,
+              "height": 141,
+              "rgbaSha256": "7f8b4bc4da5c6b018bab8c2a98c674fd2e49431217b011fce6287314fc95b168",
+              "properties": {
+                "origin": [
+                  127,
+                  127
+                ],
+                "lt": [
+                  -55,
+                  -95
+                ],
+                "rb": [
+                  52,
+                  -18
+                ],
+                "head": [
+                  -27,
+                  -82
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/8140600.img/skill1/8",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/8",
+              "uol": null,
+              "width": 183,
+              "height": 142,
+              "rgbaSha256": "8e9e9ec2d7301b49a187b8439b1fece03d0bcaf94f731603311090d4012e89f1",
+              "properties": {
+                "origin": [
+                  129,
+                  126
+                ],
+                "head": [
+                  -27,
+                  -81
+                ],
+                "lt": [
+                  -55,
+                  -92
+                ],
+                "rb": [
+                  52,
+                  -18
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "9",
+              "sourcePath": "Mob.wz/8140600.img/skill1/9",
+              "resolvedSource": "Mob.wz/8140600.img/skill1/9",
+              "uol": null,
+              "width": 181,
+              "height": 138,
+              "rgbaSha256": "ae55ea4f97d6e27383f5dd851070e6b22b31d9559357ea9df03f163244054f1c",
+              "properties": {
+                "origin": [
+                  127,
+                  125
+                ],
+                "head": [
+                  -27,
+                  -80
+                ],
+                "lt": [
+                  -57,
+                  -90
+                ],
+                "rb": [
+                  54,
+                  -17
+                ],
+                "delay": 110
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8140600/skill1/9",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "path": "mob/0",
+          "resolvedSource": "Skill.wz/MobSkill.img/141/level/3/mob/0",
+          "sourceDelay": null,
+          "properties": {
+            "origin": [
+              17,
+              44
+            ]
+          },
+          "width": 34,
+          "height": 34,
+          "resource": "mobSkill/141/3/mob/0"
+        }
+      ]
+    },
+    {
+      "skillId": 200,
+      "level": 77,
+      "source": "Skill.wz/MobSkill.img/200/level/77",
+      "sourceFields": {
+        "interval": 10,
+        "hp": 70,
+        "limit": 30,
+        "summonEffect": 1,
+        "0": 5100000,
+        "1": 5100000
+      },
+      "activeReferences": [
+        {
+          "templateId": "8220001",
+          "sourceIndex": "0",
+          "skillId": 200,
+          "level": 77,
+          "status": "BLOCK",
+          "action": "skill1",
+          "artworkId": "8220001",
+          "sourceEffectAfterPresent": true,
+          "sourceEffectAfter": 0,
+          "adoptedReleaseAgeMs": null,
+          "bodyDurationMs": 1800,
+          "bodyExitAgeMs": null,
+          "bodyFrames": [
+            {
+              "frame": "0",
+              "sourcePath": "Mob.wz/8220001.img/skill1/0",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/0",
+              "uol": null,
+              "width": 189,
+              "height": 175,
+              "rgbaSha256": "024a9a04c23c07ca7aee6ff4f39970260eb8ae66b7cd8b8a22173f077f706514",
+              "properties": {
+                "origin": [
+                  78,
+                  175
+                ],
+                "lt": [
+                  -71,
+                  -165
+                ],
+                "rb": [
+                  90,
+                  -1
+                ],
+                "head": [
+                  -5,
+                  -169
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/0",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "1",
+              "sourcePath": "Mob.wz/8220001.img/skill1/1",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/1",
+              "uol": null,
+              "width": 189,
+              "height": 174,
+              "rgbaSha256": "7750ac23945720c7fe3bcf977e220bb72be5beb17e4bc4a21b2989b7589b5e9a",
+              "properties": {
+                "origin": [
+                  78,
+                  174
+                ],
+                "lt": [
+                  -72,
+                  -166
+                ],
+                "rb": [
+                  86,
+                  0
+                ],
+                "head": [
+                  -5,
+                  -171
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/1",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "2",
+              "sourcePath": "Mob.wz/8220001.img/skill1/2",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/2",
+              "uol": null,
+              "width": 189,
+              "height": 173,
+              "rgbaSha256": "9d9d44561de9f4ca9c3f37e3d928109a67166c75a1b9de8e7f5e4e216d088256",
+              "properties": {
+                "origin": [
+                  78,
+                  173
+                ],
+                "lt": [
+                  -73,
+                  -163
+                ],
+                "rb": [
+                  86,
+                  0
+                ],
+                "head": [
+                  -4,
+                  -170
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/2",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "3",
+              "sourcePath": "Mob.wz/8220001.img/skill1/3",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/3",
+              "uol": null,
+              "width": 189,
+              "height": 172,
+              "rgbaSha256": "e96f37604e86a8ee7264a6c7c0baa01e963061aa3e7b36c6f1f5f9fea243d878",
+              "properties": {
+                "origin": [
+                  78,
+                  172
+                ],
+                "lt": [
+                  -73,
+                  -165
+                ],
+                "rb": [
+                  86,
+                  0
+                ],
+                "head": [
+                  -5,
+                  -168
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/3",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "4",
+              "sourcePath": "Mob.wz/8220001.img/skill1/4",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/4",
+              "uol": null,
+              "width": 189,
+              "height": 180,
+              "rgbaSha256": "b34617577445ab05bd1d347f8df17d1eb1d601a17b6114dcd228266b2cb781cf",
+              "properties": {
+                "origin": [
+                  78,
+                  180
+                ],
+                "lt": [
+                  -75,
+                  -178
+                ],
+                "rb": [
+                  86,
+                  -1
+                ],
+                "head": [
+                  -6,
+                  -166
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/4",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "5",
+              "sourcePath": "Mob.wz/8220001.img/skill1/5",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/5",
+              "uol": null,
+              "width": 189,
+              "height": 190,
+              "rgbaSha256": "3988892febafb5c589969fa7241a2f9e169ea9a558b1ad3e800f1e59f8728ed2",
+              "properties": {
+                "origin": [
+                  78,
+                  190
+                ],
+                "lt": [
+                  -71,
+                  -182
+                ],
+                "rb": [
+                  87,
+                  0
+                ],
+                "head": [
+                  -3,
+                  -167
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/5",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "6",
+              "sourcePath": "Mob.wz/8220001.img/skill1/6",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/6",
+              "uol": null,
+              "width": 189,
+              "height": 192,
+              "rgbaSha256": "a3ecec96b1b333350ea72c5c333ba2d33e7f674276e9c2b063d9c1ea3679b8b1",
+              "properties": {
+                "origin": [
+                  78,
+                  192
+                ],
+                "lt": [
+                  -72,
+                  -181
+                ],
+                "rb": [
+                  85,
+                  0
+                ],
+                "head": [
+                  -4,
+                  -168
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/6",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "7",
+              "sourcePath": "Mob.wz/8220001.img/skill1/7",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/7",
+              "uol": null,
+              "width": 189,
+              "height": 193,
+              "rgbaSha256": "04cd2f3a8327d6b16b6dd0245b6c9043fd4f8a378e8d0fe24cbbc6e764277214",
+              "properties": {
+                "origin": [
+                  78,
+                  193
+                ],
+                "lt": [
+                  -74,
+                  -189
+                ],
+                "rb": [
+                  86,
+                  0
+                ],
+                "head": [
+                  -5,
+                  -168
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/7",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "8",
+              "sourcePath": "Mob.wz/8220001.img/skill1/8",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/8",
+              "uol": null,
+              "width": 315,
+              "height": 184,
+              "rgbaSha256": "cc54a8d25106da1f3e376eab4af4f50e0c69a07824562a1b5efd8c0da852850d",
+              "properties": {
+                "origin": [
+                  204,
+                  180
+                ],
+                "lt": [
+                  -85,
+                  -168
+                ],
+                "rb": [
+                  86,
+                  0
+                ],
+                "head": [
+                  -3,
+                  -175
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/8",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "9",
+              "sourcePath": "Mob.wz/8220001.img/skill1/9",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/9",
+              "uol": null,
+              "width": 317,
+              "height": 184,
+              "rgbaSha256": "7d1213a6213544ce4c93142ec780f9992ceb72d6dafeef33760f34e3542f5a4f",
+              "properties": {
+                "origin": [
+                  206,
+                  181
+                ],
+                "lt": [
+                  -192,
+                  -272
+                ],
+                "rb": [
+                  198,
+                  0
+                ],
+                "head": [
+                  -64,
+                  -269
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/9",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "10",
+              "sourcePath": "Mob.wz/8220001.img/skill1/10",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/10",
+              "uol": null,
+              "width": 318,
+              "height": 181,
+              "rgbaSha256": "f5cc94616a8a8212f4dc357f3e56ee8e21b6adcbbffa35418ba5c1cd8ac505ad",
+              "properties": {
+                "origin": [
+                  207,
+                  178
+                ],
+                "lt": [
+                  -76,
+                  -168
+                ],
+                "rb": [
+                  90,
+                  4
+                ],
+                "head": [
+                  -5,
+                  -174
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/10",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "11",
+              "sourcePath": "Mob.wz/8220001.img/skill1/11",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/11",
+              "uol": null,
+              "width": 319,
+              "height": 179,
+              "rgbaSha256": "b8a2d537f4d49b36203bba19c5b4f5abbcc64a8d512fac851c0970087b650032",
+              "properties": {
+                "origin": [
+                  208,
+                  177
+                ],
+                "lt": [
+                  -75,
+                  -164
+                ],
+                "rb": [
+                  87,
+                  2
+                ],
+                "head": [
+                  -5,
+                  -172
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/11",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "12",
+              "sourcePath": "Mob.wz/8220001.img/skill1/12",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/12",
+              "uol": null,
+              "width": 321,
+              "height": 175,
+              "rgbaSha256": "b5951d1f1a24bbbcef51507ff0407ded9bbc39f6ea0b7443cb3d607505984869",
+              "properties": {
+                "origin": [
+                  210,
+                  175
+                ],
+                "lt": [
+                  -68,
+                  -161
+                ],
+                "rb": [
+                  85,
+                  0
+                ],
+                "head": [
+                  -4,
+                  -170
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/12",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "13",
+              "sourcePath": "Mob.wz/8220001.img/skill1/13",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/13",
+              "uol": null,
+              "width": 323,
+              "height": 175,
+              "rgbaSha256": "de0a241bd4ce4c3a2f28021dbc0160c762c6839b14c3512c3d31c697888e3f20",
+              "properties": {
+                "origin": [
+                  212,
+                  175
+                ],
+                "lt": [
+                  -73,
+                  -165
+                ],
+                "rb": [
+                  90,
+                  0
+                ],
+                "head": [
+                  -5,
+                  -169
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/13",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            },
+            {
+              "frame": "14",
+              "sourcePath": "Mob.wz/8220001.img/skill1/14",
+              "resolvedSource": "Mob.wz/8220001.img/skill1/14",
+              "uol": null,
+              "width": 324,
+              "height": 175,
+              "rgbaSha256": "09b718d94a2874dd4c92052aa04716612bbe90bf45c81abe0d1d745ed12e95b7",
+              "properties": {
+                "origin": [
+                  213,
+                  175
+                ],
+                "lt": [
+                  -70,
+                  -165
+                ],
+                "rb": [
+                  85,
+                  0
+                ],
+                "head": [
+                  -4,
+                  -170
+                ],
+                "delay": 120
+              },
+              "fsdbPresent": true,
+              "resource": "mob/8220001/skill1/14",
+              "rgbaMatch": true,
+              "metadataMatch": true
+            }
+          ]
+        }
+      ],
+      "visuals": [],
+      "externalCandidate": {
+        "path": "Effect.wz/Summon.img/1",
+        "mappingVerified": false,
+        "frames": [
+          {
+            "index": 0,
+            "size": [
+              48,
+              55
+            ],
+            "origin": [
+              29,
+              67
+            ],
+            "z": 0,
+            "sourceDelay": null,
+            "rgbaSha256": "c7ec0e4fbd00c72f073b9490a653487469120ab9224a91e978bfe7d9e906d032",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAADAAAAA3CAYAAABKB8k/AAAEIElEQVR42tVa7XGjMBB99tDAqgRcAi24BVrwlZCUcGmBEkILtEAJoQReCdyPrO4WhQ/xZXyaydgTI3hPu/t2teKCBaNtWwGQAZCRSxoAjXOOwZzUzOnNJQkRIYDazosdlyXASd4B5BMECKAEUCuoBsAdwGNsDkkBQBEpRaS8XC71rgTathWSDwNCRL6x+E+SIGlJQEQaALVaLLPXhxbwc0WkFpFfS0gkcxeQzADkIpIOAfDADBlRQJl3nbF5A4uQ6pxoAtcI17lPgR8ClKYphvx9ao4hkulztxEwrpPHAvEraVc2lrgh/CD5iCUxZYFM/T6dAjrky6F7LByiz803xYCqg0wBDwFvHYZwCuDRtm3tnKsXE1D36em9BTumJhtW/ce8sQWMtUA2ZsIpJdp7xNzzOqY83vftTY4AOQM+67oujbbA19dXL4DOAq/umAJ4A5B3XVeQbPzPNi4uAfjfXjZXyuBuBGxMiUgTZPrCOVeEFshJng4+tLh+9hKp5gk454pkLjOeCX7i90xJ1DaIKxGpjtD3o3gCSK9Bnd8rrv6HkRjdf/Mk9khMawJ3ybN8ortq1u3pflAdPs3vY59lr0tM1pWzg3fOEh64fhIAr36XdbZsTlW6I6MSkeqq+1G+wsoPfY5cRwCVc46J970zCVjQQcIaA194yU9eSRJ9DI5ZQQnWAErfgkleQe/nrB9sojIRydu2bZxzvL50qjX1kCEpJB8q/Uj0H5MqNLQbOyLRDe2prUv573a3lvhG1NpAO8nFaHdk/MbFSf2dUoc95XOuGg5/S/Ddvyy1HyNnJaxYq4aLlzjn2LZt5TczMVlxrQsdoXhXAHDOVQAK60pzLnVywqM2j/8lMhEp9IKHNll7c3VCtrUMXqtgBnyji1332irOOYpIAeBdRMrAZUqd1FjLzNUtEUkpar75vdEyovCZePB8QDsUfo/QaOUHkm+68ZmMibHafqp/OrMHoa58acFHn9CYpldO8nNFm3CxKBjX9CpZiciPY6ilxRzVjdJQj0OQUzo+UmWOPa8IV30LgVrjpHfcZAEPgZ9KgnqWVmhJ46Xcd0jqoVXH0kO+kZPKuz96GlvFoLs2JM8UkY/b7fZhO+IiUsWeWC7eD+iNKyWSY1uNU6lF/953VSLb2FyKPv8aOpJdcza8yQJW1xTE4CnkTGlOzS0V9iglVpq/VnnjkkSmFqkAvN9uN55GwPhsE7gFZzIqAZR7gN8cA9YKXrN9URhuPKzf+47C6QTUCvbwoTZWqdTPm1B5tgbunioEs6OjAWnTv01wTUjoFQjUutI0f/5FDwav4pQvR8AHs8aDB1+YN07s2yu7us+enblagVMB0r4Apd93X/2njK7r8q7rPruuux9x/2d05prY3tOrEjh0PIMAj7bCM+LgsIbZH282v1etXLK0AAAAAElFTkSuQmCC"
+          },
+          {
+            "index": 1,
+            "size": [
+              61,
+              43
+            ],
+            "origin": [
+              36,
+              79
+            ],
+            "z": 0,
+            "sourceDelay": null,
+            "rgbaSha256": "dd49e0b51d286388548a5f0000f3106906f8b74934baeaca45e2504fd1455db3",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAD0AAAArCAYAAADL7YBvAAAE5klEQVR42s1a7XHjOgxcZtzAqgS2oBbcgltIC3kl3LXgFtyCWlALLEEoge/HgToYR9JSIjvhTCZfFMXF4hsO+Ia1LEsEwNr/SEoIIT3z/eGog3LOBUjz0jnnKCIjgIuIRPMvIVcZCIDbMAy3Hw16WZYzgHcFnQBMAOZhGJID/A7gLCIsAjJg7UoAbgAme8aPAK1qWpgbDYDkwS/LMgL4VRi2zJafRQRG7UXPuA7DMP0I0Ibdln2Kufike97d3irTDvwE4PeRjIcvAh4dSDgWCwBREPROyz9r95hnrySnmnA/4/TCZxyWiHwo4J5dWuB0wmHFeaEDPAGYSHqtEgC3EMK8B8NpA0iGEMRcYlSVtkw18f7ZRtHLgyTWX/rPWfARwMULpJyfc74W4P6+m5ku4UcZGtUZTeq4PgCMj9itXNyrPDpM3zFe2e/XrN4eAEYRSSTnluqHCuBRpRr1hdGEEAK48O/bW8C6IDoC2rJfGgJJzpQSyd814KcG4GKvRR2LHbekLS7UdNV9h/lJRZ1bK5r70phiG7Sq9B3gjsRlB1tHAO+uBhERwDnn/I+av1XA0cVZkBSS2GDHe4HIDmFtNhPjYKOLHFXQ0nNAOxn9MoOb0N8TwV0hK4SQcs6Ty7BYkeLR4A9dJZsriU1NO0/GnvdIVH4SSHVeFmzx3rdhGP5JXE4K+N3YM3eoJZ+k+lsB34Ut/V00bs+t+5zM5tGpLncCxsawdShuH6+LA9NcIuacSxq75umhFBAi8s4/CztDyqOM6VkCYKUiqzUkks/Tg6mcRq2JbTa2gvH583d46h2hq5YtFrW/riFLDT6JSBIRpJToqh3qV0wpsRb/auw/EWwvpErjmei9dxSRiybsa0LSKOxX2itevWXr8gJ2N73Leu+4GrQpGZVdK8FYURvZkBryExFBNtTossPcxGZksdb2MSoqJCeSV7WL3oXkC+rKHWoMo3W7tOHNNPKkc+DaryJ508C/GaCIrF9H2HDtnEpjgr00tLj1+Mge1YPPNhPaIlmvfu5+DxMc/7zpvtx5Zi0laZ6pnv2mDLCj2oVxun1sdEXs3p4Q2Jly3AnU3IVuj7juyZqFeeJVSFMIIZ2GYZCc86xMjy69s86i9K9pDmajdSs9r95Qc+kxKiLyIPmhdnfm0vkxaamQnEuictL0bMo5ixm33FVZ2oqZSjxfluWqnZRY6XTWauZmOHvQXBQ1KRbGG8BLL28ahuGWcxYNv4WAG4B0l4ZWGoIPh2rLslx0TBNdyjca1ZOWCWwEnQBc9ZmLbzvbykqJ+a9UVb3Z2umzjfNhGG7LsiQnpJFk9A6uwpC4JKJX4KQQQlqWxTJKEw2oJitWgD0sJ3xh2VpV28NnD9KVf62uDBvAS+qYtAUNY6/2nFI7p5eOalWlzk4N75xWpevCynjHA58AXAtzOmHxnR2pNQuewnRlrlTYgLH16FSwTDTPNpxoCswN7/jyIO9Q0KryU845KRtRS9VRgZU0lvo3Ksu2N0fXsJ+O/mTC4aAdG7OGjw9V7VlD3ug89GSKmbN+L0X/dPT9ngLahx2SyTkyG65s8y7lnFMxh2d8CuFVoAFgJrkmBybGih+7PPtDNi8Brf30W2V8WtLDl7eTX8J0Y16cAMyvYPbRWOfVK33HS78LtKiD+5GjoaetnDO/693/A9b7R/KsDBZoAAAAAElFTkSuQmCC"
+          },
+          {
+            "index": 2,
+            "size": [
+              67,
+              28
+            ],
+            "origin": [
+              38,
+              95
+            ],
+            "z": 0,
+            "sourceDelay": null,
+            "rgbaSha256": "95915b00c03825cd8cc9242623e2203678d08de81faf63253833be6f88147fe5",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAEMAAAAcCAYAAAA6EgJRAAAD1UlEQVR42tWY63XjIBCFhz1qYFQCKkEtuIVU6RbUAiVACdwS2B+e0Y4J6JXYyXJOjhxbQjMfdx7g6JeMUgrX3znn8E4b3JucVEfRcrCU4oloJiJvvgYRBQBgZrwDjHsxBHWSAaiDiYiSOiggbhWIBw15iIjAzPdXAxleCEIdZCIi5scFABPRDAA559BQhIIgfdZ8xkEVXlLS8CLI3oKwg5nZOlrfA4D+CYKImZNA4B0ACpmJCKWU4JwLPwpDjJt7xqtKxGHfUIOqyIIlAD7njHEcU0eBT4ABUCkFVk17ahm+mhTtKo7jmB75jrG1mhWQLRBPjxCRFwe7CjTzrmqRe1IpZdkCMlwAoQnvk7xjjIGIgiRJ6oWKNbzzP+xKGwdnC6YVZub5Ra6+uv/ryqiqg++s8E2TJD884z2FdEAEud4qIBoW3SG2pA4oX0pJvbBxV6tDx4jaORsufEKASf7mM89ViRcNIDDXFbpCGfa6QbmRj0q+gsIbUt6rRnwVROedqH8DcBN/g3MufIKRc57NiqRSyqny1EiATNfGpec6CdiGngfgmdkbkJxzxtABoTeuUOiXj40qZBNuklaHWxVtMCA8Ec2W2FXJfufo5KKrjWDTD0n49MeA8L22WLL4Wxzfc17vafUoZ0PPzAMiIldK4ZTSBxF5Zv4knaOrUmXy7u+dLL87xxGHd967BX6ZpmkZnHOIMeIE3acJOwZA41Ln1XsBJJOP6l4FplHqlVy2SrXv79nTglmDsDkjySanu3q9larlysxBPs9VEwTJ4nPHUJvxuROabPqPmv8K0dqqoDuLvYKwMGAmCFXW9Qd2ljWc1soGMXregJyqcsitZuqx8QUbgEntVIgNhSRjV2DmYDd9K4xpmpLsK1hXVrfDbPvkZwgwdbvV2FDjxSnGqCFiFQBmXtS4nPNdM782RsahIIdDTER2F5tijKg3b8ZmPQrwzJxqEHUHujAzj+OYpLo8laGG1IIJr9mcPajUZyIKVoYCfsk5p6pNf9qaGyh1OKRxHNE75JmmKcjctypM9YRtc8M2mInQalkrma7HdtM0BSKiGCPkwIbl+0REKefcpG+d3Tq5MuV+ha/v3CsqAGqH0zRNusip994/GxO2SleSpBMqiHdmXmzM90AcGTlnD+AmTkHeeT/RS3AjX6lNS882t7EqH43zhDVhfcXZozD0faK2o8/NWhkl3S11qJ4+Hc853zpnB7Dh8iooOWeW/HAWoFVGOKGoTRheEtHWCVGyVeCnR4zRnoThYI45drgjQEjK59w4KAlHJfg/DHdGhlWVwW9RxHeNvyca1T6vWCdyAAAAAElFTkSuQmCC"
+          },
+          {
+            "index": 3,
+            "size": [
+              64,
+              27
+            ],
+            "origin": [
+              37,
+              108
+            ],
+            "z": 0,
+            "sourceDelay": null,
+            "rgbaSha256": "8e863973b93712ea4ddb8d626210236ddb9cffcce47b094d33e17a5504034fae",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAbCAYAAADMIInqAAACyElEQVR42t1Y2W0rMQyUAjXAFtiC+y/BLagFlsD3IxmzE+pYH/uMLBDETrQSj5khxZy+5HF36Z9zznbVuflLHNf21SAI9Yrzf652FjPdHgHnHz99XbD+rU/5lKMMY3fvWRZ3N8h2BHdt79RP0yH/D45D1gU+R899pQl932cDdWUAmOcKAYiMP/wt53wf7IkBrAHyZBac8gm4g3FGDs0yXgeUuE3OwWCmlJIibXqA3N1GolrekdUGQ4ODu6M6eHXEe8MK0PcFuvD+QnRKhChbUOxcAAK+GfF6xkPZCIZ0JAC8jRxPpB+yEVwZIfVsGZSgfutA6LqI3ck4W6zBfR4Bb8YraUdUQn9VHUYjluNnKCDujiJ2iDwcPFX24P0UZPfQEwRwZw0RosgqkVZ2RS04GI3UgchpBMmcs7l7bf+/BWdYQA0dOI/Z56qiEBwOpLi7/UTGBTBCWI6ERYDDtlnno3U6cXbl/GhPpMENzyony5xsIMPIiIPBsJcuHJQB12eUSZP1QgipQw2gbHck7GTFUkram5amFVvlaNQOQ3+AhkeUQDqiLliw5yNJBTMMyo4BqItSxlHGAGpkSPs/OmITHUCI20IMZdIkVfSl6ZAUEjwJYHhb1NhEBkYQ5yZGqVmxwGCmDAZwZI8MUHRwGr8Xalv5lqYB9DAjGsCTjamk0GHWoPurG+JZA67rqtNse4edICp4ndzTRwI0E74e+UjkVtWhZ0ywl4f9DLLK944aoEH5wpSxcYAs8E0tvGURzGuEGiqrkVqH+wfnLGcDsP+oRRe+FOXJgR22O8ZJSukO2RDi76mbZHThOjMiI7sMqtKv88qJ21qadHSPjdvv7fc31jwzG5SBLj01E9SVE+8eYL4yB6Qe5sj3ndvglSPpV5CxgL7u7jOjgC7U/6seGo8tob+cCfJAgsZMl83tXxzYvDYUDQYTNf2x5x8RZPtcIpBqwgAAAABJRU5ErkJggg=="
+          }
+        ]
+      }
+    }
+  ]
+}

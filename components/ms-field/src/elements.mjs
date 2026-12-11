@@ -1,5 +1,6 @@
 import { collectRenderResources, renderPreparationSuspended } from "./render-preparation.mjs";
-import { horizontalScreenAnchor, verticalScreenAnchor } from "../../ms-map-adapter/src/back-layout.mjs";
+import { horizontalScreenAnchor, verticalScreenAnchor, referenceMotionOffset } from "../../ms-map-adapter/src/back-layout.mjs";
+import { objFlowCopies } from "../../ms-map-adapter/src/obj-flow-geometry.mjs";
 import { hiddenPortalClipAfterFinish, hiddenPortalClipForDesire } from "./portal-sequence.mjs";
 import { FIELD_CANVAS_LIMITS } from "./limits.mjs";
 import { borrowSharedBitmap, releaseSharedBitmap } from "./render-resource-service.mjs";
@@ -873,8 +874,20 @@ function mapObjectFramesToDecode(validated) {
   return frames.slice(0, 1);
 }
 
-function paintMapObjectFrame(context, bitmap, image, draw, layout, scrollOffsetX = 0) {
+export function paintMapObjectFrame(context, bitmap, image, draw, layout, scrollOffsetX = 0, camera = { x: 0, y: 0 }, elapsedMs = 0) {
   const source = image.source;
+  if (layout?.flowMotion) {
+    context.clearRect(0, 0, layout.canvasWidth, layout.canvasHeight);
+    context.globalAlpha = draw.opacity / 255;
+    for (const copy of objFlowCopies(layout, { width: source.w, height: source.h, origin: draw.origin, flip: draw.flip }, camera.x, camera.y, elapsedMs)) {
+      if (draw.flip) {
+        context.save(); context.translate(copy.x + source.w, copy.y); context.scale(-1, 1);
+        context.drawImage(bitmap, source.x, source.y, source.w, source.h, 0, 0, source.w, source.h); context.restore();
+      } else context.drawImage(bitmap, source.x, source.y, source.w, source.h, copy.x, copy.y, source.w, source.h);
+    }
+    context.globalAlpha = 1;
+    return;
+  }
   const frameW = layout?.frameWidth ?? source.w;
   const frameH = layout?.frameHeight ?? source.h;
   if (!layout) {
@@ -1322,9 +1335,8 @@ export class MsMapBack extends SpikeElement {
       let dirty = false;
       let advanced = false;
       if (scroll) {
-        if (this._scrollLastTs !== null) {
-          const delta = ts - this._scrollLastTs;
-          this._scrollOffsetX += scroll * delta;
+        {
+          this._scrollOffsetX = referenceMotionOffset(scroll, Math.max(0, ts - this._presentationStart));
           const pixel = Math.trunc(this._scrollOffsetX);
           if (pixel !== this._scrollPixel) {
             this._scrollPixel = pixel;
@@ -1465,6 +1477,7 @@ export class MsMapBack extends SpikeElement {
       this._sourceBitmap = bitmap;
       bitmap = null;
       this._validated = validated;
+      this._presentationStart = performance.now();
       this._scrollOffsetX = 0;
       this._scrollPixel = 0;
       this._redrawBack();
@@ -1695,6 +1708,7 @@ class MsMapObject extends SpikeElement {
     this._validated = null;
     this._frameBitmaps = [];
     this._presentationStart = 0;
+    this._flowElapsedMs = 0;
     this._animFrame = null;
     this._scrollOffsetX = 0;
     this._scrollLastTs = null;
@@ -1811,7 +1825,9 @@ class MsMapObject extends SpikeElement {
         this._layoutSignature = layoutSignature;
         return;
       }
+      const cameraChanged = this._box?.worldX !== box.worldX || this._box?.worldY !== box.worldY;
       this._writeHost(attrs.value.visible, box);
+      if (validated.layout?.flowMotion && cameraChanged) this._redrawFrame(false);
       this._syncAnimLoop();
       return;
     }
@@ -1864,6 +1880,7 @@ class MsMapObject extends SpikeElement {
     this._canvas.style.width = cssPx(canvasW);
     this._canvas.style.height = cssPx(canvasH);
     this._validated = validated;
+    this._box = box;
     this._redrawFrame();
     this._writeHost(visible, box);
     this._syncAnimLoop();
@@ -1890,7 +1907,9 @@ class MsMapObject extends SpikeElement {
     const animate = (this._validated?.frames?.length ?? 0) > 1
       && mapObjectCycleDurationMs(this._validated.frames) > 0;
     const scroll = layout?.scroll?.pixelsPerMs;
-    if (!animate && !scroll) {
+    const motion = layout?.flowMotion;
+    const moving = motion && (motion.pixelsPerMsX !== 0 || motion.pixelsPerMsY !== 0);
+    if (!animate && !scroll && !moving) {
       this._stopAnim();
       return;
     }
@@ -1901,6 +1920,12 @@ class MsMapObject extends SpikeElement {
         return;
       }
       let dirty = false;
+      if (moving) {
+        const elapsed = Math.max(0, ts - this._presentationStart);
+        if (referenceMotionOffset(motion.pixelsPerMsX, elapsed) !== referenceMotionOffset(motion.pixelsPerMsX, this._flowElapsedMs)
+          || referenceMotionOffset(motion.pixelsPerMsY, elapsed) !== referenceMotionOffset(motion.pixelsPerMsY, this._flowElapsedMs)) dirty = true;
+        this._flowElapsedMs = elapsed;
+      }
       if (scroll) {
         if (this._scrollLastTs !== null) {
           const delta = ts - this._scrollLastTs;
@@ -1955,6 +1980,8 @@ class MsMapObject extends SpikeElement {
       frame.draw,
       this._validated.layout,
       this._scrollOffsetX,
+      { x: this._box.worldX, y: this._box.worldY },
+      this._flowElapsedMs,
     );
     if (countCommit) this._paintCommits += 1;
   }
@@ -2019,6 +2046,8 @@ class MsMapObject extends SpikeElement {
       this._validated = validated;
       this._displayFrame = 0;
       this._presentationStart = performance.now();
+      this._flowElapsedMs = 0;
+      this._box = box;
       this._scrollOffsetX = 0;
       this._scrollPixel = 0;
       this._redrawFrame();

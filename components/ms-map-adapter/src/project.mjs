@@ -235,16 +235,18 @@ function projectMapObject(plan, projectionContext) {
     }),
   })));
   const firstFrame = d.frames[0];
-  const frameWidth = firstFrame?.width ?? 0;
-  const frameHeight = firstFrame?.height ?? 0;
+  const flowEnvelope = d.flowPlacement?.policy ? backAnimationEnvelope(d.frames, Boolean(d.flip)) : null;
+  const frameWidth = flowEnvelope?.width ?? firstFrame?.width ?? 0;
+  const frameHeight = flowEnvelope?.height ?? firstFrame?.height ?? 0;
+  const flowBounds = flowEnvelope ? { x: d.worldX + flowEnvelope.left, y: d.worldY + flowEnvelope.top } : d.bounds;
   const laidOut = d.flowPlacement && d.bounds && frameWidth > 0 && frameHeight > 0
     ? layoutObjFlowView({
-      bounds: d.bounds,
+      bounds: flowBounds,
       placement: d.flowPlacement,
       frameWidth,
       frameHeight,
-      anchorOffsetX: d.worldX - d.bounds.x,
-      anchorOffsetY: d.worldY - d.bounds.y,
+      anchorOffsetX: d.worldX - flowBounds.x,
+      anchorOffsetY: d.worldY - flowBounds.y,
       cameraX: projectionContext.cameraX,
       cameraY: projectionContext.cameraY,
       viewport: projectionContext.viewport,

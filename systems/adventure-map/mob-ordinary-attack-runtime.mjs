@@ -1,12 +1,24 @@
-/** M85-DR-04 pure ordinary release/ball geometry and a private incoming transaction. No scheduler/Render. */
+/** Resolve monster actions, projectile geometry and incoming candidates after player motion. */
+import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
 import { validateContactMotion, validateContactShape, validateContactPoint } from './contact-geometry.mjs';
 import { beginMobOrdinaryOccupancy, combatMobPosition, disengageMobCombat, decideMobCombat,
-  finishMobOrdinaryOccupancy, sameMobTargetContext, validateMobTargetContext, mobOrdinaryGeometryReaches } from './mob-combat-state.mjs';
-import { validateMapRuntime } from './map-runtime-state.mjs';
+  finishMobOrdinaryOccupancy, finishMobSkill, sameMobTargetContext, validateMobTargetContext, mobOrdinaryGeometryReaches, mobSkillGeometryReaches } from './mob-combat-state.mjs';
+import { validateMapRuntime, spawnSkillMobs } from './map-runtime-state.mjs';
 import { incomingHitContext, incomingMobSources, stepIncomingHitTick, synchronizeIncomingHitSequence, setIncomingHitAdmission } from './incoming-hit-state.mjs';
 import { applyContactOutcomeToMovement } from './contact-impulse.mjs';
 import { selectMobContactFrame } from './contact-frame-selection.mjs';
+
+import { drawTileWord, rollSkillProbability } from './mob-skill-random.mjs';
+
+function createMist(runtime, binding, index, cast, point) {
+  const {lt,rb,time}=binding.sourceFields, right=cast.facing==='right';
+  const box={left:point.worldX+(right ? -rb[0] : lt[0]),right:point.worldX+(right ? -lt[0] : rb[0]),
+    top:point.worldY+lt[1],bottom:point.worldY+rb[1]};
+  const tiles=[];
+  for (let x=box.left;x<box.right;x+=35+drawTileWord(runtime)%20) tiles.push({x,variant:drawTileWord(runtime)%11});
+  return {box,tiles,index,serial:cast.serial,remainingMs:time*1000,inside:false};
+}
 
 const xy = value => ({ worldX: value.worldX, worldY: value.worldY });
 const lexical = (a,b) => a < b ? -1 : a > b ? 1 : 0;
@@ -51,7 +63,7 @@ function validateOrdinaryInput(runtime, input) {
   requireMob(input.player.targetId === input.context.playerId, 'foreign ordinary target');
   validateContactShape(input.player.frame); validateContactMotion(input.player.motion);
   if (input.player.numberAnchor !== null) validateContactPoint(input.player.numberAnchor);
-  requireMob(runtime.plan.formatVersion === 4,'ordinary attacks require map v4'); validateMapRuntime(runtime);
+  requireMob(hasOrdinaryCombat(runtime.plan),'ordinary attacks require a combat-enabled map'); validateMapRuntime(runtime);
 }
 const phaseClocks = new WeakMap();
 
@@ -59,8 +71,9 @@ const phaseClocks = new WeakMap();
 export function stepMobOrdinaryAttacks(runtime,input) {
   validateOrdinaryInput(runtime,input);
   requireMob(phaseClocks.get(runtime) !== runtime.simulationTimeMs, 'ordinary phase already executed for this tick');
-  const worldRect = ordinaryPlayerWorldRect(input.player), candidates = [], starts = [], sourceEffects = [], retiredProjectiles = [];
+  const worldRect = ordinaryPlayerWorldRect(input.player), candidates = [], starts = [], sourceEffects = [], retiredProjectiles = [], skillReleases = [];
   const plan = runtime.plan, placements = new Map(plan.placements.map(p=>[p.placementId,p]));
+  for (const mob of runtime.mobs) if (mob.summon) placements.set(mob.placementId,mob.summon.placement);
   const mobs = [...runtime.mobs].sort((a,b)=>placements.get(a.placementId).sourceOrder-placements.get(b.placementId).sourceOrder||lexical(a.placementId,b.placementId));
   const candidate = (mob,definition,serial,intersection,sourcePoint) => {
     const p=placements.get(mob.placementId);
@@ -79,14 +92,60 @@ export function stepMobOrdinaryAttacks(runtime,input) {
       continue;
     }
     const template=plan.templates.find(t=>t.templateId===mob.templateId), oldBall=mob.projectile;
+    const cast=mob.skill?.cast;
+    if(cast){
+      const binding=admittedSkillBinding(template,cast.bindingIndex);
+      if(cast.ageMs===binding.releaseAgeMs && input.ready && !input.travelPending
+          && mobSkillGeometryReaches(binding,source,cast.facing,worldRect)){
+        if (isImmunity(binding)) {
+          if (!mob.skill.immunityMs) {
+            mob.skill.immunityMs=binding.sourceFields.time*1000;
+            if (template.skillBindings.length>1) {
+              mob.skill.immunityIndex=cast.bindingIndex;
+              mob.skill.immunitySerial=cast.serial;
+            }
+          }
+        }
+        else if (binding.family==='summon') spawnSkillMobs(runtime,mob,binding);
+        else if (binding.family==='mist') {
+          if (rollSkillProbability(runtime,binding.probabilityPercent)) mob.skill.mist=createMist(runtime,binding,cast.bindingIndex ?? 0,cast,source);
+        }
+        else skillReleases.push({binding,templateId:mob.templateId,instanceId:mob.instanceId,serial:cast.serial});
+      }
+      continue;
+    }
     if (!mob.ordinaryAttack && !oldBall && ai.cooldownRemainingMs===0 && mob.combat.pose==='patrol'
-      && mob.combat.reactionRemainingMs===0 && !mob.combat.recoil && input.ready && input.ordinaryPrepared && !input.travelPending && worldRect!==null) {
+      && mob.combat.reactionRemainingMs===0 && !mob.combat.recoil && input.ready && !input.travelPending && worldRect!==null) {
       const p=placements.get(mob.placementId), px=input.player.motion.current.worldX;
       const facing=px<source.worldX?'left':px>source.worldX?'right':mob.motion.kind==='free'?mob.motion.facing:p.facing;
-      for (let offset=0;offset<template.ordinaryAttacks.length;offset++) {
+      const bindings=template.skillBindings ?? [];
+      let index=-1;
+      for (let offset=0;offset<bindings.length;offset++) {
+        const i=((mob.skill.cursor ?? 0)+offset)%bindings.length;
+        if (!(i===0 ? mob.skill.cooldownMs : mob.skill.extraCooldowns?.[i-1])
+          && mobSkillGeometryReaches(bindings[i],source,facing,worldRect)) {index=i;break;}
+      }
+      const binding=bindings[index], skillReady=Boolean(binding);
+      if(skillReady && (!mob.skill.ordinaryFirst || !input.ordinaryPrepared || !template.ordinaryAttacks.some(a=>mobOrdinaryGeometryReaches(a,source,facing,worldRect)))){
+        requireMob(mob.skill.nextSerial<Number.MAX_SAFE_INTEGER,'skill serial exhausted');
+        mob.skill.cast={serial:mob.skill.nextSerial++,ageMs:0,facing,target:{...ai.target}};
+        mob.skill.ordinaryFirst=true;
+        if (bindings.length>1) {
+          mob.skill.cast.bindingIndex=index;
+          mob.skill.cursor=(index+1)%bindings.length;
+          mob.skill.extraCooldowns ??= Array(bindings.length-1).fill(0);
+        }
+        if (index===0) mob.skill.cooldownMs=binding.cooldownMs;
+        else mob.skill.extraCooldowns[index-1]=binding.cooldownMs;
+        mob.combat.pose='skill';mob.action=binding.action;mob.actionElapsedMs=0;
+        if(mob.motion.kind==='free')mob.motion.velocityX=mob.motion.velocityY=0;
+        continue;
+      }
+      for (let offset=0;input.ordinaryPrepared && offset<template.ordinaryAttacks.length;offset++) {
         const index=(ai.attackCursor+offset)%template.ordinaryAttacks.length, definition=template.ordinaryAttacks[index];
         if (!mobOrdinaryGeometryReaches(definition,source,facing,worldRect)) continue;
         const a=beginMobOrdinaryOccupancy(plan,mob,index,facing);
+        if(mob.skill)mob.skill.ordinaryFirst=false;
         starts.push({sourceInstanceId:mob.instanceId,castSerial:a.serial,action:definition.action,facing,ageMs:0});break;
       }
     }
@@ -132,7 +191,7 @@ export function stepMobOrdinaryAttacks(runtime,input) {
     }
   }
   phaseClocks.set(runtime,runtime.simulationTimeMs);
-  return freezeDeep({candidates,starts,sourceEffects,retiredProjectiles});
+  return freezeDeep({candidates,starts,sourceEffects,retiredProjectiles,...(plan.formatVersion===5 && {skillReleases})});
 }
 
 /** Atomic after-motion candidate. Nothing here integrates physics or advances player/outgoing clocks. */
@@ -142,7 +201,7 @@ export function prepareMobIncomingTick(runtime,state,input) {
   requireMob(sameMobTargetContext(incomingHitContext(state),input.context),'stale incoming owner context');
   validateMapRuntime(runtime);
   const baseState=setIncomingHitAdmission(synchronizeIncomingHitSequence(state,input.eventSequence),input.ready?'ready':'loading');
-  const base={mobs:JSON.stringify(runtime.mobs),random:JSON.stringify(runtime.attackRngState),context:{...runtime.combatContext},
+  const base={skillRandom:runtime.skillRandom,mobs:JSON.stringify(runtime.mobs),random:JSON.stringify(runtime.attackRngState),context:{...runtime.combatContext},
     player:JSON.stringify(input.player),movement:JSON.stringify(input.movement),
     time:runtime.simulationTimeMs,plan:runtime.plan,generation:runtime.instanceGeneration};
   const draft={...runtime,mobs:structuredClone(runtime.mobs),combatContext:runtime.combatContext?{...runtime.combatContext}:null};
@@ -156,17 +215,36 @@ export function prepareMobIncomingTick(runtime,state,input) {
     return {...c,active:c.active&&mob.combat.life==='alive',frame:selectMobContactFrame(draft.plan,mob),
       motion:{...c.motion,current,previous:c.motion.discontinuous?current:c.motion.previous}};
   });
+  const rect=ordinaryPlayerWorldRect(input.player);
+  let entry;
+  for (const mob of draft.mobs) {
+    const area=mob.skill?.mist;
+    if (!area) continue;
+    const box=area.box, inside=Boolean(rect && rect.left<box.right && rect.right>box.left && rect.top<box.bottom && rect.bottom>box.top);
+    if (inside && !area.inside && !entry && input.ready && !input.travelPending) {
+      entry={selected:{sourcePlacementId:mob.placementId,instanceId:mob.instanceId,motion:{current:combatMobPosition(draft.plan,mob)}},
+        intersection:{left:Math.max(rect.left,box.left),right:Math.min(rect.right,box.right),top:Math.max(rect.top,box.top),bottom:Math.min(rect.bottom,box.bottom)},
+        binding:admittedSkillBinding(draft.plan.templates.find(t=>t.templateId===mob.templateId),area.index)};
+    }
+    area.inside=inside;
+  }
   const result=stepIncomingHitTick(baseState,{tick:input.tick,sceneEpoch:input.context.sceneEpoch,geometryRevision:input.geometryRevision,
-    context:input.context,player:input.player,candidates:contacts,ordinaryCandidates:ordinary.candidates,sources:incomingMobSources(draft)});
+    context:input.context,player:input.player,candidates:contacts,ordinaryCandidates:ordinary.candidates,sources:incomingMobSources(draft)},entry);
   const movement=applyContactOutcomeToMovement(input.movement,result.outcome);
-  for (const mob of draft.mobs) finishMobOrdinaryOccupancy(draft.plan,mob);
+  for (const mob of draft.mobs) {
+    finishMobOrdinaryOccupancy(draft.plan,mob);
+    if(mob.skill?.cast){
+      const binding=admittedSkillBinding(draft.plan.templates.find(t=>t.templateId===mob.templateId),mob.skill.cast.bindingIndex);
+      if(mob.skill.cast.ageMs===binding.bodyExitAgeMs)finishMobSkill(draft.plan,mob);
+    }
+  }
   validateMapRuntime(draft);
   for (const mob of draft.mobs) freezeDeep(mob);Object.freeze(draft.mobs);Object.freeze(draft.combatContext);Object.freeze(draft);
   let consumed=false;
   const assertCurrent=()=>requireMob(!consumed && runtime.plan===base.plan && runtime.instanceGeneration===base.generation
-    && runtime.simulationTimeMs===base.time && sameMobTargetContext(runtime.combatContext,base.context)
+    && runtime.skillRandom===base.skillRandom && runtime.simulationTimeMs===base.time && sameMobTargetContext(runtime.combatContext,base.context)
     && JSON.stringify(input.player)===base.player && JSON.stringify(input.movement)===base.movement
     && JSON.stringify(runtime.mobs)===base.mobs && JSON.stringify(runtime.attackRngState)===base.random,'stale ordinary/incoming source candidate');
-  return Object.freeze({...result,runtime:draft,movement,ordinary,ai,assertCurrent,
-    commitSources(){assertCurrent();runtime.mobs=structuredClone(draft.mobs);runtime.combatContext={...draft.combatContext};consumed=true;}});
+  return Object.freeze({...result,runtime:draft,movement,ordinary,ai,mistHit:result.outcome?.sourceKind==='mob-mist' ? entry.binding : null,assertCurrent,
+    commitSources(){assertCurrent();if (draft.skillRandom) runtime.skillRandom=draft.skillRandom;runtime.mobs=structuredClone(draft.mobs);runtime.combatContext={...draft.combatContext};consumed=true;}});
 }

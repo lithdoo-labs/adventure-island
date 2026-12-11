@@ -18,7 +18,9 @@ export function validateSceneBinding(value) {
   return Object.freeze({...value});
 }
 export function validateViewportData(data) {
-  sceneExact(data, Object.hasOwn(data ?? {},'presentation') ? ['presentation'] : []);
+  sceneExact(data, [...(Object.hasOwn(data??{},'presentation')?['presentation']:[]),...(Object.hasOwn(data??{},'npcSource')?['npcSource']:[]),...(Object.hasOwn(data??{},'npcPreparation')?['npcPreparation']:[])]);
+  for(const key of ['npcSource','npcPreparation'])if(data[key]!=null){const v=data[key];sceneExact(v,['planStamp','sceneEpoch',...(key==='npcPreparation'?['token']:[])]);
+    if(!/^sha256:[0-9a-f]{64}$/u.test(v.planStamp))throw new TypeError('NPC viewport stamp');sceneCounter(v.sceneEpoch);if(key==='npcPreparation')sceneString(v.token,128);}
   return data.presentation === undefined ? null : validateSceneBinding(data.presentation);
 }
 export function validateSceneRequest(data) {

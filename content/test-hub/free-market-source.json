@@ -1,0 +1,1742 @@
+{
+  "schemaVersion": 1,
+  "mapId": "910000000",
+  "sourceWzSha256": {
+    "Map": "9e0d2a0fcecac2c99ee3cb15b03c41b5617d7d0637b55fb132f0eeed27155f69",
+    "Npc": "19562193d7cb93213110f4a54cc62568ec536251e8b7d546bd3915b3a009df65",
+    "String": "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510"
+  },
+  "placements": [
+    {
+      "sourceIndex": "0",
+      "sourceOrder": 0,
+      "fields": {
+        "type": "n",
+        "id": "9030000",
+        "x": -254,
+        "y": -180,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 32,
+        "cy": -176,
+        "rx0": -304,
+        "rx1": -204
+      }
+    },
+    {
+      "sourceIndex": "1",
+      "sourceOrder": 1,
+      "fields": {
+        "type": "n",
+        "id": "9030100",
+        "x": -97,
+        "y": -185,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 36,
+        "cy": -176,
+        "rx0": -147,
+        "rx1": -47
+      }
+    },
+    {
+      "sourceIndex": "2",
+      "sourceOrder": 2,
+      "fields": {
+        "type": "n",
+        "id": "9250025",
+        "x": 286,
+        "y": 29,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 77,
+        "cy": 34,
+        "rx0": 236,
+        "rx1": 336
+      }
+    },
+    {
+      "sourceIndex": "3",
+      "sourceOrder": 3,
+      "fields": {
+        "type": "n",
+        "id": "9310073",
+        "x": -681,
+        "y": -36,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 119,
+        "cy": -33,
+        "rx0": -681,
+        "rx1": -681
+      }
+    },
+    {
+      "sourceIndex": "4",
+      "sourceOrder": 4,
+      "fields": {
+        "type": "n",
+        "id": "9310074",
+        "x": -569,
+        "y": -71,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 115,
+        "cy": -65,
+        "rx0": -569,
+        "rx1": -569
+      }
+    },
+    {
+      "sourceIndex": "5",
+      "sourceOrder": 5,
+      "fields": {
+        "type": "n",
+        "id": "9310072",
+        "x": -462,
+        "y": -30,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 118,
+        "cy": -27,
+        "rx0": -462,
+        "rx1": -462
+      }
+    },
+    {
+      "sourceIndex": "6",
+      "sourceOrder": 6,
+      "fields": {
+        "type": "n",
+        "id": "9310071",
+        "x": -570,
+        "y": -232,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 116,
+        "cy": -199,
+        "rx0": -570,
+        "rx1": -570
+      }
+    },
+    {
+      "sourceIndex": "7",
+      "sourceOrder": 7,
+      "fields": {
+        "type": "n",
+        "id": "9310070",
+        "x": -570,
+        "y": -398,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 117,
+        "cy": -336,
+        "rx0": -570,
+        "rx1": -570
+      }
+    },
+    {
+      "sourceIndex": "8",
+      "sourceOrder": 8,
+      "fields": {
+        "type": "n",
+        "id": "9310082",
+        "x": 168,
+        "y": -37,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 114,
+        "cy": -33,
+        "rx0": 168,
+        "rx1": 168
+      }
+    },
+    {
+      "sourceIndex": "9",
+      "sourceOrder": 9,
+      "fields": {
+        "type": "n",
+        "id": "9310059",
+        "x": -102,
+        "y": 26,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 83,
+        "cy": 34,
+        "rx0": -152,
+        "rx1": -52
+      }
+    },
+    {
+      "sourceIndex": "10",
+      "sourceOrder": 10,
+      "fields": {
+        "type": "n",
+        "id": "9310022",
+        "x": -238,
+        "y": 26,
+        "mobTime": 0,
+        "f": 0,
+        "hide": 0,
+        "fh": 84,
+        "cy": 34,
+        "rx0": -288,
+        "rx1": -188
+      }
+    }
+  ],
+  "templates": [
+    {
+      "templateId": "9030000",
+      "properties": {
+        "info": {
+          "dcLeft": -38,
+          "dcTop": -73,
+          "dcRight": 34,
+          "dcBottom": 0,
+          "storebank": 1
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              48,
+              94
+            ],
+            "delay": 1500
+          },
+          "1": {
+            "origin": [
+              48,
+              94
+            ],
+            "delay": 100
+          },
+          "2": {
+            "origin": [
+              48,
+              94
+            ],
+            "delay": 250
+          },
+          "3": {
+            "uol": "1"
+          },
+          "4": {
+            "uol": "2"
+          },
+          "5": {
+            "uol": "1"
+          },
+          "6": {
+            "origin": [
+              48,
+              94
+            ],
+            "delay": 800
+          },
+          "7": {
+            "uol": "1"
+          },
+          "8": {
+            "uol": "2"
+          },
+          "9": {
+            "uol": "1"
+          },
+          "10": {
+            "uol": "2"
+          },
+          "11": {
+            "uol": "1"
+          },
+          "12": {
+            "uol": "6"
+          },
+          "13": {
+            "uol": "1"
+          }
+        },
+        "say0": {
+          "0": {
+            "origin": [
+              48,
+              94
+            ],
+            "delay": 1200
+          },
+          "1": {
+            "origin": [
+              48,
+              94
+            ],
+            "delay": 400
+          },
+          "2": {
+            "origin": [
+              48,
+              94
+            ],
+            "delay": 300
+          },
+          "3": {
+            "uol": "1"
+          },
+          "4": {
+            "uol": "2"
+          },
+          "5": {
+            "uol": "1"
+          },
+          "6": {
+            "uol": "2"
+          },
+          "7": {
+            "uol": "1"
+          },
+          "8": {
+            "uol": "2"
+          },
+          "speak": {
+            "0": "s0"
+          }
+        }
+      },
+      "name": {
+        "name": "生命树",
+        "s0": "若商店精灵因期限到期而消失的玩家，记得来领取道具和金币哦！"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/0",
+            "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 1500,
+          "sourcePath": "Npc.wz:9030000.img/stand/0",
+          "resolvedPath": "9030000.img/stand/0",
+          "rgbaSha256": "fd1b965acd6a824966d6ab7051eeb4f6b78eb7cbbbe76ab4888db822a4af5b90"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/1",
+            "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 100,
+          "sourcePath": "Npc.wz:9030000.img/stand/1",
+          "resolvedPath": "9030000.img/stand/1",
+          "rgbaSha256": "6ca5b4eddee6eece17696712818a1da2e32c983735819c86e2328ddfb285b947"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/2",
+            "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 250,
+          "sourcePath": "Npc.wz:9030000.img/stand/2",
+          "resolvedPath": "9030000.img/stand/2",
+          "rgbaSha256": "fd1b965acd6a824966d6ab7051eeb4f6b78eb7cbbbe76ab4888db822a4af5b90"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/3",
+            "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 100,
+          "sourcePath": "Npc.wz:9030000.img/stand/3",
+          "resolvedPath": "9030000.img/stand/1",
+          "rgbaSha256": "6ca5b4eddee6eece17696712818a1da2e32c983735819c86e2328ddfb285b947"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/4",
+            "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 250,
+          "sourcePath": "Npc.wz:9030000.img/stand/4",
+          "resolvedPath": "9030000.img/stand/2",
+          "rgbaSha256": "fd1b965acd6a824966d6ab7051eeb4f6b78eb7cbbbe76ab4888db822a4af5b90"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/5",
+            "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 100,
+          "sourcePath": "Npc.wz:9030000.img/stand/5",
+          "resolvedPath": "9030000.img/stand/1",
+          "rgbaSha256": "6ca5b4eddee6eece17696712818a1da2e32c983735819c86e2328ddfb285b947"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/6",
+            "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 800,
+          "sourcePath": "Npc.wz:9030000.img/stand/6",
+          "resolvedPath": "9030000.img/stand/6",
+          "rgbaSha256": "fd1b965acd6a824966d6ab7051eeb4f6b78eb7cbbbe76ab4888db822a4af5b90"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/7",
+            "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 100,
+          "sourcePath": "Npc.wz:9030000.img/stand/7",
+          "resolvedPath": "9030000.img/stand/1",
+          "rgbaSha256": "6ca5b4eddee6eece17696712818a1da2e32c983735819c86e2328ddfb285b947"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/8",
+            "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 250,
+          "sourcePath": "Npc.wz:9030000.img/stand/8",
+          "resolvedPath": "9030000.img/stand/2",
+          "rgbaSha256": "fd1b965acd6a824966d6ab7051eeb4f6b78eb7cbbbe76ab4888db822a4af5b90"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/9",
+            "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 100,
+          "sourcePath": "Npc.wz:9030000.img/stand/9",
+          "resolvedPath": "9030000.img/stand/1",
+          "rgbaSha256": "6ca5b4eddee6eece17696712818a1da2e32c983735819c86e2328ddfb285b947"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/10",
+            "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 250,
+          "sourcePath": "Npc.wz:9030000.img/stand/10",
+          "resolvedPath": "9030000.img/stand/2",
+          "rgbaSha256": "fd1b965acd6a824966d6ab7051eeb4f6b78eb7cbbbe76ab4888db822a4af5b90"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/11",
+            "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 100,
+          "sourcePath": "Npc.wz:9030000.img/stand/11",
+          "resolvedPath": "9030000.img/stand/1",
+          "rgbaSha256": "6ca5b4eddee6eece17696712818a1da2e32c983735819c86e2328ddfb285b947"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/12",
+            "contentVersion": "sha256:923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 800,
+          "sourcePath": "Npc.wz:9030000.img/stand/12",
+          "resolvedPath": "9030000.img/stand/6",
+          "rgbaSha256": "fd1b965acd6a824966d6ab7051eeb4f6b78eb7cbbbe76ab4888db822a4af5b90"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030000/stand/13",
+            "contentVersion": "sha256:91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7"
+          },
+          "width": 95,
+          "height": 94,
+          "origin": [
+            48,
+            94
+          ],
+          "sourceDelay": 100,
+          "sourcePath": "Npc.wz:9030000.img/stand/13",
+          "resolvedPath": "9030000.img/stand/1",
+          "rgbaSha256": "6ca5b4eddee6eece17696712818a1da2e32c983735819c86e2328ddfb285b947"
+        }
+      ]
+    },
+    {
+      "templateId": "9030100",
+      "properties": {
+        "info": {
+          "dcLeft": -38,
+          "dcTop": -73,
+          "dcRight": 34,
+          "dcBottom": 0,
+          "trunkPut": 500,
+          "trunkGet": 1000
+        },
+        "say": {
+          "0": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 500
+          },
+          "1": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 130
+          },
+          "2": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 130
+          },
+          "3": {
+            "uol": "1"
+          },
+          "4": {
+            "uol": "2"
+          },
+          "5": {
+            "uol": "1"
+          },
+          "6": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 300
+          },
+          "7": {
+            "uol": "1"
+          },
+          "8": {
+            "uol": "2"
+          },
+          "9": {
+            "uol": "1"
+          },
+          "10": {
+            "uol": "2"
+          },
+          "11": {
+            "uol": "1"
+          },
+          "12": {
+            "uol": "2"
+          },
+          "13": {
+            "uol": "1"
+          },
+          "14": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 500
+          },
+          "15": {
+            "uol": "1"
+          },
+          "16": {
+            "uol": "2"
+          },
+          "17": {
+            "uol": "1"
+          },
+          "speak": {
+            "0": "s0",
+            "1": "s1"
+          }
+        },
+        "eye": {
+          "0": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 300
+          },
+          "1": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 300
+          },
+          "2": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 200
+          },
+          "3": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 500
+          },
+          "4": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 500
+          },
+          "5": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 500
+          },
+          "6": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 500
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 130
+          },
+          "1": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 130
+          },
+          "2": {
+            "origin": [
+              93,
+              71
+            ],
+            "delay": 130
+          }
+        }
+      },
+      "name": {
+        "name": "轮回是道",
+        "func": "仓库管理员",
+        "s0": "吁吁~这个仓库从来都没有被盗过",
+        "s1": "绝对保障安全，所以保管费可不便宜哦"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030100/stand/0",
+            "contentVersion": "sha256:b016bc4bb4fad98c5504ea77e52ebe6d97fd92bfcca86eaf8b7c20c12899d6df"
+          },
+          "width": 115,
+          "height": 71,
+          "origin": [
+            93,
+            71
+          ],
+          "sourceDelay": 130,
+          "sourcePath": "Npc.wz:9030100.img/stand/0",
+          "resolvedPath": "9030100.img/stand/0",
+          "rgbaSha256": "f08d124ab06abc72eb41c1acb6293c5595ed9bfd6b36647575c84bf844548e3d"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030100/stand/1",
+            "contentVersion": "sha256:2b822c881e6765de4034d9b69ccee8e201c937d21105eec7110c93e40d1d6bc1"
+          },
+          "width": 115,
+          "height": 71,
+          "origin": [
+            93,
+            71
+          ],
+          "sourceDelay": 130,
+          "sourcePath": "Npc.wz:9030100.img/stand/1",
+          "resolvedPath": "9030100.img/stand/1",
+          "rgbaSha256": "7dcd174132e60466865d19fca32ccc6da3625ecf8324ed9499d2fdcda1fda31d"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9030100/stand/2",
+            "contentVersion": "sha256:cda48251bf805308675f1f4e24a51a6dfcbcf4175899a7d17c78b8a1ad7a2a45"
+          },
+          "width": 115,
+          "height": 71,
+          "origin": [
+            93,
+            71
+          ],
+          "sourceDelay": 130,
+          "sourcePath": "Npc.wz:9030100.img/stand/2",
+          "resolvedPath": "9030100.img/stand/2",
+          "rgbaSha256": "21d233403b603dc3ce7638951c92e142f48849159b2efcca11d6535c60802e7c"
+        }
+      ]
+    },
+    {
+      "templateId": "9250025",
+      "properties": {
+        "info": {
+          "MapleTV": 1,
+          "MapleTVmsgX": -232,
+          "MapleTVmsgY": -379,
+          "MapleTVadX": -237,
+          "MapleTVadY": -261,
+          "script": {
+            "0": {
+              "script": "mapletv_weblink"
+            }
+          },
+          "dcLeft": "-264",
+          "dcRight": "46",
+          "dcTop": "-448",
+          "dcBottom": "-64"
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              321,
+              569
+            ],
+            "z": 0,
+            "delay": 120
+          },
+          "1": {
+            "origin": [
+              321,
+              569
+            ],
+            "z": 0,
+            "delay": 120
+          },
+          "2": {
+            "origin": [
+              321,
+              569
+            ],
+            "z": 0,
+            "delay": 120
+          }
+        }
+      },
+      "name": {
+        "name": "",
+        "func": "",
+        "n0": "双击查看官网新闻"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9250025/stand/0",
+            "contentVersion": "sha256:d0c75aea9e77a81ad0a16eb24d8d1da8499f989bd3096d1c616f0de6d365a141"
+          },
+          "width": 442,
+          "height": 570,
+          "origin": [
+            321,
+            569
+          ],
+          "sourceDelay": 120,
+          "sourcePath": "Npc.wz:9250025.img/stand/0",
+          "resolvedPath": "9250025.img/stand/0",
+          "rgbaSha256": "8ec275b88acca249905dda3069b6b7df05ea3cbf146ed119aac0b5214a361d0c"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9250025/stand/1",
+            "contentVersion": "sha256:36f670a138a6deebcaee5fc4c2adb71856d0fab0567838860dd8ceb0ced4a118"
+          },
+          "width": 442,
+          "height": 570,
+          "origin": [
+            321,
+            569
+          ],
+          "sourceDelay": 120,
+          "sourcePath": "Npc.wz:9250025.img/stand/1",
+          "resolvedPath": "9250025.img/stand/1",
+          "rgbaSha256": "c2a3fbd1f06b83d048f83fcec1a38667ec589e8d15bd7de32b1c4a64fc1412a5"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9250025/stand/2",
+            "contentVersion": "sha256:44feb5cdbdc1f9a03671e18fd0deeb21bb761d739dce92c3764626e848b345e5"
+          },
+          "width": 442,
+          "height": 570,
+          "origin": [
+            321,
+            569
+          ],
+          "sourceDelay": 120,
+          "sourcePath": "Npc.wz:9250025.img/stand/2",
+          "resolvedPath": "9250025.img/stand/2",
+          "rgbaSha256": "4aae3d5f092a387b9fed97cb9f48a7bf3b929159f8e7cbad98cad25c18aa3897"
+        }
+      ]
+    },
+    {
+      "templateId": "9310022",
+      "properties": {
+        "info": {
+          "speak": {
+            "0": "n0",
+            "1": "n1",
+            "2": "n2"
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 1100
+          },
+          "1": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          },
+          "2": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          },
+          "3": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          },
+          "4": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 600
+          },
+          "5": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          },
+          "6": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          },
+          "7": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          }
+        },
+        "eye": {
+          "0": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 1100
+          },
+          "1": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 30
+          },
+          "2": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 300
+          },
+          "3": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 20
+          },
+          "4": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 20
+          },
+          "5": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 600
+          },
+          "6": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 30
+          },
+          "7": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 30
+          },
+          "8": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 30
+          }
+        },
+        "speak": {
+          "0": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 1100
+          },
+          "1": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 40
+          },
+          "2": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 40
+          },
+          "3": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          },
+          "4": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 600
+          },
+          "5": {
+            "origin": [
+              40,
+              81
+            ],
+            "z": 0,
+            "delay": 110
+          }
+        }
+      },
+      "name": {
+        "name": "金猪"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/0",
+            "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 1100,
+          "sourcePath": "Npc.wz:9310022.img/stand/0",
+          "resolvedPath": "9310022.img/stand/0",
+          "rgbaSha256": "70a8ba8e24785bbd166b2a9d55d020011160ca81b88e61d3708575ca3fcb250b"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/1",
+            "contentVersion": "sha256:93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 110,
+          "sourcePath": "Npc.wz:9310022.img/stand/1",
+          "resolvedPath": "9310022.img/stand/1",
+          "rgbaSha256": "2e1227912582d92435d8ed7afe4a756b1feaa65f7c4636a46c65ed08a8a15fd4"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/2",
+            "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 110,
+          "sourcePath": "Npc.wz:9310022.img/stand/2",
+          "resolvedPath": "9310022.img/stand/2",
+          "rgbaSha256": "70a8ba8e24785bbd166b2a9d55d020011160ca81b88e61d3708575ca3fcb250b"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/3",
+            "contentVersion": "sha256:93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 110,
+          "sourcePath": "Npc.wz:9310022.img/stand/3",
+          "resolvedPath": "9310022.img/stand/3",
+          "rgbaSha256": "2e1227912582d92435d8ed7afe4a756b1feaa65f7c4636a46c65ed08a8a15fd4"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/4",
+            "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 600,
+          "sourcePath": "Npc.wz:9310022.img/stand/4",
+          "resolvedPath": "9310022.img/stand/4",
+          "rgbaSha256": "70a8ba8e24785bbd166b2a9d55d020011160ca81b88e61d3708575ca3fcb250b"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/5",
+            "contentVersion": "sha256:310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 110,
+          "sourcePath": "Npc.wz:9310022.img/stand/5",
+          "resolvedPath": "9310022.img/stand/5",
+          "rgbaSha256": "f4c614f9f7da67bc88c47d9bca4a51addaed1cff60e5355ac54822beaf1ee619"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/6",
+            "contentVersion": "sha256:ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 110,
+          "sourcePath": "Npc.wz:9310022.img/stand/6",
+          "resolvedPath": "9310022.img/stand/6",
+          "rgbaSha256": "70a8ba8e24785bbd166b2a9d55d020011160ca81b88e61d3708575ca3fcb250b"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310022/stand/7",
+            "contentVersion": "sha256:310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25"
+          },
+          "width": 83,
+          "height": 82,
+          "origin": [
+            40,
+            81
+          ],
+          "sourceDelay": 110,
+          "sourcePath": "Npc.wz:9310022.img/stand/7",
+          "resolvedPath": "9310022.img/stand/7",
+          "rgbaSha256": "f4c614f9f7da67bc88c47d9bca4a51addaed1cff60e5355ac54822beaf1ee619"
+        }
+      ]
+    },
+    {
+      "templateId": "9310059",
+      "properties": {
+        "info": {
+          "script": {
+            "0": {
+              "script": "KARMA_List",
+              "start": "20090526",
+              "end": "20290625"
+            }
+          },
+          "speak": {
+            "0": "n0",
+            "1": "n1"
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "1": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "2": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "3": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "4": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "5": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          }
+        },
+        "say": {
+          "0": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "1": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "2": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "3": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "4": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "5": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          }
+        },
+        "eye": {
+          "0": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "1": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "2": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "3": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "4": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          },
+          "5": {
+            "origin": [
+              47,
+              85
+            ],
+            "delay": 180
+          }
+        }
+      },
+      "name": {
+        "name": "段段",
+        "n0": "你是否拥有宿命剪刀呢？",
+        "n1": "想知道哪些道具可在宿命剪刀作用下实现可交易吗？我来告诉你。"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310059/stand/0",
+            "contentVersion": "sha256:958e1368e43fc7ebcb4bf19ae124237710c7d02cb1d44231ec5c43ea33fc4ade"
+          },
+          "width": 106,
+          "height": 82,
+          "origin": [
+            47,
+            85
+          ],
+          "sourceDelay": 180,
+          "sourcePath": "Npc.wz:9310059.img/stand/0",
+          "resolvedPath": "9310059.img/stand/0",
+          "rgbaSha256": "4b4196c7f55177d4ffb2e1dc2e6cf4108011b4db57cddde14af548a696ceb10c"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310059/stand/1",
+            "contentVersion": "sha256:48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90"
+          },
+          "width": 106,
+          "height": 81,
+          "origin": [
+            47,
+            85
+          ],
+          "sourceDelay": 180,
+          "sourcePath": "Npc.wz:9310059.img/stand/1",
+          "resolvedPath": "9310059.img/stand/1",
+          "rgbaSha256": "692c81808b042e70789ddea7e00ae0cb3cc7d737b6c2b002c7cd7ae4db57f28c"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310059/stand/2",
+            "contentVersion": "sha256:71f526d7999545a923ebefbddb3c5eb5b423ae51e5a9fb4edd45e1c38d4135af"
+          },
+          "width": 105,
+          "height": 81,
+          "origin": [
+            47,
+            85
+          ],
+          "sourceDelay": 180,
+          "sourcePath": "Npc.wz:9310059.img/stand/2",
+          "resolvedPath": "9310059.img/stand/2",
+          "rgbaSha256": "8ff65b1b4cc94baae717141de975649697c61d004984b8c6071e3133e6d18863"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310059/stand/3",
+            "contentVersion": "sha256:6666ddcb4e6cb4a74f7d43582d1fe0f4049058e1af393c10eb2c74a307cbcdd8"
+          },
+          "width": 105,
+          "height": 80,
+          "origin": [
+            47,
+            85
+          ],
+          "sourceDelay": 180,
+          "sourcePath": "Npc.wz:9310059.img/stand/3",
+          "resolvedPath": "9310059.img/stand/3",
+          "rgbaSha256": "b92483af10bc25b175a8a5040b98a0c89b7fc8f03cd3a6b86e8f961c8f84a580"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310059/stand/4",
+            "contentVersion": "sha256:fba82eb275bd08a2e1efa2075e856a2f516bdbe016dc12ec542c3b2f3ee74da8"
+          },
+          "width": 105,
+          "height": 81,
+          "origin": [
+            47,
+            85
+          ],
+          "sourceDelay": 180,
+          "sourcePath": "Npc.wz:9310059.img/stand/4",
+          "resolvedPath": "9310059.img/stand/4",
+          "rgbaSha256": "8911906cfea3c7b4d493ce19d76daec77fd080fec6833bad765cf2114a6c7e0d"
+        },
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310059/stand/5",
+            "contentVersion": "sha256:48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90"
+          },
+          "width": 106,
+          "height": 81,
+          "origin": [
+            47,
+            85
+          ],
+          "sourceDelay": 180,
+          "sourcePath": "Npc.wz:9310059.img/stand/5",
+          "resolvedPath": "9310059.img/stand/5",
+          "rgbaSha256": "692c81808b042e70789ddea7e00ae0cb3cc7d737b6c2b002c7cd7ae4db57f28c"
+        }
+      ]
+    },
+    {
+      "templateId": "9310070",
+      "properties": {
+        "info": {
+          "script": {
+            "0": {
+              "script": "star_Event1_01"
+            }
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              136,
+              133
+            ]
+          }
+        }
+      },
+      "name": {
+        "name": "河神→江浩"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310070/stand/0",
+            "contentVersion": "sha256:57495d8e724a0be7ce8ed461d746889fc987951beec8613b24fe512dfabfd4d9"
+          },
+          "width": 272,
+          "height": 130,
+          "origin": [
+            136,
+            133
+          ],
+          "sourceDelay": null,
+          "sourcePath": "Npc.wz:9310070.img/stand/0",
+          "resolvedPath": "9310070.img/stand/0",
+          "rgbaSha256": "537f06928779959dc8436d9009c97da8876773d6e53b45d50aba2c958cbb65f8"
+        }
+      ]
+    },
+    {
+      "templateId": "9310071",
+      "properties": {
+        "info": {
+          "script": {
+            "0": {
+              "script": "star_Event1_02"
+            }
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              49,
+              144
+            ]
+          }
+        }
+      },
+      "name": {
+        "name": "河魔→阿木"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310071/stand/0",
+            "contentVersion": "sha256:bc86fcb050aeda10a3eb69eda9326284006f4734b9f7a943e6501e35013c7cba"
+          },
+          "width": 101,
+          "height": 171,
+          "origin": [
+            49,
+            144
+          ],
+          "sourceDelay": null,
+          "sourcePath": "Npc.wz:9310071.img/stand/0",
+          "resolvedPath": "9310071.img/stand/0",
+          "rgbaSha256": "f3b1a9b484f0031dba7844b9820c002a405a3a9f5346ad84ff4918a278fc9c3a"
+        }
+      ]
+    },
+    {
+      "templateId": "9310072",
+      "properties": {
+        "info": {
+          "script": {
+            "0": {
+              "script": "star_Event1_03"
+            }
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              46,
+              295
+            ]
+          }
+        }
+      },
+      "name": {
+        "name": "河大洋→老冒险家"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310072/stand/0",
+            "contentVersion": "sha256:06575c66fcc00fb762ddfd1407918ad09929c81e8ac522de2c13b3fb04c777a7"
+          },
+          "width": 101,
+          "height": 296,
+          "origin": [
+            46,
+            295
+          ],
+          "sourceDelay": null,
+          "sourcePath": "Npc.wz:9310072.img/stand/0",
+          "resolvedPath": "9310072.img/stand/0",
+          "rgbaSha256": "8d4e3ba9a36c253001d979788076b6e8645804b47789d682b2b97e13b2f113e9"
+        }
+      ]
+    },
+    {
+      "templateId": "9310073",
+      "properties": {
+        "info": {
+          "script": {
+            "0": {
+              "script": "star_Event1_05"
+            }
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              48,
+              295
+            ]
+          }
+        }
+      },
+      "name": {
+        "name": "河大喵→不纯"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310073/stand/0",
+            "contentVersion": "sha256:084172fdc8a2c06f9e48b87b8764af682bc538b2851d68ec9faef6c415067742"
+          },
+          "width": 101,
+          "height": 296,
+          "origin": [
+            48,
+            295
+          ],
+          "sourceDelay": null,
+          "sourcePath": "Npc.wz:9310073.img/stand/0",
+          "resolvedPath": "9310073.img/stand/0",
+          "rgbaSha256": "97a1188cdc4771c5bcb06ec5154c8caa3f074996c488e9072e359188aac1cc9f"
+        }
+      ]
+    },
+    {
+      "templateId": "9310074",
+      "properties": {
+        "info": {
+          "script": {
+            "0": {
+              "script": "star_Event1_04"
+            }
+          }
+        },
+        "stand": {
+          "0": {
+            "origin": [
+              50,
+              109
+            ]
+          }
+        }
+      },
+      "name": {
+        "name": "河尊→虚无天尊"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310074/stand/0",
+            "contentVersion": "sha256:47b549fddaab299ccc3bd9308ca91d85f11aea6fbd01c596e896b21356b36525"
+          },
+          "width": 101,
+          "height": 101,
+          "origin": [
+            50,
+            109
+          ],
+          "sourceDelay": null,
+          "sourcePath": "Npc.wz:9310074.img/stand/0",
+          "resolvedPath": "9310074.img/stand/0",
+          "rgbaSha256": "a1de684db1a5d63f1b6da2d9c2eff56415feb712f2764290baa48484a5b384b2"
+        }
+      ]
+    },
+    {
+      "templateId": "9310082",
+      "properties": {
+        "info": null,
+        "stand": {
+          "0": {
+            "origin": [
+              1,
+              1
+            ],
+            "z": 0
+          }
+        }
+      },
+      "name": {
+        "name": "请双击冒险TV查看官网新闻"
+      },
+      "stand": [
+        {
+          "resource": {
+            "namespace": "resource.Npc",
+            "key": "npc/9310082/stand/0",
+            "contentVersion": "sha256:5bb915caa4d30c2e2840b14728a7809d2d4a5335d0530b54ac6c64515c63f6b6"
+          },
+          "width": 3,
+          "height": 2,
+          "origin": [
+            1,
+            1
+          ],
+          "sourceDelay": null,
+          "sourcePath": "Npc.wz:9310082.img/stand/0",
+          "resolvedPath": "9310082.img/stand/0",
+          "rgbaSha256": "f07df36d7222228ee870a13a2b2cb035f048d639d4fd99a2b7d80dcad343962a"
+        }
+      ]
+    }
+  ],
+  "sourcePortalCount": 46,
+  "adoption": "stand only, missing delay 180ms; TV uses existing m87 media/banner; no interactions"
+}

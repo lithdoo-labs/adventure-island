@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "initialMapId": "910000000",
+  "removedPortals": ["out00"],
+  "removedEntranceObjects": [38, 41, 42],
+  "links": [
+    {"hubPortal": "in01", "mapId": "200000000", "portal": "market00", "label": "天空之城"},
+    {"hubPortal": "in02", "mapId": "211000100", "portal": "market00", "label": "雪域集市"},
+    {"hubPortal": "in03", "mapId": "230000000", "portal": "market01", "label": "水下世界"}
+  ],
+  "spawn": {"portal": "in01", "offsetX": -65, "offsetY": -10}
+}

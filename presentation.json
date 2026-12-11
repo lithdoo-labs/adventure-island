@@ -7,6 +7,7 @@
     { "databasePath": "adventure", "namespace": "Presentation", "key": "ms-avatar/ms-avatar.browser.js" },
     { "databasePath": "adventure", "namespace": "Presentation", "key": "ms-skill-visual/ms-skill-visual.browser.js" },
     { "databasePath": "adventure", "namespace": "Presentation", "key": "ms-mob/ms-mob.browser.js" },
+    { "databasePath": "adventure", "namespace": "Presentation", "key": "ms-npc/ms-npc.browser.js" },
     { "databasePath": "adventure", "namespace": "Presentation", "key": "ms-field/ms-field.browser.js" },
     { "databasePath": "adventure", "namespace": "Presentation", "key": "cms-actor/cms-actor.browser.js" }
   ]

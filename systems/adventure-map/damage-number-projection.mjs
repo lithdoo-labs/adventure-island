@@ -25,24 +25,30 @@ export function layoutDamageNumber(outcome, glyphPlan) {
 /** Projection cache preserves each event's frozen layout; no lifetime clock here. */
 export function createDamageNumberProjection(glyphPlan) {
   let cache = new Map();
+  function prepare(records) {
+    if (!Array.isArray(records) || records.length > 8) throw new TypeError('damage number capacity exceeded');
+    const next = new Map(), nodes = [], dynamics = [];
+    for (const {outcome,ageMs} of records) {
+      if (!Number.isSafeInteger(ageMs) || ageMs < 0) throw new TypeError('invalid damage age');
+      if (ageMs >= 1000) continue;
+      const key = `damage:${outcome.sceneEpoch}:${outcome.eventId}`;
+      if (next.has(key)) throw new TypeError('duplicate damage event');
+      let entry = cache.get(key);
+      if (entry && entry.outcome !== outcome) throw new TypeError('damage event identity reused');
+      entry ??= {outcome,data:layoutDamageNumber(outcome,glyphPlan)}; next.set(key,entry);
+      const anchor = outcome.numberAnchor;
+      const attrs = validateDamageNumberAttrs({'world-x':mobDecimalAttr(anchor.worldX),'world-y':mobDecimalAttr(anchor.worldY),'stack-rank':'1',visible:'true','elapsed-ms':String(ageMs)});
+      nodes.push(Object.freeze({key,tag:'ms-damage-number',attrs:Object.freeze(attrs),data:entry.data,children:Object.freeze([])}));
+      dynamics.push({key,orderKey:damageNumberWorldOrderKey(outcome)});
+    }
+    return {output:{nodes,dynamics},commit(){cache=next;}};
+  }
   return {
+    prepare,
     project(records) {
-      if (!Array.isArray(records) || records.length > 8) throw new TypeError('damage number capacity exceeded');
-      const next = new Map(), nodes = [], dynamics = [];
-      for (const {outcome,ageMs} of records) {
-        if (!Number.isSafeInteger(ageMs) || ageMs < 0) throw new TypeError('invalid damage age');
-        if (ageMs >= 1000) continue;
-        const key = `damage:${outcome.sceneEpoch}:${outcome.eventId}`;
-        if (next.has(key)) throw new TypeError('duplicate damage event');
-        let entry = cache.get(key);
-        if (entry && entry.outcome !== outcome) throw new TypeError('damage event identity reused');
-        entry ??= {outcome,data:layoutDamageNumber(outcome,glyphPlan)}; next.set(key,entry);
-        const anchor = outcome.numberAnchor;
-        const attrs = validateDamageNumberAttrs({'world-x':mobDecimalAttr(anchor.worldX),'world-y':mobDecimalAttr(anchor.worldY),'stack-rank':'1',visible:'true','elapsed-ms':String(ageMs)});
-        nodes.push(Object.freeze({key,tag:'ms-damage-number',attrs:Object.freeze(attrs),data:entry.data,children:Object.freeze([])}));
-        dynamics.push({key,orderKey:damageNumberWorldOrderKey(outcome)});
-      }
-      cache = next; return {nodes,dynamics};
+      const ticket = prepare(records);
+      ticket.commit();
+      return ticket.output;
     },
     clear() { cache.clear(); },
   };

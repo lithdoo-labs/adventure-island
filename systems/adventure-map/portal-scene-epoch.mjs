@@ -17,7 +17,7 @@ export function applySceneEpochToRenderRoot(root, sceneEpoch) {
   const suffix = `:e${sceneEpoch}`;
 
   function visit(node) {
-    if (node.tag === "ms-mob") {
+    if (node.tag === "ms-mob"||node.tag==='ms-npc') {
       throw new TypeError("Mob identities must be rebuilt from business state after base scene epoch projection");
     }
     const preserve = PLAYER_PRESERVED_KEYS.has(node.key);

@@ -1,6 +1,7 @@
 /** Immutable Mob business plan. No renderer, timers, images or Node imports.
  * Like the existing foothold contract, SHA-256 verification is build-time.
  */
+import { isReviewedSkillMap, hasOrdinaryCombat } from "./mob-skill-content.mjs";
 import { validateMobAttack } from "./mob-attack-plan.mjs";
 import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
 import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
@@ -21,7 +22,7 @@ const validated = new WeakSet();
 /** v4 metadata gate is available before DR-03 adds the complete v4 state validator. */
 export function assertSnapshotPlanCompatibility(inputPlan, snapshot) {
   const plan = validateMapSimulationPlan(inputPlan);
-  requireMob(snapshot && snapshot.formatVersion === (plan.formatVersion === 4 ? plan.ordinaryPolicy.snapshotFormat : 3)
+  requireMob(snapshot && snapshot.formatVersion === (hasOrdinaryCombat(plan) ? plan.ordinaryPolicy.snapshotFormat : 3)
     && snapshot.mapId === plan.mapId && snapshot.compatibilityStamp === plan.compatibilityStamp, 'incompatible snapshot');
 }
 export const resolveMobMedium = (environment) => environment.swim === 1 ? "water" : "air";
@@ -123,7 +124,7 @@ function validateRoute(route, segments) {
 }
 
 export function validateMapSimulationPlan(value) {
-  if (validated.has(value)) return value;
+  if (validated.has(value) || isReviewedSkillMap(value)) return value;
   const ordinary = value?.formatVersion === 4;
   record(value, ["formatVersion", "mapId", "compatibilityStamp", "policy", "attackPolicy", "mapEnvironment", "worldBounds", "boundsSource",
     "footholdCollisionPlan", "motionConfig", "placements", "templates", "routes", "excludedPlacements", "placementSourceVersion",

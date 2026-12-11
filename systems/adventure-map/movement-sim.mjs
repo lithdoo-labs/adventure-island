@@ -422,6 +422,7 @@ export function stepMovement(state, intent, footholdCollisionPlan, movementConfi
           movementConfig,
           dt,
           false,
+          edges.activeMotionScale,
         );
         const settled = settleGroundTravel(moved, support.segment, segments, dt, bounds);
         worldX = settled.worldX;
@@ -468,7 +469,7 @@ export function stepMovement(state, intent, footholdCollisionPlan, movementConfi
     const previousY = velocityY;
     const previousFeetX = worldX;
     const previousFeetY = worldY;
-    const air = stepAirVelocity(velocityX, velocityY, dir, movementConfig, dt);
+    const air = stepAirVelocity(velocityX, velocityY, dir, movementConfig, dt, edges.activeMotionScale);
     velocityX = air.velocityX;
     velocityY = air.velocityY;
     worldX += (previousX + velocityX) * dt * 0.5;

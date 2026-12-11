@@ -1,19 +1,23 @@
+import { mobPlacement } from "./mob-placement.mjs";
+import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
+import { findLandingSegment } from './movement-sim.mjs';
+import { createSkillRandom, validateSkillRandom } from "./mob-skill-random.mjs";
 /** Current-map state and pause/resume snapshots; no clocks, resources or simulation scheduler. */
 import { MobContractError, contains, freezeDeep, id, list, number, oneOf, record, requireMob, uniqueBy } from "./mob-contract.mjs";
 import { groundPosition, mobSpeed, resolveMobMedium, validateMapSimulationPlan, assertSnapshotPlanCompatibility } from "./map-simulation-plan.mjs";
 import { createAttackRandom, restoreAttackRandom } from "./player-attack-random.mjs";
 import { createMobAiState, validateMobTargetContext, validateMobCombatState, combatMobFacing,
-  leaveMobOrdinaryOccupancy, disengageMobCombat } from './mob-combat-state.mjs';
+  leaveMobOrdinaryOccupancy, finishMobSkill, disengageMobCombat } from './mob-combat-state.mjs';
 
 export const mobActionDuration = action => action.frames.reduce((sum, f) => sum + f.durationMs, 0);
 export const activeMobs = runtime => runtime.mobs.filter(m => m.combat.life !== "retired");
 export function mobFacing(plan, mob) {
   const template = plan.templates.find(t => t.templateId === mob.templateId);
-  if (plan.formatVersion === 4) return combatMobFacing(template, plan.placements.find(p => p.placementId === mob.placementId), mob);
+  if (hasOrdinaryCombat(plan)) return combatMobFacing(template, mobPlacement(plan,mob), mob);
   if (template.mirroring === "fixed") return "left";
   return mob.combat.reactionFacing ?? (mob.motion.kind === "free" ? mob.motion.facing
     : mob.motion.kind === "ground" ? (mob.motion.direction === -1 ? "left" : "right")
-      : plan.placements.find(p => p.placementId === mob.placementId).facing);
+      : mobPlacement(plan,mob).facing);
 }
 
 function checkCombat(mob, template, placement) {
@@ -40,30 +44,54 @@ function checkCombat(mob, template, placement) {
 }
 
 function checkSnapshot(plan, snapshot, { active = false } = {}) {
-  const v4 = plan.formatVersion === 4;
+  const combat = hasOrdinaryCombat(plan);
   record(snapshot, ["formatVersion", "mapId", "compatibilityStamp", "instanceGeneration", "simulationTimeMs", "attackRngState", "mobs",
-    ...(v4 && active ? ['combatContext'] : [])]);
+    ...(plan.formatVersion === 5 ? ['skillRandom'] : []), ...(combat && active ? ['combatContext'] : [])]);
   assertSnapshotPlanCompatibility(plan, snapshot);
-  if (v4) {
+  if (plan.formatVersion === 5) validateSkillRandom(snapshot.skillRandom);
+  if (combat) {
     number(snapshot.simulationTimeMs, 0, Number.MAX_SAFE_INTEGER, true);
-    requireMob(snapshot.simulationTimeMs % 20 === 0, 'v4 simulation time must be quantized');
+    requireMob(snapshot.simulationTimeMs % 20 === 0, 'combat simulation time must be quantized');
     if (active && snapshot.combatContext !== null) validateMobTargetContext(snapshot.combatContext);
   }
   number(snapshot.instanceGeneration, 1, Number.MAX_SAFE_INTEGER, true); number(snapshot.simulationTimeMs);
   restoreAttackRandom(snapshot.attackRngState);
-  list(snapshot.mobs, plan.placements.length);
-  requireMob(snapshot.mobs.length === plan.placements.length, "snapshot must contain the complete admitted population");
+  list(snapshot.mobs,128);
+  const summons=snapshot.mobs.filter(m=>m?.summon);
+  const slots=new Set(), ownerCounts=new Map();
+  for (const m of summons) {
+    record(m.summon,['owner','placement','bornMs','serial','slot']);
+    const {owner,placement:p,bornMs,serial,slot}=m.summon;
+    record(p,['placementId','templateId','sourceOrder','kind','worldX','worldY','facing','routeId','supportId','depthAnchor']);
+    record(p.depthAnchor,['source','layer','platform','footholdId']);oneOf(p.facing,['left','right']);
+    const parent=snapshot.mobs.find(x=>x.instanceId===owner);
+    const binding=plan.templates.find(t=>t.templateId===parent?.templateId)?.skillBindings?.find(b=>b.family==='summon');
+    requireMob(plan.formatVersion===5 && binding && !parent.summon && parent.combat.life==='alive','invalid summon owner');
+    number(slot,0,1,true);number(serial,1,parent.skill.nextSerial-1,true);if (bornMs!==null) number(bornMs,0,snapshot.simulationTimeMs,true);
+    requireMob(p.placementId===parent.placementId+':summon:'+serial+':'+slot && p.templateId===String(binding.sourceFields[slot])
+      && p.routeId===parent.motion.routeId && p.kind==='ground','invalid summoned placement');
+    const support=plan.footholdCollisionPlan.segments.find(s=>s.id===p.supportId);
+    requireMob(support && support.layer===p.depthAnchor.layer && support.platform===p.depthAnchor.platform
+      && p.supportId===p.depthAnchor.footholdId && p.worldX>=support.x1 && p.worldX<=support.x2,'invalid summon support');
+    number(p.sourceOrder,900000,900079,true);
+    requireMob(!slots.has(p.sourceOrder),'duplicate summon order');slots.add(p.sourceOrder);
+    const count=(ownerCounts.get(owner) ?? 0)+1;ownerCounts.set(owner,count);
+    requireMob(count<=binding.sourceFields.limit,'summon quota exceeded');
+  }
+  if (summons.length) requireMob(snapshot.mobs.filter(m=>m.combat.life==='alive').length<=80,'summon population limit');
+  list(snapshot.mobs, plan.placements.length+summons.length);
+  requireMob(snapshot.mobs.length === plan.placements.length+summons.length, "snapshot must contain the complete admitted population");
   uniqueBy(snapshot.mobs, "instanceId"); const mobs = uniqueBy(snapshot.mobs, "placementId");
   const templates = new Map(plan.templates.map((t) => [t.templateId, t]));
   const routes = new Map(plan.routes.map((r) => [r.routeId, r]));
-  for (const p of plan.placements) {
+  for (const p of [...plan.placements,...summons.map(m=>m.summon.placement)]) {
     const mob = mobs.get(p.placementId); requireMob(mob, "missing snapshot placement");
     record(mob, ["instanceId", "placementId", "templateId", "motion", "action", "actionElapsedMs", "combat",
-      ...(v4 ? ['ai', ...(active ? ['ordinaryAttack', 'projectile'] : [])] : [])]);
+      ...(mob.summon ? ['summon'] : []), ...(plan.formatVersion===5 ? ['skill'] : []), ...(combat ? ['ai', ...(active ? ['ordinaryAttack', 'projectile'] : [])] : [])]);
     id(mob.instanceId); requireMob(mob.instanceId === instanceId(plan.mapId, snapshot.instanceGeneration, p.placementId), "instance identity mismatch");
     requireMob(mob.templateId === p.templateId && mob.motion?.kind === p.kind, "snapshot motion/template mismatch");
     const t = templates.get(p.templateId), m = mob.motion;
-    if (v4) {
+    if (combat) {
       validateMobCombatState(plan, mob, t, p, { snapshot: !active, ...(active ? { context: snapshot.combatContext } : {}) });
       if (!active && mob.ai.targetSessionToken !== null) requireMob(mob.ai.aggroRemainingMs > 0 && mob.ai.blockedMs < 2000, 'expired target in snapshot');
     } else checkCombat(mob, t, p);
@@ -83,7 +111,7 @@ function checkSnapshot(plan, snapshot, { active = false } = {}) {
         && contains(p.roamingBounds, m.goalX, m.goalY), "free state outside roaming bounds");
       number(m.velocityX, -1000, 1000); number(m.velocityY, -1000, 1000);
       requireMob(Math.hypot(m.velocityX, m.velocityY) <= mobSpeed(plan, t) + 1e-9, "free velocity exceeds cap");
-      requireMob((mob.combat.pose === "patrol" && (!v4 || mob.combat.recoil === null)) || (m.velocityX === 0 && m.velocityY === 0), "reaction/retired free velocity must be zero");
+      requireMob((mob.combat.pose === "patrol" && (!combat || mob.combat.recoil === null)) || (m.velocityX === 0 && m.velocityY === 0), "reaction/retired free velocity must be zero");
       const config = plan.motionConfig[resolveMobMedium(plan.mapEnvironment)];
       number(m.goalRemainingMs, 0, config.goalLeaseMs); number(m.rngState, 1, 0xffffffff, true);
       oneOf(m.facing, ["left", "right"]);
@@ -96,49 +124,72 @@ const instanceId = (mapId, generation, placementId) => `mob:${mapId}:${generatio
 /** Keep one allocator per subsystem lifetime; cancelled allocations are never reclaimed. */
 export function createMapInstanceAllocator() {
   let lastGeneration = 0;
-  return Object.freeze({ allocate() {
+  return Object.freeze({ get nextGeneration() { return lastGeneration + 1; }, allocate() {
     requireMob(lastGeneration < Number.MAX_SAFE_INTEGER, "map instance generations exhausted");
     return ++lastGeneration;
   } });
 }
 
-export function createMapRuntime(inputPlan, allocator, { attackRngState, combatContext } = {}) {
+export function createMapRuntime(inputPlan, allocator, { attackRngState, combatContext, skillSeed } = {}) {
   const plan = validateMapSimulationPlan(inputPlan);
-  if (plan.formatVersion === 4) {
+  if (hasOrdinaryCombat(plan)) {
     requireMob(combatContext !== undefined && combatContext !== null, 'M8.5 runtime is not enabled without an explicit combat context');
     validateMobTargetContext(combatContext);
   }
   const generation = allocator.allocate();
   number(generation, 1, Number.MAX_SAFE_INTEGER, true);
-  const templates = new Map(plan.templates.map((t) => [t.templateId, t]));
-  const routes = new Map(plan.routes.map((r) => [r.routeId, r]));
-  const mobs = plan.placements.map((p) => {
-    let motion, action;
-    if (p.kind === "free") {
-      motion = { kind: "free", worldX: p.worldX, worldY: p.worldY, velocityX: 0, velocityY: 0,
-        goalX: p.worldX, goalY: p.worldY, goalRemainingMs: 0, rngState: p.seed32, facing: p.facing }; action = "fly";
-    } else if (p.kind === "ground") {
-      const route = routes.get(p.routeId), part = route.segments.find((s) => p.worldX >= s.left && p.worldX <= s.right);
-      const distancePx = part.startDistancePx + p.worldX - part.left;
-      motion = { kind: "ground", routeId: route.routeId, distancePx,
-        direction: distancePx === 0 ? 1 : distancePx === route.lengthPx ? -1 : p.facing === "left" ? -1 : 1 };
-      action = mobSpeed(plan, templates.get(p.templateId)) === 0 ? "stand" : "move";
-    } else { motion = { kind: "stationary", offsetX: 0 }; action = "stand"; }
-    return { instanceId: instanceId(plan.mapId, generation, p.placementId), placementId: p.placementId,
-      templateId: p.templateId, motion, action, actionElapsedMs: 0,
-      combat: { life: "alive", skillHitCount: 0, pose: "patrol", reactionFacing: null, recoil: null,
-        ...(plan.formatVersion === 4 ? { reactionRemainingMs: 0 } : {}) },
-      ...(plan.formatVersion === 4 ? { ai: createMobAiState(), ordinaryAttack: null, projectile: null } : {}) };
-  });
+  const mobs = plan.placements.map(p=>createPlacedMob(plan,generation,p));
   return { plan, instanceGeneration: generation, simulationTimeMs: 0,
-    ...(plan.formatVersion === 4 ? { combatContext: { ...combatContext } } : {}),
+    ...(plan.formatVersion === 5 ? { skillRandom: createSkillRandom(skillSeed) } : {}),
+    ...(hasOrdinaryCombat(plan) ? { combatContext: { ...combatContext } } : {}),
     attackRngState: attackRngState ? restoreAttackRandom(attackRngState)
       : createAttackRandom((Number(plan.mapId) ^ Math.imul(generation, 0x9e3779b1) ^ 0x84a77ac) >>> 0), mobs };
 }
 
+function createPlacedMob(plan,generation,p) {
+  let motion, action;
+  if (p.kind === "free") {
+    motion = { kind: "free", worldX: p.worldX, worldY: p.worldY, velocityX: 0, velocityY: 0,
+      goalX: p.worldX, goalY: p.worldY, goalRemainingMs: 0, rngState: p.seed32, facing: p.facing }; action = "fly";
+  } else if (p.kind === "ground") {
+    const route = plan.routes.find(route=>route.routeId===p.routeId), part = route.segments.find((s) => p.worldX >= s.left && p.worldX <= s.right);
+    const distancePx = part.startDistancePx + p.worldX - part.left;
+    motion = { kind: "ground", routeId: route.routeId, distancePx,
+      direction: distancePx === 0 ? 1 : distancePx === route.lengthPx ? -1 : p.facing === "left" ? -1 : 1 };
+    action = mobSpeed(plan, plan.templates.find(t=>t.templateId===p.templateId)) === 0 ? "stand" : "move";
+  } else { motion = { kind: "stationary", offsetX: 0 }; action = "stand"; }
+  return { instanceId: instanceId(plan.mapId, generation, p.placementId), placementId: p.placementId,
+    templateId: p.templateId, motion, action, actionElapsedMs: 0,
+    combat: { life: "alive", skillHitCount: 0, pose: "patrol", reactionFacing: null, recoil: null,
+      ...(hasOrdinaryCombat(plan) ? { reactionRemainingMs: 0 } : {}) },
+    ...(plan.formatVersion===5 ? {skill:{cooldownMs:0,nextSerial:1,ordinaryFirst:false,cast:null}} : {}),
+    ...(hasOrdinaryCombat(plan) ? { ai: createMobAiState(), ordinaryAttack: null, projectile: null } : {}) };
+}
+
+export function spawnSkillMobs(runtime,parent,binding) {
+  const {plan}=runtime, position=mobPosition(plan,parent);
+  const hit=findLandingSegment(position.worldX,position.worldY-1,plan.worldBounds.bottom,plan.footholdCollisionPlan.segments);
+  const route=plan.routes.find(r=>r.routeId===parent.motion.routeId);
+  if (!hit || !route?.segments.some(s=>s.supportId===hit.footholdId && position.worldX>=s.left && position.worldX<=s.right)) return;
+  const support=plan.footholdCollisionPlan.segments.find(s=>s.id===hit.footholdId);
+  const live=runtime.mobs.filter(m=>m.combat.life==='alive');
+  const available=Math.min(2,80-live.length,binding.sourceFields.limit-runtime.mobs.filter(m=>m.summon?.owner===parent.instanceId).length);
+  const serial=parent.skill.cast.serial, orders=new Set(runtime.mobs.map(m=>m.summon?.placement.sourceOrder));
+  for (let slot=0;slot<available;slot++) {
+    let sourceOrder=900000;while(orders.has(sourceOrder)) sourceOrder++;
+    orders.add(sourceOrder);
+    const placement={placementId:parent.placementId+':summon:'+serial+':'+slot,templateId:String(binding.sourceFields[slot]),
+      sourceOrder,kind:'ground',worldX:position.worldX,worldY:hit.surfaceY,facing:parent.skill.cast.facing,
+      routeId:route.routeId,supportId:support.id,depthAnchor:{source:'authored',layer:support.layer,platform:support.platform,footholdId:support.id}};
+    const child=createPlacedMob(plan,runtime.instanceGeneration,placement);
+    child.summon={owner:parent.instanceId,serial,slot,placement,bornMs:runtime.simulationTimeMs};
+    runtime.mobs.push(child);
+  }
+}
+
 export function captureSnapshot(active) {
   const plan = validateMapSimulationPlan(active.plan);
-  if (plan.formatVersion === 4) return prepareMapRuntimeDeparture(active).snapshot;
+  if (hasOrdinaryCombat(plan)) return prepareMapRuntimeDeparture(active).snapshot;
   const snapshot = { formatVersion: 3, mapId: plan.mapId, compatibilityStamp: plan.compatibilityStamp,
     instanceGeneration: active.instanceGeneration, simulationTimeMs: active.simulationTimeMs, attackRngState: active.attackRngState, mobs: active.mobs };
   return copyMapRuntimeSnapshot(plan, snapshot);
@@ -147,19 +198,23 @@ export function captureSnapshot(active) {
 /** Validate active transient fields as well as the persistent population. Does not normalize it. */
 export function validateMapRuntime(runtime) {
   const plan = validateMapSimulationPlan(runtime.plan);
-  checkSnapshot(plan, { formatVersion: plan.formatVersion === 4 ? 4 : 3, mapId: plan.mapId,
+  checkSnapshot(plan, { formatVersion: plan.formatVersion, mapId: plan.mapId,
     compatibilityStamp: plan.compatibilityStamp, instanceGeneration: runtime.instanceGeneration,
     simulationTimeMs: runtime.simulationTimeMs, attackRngState: runtime.attackRngState, mobs: runtime.mobs,
-    ...(plan.formatVersion === 4 ? { combatContext: runtime.combatContext } : {}) }, { active: true });
+    ...(plan.formatVersion === 5 ? { skillRandom: runtime.skillRandom } : {}),
+    ...(hasOrdinaryCombat(plan) ? { combatContext: runtime.combatContext } : {}) }, { active: true });
   return runtime;
 }
 
 /** Private source candidate only. DR-06 must settle the player cast first and install only on success. */
 export function prepareMapRuntimeDeparture(runtime) {
-  const plan = validateMapSimulationPlan(runtime.plan); requireMob(plan.formatVersion === 4, 'departure candidate requires map v4');
+  const plan = validateMapSimulationPlan(runtime.plan); requireMob(hasOrdinaryCombat(plan), 'departure requires an ordinary combat map');
   validateMapRuntime(runtime);
   const draft = { ...runtime, combatContext: runtime.combatContext ? { ...runtime.combatContext } : null, mobs: structuredClone(runtime.mobs) };
   for (const mob of draft.mobs) {
+    finishMobSkill(plan,mob);
+    if (mob.skill?.mist) delete mob.skill.mist;
+    if (mob.summon) mob.summon.bornMs=null;
     if (mob.ordinaryAttack || mob.projectile) leaveMobOrdinaryOccupancy(plan, mob, { cancelled: true });
     if (mob.ai.target && mob.ai.aggroRemainingMs === 0) disengageMobCombat(plan, mob);
   }
@@ -168,7 +223,8 @@ export function prepareMapRuntimeDeparture(runtime) {
     const { target, ...memory } = ai;
     return { ...mob, ai: { targetSessionToken: target?.playerSessionToken ?? null, ...memory } };
   });
-  const snapshot = copyMapRuntimeSnapshot(plan, { formatVersion: 4, mapId: plan.mapId, compatibilityStamp: plan.compatibilityStamp,
+  const snapshot = copyMapRuntimeSnapshot(plan, { formatVersion: plan.formatVersion, mapId: plan.mapId, compatibilityStamp: plan.compatibilityStamp,
+    ...(plan.formatVersion === 5 ? { skillRandom: draft.skillRandom } : {}),
     instanceGeneration: draft.instanceGeneration, simulationTimeMs: draft.simulationTimeMs, attackRngState: draft.attackRngState, mobs });
   return { runtime: draft, snapshot };
 }
@@ -183,13 +239,23 @@ export function copyMapRuntimeSnapshot(inputPlan, snapshot) {
 export function restoreSnapshot(inputPlan, snapshot, { combatContext } = {}) {
   // Invalid plans and unexpected programming exceptions are not cache misses.
   const plan = validateMapSimulationPlan(inputPlan);
-  try { checkSnapshot(plan, snapshot); }
+  try {
+    // Before all three boss bindings were admitted its only clock belonged to 123/8.
+    if (plan.formatVersion===5 && plan.mapId==='211040101' && snapshot?.mobs?.some?.(m=>
+      m?.templateId==='8220001' && m.skill?.nextSerial>1 && m.skill.cursor===undefined)) {
+      snapshot=structuredClone(snapshot);
+      for (const m of snapshot.mobs.filter(m=>m.templateId==='8220001' && m.skill?.nextSerial>1 && m.skill.cursor===undefined)) {
+        m.skill.extraCooldowns=[m.skill.cooldownMs,0];m.skill.cooldownMs=0;m.skill.cursor=2;
+      }
+    }
+    checkSnapshot(plan, snapshot);
+  }
   catch (error) {
     if (error instanceof MobContractError) return { kind: "invalid-snapshot", reason: error.message };
     throw error;
   }
   const mobs = structuredClone(snapshot.mobs);
-  if (plan.formatVersion === 4) {
+  if (hasOrdinaryCombat(plan)) {
     validateMobTargetContext(combatContext);
     for (const mob of mobs) {
       const { targetSessionToken, ...memory } = mob.ai;
@@ -203,14 +269,15 @@ export function restoreSnapshot(inputPlan, snapshot, { combatContext } = {}) {
     }
   }
   const runtime = { plan, instanceGeneration: snapshot.instanceGeneration, simulationTimeMs: snapshot.simulationTimeMs,
+    ...(plan.formatVersion === 5 ? { skillRandom: Object.freeze({ ...snapshot.skillRandom }) } : {}),
     attackRngState: restoreAttackRandom(snapshot.attackRngState), mobs,
-    ...(plan.formatVersion === 4 ? { combatContext: { ...combatContext } } : {}) };
+    ...(hasOrdinaryCombat(plan) ? { combatContext: { ...combatContext } } : {}) };
   validateMapRuntime(runtime); return { kind: "restored", runtime };
 }
 
 /** Recompute derived positions; snapshots do not carry a second ground position authority. */
 export function mobPosition(plan, mob) {
-  const p = plan.placements.find((p) => p.placementId === mob.placementId);
+  const p = mobPlacement(plan,mob);
   requireMob(p, "missing placement");
   if (mob.motion.kind === "ground") return groundPosition(plan,
     plan.routes.find((r) => r.routeId === mob.motion.routeId), mob.motion.distancePx);

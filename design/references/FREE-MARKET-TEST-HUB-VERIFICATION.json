@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "COMPLETE",
+  "branch": "codex/free-market-test-hub",
+  "implementationBase": "b695bf5245fac9d7f1d7a78985d2b8c6c0eadda0",
+  "submoduleHead": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+  "deployed": false,
+  "npcInteraction": false,
+  "installation": {
+    "bundleId": "loomrealm-pwa-sha256-2c85c0b049d997f4fd03487ef95be6185e3bfda0c965e7912982a485ba178640",
+    "sha256": "4b883739f8cf0ba044b4e2607ded5a9d09e68cbb707b580b54cc29fe44d7f295",
+    "fileBytes": 269078660,
+    "initialMapId": "910000000",
+    "classicArtifacts": 8,
+    "workerSha256": "b406adfeafcd35327f4a059ebd1c6b24525e7dc48fba2b88c132dac0e88365a4",
+    "contentCount": 6245,
+    "executableCount": 2,
+    "conservativeInstallationBytes": 201374158
+  },
+  "source": {
+    "schemaVersion": 1,
+    "sourceSha256": "3928cd10b8c38eb72a6125803362165a9bd9f8944e87e3ca05ee1d113e89524e",
+    "npcPlanSha256": "9334c7413c5da51f7deaffb350846fd886de1b4767771739cd872f5dd208c7de",
+    "mobPlanSha256": "527a8f44bc0b8d334619dc842848f8ee1e19cacfc6f4ea81ac350ea20ee69558",
+    "fieldSha256": "23c5b13b56d4e1cc9c13bff35f18cfa5768046e6f72512e10fb3a17cf64637c3",
+    "backLayoutSha256": "b3c575b04f1876161902304ffe39a4f183a5e3976c07f0dbfabd17ab1ef7a2c3",
+    "routesSha256": "c9800c646a4547a40d7a20f30ae2d7d2595b2766981d6729b2306f2590ebd21c",
+    "mobStamp": "sha256:8fe9db2cae2fa676f61269694170a12d869f1772167693961f951e47fe80c797",
+    "npcStamp": "sha256:385d753e605f6e51b47d122edaaf8054114969d2911bfaf0d15197f09ea1b229"
+  },
+  "routes": {
+    "schemaVersion": 1,
+    "initialMapId": "910000000",
+    "removedPortals": [
+      "out00"
+    ],
+    "removedEntranceObjects": [
+      38,
+      41,
+      42
+    ],
+    "links": [
+      {
+        "hubPortal": "in01",
+        "mapId": "200000000",
+        "portal": "market00",
+        "label": "天空之城"
+      },
+      {
+        "hubPortal": "in02",
+        "mapId": "211000100",
+        "portal": "market00",
+        "label": "雪域集市"
+      },
+      {
+        "hubPortal": "in03",
+        "mapId": "230000000",
+        "portal": "market01",
+        "label": "水下世界"
+      }
+    ],
+    "spawn": {
+      "portal": "in01",
+      "offsetX": -65,
+      "offsetY": -10
+    }
+  },
+  "priorEvidence": {
+    "design/references/M8.7-FINAL-ACCEPTANCE.json": "c4f460ce32608c43dee7d5af013f966dfcce87b8c8b099772938a9b5048b3a2e",
+    "design/references/M8.7-DR07-PUBLICATION-COSTS-VERIFICATION.json": "929396fd0a9e5bb902d396ca2ebd2e44b28aaffca95e94a5f956bf998964d6c0"
+  },
+  "sourceHashes": {
+    "README.md": "7f88e71114aa5f6122a7102744567041c26b4a2962799238eb312ddcdfb82e0a",
+    "components/ms-field/browser/ms-field.browser.js": "ae19eba8bf0ce838f2f796d4fc57f778b338b8a0f80e17057a298589b7edff75",
+    "components/ms-npc/browser/ms-npc.browser.js": "419ac6580e647e472c4d2c7f4285bab59ced3681a922e910ff9abd370a1a70d1",
+    "components/ms-npc/scripts/permissions.mjs": "084d962f685348cb311b5e0e74ef0dc4da32b92d14437acff68813f4cc25e6f2",
+    "components/ms-npc/src/permissions.mjs": "8479426c0d6507515d5425e11ccf7f9f20a515174f7fd3c3ed0a43dbcdde252c",
+    "components/ms-npc/test/contracts.test.mjs": "b0f2e5768d7e78390b4c6898c657d285fe806a4209cdf7f71ddddb15fd42f92a",
+    "components/ms-viewport/browser/ms-viewport.browser.js": "7093297a490fa1b3e00d1916151947629dddcc21fe4b2af87df3b59a6f8a6f18",
+    "content/[FSDB]adventure/[group]map.Back/map.910000000.jsonl": "2f01ab5d5d9ff38708b3461f50bd7e588410dca100a6137ec4ff851f00670690",
+    "content/[FSDB]adventure/[group]map.BackFrame/map.back.grassySoil.jsonl": "b8b345ce4e2796530c955dd7638e861a0617be6f1c1e0687ebcd732a6fda2ba5",
+    "content/[FSDB]adventure/[group]map.BackFrame/map.back.testHubGrassySoil.jsonl": "66b8d9ac388bf23cec9bf20a5352fad072fd210e30d32ddcf736e04ad3b9874f",
+    "content/[FSDB]adventure/[group]map.Foothold/map.910000000.jsonl": "015f271e660b0ac8bc9e6002f5887b7de271769c4da7e3beac8fe8c3daa007e7",
+    "content/[FSDB]adventure/[group]map.Obj/map.910000000.jsonl": "ed6169a105dd8078e8d78303fd66ab94cc91fae7605ae4babb09457d81974c9c",
+    "content/[FSDB]adventure/[group]map.ObjFrame/map.obj.acc1.jsonl": "5dd4ae16df83f4a3f30bde94292e35302e0713e3270d5a07cba07888f483d185",
+    "content/[FSDB]adventure/[group]map.ObjFrame/map.obj.connect.jsonl": "5c3656688bcfdaefffe3d264fdcbe33020b956cb97d6629dba60a8fbf0b5f50f",
+    "content/[FSDB]adventure/[group]map.ObjFrame/map.obj.houseGS.jsonl": "c68322877191476754790338954b4d67aa8268a4b21ada0e90abe49f1b4d2254",
+    "content/[FSDB]adventure/[group]map.ObjFrame/map.obj.signboard.jsonl": "4d07728831536a42aa0699ef713c070cd8d5b7c46be0ebcf49487bd3766cebfc",
+    "content/[FSDB]adventure/[group]map.Portal/map.910000000.jsonl": "6aa2a51dcffca12038e899317a8b6bbeb1f408e8f67aa000cc5c620bbaeaddf3",
+    "content/[FSDB]adventure/[group]map.Rope/map.910000000.jsonl": "742576d339ce22070f9a904d114362bb76797a43fb15cd4b94c96a481af3b8ba",
+    "content/[FSDB]adventure/[group]map.Tile/map.910000000.jsonl": "af4fdf9865b0dda07e503f0c5624f8abfa5fdc041b3f02412b2fa23a60d9d2ca",
+    "content/[FSDB]adventure/[group]map.TileFrame/map.tile.woodMarble.jsonl": "8f3cc88b2fdc04e6275500727f5cd72c82c0261f86437548423baa59036088e5",
+    "content/[FSDB]adventure/[resource]Map/back/grassySoil/back/0.png": "e4335bf19a1efab591a2671858ad8e3f476caaa15aa4f5d1a9436fa8efb19caa",
+    "content/[FSDB]adventure/[resource]Map/back/grassySoil/back/1.png": "122f15692804f761635ea906ed0be2c750e79991a231f1f460a33f1aae5ca175",
+    "content/[FSDB]adventure/[resource]Map/back/grassySoil/back/2.png": "ae61afdbf53a442527ebaa48039feb4c806103be2a7c7b9d979febf0e9d9173b",
+    "content/[FSDB]adventure/[resource]Map/back/grassySoil/back/3.png": "39f9d069556e2aea9cf8f51969ff80f1e1f4098ad003c1a2e8b04eb6c165b4e1",
+    "content/[FSDB]adventure/[resource]Map/back/grassySoil/back/4.png": "ebe2554111974f38446d27e97432bca8ca854eb2fbc33909a0f44c8380dcff3c",
+    "content/[FSDB]adventure/[resource]Map/back/testHubGrassySoil/back/200.png": "7bb9ae2fe3663b53a32d354b7ebf16f39a608b0463544bbe740434387791d9da",
+    "content/[FSDB]adventure/[resource]Map/back/testHubGrassySoil/back/201.png": "905598076b1475bab5551be7fd46777bfaa9cbacb7c2aae99eac51c8a230bdcb",
+    "content/[FSDB]adventure/[resource]Map/minimap/910000000.png": "be9f5f27163a849bda19cecf1d0d08e6d4bf51a4c855e1e3da4ac6e92c8c9180",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/artificiality/10/0.png": "122e7ea6bf0ea61da1b4a2ce64179d3774d20de3f3b38e2684c72164614ebd17",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/artificiality/12/0.png": "25cd5cff6fc0524a912bd0df1938fc4dafc7ba683ac6120584122de1e8b63436",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/artificiality/9/0.png": "153c4f51b9177bf72098be825268001e44ff1f0435403d528661d3298bfddddd",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/artificiality/9/1.png": "87114c2e5500c1c7ce89d3d0947b69a9ccabe558dbd8e0aea4c1d7312a9e9c28",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/market/55/0.png": "f6141573be83fc881769bc9e804f8fc240364075012e954230973c19a0f306ad",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/0/0.png": "5aefed92d728b7d58faf8cdf68cd08bc984c5dd1b7a9d79edda59353d99309bc",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/1/0.png": "d4e5b26c5809b4365bcbbfc72ba711000c76da838104e3b2b83c34c52bdc89e5",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/10/0.png": "917da613b4ed02f41d6135484a316441ae04f84764bb9df5b35ed5ce0d394d56",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/14/0.png": "f58311e325552de1d8c5085a23bafa22d43f039b35fb14eaafef061a73658c6e",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/17/0.png": "c82c60d6597b046764679e67ad59ac14984fa6780561f57113b0b0d267d4283c",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/18/0.png": "db166421f18e08f14c37961f64fe7ef14570f9963176b168c34e6f69d3471c61",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/0.png": "a496a0164be903f69549fc9050f75cea5f75cbabec67973f3efa47d46cd64d1b",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/1.png": "a3cfd4982615762bc28c332c09d57195321678297db387452eff4bacc282ed70",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/2.png": "466a3c95424c5e1ee3d7591270bc1de939aec237fa0abd2f464beae6b035e46c",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/3.png": "05aa73d1bd54fa176be08addff6a8e3089f8d6f7b74904c3240a972adb11e832",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/4.png": "f5a8493db4777cb899872c766f2be40ca8d22fc721ddb701bc8499bcd77726ce",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/5.png": "a3cfd4982615762bc28c332c09d57195321678297db387452eff4bacc282ed70",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/6.png": "466a3c95424c5e1ee3d7591270bc1de939aec237fa0abd2f464beae6b035e46c",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/7.png": "a3cfd4982615762bc28c332c09d57195321678297db387452eff4bacc282ed70",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/19/8.png": "a496a0164be903f69549fc9050f75cea5f75cbabec67973f3efa47d46cd64d1b",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/2/0.png": "6fcb09e347cdd19c799d3bc74c2dfea958766db68f605a41da7c824df66e7e49",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/20/0.png": "665c11bf582abd97459b4487a9ec96b0be8c04c8237a546b0e2f94ea88fc2a93",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/20/1.png": "9103f2467f38dfd627a07ac712f76e033da3f0bf71526a2b276c3265f1c9a357",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/20/2.png": "f2409067974e9519cd9c2731d36fd52ca077f6c0d6a7de80ddc9073c3eb805c2",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/20/3.png": "22408a5ccc049b86ab374a1f0edebcfcebf398ffe769b8efd5a5f05bbe81d6d8",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/0.png": "836f215323aa2425fa7855ac291cfa7db3ed2341b6d420890ce1a9cd2c13bbff",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/1.png": "e9b994b812fd4f3213c32fb61d4e68160e7c1cd56175706bbdf74787c4085c52",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/2.png": "e7adb1063782066c776c6c1e6bead51b933ea909e9d21a8530284652eddfaff8",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/3.png": "ef0bce276a664675c7a4d5705dd1505662c7e4642a754a4200c6d2dc98ac38e4",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/4.png": "e9b994b812fd4f3213c32fb61d4e68160e7c1cd56175706bbdf74787c4085c52",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/5.png": "8b6ddd48cffb8d8d98e6a42cf84f8b2f981bcf2895505b1008980d878734f116",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/6.png": "836f215323aa2425fa7855ac291cfa7db3ed2341b6d420890ce1a9cd2c13bbff",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/7.png": "e7adb1063782066c776c6c1e6bead51b933ea909e9d21a8530284652eddfaff8",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/21/8.png": "e9b994b812fd4f3213c32fb61d4e68160e7c1cd56175706bbdf74787c4085c52",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/22/0.png": "475d7e4ef2af89540f247c96081ecdea1abbee0eb90db09bcbb6d97678dbd815",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/23/0.png": "c6977d80a8bb5f53f8be52f27c50df3cf155a71f47c2774a1914bb413d74d050",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/24/0.png": "90dd418b6b1a10552730c4905bd467322bccd76074dd79c107880fab8db20cf3",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/3/0.png": "40f86e7c975a96d8818737a6fefea70790663987f87224fea061d9a187a01877",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/4/0.png": "6f64a96b77ba7ba51d0a08b4f22e2a84c44dae2fcdcb4cd3b9d84ce51632c424",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/5/0.png": "9eda4e77e0948f94e91705ac8e49622130f8c88a491b277c8bc6932ab339cb3c",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/7/0.png": "83c1c6567736018ae1fd99ef5e31b98e5710a2897ac499bcfd583cb70219caff",
+    "content/[FSDB]adventure/[resource]Map/obj/acc1/grassySoil/nature/9/0.png": "b450750b39be49d1194df1375d707324375fd7f27a174390602be311252fdf07",
+    "content/[FSDB]adventure/[resource]Map/obj/connect/ladder/2/0/0.png": "6ab549e798ae7309231761b9651a94aedab42e4cb07aeee7d32d0455cb7130f8",
+    "content/[FSDB]adventure/[resource]Map/obj/connect/ladder/2/1/0.png": "00ddb90b987cedea70c84afa5c87dbf43d7f74a560950834e66b2379e46193ce",
+    "content/[FSDB]adventure/[resource]Map/obj/houseGS/house12/basic/0/0.png": "5a9532374da2836695a02bdc1f12df332af6017fed932377f0cc12ce817f3ba2",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/0/0.png": "94bce7c57e0143751c3e3c9eeb8e39bb18aa60e61377aff70c18cad7eaed9bf9",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/0/1.png": "58858ba12bd8eea5b226566eb37930919f75dde274c4f1c8499e6eef08b71110",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/0/2.png": "74d8452e776a0d99c0ec45c5a99cb7e5875a1c655526542ee6cf936786369fc9",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/0/3.png": "3d2f84433faea577126862cc1c45c07ce157a36930614a94f588c65f095b8677",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/0/4.png": "df63e8961fccd1ac972122e9354c9cfe534639b9cb71a3131f7a3a060554f1d1",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/0/5.png": "cfb65abcb6f7410521cb505d1909491be9fd865dbf46a20d96539633c57ec502",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/0/6.png": "35a4d3e6a151c06350919269d44cfe43f695af50107f2d813d8287828c4dcf04",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/1/0.png": "595f7303c57b68b89b78ff208dcdba7d5dab088f651d9865d846513eec755c1a",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/1/1.png": "1f242e89129c57b1347d52b8e833333d0fbb451714b682fe5536a113d8a31fd3",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/1/2.png": "8f3136657493a919e467b31b539edb4437be13a1ad2f502c8d0fd2d3863412ed",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/1/3.png": "388d3d03a49d3cdb713631c2e4eab36228d1e496be433ccc36712b5951727b70",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/1/4.png": "bef5f60f1de6019f2d37a531571a047c76d42de8a6c3028017c426e98496573c",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/1/5.png": "db734be950a54f41f0de5a66f4e75348e2d4efab533f45e5a8bd8136e264faec",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/arrow/1/6.png": "53e5bc6a4e8edead6e296bc1844802cdf4aef7112e94ca5b7dd8e0f48061c209",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/1/0.png": "c7429070dd21d24ac9560039be7cd545b21b4344e067da51eac6c5b8c9aca31a",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/1/1.png": "c7429070dd21d24ac9560039be7cd545b21b4344e067da51eac6c5b8c9aca31a",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/2/0.png": "fa944af06c7da0ff57e4ac0eab48f20ed8e437a4d3b7d40069d5e043072cb6af",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/2/1.png": "fa944af06c7da0ff57e4ac0eab48f20ed8e437a4d3b7d40069d5e043072cb6af",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/3/0.png": "8c26beb59ccdd0e27622d8c08268868e3754ac7ffca0e3c67367aaff08f6bd5f",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/3/1.png": "8c26beb59ccdd0e27622d8c08268868e3754ac7ffca0e3c67367aaff08f6bd5f",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/4/0.png": "ca5304e41868f452e32dc973262320e6ed3439e3c3e822ecca9da8adf8898b2e",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/back/4/1.png": "ca5304e41868f452e32dc973262320e6ed3439e3c3e822ecca9da8adf8898b2e",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/0/0.png": "bfa91aa5e70e9b2671e1a3e8485f7e7751038fcf084af6ff907c165786d527ca",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/1/0.png": "6ad0206dbf6b46b9a284544af02229b8d8ceaa47fc7e8af409a02df76e63a49a",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/2/0.png": "e6b8c824559a66b71e14caa479ae7f10898abc66d49f7f8afbe5e25dd1ce2c38",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/3/0.png": "f2c2bc58950e8490841fb90aac80f145749f77d53e8070bdca3c2622038d159d",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/4/0.png": "e05d29d3fbb6f00e559cdedb1b8178b355af4cad09bfdbfc2560a5d79cdce67c",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/5/0.png": "e933528b8733bddd1e137337d9011a0fb751fcd126f1e3807605cd2e766cc88c",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/6/0.png": "ec47e353a9519eca282759e22fd6e739757c9a3129527ab41aecab6da787b73c",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/7/0.png": "eedb402b05239b2b25220dd26b1cb0cc63f60fcf18966766dff56f5160fe7f55",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/8/0.png": "a9d57bb2bbf12d38a6f090c6e2cb60213e61d8620b6049ac7d163c8d5ad8d1dc",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/number/9/0.png": "5eb596a4c6d81cf5df1111d6e227b0daa3ff0c47e12b6dcecd41eb63b3e8047b",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/obj/2/0.png": "0f87bdec6539460e4c26f638213425614c057f7a7abc79d0f15d09e15bad17bb",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/obj/3/0.png": "8cce5414fc5e3b13ce0929d0c603e2c8532bbdc55e5a05ccaaf4b433c0c5edab",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/0.png": "4e7ec82c6073d1917a01478bc10bf6e5a1320bf6d79780b4122d08885ae29c0f",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/1.png": "ba25585a199759fcd5b4c1a605ad400d3ecab6a097a0d994ac226ce9d8a5e197",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/10.png": "4a1b005fbeb8ada56184e6754e00772678b09ec8b8aae3e92222ea76fc09fa01",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/11.png": "01a3d8b8a2ea45c2b9661fdf67631c65ad1477c6a325351ce8fda9cdd082b7c5",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/12.png": "ebea66e8accdd5adb6300659130c18941d6e56813938b7bd35838d45c9711d55",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/13.png": "aa2f85d31af7c8c041424717b9644d2eb4b2e13baec45c201adea4d0c3f8b491",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/2.png": "532e49d0e8cd26c31fa230bc1ad5a20355317bf8a1411001bcb3990c37331509",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/3.png": "678958c670aa8f7c98792cc39850f36e113f7af4057ffac3023a1f042d9ede5b",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/4.png": "25b753e9674a1c6d7322bb84aa7b04d5a99e5b7c1bf5ee6df3624d1411ba42de",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/5.png": "268932bd76262c4c39fe8a563464c520c90058a0657fca91eea5bfab91aa4bf2",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/6.png": "884478fd898ba8a302bb24cfbbacb4e98457b4dd1cf5fe8ead9f983e131e96b3",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/7.png": "0aa20d49bf9642a134fce75d311202eb315b2044b45709365a6aca5dbc795925",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/8.png": "cd769716d6288ac4f071ceef23b29feeb6ad7257c23efeb91272180136b3d473",
+    "content/[FSDB]adventure/[resource]Map/obj/signboard/market/potal1/0/9.png": "137afff81d7b22d421377b5fcfec467a556d70453ceda118eecc2215da023a8a",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/bsc/0.png": "62005ac34c56641c938bb41415b5c7c622dfffd58d5613b01d611f0f2c350a35",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/bsc/1.png": "5dbad7f24b16ec3121347e64e3c0e74063b7608b99efc5e1428a18608abcca00",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/bsc/2.png": "afa64827662b510007d24b9c4b663d2764863fa679555bf6d0c9d924f6af39ed",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/bsc/3.png": "6bdd0367289ddfd67be3a4c66bbe253741cc8a6f9eb408ca24e6cb6347ba7d54",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/bsc/4.png": "b7c75ace583539a921e244ca419467ee8acd45f948e59ef9b09b70a61a27c54c",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/edD/0.png": "9d534297646363d39c9ea10145569d1b4ce5fe4725453687dc107cd57356aef1",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/edD/1.png": "6fbfa4ef70d7f60a4a10f4efb72bc5c4b7fe1f6e6f3dd482316ef7983532c1de",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/edU/0.png": "f3a6ee10c91548173ee690bf470034595d753d4fa365c7c1d25c810fd1e6f5d8",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/edU/1.png": "aa9a6639be56fbd5fa859d8da6fc9c5d28e1d633b8322661409c1bca8b0eec49",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH0/0.png": "7e89b8ba83d6def3359fb880a991be238f84683e8026ff7556d879c7b4c5b505",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH0/1.png": "5f510b59656131b657b75ff76f46d3a286c91b01e52402b59929482d005db393",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH0/2.png": "6aea67f159dca0755e51ff76ed61c0fee438a10e25b73c31eb6db69abe544ef4",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH0/3.png": "14053fb2eb72c472d6e61350ef9131af7f51f71ab270d6c6708eaec0e24589b6",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH1/0.png": "c096dbebc04fc390e6ba03df635f4beadccb1bb885722ed0a1bad5678b126e53",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH1/1.png": "5c2e55c486c19f83ec55fdd2daef912b422420f77af935cc0287348459378085",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH1/2.png": "438e02ae2f46491a2be20ecc3215a30d9e7824ca8884540759f0e04074cd42ec",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enH1/3.png": "ef1f8e8e85242b5d6c66af52fde06f70dbd8cb6f04caa512857b3992d0e6cfa0",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enV0/1.png": "8acbd700159f7ad7b6140bdd28d1991b57427c1ce1b7999881d176231309a973",
+    "content/[FSDB]adventure/[resource]Map/tile/woodMarble/enV1/0.png": "621b8631615fdec1054c5325e262c14ad87a3419e06c327108269ff0d947f209",
+    "content/[FSDB]adventure/[resource]Npc/.desc.meta": "8b632c1eb64e69f68a82ea10646504d96e23eb5244736f629cbe45366362de75",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/0.png": "923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/1.png": "91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/10.png": "923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/11.png": "91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/12.png": "923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/13.png": "91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/2.png": "923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/3.png": "91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/4.png": "923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/5.png": "91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/6.png": "923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/7.png": "91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/8.png": "923ea3cbbadcecaaf9e5e9e19febeba6cff06a0b0a8db7b3909df590aca2ece5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030000/stand/9.png": "91045f29b14c150c9e138a4ab3463d09e01240f71ddff43350babbeba471dbf7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030100/stand/0.png": "b016bc4bb4fad98c5504ea77e52ebe6d97fd92bfcca86eaf8b7c20c12899d6df",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030100/stand/1.png": "2b822c881e6765de4034d9b69ccee8e201c937d21105eec7110c93e40d1d6bc1",
+    "content/[FSDB]adventure/[resource]Npc/npc/9030100/stand/2.png": "cda48251bf805308675f1f4e24a51a6dfcbcf4175899a7d17c78b8a1ad7a2a45",
+    "content/[FSDB]adventure/[resource]Npc/npc/9250025/stand/0.png": "d0c75aea9e77a81ad0a16eb24d8d1da8499f989bd3096d1c616f0de6d365a141",
+    "content/[FSDB]adventure/[resource]Npc/npc/9250025/stand/1.png": "36f670a138a6deebcaee5fc4c2adb71856d0fab0567838860dd8ceb0ced4a118",
+    "content/[FSDB]adventure/[resource]Npc/npc/9250025/stand/2.png": "44feb5cdbdc1f9a03671e18fd0deeb21bb761d739dce92c3764626e848b345e5",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/0.png": "ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/1.png": "93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/2.png": "ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/3.png": "93c334e3fd19a94ed5f79336cb67314a291732713623a875a56b69f4de6b515b",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/4.png": "ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/5.png": "310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/6.png": "ba55ac7c88ef72c55150bb7d030d13e1acc8130b0a8cfe01a72cc0c50b8a7e7c",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310022/stand/7.png": "310a8427f776d5cc2ae4ac4870c63c495dd0965e485c2478d16175f47830be25",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310059/stand/0.png": "958e1368e43fc7ebcb4bf19ae124237710c7d02cb1d44231ec5c43ea33fc4ade",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310059/stand/1.png": "48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310059/stand/2.png": "71f526d7999545a923ebefbddb3c5eb5b423ae51e5a9fb4edd45e1c38d4135af",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310059/stand/3.png": "6666ddcb4e6cb4a74f7d43582d1fe0f4049058e1af393c10eb2c74a307cbcdd8",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310059/stand/4.png": "fba82eb275bd08a2e1efa2075e856a2f516bdbe016dc12ec542c3b2f3ee74da8",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310059/stand/5.png": "48742150052a5bd4a24623b99f17ac9f894b9b9c8bb320c05d20a0beec46ef90",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310070/stand/0.png": "57495d8e724a0be7ce8ed461d746889fc987951beec8613b24fe512dfabfd4d9",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310071/stand/0.png": "bc86fcb050aeda10a3eb69eda9326284006f4734b9f7a943e6501e35013c7cba",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310072/stand/0.png": "06575c66fcc00fb762ddfd1407918ad09929c81e8ac522de2c13b3fb04c777a7",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310073/stand/0.png": "084172fdc8a2c06f9e48b87b8764af682bc538b2851d68ec9faef6c415067742",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310074/stand/0.png": "47b549fddaab299ccc3bd9308ca91d85f11aea6fbd01c596e896b21356b36525",
+    "content/[FSDB]adventure/[resource]Npc/npc/9310082/stand/0.png": "5bb915caa4d30c2e2840b14728a7809d2d4a5335d0530b54ac6c64515c63f6b6",
+    "content/[FSDB]adventure/[struct]map.Back/map.back.grassySoil.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "content/[FSDB]adventure/[struct]map.Back/map.back.testHubGrassySoil.json": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f",
+    "content/[FSDB]adventure/[struct]map.Map/map.910000000.json": "81243922e41da21b061d23824953954658ed2e95a9de8c6759223f6d91cdf7a6",
+    "content/[FSDB]adventure/[struct]map.Obj/map.obj.houseGS.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "content/[FSDB]adventure/[struct]map.Tileset/map.tile.woodMarble.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "content/test-hub/admission.json": "3940dfa765cb88ca59ab4e574ff71fa5072c7265f439164add08771c1d698757",
+    "content/test-hub/back-layout.json": "b3c575b04f1876161902304ffe39a4f183a5e3976c07f0dbfabd17ab1ef7a2c3",
+    "content/test-hub/free-market-field.json": "23c5b13b56d4e1cc9c13bff35f18cfa5768046e6f72512e10fb3a17cf64637c3",
+    "content/test-hub/free-market-mob-plan.json": "527a8f44bc0b8d334619dc842848f8ee1e19cacfc6f4ea81ac350ea20ee69558",
+    "content/test-hub/free-market-plan.json": "9334c7413c5da51f7deaffb350846fd886de1b4767771739cd872f5dd208c7de",
+    "content/test-hub/free-market-source.json": "3928cd10b8c38eb72a6125803362165a9bd9f8944e87e3ca05ee1d113e89524e",
+    "content/test-hub/routes.json": "c9800c646a4547a40d7a20f30ae2d7d2595b2766981d6729b2306f2590ebd21c",
+    "design/README.md": "fe16b23ec04e60b1db771739e4797a39620ce6e6fa3fa449f8e8c35beb336b1e",
+    "design/architecture/FREE-MARKET-TEST-HUB.md": "00c6e00d77d5973eeea275f709c3d2a9071f72fa753dc3426e0eb69b09eda8a3",
+    "package.json": "fb76a7f8f4fc6ce681f902c9777f23da1bc00e6ef05600c1931e40174a50ae08",
+    "scripts/pwa/read-adventure-field-plan.mjs": "fef3a3f12e24e5d0efe5d0dad2cab04c343370b48fc64f5c4e5bf22c96d82a7c",
+    "scripts/test-hub/audit-costs.mjs": "d96e71f677b193e73ab7af8b85157619b92eaf9fc43bc52fbdddd7ee845db0cd",
+    "scripts/test-hub/build.mjs": "c2837a987aa978a7aef27b71b7b38c842f2d5ed8b5cfd77d7f283d0ee19bd227",
+    "scripts/test-hub/derive-back.py": "51aa9d0eddaf4b9f0afcdde84b60636d8842c84a666e29ddc639e0e988a2c551",
+    "scripts/test-hub/derive-field.mjs": "77e8581dd62a167ba4ec2ec1d9d836cada5de1cd609d9943e06fe9120b65883c",
+    "scripts/test-hub/derive-mob.mjs": "c41a2424452c65825db3ce008e684f6be1517066d3c697ac321fe5ea58171514",
+    "scripts/test-hub/import-source.py": "706a723e67a7570f811d79f7e6048f1d4f047587eb2d664e791aab6a4c0a2866",
+    "scripts/test-hub/record-validation.mjs": "c74991f7620f6ee10c0f900d204b9128b290c811a974abe0aa3985170f8683ef",
+    "scripts/test-hub/serve.mjs": "4b556d49b0bf561f6a2ec7ea183f6257b117bf1bf07e87279eea4eb88747f927",
+    "scripts/test-hub/validate-pwa.mjs": "1d1554d271164bb923010b34cc459a900c9a1a57c35972c0f817abca8d310e65",
+    "scripts/test-hub/verify-pixels.py": "f3a18f26fdae33b000077b8d9e5eb5e89d9de6029d3ab3683e69c042058c8447",
+    "scripts/test-hub/verify.mjs": "18244020c918985285e92c3027d6ebc0131e9e8745d5694dfec534087e7c935a",
+    "systems/adventure-map/field-plan-keys.mjs": "b60ab809b6f9844d833b3634c8dd878ccb174eb7da789c12fe568a3e69104bdd",
+    "systems/adventure-map/mob-skill-content.mjs": "db08e72236f46dece4efb0db73d0b6bb1f1f0d0965e8addbb40f207da70690cb",
+    "systems/adventure-map/portal-runtime-bridge.mjs": "3db483da005345bfb7816b66551773d6eb49d3eea421e5b19519544ca2b1a9a3",
+    "systems/adventure-map/subsystem.mjs": "ae2cfddcc7416ffbe6ad9bb0ec47dafdfea6fcd05438af4822f89a56136c87d0",
+    "systems/adventure-map/test-hub-admission.mjs": "6a85409c0fad4f5002f16a38cd715faad1059cbe06fc5a0d0ccf5262a03d3a3c",
+    "test/adventure-runtime.test.mjs": "f971d50cbfa153af087d5ed42f36810a4474637ec4987b36be0bea03cbeeb36d",
+    "test/m87-npc-registration.test.mjs": "e6148616739c0c601a3fb81c085e8d0c39773834f3a5d8a107eaa95cdbdb178b",
+    "test/test-hub-content.test.mjs": "17ca5b4c5526ff0e8e92f6cac38caa6176399e0383d4075514f27d03a693ce45"
+  },
+  "artifacts": {
+    ".work/test-hub/installation.json": {
+      "bytes": 448,
+      "sha256": "ba10a49907620f4b6cb1761a6fa479f6b4d0648d12f4338de8bb4ab452e00f91"
+    },
+    ".work/test-hub/costs.json": {
+      "bytes": 2829621,
+      "sha256": "2b2f4c8720b8e6dac487b20e7485d8f807e6268b386fb7d1f089ef4ba3d7b083"
+    },
+    ".work/test-hub/pwa/run.json": {
+      "bytes": 117983,
+      "sha256": "18fd5915b8bb1a4b6238f20464a7ccaa62d0eb23564cc5d9970b7160321b8be5"
+    },
+    ".work/test-hub/pwa/startup.png": {
+      "bytes": 600497,
+      "sha256": "c298d697b1b19b498b387b56fde8f201771ca94bb6db1325bfd13bc81bb42293"
+    },
+    ".work/test-hub/pwa/200000000.png": {
+      "bytes": 434147,
+      "sha256": "9a4bbd8695a7b7943d2a13083b888cebeead0ed2be69b9db1d7292de86b7d752"
+    },
+    ".work/test-hub/pwa/211000100.png": {
+      "bytes": 515343,
+      "sha256": "ff946aa068462365e0d3db27c6c4b37b94e8652cad339b2e48efc578d3b8ad63"
+    },
+    ".work/test-hub/pwa/230000000.png": {
+      "bytes": 620504,
+      "sha256": "6595bf1439bb4ee25fc3eae8a651296fe4213bc22b47ade694688253cce7753c"
+    },
+    ".work/test-hub/pwa/return-in01.png": {
+      "bytes": 597400,
+      "sha256": "06f14a8d99f05d4c1fc7c20faf2f0b79d38f94a57ff3b0faf82fc6db13699904"
+    },
+    ".work/test-hub/pwa/return-in02.png": {
+      "bytes": 591372,
+      "sha256": "026f225c7457358074115aa40411902ebb91987816ada723382c0662bc0cf7a5"
+    },
+    ".work/test-hub/pwa/return-in03.png": {
+      "bytes": 589638,
+      "sha256": "e7dc3d3fa04456ea1a548c612ac7e272deaf79ca6ad5234cf677c1953d05bb50"
+    },
+    ".work/test-hub/pwa/removed-exit.png": {
+      "bytes": 613841,
+      "sha256": "9dd4eca6f8c23df8125b6fb95d456f22413c5258251b25ca9f02eb020b9539dd"
+    }
+  },
+  "tests": [
+    {
+      "path": ".work/test-hub/regressions.tap",
+      "sha256": "f9737f350d60f308c29b3afe9920c2a3a2910c55b1f3e634bbfdf33eafb8582c",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "note": "NPC contracts/registration and legacy Portal regression"
+    },
+    {
+      "path": ".work/test-hub/final-tests.tap",
+      "sha256": "40169efe8d7054cff11238167333f48e36c8be72e441ae2f9009307a8ac15572",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "note": "8 new content/lookup/pixel checks plus contracts/registration and 8 actual-browser cases"
+    },
+    {
+      "path": ".work/test-hub/runtime-tests-final.tap",
+      "sha256": "b9bdd32ae1f0e9a7369c1c0bc3b0990c9659ba290c6b12278baa39f0069b86be",
+      "passed": 88,
+      "failed": 0,
+      "skipped": 1,
+      "note": "Formal main loop, M86 skills, M87 NPC; one pre-existing isolated handoff fixture absent"
+    }
+  ],
+  "budget": {
+    "maps": 123,
+    "pairs": 7626,
+    "issues": [],
+    "peakScene": {
+      "a": "200000000",
+      "b": "230000000",
+      "scene": {
+        "images": 995,
+        "rgba": 134919500,
+        "raw": 22404759
+      },
+      "npc": {
+        "images": 330,
+        "rgba": 47903816,
+        "raw": 5639047
+      },
+      "skill": {
+        "images": 212,
+        "rgba": 7233972,
+        "sourcePair": "200000000/230000000"
+      }
+    },
+    "peakNpc": {
+      "a": "222000000",
+      "b": "230000000",
+      "scene": {
+        "images": 1023,
+        "rgba": 131464488,
+        "raw": 22519164
+      },
+      "npc": {
+        "images": 353,
+        "rgba": 49390276,
+        "raw": 6632191
+      },
+      "skill": {
+        "images": 223,
+        "rgba": 7350956,
+        "sourcePair": "222000000/230000000"
+      }
+    },
+    "skillAccounting": "Old skill envelopes inherited only after exact combat-plan equality; empty Free Market has the identical combat/resource envelope as empty 222000000, so its skill pairs reuse that exact audited domain. Scene and NPC costs are reconstructed from final PNGs.",
+    "canvas": "Existing M87 per-Canvas gates retained; new static 2493x340 Back is losslessly split into 1247x340 + 1246x340; exact reconstruction tested. Higher-DPR refusals retained."
+  },
+  "pwa": {
+    "fixture": "none; unmodified staging scripts, Content, executable and clock",
+    "browser": "153.0.8010.12",
+    "steps": [
+      {
+        "name": "fresh install starts in Free Market with eleven ready NPCs and its TV",
+        "status": "passed"
+      },
+      {
+        "name": "天空之城 real keyboard round trip",
+        "status": "passed"
+      },
+      {
+        "name": "雪域集市 real keyboard round trip",
+        "status": "passed"
+      },
+      {
+        "name": "水下世界 real keyboard round trip",
+        "status": "passed"
+      },
+      {
+        "name": "Retry recovers resource rejection on the actual hub",
+        "status": "passed"
+      },
+      {
+        "name": "removed left exit has no portal or door artwork and Up cannot leave the hub",
+        "status": "passed"
+      }
+    ],
+    "errors": []
+  },
+  "coverage": [
+    "Actual initial hub and canonical non-initial village lookup",
+    "Three exact bidirectional links; Aquarium market00 preserved",
+    "Old exit logical/pv/three associated decoration objects removed; real Up stays on hub",
+    "11 source NPCs, 10 new templates, fifth TV; no empty name strip",
+    "All new stand PNG bytes/dimensions/RGBA verified; original oversized Back reconstructed without loss",
+    "Original map source and global Canvas/resource limits retained; only three existing Obj frame groups extended",
+    "Current production worker, all eight classic artifacts, actual installer and Service Worker verified",
+    "Real keyboard round trips and actual Retry, no altered browser data/worker/clock"
+  ],
+  "boundaries": [
+    "Requires the pinned ignored M87 final-v2 installation as build input; no fallback to legacy v4",
+    "Old high-DPR refusals and local-font device conditions retained",
+    "No NPC interaction or market-room maps",
+    "No commit/push/deployment performed by this implementation task"
+  ]
+}

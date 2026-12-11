@@ -1,0 +1,2199 @@
+{
+  "formatVersion": 5,
+  "mapId": "910000000",
+  "policy": {
+    "id": "m86-reference-skills-v2",
+    "snapshotFormat": 5,
+    "inactiveMode": "paused",
+    "mediumPolicy": "map-swim-v1",
+    "boundsPolicy": "mob-world-bounds-v1",
+    "rngAlgorithm": "xorshift32-v1",
+    "depthPolicy": "spawn-anchor-v1",
+    "contactPolicy": "player-body-contact-v1"
+  },
+  "attackPolicy": {
+    "id": "m86-player-attack-v4",
+    "attackSpeed": 6,
+    "level": 30,
+    "selection": "first-node-frozen-origin-and-targets",
+    "geometry": "current-main-rect-strict-overlap",
+    "order": "horizontal-distance-source-order-placement-id",
+    "laterNodes": "recheck-no-backfill",
+    "outcome": {
+      "distribution": "uniform-integer",
+      "min": 0,
+      "max": 200,
+      "miss": 0,
+      "knockbackAbove": 100,
+      "lethalSkillHitCount": 3,
+      "countAt": "cast-settlement",
+      "snapshotVersion": 5
+    },
+    "recoil": {
+      "speedPxPerSec": 130,
+      "decelerationPxPerSec2": 400,
+      "maxDurationMs": 325,
+      "ground": "horizontal-route-clamp",
+      "free": "fixed-y-roaming-clamp",
+      "stationary": "persistent-offset-world-clamp"
+    },
+    "snatchSpecial": "disabled",
+    "marker": "reaction-active",
+    "tickOrder": "player-attack-before-control-before-ordinary-before-contact-v1",
+    "skills": {
+      "5121004": {
+        "nodeTimesMs": [
+          540,
+          720,
+          900,
+          1080,
+          1260,
+          1440,
+          1620,
+          1800
+        ],
+        "maxTargets": 1,
+        "range": {
+          "left": -300,
+          "top": -150,
+          "right": -20,
+          "bottom": 15
+        }
+      },
+      "5121005": {
+        "nodeTimesMs": [
+          270
+        ],
+        "maxTargets": 6,
+        "range": {
+          "left": -300,
+          "top": -100,
+          "right": -50,
+          "bottom": 15
+        }
+      }
+    }
+  },
+  "ordinaryPolicy": {
+    "policyId": "m85-mob-combat-v1",
+    "snapshotFormat": 5,
+    "mapSimulationPlanFormat": 5,
+    "ordinaryAttackContentFormat": 1,
+    "tickMs": 20,
+    "missingDelayOverrideMs": 100,
+    "aggroLeaseMs": 12000,
+    "disengageDistancePx": 600,
+    "blockedTimeoutMs": 2000,
+    "chaseStopDistancePx": 16,
+    "recoveryAfterBodyMs": 1000,
+    "projectileDefaultSpeedPxPerSec": 240,
+    "projectileSourceBulletSpeedScale": 1,
+    "projectileMaxPerMob": 1,
+    "sourceEffectMaxPerMob": 1,
+    "incomingHitEffectMax": 1,
+    "maxPopulation": 128,
+    "newAuxiliarySlotsFormula": "2 * admittedPopulation + 1",
+    "incomingProtectionMs": 1500,
+    "incomingAmount": "equal-probability MISS or integers 1..200; shared existing incoming result/jitter streams",
+    "aggroTrigger": "committed positive player-attack node; MISS does not acquire or refresh",
+    "sourceNonlethalHit": "retain ordinary-attack pose and pending impact; independent hit/recoil clock",
+    "death": "cancel own pending attack, projectile and source effect before incoming arbitration",
+    "attackAdmission": "engaged target + scene ready + no Portal preparing + pose free + zero recovery + geometric eligibility; no firstAttack admission",
+    "returnPolicy": "clear target and resume patrol at current legal position; no home teleport or heal",
+    "mobSkillEnabled": false,
+    "diseaseEnabled": false,
+    "jumpAttackMotionEnabled": false,
+    "mpConsumptionEnabled": false,
+    "nativeDamageFormulaEnabled": false,
+    "playerAttackPolicyId": "m86-player-attack-v4",
+    "playerAttackContentFormat": 3,
+    "playerAttackGameplay": "CR-01 unchanged; only snapshot/marker/tick-order metadata revised",
+    "incomingPolicyId": "m85-incoming-v1",
+    "targetContext": "logical player id + private Frame-session token + sceneEpoch + successful-Portal revision",
+    "bodyExitMinAfterReleaseMs": 20,
+    "delayOverrideUnknownPathPolicy": "reject-publication",
+    "ordinaryEffects": "ms-effect with resource.Mob auxiliary whitelist; no platform ABI additions",
+    "incomingMaxCandidatesFormula": "2 * admittedPopulation <= 256; ordinary and contact may share source identity",
+    "blockedPredicate": "no ordinary geometry or contact reach and cannot approach; pause during cooldown/protection/empty player frame/hit/attack; reset on reachable or positive node",
+    "initialAttackSerial": 1,
+    "attackAutonomousMovement": "pause; zero free patrol velocity at start; retain one recoil integration",
+    "firstAttackEnabled": false,
+    "aggroReturnHealsOrResetsSkillCount": false,
+    "ordinaryAuxiliaryPreparation": "ms-mob auxiliaryResources union with body actions in existing scene preparation; no new independent skill domain"
+  },
+  "ordinaryContentStamp": "sha256:8a6aebfdee400a45a06495723bd17e58b1bf52acfed4142c9dba81d74ff2b056",
+  "worldBounds": {
+    "left": -1311,
+    "top": -1380,
+    "right": 1665,
+    "bottom": 143
+  },
+  "boundsSource": "vr",
+  "mapEnvironment": {
+    "swim": 0,
+    "contentVersion": "sha256:81243922e41da21b061d23824953954658ed2e95a9de8c6759223f6d91cdf7a6"
+  },
+  "footholdCollisionPlan": {
+    "formatVersion": 1,
+    "segments": [
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 1,
+        "x1": 1312,
+        "y1": -806,
+        "x2": 1388,
+        "y2": -806,
+        "prev": 3,
+        "next": 2
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 2,
+        "x1": 1388,
+        "y1": -806,
+        "x2": 1388,
+        "y2": -780,
+        "prev": 1,
+        "next": 0
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 3,
+        "x1": 1260,
+        "y1": -806,
+        "x2": 1312,
+        "y2": -806,
+        "prev": 4,
+        "next": 1
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 4,
+        "x1": 1170,
+        "y1": -806,
+        "x2": 1260,
+        "y2": -806,
+        "prev": 6,
+        "next": 3
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 5,
+        "x1": 990,
+        "y1": -806,
+        "x2": 1080,
+        "y2": -806,
+        "prev": 8,
+        "next": 6
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 6,
+        "x1": 1080,
+        "y1": -806,
+        "x2": 1170,
+        "y2": -806,
+        "prev": 5,
+        "next": 4
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 7,
+        "x1": 540,
+        "y1": -806,
+        "x2": 578,
+        "y2": -806,
+        "prev": 13,
+        "next": 14
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 8,
+        "x1": 900,
+        "y1": -806,
+        "x2": 990,
+        "y2": -806,
+        "prev": 9,
+        "next": 5
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 9,
+        "x1": 810,
+        "y1": -806,
+        "x2": 900,
+        "y2": -806,
+        "prev": 10,
+        "next": 8
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 10,
+        "x1": 720,
+        "y1": -806,
+        "x2": 810,
+        "y2": -806,
+        "prev": 11,
+        "next": 9
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 11,
+        "x1": 630,
+        "y1": -806,
+        "x2": 720,
+        "y2": -806,
+        "prev": 14,
+        "next": 10
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 12,
+        "x1": 502,
+        "y1": -780,
+        "x2": 502,
+        "y2": -806,
+        "prev": 0,
+        "next": 13
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 13,
+        "x1": 502,
+        "y1": -806,
+        "x2": 540,
+        "y2": -806,
+        "prev": 12,
+        "next": 7
+      },
+      {
+        "layer": 1,
+        "platform": 52,
+        "id": 14,
+        "x1": 578,
+        "y1": -806,
+        "x2": 630,
+        "y2": -806,
+        "prev": 7,
+        "next": 11
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 15,
+        "x1": 457,
+        "y1": -510,
+        "x2": 457,
+        "y2": -536,
+        "prev": 0,
+        "next": 16
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 16,
+        "x1": 457,
+        "y1": -536,
+        "x2": 533,
+        "y2": -536,
+        "prev": 15,
+        "next": 17
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 17,
+        "x1": 533,
+        "y1": -536,
+        "x2": 585,
+        "y2": -536,
+        "prev": 16,
+        "next": 18
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 18,
+        "x1": 585,
+        "y1": -536,
+        "x2": 675,
+        "y2": -536,
+        "prev": 17,
+        "next": 19
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 19,
+        "x1": 675,
+        "y1": -536,
+        "x2": 765,
+        "y2": -536,
+        "prev": 18,
+        "next": 21
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 20,
+        "x1": 855,
+        "y1": -536,
+        "x2": 945,
+        "y2": -536,
+        "prev": 21,
+        "next": 23
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 21,
+        "x1": 765,
+        "y1": -536,
+        "x2": 855,
+        "y2": -536,
+        "prev": 19,
+        "next": 20
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 22,
+        "x1": 1215,
+        "y1": -536,
+        "x2": 1305,
+        "y2": -536,
+        "prev": 25,
+        "next": 26
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 23,
+        "x1": 945,
+        "y1": -536,
+        "x2": 1035,
+        "y2": -536,
+        "prev": 20,
+        "next": 24
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 24,
+        "x1": 1035,
+        "y1": -536,
+        "x2": 1125,
+        "y2": -536,
+        "prev": 23,
+        "next": 25
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 25,
+        "x1": 1125,
+        "y1": -536,
+        "x2": 1215,
+        "y2": -536,
+        "prev": 24,
+        "next": 22
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 26,
+        "x1": 1305,
+        "y1": -536,
+        "x2": 1357,
+        "y2": -536,
+        "prev": 22,
+        "next": 27
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 27,
+        "x1": 1357,
+        "y1": -536,
+        "x2": 1395,
+        "y2": -536,
+        "prev": 26,
+        "next": 28
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 28,
+        "x1": 1395,
+        "y1": -536,
+        "x2": 1433,
+        "y2": -536,
+        "prev": 27,
+        "next": 29
+      },
+      {
+        "layer": 2,
+        "platform": 38,
+        "id": 29,
+        "x1": 1433,
+        "y1": -536,
+        "x2": 1433,
+        "y2": -510,
+        "prev": 28,
+        "next": 0
+      },
+      {
+        "layer": 2,
+        "platform": 20,
+        "id": 30,
+        "x1": -353,
+        "y1": -150,
+        "x2": -353,
+        "y2": -176,
+        "prev": 0,
+        "next": 31
+      },
+      {
+        "layer": 2,
+        "platform": 20,
+        "id": 31,
+        "x1": -353,
+        "y1": -176,
+        "x2": -277,
+        "y2": -176,
+        "prev": 30,
+        "next": 32
+      },
+      {
+        "layer": 2,
+        "platform": 20,
+        "id": 32,
+        "x1": -277,
+        "y1": -176,
+        "x2": -225,
+        "y2": -176,
+        "prev": 31,
+        "next": 33
+      },
+      {
+        "layer": 2,
+        "platform": 20,
+        "id": 33,
+        "x1": -225,
+        "y1": -176,
+        "x2": -135,
+        "y2": -176,
+        "prev": 32,
+        "next": 36
+      },
+      {
+        "layer": 2,
+        "platform": 20,
+        "id": 34,
+        "x1": -83,
+        "y1": -176,
+        "x2": -7,
+        "y2": -176,
+        "prev": 36,
+        "next": 35
+      },
+      {
+        "layer": 2,
+        "platform": 20,
+        "id": 35,
+        "x1": -7,
+        "y1": -176,
+        "x2": -7,
+        "y2": -150,
+        "prev": 34,
+        "next": 0
+      },
+      {
+        "layer": 2,
+        "platform": 20,
+        "id": 36,
+        "x1": -135,
+        "y1": -176,
+        "x2": -83,
+        "y2": -176,
+        "prev": 33,
+        "next": 34
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 37,
+        "x1": 1260,
+        "y1": -266,
+        "x2": 1350,
+        "y2": -266,
+        "prev": 47,
+        "next": 48
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 38,
+        "x1": 1402,
+        "y1": -266,
+        "x2": 1478,
+        "y2": -266,
+        "prev": 48,
+        "next": 39
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 39,
+        "x1": 1478,
+        "y1": -266,
+        "x2": 1478,
+        "y2": -240,
+        "prev": 38,
+        "next": 0
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 40,
+        "x1": 540,
+        "y1": -266,
+        "x2": 630,
+        "y2": -266,
+        "prev": 52,
+        "next": 41
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 41,
+        "x1": 630,
+        "y1": -266,
+        "x2": 720,
+        "y2": -266,
+        "prev": 40,
+        "next": 43
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 42,
+        "x1": 810,
+        "y1": -266,
+        "x2": 900,
+        "y2": -266,
+        "prev": 43,
+        "next": 45
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 43,
+        "x1": 720,
+        "y1": -266,
+        "x2": 810,
+        "y2": -266,
+        "prev": 41,
+        "next": 42
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 44,
+        "x1": 1080,
+        "y1": -266,
+        "x2": 1170,
+        "y2": -266,
+        "prev": 46,
+        "next": 47
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 45,
+        "x1": 900,
+        "y1": -266,
+        "x2": 990,
+        "y2": -266,
+        "prev": 42,
+        "next": 46
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 46,
+        "x1": 990,
+        "y1": -266,
+        "x2": 1080,
+        "y2": -266,
+        "prev": 45,
+        "next": 44
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 47,
+        "x1": 1170,
+        "y1": -266,
+        "x2": 1260,
+        "y2": -266,
+        "prev": 44,
+        "next": 37
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 48,
+        "x1": 1350,
+        "y1": -266,
+        "x2": 1402,
+        "y2": -266,
+        "prev": 37,
+        "next": 38
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 49,
+        "x1": 450,
+        "y1": -266,
+        "x2": 488,
+        "y2": -266,
+        "prev": 51,
+        "next": 52
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 50,
+        "x1": 412,
+        "y1": -240,
+        "x2": 412,
+        "y2": -266,
+        "prev": 0,
+        "next": 51
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 51,
+        "x1": 412,
+        "y1": -266,
+        "x2": 450,
+        "y2": -266,
+        "prev": 50,
+        "next": 49
+      },
+      {
+        "layer": 3,
+        "platform": 25,
+        "id": 52,
+        "x1": 488,
+        "y1": -266,
+        "x2": 540,
+        "y2": -266,
+        "prev": 49,
+        "next": 40
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 53,
+        "x1": 405,
+        "y1": 4,
+        "x2": 443,
+        "y2": 4,
+        "prev": 68,
+        "next": 69
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 54,
+        "x1": 1447,
+        "y1": 4,
+        "x2": 1523,
+        "y2": 4,
+        "prev": 66,
+        "next": 55
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 55,
+        "x1": 1523,
+        "y1": 4,
+        "x2": 1523,
+        "y2": 30,
+        "prev": 54,
+        "next": 0
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 56,
+        "x1": 585,
+        "y1": 4,
+        "x2": 675,
+        "y2": 4,
+        "prev": 57,
+        "next": 58
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 57,
+        "x1": 495,
+        "y1": 4,
+        "x2": 585,
+        "y2": 4,
+        "prev": 69,
+        "next": 56
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 58,
+        "x1": 675,
+        "y1": 4,
+        "x2": 765,
+        "y2": 4,
+        "prev": 56,
+        "next": 59
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 59,
+        "x1": 765,
+        "y1": 4,
+        "x2": 855,
+        "y2": 4,
+        "prev": 58,
+        "next": 61
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 60,
+        "x1": 1035,
+        "y1": 4,
+        "x2": 1125,
+        "y2": 4,
+        "prev": 62,
+        "next": 64
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 61,
+        "x1": 855,
+        "y1": 4,
+        "x2": 945,
+        "y2": 4,
+        "prev": 59,
+        "next": 62
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 62,
+        "x1": 945,
+        "y1": 4,
+        "x2": 1035,
+        "y2": 4,
+        "prev": 61,
+        "next": 60
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 63,
+        "x1": 1215,
+        "y1": 4,
+        "x2": 1305,
+        "y2": 4,
+        "prev": 64,
+        "next": 65
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 64,
+        "x1": 1125,
+        "y1": 4,
+        "x2": 1215,
+        "y2": 4,
+        "prev": 60,
+        "next": 63
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 65,
+        "x1": 1305,
+        "y1": 4,
+        "x2": 1395,
+        "y2": 4,
+        "prev": 63,
+        "next": 66
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 66,
+        "x1": 1395,
+        "y1": 4,
+        "x2": 1447,
+        "y2": 4,
+        "prev": 65,
+        "next": 54
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 67,
+        "x1": 367,
+        "y1": 30,
+        "x2": 367,
+        "y2": 4,
+        "prev": 0,
+        "next": 68
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 68,
+        "x1": 367,
+        "y1": 4,
+        "x2": 405,
+        "y2": 4,
+        "prev": 67,
+        "next": 53
+      },
+      {
+        "layer": 4,
+        "platform": 2,
+        "id": 69,
+        "x1": 443,
+        "y1": 4,
+        "x2": 495,
+        "y2": 4,
+        "prev": 53,
+        "next": 57
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 70,
+        "x1": 810,
+        "y1": 34,
+        "x2": 900,
+        "y2": 34,
+        "prev": 73,
+        "next": 71
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 71,
+        "x1": 900,
+        "y1": 34,
+        "x2": 990,
+        "y2": 34,
+        "prev": 70,
+        "next": 72
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 72,
+        "x1": 990,
+        "y1": 34,
+        "x2": 1080,
+        "y2": 34,
+        "prev": 71,
+        "next": 90
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 73,
+        "x1": 720,
+        "y1": 34,
+        "x2": 810,
+        "y2": 34,
+        "prev": 74,
+        "next": 70
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 74,
+        "x1": 630,
+        "y1": 34,
+        "x2": 720,
+        "y2": 34,
+        "prev": 75,
+        "next": 73
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 75,
+        "x1": 540,
+        "y1": 34,
+        "x2": 630,
+        "y2": 34,
+        "prev": 76,
+        "next": 74
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 76,
+        "x1": 450,
+        "y1": 34,
+        "x2": 540,
+        "y2": 34,
+        "prev": 80,
+        "next": 75
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 77,
+        "x1": 270,
+        "y1": 34,
+        "x2": 360,
+        "y2": 34,
+        "prev": 78,
+        "next": 80
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 78,
+        "x1": 180,
+        "y1": 34,
+        "x2": 270,
+        "y2": 34,
+        "prev": 79,
+        "next": 77
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 79,
+        "x1": 90,
+        "y1": 34,
+        "x2": 180,
+        "y2": 34,
+        "prev": 81,
+        "next": 78
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 80,
+        "x1": 360,
+        "y1": 34,
+        "x2": 450,
+        "y2": 34,
+        "prev": 77,
+        "next": 76
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 81,
+        "x1": 0,
+        "y1": 34,
+        "x2": 90,
+        "y2": 34,
+        "prev": 82,
+        "next": 79
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 82,
+        "x1": -90,
+        "y1": 34,
+        "x2": 0,
+        "y2": 34,
+        "prev": 83,
+        "next": 81
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 83,
+        "x1": -180,
+        "y1": 34,
+        "x2": -90,
+        "y2": 34,
+        "prev": 84,
+        "next": 82
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 84,
+        "x1": -270,
+        "y1": 34,
+        "x2": -180,
+        "y2": 34,
+        "prev": 86,
+        "next": 83
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 85,
+        "x1": -450,
+        "y1": 34,
+        "x2": -360,
+        "y2": 34,
+        "prev": 99,
+        "next": 86
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 86,
+        "x1": -360,
+        "y1": 34,
+        "x2": -270,
+        "y2": 34,
+        "prev": 85,
+        "next": 84
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 87,
+        "x1": -900,
+        "y1": 34,
+        "x2": -810,
+        "y2": 34,
+        "prev": 104,
+        "next": 100
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 88,
+        "x1": 1260,
+        "y1": 34,
+        "x2": 1350,
+        "y2": 34,
+        "prev": 89,
+        "next": 93
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 89,
+        "x1": 1170,
+        "y1": 34,
+        "x2": 1260,
+        "y2": 34,
+        "prev": 90,
+        "next": 88
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 90,
+        "x1": 1080,
+        "y1": 34,
+        "x2": 1170,
+        "y2": 34,
+        "prev": 72,
+        "next": 89
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 91,
+        "x1": 1658,
+        "y1": 180,
+        "x2": 1658,
+        "y2": 240,
+        "prev": 92,
+        "next": 0
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 92,
+        "x1": 1658,
+        "y1": 120,
+        "x2": 1658,
+        "y2": 180,
+        "prev": 97,
+        "next": 91
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 93,
+        "x1": 1350,
+        "y1": 34,
+        "x2": 1440,
+        "y2": 34,
+        "prev": 88,
+        "next": 94
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 94,
+        "x1": 1440,
+        "y1": 34,
+        "x2": 1530,
+        "y2": 34,
+        "prev": 93,
+        "next": 98
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 95,
+        "x1": 1582,
+        "y1": 34,
+        "x2": 1658,
+        "y2": 34,
+        "prev": 98,
+        "next": 96
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 96,
+        "x1": 1658,
+        "y1": 34,
+        "x2": 1658,
+        "y2": 60,
+        "prev": 95,
+        "next": 97
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 97,
+        "x1": 1658,
+        "y1": 60,
+        "x2": 1658,
+        "y2": 120,
+        "prev": 96,
+        "next": 92
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 98,
+        "x1": 1530,
+        "y1": 34,
+        "x2": 1582,
+        "y2": 34,
+        "prev": 94,
+        "next": 95
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 99,
+        "x1": -540,
+        "y1": 34,
+        "x2": -450,
+        "y2": 34,
+        "prev": 102,
+        "next": 85
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 100,
+        "x1": -810,
+        "y1": 34,
+        "x2": -720,
+        "y2": 34,
+        "prev": 87,
+        "next": 101
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 101,
+        "x1": -720,
+        "y1": 34,
+        "x2": -630,
+        "y2": 34,
+        "prev": 100,
+        "next": 102
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 102,
+        "x1": -630,
+        "y1": 34,
+        "x2": -540,
+        "y2": 34,
+        "prev": 101,
+        "next": 99
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 103,
+        "x1": -1080,
+        "y1": 34,
+        "x2": -990,
+        "y2": 34,
+        "prev": 105,
+        "next": 104
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 104,
+        "x1": -990,
+        "y1": 34,
+        "x2": -900,
+        "y2": 34,
+        "prev": 103,
+        "next": 87
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 105,
+        "x1": -1170,
+        "y1": 34,
+        "x2": -1080,
+        "y2": 34,
+        "prev": 110,
+        "next": 103
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 106,
+        "x1": -1260,
+        "y1": 34,
+        "x2": -1222,
+        "y2": 34,
+        "prev": 109,
+        "next": 110
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 107,
+        "x1": -1298,
+        "y1": 120,
+        "x2": -1298,
+        "y2": 60,
+        "prev": 111,
+        "next": 108
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 108,
+        "x1": -1298,
+        "y1": 60,
+        "x2": -1298,
+        "y2": 34,
+        "prev": 107,
+        "next": 109
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 109,
+        "x1": -1298,
+        "y1": 34,
+        "x2": -1260,
+        "y2": 34,
+        "prev": 108,
+        "next": 106
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 110,
+        "x1": -1222,
+        "y1": 34,
+        "x2": -1170,
+        "y2": 34,
+        "prev": 106,
+        "next": 105
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 111,
+        "x1": -1298,
+        "y1": 180,
+        "x2": -1298,
+        "y2": 120,
+        "prev": 112,
+        "next": 107
+      },
+      {
+        "layer": 5,
+        "platform": 0,
+        "id": 112,
+        "x1": -1298,
+        "y1": 240,
+        "x2": -1298,
+        "y2": 180,
+        "prev": 0,
+        "next": 111
+      },
+      {
+        "layer": 0,
+        "platform": 7,
+        "id": 113,
+        "x1": 173,
+        "y1": -18,
+        "x2": 210,
+        "y2": -18,
+        "prev": 0,
+        "next": 0
+      },
+      {
+        "layer": 1,
+        "platform": 15,
+        "id": 114,
+        "x1": 164,
+        "y1": -33,
+        "x2": 173,
+        "y2": -33,
+        "prev": 0,
+        "next": 0
+      },
+      {
+        "layer": 2,
+        "platform": 18,
+        "id": 115,
+        "x1": -573,
+        "y1": -65,
+        "x2": -564,
+        "y2": -65,
+        "prev": 0,
+        "next": 0
+      },
+      {
+        "layer": 3,
+        "platform": 23,
+        "id": 116,
+        "x1": -574,
+        "y1": -199,
+        "x2": -565,
+        "y2": -199,
+        "prev": 0,
+        "next": 0
+      },
+      {
+        "layer": 4,
+        "platform": 37,
+        "id": 117,
+        "x1": -574,
+        "y1": -336,
+        "x2": -565,
+        "y2": -336,
+        "prev": 0,
+        "next": 0
+      },
+      {
+        "layer": 4,
+        "platform": 14,
+        "id": 118,
+        "x1": -465,
+        "y1": -27,
+        "x2": -456,
+        "y2": -27,
+        "prev": 0,
+        "next": 0
+      },
+      {
+        "layer": 4,
+        "platform": 16,
+        "id": 119,
+        "x1": -685,
+        "y1": -33,
+        "x2": -676,
+        "y2": -33,
+        "prev": 0,
+        "next": 0
+      }
+    ],
+    "hash": "sha256:0aac281514332fd5eaeb8c4e06c3c0e6a0d86fc93cd47a81a4e397e34c51edfc"
+  },
+  "motionConfig": {
+    "policy": "mob-motion-product-v1",
+    "physicsVersion": "sha256:86dbeabbdfeb1c4a8c3bfdef97398177abc1cb0fabdbea8d5e1b0984e264515b",
+    "referenceMass": 100,
+    "groundBaseSpeedPxPerSec": 60,
+    "waterGroundMultiplier": 0.9,
+    "air": {
+      "maxSpeedPxPerSec": 200,
+      "maxAccelerationPxPerSec2": 1200,
+      "responseTimeSec": 0.25,
+      "linearDragPerSec": 0,
+      "arrivalRadiusPx": 10,
+      "facingEpsilonPxPerSec": 1,
+      "goalLeaseMs": 5000
+    },
+    "water": {
+      "maxSpeedPxPerSec": 140,
+      "maxAccelerationPxPerSec2": 1200,
+      "responseTimeSec": 0.25,
+      "linearDragPerSec": 0,
+      "arrivalRadiusPx": 10,
+      "facingEpsilonPxPerSec": 1,
+      "goalLeaseMs": 5000
+    }
+  },
+  "placements": [],
+  "templates": [],
+  "routes": [],
+  "excludedPlacements": [],
+  "placementSourceVersion": "sha256:3cf02d62bb867940c7433dbbf28642df811ea04089ed3f3370b4a833e0ae9a8c",
+  "skillPolicyId": "m86-reference-skills-v2",
+  "skillContentStamp": "sha256:43869179c7ee6425286e987c030ff087717854b2330e7056e250e12f37732ed0",
+  "adoptionStamp": "sha256:80b85d86d3a6b1b793278474dac6e55fc4ca6378a8b1d45b57c8161a36a7de3d",
+  "publicationBlockers": [],
+  "upstreamOpenItems": [
+    {
+      "kind": "external-summon-effect-mapping-open",
+      "sourcePath": "Skill.wz/MobSkill.img/200/level/77/summonEffect",
+      "value": 1
+    }
+  ],
+  "playerStatusResources": [
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/0",
+      "contentVersion": "sha256:e412df43bd8a1fd4af253a047050caf34404a232aca36349377d57acfca73fa7",
+      "width": 47,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/1",
+      "contentVersion": "sha256:bcdc0d53210bb26e62d5cebc98113e3b63690bffdd8d93a94721b28de1c40ace",
+      "width": 59,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/2",
+      "contentVersion": "sha256:079a04498700f0aa148a2365c2e8f9294feabe935cf7fa4df644b06c723f0995",
+      "width": 56,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/3",
+      "contentVersion": "sha256:761146fcb44145cf0b6e22172a059b8c8bb43f2d96b886362914e05ef7f9cc4e",
+      "width": 50,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/4",
+      "contentVersion": "sha256:ac59b74ef2d4857d8e313e4e894a46b74f7f54f8e6fd406abbce5a4ef6fb5641",
+      "width": 44,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/5",
+      "contentVersion": "sha256:11b7ad31538b6b9a87f4e13315c7189515936f5bc57c6774a8c57dc6060b64de",
+      "width": 47,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/6",
+      "contentVersion": "sha256:9ec9607b516ab859ebf35edc7dc7e8224e6c969c82dd90b83cae01cf8f28a30d",
+      "width": 53,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/7",
+      "contentVersion": "sha256:dd75076153badd8f7699201802171ad9848839e66cc5b19ace19d8281e9b262c",
+      "width": 54,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/8",
+      "contentVersion": "sha256:244df567df34ce02c2bfd3a97ddaab8be6f7dbdbfb184583c4f486f7516e133a",
+      "width": 54,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/9",
+      "contentVersion": "sha256:822ace68564dafe783087d7d5f82b23f21cdd353aae5953ae511376b3616121d",
+      "width": 52,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/0",
+      "contentVersion": "sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",
+      "width": 66,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/1",
+      "contentVersion": "sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/2",
+      "contentVersion": "sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/0",
+      "contentVersion": "sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",
+      "width": 66,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/1",
+      "contentVersion": "sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/2",
+      "contentVersion": "sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/0",
+      "contentVersion": "sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",
+      "width": 48,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/1",
+      "contentVersion": "sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",
+      "width": 46,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/2",
+      "contentVersion": "sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",
+      "width": 45,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/3",
+      "contentVersion": "sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",
+      "width": 45,
+      "height": 36
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/4",
+      "contentVersion": "sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",
+      "width": 41,
+      "height": 34
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/0",
+      "contentVersion": "sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",
+      "width": 48,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/1",
+      "contentVersion": "sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",
+      "width": 46,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/2",
+      "contentVersion": "sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",
+      "width": 45,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/3",
+      "contentVersion": "sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",
+      "width": 45,
+      "height": 36
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/4",
+      "contentVersion": "sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",
+      "width": 41,
+      "height": 34
+    }
+  ],
+  "skillPreparationResources": [
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/0",
+      "contentVersion": "sha256:e412df43bd8a1fd4af253a047050caf34404a232aca36349377d57acfca73fa7",
+      "width": 47,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/1",
+      "contentVersion": "sha256:bcdc0d53210bb26e62d5cebc98113e3b63690bffdd8d93a94721b28de1c40ace",
+      "width": 59,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/2",
+      "contentVersion": "sha256:079a04498700f0aa148a2365c2e8f9294feabe935cf7fa4df644b06c723f0995",
+      "width": 56,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/3",
+      "contentVersion": "sha256:761146fcb44145cf0b6e22172a059b8c8bb43f2d96b886362914e05ef7f9cc4e",
+      "width": 50,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/4",
+      "contentVersion": "sha256:ac59b74ef2d4857d8e313e4e894a46b74f7f54f8e6fd406abbce5a4ef6fb5641",
+      "width": 44,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/5",
+      "contentVersion": "sha256:11b7ad31538b6b9a87f4e13315c7189515936f5bc57c6774a8c57dc6060b64de",
+      "width": 47,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/6",
+      "contentVersion": "sha256:9ec9607b516ab859ebf35edc7dc7e8224e6c969c82dd90b83cae01cf8f28a30d",
+      "width": 53,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/7",
+      "contentVersion": "sha256:dd75076153badd8f7699201802171ad9848839e66cc5b19ace19d8281e9b262c",
+      "width": 54,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/8",
+      "contentVersion": "sha256:244df567df34ce02c2bfd3a97ddaab8be6f7dbdbfb184583c4f486f7516e133a",
+      "width": 54,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/9",
+      "contentVersion": "sha256:822ace68564dafe783087d7d5f82b23f21cdd353aae5953ae511376b3616121d",
+      "width": 52,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/0",
+      "contentVersion": "sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",
+      "width": 66,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/1",
+      "contentVersion": "sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/2",
+      "contentVersion": "sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/0",
+      "contentVersion": "sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",
+      "width": 66,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/1",
+      "contentVersion": "sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/2",
+      "contentVersion": "sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/0",
+      "contentVersion": "sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",
+      "width": 48,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/1",
+      "contentVersion": "sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",
+      "width": 46,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/2",
+      "contentVersion": "sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",
+      "width": 45,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/3",
+      "contentVersion": "sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",
+      "width": 45,
+      "height": 36
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/4",
+      "contentVersion": "sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",
+      "width": 41,
+      "height": 34
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/0",
+      "contentVersion": "sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",
+      "width": 48,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/1",
+      "contentVersion": "sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",
+      "width": 46,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/2",
+      "contentVersion": "sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",
+      "width": 45,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/3",
+      "contentVersion": "sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",
+      "width": 45,
+      "height": 36
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/4",
+      "contentVersion": "sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",
+      "width": 41,
+      "height": 34
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/0",
+      "contentVersion": "sha256:b1522af1b51b8a98cdc72957f4184c7319615c037c06b4455f34c65de7408095",
+      "width": 77,
+      "height": 76
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/1",
+      "contentVersion": "sha256:46afe5421936fe530a69aa2308b48e750d0171256a583b769938169d255e0100",
+      "width": 64,
+      "height": 71
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/10",
+      "contentVersion": "sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",
+      "width": 4,
+      "height": 4
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/2",
+      "contentVersion": "sha256:70d302b38330ad7d74999bb0a372e32bda5487833802759d47e8daec7915a936",
+      "width": 65,
+      "height": 69
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/3",
+      "contentVersion": "sha256:0f9bc826735510d54ebee070af06c466148b0745c53212ddad907d583b88cc9c",
+      "width": 68,
+      "height": 66
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/4",
+      "contentVersion": "sha256:531ac076be963ef3372cd8051e8767ef83ad37f9bd5d3978ddd1c155d76fc41f",
+      "width": 71,
+      "height": 64
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/5",
+      "contentVersion": "sha256:40b103ed8cb75ebe5dd79cd18f88978c6e9e4f1c7b6d1d58452590722e8bc3f7",
+      "width": 65,
+      "height": 45
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/6",
+      "contentVersion": "sha256:5bf6e189536bd6f9f0099df1c5abf75aae58be025024fb838427fd8abfae8e40",
+      "width": 38,
+      "height": 37
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/7",
+      "contentVersion": "sha256:e7a990b1ca69b28ac187463a85b9c03714201bf9a1b8d13a66f8d93e4a654b08",
+      "width": 53,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/8",
+      "contentVersion": "sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",
+      "width": 4,
+      "height": 4
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/9",
+      "contentVersion": "sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",
+      "width": 4,
+      "height": 4
+    }
+  ],
+  "preparedImages": [
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/0",
+      "contentVersion": "sha256:e412df43bd8a1fd4af253a047050caf34404a232aca36349377d57acfca73fa7",
+      "width": 47,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/1",
+      "contentVersion": "sha256:bcdc0d53210bb26e62d5cebc98113e3b63690bffdd8d93a94721b28de1c40ace",
+      "width": 59,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/2",
+      "contentVersion": "sha256:079a04498700f0aa148a2365c2e8f9294feabe935cf7fa4df644b06c723f0995",
+      "width": 56,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/3",
+      "contentVersion": "sha256:761146fcb44145cf0b6e22172a059b8c8bb43f2d96b886362914e05ef7f9cc4e",
+      "width": 50,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/4",
+      "contentVersion": "sha256:ac59b74ef2d4857d8e313e4e894a46b74f7f54f8e6fd406abbce5a4ef6fb5641",
+      "width": 44,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/5",
+      "contentVersion": "sha256:11b7ad31538b6b9a87f4e13315c7189515936f5bc57c6774a8c57dc6060b64de",
+      "width": 47,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/6",
+      "contentVersion": "sha256:9ec9607b516ab859ebf35edc7dc7e8224e6c969c82dd90b83cae01cf8f28a30d",
+      "width": 53,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/7",
+      "contentVersion": "sha256:dd75076153badd8f7699201802171ad9848839e66cc5b19ace19d8281e9b262c",
+      "width": 54,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/8",
+      "contentVersion": "sha256:244df567df34ce02c2bfd3a97ddaab8be6f7dbdbfb184583c4f486f7516e133a",
+      "width": 54,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/120/1/affected/9",
+      "contentVersion": "sha256:822ace68564dafe783087d7d5f82b23f21cdd353aae5953ae511376b3616121d",
+      "width": 52,
+      "height": 42
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/0",
+      "contentVersion": "sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",
+      "width": 66,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/1",
+      "contentVersion": "sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/1/affected/2",
+      "contentVersion": "sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/0",
+      "contentVersion": "sha256:9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",
+      "width": 66,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/1",
+      "contentVersion": "sha256:f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/123/8/affected/2",
+      "contentVersion": "sha256:d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",
+      "width": 58,
+      "height": 17
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/0",
+      "contentVersion": "sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",
+      "width": 48,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/1",
+      "contentVersion": "sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",
+      "width": 46,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/2",
+      "contentVersion": "sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",
+      "width": 45,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/3",
+      "contentVersion": "sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",
+      "width": 45,
+      "height": 36
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/1/affected/4",
+      "contentVersion": "sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",
+      "width": 41,
+      "height": 34
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/0",
+      "contentVersion": "sha256:76c48b61a75f5c8670311da92965390bcf801fe4c8353ed1b0fc03078517bb0f",
+      "width": 48,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/1",
+      "contentVersion": "sha256:dbfcef967516a1340a3787e65c0c7b2d5c119a6b8e65e8060f156d368862de62",
+      "width": 46,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/2",
+      "contentVersion": "sha256:8301b4fc443685b9227b618ca94450b4648c3a176c8652342927729d09c4f59e",
+      "width": 45,
+      "height": 38
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/3",
+      "contentVersion": "sha256:f14be72fc03a76697c1658c37d5e7cc83e726fd63d9b69015403c3aee6a2450a",
+      "width": 45,
+      "height": 36
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/126/2/affected/4",
+      "contentVersion": "sha256:0461d65e9ff95d42e84aaf916a51f75dcd9850cbeb87a9e55b752edd62ec907b",
+      "width": 41,
+      "height": 34
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/0",
+      "contentVersion": "sha256:b1522af1b51b8a98cdc72957f4184c7319615c037c06b4455f34c65de7408095",
+      "width": 77,
+      "height": 76
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/1",
+      "contentVersion": "sha256:46afe5421936fe530a69aa2308b48e750d0171256a583b769938169d255e0100",
+      "width": 64,
+      "height": 71
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/10",
+      "contentVersion": "sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",
+      "width": 4,
+      "height": 4
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/2",
+      "contentVersion": "sha256:70d302b38330ad7d74999bb0a372e32bda5487833802759d47e8daec7915a936",
+      "width": 65,
+      "height": 69
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/3",
+      "contentVersion": "sha256:0f9bc826735510d54ebee070af06c466148b0745c53212ddad907d583b88cc9c",
+      "width": 68,
+      "height": 66
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/4",
+      "contentVersion": "sha256:531ac076be963ef3372cd8051e8767ef83ad37f9bd5d3978ddd1c155d76fc41f",
+      "width": 71,
+      "height": 64
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/5",
+      "contentVersion": "sha256:40b103ed8cb75ebe5dd79cd18f88978c6e9e4f1c7b6d1d58452590722e8bc3f7",
+      "width": 65,
+      "height": 45
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/6",
+      "contentVersion": "sha256:5bf6e189536bd6f9f0099df1c5abf75aae58be025024fb838427fd8abfae8e40",
+      "width": 38,
+      "height": 37
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/7",
+      "contentVersion": "sha256:e7a990b1ca69b28ac187463a85b9c03714201bf9a1b8d13a66f8d93e4a654b08",
+      "width": 53,
+      "height": 18
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/8",
+      "contentVersion": "sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",
+      "width": 4,
+      "height": 4
+    },
+    {
+      "namespace": "resource.MobSkill",
+      "key": "mobSkill/129/9/affected/9",
+      "contentVersion": "sha256:af81675639eb727864bd0397a1a6a2f82d0aa87fb3d24a4256d2991769162334",
+      "width": 4,
+      "height": 4
+    }
+  ],
+  "compatibilityStamp": "sha256:8fe9db2cae2fa676f61269694170a12d869f1772167693961f951e47fe80c797"
+}

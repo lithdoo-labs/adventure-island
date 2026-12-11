@@ -14,7 +14,7 @@ import { createMapCombatRuntime,nextCombatContext } from '../map-combat-runtime.
 import { createContactRandomSequence,createContactRandom } from '../contact-random.mjs';
 import { createAttackRandomSequence } from '../player-attack-random.mjs';
 import { prepareContactVisuals } from '../contact-runtime.mjs';
-import { mobPosition,captureSnapshot,validateMapRuntime } from '../map-runtime-state.mjs';
+import { mobPosition,mobActionDuration,captureSnapshot,validateMapRuntime } from '../map-runtime-state.mjs';
 import { createMovementState } from '../movement-sim.mjs';
 import { applySceneEpochToRenderRoot } from '../portal-scene-epoch.mjs';
 import { beginMobOrdinaryOccupancy } from '../mob-combat-state.mjs';
@@ -29,12 +29,13 @@ const avatarBuilt=await buildCanonicalAdventureAvatarContent();
 const avatar=projectAvatarFromPlan(avatarBuilt.plan,{expressionPlans:avatarBuilt.feedbackPlans});
 const skillPlan=await loadSkillPresentationPlan(contactContent,null,{includeDamageGlyphs:true}),visuals=prepareContactVisuals(avatar,skillPlan);
 const ctx=(edit={})=>({playerId:'player:adventure',playerSessionToken:'combat-test',sceneEpoch:1,contextRevision:0,...edit});
-function setup({words=Array(20).fill(200),plan=plans[0],skillHitCount=0,cache={maxInactiveMaps:3,inactiveTtlMs:300000}}={}){
+function setup({words=Array(20).fill(200),plan=plans[0],skillHitCount=0,initMob,cache={maxInactiveMaps:3,inactiveTtlMs:300000}}={}){
   const session=createMapSession(cache),candidate=session.prepare(plan,applySceneEpochToRenderRoot(plan.root,1),plan.fieldState.player,1,0,undefined,ctx());
   session.publish(candidate,()=>{});const runtime=session.active.runtime;runtime.attackRngState=createAttackRandomSequence(Array(20).fill(1));
   runtime.mobs.forEach(m=>m.combat.skillHitCount=skillHitCount);
-  const owner=createMapCombatRuntime(session,runtime,{contentPlan:content,resultRandom:createContactRandomSequence({id:'result',words}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
   const mob=runtime.mobs.find(m=>runtime.plan.templates.find(t=>t.templateId===m.templateId).ordinaryAttacks.some(a=>a.sourceType===2))??runtime.mobs[0];
+  initMob?.(mob,runtime.plan);
+  const owner=createMapCombatRuntime(session,runtime,{contentPlan:content,resultRandom:createContactRandomSequence({id:'result',words}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
   const point=mobPosition(runtime.plan,mob),movement=createMovementState({worldX:point.worldX-50,worldY:point.worldY,facing:'right',segments:runtime.plan.footholdCollisionPlan.segments});
   const presentation=createPresentationState(1);presentation.activeBody.key=avatar.key;
   return {session,runtime,owner,mob,movement,presentation,plan};
@@ -163,4 +164,212 @@ test('formal simultaneous ordinary/contact geometry selects one incoming and pre
   assert.ok(prepared.source.candidates.some(c=>c.sourceInstanceId===id));assert.equal(prepared.outcome.sourceKind,'ordinary');assert.equal(prepared.outcome.sourceInstanceId,id);prepared.commit();assert.equal(w.owner.state.protectionRemainingMs,1480);const first=prepared.outcome;
   for(let i=1;i<75;i++){const r=tick(w);assert.equal(r.outcome,null,'protection remains closed on intervening tick '+i);}
   const next=tick(w);assert.ok(next.outcome);assert.equal(next.outcome.tick-first.tick,75);assert.equal(w.owner.state.eventSequence,2);assert.equal(w.owner.state.resultRandom.cursor,2);
+});
+
+test('DR-06 rejected eight-tick batch preserves map and render owners, then installs exactly once',()=>{
+  const w=setup();engage(w);
+  const player=w.plan.fieldState.player, before=JSON.stringify(w.runtime);
+  const {ranks,attrs,bindings}=w.session.active;
+  const incoming=w.owner.state,attack=w.owner.attack,ordinary=w.owner.ordinary;
+  const prepare=()=>w.owner.prepareTicks(8,()=>args(w));
+  assert.throws(()=>w.owner.prepareTicks(8,(_,i)=>{
+    if(i===7)throw Error('last tick rejected');
+    return args(w);
+  }),/last tick rejected/);
+  const pending=prepare();
+  const view=pending.prepareRender(player,[],[]);
+  assert.equal(pending.executed,8);
+  assert.equal(pending.runtime.simulationTimeMs,160);
+  assert.throws(()=>pending.publish(()=>{throw Error('render rejected');}),/render rejected/);
+  assert.equal(JSON.stringify(w.runtime),before);
+  assert.equal(w.owner.state,incoming);
+  assert.equal(w.owner.attack,attack);
+  assert.equal(w.owner.ordinary,ordinary);
+  assert.equal(w.session.active.ranks,ranks);
+  assert.equal(w.session.active.attrs,attrs);
+  assert.equal(w.session.active.bindings,bindings);
+  const retry=prepare();
+  assert.deepEqual(retry.state,pending.state);
+  assert.deepEqual(retry.runtime.mobs,pending.runtime.mobs);
+  assert.deepEqual(retry.prepareRender(player,[],[]),view);
+  retry.publish(()=>assert.equal(w.runtime.simulationTimeMs,0));
+  assert.equal(w.runtime.simulationTimeMs,160);
+  assert.equal(w.owner.state.nextTick,8);
+  assert.equal(w.session.active.ranks.capacity,view.ranks.capacity);
+  assert.throws(()=>pending.publish(()=>assert.fail('stale ticket published')),/stale/);
+});
+
+test('DR-06 final death frame keeps its binding on rejection and retires with the accepted render',()=>{
+  const w=setup({initMob(mob,plan){
+    const template=plan.templates.find(t=>t.templateId===mob.templateId);
+    Object.assign(mob.combat,{life:'dying',skillHitCount:3,pose:'die',reactionFacing:'right'});
+    mob.action='die1';mob.actionElapsedMs=mobActionDuration(template.actions.die1)-20;
+  }});
+  const mob=w.mob,session=w.session.active,binding=session.bindings[mob.instanceId],player=w.plan.fieldState.player;
+  const ticket=w.owner.prepareTick(args(w));
+  const view=ticket.prepareRender(player,[],[]);
+  assert.deepEqual(view.removeKeys,[binding.hostKey]);
+  assert.ok(!view.ranks.orderedKeys.includes(binding.hostKey));
+  assert.throws(()=>ticket.publish(()=>{throw Error('reject removal');}),/reject removal/);
+  assert.ok(session.scene.isCurrent(mob.instanceId,binding));
+  assert.ok(session.attrs.has(binding.bodyKey));
+  ticket.publish(()=>assert.equal(w.runtime.mobs.find(m=>m.instanceId===mob.instanceId).combat.life,'dying'));
+  assert.equal(w.runtime.mobs.find(m=>m.instanceId===mob.instanceId).combat.life,'retired');
+  assert.equal(session.scene.isCurrent(mob.instanceId,binding),false);
+  assert.equal(session.attrs.has(binding.bodyKey),false);
+  assert.deepEqual(w.session.prepareRender(player).removeKeys,[]);
+});
+
+test('M8.6 slow cast cancellation preserves cooldown on departure and terminal hits take priority', {
+  skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
+},async ()=>{
+  const {readFile}=await import('node:fs/promises');
+  const {prepareSkillMap}=await import('../mob-skill-content.mjs');
+  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
+  const {applyMobCombatReaction}=await import('../mob-combat-state.mjs');
+  const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
+  const {stepMobSimulation}=await import('../mob-simulation.mjs');
+  const candidate=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
+  const entry=candidate.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan'&&e.key==='map.222010100');
+  const plan=await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
+  const runtime=createMapRuntime(plan,createMapInstanceAllocator(),{combatContext:ctx(),skillSeed:0});
+  const mob=runtime.mobs.find(m=>m.templateId==='5100005');
+  const p=mobPosition(plan,mob),point={worldX:p.worldX-20,worldY:p.worldY};
+  mob.ai.target=ctx();mob.ai.aggroRemainingMs=12000;
+  const input={context:ctx(),tick:0,geometryRevision:0,ready:true,ordinaryPrepared:true,travelPending:false,
+    player:{targetId:'player:adventure',frame:{facing:'right',mainRect:{left:-25,right:25,top:-90,bottom:0},contactRects:[]},
+      motion:{previous:point,current:point,discontinuous:false},numberAnchor:point}};
+  stepMobSimulation(runtime);stepMobOrdinaryAttacks(runtime,input);
+  assert.equal(mob.action,'skill1');
+  const snapshot=captureSnapshot(runtime),saved=snapshot.mobs.find(m=>m.instanceId===mob.instanceId);
+  assert.equal(snapshot.formatVersion,5);assert.equal(saved.skill.cast,null);
+  assert.equal(saved.skill.cooldownMs,5000);assert.equal(saved.skill.nextSerial,2);assert.equal(saved.skill.ordinaryFirst,true);
+  assert.equal(restoreSnapshot(plan,snapshot,{combatContext:ctx()}).kind,'restored');
+  assert.equal(restoreSnapshot(plan,{...snapshot,formatVersion:4},{combatContext:ctx()}).kind,'invalid-snapshot');
+  stepMobSimulation(runtime);
+  const hit={eventId:'test',targetInstanceId:mob.instanceId,action:'hit1',restart:true,direction:1,recoil:'clear',terminal:false,clearTargetEffects:false};
+  applyMobCombatReaction(plan,mob,hit,2,ctx());
+  assert.equal(mob.action,'skill1');assert.equal(mob.skill.cast.ageMs,20);
+  applyMobCombatReaction(plan,mob,{...hit,terminal:true,action:'die1',clearTargetEffects:true},3,ctx());
+  assert.equal(mob.skill.cast,null);assert.equal(mob.action,'die1');
+  assert.deepEqual(stepMobOrdinaryAttacks(runtime,{...input,tick:1}).skillReleases,[]);
+});
+
+test('M8.6 water support releases recheck dispel range and restore only active immunity time', {
+  skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
+},async ()=>{
+  const {readFile}=await import('node:fs/promises');
+  const {prepareSkillMap}=await import('../mob-skill-content.mjs');
+  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
+  const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
+  const {stepMobSimulation}=await import('../mob-simulation.mjs');
+  const archive=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
+  const entry=archive.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan' && e.key==='map.230040400');
+  const plan=await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
+  for (const templateId of ['8140555','8150100']) {
+    const runtime=createMapRuntime(plan,createMapInstanceAllocator(),{combatContext:ctx(),skillSeed:0});
+    const mob=runtime.mobs.find(m=>m.templateId===templateId), origin=mobPosition(plan,mob);
+    mob.ai.target=ctx();mob.ai.aggroRemainingMs=12000;
+    function step(dx,tick) {
+      const point={worldX:origin.worldX+dx,worldY:origin.worldY};
+      stepMobSimulation(runtime);
+      return stepMobOrdinaryAttacks(runtime,{context:ctx(),tick,geometryRevision:0,ready:true,ordinaryPrepared:true,travelPending:false,
+        player:{targetId:'player:adventure',frame:{facing:'right',mainRect:{left:-10,right:10,top:-60,bottom:0},contactRects:[]},
+          motion:{previous:point,current:point,discontinuous:false},numberAnchor:point}});
+    }
+    step(20,0);assert.equal(mob.action,'skill1');
+    const release=step(400,1);
+    assert.deepEqual(release.skillReleases,[],'no player effect outside the dispel rectangle');
+    if (templateId==='8150100') {
+      assert.equal(mob.skill.cooldownMs,4980);
+      assert.deepEqual(step(20,2).skillReleases,[],'returning inside cannot replay a missed release');
+    } else {
+      assert.equal(mob.skill.immunityMs,8000,'self buff succeeds at the same distance');
+      const snapshot=captureSnapshot(runtime), saved=snapshot.mobs.find(m=>m.instanceId===mob.instanceId);
+      assert.equal(saved.skill.cast,null);
+      assert.equal(saved.skill.cooldownMs,29980);
+      const restored=restoreSnapshot(plan,snapshot,{combatContext:ctx()}).runtime;
+      const returned=restored.mobs.find(m=>m.instanceId===mob.instanceId);
+      assert.equal(returned.skill.immunityMs,8000);
+      stepMobSimulation(restored);assert.equal(returned.skill.immunityMs,7980);
+    }
+  }
+});
+
+test('M8.6 v5 skill probability commits once and resumes from a validated departure cursor', {
+  skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
+}, async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { prepareSkillMap } = await import('../mob-skill-content.mjs');
+  const { createMapRuntime, createMapInstanceAllocator, restoreSnapshot } = await import('../map-runtime-state.mjs');
+  const { prepareMapBusinessCandidate } = await import('../map-attack-runtime.mjs');
+  const { deriveSkillSeed, rollSkillProbability } = await import('../mob-skill-random.mjs');
+  const archive = JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
+  const entry = archive.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan' && e.key==='map.200020000');
+  const plan = await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
+  const skillSeed = await deriveSkillSeed(1,plan,1);
+  assert.equal(skillSeed,3497063302);
+  const runtime = createMapRuntime(plan,createMapInstanceAllocator(),{combatContext:ctx(),skillSeed});
+  const oldAttackRng = runtime.attackRngState;
+  const cast = draft => {
+    assert.equal(rollSkillProbability(draft,100),true);
+    assert.equal(rollSkillProbability(draft,0),false);
+    assert.equal(draft.skillRandom.cursor,0);
+    return rollSkillProbability(draft,50);
+  };
+  const first = prepareMapBusinessCandidate(runtime,cast);
+  assert.equal(first.result,true);
+  assert.equal(first.runtime.skillRandom.cursor,1);
+  assert.throws(()=>first.publish(()=>{throw Error('reject');}),/reject/);
+  assert.equal(runtime.skillRandom.cursor,0);
+  const retry = prepareMapBusinessCandidate(runtime,cast);
+  assert.deepEqual(retry.runtime.skillRandom,first.runtime.skillRandom);
+  retry.commit();
+  assert.throws(()=>first.commit(),/stale/);
+  assert.equal(runtime.attackRngState,oldAttackRng);
+  const snapshot = captureSnapshot(runtime);
+  const restored = restoreSnapshot(plan,JSON.parse(JSON.stringify(snapshot)),{combatContext:ctx()}).runtime;
+  assert.equal(rollSkillProbability(restored,50),rollSkillProbability(runtime,50));
+  assert.deepEqual(restored.skillRandom,runtime.skillRandom);
+  assert.equal(runtime.skillRandom.cursor,2);
+  const bad=structuredClone(snapshot);bad.skillRandom.cursor++;
+  assert.equal(restoreSnapshot(plan,bad,{combatContext:ctx()}).kind,'invalid-snapshot');
+  delete bad.skillRandom;
+  assert.equal(restoreSnapshot(plan,bad,{combatContext:ctx()}).kind,'invalid-snapshot');
+});
+
+test('M8.6 remaining boss snapshot restores summons and rotation without replaying entry effects', {
+  skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires complete candidate',
+},async ()=>{
+  const {readFile}=await import('node:fs/promises');
+  const {prepareSkillMap}=await import('../mob-skill-content.mjs');
+  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
+  const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
+  const {stepMobSimulation}=await import('../mob-simulation.mjs');
+  const {projectCasterEffects}=await import('../mob-skill-feedback.mjs');
+  const archive=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
+  const entry=archive.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan' && e.key==='map.211040101');
+  const plan=await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
+  const runtime=createMapRuntime(plan,createMapInstanceAllocator(),{combatContext:ctx(),skillSeed:0});
+  const boss=runtime.mobs.find(m=>m.templateId==='8220001'), pos=mobPosition(plan,boss);
+  const point={worldX:pos.worldX-20,worldY:pos.worldY};
+  boss.ai.target=ctx();boss.ai.aggroRemainingMs=12000;
+  for (let tick=0;tick<2;tick++) {
+    stepMobSimulation(runtime);
+    stepMobOrdinaryAttacks(runtime,{context:ctx(),tick,geometryRevision:0,ready:true,ordinaryPrepared:true,travelPending:false,
+      player:{targetId:'player:adventure',frame:{facing:'right',mainRect:{left:-10,right:10,top:-60,bottom:0},contactRects:[]},
+        motion:{previous:point,current:point,discontinuous:false},numberAnchor:point}});
+  }
+  const children=runtime.mobs.filter(m=>m.summon);
+  assert.equal(children.length,2);
+  assert.equal(projectCasterEffects(runtime).length,2);
+  const saved=captureSnapshot(runtime), restored=restoreSnapshot(plan,saved,{combatContext:ctx()}).runtime;
+  assert.deepEqual(restored.mobs.filter(m=>m.summon).map(m=>m.instanceId),children.map(m=>m.instanceId));
+  const returned=restored.mobs.find(m=>m.instanceId===boss.instanceId);
+  assert.equal(returned.skill.cast,null);
+  assert.deepEqual([returned.skill.cursor,returned.skill.cooldownMs,...returned.skill.extraCooldowns],[1,9980,0,0]);
+  assert.deepEqual(projectCasterEffects(restored),[]);
+  const invalid=structuredClone(saved);
+  invalid.mobs.find(m=>m.summon).summon.owner='unknown';
+  assert.equal(restoreSnapshot(plan,invalid,{combatContext:ctx()}).kind,'invalid-snapshot');
 });

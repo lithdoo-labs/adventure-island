@@ -178,16 +178,21 @@ export function markTransformEffectReady(state, binding, failed = false) {
   return true;
 }
 
+export function endMorph(state, context) {
+  if (state.activeBody.kind !== "morph") return false;
+  state.morphRemainingMs = 0;
+  state.morphSpeedBonus = 0;
+  state.morphJumpBonus = 0;
+  setPresentationBody(state, "avatar", null, context);
+  return true;
+}
+
 /** Subtract one physics tick. At zero the form ends and any skill sequence ends with it. */
 export function tickMorph(state, deltaMs, context) {
   if (state.activeBody.kind !== "morph") return false;
   const delta = Math.max(0, Math.floor(deltaMs));
   state.morphRemainingMs = Math.max(0, state.morphRemainingMs - delta);
-  if (state.morphRemainingMs > 0) return false;
-  state.morphSpeedBonus = 0;
-  state.morphJumpBonus = 0;
-  setPresentationBody(state, "avatar", null, context);
-  return true;
+  return state.morphRemainingMs === 0 && endMorph(state, context);
 }
 
 function reject(code) {
@@ -245,10 +250,7 @@ export function applyAdmission(state, admission, plan, context = {}) {
     return state;
   }
   if (state.activeBody.kind === "morph") {
-    state.morphRemainingMs = 0;
-    state.morphSpeedBonus = 0;
-    state.morphJumpBonus = 0;
-    setPresentationBody(state, "avatar", null, { ...context, plan });
+    endMorph(state,{ ...context, plan });
     return state;
   }
   const stats = plan?.morph?.stats ?? { timeMs: 120000, speed: 40, jump: 20 };

@@ -1,3 +1,4 @@
+import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
 /** Pure DR-02 transactions. No Movement, MapSession, DOM, clocks or scheduler imports.
  * The owner must commit state + map + shared eventSequence + outcomes together.
  * Map is a transaction read/compute view; DR-03 commits it into MapSession's sole live roster.
@@ -23,15 +24,16 @@ export function createAttackMapState({ plan: inputPlan, instanceGeneration, atta
   number(instanceGeneration, 1, Number.MAX_SAFE_INTEGER, true);
   const supplied = mobs ?? plan.placements.map(p => ({ instanceId: instanceIdFor(plan, instanceGeneration, p.placementId),
     placementId: p.placementId, templateId: p.templateId, life: "alive", skillHitCount: 0 }));
-  requireMob(list(supplied, plan.placements.length).length === plan.placements.length, "attack map requires complete population");
+  const placements=[...plan.placements,...supplied.filter(m=>m.summonPlacement && plan.formatVersion===5).map(m=>m.summonPlacement)];
+  requireMob(list(supplied,128).length === placements.length, "attack map requires complete population");
   const byPlacement = new Map();
   for (const mob of supplied) {
-    record(mob, ["instanceId", "placementId", "templateId", "life", "skillHitCount"]);
+    record(mob, ["instanceId", "placementId", "templateId", "life", "skillHitCount"],plan.formatVersion===5 ? ["summonPlacement"] : []);
     requireMob(!byPlacement.has(mob.placementId), "duplicate attack placement"); byPlacement.set(mob.placementId, mob);
     oneOf(mob.life, ["alive", "dying", "retired"]); number(mob.skillHitCount, 0, 3, true);
     requireMob(mob.life === "alive" ? mob.skillHitCount < 3 : mob.skillHitCount === 3, "inconsistent attack life/count");
   }
-  const copied = plan.placements.map(p => {
+  const copied = placements.map(p => {
     const mob = byPlacement.get(p.placementId);
     requireMob(mob && mob.instanceId === instanceIdFor(plan, instanceGeneration, p.placementId)
       && mob.templateId === p.templateId, "attack population identity mismatch");
@@ -60,7 +62,8 @@ export function synchronizePlayerAttackMap(state, map) {
     "cannot rebase attack onto another map generation");
   requireMob(JSON.stringify(map.attackRngState) === JSON.stringify(previous.attackRngState), "attack random state changed outside transaction");
   requireMob(map.mobs.every((mob, i) => {
-    const old = previous.mobs[i];
+    const old = previous.mobs[i]?.instanceId===mob.instanceId ? previous.mobs[i] : previous.mobs.find(m=>m.instanceId===mob.instanceId);
+    if (!old) return mob.summonPlacement && mob.life==="alive" && mob.skillHitCount===0;
     return mob.instanceId === old.instanceId && mob.skillHitCount === old.skillHitCount
       && (mob.life === old.life || old.life === "dying" && mob.life === "retired");
   }), "attack population changed outside transaction");
@@ -119,10 +122,10 @@ function targetViews(context, map, rows) {
     const mob = population.get(row.instanceId);
     requireMob(mob && !views.has(row.instanceId), "foreign or duplicate attack target view");
     validateContactPoint({ worldX: row.worldX, worldY: row.worldY }); oneOf(row.facing, ["left", "right"]);
-    const placement = context.placements.get(mob.placementId), template = context.templates.get(mob.templateId);
+    const placement = mob.summonPlacement ?? context.placements.get(mob.placementId), template = context.templates.get(mob.templateId);
     if (mob.life !== "alive") { views.set(row.instanceId, { mob }); continue; }
     oneOf(row.action, [...(placement.kind === "free" ? ["fly", "hit1"] : placement.kind === "ground" ? ["stand", "move", "hit1"] : ["stand", "hit1"]),
-      ...(context.mapPlan.formatVersion === 4 ? template.ordinaryAttacks.map(a => a.action) : [])]);
+      ...(hasOrdinaryCombat(context.mapPlan) ? template.ordinaryAttacks.map(a => a.action) : []), ...(template.skillBindings ?? []).map(b=>b.action)]);
     const frames = template.contact.actions[row.action]; number(row.frameIndex, 0, frames.length - 1, true);
     const facing = template.mirroring === "fixed" ? "left" : row.facing;
     const bounds = worldRect(frames[row.frameIndex].mainRect, facing, row);

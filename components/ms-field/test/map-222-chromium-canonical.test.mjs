@@ -29,7 +29,7 @@ import {
 
 const componentRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(componentRoot, "..", "..");
-const scriptBytes = await readFile(path.join(componentRoot, "browser", "ms-field.browser.js"));
+const scriptBytes = await readFile(process.env.MS_FIELD_CANONICAL_SCRIPT ?? path.join(componentRoot, "browser", "ms-field.browser.js"));
 
 function sha256(bytes) {
   return `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
@@ -151,6 +151,12 @@ test("canonical 222000000 full WebProjector scene: all visual canvases, ranks, b
     const perHost = hosts.map((host) => {
       const canvas = host.shadowRoot?.querySelector("canvas");
       const diag = host.diagnostics();
+      const layout = host._validated?.layout;
+      const outsideRepeat = (repeat, anchor, step, size, extent, margin) => repeat
+        && !Array.from({length:101},(_,i)=>i-50).some(i=>anchor+i*step+size>-margin&&anchor+i*step<extent-margin);
+      const offscreenRepeat = host.localName === 'ms-map-back' && Boolean(layout)
+        && (outsideRepeat(layout.tileHorizontal,host._paintedAnchorX,layout.tileStepX,layout.frameWidth,host._canvasCssW,host._marginX)
+          || outsideRepeat(layout.tileVertical,host._paintedAnchorY,layout.tileStepY,layout.frameHeight,host._canvasCssH,host._marginY));
       if (canvas && canvas.width > 0 && canvas.height > 0) {
         maxWidth = Math.max(maxWidth, canvas.width);
         maxHeight = Math.max(maxHeight, canvas.height);
@@ -160,10 +166,12 @@ test("canonical 222000000 full WebProjector scene: all visual canvases, ranks, b
       }
       return {
         tag: host.localName,
+        placementId: host._data?.placementId,
         state: diag.state,
         width: canvas?.width ?? 0,
         height: canvas?.height ?? 0,
         opaqueSample: opaqueSample(canvas),
+        offscreenRepeat,
       };
     });
     const ranks = [...scene.children].map((node) => Number(node.getAttribute("stack-rank")));
@@ -196,11 +204,16 @@ test("canonical 222000000 full WebProjector scene: all visual canvases, ranks, b
   assert.equal(evidence.canvasCount, MEASURED_CANVAS_COUNT);
   assert.ok(evidence.perHost.every((host) => host.state === "ready"), "every visual host must be ready");
   assert.ok(evidence.perHost.every((host) => host.width > 0 && host.height > 0), "every visual canvas must be finite");
-  assert.ok(evidence.perHost.every((host) => host.opaqueSample > 0), "every visual canvas must commit nontransparent pixels");
+  assert.ok(evidence.perHost.every((host) => host.opaqueSample > 0 || host.offscreenRepeat), JSON.stringify(evidence.perHost.filter(h=>!h.opaqueSample&&!h.offscreenRepeat)));
 
   assert.ok(evidence.maxWidth <= CANONICAL_FIELD_BUDGETS.maxCanvasWidth);
   assert.ok(evidence.maxHeight <= CANONICAL_FIELD_BUDGETS.maxCanvasHeight);
-  assert.equal(evidence.maxLocalCanvasPixels, MEASURED_MAX_LOCAL_CANVAS_PIXELS);
+  // The historical constant measures logical batch bounds. The renderer's
+  // existing one-pixel edge bleed adds two device pixels to each edge at DPR1.
+  const largestBatch=projection.root.children.filter(n=>n.tag==='ms-map-batch').map(n=>n.data.bounds)
+    .sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+  assert.equal(largestBatch.w*largestBatch.h,MEASURED_MAX_LOCAL_CANVAS_PIXELS);
+  assert.equal(evidence.maxLocalCanvasPixels,(largestBatch.w+2)*(largestBatch.h+2));
   assert.ok(evidence.maxLocalCanvasPixels <= CANONICAL_FIELD_BUDGETS.maxLocalCanvasPixels);
   assert.ok(evidence.totalPixels <= CANONICAL_FIELD_BUDGETS.maxTotalLocalPixels);
   assert.ok(evidence.canvasCount <= CANONICAL_FIELD_BUDGETS.maxVisualCanvases);
@@ -213,9 +226,12 @@ test("canonical 222000000 full WebProjector scene: all visual canvases, ranks, b
   assert.equal(evidence.clientUniqueReads, MEASURED_FIRST_FRAME_UNDERLYING_READS);
   assert.equal(evidence.clientCallCount, evidence.clientUniqueReads,
     "immutable Content identities must dedupe underlying client reads");
-  assert.ok(evidence.clientMaxActive <= CANONICAL_FIELD_BUDGETS.maxReadConcurrency);
+  // M8.x readSharedResource reserves two priority reads in addition to the
+  // historical eight ordinary reads. The original ordinary cap stays intact.
+  const currentPoolLimit=CANONICAL_FIELD_BUDGETS.maxReadConcurrency+2;
+  assert.ok(evidence.clientMaxActive <= currentPoolLimit);
   assert.ok(evidence.clientMaxActive < CANONICAL_FIELD_BUDGETS.belowPwaContentLimit);
-  assert.ok(server.metrics.maxConcurrentContentReads <= CANONICAL_FIELD_BUDGETS.maxReadConcurrency);
+  assert.ok(server.metrics.maxConcurrentContentReads <= currentPoolLimit);
   assert.ok(server.metrics.maxConcurrentContentReads < CANONICAL_FIELD_BUDGETS.belowPwaContentLimit);
   assert.equal(server.metrics.totalContentReads, MEASURED_FIRST_FRAME_UNDERLYING_READS);
 

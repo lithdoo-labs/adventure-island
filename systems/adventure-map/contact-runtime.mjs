@@ -1,3 +1,4 @@
+import { mobPlacement } from "./mob-placement.mjs";
 /** Player-session contact ownership. No renderer, wall clock or map-cache state. */
 import { createContactState, setContactAdmission, synchronizeContactSequence, resetContactContext, stepContactTick } from './contact-state.mjs';
 import { createContactRandom } from './contact-random.mjs';
@@ -55,7 +56,7 @@ export function buildContactTickInput({state,previousPlayer,movement,runtime,pre
   const numberAnchor=bodyNumberAnchor(visuals[selection.phase.bodyKind],{action:attrs.action,frameIndex:Number(attrs['frame-index']),
     expression:attrs.expression??'default',...point(movement)});
   const candidates=(runtime?.mobs??[]).map(mob=>{
-    const placement=runtime.plan.placements.find(p=>p.placementId===mob.placementId);
+    const placement=mobPlacement(runtime.plan,mob);
     const current=point(mobPosition(runtime.plan,mob)),previous=previousMobs.get(mob.instanceId);
     return {instanceId:mob.instanceId,sourcePlacementId:mob.placementId,sourceOrder:placement.sourceOrder,sceneEpoch:state.sceneEpoch,
       active:true,frame:selectMobContactFrame(runtime.plan,mob),motion:{previous:previous??current,current,discontinuous:!previous}};

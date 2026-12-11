@@ -185,6 +185,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
   viewport = FIELD_PLAN_DEFAULT_VIEWPORT,
   mapId,
   mobPlan,
+  fieldState,
 } = {}) {
   const physics = await readMovementConfig(gameRoot);
   const resolvedForEnv = mapId ?? FIELD_MAP_222000000;
@@ -193,6 +194,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
     gameRoot: repoRoot,
     viewport,
     mapId,
+    fieldState,
     worldInsertionKeys: mobPlan ? [...Object.values(reachableMobOrderKeys(mobPlan)).flat(),
       ...[false, true].map((controllerFlag) => playerWorldOrderKey({ layer: UNCONTACTED_LAYER, zM: 0, controllerFlag }))] : undefined,
   });

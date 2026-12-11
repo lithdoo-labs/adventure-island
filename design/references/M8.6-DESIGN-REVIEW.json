@@ -1,0 +1,308 @@
+{
+  "date": "2026-12-07",
+  "phase": "M8.6-step3-design-record",
+  "status": "STATIC-DESIGN-CHECKS-PASS-PUBLICATION-BLOCKED",
+  "head": "9841bfea1598db0d93dbadaf43e3fff6c1981246",
+  "branch": "codex/m8.6-design-implementation",
+  "evidenceBoundary": "Static document/source-registry consistency only. Future implementation, runtime behavior and publication gates have not been executed. Nine BLOCK definitions remain unresolved.",
+  "sourceAudit": {
+    "path": "design/references/M8.6-CONTENT-AUDIT.json",
+    "sha256": "ddf99d00a5f859c4b4d6e922f9d0cafcf33ad5f0281d44e30cbfb2e751c2556a"
+  },
+  "adoptionRegistry": {
+    "path": "design/references/M8.6-ADOPTION-REGISTRY.json",
+    "sha256": "6607dcc74bd502e865c085f42e64a63205f54b1fcd52275ab8ca99087f4f259a"
+  },
+  "documents": {
+    "README.md": "77c1a778c183e0c7fd460ee21df43d9cf88de9589218d8e4c78153ad131a8d23",
+    "design/README.md": "0bbb3c19e025ef1968f9836a0c8906aa18e124f6783c6180941e1e367f518552",
+    "design/roadmap/IMPLEMENTATION-ROADMAP.md": "9626430dd19ccb1cb2df15c2afdc668960ba5794d92b2b20b5119179d7574a35",
+    "docs/roadmap/M8-FIVE-PHASE-PLAN.md": "9ce0b75eb14207fa45e988ad6d486f6aaa0dcd69f9b0604c53cdd18dcd8d730d",
+    "design/architecture/M8.6-M8.7-EXTENSION-PLAN.md": "8eef9001ff9c9f29b4540ae83462c0bf0678330ce9e61507131bc272fc5955de",
+    "design/architecture/M8.6-REQUIREMENTS-AND-BASELINE.md": "b4be1c838f1cbf2a285a6f2a3afbbfd201c85bb900f200010e81aa51cbd3fa5e",
+    "design/references/M8.6-MOB-SKILL-RESEARCH.md": "af3c70db088509daccbc060f12608a06569eb3a76f6edca973ecf1c495fd0a4a",
+    "design/architecture/M8.6-CONTENT-AND-PRODUCT-DECISIONS.md": "9e539e3cf04a9ae43bfadb02a75826aa8937216dc75464d243a83ab6b0d9eefd",
+    "design/architecture/M8.6-STATE-TIMING-AND-CACHE.md": "96244f4632f4b281f89d3443553e9c8cc17678b1848a7345250d3e77274d9496",
+    "design/architecture/M8.6-RENDER-AND-IMPLEMENTATION-CONTRACT.md": "76e98a83e4311e84c437753cc02a1192ec6ed4b8896e988fa497681a68d3291f"
+  },
+  "checks": [
+    {
+      "name": "immutable-step2-audit",
+      "status": "PASS",
+      "detail": "ddf99d00a5f859c4b4d6e922f9d0cafcf33ad5f0281d44e30cbfb2e751c2556a"
+    },
+    {
+      "name": "definition-coverage",
+      "status": "PASS",
+      "detail": 22
+    },
+    {
+      "name": "source-fields-and-users",
+      "status": "PASS",
+      "detail": "All 22 scalar/list source field sets, paths and users match the immutable audit exactly."
+    },
+    {
+      "name": "definition-decisions",
+      "status": "PASS",
+      "detail": {
+        "DISABLE": 8,
+        "ADOPT": 5,
+        "BLOCK": 9
+      }
+    },
+    {
+      "name": "active-reference-coverage",
+      "status": "PASS",
+      "detail": 24
+    },
+    {
+      "name": "binding-actions-artwork-and-release",
+      "status": "PASS",
+      "detail": {
+        "DISABLE": 9,
+        "ADOPT": 5,
+        "BLOCK": 10
+      }
+    },
+    {
+      "name": "five-control-definitions",
+      "status": "PASS",
+      "detail": "Exact source time/prop/interval/lt/rb; no HP predicate removed; MP opt-out explicit only for five definitions."
+    },
+    {
+      "name": "adopted-visual-closure",
+      "status": "PASS",
+      "detail": {
+        "clips": 6,
+        "frameReferences": 34,
+        "missingDelay": 0
+      }
+    },
+    {
+      "name": "ordinary-disease-separate",
+      "status": "PASS",
+      "detail": {
+        "sideEffects": 1,
+        "status": "DISABLE",
+        "ordinaryDamageRemainsEnabled": true
+      }
+    },
+    {
+      "name": "source-delay-holes-preserved",
+      "status": "PASS",
+      "detail": {
+        "sourceMissingDelay": 9,
+        "adoptedFallbacks": 0
+      }
+    },
+    {
+      "name": "publication-blocker-coverage",
+      "status": "PASS",
+      "detail": [
+        "127/3",
+        "129/4",
+        "129/9",
+        "131/3",
+        "131/7",
+        "140/3",
+        "140/4",
+        "141/3",
+        "200/77"
+      ]
+    },
+    {
+      "name": "planned-version-contract",
+      "status": "PASS",
+      "detail": {
+        "mapPlan": 5,
+        "mapSnapshot": 5,
+        "mobSkillPlan": 1,
+        "playerAttackContentPlan": 3,
+        "playerAttackPolicy": "m86-player-attack-v4",
+        "ordinaryAttackPlan": 1,
+        "playerControlSession": 1
+      }
+    },
+    {
+      "name": "research-input-identities",
+      "status": "PASS",
+      "detail": {
+        "contentInputs": 508,
+        "referenceFiles": 17,
+        "readerFiles": 23,
+        "ledgerFiles": 7,
+        "auditScriptUnchanged": true,
+        "wzFilesRehashedThisStep": false
+      }
+    },
+    {
+      "name": "protected-runtime-and-formal-content",
+      "status": "PASS",
+      "detail": {
+        "fsdb": {
+          "files": 6310,
+          "sha256": "a2b5f9457ac3cc1ad974b7f6eca0e447a2cc56045f1a3a24ce23528a473ddc3f"
+        },
+        "runtimeLedgerAndHistoricalReports": {
+          "files": 521,
+          "sha256": "8211228a74fb4609e0dc811106a9802b02206f34e97600c39197335059428ccf"
+        }
+      }
+    },
+    {
+      "name": "git-baseline-and-submodule",
+      "status": "PASS",
+      "detail": {
+        "head": "9841bfea1598db0d93dbadaf43e3fff6c1981246",
+        "branch": "codex/m8.6-design-implementation",
+        "loomRealmHead": "2967d43476e98286efcf17498e721f12c1f4cdb1",
+        "loomRealmStatus": ""
+      }
+    },
+    {
+      "name": "documentation-local-link-targets",
+      "status": "PASS",
+      "detail": {
+        "documents": 10,
+        "localLinkTargetsChecked": 326,
+        "scope": "File targets; heading fragments not asserted."
+      }
+    }
+  ],
+  "decisions": {
+    "DISABLE": 8,
+    "ADOPT": 5,
+    "BLOCK": 9
+  },
+  "activeReferences": {
+    "DISABLE": 9,
+    "ADOPT": 5,
+    "BLOCK": 10
+  },
+  "fullM86Publishable": false,
+  "openDefinitionBlockers": [
+    "127/3",
+    "129/4",
+    "129/9",
+    "131/3",
+    "131/7",
+    "140/3",
+    "140/4",
+    "141/3",
+    "200/77"
+  ],
+  "designQuestions": [
+    {
+      "id": "M86-DQ-01",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-02",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-03",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-04",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-05",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-06",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-07",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-08",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    },
+    {
+      "id": "M86-DQ-09",
+      "status": "DESIGN-RECORDED",
+      "nativeGapClosureClaimed": false,
+      "allSkillSemanticsResolved": false
+    }
+  ],
+  "implementationReviews": [
+    {
+      "id": "M86-DR-01",
+      "status": "OPEN"
+    },
+    {
+      "id": "M86-DR-02",
+      "status": "OPEN"
+    },
+    {
+      "id": "M86-DR-03",
+      "status": "OPEN"
+    },
+    {
+      "id": "M86-DR-04",
+      "status": "OPEN"
+    },
+    {
+      "id": "M86-DR-05",
+      "status": "OPEN"
+    },
+    {
+      "id": "M86-DR-06",
+      "status": "OPEN"
+    },
+    {
+      "id": "M86-DR-07",
+      "status": "OPEN"
+    },
+    {
+      "id": "M86-DR-08",
+      "status": "OPEN"
+    }
+  ],
+  "preservation": {
+    "fsdb": {
+      "files": 6310,
+      "sha256": "a2b5f9457ac3cc1ad974b7f6eca0e447a2cc56045f1a3a24ce23528a473ddc3f"
+    },
+    "runtimeLedgerAndHistoricalReports": {
+      "files": 521,
+      "sha256": "8211228a74fb4609e0dc811106a9802b02206f34e97600c39197335059428ccf"
+    }
+  },
+  "notPerformed": [
+    "runtime-code modification",
+    "formal-FSDB import",
+    "LoomRealm modification",
+    "CMS079 gap-ledger update",
+    "game tests",
+    "runtime/render validation",
+    "budget/install validation",
+    "build",
+    "deployment",
+    "commit",
+    "push"
+  ],
+  "nextStep": "Proceed only with specified unblocked implementation subwork; resolve and revise contracts for all nine BLOCK definitions before complete M8.6 publication or closure."
+}

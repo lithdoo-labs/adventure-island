@@ -1,4 +1,5 @@
 import { preflightRenderResources } from "../../ms-field/src/render-preparation.mjs";
+import { reserveNpcTasks,releaseNpcTasks } from '../../ms-npc/src/admission.mjs';
 /** Renderer-local barrier. The projector inserts a complete domain synchronously.
  * MutationObserver sees that final tree before paint; it is not a network-idle heuristic.
  * Independent preparation domains must be published before their consuming scene.
@@ -36,6 +37,8 @@ export class ScenePreparation {
   }
 
   reset(root) {
+    if(this.npcClient)releaseNpcTasks(this.npcClient,this);
+    this.npcClient=null;this.npcTask=null;
     clearTimeout(this.timer);
     this.timer = null;
     this.generation++;
@@ -91,6 +94,10 @@ export class ScenePreparation {
     const participants = this.participants();
     if (!participants.length) return;
     const snapshots = participants.map((node) => node.getRenderPreparation());
+    const npcTasks=[...snapshots.flatMap(s=>s.tasks??[]),...(this.host.getNpcSourceTask?.()??[])];
+    this.npcClient=service.client;
+    this.npcTask=reserveNpcTasks(service.client,this,npcTasks,root._data?.mapId);
+    snapshots.push({state:'ready',resources:this.npcTask.resources});
     this.admission = preflightRenderResources(snapshots.flatMap((s) => s.resources), service.config.maxDecodedBytes);
     let ready = true;
     const wanted = new Set();
@@ -146,6 +153,7 @@ export class ScenePreparation {
     this.state = "error";
     this.error = message;
     this.suspend();
+    if(this.npcClient)releaseNpcTasks(this.npcClient,this);
     for (const { lease } of this.leases.values()) lease.release();
     this.leases.clear();
     this.show("error");
@@ -163,6 +171,7 @@ export class ScenePreparation {
 
   diagnostics() {
     return { state: this.state, generation: this.generation, pending: this.pending,
-      retained: this.leases.size, error: this.error, admission: this.admission ?? null };
+      retained: this.leases.size, error: this.error, admission: this.admission ?? null,
+      npcTask:this.npcTask?{id:'npc-resources',images:this.npcTask.images,bytes:this.npcTask.bytes}:null };
   }
 }

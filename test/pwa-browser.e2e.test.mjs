@@ -15,6 +15,8 @@ import {
   CONTENT_SCRIPT_SOURCE_BINDINGS,
   CONTROLS_SCRIPT_KEY,
   FIELD_SCRIPT_KEY,
+  MOB_SCRIPT_KEY,
+  NPC_SCRIPT_KEY,
   SKILL_VISUAL_SCRIPT_KEY,
   VIEWPORT_SCRIPT_KEY,
   buildCanonicalAdventurePwaContent,
@@ -138,6 +140,8 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       { databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY },
+      { databasePath: "adventure", namespace: "Presentation", key: MOB_SCRIPT_KEY },
+      { databasePath: "adventure", namespace: "Presentation", key: NPC_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY },
     ]);

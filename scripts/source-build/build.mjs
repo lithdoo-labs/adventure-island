@@ -1,0 +1,366 @@
+/**
+ * From-source build: the WZ originals are the build input.
+ *
+ *   source-assets/cms079/*.wz  ──generate──▶  content  ≡  reviewed content (admission)
+ *   content + repository sources ──view──▶  source view (platform-independent bytes)
+ *   view ──M8.5 base──▶ M8.6 package ──M8.7 NPC delta──▶ M8.7 package ──hub──▶ PWA staging
+ *
+ * No frozen `.work` package is read: the M8.6 DR-01 overlay and the M8.7 NPC
+ * staging are regenerated from the WZ archives, their reviewed identities are
+ * verified by the milestone compilers, and every executable is bundled from the
+ * source view. The build also emits the fixtures the env-gated tests need.
+ *
+ *   node --max-old-space-size=6144 scripts/source-build/build.mjs
+ *     [--out DIR] [--cache DIR] [--wz-root DIR] [--parser-checkout DIR] [--payload-only]
+ */
+
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import {
+  CONTENT_SCRIPT_SOURCE_BINDINGS, assertExecutableGraph, assertRepositoryFrameworkPin, bundleExecutableSource,
+  buildAdventureIslandInstallationBundle,
+} from "../pwa/build-installation-bundle.mjs";
+import { assertInstallationBudget } from "../pwa/assert-installation-budget.mjs";
+import { buildAdventureIslandPwaStaging } from "../pwa/build-staging.mjs";
+import { buildM86IsolatedContent } from "../m86/build-isolated-content.mjs";
+import { collectCompleteInputs } from "../m86/build-complete-skills.mjs";
+import { deriveCompleteSkills, serializeCompleteSkills } from "../m86/derive-complete-skills.mjs";
+import { buildHandoffOverlay } from "../m86/build-handoff-overlay.mjs";
+import { measurementPayload } from "../m86/cost-candidate.mjs";
+import { collectStageFiles } from "../m87/build-content.mjs";
+import { deriveNpcContent, materializeNpcContent, serializeNpcContent } from "../m87/derive-content.mjs";
+import { buildTestHubPayload } from "../test-hub/build.mjs";
+import { auditHubCosts, readReviewedEnvelopes } from "../test-hub/audit-costs.mjs";
+import { FLOW_FIELD_COUNTS } from "../test-hub/refresh-flow-fields.mjs";
+import { verifyInstalledHub } from "../test-hub/verify.mjs";
+import { collectRenderResources } from "../../components/ms-field/src/render-preparation.mjs";
+import { OBJ_FLOW_POLICY } from "../../components/ms-map-adapter/src/obj-flow-geometry.mjs";
+import { admitContent, admittedStamp } from "./admit.mjs";
+import { ensureParserView } from "./parser-view.mjs";
+import { ensureSourceView, loadReviewedPins } from "./source-view.mjs";
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const GENERATOR = join(ROOT, "scripts/source-build/generate.py");
+const LOCK = join(ROOT, "scripts/source-build/requirements.lock");
+const M86_BUDGET = join(ROOT, "design/references/M8.6-DR07-FINAL.json");
+const WORKER = "subsystems/adventure-map.mjs";
+const PYTHON = process.env.PYTHON ?? "python";
+/** View inputs the staged generators read; their identity keys the local generation cache. */
+const GENERATOR_INPUTS = ["scripts/wz_fsdb/", "scripts/test-hub/import-source.py", "scripts/test-hub/derive-back.py",
+  "design/references/M8.3-DAMAGE-CONTENT-AUDIT.json"];
+/** Test fixtures: environment variable -> file name below `<out>/fixtures`. */
+export const FIXTURES = Object.freeze({
+  M85_SOURCE_BASE: "m85-base.json",
+  M86_DR02_CANDIDATE: "m86-isolated.json",
+  M86_COMPLETE_CANDIDATE: "complete-skills.json",
+  M86_HANDOFF_BUNDLE: "m86-package.json",
+  M87_DR02_CANDIDATE: "m87-candidate.json",
+  M87_NPC_PLANS: "m87-plans.json",
+});
+const OPTIONS = { "--out": "out", "--cache": "cache", "--wz-root": "wzRoot", "--parser-checkout": "parserCheckout" };
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const id = (e) => `${e.namespace}/${e.key}`;
+const decode = (e) => JSON.parse(Buffer.from(e.body, "base64"));
+const exists = (path) => stat(path).then(() => true, () => false);
+const run = promisify(execFile);
+
+function parseArguments(argv) {
+  const options = { out: join(ROOT, ".work/source-build/out"), cache: join(ROOT, ".work/source-build/cache"),
+    wzRoot: join(ROOT, "source-assets/cms079"), parserCheckout: process.env.WZ_PYTHON_CHECKOUT,
+    payloadOnly: false, verify: false, noCache: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const name = argv[index];
+    if (name === "--payload-only") options.payloadOnly = true;
+    else if (name === "--verify") options.verify = true;
+    else if (name === "--no-cache") options.noCache = true;
+    else if (OPTIONS[name] !== undefined && argv[index + 1] !== undefined) options[OPTIONS[name]] = resolve(argv[++index]);
+    else throw new Error(`unknown or incomplete argument: ${name}`);
+  }
+  if (!options.verify && options.parserCheckout === undefined) {
+    throw new Error("pass --parser-checkout DIR (a wz-python checkout) or set WZ_PYTHON_CHECKOUT");
+  }
+  return options;
+}
+
+/** Re-verify the installed staging against the package of the last from-source build in `--out`. */
+async function verifyOnly(options) {
+  const payload = JSON.parse(await readFile(join(options.out, "m87-package.json"), "utf8"));
+  const view = await ensureSourceView({ repoRoot: ROOT, parent: resolve(options.cache, "..") });
+  const stagingDir = join(ROOT, "dist/staging/adventure-island");
+  const verified = await verifyInstalledHub({ stagingDir, gameRoot: view.directory, base: payload });
+  const envelopes = await readReviewedEnvelopes(M86_BUDGET);
+  const installed = await readFile(join(stagingDir, "installation-bundle.json"));
+  const costs = await auditHubCosts({ payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
+    skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
+  console.log(JSON.stringify({ installation: verified.report, flow: { regeneratedMaps: verified.flow.maps.length, legacyFlow1: verified.flow.legacyFlow1 },
+    costs: { maps: costs.maps.length, pairs: costs.pairs.length, peakSceneRgba: costs.peakScene.scene.rgba, peakNpcRgba: costs.peakNpc.npc.rgba } }));
+}
+
+/** Run the generator below the view's `.work`, then move the result into the cache. */
+async function generate({ phase, view, parser, options, key, formalFsdb }) {
+  const target = join(options.cache, `${phase}-${key.slice(0, 16)}`);
+  if (!options.noCache && await exists(join(target, "generation.json"))) return { directory: target, cached: true };
+  await rm(target, { recursive: true, force: true });
+  const staging = join(view.workRoot, `generate-${phase}`);
+  await rm(staging, { recursive: true, force: true });
+  const args = ["-X", "utf8", GENERATOR, phase, "--wz-root", options.wzRoot, "--parser-root", parser.directory,
+    "--tools", view.directory, "--out", join(staging, "out")];
+  if (formalFsdb !== undefined) args.push("--formal-fsdb", formalFsdb);
+  await run(PYTHON, args, { cwd: ROOT, maxBuffer: 64 * 1024 * 1024, encoding: "utf8" });
+  await mkdir(options.cache, { recursive: true });
+  await rename(join(staging, "out"), target);
+  await rm(staging, { recursive: true, force: true });
+  return { directory: target, cached: false };
+}
+
+/** The M8.7 package: inherited M8.6 content, the NPC delta, classic scripts and executables from the view. */
+async function composeM87Package({ derived, gameRoot }) {
+  const content = new Map(materializeNpcContent({ entries: derived.entries }, derived).map((e) => [id(e), e]));
+  for (const [binding, path] of Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS)) {
+    const [kind, namespace, key] = binding.split("\0");
+    content.set(`${namespace}/${key}`, { databasePath: "adventure", kind, namespace, key, mime: "text/javascript; charset=utf-8",
+      encoding: "base64", body: (await readFile(resolve(gameRoot, path))).toString("base64") });
+  }
+  const executables = [];
+  for (const executable of derived.baseline.executables) {
+    const source = executable.logicalModule === WORKER
+      ? await bundleExecutableSource(gameRoot, resolve(gameRoot, "systems/adventure-map/subsystem.mjs"), WORKER) : executable.source;
+    executables.push({ ...executable, source, contentVersion: `sha256:${sha(source)}` });
+  }
+  assertExecutableGraph(executables);
+  const payload = { ...derived.baseline, presentation: JSON.parse(await readFile(join(gameRoot, "presentation.json"), "utf8")), executables,
+    content: [...content.values()].sort((a, b) => a.namespace < b.namespace ? -1 : a.namespace > b.namespace ? 1
+      : a.key < b.key ? -1 : a.key > b.key ? 1 : 0) };
+  return { payload, budget: assertInstallationBudget(payload) };
+}
+
+/**
+ * The M8.7 budget audit on the source-built package: every per-map scene closure
+ * without NPCs (and excluding the two post-M8.6 flow=2 fish maps' added flow
+ * sprites) must reproduce the reviewed M8.6 closure exactly, while the actual
+ * full scene (with those flow sprites and NPCs) must stay within every single-
+ * map and 7,503 pair budget.
+ */
+async function auditNpcCosts(payload, envelopes) {
+  const images = new Map(payload.content.filter((e) => e.mime === "image/png").map((e) => {
+    const bytes = Buffer.from(e.body, "base64");
+    return [id(e), { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), raw: bytes.length }];
+  }));
+  const measure = (set) => { let rgba = 0, raw = 0; for (const key of set) { const i = images.get(key); rgba += 4 * i.width * i.height; raw += i.raw; } return { images: set.size, rgba, raw }; };
+  const player = new Set(payload.content.filter((e) => e.mime === "image/png" && ["resource.Skill", "resource.Effect"].includes(e.namespace)).map(id));
+  for (const e of payload.content.filter((e) => e.namespace === "struct.AdventureAvatarPlan")) {
+    for (const d of collectRenderResources(decode(e))) player.add(id(d.resource));
+  }
+  const fields = payload.content.filter((e) => e.namespace === "struct.AdventureFieldPlan").map(decode);
+  if (fields.length !== 122) throw new Error(`expected 122 M8.7 fields, found ${fields.length}`);
+  const sets = [];
+  for (const field of fields) {
+    const prior = new Set(player);
+    for (const d of collectRenderResources({ ...field, npcPlan: null })) prior.add(id(d.resource));
+    for (const r of field.mobPlan.preparedImages) prior.add(`${r.namespace}/${r.key}`);
+    const priorPreFlow = new Set(prior);
+    if (Object.hasOwn(FLOW_FIELD_COUNTS, field.mapId)) {
+      const flowNodes = field.root.children.filter((n) => n.data?.source?.policy === OBJ_FLOW_POLICY);
+      if (flowNodes.length !== FLOW_FIELD_COUNTS[field.mapId]) throw new Error(`unexpected flow node count on ${field.mapId}`);
+      const preFlow = new Set(player);
+      for (const d of collectRenderResources({ ...field, npcPlan: null, root: { ...field.root, children: field.root.children.filter((n) => n.data?.source?.policy !== OBJ_FLOW_POLICY) } })) {
+        preFlow.add(id(d.resource));
+      }
+      for (const r of field.mobPlan.preparedImages) preFlow.add(`${r.namespace}/${r.key}`);
+      for (const key of prior) if (!preFlow.has(key)) {
+        if (!/^resource\.Map\/obj\/acc5\/aquaRoad\/fish\/[0-3]\/[0-6]$/u.test(key)) {
+          throw new Error(`unexpected flow-fix resource on ${field.mapId}: ${key}`);
+        }
+        priorPreFlow.delete(key);
+      }
+    }
+    const actual = measure(priorPreFlow), reviewed = envelopes.m86Map(field.mapId).scene;
+    if (actual.images !== reviewed.images || actual.rgba !== reviewed.rgba || actual.raw !== reviewed.raw) {
+      throw new Error(`reconstructed M86 resource closure differs on ${field.mapId}: actual=${JSON.stringify(actual)} reviewed=${JSON.stringify(reviewed)}`);
+    }
+    const npc = new Set(field.npcPlan.resourceManifest.map(id));
+    for (const r of field.npcPlan.resourceManifest) {
+      const image = images.get(id(r));
+      if (!image || image.width !== r.width || image.height !== r.height) throw new Error(`NPC image missing or resized: ${id(r)}`);
+    }
+    const n = measure(npc), whole = measure(new Set([...prior, ...npc])), wholePreFlow = new Set([...priorPreFlow, ...npc]);
+    if (n.images > 384 || n.rgba > 48 * 1024 * 1024 || whole.rgba > 256 * 1024 * 1024 || whole.raw > 64 * 1024 * 1024) {
+      throw new Error(`NPC budget exceeded on ${field.mapId}`);
+    }
+    sets.push({ mapId: field.mapId, npc, whole: new Set([...prior, ...npc]), wholePreFlow });
+  }
+  let pairs = 0, peak = 0;
+  for (let i = 0; i < sets.length; i += 1) for (let j = i; j < sets.length; j += 1) {
+    const scene = measure(new Set([...sets[i].whole, ...sets[j].whole]));
+    const preFlowScene = measure(new Set([...sets[i].wholePreFlow, ...sets[j].wholePreFlow]));
+    const npc = measure(new Set([...sets[i].npc, ...sets[j].npc]));
+    const reviewed = envelopes.scenePair(sets[i].mapId, sets[j].mapId);
+    if (reviewed === undefined || preFlowScene.rgba !== reviewed + npc.rgba) throw new Error(`pair budget differs: ${sets[i].mapId}/${sets[j].mapId}`);
+    if (scene.rgba > 256 * 1024 * 1024 || scene.raw > 64 * 1024 * 1024 || npc.images > 512 || npc.rgba > 64 * 1024 * 1024) {
+      throw new Error(`NPC pair budget exceeded: ${sets[i].mapId}/${sets[j].mapId}`);
+    }
+    pairs += 1; peak = Math.max(peak, scene.rgba);
+  }
+  return { maps: sets.length, pairs, peakSceneRgba: peak };
+}
+
+const writeJson = async (path, value) => writeFile(path, JSON.stringify(value, null, 2) + "\n");
+
+async function main() {
+  const options = parseArguments(process.argv.slice(2));
+  if (options.verify) return verifyOnly(options);
+  const started = Date.now();
+  const report = { formatVersion: 1, route: "wz-source", steps: {}, fixtures: {} };
+  const step = async (name, run) => {
+    const begin = Date.now();
+    const facts = await run();
+    report.steps[name] = { ...facts, seconds: Number(((Date.now() - begin) / 1000).toFixed(1)) };
+    console.log(`[source-build] ${name} ${JSON.stringify(facts)} (${report.steps[name].seconds}s)`);
+  };
+  const workRoot = resolve(options.cache, "..");
+  const out = options.out;
+  const fixtures = join(out, "fixtures");
+  await rm(out, { recursive: true, force: true });
+  await mkdir(fixtures, { recursive: true });
+
+  let frameworkSha;
+  await step("repository", async () => ({ frameworkSha: (frameworkSha = assertRepositoryFrameworkPin(ROOT)) }));
+  const pins = await loadReviewedPins(ROOT);
+  const generatorKey = sha(Buffer.concat([await readFile(join(options.wzRoot, "manifest.json")),
+    Buffer.from(sha(await readFile(GENERATOR)) + sha(await readFile(LOCK)), "utf8")]));
+  const parser = await ensureParserView({ checkout: options.parserCheckout, parent: workRoot, pins: pins.parser });
+  await step("parser", async () => ({ revision: parser.revision, files: parser.files }));
+
+  const seed = await ensureSourceView({ repoRoot: ROOT, parent: workRoot });
+  const toolsStamp = seed.stampOf(...GENERATOR_INPUTS);
+  await step("source-view", async () => ({ files: seed.fileCount, stamp: seed.stamp, formal: seed.formalIdentity, extended: seed.extended.length }));
+
+  const generation = { view: seed, parser, options, toolsStamp, generatorKey };
+  const content = await generate({ ...generation, phase: "content", key: sha(generatorKey + parser.stamp + toolsStamp) });
+  const admitted = await admitContent({ repoRoot: ROOT, generated: join(content.directory, "content/[FSDB]adventure"),
+    testHub: join(content.directory, "test-hub") });
+  report.admission = admitted.report;
+  await step("admission", async () => {
+    const differences = [...admitted.report.differences,
+      ...admitted.report.outsideScope.map((path) => `${path}: outside the reviewed content scope`)];
+    if (differences.length !== 0) throw new Error(`the WZ-regenerated content differs from the reviewed content:\n${differences.slice(0, 40).join("\n")}`);
+    return { cached: content.cached, files: admitted.report.files, exact: admitted.report.exact, lineEndingsOnly: admitted.report.lineEndingsOnly,
+      rowOrderKept: admitted.report.rowOrderKept.length, handMaintained: admitted.report.handMaintained.length,
+      reviewedOnly: admitted.report.reviewedOnly.length, content: admittedStamp(admitted.content) };
+  });
+  // The view planned from the WZ output must be byte-identical to the view planned from the commit.
+  const fromWz = await ensureSourceView({ repoRoot: ROOT, parent: workRoot, content: admitted.content });
+  if (fromWz.stamp !== seed.stamp) throw new Error("the source view built from the WZ output differs from the view built from the commit");
+  await step("source-view-from-wz", async () => ({ identical: true, files: fromWz.fileCount, regenerated: admitted.content.size, fromCommit: fromWz.fromCommit.length }));
+
+  const stages = await generate({ ...generation, phase: "stages", formalFsdb: seed.formalFsdb,
+    key: sha(generatorKey + parser.stamp + toolsStamp + seed.formalIdentity.sha256) });
+  const stageReport = JSON.parse(await readFile(join(stages.directory, "generation.json"), "utf8"));
+  await step("stages", async () => ({ cached: stages.cached, skillFiles: stageReport.skillFiles, npcFiles: stageReport.npcFiles,
+    skillContentIdentity: stageReport.skill.contentIdentity, npcCounts: stageReport.npc.counts }));
+
+  const m85Path = join(fixtures, FIXTURES.M85_SOURCE_BASE);
+  const m85CachePath = join(options.cache, `m85-base-${sha(seed.stamp + frameworkSha).slice(0, 16)}.json`);
+  await step("m85-base", async () => {
+    if (!options.noCache && await exists(m85CachePath)) {
+      const bytes = await readFile(m85CachePath);
+      await writeFile(m85Path, bytes);
+      const parsed = JSON.parse(bytes.toString("utf8"));
+      return { cached: true, content: parsed.content.length, executables: parsed.executables.map((e) => e.logicalModule) };
+    }
+    const built = await buildAdventureIslandInstallationBundle({ gameRoot: seed.directory, frameworkRoot: join(ROOT, "loom-realm"),
+      verifyGitlink: false, outputFile: join(seed.directory, "dist/m85-base.json") });
+    await rename(built.outputFile, m85Path);
+    if (!options.noCache) {
+      await mkdir(options.cache, { recursive: true });
+      await writeFile(m85CachePath, await readFile(m85Path));
+    }
+    return { cached: false, content: built.contentCount, executables: built.executableModules };
+  });
+
+  let complete, baselineText;
+  await step("m86", async () => {
+    const { candidate } = await buildM86IsolatedContent({ stage: join(stages.directory, "skill/[FSDB]adventure"), gameRoot: seed.directory,
+      sourceFsdb: seed.formalFsdb, python: PYTHON });
+    const isolated = join(fixtures, FIXTURES.M86_DR02_CANDIDATE);
+    await writeJson(isolated, candidate);
+    const inputs = await collectCompleteInputs(isolated, { gameRoot: seed.directory });
+    const derivedSkills = await deriveCompleteSkills(inputs);
+    complete = serializeCompleteSkills(inputs, derivedSkills);
+    await writeFile(join(fixtures, FIXTURES.M86_COMPLETE_CANDIDATE), JSON.stringify(complete));
+    const m86 = await buildHandoffOverlay(measurementPayload(JSON.parse(await readFile(m85Path, "utf8")), complete), { gameRoot: seed.directory });
+    baselineText = JSON.stringify(m86);
+    await writeFile(join(fixtures, FIXTURES.M86_HANDOFF_BUNDLE), baselineText);
+    return { content: m86.content.length, sourceStamp: complete.sourceStamp, contentStamp: complete.contentStamp,
+      skillStamp: derivedSkills.skill.compatibilityStamp };
+  });
+
+  let derived;
+  await step("m87", async () => {
+    const inputs = { baselineText, adoptionText: await readFile(join(seed.directory, "design/references/M8.7-ADOPTION-REGISTRY.json"), "utf8"),
+      stageFiles: await collectStageFiles(join(stages.directory, "npc/[FSDB]adventure")) };
+    derived = await deriveNpcContent(inputs, { sourceBaseline: { completeCandidate: complete, m85BaseText: await readFile(m85Path, "utf8") } });
+    const candidate = join(fixtures, FIXTURES.M87_DR02_CANDIDATE);
+    await writeFile(candidate, Buffer.from(JSON.stringify(serializeNpcContent(inputs, derived))));
+    await writeFile(join(fixtures, FIXTURES.M87_NPC_PLANS), JSON.stringify(derived.plans));
+    // Verify the actual serialized bytes in a separate process, through the compiler CLI.
+    const { stdout } = await run(process.execPath, ["--max-old-space-size=6144", "scripts/m87/build-content.mjs", "--verify", candidate,
+      "--source", join(fixtures, FIXTURES.M86_COMPLETE_CANDIDATE), m85Path], { cwd: ROOT, maxBuffer: 1024 * 1024, encoding: "utf8" });
+    return { maps: derived.plans.length, entries: derived.entries.length, contentStamp: derived.contentStamp, verified: JSON.parse(stdout) };
+  });
+  complete = undefined;
+  baselineText = undefined;
+
+  let m87 = await composeM87Package({ derived, gameRoot: seed.directory });
+  derived = undefined;
+  await writeFile(join(out, "m87-package.json"), JSON.stringify(m87.payload));
+  await step("m87-package", async () => ({ content: m87.payload.content.length, executables: m87.payload.executables.map((e) => e.logicalModule),
+    budget: m87.budget, npcCosts: await auditNpcCosts(m87.payload, await readReviewedEnvelopes(M86_BUDGET)) }));
+
+  if (options.payloadOnly) {
+    const outputFile = join(ROOT, "dist/adventure-island-installation-bundle.json");
+    await buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile });
+    const bytes = await readFile(outputFile);
+    await step("hub-payload", async () => ({ outputFile, content: JSON.parse(bytes.toString("utf8")).content.length, sha256: sha(bytes) }));
+  } else {
+    const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "loom-realm"),
+      runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile }) });
+    const payloadPath = staging.payloadOutputFile;
+    const installed = await readFile(join(staging.stagingDir, "installation-bundle.json"));
+    // Composing the hub payload again from the same package must reproduce the published bytes.
+    const again = join(out, "hub-payload-again.json");
+    await buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile: again });
+    const first = sha(await readFile(payloadPath)), second = sha(await readFile(again));
+    await rm(again);
+    if (first !== second) throw new Error("the hub payload is not deterministic");
+    const verified = await verifyInstalledHub({ stagingDir: staging.stagingDir, gameRoot: seed.directory, base: m87.payload });
+    const envelopes = await readReviewedEnvelopes(M86_BUDGET);
+    const costs = await auditHubCosts({ payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
+      skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
+    await writeJson(join(out, "hub-costs.json"), costs);
+    await writeJson(join(out, "flow-fields.json"), verified.flow);
+    await step("product", async () => ({ stagingDir: staging.stagingDir, payloadSha256: first, deterministic: true, bundleId: staging.bundleId,
+      content: staging.contentCount, installation: verified.report,
+      flow: { regeneratedMaps: verified.flow.maps.length, legacyFlow1: verified.flow.legacyFlow1 },
+      costs: { maps: costs.maps.length, pairs: costs.pairs.length, peakSceneRgba: costs.peakScene.scene.rgba, peakNpcRgba: costs.peakNpc.npc.rgba } }));
+  }
+  m87 = undefined;
+  report.seconds = Number(((Date.now() - started) / 1000).toFixed(1));
+  report.fixtures = {
+    ...Object.fromEntries(Object.entries(FIXTURES).map(([name, file]) => [name, join(fixtures, file)])),
+    SOURCE_VIEW_ROOT: seed.directory,
+    M86_SKILL_STAGE: join(stages.directory, "skill/[FSDB]adventure"),
+    M87_NPC_STAGE: join(stages.directory, "npc/[FSDB]adventure"),
+    ...(options.payloadOnly ? {} : { TEST_HUB_BUNDLE: join(ROOT, "dist/staging/adventure-island/installation-bundle.json") }),
+  };
+  await writeJson(join(out, "source-build.json"), report);
+  console.log(`[source-build] done in ${report.seconds}s: ${join(out, "source-build.json")}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => { console.error(`source-build: ${error.stack ?? error}`); process.exitCode = 1; });
+}

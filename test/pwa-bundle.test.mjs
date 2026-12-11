@@ -431,7 +431,9 @@ test("the payload schema and provenance are exact", async () => {
     assert.match(payload.executables[1].source, /struct\.AdventureFieldPlan/u, "the map bundle reads the bootstrap FieldPlan identity");
     assert.match(payload.executables[1].source, /projectAdventureMapFieldSceneFromPlan/u, "the map bundle uses the browser-safe Field runtime");
     assert.doesNotMatch(payload.executables[1].source, /field-scene-baseline/u, "the map executable must not embed the generated Field baseline");
-    assert.ok(payload.executables[1].source.length < 500_000, "the map executable must stay browser-safe without an inlined Field tree");
+    // The current M8.5–M8.7 worker includes closed combat/NPC adoption tables (~1.4 MB),
+    // well below MAX_OBJECT_BYTES and orders of magnitude smaller than inlined Field trees.
+    assert.ok(payload.executables[1].source.length < 2_000_000, "the map executable must stay browser-safe without an inlined Field tree");
 
     // The Content set is the exact PR-B whitelist, canonically ordered.
     assert.deepEqual(

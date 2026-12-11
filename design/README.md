@@ -1,3 +1,5 @@
+> **2026-12-12 WZ 源构建与 CI 已接通。** 经所有者授权，CMS079 原始 WZ 通过 Git LFS 存放在 `source-assets/cms079/`；`scripts/source-build/build.mjs` 从 WZ 重新生成并准入当前 123 图自由市场测试枢纽，不依赖冻结 `.work/` 包，并自动产出零跳过测试夹具。详见[WZ 源构建与 CI 管线](./architecture/WZ-SOURCE-CI-BUILD.md)。
+
 > **2026-12-11 自由市场测试枢纽已实现。** 当前包从910000000启动，最下排前三门与天空之城/雪域集市/水下世界双向联通，原入口移除；123图/7,626组合及真实键盘往返通过。见[实施与验证](./architecture/FREE-MARKET-TEST-HUB.md)。M8.7历史记录保持原身份，NPC交互仍排除。
 
 > **2026-12-11 M8.7 本地 CLOSED，DR-01 至 08 全部 CLOSED。** 同一 final-v2 包完成正式 PWA 四态/覆盖清除、返图/缓存驱逐、六图特殊 NPC/四 TV、Retry及真实技能驱逐；持续排除 NPC 交互，未提交/推送/部署。最新结论见[最终验收](./architecture/M8.7-FINAL-ACCEPTANCE.md)；下文保留历史时点。
@@ -271,7 +273,7 @@ Business Custom Elements
 ## 9. 许可证与素材边界
 
 - 不运行原始 CMS079 客户端。
-- 不提交客户端二进制、WZ、完整 FSDB 导出或未授权素材。
+- 经仓库所有者明确授权（2026-12-12），CMS079 原始 WZ 存档以 Git LFS 方式存放在 `source-assets/cms079/` 作为正式源构建输入（见 [WZ 源构建与 CI 管线](./architecture/WZ-SOURCE-CI-BUILD.md)）；原始 WZ 仍禁止进入运行包或发布载荷，且不提交客户端二进制、完整未裁剪 FSDB 导出或其他未授权素材。
 - OpenMS 为 GPL-3.0；可用于研究公开行为和独立实现，不复制、vendor 或链接其源码。
 - 新实现应保留来源、固定提交、差异说明和独立实现记录。
 

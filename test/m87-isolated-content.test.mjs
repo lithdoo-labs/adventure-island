@@ -8,15 +8,27 @@ import { verifyNpcContent,deriveNpcContent,materializeNpcContent,identity,decode
 import { prepareNpcFieldPlan } from '../systems/adventure-map/npc-field-plan.mjs';
 import { prepareNpcMapPlan } from '../systems/adventure-map/npc-plan.mjs';
 import { projectionHash,sha256Hex,canonicalJson } from '../components/ms-map-adapter/src/hash.mjs';
+import { sourceBaseline,sourceCliArguments,sourceCliPermissions,sourceFixturePaths,sourceRoute } from '../scripts/source-build/test-support.mjs';
 
 const path=process.env.M87_DR02_CANDIDATE;
-let candidate,derived,content,index;
-before(async()=>{if(path){candidate=JSON.parse(await readFile(path,'utf8'));derived=await verifyNpcContent(candidate);
+let candidate,derived,content,index,baselineOptions;
+// Historical route by default: the embedded M86 package must be the frozen reviewed package.
+// With the from-source fixtures (M85_SOURCE_BASE) the package is proved against its composition instead.
+before(async()=>{if(path){baselineOptions=await sourceBaseline();candidate=JSON.parse(await readFile(path,'utf8'));derived=await verifyNpcContent(candidate,baselineOptions);
   content=materializeNpcContent(candidate,derived);index=new Map(content.map(e=>[identity(e),e]));}});
 const run=(name,fn)=>test(name,{skip:!path&&'set M87_DR02_CANDIDATE to the isolated candidate'},fn);
 
 run('122 Field/NPC/depth records form one stamped capability, including 76 empty maps and exact 175/1 placement scope',async()=>{
-  assert.equal(derived.plans.length,122);assert.equal(derived.entries.length,894);assert.equal(content.length,6083);
+  assert.equal(derived.plans.length,122);assert.equal(derived.entries.length,894);
+  // Historical M86 had 5311 entries -> 6083 (+772 NPC). Source-route M86 adds ms-npc.browser.js (+1) and the 12 Aqua Road flow=2 fish PNGs (+12) -> 6096.
+  const expectedBase=sourceRoute()?5324:5311;
+  assert.equal(derived.baseline.content.length,expectedBase);
+  assert.equal(content.length,expectedBase+772);
+  if(sourceRoute()){
+    assert.ok(index.has('resource.Presentation/ms-npc/ms-npc.browser.js'));
+    const fish=derived.baseline.content.filter(e=>e.namespace==='resource.Map'&&/^obj\/acc5\/aquaRoad\/fish\/[03]\/[0-5]$/u.test(e.key));
+    assert.equal(fish.length,12);
+  }
   assert.equal(derived.plans.reduce((s,p)=>s+p.placements.length,0),176);
   assert.equal(derived.plans.reduce((s,p)=>s+p.placements.filter(x=>!x.hidden).length,0),175);
   assert.equal(derived.plans.filter(p=>!p.placements.length).length,76);
@@ -54,7 +66,7 @@ run('all 5189 non-Field M86 entries and all v5 Mob plans/physics/player/skill by
       assert.deepEqual(next.worldDepthPlan.playerOrderKeys,old.worldDepthPlan.playerOrderKeys);
     }
   }
-  assert.equal(unchanged,5189);
+  assert.equal(unchanged,sourceRoute()?5202:5189);
   assert.equal(decode(index.get('struct.AdventureMobSkillPlan/m86.mob-skill.v2')).formatVersion,2);
   assert.equal(decode(index.get('struct.AdventurePlayerAttackPlan/m86.player-attack')).formatVersion,3);
 });
@@ -81,28 +93,28 @@ run('capability/depth/independent plan and payload drift reject before accepting
 });
 
 run('closed candidate, reviewed input identity and complete source archive reject new/altered sources and missing resources',async()=>{
-  await assert.rejects(verifyNpcContent({...candidate,extra:true}));
-  await assert.rejects(verifyNpcContent({...candidate,publishable:true}));
-  await assert.rejects(deriveNpcContent({...candidate.inputs,baselineText:'{}'}),/M86 package bytes/);
-  await assert.rejects(deriveNpcContent({...candidate.inputs,adoptionText:'{}'}),/adoption bytes/);
-  await assert.rejects(deriveNpcContent({...candidate.inputs,extra:true}),/closed source archive/);
+  await assert.rejects(verifyNpcContent({...candidate,extra:true},baselineOptions));
+  await assert.rejects(verifyNpcContent({...candidate,publishable:true},baselineOptions));
+  await assert.rejects(deriveNpcContent({...candidate.inputs,baselineText:'{}'},baselineOptions),/M86 package bytes/);
+  await assert.rejects(deriveNpcContent({...candidate.inputs,adoptionText:'{}'},baselineOptions),/adoption bytes/);
+  await assert.rejects(deriveNpcContent({...candidate.inputs,extra:true},baselineOptions),/closed source archive/);
   const stageFiles=candidate.inputs.stageFiles.slice(1);
-  await assert.rejects(deriveNpcContent({...candidate.inputs,stageFiles}),/complete source file set/);
+  await assert.rejects(deriveNpcContent({...candidate.inputs,stageFiles},baselineOptions),/complete source file set/);
   const extra=[...candidate.inputs.stageFiles,{path:'__proto__',body:'AA=='}];
-  await assert.rejects(deriveNpcContent({...candidate.inputs,stageFiles:extra}),/complete source file set/);
-  await assert.rejects(verifyNpcContent({...candidate,entries:candidate.entries.slice(1)}),/rederived runtime bytes/);
+  await assert.rejects(deriveNpcContent({...candidate.inputs,stageFiles:extra},baselineOptions),/complete source file set/);
+  await assert.rejects(verifyNpcContent({...candidate,entries:candidate.entries.slice(1)},baselineOptions),/rederived runtime bytes/);
 });
 
 run('source file order does not affect compiled runtime content or compatibility stamps',async()=>{
-  const reordered=await deriveNpcContent({...candidate.inputs,stageFiles:[...candidate.inputs.stageFiles].reverse()});
+  const reordered=await deriveNpcContent({...candidate.inputs,stageFiles:[...candidate.inputs.stageFiles].reverse()},baselineOptions);
   assert.equal(reordered.contentStamp,derived.contentStamp);
   assert.deepEqual(reordered.entries.map(e=>[identity(e),sha256Hex(Buffer.from(e.body,'base64'))]),derived.entries.map(e=>[identity(e),sha256Hex(Buffer.from(e.body,'base64'))]));
 });
 
 run('serialized archive verifies with filesystem permission restricted to compiler modules and the candidate',async()=>{
-  const run=promisify(execFile),allow=['scripts/m87','systems/adventure-map','components/ms-map-adapter/src','components/ms-field/src','components/ms-mob/src','components/ms-avatar/src','components/ms-npc/src',resolve(path)];
-  const {stdout}=await run(process.execPath,['--max-old-space-size=4096','--permission',...allow.map(p=>'--allow-fs-read='+resolve(p)),
-    'scripts/m87/build-content.mjs','--verify',resolve(path)],{cwd:process.cwd(),timeout:60000,maxBuffer:1024*1024});
+  const run=promisify(execFile),allow=['scripts/m87','systems/adventure-map','components/ms-map-adapter/src','components/ms-field/src','components/ms-mob/src','components/ms-avatar/src','components/ms-npc/src',resolve(path),...sourceFixturePaths()];
+  const {stdout}=await run(process.execPath,['--max-old-space-size=4096','--permission',...allow.map(p=>'--allow-fs-read='+resolve(p)),...sourceCliPermissions(),
+    'scripts/m87/build-content.mjs','--verify',resolve(path),...sourceCliArguments()],{cwd:process.cwd(),timeout:300000,maxBuffer:1024*1024});
   const proof=JSON.parse(stdout);assert.equal(proof.maps,122);assert.equal(proof.entries,894);assert.equal(proof.contentStamp,derived.contentStamp);
 });
 

@@ -1,6 +1,8 @@
 # Adventure Island
 
-> **2026-12-11 当前测试入口：自由市场。** 最下排1/2/3号门分别双向连接天空之城、雪域集市、水下世界，左侧旧入口已移除；完整包123图，保留M8.7 NPC与M8.6战斗能力。运行`npm run pwa:staging`、`npm run pwa:verify`、`npm run pwa:serve`，打开`http://127.0.0.1:4173/pwa/adventure-island/`。构建依赖已验收本地M8.7归档，详见[实施与验证](design/architecture/FREE-MARKET-TEST-HUB.md)。下文阶段说明保留历史时点。
+> **2026-12-12 正式构建输入已切换为 Git LFS WZ 原始存档。** CMS079 原始 WZ 经所有者授权托管于 `source-assets/cms079/`（清单 `manifest.json`），`npm run pwa:staging`、`npm run pwa:bundle`、`npm run pwa:verify` 现均从 WZ 源与固定 `wz-python`（`79344c95`）重新生成、准入并组合完整 123 图自由市场测试枢纽包，不再依赖冻结的 `.work/` 历史包；详见 [WZ 源构建与 CI 管线](design/architecture/WZ-SOURCE-CI-BUILD.md)。
+
+> **2026-12-11 当前测试入口：自由市场。** 最下排1/2/3号门分别双向连接天空之城、雪域集市、水下世界，左侧旧入口已移除；完整包123图，保留M8.7 NPC与M8.6战斗能力。运行`npm run pwa:staging`、`npm run pwa:verify`、`npm run pwa:serve`，打开`http://127.0.0.1:4173/pwa/adventure-island/`。历史阶段构建细节见[实施与验证](design/architecture/FREE-MARKET-TEST-HUB.md)。下文阶段说明保留历史时点。
 
 > **2026-12-10 M8.6 本地 CLOSED，未发布。** DR-07、DR-08 已在同一安装包验收。 122/122 张地图已正式准入，最终本地包的 7,503 个组合全部通过预算。召唤采用四帧、每帧 100 ms 的项目规则。各阶段正文保留当时结论，最新状态、回归和同包 PWA 证据见 [M8.6 最终验收](design/architecture/M8.6-FINAL-ACCEPTANCE.md)。
 

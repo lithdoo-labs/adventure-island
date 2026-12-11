@@ -7,7 +7,7 @@ import { resolveBounds } from "../../components/ms-map-adapter/src/bounds.mjs";
 import { buildFootholdCollisionPlan } from "../../systems/adventure-map/foothold-collision-plan-build.mjs";
 import { buildMapSimulationPlan, deriveMobMotionConfig, assertMapSimulationPlanHash } from "../../systems/adventure-map/map-simulation-plan-build.mjs";
 import { requireMob } from "../../systems/adventure-map/mob-contract.mjs";
-import { buildCanonicalMobOrdinaryAttackContent, assertPublishedMobOrdinaryAttackContent, ordinaryEntryIdentity, ordinaryPublishedBodyBytes } from './read-mob-ordinary-attack-content.mjs';
+import { buildCanonicalMobOrdinaryAttackContent, assertPublishedMobOrdinaryAttackContent, ordinaryEntryIdentity, ordinaryPublishedBodyBytes, readReviewedOrdinarySourceBytes } from './read-mob-ordinary-attack-content.mjs';
 import { ORDINARY_SOURCE_VERSIONS } from '../../systems/adventure-map/mob-ordinary-attack-adoption.mjs';
 import { assertOrdinarySourceBytes } from '../../systems/adventure-map/mob-ordinary-attack-plan-build.mjs';
 
@@ -40,8 +40,11 @@ export async function buildCanonicalAdventureMapSimulationPlanContent({ gameRoot
       const actual = await realpath(path), inside = relative(root, actual), facts = await lstat(path);
       requireMob(inside && !isAbsolute(inside) && inside !== ".." && !inside.startsWith(`..${sep}`)
         && facts.isFile() && !facts.isSymbolicLink(), "FSDB input must be a regular contained file");
-      const bytes = await readFile(actual);
-      if (formatVersion === 4 && Object.hasOwn(ORDINARY_SOURCE_VERSIONS, key)) assertOrdinarySourceBytes(key, bytes);
+      let bytes = await readFile(actual);
+      if (formatVersion === 4 && Object.hasOwn(ORDINARY_SOURCE_VERSIONS, key)) {
+        bytes = readReviewedOrdinarySourceBytes(key, bytes);
+        assertOrdinarySourceBytes(key, bytes);
+      }
       sources.add(`content/[FSDB]adventure/${key}`);
       if (formatVersion === 4 && !Object.hasOwn(ORDINARY_SOURCE_VERSIONS, key)) sourceEntries.set(key, { ...ordinaryEntryIdentity(key), bytes });
       return bytes;

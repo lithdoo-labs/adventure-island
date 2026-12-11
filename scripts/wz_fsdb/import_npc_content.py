@@ -25,6 +25,22 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def reviewed_bytes(data, expected, why):
+    """Return the reviewed bytes of a UTF-8 text, or fail.
+
+    The reviewed identities were recorded on one machine. Git stores LF, so the
+    same text is accepted as LF or CRLF and returned in the reviewed form; any
+    other byte difference is the reported error.
+    """
+    if hashlib.sha256(data).hexdigest() == expected:
+        return data
+    text = data.replace(b"\r\n", b"\n")
+    for candidate in (text, text.replace(b"\n", b"\r\n")):
+        if hashlib.sha256(candidate).hexdigest() == expected:
+            return candidate
+    raise ValueError(why)
+
+
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -140,8 +156,8 @@ TABLES = {
 def import_content(source_root, wzpy_root, out):
     out = require_staging(out)
     source_root, wzpy_root = Path(source_root).resolve(), Path(wzpy_root).resolve()
-    if digest(AUDIT_SCRIPT) != AUDIT_SCRIPT_SHA or digest(AUDIT) != AUDIT_SHA:
-        raise ValueError("reviewed audit or read-only auditor changed")
+    reviewed_bytes(AUDIT_SCRIPT.read_bytes(), AUDIT_SCRIPT_SHA, "reviewed audit or read-only auditor changed")
+    reviewed_bytes(AUDIT.read_bytes(), AUDIT_SHA, "reviewed audit or read-only auditor changed")
     reviewed = json.loads(AUDIT.read_text(encoding="utf-8"))
     for name, source in reviewed["sources"].items():
         if digest(source_root / source["file"]) != source["sha256"]:
@@ -155,7 +171,10 @@ def import_content(source_root, wzpy_root, out):
                     "--wzpy-root", str(wzpy_root), "--output", str(audit_path)], check=True,
                    capture_output=True, text=True, encoding="utf-8")
     if digest(audit_path) != AUDIT_SHA:
-        raise ValueError("fresh WZ audit differs from reviewed complete source")
+        # The read-only auditor writes with the platform line ending. Keep the
+        # reviewed bytes in the staging so its identity is platform-independent.
+        audit_path.write_bytes(reviewed_bytes(audit_path.read_bytes(), AUDIT_SHA,
+                                              "fresh WZ audit differs from reviewed complete source"))
 
     sys.path.insert(0, str(wzpy_root))
     from wzpy import WzCanvasProperty, WzFile, WzUolProperty

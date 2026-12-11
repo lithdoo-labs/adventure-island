@@ -4,19 +4,21 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - ".gitattributes"
       - "game.json"
       - "launch.*.json"
       - "presentation.json"
-      - "components/cms-actor/**"
-      - "components/ms-field/**"
-      - "components/ms-viewport/**"
+      - "components/**"
       - "content/**"
+      - "source-assets/**"
+      - "design/references/**"
       - "docs/game-entry.md"
       - "subsystems/**"
       - "systems/**"
-      - "scripts/pwa/**"
+      - "scripts/**"
       - "android/twa/**"
       - "test/**"
+      - "tests/**"
       - "package.json"
       - "package-lock.json"
       - "loom-realm"
@@ -26,19 +28,21 @@ on:
   push:
     branches: [main]
     paths:
+      - ".gitattributes"
       - "game.json"
       - "launch.*.json"
       - "presentation.json"
-      - "components/cms-actor/**"
-      - "components/ms-field/**"
-      - "components/ms-viewport/**"
+      - "components/**"
       - "content/**"
+      - "source-assets/**"
+      - "design/references/**"
       - "docs/game-entry.md"
       - "subsystems/**"
       - "systems/**"
-      - "scripts/pwa/**"
+      - "scripts/**"
       - "android/twa/**"
       - "test/**"
+      - "tests/**"
       - "package.json"
       - "package-lock.json"
       - "loom-realm"
@@ -58,19 +62,43 @@ jobs:
   canonical-game-and-pwa-staging:
     name: Legacy CMS-* runtime compatibility, PWA staging and Chromium
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
-      - name: Checkout the exact repository Gitlink
+      - name: Checkout the exact repository Gitlink (LFS pointers only first)
         uses: actions/checkout@v4
         with:
           submodules: true
+          lfs: false
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Cache Git LFS WZ objects by manifest
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: cms079-wz-lfs-11-${{ hashFiles('source-assets/cms079/manifest.json') }}
+
+      - name: Fetch the 11 required CMS079 WZ archives from Git LFS
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs pull --include="source-assets/cms079/Base.wz,source-assets/cms079/Character.wz,source-assets/cms079/Effect.wz,source-assets/cms079/Map.wz,source-assets/cms079/Mob.wz,source-assets/cms079/Morph.wz,source-assets/cms079/Npc.wz,source-assets/cms079/Quest.wz,source-assets/cms079/Skill.wz,source-assets/cms079/String.wz,source-assets/cms079/UI.wz"
+          for name in Base.wz Character.wz Effect.wz Map.wz Mob.wz Morph.wz Npc.wz Quest.wz Skill.wz String.wz UI.wz; do
+            size="$(stat -c%s "source-assets/cms079/$name")"
+            test "$size" -gt 1024
+          done
 
       - name: Node 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "scripts/source-build/requirements.lock"
 
       - name: Verify framework pin and research isolation
         shell: bash
@@ -90,6 +118,18 @@ jobs:
             fi
           fi
 
+      - name: Install locked Python dependencies and pinned wz-python parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --no-cache-dir -r scripts/source-build/requirements.lock
+          parser_dir="$RUNNER_TEMP/wz-python"
+          rm -rf "$parser_dir"
+          git clone --no-checkout https://github.com/Leonana69/wz-python.git "$parser_dir"
+          git -C "$parser_dir" checkout --detach 79344c95774a911adf93a4d43c67e5fc51fa6e76
+          test "$(git -C "$parser_dir" rev-parse HEAD)" = "79344c95774a911adf93a4d43c67e5fc51fa6e76"
+          echo "WZ_PYTHON_CHECKOUT=$parser_dir" >> "$GITHUB_ENV"
+
       - name: Install product dependencies when root lockfile exists
         if: ${{ hashFiles('package-lock.json') != '' }}
         run: npm ci --no-audit --no-fund
@@ -97,40 +137,58 @@ jobs:
       - name: Install pinned framework toolchain
         run: npm ci --prefix loom-realm --no-audit --no-fund
 
-      - name: Build browser Controls when declared by the product manifest
+      - name: Build pinned LoomRealm packages, Controls, PWA runtime and Hostra
         shell: bash
         run: |
           set -euo pipefail
-          if node --input-type=module -e 'import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("presentation.json","utf8")); process.exit(p.scripts?.some(s=>s.namespace==="Presentation"&&s.key==="controls/device-input.browser.js")?0:1)'; then
-            # Only build the pinned Controls dependency chain here. The
-            # framework's broad build:game-common-controls-input also tries to
-            # build desktop/PWA before game-package and Hostra are compiled,
-            # which fails on clean CI checkouts. The next step builds the
-            # complete PWA bundle with its own correctly ordered prerequisites.
-            npm run build --prefix loom-realm \
-              -w @loomrealm/foundation \
-              -w @loomrealm/wire \
-              -w @loomrealm/shared-state \
-              -w @loomrealm/session-events \
-              -w @loomrealm/platform-ports \
-              -w @loomrealm/runtime-control \
-              -w @loomrealm/data \
-              -w @loomrealm/subsystem \
-              -w @loomrealm-game/common-controls
-            test -s loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
-          fi
-
-      - name: Build actual framework packages and generic PWA bundle
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run pwa:bundle
-          npm run build:bundle --prefix loom-realm --workspace @loomrealm/pwa -- \
-            --bundle "$GITHUB_WORKSPACE/dist/adventure-island-installation-bundle.json" \
-            --app-id adventure-island \
-            --base-path /pwa/adventure-island/ \
-            --output-dir "$GITHUB_WORKSPACE/dist/staging/adventure-island"
+          npm run build --prefix loom-realm \
+            -w @loomrealm/fsdb \
+            -w @loomrealm/foundation \
+            -w @loomrealm/wire \
+            -w @loomrealm/shared-state \
+            -w @loomrealm/session-events \
+            -w @loomrealm/game-package \
+            -w @loomrealm/platform-ports \
+            -w @loomrealm/runtime-control \
+            -w @loomrealm/renderer-control \
+            -w @loomrealm/data \
+            -w @loomrealm/subsystem \
+            -w @loomrealm/renderer \
+            -w @loomrealm/main \
+            -w @loomrealm-game/common-controls \
+            -w @loomrealm/game-launcher-pwa
+          (cd loom-realm/apps/pwa && npx tsc -p tsconfig.json)
           npm run build --prefix loom-realm --workspace @loomrealm/game-launcher-hostra
+          test -s loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
+
+      - name: Regenerate from WZ source, admit, build 123-map hub staging, verify and audit budgets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -d .work
+          node --max-old-space-size=6144 scripts/source-build/build.mjs --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
+          node scripts/source-build/test-env.mjs --check
+          node scripts/source-build/test-env.mjs >> "$GITHUB_ENV"
+          npm run pwa:verify
+          node scripts/pwa/verify-staging.mjs
+
+      - name: Check generated browser artifacts, NPC catalog and Python WZ/FSDB unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in \
+            components/cms-actor/scripts/build.mjs \
+            components/ms-avatar/scripts/build.mjs \
+            components/ms-viewport/scripts/build.mjs \
+            components/ms-skill-visual/scripts/build.mjs \
+            components/ms-mob/scripts/build.mjs \
+            components/ms-npc/scripts/build.mjs \
+            components/ms-field/scripts/build.mjs \
+            components/ms-npc/scripts/permissions.mjs
+          do
+            node "$script" --check
+          done
+          python -X utf8 -m unittest discover -s tests/wz_fsdb -v
 
       - name: Install Chromium for component and PWA browser tests
         shell: bash
@@ -138,11 +196,10 @@ jobs:
           cd loom-realm
           npx playwright install --with-deps chromium
 
-      - name: cms-actor — generated classic artifact and Node tests
+      - name: cms-actor — Node tests
         shell: bash
         run: |
           set -euo pipefail
-          node components/cms-actor/scripts/build.mjs --check
           node --test components/cms-actor/test/avatar-model.test.mjs components/cms-actor/test/browser-artifact.test.mjs components/cms-actor/test/adventure-adapter.test.mjs components/cms-actor/test/adventure-clock.test.mjs | tee "$RUNNER_TEMP/cms-actor-node.tap"
           grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-node.tap"
           grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-node.tap"
@@ -166,7 +223,9 @@ jobs:
           grep -Fxq '# skipped 0' "$RUNNER_TEMP/m78-release-chromium.tap"
           grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/m78-release-chromium.tap"
 
-      - name: Root tests — real LoomRealm integration may not be skipped
+      - name: Root tests — zero skips with from-source fixtures
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         shell: bash
         run: |
           set -euo pipefail
@@ -175,69 +234,81 @@ jobs:
           grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-tests.tap"
           grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-tests.tap"
 
-      - name: Generate and verify real generic PWA staging
+      - name: From-source M8.6, M8.7 and Free Market targeted suites (zero skips)
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         shell: bash
         run: |
           set -euo pipefail
-          sha256sum dist/adventure-island-installation-bundle.json > "$RUNNER_TEMP/pwa-bundle.sha256"
-          npm run pwa:bundle
-          sha256sum -c "$RUNNER_TEMP/pwa-bundle.sha256"
-          npm run pwa:staging
-          node --input-type=module -e '
-            import assert from "node:assert/strict";
-            import {readFile, stat} from "node:fs/promises";
-            const root="dist/staging/adventure-island/";
-            const generation=JSON.parse(await readFile(root+"generation.json","utf8"));
-            const bundle=JSON.parse(await readFile(root+"installation-bundle.json","utf8"));
-            const game=JSON.parse(await readFile("game.json","utf8"));
-            const launch=JSON.parse(await readFile("launch.pwa.json","utf8"));
-            const presentation=JSON.parse(await readFile("presentation.json","utf8"));
-            assert.equal(generation.appId,"adventure-island");
-            assert.equal(generation.basePath,"/pwa/adventure-island/");
-            assert.match(bundle.bundleId,/^loomrealm-pwa-sha256-[0-9a-f]{64}$/);
-            assert(game.subsystems.some(entry=>entry.key===game.initial.subsystem));
-            assert.deepEqual(launch.subsystems.map(entry=>entry.key).sort(),game.subsystems.map(entry=>entry.key).sort());
-            assert.deepEqual(bundle.executables.map(entry=>entry.logicalModule).sort(),launch.subsystems.map(entry=>entry.module).sort());
-            assert.deepEqual(bundle.presentation,presentation);
-            assert(bundle.content.length>0);
-            const ids=bundle.content.map(entry=>JSON.stringify([entry.kind,entry.namespace,entry.key]));
-            const identitySet=new Set(ids);
-            assert.equal(identitySet.size,ids.length,"duplicate Content identity");
-            for(const script of presentation.scripts){
-              assert(identitySet.has(JSON.stringify(["resource","resource."+script.namespace,script.key])),"missing Presentation script: "+script.key);
-            }
-            if(game.initial.subsystem==="base"){
-              assert(identitySet.has(JSON.stringify(["record","struct.AdventureAvatarPlan","bootstrap"])),"missing bootstrap AvatarPlan");
-            }
-            for (const file of ["index.html","window.js","session-worker.js","worker-runner.js","service-worker.js"]) {
-              assert((await stat(root+file)).isFile(),file);
-            }
-            console.log("Real LoomRealm generic staging verified");
-          '
-          node scripts/pwa/verify-staging.mjs
+          node --test --test-concurrency=1 \
+            test/mob-skill-staging-fsdb.test.mjs \
+            test/npc-staging-fsdb.test.mjs \
+            test/m86-isolated-content.test.mjs \
+            test/m86-complete-skills.test.mjs \
+            test/m86-skill-effects.test.mjs \
+            test/m86-skill-render.test.mjs \
+            test/m86-skill-session.test.mjs \
+            test/m86-reference-skills.test.mjs \
+            test/m87-isolated-content.test.mjs \
+            test/m87-npc-registration.test.mjs \
+            test/test-hub-content.test.mjs | tee "$RUNNER_TEMP/source-milestones.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/source-milestones.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/source-milestones.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/source-milestones.tap"
 
-      - name: Canonical PWA — /pwa/adventure-island/ and Service Worker
+      - name: Current Free Market hub PWA — real Chromium E2E and bounded soak
         shell: bash
         run: |
           set -euo pipefail
           target="loom-realm/apps/pwa/dist/staging/pwa/adventure-island"
+          rm -rf "$target"
           mkdir -p "$target"
           cp -a dist/staging/adventure-island/. "$target/"
           LOOMREALM_PWA_BASE_PATH=/pwa/adventure-island/ \
-            node loom-realm/apps/pwa/scripts/run-e2e.mjs staging "$GITHUB_WORKSPACE/test/pwa-browser.e2e.test.mjs" | tee "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-
-      - name: M7.8 — bounded PWA release soak
-        shell: bash
-        run: |
-          set -euo pipefail
+            node loom-realm/apps/pwa/scripts/run-e2e.mjs staging "$GITHUB_WORKSPACE/test/pwa-hub.e2e.test.mjs" | tee "$RUNNER_TEMP/adventure-island-hub-e2e.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-hub-e2e.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-hub-e2e.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-hub-e2e.tap"
           LOOMREALM_PWA_BASE_PATH=/pwa/adventure-island/ \
             node loom-realm/apps/pwa/scripts/run-e2e.mjs staging "$GITHUB_WORKSPACE/test/pwa-release-soak.e2e.test.mjs" | tee "$RUNNER_TEMP/m78-release-soak.tap"
           grep -Fxq '# fail 0' "$RUNNER_TEMP/m78-release-soak.tap"
           grep -Fxq '# skipped 0' "$RUNNER_TEMP/m78-release-soak.tap"
           grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/m78-release-soak.tap"
+
+      - name: Legacy v4 PWA compatibility — /pwa/adventure-island/ and Service Worker
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        shell: bash
+        run: |
+          set -euo pipefail
+          legacy_root="$GITHUB_WORKSPACE/dist/staging-legacy"
+          rm -rf "$legacy_root"
+          LEGACY_ROOT="$legacy_root" node --input-type=module -e '
+            import { join } from "node:path";
+            import { buildAdventureIslandPwaStaging } from "./scripts/pwa/build-staging.mjs";
+            const root = process.env.LEGACY_ROOT;
+            await buildAdventureIslandPwaStaging({
+              payloadOutputFile: join(root, "adventure-island-installation-bundle.json"),
+              stagingDir: join(root, "adventure-island"),
+            });
+          '
+          target="loom-realm/apps/pwa/dist/staging/pwa/adventure-island"
+          rm -rf "$target"
+          mkdir -p "$target"
+          cp -a "$legacy_root/adventure-island/." "$target/"
+          LOOMREALM_PWA_BASE_PATH=/pwa/adventure-island/ \
+            node loom-realm/apps/pwa/scripts/run-e2e.mjs staging "$GITHUB_WORKSPACE/test/pwa-browser.e2e.test.mjs" | tee "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
+          grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
+          rm -rf "$legacy_root"
+
+      - name: Verify qualified staging tree was not altered by tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run pwa:verify
+          node scripts/pwa/verify-staging.mjs
 
       - name: Upload the qualified staging tree
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

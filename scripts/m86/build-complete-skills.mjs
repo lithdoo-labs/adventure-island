@@ -8,13 +8,14 @@ import { deriveCompleteSkills, neededBodies, readRepair, serializeCompleteSkills
 import { sha256Hex } from '../../components/ms-map-adapter/src/hash.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-export async function collectCompleteInputs(path) {
+/** `gameRoot` holds the reviewed references and content; the from-source pipeline passes its source view. */
+export async function collectCompleteInputs(path, { gameRoot = root } = {}) {
   const legacy = JSON.parse(await readFile(path, 'utf8'));
   await assertM86IsolatedContent(legacy);
-  const repairs = (await readFile(resolve(root, 'design/references/M8.6-BLOCKED-SOURCE-REPAIRS.json'))).toString('base64');
+  const repairs = (await readFile(resolve(gameRoot, 'design/references/M8.6-BLOCKED-SOURCE-REPAIRS.json'))).toString('base64');
   const extraBodies = {};
   for (const name of neededBodies(readRepair(repairs), legacy.inputs)) {
-    extraBodies[name] = (await readFile(resolve(root, 'content/[FSDB]adventure', name))).toString('base64');
+    extraBodies[name] = (await readFile(resolve(gameRoot, 'content/[FSDB]adventure', name))).toString('base64');
   }
   return { base: legacy.inputs, repairs, extraBodies };
 }

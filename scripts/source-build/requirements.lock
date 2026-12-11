@@ -1,0 +1,5 @@
+# Exact versions of the reviewed source build (Python 3.12.10).
+# PNG bytes depend on the Pillow build, so the version is part of the reviewed identity.
+pillow==12.3.0
+numpy==2.5.3
+pycryptodome==4.6.0

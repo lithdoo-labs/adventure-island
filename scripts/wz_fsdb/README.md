@@ -44,7 +44,7 @@ python scripts/wz_fsdb/import_skill_content.py `
 
 Version 2 generates nine table/resource directories. The original seven remain byte-identical; the two additions are `[group]effect.Frame` (keys `basic.Transform`, `basic.TransformOnLadder`) and `[resource]Effect` (keys `BasicEff/Transform/0` through `6`, and the corresponding ladder sequence). Both sequences preserve seven frames with their original origin and 100ms delay. The PNGs are original-size RGBA with no trimming or pixel-based deduplication. Triggering, following, facing and sound rules belong to the runtime, not these source tables.
 
-The manifest records 373 Skill resources, 14 Effect resources and 387 total resources. `skillContentSha256` retains the old seven-directory digest; `contentSha256` covers all nine directories. Only promote generated directories after validating the staged bytes. Keep `skill-import-manifest.json` as the conversion evidence; do not copy raw WZ files into the repository. The importer does not promote content or rebuild the PWA.
+The manifest records 373 Skill resources, 14 Effect resources and 387 total resources. `skillContentSha256` retains the old seven-directory digest; `contentSha256` covers all nine directories. Only promote generated directories after validating the staged bytes. Keep `skill-import-manifest.json` as the conversion evidence. (Repository-owner update 2026-12-12: the authorized CMS079 WZ archives are now tracked via Git LFS under `source-assets/cms079/` and consumed by `scripts/source-build/build.mjs`; raw WZ archives still never enter runtime packages.) The importer does not promote content or rebuild the PWA.
 
 Run the real-source acceptance (requires the same WZ parser and Pillow as the importer):
 
@@ -85,7 +85,7 @@ Issue #50's scope was formally reduced to **one-time full conversion plus reuse*
 
 **Verdict boundaries:** emitted-file counts match the converter summary (output accounting), but this is *not* proof of source-level losslessness. A `Character.wz` IMG named `01102670 .img` has an invalid trailing-space record key; the current converter rejects its struct entry even though four related PNGs were written under an encoded resource path. A few Canvas decodes failed in the pinned parser; their true source-vs-parser cause remains unproven. Historical dangling/cyclic UOLs remain. Full-client Integrity-valid is **PARTIAL / not PASS**, although the tested real Avatar/Content/Chromium path succeeded. See the validation report's anomaly audit.
 
-Do not copy or commit the raw WZ files, complete FSDB, or resource bytes into the repository. Keep the validated output immutable and back it up to a *different physical storage device*.
+**Repository-owner update (2026-12-12):** The authorized CMS079 raw WZ archives are now stored via Git LFS in `source-assets/cms079/` (pinned by `source-assets/cms079/manifest.json`) so CI and clean checkouts can regenerate the current product scope via `scripts/source-build/build.mjs` (see `design/architecture/WZ-SOURCE-CI-BUILD.md`). Complete off-repository FSDB exports (`[FSDB]cms`) and raw WZ bytes in runtime bundles remain excluded. Keep any full off-repository backup immutable on a *different physical storage device*.
 
 ## One-time backup and complete SHA-256 verification
 

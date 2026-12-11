@@ -3,7 +3,7 @@ import { readFile,writeFile,mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const proof=JSON.parse(await readFile('design/references/M8.7-DR02-ISOLATED-CONTENT-VERIFICATION.json','utf8'));
-const bytes=await readFile(proof.plans.path);if(sha(bytes)!==proof.plans.sha256)throw new Error('unverified NPC plans');
+const bytes=await readFile(process.env.M87_NPC_PLANS??proof.plans.path);if(sha(bytes)!==proof.plans.sha256)throw new Error('unverified NPC plans');
 const supplementBytes=await readFile('content/test-hub/free-market-plan.json');
 const admission=JSON.parse(await readFile('content/test-hub/admission.json','utf8'));
 if(sha(supplementBytes)!==admission.npcPlanSha256)throw new Error('unverified Free Market NPC plan');

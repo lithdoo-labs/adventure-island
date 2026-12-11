@@ -537,8 +537,15 @@ const realBuilderPresent = await (async () => {
 test("real generic-builder integration produces a verifiable staging directory", {
   skip: !realBuilderPresent
     && "requires the pinned LoomRealm generic builder and its generated SDK artifacts; run npm ci and npm run build:bundle inside loom-realm first",
-}, async () => {
-  const result = await buildAdventureIslandPwaStaging();
+}, async (t) => {
+  // dist/staging/adventure-island is the product output of the from-source build;
+  // the integration test stages the canonical legacy payload into its own directory.
+  const isolated = path.join(repoRootPath, "dist", `staging-test-${process.pid}`);
+  t.after(() => rm(isolated, { recursive: true, force: true }));
+  const result = await buildAdventureIslandPwaStaging({
+    payloadOutputFile: path.join(isolated, "adventure-island-installation-bundle.json"),
+    stagingDir: path.join(isolated, "staging", STAGING_APP_ID),
+  });
   assert.equal(result.appId, STAGING_APP_ID);
   assert.equal(result.basePath, STAGING_BASE_PATH);
   const generation = JSON.parse(await readText(path.join(result.stagingDir, "generation.json")));

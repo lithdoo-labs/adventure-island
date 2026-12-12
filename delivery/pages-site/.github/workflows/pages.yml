@@ -16,6 +16,9 @@ concurrency:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     outputs:
       source_sha: ${{ steps.site.outputs.source_sha }}
       changed: ${{ steps.site.outputs.changed }}
@@ -26,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check integrity rejection and rollback behavior
+        run: python -m unittest test_publish.py
       - id: site
         env:
           GH_TOKEN: ${{ github.token }}

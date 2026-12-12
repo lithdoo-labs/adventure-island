@@ -137,7 +137,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   assert.equal(startup.productState, "ready", JSON.stringify({ startup, diagnostics }));
   assert.equal(startup.presentationState, "ready", JSON.stringify({ startup, diagnostics }));
   assert.equal(startup.controlled, true, JSON.stringify({ startup, diagnostics }));
-  assert.match(startup.controllerScript, /\/pwa\/adventure-island\/service-worker\.js$/);
+  assert.match(startup.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
   assert.equal(startup.failure, null);
   assert.equal(startup.map, "910000000");
   assert.equal(startup.npcs.length, 11);

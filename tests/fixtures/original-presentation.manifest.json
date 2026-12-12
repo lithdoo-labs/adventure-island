@@ -1,0 +1,2267 @@
+{
+  "version": 1,
+  "snapshotSha256": "9557906a02e267da69e6b65b2edd2630520a3e4b770a3eaefbfc00739d53c115",
+  "sourceManifest": [
+    {
+      "path": "projects/world-travel/components/cms-actor/presentation.json",
+      "sha256": "2c345335a453f78184d02110484570bbd1020b633ac16c405848390c41b5112a"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/presentation.json",
+      "sha256": "30b27c268c8959b2fb0d4ba45524864741d227a01bdb27579a88564a8c0f26c4"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/presentation.json",
+      "sha256": "0ca6268adcf6a7ecd57ef4c8911d8230cad3d46dbade608614e7c6f661289841"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/browser/cms-actor.browser.js",
+      "sha256": "3277e7548a937de0ef77d94c3272cb0500011aa1eff67bcbf0c7c12251693554"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/preview/preview.mjs",
+      "sha256": "776e30124911045d54c140d4064a93be806cf224d98f3c5977e5ab893913b94d"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/scripts/build.mjs",
+      "sha256": "6f7cf2b04ac8c0c216758b263a080a1f3569ea50229a53dc152e8b167bf2c96f"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/src/adventure-adapter.mjs",
+      "sha256": "7e483a38cfc7f32c968355fe1f6c5dd2daf5e830a09ffa6aa82db814e2343445"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/src/avatar-model.mjs",
+      "sha256": "e7d588eb9dd02f91b8f405c90f7f36f74b2a344317484ef69e82939d00325348"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/src/cms-actor.mjs",
+      "sha256": "36ad591f48f2c31da75f6278b8c78964147dc42739bd9c175b5cf66b878a35df"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/src/real-look-adapter.mjs",
+      "sha256": "6b358463e52e8890c9bbcf73120c8c22b924b0fa9d3fc5812397f30309feca8d"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/adventure-adapter.test.mjs",
+      "sha256": "edf72377612f386ce29a84ee6ca80ee87675ea924d711b707642d5da73a2c982"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/adventure-chromium.test.mjs",
+      "sha256": "179a6c7e167b78792d807229902cc827864c6ea52ddac49c5ec3bcf6d8552783"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/adventure-clock.test.mjs",
+      "sha256": "2f7a263dc1262c09ecf77ef43ca9477605b7a458a45a868ae4294b52aa15e42b"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/avatar-model.test.mjs",
+      "sha256": "95fcd99619b7dae9c4cb95ca42772714e75f2b29451bee0454ba0c57cabfc9f2"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/browser-artifact.test.mjs",
+      "sha256": "aff4fd6b70dae81bf9498dd74ecaff5a30e1d592db328f33dd68fdf38a030a02"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/harness.mjs",
+      "sha256": "5c1c6029b5fcf6b1f97d2e6b722b9788a18689b02525f8b8e60a0dfcf7233cfc"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/integration.chromium.test.mjs",
+      "sha256": "957aca49c46ed950865013c3459e05a7fb75f5afc3bb07fd2d8471bf21b2dce1"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/look-adapter.mjs",
+      "sha256": "acfa9c981c7748b1fa6bfd59b62d9b3b05cc2e51cd49bc4ec1d359fc1f09de6c"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/perf.chromium.mjs",
+      "sha256": "8038ef3f9a086ba6f43e13fd724303e81a9d261606d8e112bb3733722822af8e"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/png.mjs",
+      "sha256": "a2b0af7fd5622eae611fba790d65147a3be06e8fb5816a4e16a4002b5b437a5f"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/real-assets.local.test.mjs",
+      "sha256": "cb21ccf643b7a1dd30ad2dff4f0bcb5daf7c942309ac0accc990fe42ff3bbb45"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/real-cms079-closure.mjs",
+      "sha256": "d44979ee52990d1c57862cf1a692131821def5ce2678ac56700cd99c86e3b0b8"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/real-look-adapter.mjs",
+      "sha256": "9bee5796cc3be33a875a4d1a4e2d661ede186aff3cf7c51af8f418c7351077c0"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/real-look-adapter.test.mjs",
+      "sha256": "ca50be50adb8035fae1e27ed1131d9682deaa48931c6d437c845f2114f03e177"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/test/synthetic-fsdb.mjs",
+      "sha256": "d1d085c17d08ea44aa2e8530125063ecdceac0b157dd73cc728e02912c1c84ba"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/browser/ms-avatar.browser.js",
+      "sha256": "b229ce791e40d230d3a53bdf1bf831a7b9f544c54b70876dbbcc6a1925b15e93"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/scripts/build.mjs",
+      "sha256": "34b6d726408475305b647056f8e899369c755d9fe51dc6ee3a1653491bed6cb3"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/action-clip.mjs",
+      "sha256": "2beafffc46d6d3456aa0d139a93e6ab6bf88ec080d97dd0d86c007b40faf7b44"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/avatar-render-data.mjs",
+      "sha256": "d59d02530d9a4ac778d00cb55a9a2df0918564f056bd87a47b3f4c4426a48373"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/body-presentation.mjs",
+      "sha256": "e611374991c5c0da6c5b4cab89892d04ef04acd5cbccbef7a35d618fd4c0149d"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/compose-internal-plan.mjs",
+      "sha256": "6f7c0defd4fe9f87806d6dae96e354ccb5911f726ce34916cd5a09c5c0453af4"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/decoded-resource-owner.mjs",
+      "sha256": "aeace5c1813640ef417d1c6ab79e92fe294a62754cb00ed53b344ddc79cdd7ba"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/limits.mjs",
+      "sha256": "385a74e6c83823ed89b16067569c80b1ec3c7afc6e65c2430ea7f79ee2c48066"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/ms-action.mjs",
+      "sha256": "8146ec965d31fb482ae058493fdb6469caa48799d9b68c0a559a36bccd45d3c1"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/ms-avatar.mjs",
+      "sha256": "76876321c3c863d1f5f47f801917da6994aa52714cff698884e4136b61aac2b0"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/paint-coordinator.mjs",
+      "sha256": "ed364c03097f1f24d273a7faf4f331efeb188d25a9e5977841d8f8fa8bee87c9"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/plan-projection.mjs",
+      "sha256": "e4386ceb082e39e84dd953250092738851413f619f1a5fb99489ea745aa96ca9"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/presentation-attrs.mjs",
+      "sha256": "0556bd83908559d25685713d09c7751e7c8a01d4609cc5b26ef606f203955947"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/presentation-timing.mjs",
+      "sha256": "edbfae997c950555eef41831d7c8e34736ca5c921be2f800c6a11722351008f1"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/src/visual-geometry.mjs",
+      "sha256": "b79245843137fcbc4431604872784544853f5e7494a2f15dbe755ac3670a571f"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/test/chromium.test.mjs",
+      "sha256": "874b3f47244954315a6d43c491388835f7db8e9c3b51bd2af45b773caa0ddcad"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/test/composition.test.mjs",
+      "sha256": "7ed81c44e98ec92bcab9f2197f7b9ef6111c019228880114345de16d55a3543b"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/test/paint-coordinator.test.mjs",
+      "sha256": "a38de2fb5055303839c4bfaa84041b0d92feeea24a7a3583fef6f7e0da8cb377"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/test/plan-projection.test.mjs",
+      "sha256": "05d182627723944e0ef10b596c69ccce750b1a4945a2ea52ba097cea4f5a7ffd"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/test/presentation-timing.test.mjs",
+      "sha256": "62d355c00ceb0c3c12aa465460324c4bf560fcdceb00aa24646803bfe479808c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-avatar/test/validate.test.mjs",
+      "sha256": "1add2830be1149736d82ca0b81f7c2b891511006fe8a951e0ef5a7095f67f224"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/browser/ms-field.browser.js",
+      "sha256": "1d1b6f056d2ed7786a0b72a48f5273f020988e99245ff2ac038c135f5d4cdbd7"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/scripts/build.mjs",
+      "sha256": "599ce141325a07de6325457ec5343be7cacf428f81efc46a65d92a4ed21c8847"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/avatar-field-projection.mjs",
+      "sha256": "98523a903466f06eac86c5e746fc47368cfc9bc68e253edb2be2228a3bf8f462"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/camera.mjs",
+      "sha256": "94dacdf3f90f11c455ed2f73580f220af1e129e50dae32b7137a770faa1a5f54"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/elements.mjs",
+      "sha256": "36dd41a7a0c6d6ec3dd85acf2e9d071a664d47b0776e79793a992ac0258167f0"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/field-project.mjs",
+      "sha256": "ea464cef1644a123f5f63bfcfdbe30c89847aa72068debb459ebf0ba2b1c3df3"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/field-state.mjs",
+      "sha256": "9954c975b2b0b316d00381debfa90252d591c9d18f7b801f2ab764ab0152b5fa"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/limits.mjs",
+      "sha256": "5e8739f500748b72a01721651e8cafd29ddc3ecd3fa38af26d1b5e81802ed526"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/player-node.mjs",
+      "sha256": "ce12e91a5a394301a5cb8aeb436212f1c34961d9eb02a43d1b5ca9609f08402f"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/portal-sequence.mjs",
+      "sha256": "636c726f57992c70533a445658c393131d4a0462ec73ba60e24983b4bc5bb893"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/render-preparation.mjs",
+      "sha256": "50a1486a065290b32d7bbda8850c524285b4108d9f1b8d15f07886e985df72bd"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/render-resource-service.mjs",
+      "sha256": "901e69dfc22e6cacc6884fc8932c14302bae4e9d6066bef3ae14d3fe0680a2ce"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/resource-read-pool.mjs",
+      "sha256": "d00da987f82d1caae43be685009636584b01bce150f3cce7c7518e91da5a5864"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/store-bridge.mjs",
+      "sha256": "ac0ca346e71157443e45e09ebdf9852a69a53a43aacb304900740edcb45ca213"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/src/validate.mjs",
+      "sha256": "637ccf3228e39435f5996c75b92d73e7a6d465ab1d69099fe8e34ad5b6b62426"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/attribute-apply.test.mjs",
+      "sha256": "ca64f8c9d98bd360bc0c6d0953d186ff5209c0897c09f8f35e257351da70d5f4"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/back-slide-canvas.test.mjs",
+      "sha256": "fbf25f39038876f1cf2fa817b0451fc9f87f6304c88be365f8fe8c145cf14ab5"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/batch-canvas-tiles.test.mjs",
+      "sha256": "20c2d406154d69385c384475ef69743ec76de8b0c189e27f41ed98301b10231c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/camera.test.mjs",
+      "sha256": "f42145ff5169e581045aa01498a911a8ecb4ceb56309049a4822db2c6a146f95"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/canonical-budgets.mjs",
+      "sha256": "4e61a9e0b31992878146e237215c240f289ffe8d6f5e9827415bcb202edb895c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/carrier-lifecycle.test.mjs",
+      "sha256": "f21bb58304963469d89fb6667b5f1c752de7059791b7cf6ccacbfdfcd7b1730c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/chromium.test.mjs",
+      "sha256": "b55d94fe3cc596268d80e6415b680c6679e0018afdeab38d7b2458f40c636b82"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/field-project.test.mjs",
+      "sha256": "2a80c6a17b4157039f36b18e74a60d2bc58b2a58c4caad7266ed7b9d8e6c3d03"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/harness.mjs",
+      "sha256": "8bf5a7dcf55977e98ae9eb95171e6f847afd468c57ebf3b980b45afb5a78390a"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/map-222-canonical.test.mjs",
+      "sha256": "9e93ef50d16d2a14ff87ba0a23b8a68ad1b908ea2968a7b67c607edccf884029"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/map-222-chromium-canonical.test.mjs",
+      "sha256": "8ed1ea7d7801a43f80c8ae80ae32409d8b5a5b30518d24a5eed7aabc3b2930c8"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/map-222-field.test.mjs",
+      "sha256": "0395a0be8f9e17199576dec34586f41d08a285477ccb3f073d331809ba7cf22f"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/performance-baseline.test.mjs",
+      "sha256": "2e9fbba7c52d189ee29ffe2f318f7e02dd1deac61bb9a2fb614a5f083cdbfc18"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/png-decode.mjs",
+      "sha256": "16a1110c6f3bae78558eb4b3db5975c9b9eadb116f94afc17e91bc8677527bae"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/portal-sequence.test.mjs",
+      "sha256": "0d17b2c5f1f5282d911b8b150de7309e2a051299bbd5ed88bd1345d77a4f6d8d"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/release-chromium.test.mjs",
+      "sha256": "0bbeaf1403b23c4190d1377fbffbeec2d159c287414a1a822a1b9364bb5ccbf2"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/render-preparation.test.mjs",
+      "sha256": "a317a77947632a80924fa5be4c5947de5774423f35e3ebfedf2b68323b762ab6"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/render-resource-service.test.mjs",
+      "sha256": "e8bd27c78b0e3a1297763bc109abb4345e6e1428afeed7dd116b5c01c3c22a78"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/resource-read-pool.test.mjs",
+      "sha256": "43a6412fdf45c0eadfc753224da92b26babf79556e1035938661e579567a748e"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/snapshot.test.mjs",
+      "sha256": "8cb79cbebad377313bf7d2cc98b73a58b40c57a4ad7c92f6efdff1283ccdd7a7"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/store-bridge.test.mjs",
+      "sha256": "9f3d677f870dcdf491a17f38e53bcd776aea5b1fb69148e9e9e36a2921f06f84"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field/test/validate.test.mjs",
+      "sha256": "906f26f2e546ffd64421ccd8977b3f8134924fcbd0eb74edd87ea2198b0d3006"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/browser/ms-field-spike.browser.js",
+      "sha256": "509c073b0bf53bef9297d51a29ff544209bcea5b62b51ab312c8555b236f832b"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/scripts/build.mjs",
+      "sha256": "4ba7f6bb1495f27389209f757d13626434757ecb67115cbe87261792dc14fa00"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/src/elements.mjs",
+      "sha256": "19b5a6a44e5f317e95aead795d8555ece1134958a49840df637ad4c90f4c25eb"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/src/fixture.mjs",
+      "sha256": "b236c8239cdbb5c7d14e76dcec498e15b5c42bbf7326483e1efcad320cd7123d"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/src/limits.mjs",
+      "sha256": "509621a414a22201cbafa37ce5f3b545762d51dfbb7e57ae8145c2f15b1f780c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/src/store-bridge.mjs",
+      "sha256": "ac0ca346e71157443e45e09ebdf9852a69a53a43aacb304900740edcb45ca213"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/src/validate.mjs",
+      "sha256": "c821a2d63e98d7d46193d70fdfb696d0efb723ea8d1558e48cdcc7cb7d636a47"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/test/chromium.test.mjs",
+      "sha256": "ee87eb02a28a68c75e8db1071cc80d2e1b38beeb35f567203f14cbb087b687c1"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/test/harness.mjs",
+      "sha256": "055dd0d1dab12de886764d914cf826875372df66228a3aa1c97268ec3b6f140a"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/test/png-decode.mjs",
+      "sha256": "16a1110c6f3bae78558eb4b3db5975c9b9eadb116f94afc17e91bc8677527bae"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/test/snapshot.test.mjs",
+      "sha256": "2958f97d70e12439dec6f9d59ae916c18b4c63bc48b476ec42580e37ad3c5553"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/test/store-bridge.test.mjs",
+      "sha256": "d15080193f0222e5fb8c2a27c3a347c91d9ae9aaa9158b6a5f38ef9946802d51"
+    },
+    {
+      "path": "projects/world-travel/components/ms-field-spike/test/validate.test.mjs",
+      "sha256": "9ee6f6b2177696808b89834cf9c7166e812e3cd8384e0fc7c4e7262d5e8a4c7d"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/back-layout.mjs",
+      "sha256": "5998f8b74f084449c58d37eb2eb336db974abfd3b9f9ee84f70d0984f6f145ce"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/batch-planner.mjs",
+      "sha256": "9e24031fb41fdae82cd251a235679a15622a3c2ad8cac238e17d1bb648c14e13"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/bounds.mjs",
+      "sha256": "4c45609ab4c26e271a725ae84db2157dd7e985b9860349f5f41ab2ea07e35d3b"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/canonical-json.mjs",
+      "sha256": "abe5f228109bff9534a5d0ba9177ff8ecb3d1b8fceefc7d00d9dd75f0439b053"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/depth.mjs",
+      "sha256": "58baec6c30790dbe0592371161290cf0b20ffa9c5d583e90b173c2546eaeab63"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/fsdb-reader.mjs",
+      "sha256": "ddb1fb66c745f0728344039d875a1929dc43773684ab73636927dcb768be712d"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/hash.mjs",
+      "sha256": "4e0e84db228825604a77a2537e31eb68dc9df9fbeaae3b1d1414af8ccf3dad02"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/index.mjs",
+      "sha256": "bbbf5b774a05992e105cbf7cf0414afe146318f34d4693bf57384c5f0cf95fe0"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/obj-flow-geometry.mjs",
+      "sha256": "78d6f6d260610355a8e3459dafe35f12a5dc48e03b8f9c59e2c202ac6897b649"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/obj-flow.mjs",
+      "sha256": "8c1462b62046648dfe218fdba966cfe0ebacc87d0016ccc2ffd77bfbcb4a1167"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/order.mjs",
+      "sha256": "e9c3c5b5bc4a03591de8b825b7068a76e80fb0935f6eb1fa2b5f67f735fb5b90"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/project.mjs",
+      "sha256": "85827d50bf079ca77bb23611700900926603176bc3de855e0e31278623ab2d0c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/resolve.mjs",
+      "sha256": "ec29347510b35753b8c9af6dcfbf6697257b611c5ccaa35b6dd41ce080cf2c83"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/status.mjs",
+      "sha256": "7a2cbb8b9a117adc4fe8b52fe7c5338d1722e49e846dc07a5cd0adac6101e764"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/validate.mjs",
+      "sha256": "1fbd8a333f95a15fe03bfd28ddc44b4cb5e828dff30cbf49f35fb36d11fe2ca8"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/viewport-envelope.mjs",
+      "sha256": "0b380106f8141c59a23277d960d9814981b9baae0e5b814950d0854981e10acb"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/src/world-order.mjs",
+      "sha256": "6cbaef299a384da5946c513802ce9d31f428595b342250c05dcb09d6314cd0da"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/back-animation-resolve.test.mjs",
+      "sha256": "7dc14da0bf978e3103eb1c9e035561838568c507171638abca3cb2b50fbacc7a"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/back-layout.test.mjs",
+      "sha256": "ab6c4942405e1d61db3a4c1099970e39a9c7ee1ef4a7440814710d51979b8bbc"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/back-reference.test.mjs",
+      "sha256": "c007c4e3dfe361d4b7efb9c0f863edbf319148a5b14e8320377ea15cd1629a40"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/depth.test.mjs",
+      "sha256": "a4dc08dd8f0a04f399d57cdeb7635b2adefe89065f5d9196ec01cb48c72da30a"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/identity-hash.test.mjs",
+      "sha256": "ce696a5c0f83eabe379eaeb09f41af9dfef3f6122b70a3dd7f17d401c6dd2e6d"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/map-222000000.test.mjs",
+      "sha256": "97439af60a747a491b943cbafc913adea324e9ed03dc3bde8681ac4fdf3b9771"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/obj-flow-reference.test.mjs",
+      "sha256": "4eeef143bfa99bcadab7d5b7b9ea0423a941416b85d3467c3bf4cd5358d4e205"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/obj-flow.test.mjs",
+      "sha256": "28222d25665f20c03cc298b33e69e1fecefa493b20a4b167fe593453ad19e95a"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/order-batch.test.mjs",
+      "sha256": "f40930ffd2356af88f75aa9fe709fd4a9a469078f4f3c9428be1a0b1d8d909c4"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/validate.test.mjs",
+      "sha256": "609a6f05d5ee152a922a280aa5fb7f9970fbe30d8f8d240f0a4a7a05a2ec7fe8"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/viewport-envelope.test.mjs",
+      "sha256": "ceea300f01ac90f0460b7d03f0d0a0d09649c7433caf6f78ea492e4d8f03f564"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/fixtures/synthetic-fsdb.mjs",
+      "sha256": "f5d0ff882fbdfec591ff78c82d11cbf3d0cb27a82c43899f1a1568e55c2d2bdf"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/fixtures/.tmp-fsdb/field-1797002120660/[struct]map.Map/map.900000001.json",
+      "sha256": "bf78e18a7d8992f57550d024155b760221c753f34fb85127df4a180723fa96e5"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/fixtures/.tmp-fsdb/field-1797002389433/[struct]map.Map/map.900000001.json",
+      "sha256": "bf78e18a7d8992f57550d024155b760221c753f34fb85127df4a180723fa96e5"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/fixtures/.tmp-fsdb/field-1797003262098/[struct]map.Map/map.900000001.json",
+      "sha256": "bf78e18a7d8992f57550d024155b760221c753f34fb85127df4a180723fa96e5"
+    },
+    {
+      "path": "projects/world-travel/components/ms-map-adapter/test/fixtures/.tmp-fsdb/field-1797010747515/[struct]map.Map/map.900000001.json",
+      "sha256": "bf78e18a7d8992f57550d024155b760221c753f34fb85127df4a180723fa96e5"
+    },
+    {
+      "path": "projects/world-travel/components/ms-mob/browser/ms-mob.browser.js",
+      "sha256": "c1e472d9f629ef090b0db16f9eeddf4ff101dfc9760133c7bd223eca94d15f69"
+    },
+    {
+      "path": "projects/world-travel/components/ms-mob/scripts/build.mjs",
+      "sha256": "e230ce4060fa2104cc8c39b7c7ea83b1117f9564bd4579df1ccb84efad46b684"
+    },
+    {
+      "path": "projects/world-travel/components/ms-mob/src/limits.mjs",
+      "sha256": "d9c4997523a4ebef6c6f7b3c61bd52a5a144ffe23236d0f55dda0d73aa998e45"
+    },
+    {
+      "path": "projects/world-travel/components/ms-mob/src/ms-mob.mjs",
+      "sha256": "0606d0c5a806501f697617cd31ed2c7731fb30fccdde790063a5ff88149edd67"
+    },
+    {
+      "path": "projects/world-travel/components/ms-mob/src/skill-body-permissions.mjs",
+      "sha256": "579f6174b6334510ba6b608c2da714bdfc064488bdcc1f0d6b942a9479eca40b"
+    },
+    {
+      "path": "projects/world-travel/components/ms-mob/src/validate.mjs",
+      "sha256": "0194994130a2340775bf890a64c30d34795edc18bafdf0b50c36be043efe09bc"
+    },
+    {
+      "path": "projects/world-travel/components/ms-mob/test/validate.test.mjs",
+      "sha256": "c4c2820dd492fe26b6dac06b22f6e819f0280abc9fa650c58ae1c0c091949e4f"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/browser/ms-npc.browser.js",
+      "sha256": "419ac6580e647e472c4d2c7f4285bab59ced3681a922e910ff9abd370a1a70d1"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/scripts/build.mjs",
+      "sha256": "bedeab7400282eeb7ed9152c588409a71d47e6bc1079e3d5d9a000c002e11a72"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/scripts/permissions.mjs",
+      "sha256": "084d962f685348cb311b5e0e74ef0dc4da32b92d14437acff68813f4cc25e6f2"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/src/admission.mjs",
+      "sha256": "d42f7fb2fda0e173d5528027e69dd67f570fc73651c30e7e1bc517a105dc1bc8"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/src/fonts.mjs",
+      "sha256": "6c0f873ffdd1de965c198df444a987628d2b4ade437ba8b3a5434cd953013fb3"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/src/ms-npc.mjs",
+      "sha256": "18c07452e95389a7916ab8424e888db844674f4f30c440f80c4589c13cf3464e"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/src/paint.mjs",
+      "sha256": "bf06cb72e69298753b85f9e9f00204c8d5887e4a55cfe48be6e0cfc079bac0e7"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/src/permissions.mjs",
+      "sha256": "8479426c0d6507515d5425e11ccf7f9f20a515174f7fd3c3ed0a43dbcdde252c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/src/target-preparation.mjs",
+      "sha256": "3f255c7ebf4d44bb1f76a7462e6f12df18ead5c5ec4ce4772bf4c4f6ca532822"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/src/validate.mjs",
+      "sha256": "7f9b9fe2030cee92ca7d4e44a72c6f636d5058c314651ddf8fa226a86d7de11d"
+    },
+    {
+      "path": "projects/world-travel/components/ms-npc/test/contracts.test.mjs",
+      "sha256": "b0f2e5768d7e78390b4c6898c657d285fe806a4209cdf7f71ddddb15fd42f92a"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/browser/ms-skill-visual.browser.js",
+      "sha256": "90435620a9c14187f01fca1d8280db44b89a664f7d22295b427ad3c225e1291c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/scripts/build.mjs",
+      "sha256": "1aa056dc8fe3be18c1f7fe892986c79fcc85ab255dc9d469c9b9ca0eb46bc2c4"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/body-visual-lease.mjs",
+      "sha256": "79d146ce7d22e55b2d8cc6d81645ca6d4164231b0b4c5f0bc9f8036dcf5aef17"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/damage-number-contract.mjs",
+      "sha256": "b5e70f72dc6adc54c249d4df55171b899245002a2e76112f746a1c89bd645e43"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/handoff-cache.mjs",
+      "sha256": "c7b35e97597f73fd899f789603148bbd11b80d9f49b59cd1e0811f3ea5038538"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/limits.mjs",
+      "sha256": "cfab8232e4f9a510c93ed0a8c2384f4b1574d3afbf617caa9d02bfe3c711923b"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/mob-skill-permissions.mjs",
+      "sha256": "3df59c33a53cdc22aea5fc5944f41ee1fc6ea8f2250ce5da71e14500a7d814b6"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/ms-damage-number.mjs",
+      "sha256": "c06db51f7d029ac208fccb54b3a9bd208ac1dfc61dd858f3b908f4a0541af1c7"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/ms-skill-resources.mjs",
+      "sha256": "2bd82a65b068f9b82806de4645947290db5a646a31745396418446f601d6ca0f"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/ms-skill-visual.mjs",
+      "sha256": "c47884323b70bd8ad9c22015e4f664bf63d6cfe176bb88b16b84d0e7572ef388"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/skill-resource-cache.mjs",
+      "sha256": "b54006cb8e6799508d1cd3f22d16f766b015f6d8bb0d3932711601fb52e72e26"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/src/validate.mjs",
+      "sha256": "ca6b9debf6bf98bf0af1a8acf6baa467cadf9066971994473236676c5d1b5b69"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/test/skill-resource-cache.test.mjs",
+      "sha256": "c0fb4dee4f941ca88356ff659e0a2930b1f04d4988ffeb48ed1ca38b3d91da07"
+    },
+    {
+      "path": "projects/world-travel/components/ms-skill-visual/test/validate.test.mjs",
+      "sha256": "3e177be16fe7445f9dc17502cdcd85d3f64fbaed7e17f2dee36ca9b5467b1dc0"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/browser/ms-viewport.browser.js",
+      "sha256": "971009d26575b3c6e576add06bd5e65c30f4b8a704acfcf4c8f247edcf676f43"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/scripts/build.mjs",
+      "sha256": "32d29349694be2de4b0d48fbcb329e8eab370c3d8ced777da9a8dd65dabbc103"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/src/element.mjs",
+      "sha256": "0911d2a224ba53b45b2948ed5ea26f4d30fec0c762a8e542ce699a155c4b3707"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/src/layout.mjs",
+      "sha256": "e2df67aa23c962f95b59fab2542463cf02540884662153395c3ac5aa22b314c8"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/src/scene-preparation.mjs",
+      "sha256": "e0d6ca81f6ac8ef7d7964e6050ad59c964835b3a00feb3ca7a8ab71ea22c4273"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/src/scene-presentation-contract.mjs",
+      "sha256": "870ce6b1a9b371d970b05eaefd6aab01629ae878f94e3962cdc68fbd478cdb63"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/src/scene-presentation-session.mjs",
+      "sha256": "501260853172db58a9743942f3405c1f912fff8cdfea30bb9b6cc95e8fe1cb2c"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/test/chromium.test.mjs",
+      "sha256": "85eda2e16d58b765087a8cee8d6e452ed1c095dbe85dc1daea3fc2742a007b8b"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/test/layout.test.mjs",
+      "sha256": "4d8900bfbe789a6b0f2080bec7c9f51f8e9b1deabec882c7ca604692f51285f5"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/test/scene-preparation.test.mjs",
+      "sha256": "924012a37515727acf147d3a66aef9208491492abe753d48218daefe1529057e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/attack-feedback-projection.mjs",
+      "sha256": "bb4cf6a4316d3e35885d80f49727553882290039e9208f6ac9b44aa69e4f668d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/attack-feedback.mjs",
+      "sha256": "d92b633ad6b9ec92f8b483c8c5400835517e3e2e084dfd5e2a13504ad3aa6cd0"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/avatar-locomotion.mjs",
+      "sha256": "6c3d30e23b1539da933d83da8553545005d539942368ce21b176d40643816762"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/back-view-projection.mjs",
+      "sha256": "21c42a3086f49978b4313b99504554d91ec3efda84a946d5d95e484a46a57869"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/body-visual-plan.mjs",
+      "sha256": "c65f2c3ec668aa39d57ff32cea30574c79c24b609181ffe05146fcd63d1cea88"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/camera-state.mjs",
+      "sha256": "6a101c2458cabcd9455ba994e92d77ac074a6593afdad4f9b2884cecfd61e4cb"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-feedback-projection.mjs",
+      "sha256": "da94f1d54fd05b41173eaa311d7f3a62d4a0385edbdf738954955a8e6982e364"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-frame-selection.mjs",
+      "sha256": "e24cec1cf091cab53e7e2aa9869696de578f757adc87ac382318b389cba83f50"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-geometry.mjs",
+      "sha256": "ee540ef78fccb6c87c99713e43c3ae92022467769a4f1690bb7fb3e4f0dd740b"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-impulse.mjs",
+      "sha256": "5be7628e1ea0b8ee9c435c3ca4eb31b0e2c899c3c55d104a2746e46cd78ea936"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-plan.mjs",
+      "sha256": "d9d00e9f30559c93c8b7d0f76535317af422fcfb0cc43bc8a03c8b6b41d2137c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-random.mjs",
+      "sha256": "43c4a7407d8894bcb697a8514a4fcd7b189213d5e6be17d72c0e4c55bb64015a"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-runtime.mjs",
+      "sha256": "b6dc56865b37b18ea0b1a7c9351533d749d642bf912facdb409ebc66a515ddab"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/contact-state.mjs",
+      "sha256": "12722ef121bc46dc29e72f897c94be31dd335bd08f8ef7f575eee505c9a17c98"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/content-database.mjs",
+      "sha256": "d824f4a10af0a939c0a6d0b40c483a5d8e21fbf074ef144843b364b87efa27ee"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/damage-glyph-plan.mjs",
+      "sha256": "adffa62d67c7bb12a4a6390db5e31f938d39f7468979e0d60626d08f082e7277"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/damage-number-projection.mjs",
+      "sha256": "7e495445a69379458fe3dfd7985dff9c73a6d794df95c0448388b822e7fa6a1e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/field-plan-keys.mjs",
+      "sha256": "d64175d6cc4acdceea80ad3724dc69751147633fce061d400835e62ae953b6a0"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/field-plan-model.mjs",
+      "sha256": "58344b1f0629eecc8eb3d38e7c8cf943980a2f39fd2e24e39ea63a6d9fe691a4"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/field-scene-runtime.mjs",
+      "sha256": "4e98782a882bf20ca77f0bc437320880ceaf25294cf8815bca69cabee7b6a305"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/field-state-hash.mjs",
+      "sha256": "4a8d2d30f86e103756d7adf3339597e9612d4b4b7a9589183f9934a3b6e0433f"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/field-static-projection.mjs",
+      "sha256": "feb114f539217d7a998906c48ff06edf0a45d18113151f66967c21529294aad8"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/foothold-collision-plan-build.mjs",
+      "sha256": "6ef3c0031010a95ccf43e470ebcd9f5d75123363386b3f0c03fcd83347d9d20a"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/foothold-collision-plan.mjs",
+      "sha256": "6d32d955ea694dd88fc74970a24dbafdbbd7d3b40dc44f0d08a8fecb057eed7e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/incoming-hit-state.mjs",
+      "sha256": "ee9e0810e834948b9cf33d596035bca0ec24fabe205c4bf4983a688e715eab0c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-attack-runtime.mjs",
+      "sha256": "de2595ceda9628905ead27675515e7ded8b5152107d7e824527ebc1bbb2c69e7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-combat-runtime.mjs",
+      "sha256": "e575f818edf10f607db8516c77904296a9c0a10e992dd99828d16b8dbe2c41f4"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-environment.mjs",
+      "sha256": "f9b6c90af06d40383ed44cd3602837f79e0de830c683bf969650f22114819271"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-m6-publishability.mjs",
+      "sha256": "e8a307723bf31c8b84a398f449d8fcde25ae892da671bcf4eb49b43294816965"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-m7-publishability.mjs",
+      "sha256": "d72661ecb48bd03e89d6327b5cb42feb4e3db9ed6c8536a2c56199db58455048"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-runtime-state.mjs",
+      "sha256": "7907c2286c53b4309b6a4ea1bf106271a98fc30f6fb3d326a7a6875c7705d746"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-session.mjs",
+      "sha256": "172d528d1a8fdf5dc5bebc1a32942bddb665e2d219ff1a123548abdb49884b13"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-simulation-plan-build.mjs",
+      "sha256": "404a89a665ce4fd0e783bd7bb959f2f75318c0f07eaffd1d736ee92ff6105b56"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-simulation-plan.mjs",
+      "sha256": "da340769e73b35e82cb1f405a13d3af44f3480e42408eedaeeb181730aa78a56"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-state-cache.mjs",
+      "sha256": "c046e1499f1b33715be217ec1cd99d9c32fca6c8edf2cb0a4d81cf2eec328ad4"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-attack-plan.mjs",
+      "sha256": "b1a72e418c8b0b510dc1edd47808958a9231aa6390953665d12d3e81828d2af7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-combat-state.mjs",
+      "sha256": "5ddece03f4ffbe3fb84497ff4d57121273f7e084aea082a86131398529999bee"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-contract.mjs",
+      "sha256": "e2188078f94ba497d68d1118e71f9641c7cfa89d5672446414a4e9c176bb9c89"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-ordinary-attack-adoption.mjs",
+      "sha256": "8658fa57cccfcd8585a83c92a084d40f23dab2e79076e2dbbd284cfcdeffedbd"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-ordinary-attack-plan-build.mjs",
+      "sha256": "04a693dc5227699002a3ca8d82247c2b1aecd49a7b986466e51bdabfe5234a25"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-ordinary-attack-plan.mjs",
+      "sha256": "6786a760a86700c8e63c7dc4a9e19bf098a3272f1fbf58bc68d4ed0f83929b1c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-ordinary-attack-policy.mjs",
+      "sha256": "732b94e4265285cdf1d7325062e8bbd5fb269c0a613d4ee213ab554f2b1c15f5"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-ordinary-attack-runtime.mjs",
+      "sha256": "7644adcbde136e3a67451d56bd368c9bbc05928930979d5f21f8f22143218ba4"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-ordinary-feedback-projection.mjs",
+      "sha256": "4c1983b15f4617360a52534c0d4bfd9dc9ef46778a83efda49098a7ee4be37cd"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-ordinary-feedback.mjs",
+      "sha256": "7fdf78f9c54717459a4396004aa4dd14dcdb0a5af55ebfae994ed47c1fc924b8"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-placement.mjs",
+      "sha256": "9f1cc0dd2c64a5328eecf27d72b9f2722cc2414eff6b51471c7485766659920d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-render-projection.mjs",
+      "sha256": "3c6c3d7f698ec7629a6402b3e5596044881f89cf93b744bbb0c7c5d27a0182fa"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-simulation.mjs",
+      "sha256": "adc2b513602c200e7a1e991ba7a547c4e8124f6afcc254f812598c7a1c5c4e21"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-skill-content.mjs",
+      "sha256": "5fb68176a6d6fe12ecafaf66d538032f2927733623695f7dcd48696df56931b1"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-skill-feedback.mjs",
+      "sha256": "0b31cd37673b620e4f7d39931109f4f48355d455ea2ab728737dcbd0430e54a9"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-skill-random.mjs",
+      "sha256": "7f123cf3dc5553a01ee97e06bb4c2cf6d213be71de0a269ab723a91ec7e4b40f"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/mob-visual-identity.mjs",
+      "sha256": "b34967f6d3400c64d54ef7a9f4feaeac99a3c61174e20b44e6341515b3a6946e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-config.mjs",
+      "sha256": "80612eb7a7e70c799445cfaaafcb49f7464a5c6539bab64d765cd63dd5749dde"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-dynamics.mjs",
+      "sha256": "5a810a60bf28490545dd0c9522f6fee9dccc647855cfd81e8d56ce75efcda219"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-intent.mjs",
+      "sha256": "6d7b694cfbac1749438b08abd9c1bf814aac348867c02a007f91334cf1fbcee0"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-render-projection.mjs",
+      "sha256": "93ce9548eca2232faa51c719b0a75931f8f0c048b19abb3ffc957381b0a749d3"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-rope.mjs",
+      "sha256": "9b29335fc8d42133653663ae46e09b3d48b705698319d8342a6d59ef21bdf376"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-sim.mjs",
+      "sha256": "a034f24e97aa15e1a0c062a9da77f8a9852fc4c24f8c38da341bbf5ee4427021"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-step.mjs",
+      "sha256": "a455ef54e0cdd88d09bbb9e5d1b5fd8900c8cd0e8a93ef79897861c0bc88dea7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-water.mjs",
+      "sha256": "5afcbe7b00768ba05f2c0dedfb99271ea042983ebd9a671c9d72c542225a5ec6"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-field-plan.mjs",
+      "sha256": "3ee158bbcdff8694db8e3e370573e975bfaee659c8e3e3ea70d1cbc0acc0e88d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-map-session.mjs",
+      "sha256": "c64494d0724a286c01bcea58c37a2fabeb50efc303d38f8fa5df5a09d430253e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-plan.mjs",
+      "sha256": "8083a096afac916e53f18137d3fb8d5b56afc2d55e62bf968d8d623d6ee19991"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-preparation-owner.mjs",
+      "sha256": "1f06f645896159b8bb1853e6e73805edb8d6552da6d6c3c60b8f4c50c568003a"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-projection.mjs",
+      "sha256": "e4eeb0d9c1d9d04bd372e3670af168e334e940170baf0b43074d0b6865419cb2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-render-tree.mjs",
+      "sha256": "a300e1c838805d88f89bb7a1df9dc95d0f5bd6cb58f2ce2add6b78ce7ae0824a"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-runtime-state.mjs",
+      "sha256": "e79b70f7c6769e04b9a39f8502394e69ce065327d250093fd736f9ed3b49b4b9"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/npc-visual-identity.mjs",
+      "sha256": "bc79d92aa59e5c54f1a2eaced970671dce6329bb8560300b343d06d088a752ec"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/obj-flow-view-projection.mjs",
+      "sha256": "1ebb276035fb22f1a783646828f7c65b8caefe55dfafe475efad6b890ab81e76"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/player-attack-content-plan.mjs",
+      "sha256": "635cf97dbfcc524ad513aced131292b0faba0a638cb0fc57b0366c969b5f076b"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/player-attack-policy.mjs",
+      "sha256": "633011f7cc5e879082ec9f182a5f8ff2d1bf0d5838d94d2d15cfcfdade401d04"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/player-attack-random.mjs",
+      "sha256": "fca0388d227d25c7e4070a81abbfc18288a586d9df60dc69ca0cd0af8236a980"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/player-attack-runtime.mjs",
+      "sha256": "c4f2e8b9c7cc2afb0453ff3fa790edd29d2a852b62becfb2328f5eafec8041f2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/player-attack-state.mjs",
+      "sha256": "1705c07f11ac39458fcf9f4724e4914c8574d8a0ce7cf707468ed6e69343837d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-arrival.mjs",
+      "sha256": "9f087ffe2fd65e7dbd239867fb63f6850bf076611acfc16484f6bb6f131f5d78"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-automatic.mjs",
+      "sha256": "696254a84596e8f54a503967202980159d3e36f1ab8378ef2db6b55a831e2dc1"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-budgets.mjs",
+      "sha256": "43169607051db1bbe61fbfac378aca0d8537baa44b784ebc6efd7901d898279c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-constants.mjs",
+      "sha256": "a641fc97e7d135a1694745727e5b711493111543898016e79485cbcc823a3fa2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-controls.mjs",
+      "sha256": "6f2bbdf7885a7708defe8e6a3a4b624aed10eda04d7c047bdfd720d1ad42824a"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-cross-map-commit.mjs",
+      "sha256": "a4dc34c7ca3c7e51af0f5a947a301e8733e52fa2e12b935702c94b91b8347381"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-logical-index.mjs",
+      "sha256": "8a0df86dc7592149845fcc521e8bf83aec4f5dcc31c84ab472ca920c0258782e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-runtime-bridge.mjs",
+      "sha256": "90881d9aed50b690cdf1538beebafb16a9a1441b18aa8decdc50c9483490c328"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-scene-epoch.mjs",
+      "sha256": "0188684e73ba66cef1365c52e568b5cd6bbba983c410cb441d9386189d189d6c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-target-resolve.mjs",
+      "sha256": "0969d8034e9a55b7fe7008b620f6af997e90979d239ede2abe4fb0591746aae8"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-transaction.mjs",
+      "sha256": "6573caf69df083054dfce0cb6a492fef120529b278369e8ef521645cdb4a4906"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-trigger.mjs",
+      "sha256": "e5300de96d4f05fd5a18bdc6bd90c81dfce2f521751b650546240656dd36a472"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/prepare-field-content.mjs",
+      "sha256": "667fa3a948d00710f59e856dff8c61105a3cb8484c925da5e8a8831344ee4a2c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/render-node-patches.mjs",
+      "sha256": "8380030e2c5c035d23e5a432c48f6e248bf22ebdb862fc00b8d14bc0274a7a94"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/resolve-game-root.mjs",
+      "sha256": "dbc16b603a2fe6d3da9e36398923e1cc333e6cc0d5a35732918063e054b461a2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/rope-collision-plan-build.mjs",
+      "sha256": "2450d3833a18e7d5a94f5afa064f5e270588bbc42122602ed4edfe3cc6d40e7f"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/rope-collision-plan.mjs",
+      "sha256": "c82478e4531cd870869c64fa1da228d966baeccb4ffd987f6358ef0c4bc89357"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/scene-presentation-gate.mjs",
+      "sha256": "22025f257c3f9f18d9cc2f82ce5a038f603e1e342eeeb31bbc7d56591096b68d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/simulation-scheduler.mjs",
+      "sha256": "9ad864cae922c3a72ba60d11dad6fee50803804388feb9da580fd2564d527ba2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/skill-handoff-config.mjs",
+      "sha256": "876feaad735d7af1f607d4c0c7147f57e609f3618e05af66993dc22f139d6b8d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/skill-presentation.mjs",
+      "sha256": "9b2723ad45269e5698ab043b0542b8af28cd4bb84d44308393d48261fb42429d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/subsystem.mjs",
+      "sha256": "1be4116cc3c4a65fe9063e12e40e7e1f096428805f1e33c2b7ec1fe3c4c9e05f"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test-hub-admission.mjs",
+      "sha256": "6a85409c0fad4f5002f16a38cd715faad1059cbe06fc5a0d0ccf5262a03d3a3c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/viewport-frame.mjs",
+      "sha256": "0aa1a6a731062e9c4099833335f38154aaef2dde5c27edc7a65a6ccc7ddfcb61"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/viewport-view-projection.mjs",
+      "sha256": "c875594ea25f4252e2a2a3883f8a0ed44dfa310ab50f2cec4ddbc848b0c0b924"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/world-depth-plan-build.mjs",
+      "sha256": "771d7d05cd87e7c80fae0fa65cc0390284ebcd915db2c9a68926707d32c664a6"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/world-depth-plan.mjs",
+      "sha256": "20e2e19caf7380b0313ff0dcced34d1b9f2e9c6eb5ea1b84baf32a737709b916"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/world-rank-plan.mjs",
+      "sha256": "12946c9b0ac40b364e7448a22d39b201c471270328698fd0add5c22dfec40a46"
+    },
+    {
+      "path": "projects/world-travel/systems/base/subsystem.mjs",
+      "sha256": "6a79486b1b131731d1ab7fe48947d3e3c7de45fa3e7c65953ce4802acecf146c"
+    },
+    {
+      "path": "projects/world-travel/systems/loomrealm-smoke/package.json",
+      "sha256": "c8f0e66571019771a9cd5caef2ea232e3f806d19f3b263de1f3f20829b31b2f2"
+    },
+    {
+      "path": "projects/world-travel/systems/loomrealm-smoke/subsystem.mjs",
+      "sha256": "bf17c17b728fa918c3e07b5c5777f73cb9d1253c57ed9023f36d1ef552294257"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/attack-atomic-commit.test.mjs",
+      "sha256": "459760462991c26fedfee848626467454f4c3c6bff59d9ebbaa1ed6a9a57b157"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/attack-feedback.test.mjs",
+      "sha256": "402718af9e43d124792b00ce982e661de1e3f7c4e4aabb40b32cc28a8d46ea04"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/attack-render-publication.test.mjs",
+      "sha256": "a8b1a212d0fdbffba4e68e8290690173c11d11679738a87c9450301e35c34913"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/avatar-climb-projection.test.mjs",
+      "sha256": "9dd7dcb54cadb8f3718ad7439d5b8e192f51d0e45ce9fb1fe03cc327c91014a0"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/avatar-swim-projection.test.mjs",
+      "sha256": "ed0583934942e1971fc3c3e73f85d43233934422963884c4e30518090b81fe06"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/camera-bounds.test.mjs",
+      "sha256": "109ccd23ec183caa80c455653c6f7fd282917f18529a0aee9a3056ba4703bd3d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-content.test.mjs",
+      "sha256": "43d6e345092fcb1195d0096dfbce3e5cf5344e8ed36f54f0a49068e0d857a2ec"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-feedback-projection.test.mjs",
+      "sha256": "c5bddba3e6135bd145a331ca71733e00e3224a52f760ff1c8c03156d1f27eec2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-geometry.test.mjs",
+      "sha256": "29087c6b03c0896ecb64de8dc90a268754169c8ef84475e36964b7cf90de9d66"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-impulse-fixture.mjs",
+      "sha256": "064f29d7a92c890fde23165c698c82a02f48fd553707ba7acd39914b76650922"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-impulse.test.mjs",
+      "sha256": "d068b633e0338e6ea1c6af0d35bdbc59b87eff6e36da01bd39e4ec017f698a05"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-plan.test.mjs",
+      "sha256": "934be5497407f8f76d9fdc016db0ca00061a5a19ac974001aa8cbb66442f2617"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-random.test.mjs",
+      "sha256": "f8b5c4bd4222900296131960a4b98836cb00ae4c1c62c5d6bb8bc7790ee12938"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-runtime.test.mjs",
+      "sha256": "2f610006f100a83bf912186b285813ffe8d1db4773ff5c15233220e6553666b8"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-skill-boundary.test.mjs",
+      "sha256": "bd818832ffbadeaf45a87e0df6092b2512d1d50fda9af43417053b402a8453ad"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-state-fixture.mjs",
+      "sha256": "291db097fb07b60fb358dcf1d48e54b8f50ec187c8dc89b4dd9bdf1141269fb5"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/contact-state.test.mjs",
+      "sha256": "061d7b33fee170297638016828c6d109046c72438c4908a936b44bde1ddf2744"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/damage-number.test.mjs",
+      "sha256": "493a0b557ff4b003d2469f09f2102d9020e3018b03b534849de4e8a1d59ba156"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/foothold-collision-plan.test.mjs",
+      "sha256": "3f638051cc4ed19b13ab9c634886b8908b6deab3009b24e9cf08c3bbf480544f"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/incoming-hit-runtime.test.mjs",
+      "sha256": "9605a2279470ba6d9a5f98bac5064f333f6954657984f5d488c0976dc8f7f74f"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/incoming-hit-state.test.mjs",
+      "sha256": "e2efd6f148036cbec6b09c38211521e703b238c3f78a6b027b7091f73f7ab565"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-combat-runtime.test.mjs",
+      "sha256": "d72c68845e8b1210c1a31c2ab33eaaeea9ffd367fc4fe4a5447c5686891e5e79"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-environment.test.mjs",
+      "sha256": "961f8109ee9e1f72a7b7ac33fb9a4b4dcb6148bd3ce80f955824e389f9e46cf3"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-m6-publishability.test.mjs",
+      "sha256": "fdc30a1c1df41337b4dafcae4e29b2ef221cfe6f873ee6c1d617d44d2b1341a7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-m7-publishability.test.mjs",
+      "sha256": "3189154c787fb49816d89582782836b08427bb614e0f45a1162ccf9166f283b3"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-m74-back-layout.test.mjs",
+      "sha256": "25153166e772494de124a08871f217519bd747fec788d2d7fcf6ed8771ace535"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-m75-obj-flow.test.mjs",
+      "sha256": "7a139b8449a740b59e4138ab26ea752f27ddf83f6b955ce6fce2662374b5e6e2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-m76-viewport-relayout.test.mjs",
+      "sha256": "63d846b69943a37b7a5a4a979301a18dfddb9ada6604f63a661e3784b2e91f7e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-m77-back-animation.test.mjs",
+      "sha256": "397518defab12d497e5ec0ba03ae1d9f8e9d5e39ae4c59369cac470033e963e7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-m78-release-validation.test.mjs",
+      "sha256": "34e473a4996fc536bbcfcf8a071208138b39dc9b4cd9d4b078e8fcf97847d6fe"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-runtime-state.test.mjs",
+      "sha256": "af0374b53e1d53bd02e733102c6ac55c74406fb6d10e21f86d69301c3a1819f7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-session.test.mjs",
+      "sha256": "78ad008fe09b6b0853261d19449ae90e843f8138b8097fda12687b93f5c6d907"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-simulation-plan.test.mjs",
+      "sha256": "50952bffa7ef5e9315b07aa11db76a770d65a25b2faf6d3686fa74262c9f77fc"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-state-cache.test.mjs",
+      "sha256": "01ebfb7e31cfea698dd2213d4a413e4c83ec257c4a3ddbfcc1ef528550ac4125"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-combat-state.test.mjs",
+      "sha256": "8b78686f9a9fefa30b659bf9bae49163c6733c76421dacaeeed86ad5f0101849"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-ordinary-attack-runtime.test.mjs",
+      "sha256": "b676815ace6e6e36051db8fd9dbb5da1c3c16fd243c821f5396ad952dbd8f3b2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-ordinary-content.test.mjs",
+      "sha256": "34f8dfe74cf34037dc19222ff45f4b4242b2ff26aade42f4ddb0ad4484634094"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-ordinary-render.test.mjs",
+      "sha256": "07adb9e5dece5013ad68d6d23a83eba284c823897786d9605379299a85e20941"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-ordinary-runtime-fixture.mjs",
+      "sha256": "db37da1c54957972dcaf6b5d84dde80493604e523f341372ec23fa057198743c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-plan-fixture.mjs",
+      "sha256": "841b399f7e33ea389829dbb176a4856cc9111abd0aa6c883e69c6b97dcb75879"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-reactions.test.mjs",
+      "sha256": "f9d0695089c9a586b73269f728f7cda77d9d489ef24bb86f0b94581e1e63bfe1"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-render-projection.test.mjs",
+      "sha256": "300964160ff5c2163c0059521e5dbb31030c175d68eca25e5704054a38e1abc2"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-simulation.test.mjs",
+      "sha256": "d1bb0e0be899449084a73dad5bf5ab80280ae53d408f4efed5f74f0c67bd6287"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-source-closure.test.mjs",
+      "sha256": "9ca819d0ff07c155b8c45b371a3884e071354167627e287d417bc728d6fabd4b"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/mob-visual-identity.test.mjs",
+      "sha256": "a82b61f7d3e8386e4e209a335d33e7826eb523ffd00397d52dde8a72b781f830"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/movement-render-projection.test.mjs",
+      "sha256": "793ee4625e511d8e25b38d8a178474e33c6af9eb8541b8c18518685bbc4afe59"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/movement-rope.test.mjs",
+      "sha256": "17d32ef9d734b878177fa2f43143d348a4d16c2728c559c987958c5335105169"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/movement-sim.test.mjs",
+      "sha256": "d770a48494a0342424eaeee7dcc93db0ffbb4efe6e169747f50333ddad93898c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/movement-water.test.mjs",
+      "sha256": "808dfdc03686a0a1c1e4343f66b2388f01cec68e90010419d36ded8d780960e5"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/npc-display.test.mjs",
+      "sha256": "c0f35abc9ad5d47c84a7f0702c5e3302ceb999f909965101cd838c4ad65eea5a"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/player-attack-content.test.mjs",
+      "sha256": "8c480ea08721d1b31001443df54c0e015203174f280bc0c3b40ee2806757b169"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/player-attack-random.test.mjs",
+      "sha256": "2f563699934aacaa7d112285c5caaa2279987703fb840742c5f79676ec45529d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/player-attack-state.test.mjs",
+      "sha256": "724b8f07ef714fcc8e128e18a616816ae9a28de3f33248e9a2723f660382b161"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-controls.test.mjs",
+      "sha256": "9fc97a1c67f1b4dc7ce21304158394d620b892e847293d2bbfae6ecf7ae2fb30"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-cross-map-commit.test.mjs",
+      "sha256": "e3357cf2eace0ce228cfa9c1fc666a5132baa2fe6ca7825ad006bbb2b708b42d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-depth-projection.test.mjs",
+      "sha256": "1134f6c12288e61ee3561bc5dc59aff717631d2c76597a65e6320fc819a38443"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-graph-m71.test.mjs",
+      "sha256": "4af64a558ff13251f409eb2efced6cac4f64d97808b354c20b62b6b2e6901ebf"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-logical-index.test.mjs",
+      "sha256": "0fd63e1072e14d64af43df2f3c4ef2aed125addb5b48936749e1ec3771d960fc"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-roundtrip-m72.test.mjs",
+      "sha256": "9218e15523cbf0f7d78e0ef274fef1319428df5701643eaeacfae062dfc5971c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-scene-epoch-roundtrip.test.mjs",
+      "sha256": "dd346da8f52a7db1a906ef64a6b6673ecd147bbdf3e8aea304deed04bb111e07"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-transaction.test.mjs",
+      "sha256": "d5aceb11133390206e63d6e064bc309110cd39408d49294669bb676ecccae775"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/rope-collision-plan.test.mjs",
+      "sha256": "fb98cc34c2ab7fd63732c2f4741d427263b25b1b979906f0dd41e750c01b8526"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/scene-presentation.test.mjs",
+      "sha256": "5e826056474f3b7768dd362454a93fb9e7b52aff21378247112fa2bcded55473"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/simulation-scheduler.test.mjs",
+      "sha256": "57ddb9ed3adb679159b003a3211c1d1fdd44629dd63cd601eb37e1434340d7c8"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/skill-presentation.test.mjs",
+      "sha256": "8d21fe2ce421cabe17770f4f9d2c7884e18ccfae8bff9ce694bf4a8fb91a0adb"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/skill-source-closure.test.mjs",
+      "sha256": "dffd32817177f634f1f3e1a661cc37c320b3ddf4f3dbbee373c038451e6eb5ef"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/underwater-climb-portal.test.mjs",
+      "sha256": "8731ba86d6735d27814228a83ffec41fab64ab0ae65d461cfb6b062c529c47e7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/viewport-relayout-axis.test.mjs",
+      "sha256": "38443420b293484db81ab586f487e65105e464d846b307fabfda1ac0ae6b353c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/world-depth.test.mjs",
+      "sha256": "0011b2602218ba2cddc716f57c6a087715fe2dc9d81a5972072393e6152fa769"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/world-placement.test.mjs",
+      "sha256": "abb3ad8547e56f88da3c24a713bca4f5b904994d61c785dfc54f688891c8469d"
+    },
+    {
+      "path": "projects/world-travel/systems/loomrealm-smoke/test/smoke.test.mjs",
+      "sha256": "ac3877c224b574beb2893d68789ef8cb003284e4048d1ddb07cd3d68d95e2b99"
+    },
+    {
+      "path": "projects/world-travel/scripts/issue_agent/agent.py",
+      "sha256": "e3d88f7ba65113f76652661b55720e0eb15cc1b315f8a11ad1a007615fd3f2e6"
+    },
+    {
+      "path": "projects/world-travel/scripts/issue_agent/cms079_full_conversion.py",
+      "sha256": "26e713a59862c3be1ba435a233d77b1430ca5ad41f340a57367fc35abc4aba96"
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/build.mjs",
+      "sha256": "0648dd4c8f2a1cdaa1d8e8cd08d6b4e31dcd33daed1b40c62cedf59022635dc4"
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/combat-content.mjs",
+      "sha256": "db94d36e97db3e0bbf817b38d6d939bf2cf1abb1e4d2ec1d8b60ec7cfcceee70"
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/serve.mjs",
+      "sha256": "acc15ed69ecfa201c620e638aa65c3ba273e4f74c49cd233bb9701b143bc33fe"
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/validate-browser.mjs",
+      "sha256": "827a8b2b9aadec3ee40a549c2df3bfc39195068d487a103cccd77424d2e88c93"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/audit-publication-cost.mjs",
+      "sha256": "b73c599d0625e265473afeb284977a63cf0e315e789b3e306e233c13fa4a8a3b"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/build-complete-skills.mjs",
+      "sha256": "8a1f8e5567dec06f185dce5288c2ef67b401c9d922b94e0aa9c6ebca34305226"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/build-handoff-overlay.mjs",
+      "sha256": "b1d18ec5597cbd3a35d060073934348d3596c90e2d4cda35e52c27b185504b66"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/build-isolated-content.mjs",
+      "sha256": "e83fa200d481422dc25414f176d2491dc384e9a1cd8200df9fccaaae23b11d76"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/cost-candidate.mjs",
+      "sha256": "52f3676ef7da1409f034b99cd7a878ddf7451bde45d46d489cfe57818f55d50c"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/cost-install-probe.mjs",
+      "sha256": "8ead6b4b85a666656dc4ceba90b42867937705b698d12f374ed6f637df0c1b80"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/cost-render.mjs",
+      "sha256": "0e16aeec1578f7e34afc859e82fd050c35dffb2ec9230d90b7d03bb488f2de54"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/cost-scenes.mjs",
+      "sha256": "0ebcc0ea2e52a3cbaa67871a16b84e19c23ac1d7710c123fe13932c2c24fdc0d"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/derive-complete-skills.mjs",
+      "sha256": "3518de16c0210e6ce0efc0f7c30d85d6665dd4e67fbbb1a3ea99f173330e760f"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/derive-isolated-content.mjs",
+      "sha256": "773ab598d5d07e6352d3ff3aeb46531d3795363cac986095c7966d7cff1cfcc3"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/handoff-cache.mjs",
+      "sha256": "c81a4b3b45a59fa5d49a9cb25235cacb1023d556e60aa2ab539d07e49de8fa88"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/handoff-domain.mjs",
+      "sha256": "5ab8a78919ad65f174a7dd2bc0dde700b9aa1799d3cbb2c096da82dd94c4da9c"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/prepare-reference-skills.mjs",
+      "sha256": "7d82dedaa87bdfbdb8e1c7e8914b7b8cb22516b27e7fe516391205c1eb1c0dd3"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/probe-handoff.mjs",
+      "sha256": "9af086c3be11fdb8b308e30ca3f1888de2b9810844dc1ad22d6193454d13d36d"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/pwa-fixture-worker.mjs",
+      "sha256": "78dc2e6fb999870bdf1946a7026e8ee81764e87ebdb16916f3ff338ddd46ead7"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/record-final-acceptance.mjs",
+      "sha256": "ead0a5c67125a1d06b5c52a70868a9fc2d2a55f20bc45c7a6c49fa9d3a3c3d07"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/reference-policy.mjs",
+      "sha256": "5ce80a14a8bafe6f804a3d8735d85719f4e096cd11bca18d691ea0ac5d025e50"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/reference-skills.mjs",
+      "sha256": "06abf26d23cb92a50d3a63e7988bf7eba9264caab01e01f5ec44c5dd0990a70d"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/render-permissions.mjs",
+      "sha256": "5bafa943b8d083f0eef2d82c663e4d85b6b97a029711d07dbbb0b4feedc30443"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/skill-departure.mjs",
+      "sha256": "c6469b117611f1967ce4f80ec27ee9dd321fd385a23dc4db6ae535944ba3fa53"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/skill-effects.mjs",
+      "sha256": "aa01cf703dde1280193036a0a88680b1a462747f49ddf874a3de029de0963800"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/skill-render.mjs",
+      "sha256": "db7f54451cc17db824bd265d96bd6230251f6c4e5e68f5ae6ca4d32b3620f255"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/skill-scene-resources.mjs",
+      "sha256": "ee90d8dc897663edcb5a08adaa850272fc912c8bfabd32b148d02d4acd592a2c"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/validate-final-maps.mjs",
+      "sha256": "b602f666ecbe6a65129f5f09bef6961e0b59dfe3728d3f49f5db1ca55e82b83e"
+    },
+    {
+      "path": "projects/world-travel/scripts/m86/validate-final-pwa.mjs",
+      "sha256": "1eb3093f81baf7b7e8bbe223a8a18688c1dd5992e96f6840d713e9f3b6e9cf20"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/audit-costs.mjs",
+      "sha256": "08853c2407a5487ef7a419f7dc10895170f316abd9c8bc98f2921b88b7ea4979"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/build-content.mjs",
+      "sha256": "f63437a6238704371ff69cbccc6fd6cc8a0672285fd76a50e8c50fa8af686f8b"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/build-final.mjs",
+      "sha256": "11a897f2e3559da1da808df39c16fe29a8b796892ffe5ea8ec5675b80ebf325e"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/derive-content.mjs",
+      "sha256": "b644432b7fd16b5321aa64f8f017c4816305630070b0666d77bd9482554fb095"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/probe-install.mjs",
+      "sha256": "1df689c3a8eea3082ef301be3bad54e45956873118d780ea1bd5e6c384914d52"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/record-dr02-dr03.mjs",
+      "sha256": "49d9065d336d8c8aaf1947da7aec55a7aaf949533b750207df5850a1747d7e04"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/record-dr04-dr05.mjs",
+      "sha256": "7123ba11443b07e7922554364d7a1834330d321185395f1acccaa185443d546a"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/record-dr06-dr07.mjs",
+      "sha256": "338c04009039b39d823c47a50ed33b1f9099719453b9bc1a2b88aff7732fe618"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/record-final-acceptance.mjs",
+      "sha256": "9b0e321772d72d37404e8cbc3db72573e170e210281bf05d89d77eec44ab0dec"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/validate-final-maps.mjs",
+      "sha256": "9a064a13d6034d55803154293cb0fe56b9a1200c1aa2f6567da1405a8e378f01"
+    },
+    {
+      "path": "projects/world-travel/scripts/m87/validate-final-pwa.mjs",
+      "sha256": "cd40ebb4d63781a87ab36be32b36e50f4c1f8a5cb49f76be318974722874f2e1"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/assert-installation-budget.mjs",
+      "sha256": "67ea6659bbfe04d8abbf2437622100301240fe70562c146d88bb90d4c088b91f"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/attack-feedback-budget.mjs",
+      "sha256": "2e0c7f113fe57d037604d6e736bd27f1d058224607696ad9941e8e84de8ef8e1"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/build-installation-bundle.mjs",
+      "sha256": "1e5cf0be4ac2bf3eb524c65ebfd402ea0d1e6d6bcd45f9390c2ce2b8dd6478d3"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/build-m85-prepared-content.mjs",
+      "sha256": "31e56d8c37412729185ab1c5bf12cd653ddd5097856082a9b176c294b78ef702"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/build-staging.mjs",
+      "sha256": "c8a9854c0e72f653bf2a2de74504baf144cb17902c72c634ae90cffe46d6f7c5"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/collect-field-plan-map-resources.mjs",
+      "sha256": "f73d75e70058c05f83825127a21c7cae8cee920c8b6ed3c96bc6afb54855d362"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/ensure-twa-route.mjs",
+      "sha256": "fa3fd9576f3a9f0a09999dc82eebed5b77e1ebce459599a0bb6968892001aadc"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/install-shell.mjs",
+      "sha256": "f406de47598662dbf140043bc99c2128ad83663333d19148639f363494d78817"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/mob-ordinary-publication-budget.mjs",
+      "sha256": "39df41754c1578e466c26e5f42ff5936b0b36934576ab45c61d04b4ff9fda72e"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/read-adventure-field-plan.mjs",
+      "sha256": "8c47f7321db29500f6bf5cbc102401f7d23bca7c566e336be3a8454c5758619b"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs",
+      "sha256": "81a063648aed9906a61a3b977afd3d2358ab67a3adaa0b0cadb1c3450470ab2d"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/read-adventure-map-resource-content.mjs",
+      "sha256": "d0dfa604981bd6cfbfaa31e1cc282fa1fc08653346f43431a598b798c8d231d9"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/read-adventure-map-simulation-plan.mjs",
+      "sha256": "56946e8b641554359f4d58e0de7714623aea916c1c0169d32cc0918a168dd0b7"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/read-adventure-skill-content.mjs",
+      "sha256": "088b6f45e4b482457ba1244fb7c4f28b0a73fcca5fe31397c7d92deaaf99234c"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/read-mob-ordinary-attack-content.mjs",
+      "sha256": "1c91ac9157dd20fd6032ad224533877d9136eee8d5a26718e9413742c3ce66b0"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/scene-canvas-accounting.mjs",
+      "sha256": "37ab0fee188a459a622e738ad092817f8069a1f7a0f4d2da09826890b95eb5be"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/scene-resource-budget.mjs",
+      "sha256": "84b61dcd8a7d55526797a3ece05a91a5b9d5e8ea66cd8e18656205f376f1f612"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/synthetic-avatar-content.mjs",
+      "sha256": "6dfb2056ac745ce754da8f2f917290281b23283855e7429e04a8ab730dc0f667"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/validate-player-attack-content.mjs",
+      "sha256": "77c38f6d26dd5eb939372eb91970c4d88defc9f96915dd4764420952f33880a0"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/verify-staging.mjs",
+      "sha256": "42b8e60b4a3c251406c3fae690612f9b2a48023828a92d29b062b430c6dc5c1e"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/write-twa-icons.mjs",
+      "sha256": "d09027daac153c8e90496fd2270d1f7e8483a2383f5b7f1edcb225e113a4c6ea"
+    },
+    {
+      "path": "projects/world-travel/scripts/references/capture-openms-background.mjs",
+      "sha256": "0a00e2d439c7c8f67f8b2f0711eaa5c711919007c5c5bebee5931f570a3d7eb7"
+    },
+    {
+      "path": "projects/world-travel/scripts/references/record-flow-validation.mjs",
+      "sha256": "58822a786a9b182112d46f1eb330bfc5bc0307e1f74321a4a936f7d8c1719d31"
+    },
+    {
+      "path": "projects/world-travel/scripts/release/run-release-soak.mjs",
+      "sha256": "7743ad7f95d3672973f7f52ff47904fec7b881aed70e6ac81926af155eaebd28"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/audit_m83_contact_inputs.py",
+      "sha256": "58e08f83a2777fbe6c8a85eab0f6ef1ab132e8da3d047c227942b157579983ac"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/audit_m83_damage_content.py",
+      "sha256": "e3aded9473a7fbb91ae7a11e8e384928c2d16ea71d7b5407e73a93239e1ef512"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/audit_m83_hit_timing.py",
+      "sha256": "36c9fb18acc4c286c2e83deb2f53b4a2bd2bdc5f6a4bf5e836d82210b99931ac"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/audit_m83_knockback.mjs",
+      "sha256": "c72178ff884979014a9504c67b1f8a5510f40c9323ddbd68257280ca28fddef2"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/audit_m83_number_contract.mjs",
+      "sha256": "ba30993f4c5dab2c4628b2d49484cade2096472ffd40aeaec3a8e372faa9bfb7"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/audit_m83_render_contract.mjs",
+      "sha256": "2fbdbacd6a09b4efe0b4c882ceac0f8c6183ec617c90039284fc70d65a08340f"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/audit_m83_source_content.py",
+      "sha256": "83ae9bc084868e524d7e28824c82df004d020026727e96331641b85ea7acbb6e"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m83_contact_runtime.mjs",
+      "sha256": "86e12b11d0c8572553a9e7745f5cb503a840fd6487bcb40fa447dd3446fbfabc"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m83_damage_numbers.mjs",
+      "sha256": "782576192e48fe8f6dbea11f6d3c9c03dab09dbbc686937c682a8cbb0a36d08e"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m83_feedback.mjs",
+      "sha256": "93e719a1b034514045c7c92e09031e72cecb4309bf108168a28d00a7d2268e37"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m83_resource_budget.mjs",
+      "sha256": "6b73c76906ea5c893c0b8952dff5f6e8c1864562f6c07312c3a6f881dd542f97"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m83_scene_preparation.mjs",
+      "sha256": "90e00e3a05721404f7901f02307796e80b30c3e9ad6da73781c1b78680052b5f"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m84_content_plan.mjs",
+      "sha256": "3ffc2aac06d15694f2198133c385aca1119a484f0f0d562bba195a3e9c408189"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m84_cr01_resource_budget.mjs",
+      "sha256": "b6d0ff312aa7ae66b2fdbc190ad776367f67dbdfd0c20705df3835eddb1ec3eb"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/record_m84_resource_budget.mjs",
+      "sha256": "b1ceabed069f4011440887cef870d81103832f337897df6061008fbf0439799b"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/verify_m83_contact_impulse.mjs",
+      "sha256": "e7accce3a90d3888e4ef58e951b17ac8cee9848f50b2988040edc37240bb0388"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/verify_m83_contact_state.mjs",
+      "sha256": "be341a6290b646b6860ca54cc5edb9221477967483f944ffc9fdf338b9956e16"
+    },
+    {
+      "path": "projects/world-travel/scripts/research/verify_m83_content_plans.mjs",
+      "sha256": "60e70027988591490883a26f5178eaba30fc991cc5ac643f17677625d2cd8c52"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/audit-costs.mjs",
+      "sha256": "d96e71f677b193e73ab7af8b85157619b92eaf9fc43bc52fbdddd7ee845db0cd"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/build.mjs",
+      "sha256": "572c82938c759603ba40685a6e55d365f2850d2bb9fb74c07a93aa8d7cf88411"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/derive-back.py",
+      "sha256": "1ea95d5f47279d5ddfb6e615ae1ba75adf37ade9eb60c783f844d2954f10a0ea"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/derive-field.mjs",
+      "sha256": "77e8581dd62a167ba4ec2ec1d9d836cada5de1cd609d9943e06fe9120b65883c"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/derive-mob.mjs",
+      "sha256": "c41a2424452c65825db3ce008e684f6be1517066d3c697ac321fe5ea58171514"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/import-source.py",
+      "sha256": "706a723e67a7570f811d79f7e6048f1d4f047587eb2d664e791aab6a4c0a2866"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/record-validation.mjs",
+      "sha256": "722009957e8829d89d12d7fec987a1953b066003ee35da397124f47358ea22ff"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/refresh-flow-fields.mjs",
+      "sha256": "64b522d0e9941b52e4c3931bf7dd0a7bfd512307b82328e76e5766a74a70fb3a"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/serve.mjs",
+      "sha256": "00af48a7479d27a14b11f911998edbd5f001c76bf434bb5bc0a8fccc1e6eb2b6"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/validate-pwa.mjs",
+      "sha256": "b2c39f824535485fc7f2560762f9e4ede50e4a29c1501e48d99c0b5f8b9e499c"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/verify-flow-fields.mjs",
+      "sha256": "a956780ec1a9a3ed8db8b7f5f76e1f4fbd9432ba3d547563d1389e4918ba71dd"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/verify-pixels.py",
+      "sha256": "f3a18f26fdae33b000077b8d9e5eb5e89d9de6029d3ab3683e69c042058c8447"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/verify.mjs",
+      "sha256": "e7871e2df41db39ff45cfb2bffca542a30629fc3aff9b863bac3bc61b1ed28c4"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/audit_accounting.py",
+      "sha256": "b74752b8b43c5b967113e8db9f2f4edfc013d9de09b9b3c2d4ee8e5b399c245c"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/audit_m8.py",
+      "sha256": "b64043c1fafc922faf480fcefd1d505d9dfbc0ea4f2caa6c17ca186bed4f7c28"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/backup_artifacts.py",
+      "sha256": "f2e89a62f4233cf360669994c7775d266291051a7c4ed42b54aebb0f77d586df"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/build_adventure_fsdb.py",
+      "sha256": "5633b1a85c277201c944824762a13c42adc50b90b463f86904e6454d6a56218d"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/canvas_scale.py",
+      "sha256": "a55983a51d06f23adfea435dde12ba8188fe9d0a45a0077832101c0363a9d50f"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/convert_cms.py",
+      "sha256": "6183f82617013a7d1565ca68291886fb091b5c1ff743a6670f89544c33f1d31a"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_adventure_field.py",
+      "sha256": "54a95716e84d521c6cfb6785ab15d6b6c8c941e01eb71b4b6cc37788ab64ff74"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_m83_contact_content.py",
+      "sha256": "5d7a6beb2d828cca4336f116f1a45ad787673435927b26968b1978731e4deed9"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_m84_outgoing_glyphs.py",
+      "sha256": "3596cf45ab2b6c4fb1b0c471db3f767401dc72bfb8173856429fd52fad9fcb21"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_mob_content.py",
+      "sha256": "21ca6f9eafa1e6f4e72b9839f9233033c37142c991ff1166683bab740d596006"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_mob_ordinary_content.py",
+      "sha256": "7d9edc092f53a6b90ce6281dcbb1235436bb6439e6be46fdeb3841525eba4003"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_mob_skill_content.py",
+      "sha256": "2ee0b272778dd157df596cc12389d25b4a0bd951094412fc5dc9a24bd4d7ad0e"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_npc_content.py",
+      "sha256": "4cfc0f8d3ee477080012b91299857b293d19bd4096c2fc7c97c888d010b25579"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/import_skill_content.py",
+      "sha256": "fad3cf7f729baa98bb8f931a630b77b9cdd0d4265432c40d2d178d88b66bc651"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/materialize_slice.py",
+      "sha256": "53207c968e588a67148b9986386f66161cde8b3ffbd78260467fa00382bcd318"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/open_adventure.mjs",
+      "sha256": "f6c839f63b5ce2c88708ad4a64a4c582b38b83338d5b40be349a00fdf909369b"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/open_slice.mjs",
+      "sha256": "e977dca657865716f89f49ad5d249f86b29230513dc416ec6c39bf9962f0eda1"
+    },
+    {
+      "path": "projects/world-travel/scripts/wz_fsdb/refresh_back_canvas_scale.py",
+      "sha256": "437039a097aaa0442eae6e3cc69d75b4651061ec67f1d512cff4c246bb378191"
+    },
+    {
+      "path": "projects/world-travel/test/adventure-map-field-bridge.test.mjs",
+      "sha256": "73b62d1123538f553d9b9159192f818ccf898c4197712e7733ef5b6566cba55f"
+    },
+    {
+      "path": "projects/world-travel/test/adventure-map-movement.test.mjs",
+      "sha256": "a596b2605feb80ba781016b4e69f763cd9be89c84ba2c06b2cc0079f00a3105b"
+    },
+    {
+      "path": "projects/world-travel/test/adventure-map-portal.test.mjs",
+      "sha256": "5b056980a3fa8ac935d62f318b37704c4d477bf52a5140b62e0e0c08f3bfe98a"
+    },
+    {
+      "path": "projects/world-travel/test/adventure-runtime.test.mjs",
+      "sha256": "f971d50cbfa153af087d5ed42f36810a4474637ec4987b36be0bea03cbeeb36d"
+    },
+    {
+      "path": "projects/world-travel/test/back-tiling-browser.e2e.test.mjs",
+      "sha256": "895f44f5f79bf5a1fbeb41e96e873a8d6784e934f9d5a92437469d57f810f4de"
+    },
+    {
+      "path": "projects/world-travel/test/back-tiling-pwa.e2e.test.mjs",
+      "sha256": "702f39114f68b3b677c6400535f9cf5273f7b0c4f1418e3d98cb75a7e961f576"
+    },
+    {
+      "path": "projects/world-travel/test/background-occlusion-pwa.e2e.test.mjs",
+      "sha256": "963f1ee5da872b731525afd352e31700a42cec8ce2484aeee0f6420794ec89ba"
+    },
+    {
+      "path": "projects/world-travel/test/contact-content-harness.mjs",
+      "sha256": "032734dcdb3540f75077fa1141c24e6eb0eabfb40fec0d0b1b5988693684e118"
+    },
+    {
+      "path": "projects/world-travel/test/flow-component.e2e.test.mjs",
+      "sha256": "799308268045b4da45f031b98033c15ddabfcf6c3d37ceb8165f0d1b51812ef1"
+    },
+    {
+      "path": "projects/world-travel/test/flow-pwa.e2e.test.mjs",
+      "sha256": "b86785bf5f7b8e1f0b0f1c7ca4f0ae86b226bff79b09d26e997868aa6b1e719a"
+    },
+    {
+      "path": "projects/world-travel/test/flow-reference-browser.e2e.test.mjs",
+      "sha256": "4201f9448f235dad30ebf4763e218f01977403378c4d77a764ab805f0e0681c0"
+    },
+    {
+      "path": "projects/world-travel/test/game-entry.test.mjs",
+      "sha256": "cc2a476236b354299fa88b21927faffcd0bc6620cc94e277e4df67f66f965c07"
+    },
+    {
+      "path": "projects/world-travel/test/m83-budget-pwa.e2e.test.mjs",
+      "sha256": "33128cf14c87ec2d6d8debf064a43198d7c58fde8ada5da3efb20b1b49792601"
+    },
+    {
+      "path": "projects/world-travel/test/m83-contact-fixture-build.mjs",
+      "sha256": "85de025cc4479c1faa1ea3ce6eaeeb7a7adb1379692c724a2b03674c6687b9c2"
+    },
+    {
+      "path": "projects/world-travel/test/m83-contact-fixture-smoke.e2e.test.mjs",
+      "sha256": "dca0b59b0658ca14612e3751cb989f21408ea4831415a66fdbe628e1e4e5b87d"
+    },
+    {
+      "path": "projects/world-travel/test/m83-contact-pwa.e2e.test.mjs",
+      "sha256": "bcdc37cda415e7e5e1a7a1a6534b9f26fccee9b91e929ce246b9a6e7689e8cd7"
+    },
+    {
+      "path": "projects/world-travel/test/m83-contact-worker-fixture.mjs",
+      "sha256": "3aea0f77837b76331cedd7b4d9b2f9a89c5d6ca1cf382bfaca7f48837525fab9"
+    },
+    {
+      "path": "projects/world-travel/test/m83-content-pwa.e2e.test.mjs",
+      "sha256": "4ffe3315f8232caa5ba2da7529da0f35d619735d44b2f2e9aed2190f60a20991"
+    },
+    {
+      "path": "projects/world-travel/test/m83-endpoint-recovery-closeout.e2e.test.mjs",
+      "sha256": "554a110c1c4035ddf825dcb3a0f8cb13bff688e045778e84eba9533e6f7be719"
+    },
+    {
+      "path": "projects/world-travel/test/m83-feedback-browser.e2e.test.mjs",
+      "sha256": "9387a98676b4ce957f972a695a7e2aa71bdae1e8491c4a0877ad9d03d1afceee"
+    },
+    {
+      "path": "projects/world-travel/test/m83-feedback-pwa.e2e.test.mjs",
+      "sha256": "b22eb550e7a5a748ab333d5aac85dad876efd35194dca829f918ad31ed2f1fbe"
+    },
+    {
+      "path": "projects/world-travel/test/m83-foreground-repro.e2e.test.mjs",
+      "sha256": "c268724a38d63946d184085ba045346dcc03de5fead0ccd5cf831a658a70b981"
+    },
+    {
+      "path": "projects/world-travel/test/m83-foreground-sampling.mjs",
+      "sha256": "df272068679058fb077eb7069869fb0bcf6d1f17c12a3c9ba9ecf1caa7f07e91"
+    },
+    {
+      "path": "projects/world-travel/test/m83-media-occlusion-closeout.e2e.test.mjs",
+      "sha256": "193612f84a7fd21cef4315b5a090fa3dd82caf1752a16b54233463f1c6d274c3"
+    },
+    {
+      "path": "projects/world-travel/test/m83-number-browser.e2e.test.mjs",
+      "sha256": "387a863a78bef12fe5cc4f1e7d26cca27f2248b5e16caa3018bf5793f8b3e821"
+    },
+    {
+      "path": "projects/world-travel/test/m83-number-fixture.mjs",
+      "sha256": "35c6dfc3c148d33bb3631f5b41d4cd29979f481ce8d706b3196ace334382b9cb"
+    },
+    {
+      "path": "projects/world-travel/test/m83-number-lifetime-pwa.e2e.test.mjs",
+      "sha256": "8f6812e2d007e96b5447b7abaefadc977053e7abd2febe1dff214a9f6f599b28"
+    },
+    {
+      "path": "projects/world-travel/test/m83-number-pwa.e2e.test.mjs",
+      "sha256": "27d61aa6bb485d33779df0196d22f00d3288fe12d35d53eaaae3555a3646e79c"
+    },
+    {
+      "path": "projects/world-travel/test/m83-published-content.e2e.test.mjs",
+      "sha256": "c3d07b7a7e3f26b8f3dfec1bf82d69f0777961883b10d28af095ead48545e18d"
+    },
+    {
+      "path": "projects/world-travel/test/m83-real-skill-overlap.e2e.test.mjs",
+      "sha256": "632c982dc51f1b62e95b29549037b418e2c0105c97025a9e7d6f853918381eb5"
+    },
+    {
+      "path": "projects/world-travel/test/m83-resource-budget.test.mjs",
+      "sha256": "1fafdbcb6e5e4cf4cc1a385e40cb53eb6a38cd123ce2eb7405f1619fe4943b7b"
+    },
+    {
+      "path": "projects/world-travel/test/m83-scene-browser.e2e.test.mjs",
+      "sha256": "48b4f3ed969c8a1f37ae6cd17cf66df550966f4add1d7b3d8c9f8f054499624f"
+    },
+    {
+      "path": "projects/world-travel/test/m83-scene-pwa.e2e.test.mjs",
+      "sha256": "7eb5926c20476d9d0a9a1d41529e904a0d479eb51a7382ed4a253190c825d2c3"
+    },
+    {
+      "path": "projects/world-travel/test/m83-skill-contact-closeout.e2e.test.mjs",
+      "sha256": "5203595afa293550ad5a9656492d19223fa61acebc60c4966897695c66a9bc8d"
+    },
+    {
+      "path": "projects/world-travel/test/m83-ui-fixture.mjs",
+      "sha256": "cea7d76d8c8653ddc506ab299b7eef14fe7b42e2285cb62c96526bbf682af198"
+    },
+    {
+      "path": "projects/world-travel/test/m83-ui-visibility-repro.e2e.test.mjs",
+      "sha256": "c21ffb9fcba28f144fa41519dff860bbddd4e9f67ea7213a5f0af9c9820ffb81"
+    },
+    {
+      "path": "projects/world-travel/test/m84-continuation-followup-pwa.mjs",
+      "sha256": "2cb055213ec36b5156f564d1aed661616d9daf6e9bc98cf0ff58b6fc07cc39c6"
+    },
+    {
+      "path": "projects/world-travel/test/m84-continuation-pwa.mjs",
+      "sha256": "39ad44533b4a78c7feec48529ee006bc2a0094926727a5225e939a0ead903e0d"
+    },
+    {
+      "path": "projects/world-travel/test/m84-cr01-representative-pwa.mjs",
+      "sha256": "bcf6dfed6d05ddf86f8ee3a902fe611b33ed72de381c179b0e92fa3e708af63f"
+    },
+    {
+      "path": "projects/world-travel/test/m84-feedback-browser.e2e.test.mjs",
+      "sha256": "2d667ac29de78755c266fcb229eb668636e56e998bdc71b00ae9ff32cbc7da4b"
+    },
+    {
+      "path": "projects/world-travel/test/m84-feedback-fixture.mjs",
+      "sha256": "e6ba8567737f1f22205cf6b0289823276f0550742042a36098d1dc0bda1f5aa3"
+    },
+    {
+      "path": "projects/world-travel/test/m84-representative-pwa.mjs",
+      "sha256": "486467a7d1450753759ca6337d5570472066a45be326269a8f6dea332d0d30ec"
+    },
+    {
+      "path": "projects/world-travel/test/m84-resource-budget.test.mjs",
+      "sha256": "1d0fe76ac20b017b49a924b3c7de73ada033d6ba8f74faf406b598f4df2790e1"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-arbitration-pwa.mjs",
+      "sha256": "77a367521d78f927c7c1eb18f1aa6dc3e7bc9a0c8a5b196aa3e04b00bb3a281e"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-chase-gated-pwa.mjs",
+      "sha256": "cd441e998e7b4d0171d925d9bc2acbd9a32679f690f5d847c705761e98b8ef78"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-chase-pwa.mjs",
+      "sha256": "c5167f5dcd4a316c73930e0b6d1a0f042837a024604e81f52ddb9d20dab3beb9"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-final-focus-pwa.mjs",
+      "sha256": "5a6cfa4ce30e960dfbeece3df438b8248bbfe1c7789ed3c347b9237d2e50cb08"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-final-pwa.mjs",
+      "sha256": "7dc5f4324611ba5b21226b1d03fca9b73c8f4b98ffa9986fb9b70fe63914faa3"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-pursuit-arbitration-pwa.mjs",
+      "sha256": "ecebe2a15a2b58bc4c7ab65a596049d207e54f925d4c22724a4ee2a5360916a3"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-pursuit-fixed-pwa.mjs",
+      "sha256": "0358c8dc15f0e80098f5cb21729eb261ce37453a0058f91da32acfd5fc37da43"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-repaired-pwa.mjs",
+      "sha256": "5332e74bfc34fbe1eaf01adb261b6b25489ed0463268b379b2270137d0f7e4a9"
+    },
+    {
+      "path": "projects/world-travel/test/m85-dr08-representative-pwa.mjs",
+      "sha256": "4d8223109d6afc830a6015fef27b1416172e8617b1c194ff7cc669691d96eb74"
+    },
+    {
+      "path": "projects/world-travel/test/m85-final-arbitration-pwa.mjs",
+      "sha256": "dd5493d8ffb6fee52e6eba8eaf21d6a2b5c176fc35d2152dd6cbe70132900211"
+    },
+    {
+      "path": "projects/world-travel/test/m85-final-arbitration-review.mjs",
+      "sha256": "7ed28b5138e18d531fe73e05dab4b440cc06eef34a823ce31cbb928fcbd55064"
+    },
+    {
+      "path": "projects/world-travel/test/m85-final-protection-pwa.mjs",
+      "sha256": "df2596184c1a57d9efe6ba8aef26992d93420969ff5a8ae8e9c4e7cdbe620c25"
+    },
+    {
+      "path": "projects/world-travel/test/m85-ordinary-render-browser.e2e.test.mjs",
+      "sha256": "2a45857834aca291101389f546bb45d77c50e2d8b4c56b684ef3266ca935409f"
+    },
+    {
+      "path": "projects/world-travel/test/m85-resource-budget.test.mjs",
+      "sha256": "aeba114625a353a4da16d88235e4e20dfde4310705e76e2b8ae275108606814b"
+    },
+    {
+      "path": "projects/world-travel/test/m86-complete-skills.test.mjs",
+      "sha256": "6d4cb96633b8dbc469c47eec15ca5e7d45b6a661ae71cab66d6fd1ee6e80b774"
+    },
+    {
+      "path": "projects/world-travel/test/m86-handoff-cache.test.mjs",
+      "sha256": "0a0f4c20b39ae154c27a8073fcd868a82d632308cbb80a229750b6fc44edccce"
+    },
+    {
+      "path": "projects/world-travel/test/m86-isolated-content.test.mjs",
+      "sha256": "e5d80aaa0df418163e0917dbcb0f1cf1ba7c46fb04caa20128a16a3aac7c1056"
+    },
+    {
+      "path": "projects/world-travel/test/m86-publication-cost.test.mjs",
+      "sha256": "1b53bd7f2736c0e0b1ed901130bf2fabc266aec66726beb6d396305adee2486b"
+    },
+    {
+      "path": "projects/world-travel/test/m86-reference-skills.test.mjs",
+      "sha256": "c34fd11cc71d0ae424fd89c4567b6e7ec86947dd0f37348ea61188482875ec93"
+    },
+    {
+      "path": "projects/world-travel/test/m86-skill-effects.test.mjs",
+      "sha256": "a604e5d6e1d023ea59200bd721c0d8895dd6cd7531a7e38f3ecbed1c843dd261"
+    },
+    {
+      "path": "projects/world-travel/test/m86-skill-render.test.mjs",
+      "sha256": "345de6bde3c925d7ddb92d40ac03e47345f9908ac3cf0a7cd7baef9f639c6b63"
+    },
+    {
+      "path": "projects/world-travel/test/m86-skill-session.test.mjs",
+      "sha256": "5c559c3d33b1e78825dbe14650cade0bb634485800f48b8bcdd9b81f32869550"
+    },
+    {
+      "path": "projects/world-travel/test/m87-isolated-content.test.mjs",
+      "sha256": "39805c581df384a418209c2fa56ef25ba8f31730194f47231094b30e3742ccff"
+    },
+    {
+      "path": "projects/world-travel/test/m87-npc-browser.e2e.test.mjs",
+      "sha256": "243e46cf3274b56ffa575c531c67d66d1f3c3a112fb26c65fa717a4182d2339b"
+    },
+    {
+      "path": "projects/world-travel/test/m87-npc-registration.test.mjs",
+      "sha256": "e6148616739c0c601a3fb81c085e8d0c39773834f3a5d8a107eaa95cdbdb178b"
+    },
+    {
+      "path": "projects/world-travel/test/mob-browser.e2e.test.mjs",
+      "sha256": "085a51b5ef410937f495236d5adc13ec538b19dfc9af8929cb79004d0059444c"
+    },
+    {
+      "path": "projects/world-travel/test/mob-ordinary-fsdb-content.test.mjs",
+      "sha256": "da4c7a10f96a42064ef3b158569828b5f0ec8e15c07db8244129d83fd7f9ba27"
+    },
+    {
+      "path": "projects/world-travel/test/mob-pwa-browser.e2e.test.mjs",
+      "sha256": "3724a43baea681191a5d998c72b864326a1602569dfd3a414edbda222cb58ab3"
+    },
+    {
+      "path": "projects/world-travel/test/mob-pwa-shared.mjs",
+      "sha256": "63d1bdc173f5ee417608366dffc09d4364401d860abe0c31ee2a478d8023f191"
+    },
+    {
+      "path": "projects/world-travel/test/mob-release-shared.mjs",
+      "sha256": "e5ce31427d510389e161a1b62901062a88fdf346d8e1f186975126461a1fd532"
+    },
+    {
+      "path": "projects/world-travel/test/mob-release.e2e.test.mjs",
+      "sha256": "89b8249e39486c1fcb672db956c35a60deff075b8e524718fe379743d5767406"
+    },
+    {
+      "path": "projects/world-travel/test/mob-skill-staging-fsdb.test.mjs",
+      "sha256": "1765a37ae61bc976f06fd05bb47c4e1affe5bbda17fa52db079662e941e8d2fc"
+    },
+    {
+      "path": "projects/world-travel/test/npc-staging-fsdb.test.mjs",
+      "sha256": "c6187bbe9329c2b8273466532f6b156e787108a39a0237e15d2a157ab3887aa9"
+    },
+    {
+      "path": "projects/world-travel/test/presentation.test.mjs",
+      "sha256": "1fd07934fda180ae37777a49c1bbe8757a0a46b822d95b9154cdec17f898effb"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-avatar-fixture.mjs",
+      "sha256": "a3fab3fc426ae0db1b4a8da48c6987fb75913185ad911c1bdbf8c8fc156915d1"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-browser.e2e.test.mjs",
+      "sha256": "e0c1787f03358885da19f63d53116b32c79a21cecabdfe72fd102532f29cd9de"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-bundle.test.mjs",
+      "sha256": "6fac2831d5033aad94d239defd1d450f045e46aa91e5d703533a4e76428e4791"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-content-fixture.mjs",
+      "sha256": "9e32b84d807ad426b52de72f901b0bfed0c3b80c8404d3076865cb2baf09ebd9"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-install-shell.test.mjs",
+      "sha256": "b2625214bce798c1bf11749248682fe8e456020be9dc862e907c21060c1ac736"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-installation-budget.test.mjs",
+      "sha256": "af7333a1cc2ace8ff4315ec9317226862859ceae3b9cf64aa3c82acb950b461f"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-morph-fade.e2e.test.mjs",
+      "sha256": "561f876034530e3da3d29a650bc0c63c4c678f157401ff94249ca85838ae0292"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-original-movement.e2e.test.mjs",
+      "sha256": "b715ef8b50e057d7d9ffdebbd439ba86eaeb8134c3d445c439376b6f7c194b49"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-release-soak.e2e.test.mjs",
+      "sha256": "aa780c450d0afa78bf29c5a6c3615a1de21c68dd752e5b7534b3726720afc55c"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-staging.test.mjs",
+      "sha256": "352390c03f3c0f0e6acb2c3c78ebecb703f84ea085711dd3b5c6cfa7cbbb2ecc"
+    },
+    {
+      "path": "projects/world-travel/test/release-soak-config.test.mjs",
+      "sha256": "a7d8cbdb903ab236f03b9d10e0ef71eb1e17777711e082b434bd98e8a02d5741"
+    },
+    {
+      "path": "projects/world-travel/test/release-soak-shared.mjs",
+      "sha256": "b87ee298f0e68089860b1936f0fea343754cae73abfe9eb9acda70c2cfffbdf1"
+    },
+    {
+      "path": "projects/world-travel/test/render-resources-browser.e2e.test.mjs",
+      "sha256": "bd595df5f0f532276b8d59425671b97bf0da69ed615b6db3b08f1a21ffdde185"
+    },
+    {
+      "path": "projects/world-travel/test/renderer-reference-pwa.e2e.test.mjs",
+      "sha256": "7d86375fee7a14f31cc6cba924f45e2f65b396d4ccbf0c0d5ba7012ba2ac0c2a"
+    },
+    {
+      "path": "projects/world-travel/test/skill-pwa-browser.e2e.test.mjs",
+      "sha256": "0857cd440341c17bab0d81ffd0497c0acbc46b1e17130eeb50611f7810b5f593"
+    },
+    {
+      "path": "projects/world-travel/test/skill-pwa-content.test.mjs",
+      "sha256": "2d4d361ee28fcf8f176f5cdaf38775f157c4d0e07913b55d519170c5861ed810"
+    },
+    {
+      "path": "projects/world-travel/test/skill-resource-browser.e2e.test.mjs",
+      "sha256": "37dd2166a3e6b3e7e5f16af0df5e2ea38759a8575ce232af3f17810855b7216c"
+    },
+    {
+      "path": "projects/world-travel/test/test-hub-content.test.mjs",
+      "sha256": "17ca5b4c5526ff0e8e92f6cac38caa6176399e0383d4075514f27d03a693ce45"
+    },
+    {
+      "path": "projects/world-travel/test/test_back_canvas_scale.py",
+      "sha256": "9a2c028918be2024b8395bbdbf55cf45669498b7c597e80b93414a15fe66b107"
+    },
+    {
+      "path": "projects/world-travel/test/test_mob_ordinary_content_import.py",
+      "sha256": "8265c758320708496b0c2da6ab583f25d7c84cd165acb0840558b057183bc1a9"
+    },
+    {
+      "path": "projects/world-travel/test/test_mob_skill_content_import.py",
+      "sha256": "4edc18e272da39763090a53634c14e876d9e268a6f255514fddc357eb0d7d8f6"
+    },
+    {
+      "path": "projects/world-travel/test/test_npc_content_import.py",
+      "sha256": "84a888705c4a15a72f5835334f51db0012720e1fb68509f263dbbeb171f506c2"
+    },
+    {
+      "path": "projects/world-travel/test/test_skill_content_import.py",
+      "sha256": "f84a3421be67d1f76e0784685b1c77beb02737c103b213b2ef30f68ad27ad21d"
+    },
+    {
+      "path": "projects/world-travel/test/twa-shell.test.mjs",
+      "sha256": "ee9ecdcfb36c0263f721f116a5a9138967c826e698e106b8fc8bc3ca4a187361"
+    },
+    {
+      "path": "projects/world-travel/test/underwater-climb-pwa.e2e.test.mjs",
+      "sha256": "acf432d672e78e4764a7e0a2686394ff75f818222f50d4bd65162cc035222eac"
+    },
+    {
+      "path": "projects/world-travel/test/world-depth-browser.e2e.test.mjs",
+      "sha256": "2c8e09c2bac757c46b1ad0d9d950063792d1a00c602cf5636e01b4e054a55cc9"
+    }
+  ],
+  "framework": "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"
+}

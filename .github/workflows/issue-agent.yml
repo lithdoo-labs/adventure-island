@@ -65,7 +65,7 @@ jobs:
           ACTOR: ${{ github.actor }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
-          python3 scripts/issue_agent/agent.py preflight \
+          python3 projects/world-travel/scripts/issue_agent/agent.py preflight \
             --event "$GITHUB_EVENT_PATH" \
             --output "$RUNNER_TEMP/issue-agent-input.json" \
             --github-output "$GITHUB_OUTPUT"
@@ -104,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.AGENT_GITHUB_TOKEN || github.token }}
         run: |
-          python3 scripts/issue_agent/agent.py prepare \
+          python3 projects/world-travel/scripts/issue_agent/agent.py prepare \
             --input "$RUNNER_TEMP/issue-agent-input/issue-agent-input.json" \
             --output "$RUNNER_TEMP/issue-agent-prepared/issue-agent-input.json" \
             --github-output "$GITHUB_OUTPUT"
@@ -135,12 +135,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:loom-realm)"
-          actual="$(git -C loom-realm rev-parse HEAD)"
+          expected="$(git rev-parse HEAD:projects/world-travel/loom-realm)"
+          actual="$(git -C projects/world-travel/loom-realm rev-parse HEAD)"
           test "$expected" = "$actual"
-          test -f loom-realm/apps/pwa/scripts/build-bundle.mjs
-          test -f loom-realm/packages/game-package/package.json
-          test -f loom-realm/packages/game-launcher-hostra/package.json
+          test -f projects/world-travel/loom-realm/apps/pwa/scripts/build-bundle.mjs
+          test -f projects/world-travel/loom-realm/packages/game-package/package.json
+          test -f projects/world-travel/loom-realm/packages/game-launcher-hostra/package.json
           echo "LoomRealm submodule at pinned commit: $actual"
       - uses: actions/download-artifact@v4
         with:
@@ -152,7 +152,7 @@ jobs:
           XDG_DATA_HOME: /runner/state/lithdoo-labs-org/agent-projects/adventure-island/issue-agent/opencode-data
           ISSUE_AGENT_STATE: /runner/state/lithdoo-labs-org/agent-projects/adventure-island/issue-agent
         run: |
-          python3 scripts/issue_agent/agent.py execute \
+          python3 projects/world-travel/scripts/issue_agent/agent.py execute \
             --input "$RUNNER_TEMP/issue-agent-prepared/issue-agent-input.json" \
             --result "$RUNNER_TEMP/issue-agent-result.json" \
             --patch "$RUNNER_TEMP/issue-agent.patch" \
@@ -196,7 +196,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.AGENT_GITHUB_TOKEN || github.token }}
         run: |
-          python3 scripts/issue_agent/agent.py publish \
+          python3 projects/world-travel/scripts/issue_agent/agent.py publish \
             --input "$RUNNER_TEMP/issue-agent-prepared/issue-agent-input.json" \
             --result "$RUNNER_TEMP/issue-agent-result/issue-agent-result.json" \
             --patch "$RUNNER_TEMP/issue-agent-result/issue-agent.patch"

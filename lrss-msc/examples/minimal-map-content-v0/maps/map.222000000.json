@@ -1,11 +1,11 @@
 {
   "formatVersion": 1,
   "mapId": "222000000",
-  "status": "candidate-source-bound-not-derived",
+  "status": "source-bound-static-validated-runtime-pending",
   "source": {
     "namespace": "struct.map.Map",
     "key": "map.222000000",
-    "path": "content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
+    "path": "projects/world-travel/content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
     "gitBlobSha": "5a4d503c04b0a403ac2d4875ba0ee6a40aa6aac5"
   },
   "metadata": {
@@ -28,13 +28,13 @@
       "source": {
         "namespace": "group.map.Foothold",
         "key": "map.222000000",
-        "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
         "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157",
-        "contentSha256": "679583675ec0dd8da6bede70de2a1ed680d584e0cbb6a41d558d8803af3d436b"
+        "contentSha256": "9d8f700dce8788e3589f93bc3a9516fc3c4d3001f7046f33f70d7bd1db439a44"
       },
       "recordCount": 376,
       "rope": null,
-      "derivation": "not-yet-materialized",
+      "derivation": "static-candidate-source-validated",
       "derivedCandidatePath": "spatial/spatial-definitions.candidate.json#/maps/222000000"
     },
     "interaction": {
@@ -42,7 +42,7 @@
       "source": {
         "namespace": "group.map.Portal",
         "key": "map.222000000",
-        "path": "content/[FSDB]adventure/[group]map.Portal/map.222000000.jsonl",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000000.jsonl",
         "gitBlobSha": "bd71405aca7fb2bd8cb991f6fff54ab4f2cb55bc"
       },
       "selectedPortalIds": [

@@ -10,7 +10,7 @@
     "222000000": {
       "mapId": "222000000",
       "source": {
-        "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
         "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157"
       },
       "worldBounds": {
@@ -4558,7 +4558,7 @@
     "222000001": {
       "mapId": "222000001",
       "source": {
-        "path": "content/[FSDB]adventure/[group]map.Foothold/map.222000001.jsonl",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000001.jsonl",
         "gitBlobSha": "5598998c750e3b05a81b6f1e833d86fead2ed9d6"
       },
       "worldBounds": {

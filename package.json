@@ -1,44 +1,61 @@
 {
-  "name": "adventure-island",
+  "name": "lrss-msc",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Adventure Island repository root: canonical Game Entry (base → adventure-map), platform launch manifests, and headless validation. See docs/game-entry.md.",
   "workspaces": [
-    "loom-realm/packages/*",
-    "loom-realm/game-libs/*"
+    "projects/world-travel",
+    "projects/world-travel/loom-realm/packages/*",
+    "projects/world-travel/loom-realm/game-libs/*"
   ],
   "scripts": {
-    "test:background": "node --test components/ms-map-adapter/test/*.test.mjs components/ms-field/test/back-slide-canvas.test.mjs components/ms-field/test/batch-canvas-tiles.test.mjs components/ms-field/test/validate.test.mjs test/back-tiling-browser.e2e.test.mjs",
-    "test:background-pwa": "node --test test/back-tiling-pwa.e2e.test.mjs",
-    "test": "node --test test/game-entry.test.mjs test/presentation.test.mjs test/adventure-runtime.test.mjs test/adventure-map-field-bridge.test.mjs test/adventure-map-movement.test.mjs test/adventure-map-portal.test.mjs test/pwa-bundle.test.mjs test/pwa-staging.test.mjs test/skill-pwa-content.test.mjs test/twa-shell.test.mjs test/release-soak-config.test.mjs components/ms-skill-visual/test/*.test.mjs components/ms-mob/test/*.test.mjs components/ms-avatar/test/plan-projection.test.mjs components/ms-avatar/test/composition.test.mjs components/ms-avatar/test/presentation-timing.test.mjs components/ms-avatar/test/validate.test.mjs components/ms-field/test/field-project.test.mjs components/ms-field/test/camera.test.mjs components/ms-field/test/batch-canvas-tiles.test.mjs components/ms-field/test/resource-read-pool.test.mjs components/ms-field/test/render-resource-service.test.mjs components/ms-viewport/test/layout.test.mjs systems/adventure-map/test/*.test.mjs systems/loomrealm-smoke/test/smoke.test.mjs",
-    "pwa:bundle": "node --max-old-space-size=4096 scripts/test-hub/build.mjs --payload-only --output dist/adventure-island-installation-bundle.json",
-    "pwa:staging": "node --max-old-space-size=4096 scripts/test-hub/build.mjs",
-    "pwa:staging:legacy": "node scripts/pwa/build-staging.mjs",
-    "pwa:serve": "node scripts/test-hub/serve.mjs",
-    "test:test-hub": "node --max-old-space-size=4096 --test test/test-hub-content.test.mjs",
-    "pwa:verify": "node --max-old-space-size=4096 scripts/test-hub/verify.mjs",
-    "test:mob-render": "node --test components/ms-mob/test/validate.test.mjs components/ms-field/test/render-preparation.test.mjs test/mob-browser.e2e.test.mjs test/world-depth-browser.e2e.test.mjs",
-    "test:world-depth": "node --test systems/adventure-map/test/world-depth.test.mjs systems/adventure-map/test/movement-render-projection.test.mjs components/ms-field/test/validate.test.mjs test/world-depth-browser.e2e.test.mjs",
-    "test:mob-projection": "node --test components/ms-mob/test/validate.test.mjs systems/adventure-map/test/mob-visual-identity.test.mjs systems/adventure-map/test/mob-render-projection.test.mjs",
-    "test:mob-state": "node --test systems/adventure-map/test/map-simulation-plan.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs",
-    "test:mob-runtime": "node --test systems/adventure-map/test/mob-simulation.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/world-placement.test.mjs test/adventure-runtime.test.mjs",
-    "test:mob-pwa": "npm run pwa:staging && node --test test/mob-pwa-browser.e2e.test.mjs",
-    "test:mob-release": "node --test test/mob-release.e2e.test.mjs",
-    "test:render-resources": "node --test --test-concurrency=1 components/ms-field/test/resource-read-pool.test.mjs components/ms-field/test/render-resource-service.test.mjs components/ms-skill-visual/test/skill-resource-cache.test.mjs test/render-resources-browser.e2e.test.mjs test/skill-resource-browser.e2e.test.mjs",
-    "test:skill-pwa": "node --test --test-concurrency=1 test/skill-resource-browser.e2e.test.mjs test/skill-pwa-browser.e2e.test.mjs",
-    "test:release-chromium": "node --test --test-concurrency=1 components/ms-field/test/release-chromium.test.mjs",
-    "test:release-soak": "node scripts/release/run-release-soak.mjs",
-    "release:soak": "node scripts/release/run-release-soak.mjs"
-  },
-  "dependencies": {
-    "@loomrealm-game/common-controls": "0.1.0-beta.1",
-    "@loomrealm/subsystem": "file:loom-realm/packages/subsystem"
-  },
-  "devDependencies": {
-    "esbuild": "0.25.9"
+    "test:background": "npm run test:background --workspace adventure-island --",
+    "test:background-pwa": "npm run test:background-pwa --workspace adventure-island --",
+    "test": "npm run test:content && npm run test:migration && npm run test:msc && npm run test:game",
+    "pwa:bundle": "npm run pwa:bundle --workspace adventure-island --",
+    "pwa:staging": "npm run pwa:staging --workspace adventure-island --",
+    "pwa:staging:legacy": "npm run pwa:staging:legacy --workspace adventure-island --",
+    "pwa:serve": "npm run pwa:serve --workspace adventure-island --",
+    "test:test-hub": "npm run test:test-hub --workspace adventure-island --",
+    "pwa:verify": "npm run pwa:verify --workspace adventure-island --",
+    "test:mob-render": "npm run test:mob-render --workspace adventure-island --",
+    "test:world-depth": "npm run test:world-depth --workspace adventure-island --",
+    "test:mob-projection": "npm run test:mob-projection --workspace adventure-island --",
+    "test:mob-state": "npm run test:mob-state --workspace adventure-island --",
+    "test:mob-runtime": "npm run test:mob-runtime --workspace adventure-island --",
+    "test:mob-pwa": "npm run test:mob-pwa --workspace adventure-island --",
+    "test:mob-release": "npm run test:mob-release --workspace adventure-island --",
+    "test:render-resources": "npm run test:render-resources --workspace adventure-island --",
+    "test:skill-pwa": "npm run test:skill-pwa --workspace adventure-island --",
+    "test:release-chromium": "npm run test:release-chromium --workspace adventure-island --",
+    "test:release-soak": "npm run test:release-soak --workspace adventure-island --",
+    "release:soak": "npm run release:soak --workspace adventure-island --",
+    "test:entry": "npm run test:entry --workspace adventure-island --",
+    "build:framework": "npm run build:framework --workspace adventure-island --",
+    "content:export:morph": "python -X utf8 scripts/export-morph-content.py",
+    "content:export": "python -X utf8 scripts/export-map-content.py",
+    "test:content": "python -X utf8 -m unittest discover -s tests -v",
+    "content:export:player": "python -X utf8 scripts/export-player-content.py",
+    "test:runtime": "node scripts/verify-original-runtime.mjs",
+    "test:lrss": "npm run test:migration && npm run test:runtime",
+    "lrss:client:build": "npm run build",
+    "lrss:client:serve": "npm run dev --",
+    "test:lrss:browser": "npm run test:lrss:browser --workspace adventure-island",
+    "build": "npm run build:msc && npm run pwa:staging",
+    "dev": "npm run dev --workspace adventure-island --",
+    "pwa:staging:classic": "npm run pwa:staging:classic --workspace adventure-island --",
+    "test:combat": "node scripts/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/contact-runtime.test.mjs",
+    "build:msc": "node scripts/build-msc.mjs",
+    "check:msc": "node scripts/build-msc.mjs --check",
+    "test:msc": "node --test --test-concurrency=2 msc/components/*/test/*.test.mjs",
+    "test:migration": "node --test tests/migration.test.mjs",
+    "test:game": "node scripts/verify-original-runtime.mjs --game-suite",
+    "test:comparison": "node scripts/compare-original-game.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "exports": {
+    ".": "./lrss/index.mjs"
   }
 }

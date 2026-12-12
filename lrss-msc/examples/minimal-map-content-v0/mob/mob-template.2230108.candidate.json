@@ -4,19 +4,19 @@
   "status": "candidate-source-bound-mob-template-not-runtime-ready",
   "sources": {
     "actionFrames": {
-      "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230108.jsonl",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230108.jsonl",
       "gitBlobSha": "a20294979153779dd08acb30c9d7bb72b6a210ce",
-      "contentSha256": "0fea97632ec71ad263e59cef9c58c36eb3c51cad38960e02b997180178e0c749"
+      "contentSha256": "759e41fb0bd95cb6d63f09e98b7dbd16b0df8a813a43227f3c935f17e8700164"
     },
     "ordinaryAttacks": {
-      "path": "content/[FSDB]adventure/[group]mob.Attack/mob.2230108.jsonl",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.Attack/mob.2230108.jsonl",
       "gitBlobSha": "3b602213bdb7d0cb04a7278fa2507579657dfab7",
-      "contentSha256": "10c86ff58e415b9d2c196b9e8363e5401887c5a559edbf22eff7bd538ad67c14"
+      "contentSha256": "cb63242d3dcd41daefcd4f56368f0795a8ac20b6148f5148676b31c4f55088c2"
     },
     "attackVisualFrames": {
-      "path": "content/[FSDB]adventure/[group]mob.AttackVisualFrame/mob.2230108.jsonl",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.AttackVisualFrame/mob.2230108.jsonl",
       "gitBlobSha": "54fe1b845c60fbecf9f90567b1537f294cefbe52",
-      "contentSha256": "04f23dcb1da21ab5e6d0d38530591162046bee5e92ab18c628dad07d3f85e285"
+      "contentSha256": "44d545efd3168c4ec6bc5a7f244829b210eda6b3238ed6196de79b97d85d55d9"
     }
   },
   "selectedActions": {

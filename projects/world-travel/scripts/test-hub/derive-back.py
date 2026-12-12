@@ -1,0 +1,31 @@
+"""Lossless presentation pieces for the 2493px Free Market background; source stays intact."""
+from pathlib import Path
+import hashlib,json
+from PIL import Image
+ROOT=Path(__file__).resolve().parents[2]
+base=ROOT/'content/[FSDB]adventure'
+rows=[json.loads(l) for l in (base/'[group]map.BackFrame/map.back.grassySoil.jsonl').read_text(encoding='utf-8').splitlines()]
+original=next(r for r in rows if r['no']==2)
+source=base/'[resource]Map'/(original['resource']+'.png')
+image=Image.open(source).convert('RGBA');assert image.size==(2493,340)
+pieces=[];frames=[r for r in rows if r['no']!=2];assembled=Image.new('RGBA',image.size)
+for no,left,right in [(200,0,1247),(201,1247,2493)]:
+    part=image.crop((left,0,right,image.height));key=f'back/testHubGrassySoil/back/{no}'
+    path=base/'[resource]Map'/(key+'.png');path.parent.mkdir(parents=True,exist_ok=True);part.save(path)
+    actual=Image.open(path).convert('RGBA');assembled.paste(actual,(left,0))
+    frames.append({**original,'no':no,'width':part.width,'origin':[original['origin'][0]-left,original['origin'][1]],'resource':key})
+    pieces.append({'no':no,'sourceRect':[left,0,right-left,image.height],'resource':key,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+assert assembled.tobytes()==image.tobytes(),'lossless reconstruction'
+frames.sort(key=lambda f:f['no'])
+(base/'[group]map.BackFrame/map.back.testHubGrassySoil.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False,separators=(',',':'))+'\n' for r in frames),encoding='utf-8',newline='\n')
+(base/'[struct]map.Back/map.back.testHubGrassySoil.json').write_text('{}\n',encoding='utf-8',newline='\n')
+raw=[json.loads(l) for l in (base/'[group]map.Back/map.910000000.jsonl').read_text(encoding='utf-8').splitlines()]
+derived=[]
+for r in raw:
+    assert r['bS']=='grassySoil'
+    for no in ([200,201] if r['no']==2 else [r['no']]):derived.append({**r,'bS':'testHubGrassySoil','no':no})
+report={'schemaVersion':1,'sourceResource':original['resource'],'sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),
+        'sourceSize':list(image.size),'rgbaSha256':hashlib.sha256(image.tobytes()).hexdigest(),'losslessReconstruction':True,
+        'pieces':pieces,'derivedBackRows':derived}
+(ROOT/'content/test-hub/back-layout.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\r\n')
+print(json.dumps({'sourceSize':image.size,'pieces':[1247,1246],'lossless':True}))

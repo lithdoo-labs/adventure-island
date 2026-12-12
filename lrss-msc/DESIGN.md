@@ -1,5 +1,9 @@
 # lrss-msc Model 与关系设计草案
 
+> 2026-12-12 修复更新：原默认 PWA 已恢复，组件位于根级 MSC，原运动内核接入 LRSS。自编玩法试验已封存，不参与产品或验收。最新状态见 [修复记录](REPAIR-20261212.md)；下方旧试验描述和命令不代表当前实现。
+
+> 2026-12-12 核查纠正：撤回此前“三批完成 / 约 80%”结论。MSC 组件抽取与原游戏行为迁移未完成，并发现已复现缺陷；当前状态以 [完整核查](AUDIT-20261212.md) 为准。下文仅保留历史阶段记录，不作为迁移验收。
+
 状态：DRAFT v0.13；main 已同步。第 33 节记录 main 的 M8.6/M8.7 变化与整体复核；新增 ADR-004 MapPresentation、ADR-005 MobSkill Runtime。M8.6/M8.7 均有本地 CLOSED 验收，但未部署/未 promotion 正式 FSDB；这些 Adventure 产品合同不等于 CMS079 原版事实或 lrss-msc 已实现。
 
 日期：2026-12-09（Asia/Hong_Kong）。
@@ -9,6 +13,18 @@
 本轮围绕以下目标展开：最外层 Handler 接收上下左右和 action 输入；Handler 管理当前 Map 和 Avatar；Map 上有 MobSlot，结合 MobTemplate 生成具有独立状态的 Mob；Avatar 管理装备外观、移动/跳跃等运行配置和已注册的 Skill。业务方自行定义属性、读取数据并计算装备或技能的影响，只将本模块需要的最终配置交给模块。
 
 阅读顺序建议：第 33 节与 [main 同步复核](MAIN-SYNC-REVIEW.md) 是当前主线复核；第 32 节及 [ADR-001 Actor](decisions/ADR-001-actor-model.md)、[ADR-002 Body](decisions/ADR-002-body-definition.md)、[ADR-003 Movement](decisions/ADR-003-movement-model.md)、[ADR-004 MapPresentation](decisions/ADR-004-map-presentation.md)、[ADR-005 MobSkill](decisions/ADR-005-mob-skill-runtime.md) 是当前模型工作基线；第 30 节明确首批运行职责与验收；第 31 节及 [最小 FSDB 与内容资源契约](MINIMAL-FSDB.md) 明确数据前置；第 1–26 节保留模型结构和决策来由，第 27–29 节保留来源审查、场景不变量和内容历史。
+
+当前实现进展（2026-12-12）：根 `src/` 已贯通实验性地面运行链，普通 Avatar/玩家技能输入已补齐；游戏 `apps/lrss/` 已接入真实资源、地图绘制、Avatar/Morph/技能表现并通过浏览器验收。核心约定见 [运行样例](RUNTIME-PILOT.md)，实验客户端与尚未迁移的 Rope/Water/完整产品边界见 [客户端验收](CLIENT-PILOT.md)；本文较早章节中的“未实现”属于设计阶段历史。
+
+## 0. 仓库布局与游戏项目迁移（2026-12-11）
+
+2026-12-12 绳梯后续：`lrss-ground-rope-experimental-v1` 已接入源 Rope、普通 Avatar 的 rope/ladder 帧及客户端持续上下输入；真实键盘完成童话村—井口两次往返，客户端不再提供定位功能。当前核心 25/25、内容 20/20、浏览器 10/10 通过，整体工程估计约 70%，见 [绳梯验收](ROPE-PILOT.md)。
+
+仓库根目录是 lrss-msc 项目目录；当前 Adventure Island 游戏已迁入 `projects/world-travel/`。`lrss-msc/` 暂保留为设计资料目录。
+
+游戏实现、内容、测试、构建脚本及历史研究/验收资料随游戏迁移，LoomRealm 子模块也暂保留在游戏目录。根 npm workspace 管理游戏及其框架包；通用运行能力后续按职责逐项抽取。游戏包名和发布标识暂保留 `adventure-island`。
+
+本文中的源码简称（如 `systems/`、`content/`）相对于游戏根目录解释。候选 JSON 的源路径与本地文档链接已更新为迁移后的实际位置；固定提交 URL 仍作为历史证据保留。详情及验证边界见 [工程迁移记录](MIGRATION.md)。
 
 ## 1. 总体模型
 

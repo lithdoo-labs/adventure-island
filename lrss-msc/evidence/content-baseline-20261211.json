@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-11",
+  "scope": "Map/Mob static content slice; game runtime acceptance incomplete",
+  "contentTests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "repeatExportManifestSha256": "21edbad271939755c42466de53ddb477544bfe3774d511980a72b7f04ebfb70b",
+  "pwa": {
+    "staging": "passed",
+    "verify": "passed",
+    "bundleId": "loomrealm-pwa-sha256-038997fb6e6c622d1d2e87db2e30190bdeb53981d099cc185b5eb03f9d055157",
+    "installationSha256": "79c52443094d513bb0bc43e833c0615631ad80db99e3948c098f1391f9e8ea23"
+  },
+  "fullNodeRegression": {
+    "total": 635,
+    "passed": 578,
+    "failed": 2,
+    "skipped": 55,
+    "limitation": "Inputs changed during execution; subsequent PWA rerun passed initialization but was stopped before the full suite completed."
+  },
+  "browser": {
+    "version": "153.0.8010.12",
+    "status": "failed",
+    "concurrentUnitTests": false,
+    "steps": [
+      {
+        "name": "fresh install starts in Free Market with eleven ready NPCs and its TV",
+        "status": "passed"
+      },
+      {
+        "name": "天空之城 real keyboard round trip",
+        "status": "failed"
+      }
+    ],
+    "errors": [],
+    "map": "200000000",
+    "preparation": {
+      "state": "error",
+      "generation": 3,
+      "pending": 206,
+      "retained": 0,
+      "error": "Scene preparation timed out",
+      "admission": {
+        "images": 746,
+        "bytes": 80881204
+      },
+      "npcTask": {
+        "id": "npc-resources",
+        "images": 300,
+        "bytes": 38217204
+      }
+    }
+  }
+}

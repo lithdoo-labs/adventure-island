@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-12",
+  "scenePreparation": {
+    "change": "Ignore observed attribute writes whose old value equals the current value; retain state and subtree changes.",
+    "timeoutMs": 30000,
+    "before": {
+      "status": "failed",
+      "map": "200000000",
+      "reason": "Scene preparation timed out",
+      "profileSelfTimeMs": {
+        "npcUnion": 20844,
+        "scenePreparationCheck": 6572,
+        "preflightRenderResources": 4466
+      }
+    },
+    "focusedTests": {
+      "passed": 5,
+      "failed": 0
+    },
+    "resourceSuite": {
+      "passed": 25,
+      "failed": 0
+    }
+  },
+  "browser": {
+    "status": "passed",
+    "version": "153.0.8010.12",
+    "steps": [
+      {
+        "name": "fresh install starts in Free Market with eleven ready NPCs and its TV",
+        "status": "passed"
+      },
+      {
+        "name": "天空之城 real keyboard round trip",
+        "status": "passed"
+      },
+      {
+        "name": "雪域集市 real keyboard round trip",
+        "status": "passed"
+      },
+      {
+        "name": "水下世界 real keyboard round trip",
+        "status": "passed"
+      },
+      {
+        "name": "Retry recovers resource rejection on the actual hub",
+        "status": "passed"
+      },
+      {
+        "name": "removed left exit has no portal or door artwork and Up cannot leave the hub",
+        "status": "passed"
+      }
+    ],
+    "errors": []
+  },
+  "package": {
+    "bundleId": "loomrealm-pwa-sha256-405b899bcf452fb55efbb55e0ae61502ad3e47e1e8718140e6e37afc88edbe1b",
+    "sha256": "eff668779f56fda4cfa51594add69e82cf396b0504bff2a94657b830bfccd6f5",
+    "content": 6257,
+    "executables": 2,
+    "maps": 123,
+    "verifiedMapPairs": 7626
+  },
+  "content": {
+    "testsPassed": 14,
+    "testsFailed": 0,
+    "morph": {
+      "logicalFrames": 58,
+      "resources": 52,
+      "manifestSha256": "2d18ec38721cf7affe0ce6aa21ba726b1448a06973e57dad883f28337fb0ff47",
+      "repeatExportByteIdentical": true,
+      "exportedFiles": 58,
+      "runtimeValidated": false
+    }
+  },
+  "legacyPwaInitialization": {
+    "passed": 2,
+    "failed": 0,
+    "testNamePattern": "handoff attributes|staging preflight",
+    "fullSuiteRerun": false
+  }
+}

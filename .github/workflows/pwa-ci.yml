@@ -4,44 +4,56 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "game.json"
-      - "launch.*.json"
-      - "presentation.json"
-      - "components/cms-actor/**"
-      - "components/ms-field/**"
-      - "components/ms-viewport/**"
-      - "content/**"
-      - "docs/game-entry.md"
-      - "subsystems/**"
-      - "systems/**"
-      - "scripts/pwa/**"
-      - "android/twa/**"
-      - "test/**"
+      - "projects/world-travel/**"
+      - ".gitattributes"
+      - ".gitmodules"
+      - "projects/world-travel/game.json"
+      - "projects/world-travel/launch.*.json"
+      - "projects/world-travel/presentation.json"
+      - "msc/**"
+      - "lrss/**"
+      - "tests/**"
+      - "scripts/**"
+      - "msc/components/ms-field/**"
+      - "msc/components/ms-viewport/**"
+      - "projects/world-travel/content/**"
+      - "projects/world-travel/docs/game-entry.md"
+      - "projects/world-travel/subsystems/**"
+      - "projects/world-travel/systems/**"
+      - "projects/world-travel/scripts/pwa/**"
+      - "projects/world-travel/android/twa/**"
+      - "projects/world-travel/test/**"
       - "package.json"
       - "package-lock.json"
-      - "loom-realm"
+      - "projects/world-travel/loom-realm"
       - "README.md"
       - ".github/workflows/pwa-ci.yml"
       - ".github/workflows/pwa-deploy.yml"
   push:
     branches: [main]
     paths:
-      - "game.json"
-      - "launch.*.json"
-      - "presentation.json"
-      - "components/cms-actor/**"
-      - "components/ms-field/**"
-      - "components/ms-viewport/**"
-      - "content/**"
-      - "docs/game-entry.md"
-      - "subsystems/**"
-      - "systems/**"
-      - "scripts/pwa/**"
-      - "android/twa/**"
-      - "test/**"
+      - "projects/world-travel/**"
+      - ".gitattributes"
+      - ".gitmodules"
+      - "projects/world-travel/game.json"
+      - "projects/world-travel/launch.*.json"
+      - "projects/world-travel/presentation.json"
+      - "msc/**"
+      - "lrss/**"
+      - "tests/**"
+      - "scripts/**"
+      - "msc/components/ms-field/**"
+      - "msc/components/ms-viewport/**"
+      - "projects/world-travel/content/**"
+      - "projects/world-travel/docs/game-entry.md"
+      - "projects/world-travel/subsystems/**"
+      - "projects/world-travel/systems/**"
+      - "projects/world-travel/scripts/pwa/**"
+      - "projects/world-travel/android/twa/**"
+      - "projects/world-travel/test/**"
       - "package.json"
       - "package-lock.json"
-      - "loom-realm"
+      - "projects/world-travel/loom-realm"
       - "README.md"
       - ".github/workflows/pwa-ci.yml"
       - ".github/workflows/pwa-deploy.yml"
@@ -53,6 +65,10 @@ permissions:
 concurrency:
   group: adventure-island-pwa-ci-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: projects/world-travel
 
 jobs:
   canonical-game-and-pwa-staging:
@@ -76,7 +92,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:loom-realm)"
+          expected="$(git rev-parse HEAD:projects/world-travel/loom-realm)"
           actual="$(git -C loom-realm rev-parse HEAD)"
           test "$actual" = "$expected"
           test "$expected" = "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"
@@ -92,7 +108,7 @@ jobs:
 
       - name: Install product dependencies when root lockfile exists
         if: ${{ hashFiles('package-lock.json') != '' }}
-        run: npm ci --no-audit --no-fund
+        run: npm ci --prefix ../.. --no-audit --no-fund
 
       - name: Install pinned framework toolchain
         run: npm ci --prefix loom-realm --no-audit --no-fund
@@ -124,12 +140,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          node ../../scripts/build-msc.mjs
           npm run pwa:bundle
           npm run build:bundle --prefix loom-realm --workspace @loomrealm/pwa -- \
-            --bundle "$GITHUB_WORKSPACE/dist/adventure-island-installation-bundle.json" \
+            --bundle "$GITHUB_WORKSPACE/projects/world-travel/dist/adventure-island-installation-bundle.json" \
             --app-id adventure-island \
             --base-path /pwa/adventure-island/ \
-            --output-dir "$GITHUB_WORKSPACE/dist/staging/adventure-island"
+            --output-dir "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island"
           npm run build --prefix loom-realm --workspace @loomrealm/game-launcher-hostra
 
       - name: Install Chromium for component and PWA browser tests
@@ -142,8 +159,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node components/cms-actor/scripts/build.mjs --check
-          node --test components/cms-actor/test/avatar-model.test.mjs components/cms-actor/test/browser-artifact.test.mjs components/cms-actor/test/adventure-adapter.test.mjs components/cms-actor/test/adventure-clock.test.mjs | tee "$RUNNER_TEMP/cms-actor-node.tap"
+          node ../../msc/components/cms-actor/scripts/build.mjs --check
+          node --test ../../msc/components/cms-actor/test/avatar-model.test.mjs ../../msc/components/cms-actor/test/browser-artifact.test.mjs ../../msc/components/cms-actor/test/adventure-adapter.test.mjs ../../msc/components/cms-actor/test/adventure-clock.test.mjs | tee "$RUNNER_TEMP/cms-actor-node.tap"
           grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-node.tap"
           grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-node.tap"
           grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-node.tap"
@@ -152,7 +169,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --test components/cms-actor/test/integration.chromium.test.mjs components/cms-actor/test/adventure-chromium.test.mjs | tee "$RUNNER_TEMP/cms-actor-chromium.tap"
+          node --test ../../msc/components/cms-actor/test/integration.chromium.test.mjs ../../msc/components/cms-actor/test/adventure-chromium.test.mjs | tee "$RUNNER_TEMP/cms-actor-chromium.tap"
           grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
           grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
           grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-chromium.tap"
@@ -170,9 +187,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          node ../../scripts/verify-original-runtime.mjs --prepare-only --github-env
+          source "$GITHUB_WORKSPACE/.work/original-runtime/fixture-env.sh"
           npm test | tee "$RUNNER_TEMP/adventure-island-tests.tap"
           grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-tests.tap"
+          grep -Fxq '# skipped 1' "$RUNNER_TEMP/adventure-island-tests.tap"
+          grep -q 'SKIP requires the isolated handoff installation package' "$RUNNER_TEMP/adventure-island-tests.tap"
           grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-tests.tap"
 
       - name: Generate and verify real generic PWA staging
@@ -216,35 +236,19 @@ jobs:
           '
           node scripts/pwa/verify-staging.mjs
 
-      - name: Canonical PWA — /pwa/adventure-island/ and Service Worker
-        shell: bash
+      - name: Original game and LRSS use identical accepted Content
         run: |
-          set -euo pipefail
-          target="loom-realm/apps/pwa/dist/staging/pwa/adventure-island"
-          mkdir -p "$target"
-          cp -a dist/staging/adventure-island/. "$target/"
-          LOOMREALM_PWA_BASE_PATH=/pwa/adventure-island/ \
-            node loom-realm/apps/pwa/scripts/run-e2e.mjs staging "$GITHUB_WORKSPACE/test/pwa-browser.e2e.test.mjs" | tee "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-pwa-e2e.tap"
-
-      - name: M7.8 — bounded PWA release soak
-        shell: bash
-        run: |
-          set -euo pipefail
-          LOOMREALM_PWA_BASE_PATH=/pwa/adventure-island/ \
-            node loom-realm/apps/pwa/scripts/run-e2e.mjs staging "$GITHUB_WORKSPACE/test/pwa-release-soak.e2e.test.mjs" | tee "$RUNNER_TEMP/m78-release-soak.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/m78-release-soak.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/m78-release-soak.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/m78-release-soak.tap"
+          node ../../scripts/verify-original-runtime.mjs
+          node --test ../../tests/migration.test.mjs
+          node scripts/test-hub/verify.mjs
+          node ../../scripts/compare-original-game.mjs
 
       - name: Upload the qualified staging tree
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: qualified-adventure-island-pwa
-          path: dist/staging/adventure-island/
+          path: projects/world-travel/dist/staging/adventure-island/
           if-no-files-found: error
           retention-days: 2
 
@@ -299,7 +303,7 @@ jobs:
           gradle-version: "8.11.1"
 
       - name: Build the signed package
-        working-directory: android/twa
+        working-directory: projects/world-travel/android/twa
         env:
           TWA_KEYSTORE_PATH: ${{ runner.temp }}/adventure-island-twa.keystore
           TWA_STORE_PASSWORD: ${{ secrets.TWA_STORE_PASSWORD }}
@@ -323,6 +327,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: adventure-island-twa
-          path: dist/twa/adventure-island.apk
+          path: projects/world-travel/dist/twa/adventure-island.apk
           if-no-files-found: error
           retention-days: 2

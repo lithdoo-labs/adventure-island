@@ -1,0 +1,383 @@
+{
+  "formatVersion": 1,
+  "morphId": "1001",
+  "digestSemantics": "Exact Git blob bytes; text checkout newlines may differ. PNG bytes must match exactly.",
+  "records": [
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]skill.Morph/morph.1001.json",
+      "gitBlobSha": "c7096e99e5d82efb2d4a41a4c1c2a3e8c05e97a9",
+      "contentSha256": "2bf3f6ecc7af729506b877a2f67b2a84c733d3faf7ddca6330f9dbfff5817233"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]skill.MorphFrame/morph.1001.jsonl",
+      "gitBlobSha": "917fa52e343a39a5f9a864dcf98944579d8f7429",
+      "contentSha256": "d5744fcd0b411d2af7122c801acf538bec089d0f06371962bde5a9f4c8481af2"
+    }
+  ],
+  "resources": [
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/jump/0.png",
+      "gitBlobSha": "45d5be608c0b0609d3918b4a02508edf621bceb0",
+      "contentSha256": "c303faabcae74081921b0c16d308c0f0e4d30b0794ab0e884a1c8d8899afab28",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/jump/0"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/jump/1.png",
+      "gitBlobSha": "3f99d7296b7007f70c51d7ced310b03e4860cdac",
+      "contentSha256": "fe9c0658a4b635843e36a6e4aa60ce9f12567f6b733b06f3d8730e403daaea46",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/jump/1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/jump/2.png",
+      "gitBlobSha": "45d5be608c0b0609d3918b4a02508edf621bceb0",
+      "contentSha256": "c303faabcae74081921b0c16d308c0f0e4d30b0794ab0e884a1c8d8899afab28",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/jump/2"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/jump/3.png",
+      "gitBlobSha": "56a80c89631fc89d542693ba8cfffbfe389778a2",
+      "contentSha256": "e3c7b498b4095df18f287808bbb095d0557b24d688ee58c11f10cbb5a3830741",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/jump/3"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/jump/4.png",
+      "gitBlobSha": "455123cf16a606aaeec6f6a06903ce4bd7af7dda",
+      "contentSha256": "2cf89cf9bf99645b8234800b3e297f393e144f734ba242c903366df6fbc6da32",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/jump/4"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/prone/1.png",
+      "gitBlobSha": "153150c28bf7ffe68b5be40b3684e15b0e92cdf1",
+      "contentSha256": "e98a3a3b725779ed80a2231d606f40cd87b2b754cd4b6d29d41adab1494e17dc",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/prone/1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/prone/2.png",
+      "gitBlobSha": "5b07228e4bd308e106a6162be288424824e8abd1",
+      "contentSha256": "6f7237dbd43b6db4f59f2e1193c71038c27a61e8a445196677e01a692ad1b3d0",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/prone/2"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/prone/3.png",
+      "gitBlobSha": "b81d82168a82166fb8d555c07eb9a85c5530ac15",
+      "contentSha256": "c52a477fa88f6bf6d98d2f8d64b531bd0e4846666c02de6ceefaad679107c0fb",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/prone/3"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/prone/4.png",
+      "gitBlobSha": "e7086a9defac9e9c63a795ed0695d5ea608d398f",
+      "contentSha256": "ba57eb0f9a355e94d3b4ecfb8bdf57f3af08a3669166379056e55de62ba85054",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/prone/4"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/prone/5.png",
+      "gitBlobSha": "3267e9adadfda3a8e2458cc8961a7ffb4ff632fa",
+      "contentSha256": "8d28e7d0d8bbb7319626c53904e4fc5ab40b56f0139a5b48082d44839cfcf322",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/prone/5"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/proneStab/0.png",
+      "gitBlobSha": "a652fcb0a2ccbac8abcc929284ea65a9ff61f71f",
+      "contentSha256": "38ca79be8e409810d4b10cca0410a94404535fe7217366c6fb51a6b8f8f49308",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/proneStab/0"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/0.png",
+      "gitBlobSha": "381810347ae35f22b4a08c2dcc83dbe1a84db58b",
+      "contentSha256": "17a6d6c665f3574eaf1539ba48b226ef660264aa447956f35403ffbf41d0a0db",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/0"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/1.png",
+      "gitBlobSha": "773e2d89ea545905244d82d489305af9a7d00b9e",
+      "contentSha256": "484ab9ebc29e63176a47a9c6fd61ec90d98f6d7911d03902f291bc5555df8065",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/10.png",
+      "gitBlobSha": "8a366bedc2abb33aa374216e1748937a3d07f1e3",
+      "contentSha256": "5e2bdb195dc9156fae0d09e4bc61bf892110cc53e6261a204eea20c6a240907d",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/10"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/2.png",
+      "gitBlobSha": "f22ea8735115fa125c22c0a104a24363a284f8e8",
+      "contentSha256": "c550330bf0b0642cb4cd2869fa14ba9120ea9910d46bce43fbff8bb0d21107ab",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/2"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/3.png",
+      "gitBlobSha": "fb1134a512ff0d3987267bf5f9f2b2d516ce40ca",
+      "contentSha256": "7046de2b5823d618baed33f521daa674f14d1744e12047940b16d876875824a0",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/3"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/4.png",
+      "gitBlobSha": "8c81123caa8006dc62557c077990eea230f19a27",
+      "contentSha256": "7e848523e7e0178cf7ffbd773f2db7bf8b1ea9531cc08880401ea141e7b7ad80",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/4"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/5.png",
+      "gitBlobSha": "0d5c6b5ac58997beb811102c6dc8d4eb321baa31",
+      "contentSha256": "58c14f87021d314b03292941f1ce5469dda4a8167633e6fdac625a7d33e34617",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/5"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/6.png",
+      "gitBlobSha": "4448e532df795cc1deb336e1af70a5dfa2e60205",
+      "contentSha256": "5cbe70583cf822cc6237444bb62086b5c22b8fba40061d9991e5770e1d5a146c",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/6"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/7.png",
+      "gitBlobSha": "7e3d01c40c1a0d9eaa0dc4a583f29cd8bb7e29b1",
+      "contentSha256": "fab1917c5bae04601cd522613498907aefbef11e4b271db09c3f13c1f52389df",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/7"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/8.png",
+      "gitBlobSha": "cc58e8c2ac1c6ab3fe27a3b07ccccea602953150",
+      "contentSha256": "b6097566a086e3d1ad5e1c2c735cef630137405b375c469783c111b88b680b6b",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/8"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/snatch/9.png",
+      "gitBlobSha": "393b5e40b6a9fc3d96aa3c81fddc39cddc805e71",
+      "contentSha256": "85a1b99ec894a041c3bb9ed9dd07b03318e20fbdfc49ac11526d6e583d8e46bb",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/snatch/9"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/0.png",
+      "gitBlobSha": "cec73f07c34b8bdb04e99281925a3b570b876b17",
+      "contentSha256": "c7712f3819efd975796de8e45e0b89fef60bb973b8bad6104a01091acc42a197",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/0"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/1.png",
+      "gitBlobSha": "4df804d1c163774193fd9421966ed2d93c62ff80",
+      "contentSha256": "e47d1194f80e36869b9fcb344d69d1ece83166b530a883ce173f73f070a1222d",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/10.png",
+      "gitBlobSha": "3531cd8b1846529b7666cf38f0874ed11bf3b168",
+      "contentSha256": "698a661c80c23e128e1308d751f65bf6fd2e4d357229356a2cea5d325149a585",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/10"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/11.png",
+      "gitBlobSha": "ecf2e1a3d943baada24c40ef298402a2bbb27c8f",
+      "contentSha256": "9d564604f360980fcf4e36cf45c4dd74e470658ec20af45949144822bdc7080a",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/11"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/12.png",
+      "gitBlobSha": "e8f9ea9b12a29bc4c5c09dcb24b2a117b308cbbf",
+      "contentSha256": "dca134f999624093dd516fe8661af4d4fa0529b14785b4988cb51fde3d3530a3",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/12"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/13.png",
+      "gitBlobSha": "a26331ce9a7b2a4151c4a1050c99a0bfa2b09655",
+      "contentSha256": "de5e387349d843fc9ae1d9589954b9e2f4b9d96f46ae9ea17a5e663ef71e93a2",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/13"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/14.png",
+      "gitBlobSha": "aabd9121d43ac0592c52d9ce415aebd15743aabe",
+      "contentSha256": "c6906e5b268420fa396c8a9876ae65023198bb0114790599b13e45f960a3b109",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/14"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/15.png",
+      "gitBlobSha": "34bb9c2926e40687d7cf9301e755b9fc4fdfdb3e",
+      "contentSha256": "18294b6efe924884f83f7957f95ae0c69c4cb9c04de7098cdb97000b06d13394",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/15"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/16.png",
+      "gitBlobSha": "4358ff83a677cd127df736389df24d171d7d2ce7",
+      "contentSha256": "cd9c6905c2c7b1de5cead15dd94188607cdce202a1342d834c543dec27e147c3",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/16"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/17.png",
+      "gitBlobSha": "1e1083d5ee8213348ec7b865b4aa3d2aeca0f895",
+      "contentSha256": "069b34916373d4e68516a3b676c32c6a6bd05d89882baa3d57183a349e0e3095",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/17"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/18.png",
+      "gitBlobSha": "0ae8108f8f3d655da2609db716034e6c9f22b8a8",
+      "contentSha256": "6765c5d6aa8d7cd55aa670b61a2f272847b2d12e394d1ce27ec2670e8b8a2708",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/18"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/19.png",
+      "gitBlobSha": "e1cf1845a78426406a6ebb40e6b59cea904c5ed6",
+      "contentSha256": "84dd5363494476343f55b9b0a35e982fa4858c7f73372068ec4f33cb27241660",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/19"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/2.png",
+      "gitBlobSha": "68e9b383cf784fc610524bfd0b3139bc00b4bb2e",
+      "contentSha256": "eb9c53383931c361c0afc76ccf0a425cb2036f294d7c9b9e9deab37e058520c2",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/2"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/20.png",
+      "gitBlobSha": "719756d797c33d419b80d126a0960496af459c5d",
+      "contentSha256": "ca054b37734609828370a6d0d048a9b2bbeeac4ef3d61a392f01410c1017a0cd",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/20"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/21.png",
+      "gitBlobSha": "254af5c426fa1277d4bf8095a9b6f9021c65e3bd",
+      "contentSha256": "11b135a8ade9c92bc48582b159d85e5914319874450a8777c3761391cca0f4a3",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/21"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/22.png",
+      "gitBlobSha": "06700ebaed3f60ed9ad5f8cedd81300eea4c7cfa",
+      "contentSha256": "aedc7437db7075f4415335c31ab776c2a5f6f9a83ab63cee9fef88b3fc97555a",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/22"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/23.png",
+      "gitBlobSha": "f46efede3fe5bade8dab0402977cc582ed4077f1",
+      "contentSha256": "7853fd312aa9f4af04e6442ae75962afd87ad62c63506ab7a1ba876ab139afbb",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/23"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/3.png",
+      "gitBlobSha": "a2dfce072b4b507793482328315d3a546f80523b",
+      "contentSha256": "58cad8e961438d1ee65d2f81e41a78204d479f377657b7855c8451b3ba6d06c0",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/3"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/4.png",
+      "gitBlobSha": "58b388c34f64f1fa90f71d93d4407da9b0dcde7b",
+      "contentSha256": "e7c674f7a3aef575813942cf09d88a03177adf16b311c5028d898704cd5d7f9d",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/4"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/5.png",
+      "gitBlobSha": "5210efcbc3b514caacbc64cc2db8c61686367814",
+      "contentSha256": "ebef2f9ec33b37967eed1962bf6534501f7c5b6b01a83c6ed5ba776a710374da",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/5"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/6.png",
+      "gitBlobSha": "d8376139477d2aa54f3a3359a56c4b5dd1908400",
+      "contentSha256": "2d31a5cfdb130cc57e47b6fcd6d49c735ee3cd0d6e51bf370784a988d8c87887",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/6"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/7.png",
+      "gitBlobSha": "7a2b5a4564de01b74609c5430aacddf3e3dc98f1",
+      "contentSha256": "3465b2d6f230520ee3e6c3ce1b8bff6b804e21fa5b3c5efe0b4364d58e54ad8e",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/7"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/8.png",
+      "gitBlobSha": "dde1d171c574519b85b70dd5bee34ef124fe681f",
+      "contentSha256": "af0518a4f5da8ff6d938c797124697a2e07f291fdb98bc67eef313de7444efb4",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/8"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/stand/9.png",
+      "gitBlobSha": "938379697780bc90e9d5c1594ffc96d1a8f15f26",
+      "contentSha256": "62abb27149b0850a1d80479ddf29a852a2b50fda999afeb091a5dfe457b94251",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/stand/9"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/walk/0.png",
+      "gitBlobSha": "af9cfc9f96fbf9f36b98964afb84329d7f672026",
+      "contentSha256": "f1ff0e0e222598f90eb2bc7dcd48072035e0bb76aca1448107ffea7fcfb9f2d2",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/walk/0"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/walk/1.png",
+      "gitBlobSha": "bf208eaee0c64465b02205bfb452ec3281eb0411",
+      "contentSha256": "ffa489bf12489af58145442842f5753fdbd1bc3d25dae5ad5713f89f864ab055",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/walk/1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/walk/2.png",
+      "gitBlobSha": "8a09b1d8721cfa8abec78176a33656629bc37266",
+      "contentSha256": "28a2353668cf0f9d9d2719d81afaef0a8884138b029f5f78a267e60bccb71b4c",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/walk/2"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/walk/3.png",
+      "gitBlobSha": "3786601e20f633c68e134b0b1ef3fc530a8bd3d7",
+      "contentSha256": "3f9a5b86e4851dd02789a620a71e0002c7fbbc87664e6878b89749318f2618d8",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/walk/3"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/walk/4.png",
+      "gitBlobSha": "0f9dfc21e2ecbf6e2d41dc9fccac2c03b9c3e029",
+      "contentSha256": "792edbfd2379745d3499f430ad04b061b69f941bb2fb0e28786c249ad5ba353a",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/walk/4"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/morph/1001/walk/5.png",
+      "gitBlobSha": "98bc0b8a93df724c05ba90be2f3fa17748f33c5e",
+      "contentSha256": "53a0b7ec4c9a284b8740dcebd0ff0fbd789aab9a2ce7b1a526df804051ff2a5e",
+      "namespace": "resource.Skill",
+      "key": "morph/1001/walk/5"
+    }
+  ]
+}

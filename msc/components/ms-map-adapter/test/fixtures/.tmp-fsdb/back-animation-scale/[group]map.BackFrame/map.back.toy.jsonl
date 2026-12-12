@@ -1,0 +1,3 @@
+{"kind":"back","no":0,"origin":[0,0],"z":0,"width":8,"height":8,"resource":"back/toy/back/0","canvasScale":2}
+{"kind":"ani","no":0,"frame":"0","delay":90,"origin":[0,0],"z":0,"width":8,"height":8,"resource":"back/toy/back/0","canvasScale":-1}
+{"kind":"ani","no":0,"frame":"1","delay":110,"origin":[1,0],"z":0,"width":10,"height":9,"resource":"back/toy/back/1","canvasScale":1}

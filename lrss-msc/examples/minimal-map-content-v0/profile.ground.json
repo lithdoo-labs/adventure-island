@@ -69,9 +69,9 @@
   },
   "readiness": {
     "contentDefinitions": "candidate",
-    "sourceDigestLock": "utf8-sha256-and-git-blob-pinned",
+    "sourceDigestLock": "git-blob-sha256-verified",
     "derivedSpatialPackage": "static-candidate-generated",
-    "resourcePreparation": "not-run",
+    "resourcePreparation": "mob-22-png-decoded-avatar-and-full-profile-pending",
     "portalArrivalAdoption": "pending",
     "runtime": "not-validated",
     "mobTemplate": "source-bound-candidate-generated"

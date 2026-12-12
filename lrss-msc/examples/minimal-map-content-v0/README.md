@@ -1,6 +1,6 @@
 # Minimal two-map content candidate
 
-Status: **candidate materialization; not publishable or runtime-validated**.
+Status: **candidate inputs; consumed by the experimental headless ground pilot, not publishable**.
 
 This directory turns the Map content model in MINIMAL-FSDB.md §14 and ADR-007 into concrete, source-pinned examples for the initial two-map scenario.
 
@@ -15,13 +15,13 @@ This directory turns the Map content model in MINIMAL-FSDB.md §14 and ADR-007 i
 
 ## Candidate fixture placement
 
-The proposed Slot anchor is (45, 333), on map 222000000 Foothold (layer 5, platform 0, id 312), whose source segment runs from (0,333) to (90,333). The anchor is centered on that 90px horizontal segment. This is a static source-geometry check only; it does **not** certify body clearance, spawn acceptance, collision behavior, or runtime movement. Those remain explicit gates.
+The proposed Slot anchor is (45, 333), on map 222000000 Foothold (layer 5, platform 0, id 312), whose source segment runs from (0,333) to (90,333). The anchor is centered on that 90px horizontal segment. The original placement evidence was static. The ground pilot now checks full-width support, vertical-wall clearance, spawn and lifecycle with this fixture; see [runtime scope](../../RUNTIME-PILOT.md). This does not certify a complete solid-map collision model or natural traversal.
 
 ## Important limitations
 
-1. Git blob SHAs pin the repository objects. They are **not** the SHA-256 content digests required by the final Content Lock; `contentSha256` is intentionally null until the export pipeline computes byte digests.
-2. Source JSON/JSONL groups are referenced, not copied into a self-contained install package. No final derived SpatialDefinition, resource manifest, PNG decoding, or install package is produced here.
-3. Portal source rows are preserved by source identity/order. The candidate maps the known in00 ↔ st00/out00 route, but arrival-mode/clearance adoption is unresolved. It is not an executable transition contract yet.
+1. Git blob SHAs pin the repository objects. They are **not** the SHA-256 content digests required by the final Content Lock; `contentSha256` now hashes the exact pinned Git blob bytes. The previous 12 incorrect digests and one Portal row count correction are preserved in `source-digest-corrections.json`. Checkout bytes may use explicitly reviewed CRLF.
+2. Source JSON/JSONL groups are referenced, not copied into a self-contained install package. `scripts/export-map-content.py` exports a source-validated Map/Mob slice with source files, definitions and a decoded 22-PNG resource manifest. The ground builder now combines this slice with Avatar, player skill and Morph inputs; production installation remains pending.
+3. Portal source rows are preserved by source identity/order. The candidate maps the known in00 ↔ st00/out00 route, with exact-entry arrival and failure rollback now tested by the experimental ground adapter. The source candidate itself does not freeze a public transition ABI.
 4. Map 222000001's natural return via out00 requires Rope capability. The separate roundtrip profile records that dependency and remains blocked pending Rope movement/action/resource validation.
 5. No original Mob Placement exists in either map. The test Slot is author-supplied fixture data and must never be reported as source FSDB fact.
 6. No runtime API, JSON Schema, Snapshot ABI, or Adventure product Plan is frozen by these examples.
@@ -31,8 +31,8 @@ The proposed Slot anchor is (45, 333), on map 222000000 Foothold (layer 5, platf
 - Source object identity and selected row references: pinned.
 - Static fixture support segment: identified and geometrically centered.
 - Portal target relation: matched against source rows.
-- Full cross-table export: not run.
-- PNG decode/resource preparation: not run.
+- Map/Mob slice export: source rows, Foothold links, Portal targets, fixture static anchor and resource references checked.
+- Mob PNG decoding: all 22 resources passed dimensions and format checks; Avatar resources remain pending.
 - Runtime create/spawn/retire/respawn: not run.
 - Portal roundtrip: not run.
 
@@ -48,3 +48,16 @@ Static checks on the selected source text:
 - The candidate Slot support is Foothold 312, (0,333)–(90,333), and the proposed anchor (45,333) is its midpoint.
 
 The static checks do not validate generated movement routes, actor body clearance, collision response, spawn execution, Portal arrival, PNG bytes or runtime behavior.
+
+## Reproduce from the repository root
+
+Requires Python 3.12+ and Pillow.
+
+```powershell
+python -X utf8 scripts/export-map-content.py --output .work/lrss-map-export
+python -X utf8 -m unittest discover -s tests -v
+```
+
+The output directory must be empty. Source drift, incorrect digests, candidate drift and resource closure failures are rejected. The export validates static content; body clearance, spawning, Portal arrival and natural Rope traversal still require runtime validation.
+
+后续进展（2026-12-12）：本切片已被 [运行样例](../../RUNTIME-PILOT.md) 和游戏客户端采用。导出新增 `definitions/spatial/rope-definitions.json`，从已锁定的两份 Rope 源表派生；普通 Avatar 的真实移动与攀爬往返已通过 [浏览器验收](../../ROPE-PILOT.md)。上文和候选 JSON 中的早期 pending 标记不自动冻结发布 ABI。

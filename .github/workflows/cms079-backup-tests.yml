@@ -3,13 +3,17 @@ name: CMS079 backup archive checks
 on:
   pull_request:
     paths:
-      - 'scripts/wz_fsdb/backup_artifacts.py'
-      - 'tests/test_cms079_backup.py'
+      - 'projects/world-travel/scripts/wz_fsdb/backup_artifacts.py'
+      - 'projects/world-travel/tests/test_cms079_backup.py'
       - '.github/workflows/cms079-backup-tests.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: projects/world-travel
 
 jobs:
   backup-fixtures:

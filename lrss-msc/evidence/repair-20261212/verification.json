@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-12",
+  "branch": "design/lrss-msc",
+  "scope": "Original entry restoration, MSC relocation, original movement integration, original/new browser comparison",
+  "runs": [
+    {
+      "name": "runtime-complete",
+      "path": "runtime-complete.txt",
+      "sha256": "b796b5b72c12272fcf743b4949df7b662f18355e44fd49024f329de5395f9589"
+    },
+    {
+      "name": "msc-full-tests",
+      "path": "msc-full-tests.txt",
+      "sha256": "9a849420f34da800b4c858bee8cf6f4b30e975e480f26dedc27365b5e32b9138"
+    },
+    {
+      "name": "content-tests",
+      "path": "content-tests.txt",
+      "sha256": "9e201574f5557ec09d508caf37ef843c37894e425a75d88440d6b0f59ed6852b"
+    },
+    {
+      "name": "entry-final",
+      "path": "entry-final.txt",
+      "sha256": "538f7ad3ceeb3b6250c117c28a3eacc5ee477450d22ea13c3643e01d1ffc78bd"
+    },
+    {
+      "name": "migration-tests",
+      "path": "migration-tests.txt",
+      "sha256": "5e664bb7d1e9eda52337803ef73d6e15df9e60c87ba03010cdaf8fef282a9a9a"
+    },
+    {
+      "name": "bundle-contract",
+      "path": "bundle-contract.txt",
+      "sha256": "2ba470616becd917351167f0dabbb09e140b3b7f9eb4ba818fdca029ed63d67b"
+    },
+    {
+      "name": "staging-gates",
+      "path": "staging-gates.txt",
+      "sha256": "d8e96b495ab43f7bd6db3c5782e9f8022220bd28bea7e902dc8ee3c317a3a167"
+    },
+    {
+      "name": "msc-artifacts",
+      "path": "msc-artifacts.txt",
+      "sha256": "5cc6b9b09af1d5767f3b94a16531bb8cab9f17a2da569cdcfa2a8d089c98ca1d"
+    },
+    {
+      "name": "build",
+      "path": "build.txt",
+      "sha256": "474e1a3058f2875f384df529a7eabce4334d1ab582ce3e8b9ec4b8c524a068ba"
+    },
+    {
+      "name": "render-paths",
+      "path": "render-paths.txt",
+      "sha256": "6f5bb7cc9dff94b12c3b96bb8ffc0e17a1400dc6934bad6cb75a99cba1289f20"
+    }
+  ],
+  "boundaries": [
+    "Full historical npm test not rerun end-to-end",
+    "One original runtime handoff fixture and three external legacy component fixtures unavailable",
+    "Remote CI and deployment not run",
+    "Four-map browser flow is not an all-map or pixel equivalence claim"
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "scope": "Targeted audit probes, not feature acceptance",
+  "observations": [
+    {
+      "id": "A05-same-map-portal",
+      "status": "confirmed",
+      "expected": "Same MapInstance, population identity and clock",
+      "actual": {
+        "sameInstance": false,
+        "beforeTime": 20,
+        "afterTime": 0,
+        "beforeIds": [
+          "run-1:mob:1"
+        ],
+        "afterIds": [
+          "run-1:mob:2"
+        ]
+      }
+    },
+    {
+      "id": "A06-ordinary-before-contact",
+      "status": "confirmed",
+      "expected": "Ordinary hit gets shared incoming protection before contact regardless of slot order",
+      "actual": [
+        {
+          "kind": "mob-contact-hit",
+          "sourceId": "run-2:mob:1",
+          "targetId": "run-2:avatar",
+          "targetKind": "avatar",
+          "effect": "hit",
+          "committedAtMs": 900
+        },
+        {
+          "kind": "mob-ordinary-hit",
+          "executionId": "run-2:mob:2:ordinary:1",
+          "sourceId": "run-2:mob:2",
+          "targetId": "run-2:avatar",
+          "targetKind": "avatar",
+          "nodeMs": 400,
+          "effect": "none",
+          "committedAtMs": 900
+        }
+      ]
+    },
+    {
+      "id": "A07-unsupported-player-nodes",
+      "status": "confirmed",
+      "expected": "Reject unsupported multi-node definition before resources/activation, or execute both",
+      "actual": {
+        "accepted": true,
+        "nodes": [
+          270
+        ]
+      }
+    },
+    {
+      "id": "A07-unsupported-mob-movement",
+      "status": "confirmed",
+      "expected": "Reject unsupported patrol definition instead of accepting a stationary Mob",
+      "actual": {
+        "accepted": true,
+        "before": {
+          "medium": "land",
+          "worldX": 45,
+          "worldY": 333,
+          "velocityX": 0,
+          "velocityY": 0,
+          "facing": "right",
+          "mode": "stand",
+          "grounded": true,
+          "contact": {
+            "layer": 5,
+            "platform": 0,
+            "footholdId": 312
+          },
+          "tickIndex": 0,
+          "simulationTimeMs": 0,
+          "layer": 5,
+          "platform": 0,
+          "locomotion": "stand",
+          "ropeContact": null,
+          "ignoredFootholdId": null,
+          "spacePlatform": 0,
+          "fallTerminalTicks": 0,
+          "fallLanding": null,
+          "seat": null
+        },
+        "after": {
+          "medium": "land",
+          "worldX": 45,
+          "worldY": 333,
+          "velocityX": 0,
+          "velocityY": 0,
+          "facing": "right",
+          "mode": "stand",
+          "grounded": true,
+          "contact": {
+            "layer": 5,
+            "platform": 0,
+            "footholdId": 312
+          },
+          "tickIndex": 0,
+          "simulationTimeMs": 0,
+          "layer": 5,
+          "platform": 0,
+          "locomotion": "stand",
+          "ropeContact": null,
+          "ignoredFootholdId": null,
+          "spacePlatform": 0,
+          "fallTerminalTicks": 0,
+          "fallLanding": null,
+          "seat": null
+        }
+      }
+    },
+    {
+      "id": "A08-content-mutation-during-preparation",
+      "status": "confirmed",
+      "expected": "Capture/validate immutable input before async preparation",
+      "actual": {
+        "preparedStamp": "sha256:e452fe8748edfe463d20e399cc710d2b2a2efae2120070600e666f896b98ff2d",
+        "preparedRect": [
+          -22,
+          -65,
+          22,
+          0
+        ],
+        "observedWorldHurtbox": [
+          -144,
+          234,
+          54,
+          333
+        ],
+        "handlerCreated": true
+      }
+    },
+    {
+      "id": "A09-contact-geometry",
+      "status": "confirmed",
+      "expected": "Preserve original contact geometry (extra rectangles, contracted main box, motion sweep)",
+      "actual": {
+        "originalIntersection": null,
+        "newContactHits": [
+          {
+            "kind": "mob-contact-hit",
+            "sourceId": "run-6:mob:1",
+            "targetId": "run-6:avatar",
+            "targetKind": "avatar",
+            "effect": "hit",
+            "committedAtMs": 20
+          }
+        ],
+        "player": {
+          "x": 15,
+          "y": 333
+        },
+        "mob": {
+          "x": 45,
+          "y": 333
+        }
+      }
+    },
+    {
+      "id": "A04-classic-preview",
+      "status": "confirmed",
+      "expected": "Existing classic index must be served by the default factory",
+      "actual": {
+        "indexExists": true,
+        "defaults": {
+          "rootStatus": 302,
+          "location": "/play/",
+          "classicStatus": 404
+        },
+        "normalized": {
+          "rootStatus": 302,
+          "location": "/play/",
+          "classicStatus": 200
+        }
+      }
+    }
+  ]
+}

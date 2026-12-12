@@ -22,6 +22,10 @@ concurrency:
   group: adventure-island-pwa-deploy
   cancel-in-progress: false
 
+defaults:
+  run:
+    working-directory: projects/world-travel
+
 jobs:
   deploy:
     name: Publish approved Adventure Island PWA via labs Docker runner
@@ -53,13 +57,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: qualified-adventure-island-pwa
-          path: dist/staging/adventure-island
+          path: projects/world-travel/dist/staging/adventure-island
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
       - uses: actions/download-artifact@v4
         with:
           name: adventure-island-twa
-          path: dist/twa
+          path: projects/world-travel/dist/twa
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
       - name: Publish only the artifact built from current main
@@ -70,7 +74,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          test "$(git rev-parse HEAD:loom-realm)" = "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e"
+          test "$(git rev-parse HEAD:projects/world-travel/loom-realm)" = "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"
           # The labs runner reuses its git directory, so origin/main can point at an
           # old diverged commit. The leading + updates only that local tracking ref.
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
@@ -80,14 +84,14 @@ jobs:
             exit 0
           fi
           EXPECTED_SHA="$EXPECTED_SHA" node scripts/pwa/verify-staging.mjs
-          test -s "$GITHUB_WORKSPACE/dist/twa/adventure-island.apk"
-          mkdir -p "$GITHUB_WORKSPACE/dist/staging/adventure-island/twa"
-          cp "$GITHUB_WORKSPACE/dist/twa/adventure-island.apk" \
-            "$GITHUB_WORKSPACE/dist/staging/adventure-island/twa/adventure-island.apk"
-          mkdir -p "$GITHUB_WORKSPACE/dist/staging/adventure-island/.well-known"
-          cp "$GITHUB_WORKSPACE/android/twa/assetlinks.json" \
-            "$GITHUB_WORKSPACE/dist/staging/adventure-island/.well-known/assetlinks.json"
-          test -s "$GITHUB_WORKSPACE/dist/staging/adventure-island/.well-known/assetlinks.json"
+          test -s "$GITHUB_WORKSPACE/projects/world-travel/dist/twa/adventure-island.apk"
+          mkdir -p "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/twa"
+          cp "$GITHUB_WORKSPACE/projects/world-travel/dist/twa/adventure-island.apk" \
+            "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/twa/adventure-island.apk"
+          mkdir -p "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known"
+          cp "$GITHUB_WORKSPACE/projects/world-travel/android/twa/assetlinks.json" \
+            "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known/assetlinks.json"
+          test -s "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known/assetlinks.json"
           test -S /var/run/docker.sock
           publisher="$PWA_DATA_ROOT/publisher/bin/deploy.mjs"
           test -f "$publisher"
@@ -98,7 +102,7 @@ jobs:
             import { join } from "node:path";
             const file = join(process.env.PWA_DATA_ROOT, "publisher", "bin", "apps.mjs");
             const previous = "a772970705edaf428a11d45f1c294bc57fab2bc6";
-            const current = "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e";
+            const current = "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59";
             const text = readFileSync(file, "utf8");
             if (text.includes(current) && !text.includes(previous)) {
               console.log("publisher already accepts " + current);
@@ -142,9 +146,9 @@ jobs:
           # by Docker DNS (loomrealm-pwa-web-1), not by the host port.
           node "$publisher" publish \
             --app adventure-island \
-            --source "$GITHUB_WORKSPACE/dist/staging/adventure-island" \
+            --source "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island" \
             --commit "$EXPECTED_SHA" \
-            --game-root "$GITHUB_WORKSPACE" \
+            --game-root "$GITHUB_WORKSPACE/projects/world-travel" \
             --data-root "$PWA_DATA_ROOT" \
             --engine-root "$PWA_DATA_ROOT" \
             --candidate-port 19787 \

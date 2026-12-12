@@ -1,0 +1,25 @@
+test_checkout_newlines_do_not_change_export (test_map_content_export.ExportTests.test_checkout_newlines_do_not_change_export) ... ok
+test_digest_tampering_rejected (test_map_content_export.ExportTests.test_digest_tampering_rejected) ... ok
+test_missing_dependency_rejected (test_map_content_export.ExportTests.test_missing_dependency_rejected) ... ok
+test_nonempty_output_rejected (test_map_content_export.ExportTests.test_nonempty_output_rejected) ... ok
+test_reproducible_export (test_map_content_export.ExportTests.test_reproducible_export) ... ok
+test_rope_source_validation_rejects_invalid_geometry_flags_and_identity (test_map_content_export.ExportTests.test_rope_source_validation_rejects_invalid_geometry_flags_and_identity) ... ok
+test_spatial_tampering_rejected (test_map_content_export.ExportTests.test_spatial_tampering_rejected) ... ok
+test_wrong_portal_rejected (test_map_content_export.ExportTests.test_wrong_portal_rejected) ... ok
+test_duplicate_source_frame_rejected (test_morph_content_export.MorphExportTests.test_duplicate_source_frame_rejected) ... ok
+test_image_digest_tampering_rejected_without_output (test_morph_content_export.MorphExportTests.test_image_digest_tampering_rejected_without_output) ... ok
+test_missing_geometry_is_not_replaced_by_canvas (test_morph_content_export.MorphExportTests.test_missing_geometry_is_not_replaced_by_canvas) ... ok
+test_missing_linked_resource_rejected (test_morph_content_export.MorphExportTests.test_missing_linked_resource_rejected) ... ok
+test_output_must_be_dedicated_and_empty (test_morph_content_export.MorphExportTests.test_output_must_be_dedicated_and_empty) ... ok
+test_repeat_export_retains_linked_images_and_source_timing (test_morph_content_export.MorphExportTests.test_repeat_export_retains_linked_images_and_source_timing) ... ok
+test_locked_source_tampering_rejected_before_output (test_player_content_export.PlayerContentTests.test_locked_source_tampering_rejected_before_output) ... ok
+test_output_is_never_overwritten (test_player_content_export.PlayerContentTests.test_output_is_never_overwritten) ... ok
+test_reproducible_avatar_and_skill_closure (test_player_content_export.PlayerContentTests.test_reproducible_avatar_and_skill_closure) ... ok
+test_skill_level_selection_is_source_checked (test_player_content_export.PlayerContentTests.test_skill_level_selection_is_source_checked) ... ok
+test_unadopted_multiple_nodes_rejected (test_player_content_export.PlayerContentTests.test_unadopted_multiple_nodes_rejected) ... ok
+test_reviewed_hashes_and_checkout_attributes (test_reviewed_text_bytes.ReviewedBytesTests.test_reviewed_hashes_and_checkout_attributes) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 40.208s
+
+OK

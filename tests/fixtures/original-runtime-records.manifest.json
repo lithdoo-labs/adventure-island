@@ -1,0 +1,15 @@
+{
+  "m86": {
+    "sourceSha256": "54916b1316eac6c552d0926029a17d50fa734888853884c6535fe70e17c5bba4",
+    "source": ".work/m8.6-dr02/complete-skills-v2.json"
+  },
+  "m87": {
+    "sourceSha256": "c7e07e1abb94cd4a2d277d56b0fa54edbd8e09fca703b900010482660882cd86",
+    "source": ".work/m87-dr02/candidate.json"
+  },
+  "npc": {
+    "sourceSha256": "5613a5d0ce4490e3b0484cecd31278c8e2f8f9a94ff4b97124e463ba438c212f",
+    "source": ".work/m87-dr02/plans.json"
+  },
+  "snapshotSha256": "b9cfaa8c70c7ab99ffda7c65e359896cf972b21fae50d98482349c55eda24c42"
+}

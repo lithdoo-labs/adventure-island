@@ -3,16 +3,20 @@ name: Issue Agent Validation
 on:
   pull_request:
     paths:
-      - "scripts/issue_agent/**"
+      - "projects/world-travel/scripts/issue_agent/**"
       - ".github/workflows/cms079-full-conversion.yml"
-      - "tests/test_cms079_full_conversion.py"
-      - "tests/test_issue_agent.py"
+      - "projects/world-travel/tests/test_cms079_full_conversion.py"
+      - "projects/world-travel/tests/test_issue_agent.py"
       - ".github/workflows/issue-agent.yml"
       - ".github/workflows/issue-agent-validation.yml"
-      - "docs/issue-agent.md"
+      - "projects/world-travel/docs/issue-agent.md"
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: projects/world-travel
 
 jobs:
   unit-and-integration:
@@ -27,10 +31,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:loom-realm)"
+          expected="$(git rev-parse HEAD:projects/world-travel/loom-realm)"
           actual="$(git -C loom-realm rev-parse HEAD)"
           test "$expected" = "$actual"
-          test "$actual" = "ab47fcb0b6b5ac9e20bf455a7efb55e201f7263e"
+          test "$actual" = "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"
           test -f loom-realm/apps/pwa/scripts/build-bundle.mjs
           test -f loom-realm/packages/game-package/package.json
           test -f loom-realm/packages/game-launcher-hostra/package.json

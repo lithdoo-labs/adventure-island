@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "sourceArchiveSha256": "0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3",
+  "entries": 6084,
+  "comparison": "Every original Content descriptor/body, executable and metadata field reconstructed exactly; ordinary build reads only the checked-in snapshot and digest-verified FSDB PNGs."
+}

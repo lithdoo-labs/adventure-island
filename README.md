@@ -1,38 +1,38 @@
-# Adventure Island
+# lrss-msc
 
-> **2026-12-11 当前测试入口：自由市场。** 最下排1/2/3号门分别双向连接天空之城、雪域集市、水下世界，左侧旧入口已移除；完整包123图，保留M8.7 NPC与M8.6战斗能力。运行`npm run pwa:staging`、`npm run pwa:verify`、`npm run pwa:serve`，打开`http://127.0.0.1:4173/pwa/adventure-island/`。构建依赖已验收本地M8.7归档，详见[实施与验证](design/architecture/FREE-MARKET-TEST-HUB.md)。下文阶段说明保留历史时点。
+仓库根目录是 LRSS/MSC 工程；原 Adventure Island 游戏位于 `projects/world-travel/`，该目录名不代表另写一款游戏。
 
-> **2026-12-10 M8.6 本地 CLOSED，未发布。** DR-07、DR-08 已在同一安装包验收。 122/122 张地图已正式准入，最终本地包的 7,503 个组合全部通过预算。召唤采用四帧、每帧 100 ms 的项目规则。各阶段正文保留当时结论，最新状态、回归和同包 PWA 证据见 [M8.6 最终验收](design/architecture/M8.6-FINAL-ACCEPTANCE.md)。
+2026-12-12 已恢复原 PWA 默认入口，撤销自编 HP/伤害/复活的双图客户端。通用组件移入根级 MSC，原宿主接入根级 LRSS；本轮修复与验证见 [修复记录](lrss-msc/REPAIR-20261212.md)，原问题见 [核查记录](lrss-msc/AUDIT-20261212.md)。
 
-Adventure Island 是基于 LoomRealm 的 CMS079 风格客户端项目。当前正式入口位于仓库根目录：`game.json`、`launch.*.json` 和 `presentation.json`；`base → adventure-map` Subsystem 负责输入、Field、Movement、Camera 和 Portal，Renderer 通过 `ms-*` Custom Elements 呈现地图与人物。`cms-actor` 仍注册用于历史兼容回归。
+- `lrss/`：Handler/Avatar 所有权、原地面/水域/绳梯运动与调度算法。
+- `msc/components/`：8 个正式组件模块、测试与生成产物；历史组件在 `msc/legacy/`。
+- `projects/world-travel/`：原入口、内容、游戏策略、LoomRealm 适配和历史资料。
+- `lrss-msc/`：设计、决策和验收证据。
+- `archive/rejected-lrss-pilot/`：被否决的试验，仅用于追溯，不参与运行或验收。
 
-2026-12-09 阶段进展：M8.5 已完成范围内验收；M8.6 分支 `codex/m8.6-design-implementation`、基线 `9841bfea`，前三步合同、[DR-01 源 staging](./design/architecture/M8.6-SOURCE-CONTENT-IMPLEMENTATION.md)及[DR-02 隔离派生/兼容/资源闭包](./design/architecture/M8.6-DERIVED-PLAN-AND-CLOSURE-IMPLEMENTATION.md)子工作已核对。候选覆盖 122 图/68 模板，[九条技能已完成隔离实现](./design/architecture/M8.6-REFERENCE-SKILL-IMPLEMENTATION.md)，v2 为 14 采用、8 禁用。完整隔离候选已合并 15 条绑定，122 图均通过每图源图像预算。DR-01 仍待召唤效果原版映射；DR-01/02 仍 OPEN，[DR-03 隔离选技、控制和返图快照已验证](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr03-implementation)，[DR-04 已验证控制移动和三类入伤仲裁](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr04-implementation)，[DR-05 已验证技能 Canvas 绘制与资源准备](./design/architecture/M8.6-RENDER-AND-IMPLEMENTATION-CONTRACT.md#dr05-implementation)，DR-06 已在正式 Controls 验证 [126/1 减速](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-slow)、[123/1 眩晕](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-stun)和 [120/1 封印、起手特效与移动](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-seal)。[126/2 水中减速与 123/8 眩晕](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-controls)也已验证，五条控制绑定全部通过正式 Controls，[水图 140/4 物理免疫和 127/3 驱散](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-water-support)已通过正式 Controls，[其余八条主动绑定](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-remaining-bindings)也已验证，DR-06 主动绑定进度为 15/15，[跨状态组合总验收](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr06-combinations)已完成，DR-06 正式主循环与地图事务 CLOSED。2026-12-10 已推进 [DR-07 安装包与本地 staging 回归](./design/architecture/M8.6-STATE-TIMING-AND-CACHE.md#dr07-installation-regression)。 [v5 全图成本核算](design/architecture/M8.6-DR07-PUBLICATION-COSTS.md)已完成，[320 张交接候选](design/architecture/M8.6-DR07-PUBLICATION-COSTS.md#handoff-320)已验证双向提交与回滚，7,503 组共享技能缓存均在限额内，DR-07 仍 OPEN。**M8.7 NPC 地图渲染（含头顶状态，不含交互）**仍为计划；见[M8 路线图](./docs/roadmap/M8-FIVE-PHASE-PLAN.md)与[接续计划](./design/architecture/M8.6-M8.7-EXTENSION-PLAN.md)。
-
-## 当前实现（2026-11-29）
-
-- PWA 从 `scripts/wz_fsdb/village-walk-map-ids.txt` 读取发布地图清单，当前共有 **122 图**，构建时逐图生成 FieldPlan；M7.8 文档中的四图是 2026-11-28 的验收集，不是当前发布总数。
-- 已实现地图 Back type 0–7、统一世界排序、局部 Canvas、纸娃娃、权威移动和 Camera、Portal 往返，以及 PWA 全屏安装和 Android TWA 发布配置。
-- 已知边界：Obj `flow=2/3` 的独立视觉模式仍不支持；村庄地图发布门允许带明确诊断发布。原版 CMS079 `+0x98` 方法体、完整像素等价性与组件 ABI 均未获批准或取证。
-- 用户已手动验证当前产品体验。历史 M7.8 测试、预算和 30 分钟 soak 只证明对应日期与范围；最新 HEAD 的自动化发布资格应以该提交的 CI/测试结果为准。
-
-当前状态与证据边界见 [设计入口](./design/README.md) 和 [路线图](./design/roadmap/IMPLEMENTATION-ROADMAP.md)。LoomRealm 的版本以当前 `HEAD:loom-realm` gitlink 为准；本次文档更新时为 `a772970705edaf428a11d45f1c294bc57fab2bc6`。
-
-## 目录与验证
-
-| 路径 | 用途 |
-| --- | --- |
-| `design/` | 当前设计入口、路线图、候选契约和有日期的验收证据 |
-| `systems/adventure-map/`、`components/ms-*/` | 正式 Field 业务与视觉实现 |
-| `scripts/pwa/`、`android/twa/` | PWA 构建、安装壳和 TWA 配置 |
-| `components/cms-*/`、`apps/pwa/`、`apps/hostra/` | 旧组件与隔离的 smoke 夹具 |
-| `research/` | CMS079 研究证据；不自动成为产品接口或批准记录 |
+## 构建与运行
 
 ```powershell
-npm.cmd ci --no-audit --no-fund
-npm.cmd ci --prefix loom-realm --no-audit --no-fund
-npm.cmd test
-npm.cmd run pwa:bundle
-npm.cmd run pwa:staging
+npm ci
+npm ci --prefix projects/world-travel/loom-realm
+npm run build:framework
+npm run build
+npm run dev
 ```
 
-根测试包含正式 `ms-*` 路径及旧兼容回归；Chromium 和 PWA 端到端门见 `.github/workflows/pwa-ci.yml`。以上命令是复现入口，不表示当前环境已全部通过。
+打开 `http://127.0.0.1:4173/`，自动进入 `/pwa/adventure-island/`：自由市场、11 个 NPC 和原 123 图内容。`/play`、`/lrss` 返回 410，防止误用旧试验。构建输入是仓库内的原 M8.7 内容快照及 FSDB，逐文件验证摘要，不依赖被忽略的历史安装归档。
+
+## 验证
+
+```powershell
+python -m pip install -r scripts/requirements-content.txt
+npm run check:msc
+npm run test:msc
+npm run test:lrss
+npm run pwa:verify
+node scripts/compare-original-game.mjs
+```
+
+最后一条会以相同原内容分别运行冻结的修复前代码和当前代码，执行真实浏览器安装、NPC、城市往返、Retry 和技能后保持方向键的对照。证据写入 `.work/original-new-comparison/`。原游戏的完整历史测试入口仍为 `npm test`；本轮实际完成的范围与跳过项以修复记录为准。
+
+当前完成的是原入口恢复、MSC 目录归属与原运动内核接入。地图/战斗驱动的产品策略仍在游戏适配层，完整 LRSS 通用 API 尚未完成；不再用试验通过数估算整体百分比。

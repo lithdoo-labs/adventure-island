@@ -1,10 +1,20 @@
 # lrss-msc 最小 FSDB 与内容资源契约
 
+> 2026-12-12 修复更新：原默认 PWA 已恢复，组件位于根级 MSC，原运动内核接入 LRSS。自编玩法试验已封存，不参与产品或验收。最新状态见 [修复记录](REPAIR-20261212.md)；下方旧试验描述和命令不代表当前实现。
+
+> 2026-12-12 核查纠正：撤回此前“三批完成 / 约 80%”结论。MSC 组件抽取与原游戏行为迁移未完成，并发现已复现缺陷；当前状态以 [完整核查](AUDIT-20261212.md) 为准。下文仅保留历史阶段记录，不作为迁移验收。
+
 状态：DRAFT v0.2（新增 §14 Map 内容模型）。日期：2026-12-11（Asia/Hong_Kong）。
 
-本提案承接 DESIGN.md 第 30、31 节，先约定首批内容的身份、字段语义、依赖及准入，再设计运行接口。文中的新 profile、采用清单和覆盖层是建议格式，尚未实现导出器、完整机器 schema 或可发布内容包；本轮完成静态源码/记录核对，没有重新读取原始 WZ、解码 PNG、运行客户端或执行 062 parity。已有用户决策保持不变。
+仓库根目录作为 lrss-msc 项目目录，游戏已迁入 [`projects/world-travel/`](../projects/world-travel/README.md)。本文源码简称相对于游戏根目录解释；候选 JSON 中的源路径已更新，Git blob 身份和既有摘要保留供独立校验。目录迁移不代表内容校验通过，详见 [工程迁移记录](MIGRATION.md)。
+
+本提案承接 DESIGN.md 第 30、31 节，先约定首批内容的身份、字段语义、依赖及准入，再设计运行接口。文中的新 profile、采用清单和覆盖层仍是候选格式，尚无完整机器 schema 或可发布 ground 内容包。后续已实现 Map/Mob 与 Morph1001 两个静态切片导出器，并校验实际 PNG；游戏浏览器验收与这些候选的运行验收分开记录，详见 [内容基线](CONTENT-BASELINE.md)。没有重新读取原始 WZ 或执行 062 parity，已有用户决策保持不变。2026-12-12 后续已补齐普通 Avatar/两个玩家技能输入，并验证独立无绘制运行链，见 [运行样例](RUNTIME-PILOT.md)；文中早期 pending 项按该记录限定更新，未冻结发布 ABI。
+
+2026-12-12 绳梯后续：已锁定的 Rope 源表派生为地面/绳梯 profile 输入，普通 Avatar 增加源 rope/ladder 帧，真实双图往返通过浏览器验证；详见 [绳梯验收](ROPE-PILOT.md)。这些采用仍未冻结为公共 ABI。
 
 ## 1. 结论：接口前需要补齐内容契约
+
+2026-12-12 客户端后续：游戏已消费以上最小切片，并补齐双图地图表现资源；306 个资源身份经浏览器真实解码与失败恢复验证。资源 sidecar 留在游戏适配层，未并入 LRSS 逻辑定义或冻结公共格式。见 [客户端验收](CLIENT-PILOT.md)。
 
 **需要先确定最小内容输入，但最小 FSDB 不等于把当前产品的全部 Plan 固化成公共格式。** 本项目应同时约定：
 
@@ -232,6 +242,8 @@ struct.skill.Morph 保留 morphId/source/info/actions；group.skill.MorphFrame �
 ```
 
 因此，profile 未开放 proneStab 动作，仍必须包含该资源。动作支持集合与资源目录集合不同。jump 的末帧 delay=600000 也不能解释为人物跳跃持续时间；运动状态决定何时切换动作。[B2][b2] [B3][b3]
+
+2026-12-12：上述五项已落实为 [Morph1001 静态内容切片](examples/minimal-morph-content-v0/README.md)。两份源表和 52 张 PNG 的 Git blob/SHA-256 均已固定，导出器实际解码图片、保留源行顺序与 UOL、检查源几何和帧时长。此结果不代表 Body 已安装到 Avatar，也不验证运动/技能运行。
 
 首批五项的源框和 delay 齐全。demolition 缺框仍是 source-absent，不用画布、透明像素或相邻帧补造，不自动解释为免疫。
 
@@ -738,15 +750,16 @@ Map 逻辑兼容戳必须覆盖会改变 Mob 运动、生成空间、Portal 到�
 - MobSlotDefinition + SpawnRule + MobTemplate 决定 Mob 出生，SlotState 与 Mob 实例状态留在运行时；
 - Portal 通过 mapId + entryPointId 连接，不依赖 bootstrap key 或可能重复的 pn；
 - Presentation 可关闭且独立版本化；
-- fixture 明确标记来源，不伪装原始 FSDB；\n- 两图 Foothold 静态检查分别覆盖 376/18 条记录，无重复 ID、悬空 prev/next 或零长度段；VR 外端点保留，不作为硬裁剪。
+- fixture 明确标记来源，不伪装原始 FSDB；
+- 两图 Foothold 静态检查分别覆盖 376/18 条记录，无重复 ID、悬空 prev/next 或零长度段；VR 外端点保留，不作为硬裁剪。
 
 仍待验证：
 - 候选 fixture Slot (45,333)/Foothold 312 的 Mob 身体净空、碰撞和运行 Spawn；
 - 两图 Portal 目标入口在最小导出包中的完整唯一性与兼容戳；
 - Map 逻辑兼容戳与 Presentation stamp 的具体输入规范；
-- 2230108 的 21 条 ActionFrame、1 条普通攻击、1 条攻击表现帧已形成 source-bound candidate，22 个资源 key 尚待实际字节准备与 PNG 解码；
+- 2230108 的 21 条 ActionFrame、1 条普通攻击、1 条攻击表现帧已形成 source-bound candidate，22 个资源 key 已经导出器实际字节校验与 PNG 解码，运行资源安装仍待验证；
 - ground profile 与 portal-roundtrip profile 的实际导出、资源解码及运行轨迹。
 
-候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。
+候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，现已通过 scripts/export-map-content.py 导出 Map/Mob 内容切片，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。
 
 本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。

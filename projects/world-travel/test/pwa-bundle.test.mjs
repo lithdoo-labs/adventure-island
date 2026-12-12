@@ -849,7 +849,7 @@ test("non-sanctioned Content script sources are rejected — never the ESM sourc
           executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
           contentScriptSources: {
             ...CONTENT_SCRIPT_SOURCE_BINDINGS,
-            [actorIdentity]: `components/cms-actor/${esmSource}`,
+            [actorIdentity]: `../../msc/components/cms-actor/${esmSource}`,
           },
         }),
         /classic script|module syntax/,
@@ -1400,7 +1400,7 @@ test("the artifact carries no research material or sensitive markers", async () 
     for (const input of whitelisted) {
       assert.match(
         input,
-        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|components\/(ms-field|ms-avatar|ms-viewport|ms-skill-visual|ms-mob|ms-npc|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
+        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|\.\.\/\.\.\/msc\/components\/(ms-field|ms-avatar|ms-viewport|ms-skill-visual|ms-mob|ms-npc|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
         `input whitelist entry must stay canonical: ${input}`,
       );
     }

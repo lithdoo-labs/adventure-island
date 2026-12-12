@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: invalid geometry fails explicitly, including duplicate or unordered extra indices
+ok 1 - invalid geometry fails explicitly, including duplicate or unordered extra indices
+  ---
+  duration_ms: 1.0367
+  type: 'test'
+  ...
+# Subtest: formal simultaneous ordinary/contact geometry selects one incoming and preserves exact 75-tick protection
+ok 2 - formal simultaneous ordinary/contact geometry selects one incoming and preserves exact 75-tick protection
+  ---
+  duration_ms: 217.541
+  type: 'test'
+  ...
+# Subtest: fixed baseline differential: four original maps, combat ticks, rejected batches and transitions
+ok 3 - fixed baseline differential: four original maps, combat ticks, rejected batches and transitions
+  ---
+  duration_ms: 14628.998
+  type: 'test'
+  ...
+# Subtest: fixed baseline v5 controls: committed slow/stun/seal state, rejected batches, teleport and close
+ok 4 - fixed baseline v5 controls: committed slow/stun/seal state, rejected batches, teleport and close
+  ---
+  duration_ms: 21407.7047
+  type: 'test'
+  ...
+# Subtest: fixed baseline execution boundaries: private expiry, dispel continuation and rejected cancellation publication
+ok 5 - fixed baseline execution boundaries: private expiry, dispel continuation and rejected cancellation publication
+  ---
+  duration_ms: 7920.9415
+  type: 'test'
+  ...
+1..0
+# Subtest: systems\\adventure-map\\test\\player-attack-random.test.mjs
+ok 3 - systems\\adventure-map\\test\\player-attack-random.test.mjs
+  ---
+  duration_ms: 66.3752
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45834.5922

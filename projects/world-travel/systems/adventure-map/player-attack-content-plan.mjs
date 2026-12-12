@@ -1,3 +1,4 @@
+import { actionDuration } from "../../../../lrss/action-state.mjs";
 /** Immutable attack content only: no RNG, target selection, state or tick processing. */
 import { isReviewedSkillPlayer,loadSkillPlayer } from "./mob-skill-content.mjs";
 import { freezeDeep, list, number, record, requireMob, stamp } from "./mob-contract.mjs";
@@ -46,7 +47,7 @@ export function validatePlayerAttackContentPlan(value) {
       const [count, duration] = expectedClips[skillId][name];
       requireMob(effect.clip.sourceFacing === "left" && effect.clip.playback.mode === (name === "hit" ? "hold" : "loop"), "invalid target effect playback");
       requireMob(effect.clip.frames.length === count && effect.durationMs === duration
-        && effect.clip.frames.reduce((n, f) => n + f.durationMs, 0) === duration, "target effect timeline changed");
+        && actionDuration(effect.clip) === duration, "target effect timeline changed");
       for (const [index, frame] of effect.clip.frames.entries()) {
         record(frame.resource, ["namespace", "key", "contentVersion"]);
         number(frame.durationMs, 1, 60000, true);
@@ -78,7 +79,7 @@ export function derivePlayerAttackContent({ levels, visuals, sourceVersions, res
         return { durationMs: row.properties.delay, width: row.width, height: row.height, origin: row.properties.origin,
           resource: { namespace: "resource.Skill", key: row.resource, contentVersion: image.contentVersion } };
       });
-      effects[name] = { durationMs: frames.reduce((n, f) => n + f.durationMs, 0),
+      effects[name] = { durationMs: actionDuration({frames}),
         clip: { sourceFacing: "left", playback: { mode: name === "hit" ? "hold" : "loop" }, frames } };
     }
     skills[skillId] = { levelSourceVersion: sourceVersions[skillId].level, visualSourceVersion: sourceVersions[skillId].visual,

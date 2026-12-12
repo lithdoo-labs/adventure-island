@@ -1,0 +1,10 @@
+
+> lrss-msc@0.1.0 pwa:verify
+> npm run pwa:verify --workspace adventure-island --
+
+
+> adventure-island@0.1.0 pwa:verify
+> node --max-old-space-size=4096 scripts/test-hub/verify.mjs
+
+{"maps":123,"pairs":7626,"peakScene":{"a":"200000000","b":"230000000","scene":{"images":995,"rgba":134919500,"raw":22404759},"npc":{"images":330,"rgba":47903816,"raw":5639047},"skill":{"images":212,"rgba":7233972,"sourcePair":"200000000/230000000"}},"installation":{"contentCount":6257,"executableCount":2,"conservativeInstallationBytes":201454378},"sha256":"1707ae3e0511ef4b9b76d94aa036ede59c595e0b121f5dd6211f3b598b510995"}
+{"bundleId":"loomrealm-pwa-sha256-086b2fa346020bcbb814e226a383c2d779530fb3b3ed47488cca51db117dd265","sha256":"1707ae3e0511ef4b9b76d94aa036ede59c595e0b121f5dd6211f3b598b510995","fileBytes":269181239,"initialMapId":"910000000","classicArtifacts":8,"workerSha256":"5b9ce421d214a8ea630df34bc6722656b9223e9cc30521b7ebe0bc2efd8935f0","contentCount":6257,"executableCount":2,"conservativeInstallationBytes":201454378}

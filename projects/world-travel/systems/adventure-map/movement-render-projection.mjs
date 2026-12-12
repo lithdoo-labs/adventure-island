@@ -1,3 +1,4 @@
+import {decimalAttr} from './render-attribute.mjs';
 /** Pure Movement -> RenderNode projection helpers (no simulation or DOM). */
 import { staticWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey } from "../../../../msc/components/ms-map-adapter/src/world-order.mjs";
 import { planWorldRanks } from "./world-rank-plan.mjs";
@@ -17,11 +18,6 @@ function childSortKey(node) {
   return Number.POSITIVE_INFINITY;
 }
 
-function decimalAttr(value) {
-  if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
-  if (Object.is(value, -0)) return "0";
-  return String(value);
-}
 
 function playerProvenance(player) {
   return Object.freeze({

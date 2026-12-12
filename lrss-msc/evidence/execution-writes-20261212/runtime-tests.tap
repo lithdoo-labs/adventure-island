@@ -1,0 +1,3247 @@
+
+> lrss-msc@0.1.0 test:runtime
+> node scripts/verify-original-runtime.mjs
+
+TAP version 13
+# Subtest: feedback failure rolls back the entire six-target node, including RNG and shared sequence; retry never replays it
+ok 1 - feedback failure rolls back the entire six-target node, including RNG and shared sequence; retry never replays it
+  ---
+  duration_ms: 39.9268
+  type: 'test'
+  ...
+# Subtest: last-node feedback failure drops that node and atomically terminates only prior positives once
+ok 2 - last-node feedback failure drops that node and atomically terminates only prior positives once
+  ---
+  duration_ms: 25.1891
+  type: 'test'
+  ...
+# Subtest: Portal cancellation is a private candidate; failed publication leaves summary/count/feedback intact
+ok 3 - Portal cancellation is a private candidate; failed publication leaves summary/count/feedback intact
+  ---
+  duration_ms: 10.4281
+  type: 'test'
+  ...
+# Subtest: X first positive starts one Hit; later positives reset marker only; death clears targets and keeps frozen lethal numbers
+ok 4 - X first positive starts one Hit; later positives reset marker only; death clears targets and keeps frozen lethal numbers
+  ---
+  duration_ms: 72.6195
+  type: 'test'
+  ...
+# Subtest: V MISS has a number only; six-target mixed results have independent hits/markers and natural expiry
+ok 5 - V MISS has a number only; six-target mixed results have independent hits/markers and natural expiry
+  ---
+  duration_ms: 22.7753
+  type: 'test'
+  ...
+# Subtest: a new marker lifetime never reuses the consumed Render key after natural expiry
+ok 6 - a new marker lifetime never reuses the consumed Render key after natural expiry
+  ---
+  duration_ms: 12.53
+  type: 'test'
+  ...
+# Subtest: anchors follow current mirrored main bounds; source-missing frame holds last anchor; markers and Hit use distinct anchors
+ok 7 - anchors follow current mirrored main bounds; source-missing frame holds last anchor; markers and Hit use distinct anchors
+  ---
+  duration_ms: 7.4286
+  type: 'test'
+  ...
+# Subtest: feedback rejects duplicate/stale outcomes and capacity atomically; clear never permits replay or restarts old tails
+ok 8 - feedback rejects duplicate/stale outcomes and capacity atomically; clear never permits replay or restarts old tails
+  ---
+  duration_ms: 7.2625
+  type: 'test'
+  ...
+# Subtest: all actual NoRed layouts fit existing bounds; red/violet mixing and incomplete family manifests are rejected
+ok 9 - all actual NoRed layouts fit existing bounds; red/violet mixing and incomplete family manifests are rejected
+  ---
+  duration_ms: 45.7125
+  type: 'test'
+  ...
+# Subtest: shared preparation adds 32 target frames and 21 red glyphs once; no second resource owner or raised limits
+ok 10 - shared preparation adds 32 target frames and 21 red glyphs once; no second resource owner or raised limits
+  ---
+  duration_ms: 8.703
+  type: 'test'
+  ...
+# Subtest: source alpha uses local frame phase, restores opacity at the next frame and once rejects wrapped or inconsistent age
+ok 11 - source alpha uses local frame phase, restores opacity at the next frame and once rejects wrapped or inconsistent age
+  ---
+  duration_ms: 20.1857
+  type: 'test'
+  ...
+# Subtest: real source die alpha is sampled without adding alpha or combat fields to component data
+ok 12 - real source die alpha is sampled without adding alpha or combat fields to component data
+  ---
+  duration_ms: 423.2333
+  type: 'test'
+  ...
+# Subtest: one scene candidate merges target attachments, foreground numbers and death/retirement; failed publication is retryable
+ok 13 - one scene candidate merges target attachments, foreground numbers and death/retirement; failed publication is retryable
+  ---
+  duration_ms: 531.8008
+  type: 'test'
+  ...
+# Subtest: stale render candidate is rejected BEFORE external publication and projection never advances business/RNG
+ok 14 - stale render candidate is rejected BEFORE external publication and projection never advances business/RNG
+  ---
+  duration_ms: 307.0563
+  type: 'test'
+  ...
+# Subtest: climb locomotion projects to rope action only
+ok 15 - climb locomotion projects to rope action only
+  ---
+  duration_ms: 1.1532
+  type: 'test'
+  ...
+# Subtest: a ladder rope uses the ladder clip only when that action is published
+ok 16 - a ladder rope uses the ladder clip only when that action is published
+  ---
+  duration_ms: 0.276
+  type: 'test'
+  ...
+# Subtest: a live climb with no plan ref uses ladder when the rope is a ladder
+ok 17 - a live climb with no plan ref uses ladder when the rope is a ladder
+  ---
+  duration_ms: 0.2574
+  type: 'test'
+  ...
+# Subtest: swim locomotion projects to fly action only
+ok 18 - swim locomotion projects to fly action only
+  ---
+  duration_ms: 3.3187
+  type: 'test'
+  ...
+# Subtest: a VR plan keeps the raw VR clamp even when footholds are present
+ok 19 - a VR plan keeps the raw VR clamp even when footholds are present
+  ---
+  duration_ms: 1.7696
+  type: 'test'
+  ...
+# Subtest: a minimap plan clamps the camera to the foothold rectangle
+ok 20 - a minimap plan clamps the camera to the foothold rectangle
+  ---
+  duration_ms: 1.791
+  type: 'test'
+  ...
+# Subtest: actual speed-scaled X/V frame selectors feed contact without changing cast, effects or reuse clocks
+ok 21 - actual speed-scaled X/V frame selectors feed contact without changing cast, effects or reuse clocks
+  ---
+  duration_ms: 28.2773
+  type: 'test'
+  ...
+# Subtest: all 56 imported patrol rects of the three templates reach geometry in both directions
+ok 22 - all 56 imported patrol rects of the three templates reach geometry in both directions
+  ---
+  duration_ms: 9.901
+  type: 'test'
+  ...
+# Subtest: derived eligible flags control contact; PADamage zero remains eligible and noFlip stays fixed
+ok 23 - derived eligible flags control contact; PADamage zero remains eligible and noFlip stays fixed
+  ---
+  duration_ms: 20.1447
+  type: 'test'
+  ...
+# Subtest: default/hit catalogs and resource closure merge within existing ABI and reject mismatched body plans
+ok 24 - default/hit catalogs and resource closure merge within existing ABI and reject mismatched body plans
+  ---
+  duration_ms: 124.3134
+  type: 'test'
+  ...
+# Subtest: body-tint is optional host-only RGB and opacity is optional Avatar 0..255
+ok 25 - body-tint is optional host-only RGB and opacity is optional Avatar 0..255
+  ---
+  duration_ms: 7.5479
+  type: 'test'
+  ...
+# Subtest: full world subtree rejects a selected expression absent from its catalog
+ok 26 - full world subtree rejects a selected expression absent from its catalog
+  ---
+  duration_ms: 61.9137
+  type: 'test'
+  ...
+# Subtest: hit/alert/tint use independent business clocks; alert expires into baseline stand
+ok 27 - hit/alert/tint use independent business clocks; alert expires into baseline stand
+  ---
+  duration_ms: 9.8465
+  type: 'test'
+  ...
+# Subtest: skill and moving bodies override alert; Morph receives tint without Avatar expression/action
+ok 28 - skill and moving bodies override alert; Morph receives tint without Avatar expression/action
+  ---
+  duration_ms: 1.078
+  type: 'test'
+  ...
+# Subtest: MISS leaves baseline action, face and tint, while positive phase carries across repeated projections
+ok 29 - MISS leaves baseline action, face and tint, while positive phase carries across repeated projections
+  ---
+  duration_ms: 0.6435
+  type: 'test'
+  ...
+# Subtest: current local frame is mirrored once at both endpoints, retaining fractional motion
+ok 30 - current local frame is mirrored once at both endpoints, retaining fractional motion
+  ---
+  duration_ms: 3.1559
+  type: 'test'
+  ...
+# Subtest: main shrink follows world union and truncates negative centers toward zero
+ok 31 - main shrink follows world union and truncates negative centers toward zero
+  ---
+  duration_ms: 0.5745
+  type: 'test'
+  ...
+# Subtest: strict area rejects touching edges and corners, accepts a fractional overlap
+ok 32 - strict area rejects touching edges and corners, accepts a fractional overlap
+  ---
+  duration_ms: 0.2552
+  type: 'test'
+  ...
+# Subtest: extra rectangles stay independent, unshrunk and first; misses fall back to main
+ok 33 - extra rectangles stay independent, unshrunk and first; misses fall back to main
+  ---
+  duration_ms: 0.929
+  type: 'test'
+  ...
+# Subtest: both actors use endpoint unions; discontinuities discard the old endpoint
+ok 34 - both actors use endpoint unions; discontinuities discard the old endpoint
+  ---
+  duration_ms: 1.2093
+  type: 'test'
+  ...
+# Subtest: invalid geometry fails explicitly, including duplicate or unordered extra indices
+ok 35 - invalid geometry fails explicitly, including duplicate or unordered extra indices
+  ---
+  duration_ms: 1.2588
+  type: 'test'
+  ...
+# Subtest: ground/prone/seat damage clears support and fall accumulation without a second integration
+ok 36 - ground/prone/seat damage clears support and fall accumulation without a second integration
+  ---
+  duration_ms: 13.7261
+  type: 'test'
+  ...
+# Subtest: air velocities merge each axis: weak/strong same direction, opposed and zero requests
+ok 37 - air velocities merge each axis: weak/strong same direction, opposed and zero requests
+  ---
+  duration_ms: 1.2548
+  type: 'test'
+  ...
+# Subtest: water ground clears speed; free swimming retains speed and uses the water solver next tick
+ok 38 - water ground clears speed; free swimming retains speed and uses the water solver next tick
+  ---
+  duration_ms: 5.0343
+  type: 'test'
+  ...
+# Subtest: rope/ladder damage detaches while MISS leaves movement and timers untouched
+ok 39 - rope/ladder damage detaches while MISS leaves movement and timers untouched
+  ---
+  duration_ms: 2.2477
+  type: 'test'
+  ...
+# Subtest: regrabbing uses existing ascent/descent rules without a new immunity timer
+ok 40 - regrabbing uses existing ascent/descent rules without a new immunity timer
+  ---
+  duration_ms: 1.3667
+  type: 'test'
+  ...
+# Subtest: existing drop-through ignore survives the hit and clears only on later landing
+ok 41 - existing drop-through ignore survives the hit and clears only on later landing
+  ---
+  duration_ms: 4.5237
+  type: 'test'
+  ...
+# Subtest: MISS and absent event are exact no-ops even for seat/prone/water states
+ok 42 - MISS and absent event are exact no-ops even for seat/prone/water states
+  ---
+  duration_ms: 1.5626
+  type: 'test'
+  ...
+# Subtest: only newly committed outcomes feed the impulse; renderer retry has no motion side effect
+ok 43 - only newly committed outcomes feed the impulse; renderer retry has no motion side effect
+  ---
+  duration_ms: 2.4887
+  type: 'test'
+  ...
+# Subtest: bad outcome or movement fails without mutation
+ok 44 - bad outcome or movement fails without mutation
+  ---
+  duration_ms: 1.639
+  type: 'test'
+  ...
+# Subtest: ladder contact context uses the same morph action and source frame as the rendered body
+ok 45 - ladder contact context uses the same morph action and source frame as the rendered body
+  ---
+  duration_ms: 5.6624
+  type: 'test'
+  ...
+# Subtest: contact source lists preserve empty-main semantics and reject lossy/partial/invalid source data
+ok 46 - contact source lists preserve empty-main semantics and reject lossy/partial/invalid source data
+  ---
+  duration_ms: 1.9513
+  type: 'test'
+  ...
+# Subtest: contact flags and source rectangles invalidate cache; old plan versions fail closed
+ok 47 - contact flags and source rectangles invalidate cache; old plan versions fail closed
+  ---
+  duration_ms: 31.3324
+  type: 'test'
+  ...
+# Subtest: fixed/noFlip and missing-delay selection matches existing mob playback
+ok 48 - fixed/noFlip and missing-delay selection matches existing mob playback
+  ---
+  duration_ms: 14.3841
+  type: 'test'
+  ...
+# Subtest: X sparse empty boxes and V boxes follow the scaled cast clip at every boundary
+ok 49 - X sparse empty boxes and V boxes follow the scaled cast clip at every boundary
+  ---
+  duration_ms: 10.5036
+  type: 'test'
+  ...
+# Subtest: ordinary standing/prone and morph locomotion use immutable distinct geometry
+ok 50 - ordinary standing/prone and morph locomotion use immutable distinct geometry
+  ---
+  duration_ms: 0.9347
+  type: 'test'
+  ...
+# Subtest: 21 published glyphs use actual PNG identities and merge into the existing preload budget
+ok 51 - 21 published glyphs use actual PNG identities and merge into the existing preload budget
+  ---
+  duration_ms: 32.9086
+  type: 'test'
+  ...
+# Subtest: canonical Avatar content contains alert and a real hit plan with a closed PNG set
+ok 52 - canonical Avatar content contains alert and a real hit plan with a closed PNG set
+  ---
+  duration_ms: 336.1606
+  type: 'test'
+  ...
+# Subtest: all 201 residues and uint32 acceptance endpoints map without modulo bias
+ok 53 - all 201 residues and uint32 acceptance endpoints map without modulo bias
+  ---
+  duration_ms: 6.6354
+  type: 'test'
+  ...
+# Subtest: exhaustion and bounded rejection fail without advancing the original source
+ok 54 - exhaustion and bounded rejection fail without advancing the original source
+  ---
+  duration_ms: 2.6696
+  type: 'test'
+  ...
+# Subtest: seeded streams replay exactly; result and digit jitter consume independent cursors
+ok 55 - seeded streams replay exactly; result and digit jitter consume independent cursors
+  ---
+  duration_ms: 8.7625
+  type: 'test'
+  ...
+# Subtest: source ownership, uint32 shape and input tape immutability are enforced
+ok 56 - source ownership, uint32 shape and input tape immutability are enforced
+  ---
+  duration_ms: 0.6872
+  type: 'test'
+  ...
+# Subtest: live owner selects real source frames and anchors and commits MISS/1/200 once before drawing
+ok 57 - live owner selects real source frames and anchors and commits MISS/1/200 once before drawing
+  ---
+  duration_ms: 56.2074
+  type: 'test'
+  ...
+# Subtest: loading, zero populations and eight executed ticks age feedback without sampling or phantom time
+ok 58 - loading, zero populations and eight executed ticks age feedback without sampling or phantom time
+  ---
+  duration_ms: 24.5711
+  type: 'test'
+  ...
+# Subtest: map publication failure retains numbers and clocks; stale async candidates cannot rewind ticks
+ok 59 - map publication failure retains numbers and clocks; stale async candidates cannot rewind ticks
+  ---
+  duration_ms: 6.3173
+  type: 'test'
+  ...
+# Subtest: same-map travel clears only committed numbers; C and same-tick expiry preserve feedback
+ok 60 - same-map travel clears only committed numbers; C and same-tick expiry preserve feedback
+  ---
+  duration_ms: 5.1394
+  type: 'test'
+  ...
+# Subtest: real X empty frame rejects contact and V contact preserves the active cast
+ok 61 - real X empty frame rejects contact and V contact preserves the active cast
+  ---
+  duration_ms: 21.3963
+  type: 'test'
+  ...
+# Subtest: real C/X/V contact preserves cast identity, facing, effects, reuse deadlines and form clock
+ok 62 - real C/X/V contact preserves cast identity, facing, effects, reuse deadlines and form clock
+  ---
+  duration_ms: 38.7408
+  type: 'test'
+  ...
+# Subtest: X empty frames 1/2/3 preserve exact movement and cannot consume a result or detach support
+ok 63 - X empty frames 1/2/3 preserve exact movement and cannot consume a result or detach support
+  ---
+  duration_ms: 6.0559
+  type: 'test'
+  ...
+# Subtest: locked X/V input still integrates hit velocity next tick and advances skills exactly once
+ok 64 - locked X/V input still integrates hit velocity next tick and advances skills exactly once
+  ---
+  duration_ms: 5.5661
+  type: 'test'
+  ...
+# Subtest: X/V naturally finish into current airborne locomotion, retaining only naturally live tails
+ok 65 - X/V naturally finish into current airborne locomotion, retaining only naturally live tails
+  ---
+  duration_ms: 8.1626
+  type: 'test'
+  ...
+# Subtest: same-tick Morph expiry follows contact, retaining frozen number anchor and remaining hit state
+ok 66 - same-tick Morph expiry follows contact, retaining frozen number anchor and remaining hit state
+  ---
+  duration_ms: 3.3905
+  type: 'test'
+  ...
+# Subtest: manual C after contact changes body through its own lifecycle, preserving damage clocks/numbers
+ok 67 - manual C after contact changes body through its own lifecycle, preserving damage clocks/numbers
+  ---
+  duration_ms: 0.8558
+  type: 'test'
+  ...
+# Subtest: MISS/1/200 commit immutable outcomes and independent digit draws, with no motion mutation
+ok 68 - MISS/1/200 commit immutable outcomes and independent digit draws, with no motion mutation
+  ---
+  duration_ms: 7.6316
+  type: 'test'
+  ...
+# Subtest: continuous damage and MISS accept exactly at 0/1500/3000, never at 1480
+ok 69 - continuous damage and MISS accept exactly at 0/1500/3000, never at 1480
+  ---
+  duration_ms: 10.3403
+  type: 'test'
+  ...
+# Subtest: gray/white phase persists across hits and pauses during MISS and unprotected ticks
+ok 70 - gray/white phase persists across hits and pauses during MISS and unprotected ticks
+  ---
+  duration_ms: 6.329
+  type: 'test'
+  ...
+# Subtest: hit expires at 1500 independently of 5000 alert; MISS does not renew alert
+ok 71 - hit expires at 1500 independently of 5000 alert; MISS does not renew alert
+  ---
+  duration_ms: 3.3804
+  type: 'test'
+  ...
+# Subtest: number age starts at 20, is independent of protection and retires at exactly 1000
+ok 72 - number age starts at 20, is independent of protection and retires at exactly 1000
+  ---
+  duration_ms: 1.1044
+  type: 'test'
+  ...
+# Subtest: admission, empty-body, anchor, inactive/old-scene and ineligible gates consume no randomness
+ok 73 - admission, empty-body, anchor, inactive/old-scene and ineligible gates consume no randomness
+  ---
+  duration_ms: 1.241
+  type: 'test'
+  ...
+# Subtest: stable source order selects one current active candidate regardless of input array order
+ok 74 - stable source order selects one current active candidate regardless of input array order
+  ---
+  duration_ms: 1.0742
+  type: 'test'
+  ...
+# Subtest: eight actual snapshots equal eight single ticks; discarded wall time and zero ticks do not age state
+ok 75 - eight actual snapshots equal eight single ticks; discarded wall time and zero ticks do not age state
+  ---
+  duration_ms: 1.7339
+  type: 'test'
+  ...
+# Subtest: body changes retain numbers; successful teleport/scene clears them but preserves player clocks and RNG
+ok 76 - body changes retain numbers; successful teleport/scene clears them but preserves player clocks and RNG
+  ---
+  duration_ms: 1.0489
+  type: 'test'
+  ...
+# Subtest: scene epoch and event sequence produce monotonic, nonreused event identities
+ok 77 - scene epoch and event sequence produce monotonic, nonreused event identities
+  ---
+  duration_ms: 1.7004
+  type: 'test'
+  ...
+# Subtest: prepare/commit publishes once; retry reuses stored outcome and superseded candidates are stale
+ok 78 - prepare/commit publishes once; retry reuses stored outcome and superseded candidates are stale
+  ---
+  duration_ms: 1.0574
+  type: 'test'
+  ...
+# Subtest: admission changes, successful transitions and close invalidate pending candidates
+ok 79 - admission changes, successful transitions and close invalidate pending candidates
+  ---
+  duration_ms: 1.046
+  type: 'test'
+  ...
+# Subtest: RNG/jitter exhaustion and a bad later tick never half-commit a batch
+ok 80 - RNG/jitter exhaustion and a bad later tick never half-commit a batch
+  ---
+  duration_ms: 0.6773
+  type: 'test'
+  ...
+# Subtest: invalid identities, counters, stale ticks and unbounded candidate lists fail before draw
+ok 81 - invalid identities, counters, stale ticks and unbounded candidate lists fail before draw
+  ---
+  duration_ms: 0.7935
+  type: 'test'
+  ...
+# Subtest: many events keep only live numbers and never accumulate a deduplication/history collection
+ok 82 - many events keep only live numbers and never accumulate a deduplication/history collection
+  ---
+  duration_ms: 28.6564
+  type: 'test'
+  ...
+# Subtest: all 1186 positive layouts and MISS use actual PNG identities and bounded exact layout
+ok 83 - all 1186 positive layouts and MISS use actual PNG identities and bounded exact layout
+  ---
+  duration_ms: 46.7426
+  type: 'test'
+  ...
+# Subtest: lifetime 0/400/420/980/1000; retained layout, frozen birth, retirement and capacity
+ok 84 - lifetime 0/400/420/980/1000; retained layout, frozen birth, retirement and capacity
+  ---
+  duration_ms: 2.7449
+  type: 'test'
+  ...
+# Subtest: closed ABI rejects unknown fields, resources, sizes, children, duplicate ranks/keys and expired trees
+ok 85 - closed ABI rejects unknown fields, resources, sizes, children, duplicate ranks/keys and expired trees
+  ---
+  duration_ms: 4.0834
+  type: 'test'
+  ...
+# Subtest: foreground partition follows arbitrary fore objects and owner effects, stable insertion and removal
+ok 86 - foreground partition follows arbitrary fore objects and owner effects, stable insertion and removal
+  ---
+  duration_ms: 6.3982
+  type: 'test'
+  ...
+# Subtest: canonical complete Avatar bounds include face/hair/equipment and prone, invalid visual selection fails closed
+ok 87 - canonical complete Avatar bounds include face/hair/equipment and prone, invalid visual selection fails closed
+  ---
+  duration_ms: 473.3797
+  type: 'test'
+  ...
+# Subtest: shared visual geometry applies anchors, frame move/rotation, face, equipment and flip before bounds
+ok 88 - shared visual geometry applies anchors, frame move/rotation, face, equipment and flip before bounds
+  ---
+  duration_ms: 1.1075
+  type: 'test'
+  ...
+# Subtest: number leases cannot self-authorize; manifest checks exact version and dimensions and retires authorization
+ok 89 - number leases cannot self-authorize; manifest checks exact version and dimensions and retires authorization
+  ---
+  duration_ms: 5.7617
+  type: 'test'
+  ...
+# Subtest: canonical 222000000 foothold plan is bounded and hash-stable
+ok 90 - canonical 222000000 foothold plan is bounded and hash-stable
+  ---
+  duration_ms: 819.5087
+  type: 'test'
+  ...
+# Subtest: vertical footholds never become one-pixel-wide ground
+ok 91 - vertical footholds never become one-pixel-wide ground
+  ---
+  duration_ms: 0.732
+  type: 'test'
+  ...
+# Subtest: explicit new owner commits actual ordinary number anchor and impulse once without a second physics step
+ok 92 - explicit new owner commits actual ordinary number anchor and impulse once without a second physics step
+  ---
+  duration_ms: 91.7711
+  type: 'test'
+  ...
+# Subtest: pending candidates are read-only, superseded or stale sources cannot commit, and preflight throw invalidates its ticket
+ok 93 - pending candidates are read-only, superseded or stale sources cannot commit, and preflight throw invalidates its ticket
+  ---
+  duration_ms: 34.2919
+  type: 'test'
+  ...
+# Subtest: loading consumes due release without random or Retry replay; travel preparation gates only new starts
+ok 94 - loading consumes due release without random or Retry replay; travel preparation gates only new starts
+  ---
+  duration_ms: 22.076
+  type: 'test'
+  ...
+# Subtest: C/Morph and actual X/V body frames preserve skill state and use the existing feedback/impulse rules
+ok 95 - C/Morph and actual X/V body frames preserve skill state and use the existing feedback/impulse rules
+  ---
+  duration_ms: 24.7778
+  type: 'test'
+  ...
+# Subtest: new incoming impulse keeps land/water/rope/prone semantics and never changes the active cast
+ok 96 - new incoming impulse keeps land/water/rope/prone semantics and never changes the active cast
+  ---
+  duration_ms: 17.0159
+  type: 'test'
+  ...
+# Subtest: failed transition and body changes do not rewind incoming clocks; only successful travel clears numbers
+ok 97 - failed transition and body changes do not rewind incoming clocks; only successful travel clears numbers
+  ---
+  duration_ms: 9.583
+  type: 'test'
+  ...
+# Subtest: ordinary beats same-source contact with one draw/event/number/impulse and one timer advance
+ok 98 - ordinary beats same-source contact with one draw/event/number/impulse and one timer advance
+  ---
+  duration_ms: 10.6681
+  type: 'test'
+  ...
+# Subtest: ordinary preserves all 201 equally mapped outcomes and MISS has protection without jitter/impulse
+ok 99 - ordinary preserves all 201 equally mapped outcomes and MISS has protection without jitter/impulse
+  ---
+  duration_ms: 17.4478
+  type: 'test'
+  ...
+# Subtest: contact-only unified output matches the original contact reducer, including clocks, RNG and feedback
+ok 100 - contact-only unified output matches the original contact reducer, including clocks, RNG and feedback
+  ---
+  duration_ms: 14.7028
+  type: 'test'
+  ...
+# Subtest: ordinary/contact alternating sources share exact 75-tick protection, including MISS, and never pre-decrement it
+ok 101 - ordinary/contact alternating sources share exact 75-tick protection, including MISS, and never pre-decrement it
+  ---
+  duration_ms: 9.989
+  type: 'test'
+  ...
+# Subtest: stable ordinary sorting precedes lower-order contact and supports the full 128+128 candidate bound
+ok 102 - stable ordinary sorting precedes lower-order contact and supports the full 128+128 candidate bound
+  ---
+  duration_ms: 5.7369
+  type: 'test'
+  ...
+# Subtest: gates and stale/retired/foreign candidates do not sample or fabricate MISS
+ok 103 - gates and stale/retired/foreign candidates do not sample or fabricate MISS
+  ---
+  duration_ms: 2.3193
+  type: 'test'
+  ...
+# Subtest: shared event floor and immutable submitted feedback survive source retirement without a second random flow
+ok 104 - shared event floor and immutable submitted feedback survive source retirement without a second random flow
+  ---
+  duration_ms: 0.5896
+  type: 'test'
+  ...
+# Subtest: body/travel context changes retain clocks and token, clear only committed travel feedback and reject old geometry
+ok 105 - body/travel context changes retain clocks and token, clear only committed travel feedback and reject old geometry
+  ---
+  duration_ms: 0.9874
+  type: 'test'
+  ...
+# Subtest: eight actual snapshots equal single ticks; errors never mutate the source RNG/state
+ok 106 - eight actual snapshots equal single ticks; errors never mutate the source RNG/state
+  ---
+  duration_ms: 1.7349
+  type: 'test'
+  ...
+# Subtest: bound combat consumes private Avatar queries once and preserves rollback, input checks and residency validity
+ok 107 - bound combat consumes private Avatar queries once and preserves rollback, input checks and residency validity
+  ---
+  duration_ms: 207.3887
+  type: 'test'
+  ...
+# Subtest: one formal candidate advances map motion, AI, ordinary and incoming exactly once; prepare/failure/stale do not install half a tick
+ok 108 - one formal candidate advances map motion, AI, ordinary and incoming exactly once; prepare/failure/stale do not install half a tick
+  ---
+  duration_ms: 105.7455
+  type: 'test'
+  ...
+# Subtest: travel/load readiness gates only new starts; an accepted ball and cooldown continue on actual ticks
+ok 109 - travel/load readiness gates only new starts; an accepted ball and cooldown continue on actual ticks
+  ---
+  duration_ms: 455.0888
+  type: 'test'
+  ...
+# Subtest: same-map publication failure preserves target/cast/ball/RNG; success cancels and rebinds without resetting casualties
+ok 110 - same-map publication failure preserves target/cast/ball/RNG; success cancels and rebinds without resetting casualties
+  ---
+  duration_ms: 188.8469
+  type: 'test'
+  ...
+# Subtest: cross-map source normalization installs after target acceptance; return restores frozen v4 memory under fresh scene/revision
+ok 111 - cross-map source normalization installs after target acceptance; return restores frozen v4 memory under fresh scene/revision
+  ---
+  duration_ms: 202.3039
+  type: 'test'
+  ...
+# Subtest: stale departure is rejected before publication; Frame close invalidates pending work and drops targets/balls
+ok 112 - stale departure is rejected before publication; Frame close invalidates pending work and drops targets/balls
+  ---
+  duration_ms: 106.2236
+  type: 'test'
+  ...
+# Subtest: third real V settlement wins over a due ordinary release in the same formal tick, and dying casualties survive return
+ok 113 - third real V settlement wins over a due ordinary release in the same formal tick, and dying casualties survive return
+  ---
+  duration_ms: 591.64
+  type: 'test'
+  ...
+# Subtest: committed pursuit crosses formal candidates; rejected decisions cannot replace it
+ok 114 - committed pursuit crosses formal candidates; rejected decisions cannot replace it
+  ---
+  duration_ms: 55.3742
+  type: 'test'
+  ...
+# Subtest: Portal rejection preserves pursuit; accepted context change clears old intents and redecides
+ok 115 - Portal rejection preserves pursuit; accepted context change clears old intents and redecides
+  ---
+  duration_ms: 65.7788
+  type: 'test'
+  ...
+# Subtest: formal simultaneous ordinary/contact geometry selects one incoming and preserves exact 75-tick protection
+ok 116 - formal simultaneous ordinary/contact geometry selects one incoming and preserves exact 75-tick protection
+  ---
+  duration_ms: 752.2604
+  type: 'test'
+  ...
+# Subtest: DR-06 rejected eight-tick batch preserves map and render owners, then installs exactly once
+ok 117 - DR-06 rejected eight-tick batch preserves map and render owners, then installs exactly once
+  ---
+  duration_ms: 200.7011
+  type: 'test'
+  ...
+# Subtest: DR-06 final death frame keeps its binding on rejection and retires with the accepted render
+ok 118 - DR-06 final death frame keeps its binding on rejection and retires with the accepted render
+  ---
+  duration_ms: 93.6137
+  type: 'test'
+  ...
+# Subtest: M8.6 slow cast cancellation preserves cooldown on departure and terminal hits take priority
+ok 119 - M8.6 slow cast cancellation preserves cooldown on departure and terminal hits take priority
+  ---
+  duration_ms: 83.4218
+  type: 'test'
+  ...
+# Subtest: M8.6 water support releases recheck dispel range and restore only active immunity time
+ok 120 - M8.6 water support releases recheck dispel range and restore only active immunity time
+  ---
+  duration_ms: 84.5193
+  type: 'test'
+  ...
+# Subtest: M8.6 v5 skill probability commits once and resumes from a validated departure cursor
+ok 121 - M8.6 v5 skill probability commits once and resumes from a validated departure cursor
+  ---
+  duration_ms: 81.7622
+  type: 'test'
+  ...
+# Subtest: M8.6 remaining boss snapshot restores summons and rotation without replaying entry effects
+ok 122 - M8.6 remaining boss snapshot restores summons and rotation without replaying entry effects
+  ---
+  duration_ms: 75.3403
+  type: 'test'
+  ...
+# Subtest: fixed baseline differential: four original maps, combat ticks, rejected batches and transitions
+ok 123 - fixed baseline differential: four original maps, combat ticks, rejected batches and transitions
+  ---
+  duration_ms: 25684.2089
+  type: 'test'
+  ...
+# Subtest: fixed baseline v5 controls: committed slow/stun/seal state, rejected batches, teleport and close
+ok 124 - fixed baseline v5 controls: committed slow/stun/seal state, rejected batches, teleport and close
+  ---
+  duration_ms: 27720.8382
+  type: 'test'
+  ...
+# Subtest: fixed baseline execution boundaries: private expiry, dispel continuation and rejected cancellation publication
+ok 125 - fixed baseline execution boundaries: private expiry, dispel continuation and rejected cancellation publication
+  ---
+  duration_ms: 10402.0888
+  type: 'test'
+  ...
+# Subtest: map environment rejects noncanonical ids and malformed swim facts
+ok 126 - map environment rejects noncanonical ids and malformed swim facts
+  ---
+  duration_ms: 2.6258
+  type: 'test'
+  ...
+# Subtest: FieldPlan rejects a map environment for a different map
+ok 127 - FieldPlan rejects a map environment for a different map
+  ---
+  duration_ms: 2829.9246
+  type: 'test'
+  ...
+# Subtest: fixed baseline lifecycle differential: original M8.7 maps, pending sidecars, cache return and incompatibility
+ok 128 - fixed baseline lifecycle differential: original M8.7 maps, pending sidecars, cache return and incompatibility
+  ---
+  duration_ms: 14263.5625
+  type: 'test'
+  ...
+# Subtest: 222000001 publishability allows only the empty-bS back unresolved drawable
+ok 129 - 222000001 publishability allows only the empty-bS back unresolved drawable
+  ---
+  duration_ms: 1639.892
+  type: 'test'
+  ...
+# Subtest: 222000001 rejects extra unresolved drawables
+ok 130 - 222000001 rejects extra unresolved drawables
+  ---
+  duration_ms: 912.111
+  type: 'test'
+  ...
+# Subtest: 222000001 rejects a lookalike unresolved back without the exact empty-bS fact
+ok 131 - 222000001 rejects a lookalike unresolved back without the exact empty-bS fact
+  ---
+  duration_ms: 1122.9969
+  type: 'test'
+  ...
+# Subtest: 230030200 publishability allows closure.ok with no missing/fatal/unresolved
+ok 132 - 230030200 publishability allows closure.ok with no missing/fatal/unresolved
+  ---
+  duration_ms: 2692.958
+  type: 'test'
+  ...
+# Subtest: 230030200 carries supported Obj flow visuals after M7.5
+ok 133 - 230030200 carries supported Obj flow visuals after M7.5
+  ---
+  duration_ms: 2272.905
+  type: 'test'
+  ...
+# Subtest: 230030200 FieldPlan tree resource closure is a documented subset of adapter closure
+ok 134 - 230030200 FieldPlan tree resource closure is a documented subset of adapter closure
+  ---
+  duration_ms: 4072.4846
+  type: 'test'
+  ...
+# Subtest: 230030200 publishability rejects Obj flow RenderNode drift
+ok 135 - 230030200 publishability rejects Obj flow RenderNode drift
+  ---
+  duration_ms: 1657.3658
+  type: 'test'
+  ...
+# Subtest: 230030200 publishability rejects audited Back fact drift
+ok 136 - 230030200 publishability rejects audited Back fact drift
+  ---
+  duration_ms: 1924.1374
+  type: 'test'
+  ...
+# Subtest: 230030200 has no unsupported Back type 1-4 diagnostics
+ok 137 - 230030200 has no unsupported Back type 1-4 diagnostics
+  ---
+  duration_ms: 1403.0673
+  type: 'test'
+  ...
+# Subtest: 230030200 FieldPlan back layout stays within M7 canvas budgets
+ok 138 - 230030200 FieldPlan back layout stays within M7 canvas budgets
+  ---
+  duration_ms: 2304.5269
+  type: 'test'
+  ...
+# Subtest: back camera projection updates only view attrs
+ok 139 - back camera projection updates only view attrs
+  ---
+  duration_ms: 0.6943
+  type: 'test'
+  ...
+# Subtest: 230030200 publishability includes Obj flow after M7.5
+ok 140 - 230030200 publishability includes Obj flow after M7.5
+  ---
+  duration_ms: 2700.5698
+  type: 'test'
+  ...
+# Subtest: 230030200 Obj flow stays within immutable canvas totals and additive M7.5 resource ceilings
+ok 141 - 230030200 Obj flow stays within immutable canvas totals and additive M7.5 resource ceilings
+  ---
+  duration_ms: 2678.103
+  type: 'test'
+  ...
+# Subtest: camera updates move flow ms-map-object hosts without republishing data
+ok 142 - camera updates move flow ms-map-object hosts without republishing data
+  ---
+  duration_ms: 1.0623
+  type: 'test'
+  ...
+# Subtest: 230030200 viewport relayout only touches bounded Back and flow Obj hosts
+ok 143 - 230030200 viewport relayout only touches bounded Back and flow Obj hosts
+  ---
+  duration_ms: 1333.6941
+  type: 'test'
+  ...
+# Subtest: 800x600 water map projection stays within immutable totals and M7.6 additive ceilings
+ok 144 - 800x600 water map projection stays within immutable totals and M7.6 additive ceilings
+  ---
+  duration_ms: 1733.1956
+  type: 'test'
+  ...
+# Subtest: canonical FieldPlan at 1000x700 preserves M7.6 evidence and stays inside the additive M7.7 total
+ok 145 - canonical FieldPlan at 1000x700 preserves M7.6 evidence and stays inside the additive M7.7 total
+  ---
+  duration_ms: 1683.3394
+  type: 'test'
+  ...
+# Subtest: first entry at 800x600 relayouts the published canonical FieldPlan immediately
+ok 146 - first entry at 800x600 relayouts the published canonical FieldPlan immediately
+  ---
+  duration_ms: 1557.3076
+  type: 'test'
+  ...
+# Subtest: cross-map replace keeps viewport-sized water hosts at the live logical size
+ok 147 - cross-map replace keeps viewport-sized water hosts at the live logical size
+  ---
+  duration_ms: 2239.6435
+  type: 'test'
+  ...
+# Subtest: 13-map FSDB Back animation stays within type 0-4 with no extra unsupported Back diagnostics
+ok 148 - 13-map FSDB Back animation stays within type 0-4 with no extra unsupported Back diagnostics
+  ---
+  duration_ms: 15551.1671
+  type: 'test'
+  ...
+# Subtest: 230030200 animated backs publish multi-frame RenderNodes and stay within M7.7 budgets
+ok 149 - 230030200 animated backs publish multi-frame RenderNodes and stay within M7.7 budgets
+  ---
+  duration_ms: 1459.897
+  type: 'test'
+  ...
+# M7.7 water map projection 624.2ms / 2000ms
+# Subtest: M7.8 budgets remain additive over M7.1–M7.7 immutable gates
+ok 150 - M7.8 budgets remain additive over M7.1–M7.7 immutable gates
+  ---
+  duration_ms: 2.0174
+  type: 'test'
+  ...
+# Subtest: canonical PWA publishes four FieldPlan records and the M7.7 map resource union
+ok 151 - canonical PWA publishes four FieldPlan records and the M7.7 map resource union
+  ---
+  duration_ms: 96550.1951
+  type: 'test'
+  ...
+# Subtest: each published map FieldPlan projects within M7.8 release ceilings
+ok 152 - each published map FieldPlan projects within M7.8 release ceilings
+  ---
+  duration_ms: 2912.3025
+  type: 'test'
+  ...
+# M7.8 222000000: canvases=298 totalLocal=21885341 closure=187
+# M7.8 222000001: canvases=12 totalLocal=576205 closure=21
+# M7.8 230030100: canvases=159 totalLocal=14277001 closure=176
+# M7.8 230030200: canvases=149 totalLocal=13662876 closure=190
+# M7.8 four-map Node projection 2911.1ms
+# Subtest: four-map west00 graph commits B→C→aqua link→C→B without lowering velocity invariants
+ok 153 - four-map west00 graph commits B→C→aqua link→C→B without lowering velocity invariants
+  ---
+  duration_ms: 930.4459
+  type: 'test'
+  ...
+# Subtest: ms-viewport legal frame selection stays inside the documented 640×480…1280×720 envelope
+ok 154 - ms-viewport legal frame selection stays inside the documented 640×480…1280×720 envelope
+  ---
+  duration_ms: 0.3987
+  type: 'test'
+  ...
+# Subtest: snapshots own mutable state; restoring preserves identity, free goals/RNG/velocity and phase
+ok 155 - snapshots own mutable state; restoring preserves identity, free goals/RNG/velocity and phase
+  ---
+  duration_ms: 26.7149
+  type: 'test'
+  ...
+# Subtest: invalid persisted state becomes a typed miss; bad plans and unknown exceptions still throw
+ok 156 - invalid persisted state becomes a typed miss; bad plans and unknown exceptions still throw
+  ---
+  duration_ms: 11.1433
+  type: 'test'
+  ...
+# Subtest: free-water speed cap uses the plan environment and restore consumes no random values
+ok 157 - free-water speed cap uses the plan environment and restore consumes no random values
+  ---
+  duration_ms: 6.1535
+  type: 'test'
+  ...
+# Subtest: freeze-first phase is zero and frame boundaries remain deterministic
+ok 158 - freeze-first phase is zero and frame boundaries remain deterministic
+  ---
+  duration_ms: 7.6769
+  type: 'test'
+  ...
+# Subtest: generation allocator survives cancellation and restore never reinitializes instances
+ok 159 - generation allocator survives cancellation and restore never reinitializes instances
+  ---
+  duration_ms: 7.456
+  type: 'test'
+  ...
+# Subtest: staged render ranks and pose caches install only after publication and reject stale commits
+ok 160 - staged render ranks and pose caches install only after publication and reject stale commits
+  ---
+  duration_ms: 65.919
+  type: 'test'
+  ...
+# Subtest: number foreground participates in structure and incremental ranks and clears on scene replacement
+ok 161 - number foreground participates in structure and incremental ranks and clears on scene replacement
+  ---
+  duration_ms: 85.7155
+  type: 'test'
+  ...
+# Subtest: atomic A-B-A keeps latest paused business state, allocates fresh visuals and emits only incremental attrs
+ok 162 - atomic A-B-A keeps latest paused business state, allocates fresh visuals and emits only incremental attrs
+  ---
+  duration_ms: 118.1849
+  type: 'test'
+  ...
+# Subtest: publication failure preserves active and cached states; elapsed TTL is checked at final preparation
+ok 163 - publication failure preserves active and cached states; elapsed TTL is checked at final preparation
+  ---
+  duration_ms: 148.6418
+  type: 'test'
+  ...
+# Subtest: disabled caching recreates only the arrived map and stale staged candidates cannot publish
+ok 164 - disabled caching recreates only the arrived map and stale staged candidates cannot publish
+  ---
+  duration_ms: 153.6935
+  type: 'test'
+  ...
+# Subtest: death invalidates visual ownership immediately; removal/ranks are retryable and retired records never return in projections
+ok 165 - death invalidates visual ownership immediately; removal/ranks are retryable and retired records never return in projections
+  ---
+  duration_ms: 193.008
+  type: 'test'
+  ...
+# Subtest: A-B-A keeps hit/die phase, recoil, RNG and complete casualties frozen; failed publication keeps latest source and same-map never resets
+ok 166 - A-B-A keeps hit/die phase, recoil, RNG and complete casualties frozen; failed publication keeps latest source and same-map never resets
+  ---
+  duration_ms: 320.0877
+  type: 'test'
+  ...
+# Subtest: TTL, eviction and disabled cache reset casualty counts only with a new generation
+ok 167 - TTL, eviction and disabled cache reset casualty counts only with a new generation
+  ---
+  duration_ms: 545.1607
+  type: 'test'
+  ...
+# Subtest: MapSession explicit attack adapter settles after motion and rejects a retired scene without rewinding the cached map
+ok 168 - MapSession explicit attack adapter settles after motion and rejects a retired scene without rewinding the cached map
+  ---
+  duration_ms: 623.5208
+  type: 'test'
+  ...
+# Subtest: Portal publishes the settled v3 source snapshot atomically; failed replace leaves the active cast unchanged
+ok 169 - Portal publishes the settled v3 source snapshot atomically; failed replace leaves the active cast unchanged
+  ---
+  duration_ms: 763.3774
+  type: 'test'
+  ...
+# Subtest: Handler currentMap exposes committed fixed Slots without duplicating population or treating dying as vacant
+ok 170 - Handler currentMap exposes committed fixed Slots without duplicating population or treating dying as vacant
+  ---
+  duration_ms: 235.7732
+  type: 'test'
+  ...
+# Subtest: plan owns immutable business data and stable canonical identity, without presentation state
+ok 171 - plan owns immutable business data and stable canonical identity, without presentation state
+  ---
+  duration_ms: 26.985
+  type: 'test'
+  ...
+# Subtest: content, geometry, environment, motion and resource changes invalidate compatibility
+ok 172 - content, geometry, environment, motion and resource changes invalidate compatibility
+  ---
+  duration_ms: 46.9855
+  type: 'test'
+  ...
+# Subtest: explicit empty population differs from a missing plan; unknown data is rejected
+ok 173 - explicit empty population differs from a missing plan; unknown data is rejected
+  ---
+  duration_ms: 32.764
+  type: 'test'
+  ...
+# Subtest: source errors cannot silently exclude an ordinary ground or fly placement
+ok 174 - source errors cannot silently exclude an ordinary ground or fly placement
+  ---
+  duration_ms: 7.3182
+  type: 'test'
+  ...
+# Subtest: hidden placement exclusion, noFlip and missing delay preserve explicit policies
+ok 175 - hidden placement exclusion, noFlip and missing delay preserve explicit policies
+  ---
+  duration_ms: 3.3581
+  type: 'test'
+  ...
+# Subtest: route links stop at discontinuities and zero intervals become stationary
+ok 176 - route links stop at discontinuities and zero intervals become stationary
+  ---
+  duration_ms: 10.307
+  type: 'test'
+  ...
+# Subtest: stationary authored support determines height in air and water, independently of motion
+ok 177 - stationary authored support determines height in air and water, independently of motion
+  ---
+  duration_ms: 43.9315
+  type: 'test'
+  ...
+# Subtest: Cloud Park flowers stand on all 22 authored footholds, including the reported bottom platform
+ok 178 - Cloud Park flowers stand on all 22 authored footholds, including the reported bottom platform
+  ---
+  duration_ms: 502.7608
+  type: 'test'
+  ...
+# Subtest: free maps without terrain require an explicit depth policy and allow degenerate bounds
+ok 179 - free maps without terrain require an explicit depth policy and allow degenerate bounds
+  ---
+  duration_ms: 3.3432
+  type: 'test'
+  ...
+# Subtest: source physics is explicitly converted and bounded for both media
+ok 180 - source physics is explicitly converted and bounded for both media
+  ---
+  duration_ms: 9.9241
+  type: 'test'
+  ...
+# Subtest: content budgets reject populations and full action image sets before runtime
+ok 181 - content budgets reject populations and full action image sets before runtime
+  ---
+  duration_ms: 5.8407
+  type: 'test'
+  ...
+# Subtest: all 122 published maps produce valid plans and restorable populations
+ok 182 - all 122 published maps produce valid plans and restorable populations
+  ---
+  duration_ms: 12539.7865
+  type: 'test'
+  ...
+# Subtest: cache requires bounded explicit startup configuration; either zero disables
+ok 183 - cache requires bounded explicit startup configuration; either zero disables
+  ---
+  duration_ms: 19.7232
+  type: 'test'
+  ...
+# Subtest: planning is atomic and reads do not consume, mutate, renew TTL or LRU
+ok 184 - planning is atomic and reads do not consume, mutate, renew TTL or LRU
+  ---
+  duration_ms: 4.0202
+  type: 'test'
+  ...
+# Subtest: A to B to A pauses business state, removes active target and starts a new departure TTL
+ok 185 - A to B to A pauses business state, removes active target and starts a new departure TTL
+  ---
+  duration_ms: 9.4321
+  type: 'test'
+  ...
+# Subtest: capacity uses last departure ordering with a stable serial, and cleanup releases entry references
+ok 186 - capacity uses last departure ordering with a stable serial, and cleanup releases entry references
+  ---
+  duration_ms: 13.7286
+  type: 'test'
+  ...
+# Subtest: final commit lookup rechecks expiration/version and invalid source leaves old cache untouched
+ok 187 - final commit lookup rechecks expiration/version and invalid source leaves old cache untouched
+  ---
+  duration_ms: 5.7086
+  type: 'test'
+  ...
+# Subtest: same-map travel does not create an inactive copy or change revisions
+ok 188 - same-map travel does not create an inactive copy or change revisions
+  ---
+  duration_ms: 11.7605
+  type: 'test'
+  ...
+# Subtest: sidecar capture is lazy and cannot commit a partial logical cache transition
+ok 189 - sidecar capture is lazy and cannot commit a partial logical cache transition
+  ---
+  duration_ms: 4.0974
+  type: 'test'
+  ...
+# Subtest: v4 initialization is explicit, has bounded empty combat state, and every motion uses one position authority
+ok 190 - v4 initialization is explicit, has bounded empty combat state, and every motion uses one position authority
+  ---
+  duration_ms: 38.9385
+  type: 'test'
+  ...
+# Subtest: actual committed CR-01 positive nodes refresh aggro immediately; MISS and skill settlement do not
+ok 191 - actual committed CR-01 positive nodes refresh aggro immediately; MISS and skill settlement do not
+  ---
+  duration_ms: 21.5626
+  type: 'test'
+  ...
+# Subtest: rejected feedback preflight discards new RNG, aggro and reaction; duplicate player tick is stale
+ok 192 - rejected feedback preflight discards new RNG, aggro and reaction; duplicate player tick is stale
+  ---
+  duration_ms: 3.7157
+  type: 'test'
+  ...
+# Subtest: late player attack owners cannot reacquire a target after revision/token/scene change
+ok 193 - late player attack owners cannot reacquire a target after revision/token/scene change
+  ---
+  duration_ms: 7.5207
+  type: 'test'
+  ...
+# Subtest: ground and water-ground chase the clamped route at existing speed, stop within 16px, and never integrate twice
+ok 194 - ground and water-ground chase the clamped route at existing speed, stop within 16px, and never integrate twice
+  ---
+  duration_ms: 36.976
+  type: 'test'
+  ...
+# Subtest: free air/water pursuit uses shared acceleration/drag and bounds, retains patrol RNG, and brakes inside 16px
+ok 195 - free air/water pursuit uses shared acceleration/drag and bounds, retains patrol RNG, and brakes inside 16px
+  ---
+  duration_ms: 20.0449
+  type: 'test'
+  ...
+# Subtest: stationary targets wait without moving, and all motion types disengage after a continuous blocked 2000ms
+ok 196 - stationary targets wait without moving, and all motion types disengage after a continuous blocked 2000ms
+  ---
+  duration_ms: 49.9023
+  type: 'test'
+  ...
+# Subtest: blocked gates pause for protection, cooldown, empty main box and hit/attack, and reach/positive nodes reset it
+ok 197 - blocked gates pause for protection, cooldown, empty main box and hit/attack, and reach/positive nodes reset it
+  ---
+  duration_ms: 20.0963
+  type: 'test'
+  ...
+# Subtest: lease, strict >600 distance and context invalidation clear target without healing or teleporting
+ok 198 - lease, strict >600 distance and context invalidation clear target without healing or teleporting
+  ---
+  duration_ms: 12.1947
+  type: 'test'
+  ...
+# Subtest: free disengage invalidates the old roaming goal; patrol RNG resumes at the next legal selection
+ok 199 - free disengage invalidates the old roaming goal; patrol RNG resumes at the next legal selection
+  ---
+  duration_ms: 2.5885
+  type: 'test'
+  ...
+# Subtest: no firstAttack or automatic ordinary start; all three ordinary families and noFlip use logical range reach
+ok 200 - no firstAttack or automatic ordinary start; all three ordinary families and noFlip use logical range reach
+  ---
+  duration_ms: 9.2967
+  type: 'test'
+  ...
+# Subtest: nonlethal reaction preserves ordinary age, facing, release flags and serial while recoil integrates once
+ok 201 - nonlethal reaction preserves ordinary age, facing, release flags and serial while recoil integrates once
+  ---
+  duration_ms: 8.4911
+  type: 'test'
+  ...
+# Subtest: short hit and recoil have independent lifetimes; terminal cancellation clears attacks before retirement
+ok 202 - short hit and recoil have independent lifetimes; terminal cancellation clears attacks before retirement
+  ---
+  duration_ms: 6.388
+  type: 'test'
+  ...
+# Subtest: actual player nodes can hit an attacking body; third CR-01 settlement cancels its pending source state
+ok 203 - actual player nodes can hit an attacking body; third CR-01 settlement cancels its pending source state
+  ---
+  duration_ms: 3.5331
+  type: 'test'
+  ...
+# Subtest: snapshot v4 normalizes a private departure, cancels body/ball with cooldown and retains reaction/count/RNG
+ok 204 - snapshot v4 normalizes a private departure, cancels body/ball with cooldown and retains reaction/count/RNG
+  ---
+  duration_ms: 4.3245
+  type: 'test'
+  ...
+# Subtest: complete snapshots reject corrupt AI/reaction/motion, unknown fields, legacy versions and partial populations
+ok 205 - complete snapshots reject corrupt AI/reaction/motion, unknown fields, legacy versions and partial populations
+  ---
+  duration_ms: 11.9328
+  type: 'test'
+  ...
+# Subtest: active state rejects inconsistent cast phase, target, serial and projectile fields
+ok 206 - active state rejects inconsistent cast phase, target, serial and projectile fields
+  ---
+  duration_ms: 7.443
+  type: 'test'
+  ...
+# Subtest: accepted occupancy alone advances cursor/serial, and cancelling a remaining ball preserves patrol phase
+ok 207 - accepted occupancy alone advances cursor/serial, and cancelling a remaining ball preserves patrol phase
+  ---
+  duration_ms: 9.747
+  type: 'test'
+  ...
+# Subtest: bounded batch equals actual per-tick inputs and failures retain only previously committed ticks
+ok 208 - bounded batch equals actual per-tick inputs and failures retain only previously committed ticks
+  ---
+  duration_ms: 9.5257
+  type: 'test'
+  ...
+# Subtest: inactive v4 cache retains frozen timers, complete dead populations, TTL/LRU and generation identity
+ok 209 - inactive v4 cache retains frozen timers, complete dead populations, TTL/LRU and generation identity
+  ---
+  duration_ms: 8.5673
+  type: 'test'
+  ...
+# Subtest: all 122 actual maps initialize, tick and round-trip complete v4 snapshots without changing compatibility/content
+ok 210 - all 122 actual maps initialize, tick and round-trip complete v4 snapshots without changing compatibility/content
+  ---
+  duration_ms: 22980.0294
+  type: 'test'
+  ...
+# Subtest: rectangle and circle qualification use strict source geometry, captured horizontal mirroring and no bitmap/shrunken box
+ok 211 - rectangle and circle qualification use strict source geometry, captured horizontal mirroring and no bitmap/shrunken box
+  ---
+  duration_ms: 6.7492
+  type: 'test'
+  ...
+# Subtest: all 35 reviewed definitions release on their adopted age, retaining delay adoption and family identity
+ok 212 - all 35 reviewed definitions release on their adopted age, retaining delay adoption and family identity
+  ---
+  duration_ms: 279.4453
+  type: 'test'
+  ...
+# Subtest: new cast is age zero, never releases in its acceptance tick, and resolved source phase cannot replay
+ok 213 - new cast is age zero, never releases in its acceptance tick, and resolved source phase cannot replay
+  ---
+  duration_ms: 8.5178
+  type: 'test'
+  ...
+# Subtest: new starts require target/ready/full preparation/no travel, not proximity or RNG
+ok 214 - new starts require target/ready/full preparation/no travel, not proximity or RNG
+  ---
+  duration_ms: 34.2009
+  type: 'test'
+  ...
+# Subtest: instant rectangle/circle release rechecks current source feet and current player, then consumes a miss exactly once
+ok 215 - instant rectangle/circle release rechecks current source feet and current player, then consumes a miss exactly once
+  ---
+  duration_ms: 11.457
+  type: 'test'
+  ...
+# Subtest: logical captured facing stays fixed when player crosses, and noFlip does not block a rightward cast
+ok 216 - logical captured facing stays fixed when player crosses, and noFlip does not block a rightward cast
+  ---
+  duration_ms: 4.4045
+  type: 'test'
+  ...
+# Subtest: round-robin cursor skips nonqualifying definitions and moves only on an accepted start
+ok 217 - round-robin cursor skips nonqualifying definitions and moves only on an accepted start
+  ---
+  duration_ms: 4.3922
+  type: 'test'
+  ...
+# Subtest: source effect timing resolves once and remains independent of damage readiness/results
+ok 218 - source effect timing resolves once and remains independent of damage readiness/results
+  ---
+  duration_ms: 4.8234
+  type: 'test'
+  ...
+# Subtest: relative projectile CCD sees moving-player crossings, uses current mirrored shape and rejects edge/corner-only touches
+ok 219 - relative projectile CCD sees moving-player crossings, uses current mirrored shape and rejects edge/corner-only touches
+  ---
+  duration_ms: 7.1578
+  type: 'test'
+  ...
+# Subtest: type-2 birth inside the current main box consumes immediately; birth never gets a free 20ms movement
+ok 220 - type-2 birth inside the current main box consumes immediately; birth never gets a free 20ms movement
+  ---
+  duration_ms: 10.3975
+  type: 'test'
+  ...
+# Subtest: type-2 captures straight aim at release, does not recheck startup range, and ignores later source recoil/player turning
+ok 221 - type-2 captures straight aim at release, does not recheck startup range, and ignores later source recoil/player turning
+  ---
+  duration_ms: 5.0644
+  type: 'test'
+  ...
+# Subtest: final truncated ball segment collides before range expiry, while empty-frame flight expires without backscan
+ok 222 - final truncated ball segment collides before range expiry, while empty-frame flight expires without backscan
+  ---
+  duration_ms: 9.7649
+  type: 'test'
+  ...
+# Subtest: any ball hit attempt retires even if protected/loading; empty main box consumes instant release instead of waiting
+ok 223 - any ball hit attempt retires even if protected/loading; empty main box consumes instant release instead of waiting
+  ---
+  duration_ms: 47.2791
+  type: 'test'
+  ...
+# Subtest: private source+incoming+impulse candidate commits once and stale in-place death/context changes cannot install it
+ok 224 - private source+incoming+impulse candidate commits once and stale in-place death/context changes cannot install it
+  ---
+  duration_ms: 17.9257
+  type: 'test'
+  ...
+# Subtest: RNG/jitter/impulse failures discard pending release, source effect, cast cursor and all feedback
+ok 225 - RNG/jitter/impulse failures discard pending release, source effect, cast cursor and all feedback
+  ---
+  duration_ms: 13.5064
+  type: 'test'
+  ...
+# Subtest: incoming step uses attackN contact geometry after a new start, and one source can legally produce both kinds
+ok 226 - incoming step uses attackN contact geometry after a new start, and one source can legally produce both kinds
+  ---
+  duration_ms: 5.5866
+  type: 'test'
+  ...
+# Subtest: real CR-01 lethal settlement before release prevents both ordinary and contact incoming on the same tick
+ok 227 - real CR-01 lethal settlement before release prevents both ordinary and contact incoming on the same tick
+  ---
+  duration_ms: 731.6875
+  type: 'test'
+  ...
+# Subtest: all 35 definitions use the adopted families, release/body/recovery and projectile values
+ok 228 - all 35 definitions use the adopted families, release/body/recovery and projectile values
+  ---
+  duration_ms: 5.3852
+  type: 'test'
+  ...
+# Subtest: exactly 40 path-specific 100ms adoptions retain source null, including all body and auxiliary cases
+ok 229 - exactly 40 path-specific 100ms adoptions retain source null, including all body and auxiliary cases
+  ---
+  duration_ms: 1.4753
+  type: 'test'
+  ...
+# Subtest: all 122 map v4 closures include ordinary bodies, current geometry, alpha and complete auxiliary declarations
+ok 230 - all 122 map v4 closures include ordinary bodies, current geometry, alpha and complete auxiliary declarations
+  ---
+  duration_ms: 97.3331
+  type: 'test'
+  ...
+# Subtest: only admitted source bodies are published; no skill1/skill2, regen, jump or chase PNGs/frames
+ok 231 - only admitted source bodies are published; no skill1/skill2, regen, jump or chase PNGs/frames
+  ---
+  duration_ms: 61.8374
+  type: 'test'
+  ...
+# Subtest: plan/player v2 compatibility is explicit while inherited CR-01 gameplay remains identical
+ok 232 - plan/player v2 compatibility is explicit while inherited CR-01 gameplay remains identical
+  ---
+  duration_ms: 6.541
+  type: 'test'
+  ...
+# Subtest: ordinary playback uses adopted once durations/alpha, and the component requires explicit auxiliaries without enabling the main loop
+ok 233 - ordinary playback uses adopted once durations/alpha, and the component requires explicit auxiliaries without enabling the main loop
+  ---
+  duration_ms: 0.868
+  type: 'test'
+  ...
+# Subtest: loaders use the existing Content capability and explicit new keys, and reject mismatched versions
+ok 234 - loaders use the existing Content capability and explicit new keys, and reject mismatched versions
+  ---
+  duration_ms: 3.5611
+  type: 'test'
+  ...
+# Subtest: source changes, unknown missing delay, unsupported types, missing groups and changed PNG bytes fail closed
+ok 235 - source changes, unknown missing delay, unsupported types, missing groups and changed PNG bytes fail closed
+  ---
+  duration_ms: 27.1485
+  type: 'test'
+  ...
+# Subtest: closed validators reject mismatched timing, geometry, resource declarations and unadopted state fields
+ok 236 - closed validators reject mismatched timing, geometry, resource declarations and unadopted state fields
+  ---
+  duration_ms: 19.2374
+  type: 'test'
+  ...
+# Subtest: final serialized candidate re-derives every map from its source/resource bytes without filesystem fallback
+ok 237 - final serialized candidate re-derives every map from its source/resource bytes without filesystem fallback
+  ---
+  duration_ms: 10795.3357
+  type: 'test'
+  ...
+# Subtest: default map content remains v3 and cannot consume ordinary content accidentally
+ok 238 - default map content remains v3 and cannot consume ordinary content accidentally
+  ---
+  duration_ms: 59.9184
+  type: 'test'
+  ...
+# Subtest: all 35 adopted body actions project once, clamp the last frame, and declare their full bounded auxiliary union
+ok 239 - all 35 adopted body actions project once, clamp the last frame, and declare their full bounded auxiliary union
+  ---
+  duration_ms: 274.0924
+  type: 'test'
+  ...
+# Subtest: auxiliary declarations are closed, same-artwork only, conflict checked, and share existing body limits
+ok 240 - auxiliary declarations are closed, same-artwork only, conflict checked, and share existing body limits
+  ---
+  duration_ms: 12.5571
+  type: 'test'
+  ...
+# Subtest: effect accepts only ordinary Mob auxiliary paths; morph and body/skill/regen paths remain excluded
+ok 241 - effect accepts only ordinary Mob auxiliary paths; morph and body/skill/regen paths remain excluded
+  ---
+  duration_ms: 5.1912
+  type: 'test'
+  ...
+# Subtest: source effect is born once without damage, stays at birth feet through recoil, and fixed cast data survives attr updates
+ok 242 - source effect is born once without damage, stays at birth feet through recoil, and fixed cast data survives attr updates
+  ---
+  duration_ms: 27.9269
+  type: 'test'
+  ...
+# Subtest: ball projects business positions/loop age and captured depth/facing, without rotation or source-following
+ok 243 - ball projects business positions/loop age and captured depth/facing, without rotation or source-following
+  ---
+  duration_ms: 15.5535
+  type: 'test'
+  ...
+# Subtest: positive ordinary hit anchors to the current mirrored player main-box center; attach and attachfacing are independent
+ok 244 - positive ordinary hit anchors to the current mirrored player main-box center; attach and attachfacing are independent
+  ---
+  duration_ms: 39.7367
+  type: 'test'
+  ...
+# Subtest: MISS leaves an existing hit; next positive contact replaces it without inventing a hit clip; death preserves committed player feedback
+ok 245 - MISS leaves an existing hit; next positive contact replaces it without inventing a hit clip; death preserves committed player feedback
+  ---
+  duration_ms: 7.9118
+  type: 'test'
+  ...
+# Subtest: death clears actual source effect/ball, while player hit expires only at its own clip boundary
+ok 246 - death clears actual source effect/ball, while player hit expires only at its own clip boundary
+  ---
+  duration_ms: 12.4726
+  type: 'test'
+  ...
+# Subtest: no source clip creates no fallback; ordinary misses and closed preparation create no player hit
+ok 247 - no source clip creates no fallback; ordinary misses and closed preparation create no player hit
+  ---
+  duration_ms: 25.592
+  type: 'test'
+  ...
+# Subtest: feedback rejects duplicate ticks/events, foreign context/action/depth, and terminal clear prevents replay
+ok 248 - feedback rejects duplicate ticks/events, foreign context/action/depth, and terminal clear prevents replay
+  ---
+  duration_ms: 8.4354
+  type: 'test'
+  ...
+# Subtest: source local frame alpha and hold/loop selection use business age, never an image-ready timer
+ok 249 - source local frame alpha and hold/loop selection use business age, never an image-ready timer
+  ---
+  duration_ms: 0.3625
+  type: 'test'
+  ...
+# Subtest: minimal map-session owner descriptors preserve source attachments, player hit and foreground numbers in one rank plan
+ok 250 - minimal map-session owner descriptors preserve source attachments, player hit and foreground numbers in one rank plan
+  ---
+  duration_ms: 5.2906
+  type: 'test'
+  ...
+# Subtest: isolated ordinary publisher stages failure/retry, patches a live cast without replacing body data, and removes cleared keys
+ok 251 - isolated ordinary publisher stages failure/retry, patches a live cast without replacing body data, and removes cleared keys
+  ---
+  duration_ms: 23.9693
+  type: 'test'
+  ...
+# Subtest: M8.5 player Hit/mob feedback remains active during ordinary occupancy; marker expires on reaction time independently
+ok 252 - M8.5 player Hit/mob feedback remains active during ordinary occupancy; marker expires on reaction time independently
+  ---
+  duration_ms: 888.9665
+  type: 'test'
+  ...
+# Subtest: actual DR-02 transaction commits count/pose/RNG together; new hit starts at zero and integrates only next tick
+ok 253 - actual DR-02 transaction commits count/pose/RNG together; new hit starts at zero and integrates only next tick
+  ---
+  duration_ms: 17.0622
+  type: 'test'
+  ...
+# Subtest: stationary recoil integrates final 5ms to exactly 21.125px, persists after hit and never springs back
+ok 254 - stationary recoil integrates final 5ms to exactly 21.125px, persists after hit and never springs back
+  ---
+  duration_ms: 4.5321
+  type: 'test'
+  ...
+# Subtest: MISS preserves a running hit/recoil; low positive restarts hit but preserves recoil age; high replaces it
+ok 255 - MISS preserves a running hit/recoil; low positive restarts hit but preserves recoil age; high replaces it
+  ---
+  duration_ms: 17.3029
+  type: 'test'
+  ...
+# Subtest: third skill settlement freezes the final hit facing, clears low-damage recoil, excludes contact and retires once at die end
+ok 256 - third skill settlement freezes the final hit facing, clears low-damage recoil, excludes contact and retires once at die end
+  ---
+  duration_ms: 5.4746
+  type: 'test'
+  ...
+# Subtest: terminal high damage starts recoil during die and never resumes patrol; noFlip freezes source-facing
+ok 257 - terminal high damage starts recoil during die and never resumes patrol; noFlip freezes source-facing
+  ---
+  duration_ms: 7.7822
+  type: 'test'
+  ...
+# Subtest: ground recoil uses horizontal slope distance, clamps without bouncing, and restores inward patrol only next tick
+ok 258 - ground recoil uses horizontal slope distance, clamps without bouncing, and restores inward patrol only next tick
+  ---
+  duration_ms: 6.6278
+  type: 'test'
+  ...
+# Subtest: air and water hit zero patrol velocity, pause goal/RNG/lease, recoil only X, then resume from zero without a new goal
+ok 259 - air and water hit zero patrol velocity, pause goal/RNG/lease, recoil only X, then resume from zero without a new goal
+  ---
+  duration_ms: 9.2437
+  type: 'test'
+  ...
+# Subtest: free and stationary clamps stop recoil; authored stationary spawns outside VR are preserved
+ok 260 - free and stationary clamps stop recoil; authored stationary spawns outside VR are preserved
+  ---
+  duration_ms: 5.9448
+  type: 'test'
+  ...
+# Subtest: snapshot v3 preserves reaction ages, independent RNG and offsets; v1 and inconsistent combat combinations explicitly miss
+ok 261 - snapshot v3 preserves reaction ages, independent RNG and offsets; v1 and inconsistent combat combinations explicitly miss
+  ---
+  duration_ms: 6.4674
+  type: 'test'
+  ...
+# Subtest: failed multi-target node leaves all motion/poses/counts/RNG intact and cancels attack; stale scene cannot replay
+ok 262 - failed multi-target node leaves all motion/poses/counts/RNG intact and cancels attack; stale scene cannot replay
+  ---
+  duration_ms: 3.0408
+  type: 'test'
+  ...
+# Subtest: real hit 8220001 lasts 700ms and real overridden die 3210450 retires at 900ms without wrapping
+ok 263 - real hit 8220001 lasts 700ms and real overridden die 3210450 retires at 900ms without wrapping
+  ---
+  duration_ms: 500.6374
+  type: 'test'
+  ...
+# Subtest: third X ending in MISS preserves only residual recoil, never restarts a finished impulse
+ok 264 - third X ending in MISS preserves only residual recoil, never restarts a finished impulse
+  ---
+  duration_ms: 9.8962
+  type: 'test'
+  ...
+# Subtest: projection emits only visual state, matches both presentation bindings, and owns its output
+ok 265 - projection emits only visual state, matches both presentation bindings, and owns its output
+  ---
+  duration_ms: 32.3501
+  type: 'test'
+  ...
+# Subtest: A-B-A snapshot restore keeps business IDs and resources but allocates fresh visuals
+ok 266 - A-B-A snapshot restore keeps business IDs and resources but allocates fresh visuals
+  ---
+  duration_ms: 17.7216
+  type: 'test'
+  ...
+# Subtest: fixed mirror/frozen actions and tiny fractional coordinates preserve business semantics
+ok 267 - fixed mirror/frozen actions and tiny fractional coordinates preserve business semantics
+  ---
+  duration_ms: 4.8037
+  type: 'test'
+  ...
+# Subtest: broken or foreign bindings/ranks are rejected before producing a tree
+ok 268 - broken or foreign bindings/ranks are rejected before producing a tree
+  ---
+  duration_ms: 4.074
+  type: 'test'
+  ...
+# Subtest: base epoch/player fix precedes Mob injection, including a retained player body
+ok 269 - base epoch/player fix precedes Mob injection, including a retained player body
+  ---
+  duration_ms: 1669.9064
+  type: 'test'
+  ...
+# Subtest: same-scene structure reprojection uses latest values and no new visual identities
+ok 270 - same-scene structure reprojection uses latest values and no new visual identities
+  ---
+  duration_ms: 5.7295
+  type: 'test'
+  ...
+# Subtest: all 122 maps project 2133 validated Mob hosts within the measured data budget
+ok 271 - all 122 maps project 2133 validated Mob hosts within the measured data budget
+  ---
+  duration_ms: 8122.4036
+  type: 'test'
+  ...
+# Subtest: fixed patrol ticks reflect ground endpoints and restore free RNG/velocity/phase exactly
+ok 272 - fixed patrol ticks reflect ground endpoints and restore free RNG/velocity/phase exactly
+  ---
+  duration_ms: 31.2431
+  type: 'test'
+  ...
+# Subtest: all admitted real-map populations remain valid after deterministic ground/air/water patrol
+ok 273 - all admitted real-map populations remain valid after deterministic ground/air/water patrol
+  ---
+  duration_ms: 7496.1532
+  type: 'test'
+  ...
+# Subtest: published CMS079 mob records close over every authored map placement and animation resource
+ok 274 - published CMS079 mob records close over every authored map placement and animation resource
+  ---
+  duration_ms: 2093.0666
+  type: 'test'
+  ...
+# Subtest: LoomRealm FSDB reads the zoo source record, placements, and a real PNG
+ok 275 - LoomRealm FSDB reads the zoo source record, placements, and a real PNG
+  ---
+  duration_ms: 13067.4251
+  type: 'test'
+  ...
+# Subtest: visual identities remain separate from business IDs and survive same-scene replacements
+ok 276 - visual identities remain separate from business IDs and survive same-scene replacements
+  ---
+  duration_ms: 2.4389
+  type: 'test'
+  ...
+# Subtest: cancelled allocations and competing stale candidates cannot reuse or install reserved keys
+ok 277 - cancelled allocations and competing stale candidates cannot reuse or install reserved keys
+  ---
+  duration_ms: 4.293
+  type: 'test'
+  ...
+# Subtest: retired bodies and scenes cannot be revived by old callbacks or old binding candidates
+ok 278 - retired bodies and scenes cannot be revived by old callbacks or old binding candidates
+  ---
+  duration_ms: 3.8409
+  type: 'test'
+  ...
+# Subtest: duplicate IDs, epoch rewind and serial/epoch overflow fail before publication
+ok 279 - duplicate IDs, epoch rewind and serial/epoch overflow fail before publication
+  ---
+  duration_ms: 3.1655
+  type: 'test'
+  ...
+# Subtest: multiple player effects keep their relative slots without changing static ranks
+ok 280 - multiple player effects keep their relative slots without changing static ranks
+  ---
+  duration_ms: 10.9859
+  type: 'test'
+  ...
+# Subtest: initial snapshot uses snapped authority coordinates, camera, and Foothold depth
+ok 281 - initial snapshot uses snapped authority coordinates, camera, and Foothold depth
+  ---
+  duration_ms: 2192.5394
+  type: 'test'
+  ...
+# Subtest: a foothold change on map 222000000 patches only the player
+ok 282 - a foothold change on map 222000000 patches only the player
+  ---
+  duration_ms: 1914.5355
+  type: 'test'
+  ...
+# Subtest: depth transition updates the player rank without touching static nodes
+ok 283 - depth transition updates the player rank without touching static nodes
+  ---
+  duration_ms: 0.9709
+  type: 'test'
+  ...
+# Subtest: vertical axis arbitration cancels simultaneous up and down (C-091)
+ok 284 - vertical axis arbitration cancels simultaneous up and down (C-091)
+  ---
+  duration_ms: 4.111
+  type: 'test'
+  ...
+# Subtest: down grab snaps to the rope top and up grab keeps the current height
+ok 285 - down grab snaps to the rope top and up grab keeps the current height
+  ---
+  duration_ms: 16.7888
+  type: 'test'
+  ...
+# Subtest: releasing the key stays on the rope, and the ends follow uf
+ok 286 - releasing the key stays on the rope, and the ends follow uf
+  ---
+  duration_ms: 1.3212
+  type: 'test'
+  ...
+# Subtest: holding jump leaves a rope only with a horizontal direction
+ok 287 - holding jump leaves a rope only with a horizontal direction
+  ---
+  duration_ms: 0.8095
+  type: 'test'
+  ...
+# Subtest: jump leaves a rope only with a horizontal direction
+ok 288 - jump leaves a rope only with a horizontal direction
+  ---
+  duration_ms: 0.9071
+  type: 'test'
+  ...
+# Subtest: authenticated shaft rope replay: jump on, climb, hold, reach the out00 band
+ok 289 - authenticated shaft rope replay: jump on, climb, hold, reach the out00 band
+  ---
+  duration_ms: 9.5912
+  type: 'test'
+  ...
+# Subtest: createMovementState snaps canonical spawn onto reachable foothold
+ok 290 - createMovementState snaps canonical spawn onto reachable foothold
+  ---
+  duration_ms: 1495.7131
+  type: 'test'
+  ...
+# Subtest: replay hash is stable for walk+release on real foothold plan
+ok 291 - replay hash is stable for walk+release on real foothold plan
+  ---
+  duration_ms: 1454.8476
+  type: 'test'
+  ...
+# Subtest: jump and land restores grounded contact
+ok 292 - jump and land restores grounded contact
+  ---
+  duration_ms: 1492.4057
+  type: 'test'
+  ...
+# Subtest: BUSINESS_TICK_MS is 20
+ok 293 - BUSINESS_TICK_MS is 20
+  ---
+  duration_ms: 0.6238
+  type: 'test'
+  ...
+# Subtest: descending sweep lands on the first crossed platform
+ok 294 - descending sweep lands on the first crossed platform
+  ---
+  duration_ms: 0.7619
+  type: 'test'
+  ...
+# Subtest: the first ground step accelerates instead of teleporting at walk speed
+ok 295 - the first ground step accelerates instead of teleporting at walk speed
+  ---
+  duration_ms: 0.7594
+  type: 'test'
+  ...
+# Subtest: a failed drop does not become a jump
+ok 296 - a failed drop does not become a jump
+  ---
+  duration_ms: 0.7713
+  type: 'test'
+  ...
+# Subtest: down plus a direction walks instead of going prone
+ok 297 - down plus a direction walks instead of going prone
+  ---
+  duration_ms: 0.7464
+  type: 'test'
+  ...
+# Subtest: holding down without a direction goes prone and stays on the foothold
+ok 298 - holding down without a direction goes prone and stays on the foothold
+  ---
+  duration_ms: 0.4425
+  type: 'test'
+  ...
+# Subtest: down plus jump falls through the current foothold onto the one below
+ok 299 - down plus jump falls through the current foothold onto the one below
+  ---
+  duration_ms: 1.3132
+  type: 'test'
+  ...
+# Subtest: air steering does not replace horizontal speed with walk speed
+ok 300 - air steering does not replace horizontal speed with walk speed
+  ---
+  duration_ms: 0.5734
+  type: 'test'
+  ...
+# Subtest: holding jump jumps again on the next grounded tick
+ok 301 - holding jump jumps again on the next grounded tick
+  ---
+  duration_ms: 1.4331
+  type: 'test'
+  ...
+# Subtest: opposite directions are neutral and preserve facing
+ok 302 - opposite directions are neutral and preserve facing
+  ---
+  duration_ms: 0.3047
+  type: 'test'
+  ...
+# Subtest: a rightward next foothold keeps the walk across a flat seam
+ok 303 - a rightward next foothold keeps the walk across a flat seam
+  ---
+  duration_ms: 1.19
+  type: 'test'
+  ...
+# Subtest: a foothold with no next still leaves the ground at the lip
+ok 304 - a foothold with no next still leaves the ground at the lip
+  ---
+  duration_ms: 0.6373
+  type: 'test'
+  ...
+# Subtest: a vertical next edge stops the body instead of playing a jump
+ok 305 - a vertical next edge stops the body instead of playing a jump
+  ---
+  duration_ms: 0.9042
+  type: 'test'
+  ...
+# Subtest: an unlinked upward step face stops the coast and blocks the floor beyond it
+ok 306 - an unlinked upward step face stops the coast and blocks the floor beyond it
+  ---
+  duration_ms: 1.5153
+  type: 'test'
+  ...
+# Subtest: a downward face at a lip still lets the body walk off
+ok 307 - a downward face at a lip still lets the body walk off
+  ---
+  duration_ms: 1.2039
+  type: 'test'
+  ...
+# Subtest: a jump keeps the foothold layer instead of the uncontacted layer
+ok 308 - a jump keeps the foothold layer instead of the uncontacted layer
+  ---
+  duration_ms: 0.5216
+  type: 'test'
+  ...
+# Subtest: the well arrival stays on the uncontacted layer until the shaft floor
+ok 309 - the well arrival stays on the uncontacted layer until the shaft floor
+  ---
+  duration_ms: 933.1537
+  type: 'test'
+  ...
+# Subtest: map 222000001 stops a walk from the unlinked ledge into either shaft wall
+ok 310 - map 222000001 stops a walk from the unlinked ledge into either shaft wall
+  ---
+  duration_ms: 902.9941
+  type: 'test'
+  ...
+# Subtest: the village flat chain keeps walk from the spawn seam through the one-pixel link
+ok 311 - the village flat chain keeps walk from the spawn seam through the one-pixel link
+  ---
+  duration_ms: 1520.863
+  type: 'test'
+  ...
+# Subtest: a down jump hops upward and still falls through to the lower foothold
+ok 312 - a down jump hops upward and still falls through to the lower foothold
+  ---
+  duration_ms: 1.3188
+  type: 'test'
+  ...
+# Subtest: forbidFallDown and the field limit keep a down jump on the foothold
+ok 313 - forbidFallDown and the field limit keep a down jump on the foothold
+  ---
+  duration_ms: 0.7112
+  type: 'test'
+  ...
+# Subtest: landing while holding the same direction keeps part of the airborne speed
+ok 314 - landing while holding the same direction keeps part of the airborne speed
+  ---
+  duration_ms: 1.3189
+  type: 'test'
+  ...
+# Subtest: a still body sits on the nearest seat and any direction leaves it
+ok 315 - a still body sits on the nearest seat and any direction leaves it
+  ---
+  duration_ms: 1.5813
+  type: 'test'
+  ...
+# Subtest: a long terminal fall records a landing and a short one does not
+ok 316 - a long terminal fall records a landing and a short one does not
+  ---
+  duration_ms: 2.4123
+  type: 'test'
+  ...
+# Subtest: the physical sides stop a walk and a low friction foothold coasts farther
+ok 317 - the physical sides stop a walk and a low friction foothold coasts farther
+  ---
+  duration_ms: 2.6178
+  type: 'test'
+  ...
+# Subtest: a held foothold keeps feet that are more than 4px off its surface
+ok 318 - a held foothold keeps feet that are more than 4px off its surface
+  ---
+  duration_ms: 0.4464
+  type: 'test'
+  ...
+# Subtest: map 222000000 walks the left slope onto foothold 302 and a stale height falls
+ok 319 - map 222000000 walks the left slope onto foothold 302 and a stale height falls
+  ---
+  duration_ms: 1251.6665
+  type: 'test'
+  ...
+# Subtest: an external impulse clears ground speed and a rope, then merges
+ok 320 - an external impulse clears ground speed and a rope, then merges
+  ---
+  duration_ms: 1.0462
+  type: 'test'
+  ...
+# Subtest: water jump writes -(swimSpeed * 5) and the same tick keeps integrating
+ok 321 - water jump writes -(swimSpeed * 5) and the same tick keeps integrating
+  ---
+  duration_ms: 2.7402
+  type: 'test'
+  ...
+# Subtest: water movement replay hash is stable
+ok 322 - water movement replay hash is stable
+  ---
+  duration_ms: 5.6847
+  type: 'test'
+  ...
+# Subtest: idle water rises through zero and cruises at +swimSpeed
+ok 323 - idle water rises through zero and cruises at +swimSpeed
+  ---
+  duration_ms: 1.1273
+  type: 'test'
+  ...
+# Subtest: held vertical keys approach the swim cruise targets
+ok 324 - held vertical keys approach the swim cruise targets
+  ---
+  duration_ms: 1.3058
+  type: 'test'
+  ...
+# Subtest: horizontal swim accelerates to the cap and releases toward zero
+ok 325 - horizontal swim accelerates to the cap and releases toward zero
+  ---
+  duration_ms: 1.1391
+  type: 'test'
+  ...
+# Subtest: holding jump waits 300ms before repeating the buoyant impulse
+ok 326 - holding jump waits 300ms before repeating the buoyant impulse
+  ---
+  duration_ms: 0.6346
+  type: 'test'
+  ...
+# Subtest: arrival above the portal ledge lands and stands on it
+ok 327 - arrival above the portal ledge lands and stands on it
+  ---
+  duration_ms: 4.5462
+  type: 'test'
+  ...
+# Subtest: walking off a swim foothold resumes sinking, and a lower line catches the body
+ok 328 - walking off a swim foothold resumes sinking, and a lower line catches the body
+  ---
+  duration_ms: 6.4327
+  type: 'test'
+  ...
+# Subtest: a grounded swim jump uses the water impulse once
+ok 329 - a grounded swim jump uses the water impulse once
+  ---
+  duration_ms: 1.1441
+  type: 'test'
+  ...
+# Subtest: swim body stops at the physical sides and the top, and the bottom is not a floor
+ok 330 - swim body stops at the physical sides and the top, and the bottom is not a floor
+  ---
+  duration_ms: 3.0985
+  type: 'test'
+  ...
+# Subtest: a swim coast into an unlinked upward wall stays on the near side
+ok 331 - a swim coast into an unlinked upward wall stays on the near side
+  ---
+  duration_ms: 1.5486
+  type: 'test'
+  ...
+# Subtest: all 122 real plans initialize and advance with bounded independent phases; hidden/empty maps have no active actors
+ok 332 - all 122 real plans initialize and advance with bounded independent phases; hidden/empty maps have no active actors
+  ---
+  duration_ms: 70.2727
+  type: 'test'
+  ...
+# Subtest: demo observes exact 6000/12000/18000/24000 boundaries and reset marker phase only on semantic change
+ok 333 - demo observes exact 6000/12000/18000/24000 boundaries and reset marker phase only on semantic change
+  ---
+  duration_ms: 144.3516
+  type: 'test'
+  ...
+# Subtest: source cumulative 150ms frames remain 1200ms loops; observations at 140/160ms select without per-frame rounding
+ok 334 - source cumulative 150ms frames remain 1200ms loops; observations at 140/160ms select without per-frame rounding
+  ---
+  duration_ms: 5.5833
+  type: 'test'
+  ...
+# Subtest: batching actual ticks equals sequential ticks through demo and media wrap, with no wall-clock input
+ok 335 - batching actual ticks equals sequential ticks through demo and media wrap, with no wall-clock input
+  ---
+  duration_ms: 972.8142
+  type: 'test'
+  ...
+# Subtest: ready > available > in-progress, none override and clearing resume the current demo clock
+ok 336 - ready > available > in-progress, none override and clearing resume the current demo clock
+  ---
+  duration_ms: 37.0036
+  type: 'test'
+  ...
+# Subtest: same-revision reordered changes/candidates are idempotent and same semantics do not replay
+ok 337 - same-revision reordered changes/candidates are idempotent and same semantics do not replay
+  ---
+  duration_ms: 3.2947
+  type: 'test'
+  ...
+# Subtest: invalid batches reject atomically: stale context/stamp/revision, duplicates, hidden, unknown fields or semantics
+ok 338 - invalid batches reject atomically: stale context/stamp/revision, duplicates, hidden, unknown fields or semantics
+  ---
+  duration_ms: 5.0578
+  type: 'test'
+  ...
+# Subtest: publication failure/cancel/stale candidates leave phases, revision and idempotence available for retry
+ok 339 - publication failure/cancel/stale candidates leave phases, revision and idempotence available for retry
+  ---
+  duration_ms: 5.9393
+  type: 'test'
+  ...
+# Subtest: snapshot round trip pauses exactly and rejects unknown version/stamp/config and invalid phase/override/schema
+ok 340 - snapshot round trip pauses exactly and rejects unknown version/stamp/config and invalid phase/override/schema
+  ---
+  duration_ms: 25.54
+  type: 'test'
+  ...
+# Subtest: stable world positions/flip and marker clip anchors survive phases; one closed visual-state covers all layers
+ok 341 - stable world positions/flip and marker clip anchors survive phases; one closed visual-state covers all layers
+  ---
+  duration_ms: 16.0807
+  type: 'test'
+  ...
+# Subtest: visual scene/serial never recycle after retirement or cancellation; failed projection does not consume sequence
+ok 342 - visual scene/serial never recycle after retirement or cancellation; failed projection does not consume sequence
+  ---
+  duration_ms: 16.4598
+  type: 'test'
+  ...
+# Subtest: all four TVs keep complete independent 19980ms media and static banner; no info/default or hidden body is projected
+ok 343 - all four TVs keep complete independent 19980ms media and static banner; no info/default or hidden body is projected
+  ---
+  duration_ms: 151.6062
+  type: 'test'
+  ...
+# Subtest: 21 newly decoded NoRed PNGs match the pinned import and historical source audit; Violet bytes remain original
+ok 344 - 21 newly decoded NoRed PNGs match the pinned import and historical source audit; Violet bytes remain original
+  ---
+  duration_ms: 17.6966
+  type: 'test'
+  ...
+# Subtest: attack content carries adopted nodes, level-30 geometry, 32 target frames and 21 stamped glyphs without damage formula
+ok 345 - attack content carries adopted nodes, level-30 geometry, 32 target frames and 21 stamped glyphs without damage formula
+  ---
+  duration_ms: 2.417
+  type: 'test'
+  ...
+# Subtest: final-byte validation rejects missing, replaced or stale resources, groups and adopted decisions
+ok 346 - final-byte validation rejects missing, replaced or stale resources, groups and adopted decisions
+  ---
+  duration_ms: 37.3815
+  type: 'test'
+  ...
+# Subtest: glyph families are explicit and complete; no mixing, duplicate or violet fallback
+ok 347 - glyph families are explicit and complete; no mixing, duplicate or violet fallback
+  ---
+  duration_ms: 1.8427
+  type: 'test'
+  ...
+# Subtest: new reactions require resources, positive delays and audited live rectangles; alpha is business-only
+ok 348 - new reactions require resources, positive delays and audited live rectangles; alpha is business-only
+  ---
+  duration_ms: 41.1409
+  type: 'test'
+  ...
+# Subtest: real content preserves the single death-delay override, extra contact boxes, noFlip and zoo exclusion
+ok 349 - real content preserves the single death-delay override, extra contact boxes, noFlip and zoo exclusion
+  ---
+  duration_ms: 674.07
+  type: 'test'
+  ...
+# Subtest: attack uint32 rejection maps all 201 outcomes without modulo bias
+ok 350 - attack uint32 rejection maps all 201 outcomes without modulo bias
+  ---
+  duration_ms: 3.8637
+  type: 'test'
+  ...
+# Subtest: attack exhaustion, malformed state and rejection limits cannot mutate or wrap the source
+ok 351 - attack exhaustion, malformed state and rejection limits cannot mutate or wrap the source
+  ---
+  duration_ms: 0.9183
+  type: 'test'
+  ...
+# Subtest: serialized attack state replays exactly, independently of incoming and cosmetic draws
+ok 352 - serialized attack state replays exactly, independently of incoming and cosmetic draws
+  ---
+  duration_ms: 5.5561
+  type: 'test'
+  ...
+# Subtest: X consumes eight exact nodes; V consumes 270 at tick 280; no body/Use shortening
+ok 353 - X consumes eight exact nodes; V consumes 270 at tick 280; no body/Use shortening
+  ---
+  duration_ms: 36.3658
+  type: 'test'
+  ...
+# Subtest: three complete X casts count once each; all eight final-cast nodes precede death
+ok 354 - three complete X casts count once each; all eight final-cast nodes precede death
+  ---
+  duration_ms: 10.596
+  type: 'test'
+  ...
+# Subtest: mixed X counts once, full MISS counts zero; a third cast with final MISS or skipped node still kills
+ok 355 - mixed X counts once, full MISS counts zero; a third cast with final MISS or skipped node still kills
+  ---
+  duration_ms: 12.8854
+  type: 'test'
+  ...
+# Subtest: cancel wins a node tie and settles prior positives once, without consuming pending random or sequence
+ok 356 - cancel wins a node tie and settles prior positives once, without consuming pending random or sequence
+  ---
+  duration_ms: 11.9164
+  type: 'test'
+  ...
+# Subtest: V chooses at most six nearest instances with stable tie order, independent counters and shared sequence
+ok 357 - V chooses at most six nearest instances with stable tie order, independent counters and shared sequence
+  ---
+  duration_ms: 4.5699
+  type: 'test'
+  ...
+# Subtest: V distance ordering precedes placement order and a rejected preparing request is never queued
+ok 358 - V distance ordering precedes placement order and a rejected preparing request is never queued
+  ---
+  duration_ms: 4.4005
+  type: 'test'
+  ...
+# Subtest: first node freezes moved origin/targets; later X never reacquires or backfills, but permits reentry
+ok 359 - first node freezes moved origin/targets; later X never reacquires or backfills, but permits reentry
+  ---
+  duration_ms: 6.5306
+  type: 'test'
+  ...
+# Subtest: selection uses current main rect only, strict edges, frozen facing and noFlip
+ok 360 - selection uses current main rect only, strict edges, frozen facing and noFlip
+  ---
+  duration_ms: 22.8249
+  type: 'test'
+  ...
+# Subtest: current action frame geometry is re-read each node; no previous-position sweep
+ok 361 - current action frame geometry is re-read each node; no previous-position sweep
+  ---
+  duration_ms: 3.7805
+  type: 'test'
+  ...
+# Subtest: audited zoo missing main boxes and already dying/retired targets never draw or produce fake MISS
+ok 362 - audited zoo missing main boxes and already dying/retired targets never draw or produce fake MISS
+  ---
+  duration_ms: 223.134
+  type: 'test'
+  ...
+# Subtest: node commit is all-or-nothing on later-target RNG error; error cancels queue and retains prior commits
+ok 363 - node commit is all-or-nothing on later-target RNG error; error cancels queue and retains prior commits
+  ---
+  duration_ms: 7.965
+  type: 'test'
+  ...
+# Subtest: capacity, sequence exhaustion and malformed current geometry fail before any new result commits
+ok 364 - capacity, sequence exhaustion and malformed current geometry fail before any new result commits
+  ---
+  duration_ms: 22.5936
+  type: 'test'
+  ...
+# Subtest: Morph cancellation wins same-tick node; no resource-ready or Retry callback can replay a consumed cast
+ok 365 - Morph cancellation wins same-tick node; no resource-ready or Retry callback can replay a consumed cast
+  ---
+  duration_ms: 4.0129
+  type: 'test'
+  ...
+# Subtest: duplicate ticks, foreign scene/generation and stale map revisions cannot repeat counts or cancel newer work
+ok 366 - duplicate ticks, foreign scene/generation and stale map revisions cannot repeat counts or cancel newer work
+  ---
+  duration_ms: 6.2829
+  type: 'test'
+  ...
+# Subtest: 16 actual snapshots equal single-tick execution; batch failure retains prior node commit and respects feedback capacity
+ok 367 - 16 actual snapshots equal single-tick execution; batch failure retains prior node commit and respects feedback capacity
+  ---
+  duration_ms: 11.1671
+  type: 'test'
+  ...
+# Subtest: map counts and RNG serialize for future cache integration; next cast cannot revive a dead instance
+ok 368 - map counts and RNG serialize for future cache integration; next cast cannot revive a dead instance
+  ---
+  duration_ms: 13.8489
+  type: 'test'
+  ...
+# Subtest: many empty casts retain bounded cursors and one selection, no permanent result/history set
+ok 369 - many empty casts retain bounded cursors and one selection, no permanent result/history set
+  ---
+  duration_ms: 14.5283
+  type: 'test'
+  ...
+# Subtest: the real M8.1 admission/activeCast passes unchanged into DR-02; no independent body or reuse ownership
+ok 370 - the real M8.1 admission/activeCast passes unchanged into DR-02; no independent body or reuse ownership
+  ---
+  duration_ms: 7.6316
+  type: 'test'
+  ...
+# Subtest: source bodyAttack/notAttack/pushed do not veto outgoing selection; result anchors and inputs remain immutable
+ok 371 - source bodyAttack/notAttack/pushed do not veto outgoing selection; result anchors and inputs remain immutable
+  ---
+  duration_ms: 5.4938
+  type: 'test'
+  ...
+# Subtest: X and V share per-target skill counts; a full-MISS cast preserves two prior hits
+ok 372 - X and V share per-target skill counts; a full-MISS cast preserves two prior hits
+  ---
+  duration_ms: 9.7167
+  type: 'test'
+  ...
+# Subtest: controlsUpEdgeFromEvent accepts up down when held already includes up (state before event)
+ok 373 - controlsUpEdgeFromEvent accepts up down when held already includes up (state before event)
+  ---
+  duration_ms: 1.2151
+  type: 'test'
+  ...
+# Subtest: controlsUpEdgeFromEvent rejects repeat only
+ok 374 - controlsUpEdgeFromEvent rejects repeat only
+  ---
+  duration_ms: 0.2
+  type: 'test'
+  ...
+# Subtest: movement intent does not treat up as jump
+ok 375 - movement intent does not treat up as jump
+  ---
+  duration_ms: 1.8583
+  type: 'test'
+  ...
+# Subtest: south and jump still latch jump on state path
+ok 376 - south and jump still latch jump on state path
+  ---
+  duration_ms: 0.2393
+  type: 'test'
+  ...
+# Subtest: domain.replace runs before authority variables are read
+ok 377 - domain.replace runs before authority variables are read
+  ---
+  duration_ms: 3140.7802
+  type: 'test'
+  ...
+# Subtest: failed replace leaves consumer snapshot unchanged
+ok 378 - failed replace leaves consumer snapshot unchanged
+  ---
+  duration_ms: 2850.0017
+  type: 'test'
+  ...
+# Subtest: depth updates reference epoch children present in committed render tree
+ok 379 - depth updates reference epoch children present in committed render tree
+  ---
+  duration_ms: 2106.3716
+  type: 'test'
+  ...
+# Subtest: hidden portal reveal is wider than the Up box and excludes the far edges
+ok 380 - hidden portal reveal is wider than the Up box and excludes the far edges
+  ---
+  duration_ms: 1.5887
+  type: 'test'
+  ...
+# Subtest: published hidden portals travel to the named portal on Up
+ok 381 - published hidden portals travel to the named portal on Up
+  ---
+  duration_ms: 1.7937
+  type: 'test'
+  ...
+# Subtest: M7 portal graph enables the well hop and its return
+ok 382 - M7 portal graph enables the well hop and its return
+  ---
+  duration_ms: 3.661
+  type: 'test'
+  ...
+# Subtest: A→B→C→B→A cross-map commits preserve medium and zero arrival velocity
+ok 383 - A→B→C→B→A cross-map commits preserve medium and zero arrival velocity
+  ---
+  duration_ms: 18.8368
+  type: 'test'
+  ...
+# Subtest: west00 on the well map commits onto 230030100 and the return comes back
+ok 384 - west00 on the well map commits onto 230030100 and the return comes back
+  ---
+  duration_ms: 5.8072
+  type: 'test'
+  ...
+# Subtest: buildPortalLogicalIndex throws when rows exceed cap
+ok 385 - buildPortalLogicalIndex throws when rows exceed cap
+  ---
+  duration_ms: 1.9713
+  type: 'test'
+  ...
+# Subtest: buildPortalLogicalIndex rejects non-increasing sourceOrder
+ok 386 - buildPortalLogicalIndex rejects non-increasing sourceOrder
+  ---
+  duration_ms: 0.5322
+  type: 'test'
+  ...
+# Subtest: portal logical index rejects coercible and unsafe target map identities
+ok 387 - portal logical index rejects coercible and unsafe target map identities
+  ---
+  duration_ms: 0.3538
+  type: 'test'
+  ...
+# Subtest: validated portal index freezes the nested entries
+ok 388 - validated portal index freezes the nested entries
+  ---
+  duration_ms: 0.4579
+  type: 'test'
+  ...
+# Subtest: hidden portals travel when the target map is published
+ok 389 - hidden portals travel when the target map is published
+  ---
+  duration_ms: 0.3973
+  type: 'test'
+  ...
+# Subtest: fieldPlanContentKey rejects omitted and non-canonical map ids
+ok 390 - fieldPlanContentKey rejects omitted and non-canonical map ids
+  ---
+  duration_ms: 0.2871
+  type: 'test'
+  ...
+# Subtest: east00 audited Up trigger covers sea00→east00 arrival feet on map C
+ok 391 - east00 audited Up trigger covers sea00→east00 arrival feet on map C
+  ---
+  duration_ms: 3.4381
+  type: 'test'
+  ...
+# Subtest: C→B commit restores land stand and zeros velocity at sea00
+ok 392 - C→B commit restores land stand and zeros velocity at sea00
+  ---
+  duration_ms: 12.4632
+  type: 'test'
+  ...
+# Subtest: A→B→C→B→C→B repeat assigns monotonic scene epochs without key reuse
+ok 393 - A→B→C→B→C→B repeat assigns monotonic scene epochs without key reuse
+  ---
+  duration_ms: 14.5429
+  type: 'test'
+  ...
+# Subtest: B shaft rope climbs to out00 portal band without teleport
+ok 394 - B shaft rope climbs to out00 portal band without teleport
+  ---
+  duration_ms: 5.9001
+  type: 'test'
+  ...
+# Subtest: B sea00 return feet bind Up to water sea00; rope authority is published in FieldPlan
+ok 395 - B sea00 return feet bind Up to water sea00; rope authority is published in FieldPlan
+  ---
+  duration_ms: 1.8728
+  type: 'test'
+  ...
+# Subtest: east00 arrival stands on foothold 42 and only then accepts Up
+ok 396 - east00 arrival stands on foothold 42 and only then accepts Up
+  ---
+  duration_ms: 5.3114
+  type: 'test'
+  ...
+# Subtest: A→B→A uses distinct epoch suffixes and does not reuse consumed static keys
+ok 397 - A→B→A uses distinct epoch suffixes and does not reuse consumed static keys
+  ---
+  duration_ms: 2859.353
+  type: 'test'
+  ...
+# Subtest: bidirectional M6 slice resolves in00 and out00 targets
+ok 398 - bidirectional M6 slice resolves in00 and out00 targets
+  ---
+  duration_ms: 1.3264
+  type: 'test'
+  ...
+# Subtest: pt=3 out00 is triggerable without visual dependency
+ok 399 - pt=3 out00 is triggerable without visual dependency
+  ---
+  duration_ms: 0.6238
+  type: 'test'
+  ...
+# Subtest: duplicate and missing target rejection
+ok 400 - duplicate and missing target rejection
+  ---
+  duration_ms: 0.3012
+  type: 'test'
+  ...
+# Subtest: cross-map commit zeros velocity and replaces render root with epoch keys
+ok 401 - cross-map commit zeros velocity and replaces render root with epoch keys
+  ---
+  duration_ms: 6.0691
+  type: 'test'
+  ...
+# Subtest: same-map commit keeps renderReplace false
+ok 402 - same-map commit keeps renderReplace false
+  ---
+  duration_ms: 1.2055
+  type: 'test'
+  ...
+# Subtest: map222000001 publishes audited rope segment with stable hash
+ok 403 - map222000001 publishes audited rope segment with stable hash
+  ---
+  duration_ms: 893.8225
+  type: 'test'
+  ...
+# Subtest: map230030200 absent rope group publishes zero segments fail-closed body
+ok 404 - map230030200 absent rope group publishes zero segments fail-closed body
+  ---
+  duration_ms: 1487.392
+  type: 'test'
+  ...
+# Subtest: C-069 query respects x±10 and y containment
+ok 405 - C-069 query respects x±10 and y containment
+  ---
+  duration_ms: 1349.5627
+  type: 'test'
+  ...
+# Subtest: rope plan rejects empty source, missing content identity, and a tampered hash
+ok 406 - rope plan rejects empty source, missing content identity, and a tampered hash
+  ---
+  duration_ms: 799.8311
+  type: 'test'
+  ...
+# Subtest: rope plan enforces the segment budget
+ok 407 - rope plan enforces the segment budget
+  ---
+  duration_ms: 1.699
+  type: 'test'
+  ...
+# Subtest: closed binding/status schema and legacy wrapper remain valid
+ok 408 - closed binding/status schema and legacy wrapper remain valid
+  ---
+  duration_ms: 3.929
+  type: 'test'
+  ...
+# Subtest: handshake gates first ready; duplicate, old binding, source and sequence are rejected
+ok 409 - handshake gates first ready; duplicate, old binding, source and sequence are rejected
+  ---
+  duration_ms: 2.4962
+  type: 'test'
+  ...
+# Subtest: cold replacement, Retry and zero-layout cycles have monotonic attempts and sequences
+ok 410 - cold replacement, Retry and zero-layout cycles have monotonic attempts and sequences
+  ---
+  duration_ms: 1.9432
+  type: 'test'
+  ...
+# Subtest: same/new resource clients must rebind; old ready never opens a replacement connection
+ok 411 - same/new resource clients must rebind; old ready never opens a replacement connection
+  ---
+  duration_ms: 1.0869
+  type: 'test'
+  ...
+# Subtest: failed rebind closes admission; map commit failure retains the old binding; disposal is terminal
+ok 412 - failed rebind closes admission; map commit failure retains the old binding; disposal is terminal
+  ---
+  duration_ms: 2.1777
+  type: 'test'
+  ...
+# Subtest: registry is bounded by active hosts; counter exhaustion requests a fresh binding without wrapping
+ok 413 - registry is bounded by active hosts; counter exhaustion requests a fresh binding without wrapping
+  ---
+  duration_ms: 8.3217
+  type: 'test'
+  ...
+# Subtest: planSchedulerDrain runs at most eight ticks and discards surplus
+ok 414 - planSchedulerDrain runs at most eight ticks and discards surplus
+  ---
+  duration_ms: 2.4791
+  type: 'test'
+  ...
+# Subtest: partial quantum is retained across drains
+ok 415 - partial quantum is retained across drains
+  ---
+  duration_ms: 0.3266
+  type: 'test'
+  ...
+# Subtest: smoke and fade start after both paints, finish independently, and never block locomotion
+ok 416 - smoke and fade start after both paints, finish independently, and never block locomotion
+  ---
+  duration_ms: 4.5919
+  type: 'test'
+  ...
+# Subtest: manual cancellation, expiry on a rope, rapid toggles and failed smoke use isolated instances
+ok 417 - manual cancellation, expiry on a rope, rapid toggles and failed smoke use isolated instances
+  ---
+  duration_ms: 2.4029
+  type: 'test'
+  ...
+# Subtest: body swaps clear one-shot actions and fade independently of locomotion in both directions
+ok 418 - body swaps clear one-shot actions and fade independently of locomotion in both directions
+  ---
+  duration_ms: 0.6199
+  type: 'test'
+  ...
+# Subtest: attack admission requires the exact form and prepared clips; ground/field/repeat policies are explicit
+ok 419 - attack admission requires the exact form and prepared clips; ground/field/repeat policies are explicit
+  ---
+  duration_ms: 1.2832
+  type: 'test'
+  ...
+# Subtest: snatch body ends before its tail; demolition can start while that tail retains its own facing and clock
+ok 420 - snatch body ends before its tail; demolition can start while that tail retains its own facing and clock
+  ---
+  duration_ms: 3.5403
+  type: 'test'
+  ...
+# Subtest: demolition's long small-frame phase is not held back by paints, effects, or eight invented hit clips
+ok 421 - demolition's long small-frame phase is not held back by paints, effects, or eight invented hit clips
+  ---
+  duration_ms: 0.9789
+  type: 'test'
+  ...
+# Subtest: attack speed scales each body frame with truncation and never mutates source durations
+ok 422 - attack speed scales each body frame with truncation and never mutates source durations
+  ---
+  duration_ms: 2.4942
+  type: 'test'
+  ...
+# Subtest: walk timing returns to frame 0 at 900ms and a facing change is not a new body
+ok 423 - walk timing returns to frame 0 at 900ms and a facing change is not a new body
+  ---
+  duration_ms: 0.7588
+  type: 'test'
+  ...
+# Subtest: climb refuses morph in both directions
+ok 424 - climb refuses morph in both directions
+  ---
+  duration_ms: 0.4905
+  type: 'test'
+  ...
+# Subtest: a repeated selection does not decode again and a stale completion cannot commit
+ok 425 - a repeated selection does not decode again and a stale completion cannot commit
+  ---
+  duration_ms: 3.7856
+  type: 'test'
+  ...
+# Subtest: C opens a 120s form, a second press restores the avatar, and expiry does too
+ok 426 - C opens a 120s form, a second press restores the avatar, and expiry does too
+  ---
+  duration_ms: 1.1228
+  type: 'test'
+  ...
+# Subtest: a map change while morphed does not reinsert the removed avatar key
+ok 427 - a map change while morphed does not reinsert the removed avatar key
+  ---
+  duration_ms: 1.7306
+  type: 'test'
+  ...
+# Subtest: morph climb selects ladder or rope consistently and pauses the selected clip when still
+ok 428 - morph climb selects ladder or rope consistently and pauses the selected clip when still
+  ---
+  duration_ms: 3.5585
+  type: 'test'
+  ...
+# Subtest: one action mapper keeps morph stand apart from avatar stand1
+ok 429 - one action mapper keeps morph stand apart from avatar stand1
+  ---
+  duration_ms: 0.7894
+  type: 'test'
+  ...
+# Subtest: published CMS079 M8.1 skill source tables close over every converted text, visual, Morph frame, and PNG
+ok 430 - published CMS079 M8.1 skill source tables close over every converted text, visual, Morph frame, and PNG
+  ---
+  duration_ms: 1458.3295
+  type: 'test'
+  ...
+# Subtest: LoomRealm FSDB indexes the new skill records, groups, metadata, and a canonical Morph resource
+ok 431 - LoomRealm FSDB indexes the new skill records, groups, metadata, and a canonical Morph resource
+  ---
+  duration_ms: 9105.1482
+  type: 'test'
+  ...
+# Subtest: real water map 230010200: capture, hold, climb, detach and damage retain water physics
+ok 432 - real water map 230010200: capture, hold, climb, detach and damage retain water physics
+  ---
+  duration_ms: 11.0122
+  type: 'test'
+  ...
+# Subtest: real water map 230020200: capture, hold, climb, detach and damage retain water physics
+ok 433 - real water map 230020200: capture, hold, climb, detach and damage retain water physics
+  ---
+  duration_ms: 1.9589
+  type: 'test'
+  ...
+# Subtest: real water map 230030100: capture, hold, climb, detach and damage retain water physics
+ok 434 - real water map 230030100: capture, hold, climb, detach and damage retain water physics
+  ---
+  duration_ms: 0.7231
+  type: 'test'
+  ...
+# Subtest: real water map 230040000: capture, hold, climb, detach and damage retain water physics
+ok 435 - real water map 230040000: capture, hold, climb, detach and damage retain water physics
+  ---
+  duration_ms: 0.6883
+  type: 'test'
+  ...
+# Subtest: real ladder-top 230010200/out00: automatic travel without Up or foothold
+ok 436 - real ladder-top 230010200/out00: automatic travel without Up or foothold
+  ---
+  duration_ms: 1.4206
+  type: 'test'
+  ...
+# Subtest: real ladder-top 230020200/out00: automatic travel without Up or foothold
+ok 437 - real ladder-top 230020200/out00: automatic travel without Up or foothold
+  ---
+  duration_ms: 0.7578
+  type: 'test'
+  ...
+# Subtest: real ladder-top 230030100/out00: automatic travel without Up or foothold
+ok 438 - real ladder-top 230030100/out00: automatic travel without Up or foothold
+  ---
+  duration_ms: 0.68
+  type: 'test'
+  ...
+# Subtest: automatic ranges preserve omission/zero, integer feet, exclusive edges and reverse source order
+ok 439 - automatic ranges preserve omission/zero, integer feet, exclusive edges and reverse source order
+  ---
+  duration_ms: 2.069
+  type: 'test'
+  ...
+# Subtest: a height-only resize stores the new viewport extent and does not emit a second back update
+ok 440 - a height-only resize stores the new viewport extent and does not emit a second back update
+  ---
+  duration_ms: 6.6972
+  type: 'test'
+  ...
+# Subtest: full comparison splits static A/Mob/B at equal primary; same source static precedes Mob
+ok 441 - full comparison splits static A/Mob/B at equal primary; same source static precedes Mob
+  ---
+  duration_ms: 5.5953
+  type: 'test'
+  ...
+# Subtest: rank allocation uses full order, unique effects and stable static gaps
+ok 442 - rank allocation uses full order, unique effects and stable static gaps
+  ---
+  duration_ms: 4.6897
+  type: 'test'
+  ...
+# Subtest: unsplit intervals, unknown duplicate depth and CSS overflow fail before publishing
+ok 443 - unsplit intervals, unknown duplicate depth and CSS overflow fail before publishing
+  ---
+  duration_ms: 2.4371
+  type: 'test'
+  ...
+# Subtest: stable children take latest values, append new nodes, and preserve retained ordering
+ok 444 - stable children take latest values, append new nodes, and preserve retained ordering
+  ---
+  duration_ms: 1.5068
+  type: 'test'
+  ...
+# Subtest: Mob free depth is spawn-fixed; ground support and player controller/rope depth are checked
+ok 445 - Mob free depth is spawn-fixed; ground support and player controller/rope depth are checked
+  ---
+  duration_ms: 21.5682
+  type: 'test'
+  ...
+# Subtest: 122 paired FieldPlans preserve validation, all authored Portal arrival depths and multi-actor ranks
+ok 446 - 122 paired FieldPlans preserve validation, all authored Portal arrival depths and multi-actor ranks
+  ---
+  duration_ms: 66296.5586
+  type: 'test'
+  ...
+# Subtest: a body swap publishes the live feet, not the snapshot from the last scene build
+ok 447 - a body swap publishes the live feet, not the snapshot from the last scene build
+  ---
+  duration_ms: 3.4996
+  type: 'test'
+  ...
+# Subtest: M8.4 formal clock: loading rejects new casts; accepted X runs through loading/error, kills and retires
+ok 448 - M8.4 formal clock: loading rejects new casts; accepted X runs through loading/error, kills and retires
+  ---
+  duration_ms: 1608.6677
+  type: 'test'
+  ...
+# Subtest: M8.4 formal clock: nonlethal attack and contact share ordered IDs, Morph cancellation keeps the number
+ok 449 - M8.4 formal clock: nonlethal attack and contact share ordered IDs, Morph cancellation keeps the number
+  ---
+  duration_ms: 1088.1806
+  type: 'test'
+  ...
+# Subtest: M8.4 formal clock: the third V hit kills an overlapping contact candidate before incoming settlement
+ok 450 - M8.4 formal clock: the third V hit kills an overlapping contact candidate before incoming settlement
+  ---
+  duration_ms: 928.3481
+  type: 'test'
+  ...
+# Subtest: M8.4 formal clock: same-map busy rejection preserves feedback; successful publication clears it without rebuilding mobs
+ok 451 - M8.4 formal clock: same-map busy rejection preserves feedback; successful publication clears it without rebuilding mobs
+  ---
+  duration_ms: 754.886
+  type: 'test'
+  ...
+# Subtest: M8.4 formal clock: failed same-map publication retains the last published outgoing number and source scene
+ok 452 - M8.4 formal clock: failed same-map publication retains the last published outgoing number and source scene
+  ---
+  duration_ms: 677.482
+  type: 'test'
+  ...
+# Subtest: M8.4 formal clock: 16 business ticks in two capped drains equal sixteen single-tick drains
+ok 453 - M8.4 formal clock: 16 business ticks in two capped drains equal sixteen single-tick drains
+  ---
+  duration_ms: 867.8381
+  type: 'test'
+  ...
+# Subtest: M8.4 formal Portal: preparation preserves the advancing source; commit caches its latest hit/count/RNG and return has fresh keys
+ok 454 - M8.4 formal Portal: preparation preserves the advancing source; commit caches its latest hit/count/RNG and return has fresh keys
+  ---
+  duration_ms: 1748.0568
+  type: 'test'
+  ...
+# Subtest: M8.4 formal Portal: failed target preparation keeps source damage and numbers; abort ignores a late successful target
+ok 455 - M8.4 formal Portal: failed target preparation keeps source damage and numbers; abort ignores a late successful target
+  ---
+  duration_ms: 1517.6114
+  type: 'test'
+  ...
+# Subtest: M8.4 formal clock: Morph deadline wins an X hit-node tie without a roll or target feedback
+ok 456 - M8.4 formal clock: Morph deadline wins an X hit-node tie without a roll or target feedback
+  ---
+  duration_ms: 612.7732
+  type: 'test'
+  ...
+# Subtest: T1: Base forwards params verbatim through exactly one Controls Producer and closes it on child completion
+ok 457 - T1: Base forwards params verbatim through exactly one Controls Producer and closes it on child completion
+  ---
+  duration_ms: 1.4604
+  type: 'test'
+  ...
+# Subtest: T1: Base closes the Controls Producer when the child is cancelled, fails, or throws
+ok 458 - T1: Base closes the Controls Producer when the child is cancelled, fails, or throws
+  ---
+  duration_ms: 0.8496
+  type: 'test'
+  ...
+# Subtest: T1: each new Base Frame activation owns a fresh single Producer
+ok 459 - T1: each new Base Frame activation owns a fresh single Producer
+  ---
+  duration_ms: 0.3474
+  type: 'test'
+  ...
+# Subtest: M8.3 live handshake admits one real contact; loading still ages and retires the published number
+ok 460 - M8.3 live handshake admits one real contact; loading still ages and retires the published number
+  ---
+  duration_ms: 1604.8919
+  type: 'test'
+  ...
+# Subtest: M8.3 same-map publication clears numbers only on success and carries remaining hit feedback
+ok 461 - M8.3 same-map publication clears numbers only on success and carries remaining hit feedback
+  ---
+  duration_ms: 604.3974
+  type: 'test'
+  ...
+# Subtest: a missing viewport sample still opens the map scene
+ok 462 - a missing viewport sample still opens the map scene
+  ---
+  duration_ms: 19.8498
+  type: 'test'
+  ...
+# Subtest: skill preparation is published before the first cast and stays outside moving scene replacements
+ok 463 - skill preparation is published before the first cast and stays outside moving scene replacements
+  ---
+  duration_ms: 147.4067
+  type: 'test'
+  ...
+# Subtest: T2: the Map projects the static Field scene and reprojects camera on resize
+ok 464 - T2: the Map projects the static Field scene and reprojects camera on resize
+  ---
+  duration_ms: 268.1521
+  type: 'test'
+  ...
+# Subtest: a 1920x1080 screen adapts inside ms-viewport-frame and follows viewport.resolution
+ok 465 - a 1920x1080 screen adapts inside ms-viewport-frame and follows viewport.resolution
+  ---
+  duration_ms: 18.3535
+  type: 'test'
+  ...
+# Subtest: M6: state-before-event Up edge performs one atomic cross-map replace
+ok 466 - M6: state-before-event Up edge performs one atomic cross-map replace
+  ---
+  duration_ms: 30.9729
+  type: 'test'
+  ...
+# Subtest: M7.3: Up while falling onto the shaft rope enters authoritative climb
+ok 467 - M7.3: Up while falling onto the shaft rope enters authoritative climb
+  ---
+  duration_ms: 371.553
+  type: 'test'
+  ...
+# Subtest: M7.3: a fresh Up edge in the out00 rope band commits B to A
+ok 468 - M7.3: a fresh Up edge in the out00 rope band commits B to A
+  ---
+  duration_ms: 26.0772
+  type: 'test'
+  ...
+# Subtest: M6: failed prepare keeps source movement monotonic instead of rewinding a stale snapshot
+ok 469 - M6: failed prepare keeps source movement monotonic instead of rewinding a stale snapshot
+  ---
+  duration_ms: 131.0103
+  type: 'test'
+  ...
+# Subtest: M6: frame cancellation aborts an in-flight target FieldPlan read
+ok 470 - M6: frame cancellation aborts an in-flight target FieldPlan read
+  ---
+  duration_ms: 14.5467
+  type: 'test'
+  ...
+# Subtest: M6: replace failure preserves the source scene and reports the stable transaction code
+ok 471 - M6: replace failure preserves the source scene and reports the stable transaction code
+  ---
+  duration_ms: 21.7868
+  type: 'test'
+  ...
+# Subtest: T3: missing FieldPlan Content fails with the stable field-unavailable code
+ok 472 - T3: missing FieldPlan Content fails with the stable field-unavailable code
+  ---
+  duration_ms: 0.3277
+  type: 'test'
+  ...
+# Subtest: T3: cancellation and initialization failures release every resource
+ok 473 - T3: cancellation and initialization failures release every resource
+  ---
+  duration_ms: 13.0542
+  type: 'test'
+  ...
+# Subtest: T3: a Viewport projection failure uses its own stable code
+ok 474 - T3: a Viewport projection failure uses its own stable code
+  ---
+  duration_ms: 20.0262
+  type: 'test'
+  ...
+# Subtest: M8.2: published bootstrap portal to the original shaft stays active
+ok 475 - M8.2: published bootstrap portal to the original shaft stays active
+  ---
+  duration_ms: 944.9087
+  type: 'test'
+  ...
+# Subtest: M8.2: live Subsystem patrols current Mob population and restores A-B-A with fresh render keys
+ok 476 - M8.2: live Subsystem patrols current Mob population and restores A-B-A with fresh render keys
+  ---
+  duration_ms: 1072.1752
+  type: 'test'
+  ...
+# Subtest: M8.2: malformed target is rejected while unexpected prepare exceptions terminate the Frame
+ok 477 - M8.2: malformed target is rejected while unexpected prepare exceptions terminate the Frame
+  ---
+  duration_ms: 813.0657
+  type: 'test'
+  ...
+# Subtest: M8.2: a skill body replacement preserves the latest Mob pose and animation phase
+ok 478 - M8.2: a skill body replacement preserves the latest Mob pose and animation phase
+  ---
+  duration_ms: 984.5591
+  type: 'test'
+  ...
+# Subtest: water pt3 runtime: ready gate then one automatic cross-map commit without input
+ok 479 - water pt3 runtime: ready gate then one automatic cross-map commit without input
+  ---
+  duration_ms: 1135.9924
+  type: 'test'
+  ...
+# Subtest: water pt3 runtime: failed preparation does not loop or roll back movement; cancellation discards late target
+ok 480 - water pt3 runtime: failed preparation does not loop or roll back movement; cancellation discards late target
+  ---
+  duration_ms: 1079.7724
+  type: 'test'
+  ...
+# Subtest: pt3 same-map runtime commits once and suppresses reciprocal arrival overlap
+ok 481 - pt3 same-map runtime commits once and suppresses reciprocal arrival overlap
+  ---
+  duration_ms: 107.6874
+  type: 'test'
+  ...
+# Subtest: issue \#73: v3 formal morph ladder advances, holds and resumes its own clip
+ok 482 - issue \#73: v3 formal morph ladder advances, holds and resumes its own clip
+  ---
+  duration_ms: 1633.874
+  type: 'test'
+  ...
+# Subtest: issue \#73: v3 formal morph rope advances, holds and resumes its own clip
+ok 483 - issue \#73: v3 formal morph rope advances, holds and resumes its own clip
+  ---
+  duration_ms: 1036.0521
+  type: 'test'
+  ...
+# Subtest: issue \#73: v4 formal avatar ladder advances, holds and resumes its own clip
+ok 484 - issue \#73: v4 formal avatar ladder advances, holds and resumes its own clip
+  ---
+  duration_ms: 1109.7374
+  type: 'test'
+  ...
+# Subtest: issue \#73: v4 formal avatar rope advances, holds and resumes its own clip
+ok 485 - issue \#73: v4 formal avatar rope advances, holds and resumes its own clip
+  ---
+  duration_ms: 1005.9929
+  type: 'test'
+  ...
+# Subtest: issue \#73: v4 formal morph ladder advances, holds and resumes its own clip
+ok 486 - issue \#73: v4 formal morph ladder advances, holds and resumes its own clip
+  ---
+  duration_ms: 973.2412
+  type: 'test'
+  ...
+# Subtest: issue \#73: v4 formal morph rope advances, holds and resumes its own clip
+ok 487 - issue \#73: v4 formal morph rope advances, holds and resumes its own clip
+  ---
+  duration_ms: 947.8228
+  type: 'test'
+  ...
+# Subtest: M8.5 formal Controls/clock: positive V grants aggro, ordinary runs through loading, Retry shows current state and unified incoming
+ok 488 - M8.5 formal Controls/clock: positive V grants aggro, ordinary runs through loading, Retry shows current state and unified incoming
+  ---
+  duration_ms: 1590.6581
+  type: 'test'
+  ...
+# Subtest: M8.5 formal same-map Portal cancels current ordinary visuals and keeps population/body identities
+ok 489 - M8.5 formal same-map Portal cancels current ordinary visuals and keeps population/body identities
+  ---
+  duration_ms: 948.7778
+  type: 'test'
+  ...
+# Subtest: M8.5 formal cross-map prepare keeps the current source effect; Frame close rejects a late target plan
+ok 490 - M8.5 formal cross-map prepare keeps the current source effect; Frame close rejects a late target plan
+  ---
+  duration_ms: 1406.6954
+  type: 'test'
+  ...
+# Subtest: M8.5 formal cross-map accepts a new epoch and returns cached population with fresh visuals
+ok 491 - M8.5 formal cross-map accepts a new epoch and returns cached population with fresh visuals
+  ---
+  duration_ms: 1554.8119
+  type: 'test'
+  ...
+# Subtest: M8.5 formal target content failure leaves source ordinary age/key and actor identities unchanged
+ok 492 - M8.5 formal target content failure leaves source ordinary age/key and actor identities unchanged
+  ---
+  duration_ms: 1467.52
+  type: 'test'
+  ...
+# Subtest: M8.5 formal Portal publication rejection preserves source state and permits a fresh retry, for same/cross map
+ok 493 - M8.5 formal Portal publication rejection preserves source state and permits a fresh retry, for same/cross map
+  ---
+  duration_ms: 2543.6883
+  type: 'test'
+  ...
+# Subtest: M8.5 formal scheduler drain of eight ticks equals eight 20ms wakeups during an accepted ordinary cast
+ok 494 - M8.5 formal scheduler drain of eight ticks equals eight 20ms wakeups during an accepted ordinary cast
+  ---
+  duration_ms: 1921.0262
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending controlled render rejection
+# Subtest: M8.6 formal Controls retry a rejected update without advancing actors or feedback twice
+ok 495 - M8.6 formal Controls retry a rejected update without advancing actors or feedback twice
+  ---
+  duration_ms: 552.1343
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending controlled render rejection
+# Subtest: M8.6 formal Controls retry a rejected replace without advancing actors or feedback twice
+ok 496 - M8.6 formal Controls retry a rejected replace without advancing actors or feedback twice
+  ---
+  duration_ms: 578.9699
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending reject source tick
+# Subtest: M8.6 formal automatic Portal survives rejected source motion and carries the unspent ticks to arrival
+ok 497 - M8.6 formal automatic Portal survives rejected source motion and carries the unspent ticks to arrival
+  ---
+  duration_ms: 586.9471
+  type: 'test'
+  ...
+# Subtest: DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions
+ok 498 - DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions # SKIP requires the isolated handoff installation package
+  ---
+  duration_ms: 0.1608
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending reject slow release
+# Subtest: M8.6 formal 126/1 uses a real V hit, projects skill1 and slows held Controls movement
+ok 499 - M8.6 formal 126/1 uses a real V hit, projects skill1 and slows held Controls movement
+  ---
+  duration_ms: 1907.6756
+  type: 'test'
+  ...
+# {"releaseMs":20,"nextStepDx":0.22400000000004638,"baselineDx":0.2799999999999727}
+# [adventure-map] combat render rejected, retry pending reject combined stun release
+# Subtest: M8.6 formal combination carries slow and seal into cached stun, rolls back release and expires each slot
+ok 500 - M8.6 formal combination carries slow and seal into cached stun, rolls back release and expires each slot
+  ---
+  duration_ms: 4445.0574
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination stun with slow restores only the permitted action
+ok 501 - M8.6 formal combination stun with slow restores only the permitted action
+  ---
+  duration_ms: 1499.7283
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination stun with seal restores only the permitted action
+ok 502 - M8.6 formal combination stun with seal restores only the permitted action
+  ---
+  duration_ms: 1517.6739
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination carried slow scales airborne drive and rope motion
+ok 503 - M8.6 formal combination carried slow scales airborne drive and rope motion
+  ---
+  duration_ms: 919.6572
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination carried slow scales airborne drive and ladder motion
+ok 504 - M8.6 formal combination carried slow scales airborne drive and ladder motion
+  ---
+  duration_ms: 895.54
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination carried 126/1 meets water slow
+ok 505 - M8.6 formal combination carried 126/1 meets water slow
+  ---
+  duration_ms: 2523.0014
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination carried 126/1 meets water dispel
+ok 506 - M8.6 formal combination carried 126/1 meets water dispel
+  ---
+  duration_ms: 2536.1781
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination banishment carries slow into the authored destination
+ok 507 - M8.6 formal combination banishment carries slow into the authored destination
+  ---
+  duration_ms: 1477.2135
+  type: 'test'
+  ...
+# Subtest: M8.6 formal combination stun holds an attached rope and resumes held climb on expiry
+ok 508 - M8.6 formal combination stun holds an attached rope and resumes held climb on expiry
+  ---
+  duration_ms: 1251.3881
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 123/1 preserves an accepted X sequence
+ok 509 - M8.6 formal 123/1 preserves an accepted X sequence
+  ---
+  duration_ms: 596.0237
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 123/1 carries stun through an automatic portal accepted on release
+ok 510 - M8.6 formal 123/1 carries stun through an automatic portal accepted on release
+  ---
+  duration_ms: 550.0356
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 123/1 failed probability leaves motion and automatic travel available
+ok 511 - M8.6 formal 123/1 failed probability leaves motion and automatic travel available
+  ---
+  duration_ms: 588.0207
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending reject first stun release
+# Subtest: M8.6 formal 123/1 retries atomically and gates input and portals until expiry
+ok 512 - M8.6 formal 123/1 retries atomically and gates input and portals until expiry
+  ---
+  duration_ms: 1057.4427
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 120/1 seal blocks new casts for 30 seconds and permits walking and jumping
+ok 513 - M8.6 formal 120/1 seal blocks new casts for 30 seconds and permits walking and jumping
+  ---
+  duration_ms: 2612.7894
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending reject seal start
+# Subtest: M8.6 formal 120/1 probability miss still plays the caster clip
+ok 514 - M8.6 formal 120/1 probability miss still plays the caster clip
+  ---
+  duration_ms: 586.5312
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 120/1 preserves X accepted before the seal release
+ok 515 - M8.6 formal 120/1 preserves X accepted before the seal release
+  ---
+  duration_ms: 478.6006
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 120/1 permits Portal travel and retains seal through return
+ok 516 - M8.6 formal 120/1 permits Portal travel and retains seal through return
+  ---
+  duration_ms: 860.9133
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 126/2 starts before attack1, then yields to the ordinary attack on recovery
+ok 517 - M8.6 formal 126/2 starts before attack1, then yields to the ordinary attack on recovery
+  ---
+  duration_ms: 958.9417
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 126/2 reduces active swimming and restores the first post-expiry stroke
+ok 518 - M8.6 formal 126/2 reduces active swimming and restores the first post-expiry stroke
+  ---
+  duration_ms: 5920.583
+  type: 'test'
+  ...
+# {"scaled":0.19200000000000728,"full":0.2400000000000091,"restored":0.2400000000000091,"scaledUp":0.6720000000000255,"fullUp":0.8399999999999181,"restoredUp":0.8399999999999181}
+# Subtest: M8.6 formal 123/8 selects skill2 and stuns for 2000 ms
+ok 519 - M8.6 formal 123/8 selects skill2 and stuns for 2000 ms
+  ---
+  duration_ms: 1402.8997
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 123/8 selects skill2 and misses
+ok 520 - M8.6 formal 123/8 selects skill2 and misses
+  ---
+  duration_ms: 1532.397
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 140/4 publishes its caster effect and an 8000 ms self immunity
+ok 521 - M8.6 formal 140/4 publishes its caster effect and an 8000 ms self immunity
+  ---
+  duration_ms: 2607.7508
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 140/4 preserves X/V numbers, recoil and three-cast retirement
+ok 522 - M8.6 formal 140/4 preserves X/V numbers, recoil and three-cast retirement
+  ---
+  duration_ms: 1503.9564
+  type: 'test'
+  ...
+# Subtest: M8.6 formal 127/3 dispels C while accepted X completes on the avatar
+ok 523 - M8.6 formal 127/3 dispels C while accepted X completes on the avatar
+  ---
+  duration_ms: 1301.2136
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending reject dispel publication
+# Subtest: M8.6 formal 127/3 retries the body swap and preserves an admitted V
+ok 524 - M8.6 formal 127/3 retries the body swap and preserves an admitted V
+  ---
+  duration_ms: 992.357
+  type: 'test'
+  ...
+# Subtest: M8.6 formal remaining 9410051 dispels its own target
+ok 525 - M8.6 formal remaining 9410051 dispels its own target
+  ---
+  duration_ms: 913.9735
+  type: 'test'
+  ...
+# Subtest: M8.6 formal remaining 129/4 banishes to first authored spawn
+ok 526 - M8.6 formal remaining 129/4 banishes to first authored spawn
+  ---
+  duration_ms: 974.5037
+  type: 'test'
+  ...
+# Subtest: M8.6 formal remaining 129/9 banishes to first authored spawn
+ok 527 - M8.6 formal remaining 129/9 banishes to first authored spawn
+  ---
+  duration_ms: 1017.6708
+  type: 'test'
+  ...
+# Subtest: M8.6 formal remaining 140/3 and 141/3 keep distinct cooldowns and exclusive icons
+ok 528 - M8.6 formal remaining 140/3 and 141/3 keep distinct cooldowns and exclusive icons
+  ---
+  duration_ms: 2001.8371
+  type: 'test'
+  ...
+# Subtest: M8.6 formal remaining 131/3 releases its field at 760 ms for five seconds
+ok 529 - M8.6 formal remaining 131/3 releases its field at 760 ms for five seconds
+  ---
+  duration_ms: 1673.1269
+  type: 'test'
+  ...
+# Subtest: M8.6 formal remaining 200/77 and 131/7 rotate through summons, stun and mist
+ok 530 - M8.6 formal remaining 200/77 and 131/7 rotate through summons, stun and mist
+  ---
+  duration_ms: 2512.4671
+  type: 'test'
+  ...
+# Subtest: M8.6 formal remaining summoned population retires with its caster on a real V
+ok 531 - M8.6 formal remaining summoned population retires with its caster on a real V
+  ---
+  duration_ms: 740.5423
+  type: 'test'
+  ...
+# Subtest: M8.7 formal Frame advances NPC on accepted combat ticks, consumes bounded owner input, and keeps phase through loading/error
+ok 532 - M8.7 formal Frame advances NPC on accepted combat ticks, consumes bounded owner input, and keeps phase through loading/error
+  ---
+  duration_ms: 486.6761
+  type: 'test'
+  ...
+# [adventure-map] combat render rejected, retry pending reject M87 co-publication
+# Subtest: M8.7 formal rejected publication preserves NPC phase/revision/pending batch and retries the identical visual sample
+ok 533 - M8.7 formal rejected publication preserves NPC phase/revision/pending batch and retries the identical visual sample
+  ---
+  duration_ms: 149.507
+  type: 'test'
+  ...
+# Subtest: M8.7 formal Portal waits for NPC preparation, preserves source on failure, and A-B-A restores the latest phase with fresh visuals
+ok 534 - M8.7 formal Portal waits for NPC preparation, preserves source on failure, and A-B-A restores the latest phase with fresh visuals
+  ---
+  duration_ms: 483.1122
+  type: 'test'
+  ...
+# Subtest: M8.7 formal same-map Portal retains NPC body identities, phases and display override
+ok 535 - M8.7 formal same-map Portal retains NPC body identities, phases and display override
+  ---
+  duration_ms: 165.4658
+  type: 'test'
+  ...
+# Subtest: M8.7 formal 129/4 banishment prepares NPC target before arrival and caches the latest source sidecar
+ok 536 - M8.7 formal 129/4 banishment prepares NPC target before arrival and caches the latest source sidecar
+  ---
+  duration_ms: 423.9243
+  type: 'test'
+  ...
+1..536
+# tests 536
+# suites 0
+# pass 535
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 108333.3251

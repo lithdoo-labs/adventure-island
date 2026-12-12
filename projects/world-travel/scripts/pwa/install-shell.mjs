@@ -14,6 +14,7 @@
 import { deflateSync, inflateSync } from "node:zlib";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { startupStatusHtml } from "./startup-status.mjs";
 
 export const INSTALL_BASE_PATH = "/pwa/adventure-island/";
 export const INSTALL_NAME = "Adventure Island";
@@ -228,7 +229,7 @@ export function installIndexHtml() {
     "<link rel=\"icon\" href=\"./icons/icon-192.png\" sizes=\"192x192\" type=\"image/png\">",
     "<link rel=\"apple-touch-icon\" href=\"./icons/icon-192.png\">",
     "</head>",
-    "<body><script type=\"module\" src=\"./window.js\"></script></body>",
+    `<body>${startupStatusHtml()}<script type="module" src="./window.js"></script></body>`,
     "</html>",
     "",
   ].join("\n");

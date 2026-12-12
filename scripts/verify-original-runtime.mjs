@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
+import {createWriteStream} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url)),game=resolve(root,'projects/world-travel');
@@ -33,7 +34,10 @@ if(requested.includes('--game-suite')){
 }
 const args=['--test','--test-reporter=tap',...requested];
 if(args.length===2)args.push('test/adventure-runtime.test.mjs','systems/adventure-map/test/*.test.mjs');
-const run=spawnSync(process.execPath,args,{cwd:game,env,encoding:'utf8',maxBuffer:32*1024*1024});
-await writeFile(resolve(out,'tests.tap'),(run.stdout??'')+(run.stderr??''));
-process.stdout.write(run.stdout??'');process.stderr.write(run.stderr??'');
-if(run.error)throw run.error;process.exitCode=run.status??1;
+const log=createWriteStream(resolve(out,'tests.tap'));
+const run=spawn(process.execPath,args,{cwd:game,env,stdio:['ignore','pipe','pipe']});
+run.stdout.on('data',chunk=>{log.write(chunk);process.stdout.write(chunk);});
+run.stderr.on('data',chunk=>{log.write(chunk);process.stderr.write(chunk);});
+const code=await new Promise((resolve,reject)=>{run.once('error',reject);run.once('close',resolve);});
+await new Promise((resolve,reject)=>{log.once('error',reject);log.end(resolve);});
+process.exitCode=code??1;

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: fixed baseline execution boundaries: private expiry, dispel continuation and rejected cancellation publication
+ok 1 - fixed baseline execution boundaries: private expiry, dispel continuation and rejected cancellation publication
+  ---
+  duration_ms: 8031.0797
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9623.0669

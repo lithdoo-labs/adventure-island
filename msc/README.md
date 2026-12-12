@@ -10,4 +10,6 @@
 
 在仓库根目录执行 `npm run build:msc`、`npm run check:msc`、`npm run test:msc`。生成产物保留在各组件的 `browser/`，游戏构建通过显式绑定读取这些文件。
 
-本次是保留行为的目录迁移，不代表新的 MSC ABI 已冻结。技能/NPC 的既有闭集准入目录仍为兼容契约；扩展通用接口须另行设计，不能随迁移扩大资源或玩法准入。
+`appearance.mjs` 提供 v1 Appearance 的 Body/Action 到 clip/资源绑定合同；World Travel 的 Mob 表现实际由此投影。资源/NPC sidecar 仍按原准入与发布顺序协调。此合同不宣布所有历史 MSC 标签 ABI 冻结，不扩大原技能/NPC 闭集。
+
+NPC 目录生成器共享相同资源三元组，生成后的完整目录与固定原提交深度相等；减少 worker 中重复记录，不删内容或放宽预算。最终验证见 [完整交付验收](../lrss-msc/DELIVERY-ACCEPTANCE.md)。

@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "maps": 122,
+  "commits": 488,
+  "decisions": 5148,
+  "sha256": "2f073a7610369a7a3a9c9a09b32dc2529af34b7a712cb7b5ee591d27e3bafed0",
+  "scope": "Two facing/viewport combinations at an original anchor per map, full production projections, logical arrivals with forbidden root reads, all portal Up rectangles at three X offsets and two support states."
+}

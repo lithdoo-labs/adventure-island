@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "branch": "design/lrss-msc",
+  "head": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "protectedPathsUnchanged": [
+    "tests/fixtures",
+    "msc",
+    "projects/world-travel/content",
+    "archive/rejected-lrss-pilot",
+    "tests/migration.test.mjs",
+    "projects/world-travel/scripts/test-hub/verify.mjs",
+    "scripts/compare-original-game.mjs",
+    "projects/world-travel/loom-realm"
+  ],
+  "fixtures": {
+    "tests\\fixtures\\original-presentation.json.gz": "9557906a02e267da69e6b65b2edd2630520a3e4b770a3eaefbfc00739d53c115",
+    "tests\\fixtures\\original-runtime-records.json.gz": "b9cfaa8c70c7ab99ffda7c65e359896cf972b21fae50d98482349c55eda24c42"
+  }
+}

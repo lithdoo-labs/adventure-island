@@ -1,44 +1,26 @@
+import {planSameMapPortalArrival,planCrossMapPortalArrival} from './portal-logical-transaction.mjs';
 import { applyCameraToFieldState } from "./camera-state.mjs";
 import { projectAdventureMapFieldSceneFromPlan } from "./field-scene-runtime.mjs";
-import { buildArrivalMovementState, portalTravelFieldPatch } from "./portal-arrival.mjs";
+import { buildArrivalMovementState } from "./portal-arrival.mjs";
 import { applySceneEpochToRenderRoot } from "./portal-scene-epoch.mjs";
 import { projectInitialMovementRoot } from "./movement-render-projection.mjs";
 
 /**
  * Plan an atomic same-map commit (Player/Movement/Camera/portalTravel only).
  */
-export function planSameMapPortalCommit({
-  activePlan,
-  fieldState,
-  movementState,
-  sourcePortal,
-  targetPortal,
-  viewport,
-  travelToken,
-}) {
-  const arrivalMovement = buildArrivalMovementState(
-    targetPortal,
-    activePlan.footholdCollisionPlan,
-    { facing: movementState.facing, mapEnvironment: activePlan.mapEnvironment },
-  );
-  const nextField = portalTravelFieldPatch(fieldState, arrivalMovement, {
-    phase: "committed",
-    activeToken: travelToken,
-    lastEdge: `${activePlan.mapId}:${sourcePortal.name}`,
-    targetEdge: `${activePlan.mapId}:${targetPortal.name}`,
-    crossMap: false,
-  });
+export function planSameMapPortalCommit(input) {
+  const logical = planSameMapPortalArrival(input);
   const cameraProjection = applyCameraToFieldState(
-    nextField,
-    viewport,
-    activePlan,
+    logical.fieldState,
+    input.viewport,
+    input.activePlan,
   );
   return Object.freeze({
     crossMap: false,
     fieldState: cameraProjection.fieldState,
-    movementState: arrivalMovement,
+    movementState: logical.movementState,
     camera: cameraProjection.camera,
-    sceneEpoch: fieldState.portalTravel?.sceneEpoch ?? 0,
+    sceneEpoch: logical.sceneEpoch,
     renderReplace: false,
   });
 }
@@ -46,40 +28,17 @@ export function planSameMapPortalCommit({
 /**
  * Plan cross-map commit after target FieldPlan is validated.
  */
-export function planCrossMapPortalCommit({
-  sourcePlan,
-  targetPlan,
-  fieldState,
-  movementState,
-  sourcePortal,
-  targetPortal,
-  viewport,
-  travelToken,
-  nextSceneEpoch,
-}) {
+export function planCrossMapPortalCommit(input) {
+  const {targetPlan,movementState,targetPortal,viewport,nextSceneEpoch}=input;
   const arrivalMovement = buildArrivalMovementState(
     targetPortal,
     targetPlan.footholdCollisionPlan,
     { facing: movementState.facing, mapEnvironment: targetPlan.mapEnvironment },
   );
   const targetProjection = projectAdventureMapFieldSceneFromPlan(targetPlan, viewport);
-  const stagedField = portalTravelFieldPatch(
-    Object.freeze({
-      ...targetProjection.fieldState,
-      mapId: targetPlan.mapId,
-    }),
-    arrivalMovement,
-    {
-      phase: "committed",
-      activeToken: travelToken,
-      lastEdge: `${sourcePlan.mapId}:${sourcePortal.name}`,
-      targetEdge: `${targetPlan.mapId}:${targetPortal.name}`,
-      crossMap: true,
-      sceneEpoch: nextSceneEpoch,
-    },
-  );
+  const logical = planCrossMapPortalArrival(input,arrivalMovement);
   const cameraProjection = applyCameraToFieldState(
-    stagedField,
+    logical.fieldState,
     viewport,
     targetPlan,
   );

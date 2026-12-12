@@ -1,3 +1,4 @@
+import { nextLcgWord } from './contact-random.mjs';
 /** Serializable, independent attack stream. No global randomness or mutable callback. */
 import { list, number, record, requireMob } from "./mob-contract.mjs";
 
@@ -31,11 +32,7 @@ function nextWord(source) {
     return { word: source.words[source.cursor], source: own({ ...source, cursor: source.cursor + 1 }) };
   }
   // Same full-period LCG + bijective mixer as contact-random, with separate state/algorithm identity.
-  const wordState = (Math.imul(source.wordState, 1664525) + 1013904223) >>> 0;
-  let word = wordState;
-  word = Math.imul(word ^ (word >>> 16), 0x85ebca6b) >>> 0;
-  word = Math.imul(word ^ (word >>> 13), 0xc2b2ae35) >>> 0;
-  word = (word ^ (word >>> 16)) >>> 0;
+  const {wordState,word}=nextLcgWord(source.wordState);
   return { word, source: own({ ...source, wordState, cursor: source.cursor + 1 }) };
 }
 

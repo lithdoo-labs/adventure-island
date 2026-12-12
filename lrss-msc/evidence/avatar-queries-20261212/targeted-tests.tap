@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: live owner selects real source frames and anchors and commits MISS/1/200 once before drawing
+ok 1 - live owner selects real source frames and anchors and commits MISS/1/200 once before drawing
+  ---
+  duration_ms: 14.4907
+  type: 'test'
+  ...
+# Subtest: loading, zero populations and eight executed ticks age feedback without sampling or phantom time
+ok 2 - loading, zero populations and eight executed ticks age feedback without sampling or phantom time
+  ---
+  duration_ms: 5.7895
+  type: 'test'
+  ...
+# Subtest: map publication failure retains numbers and clocks; stale async candidates cannot rewind ticks
+ok 3 - map publication failure retains numbers and clocks; stale async candidates cannot rewind ticks
+  ---
+  duration_ms: 2.4174
+  type: 'test'
+  ...
+# Subtest: same-map travel clears only committed numbers; C and same-tick expiry preserve feedback
+ok 4 - same-map travel clears only committed numbers; C and same-tick expiry preserve feedback
+  ---
+  duration_ms: 1.9736
+  type: 'test'
+  ...
+# Subtest: real X empty frame rejects contact and V contact preserves the active cast
+ok 5 - real X empty frame rejects contact and V contact preserves the active cast
+  ---
+  duration_ms: 3.8377
+  type: 'test'
+  ...
+# Subtest: explicit new owner commits actual ordinary number anchor and impulse once without a second physics step
+ok 6 - explicit new owner commits actual ordinary number anchor and impulse once without a second physics step
+  ---
+  duration_ms: 14.0729
+  type: 'test'
+  ...
+# Subtest: pending candidates are read-only, superseded or stale sources cannot commit, and preflight throw invalidates its ticket
+ok 7 - pending candidates are read-only, superseded or stale sources cannot commit, and preflight throw invalidates its ticket
+  ---
+  duration_ms: 7.5345
+  type: 'test'
+  ...
+# Subtest: loading consumes due release without random or Retry replay; travel preparation gates only new starts
+ok 8 - loading consumes due release without random or Retry replay; travel preparation gates only new starts
+  ---
+  duration_ms: 4.8601
+  type: 'test'
+  ...
+# Subtest: C/Morph and actual X/V body frames preserve skill state and use the existing feedback/impulse rules
+ok 9 - C/Morph and actual X/V body frames preserve skill state and use the existing feedback/impulse rules
+  ---
+  duration_ms: 5.9504
+  type: 'test'
+  ...
+# Subtest: new incoming impulse keeps land/water/rope/prone semantics and never changes the active cast
+ok 10 - new incoming impulse keeps land/water/rope/prone semantics and never changes the active cast
+  ---
+  duration_ms: 3.5287
+  type: 'test'
+  ...
+# Subtest: failed transition and body changes do not rewind incoming clocks; only successful travel clears numbers
+ok 11 - failed transition and body changes do not rewind incoming clocks; only successful travel clears numbers
+  ---
+  duration_ms: 1.5099
+  type: 'test'
+  ...
+# Subtest: bound combat consumes private Avatar queries once and preserves rollback, input checks and residency validity
+ok 12 - bound combat consumes private Avatar queries once and preserves rollback, input checks and residency validity
+  ---
+  duration_ms: 71.3856
+  type: 'test'
+  ...
+# Subtest: one formal candidate advances map motion, AI, ordinary and incoming exactly once; prepare/failure/stale do not install half a tick
+ok 13 - one formal candidate advances map motion, AI, ordinary and incoming exactly once; prepare/failure/stale do not install half a tick
+  ---
+  duration_ms: 31.4785
+  type: 'test'
+  ...
+# Subtest: travel/load readiness gates only new starts; an accepted ball and cooldown continue on actual ticks
+ok 14 - travel/load readiness gates only new starts; an accepted ball and cooldown continue on actual ticks
+  ---
+  duration_ms: 127.8967
+  type: 'test'
+  ...
+# Subtest: same-map publication failure preserves target/cast/ball/RNG; success cancels and rebinds without resetting casualties
+ok 15 - same-map publication failure preserves target/cast/ball/RNG; success cancels and rebinds without resetting casualties
+  ---
+  duration_ms: 61.9885
+  type: 'test'
+  ...
+# Subtest: cross-map source normalization installs after target acceptance; return restores frozen v4 memory under fresh scene/revision
+ok 16 - cross-map source normalization installs after target acceptance; return restores frozen v4 memory under fresh scene/revision
+  ---
+  duration_ms: 71.1951
+  type: 'test'
+  ...
+# Subtest: stale departure is rejected before publication; Frame close invalidates pending work and drops targets/balls
+ok 17 - stale departure is rejected before publication; Frame close invalidates pending work and drops targets/balls
+  ---
+  duration_ms: 31.7199
+  type: 'test'
+  ...
+# Subtest: third real V settlement wins over a due ordinary release in the same formal tick, and dying casualties survive return
+ok 18 - third real V settlement wins over a due ordinary release in the same formal tick, and dying casualties survive return
+  ---
+  duration_ms: 163.2906
+  type: 'test'
+  ...
+# Subtest: committed pursuit crosses formal candidates; rejected decisions cannot replace it
+ok 19 - committed pursuit crosses formal candidates; rejected decisions cannot replace it
+  ---
+  duration_ms: 15.47
+  type: 'test'
+  ...
+# Subtest: Portal rejection preserves pursuit; accepted context change clears old intents and redecides
+ok 20 - Portal rejection preserves pursuit; accepted context change clears old intents and redecides
+  ---
+  duration_ms: 17.5216
+  type: 'test'
+  ...
+# Subtest: formal simultaneous ordinary/contact geometry selects one incoming and preserves exact 75-tick protection
+ok 21 - formal simultaneous ordinary/contact geometry selects one incoming and preserves exact 75-tick protection
+  ---
+  duration_ms: 198.4072
+  type: 'test'
+  ...
+# Subtest: DR-06 rejected eight-tick batch preserves map and render owners, then installs exactly once
+ok 22 - DR-06 rejected eight-tick batch preserves map and render owners, then installs exactly once
+  ---
+  duration_ms: 65.7063
+  type: 'test'
+  ...
+# Subtest: DR-06 final death frame keeps its binding on rejection and retires with the accepted render
+ok 23 - DR-06 final death frame keeps its binding on rejection and retires with the accepted render
+  ---
+  duration_ms: 27.0825
+  type: 'test'
+  ...
+# Subtest: M8.6 slow cast cancellation preserves cooldown on departure and terminal hits take priority
+ok 24 - M8.6 slow cast cancellation preserves cooldown on departure and terminal hits take priority
+  ---
+  duration_ms: 35.5367
+  type: 'test'
+  ...
+# Subtest: M8.6 water support releases recheck dispel range and restore only active immunity time
+ok 25 - M8.6 water support releases recheck dispel range and restore only active immunity time
+  ---
+  duration_ms: 43.1416
+  type: 'test'
+  ...
+# Subtest: M8.6 v5 skill probability commits once and resumes from a validated departure cursor
+ok 26 - M8.6 v5 skill probability commits once and resumes from a validated departure cursor
+  ---
+  duration_ms: 28.7338
+  type: 'test'
+  ...
+# Subtest: M8.6 remaining boss snapshot restores summons and rotation without replaying entry effects
+ok 27 - M8.6 remaining boss snapshot restores summons and rotation without replaying entry effects
+  ---
+  duration_ms: 33.9401
+  type: 'test'
+  ...
+# Subtest: fixed baseline differential: four original maps, combat ticks, rejected batches and transitions
+ok 28 - fixed baseline differential: four original maps, combat ticks, rejected batches and transitions
+  ---
+  duration_ms: 14075.2103
+  type: 'test'
+  ...
+# Subtest: fixed baseline v5 controls: committed slow/stun/seal state, rejected batches, teleport and close
+ok 29 - fixed baseline v5 controls: committed slow/stun/seal state, rejected batches, teleport and close
+  ---
+  duration_ms: 21741.7426
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38662.5635

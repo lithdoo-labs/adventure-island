@@ -1,0 +1,19 @@
+{
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "contactSelectionStatementsUnchanged": true,
+  "mapContactCandidatesUnchanged": true,
+  "playerMotionGeometryUnchanged": true,
+  "controlHelpersUnchanged": true,
+  "phaseReadsFullAvatarState": false,
+  "unchangedTrackedPaths": [
+    "tests/fixtures",
+    "msc",
+    "projects/world-travel/content",
+    "projects/world-travel/fsdb",
+    "projects/world-travel/systems/adventure-map/player-attack-runtime.mjs",
+    "projects/world-travel/systems/adventure-map/portal-arrival.mjs",
+    "projects/world-travel/scripts/test-hub/verify.mjs",
+    "tests/migration.test.mjs"
+  ],
+  "originalContactSelectionSha256": "46a6182dcbe97585ec0f53556f65556b7ce647c0cc2a6b6f28544b14a4e141f1"
+}

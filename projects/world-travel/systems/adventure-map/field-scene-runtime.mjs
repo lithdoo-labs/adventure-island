@@ -1,3 +1,4 @@
+import {decimalAttr} from './render-attribute.mjs';
 /**
  * Browser-safe static Field runtime: project camera attrs onto the published
  * bootstrap AdventureFieldPlan (no Node FSDB, no generated baseline module).
@@ -9,11 +10,6 @@ import { validateFieldPlan } from "./field-plan-model.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";
 import { projectViewportRelayoutUpdates } from "./viewport-view-projection.mjs";
 
-function decimalAttr(value) {
-  if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
-  if (Object.is(value, -0)) return "0";
-  return String(value);
-}
 
 function rootWithCamera(root, camera, children = root.children) {
   const attrs = Object.freeze({

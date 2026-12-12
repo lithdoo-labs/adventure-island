@@ -1,3 +1,5 @@
+import {mobDefinition} from './logical-definitions.mjs';
+import { actionDuration } from "../../../../lrss/action-state.mjs";
 import { mobPlacement } from "./mob-placement.mjs";
 import { admittedSkillBinding, hasOrdinaryCombat } from "./mob-skill-content.mjs";
 import { mobSpeed, resolveMobMedium } from "./map-simulation-plan.mjs";
@@ -128,7 +130,7 @@ function stepV4(runtime, intents) {
     if (mob.skill?.cast) {
       const cast=mob.skill.cast,binding=admittedSkillBinding(t,cast.bindingIndex);
       cast.ageMs+=20;
-      mob.actionElapsedMs=Math.min(cast.ageMs,binding.bodyDurationMs-1);
+      mob.actionElapsedMs=Math.min(cast.ageMs,mobDefinition(binding).bodyDurationMs-1);
     } else if (mob.ordinaryAttack) {
       const a = mob.ordinaryAttack, definition = t.ordinaryAttacks[a.actionIndex];
       requireMob(a.ageMs < definition.bodyExitAgeMs, 'finish ordinary occupancy before another motion tick');
@@ -167,7 +169,7 @@ export function stepMobSimulation(runtime, deltaMs = 20, { combatIntents = [] } 
     }
     const action = template.actions[mob.action];
     mob.actionElapsedMs = action.playback.mode === "freeze-first" ? 0
-      : (mob.actionElapsedMs + deltaMs) % action.frames.reduce((sum, f) => sum + f.durationMs, 0);
+      : (mob.actionElapsedMs + deltaMs) % actionDuration(action);
   }
   runtime.simulationTimeMs += deltaMs;
 }

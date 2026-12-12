@@ -1,0 +1,36 @@
+
+> lrss-msc@0.1.0 test:migration
+> node --test tests/migration.test.mjs tests/lrss-boundaries.test.mjs tests/portal-preparation.test.mjs tests/portal-handoff.test.mjs tests/avatar-skill-admission.test.mjs tests/portal-cancellation.test.mjs tests/visual-allocation.test.mjs
+
+✔ pinned skill admission matches controlled writes for rejection, cancellation and partial commit failures (51.5496ms)
+✔ Avatar residency is a revocable map view with one live movement owner across arrival, teleport and close (4.4189ms)
+✔ handoff checks precede publication and post-publication installation failure cannot replay publication (0.4345ms)
+✔ Actor query grants use private projections, reject foreign maps and expire after each execution or departure (1.062ms)
+✔ map candidates isolate execution ownership and survive rejected publication without consuming state (1.8121ms)
+✔ tick driver commits a stopped private batch once and rejects edited inputs, changed owners and close (1.1817ms)
+✔ logical lifecycle works without presentation and pauses/reuses/restores only committed maps (1.0341ms)
+✔ lifecycle releases only rejected target companions; cleanup and close invalidate pending handoffs (0.6063ms)
+✔ private phases and prepared committed state do not survive phase, projection or publication failures (1.348ms)
+✔ Actor write scopes bind residency, close on failure and retain earlier committed effects (1.6221ms)
+✔ legacy Avatar writes without a logical Map expire on first residency or Handler close (1.0233ms)
+✔ migration worker growth is bounded against the frozen original worker (171.3725ms)
+✔ content recorder uses game-relative paths and reads committed originals after relocation (682.1685ms)
+✔ all 122 original maps retain tick-for-tick movement under the original controls (3060.7586ms)
+✔ LRSS ownership preserves prepared candidates and closes the original drivers once (0.7371ms)
+✔ LRSS and MSC production source graphs cannot import the game or the rejected pilot (36.0757ms)
+✔ the default server opens the original PWA and retires the unsupported prototype (64.401ms)
+✔ pinned same-map cancellation preserves formal/legacy publication and installation failure order (41.5207ms)
+✔ fixed baseline final handoff preserves publication, resources, combat and Avatar installation order (75.1712ms)
+✔ new residency guard rejects before publication and releases only locally prepared resources (4.43ms)
+✔ prepared departure rechecks write authority before publication without installing cancellation (4.5232ms)
+✔ preparation lifetime preserves generations, parent abort linkage and older completion isolation (1.4087ms)
+✔ pinned original async portal workflow matches extraction under success, late completion and rejection (31.2219ms)
+✔ shared visual reservation lifetime preserves distinct pinned Mob and NPC contracts (4671.0623ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4904.4399

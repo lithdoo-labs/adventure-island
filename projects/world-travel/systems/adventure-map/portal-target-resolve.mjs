@@ -33,3 +33,14 @@ export function resolveTravelTarget(sourcePortal, targetIndex) {
   }
   return resolveTargetPortalByName(targetIndex, sourcePortal.targetName);
 }
+/** Original ordinary/banish destination resolution on an admitted target plan. */
+export function resolvePortalDestination(targetPlan,sourcePortal,banish) {
+  if (banish) {
+    const match=banish.matchingPortals.filter(p=>p.pt===0 && p.pn===banish.destination.portal)
+      .sort((a,b)=>a.sourceIndex-b.sourceIndex)[0];
+    const portal=targetPlan.portalLogicalIndex.entries.find(p=>p.type===0 && p.name===match?.pn
+      && p.sourceOrder===match.sourceIndex && p.x===match.x && p.y===match.y);
+    return {ok:Boolean(portal),portal,code:'BANISH_TARGET_SPAWN_MISMATCH'};
+  }
+  return resolveTravelTarget(sourcePortal,targetPlan.portalLogicalIndex);
+}

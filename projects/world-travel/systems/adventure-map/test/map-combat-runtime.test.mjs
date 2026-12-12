@@ -1,3 +1,6 @@
+import { avatarExecutionWrites } from '../avatar-execution-writes.mjs';
+import { Handler } from '../../../../../lrss/handler.mjs';
+import { avatarCombatQueries } from '../avatar-combat-queries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCanonicalMobOrdinaryAttackContent } from '../../../scripts/pwa/read-mob-ordinary-attack-content.mjs';
@@ -29,21 +32,48 @@ const avatarBuilt=await buildCanonicalAdventureAvatarContent();
 const avatar=projectAvatarFromPlan(avatarBuilt.plan,{expressionPlans:avatarBuilt.feedbackPlans});
 const skillPlan=await loadSkillPresentationPlan(contactContent,null,{includeDamageGlyphs:true}),visuals=prepareContactVisuals(avatar,skillPlan);
 const ctx=(edit={})=>({playerId:'player:adventure',playerSessionToken:'combat-test',sceneEpoch:1,contextRevision:0,...edit});
-function setup({words=Array(20).fill(200),plan=plans[0],skillHitCount=0,initMob,cache={maxInactiveMaps:3,inactiveTtlMs:300000}}={}){
-  const session=createMapSession(cache),candidate=session.prepare(plan,applySceneEpochToRenderRoot(plan.root,1),plan.fieldState.player,1,0,undefined,ctx());
+function setup({implementation={createMapSession,createMapCombatRuntime,createContactRandomSequence,createContactRandom},words=Array(20).fill(200),plan=plans[0],contentPlan=content,bindAvatar=false,skillSeed,skillHitCount=0,initMob,controls,cache={maxInactiveMaps:3,inactiveTtlMs:300000}}={}){
+  const session=implementation.createMapSession(cache),candidate=session.prepare(plan,applySceneEpochToRenderRoot(plan.root,1),plan.fieldState.player,1,0,undefined,ctx(),skillSeed);
   session.publish(candidate,()=>{});const runtime=session.active.runtime;runtime.attackRngState=createAttackRandomSequence(Array(20).fill(1));
   runtime.mobs.forEach(m=>m.combat.skillHitCount=skillHitCount);
   const mob=runtime.mobs.find(m=>runtime.plan.templates.find(t=>t.templateId===m.templateId).ordinaryAttacks.some(a=>a.sourceType===2))??runtime.mobs[0];
   initMob?.(mob,runtime.plan);
-  const owner=createMapCombatRuntime(session,runtime,{contentPlan:content,resultRandom:createContactRandomSequence({id:'result',words}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
+  const owner=implementation.createMapCombatRuntime(session,runtime,{contentPlan,resultRandom:implementation.createContactRandomSequence({id:'result',words}),jitterRandom:implementation.createContactRandom({id:'jitter',seed:7}),controls});
   const point=mobPosition(runtime.plan,mob),movement=createMovementState({worldX:point.worldX-50,worldY:point.worldY,facing:'right',segments:runtime.plan.footholdCollisionPlan.segments});
   const presentation=createPresentationState(1);presentation.activeBody.key=avatar.key;
-  return {session,runtime,owner,mob,movement,presentation,plan};
+  const queryOwner=bindAvatar?new Handler({avatarId:'player:adventure'}):null;
+  if(queryOwner)queryOwner.prepareArrival(session.active.map,movement).install();
+  return {session,runtime,owner,mob,movement,presentation,plan,queryOwner};
 }
-function args(w,extra={}){return {ready:true,ordinaryPrepared:true,travelPending:false,previousPlayer:w.movement,movement:w.movement,
-  presentation:w.presentation,fieldState:{...w.plan.fieldState,player:{...w.plan.fieldState.player,...w.movement,locomotion:'stand'}},avatar,skillPlan,visuals,...extra};}
+function args(w,extra={}){const input={ready:true,ordinaryPrepared:true,travelPending:false,previousPlayer:w.movement,movement:w.movement,
+  presentation:w.presentation,fieldState:{...w.plan.fieldState,player:{...w.plan.fieldState.player,...w.movement,locomotion:'stand'}},avatar,skillPlan,visuals,...extra};
+  return w.queryOwner?{...input,avatarQueries:w.queryOwner.prepareAvatarQueries(w.session.active.map,avatarCombatQueries(input))}:input;}
 function tick(w,extra={}){const result=w.owner.step(args(w,extra));advancePresentation(w.presentation,{deltaMs:20});return result;}
 function engage(w){w.mob.ai.target={...w.runtime.combatContext};w.mob.ai.aggroRemainingMs=12000;}
+
+test('bound combat consumes private Avatar queries once and preserves rollback, input checks and residency validity',()=>{
+  const w=setup({bindAvatar:true}),other=setup({plan:plans[1]});
+  const raw=args(w),before=JSON.stringify(w.runtime),incoming=w.owner.state;
+  const attack=avatarCombatQueries(raw).attack();
+  assert.deepEqual(Object.keys(attack.player),['worldX','worldY']);
+  assert.equal('activeCast' in attack.presentation,false);assert.equal('avatar' in attack,false);
+  assert.throws(()=>w.owner.prepareTick({...raw,avatarQueries:undefined}),/requires Avatar queries/);
+  const failed=avatarCombatQueries(raw);failed.contact=()=>{throw Error('contact projection failed');};
+  assert.throws(()=>w.owner.prepareTick({...args(w),avatarQueries:w.queryOwner.prepareAvatarQueries(w.session.active.map,failed)}),/contact projection failed/);
+  assert.equal(JSON.stringify(w.runtime),before);assert.equal(w.owner.state,incoming);
+  const ticket=w.owner.prepareTick(raw);
+  assert.throws(()=>w.owner.prepareTick(raw),/already consumed/);
+  assert.throws(()=>ticket.publish(()=>{throw Error('render rejected');}),/render rejected/);
+  assert.equal(JSON.stringify(w.runtime),before);assert.equal(w.owner.state,incoming);
+  ticket.commit();assert.equal(w.runtime.simulationTimeMs,20);
+  const edited=args(w),staleInput=w.owner.prepareTick(edited);edited.presentation.elapsedMs++;
+  assert.throws(()=>staleInput.commit(),/stale combat tick/);
+  const pending=w.owner.prepareTick(args(w)),committed=JSON.stringify(w.runtime);
+  w.queryOwner.prepareArrival(other.session.active.map,w.movement).install();
+  assert.throws(()=>pending.publish(()=>assert.fail('foreign residency publication')),/Inactive Avatar query binding/);
+  assert.equal(JSON.stringify(w.runtime),committed);
+  w.owner.close();w.queryOwner.close();w.session.close(0);other.owner.close();other.session.close(0);
+});
 
 test('one formal candidate advances map motion, AI, ordinary and incoming exactly once; prepare/failure/stale do not install half a tick',()=>{
   const w=setup();engage(w);const before=JSON.stringify(w.runtime),state=w.owner.state;
@@ -224,7 +254,7 @@ test('M8.6 slow cast cancellation preserves cooldown on departure and terminal h
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
 },async ()=>{
   const {readFile}=await import('node:fs/promises');
-  const {prepareSkillMap}=await import('../mob-skill-content.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
   const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
   const {applyMobCombatReaction}=await import('../mob-combat-state.mjs');
   const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
@@ -259,7 +289,7 @@ test('M8.6 water support releases recheck dispel range and restore only active i
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
 },async ()=>{
   const {readFile}=await import('node:fs/promises');
-  const {prepareSkillMap}=await import('../mob-skill-content.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
   const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
   const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
   const {stepMobSimulation}=await import('../mob-simulation.mjs');
@@ -342,7 +372,7 @@ test('M8.6 remaining boss snapshot restores summons and rotation without replayi
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires complete candidate',
 },async ()=>{
   const {readFile}=await import('node:fs/promises');
-  const {prepareSkillMap}=await import('../mob-skill-content.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
   const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
   const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
   const {stepMobSimulation}=await import('../mob-simulation.mjs');
@@ -372,4 +402,652 @@ test('M8.6 remaining boss snapshot restores summons and rotation without replayi
   const invalid=structuredClone(saved);
   invalid.mobs.find(m=>m.summon).summon.owner='unknown';
   assert.equal(restoreSnapshot(plan,invalid,{combatContext:ctx()}).kind,'invalid-snapshot');
+});
+
+
+test('fixed baseline differential: four original maps, combat ticks, rejected batches and transitions',async()=>{
+  const {loadBaselineMapRuntime,baselineCommit,evidenceDirectory}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
+  const {writeFile}=await import('node:fs/promises');
+  const {resolve}=await import('node:path');
+  const {createHash}=await import('node:crypto');
+  const reference=await loadBaselineMapRuntime(), rows=[];
+  const plain=value=>JSON.parse(JSON.stringify(value));
+  const state=w=>plain({runtime:w.runtime,incoming:w.owner.state,attack:w.owner.attack,ordinary:w.owner.ordinary,
+    eventSequence:w.owner.eventSequence,slow:w.owner.slow,stun:w.owner.stun,seal:w.owner.seal,playerEffects:w.owner.playerEffects,
+    diagnostics:w.session.diagnostics(),bindings:w.session.active?.bindings,ranks:w.session.active?.ranks});
+  for(const plan of plans){
+    const worlds=[setup({plan,implementation:reference,words:Array(1000).fill(200)}),setup({plan,bindAvatar:true,words:Array(1000).fill(200)})];
+    worlds.forEach(engage);
+    const digest=createHash('sha256');let comparisons=0;
+    function compare(label){const before=state(worlds[0]),after=state(worlds[1]);assert.deepEqual(after,before,plan.mapId+' '+label);
+      digest.update(JSON.stringify(after));comparisons++;}
+    compare('initial');
+    for(let i=0;i<320;i++){
+      if(i===30)for(const w of worlds){
+        const morph=admitSkill(w.presentation,{button:'west',locomotion:'stand',plan:skillPlan,facing:'right'});
+        assert.equal(morph.accepted,true);applyAdmission(w.presentation,morph,skillPlan);w.owner.bodyChanged();
+        const attack=admitSkill(w.presentation,{button:'north',locomotion:'stand',plan:skillPlan,facing:'right'});
+        assert.equal(attack.accepted,true);applyAdmission(w.presentation,attack,skillPlan);
+        w.owner.admit(w.presentation.activeCast,{ready:true,crossMapPreparing:false});
+      }
+      if(i===75)for(const w of worlds){
+        const before=state(w),ticket=w.owner.prepareTicks(8,()=>args(w));
+        ticket.prepareRender(w.plan.fieldState.player,[],[]);
+        assert.throws(()=>ticket.publish(()=>{throw Error('publication rejected');}),/publication rejected/);
+        assert.deepEqual(state(w),before);
+        assert.throws(()=>w.owner.prepareTicks(8,(_,index)=>{if(index===7)throw Error('last tick rejected');return args(w);}),/last tick rejected/);
+        assert.deepEqual(state(w),before);
+      }
+      const results=worlds.map(w=>tick(w,{travelPending:i>=200&&i<210,ready:i<250||i>=260}));
+      assert.deepEqual(plain(results[1]),plain(results[0]),plan.mapId+' tick result '+i);compare('tick '+i);
+    }
+    for(const w of worlds){
+      const before=state(w),ticket=w.owner.prepareTransition({kind:'teleport',context:nextCombatContext(w.owner.context)});
+      assert.throws(()=>w.owner.publishTransition(ticket,()=>{throw Error('teleport rejected');}),/teleport rejected/);
+      assert.deepEqual(state(w),before);w.owner.publishTransition(ticket,()=>{});
+      assert.throws(()=>w.owner.publishTransition(ticket,()=>assert.fail('replayed transition')),/stale/);
+    }
+    compare('same-map transition');
+    for(const w of worlds){
+      const target=plans.find(p=>p.mapId!==plan.mapId),ticket=w.owner.prepareTransition({kind:'scene',context:nextCombatContext(w.owner.context,2)});
+      const prepared=w.session.prepare(target,applySceneEpochToRenderRoot(target.root,2),target.fieldState.player,2,7000,ticket.runtime,ticket.context);
+      const before=state(w);
+      assert.throws(()=>w.owner.publishTransition(ticket,()=>w.session.publish(prepared,()=>{throw Error('target rejected');})),/target rejected/);
+      assert.deepEqual(state(w),before);
+      const retryTicket=w.owner.prepareTransition({kind:'scene',context:nextCombatContext(w.owner.context,3)});
+      const retry=w.session.prepare(target,applySceneEpochToRenderRoot(target.root,3),target.fieldState.player,3,7000,retryTicket.runtime,retryTicket.context);
+      w.owner.publishTransition(retryTicket,()=>w.session.publish(retry,()=>{}));
+      const back=w.session.prepare(plan,applySceneEpochToRenderRoot(plan.root,4),plan.fieldState.player,4,7100,undefined,nextCombatContext(retryTicket.context,4));
+      assert.equal(back.cacheResult,'restored');w.session.publish(back,()=>{});
+    }
+    compare('cross-map return');
+    rows.push({mapId:plan.mapId,ticks:320,comparisons,traceSha256:digest.digest('hex')});
+    worlds.forEach(w=>{w.owner.close();w.session.close(7200);w.queryOwner?.close();});
+  }
+  await writeFile(resolve(evidenceDirectory,'state-comparison.json'),JSON.stringify({status:'passed',baselineCommit,rows,
+    scope:'Four original v4 map plans; identical RNG tapes and inputs; full runtime, combat, feedback, bindings and ranks. Includes V, rejection, same-map and cross-map return. Current combat ticks use residency-bound Avatar queries.'},null,2)+'\n');
+});
+
+
+test('fixed baseline v5 controls: committed slow/stun/seal state, rejected batches, teleport and close',async()=>{
+  const {readFile,writeFile}=await import('node:fs/promises');
+  const {gunzipSync}=await import('node:zlib');
+  const {createHash}=await import('node:crypto');
+  const {resolve}=await import('node:path');
+  const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
+  const outputDirectory=resolve(root,'.work/lrss-combat-state');
+  const reference=await loadBaselineMapRuntime({outputDirectory,extraModules:['mob-skill-content']});
+  const bytes=await readFile(resolve(root,'tests/fixtures/original-runtime-records.json.gz'));
+  const manifest=JSON.parse(await readFile(resolve(root,'tests/fixtures/original-runtime-records.manifest.json')));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.snapshotSha256);
+  const records=JSON.parse(gunzipSync(bytes)),archive=records.m87;
+  const skillContent={record:async(_domain,namespace,key)=>({value:JSON.parse(Buffer.from(records.m86.entries.find(e=>e.namespace===namespace&&e.key===key).body,'base64'))})};
+  const current={createMapSession,createMapCombatRuntime,createContactRandomSequence,createContactRandom,prepareSkillMap,loadSkillPlayer};
+  const plain=value=>JSON.parse(JSON.stringify(value));
+  const state=w=>plain({runtime:w.runtime,incoming:w.owner.state,attack:w.owner.attack,ordinary:w.owner.ordinary,
+    eventSequence:w.owner.eventSequence,slow:w.owner.slow,stun:w.owner.stun,seal:w.owner.seal,playerEffects:w.owner.playerEffects});
+  const rows=[];
+  for(const [mapId,family] of [['222010100','slow'],['200020000','stun'],['200030000','seal']]){
+    const entry=archive.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map'+mapId);
+    const worlds=[];
+    for(const implementation of [reference,current]){
+      const plan=JSON.parse(Buffer.from(entry.body,'base64'));plan.mobPlan=await implementation.prepareSkillMap(plan.mobPlan);
+      const contentPlan=await implementation.loadSkillPlayer(skillContent,undefined,plan.mobPlan);
+      const w=setup({implementation,plan,contentPlan,bindAvatar:implementation===current,words:Array(1000).fill(200),skillSeed:{plan:plan.mobPlan,generation:1,seed:0}});
+      w.mob=w.runtime.mobs.find(m=>w.runtime.plan.templates.find(t=>t.templateId===m.templateId).skillBindings?.some(b=>b.family===family));
+      assert.ok(w.mob);const point=mobPosition(w.runtime.plan,w.mob);
+      w.movement=createMovementState({worldX:point.worldX-20,worldY:point.worldY,facing:'right',segments:w.runtime.plan.footholdCollisionPlan.segments});
+      engage(w);worlds.push(w);
+    }
+    const digest=createHash('sha256');let controlled=false,comparisons=0;
+    const compare=label=>{const expected=state(worlds[0]);assert.deepEqual(state(worlds[1]),expected,mapId+' '+label);
+      digest.update(JSON.stringify(expected));comparisons++;};
+    compare('initial');
+    for(let tickIndex=0;tickIndex<640;tickIndex++){
+      const results=worlds.map(w=>tick(w));assert.deepEqual(plain(results[1]),plain(results[0]));compare('tick '+tickIndex);
+      if(tickIndex===100)for(const w of worlds){
+        const before=state(w),ticket=w.owner.prepareTicks(8,()=>args(w));
+        assert.throws(()=>ticket.publish(()=>{throw Error('rejected control batch');}),/rejected control batch/);
+        assert.deepEqual(state(w),before);
+      }
+      if(!controlled&&worlds[0].owner[family]){
+        controlled=true;
+        for(const w of worlds){
+          const before=state(w),ticket=w.owner.prepareTransition({kind:'teleport',context:nextCombatContext(w.owner.context)});
+          assert.throws(()=>w.owner.publishTransition(ticket,()=>{throw Error('rejected control transition');}),/rejected control transition/);
+          assert.deepEqual(state(w),before);w.owner.publishTransition(ticket,()=>{});
+        }
+        compare('teleport retains committed control');
+      }
+    }
+    assert.ok(controlled,mapId+' must exercise an actual '+family+' application');
+    for(const w of worlds)w.owner.close();compare('close');
+    rows.push({mapId,family,ticks:640,comparisons,controlled,traceSha256:digest.digest('hex')});
+    worlds.forEach(w=>{w.session.close(14000);w.queryOwner?.close();});
+  }
+  await writeFile(resolve(outputDirectory,'combat-state-comparison.json'),JSON.stringify({status:'passed',baselineCommit,rows,
+    scope:'Original M8.7 v5 field and skill definitions, seed 0, identical random tapes; explicitly engaged real caster and fixed player position; state/tick-result equality with current residency-bound queries, not a natural-browser encounter.'},null,2)+'\n');
+});
+
+
+test('fixed baseline execution boundaries: private expiry, dispel continuation and rejected cancellation publication',async()=>{
+  const {readFile,writeFile}=await import('node:fs/promises');
+  const {gunzipSync}=await import('node:zlib');
+  const {createHash}=await import('node:crypto');
+  const {resolve}=await import('node:path');
+  const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
+  const outputDirectory=resolve(root,'.work/lrss-execution');
+  const reference=await loadBaselineMapRuntime({outputDirectory,extraModules:['skill-presentation','mob-skill-content']});
+  const current={createMapSession,createMapCombatRuntime,createContactRandomSequence,createContactRandom,prepareSkillMap,loadSkillPlayer};
+  const records=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/original-runtime-records.json.gz'))));
+  const skillContent={record:async(_d,n,k)=>({value:JSON.parse(Buffer.from(records.m86.entries.find(e=>e.namespace===n&&e.key===k).body,'base64'))})};
+  const plain=value=>JSON.parse(JSON.stringify(value));
+  const snapshot=w=>plain({runtime:w.runtime,presentation:w.presentation,attack:w.owner.attack,incoming:w.owner.state,
+    ordinary:w.owner.ordinary,eventSequence:w.owner.eventSequence,playerEffects:w.owner.playerEffects});
+  const rows=[];
+  for(const name of ['expiry-before-node','expiry-after-node','dispel']){
+    const worlds=[];
+    for(const implementation of [reference,current]){
+      let plan=plans[0],contentPlan=content;
+      if(name==='dispel'){
+        const record=records.m87.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map230040400');
+        plan=JSON.parse(Buffer.from(record.body,'base64'));plan.mobPlan=await implementation.prepareSkillMap(plan.mobPlan);
+        contentPlan=await implementation.loadSkillPlayer(skillContent,undefined,plan.mobPlan);
+      }
+      const w=setup({implementation,plan,contentPlan,bindAvatar:implementation===current,words:Array(1000).fill(200),
+        ...(name==='dispel'?{skillSeed:{plan:plan.mobPlan,generation:1,seed:0}}:{})});
+      if(w.queryOwner)w.queryOwner.maps=w.session;
+      if(name==='dispel')w.mob=w.runtime.mobs.find(m=>m.templateId==='8150100');
+      const point=mobPosition(w.runtime.plan,w.mob);
+      w.movement=createMovementState({worldX:point.worldX-20,worldY:point.worldY,facing:'right',segments:w.runtime.plan.footholdCollisionPlan.segments});
+      if(name==='dispel')engage(w);
+      for(const button of ['west','east']){
+        const admission=admitSkill(w.presentation,{button,locomotion:'stand',plan:skillPlan,facing:'right'});
+        assert.ok(admission.accepted);applyAdmission(w.presentation,admission,skillPlan);
+        if(button==='west')w.owner.bodyChanged();else w.owner.admit(w.presentation.activeCast,{ready:true,crossMapPreparing:false});
+      }
+      worlds.push(w);
+    }
+    let sawDispel=false,sawExpiry=false,continuedNode=false,comparisons=0,rejected=0;
+    const digest=createHash('sha256');
+    for(let index=0;index<110;index++){
+      for(const [side,w] of worlds.entries()){
+        if(name==='expiry-after-node'&&index===30){
+          assert.ok(w.owner.attack.state.cast.nextNodeIndex>0);
+          assert.ok(w.owner.attack.state.cast.targetSummaries.length>0,'expiry must settle an already committed positive');
+        }
+        if((name==='expiry-before-node'&&index===0)||(name==='expiry-after-node'&&index===30))w.presentation.morphRemainingMs=20;
+        const before=snapshot(w),body=w.presentation.activeBody.key;
+        let next=structuredClone(w.presentation);
+        const expired=next.activeBody.kind==='morph'&&next.morphRemainingMs<=20;
+        const field=args(w).fieldState;
+        if(side===0){
+          const context={plan:skillPlan,locomotion:field.player.locomotion,facing:'right'};
+          if(expired)reference.tickMorph(next,20,context);
+          reference.advancePresentation(next,{deltaMs:20,climbing:false});
+          if(!expired)reference.tickMorph(next,20,context);
+        }else w.queryOwner.withAvatarWrites(avatarExecutionWrites(next,skillPlan),writes=>{
+          if(expired)writes.write('morph',field);
+          writes.write('advance',w.movement,w.movement);
+          if(!expired)writes.write('morph',field);
+        });
+        const ticket=w.owner.prepareTick(args(w,{presentation:next,morphExpired:expired,bodyChanged:body!==next.activeBody.key}));
+        if(ticket.dispelMorph){
+          sawDispel=true;next=structuredClone(next);
+          if(side===0)reference.endMorph(next,{plan:skillPlan,locomotion:field.player.locomotion,facing:'right'});
+          else w.queryOwner.withAvatarWrites(avatarExecutionWrites(next,skillPlan),writes=>writes.write('dispel',field));
+          assert.ok(ticket.attack.dispelledCast,'body removal retains accepted X execution');
+        }
+        if(expired||ticket.dispelMorph){
+          sawExpiry ||= expired;
+          assert.deepEqual(snapshot(w),before,'preparation cannot install body or attack');
+          assert.throws(()=>ticket.publish(()=>{throw Error('reject execution change');}),/reject execution change/);
+          assert.deepEqual(snapshot(w),before,'rejected publication preserves previous execution');rejected++;
+        }
+        ticket.commit();w.presentation=next;
+        if(name==='dispel'&&sawDispel&&w.owner.attack.state.cast?.nextNodeIndex>0)continuedNode=true;
+      }
+      const expected=snapshot(worlds[0]);assert.deepEqual(snapshot(worlds[1]),expected,name+' Tick '+index);
+      digest.update(JSON.stringify(expected));comparisons++;
+    }
+    assert.ok(name==='dispel'?sawDispel:sawExpiry);
+    if(name==='dispel')assert.ok(continuedNode,'accepted attack node advances after dispel');
+    assert.equal(worlds[1].owner.attack.state.cast,null);
+    rows.push({name,ticks:110,comparisons,rejectedPublications:rejected,sawDispel,sawExpiry,continuedNode,traceSha256:digest.digest('hex')});
+    for(const w of worlds){w.owner.close();if(w.queryOwner)w.queryOwner.close(2200);else w.session.close(2200);}
+  }
+  await writeFile(resolve(outputDirectory,'execution-comparison.json'),JSON.stringify({status:'passed',baselineCommit,rows,
+    scope:'Pinned original policies versus scoped current commands, stationary player inputs; two explicit expiry boundary fixtures and a real v5 dispel caster with seeded target. Does not claim natural browser aggro or all skills.'},null,2)+'\n');
+});
+
+
+test('independent logical host matches pinned body, movement, sustained execution, cancellation and business state',async()=>{
+  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createBodyActionState}=await import('../avatar-body-action.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
+  const {applyMovementToFieldState}=await import('../movement-field-projection.mjs');
+  const {projectAvatarLocomotionAttrs}=await import('../avatar-locomotion.mjs');
+  const {movementIntentDuringSkillBody}=await import('../../../../../lrss/movement/movement-intent.mjs');
+  const {readFile,writeFile}=await import('node:fs/promises');
+  const {gunzipSync}=await import('node:zlib');
+  const {createHash}=await import('node:crypto');
+  const {resolve}=await import('node:path');
+  const {build}=await import('esbuild');
+  const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
+  const outputDirectory=resolve(root,'.work/lrss-mainchain');
+  const reference=await loadBaselineMapRuntime({outputDirectory,extraModules:['skill-presentation','mob-skill-content',
+    '../../../../lrss/movement/movement-step']});
+  const records=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/original-runtime-records.json.gz'))));
+  const skillContent={record:async(_d,n,k)=>({value:JSON.parse(Buffer.from(records.m86.entries.find(e=>e.namespace===n&&e.key===k).body,'base64'))})};
+  const plain=value=>JSON.parse(JSON.stringify(value)),keys=Object.keys(createBodyActionState());
+  const logical=p=>Object.fromEntries(keys.map(k=>[k,p[k]]));
+  const snapshot=w=>plain({body:logical(w.presentation),movement:w.movement,runtime:w.runtime,attack:w.owner.attack,incoming:w.owner.state,
+    ordinary:w.owner.ordinary,eventSequence:w.owner.eventSequence,slow:w.owner.slow,stun:w.owner.stun,seal:w.owner.seal,playerEffects:w.owner.playerEffects});
+  const rows=[];
+  for(const scenario of ['complete','complete-v','expiry-before-node','expiry-after-node','teleport','dispel']){
+    let plan=plans[0],contentPlan=content;
+    if(scenario==='dispel'){
+      plan=JSON.parse(Buffer.from(records.m87.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map230040400').body,'base64'));
+      plan.mobPlan=await reference.prepareSkillMap(plan.mobPlan);
+      contentPlan=await reference.loadSkillPlayer(skillContent,undefined,plan.mobPlan);
+    }
+    const w=setup({implementation:reference,plan,contentPlan,words:Array(2000).fill(200),
+      ...(scenario==='dispel'?{skillSeed:{plan:plan.mobPlan,generation:1,seed:0}}:{})});
+    if(scenario==='dispel'){w.mob=w.runtime.mobs.find(m=>m.templateId==='8150100');engage(w);}
+    const point=mobPosition(w.runtime.plan,w.mob);
+    w.movement=createMovementState({worldX:point.worldX-20,worldY:point.worldY,facing:'right',segments:plan.footholdCollisionPlan.segments});
+    let field=applyMovementToFieldState(plan.fieldState,w.movement);
+    // Explicit original boundary fixtures, supplied before host construction.
+    let hostPlan=plan,hostContent=contentPlan;
+    if(scenario==='dispel'){
+      const current=await import('../mob-skill-content.mjs');
+      hostPlan=JSON.parse(Buffer.from(records.m87.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map230040400').body,'base64'));
+      hostPlan.mobPlan=await current.prepareSkillMap(hostPlan.mobPlan);
+      hostContent=await current.loadSkillPlayer(skillContent,undefined,hostPlan.mobPlan);
+    }
+    const runtime=createMapRuntime(hostPlan.mobPlan,createMapInstanceAllocator(),{combatContext:ctx(),
+      attackRngState:createAttackRandomSequence(Array(20).fill(1)),...(scenario==='dispel'?{skillSeed:0}:{})});
+    runtime.mobs=structuredClone(w.runtime.mobs);
+    const initial=createBodyActionState(1);initial.activeBody.key=avatar.key;
+    for(const button of ['west']){
+      reference.applyAdmission(w.presentation,reference.admitSkill(w.presentation,{button,locomotion:'stand',plan:skillPlan,facing:'right'}),skillPlan);
+    }
+    if(scenario.startsWith('expiry'))w.presentation.morphRemainingMs=scenario==='expiry-before-node'?20:620;
+    const host=createWorldTravelLogicalHost({runtime,fieldPlan:hostPlan,movement:w.movement,bodyState:logical(w.presentation),
+      skillPlan,avatar,visuals,contentPlan:hostContent,resultRandom:createContactRandomSequence({id:'result',words:Array(2000).fill(200)}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
+    const button=scenario==='complete-v'?'north':'east';
+    const admission=reference.admitSkill(w.presentation,{button,locomotion:'stand',plan:skillPlan,facing:'right'});
+    reference.applyAdmission(w.presentation,admission,skillPlan);w.owner.admit(w.presentation.activeCast,{ready:true,crossMapPreparing:false});
+    assert.equal(host.admit({button}),true);
+    assert.deepEqual(plain(host.inspect()),snapshot(w));
+    let sawDispel=false,sawPositive=false,rejections=0;
+    const digest=createHash('sha256');
+    for(let index=0;index<150;index++){
+      if(scenario==='teleport'&&index===30){
+        assert.ok(w.owner.attack.state.cast.targetSummaries.length,'teleport follows committed positive');
+        const next=reference.nextCombatContext(w.owner.context),ticket=w.owner.prepareTransition({kind:'teleport',context:next});
+        const commit={fieldState:field,movementState:w.movement};
+        const pending=host.prepareTeleport(commit),before=host.inspect();
+        assert.throws(()=>pending.publish(()=>{throw Error('teleport rejected');}),/teleport rejected/);
+        assert.deepEqual(host.inspect(),before);
+        w.owner.publishTransition(ticket,()=>{});pending.publish(()=>{});rejections++;
+        assert.throws(()=>pending.publish(()=>assert.fail('replayed teleport')),/stale/);
+      }
+      const input={left:false,right:index>=115,jump:false,up:false,down:false,facing:index>=115?'right':null};
+      const pending=host.prepareTicks(1,{intent:input}),before=host.inspect();
+      let next=structuredClone(w.presentation);
+      const body=next.activeBody.key,expired=next.activeBody.kind==='morph'&&next.morphRemainingMs<=20;
+      const context=()=>({plan:skillPlan,locomotion:field.player.locomotion,facing:projectAvatarLocomotionAttrs(field).facing});
+      if(expired)reference.tickMorph(next,20,context());
+      const locked=next.activeCast!=null||Boolean(w.owner.stun),intent=locked?movementIntentDuringSkillBody(input,next.activeCast?.facing??w.movement.facing):input;
+      const moved=reference.stepMovementForMap(w.movement,intent,plan.footholdCollisionPlan,plan.ropeCollisionPlan,
+        reference.scaledMovementConfig(plan.movementConfig,next),plan.mapEnvironment,{jumpPressed:false,jumpHeld:false,dropPressed:false,
+          activeMotionScale:w.owner.slow?.activeMotionScale??1,fieldLimit:plan.mapEnvironment?.fieldLimit??0});
+      const beforeAction=projectAvatarLocomotionAttrs(field).action;field=applyMovementToFieldState(field,moved);
+      if(!next.activeCast&&beforeAction!==projectAvatarLocomotionAttrs(field).action)next.locomotionElapsedMs=0;
+      const climbing=moved.mode==='climb'&&next.activeCast==null;
+      reference.advancePresentation(next,{deltaMs:20,climbing,climbStepMs:climbing&&w.movement.mode==='climb'&&w.movement.worldY!==moved.worldY?20:0});
+      if(!expired)reference.tickMorph(next,20,context());
+      const ticket=w.owner.prepareTick(args(w,{presentation:next,movement:moved,previousPlayer:w.movement,fieldState:field,morphExpired:expired,bodyChanged:body!==next.activeBody.key}));
+      const action=projectAvatarLocomotionAttrs(field).action;field=applyMovementToFieldState(field,ticket.movement);
+      if(ticket.dispelMorph){next=structuredClone(next);reference.endMorph(next,context());sawDispel=true;assert.ok(ticket.attack.dispelledCast);}
+      if(!next.activeCast&&action!==projectAvatarLocomotionAttrs(field).action)next={...next,locomotionElapsedMs:0};
+      assert.deepEqual(host.inspect(),before,'private body and business preparation');
+      if(index===0||index===30||ticket.dispelMorph){
+        assert.throws(()=>pending.publish(()=>{throw Error('tick rejected');}),/tick rejected/);
+        assert.deepEqual(host.inspect(),before);rejections++;
+      }
+      ticket.commit();w.presentation=next;w.movement=ticket.movement;pending.commit();
+      assert.throws(()=>pending.commit(),/stale/);
+      const expected=snapshot(w);assert.deepEqual(plain(host.inspect()),expected,scenario+' Tick '+index);
+      sawPositive ||= Boolean(w.owner.attack.state.cast?.targetSummaries.length) || w.runtime.mobs.some(m=>m.combat.skillHitCount>0);
+      digest.update(JSON.stringify(expected));
+    }
+    if(scenario!=='expiry-before-node')assert.ok(sawPositive,scenario+': real positive node or completed settlement occurred');
+    if(scenario==='dispel')assert.ok(sawDispel);
+    assert.equal(host.inspect().attack.state.cast,null);
+    // A multi-Tick drain must retain per-Tick fingerprints and publish just once.
+    const batch=host.prepareTicks(8),prior=host.inspect();let publications=0;
+    assert.deepEqual(host.inspect(),prior);batch.publish(()=>publications++);assert.equal(publications,1);
+    assert.equal(host.inspect().runtime.simulationTimeMs,3160);
+    const stale=host.prepareTicks(1);host.close();assert.throws(()=>stale.commit(),/closed/);
+    assert.throws(()=>host.admit({button:'west'}),/closed/);w.owner.close();w.session.close(3160);
+    rows.push({scenario,ticks:150,rejections,sawPositive,sawDispel,traceSha256:digest.digest('hex')});
+  }
+  const bundled=await build({entryPoints:[resolve(root,'projects/world-travel/systems/adventure-map/logical-host.mjs')],bundle:true,write:false,metafile:true,platform:'node',format:'esm'});
+  const inputs=Object.keys(bundled.metafile.inputs);
+  assert.ok(!inputs.some(path=>/subsystem|map-session\.mjs|loom-realm|rejected-lrss-pilot/.test(path)));
+  await writeFile(resolve(outputDirectory,'host-comparison.json'),JSON.stringify({status:'passed',baselineCommit,rows,dependencyInputs:inputs,
+    scope:'Original content and rules; no Subsystem, MapSession, Render publication or wall clock. Six seeded scenarios; 900 compared Ticks plus eight-Tick publication/close checks. Not a new browser client or universal registry.'},null,2)+'\n');
+});
+
+
+test('independent logical transfer: pinned original Portal routes, source settlement, cache restore, expiry and stale publication',async()=>{
+  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createBodyActionState}=await import('../avatar-body-action.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
+  const {applyMovementToFieldState}=await import('../movement-field-projection.mjs');
+  const {projectAvatarLocomotionAttrs}=await import('../avatar-locomotion.mjs');
+  const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
+  const {writeFile}=await import('node:fs/promises');const {resolve}=await import('node:path');const {createHash}=await import('node:crypto');
+  const outputDirectory=resolve(root,'.work/lrss-transfer');
+  const reference=await loadBaselineMapRuntime({outputDirectory,extraModules:['skill-presentation','portal-transaction',
+    '../../../../lrss/movement/movement-step']});
+  const routePlans=[plans[0]];
+  for(const mapId of ['200000000','200000100']){
+    const {plan:mobPlan}=await buildCanonicalAdventureMapSimulationPlanContent({mapId,formatVersion:4,ordinaryContent:ordinary});
+    routePlans.push((await buildCanonicalAdventureFieldPlanContent({mapId,mobPlan})).plan);
+  }
+  const plain=value=>JSON.parse(JSON.stringify(value)),keys=Object.keys(createBodyActionState());
+  const body=p=>Object.fromEntries(keys.map(key=>[key,p[key]]));
+  const snapshot=w=>plain({body:body(w.presentation),movement:w.movement,runtime:w.runtime,attack:w.owner.attack,incoming:w.owner.state,
+    ordinary:w.owner.ordinary,eventSequence:w.owner.eventSequence,slow:w.owner.slow,stun:w.owner.stun,seal:w.owner.seal,playerEffects:w.owner.playerEffects});
+  const rows=[];
+  for(const [name,cache] of [['retained',{maxInactiveMaps:3,inactiveTtlMs:300000}],['evicted',{maxInactiveMaps:1,inactiveTtlMs:300000}],['expired',{maxInactiveMaps:3,inactiveTtlMs:40}]]){
+    const w=setup({implementation:reference,cache,skillHitCount:2,words:Array(2000).fill(200)});
+    const point=mobPosition(w.runtime.plan,w.mob);
+    w.movement=createMovementState({worldX:point.worldX-20,worldY:point.worldY,facing:'right',segments:w.plan.footholdCollisionPlan.segments});
+    w.field=applyMovementToFieldState(w.plan.fieldState,w.movement);
+    const instances=createMapInstanceAllocator(),runtime=createMapRuntime(w.plan.mobPlan,instances,{combatContext:ctx(),attackRngState:createAttackRandomSequence(Array(20).fill(1))});
+    runtime.mobs=structuredClone(w.runtime.mobs);
+    const host=createWorldTravelLogicalHost({runtime,instances,cache,fieldPlan:w.plan,movement:w.movement,skillPlan,avatar,visuals,contentPlan:content,
+      resultRandom:createContactRandomSequence({id:'result',words:Array(2000).fill(200)}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
+    const identity=host.avatar,firstAccess=identity.residency,trace=[],hash=createHash('sha256');let ticks=0,compares=0;
+    const compare=label=>{
+      const expected=snapshot(w);assert.deepEqual(plain(host.inspect()),expected,name+' '+label);
+      const actualCache=host.inspectCache().entries.map(e=>({mapId:e.mapId,leftAtMs:e.leftAtMs,generation:e.snapshot.instanceGeneration,simulationTimeMs:e.snapshot.simulationTimeMs}));
+      assert.deepEqual(actualCache,w.session.diagnostics().cached);
+      for(const e of host.inspectCache().entries){assert.equal('avatar' in e.snapshot,false);assert.equal('body' in e.snapshot,false);}
+      assert.equal(host.avatar,identity);hash.update(JSON.stringify(expected));compares++;
+    };
+    const step=()=>{
+      const pending=host.prepareTicks(1),next=structuredClone(w.presentation),old=next.activeBody.key;
+      const expired=next.activeBody.kind==='morph'&&next.morphRemainingMs<=20;
+      const context=()=>({plan:skillPlan,locomotion:w.field.player.locomotion,facing:projectAvatarLocomotionAttrs(w.field).facing});
+      if(expired)reference.tickMorph(next,20,context());
+      const input=next.activeCast?{left:false,right:false,up:false,down:false,jump:false,facing:next.activeCast.facing}:{};
+      const moved=reference.stepMovementForMap(w.movement,input,w.plan.footholdCollisionPlan,w.plan.ropeCollisionPlan,
+        reference.scaledMovementConfig(w.plan.movementConfig,next),w.plan.mapEnvironment,{jumpPressed:false,jumpHeld:false,dropPressed:false,
+          activeMotionScale:w.owner.slow?.activeMotionScale??1,portalEntries:w.plan.portalLogicalIndex?.entries,fieldLimit:w.plan.mapEnvironment?.fieldLimit??0});
+      const before=projectAvatarLocomotionAttrs(w.field).action;w.field=applyMovementToFieldState(w.field,moved);
+      if(!next.activeCast&&before!==projectAvatarLocomotionAttrs(w.field).action)next.locomotionElapsedMs=0;
+      reference.advancePresentation(next,{deltaMs:20});if(!expired)reference.tickMorph(next,20,context());
+      const ticket=w.owner.prepareTick(args(w,{movement:moved,previousPlayer:w.movement,presentation:next,fieldState:w.field,morphExpired:expired,bodyChanged:old!==next.activeBody.key}));
+      const beforeContact=projectAvatarLocomotionAttrs(w.field).action;w.field=applyMovementToFieldState(w.field,ticket.movement);
+      let installed=next;if(!next.activeCast&&beforeContact!==projectAvatarLocomotionAttrs(w.field).action)installed={...next,locomotionElapsedMs:0};
+      ticket.commit();w.presentation=installed;w.movement=ticket.movement;pending.commit();ticks++;compare('tick '+ticks);
+    };
+    for(const button of ['west','east']){
+      const admission=reference.admitSkill(w.presentation,{button,locomotion:'stand',plan:skillPlan,facing:'right'});
+      assert.ok(admission.accepted);reference.applyAdmission(w.presentation,admission,skillPlan);
+      if(button==='west')w.owner.bodyChanged();else w.owner.admit(w.presentation.activeCast,{ready:true,crossMapPreparing:false});
+      assert.equal(host.admit({button}),true);
+    }
+    for(let i=0;i<30;i++)step();
+    assert.ok(w.owner.attack.state.cast.targetSummaries.length,'transfer must settle original committed positives');
+    let now=0;
+    const prepare=(target)=>{
+      now+=100;const sourcePortal=w.plan.portalLogicalIndex.entries.find(e=>e.enabled&&String(e.targetMap)===target.mapId);
+      assert.ok(sourcePortal,'route must exist in original content');
+      const destinations=target.portalLogicalIndex.entries.filter(e=>e.name===sourcePortal.targetName);assert.equal(destinations.length,1);
+      const epoch=w.session.nextEpoch();assert.equal(host.nextEpoch(),epoch);
+      const commit=reference.planCrossMapPortalCommit({sourcePlan:w.plan,targetPlan:target,fieldState:w.field,movementState:w.movement,
+        sourcePortal,targetPortal:destinations[0],viewport:{width:800,height:600},travelToken:epoch,nextSceneEpoch:epoch});
+      const source=w.owner,context=reference.nextCombatContext(source.context,epoch),departure=source.prepareTransition({kind:'scene',context});
+      const root=reference.crossMapBodyRoot(commit.renderRoot,w.presentation.activeBody.key,epoch);
+      const targetAvatar=root.children.find(c=>c.key==='player:adventure').children[0];
+      const candidate=w.session.prepare(target,root,commit.fieldState.player,epoch,now,departure.runtime,context);
+      const next=reference.createMapCombatRuntime(w.session,candidate.next.runtime,{contentPlan:content,incomingState:departure.state,eventSequence:source.eventSequence,controls:departure.controls});
+      const pending=host.prepareTransfer(commit,{now});assert.equal(pending.cacheResult,candidate.cacheResult);
+      const originalPublish=callback=>source.publishTransition(departure,()=>w.session.publish(candidate,callback));
+      return {pending,commit,candidate,originalPublish,install(){
+        w.owner=next;w.runtime=candidate.next.runtime;w.plan=target;w.field=commit.fieldState;w.movement=commit.movementState;
+        w.presentation=reference.createPresentationState(epoch);w.presentation.activeBody.key=targetAvatar.key;
+      }};
+    };
+    const before=snapshot(w),beforeHost=host.inspect();const rejected=prepare(routePlans[1]);
+    assert.deepEqual(snapshot(w),before);assert.deepEqual(host.inspect(),beforeHost);assert.equal(firstAccess.active,true);
+    assert.throws(()=>rejected.originalPublish(()=>{throw Error('reject map publication');}),/reject map publication/);
+    assert.throws(()=>rejected.pending.publish(()=>{throw Error('reject map publication');}),/reject map publication/);
+    compare('publication rejected');assert.equal(firstAccess.active,true);
+    assert.throws(()=>rejected.pending.publish(()=>assert.fail('discarded target')),/stale/);
+    const stale=prepare(routePlans[1]);step();
+    assert.throws(()=>stale.originalPublish(()=>assert.fail('stale original')),/stale/);
+    assert.throws(()=>stale.pending.publish(()=>assert.fail('stale current')),/stale/);compare('tick invalidates prepared transfer');
+    for(const target of [routePlans[1],routePlans[0],routePlans[1],routePlans[2],routePlans[1],routePlans[0]]){
+      const beforeAccess=identity.residency,prepared=prepare(target),beforeState=host.inspect();let publications=0;
+      prepared.originalPublish(()=>assert.deepEqual(host.inspect(),beforeState));prepared.install();
+      prepared.pending.publish(()=>{assert.equal(identity.residency,beforeAccess);assert.deepEqual(host.inspect(),beforeState);publications++;});
+      assert.equal(publications,1);assert.equal(beforeAccess.active,false);assert.equal(beforeAccess.movement,null);
+      assert.notEqual(identity.residency,beforeAccess);assert.equal(identity.residency.active,true);
+      assert.throws(()=>prepared.pending.publish(()=>assert.fail('double handoff')),/already published/);
+      compare('arrived '+target.mapId);trace.push({mapId:target.mapId,cacheResult:prepared.candidate.cacheResult,generation:w.runtime.instanceGeneration});
+      for(let i=0;i<64;i++)step();
+    }
+    const returned=trace.at(-1);assert.equal(returned.cacheResult,name==='retained'?'restored':'absent');
+    assert.equal(returned.generation===1,name==='retained');
+    assert.equal(trace[1].cacheResult,name==='expired'?'expired':'restored');
+    if(name==='retained')assert.ok(w.runtime.mobs.some(m=>m.combat.life==='retired'),'original dying state restored and retired');
+    now+=300000;host.cleanup(now);w.session.cleanup(now);compare('cache cleanup');
+    const late=prepare(routePlans[1]);const access=identity.residency;host.close(now+1);w.owner.close();w.session.close(now+1);
+    assert.equal(access.active,false);assert.throws(()=>late.pending.publish(()=>assert.fail('closed publish')),/closed|Inactive/);
+    rows.push({name,trace,ticks,compares,traceSha256:hash.digest('hex')});
+  }
+  await writeFile(resolve(outputDirectory,'transfer-comparison.json'),JSON.stringify({baselineCommit,status:'passed',rows,
+    scope:'Three original linked maps, explicit caller-planned Portal commits; no fabricated map edges, placement, spawn or respawn. NPC sidecar excluded from independent host.'},null,2)+'\n');
+});
+
+
+test('independent logical transfer preparation keeps latest source, rejects late loads and releases cancellation scopes',async()=>{
+  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
+  const {planCrossMapPortalCommit}=await import('../portal-transaction.mjs');
+  const {writeFile,mkdir}=await import('node:fs/promises');const {resolve}=await import('node:path');
+  const {root}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
+  const {plan:mobPlan}=await buildCanonicalAdventureMapSimulationPlanContent({mapId:'200000000',formatVersion:4,ordinaryContent:ordinary});
+  const targetPlan=(await buildCanonicalAdventureFieldPlanContent({mapId:'200000000',mobPlan})).plan;
+  const make=()=>{
+    const fieldPlan=plans[0],instances=createMapInstanceAllocator();
+    const runtime=createMapRuntime(fieldPlan.mobPlan,instances,{combatContext:ctx(),attackRngState:createAttackRandomSequence(Array(20).fill(1))});
+    const point=mobPosition(runtime.plan,runtime.mobs[0]);
+    const movement=createMovementState({worldX:point.worldX-20,worldY:point.worldY,facing:'right',segments:fieldPlan.footholdCollisionPlan.segments});
+    return createWorldTravelLogicalHost({runtime,instances,fieldPlan,movement,skillPlan,avatar,visuals,contentPlan:content,
+      resultRandom:createContactRandomSequence({id:'result',words:Array(2000).fill(200)}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
+  };
+  const sourcePortal=plans[0].portalLogicalIndex.entries.find(e=>e.enabled&&String(e.targetMap)===targetPlan.mapId);
+  const targetPortal=targetPlan.portalLogicalIndex.entries.find(e=>e.name===sourcePortal.targetName);
+  const loaded=()=>({targetPlan,sourcePortal,targetPortal,viewport:{width:800,height:600},travelToken:1});
+  const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
+  const rows=[];
+  for(const scenario of ['load-failed','parent-aborted','already-aborted','superseded','ticks-during-load','cancel-before-publish','old-cancel','close-during-load','source-teleported','reject-publication']){
+    const host=make(),identity=host.avatar,access=identity.residency,before=host.inspect(),cache=host.inspectCache();
+    const deferredLoad=deferred(),parent=new AbortController();let child;
+    if(scenario==='already-aborted')parent.abort();
+    const loading=host.loadTransfer(signal=>{child=signal;return deferredLoad.promise;},{now:100,signal:parent.signal});
+    // Attach rejection observation before resolving any controlled promise.
+    const observed=loading.then(value=>({value}),error=>({error}));
+    if(scenario==='load-failed')deferredLoad.reject(Error('load failed'));
+    else{
+      if(scenario==='parent-aborted')parent.abort();
+      if(scenario==='close-during-load')host.close(100);
+      if(scenario==='ticks-during-load')host.prepareTicks(8,{intent:{left:true,right:false,facing:'left'}}).commit();
+      if(scenario==='source-teleported')host.prepareTeleport({fieldState:plans[0].fieldState,movementState:before.movement}).publish(()=>{});
+      let newer;
+      if(scenario==='superseded')newer=await host.loadTransfer(async()=>loaded(),{now:100});
+      deferredLoad.resolve(loaded());
+      if(newer){newer.publish(()=>{});assert.equal(host.avatar,identity);assert.equal(access.active,false);}
+    }
+    const result=await observed;
+    if(['load-failed','parent-aborted','already-aborted','superseded','close-during-load','source-teleported'].includes(scenario)){
+      assert.ok(result.error,scenario);assert.equal(Boolean(result.value),false);
+      if(['load-failed','parent-aborted','already-aborted'].includes(scenario)){
+        assert.deepEqual(host.inspect(),before);assert.deepEqual(host.inspectCache(),cache);assert.equal(access.active,true);
+      }
+      if(['parent-aborted','superseded','close-during-load'].includes(scenario))assert.equal(child.aborted,true);
+    }else{
+      assert.ifError(result.error);const ticket=result.value;
+      if(scenario==='cancel-before-publish'){
+        host.cancelTransfer();assert.throws(()=>ticket.publish(()=>assert.fail('cancelled publication')),/stale/);
+        assert.deepEqual(host.inspect(),before);assert.equal(access.active,true);
+      }else if(scenario==='old-cancel'){
+        const newer=await host.loadTransfer(async()=>loaded(),{now:100});ticket.cancel();
+        assert.throws(()=>ticket.publish(()=>assert.fail('old publication')),/stale/);newer.publish(()=>{});
+        assert.equal(access.active,false);
+      }else if(scenario==='reject-publication'){
+        assert.throws(()=>ticket.publish(()=>{throw Error('external rejection');}),/external rejection/);
+        assert.deepEqual(host.inspect(),before);assert.deepEqual(host.inspectCache(),cache);assert.equal(access.active,true);
+        assert.throws(()=>ticket.publish(()=>assert.fail('discarded map candidate')),/stale/);
+        const retry=await host.loadTransfer(async()=>loaded(),{now:100});retry.publish(()=>{});assert.equal(access.active,false);
+      }else{
+        const latest=host.inspect();assert.equal(latest.runtime.simulationTimeMs,160);
+        assert.equal(latest.movement.facing,'left');ticket.publish(()=>{});
+        assert.equal(host.inspect().movement.facing,'left','arrival uses latest facing, not pre-load snapshot');
+        assert.equal(host.inspectCache().entries[0].snapshot.simulationTimeMs,160,'cache captures latest source');
+      }
+    }
+    if(scenario!=='close-during-load')host.close(101);
+    assert.equal(identity.residency,null);rows.push({scenario,status:'passed'});
+  }
+  const dir=resolve(root,'.work/lrss-transfer');await mkdir(dir,{recursive:true});
+  await writeFile(resolve(dir,'async-transfer.json'),JSON.stringify({status:'passed',rows,
+    scope:'Controlled content promises and publication faults around real original-content maps. No timing hooks or destination gameplay changes.'},null,2)+'\n');
+});
+
+
+test('independent logical transfer v5 preserves adopted control carry, banish arrival effect and seed rejection',async()=>{
+  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
+  const current=await import('../mob-skill-content.mjs');
+  const {readFile,writeFile}=await import('node:fs/promises');const {gunzipSync}=await import('node:zlib');const {resolve}=await import('node:path');
+  const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
+  const outputDirectory=resolve(root,'.work/lrss-transfer-v5');
+  const reference=await loadBaselineMapRuntime({outputDirectory,extraModules:['skill-presentation','portal-transaction','mob-skill-content']});
+  const records=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/original-runtime-records.json.gz'))));
+  const contentPort={record:async(_d,n,k)=>({value:JSON.parse(Buffer.from(records.m86.entries.find(e=>e.namespace===n&&e.key===k).body,'base64'))})};
+  const raw=id=>JSON.parse(Buffer.from(records.m87.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map'+id).body,'base64'));
+  const plain=v=>JSON.parse(JSON.stringify(v)),rows=[];
+  for(const [mapId,family] of [['222010100','slow'],['200020000','stun'],['200030000','seal'],['211010000','banish']]){
+    const source=raw(mapId);source.mobPlan=await reference.prepareSkillMap(source.mobPlan);
+    const adopted=source.mobPlan.templates.find(t=>t.skillBindings.some(b=>b.family===family)),binding=adopted.skillBindings.find(b=>b.family===family);
+    const placement=source.mobPlan.placements.find(p=>p.templateId===adopted.templateId);
+    const controls=family==='banish'?undefined:{[family]:{family,skillId:binding.skillId,level:binding.level,applicationSequence:1,
+      elapsedMs:60,remainingMs:binding.durationMs-60,durationMs:binding.durationMs,activeMotionScale:binding.activeMotionScale,
+      sourceFact:{mapId,generation:1,templateId:adopted.templateId,instanceId:`mob:${mapId}:1:${placement.placementId}`,serial:1},affected:binding.clips.affected},applicationSequence:1};
+    const sourcePortal=family==='banish'?{name:'mobSkill/129/4',targetMap:binding.destination.field,targetName:binding.destination.portal}
+      :source.portalLogicalIndex.entries.find(e=>e.enabled&&String(e.targetMap)!==mapId&&raw(String(e.targetMap)).portalLogicalIndex.entries.filter(p=>p.name===e.targetName).length===1);
+    assert.ok(sourcePortal);const targetId=String(sourcePortal.targetMap),target=raw(targetId);
+    target.mobPlan=await reference.prepareSkillMap(target.mobPlan);
+    const targetPortal=target.portalLogicalIndex.entries.find(e=>e.name===sourcePortal.targetName);assert.ok(targetPortal);
+    const originalContent=await reference.loadSkillPlayer(contentPort,undefined,source.mobPlan);
+    const w=setup({implementation:reference,plan:source,contentPlan:originalContent,controls,words:Array(2000).fill(200),skillSeed:{plan:source.mobPlan,generation:1,seed:0}});
+    const hostPlan=raw(mapId);hostPlan.mobPlan=await current.prepareSkillMap(hostPlan.mobPlan);
+    const hostTarget=raw(targetId);hostTarget.mobPlan=await current.prepareSkillMap(hostTarget.mobPlan);
+    const contentPlan=await current.loadSkillPlayer(contentPort,undefined,hostPlan.mobPlan),instances=createMapInstanceAllocator();
+    const runtime=createMapRuntime(hostPlan.mobPlan,instances,{combatContext:ctx(),skillSeed:0,attackRngState:createAttackRandomSequence(Array(20).fill(1))});
+    runtime.mobs=structuredClone(w.runtime.mobs);
+    const host=createWorldTravelLogicalHost({runtime,instances,fieldPlan:hostPlan,movement:w.movement,skillPlan,avatar,visuals,contentPlan,controls,
+      resultRandom:createContactRandomSequence({id:'result',words:Array(2000).fill(200)}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
+    const banish=family==='banish'?binding:undefined,epoch=w.session.nextEpoch();assert.equal(host.nextEpoch(),epoch);
+    const commit=reference.planCrossMapPortalCommit({sourcePlan:source,targetPlan:target,sourcePortal,targetPortal,
+      fieldState:args(w).fieldState,movementState:w.movement,viewport:{width:800,height:600},travelToken:1,nextSceneEpoch:epoch});
+    const currentCommit={...commit,activePlan:hostTarget},before=host.inspect(),access=host.avatar.residency;
+    assert.throws(()=>host.prepareTransfer(currentCommit,{now:100,banish}),/missing or stale map skill seed/);
+    assert.deepEqual(host.inspect(),before);assert.equal(access.active,true);
+    const context=reference.nextCombatContext(w.owner.context,epoch),departure=w.owner.prepareTransition({kind:'scene',context});
+    assert.throws(()=>w.session.prepare(target,commit.renderRoot,commit.fieldState.player,epoch,100,departure.runtime,context),/missing or stale map skill seed/);
+    const carried=banish?{...departure.controls,applicationSequence:departure.controls.applicationSequence+1,
+      arrivalEffects:[{family:'banish',affected:binding.clips.affected,elapsedMs:0,applicationSequence:departure.controls.applicationSequence+1,
+        remainingMs:binding.clips.affected.frames.reduce((sum,f)=>sum+f.durationMs,0)}]}:departure.controls;
+    const candidate=w.session.prepare(target,commit.renderRoot,commit.fieldState.player,epoch,100,departure.runtime,context,{plan:target.mobPlan,generation:2,seed:7});
+    const next=reference.createMapCombatRuntime(w.session,candidate.next.runtime,{contentPlan:originalContent,incomingState:departure.state,eventSequence:w.owner.eventSequence,controls:carried});
+    const pending=host.prepareTransfer(currentCommit,{now:100,banish,skillSeed:{plan:hostTarget.mobPlan,generation:2,seed:7}});
+    assert.deepEqual(host.inspect(),before);w.owner.publishTransition(departure,()=>w.session.publish(candidate,()=>{}));pending.publish(()=>{});
+    assert.equal(access.active,false);assert.deepEqual(host.inspect().runtime,plain(candidate.next.runtime));
+    const check=()=>{const value=host.inspect();for(const key of ['slow','stun','seal','playerEffects'])assert.deepEqual(value[key],plain(next[key]),family+' '+key);
+      assert.deepEqual(value.incoming,plain(next.state));};check();
+    assert.equal(host.inspect().body.activeBody.kind,'avatar');assert.equal(host.inspect().body.elapsedMs,0);
+    if(banish){assert.equal(host.inspect().playerEffects[0].family,'banish');assert.equal(host.inspect().playerEffects[0].remainingMs,carried.arrivalEffects[0].remainingMs);}
+    else assert.equal(host.inspect()[family].remainingMs,binding.durationMs-60);
+    // Original controls retain their exact elapsed/remaining clocks after arrival.
+    const currentTick=host.prepareTicks(1),baselineTick=next.prepareTick({...args(w),presentation:createPresentationState(epoch),movement:commit.movementState,
+      previousPlayer:commit.movementState,fieldState:commit.fieldState});baselineTick.commit();currentTick.commit();
+    const value=host.inspect();for(const key of ['slow','stun','seal','playerEffects'])assert.deepEqual(value[key],plain(next[key]),family+' after arrival tick');
+    assert.ok(host.inspectCache().entries.every(e=>!('slow' in e.snapshot)&&!('playerEffects' in e.snapshot)));
+    rows.push({mapId,targetId,family,seedRejection:true,carried:true,arrivalTickCompared:true});host.close(101);next.close();w.session.close(101);
+  }
+  await writeFile(resolve(outputDirectory,'control-transfer.json'),JSON.stringify({status:'passed',baselineCommit,rows,
+    scope:'Original v5 definitions; explicit already-applied control fixtures and adopted 129/4 banish destination. Does not claim natural acquisition of these slots.'},null,2)+'\n');
+});
+
+
+test('delivery public host: original input acquires targets and executes adopted controls and banishment without AI writes',async()=>{
+  const {defineWorldTravel,createWorldTravelHost}=await import('../public-host.mjs');
+  const {readFile,writeFile,mkdir}=await import('node:fs/promises'),{gunzipSync}=await import('node:zlib');
+  const current=await import('../mob-skill-content.mjs');
+  const records=JSON.parse(gunzipSync(await readFile(new URL('../../../../../tests/fixtures/original-runtime-records.json.gz',import.meta.url))));
+  const port={record:async(_d,n,k)=>({value:JSON.parse(Buffer.from(records.m86.entries.find(e=>e.namespace===n&&e.key===k).body,'base64'))})};
+  const rows=[];
+  for(const [mapId,family] of [['200030000','ordinary'],['222010100','slow'],['211010000','banish']]){
+    const plan=family==='ordinary'?plans[1]:JSON.parse(Buffer.from(records.m87.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map'+mapId).body,'base64'));
+    if(family!=='ordinary')plan.mobPlan=await current.prepareSkillMap(plan.mobPlan);
+    const contentPlan=family==='ordinary'?content:await current.loadSkillPlayer(port,undefined,plan.mobPlan);
+    const template=plan.mobPlan.templates.find(t=>family==='ordinary'?t.ordinaryAttacks.some(a=>a.sourceType===2):t.skillBindings.some(b=>b.family===family));
+    const placement=plan.mobPlan.placements.find(p=>p.templateId===template.templateId);
+    const movement=createMovementState({worldX:placement.worldX-8,worldY:placement.worldY,facing:'right',segments:plan.footholdCollisionPlan.segments});
+    const host=createWorldTravelHost({definition:defineWorldTravel({fieldPlan:plan,contentPlan,skillPlan,avatar,visuals}),
+      initial:{movement,skillSeed:0,attackRandom:createAttackRandomSequence(Array(100).fill(1))},
+      async loadMap({targetMapId,signal}){
+        const target=JSON.parse(Buffer.from(records.m87.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map'+targetMapId).body,'base64'));
+        target.mobPlan=await current.prepareSkillMap(target.mobPlan);signal.throwIfAborted();
+        const targetContent=await current.loadSkillPlayer(port,undefined,target.mobPlan);
+        return {definition:defineWorldTravel({fieldPlan:target,contentPlan:targetContent,skillPlan,avatar,visuals}),skillSeed:0};
+      },
+      resultRandom:createContactRandomSequence({id:'result',words:Array(2000).fill(0)}),jitterRandom:createContactRandom({id:'jitter',seed:7})});
+    assert.equal(host.avatar.residency,undefined);assert.ok(host.query().actors.every(m=>!m.ai.target));
+    assert.equal(host.input({button:'west'}),true);assert.equal(host.input({button:'east'}),true);
+    let targeted=false,ordinary=false,applied=false,reported=false,decision=null,ticks=0;const factIds=new Set();
+    for(;ticks<1000&&!applied;ticks++){
+      const ticket=host.prepareTicks(1);
+      if(ticks===0){const before=host.query();assert.throws(()=>ticket.publish(()=>{throw Error('external rejected');}),/external rejected/);assert.deepEqual(host.query(),before);}
+      const result=ticket.commit();for(const fact of result.facts){assert.ok(!factIds.has(fact.id));factIds.add(fact.id);
+        if(fact.family===family&&fact.status==='applied'){reported=true;assert.equal(result.status,'applied');}}
+      const state=host.query();assert.deepEqual(host.avatar.body,state.body);
+      targeted ||= state.actors.some(m=>m.ai.target);ordinary ||= state.actors.some(m=>m.ordinaryAttack||m.projectile);
+      decision=ticket.portalDecision;applied=family==='ordinary'?ordinary:family==='banish'?Boolean(decision?.banish):Boolean(state[family]);
+    }
+    rows.push({mapId,family,ticks,targeted,ordinary,applied,diagnostic:{movement:host.query().movement,actors:host.query().actors.filter(m=>m.templateId===template.templateId).map(m=>({id:m.instanceId,ai:m.ai,skill:m.skill,combat:m.combat,point:mobPosition(plan.mobPlan,m)}))},decision:decision?{type:decision.type,targetMapId:decision.targetMapId}:null,
+      facts:factIds.size,scope:'Explicit placement beside an original admitted Mob and deterministic original RNG tapes; subsequent acquisition and execution use public input/ticks, without AI target writes.'});
+    if(family==='banish'&&decision){
+      assert.deepEqual(Object.keys(decision).sort(),['banish','targetMapId','type']);assert.ok(Object.isFrozen(decision));
+      assert.throws(()=>host.prepareTransfer({...decision}),/unknown portal decision/);
+      const resident=host.avatar,candidate=await host.prepareTransfer(decision,{now:ticks*20});
+      candidate.publish(()=>{});assert.equal(host.avatar,resident);assert.equal(host.query().map.id,decision.targetMapId);
+    }
+    host.close();assert.ok(targeted,JSON.stringify(rows.at(-1)));assert.ok(applied,JSON.stringify(rows.at(-1)));
+    if(family!=='ordinary')assert.equal(reported,true,'public control business result');
+  }
+  const directory=new URL('../../../../../.work/delivery/',import.meta.url);await mkdir(directory,{recursive:true});
+  await writeFile(new URL('natural-public-host.json',directory),JSON.stringify(rows,null,2)+'\n');
 });

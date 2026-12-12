@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-12",
+  "historicalHandoff": {
+    "available": true,
+    "sha256": "2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567",
+    "currentWorkerRerun": "passed"
+  },
+  "real079FSDB": [
+    {
+      "path": "C:\\Users\\lithd\\Documents\\GitHub\\adventure-island\\.work\\cms-actor-real\\fsdb",
+      "exists": false
+    },
+    {
+      "path": "E:\\cms079-pr1-work\\fsdb-all\\[FSDB]cms",
+      "exists": false
+    }
+  ],
+  "availableRawSubset": [
+    "Map.wz",
+    "Mob.wz",
+    "Morph.wz",
+    "Skill.wz",
+    "String.wz",
+    "TamingMob.wz"
+  ],
+  "scope": "The available Map/Mob/Morph/Skill/String/TamingMob subset does not supply the required real Look/ZMap paper-doll fixture. Synthetic CMS fixtures are not substituted."
+}

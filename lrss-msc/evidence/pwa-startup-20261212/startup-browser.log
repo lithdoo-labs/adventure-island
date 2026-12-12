@@ -1,0 +1,4 @@
+original product installed on the origin passed
+upgrade shows feedback; interrupt only an uncommitted staging install passed
+same-origin refresh completes upgrade and cleans abandoned staging passed
+two warm refreshes reuse the completed installation without downloading again passed

@@ -1,5 +1,28 @@
 # lrss-msc Model 与关系设计草案
 
+> 2026-12-12 逻辑 Portal 批次：原到达逻辑与 Camera/Render 投影已分离，独立宿主接入不含 Render 树的产品地图输入及原 Up/自动 Portal 准入、目标解析与发布协调。122 图 488 规划、5,148 决策及 15 类宿主组合验收见 [逻辑 Portal 记录](PORTAL-LOGIC-20261212.md)。这不是通用 MapDefinition/Registry 或完整独立 NPC/资源 sidecar 的发布资格。
+
+> 2026-12-12 跨图宿主批次：独立宿主已复用现有 MapLifecycle、Handler residency/准备生命周期及原 Portal planner，贯通异步准备、原地图往返/缓存恢复与控制携带。新增 1,245 Tick 差分、10 异步故障场景、四类 v5 控制携带和最终系统/真实浏览器验收见 [跨图宿主记录](TRANSFER-HOST-20261212.md)。NPC/资源 sidecar、自动 Portal 调度、独立定义/双 Registry 与公共 Transfer 仍未闭合。
+
+
+> 2026-12-12 主链批次：原 Body/Action 逻辑及 DR-02 业务 resolver 已分离，生产兼容适配与无 Subsystem/MapSession 的最小宿主共用原规则。六类 900 Tick 原新差分、预算和最终验收见 [主链记录](MAINCHAIN-20261212.md)。独立定义/双 Registry、完整 MobSkill 公共能力与动态 Slot 仍未闭合，不改变下方提案状态。
+
+> 2026-12-12 前一批：正式 Tick 到期/驱散、私有攻击执行与传送取消准备已接入受控写入，原节点时序和发布边界保留。详见 [本批记录及有口径的整体估算](EXECUTION-WRITES-20261212.md)；完整 SkillExecution/Body/Action 与业务事实接口尚未完成。
+
+> 2026-12-12 前一批：技能控制事件准入、攻击接入及身体变化取消已通过 Handler 授予的同步写入能力协调，产品规则与原有序写入/失败语义保留。详见 [Actor 准入与受控写入](ACTOR-WRITES-20261212.md)；Tick/传送取消与完整 SkillExecution 公共 API 尚未统一。
+
+> 2026-12-12 前一批：正式 Map/Combat 的 Avatar 查询已接入 residency 绑定、阶段内有效的窄授权，原私有 Tick 取值时点不变。详见 [Avatar 受控查询](AVATAR-QUERIES-20261212.md)；执行/取消/写入能力及完整公共 API 尚未完成。
+
+> 2026-12-12 前一批：基础 Avatar residency 与最终同步交接执行器已接入；Map 取得可失效的只读移动访问，产品保留传送/资源/表现策略和原安装顺序。详见 [Avatar residency 与最终交接](AVATAR-RESIDENCY-20261212.md)；受控能力与完整公共 API 尚未完成。
+
+> 2026-12-12 前一批：Handler 已持有跨图异步准备生命周期，产品 Portal 工作流单独协调内容、资源、NPC 与最终提交。详见 [跨图准备生命周期](PORTAL-PREPARATION-20261212.md)；Avatar residency 及完整公共接口仍未完成。
+
+> 2026-12-12 前一批：MapCombatRuntime 的已提交状态持有与私有阶段执行已分离；字段合同、阶段顺序、数值和技能策略仍在 world-travel。详见 [战斗状态与阶段分离](COMBAT-STATE-20261212.md)。这不是完整 Actor/Combat 能力或公共 API 的验收。
+
+> 2026-12-12 上一批：逻辑地图生命周期、缓存交接与表现 sidecar 协调已分离并接入原 MapSession。验收与剩余接口范围见 [生命周期分离](MAP-LIFECYCLE-20261212.md)；不代表完整泛化或再生能力已经完成。
+
+> 2026-12-12 后续提取：原运行链已接入 LRSS 地图候选协调、TickDriver 和固定 Slot 查询；完整 Map 生命周期与公共接口仍未完成。最新实施、验收和剩余边界见 [地图候选与驱动提取](MAP-EXTRACTION-20261212.md)，下方旧试验记录不作为当前交付状态。
+
 > 2026-12-12 修复更新：原默认 PWA 已恢复，组件位于根级 MSC，原运动内核接入 LRSS。自编玩法试验已封存，不参与产品或验收。最新状态见 [修复记录](REPAIR-20261212.md)；下方旧试验描述和命令不代表当前实现。
 
 > 2026-12-12 核查纠正：撤回此前“三批完成 / 约 80%”结论。MSC 组件抽取与原游戏行为迁移未完成，并发现已复现缺陷；当前状态以 [完整核查](AUDIT-20261212.md) 为准。下文仅保留历史阶段记录，不作为迁移验收。

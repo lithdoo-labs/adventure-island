@@ -1,3 +1,5 @@
+import {mapDefinitions} from './logical-definitions.mjs';
+import { actionDuration as mobActionDuration } from "../../../../lrss/action-state.mjs";
 import { mobPlacement } from "./mob-placement.mjs";
 import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
 import { findLandingSegment } from '../../../../lrss/movement/movement-sim.mjs';
@@ -9,7 +11,7 @@ import { createAttackRandom, restoreAttackRandom } from "./player-attack-random.
 import { createMobAiState, validateMobTargetContext, validateMobCombatState, combatMobFacing,
   leaveMobOrdinaryOccupancy, finishMobSkill, disengageMobCombat } from './mob-combat-state.mjs';
 
-export const mobActionDuration = action => action.frames.reduce((sum, f) => sum + f.durationMs, 0);
+export { actionDuration as mobActionDuration } from "../../../../lrss/action-state.mjs";
 export const activeMobs = runtime => runtime.mobs.filter(m => m.combat.life !== "retired");
 export function mobFacing(plan, mob) {
   const template = plan.templates.find(t => t.templateId === mob.templateId);
@@ -132,6 +134,7 @@ export function createMapInstanceAllocator() {
 
 export function createMapRuntime(inputPlan, allocator, { attackRngState, combatContext, skillSeed } = {}) {
   const plan = validateMapSimulationPlan(inputPlan);
+  mapDefinitions(plan);
   if (hasOrdinaryCombat(plan)) {
     requireMob(combatContext !== undefined && combatContext !== null, 'M8.5 runtime is not enabled without an explicit combat context');
     validateMobTargetContext(combatContext);

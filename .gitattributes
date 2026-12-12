@@ -1,6 +1,7 @@
 * text=auto eol=lf
 # Preserve recorded evidence bytes and their historical hashes.
 projects/world-travel/design/architecture/evidence/** -text
+lrss-msc/evidence/** -text -whitespace
 
 # Reviewed legacy content hashes include CRLF; preserve their exact input bytes.
 projects/world-travel/content/*adventure/*mob.ActionFrame/mob.3000006.jsonl text eol=crlf

@@ -1,3 +1,4 @@
+import {mobDefinition} from './logical-definitions.mjs';
 /** Resolve monster actions, projectile geometry and incoming candidates after player motion. */
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
@@ -95,7 +96,7 @@ export function stepMobOrdinaryAttacks(runtime,input) {
     const cast=mob.skill?.cast;
     if(cast){
       const binding=admittedSkillBinding(template,cast.bindingIndex);
-      if(cast.ageMs===binding.releaseAgeMs && input.ready && !input.travelPending
+      if(cast.ageMs===mobDefinition(binding).events[0].atMs && input.ready && !input.travelPending
           && mobSkillGeometryReaches(binding,source,cast.facing,worldRect)){
         if (isImmunity(binding)) {
           if (!mob.skill.immunityMs) {
@@ -235,7 +236,7 @@ export function prepareMobIncomingTick(runtime,state,input) {
     finishMobOrdinaryOccupancy(draft.plan,mob);
     if(mob.skill?.cast){
       const binding=admittedSkillBinding(draft.plan.templates.find(t=>t.templateId===mob.templateId),mob.skill.cast.bindingIndex);
-      if(mob.skill.cast.ageMs===binding.bodyExitAgeMs)finishMobSkill(draft.plan,mob);
+      if(mob.skill.cast.ageMs===mobDefinition(binding).bodyExitAgeMs)finishMobSkill(draft.plan,mob);
     }
   }
   validateMapRuntime(draft);

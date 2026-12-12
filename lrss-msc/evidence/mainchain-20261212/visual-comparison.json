@@ -1,0 +1,172 @@
+{
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "status": "passed",
+  "rows": [
+    {
+      "name": "createMobVisualAllocator",
+      "checks": 16,
+      "trace": [
+        {
+          "name": "TypeError",
+          "message": "scene epochs must increase for the lifetime of the wire"
+        },
+        {
+          "name": "TypeError",
+          "message": "duplicate business instance"
+        },
+        {
+          "name": "TypeError",
+          "message": "invalid identity"
+        },
+        {
+          "one": {
+            "hostKey": "mob:e0:v1:host",
+            "bodyKey": "mob:e0:v1:body",
+            "sceneEpoch": 0,
+            "actorVisualId": "mob:e0:v1"
+          }
+        },
+        {
+          "name": "TypeError",
+          "message": "stale or cancelled visual candidate"
+        },
+        true,
+        true,
+        {
+          "name": "TypeError",
+          "message": "stale or cancelled visual candidate"
+        },
+        {
+          "one": {
+            "hostKey": "mob:e0:v1:host",
+            "bodyKey": "mob:e0:v1:body",
+            "sceneEpoch": 0,
+            "actorVisualId": "mob:e0:v1"
+          },
+          "three": {
+            "hostKey": "mob:e0:v5:host",
+            "bodyKey": "mob:e0:v5:body",
+            "sceneEpoch": 0,
+            "actorVisualId": "mob:e0:v5"
+          }
+        },
+        {
+          "one": {
+            "hostKey": "mob:e0:v1:host",
+            "bodyKey": "mob:e0:v1:body",
+            "sceneEpoch": 0,
+            "actorVisualId": "mob:e0:v1"
+          },
+          "three": {
+            "hostKey": "mob:e0:v5:host",
+            "bodyKey": "mob:e0:v5:body",
+            "sceneEpoch": 0,
+            "actorVisualId": "mob:e0:v5"
+          }
+        },
+        true,
+        {},
+        {
+          "name": "TypeError",
+          "message": "visual scene is retired"
+        },
+        false,
+        {
+          "name": "TypeError",
+          "message": "visual scene is retired"
+        },
+        {
+          "name": "TypeError",
+          "message": "visual serial exhausted"
+        }
+      ]
+    },
+    {
+      "name": "createNpcVisualAllocator",
+      "checks": 16,
+      "trace": [
+        {
+          "name": "TypeError",
+          "message": "NPC scene epoch must increase"
+        },
+        {
+          "name": "TypeError",
+          "message": "NPC duplicate visual owner"
+        },
+        {
+          "name": "TypeError",
+          "message": "invalid identity"
+        },
+        {
+          "one": {
+            "sceneEpoch": 0,
+            "visualSerial": 1,
+            "actorVisualId": "npc:e0:v1",
+            "hostKey": "npc:e0:v1:host",
+            "bodyKey": "npc:e0:v1:body"
+          }
+        },
+        {
+          "name": "TypeError",
+          "message": "NPC stale visual candidate"
+        },
+        true,
+        false,
+        {
+          "name": "TypeError",
+          "message": "NPC stale visual candidate"
+        },
+        {
+          "one": {
+            "sceneEpoch": 0,
+            "visualSerial": 1,
+            "actorVisualId": "npc:e0:v1",
+            "hostKey": "npc:e0:v1:host",
+            "bodyKey": "npc:e0:v1:body"
+          },
+          "three": {
+            "sceneEpoch": 0,
+            "visualSerial": 5,
+            "actorVisualId": "npc:e0:v5",
+            "hostKey": "npc:e0:v5:host",
+            "bodyKey": "npc:e0:v5:body"
+          }
+        },
+        {
+          "one": {
+            "sceneEpoch": 0,
+            "visualSerial": 1,
+            "actorVisualId": "npc:e0:v1",
+            "hostKey": "npc:e0:v1:host",
+            "bodyKey": "npc:e0:v1:body"
+          },
+          "three": {
+            "sceneEpoch": 0,
+            "visualSerial": 5,
+            "actorVisualId": "npc:e0:v5",
+            "hostKey": "npc:e0:v5:host",
+            "bodyKey": "npc:e0:v5:body"
+          }
+        },
+        true,
+        {
+          "name": "TypeError",
+          "message": "NPC visual scene retired"
+        },
+        {
+          "name": "TypeError",
+          "message": "NPC visual scene retired"
+        },
+        false,
+        {
+          "name": "TypeError",
+          "message": "NPC visual scene retired"
+        },
+        {
+          "name": "TypeError",
+          "message": "NPC visual serial exhausted"
+        }
+      ]
+    }
+  ]
+}

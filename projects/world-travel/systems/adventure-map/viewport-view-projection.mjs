@@ -1,3 +1,4 @@
+import {decimalAttr} from './render-attribute.mjs';
 /**
  * Viewport-bounded relayout for repeated Back and reference Obj flow=2/3.
  * Camera counter-position and local Canvas geometry change; Content identity stays put.
@@ -6,11 +7,6 @@ import { layoutBackView, backViewAttrsForCamera, SUPPORTED_BACK_LAYOUT_TYPES } f
 import { layoutObjFlowView, SUPPORTED_OBJ_FLOW_VALUES } from "../../../../msc/components/ms-map-adapter/src/obj-flow.mjs";
 import { assertViewportRelayoutEnvelope } from "../../../../msc/components/ms-map-adapter/src/viewport-envelope.mjs";
 
-function decimalAttr(value) {
-  if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
-  if (Object.is(value, -0)) return "0";
-  return String(value);
-}
 
 function layoutDependsOnViewport(layout) {
   if (!layout || typeof layout !== "object") return false;

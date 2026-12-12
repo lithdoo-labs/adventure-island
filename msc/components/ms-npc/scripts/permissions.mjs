@@ -1,3 +1,4 @@
+import {catalogSource} from './catalog-source.mjs';
 /** Generate the closed Render catalog from the verified DR02 plan export. */
 import { readFile,writeFile,mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -16,7 +17,7 @@ for(const p of input) {
     demo:p.demo,resources:p.resourceManifest,placements:p.placements.filter(x=>!x.hidden).length};
 }
 const catalog={templates,plans,markerClips:input.find(p=>p.markerClips).markerClips};
-const script='/* Generated from verified DR02 plans; edit scripts/permissions.mjs. */\nfunction npcFreezeCatalog(v){if(v&&typeof v==="object"){Object.values(v).forEach(npcFreezeCatalog);Object.freeze(v);}return v;}\nexport const NPC_RENDER_CATALOG = npcFreezeCatalog('+JSON.stringify(catalog)+');\n';
+const script=catalogSource(catalog);
 const output='../../msc/components/ms-npc/src/permissions.mjs';
 if(process.argv.includes('--check')) {if((await readFile(output,'utf8')).replace(/\r\n/gu,'\n')!==script)throw new Error('stale NPC catalog');}
 else {await mkdir('../../msc/components/ms-npc/src',{recursive:true});await writeFile(output,script);}

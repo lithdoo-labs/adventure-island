@@ -1,7 +1,7 @@
 import { mobPlacement } from "./mob-placement.mjs";
 /** Player-session contact ownership. No renderer, wall clock or map-cache state. */
 import { createContactState, setContactAdmission, synchronizeContactSequence, resetContactContext, stepContactTick } from './contact-state.mjs';
-import { createContactRandom } from './contact-random.mjs';
+import { contactRandomDefaults } from './contact-random-defaults.mjs';
 import { selectMobContactFrame, selectPlayerContactFrame } from './contact-frame-selection.mjs';
 import { applyContactOutcomeToMovement } from './contact-impulse.mjs';
 import { mobPosition } from './map-runtime-state.mjs';
@@ -50,11 +50,15 @@ export function contactBodySelection(state, presentation, fieldState, avatar, pl
 }
 
 /** Same frame, number anchor and existing swept-body geometry for both incoming entry points. */
-export function buildContactTickInput({state,previousPlayer,movement,runtime,previousMobs,presentation,fieldState,avatar,skillPlan,visuals}) {
+export function selectAvatarContactInput({state,previousPlayer,movement,presentation,fieldState,avatar,skillPlan,visuals}) {
   const selection=contactBodySelection(state,presentation,fieldState,avatar,skillPlan),attrs=selection.bodyAttrs;
   const frame=selectPlayerContactFrame(presentation,{...selection.context,facing:attrs.facing});
   const numberAnchor=bodyNumberAnchor(visuals[selection.phase.bodyKind],{action:attrs.action,frameIndex:Number(attrs['frame-index']),
     expression:attrs.expression??'default',...point(movement)});
+  return {targetId:state.targetId,frame,numberAnchor,motion:{previous:point(previousPlayer),current:point(movement),discontinuous:false}};
+}
+
+export function buildMapContactTickInput({state,runtime,previousMobs,player}) {
   const candidates=(runtime?.mobs??[]).map(mob=>{
     const placement=mobPlacement(runtime.plan,mob);
     const current=point(mobPosition(runtime.plan,mob)),previous=previousMobs.get(mob.instanceId);
@@ -62,15 +66,15 @@ export function buildContactTickInput({state,previousPlayer,movement,runtime,pre
       active:true,frame:selectMobContactFrame(runtime.plan,mob),motion:{previous:previous??current,current,discontinuous:!previous}};
   });
   return {tick:state.nextTick,sceneEpoch:state.sceneEpoch,geometryRevision:state.geometryRevision,
-    player:{targetId:state.targetId,frame,numberAnchor,motion:{previous:point(previousPlayer),current:point(movement),discontinuous:false}},candidates};
+    player,candidates};
+}
+
+export function buildContactTickInput(args) {
+  return buildMapContactTickInput({...args,player:selectAvatarContactInput(args)});
 }
 
 export function createContactRuntime({sceneEpoch=0,resultRandom,jitterRandom}={}) {
-  if (!resultRandom || !jitterRandom) {
-    const seeds = globalThis.crypto.getRandomValues(new Uint32Array(2));
-    resultRandom ??= createContactRandom({id:'contact:result',seed:seeds[0]});
-    jitterRandom ??= createContactRandom({id:'contact:jitter',seed:seeds[1]});
-  }
+  ({resultRandom,jitterRandom}=contactRandomDefaults(resultRandom,jitterRandom));
   let state = createContactState({sceneEpoch,resultRandom,jitterRandom});
   let transitions = new WeakMap();
   const open = () => {if (!state) throw new Error('contact runtime closed');};
@@ -101,10 +105,7 @@ export function createContactRuntime({sceneEpoch=0,resultRandom,jitterRandom}={}
 
 /** Low-level M8.5 incoming owner; the formal whole-tick owner is map-combat-runtime.mjs. */
 export function createIncomingHitRuntime({combatContext,resultRandom,jitterRandom}={}) {
-  if(!resultRandom||!jitterRandom){
-    const seeds=globalThis.crypto.getRandomValues(new Uint32Array(2));
-    resultRandom??=createContactRandom({id:'contact:result',seed:seeds[0]});jitterRandom??=createContactRandom({id:'contact:jitter',seed:seeds[1]});
-  }
+  ({resultRandom,jitterRandom}=contactRandomDefaults(resultRandom,jitterRandom));
   let state=createIncomingHitState({context:combatContext,resultRandom,jitterRandom}),tickets=new WeakMap(),transitions=new WeakMap();
   const clocks=new WeakMap(),open=()=>requireMob(state!==null,'incoming runtime closed');
   const owner={

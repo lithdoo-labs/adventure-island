@@ -1,13 +1,9 @@
+import {decimalAttr} from './render-attribute.mjs';
 /**
  * Camera-only RenderNode updates for ms-map-back hosts with layout metadata.
  */
 import { backViewAttrsForCamera } from "../../../../msc/components/ms-map-adapter/src/back-layout.mjs";
 
-function decimalAttr(value) {
-  if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
-  if (Object.is(value, -0)) return "0";
-  return String(value);
-}
 
 function needsCameraRelativeBackUpdates(layout) {
   if (!layout || typeof layout !== "object") return false;

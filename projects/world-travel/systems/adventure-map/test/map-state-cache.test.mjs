@@ -83,3 +83,19 @@ test("same-map travel does not create an inactive copy or change revisions", () 
   const next = leave(cache, a, a.plan.mapId, 20);
   assert.deepEqual(next.entries, cache.entries); assert.equal(next.serial, cache.serial);
 });
+
+
+test('sidecar capture is lazy and cannot commit a partial logical cache transition',()=>{
+  const a=active('222000000'),cache=createMapStateCache(config);let calls=0;
+  const input={sourcePlan:a.plan,sourceSnapshot:captureSnapshot(a),targetMapId:a.plan.mapId,
+    captureSidecars(){calls++;throw Error('sidecar capture');}};
+  planTransition(cache,input,1);assert.equal(calls,0,'same map does not capture sidecars');
+  planTransition(createMapStateCache({...config,maxInactiveMaps:0}),{...input,targetMapId:'222000001'},1);
+  assert.equal(calls,0,'disabled cache does not capture sidecars');
+  assert.throws(()=>planTransition(cache,{...input,targetMapId:'222000001'},1),/sidecar capture/);
+  assert.equal(calls,1);assert.equal(cache.entries.length,0);assert.equal(cache.serial,0);
+  const sidecar={formatVersion:1,phase:7};
+  const next=planTransition(cache,{...input,targetMapId:'222000001',captureSidecars:()=>({presentationSidecar:sidecar})},1);
+  assert.equal(next.entries[0].presentationSidecar,sidecar);assert.ok(Object.isFrozen(sidecar));
+  assert.deepEqual(next.entries[0].snapshot,captureSnapshot(a));
+});

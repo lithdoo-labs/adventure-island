@@ -1,3 +1,4 @@
+import { actionDuration } from "../../../../lrss/action-state.mjs";
 /** Project monster casts and player control effects from the same simulation candidate. */
 import { mobPosition } from './map-runtime-state.mjs';
 import { admittedSkillBinding } from './mob-skill-content.mjs';
@@ -21,7 +22,7 @@ const controlLayout = {
 
 function preparedClip(raw, mode) {
   if (!clips.has(raw)) {
-    const durationMs = raw.frames.reduce((ms, frame) => ms + frame.durationMs, 0);
+    const durationMs = actionDuration(raw);
     const frames = durationMs ? raw.frames : raw.frames.map(frame => ({...frame, durationMs: 0}));
     const timeline = { ...raw, frames, sourceFacing: 'left', playback: { mode }, durationMs };
     clips.set(raw, { clip: ordinaryBodyAppearance(timeline), timeline });

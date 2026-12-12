@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: X consumes eight exact nodes; V consumes 270 at tick 280; no body/Use shortening
+ok 1 - X consumes eight exact nodes; V consumes 270 at tick 280; no body/Use shortening
+  ---
+  duration_ms: 6.7739
+  type: 'test'
+  ...
+# Subtest: three complete X casts count once each; all eight final-cast nodes precede death
+ok 2 - three complete X casts count once each; all eight final-cast nodes precede death
+  ---
+  duration_ms: 3.3868
+  type: 'test'
+  ...
+# Subtest: mixed X counts once, full MISS counts zero; a third cast with final MISS or skipped node still kills
+ok 3 - mixed X counts once, full MISS counts zero; a third cast with final MISS or skipped node still kills
+  ---
+  duration_ms: 4.8886
+  type: 'test'
+  ...
+# Subtest: cancel wins a node tie and settles prior positives once, without consuming pending random or sequence
+ok 4 - cancel wins a node tie and settles prior positives once, without consuming pending random or sequence
+  ---
+  duration_ms: 2.3953
+  type: 'test'
+  ...
+# Subtest: V chooses at most six nearest instances with stable tie order, independent counters and shared sequence
+ok 5 - V chooses at most six nearest instances with stable tie order, independent counters and shared sequence
+  ---
+  duration_ms: 1.1888
+  type: 'test'
+  ...
+# Subtest: V distance ordering precedes placement order and a rejected preparing request is never queued
+ok 6 - V distance ordering precedes placement order and a rejected preparing request is never queued
+  ---
+  duration_ms: 0.9926
+  type: 'test'
+  ...
+# Subtest: first node freezes moved origin/targets; later X never reacquires or backfills, but permits reentry
+ok 7 - first node freezes moved origin/targets; later X never reacquires or backfills, but permits reentry
+  ---
+  duration_ms: 1.5472
+  type: 'test'
+  ...
+# Subtest: selection uses current main rect only, strict edges, frozen facing and noFlip
+ok 8 - selection uses current main rect only, strict edges, frozen facing and noFlip
+  ---
+  duration_ms: 3.832
+  type: 'test'
+  ...
+# Subtest: current action frame geometry is re-read each node; no previous-position sweep
+ok 9 - current action frame geometry is re-read each node; no previous-position sweep
+  ---
+  duration_ms: 0.8919
+  type: 'test'
+  ...
+# Subtest: audited zoo missing main boxes and already dying/retired targets never draw or produce fake MISS
+ok 10 - audited zoo missing main boxes and already dying/retired targets never draw or produce fake MISS
+  ---
+  duration_ms: 49.3308
+  type: 'test'
+  ...
+# Subtest: node commit is all-or-nothing on later-target RNG error; error cancels queue and retains prior commits
+ok 11 - node commit is all-or-nothing on later-target RNG error; error cancels queue and retains prior commits
+  ---
+  duration_ms: 2.0219
+  type: 'test'
+  ...
+# Subtest: capacity, sequence exhaustion and malformed current geometry fail before any new result commits
+ok 12 - capacity, sequence exhaustion and malformed current geometry fail before any new result commits
+  ---
+  duration_ms: 4.5348
+  type: 'test'
+  ...
+# Subtest: Morph cancellation wins same-tick node; no resource-ready or Retry callback can replay a consumed cast
+ok 13 - Morph cancellation wins same-tick node; no resource-ready or Retry callback can replay a consumed cast
+  ---
+  duration_ms: 0.8383
+  type: 'test'
+  ...
+# Subtest: duplicate ticks, foreign scene/generation and stale map revisions cannot repeat counts or cancel newer work
+ok 14 - duplicate ticks, foreign scene/generation and stale map revisions cannot repeat counts or cancel newer work
+  ---
+  duration_ms: 0.8815
+  type: 'test'
+  ...
+# Subtest: 16 actual snapshots equal single-tick execution; batch failure retains prior node commit and respects feedback capacity
+ok 15 - 16 actual snapshots equal single-tick execution; batch failure retains prior node commit and respects feedback capacity
+  ---
+  duration_ms: 2.831
+  type: 'test'
+  ...
+# Subtest: map counts and RNG serialize for future cache integration; next cast cannot revive a dead instance
+ok 16 - map counts and RNG serialize for future cache integration; next cast cannot revive a dead instance
+  ---
+  duration_ms: 1.1531
+  type: 'test'
+  ...
+# Subtest: many empty casts retain bounded cursors and one selection, no permanent result/history set
+ok 17 - many empty casts retain bounded cursors and one selection, no permanent result/history set
+  ---
+  duration_ms: 4.6249
+  type: 'test'
+  ...
+# Subtest: the real M8.1 admission/activeCast passes unchanged into DR-02; no independent body or reuse ownership
+ok 18 - the real M8.1 admission/activeCast passes unchanged into DR-02; no independent body or reuse ownership
+  ---
+  duration_ms: 3.0613
+  type: 'test'
+  ...
+# Subtest: source bodyAttack/notAttack/pushed do not veto outgoing selection; result anchors and inputs remain immutable
+ok 19 - source bodyAttack/notAttack/pushed do not veto outgoing selection; result anchors and inputs remain immutable
+  ---
+  duration_ms: 0.812
+  type: 'test'
+  ...
+# Subtest: X and V share per-target skill counts; a full-MISS cast preserves two prior hits
+ok 20 - X and V share per-target skill counts; a full-MISS cast preserves two prior hits
+  ---
+  duration_ms: 1.7655
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 282.0228

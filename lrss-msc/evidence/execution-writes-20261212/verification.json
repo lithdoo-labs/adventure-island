@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-12",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "worktree": "C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island",
+  "branch": "design/lrss-msc",
+  "tests": {
+    "runtime": {
+      "passed": 535,
+      "failed": 0,
+      "skipped": 1
+    },
+    "migration": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "executionComparison": {
+      "cases": 3,
+      "ticks": 330,
+      "checks": "pre-node expiry, committed-positive expiry, actual v5 dispel with continued node; rejected publication/retry"
+    },
+    "sameMapCancellationComparison": {
+      "scenarios": 22
+    },
+    "admissionComparison": {
+      "scenarios": 32
+    },
+    "combatComparison": {
+      "maps": 4,
+      "ticks": 1280
+    },
+    "controlComparison": {
+      "maps": 3,
+      "ticks": 1920
+    },
+    "lifecycleComparison": {
+      "maps": 3,
+      "checkpoints": 14
+    },
+    "asyncPreparationComparison": {
+      "scenarios": 15
+    },
+    "finalHandoffComparison": {
+      "scenarios": 17
+    },
+    "movementComparison": {
+      "maps": 122,
+      "ticks": 78080
+    },
+    "browserComparison": {
+      "originalSteps": 7,
+      "currentSteps": 7,
+      "unchangedContentEntries": 6249,
+      "browser": "153.0.8010.12"
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "mscArtifacts": "passed",
+    "pwaVerify": "passed",
+    "diffCheck": "passed",
+    "worker": {
+      "original": 1412799,
+      "current": 1429175,
+      "growth": 16376,
+      "budget": 16384
+    }
+  },
+  "localPreview": {
+    "url": "http://127.0.0.1:4174/pwa/adventure-island/",
+    "observed": "Free Market player, TV and portals; product/presentation ready, renderer installed",
+    "bundleId": "loomrealm-pwa-sha256-bb7d1a59986496e41a494a3c78c5086b71ca9c6e4d5e6824f5751e0c136a8b1d"
+  },
+  "estimate": {
+    "scope": "LRSS/MSC generalization under DESIGN section 30.6 plus MSC production source migration",
+    "method": "eight equal workstreams; completed=1, key implementation gaps=0.5, no independent implementation closure=0",
+    "scores": [
+      1,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0,
+      0.5,
+      0.5
+    ],
+    "fraction": 0.5,
+    "not": "effort, elapsed time, code volume, test pass rate, or release certification"
+  },
+  "notRun": [
+    "full historical npm test",
+    "full MSC suite",
+    "remote CI",
+    "all-map browser checks",
+    "all-skill pixel comparisons",
+    "long soak",
+    "Android device"
+  ],
+  "remaining": [
+    "four historical fixture gaps",
+    "legacy non-Combat attack Tick and low-level compatibility capabilities",
+    "Mob SkillExecution",
+    "logical Body/Action separation",
+    "business facts/Reaction/Resolver API",
+    "independent registries and minimal host",
+    "dynamic Slot and explicit respawn"
+  ],
+  "artifacts": [
+    {
+      "bytes": 24793,
+      "sha256": "a368cc1f87f82ac8b1731eaa45132eb9aa660cd45572e7716c4d0fe8aa1c850c",
+      "path": "admission-comparison.json"
+    },
+    {
+      "bytes": 2631,
+      "sha256": "c16033b90823c1db342214f3785ad204b36ae2b15ab9a35ca0aef779aa633a1a",
+      "path": "browser-comparison.log"
+    },
+    {
+      "bytes": 119442,
+      "sha256": "2c8cb1ed60fada18fc58fc9df8c014887ea088446e19daa04cab25b7c5aeab67",
+      "path": "browser-current.json"
+    },
+    {
+      "bytes": 119444,
+      "sha256": "915454ea12d0bb12e7825d8586362aac3d018fd9e9f41a8ff3a1f1a310c942e4",
+      "path": "browser-original.json"
+    },
+    {
+      "bytes": 1264,
+      "sha256": "e66321e11dd7643ee25f68fa4614cc5b2e7fe6c1616067092ca6d74eed82af60",
+      "path": "build.log"
+    },
+    {
+      "bytes": 1042,
+      "sha256": "cb818ac140da6d3dc715556d783aa9e3c2148c4a73d41a2827333a8318038f0b",
+      "path": "combat-comparison.json"
+    },
+    {
+      "bytes": 2235,
+      "sha256": "56d48acb84ea477a963614fc42ccc5f0862fc3a4569407a1132f177c68e45714",
+      "path": "comparison.json"
+    },
+    {
+      "bytes": 1028,
+      "sha256": "f14446a0c565d10eae0f82b3d1432b62a96fe1717a1580c54dcb031b29affb9f",
+      "path": "control-comparison.json"
+    },
+    {
+      "bytes": 607378,
+      "sha256": "ba585c274a033d249c15b9ad8501a80dba472feaefd1965bab10ced3aa7cac6d",
+      "path": "current-startup.png"
+    },
+    {
+      "bytes": 1217,
+      "sha256": "00c092deb9d3fc6ebc66eac0e32ccb415f5767fd8cdaa9e13a4b77a9e30e731d",
+      "path": "execution-comparison.json"
+    },
+    {
+      "bytes": 426,
+      "sha256": "d17534eec1ff3f6cd664c58d24767a23d2c7db6fbe6f86341c1f77360b456373",
+      "path": "execution-tests.tap"
+    },
+    {
+      "bytes": 17149,
+      "sha256": "f140e5c56291844683e68fbaf54ef3219189915be68c9ca49c41b4c62e86cc66",
+      "path": "handoff-comparison.json"
+    },
+    {
+      "bytes": 1068,
+      "sha256": "d8cbd2264ea0789bbef69ccdfb472bd74393f1a7e3e5cac8106217f242e96107",
+      "path": "lifecycle-comparison.json"
+    },
+    {
+      "bytes": 2904,
+      "sha256": "ce080bf9277e2306fbeefb690582530e4b04d4d6dd1a755a6be46b94ac41437b",
+      "path": "migration-tests.txt"
+    },
+    {
+      "bytes": 331,
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75",
+      "path": "msc-artifacts.log"
+    },
+    {
+      "bytes": 608232,
+      "sha256": "f3c8fd0980dbf216a7a903dfb38218f365fb54608de3203f3c5e8b859eef5ec5",
+      "path": "original-startup.png"
+    },
+    {
+      "bytes": 35769,
+      "sha256": "6fb0d44ce9b08694674b6ea7d5b72ca58b8e88c8fb04dab7564114cbba194ea1",
+      "path": "portal-cancellation-comparison.json"
+    },
+    {
+      "bytes": 10153,
+      "sha256": "7ece1e58a5b2e3955683763a6c842f65924eb3931de77621a04c5b64001fb6df",
+      "path": "preparation-comparison.json"
+    },
+    {
+      "bytes": 1029,
+      "sha256": "5a088a5cf58b929a1f657166c667c8d3b51b0b714cf0625140bb7eb57a9672a5",
+      "path": "pwa-verify.log"
+    },
+    {
+      "bytes": 15923,
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3",
+      "path": "reference-inputs.json"
+    },
+    {
+      "bytes": 134103,
+      "sha256": "3561c3aaef3250f868fb265254255b695c2895c8964ef3ff59c12d1e668c1fc4",
+      "path": "runtime-tests.tap"
+    },
+    {
+      "bytes": 732,
+      "sha256": "4db3f62a128531387ffdddb6dfd246e53a28d3118569c01fe3a4b7c15415ef30",
+      "path": "source-check.json"
+    }
+  ]
+}

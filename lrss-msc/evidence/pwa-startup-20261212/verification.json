@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "scope": "Product bootstrap feedback and original-origin refresh; game package and four framework scripts byte-identical to previous acceptance. No remote deployment.",
+  "sources": [
+    {
+      "path": "projects/world-travel/scripts/pwa/install-shell.mjs",
+      "sha256": "df55df2201f2ae1d254a8d15729bc14b699a003234825092515e821bd504e9d9"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/startup-status.mjs",
+      "sha256": "6044f8880dc5f515261a15586e3a253c292f60c27522d5e2d3e6e79af2ebff84"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-startup-status.test.mjs",
+      "sha256": "3580fae921850f8dbe1db3eb54638fc5d0e067474ac08cd5b978887fe38f665c"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/validate-startup.mjs",
+      "sha256": "5cdc5505db7e89f61d46b5ec977e416b58a494b945a71848461d8657acae99a9"
+    }
+  ],
+  "shellChecks": 9,
+  "runtimeChecks": {
+    "initialPass": 543,
+    "initialSkip": 1,
+    "handoffRerunPass": 1,
+    "fail": 0
+  },
+  "startupBrowserSteps": 4,
+  "originalBrowserSteps": 7,
+  "currentBrowserSteps": 7,
+  "unchangedContentEntries": 6249
+}

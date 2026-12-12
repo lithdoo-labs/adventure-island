@@ -1,0 +1,121 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:55551/pwa/adventure-island/",
+  "browser": "153.0.8010.12",
+  "originalBundle": "loomrealm-pwa-sha256-405b899bcf452fb55efbb55e0ae61502ad3e47e1e8718140e6e37afc88edbe1b",
+  "currentBundle": "loomrealm-pwa-sha256-52e70bfbb6b34edd5a50db4d0612bf856991ba044e8fd9a7b863a0739a6e7afc",
+  "steps": [
+    {
+      "name": "original product installed on the origin",
+      "evidence": {
+        "installationId": "f46ac257-f52c-47e8-b858-19f38f402ccd",
+        "map": "910000000",
+        "npcs": [
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready"
+        ]
+      },
+      "status": "passed",
+      "durationMs": 66956
+    },
+    {
+      "name": "upgrade shows feedback; interrupt only an uncommitted staging install",
+      "evidence": {
+        "interruptedInstallation": false,
+        "atLeastThreeObjectsWritten": true,
+        "published": false
+      },
+      "status": "passed",
+      "durationMs": 163
+    },
+    {
+      "name": "same-origin refresh completes upgrade and cleans abandoned staging",
+      "evidence": {
+        "state": {
+          "installationId": "d1c831bd-02c5-4dbb-ab95-d0dd6483f2dc",
+          "map": "910000000",
+          "npcs": [
+            "ready",
+            "ready",
+            "ready",
+            "ready",
+            "ready",
+            "ready",
+            "ready",
+            "ready",
+            "ready",
+            "ready",
+            "ready"
+          ]
+        },
+        "records": [
+          {
+            "installationId": "d1c831bd-02c5-4dbb-ab95-d0dd6483f2dc",
+            "state": "complete"
+          },
+          {
+            "installationId": "f46ac257-f52c-47e8-b858-19f38f402ccd",
+            "state": "complete"
+          }
+        ]
+      },
+      "status": "passed",
+      "durationMs": 64725
+    },
+    {
+      "name": "two warm refreshes reuse the completed installation without downloading again",
+      "evidence": {
+        "states": [
+          {
+            "installationId": "d1c831bd-02c5-4dbb-ab95-d0dd6483f2dc",
+            "map": "910000000",
+            "npcs": [
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready"
+            ]
+          },
+          {
+            "installationId": "d1c831bd-02c5-4dbb-ab95-d0dd6483f2dc",
+            "map": "910000000",
+            "npcs": [
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready",
+              "ready"
+            ]
+          }
+        ],
+        "packageDownloadsBefore": 3,
+        "packageDownloadsAfter": 3
+      },
+      "status": "passed",
+      "durationMs": 12990
+    }
+  ],
+  "errors": []
+}

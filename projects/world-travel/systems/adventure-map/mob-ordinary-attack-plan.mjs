@@ -1,3 +1,4 @@
+import { actionDuration } from "../../../../lrss/action-state.mjs";
 /** Browser-safe ordinary content contract. No AI, clock, RNG, WZ or image acquisition. */
 import { freezeDeep, list, number, oneOf, record, requireMob, stamp, uniqueBy } from './mob-contract.mjs';
 import { assertAdoptedValue } from './player-attack-policy.mjs';
@@ -61,7 +62,7 @@ export function validateOrdinaryAttack(attack, template) {
         : frame.resolvedSource.replace(`Mob.wz/${template.artworkId}.img/`, `mob/${template.artworkId}/`).replace('/info/', '/');
       requireMob(frame.resource.namespace === 'resource.Mob' && frame.resource.key === key, 'ordinary resource identity mismatch');
     }
-    requireMob(clip.durationMs === clip.frames.reduce((n, frame) => n + frame.durationMs, 0), 'ordinary clip duration mismatch');
+    requireMob(clip.durationMs === actionDuration(clip), 'ordinary clip duration mismatch');
   }
   requireMob(attack.bodyDurationMs === attack.body.durationMs
     && attack.bodyExitAgeMs === Math.max(ordinaryTickCeil(attack.bodyDurationMs), attack.releaseAgeMs + 20), 'ordinary body timing mismatch');

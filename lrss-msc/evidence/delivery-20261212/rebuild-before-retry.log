@@ -1,0 +1,30 @@
+
+> lrss-msc@0.1.0 build
+> npm run build:msc && npm run pwa:staging
+
+
+> lrss-msc@0.1.0 build:msc
+> node scripts/build-msc.mjs
+
+wrote browser\cms-actor.browser.js (66908 bytes)
+wrote browser\ms-avatar.browser.js (112958 bytes)
+built ms-mob browser script
+ms-npc browser build written
+wrote browser\ms-skill-visual.browser.js
+node:fs:2483
+    return binding.writeFileUtf8(
+                   ^
+
+Error: UNKNOWN: unknown error, open 'C:\Users\lithd\.codex\worktrees\isolated-20261211\adventure-island\msc\components\ms-field\browser\ms-field.browser.js'
+    at writeFileSync (node:fs:2483:20)
+    at file:///C:/Users/lithd/.codex/worktrees/isolated-20261211/adventure-island/msc/components/ms-field/scripts/build.mjs:83:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4094,
+  code: 'UNKNOWN',
+  syscall: 'open',
+  path: 'C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\msc\\components\\ms-field\\browser\\ms-field.browser.js'
+}
+
+Node.js v24.19.0

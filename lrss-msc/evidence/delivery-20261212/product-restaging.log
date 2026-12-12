@@ -1,0 +1,9 @@
+
+> lrss-msc@0.1.0 pwa:staging
+> npm run pwa:staging --workspace adventure-island --
+
+
+> adventure-island@0.1.0 pwa:staging
+> node --max-old-space-size=4096 scripts/test-hub/build.mjs
+
+{"appId":"adventure-island","basePath":"/pwa/adventure-island/","stagingDir":"C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\projects\\world-travel\\dist\\staging\\adventure-island","payloadOutputFile":"C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\projects\\world-travel\\dist\\adventure-island-installation-bundle.json","executableCount":2,"contentCount":6257,"bundleId":"loomrealm-pwa-sha256-52e70bfbb6b34edd5a50db4d0612bf856991ba044e8fd9a7b863a0739a6e7afc","generation":"pwa-v1-e9c24de9b54136dba1b11e4e7327f09d","frameworkSha":"069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"}

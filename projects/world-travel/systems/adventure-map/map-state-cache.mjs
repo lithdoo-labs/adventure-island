@@ -32,7 +32,8 @@ export function peek(cache, mapId, compatibilityStamp, now) {
 }
 
 /** Source is the just-captured final state, not an early travel-preparation snapshot. */
-export function planTransition(cache, { sourcePlan, sourceSnapshot, targetMapId,sourceNpc }, now) {
+export function planTransition(cache, { sourcePlan, sourceSnapshot, targetMapId,sourceNpc,
+  captureSidecars = () => sourceNpc ? {npcSidecar:{plan:sourceNpc.plan,snapshot:captureNpcSnapshot(sourceNpc.plan,sourceNpc.state)}} : {} }, now) {
   assertCache(cache, now);
   requireMob(typeof targetMapId === "string" && /^\d{9}$/u.test(targetMapId), "invalid target map");
   const plan = validateMapSimulationPlan(sourcePlan);
@@ -43,7 +44,7 @@ export function planTransition(cache, { sourcePlan, sourceSnapshot, targetMapId,
   requireMob(cache.serial < Number.MAX_SAFE_INTEGER, "cache revision exhausted");
   const serial = cache.serial + 1;
   const entry = { mapId: plan.mapId, compatibilityStamp: plan.compatibilityStamp, entryRevision: serial,
-    leftAtMs: now, lruSerial: serial, plan, snapshot,...(sourceNpc?{npcSidecar:{plan:sourceNpc.plan,snapshot:captureNpcSnapshot(sourceNpc.plan,sourceNpc.state)}}:{}) };
+    leftAtMs: now, lruSerial: serial, plan, snapshot, ...captureSidecars() };
   const entries = cache.entries.filter((e) => e.mapId !== targetMapId && e.mapId !== plan.mapId && !expired(cache, e, now));
   entries.push(entry);
   entries.sort((a, b) => a.lruSerial - b.lruSerial);

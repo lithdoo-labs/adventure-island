@@ -47,6 +47,19 @@ jobs:
         with:
           name: original-game-migration-evidence
           path: |
+            .work/lrss-map-extraction/*.json
+            .work/lrss-map-lifecycle/*.json
+            .work/lrss-combat-state/*.json
+            .work/lrss-portal-preparation/*.json
+            .work/lrss-residency/*.json
+            .work/lrss-avatar-queries/*.json
+            .work/lrss-actor-writes/*.json
+            .work/lrss-execution/*.json
+            .work/lrss-mainchain/*.json
+            .work/lrss-mainchain-visual/*.json
+            .work/lrss-transfer/*.json
+            .work/lrss-transfer-v5/*.json
+            .work/lrss-portal-logical/*.json
             .work/original-runtime/tests.tap
             .work/original-new-comparison/**/*.png
             .work/original-new-comparison/**/run.json

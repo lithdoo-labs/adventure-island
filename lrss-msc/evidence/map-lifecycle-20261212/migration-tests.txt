@@ -1,0 +1,22 @@
+
+> lrss-msc@0.1.0 test:migration
+> node --test tests/migration.test.mjs tests/lrss-boundaries.test.mjs
+
+✔ map candidates isolate execution ownership and survive rejected publication without consuming state (1.5452ms)
+✔ tick driver commits a stopped private batch once and rejects edited inputs, changed owners and close (0.5858ms)
+✔ logical lifecycle works without presentation and pauses/reuses/restores only committed maps (0.4638ms)
+✔ lifecycle releases only rejected target companions; cleanup and close invalidate pending handoffs (0.7097ms)
+✔ migration worker growth is bounded against the frozen original worker (142.5861ms)
+✔ content recorder uses game-relative paths and reads committed originals after relocation (302.9709ms)
+✔ all 122 original maps retain tick-for-tick movement under the original controls (8104.5185ms)
+✔ LRSS ownership preserves prepared candidates and closes the original drivers once (2.029ms)
+✔ LRSS and MSC production source graphs cannot import the game or the rejected pilot (113.5426ms)
+✔ the default server opens the original PWA and retires the unsupported prototype (129.407ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9064.0277

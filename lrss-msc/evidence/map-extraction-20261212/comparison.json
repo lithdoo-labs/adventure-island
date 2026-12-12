@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "scope": "Same accepted 123-map Content; frozen pre-extraction original worker and MSC artifacts versus current worker and MSC artifacts. Real keyboard, clocks and resources; no runtime relocation hook.",
+  "originalBundle": "loomrealm-pwa-sha256-405b899bcf452fb55efbb55e0ae61502ad3e47e1e8718140e6e37afc88edbe1b",
+  "currentBundle": "loomrealm-pwa-sha256-0df503044714a1719d018b3b8814dd381aa94c67404e6f9a3108699d71c16a51",
+  "unchangedContentEntries": 6249,
+  "steps": [
+    {
+      "name": "fresh install starts in Free Market with eleven ready NPCs and its TV",
+      "status": "passed",
+      "map": "910000000",
+      "npcs": [
+        "9310082",
+        "9030000",
+        "9030100",
+        "9310074",
+        "9310071",
+        "9310070",
+        "9310073",
+        "9310072",
+        "9250025",
+        "9310059",
+        "9310022"
+      ]
+    },
+    {
+      "name": "天空之城 real keyboard round trip",
+      "status": "passed",
+      "city": "200000000",
+      "back": "910000000"
+    },
+    {
+      "name": "雪域集市 real keyboard round trip",
+      "status": "passed",
+      "city": "211000100",
+      "back": "910000000"
+    },
+    {
+      "name": "水下世界 real keyboard round trip",
+      "status": "passed",
+      "city": "230000000",
+      "back": "910000000"
+    },
+    {
+      "name": "Retry recovers resource rejection on the actual hub",
+      "status": "passed",
+      "map": "910000000",
+      "npcs": [
+        "9310082",
+        "9030000",
+        "9030100",
+        "9310074",
+        "9310071",
+        "9310070",
+        "9310073",
+        "9310072",
+        "9250025",
+        "9310059",
+        "9310022"
+      ]
+    },
+    {
+      "name": "removed left exit has no portal or door artwork and Up cannot leave the hub",
+      "status": "passed",
+      "map": "910000000",
+      "npcs": [
+        "9310082",
+        "9030000",
+        "9030100",
+        "9310074",
+        "9310071",
+        "9310070",
+        "9310073",
+        "9310072",
+        "9250025",
+        "9310059",
+        "9310022"
+      ]
+    },
+    {
+      "name": "held direction resumes after the original C, X and V skill commands",
+      "status": "passed"
+    }
+  ],
+  "browser": "153.0.8010.12"
+}

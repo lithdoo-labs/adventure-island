@@ -1,0 +1,21 @@
+{
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "targetPreparationUnchangedExceptResidencyPreparation": true,
+  "presentationInstallUnchangedExceptResidencyAtMovementInstall": true,
+  "combatInstallUnchanged": true,
+  "sameMapCommitUnchanged": true,
+  "originalTargetPreparationSha256": "dd3f0886cd372dbc3ae24c0ef20b02a1607c9e4817e8dbe196fde6f4253a8f67",
+  "originalPresentationInstallSha256": "1f409f61184cfbf0645d9e92d3c2fcddda6488a34a0ba249885868c6daa2be2c",
+  "unchangedPaths": [
+    "tests/fixtures",
+    "msc",
+    "projects/world-travel/content",
+    "projects/world-travel/fsdb",
+    "projects/world-travel/systems/adventure-map/portal-transaction.mjs",
+    "projects/world-travel/systems/adventure-map/portal-arrival.mjs",
+    "projects/world-travel/systems/adventure-map/portal-cross-map-commit.mjs",
+    "projects/world-travel/systems/adventure-map/portal-budgets.mjs",
+    "projects/world-travel/scripts/test-hub/verify.mjs",
+    "tests/migration.test.mjs"
+  ]
+}

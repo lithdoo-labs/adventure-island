@@ -1,0 +1,8 @@
+{
+  "origin":"http://127.0.0.1:4174",
+  "canonicalBuildChangedDuringDiagnosis":false,
+  "siteDataCleared":false,
+  "phasesMs":{"module":42,"identityRead":54,"noReusableCurrentInstallation":55,"bundleDecoded":1405,"stagingCommitted":2225,"object500":7460,"object1000":13585,"object2000":24306,"object4000":44767,"object6000":67976,"installationPublished":70918,"garbageCollectionAndSelectionFinished":75960},
+  "outcome":{"product":"ready","presentation":"ready","renderer":"installed","npcs":11},
+  "finding":"No deadlock observed. Current bundle had no completed installation pointer on the old origin. Full validated OPFS installation took about 71 seconds, followed by about 5 seconds of existing staging garbage collection. The original product index is an empty body until this work finishes. Earlier navigation/refresh interrupted unfinished installs; no game transaction or Service Worker generation was changed to recover."
+}

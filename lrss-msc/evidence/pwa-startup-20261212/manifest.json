@@ -1,0 +1,112 @@
+[
+  {
+    "path": "build.log",
+    "bytes": 1263,
+    "sha256": "40dee12784155837746717b81bfcb151591a5b3c2f6a974e510ddd61b7d0a55d"
+  },
+  {
+    "path": "comparison/current/held-skills.png",
+    "bytes": 615506,
+    "sha256": "93838194213f5354930ecc1b67f7034bdfb47d77b779c40d548c13399095bf12"
+  },
+  {
+    "path": "comparison/current/run.json",
+    "bytes": 119443,
+    "sha256": "6f8b7fb7dc835400321722d004a004d7327bed8cc6de1975259c658924c2036b"
+  },
+  {
+    "path": "comparison/current/startup.png",
+    "bytes": 606264,
+    "sha256": "9aa711d448ac43a2ee247879bcdf43d84b4fafb89c96902a13e4bd73f70d92f0"
+  },
+  {
+    "path": "comparison/original/held-skills.png",
+    "bytes": 615504,
+    "sha256": "d95329dd9e83a6041ee46378c066b29f716c0205170d85ed2a87203495764007"
+  },
+  {
+    "path": "comparison/original/run.json",
+    "bytes": 119434,
+    "sha256": "33e54d108c18374e072f0d255e8ae8cab4ae4826af8ce024d910bb09ec041d9b"
+  },
+  {
+    "path": "comparison/original/startup.png",
+    "bytes": 607874,
+    "sha256": "bea2ea25c2fbece5ebdafd2f3cdcffca18719f8dfbdc73b3efd0cc0006682c4f"
+  },
+  {
+    "path": "comparison.json",
+    "bytes": 2235,
+    "sha256": "df9035f377529320e899f4f36a757d457a98bbdbbb89c88aab69abdde386be27"
+  },
+  {
+    "path": "comparison.log",
+    "bytes": 2631,
+    "sha256": "661eabe9c0cc5ee62479c8bd1550d5f345b52698f1b12623f5861e3d026e8a92"
+  },
+  {
+    "path": "diagnosis.json",
+    "bytes": 940,
+    "sha256": "c0e346128867a199f916161d86e4eeafbe2bd141f3777b48a5073966eebebcd9"
+  },
+  {
+    "path": "handoff-test.log",
+    "bytes": 395,
+    "sha256": "9a917f729568f8fecca7b21cefe5ac4afb01a4228f1d681d1989f453a6b6362b"
+  },
+  {
+    "path": "installation.log",
+    "bytes": 1029,
+    "sha256": "3787a3841c2fd57b520981d24447a7727a88addbdacddbf10b67506f98a6a534"
+  },
+  {
+    "path": "integrity.json",
+    "bytes": 1200,
+    "sha256": "0c6e6ad0269db458b24fe5f3c1affff73529bf4d446242d9f40e53ea9ac37b33"
+  },
+  {
+    "path": "right-pane.json",
+    "bytes": 406,
+    "sha256": "f07a7ae14d7c443d5ad115faa95f4db8ba337eb9f27e77e87cefc0c0e8f5ba59"
+  },
+  {
+    "path": "runtime-tests.log",
+    "bytes": 136545,
+    "sha256": "703cf968b4a238c2f357d585295a4904c33d9e324cd70aab86ad36ee1c9c1699"
+  },
+  {
+    "path": "shell-tests.log",
+    "bytes": 1028,
+    "sha256": "79ba8a021d8ed03a6bdda0aea3a64fa0bb3a3c86b9a57be2f5d935dce42f15c0"
+  },
+  {
+    "path": "startup-browser/run.json",
+    "bytes": 3109,
+    "sha256": "d3725aa5167fdd36a38d76d3c581833a241b8c7ac60bc8d30e76a5a32afd2591"
+  },
+  {
+    "path": "startup-browser/upgrade-loading.png",
+    "bytes": 13639,
+    "sha256": "f424705a9ab353586c275603d7960a757c1ee29b77fa8fda3b76b58f05fa4e79"
+  },
+  {
+    "path": "startup-browser/upgrade-ready.png",
+    "bytes": 618040,
+    "sha256": "feaf76ab14cb830fcbd63ec1174aa4b496ebbef38248a5c5a96e3e406cad7e50"
+  },
+  {
+    "path": "startup-browser/warm-refresh-ready.png",
+    "bytes": 627558,
+    "sha256": "7f7c0b0da232e34d5cf7828690d1916aead46780757b53a1852da8d6c90944ce"
+  },
+  {
+    "path": "startup-browser.log",
+    "bytes": 288,
+    "sha256": "67cc3182784d25d34eea1f2d0cb3847183e2d2d48d6359fbf93700e834e5a512"
+  },
+  {
+    "path": "verification.json",
+    "bytes": 1173,
+    "sha256": "1591faffad34b992403a09af47140709b4a31c8c07b59b3b5d95b307b2448b33"
+  }
+]

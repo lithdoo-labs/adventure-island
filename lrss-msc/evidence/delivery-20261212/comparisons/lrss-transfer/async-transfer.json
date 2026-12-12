@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "rows": [
+    {
+      "scenario": "load-failed",
+      "status": "passed"
+    },
+    {
+      "scenario": "parent-aborted",
+      "status": "passed"
+    },
+    {
+      "scenario": "already-aborted",
+      "status": "passed"
+    },
+    {
+      "scenario": "superseded",
+      "status": "passed"
+    },
+    {
+      "scenario": "ticks-during-load",
+      "status": "passed"
+    },
+    {
+      "scenario": "cancel-before-publish",
+      "status": "passed"
+    },
+    {
+      "scenario": "old-cancel",
+      "status": "passed"
+    },
+    {
+      "scenario": "close-during-load",
+      "status": "passed"
+    },
+    {
+      "scenario": "source-teleported",
+      "status": "passed"
+    },
+    {
+      "scenario": "reject-publication",
+      "status": "passed"
+    }
+  ],
+  "scope": "Controlled content promises and publication faults around real original-content maps. No timing hooks or destination gameplay changes."
+}

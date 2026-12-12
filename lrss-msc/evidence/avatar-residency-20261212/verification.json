@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-12",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "worktree": "C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island",
+  "branch": "design/lrss-msc",
+  "tests": {
+    "runtime": {
+      "passed": 533,
+      "failed": 0,
+      "skipped": 1
+    },
+    "targetedHost": {
+      "passed": 88,
+      "failed": 0,
+      "skipped": 1,
+      "alsoIncludedInRuntime": true
+    },
+    "migration": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    "finalHandoffComparison": {
+      "scenarios": 17,
+      "controlledPolicyPorts": true
+    },
+    "asyncPreparationComparison": {
+      "scenarios": 15,
+      "controlledIOPorts": true
+    },
+    "controlComparison": {
+      "maps": 3,
+      "ticks": 1920
+    },
+    "combatComparison": {
+      "maps": 4,
+      "ticks": 1280
+    },
+    "lifecycleComparison": {
+      "maps": 3,
+      "checkpoints": 14
+    },
+    "movementComparison": {
+      "maps": 122,
+      "ticks": 78080
+    },
+    "browserComparison": {
+      "originalSteps": 7,
+      "currentSteps": 7,
+      "unchangedContentEntries": 6249,
+      "browser": "153.0.8010.12"
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "mscArtifacts": "passed",
+    "pwaVerify": "passed",
+    "diffCheck": "passed"
+  },
+  "localPreview": {
+    "url": "http://127.0.0.1:4174/",
+    "rightPanel": "reloaded; Free Market visible; product/presentation ready and renderer installed",
+    "bundleId": "loomrealm-pwa-sha256-41303d4fe5594d74cc42113e615103b82720f4ef31ad19db1588e23803c5f0d0",
+    "existing4173Untouched": true
+  },
+  "notRun": [
+    "full historical npm test",
+    "full MSC suite (3 historical material skips remain)",
+    "remote CI",
+    "123-map browser coverage",
+    "all-skill pixel equivalence",
+    "long soak",
+    "Android device"
+  ],
+  "scopeNotes": [
+    "Final handoff comparison evaluates verbatim pinned original function and current product/host callback code with controlled ports, recording policy calls and authority assignments.",
+    "Residency is Handler-owned and outside map snapshots; old access is revoked after arrival and close.",
+    "Gameplay still uses compatibility arguments; restricted Avatar operation capabilities and complete public API are unfinished.",
+    "Trusted synchronous non-reentrant installation contract. Publication success followed by adapter failure is not automatic rollback.",
+    "No commit, push or remote deployment."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-comparison.log",
+      "sha256": "6481388023e218b18e6af240ce18800c9dffb8926f94c25ad6411f64b323e9da"
+    },
+    {
+      "path": "browser-current.json",
+      "sha256": "828fa503b289985d07e4afc5c039a94a7e59c7e63029211dfbe646ea2ee5f9b3"
+    },
+    {
+      "path": "browser-original.json",
+      "sha256": "359fced8d5337cc41266f74aeb902ddef5d3b5616143199133155a5d916c760d"
+    },
+    {
+      "path": "build.log",
+      "sha256": "353da896f9b25ba302bb2b705e5bf53c7f1aa181afa03cce3046544565e3526b"
+    },
+    {
+      "path": "combat-comparison.json",
+      "sha256": "780ce4156aec55d489575762647593744d3cff4cdd80b2b4dbeb5f36ca419472"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "ec350d0ac3d14bc5a0b118a265d51068eaee59a74f7680422291e6e0114dc63c"
+    },
+    {
+      "path": "control-comparison.json",
+      "sha256": "b8b1d05ed060020bc7988525dcf71e928a04ee26e0b13896cc6b229048fbbc72"
+    },
+    {
+      "path": "current-startup.png",
+      "sha256": "f3c8fd0980dbf216a7a903dfb38218f365fb54608de3203f3c5e8b859eef5ec5"
+    },
+    {
+      "path": "handoff-comparison.json",
+      "sha256": "f140e5c56291844683e68fbaf54ef3219189915be68c9ca49c41b4c62e86cc66"
+    },
+    {
+      "path": "host-tests.tap",
+      "sha256": "b59bd31a0559f1996a20a1ba63db29e88c44912c18c56e5074fefe7e24ec5eb6"
+    },
+    {
+      "path": "lifecycle-comparison.json",
+      "sha256": "d8cbd2264ea0789bbef69ccdfb472bd74393f1a7e3e5cac8106217f242e96107"
+    },
+    {
+      "path": "migration-tests.txt",
+      "sha256": "3ffacd4a9d651c111d1b890a4d8cbcadb23b5f95f3d1d546de38414c54493fe4"
+    },
+    {
+      "path": "msc-artifacts.log",
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75"
+    },
+    {
+      "path": "original-startup.png",
+      "sha256": "7301a3596c7efa9262171a4663f849a654b59f023264cecf75ef240203b11581"
+    },
+    {
+      "path": "preparation-comparison.json",
+      "sha256": "7ece1e58a5b2e3955683763a6c842f65924eb3931de77621a04c5b64001fb6df"
+    },
+    {
+      "path": "pwa-verify.log",
+      "sha256": "c01cc9c1d81f5abb02a4315e73a516e50b80c6ec61ce69cb783a6ce31d76fa09"
+    },
+    {
+      "path": "runtime-tests.tap",
+      "sha256": "e2227ec253bfd8efd10cccf4c2081012e162edd20d3418c6f5992e7f0211a07d"
+    },
+    {
+      "path": "source-check.json",
+      "sha256": "52bd2973bf07c3cd79dc5f2bb6fb95f6814939a905cb6300f1bd8a06016e606b"
+    }
+  ]
+}

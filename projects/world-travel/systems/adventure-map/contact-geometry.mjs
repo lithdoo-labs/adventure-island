@@ -55,3 +55,9 @@ export function contactPairIntersection(playerFrame, playerMotion, mobFrame, mob
   return contactRectsIntersect(player, shrinkMobContactRect(sweptContactRect(mobFrame.mainRect, mobFrame.facing, mobMotion)))
     ? { kind: 'main', index: null } : null;
 }
+
+/** Shared endpoint projection; validation remains at each original caller. */
+export function contactWorldRect(local, facing, point) {
+  return local === null ? null : { left: point.worldX + (facing === "right" ? -local.right : local.left),
+    right: point.worldX + (facing === "right" ? -local.left : local.right), top: point.worldY + local.top, bottom: point.worldY + local.bottom };
+}

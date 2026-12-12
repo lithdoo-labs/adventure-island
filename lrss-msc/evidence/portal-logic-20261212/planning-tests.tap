@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: independent logical Portal planning preserves pinned arrival and presentation on 122 original maps
+ok 1 - independent logical Portal planning preserves pinned arrival and presentation on 122 original maps
+  ---
+  duration_ms: 7545.2555
+  type: 'test'
+  ...
+# Subtest: shared Render numeric conversion preserves all seven original copies including errors
+ok 2 - shared Render numeric conversion preserves all seven original copies including errors
+  ---
+  duration_ms: 231.697
+  type: 'test'
+  ...
+# Subtest: independent logical Portal dispatch preserves gate publication, original targets and cancellation boundaries
+ok 3 - independent logical Portal dispatch preserves gate publication, original targets and cancellation boundaries
+  ---
+  duration_ms: 1163.2753
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14026.8291

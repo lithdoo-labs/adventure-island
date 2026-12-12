@@ -1,0 +1,18 @@
+✔ icon png bytes round-trip to the same pixels (3.7341ms)
+✔ install shell is a fullscreen app with 192 and 512 icons (48.605ms)
+▶ startup shell covers pending bootstrap, readiness, failure and same-origin retry
+  ✔ feedback is visible before the runtime module arrives and waits for all ready signals (397.1462ms)
+  ✔ module-fetch produces an actionable error and retry preserves origin/storage (225.4024ms)
+  ✔ module-execution produces an actionable error and retry preserves origin/storage (165.1855ms)
+  ✔ product produces an actionable error and retry preserves origin/storage (152.5362ms)
+  ✔ presentation produces an actionable error and retry preserves origin/storage (162.5701ms)
+  ✔ renderer produces an actionable error and retry preserves origin/storage (150.7214ms)
+✔ startup shell covers pending bootstrap, readiness, failure and same-origin retry (1584.6793ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1959.4586

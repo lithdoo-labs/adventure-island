@@ -1,3 +1,5 @@
+import { actionDuration as duration } from "../../../../lrss/action-state.mjs";
+import { contactWorldRect } from './contact-geometry.mjs';
 import { mobPlacement } from "./mob-placement.mjs";
 /** Combat state, body occupancy and pursuit decisions for active monsters. */
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
@@ -7,7 +9,7 @@ import { groundPosition, mobSpeed } from './map-simulation-plan.mjs';
 import { validateContactRect } from './contact-plan.mjs';
 import { contactRectsIntersect, shrinkMobContactRect } from './contact-geometry.mjs';
 
-const duration = action => action.frames.reduce((n, frame) => n + frame.durationMs, 0);
+
 const point = p => { record(p, ['worldX', 'worldY']); number(p.worldX, -2_000_000, 2_000_000); number(p.worldY, -2_000_000, 2_000_000); };
 const tickValue = (v, max = Number.MAX_SAFE_INTEGER) => { number(v, 0, max, true); requireMob(v % 20 === 0, 'combat clock must be on a 20ms boundary'); };
 export function validateMobTargetContext(context) {
@@ -245,21 +247,17 @@ export function validateMobCombatState(plan, mob, template, placement, { snapsho
   }
 }
 
-function worldRect(local, facing, position) {
-  return local === null ? null : { left: position.worldX + (facing === 'right' ? -local.right : local.left),
-    right: position.worldX + (facing === 'right' ? -local.left : local.right), top: position.worldY + local.top, bottom: position.worldY + local.bottom };
-}
 /** Admission reach only. DR-04 reuses this geometry when it implements release/settlement. */
 export function mobSkillGeometryReaches(binding,source,facing,playerRect) {
   if (isImmunity(binding) || binding.family==='summon') return true; // Self-targeted on an existing positive aggro lease.
   const {lt,rb}=binding.geometry ?? binding.sourceFields;
   const local={left:lt[0],top:lt[1],right:rb[0],bottom:rb[1]};
-  return playerRect!==null && contactRectsIntersect(worldRect(local,facing,source),playerRect);
+  return playerRect!==null && contactRectsIntersect(contactWorldRect(local,facing,source),playerRect);
 }
 export function mobOrdinaryGeometryReaches(definition, source, facing, playerWorldRect) {
   if (playerWorldRect === null) return false;
   const g = definition.geometry;
-  if (g.kind === 'rectangle') return contactRectsIntersect(worldRect({ left: g.lt[0], top: g.lt[1], right: g.rb[0], bottom: g.rb[1] }, facing, source), playerWorldRect);
+  if (g.kind === 'rectangle') return contactRectsIntersect(contactWorldRect({ left: g.lt[0], top: g.lt[1], right: g.rb[0], bottom: g.rb[1] }, facing, source), playerWorldRect);
   const x = source.worldX + g.sp[0] * (facing === 'right' ? -1 : 1), y = source.worldY + g.sp[1];
   const dx = x - Math.max(playerWorldRect.left, Math.min(playerWorldRect.right, x));
   const dy = y - Math.max(playerWorldRect.top, Math.min(playerWorldRect.bottom, y));
@@ -270,8 +268,8 @@ function contactReach(template, placement, mob, source, playerWorldRect) {
   const action = template.actions[mob.action]; let phase = action.playback.mode === 'freeze-first' ? 0 : mob.actionElapsedMs % duration(action), index = 0;
   while (phase >= action.frames[index].durationMs) phase -= action.frames[index++].durationMs;
   const frame = template.contact.actions[mob.action][index], facing = combatMobFacing(template, placement, mob);
-  return frame.contactRects.some(({ index: ignored, ...r }) => contactRectsIntersect(playerWorldRect, worldRect(r, facing, source)))
-    || contactRectsIntersect(playerWorldRect, shrinkMobContactRect(worldRect(frame.mainRect, facing, source)));
+  return frame.contactRects.some(({ index: ignored, ...r }) => contactRectsIntersect(playerWorldRect, contactWorldRect(r, facing, source)))
+    || contactRectsIntersect(playerWorldRect, shrinkMobContactRect(contactWorldRect(frame.mainRect, facing, source)));
 }
 function pursuit(plan, mob, placement, player) {
   const m = mob.motion, template = plan.templates.find(t => t.templateId === mob.templateId);
@@ -313,7 +311,7 @@ export function decideMobCombat(runtime, input) {
     let reason = !sameMobTargetContext(ai.target, input.context) ? 'target-context' : ai.aggroRemainingMs === 0 ? 'lease-expired'
       : Math.hypot(input.player.worldX - source.worldX, input.player.worldY - source.worldY) > policy.disengageDistancePx ? 'distance' : null;
     if (reason) { disengageMobCombat(plan, mob); reasons.push({ instanceId: mob.instanceId, reason }); continue; }
-    const template = plan.templates.find(t => t.templateId === mob.templateId), playerRect = worldRect(input.player.mainRect, input.player.facing, input.player);
+    const template = plan.templates.find(t => t.templateId === mob.templateId), playerRect = contactWorldRect(input.player.mainRect, input.player.facing, input.player);
     const facing = input.player.worldX < source.worldX ? 'left' : input.player.worldX > source.worldX ? 'right'
       : mob.motion.kind === 'free' ? mob.motion.facing : placement.facing;
     const bindings = template.skillBindings ?? [];

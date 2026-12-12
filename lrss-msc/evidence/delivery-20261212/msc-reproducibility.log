@@ -1,0 +1,10 @@
+
+> lrss-msc@0.1.0 check:msc
+> node scripts/build-msc.mjs --check
+
+browser/cms-actor.browser.js matches sources
+browser/ms-avatar.browser.js matches sources
+ms-mob browser build matches sources
+ms-npc browser build matches sources
+browser/ms-field.browser.js matches sources
+browser/ms-viewport.browser.js matches sources

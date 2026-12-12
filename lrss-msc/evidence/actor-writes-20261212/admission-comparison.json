@@ -1,0 +1,1177 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "sourcePath": "projects/world-travel/systems/adventure-map/subsystem.mjs",
+  "scope": "Pinned original control-event skill block versus extracted product policy and actual Subsystem binding, with controlled synchronous product ports; real policy coverage remains in runtime/browser suites.",
+  "sourceSha256": "4cf577ea2235f0a72e43e841d1aa45c96e516bead59e8ba3af3facc0afc42218",
+  "workflowSha256": "40176fc8b81b47a76c9043a26b12cefa9b3e87b401ae441d987fa0ad1c5f0a90",
+  "rows": [
+    {
+      "name": "attack",
+      "traceSha256": "3f99fecb98315117fcd7def8ee5fcad6ec023f1be50f51beb0272eec470928eb",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "attack",
+          {
+            "serial": 1,
+            "skillId": "x"
+          },
+          {
+            "ready": true,
+            "crossMapPreparing": false
+          }
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "x"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "transform",
+      "traceSha256": "a6d38cf6549169bd9c6de197b5c2ff87f70dbe8b421ae8fe007c1d5b4028189a",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "c",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "c"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "changed",
+              "kind": "avatar"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "c"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "attackChangesBody",
+      "traceSha256": "8f26140d6b8dbb0f159a8844b75149b0cec4be6a65159853300a0c1183cf37f7",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "attack",
+          {
+            "serial": 1,
+            "skillId": "x"
+          },
+          {
+            "ready": true,
+            "crossMapPreparing": false
+          }
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "changed",
+              "kind": "avatar"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "x"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "legacyAttack",
+      "traceSha256": "03463ff45fc86132a0f021e90d1fd405340282b1083d30f219a34136cb93ad64",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "legacyAttack",
+          {
+            "state": {
+              "error": null,
+              "serial": 0
+            }
+          },
+          {
+            "serial": 1,
+            "skillId": "x"
+          },
+          {
+            "ready": true,
+            "crossMapPreparing": false
+          }
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "x"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "legacyTransform",
+      "traceSha256": "96369c9de242fe2d07d5f6662019887afe8d4b37735277f5ae5e6e4156005cdb",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "c",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "c"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "contactBody"
+        ],
+        [
+          "legacyCancel",
+          {
+            "state": {
+              "error": null,
+              "serial": 0
+            }
+          }
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "changed",
+              "kind": "avatar"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "c"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "noMapTransform",
+      "traceSha256": "c2b2adef76eb9418a402624488d2884ca1a429d10bc5c111e83d908762589062",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "c",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "c"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "contactBody"
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "changed",
+              "kind": "avatar"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "c"
+            }
+          },
+          null
+        ]
+      ]
+    },
+    {
+      "name": "noMapRejected",
+      "traceSha256": "5101590528cb43479dd5189d286e32d41d4210055b1b863d78f34260e2c19e8a",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ]
+      ]
+    },
+    {
+      "name": "noAttackOwner",
+      "traceSha256": "ee198364db7b44128bdeb2362d7b1bef6547fe467121429bfc63df0b164404cb",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "x"
+            }
+          },
+          null
+        ]
+      ]
+    },
+    {
+      "name": "repeat",
+      "traceSha256": "a5b3f3c9201039375a80611931addc6c9c101411ea25b5e1ff5386003455514b",
+      "events": []
+    },
+    {
+      "name": "release",
+      "traceSha256": "a5b3f3c9201039375a80611931addc6c9c101411ea25b5e1ff5386003455514b",
+      "events": []
+    },
+    {
+      "name": "unknown",
+      "traceSha256": "a5b3f3c9201039375a80611931addc6c9c101411ea25b5e1ff5386003455514b",
+      "events": []
+    },
+    {
+      "name": "closed",
+      "traceSha256": "98d72ead496e26534c0454e329b4d26db9822e88023d1f371fe1576bd7713f7d",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "fatal",
+      "traceSha256": "a682e37348f44d6fc0295e0dc3f7f6e5abf07379b5907582fde7bad2f700e2cb",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "notReady",
+      "traceSha256": "d174aa66a90a008cf9949850bbfebd645c814046d15d3f62980db160f303c179",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "preparing",
+      "traceSha256": "50a94330c383a189e12760e78c30683cc6730c5f68d681957b8e30a8b02b9ef6",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "attackError",
+      "traceSha256": "612cf0fff63ac02153df4ae69687af1421dd879c5b0a0601d9eed70a2785dcf1",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "dispelled",
+      "traceSha256": "8de1e340a9b4451891bb2b754794b4f77285eac2fd7a0f965089c01c187342a3",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "stunnedAttack",
+      "traceSha256": "246f2dcdf6d09316e5c31dd44b3ed16c5277d118043e23920421e24ce9a91a40",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "sealedAttack",
+      "traceSha256": "1de8178a69e233155c4b8adcc2ad8f1024f5c23b6e58e71ad6e80bb26ba3772e",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "stunnedMorphExit",
+      "traceSha256": "993c257d34155b72962b015ae16f9a29a3c6b75792bf9df664c1238d346c1437",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "c",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "c"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "changed",
+              "kind": "avatar"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "c"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "sealedMorphEntry",
+      "traceSha256": "44e80fd8eeef21ed38b9a42bfe88aa5c2cea6cf159164f366caa641795854d13",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "rejected",
+      "traceSha256": "3b2c99d17af91ea55cf387eac00e0947e985d8a247a5edf2df747fa71d421e4d",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ]
+      ]
+    },
+    {
+      "name": "clockCloses",
+      "traceSha256": "98d72ead496e26534c0454e329b4d26db9822e88023d1f371fe1576bd7713f7d",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "clockChangesInputs",
+      "traceSha256": "7d6e5b6c1ee4a360f6ebaf51a45a657069ad453d3e23825c227b886d9f0e4e21",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "jump",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "left",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "jump",
+            "facing": "left"
+          }
+        ],
+        [
+          "attack",
+          {
+            "serial": 1,
+            "skillId": "x"
+          },
+          {
+            "ready": true,
+            "crossMapPreparing": false
+          }
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "x"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "clockMakesReady",
+      "traceSha256": "3f99fecb98315117fcd7def8ee5fcad6ec023f1be50f51beb0272eec470928eb",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "attack",
+          {
+            "serial": 1,
+            "skillId": "x"
+          },
+          {
+            "ready": true,
+            "crossMapPreparing": false
+          }
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "x"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "failedClock",
+      "traceSha256": "31f0c0ee449e854dcfd8cffb121c75141721e1e23c4917dd5a4b66a7469b3c2f",
+      "events": [
+        [
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "failedAdmission",
+      "traceSha256": "7ec3a47ecde9d1376866cb7304168c999b5fed1bcf189c065bd26147938cb363",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ]
+      ]
+    },
+    {
+      "name": "failedApply",
+      "traceSha256": "d2ede4972e154aa5c42459b0645ecb13a2e04d89781a89ec6b47c5d05a64bd68",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "failedAttack",
+      "traceSha256": "80eb95e0eda57e574642746fe04457cb16669892caff1a6b33337fd056031a07",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "attack",
+          {
+            "serial": 1,
+            "skillId": "x"
+          },
+          {
+            "ready": true,
+            "crossMapPreparing": false
+          }
+        ]
+      ]
+    },
+    {
+      "name": "failedCancel",
+      "traceSha256": "ce1a93d16e833a7c397923aefbaa64eff046c299f809b582e48f34127a68d4a5",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "c",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "c"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "cancel"
+        ]
+      ]
+    },
+    {
+      "name": "failedPublish",
+      "traceSha256": "1a55985ecd1d54ab4a3213010d233f9457ed956b1318325e17746ba2f92d6269",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "x",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "x"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "attack",
+          {
+            "serial": 1,
+            "skillId": "x"
+          },
+          {
+            "ready": true,
+            "crossMapPreparing": false
+          }
+        ],
+        [
+          "publish",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": {
+              "serial": 1,
+              "skillId": "x"
+            }
+          },
+          {
+            "state": {
+              "error": null,
+              "serial": 1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "legacyCancelFailure",
+      "traceSha256": "7514f90635d52972531bdc239147071ccd8d0725fa5504492e04c5353fe6c482",
+      "events": [
+        [
+          "clock"
+        ],
+        [
+          "admit",
+          {
+            "activeBody": {
+              "key": "morph",
+              "kind": "morph"
+            },
+            "activeCast": null
+          },
+          {
+            "button": "c",
+            "repeat": false,
+            "locomotion": "stand",
+            "plan": {
+              "id": "skills"
+            },
+            "facing": "right",
+            "fieldLimit": 42
+          }
+        ],
+        [
+          "apply",
+          {
+            "accepted": true,
+            "skillId": "c"
+          },
+          {
+            "id": "skills"
+          },
+          {
+            "locomotion": "stand",
+            "facing": "right"
+          }
+        ],
+        [
+          "contactBody"
+        ],
+        [
+          "legacyCancel",
+          {
+            "state": {
+              "error": null,
+              "serial": 0
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+
+> lrss-msc@0.1.0 build
+> npm run build:msc && npm run pwa:staging
+
+
+> lrss-msc@0.1.0 build:msc
+> node scripts/build-msc.mjs
+
+wrote browser\cms-actor.browser.js (66908 bytes)
+wrote browser\ms-avatar.browser.js (112958 bytes)
+built ms-mob browser script
+ms-npc browser build written
+wrote browser\ms-skill-visual.browser.js
+wrote browser\ms-field.browser.js (1406972 bytes)
+wrote browser\ms-viewport.browser.js (1121241 bytes)
+
+> lrss-msc@0.1.0 pwa:staging
+> npm run pwa:staging --workspace adventure-island --
+
+
+> adventure-island@0.1.0 pwa:staging
+> node --max-old-space-size=4096 scripts/test-hub/build.mjs
+
+{"appId":"adventure-island","basePath":"/pwa/adventure-island/","stagingDir":"C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\projects\\world-travel\\dist\\staging\\adventure-island","payloadOutputFile":"C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\projects\\world-travel\\dist\\adventure-island-installation-bundle.json","executableCount":2,"contentCount":6257,"bundleId":"loomrealm-pwa-sha256-bb7d1a59986496e41a494a3c78c5086b71ca9c6e4d5e6824f5751e0c136a8b1d","generation":"pwa-v1-e9c24de9b54136dba1b11e4e7327f09d","frameworkSha":"069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"}

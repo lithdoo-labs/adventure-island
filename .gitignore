@@ -9,6 +9,7 @@ node_modules/
 .tmp/
 tmp/
 projects/world-travel/components/ms-map-adapter/test/fixtures/.tmp-fsdb/
+msc/components/ms-map-adapter/test/fixtures/.tmp-fsdb/
 .cache/
 out/
 build/
@@ -76,3 +77,6 @@ Desktop.ini
 !projects/world-travel/content/test-hub/baseline/accepted-m87.json.gz
 !tests/fixtures/original-runtime-records.json.gz
 !tests/fixtures/original-presentation.json.gz
+
+# Reviewed acceptance logs are part of the local delivery evidence.
+!lrss-msc/evidence/**/*.log

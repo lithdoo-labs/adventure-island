@@ -1,0 +1,438 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "scope": "Verbatim pinned Subsystem async workflow versus extracted product workflow, with controlled I/O/publication ports; does not simulate gameplay or real resource readiness.",
+  "sourcePath": "projects/world-travel/systems/adventure-map/subsystem.mjs",
+  "sourceSha256": "4cf577ea2235f0a72e43e841d1aa45c96e516bead59e8ba3af3facc0afc42218",
+  "workflowSha256": "1f47671f28922304bee75de9d7464e5de1e9c21119612978a95358b1ab630b6e",
+  "rows": [
+    {
+      "name": "success",
+      "traceSha256": "877e10ba65c1903407e2b509dc3a5dee9d67855e38c9506e5805b6b9bdf06413",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "npc",
+        "clock",
+        [
+          "plan",
+          {
+            "sourcePlan": {
+              "mapId": "source"
+            },
+            "targetPlan": {
+              "mapId": "target",
+              "mobPlan": {
+                "formatVersion": 5
+              },
+              "npcPlan": {}
+            },
+            "fieldState": {
+              "player": {
+                "worldX": 1
+              },
+              "portalTravel": {
+                "activeToken": 1,
+                "phase": "preparing"
+              }
+            },
+            "movementState": {
+              "worldX": 99
+            },
+            "sourcePortal": {
+              "name": "out"
+            },
+            "targetPortal": {
+              "name": "in"
+            },
+            "viewport": {
+              "width": 800,
+              "height": 600
+            },
+            "travelToken": 1,
+            "nextSceneEpoch": 2
+          }
+        ],
+        [
+          "publish",
+          {
+            "target": "target"
+          },
+          {
+            "seed": 7
+          },
+          null,
+          true
+        ],
+        "npc-close"
+      ]
+    },
+    {
+      "name": "noResources",
+      "traceSha256": "27782612b29002019157621f6f3ebc1b9013a8e7da107954787fdab2b7139d57",
+      "events": [
+        "content",
+        "clock",
+        "epoch",
+        [
+          "plan",
+          {
+            "sourcePlan": {
+              "mapId": "source"
+            },
+            "targetPlan": {
+              "mapId": "target",
+              "mobPlan": {
+                "formatVersion": 4
+              }
+            },
+            "fieldState": {
+              "player": {
+                "worldX": 1
+              },
+              "portalTravel": {
+                "activeToken": 1,
+                "phase": "preparing"
+              }
+            },
+            "movementState": {
+              "worldX": 99
+            },
+            "sourcePortal": {
+              "name": "out"
+            },
+            "targetPortal": {
+              "name": "in"
+            },
+            "viewport": {
+              "width": 800,
+              "height": 600
+            },
+            "travelToken": 1,
+            "nextSceneEpoch": 2
+          }
+        ],
+        [
+          "publish",
+          {
+            "target": "target"
+          },
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "missing",
+      "traceSha256": "259559fbe91a10e9d8e6f01de11c9f56b0f16aad10f72b45048ebcd20675f173",
+      "events": [
+        "content",
+        "seed"
+      ]
+    },
+    {
+      "name": "replacement",
+      "traceSha256": "e9ae8e8f697c13c01ffca6531a2a2a2c6ea0d407c1c96a5eb658e1058e5976e3",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "content",
+        "resource-close",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "npc",
+        "clock",
+        [
+          "plan",
+          {
+            "sourcePlan": {
+              "mapId": "source"
+            },
+            "targetPlan": {
+              "mapId": "target",
+              "mobPlan": {
+                "formatVersion": 5
+              },
+              "npcPlan": {}
+            },
+            "fieldState": {
+              "player": {
+                "worldX": 2
+              },
+              "portalTravel": {
+                "activeToken": 2,
+                "phase": "preparing"
+              }
+            },
+            "movementState": {
+              "worldX": 99
+            },
+            "sourcePortal": {
+              "name": "out"
+            },
+            "targetPortal": {
+              "name": "in"
+            },
+            "viewport": {
+              "width": 800,
+              "height": 600
+            },
+            "travelToken": 2,
+            "nextSceneEpoch": 2
+          }
+        ],
+        [
+          "publish",
+          {
+            "target": "target"
+          },
+          {
+            "seed": 7
+          },
+          null,
+          true
+        ],
+        "npc-close"
+      ]
+    },
+    {
+      "name": "oldNpcFinishes",
+      "traceSha256": "e85bd204e4d0690594ed42856dad80fa322013b7b29f2cec768d38788b3beded",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "npc",
+        "content",
+        "npc-close",
+        "resource-close",
+        "clock",
+        "epoch",
+        [
+          "plan",
+          {
+            "sourcePlan": {
+              "mapId": "source"
+            },
+            "targetPlan": {
+              "mapId": "target",
+              "mobPlan": {
+                "formatVersion": 4
+              }
+            },
+            "fieldState": {
+              "player": {
+                "worldX": 2
+              },
+              "portalTravel": {
+                "activeToken": 2,
+                "phase": "idle"
+              }
+            },
+            "movementState": {
+              "worldX": 99
+            },
+            "sourcePortal": {
+              "name": "out"
+            },
+            "targetPortal": {
+              "name": "in"
+            },
+            "viewport": {
+              "width": 800,
+              "height": 600
+            },
+            "travelToken": 2,
+            "nextSceneEpoch": 2
+          }
+        ],
+        [
+          "publish",
+          {
+            "target": "target"
+          },
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "changedContext",
+      "traceSha256": "5d666ee5e058668413a20a56435a8345b240338ca39c4fed01a789cc1f15949f",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "resource-close"
+      ]
+    },
+    {
+      "name": "changedSource",
+      "traceSha256": "d64fd8e9de07462bec0e3244db964aa8fa71c75495148de22d6be41a45e87aa4",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "npc",
+        "npc-close",
+        "resource-close"
+      ]
+    },
+    {
+      "name": "changedToken",
+      "traceSha256": "63e763522a2efe7ec626f0172d323e3681820e8ca34b5c6df1fb719b7a83dab6",
+      "events": [
+        "content",
+        "seed"
+      ]
+    },
+    {
+      "name": "rejectResources",
+      "traceSha256": "46b6f67792d626e171ca718eb6dee0809c06c0c0556e41f7c755c9ad03a5ca63",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource"
+      ]
+    },
+    {
+      "name": "rejectNpc",
+      "traceSha256": "5533ab81943f55e20453c61e904cfc22ee255ff76558c8959e128e62b5edcfb6",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "npc",
+        "resource-close"
+      ]
+    },
+    {
+      "name": "rejectPublication",
+      "traceSha256": "b4c011ed0e30339890c8ecf7dcebea9b2a69f08c23896cc0eeb56366197f3acf",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "npc",
+        "clock",
+        [
+          "plan",
+          {
+            "sourcePlan": {
+              "mapId": "source"
+            },
+            "targetPlan": {
+              "mapId": "target",
+              "mobPlan": {
+                "formatVersion": 5
+              },
+              "npcPlan": {}
+            },
+            "fieldState": {
+              "player": {
+                "worldX": 1
+              },
+              "portalTravel": {
+                "activeToken": 1,
+                "phase": "preparing"
+              }
+            },
+            "movementState": {
+              "worldX": 99
+            },
+            "sourcePortal": {
+              "name": "out"
+            },
+            "targetPortal": {
+              "name": "in"
+            },
+            "viewport": {
+              "width": 800,
+              "height": 600
+            },
+            "travelToken": 1,
+            "nextSceneEpoch": 2
+          }
+        ],
+        [
+          "publish",
+          {
+            "target": "target"
+          },
+          {
+            "seed": 7
+          },
+          null,
+          true
+        ],
+        "npc-close",
+        "resource-close"
+      ]
+    },
+    {
+      "name": "contentCancelled",
+      "traceSha256": "a7b7b2d5649696681996e22a1149c0b3844c9fe78a966933e8c22919ddfd36ec",
+      "events": [
+        "content"
+      ]
+    },
+    {
+      "name": "contentFailed",
+      "traceSha256": "08314c8eecaab7ad1a349a30a32f0580b5ca023258a49969c735965b3422cca6",
+      "events": [
+        "content",
+        [
+          "failure",
+          "replace-failed",
+          "load failed"
+        ]
+      ]
+    },
+    {
+      "name": "frameAbort",
+      "traceSha256": "ea106483d5962ced5dc61c7e48a77d66bf047d653cc34423d4fa9eee62365c18",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "resource-close"
+      ]
+    },
+    {
+      "name": "closed",
+      "traceSha256": "25bd6b18583d0d92064cd139f4874a8b864f81ee65c1071748e2ad8817a89bb7",
+      "events": [
+        "content",
+        "seed",
+        "epoch",
+        "resource-domain",
+        "resource",
+        "resource-close"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1133 @@
+TAP version 13
+# Subtest: reordering parts cannot affect avatar layers or head-dependent brow anchors
+ok 1 - reordering parts cannot affect avatar layers or head-dependent brow anchors
+  ---
+  duration_ms: 237.994
+  type: 'test'
+  ...
+# Subtest: projects the one-hand set onto stand1/walk1 and crops the body atlas
+ok 2 - projects the one-hand set onto stand1/walk1 and crops the body atlas
+  ---
+  duration_ms: 45.6844
+  type: 'test'
+  ...
+# Subtest: projects the two-hand set onto stand2/walk2 and can carry swingO1 or eburster
+ok 3 - projects the two-hand set onto stand2/walk2 and can carry swingO1 or eburster
+  ---
+  duration_ms: 134.3452
+  type: 'test'
+  ...
+# Subtest: omits a missing action, rejects two stances, a skin mismatch, and defaults to stand1
+ok 4 - omits a missing action, rejects two stances, a skin mismatch, and defaults to stand1
+  ---
+  duration_ms: 58.0199
+  type: 'test'
+  ...
+# Subtest: a longcoat keeps the coat and pants, and a hammer keeps a shield worn with it
+ok 5 - a longcoat keeps the coat and pants, and a hammer keeps a shield worn with it
+  ---
+  duration_ms: 48.435
+  type: 'test'
+  ...
+# Subtest: ladder frames keep showFace false and do not bake the face into the body
+ok 6 - ladder frames keep showFace false and do not bake the face into the body
+  ---
+  duration_ms: 29.866
+  type: 'test'
+  ...
+# Subtest: both adventure outfits paint from resource.Avatar atlases
+ok 7 - both adventure outfits paint from resource.Avatar atlases
+  ---
+  duration_ms: 4063.9999
+  type: 'test'
+  ...
+# Subtest: an action event that arrives before the plan is consumed only by the next plan
+ok 8 - an action event that arrives before the plan is consumed only by the next plan
+  ---
+  duration_ms: 7.4108
+  type: 'test'
+  ...
+# Subtest: a plan update keeps an unchanged one-shot frame and restarts when the frame list changes
+ok 9 - a plan update keeps an unchanged one-shot frame and restarts when the frame list changes
+  ---
+  duration_ms: 3.3989
+  type: 'test'
+  ...
+# Subtest: walk frame index survives a plan update when the walk frames are unchanged
+ok 10 - walk frame index survives a plan update when the walk frames are unchanged
+  ---
+  duration_ms: 2.0457
+  type: 'test'
+  ...
+# Subtest: changing the blink frame list restarts the expression, and a body frame does not
+ok 11 - changing the blink frame list restarts the expression, and a body frame does not
+  ---
+  duration_ms: 3.2417
+  type: 'test'
+  ...
+# Subtest: showFace false skips the expression track, and a bodyKey change drops the previous pose
+ok 12 - showFace false skips the expression track, and a bodyKey change drops the previous pose
+  ---
+  duration_ms: 2.9609
+  type: 'test'
+  ...
+# Subtest: a missing action keeps the remembered pose when it is still in the plan, otherwise stand
+ok 13 - a missing action keeps the remembered pose when it is still in the plan, otherwise stand
+  ---
+  duration_ms: 2.974
+  type: 'test'
+  ...
+# Subtest: delay 0 advances immediately and a one-shot's last zero-delay frame returns to locomotion
+ok 14 - delay 0 advances immediately and a one-shot's last zero-delay frame returns to locomotion
+  ---
+  duration_ms: 1.3642
+  type: 'test'
+  ...
+# Subtest: accepts a renderer-ready AvatarPlanV1
+ok 15 - accepts a renderer-ready AvatarPlanV1
+  ---
+  duration_ms: 2.8728
+  type: 'test'
+  ...
+# Subtest: rejects a resource without a SHA-256 content version
+ok 16 - rejects a resource without a SHA-256 content version
+  ---
+  duration_ms: 0.6014
+  type: 'test'
+  ...
+# Subtest: rejects a layer whose z is absent from the authoritative order
+ok 17 - rejects a layer whose z is absent from the authoritative order
+  ---
+  duration_ms: 0.2575
+  type: 'test'
+  ...
+# Subtest: rejects the same resource declared with two different dimensions
+ok 18 - rejects the same resource declared with two different dimensions
+  ---
+  duration_ms: 0.4016
+  type: 'test'
+  ...
+# Subtest: enforces bounded actions, frames and layers
+ok 19 - enforces bounded actions, frames and layers
+  ---
+  duration_ms: 1.6251
+  type: 'test'
+  ...
+# Subtest: rejects a plan whose serialized AvatarPlanV1 data exceeds its 262,144-byte application cap
+ok 20 - rejects a plan whose serialized AvatarPlanV1 data exceeds its 262,144-byte application cap
+  ---
+  duration_ms: 53.1576
+  type: 'test'
+  ...
+# Subtest: accepts a sprite and frame whose estimated pixels exceed the obsolete 12 MiB limit
+ok 21 - accepts a sprite and frame whose estimated pixels exceed the obsolete 12 MiB limit
+  ---
+  duration_ms: 1.0051
+  type: 'test'
+  ...
+# Subtest: compact measurement counts UTF-8 bytes, not UTF-16 code units
+ok 22 - compact measurement counts UTF-8 bytes, not UTF-16 code units
+  ---
+  duration_ms: 0.8378
+  type: 'test'
+  ...
+# Subtest: compact measurement aborts at the budget without building a giant string
+ok 23 - compact measurement aborts at the budget without building a giant string
+  ---
+  duration_ms: 0.5509
+  type: 'test'
+  ...
+# Subtest: maps body, head, face and hair by shared WZ anchors
+ok 24 - maps body, head, face and hair by shared WZ anchors
+  ---
+  duration_ms: 2.0834
+  type: 'test'
+  ...
+# Subtest: paints back-to-front while keeping z-order separate from anchor order
+ok 25 - paints back-to-front while keeping z-order separate from anchor order
+  ---
+  duration_ms: 0.4333
+  type: 'test'
+  ...
+# Subtest: applies frame move to this frame only and does not mutate source data
+ok 26 - applies frame move to this frame only and does not mutate source data
+  ---
+  duration_ms: 0.7054
+  type: 'test'
+  ...
+# Subtest: uses non-negative frame delays and resolves adapter-selected locomotion actions
+ok 27 - uses non-negative frame delays and resolves adapter-selected locomotion actions
+  ---
+  duration_ms: 0.8556
+  type: 'test'
+  ...
+# Subtest: skips a layer whose required anchor cannot be resolved, with a locatable diagnostic
+ok 28 - skips a layer whose required anchor cannot be resolved, with a locatable diagnostic
+  ---
+  duration_ms: 0.2768
+  type: 'test'
+  ...
+# Subtest: allows many sprite sizes on one atlas page and rejects a source that disagrees with width
+ok 29 - allows many sprite sizes on one atlas page and rejects a source that disagrees with width
+  ---
+  duration_ms: 0.7317
+  type: 'test'
+  ...
+# Subtest: places an expression layer on the body frame's anchors
+ok 30 - places an expression layer on the body frame's anchors
+  ---
+  duration_ms: 0.3965
+  type: 'test'
+  ...
+# Subtest: rotates a point clockwise around the body origin
+ok 31 - rotates a point clockwise around the body origin
+  ---
+  duration_ms: 0.1524
+  type: 'test'
+  ...
+# Subtest: mirrors a layer around the frame body origin, including frame move
+ok 32 - mirrors a layer around the frame body origin, including frame move
+  ---
+  duration_ms: 0.1626
+  type: 'test'
+  ...
+# Subtest: slot occlusion keeps equal priorities and hides a whole canvas on one lost token
+ok 33 - slot occlusion keeps equal priorities and hides a whole canvas on one lost token
+  ---
+  duration_ms: 0.4141
+  type: 'test'
+  ...
+# Subtest: a hidden canvas keeps slots it claimed before the token it lost
+ok 34 - a hidden canvas keeps slots it claimed before the token it lost
+  ---
+  duration_ms: 0.1976
+  type: 'test'
+  ...
+# Subtest: checked-in classic-script artifact is byte-identical to a fresh bundle
+ok 35 - checked-in classic-script artifact is byte-identical to a fresh bundle
+  ---
+  duration_ms: 183.1996
+  type: 'test'
+  ...
+# Subtest: classic entry registers cms-actor and carries no module syntax
+ok 36 - classic entry registers cms-actor and carries no module syntax
+  ---
+  duration_ms: 5.197
+  type: 'test'
+  ...
+# Subtest: presentation.json is a valid Web Presentation Config v1 declaration
+ok 37 - presentation.json is a valid Web Presentation Config v1 declaration
+  ---
+  duration_ms: 12.6639
+  type: 'test'
+  ...
+# Subtest: prepareWebPresentationV1 resolves the script ref with frozen MIME essence and version
+ok 38 - prepareWebPresentationV1 resolves the script ref with frozen MIME essence and version
+  ---
+  duration_ms: 11.0813
+  type: 'test'
+  ...
+# Subtest: prepareWebPresentationV1 rejects the script ref with a wrong MIME essence
+ok 39 - prepareWebPresentationV1 rejects the script ref with a wrong MIME essence
+  ---
+  duration_ms: 3.3502
+  type: 'test'
+  ...
+# Subtest: final canvas safety and decode concurrency are independent of atlas byte limits
+ok 40 - final canvas safety and decode concurrency are independent of atlas byte limits
+  ---
+  duration_ms: 4.2468
+  type: 'test'
+  ...
+# Subtest: formal bootstrap registers the classic entry and projects context, attrs and avatarPlan
+ok 41 - formal bootstrap registers the classic entry and projects context, attrs and avatarPlan
+  ---
+  duration_ms: 1784.7588
+  type: 'test'
+  ...
+# Subtest: anchors align body, head, face and hair; z-order and alpha compose; mirroring flips around the body origin
+ok 42 - anchors align body, head, face and hair; z-order and alpha compose; mirroring flips around the body origin
+  ---
+  duration_ms: 595.146
+  type: 'test'
+  ...
+# Subtest: stand1 and walk1 advance by WZ delay and loop; jump holds its single frame
+ok 43 - stand1 and walk1 advance by WZ delay and loop; jump holds its single frame
+  ---
+  duration_ms: 3140.6052
+  type: 'test'
+  ...
+# Subtest: one-shot action events play once and return to the CURRENT locomotion; rapid re-trigger restarts at frame 0
+ok 44 - one-shot action events play once and return to the CURRENT locomotion; rapid re-trigger restarts at frame 0
+  ---
+  duration_ms: 1737.6875
+  type: 'test'
+  ...
+# Subtest: a slow resource response never lets the stale paint overwrite the newer action
+ok 45 - a slow resource response never lets the stale paint overwrite the newer action
+  ---
+  duration_ms: 2866.6841
+  type: 'test'
+  ...
+# Subtest: version conflict and missing resources surface locatable errors with no partial frame, then recover
+ok 46 - version conflict and missing resources surface locatable errors with no partial frame, then recover
+  ---
+  duration_ms: 661.0217
+  type: 'test'
+  ...
+# Subtest: disconnect cancels in-flight reads and releases the cache; reconnect renders again
+ok 47 - disconnect cancels in-flight reads and releases the cache; reconnect renders again
+  ---
+  duration_ms: 1102.0254
+  type: 'test'
+  ...
+# Subtest: decoded-bitmap cache keeps its documented capacity bound across many frames
+ok 48 - decoded-bitmap cache keeps its documented capacity bound across many frames
+  ---
+  duration_ms: 6017.1899
+  type: 'test'
+  ...
+# Subtest: avatarPlan built from the synthetic FSDB respects the frozen RenderNode.data byte cap
+ok 49 - avatarPlan built from the synthetic FSDB respects the frozen RenderNode.data byte cap
+  ---
+  duration_ms: 6.0662
+  type: 'test'
+  ...
+# Subtest: large sprite pixel estimates are allowed but decoded image dimensions must still match
+ok 50 - large sprite pixel estimates are allowed but decoded image dimensions must still match
+  ---
+  duration_ms: 575.6291
+  type: 'test'
+  ...
+# Subtest: cross-plan dimension conflicts on a cached identity are rejected locatably
+ok 51 - cross-plan dimension conflicts on a cached identity are rejected locatably
+  ---
+  duration_ms: 467.7928
+  type: 'test'
+  ...
+# Subtest: a 32-resource concurrent burst respects the LRU entry-count policy
+ok 52 - a 32-resource concurrent burst respects the LRU entry-count policy
+  ---
+  duration_ms: 4755.9254
+  type: 'test'
+  ...
+# Subtest: left/right mirroring is pixel-exact at deviceScaleFactor 1 and 2, including a frame move pivot
+ok 53 - left/right mirroring is pixel-exact at deviceScaleFactor 1 and 2, including a frame move pivot
+  ---
+  duration_ms: 1627.6594
+  type: 'test'
+  ...
+# Subtest: composite canvas bounds reject extreme layouts before any allocation, at any DPR
+ok 54 - composite canvas bounds reject extreme layouts before any allocation, at any DPR
+  ---
+  duration_ms: 594.9599
+  type: 'test'
+  ...
+# Subtest: rapid delayed plan replacements cancel stale reads; the latest plan still renders
+ok 55 - rapid delayed plan replacements cancel stale reads; the latest plan still renders
+  ---
+  duration_ms: 2463.0821
+  type: 'test'
+  ...
+# Subtest: stale decode work is gated, bounded and discarded; the latest plan still renders
+ok 56 - stale decode work is gated, bounded and discarded; the latest plan still renders
+  ---
+  duration_ms: 529.8201
+  type: 'test'
+  ...
+# Subtest: a synchronous lookup failure mid-frame releases every pin the round already acquired
+ok 57 - a synchronous lookup failure mid-frame releases every pin the round already acquired
+  ---
+  duration_ms: 424.9774
+  type: 'test'
+  ...
+# Subtest: a draw failure with overlapping paints settles cleanly and recovers
+ok 58 - a draw failure with overlapping paints settles cleanly and recovers
+  ---
+  duration_ms: 468.7416
+  type: 'test'
+  ...
+# Subtest: same-task attribute and data updates coalesce into one paint round
+ok 59 - same-task attribute and data updates coalesce into one paint round
+  ---
+  duration_ms: 322.8924
+  type: 'test'
+  ...
+# Subtest: canvas backing store is reused across frames and only reallocated on dimension change
+ok 60 - canvas backing store is reused across frames and only reallocated on dimension change
+  ---
+  duration_ms: 1601.3015
+  type: 'test'
+  ...
+# Subtest: converted real records match the independently reverse-engineered 079 geometry
+ok 61 - converted real records match the independently reverse-engineered 079 geometry # SKIP real converted FSDB not found at C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\projects\\world-travel\\.work\\cms-actor-real\\fsdb; run the local conversion from a legally obtained client first (see components/cms-actor/IMPLEMENTATION.md §7) — this acceptance is never faked on synthetic-only checkouts
+  ---
+  duration_ms: 1.0196
+  type: 'test'
+  ...
+# Subtest: real avatarPlan is bounded and renderable
+ok 62 - real avatarPlan is bounded and renderable # SKIP real converted FSDB not found at C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\projects\\world-travel\\.work\\cms-actor-real\\fsdb; run the local conversion from a legally obtained client first (see components/cms-actor/IMPLEMENTATION.md §7) — this acceptance is never faked on synthetic-only checkouts
+  ---
+  duration_ms: 0.3466
+  type: 'test'
+  ...
+# Subtest: real 079 paper doll renders through the formal LoomRealm Chromium loop
+ok 63 - real 079 paper doll renders through the formal LoomRealm Chromium loop # SKIP real converted FSDB not found at C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\projects\\world-travel\\.work\\cms-actor-real\\fsdb; run the local conversion from a legally obtained client first (see components/cms-actor/IMPLEMENTATION.md §7) — this acceptance is never faked on synthetic-only checkouts
+  ---
+  duration_ms: 0.3484
+  type: 'test'
+  ...
+# Subtest: derives CMS079 priority from maximum islot zmap value and tag from vslot intersect smap[z]
+ok 64 - derives CMS079 priority from maximum islot zmap value and tag from vslot intersect smap[z]
+  ---
+  duration_ms: 2.657
+  type: 'test'
+  ...
+# Subtest: fails closed on incomplete or malformed CMS079 slot metadata
+ok 65 - fails closed on incomplete or malformed CMS079 slot metadata
+  ---
+  duration_ms: 0.5991
+  type: 'test'
+  ...
+# Subtest: normalizes signed CMS079 frame delays to non-negative AvatarPlan delays
+ok 66 - normalizes signed CMS079 frame delays to non-negative AvatarPlan delays
+  ---
+  duration_ms: 2.8831
+  type: 'test'
+  ...
+# Subtest: ms-avatar paints stand1 under ms-world-item
+ok 67 - ms-avatar paints stand1 under ms-world-item
+  ---
+  duration_ms: 1404.7559
+  type: 'test'
+  ...
+# Subtest: missing avatar Content fails closed without stale pixels or leaked decode work
+ok 68 - missing avatar Content fails closed without stale pixels or leaked decode work
+  ---
+  duration_ms: 753.2856
+  type: 'test'
+  ...
+# Subtest: superseded avatar resource completion cannot overwrite the projected action
+ok 69 - superseded avatar resource completion cannot overwrite the projected action
+  ---
+  duration_ms: 1829.1744
+  type: 'test'
+  ...
+# Subtest: avatar carrier teardown during a delayed read leaves no stale surface
+ok 70 - avatar carrier teardown during a delayed read leaves no stale surface
+  ---
+  duration_ms: 1505.0888
+  type: 'test'
+  ...
+# Subtest: a later request in the same burst still paints once
+ok 71 - a later request in the same burst still paints once
+  ---
+  duration_ms: 1.3438
+  type: 'test'
+  ...
+# Subtest: an invalidated paint does not commit
+ok 72 - an invalidated paint does not commit
+  ---
+  duration_ms: 0.2095
+  type: 'test'
+  ...
+# Subtest: an unchanged field attribute does not schedule another apply
+ok 73 - an unchanged field attribute does not schedule another apply
+  ---
+  duration_ms: 0.8495
+  type: 'test'
+  ...
+# Subtest: large repeat spacing does not enlarge the backing canvas
+ok 74 - large repeat spacing does not enlarge the backing canvas
+  ---
+  duration_ms: 1.7036
+  type: 'test'
+  ...
+# Subtest: a moving horizontal back gains 32px of slide margin on each side
+ok 75 - a moving horizontal back gains 32px of slide margin on each side
+  ---
+  duration_ms: 0.3882
+  type: 'test'
+  ...
+# Subtest: a zero-rate tiled back stays on the viewport canvas
+ok 76 - a zero-rate tiled back stays on the viewport canvas
+  ---
+  duration_ms: 0.1395
+  type: 'test'
+  ...
+# Subtest: the 1028×720 water back slides by the short margin and stays under 900k
+ok 77 - the 1028×720 water back slides by the short margin and stays under 900k
+  ---
+  duration_ms: 0.2081
+  type: 'test'
+  ...
+# Subtest: a slide buffer that would pass 900k keeps the viewport canvas
+ok 78 - a slide buffer that would pass 900k keeps the viewport canvas
+  ---
+  duration_ms: 0.0964
+  type: 'test'
+  ...
+# Subtest: device-pixel overflow keeps the viewport canvas
+ok 79 - device-pixel overflow keeps the viewport canvas
+  ---
+  duration_ms: 0.1051
+  type: 'test'
+  ...
+# Subtest: RendererRenderStore carrier fences stale patches after retire
+ok 80 - RendererRenderStore carrier fences stale patches after retire
+  ---
+  duration_ms: 940.2255
+  type: 'test'
+  ...
+# Subtest: disconnect, stale async, and teardown leave no late pixels or leaked reads
+ok 81 - disconnect, stale async, and teardown leave no late pixels or leaked reads
+  ---
+  duration_ms: 1405.4731
+  type: 'test'
+  ...
+# Subtest: real map field tree keeps player between paint units in WebProjector
+ok 82 - real map field tree keeps player between paint units in WebProjector
+  ---
+  duration_ms: 1571.5506
+  type: 'test'
+  ...
+# Subtest: camera update keeps static batch paint counts stable
+ok 83 - camera update keeps static batch paint counts stable
+  ---
+  duration_ms: 780.1621
+  type: 'test'
+  ...
+# Subtest: field scene commits drawable pixels on ms-avatar and finite canvases
+ok 84 - field scene commits drawable pixels on ms-avatar and finite canvases
+  ---
+  duration_ms: 950.9212
+  type: 'test'
+  ...
+# Subtest: standalone map objects and portal visuals paint first-frame pixels in DOM stack-rank order
+ok 85 - standalone map objects and portal visuals paint first-frame pixels in DOM stack-rank order
+  ---
+  duration_ms: 687.4554
+  type: 'test'
+  ...
+# Subtest: initial standalone resource failure stays hidden with an empty canvas
+ok 86 - initial standalone resource failure stays hidden with an empty canvas
+  ---
+  duration_ms: 911.5335
+  type: 'test'
+  ...
+# Subtest: failed standalone replacement keeps last-good pixels, geometry, and paint count
+ok 87 - failed standalone replacement keeps last-good pixels, geometry, and paint count
+  ---
+  duration_ms: 807.6685
+  type: 'test'
+  ...
+# Subtest: Obj flow camera attrs retain decoded frames and static paint commits
+ok 88 - Obj flow camera attrs retain decoded frames and static paint commits
+  ---
+  duration_ms: 928.3023
+  type: 'test'
+  ...
+# Obj flow max concurrent Content reads 1/8
+# Subtest: retiring Obj flow releases leases and closes idle bitmaps when retention is disabled
+ok 89 - retiring Obj flow releases leases and closes idle bitmaps when retention is disabled
+  ---
+  duration_ms: 768.8927
+  type: 'test'
+  ...
+# Subtest: M7.6 relayout during Content load cannot restore stale viewport geometry
+ok 90 - M7.6 relayout during Content load cannot restore stale viewport geometry
+  ---
+  duration_ms: 1562.8224
+  type: 'test'
+  ...
+# Subtest: M7.6 viewport relayout retains decoded Content and bounded animation clocks
+ok 91 - M7.6 viewport relayout retains decoded Content and bounded animation clocks
+  ---
+  duration_ms: 2005.3551
+  type: 'test'
+  ...
+# M7.6 soak cycles 6; retained Content reads 82; paint commits delta 0; event-loop lag proxy 0.9 ms
+# Subtest: M7.7 animated Back loops without further Content reads after frame closure
+ok 92 - M7.7 animated Back loops without further Content reads after frame closure
+  ---
+  duration_ms: 990.0983
+  type: 'test'
+  ...
+# M7.7 isolated Back ready 119.8ms; Content concurrency 1/8
+# Subtest: M7.7 retire during later-frame Back load cannot commit stale bitmaps
+ok 93 - M7.7 retire during later-frame Back load cannot commit stale bitmaps
+  ---
+  duration_ms: 860.6513
+  type: 'test'
+  ...
+# Subtest: M7.7 failed animated Back replacement retains last-good pixels
+ok 94 - M7.7 failed animated Back replacement retains last-good pixels
+  ---
+  duration_ms: 821.9838
+  type: 'test'
+  ...
+# Subtest: canonical 222000000 Node projection: 297 paint units, player, exact ranks, canvas budgets
+ok 95 - canonical 222000000 Node projection: 297 paint units, player, exact ranks, canvas budgets
+  ---
+  duration_ms: 583.7174
+  type: 'test'
+  ...
+# Subtest: canonical 222000000 full WebProjector scene: all visual canvases, ranks, budgets, camera
+ok 96 - canonical 222000000 full WebProjector scene: all visual canvases, ranks, budgets, camera
+  ---
+  duration_ms: 6224.9771
+  type: 'test'
+  ...
+# canonical browser ready 2042ms / 240000ms budget
+# Subtest: real map 222000000 static field projection
+    # Subtest: merges adapter order with player, camera, and stable field hash
+    ok 1 - merges adapter order with player, camera, and stable field hash
+      ---
+      duration_ms: 958.2466
+      type: 'test'
+      ...
+    1..1
+ok 97 - real map 222000000 static field projection
+  ---
+  duration_ms: 959.3591
+  type: 'suite'
+  ...
+# Subtest: full 222000000 field projection validates within node baseline budget
+ok 98 - full 222000000 field projection validates within node baseline budget
+  ---
+  duration_ms: 575.3181
+  type: 'test'
+  ...
+# full field projection 542.2ms / 8000ms budget
+# Subtest: approaching a hidden portal plays Start once, then Continue
+ok 99 - approaching a hidden portal plays Start once, then Continue
+  ---
+  duration_ms: 0.81
+  type: 'test'
+  ...
+# Subtest: leaving a hidden portal plays Exit once and does not reverse Start
+ok 100 - leaving a hidden portal plays Exit once and does not reverse Start
+  ---
+  duration_ms: 0.1639
+  type: 'test'
+  ...
+# Subtest: M7.8 aqua link 230030100 paints within release budgets and keeps static commits stable
+ok 101 - M7.8 aqua link 230030100 paints within release budgets and keeps static commits stable
+  ---
+  duration_ms: 3688.8025
+  type: 'test'
+  ...
+# M7.8 aqua link ready 1251.0ms; canvases 159; total 14392026px
+# Subtest: scene preflight counts physical images once while enforcing every consumer size contract
+ok 102 - scene preflight counts physical images once while enforcing every consumer size contract
+  ---
+  duration_ms: 1.5765
+  type: 'test'
+  ...
+# Subtest: 222000000 field tree validates and keeps adapter sibling order
+ok 103 - 222000000 field tree validates and keeps adapter sibling order
+  ---
+  duration_ms: 420.42
+  type: 'test'
+  ...
+# Subtest: field presentation is registered on the canonical PWA path
+ok 104 - field presentation is registered on the canonical PWA path
+  ---
+  duration_ms: 5.6081
+  type: 'test'
+  ...
+# Subtest: RendererRenderStore snapshot carries inserted player and camera attrs
+ok 105 - RendererRenderStore snapshot carries inserted player and camera attrs
+  ---
+  duration_ms: 421.0012
+  type: 'test'
+  ...
+# Subtest: field tree validator rejects broken stack-ranks
+ok 106 - field tree validator rejects broken stack-ranks
+  ---
+  duration_ms: 71.8488
+  type: 'test'
+  ...
+# Subtest: Back layout validator rejects forged surfaces and zero-step repetition
+ok 107 - Back layout validator rejects forged surfaces and zero-step repetition
+  ---
+  duration_ms: 506.8869
+  type: 'test'
+  ...
+# Subtest: animated Back validator accepts ordered frames and rejects forged identity mixing
+ok 108 - animated Back validator accepts ordered frames and rejects forged identity mixing
+  ---
+  duration_ms: 523.7127
+  type: 'test'
+  ...
+# Subtest: Obj flow validator bounds frames and rejects forged source/layout values
+ok 109 - Obj flow validator bounds frames and rejects forged source/layout values
+  ---
+  duration_ms: 718.8984
+  type: 'test'
+  ...
+# Subtest: BackFrame scale reaches both repeat periods and animation frames keep their actual bounds
+ok 110 - BackFrame scale reaches both repeat periods and animation frames keep their actual bounds
+  ---
+  duration_ms: 159.1515
+  type: 'test'
+  ...
+# Subtest: animated Back resolves ordered frames and full resource closure
+ok 111 - animated Back resolves ordered frames and full resource closure
+  ---
+  duration_ms: 57.4079
+  type: 'test'
+  ...
+# Subtest: animated Back rejects a missing later frame without publishing a partial closure
+ok 112 - animated Back rejects a missing later frame without publishing a partial closure
+  ---
+  duration_ms: 54.4936
+  type: 'test'
+  ...
+# Subtest: CMS079/GMS062 zero spacing uses storage scale, while explicit spacing wins
+ok 113 - CMS079/GMS062 zero spacing uses storage scale, while explicit spacing wins
+  ---
+  duration_ms: 1.6596
+  type: 'test'
+  ...
+# Subtest: both repeat axes use first canvas dimensions independently of the animation envelope
+ok 114 - both repeat axes use first canvas dimensions independently of the animation envelope
+  ---
+  duration_ms: 0.5547
+  type: 'test'
+  ...
+# Subtest: type 4 scroll travels 100px in trunc(20000/abs(rx)) ms
+ok 115 - type 4 scroll travels 100px in trunc(20000/abs(rx)) ms
+  ---
+  duration_ms: 0.2044
+  type: 'test'
+  ...
+# Subtest: a non-zero horizontal step uses one viewport-sized bounded surface
+ok 116 - a non-zero horizontal step uses one viewport-sized bounded surface
+  ---
+  duration_ms: 0.1881
+  type: 'test'
+  ...
+# Subtest: cx/cy zero on a repeating type uses the frame size and covers the viewport
+ok 117 - cx/cy zero on a repeating type uses the frame size and covers the viewport
+  ---
+  duration_ms: 0.1438
+  type: 'test'
+  ...
+# Subtest: type 1 with cx zero repeats horizontally and keeps the authored vertical frame
+ok 118 - type 1 with cx zero repeats horizontally and keeps the authored vertical frame
+  ---
+  duration_ms: 0.1145
+  type: 'test'
+  ...
+# Subtest: horizontal repeat anchor follows rx and type 4 uses reference world motion
+ok 119 - horizontal repeat anchor follows rx and type 4 uses reference world motion
+  ---
+  duration_ms: 0.2571
+  type: 'test'
+  ...
+# Subtest: vertical parallax follows ry and leaves ry -100 on the authored top
+ok 120 - vertical parallax follows ry and leaves ry -100 on the authored top
+  ---
+  duration_ms: 0.208
+  type: 'test'
+  ...
+# Subtest: type 5 scrolls on ry and keeps horizontal rate rx+100
+ok 121 - type 5 scrolls on ry and keeps horizontal rate rx+100
+  ---
+  duration_ms: 0.2839
+  type: 'test'
+  ...
+# Subtest: type 7 tiles both axes and scrolls only vertically
+ok 122 - type 7 tiles both axes and scrolls only vertically
+  ---
+  duration_ms: 0.2603
+  type: 'test'
+  ...
+# Subtest: vertical repeat keeps ry and rate -100 tracks the authored top
+ok 123 - vertical repeat keeps ry and rate -100 tracks the authored top
+  ---
+  duration_ms: 0.158
+  type: 'test'
+  ...
+# Subtest: a screen-locked vertical repeat does not follow the camera
+ok 124 - a screen-locked vertical repeat does not follow the camera
+  ---
+  duration_ms: 0.1029
+  type: 'test'
+  ...
+# Subtest: camera-only projection counter-positions only repeated axes
+ok 125 - camera-only projection counter-positions only repeated axes
+  ---
+  duration_ms: 0.1109
+  type: 'test'
+  ...
+# Subtest: oversized viewport surfaces fail closed instead of silently clipping
+ok 126 - oversized viewport surfaces fail closed instead of silently clipping
+  ---
+  duration_ms: 0.157
+  type: 'test'
+  ...
+# Subtest: all Back types match independently captured pinned OpenMS positions and visible copy ranges
+ok 127 - all Back types match independently captured pinned OpenMS positions and visible copy ranges
+  ---
+  duration_ms: 5.9832
+  type: 'test'
+  ...
+# Subtest: CMS079 depth keys
+    # Subtest: matches C-001 tile formula samples
+    ok 1 - matches C-001 tile formula samples
+      ---
+      duration_ms: 1.4147
+      type: 'test'
+      ...
+    # Subtest: matches C-002 obj formula samples
+    ok 2 - matches C-002 obj formula samples
+      ---
+      duration_ms: 1.3181
+      type: 'test'
+      ...
+    # Subtest: matches C-099 avatar anchors from t086.1
+    ok 3 - matches C-099 avatar anchors from t086.1
+      ---
+      duration_ms: 0.3453
+      type: 'test'
+      ...
+    # Subtest: uses OPENMS-REFERENCE back band relative to DEPTH_BASE
+    ok 4 - uses OPENMS-REFERENCE back band relative to DEPTH_BASE
+      ---
+      duration_ms: 0.2497
+      type: 'test'
+      ...
+    # Subtest: orders by sortKey then tieKey then stableId
+    ok 5 - orders by sortKey then tieKey then stableId
+      ---
+      duration_ms: 0.2083
+      type: 'test'
+      ...
+    1..5
+ok 128 - CMS079 depth keys
+  ---
+  duration_ms: 5.5345
+  type: 'suite'
+  ...
+# Subtest: identity and projection hash
+    # Subtest: traces every drawable to mapId/group/sourceOrder
+    ok 1 - traces every drawable to mapId/group/sourceOrder
+      ---
+      duration_ms: 38.9377
+      type: 'test'
+      ...
+    # Subtest: produces a stable projection hash for identical inputs
+    ok 2 - produces a stable projection hash for identical inputs
+      ---
+      duration_ms: 41.0798
+      type: 'test'
+      ...
+    # Subtest: embeds provenance on render nodes without FSDB paths
+    ok 3 - embeds provenance on render nodes without FSDB paths
+      ---
+      duration_ms: 21.8521
+      type: 'test'
+      ...
+    # Subtest: preserves authored automatic portal ranges through resolution and projection identity
+    ok 4 - preserves authored automatic portal ranges through resolution and projection identity
+      ---
+      duration_ms: 85.5344
+      type: 'test'
+      ...
+    1..4
+ok 129 - identity and projection hash
+  ---
+  duration_ms: 244.5579
+  type: 'suite'
+  ...
+# Subtest: real map 222000000 closure + projection
+    # Subtest: loads FSDB closure, stable order, identities, and projection hash
+    ok 1 - loads FSDB closure, stable order, identities, and projection hash
+      ---
+      duration_ms: 1021.917
+      type: 'test'
+      ...
+    1..1
+ok 130 - real map 222000000 closure + projection
+  ---
+  duration_ms: 1023.6179
+  type: 'suite'
+  ...
+# Subtest: back depth index follows the WZ child name
+    # Subtest: paints the Folkvillage lake behind grass and near trees
+    ok 1 - paints the Folkvillage lake behind grass and near trees
+      ---
+      duration_ms: 382.7065
+      type: 'test'
+      ...
+    # Subtest: puts the tower cloud named back/2 behind the brick walls
+    ok 2 - puts the tower cloud named back/2 behind the brick walls
+      ---
+      duration_ms: 241.7943
+      type: 'test'
+      ...
+    1..2
+ok 131 - back depth index follows the WZ child name
+  ---
+  duration_ms: 624.9841
+  type: 'suite'
+  ...
+# Subtest: reference Obj spacing uses the explicit field rectangle, not frame or Back scale
+ok 132 - reference Obj spacing uses the explicit field rectangle, not frame or Back scale
+  ---
+  duration_ms: 2.7657
+  type: 'test'
+  ...
+# Subtest: reference motion selects ry for 2 and rx for 3, with signed 100px initial phase
+ok 133 - reference motion selects ry for 2 and rx for 3, with signed 100px initial phase
+  ---
+  duration_ms: 1.1401
+  type: 'test'
+  ...
+# Subtest: visible grid follows world camera, time, frame origin and flip without changing periods
+ok 134 - visible grid follows world camera, time, frame origin and flip without changing periods
+  ---
+  duration_ms: 3.2021
+  type: 'test'
+  ...
+# Subtest: all five actual vertical placements project and pass renderer admission, including sparse frame ids
+ok 135 - all five actual vertical placements project and pass renderer admission, including sparse frame ids
+  ---
+  duration_ms: 1080.2115
+  type: 'test'
+  ...
+# Subtest: objFlowUnsupportedMessage fail-closes unknown flow modes
+ok 136 - objFlowUnsupportedMessage fail-closes unknown flow modes
+  ---
+  duration_ms: 1.7878
+  type: 'test'
+  ...
+# Subtest: 230030200 flow placements project ms-map-object hosts with bounded layout
+ok 137 - 230030200 flow placements project ms-map-object hosts with bounded layout
+  ---
+  duration_ms: 702.4481
+  type: 'test'
+  ...
+# Subtest: synthetic animated Obj without flow stays a non-tiled ms-map-object
+ok 138 - synthetic animated Obj without flow stays a non-tiled ms-map-object
+  ---
+  duration_ms: 86.0777
+  type: 'test'
+  ...
+# Subtest: layoutObjFlowView places one sprite at the authored anchor
+ok 139 - layoutObjFlowView places one sprite at the authored anchor
+  ---
+  duration_ms: 0.3993
+  type: 'test'
+  ...
+# Subtest: ordering and batch planner
+    # Subtest: orders tile/obj by CMS079 keys with sourceOrder tie
+    ok 1 - orders tile/obj by CMS079 keys with sourceOrder tie
+      ---
+      duration_ms: 35.3666
+      type: 'test'
+      ...
+    # Subtest: splits static batches at avatar insertion points
+    ok 2 - splits static batches at avatar insertion points
+      ---
+      duration_ms: 0.5518
+      type: 'test'
+      ...
+    # Subtest: splits at an avatar insertion key equal to the next static key
+    ok 3 - splits at an avatar insertion key equal to the next static key
+      ---
+      duration_ms: 1.0796
+      type: 'test'
+      ...
+    # Subtest: splits when placement budget is exceeded
+    ok 4 - splits when placement budget is exceeded
+      ---
+      duration_ms: 0.3911
+      type: 'test'
+      ...
+    # Subtest: splits before exceeding the unique resource budget
+    ok 5 - splits before exceeding the unique resource budget
+      ---
+      duration_ms: 0.3278
+      type: 'test'
+      ...
+    # Subtest: splits a same-region row before its union passes one canvas edge
+    ok 6 - splits a same-region row before its union passes one canvas edge
+      ---
+      duration_ms: 0.3481
+      type: 'test'
+      ...
+    # Subtest: marks a single sprite wider than one canvas edge
+    ok 7 - marks a single sprite wider than one canvas edge
+      ---
+      duration_ms: 0.3105
+      type: 'test'
+      ...
+    # Subtest: marks an unavoidable singleton pixel overflow explicitly
+    ok 8 - marks an unavoidable singleton pixel overflow explicitly
+      ---
+      duration_ms: 0.2378
+      type: 'test'
+      ...
+    # Subtest: keeps back and portal visuals as independent paint units
+    ok 9 - keeps back and portal visuals as independent paint units
+      ---
+      duration_ms: 27.581
+      type: 'test'
+      ...
+    # Subtest: orderDrawables drops unresolved and unsupported entries
+    ok 10 - orderDrawables drops unresolved and unsupported entries
+      ---
+      duration_ms: 0.6314
+      type: 'test'
+      ...
+    # Subtest: keeps animated objects out of static batches and projects all frames
+    ok 11 - keeps animated objects out of static batches and projects all frames
+      ---
+      duration_ms: 42.812
+      type: 'test'
+      ...
+    # Subtest: keeps every real map batch inside one canvas edge
+    ok 12 - keeps every real map batch inside one canvas edge
+      ---
+      duration_ms: 2761.2172
+      type: 'test'
+      ...
+    1..12
+ok 140 - ordering and batch planner
+  ---
+  duration_ms: 2931.819
+  type: 'suite'
+  ...
+# Subtest: content validator distinctions
+    # Subtest: distinguishes SOURCE-ABSENT seat from SOURCE-PRESENT groups
+    ok 1 - distinguishes SOURCE-ABSENT seat from SOURCE-PRESENT groups
+      ---
+      duration_ms: 91.4106
+      type: 'test'
+      ...
+    # Subtest: distinguishes SOURCE-EMPTY tile group from absent
+    ok 2 - distinguishes SOURCE-EMPTY tile group from absent
+      ---
+      duration_ms: 52.9195
+      type: 'test'
+      ...
+    # Subtest: reports RESOURCE-MISSING without inventing bytes
+    ok 3 - reports RESOURCE-MISSING without inventing bytes
+      ---
+      duration_ms: 53.9746
+      type: 'test'
+      ...
+    # Subtest: distinguishes no-visual portals from visual portals
+    ok 4 - distinguishes no-visual portals from visual portals
+      ---
+      duration_ms: 80.6128
+      type: 'test'
+      ...
+    # Subtest: keeps physical JSONL line order authoritative
+    ok 5 - keeps physical JSONL line order authoritative
+      ---
+      duration_ms: 51.6108
+      type: 'test'
+      ...
+    # Subtest: does not report malformed JSONL as a valid closure
+    ok 6 - does not report malformed JSONL as a valid closure
+      ---
+      duration_ms: 39.4684
+      type: 'test'
+      ...
+    # Subtest: does not report an unresolved frame reference as a valid closure
+    ok 7 - does not report an unresolved frame reference as a valid closure
+      ---
+      duration_ms: 38.2532
+      type: 'test'
+      ...
+    1..7
+ok 141 - content validator distinctions
+  ---
+  duration_ms: 429.9164
+  type: 'suite'
+  ...
+# Subtest: canonical PWA sizes sit inside the M7.6 envelope
+ok 142 - canonical PWA sizes sit inside the M7.6 envelope
+  ---
+  duration_ms: 1.5698
+  type: 'test'
+  ...
+# Subtest: oversized or undersized viewports fail closed
+ok 143 - oversized or undersized viewports fail closed
+  ---
+  duration_ms: 0.463
+  type: 'test'
+  ...
+# Subtest: all reviewed M87 and Free Market templates validate; source-only/default/hidden are not render permissions
+ok 144 - all reviewed M87 and Free Market templates validate; source-only/default/hidden are not render permissions
+  ---
+  duration_ms: 76.289
+  type: 'test'
+  ...
+# Subtest: closed NPC data rejects invented key/version/origin/duration, unknown fields, missing name, changed policy or template
+ok 145 - closed NPC data rejects invented key/version/origin/duration, unknown fields, missing name, changed policy or template
+  ---
+  duration_ms: 3.0372
+  type: 'test'
+  ...
+# Subtest: visual-state is closed, cumulative and bounded; none/media/semantic/frame combinations reject instead of clamping
+ok 146 - visual-state is closed, cumulative and bounded; none/media/semantic/frame combinations reject instead of clamping
+  ---
+  duration_ms: 1.1542
+  type: 'test'
+  ...
+# Subtest: Field whole tree accepts exactly one origin NPC body and enforces bidirectional identity, children, actor and rank uniqueness
+ok 147 - Field whole tree accepts exactly one origin NPC body and enforces bidirectional identity, children, actor and rank uniqueness
+  ---
+  duration_ms: 4.1258
+  type: 'test'
+  ...
+# Subtest: one explicit map task coalesces actor duplicates and reserves source plus exactly one declared target
+ok 148 - one explicit map task coalesces actor duplicates and reserves source plus exactly one declared target
+  ---
+  duration_ms: 1.4766
+  type: 'test'
+  ...
+# Subtest: NPC single/handoff count and byte admission are atomic and leave global/skill budgets unchanged
+ok 149 - NPC single/handoff count and byte admission are atomic and leave global/skill budgets unchanged
+  ---
+  duration_ms: 5.476
+  type: 'test'
+  ...
+# Subtest: font selection uses explicit local load order once per Frame; same text shares a bounded reference-counted raster
+ok 150 - font selection uses explicit local load order once per Frame; same text shares a bounded reference-counted raster
+  ---
+  duration_ms: 1.5242
+  type: 'test'
+  ...
+# Subtest: missing all explicit fonts, missing glyphs and oversized metrics fail; hidden/absent name does not load fonts
+ok 151 - missing all explicit fonts, missing glyphs and oversized metrics fail; hidden/absent name does not load fonts
+  ---
+  duration_ms: 1.7259
+  type: 'test'
+  ...
+# Subtest: a font finishing after Frame close is discarded and never leaves a font or raster reference
+ok 152 - a font finishing after Frame close is discarded and never leaves a font or raster reference
+  ---
+  duration_ms: 0.5353
+  type: 'test'
+  ...
+# Subtest: ms-viewport-frame fills the screen, scales, and emits a resolution only when it changes
+ok 153 - ms-viewport-frame fills the screen, scales, and emits a resolution only when it changes
+  ---
+  duration_ms: 1042.0026
+  type: 'test'
+  ...
+1..153
+# tests 178
+# suites 7
+# pass 175
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 48449.6725

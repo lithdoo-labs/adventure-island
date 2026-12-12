@@ -1,0 +1,297 @@
+{
+  "mapId": "200010000",
+  "ticks": 160,
+  "admission": [
+    [
+      "west",
+      true
+    ],
+    [
+      "east",
+      true
+    ]
+  ],
+  "checkpoints": [
+    {
+      "tick": 20,
+      "body": "morph",
+      "action": "demolition",
+      "execution": 0,
+      "eventSequence": 0,
+      "movement": {
+        "medium": "land",
+        "worldX": -92,
+        "worldY": 83,
+        "velocityX": 0,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 5,
+          "platform": 1,
+          "footholdId": 163
+        },
+        "tickIndex": 20,
+        "simulationTimeMs": 400,
+        "layer": 5,
+        "platform": 1,
+        "locomotion": "stand",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    },
+    {
+      "tick": 40,
+      "body": "avatar",
+      "action": null,
+      "execution": null,
+      "eventSequence": 1,
+      "movement": {
+        "medium": "land",
+        "worldX": 3281,
+        "worldY": -397,
+        "velocityX": 0,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 3,
+          "platform": 87,
+          "footholdId": 288
+        },
+        "tickIndex": 10,
+        "simulationTimeMs": 200,
+        "layer": 3,
+        "platform": 87,
+        "locomotion": "stand",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 0,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    },
+    {
+      "tick": 60,
+      "body": "avatar",
+      "action": null,
+      "execution": null,
+      "eventSequence": 1,
+      "movement": {
+        "medium": "land",
+        "worldX": 3281,
+        "worldY": -397,
+        "velocityX": 0,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 3,
+          "platform": 87,
+          "footholdId": 288
+        },
+        "tickIndex": 30,
+        "simulationTimeMs": 600,
+        "layer": 3,
+        "platform": 87,
+        "locomotion": "stand",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 0,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    },
+    {
+      "tick": 80,
+      "body": "avatar",
+      "action": null,
+      "execution": null,
+      "eventSequence": 1,
+      "movement": {
+        "medium": "land",
+        "worldX": 3281,
+        "worldY": -397,
+        "velocityX": 0,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 3,
+          "platform": 87,
+          "footholdId": 288
+        },
+        "tickIndex": 50,
+        "simulationTimeMs": 1000,
+        "layer": 3,
+        "platform": 87,
+        "locomotion": "stand",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 0,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    },
+    {
+      "tick": 100,
+      "body": "avatar",
+      "action": null,
+      "execution": null,
+      "eventSequence": 1,
+      "movement": {
+        "medium": "land",
+        "worldX": -532,
+        "worldY": -1837,
+        "velocityX": 0,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 1,
+          "platform": 82,
+          "footholdId": 17
+        },
+        "tickIndex": 10,
+        "simulationTimeMs": 200,
+        "layer": 1,
+        "platform": 82,
+        "locomotion": "stand",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    },
+    {
+      "tick": 120,
+      "body": "avatar",
+      "action": null,
+      "execution": null,
+      "eventSequence": 1,
+      "movement": {
+        "medium": "land",
+        "worldX": -525.15,
+        "worldY": -1837,
+        "velocityX": 125,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "walk",
+        "grounded": true,
+        "contact": {
+          "layer": 1,
+          "platform": 82,
+          "footholdId": 17
+        },
+        "tickIndex": 30,
+        "simulationTimeMs": 600,
+        "layer": 1,
+        "platform": 82,
+        "locomotion": "walk",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    },
+    {
+      "tick": 140,
+      "body": "avatar",
+      "action": null,
+      "execution": null,
+      "eventSequence": 1,
+      "movement": {
+        "medium": "land",
+        "worldX": -475.15,
+        "worldY": -1837,
+        "velocityX": 125,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "walk",
+        "grounded": true,
+        "contact": {
+          "layer": 1,
+          "platform": 82,
+          "footholdId": 17
+        },
+        "tickIndex": 50,
+        "simulationTimeMs": 1000,
+        "layer": 1,
+        "platform": 82,
+        "locomotion": "walk",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    },
+    {
+      "tick": 160,
+      "body": "avatar",
+      "action": null,
+      "execution": null,
+      "eventSequence": 1,
+      "movement": {
+        "medium": "land",
+        "worldX": -425.125,
+        "worldY": -1837,
+        "velocityX": 125,
+        "velocityY": 0,
+        "facing": "right",
+        "mode": "walk",
+        "grounded": true,
+        "contact": {
+          "layer": 1,
+          "platform": 82,
+          "footholdId": 18
+        },
+        "tickIndex": 70,
+        "simulationTimeMs": 1400,
+        "layer": 1,
+        "platform": 82,
+        "locomotion": "walk",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 1,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      }
+    }
+  ],
+  "transfers": [
+    {
+      "tick": 30,
+      "mapId": "200000000",
+      "instanceGeneration": 2,
+      "cacheResult": "absent"
+    },
+    {
+      "tick": 90,
+      "mapId": "200010000",
+      "instanceGeneration": 1,
+      "cacheResult": "restored"
+    }
+  ],
+  "traceSha256": "a85638ab09b6636d4876897d5fc7cd4b47ae883f8f0916e6fa55bb04af00c733",
+  "rules": "Original World Travel ground content, skill admission/timing, movement and combat. No invented HP, damage, spawn or respawn.",
+  "scope": "Independent host with explicit original Portal commands and async content preparation. No renderer, wall clock or automatic collision trigger."
+}

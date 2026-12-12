@@ -1,0 +1,21 @@
+{
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "unchangedTrackedPaths": [
+    "tests/fixtures",
+    "msc",
+    "projects/world-travel/content",
+    "projects/world-travel/fsdb",
+    "projects/world-travel/systems/adventure-map/player-attack-runtime.mjs",
+    "projects/world-travel/systems/adventure-map/player-attack-state.mjs",
+    "projects/world-travel/systems/adventure-map/skill-presentation.mjs",
+    "projects/world-travel/scripts/test-hub/verify.mjs",
+    "tests/migration.test.mjs"
+  ],
+  "worker": {
+    "originalBytes": 1412799,
+    "currentBytes": 1429125,
+    "growth": 16326,
+    "budget": 16384,
+    "sha256": "a3991c4058975cb247a7c352ad18cba7f2246cb1472f30cbf47e48421bd1a727"
+  }
+}

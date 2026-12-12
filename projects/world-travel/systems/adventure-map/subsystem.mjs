@@ -1,3 +1,9 @@
+import {prepareActorTicks} from './actor-tick.mjs';
+import {installBodyCarrier} from './body-carrier.mjs';
+import {decimalAttr} from './render-attribute.mjs';
+import { portalExecutionWrites } from './portal-execution-writes.mjs';
+import { avatarExecutionWrites } from './avatar-execution-writes.mjs';
+import { createAvatarSkillAdmission, avatarSkillWrites } from './avatar-skill-admission.mjs';
 import {Handler} from "../../../../lrss/index.mjs";
 import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./contact-runtime.mjs";
 import { createDamageNumberProjection } from "./damage-number-projection.mjs";
@@ -5,10 +11,11 @@ import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./s
 import { SCENE_PRESENTATION_CHANNEL } from "../../../../msc/components/ms-viewport/src/scene-presentation-contract.mjs";
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map-session.mjs";
 import { skillHandoff } from "./skill-handoff-config.mjs";
-import { planCrossMapPortalCommit } from "./portal-transaction.mjs";
+import { createPortalPreparation } from "./portal-preparation.mjs";
+import { preparePortalHandoff } from "./portal-handoff.mjs";
 import { stableChildren } from "./world-rank-plan.mjs";
 import { loadPlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
-import { createPlayerAttackRuntime, admitPlayerAttack, cancelPlayerAttackRuntime, stepPlayerAttackRuntime } from "./player-attack-runtime.mjs";
+import { createPlayerAttackRuntime, stepPlayerAttackRuntime } from "./player-attack-runtime.mjs";
 import { createAttackFeedbackProjection, withAttackResources } from "./attack-feedback-projection.mjs";
 import { createMapCombatRuntime, nextCombatContext } from './map-combat-runtime.mjs';
 import { createMobOrdinaryFeedbackProjection } from './mob-ordinary-feedback-projection.mjs';
@@ -38,11 +45,8 @@ import { playerInPortalRevealBox } from "./portal-trigger.mjs";
 import { createAutomaticPortalGate } from "./portal-automatic.mjs";
 import {
   bootstrapPortalState,
-  contentErrorCode as portalContentErrorCode,
   evaluatePortalOnUpEdge,
   evaluatePortalCandidate,
-  idlePortalTravelAfterFailedPrepare,
-  prepareCrossMapPortalCommit,
 } from "./portal-runtime-bridge.mjs";
 import {
   findAvatarActionClip,
@@ -53,12 +57,7 @@ import {
   withLiveWorldPlacement,
 } from "./avatar-locomotion.mjs";
 import {
-  admitSkill,
-  SKILL_BY_BUTTON,
-  advancePresentation,
-  applyAdmission,
   createPresentationState,
-  crossMapBodyRoot,
   displayedBodyAction,
   effectRenderNode,
   loadSkillPresentationPlan,
@@ -69,7 +68,6 @@ import {
   presentationPhase,
   rekeyAvatarNode,
   scaledMovementConfig,
-  tickMorph, endMorph,
 } from "./skill-presentation.mjs";
 import { BODY_READY_CHANNEL, BODY_READY_EVENT, EFFECT_READY_CHANNEL, EFFECT_READY_EVENT, EFFECT_FAILED_EVENT } from "../../../../msc/components/ms-avatar/src/body-presentation.mjs";
 import { projectBackCameraUpdates } from "./back-view-projection.mjs";
@@ -86,7 +84,6 @@ import {
 import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../lrss/movement/movement-intent.mjs";
 import {
   applyCrossMapPortalRenderReplace,
-  authorityAfterCrossMapReplace,
   PortalRenderPublicationError,
 } from "./portal-cross-map-commit.mjs";
 import {BUSINESS_TICK_MS} from "../../../../lrss/movement/movement-sim.mjs";
@@ -96,7 +93,6 @@ import { validateRopeCollisionPlan } from "../../../../lrss/movement/rope-collis
 import { projectControlFeedback, projectCasterEffects } from "./mob-skill-feedback.mjs";
 import { prepareSkillField, hasOrdinaryCombat } from "./mob-skill-content.mjs";
 import { prepareAdventureField } from './prepare-field-content.mjs';
-import { prepareNpcTarget } from './npc-preparation-owner.mjs';
 const npcFrameOwners=new WeakMap();
 export function replaceNpcDisplayBatch(frame,batch){const session=npcFrameOwners.get(frame);if(!session)throw new TypeError('NPC Frame is not active');return session.replaceNpcDisplayBatch(batch);}
 export function npcFrameDiagnostics(frame){return npcFrameOwners.get(frame)?.diagnostics()??null;}
@@ -132,11 +128,6 @@ export const ADVENTURE_FAILURE_CODES = Object.freeze({
 
 const WALL_CLOCK_POLL_MS = 4;
 
-function decimalAttr(value) {
-  if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
-  if (Object.is(value, -0)) return "0";
-  return String(value);
-}
 
 function failureMessage(code, cause) {
   const detail = cause instanceof Error ? cause.message : cause === undefined ? "" : String(cause);
@@ -220,8 +211,6 @@ export default defineSubsystem((scope) => ({
     let automaticPortalGate = createAutomaticPortalGate();
     let sceneEpoch = 0;
     let sceneRootKey = FIELD_SCENE_ROOT_KEY;
-    let portalPrepareGeneration = 0;
-    let portalPrepareAbort = null;
     let heldButtons = [];
     let activeRenderChildren = null;
     let projection = null;
@@ -241,7 +230,7 @@ export default defineSubsystem((scope) => ({
       let avatarProjectedElapsed = "0";
       let avatarProjectedFrame = "0";
       let avatarProjectedOpacity = "255";
-      let presentation = createPresentationState(0);
+      let presentation = installBodyCarrier(lrss,createPresentationState(0));
       let skillPlan = null;
       let avatarTemplate = null;
     let avatarNode = null;
@@ -326,7 +315,7 @@ export default defineSubsystem((scope) => ({
         .find((child) => child.key === ADVENTURE_PLAYER_NODE_KEY)
         ?.children?.[0] ?? null;
       avatarTemplate = avatarNode;
-      presentation = createPresentationState(sceneEpoch);
+      presentation = installBodyCarrier(lrss,createPresentationState(sceneEpoch));
       presentation.activeBody = { kind: "avatar", morphId: null, key: avatarNode?.key ?? PLAYER_AVATAR_KEY };
       if (typeof (scope.content ?? scope).group === "function") {
         try {
@@ -382,12 +371,15 @@ export default defineSubsystem((scope) => ({
       };
       if (skillPlan) skillResourceDomain = prepareResourceDomain(activePlan, sceneEpoch);
       // Publish preparation before its consuming scene, including a fully warm cache.
+      const initialArrival = lrss.prepareArrival(initialMapCandidate?.next.map ?? null, lrss.movement);
+      initialArrival.assertCurrent();
       domain = scope.createRenderDomain({
         zIndex: 0,
         roots: [wrapSceneWithViewportFrame(renderRoot, sceneGate.binding)],
       });
 
       if (initialMapCandidate) lrss.maps.publish(initialMapCandidate, () => {});
+      initialArrival.install();
       if(lrss.maps?.active.npc)npcFrameOwners.set(frame,lrss.maps);
 
       // A moving body, its effects and the camera describe one presentation
@@ -586,57 +578,33 @@ export default defineSubsystem((scope) => ({
         publishPresentation();
       };
 
+      const stepAvatarMovement=(state,intent,body,jumpPressed,activeMotionScale)=>lrss.stepMovement(
+        state,intent,footholdCollisionPlan,ropeCollisionPlan,scaledMovementConfig(movementConfig,body),activePlan.mapEnvironment,
+        {jumpPressed:jumpPressed&&!intent.down,jumpHeld:intent.jump===true,dropPressed:jumpPressed&&intent.down===true,
+          ...(activeMotionScale===undefined?{}:{activeMotionScale}),portalEntries:portalIndex?.entries,fieldLimit:activePlan.mapEnvironment?.fieldLimit??0});
+
+      const locomotionBodyAction=()=>displayedBodyAction({kind:presentation.activeBody.kind,
+        locomotion:fieldState.player.locomotion,ropeLadder:fieldState.movement?.ropeContact?.l===1,
+        avatarAction:projectAvatarLocomotionAttrs(fieldState).action,skillAction:null});
+
       let retryingCombatPublication = false;
       const runCombatTicks = (count) => {
-        let nextField=fieldState, nextMovement=lrss.movement, nextPresentation=presentation, jump=jumpLatch;
-        let portalDecision=null, stunnedAtEntry=false;
+        let portalDecision=null;
         const gate=automaticPortalGate.fork();
-        const ticket=lrss.combat.prepareTicks(count,prior=>{
-          const previousBodyKey=nextPresentation.activeBody.key;
-          nextPresentation=structuredClone(nextPresentation);
-          const expired=nextPresentation.activeBody.kind==='morph'&&nextPresentation.morphRemainingMs<=BUSINESS_TICK_MS;
-          if(expired)tickMorph(nextPresentation,BUSINESS_TICK_MS,{plan:skillPlan,locomotion:nextField.player.locomotion,
-            facing:projectAvatarLocomotionAttrs(nextField).facing});
-          stunnedAtEntry=Boolean(prior.stun);
-          const locked=nextPresentation.activeCast!=null || stunnedAtEntry, jumpPressed=!locked&&jump;
-          const intent=locked?movementIntentDuringSkillBody(movementIntent,nextPresentation.activeCast?.facing ?? nextMovement.facing):movementIntent;
-          const moved=lrss.stepMovement(nextMovement,intent,footholdCollisionPlan,ropeCollisionPlan,scaledMovementConfig(movementConfig,nextPresentation),activePlan.mapEnvironment,
-            {jumpPressed:jumpPressed&&!intent.down,jumpHeld:intent.jump===true,dropPressed:jumpPressed&&intent.down===true,
-              activeMotionScale:prior.slow?.activeMotionScale ?? 1,portalEntries:portalIndex?.entries,fieldLimit:activePlan.mapEnvironment?.fieldLimit??0});
-          const beforeAction=projectAvatarLocomotionAttrs(nextField).action;
-          nextField=applyMovementToFieldState(nextField,moved);
-          const afterAction=projectAvatarLocomotionAttrs(nextField).action;
-          if(!nextPresentation.activeCast&&beforeAction!==afterAction)nextPresentation.locomotionElapsedMs=0;
-          const climbing=moved.mode==='climb'&&nextPresentation.activeCast==null;
-          advancePresentation(nextPresentation,{deltaMs:BUSINESS_TICK_MS,climbing,
-            ...(climbing?{climbStepMs:nextMovement.mode==='climb'&&moved.worldY!==nextMovement.worldY?BUSINESS_TICK_MS:0}:{})});
-          if(!expired)tickMorph(nextPresentation,BUSINESS_TICK_MS,{plan:skillPlan,locomotion:nextField.player.locomotion,
-            facing:projectAvatarLocomotionAttrs(nextField).facing});
-          jump=false;
-          return {ready:sceneGate.ready,ordinaryPrepared:sceneGate.ready&&ordinaryPlan!==null,
-            travelPending:nextField.portalTravel?.phase==='preparing',previousPlayer:nextMovement,movement:moved,
-            presentation:nextPresentation,fieldState:nextField,avatar:avatarTemplate,skillPlan,visuals:contactVisuals,
-            bodyChanged:previousBodyKey!==nextPresentation.activeBody.key,morphExpired:expired};
-        },result=>{
-          const beforeContact=projectAvatarLocomotionAttrs(nextField).action;
-          nextMovement=result.movement;
-          nextField=applyMovementToFieldState(nextField,nextMovement);
-          if (result.dispelMorph) {
-            nextPresentation=structuredClone(nextPresentation);
-            endMorph(nextPresentation,{plan:skillPlan,locomotion:nextField.player.locomotion,
-              facing:projectAvatarLocomotionAttrs(nextField).facing});
-          }
-          if(!nextPresentation.activeCast&&projectAvatarLocomotionAttrs(nextField).action!==beforeContact){
-            nextPresentation={...nextPresentation,locomotionElapsedMs:0};
-          }
-          portalDecision=automaticPortalDecision(gate,nextField,nextMovement,nextPresentation,stunnedAtEntry);
-          if (!portalDecision && result.banish) {
-            const binding=result.banish;
-            const decision=evaluatePortalCandidate({activePlan,fieldState:nextField,candidate:{
-              name:'mobSkill/'+binding.skillId+'/'+binding.level,targetMap:binding.destination.field,targetName:binding.destination.portal}});
-            if (decision.type==='cross-map') portalDecision={...decision,banish:binding};
-          }
-          return !portalDecision;
+        let {ticket,field:nextField,movement:nextMovement,body:nextPresentation,jump}=prepareActorTicks({
+          handler:lrss,combat:lrss.combat,count,body:presentation,field:fieldState,movement:lrss.movement,jump:jumpLatch,intent:movementIntent,
+          stepMovement:stepAvatarMovement,writes:body=>avatarExecutionWrites(body,skillPlan),ready:sceneGate.ready,
+          ordinaryPrepared:sceneGate.ready&&ordinaryPlan!==null,travelPending:field=>field.portalTravel?.phase==='preparing',
+          avatar:avatarTemplate,skillPlan,visuals:contactVisuals,
+          afterTick(result,{body,field,movement,stunned}){
+            portalDecision=automaticPortalDecision(gate,field,movement,body,stunned);
+            if(!portalDecision&&result.banish){
+              const binding=result.banish,decision=evaluatePortalCandidate({activePlan,fieldState:field,candidate:{
+                name:'mobSkill/'+binding.skillId+'/'+binding.level,targetMap:binding.destination.field,targetName:binding.destination.portal}});
+              if(decision.type==='cross-map')portalDecision={...decision,banish:binding};
+            }
+            return !portalDecision;
+          },
         });
         const view=logicalViewport ? applyCameraToFieldState(nextField,logicalViewport,activePlan)
           : {fieldState:nextField,camera:{cameraX:Number(cameraX),cameraY:Number(cameraY)}};
@@ -667,7 +635,7 @@ export default defineSubsystem((scope) => ({
         }
         retryingCombatPublication=false;
         staged.commit();
-        fieldState=nextField;lrss.movement=nextMovement;presentation=nextPresentation;jumpLatch=jump;
+        fieldState=nextField;lrss.movement=nextMovement;presentation=installBodyCarrier(lrss,nextPresentation);jumpLatch=jump;
         attackOwner=lrss.combat.attack;eventSequence=lrss.combat.eventSequence;automaticPortalGate=gate;
         cameraX=staged.root.attrs['camera-x'];cameraY=staged.root.attrs['camera-y'];
         const world=projectPlayerWorldAttrs(nextField.player);
@@ -692,33 +660,10 @@ export default defineSubsystem((scope) => ({
           const previousPlayer = lrss.movement;
           const previousMobs = contactMobPositions(lrss.maps?.active.runtime);
           const previousBodyKey = presentation.activeBody.key;
-          const previousMode = lrss.movement.mode;
-          const previousY = lrss.movement.worldY;
-          const stepConfig = scaledMovementConfig(movementConfig, presentation);
-          lrss.movement = lrss.stepMovement(
-            lrss.movement,
-            intent,
-            footholdCollisionPlan,
-            ropeCollisionPlan,
-            stepConfig,
-            activePlan.mapEnvironment,
-            {
-              jumpPressed: jumpPressed && !intent.down,
-              jumpHeld: intent.jump === true,
-              dropPressed: jumpPressed && intent.down === true,
-              portalEntries: portalIndex?.entries,
-              fieldLimit: activePlan.mapEnvironment?.fieldLimit ?? 0,
-            },
-          );
+          lrss.movement=stepAvatarMovement(lrss.movement,intent,presentation,jumpPressed);
           fieldState = applyMovementToFieldState(fieldState, lrss.movement);
           lrss.maps?.tick();
-          let locomotionName = displayedBodyAction({
-            kind: presentation.activeBody.kind,
-            locomotion: fieldState.player.locomotion,
-            ropeLadder: fieldState.movement?.ropeContact?.l === 1,
-            avatarAction: projectAvatarLocomotionAttrs(fieldState).action,
-            skillAction: null,
-          });
+          let locomotionName = locomotionBodyAction();
           if (presentation.activeCast == null && locomotionName !== poseAction) {
             presentation.locomotionElapsedMs = 0;
             poseAction = locomotionName;
@@ -737,29 +682,15 @@ export default defineSubsystem((scope) => ({
           eventSequence = contact.state.eventSequence;
           lrss.movement=contact.movement;
           fieldState=applyMovementToFieldState(fieldState,lrss.movement);
-          const afterContactAction=displayedBodyAction({kind:presentation.activeBody.kind,
-            locomotion:fieldState.player.locomotion,ropeLadder:fieldState.movement?.ropeContact?.l === 1,
-            avatarAction:projectAvatarLocomotionAttrs(fieldState).action,skillAction:null});
+          const afterContactAction=locomotionBodyAction();
           if(presentation.activeCast==null && afterContactAction!==locomotionName) presentation.locomotionElapsedMs=0;
           locomotionName=afterContactAction;
-          const climbing = lrss.movement.mode === "climb" && presentation.activeCast == null;
-          if (climbing) {
-            advancePresentation(presentation, {
-              deltaMs: BUSINESS_TICK_MS,
-              climbStepMs: previousMode === "climb" && lrss.movement.worldY !== previousY ? BUSINESS_TICK_MS : 0,
-              climbing: true,
-            });
-          } else {
-            advancePresentation(presentation, { deltaMs: BUSINESS_TICK_MS, climbing: false });
-          }
-          tickMorph(presentation, BUSINESS_TICK_MS, {
-            plan: skillPlan, locomotion: fieldState.player.locomotion,
-            facing: projectAvatarLocomotionAttrs(fieldState).facing,
+          lrss.withAvatarWrites({...avatarExecutionWrites(presentation,skillPlan),
+            bodyChanged:avatarSkillWrites(skillAdmissionHost).bodyChanged},writes=>{
+          writes.write('advance',previousPlayer,lrss.movement);
+          writes.write('morph',fieldState);
+          if (presentation.activeBody.key!==previousBodyKey) writes.write('bodyChanged');
           });
-          if (presentation.activeBody.key!==previousBodyKey) {
-            contactRuntime.bodyChanged();
-            if (attackOwner) attackOwner = cancelPlayerAttackRuntime(attackOwner);
-          }
           if (!presentation.activeCast?.body) poseAction = locomotionName;
           if (tryAutomaticPortalTravel()) {
             simAccumulatorMs += (count - index - 1) * BUSINESS_TICK_MS;
@@ -800,32 +731,32 @@ export default defineSubsystem((scope) => ({
 
       const viewportSize = () => logicalViewport;
 
-      const applySameMapPortalCommit = (commit) => {
-        if(lrss.combat){
-          const ticket=lrss.combat.prepareTransition({kind:'teleport',context:nextCombatContext(lrss.combat.context)});
-          const staged=stagePresentation(commit.fieldState,ticket.state,commit.camera,ticket.attack.feedback,ticket.runtime,ticket.ordinary,{playerEffects:[]});
-          try{lrss.combat.publishTransition(ticket,()=>{
+      const applySameMapPortalCommit = (commit) => lrss.withAvatarWrites(
+        portalExecutionWrites(contactRuntime,attackOwner,()=>lrss.maps.active.runtime),writes=>{
+        const combat=lrss.combat;
+        const ticket=writes.write('transition',combat?{kind:'teleport',context:nextCombatContext(combat.context)}:{kind:'teleport'});
+        const nextAttack=combat?ticket.attack:writes.write('cancel');
+        const staged=stagePresentation(commit.fieldState,ticket.state,commit.camera,
+          combat?ticket.attack.feedback:nextAttack?.feedback,combat?ticket.runtime:nextAttack?.ticket.runtime,
+          combat?ticket.ordinary:undefined,combat?{playerEffects:[]}:undefined);
+        if(combat){
+          try{combat.publishTransition(ticket,()=>{
             applyCrossMapPortalRenderReplace({renderRoot:staged.root},domain,sceneGate.binding);staged.commit();
           });}catch(error){if(error instanceof PortalRenderPublicationError)return;throw error;}
-          attackOwner=lrss.combat.attack;eventSequence=lrss.combat.eventSequence;
-          fieldState=commit.fieldState;lrss.movement=commit.movementState;ordinaryProjection.clear();
-          automaticPortalGate.arrive(portalIndex,fieldState.player);
-          cameraX=decimalAttr(commit.camera.cameraX);cameraY=decimalAttr(commit.camera.cameraY);
-          projectedWorldX=decimalAttr(fieldState.player.worldX);projectedWorldY=decimalAttr(fieldState.player.worldY);return;
+          attackOwner=combat.attack;eventSequence=combat.eventSequence;
+        }else{
+          nextAttack?.ticket.assertCurrent();
+          contactRuntime.publishTransition(ticket,()=>domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding)]}));
+          staged.commit();
+          nextAttack?.ticket.commit();
+          attackOwner=nextAttack;
         }
-        const ticket=contactRuntime.prepareTransition({kind:'teleport'});
-        const nextAttack = attackOwner && cancelPlayerAttackRuntime(attackOwner, { numbers: true, runtime: lrss.maps.active.runtime });
-        const staged=stagePresentation(commit.fieldState,ticket.state,commit.camera,nextAttack?.feedback,nextAttack?.ticket.runtime);
-        nextAttack?.ticket.assertCurrent();
-        contactRuntime.publishTransition(ticket,()=>domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding)]}));
-        staged.commit();
-        nextAttack?.ticket.commit();
-        attackOwner = nextAttack;
         fieldState=commit.fieldState;lrss.movement=commit.movementState;
-        automaticPortalGate.arrive(portalIndex, fieldState.player);
+        if(combat)ordinaryProjection.clear();
+        automaticPortalGate.arrive(portalIndex,fieldState.player);
         cameraX=decimalAttr(commit.camera.cameraX);cameraY=decimalAttr(commit.camera.cameraY);
         projectedWorldX=decimalAttr(fieldState.player.worldX);projectedWorldY=decimalAttr(fieldState.player.worldY);
-      };
+      });
 
       const rebindHiddenPortals = (children) => {
         hiddenPortalShown = new Map();
@@ -851,239 +782,76 @@ export default defineSubsystem((scope) => ({
         if (nodes.length > 0) updateProjection(nodes);
       };
 
-      const cancelPortalPrepare = () => {
-        if (portalPrepareAbort !== null) {
-          portalPrepareAbort.abort();
-          portalPrepareAbort = null;
-        }
-      };
-
       const applyCrossMapPortalCommit = (commit, skillSeed, banish, preparedResources) => {
-        // Build every value that can fail before replacing the live Render tree.
-        // After replace succeeds, the remaining assignments are the atomic
-        // authority commit and must not re-run projection or validation.
-        // A morph removes the plan avatar key. The next map must not insert it again.
-        if(lrss.combat&&(commit.activePlan.mobPlan?.formatVersion!==activePlan.mobPlan.formatVersion
-          ||commit.activePlan.mobPlan.ordinaryContentStamp!==ordinaryPlan.compatibilityStamp))throw new TypeError('incompatible target combat plan');
-        const nextContext=lrss.combat?nextCombatContext(lrss.combat.context,commit.sceneEpoch):undefined;
-        const contactTicket=contactRuntime.prepareTransition(lrss.combat?{kind:'scene',context:nextContext}:{kind:"scene",sceneEpoch:commit.sceneEpoch});
-        let retargetedRoot = crossMapBodyRoot(
-          commit.renderRoot,
-          presentation.activeBody?.key ?? null,
-          commit.sceneEpoch,
-        );
-        const targetAvatar=retargetedRoot.children.find(child=>child.key===PLAYER_WORLD_ITEM_KEY).children[0];
-        const nextContactVisuals=prepareContactVisuals(targetAvatar,skillPlan);
-        const targetPresentation=createPresentationState(commit.sceneEpoch);
-        targetPresentation.activeBody={kind:'avatar',morphId:null,key:targetAvatar.key};
-        const targetFeedback=contactBodySelection(contactTicket.state,targetPresentation,commit.fieldState,targetAvatar,skillPlan);
-        retargetedRoot={...retargetedRoot,children:applyProjectionPatches(retargetedRoot.children,[
-          {key:PLAYER_WORLD_ITEM_KEY,attrs:{set:targetFeedback.hostAttrs}},
-          {key:targetAvatar.key,attrs:{set:targetFeedback.bodyAttrs}},
-        ])};
-        const sourceAttack = !lrss.combat&&attackOwner ? cancelPlayerAttackRuntime(attackOwner, { numbers: true, runtime: lrss.maps.active.runtime }):null;
-        let carried = contactTicket.controls;
-        if (banish) {
-          const affected=banish.clips.affected;
-          const sequence=carried.applicationSequence+1;
-          carried={...carried,applicationSequence:sequence,arrivalEffects:[{family:'banish',affected,elapsedMs:0,
-            applicationSequence:sequence,remainingMs:affected.frames.reduce((sum,f)=>sum+f.durationMs,0)}]};
-        }
-        const carriedEffects = [carried?.seal,carried?.stun,carried?.slow,...(carried?.arrivalEffects ?? [])].filter(Boolean).map(slot =>
-          projectControlFeedback(slot,nextContext,targetAvatar.key,nextContactVisuals.avatar,targetFeedback.bodyAttrs,commit.fieldState.player));
-        const mapCandidate = lrss.maps?.prepare(commit.activePlan, retargetedRoot, commit.fieldState.player, commit.sceneEpoch, performance.now(),
-          lrss.combat?contactTicket.runtime:sourceAttack?.ticket.runtime,nextContext,skillSeed,carriedEffects);
-        const nextCombat= lrss.combat&&mapCandidate ? createMapCombatRuntime(lrss.maps,mapCandidate.next.runtime,
-          {contentPlan:attackContent,incomingState:contactTicket.state,eventSequence,controls:carried}):null;
-        const nextAttack = nextCombat?.attack??(mapCandidate&&createPlayerAttackRuntime(mapCandidate.next.runtime,
-          { contentPlan: attackContent, sceneEpoch: commit.sceneEpoch, eventSequence }));
-        const targetRoot = mapCandidate?.renderRoot ?? retargetedRoot;
-        const applied = { ...commit, renderRoot: targetRoot };
-        const next = authorityAfterCrossMapReplace(applied);
-        const renderRoot = next.renderRoot;
-        const nextRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
-        const nextAvatarNode = renderRoot.children
-          .find((child) => child.key === PLAYER_WORLD_ITEM_KEY)
-          ?.children?.[0] ?? null;
-        const nextCameraX = decimalAttr(next.camera.cameraX);
-        const nextCameraY = decimalAttr(next.camera.cameraY);
-        const nextWorldX = decimalAttr(next.fieldState.player.worldX);
-        const nextWorldY = decimalAttr(next.fieldState.player.worldY);
-        const avatarAttrs = projectAvatarLocomotionAttrs(next.fieldState);
-        const nextMovementIntent = movementIntentAfterPortal(heldButtons, false);
+        const handoff = preparePortalHandoff({
+          lrss, activePlan, ordinaryPlan, contactRuntime, presentation, skillPlan,
+          attackOwner, attackContent, eventSequence, heldButtons, viewportSize, sceneGate,
+          skillImages, prepareResourceDomain, domain, decimalAttr,
+          installResources(nextResources) {
+            skillResourceDomain.close();
+            skillResourceDomain = nextResources;
+          },
+          installCombat({nextCombat,nextContactVisuals,nextAttack,nextSceneBinding}) {
+            if(nextCombat){lrss.combat=nextCombat;contactRuntime=nextCombat;ordinaryProjection.clear();}
+            contactVisuals=nextContactVisuals;numberProjection.clear();
+            attackOwner = nextAttack; attackProjection?.clear();
+            sceneGate.commit(nextSceneBinding);
 
-        const nextPresentation = createPresentationState(next.sceneEpoch);
-        nextPresentation.activeBody = { kind: "avatar", morphId: null, key: nextAvatarNode?.key ?? PLAYER_AVATAR_KEY };
-        const nextHiddenPortals = new Map(renderRoot.children.filter((child) => child?.data?.phase === "sequence")
-          .map((child) => [child.key, child.attrs?.visible ?? "false"]));
-        const committedViewport = viewportSize();
-        const nextSceneBinding=sceneGate.prepare(next.sceneRootKey,next.sceneEpoch);
-        sourceAttack?.ticket.assertCurrent();
-        const changeResources = commit.activePlan.mobPlan?.formatVersion===5 &&
-          JSON.stringify(skillImages(commit.activePlan))!==JSON.stringify(skillImages(activePlan));
-        const nextResources = preparedResources ?? (changeResources ? prepareResourceDomain(commit.activePlan) : null);
-        try {
-          contactRuntime.publishTransition(contactTicket,()=>{
-            if (mapCandidate) lrss.maps.publish(mapCandidate, () => applyCrossMapPortalRenderReplace(applied, domain, nextSceneBinding));
-            else applyCrossMapPortalRenderReplace(applied, domain, nextSceneBinding);
-          });
-        } catch (error) {
-          if (!preparedResources) nextResources?.close();
-          throw error;
-        }
-        if (nextResources) {
-          skillResourceDomain.close();
-          skillResourceDomain=nextResources;
-        }
-        sourceAttack?.ticket.commit();
-        if(nextCombat){lrss.combat=nextCombat;contactRuntime=nextCombat;ordinaryProjection.clear();}
-        contactVisuals=nextContactVisuals;numberProjection.clear();
-        attackOwner = nextAttack; attackProjection?.clear();
-        sceneGate.commit(nextSceneBinding);
-
-        activePlan = next.activePlan;
-        projection = next.projection;
-        footholdCollisionPlan = next.footholdCollisionPlan;
-        ropeCollisionPlan = next.ropeCollisionPlan;
-        movementConfig = next.movementConfig;
-        portalIndex = next.portalIndex;
-        fieldState = next.fieldState;
-        lrss.movement = next.movementState;
-        automaticPortalGate.arrive(portalIndex, fieldState.player);
-        sceneEpoch = next.sceneEpoch;
-        sceneRootKey = next.sceneRootKey;
-        activeRenderChildren = next.activeRenderChildren;
-        hiddenPortalShown = nextHiddenPortals;
-        if (committedViewport && typeof committedViewport === "object") {
-          projectedViewportWidth = committedViewport.width;
-          projectedViewportHeight = committedViewport.height;
-        } else {
-          projectedViewportWidth = null;
-          projectedViewportHeight = null;
-        }
-        currentRanks = nextRanks;
-        currentRankCapacity = lrss.maps?.active.ranks.capacity ?? 4;
-        projectedLayer = fieldState.player.layer;
-        projectedPlatform = fieldState.player.zM;
-        projectedControllerFlag = Boolean(fieldState.player.controllerFlag);
-        avatarNode = nextAvatarNode;
-        cameraX = nextCameraX;
-        cameraY = nextCameraY;
-        projectedWorldX = nextWorldX;
-        projectedWorldY = nextWorldY;
-        avatarFacing = avatarAttrs.facing;
-        avatarAction = avatarAttrs.action;
-        avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
-        avatarProjectedFrame = avatarAttrs["frame-index"];
-        avatarElapsedMs = 0;
-        presentation = nextPresentation;
-        avatarTemplate = nextAvatarNode ?? avatarTemplate;
-        simAccumulatorMs = 0;
-        movementIntent = nextMovementIntent;
+          },
+          installPresentation({next,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival}) {
+            activePlan = next.activePlan;
+            projection = next.projection;
+            footholdCollisionPlan = next.footholdCollisionPlan;
+            ropeCollisionPlan = next.ropeCollisionPlan;
+            movementConfig = next.movementConfig;
+            portalIndex = next.portalIndex;
+            fieldState = next.fieldState;
+            arrival.install();
+            automaticPortalGate.arrive(portalIndex, fieldState.player);
+            sceneEpoch = next.sceneEpoch;
+            sceneRootKey = next.sceneRootKey;
+            activeRenderChildren = next.activeRenderChildren;
+            hiddenPortalShown = nextHiddenPortals;
+            if (committedViewport && typeof committedViewport === "object") {
+              projectedViewportWidth = committedViewport.width;
+              projectedViewportHeight = committedViewport.height;
+            } else {
+              projectedViewportWidth = null;
+              projectedViewportHeight = null;
+            }
+            currentRanks = nextRanks;
+            currentRankCapacity = lrss.maps?.active.ranks.capacity ?? 4;
+            projectedLayer = fieldState.player.layer;
+            projectedPlatform = fieldState.player.zM;
+            projectedControllerFlag = Boolean(fieldState.player.controllerFlag);
+            avatarNode = nextAvatarNode;
+            cameraX = nextCameraX;
+            cameraY = nextCameraY;
+            projectedWorldX = nextWorldX;
+            projectedWorldY = nextWorldY;
+            avatarFacing = avatarAttrs.facing;
+            avatarAction = avatarAttrs.action;
+            avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
+            avatarProjectedFrame = avatarAttrs["frame-index"];
+            avatarElapsedMs = 0;
+            presentation = installBodyCarrier(lrss,nextPresentation);
+            avatarTemplate = nextAvatarNode ?? avatarTemplate;
+            simAccumulatorMs = 0;
+            movementIntent = nextMovementIntent;
+          },
+        }, commit, skillSeed, banish, preparedResources);
+        handoff.commit();
       };
 
-      const startCrossMapPortalPrepare = (cross) => {
-        cancelPortalPrepare();
-        fieldState = cross.fieldState;
-        portalPrepareGeneration += 1;
-        const generation = portalPrepareGeneration;
-        const travelToken = cross.travelToken;
-        const sourceContext=lrss.combat?{...lrss.combat.context}:null;
-        const abortController = new AbortController();
-        portalPrepareAbort = abortController;
-        const onFrameAbort = () => abortController.abort();
-        frame.signal.addEventListener("abort", onFrameAbort, { once: true });
-        void (async () => {
-          let preparedResources = null,npcPrepared=null;
-          try {
-            const prepared = await prepareCrossMapPortalCommit({
-              scope,
-              signal: abortController.signal,
-              sourcePlan: activePlan,
-              bootstrapMapId: bootstrap.value.mapId,
-              fieldState,
-              movementState: lrss.movement,
-              sourcePortal: cross.sourcePortal, banish:cross.banish,
-              viewport: viewportSize(),
-              travelToken,
-              sceneEpoch,
-              deferCommit: true, prepareGeneration: generation,
-              sourceInstanceGeneration: lrss.maps?.active.runtime.instanceGeneration ?? null,
-            });
-            const targetMobPlan = prepared.ticket?.targetPlan?.mobPlan;
-            const skillSeed = targetMobPlan?.formatVersion === 5 ? await lrss.maps.prepareSkillSeed(targetMobPlan) : undefined;
-            if (closed || fatalCode !== null || frame.signal.aborted) return;
-            if (generation !== portalPrepareGeneration) return;
-            if (travelToken !== fieldState.portalTravel?.activeToken) return;
-            if (!prepared.ok) {
-              applySafely(() => {
-                fieldState = idlePortalTravelAfterFailedPrepare(fieldState, prepared.code);
-              });
-              return;
-            }
-            let handoffEpoch;
-            if (skillHandoff && targetMobPlan?.formatVersion === 5) {
-              handoffEpoch = lrss.maps.nextEpoch();
-              try {
-                preparedResources = await skillHandoff.prepare(scope, token =>
-                  prepareResourceDomain(prepared.ticket.targetPlan, handoffEpoch, activePlan.mapId, token), abortController.signal);
-              } catch {
-                // A rejected subscription or domain open also leaves the source authoritative.
-                preparedResources = null;
-              }
-              if (closed || fatalCode !== null || frame.signal.aborted || generation !== portalPrepareGeneration ||
-                  travelToken !== fieldState.portalTravel?.activeToken) return;
-              if (!preparedResources || (sourceContext && ['playerSessionToken','sceneEpoch','contextRevision']
-                .some(key=>lrss.combat?.context?.[key]!==sourceContext[key]))) {
-                fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
-                return;
-              }
-            }
-            if(prepared.ticket.targetPlan.npcPlan){
-              handoffEpoch??=lrss.maps.nextEpoch();
-              npcPrepared=await prepareNpcTarget(scope,domain,prepared.ticket.targetPlan,handoffEpoch,abortController.signal);
-              if(!npcPrepared||closed||frame.signal.aborted||generation!==portalPrepareGeneration||travelToken!==fieldState.portalTravel?.activeToken){fieldState=idlePortalTravelAfterFailedPrepare(fieldState);return;}
-            }
-            applySafely(() => {
-              try {
-                const ticket = prepared.ticket;
-                if (ticket.sourceMapId !== activePlan.mapId || ticket.prepareGeneration !== generation
-                  || ticket.sourceInstanceGeneration !== (lrss.maps?.active.runtime.instanceGeneration ?? null)) return;
-                if(sourceContext&&['playerSessionToken','sceneEpoch','contextRevision'].some(key=>lrss.combat?.context?.[key]!==sourceContext[key]))return;
-                onWallClock();
-                if (fatalCode !== null) return;
-                const commit = planCrossMapPortalCommit({ sourcePlan: activePlan, targetPlan: ticket.targetPlan,
-                  fieldState, movementState: lrss.movement, sourcePortal: ticket.sourcePortal, targetPortal: ticket.targetPortal,
-                  viewport: viewportSize(), travelToken, nextSceneEpoch: handoffEpoch ?? (lrss.maps ? lrss.maps.nextEpoch() : sceneEpoch + 1) });
-                applyCrossMapPortalCommit(commit, skillSeed, cross.banish, preparedResources);
-                preparedResources = null;
-              } catch (cause) {
-                // replace failed before the authority commit. Preserve the
-                // current source-map movement state and only clear travel.
-                fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
-                if(lrss.combat&&cause instanceof PortalRenderPublicationError)return;
-                throw cause;
-              }
-            }, ADVENTURE_FAILURE_CODES.portalSceneReplaceFailed);
-          } catch (cause) {
-            if (closed || fatalCode !== null || frame.signal.aborted) return;
-            if (generation !== portalPrepareGeneration) return;
-            if (travelToken !== fieldState.portalTravel?.activeToken) return;
-            if (portalContentErrorCode(cause) === "CONTENT_CANCELLED" || abortController.signal.aborted) {
-              applySafely(() => {
-                fieldState = idlePortalTravelAfterFailedPrepare(fieldState);
-              });
-              return;
-            }
-            applySafely(() => { throw cause; }, ADVENTURE_FAILURE_CODES.portalSceneReplaceFailed);
-          } finally {
-            npcPrepared?.close();
-            preparedResources?.close();
-            frame.signal.removeEventListener("abort", onFrameAbort);
-            if (portalPrepareAbort === abortController) portalPrepareAbort = null;
-          }
-        })();
-      };
+      const startCrossMapPortalPrepare = createPortalPreparation({
+        lifetime: lrss.transfers, scope, domain, signal: frame.signal, bootstrapMapId: bootstrap.value.mapId,
+        get fieldState() { return fieldState; }, set fieldState(value) { fieldState = value; },
+        get activePlan() { return activePlan; }, get sceneEpoch() { return sceneEpoch; },
+        get movement() { return lrss.movement; }, get maps() { return lrss.maps; },
+        get combat() { return lrss.combat; }, get closed() { return closed; }, get fatalCode() { return fatalCode; },
+        viewport: viewportSize, prepareResourceDomain, applySafely, applyCrossMapPortalCommit,
+        onWallClock: () => onWallClock(),
+      }, ADVENTURE_FAILURE_CODES.portalSceneReplaceFailed);
 
       const tryPortalTravel = (upEdge) => {
         if (!upEdge || lrss.combat?.stun) return false;
@@ -1157,6 +925,20 @@ export default defineSubsystem((scope) => ({
       );
       closeResolutionEvents = () => resolutionSubscription?.close?.();
 
+      const skillAdmissionHost={
+        onWallClock,publishPresentation,
+        get closed(){return closed;},get fatalCode(){return fatalCode;},
+        get presentation(){return presentation;},get skillPlan(){return skillPlan;},
+        get fieldState(){return fieldState;},get activePlan(){return activePlan;},
+        get sceneGate(){return sceneGate;},get combat(){return lrss.combat;},
+        get contactRuntime(){return contactRuntime;},
+        get attackOwner(){return attackOwner;},set attackOwner(value){attackOwner=value;},
+        withWrites(work){
+          return lrss.withAvatarWrites(avatarSkillWrites(skillAdmissionHost),work);
+        },
+      };
+      const admitAvatarSkill=createAvatarSkillAdmission(skillAdmissionHost);
+
       consumer = createControlsConsumer(scope.presentationEvents, frame, {
         onState(state) {
           applySafely(() => {
@@ -1169,40 +951,7 @@ export default defineSubsystem((scope) => ({
         },
         onEvent(event) {
           applySafely(() => {
-            if (event?.action === "down" && event.repeat !== true && SKILL_BY_BUTTON[event.button]) {
-              // Settle elapsed ticks before admission, not after the next key.
-              onWallClock();
-              if (closed || fatalCode !== null) return;
-              const attacking = SKILL_BY_BUTTON[event.button] !== "5121003";
-              if ((lrss.combat?.stun || lrss.combat?.seal) && (attacking || presentation.activeBody.kind !== 'morph')) return;
-              if (attacking && (!sceneGate.ready || fieldState.portalTravel?.phase === "preparing" || attackOwner?.state.error || attackOwner?.dispelledCast)) return;
-              const admission = admitSkill(presentation, {
-                button: event.button,
-                repeat: false,
-                locomotion: fieldState.player.locomotion,
-                plan: skillPlan,
-                facing: projectAvatarLocomotionAttrs(fieldState).facing,
-                fieldLimit: activePlan.mapEnvironment?.fieldLimit ?? 0,
-              });
-              if (admission.accepted) {
-                const previousBodyKey=presentation.activeBody.key;
-                applyAdmission(presentation, admission, skillPlan, {
-                  locomotion: fieldState.player.locomotion,
-                  facing: projectAvatarLocomotionAttrs(fieldState).facing,
-                });
-                if (attacking && attackOwner) attackOwner = lrss.combat
-                  ? lrss.combat.admit(presentation.activeCast,{ready:sceneGate.ready,crossMapPreparing:fieldState.portalTravel?.phase==='preparing'})
-                  : admitPlayerAttack(attackOwner, presentation.activeCast,
-                    { ready: sceneGate.ready, crossMapPreparing: fieldState.portalTravel?.phase === "preparing" });
-                if(previousBodyKey!==presentation.activeBody.key) {
-                  contactRuntime.bodyChanged();
-                  if (lrss.combat) attackOwner=lrss.combat.attack;
-                  else if (attackOwner) attackOwner = cancelPlayerAttackRuntime(attackOwner);
-                }
-                publishPresentation();
-                return;
-              }
-            }
+            if (admitAvatarSkill(event)) return;
             if (presentation.activeCast) return;
             const upEdge = controlsUpEdgeFromEvent(event);
             const portalConsumed = tryPortalTravel(upEdge);
@@ -1246,10 +995,7 @@ export default defineSubsystem((scope) => ({
     } finally {
       npcFrameOwners.delete(frame);
       closed = true;
-      if (portalPrepareAbort !== null) {
-        portalPrepareAbort.abort();
-        portalPrepareAbort = null;
-      }
+      lrss.transfers.cancel();
       abortWait.dispose();
       if (wallClockHandle !== null) globalThis.clearInterval(wallClockHandle);
       wallClockHandle = null;

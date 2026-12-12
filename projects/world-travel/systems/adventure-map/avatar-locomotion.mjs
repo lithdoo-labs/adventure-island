@@ -1,3 +1,4 @@
+import {decimalAttr} from './render-attribute.mjs';
 import { resolveActionName } from "../../../../msc/components/cms-actor/src/avatar-model.mjs";
 import { presentationTimingAttrs } from "../../../../msc/components/ms-avatar/src/presentation-attrs.mjs";
 
@@ -56,14 +57,9 @@ export function projectAvatarLocomotionAttrs(fieldState = null, timingState = nu
  * @param {object} player
  */
 export function projectPlayerWorldAttrs(player) {
-  const decimal = (value) => {
-    if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);
-    if (Object.is(value, -0)) return "0";
-    return String(value);
-  };
   return Object.freeze({
-    "world-x": decimal(player.worldX),
-    "world-y": decimal(player.worldY),
+    "world-x": decimalAttr(player.worldX),
+    "world-y": decimalAttr(player.worldY),
   });
 }
 

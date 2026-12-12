@@ -1,0 +1,5 @@
+
+> lrss-msc@0.1.0 lrss:host:portals
+> node projects/world-travel/scripts/lrss/run-logical-host.mjs 222000001 --portal-scenario
+
+{"mapId":"222000001","ticks":160,"admission":[],"traceSha256":"25d99a18817ce655b2a6c11cd8dac40609c26a91d3cef0703aad697757eaec22","output":"C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\.work\\lrss-portal-logical\\host-portals.json"}

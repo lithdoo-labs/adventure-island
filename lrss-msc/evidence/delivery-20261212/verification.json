@@ -1,0 +1,286 @@
+{
+  "status": "passed",
+  "baseline": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "steps": [
+    {
+      "name": "contracts",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 1622,
+      "log": ".work/delivery-acceptance/contracts.log",
+      "sha256": "98f6ba21950db1c2b42b96bdec0a4f463178f6516f6c5c76a1160a64a5b1f5f9",
+      "summary": [
+        "ℹ tests 8",
+        "ℹ pass 8",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ],
+      "skips": []
+    },
+    {
+      "name": "types",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 2822,
+      "log": ".work/delivery-acceptance/types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "migration",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 7065,
+      "log": ".work/delivery-acceptance/migration.log",
+      "sha256": "c4167a4487c6bb8170b75b93441b8019eca5d699fbd1f97ac5c67db15d306ff3",
+      "summary": [
+        "ℹ tests 24",
+        "ℹ pass 24",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ],
+      "skips": []
+    },
+    {
+      "name": "content",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 33153,
+      "log": ".work/delivery-acceptance/content.log",
+      "sha256": "eb008f7f5f60b529e2b3b614d93a69427825a76d899cf555a967880db2656338",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 19948,
+      "log": ".work/delivery-acceptance/build.log",
+      "sha256": "be0c0ae64e2d23c78a4ff43bf039ce8ccedf79a0bf8b0c2e1aee1d31af34a13a",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "msc-reproducibility",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 1345,
+      "log": ".work/delivery-acceptance/msc-reproducibility.log",
+      "sha256": "2b15838060fab4935b3908964337dbd336de5d50f09b93226178f905e9d4aff4",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "installation",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 8845,
+      "log": ".work/delivery-acceptance/installation.log",
+      "sha256": "c198dd7422597525ce62c64bef512dfbd4118d4e03efc09439e13bfad474474d",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "handoff-input",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 5514,
+      "log": ".work/delivery-acceptance/handoff-input.log",
+      "sha256": "32ca14425ff1c2a0b7912193e4e915c5dab11e615cdfc86ea01956527d272981",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "game-handoff-recovery",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 4172,
+      "log": ".work/delivery-acceptance/game-handoff-recovery.log",
+      "sha256": "c4ce6fa37d72f05c04a26da0fb622d078767150be5e53fc86150411965cfa338",
+      "summary": [
+        "# tests 1",
+        "# pass 1",
+        "# fail 0",
+        "# skipped 0",
+        "# duration_ms 2832.1079"
+      ],
+      "skips": []
+    },
+    {
+      "name": "game-path-recovery",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 179011,
+      "log": ".work/delivery-acceptance/game-path-recovery.log",
+      "sha256": "3cc141db6a8bbca9601c8e87c62187e07ff189e585d17e56125db5792772181f",
+      "summary": [
+        "# tests 2",
+        "# pass 2",
+        "# fail 0",
+        "# skipped 0",
+        "# duration_ms 178931.1826"
+      ],
+      "skips": []
+    },
+    {
+      "name": "game",
+      "status": "passed",
+      "historical": {
+        "name": "game",
+        "status": "failed",
+        "exitCode": 1,
+        "durationMs": 3240930,
+        "log": ".work/delivery-history/game.log",
+        "sha256": "f0953a31dd4fdeefc495eaf05c5314c0d7cd8addf62f999576a70c5cdf15fd68",
+        "summary": [
+          "not ok 596 - DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions",
+          "not ok 654 - non-sanctioned Content script sources are rejected — never the ESM sources",
+          "not ok 663 - the artifact carries no research material or sensitive markers",
+          "# tests 680",
+          "# pass 674",
+          "# fail 3",
+          "# skipped 3",
+          "# duration_ms 3239419.488"
+        ],
+        "skips": [
+          "ok 659 - output path safety: a symlink destination (including dangling) is rejected without following it # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped",
+          "ok 660 - output path safety: parent-directory symlinks are rejected before any directory is created # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped",
+          "ok 670 - staging refuses a symlinked staging target or ancestor without deleting anything # SKIP symlink creation unavailable on this platform (EPERM); symlink staging tests skipped"
+        ],
+        "sourceSha256": "d86873ac7033e5977bcb951d9d40078caf0eef79ca262dfa5e2e558424344925"
+      },
+      "recovery": {
+        "name": "game-handoff-recovery",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 4172,
+        "log": ".work/delivery-acceptance/game-handoff-recovery.log",
+        "sha256": "c4ce6fa37d72f05c04a26da0fb622d078767150be5e53fc86150411965cfa338",
+        "summary": [
+          "# tests 1",
+          "# pass 1",
+          "# fail 0",
+          "# skipped 0",
+          "# duration_ms 2832.1079"
+        ],
+        "skips": []
+      },
+      "pathRecovery": {
+        "name": "game-path-recovery",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 179011,
+        "log": ".work/delivery-acceptance/game-path-recovery.log",
+        "sha256": "3cc141db6a8bbca9601c8e87c62187e07ff189e585d17e56125db5792772181f",
+        "summary": [
+          "# tests 2",
+          "# pass 2",
+          "# fail 0",
+          "# skipped 0",
+          "# duration_ms 178931.1826"
+        ],
+        "skips": []
+      },
+      "skips": [
+        "ok 659 - output path safety: a symlink destination (including dangling) is rejected without following it # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped",
+        "ok 660 - output path safety: parent-directory symlinks are rejected before any directory is created # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped",
+        "ok 670 - staging refuses a symlinked staging target or ancestor without deleting anything # SKIP symlink creation unavailable on this platform (EPERM); symlink staging tests skipped"
+      ],
+      "scope": "Complete historical suite plus reruns of three historical input/path failures: exact M8.6 Content with current worker, relocated MSC ESM input and canonical MSC directory assertion. Production and all other assertions unchanged; original failure log retained. Three unchanged Windows EPERM skips remain explicitly uncovered."
+    },
+    {
+      "name": "product-restaging",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 19842,
+      "log": ".work/delivery-acceptance/product-restaging.log",
+      "sha256": "625237958135399efea195fdedabd893f9522d5767283dc1ce322e0d9cadd75e",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "msc-remaining",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 48544,
+      "log": ".work/delivery-acceptance/msc-remaining.log",
+      "sha256": "9e836c2424ddbf929e635a295e9d7cb467eb020e1a14a7f2992329fe352a891b",
+      "summary": [
+        "# tests 178",
+        "# pass 175",
+        "# fail 0",
+        "# skipped 3",
+        "# duration_ms 48449.6725"
+      ],
+      "skips": [
+        "ok 61 - converted real records match the independently reverse-engineered 079 geometry # SKIP real converted FSDB not found at C:\\\\Users\\\\lithd\\\\.codex\\\\worktrees\\\\isolated-20261211\\\\adventure-island\\\\projects\\\\world-travel\\\\.work\\\\cms-actor-real\\\\fsdb; run the local conversion from a legally obtained client first (see components/cms-actor/IMPLEMENTATION.md §7) — this acceptance is never faked on synthetic-only checkouts",
+        "ok 62 - real avatarPlan is bounded and renderable # SKIP real converted FSDB not found at C:\\\\Users\\\\lithd\\\\.codex\\\\worktrees\\\\isolated-20261211\\\\adventure-island\\\\projects\\\\world-travel\\\\.work\\\\cms-actor-real\\\\fsdb; run the local conversion from a legally obtained client first (see components/cms-actor/IMPLEMENTATION.md §7) — this acceptance is never faked on synthetic-only checkouts",
+        "ok 63 - real 079 paper doll renders through the formal LoomRealm Chromium loop # SKIP real converted FSDB not found at C:\\\\Users\\\\lithd\\\\.codex\\\\worktrees\\\\isolated-20261211\\\\adventure-island\\\\projects\\\\world-travel\\\\.work\\\\cms-actor-real\\\\fsdb; run the local conversion from a legally obtained client first (see components/cms-actor/IMPLEMENTATION.md §7) — this acceptance is never faked on synthetic-only checkouts"
+      ]
+    },
+    {
+      "name": "host",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 3960,
+      "log": ".work/delivery-acceptance/host.log",
+      "sha256": "ce5a179f98633a731abc41c115f26512b280d832cc28bb1576659bd9a45a2c18",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "host-roundtrip",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 4679,
+      "log": ".work/delivery-acceptance/host-roundtrip.log",
+      "sha256": "f775bcd2692ca07f22e36bb0150d4734b3f24e809832596688abaf250ab03ab0",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "host-portals",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 3227,
+      "log": ".work/delivery-acceptance/host-portals.log",
+      "sha256": "8acb1584b55a3f8c28629cbbe13247a40476981d5e28e28ac827e4d597a5801a",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "browser-comparison",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 184135,
+      "log": ".work/delivery-acceptance/browser-comparison.log",
+      "sha256": "d25a4efed7c07bf44378ef627edcfc49689a05f2d5f57dd1da5a0b78985a5485",
+      "summary": [],
+      "skips": []
+    }
+  ],
+  "node": "v24.19.0",
+  "platform": "win32",
+  "sourceSha256": "18f1fa27e98cfbe30f5dd0a4d417c778eda14ffed0723a401717a981f8f5c1bf",
+  "originalInputs": [
+    {
+      "name": "original-presentation.json.gz",
+      "sha256": "9557906a02e267da69e6b65b2edd2630520a3e4b770a3eaefbfc00739d53c115"
+    },
+    {
+      "name": "original-runtime-records.json.gz",
+      "sha256": "b9cfaa8c70c7ab99ffda7c65e359896cf972b21fae50d98482349c55eda24c42"
+    }
+  ],
+  "build": {
+    "bundleId": "loomrealm-pwa-sha256-52e70bfbb6b34edd5a50db4d0612bf856991ba044e8fd9a7b863a0739a6e7afc",
+    "sha256": "5f2fe44e017e8d6c8c1bf7d27d1fe8b9eb553b8cace301fa94a35c0df505223e",
+    "originalWorkerBytes": 1412799,
+    "workerBytes": 1054385,
+    "growth": -358414,
+    "limit": 16384
+  },
+  "scope": "Local delivery gates; original real CMS079 asset and Windows EPERM checks remain explicitly uncovered when skipped. No new mainchain skips. No remote CI, push or deployment."
+}

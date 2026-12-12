@@ -1,0 +1,5 @@
+
+> lrss-msc@0.1.0 lrss:host
+> node projects/world-travel/scripts/lrss/run-logical-host.mjs
+
+{"mapId":"200010000","ticks":160,"admission":[["west",true],["east",true]],"traceSha256":"46ae843600193d2f326b9186645392c27328d1a75fb23289cf6cfaea79a36aba","output":"C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\.work\\lrss-mainchain\\host-run.json"}

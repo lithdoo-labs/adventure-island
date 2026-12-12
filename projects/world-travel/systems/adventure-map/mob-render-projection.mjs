@@ -1,6 +1,6 @@
 import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
 /** Pure business -> Mob subtree projection. Rank decisions belong to DR-05. */
-import { ordinaryBodyAppearance } from "./mob-ordinary-attack-plan.mjs";
+import {mobAppearance} from './appearance-definitions.mjs';
 import { FIELD_INPUT_LIMITS } from "../../../../msc/components/ms-field/src/limits.mjs";
 import { validateWorldItemTree } from "../../../../msc/components/ms-field/src/validate.mjs";
 import { validateMobData, validateMobAttrs } from "../../../../msc/components/ms-mob/src/validate.mjs";
@@ -58,7 +58,7 @@ export function buildMobProjection({ plan: inputPlan, snapshot: inputSnapshot, r
     const facing = mobFacing(plan, mob);
     const body = { key: binding.bodyKey, tag: "ms-mob",
       attrs: { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob)) },
-      data: { presentation, mirroring: template.mirroring, actions: template.skillBindings?.length ? Object.fromEntries(Object.entries(template.actions).map(([key,action])=>[key,ordinaryBodyAppearance(action)])) : template.actions,
+      data: { presentation, mirroring: template.mirroring, actions: mobAppearance(template).actions,
         ...(template.skillBindings?.length ? {skillTemplate:template.templateId} : {}),
         ...(hasOrdinaryCombat(plan) ? { auxiliaryResources: template.auxiliaryResources } : {}) }, children: [] };
     validateMobData(body.data); validateMobAttrs(body.attrs, body.data);

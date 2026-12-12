@@ -205,3 +205,30 @@ test("Portal publishes the settled v3 source snapshot atomically; failed replace
   assert.equal(saved.mobs[0].combat.life,"dying");assert.equal(saved.mobs[0].actionElapsedMs,0);
   assert.equal(saved.attackRngState.cursor,1);s.close(800);
 });
+
+
+test('Handler currentMap exposes committed fixed Slots without duplicating population or treating dying as vacant',async()=>{
+  const {Handler}=await import('../../../../../lrss/index.mjs');
+  const {stepMobSimulation}=await import('../mob-simulation.mjs');
+  const s=createMapSession({maxInactiveMaps:2,inactiveTtlMs:1000}),h=new Handler({avatarId:'player:adventure'});h.maps=s;
+  const first=prepare(s,plans[2],0);assert.equal(h.currentMap,null);s.publish(first,()=>{});
+  const map=h.currentMap,runtime=s.active.runtime,mob=runtime.mobs[0];
+  assert.equal(map.runtime,runtime);assert.equal(h.map,runtime);
+  assert.equal(map.slots.length,runtime.plan.placements.length);
+  const slot=()=>map.slots.find(slot=>slot.id===mob.placementId);
+  assert.equal(slot().occupantId,mob.instanceId);assert.ok(Object.isFrozen(slot()));assert.ok(Object.isFrozen(map.slots));
+  const template=runtime.plan.templates.find(t=>t.templateId===mob.templateId);
+  reaction(mob,'die',mobActionDuration(template.actions.die1)-20);
+  const pending=s.prepareBusiness(draft=>stepMobSimulation(draft));
+  assert.equal(slot().occupantId,mob.instanceId,'a private retirement cannot release the committed Slot');
+  assert.throws(()=>pending.publish(()=>{throw Error('rejected');}),/rejected/);
+  assert.equal(slot().occupantId,mob.instanceId);
+  pending.commit();assert.equal(slot().occupantId,null);
+  assert.ok(runtime.mobs.some(m=>m.instanceId===mob.instanceId),'original retired record remains in the population');
+  const same=arrive(s,plans[2],100);assert.equal(same.cacheResult,'same-map');assert.equal(h.currentMap,map);
+  arrive(s,plans[0],200);assert.notEqual(h.currentMap,map);
+  const back=arrive(s,plans[2],300);assert.equal(back.cacheResult,'restored');
+  assert.equal(h.currentMap.slots.find(slot=>slot.id===mob.placementId).occupantId,null);
+  assert.equal(s.active.runtime.mobs.find(m=>m.instanceId===mob.instanceId).combat.life,'retired');
+  h.close(400);assert.equal(h.currentMap,null);
+});

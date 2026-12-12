@@ -1,0 +1,21 @@
+{
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "unchangedTrackedPaths": [
+    "tests/fixtures",
+    "msc",
+    "projects/world-travel/content",
+    "projects/world-travel/fsdb",
+    "projects/world-travel/systems/adventure-map/player-attack-runtime.mjs",
+    "projects/world-travel/systems/adventure-map/player-attack-state.mjs",
+    "projects/world-travel/systems/adventure-map/skill-presentation.mjs",
+    "projects/world-travel/systems/adventure-map/mob-ordinary-attack-runtime.mjs",
+    "projects/world-travel/scripts/test-hub/verify.mjs",
+    "tests/migration.test.mjs"
+  ],
+  "worker": {
+    "original": 1412799,
+    "current": 1429175,
+    "growth": 16376,
+    "budget": 16384
+  }
+}

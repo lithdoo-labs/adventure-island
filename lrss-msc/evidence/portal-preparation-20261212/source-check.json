@@ -1,0 +1,19 @@
+{
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "unchangedFunctions": {
+    "applySameMapPortalCommit": "c5b24722cf9c3e826ac3aad9aef29bf802e6c23e3e198553404ca76299cd0b79",
+    "applyCrossMapPortalCommit": "d5f612df7622851e3347a3ad3193c050e73997276769d2b529afe8c07f43991e"
+  },
+  "unchangedPaths": [
+    "tests/fixtures",
+    "msc",
+    "projects/world-travel/content",
+    "projects/world-travel/fsdb",
+    "projects/world-travel/systems/adventure-map/portal-transaction.mjs",
+    "projects/world-travel/systems/adventure-map/portal-arrival.mjs",
+    "projects/world-travel/systems/adventure-map/portal-cross-map-commit.mjs",
+    "projects/world-travel/systems/adventure-map/portal-budgets.mjs",
+    "projects/world-travel/scripts/test-hub/verify.mjs",
+    "tests/migration.test.mjs"
+  ]
+}

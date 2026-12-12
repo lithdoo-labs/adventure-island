@@ -48,14 +48,23 @@
     "build:msc": "node scripts/build-msc.mjs",
     "check:msc": "node scripts/build-msc.mjs --check",
     "test:msc": "node --test --test-concurrency=2 msc/components/*/test/*.test.mjs",
-    "test:migration": "node --test tests/migration.test.mjs",
+    "test:migration": "node --test tests/migration.test.mjs tests/lrss-boundaries.test.mjs tests/portal-preparation.test.mjs tests/portal-handoff.test.mjs tests/avatar-skill-admission.test.mjs tests/portal-cancellation.test.mjs tests/visual-allocation.test.mjs",
     "test:game": "node scripts/verify-original-runtime.mjs --game-suite",
-    "test:comparison": "node scripts/compare-original-game.mjs"
+    "test:comparison": "node scripts/compare-original-game.mjs",
+    "lrss:host": "node projects/world-travel/scripts/lrss/run-logical-host.mjs",
+    "lrss:host:roundtrip": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 200010000 --roundtrip",
+    "lrss:host:portals": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 222000001 --portal-scenario",
+    "test:host": "node scripts/verify-original-runtime.mjs --test-name-pattern=\"independent logical\" systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/portal-logical-host.test.mjs",
+    "test:delivery": "node scripts/verify-delivery.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "exports": {
-    ".": "./lrss/index.mjs"
-  }
+    ".": {
+      "types": "./lrss/index.d.ts",
+      "import": "./lrss/index.mjs"
+    }
+  },
+  "types": "./lrss/index.d.ts"
 }

@@ -1,0 +1,60 @@
+{
+  "protectedTrackedInputsUnchanged": true,
+  "sources": [
+    {
+      "path": "projects/world-travel/systems/adventure-map/logical-host.mjs",
+      "bytes": 12668,
+      "sha256": "a90bb6292afb2da0d12cfbe8ec9172fb90c8525043be561c009f07759659504c"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/logical-map-lifecycle.mjs",
+      "bytes": 2139,
+      "sha256": "05266bca202876ef91fdf08a2b1f1d965d6b19809cdd1f85acace2175e4132f7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-control-carry.mjs",
+      "bytes": 531,
+      "sha256": "a3c1c8fb32840a6ebbf88dcbaf39469c2dbb384b7716b1ba404d17a4c555bd07"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-handoff.mjs",
+      "bytes": 7372,
+      "sha256": "9697ca589f8270cbca5631348661e400c1434f6e18ad608f44b5f08912c41fcd"
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/run-logical-host.mjs",
+      "bytes": 7050,
+      "sha256": "d19a18a43a57a0f9f7f08281c20ceaec5ba58748c680016eba642031d87d02bc"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/map-combat-runtime.test.mjs",
+      "bytes": 86053,
+      "sha256": "b8690b2126ab0e4506976bd750508552f61bff676d0c9724e1e9cecc75d065e7"
+    },
+    {
+      "path": "tests/portal-handoff.test.mjs",
+      "bytes": 12075,
+      "sha256": "4e01e82c3c1485422c078b55c34185a0f8934b5986a89a603266e6712239af86"
+    },
+    {
+      "path": "package.json",
+      "bytes": 4276,
+      "sha256": "ecc52fd1e5bd65acc255d8c02c1603622ebe5a0684a668e2e2b5b44b19bc1fa1"
+    },
+    {
+      "path": ".github/workflows/lrss-content.yml",
+      "bytes": 2334,
+      "sha256": "778f40368ab29e7a896f70c3390ca56784f75923e816273fbca94e2b9410aac0"
+    },
+    {
+      "path": "tests/fixtures/original-presentation.json.gz",
+      "bytes": 1252145,
+      "sha256": "9557906a02e267da69e6b65b2edd2630520a3e4b770a3eaefbfc00739d53c115"
+    },
+    {
+      "path": "tests/fixtures/original-runtime-records.json.gz",
+      "bytes": 27561599,
+      "sha256": "b9cfaa8c70c7ab99ffda7c65e359896cf972b21fae50d98482349c55eda24c42"
+    }
+  ]
+}

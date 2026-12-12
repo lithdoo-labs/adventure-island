@@ -1,0 +1,14 @@
+{
+  "originalSha256": "2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567",
+  "currentExecutables": [
+    {
+      "module": "subsystems/base.mjs",
+      "sha256": "1ab654638f132589a381b29ef07eb5b90b9d6c150226546c93129e890fc53e96"
+    },
+    {
+      "module": "subsystems/adventure-map.mjs",
+      "sha256": "fffccef191550b03d57abad78302873f05ec3caa80ef3311fe7cc08c42032f1e"
+    }
+  ],
+  "scope": "Exact recorded M8.6 content and current executable bytes; no content rewriting or gameplay changes."
+}

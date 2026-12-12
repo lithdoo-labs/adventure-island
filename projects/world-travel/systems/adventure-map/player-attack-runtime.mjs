@@ -1,3 +1,5 @@
+const business=new WeakMap();
+export const attackBusiness=result=>business.get(result);
 /** Formal attack owner: called once after MapSession.tick and before incoming contact. */
 import { createMapAttackState, prepareMapAttackCancellation } from "./map-attack-runtime.mjs";
 import { beginPlayerAttack, cancelPlayerAttack } from "./player-attack-state.mjs";
@@ -33,7 +35,12 @@ export function stepPlayerAttackRuntime(session, owner, { presentation, player, 
     cancel: cancelled ? "morph-expired" : null, eventSequence, numberSlots: attackFeedbackSlots(feedback) },
   (draft, outcome) => commitAttackFeedback(feedback, draft, outcome));
   if (result.kind === "stale") throw new Error("formal attack tick is stale");
-  return { owner: { state: result.state, feedback: result.feedback ?? feedback,
+  const stepped={ owner: { state: result.state, feedback: result.feedback ?? feedback,
     ...(owner.dispelledCast && result.state.cast && { dispelledCast: true }) },
     eventSequence: result.eventSequence, error: result.state.error };
+  const advanced=owner.state.cast && (!result.state.cast || result.state.cast.nextNodeIndex!==owner.state.cast.nextNodeIndex);
+  business.set(stepped,Object.freeze({outcomes:result.outcomes,reactions:result.reactions,settlements:result.settlements,
+    status:result.state.error?'error':cancelled&&owner.state.cast?'cancelled':result.outcomes.some(o=>o.kind==='damage')?'applied':advanced?'miss':'noop',
+    reason:result.state.error?.code??(cancelled&&owner.state.cast?'morph-expired':advanced&&!result.outcomes.length?'empty-selection':null)}));
+  return stepped;
 }

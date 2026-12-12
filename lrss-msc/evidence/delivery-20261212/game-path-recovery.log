@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: non-sanctioned Content script sources are rejected — never the ESM sources
+ok 1 - non-sanctioned Content script sources are rejected — never the ESM sources
+  ---
+  duration_ms: 68.7429
+  type: 'test'
+  ...
+# Subtest: the artifact carries no research material or sensitive markers
+ok 2 - the artifact carries no research material or sensitive markers
+  ---
+  duration_ms: 100247.1375
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178931.1826

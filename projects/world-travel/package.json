@@ -13,7 +13,7 @@
     "pwa:staging:legacy": "node scripts/pwa/build-staging.mjs",
     "pwa:serve": "node scripts/test-hub/serve.mjs",
     "test:test-hub": "node --max-old-space-size=4096 --test test/test-hub-content.test.mjs",
-    "pwa:verify": "node --max-old-space-size=4096 scripts/test-hub/verify.mjs",
+    "pwa:verify": "node --max-old-space-size=4096 scripts/source-build/build.mjs --verify",
     "test:mob-render": "node --test ../../msc/components/ms-mob/test/validate.test.mjs ../../msc/components/ms-field/test/render-preparation.test.mjs test/mob-browser.e2e.test.mjs test/world-depth-browser.e2e.test.mjs",
     "test:world-depth": "node --test systems/adventure-map/test/world-depth.test.mjs systems/adventure-map/test/movement-render-projection.test.mjs ../../msc/components/ms-field/test/validate.test.mjs test/world-depth-browser.e2e.test.mjs",
     "test:mob-projection": "node --test ../../msc/components/ms-mob/test/validate.test.mjs systems/adventure-map/test/mob-visual-identity.test.mjs systems/adventure-map/test/mob-render-projection.test.mjs",

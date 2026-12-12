@@ -167,7 +167,7 @@ jobs:
           export CMS_ACTOR_REAL_FSDB="$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")"
           npm run test:msc
           npm run test:runtime
-          node --test projects/boss-battle/test/initialization.test.mjs
+          node --test projects/boss-battle/test/initialization.test.mjs tests/pages-assembly.test.mjs
           node --max-old-space-size=4096 scripts/test-source.mjs
       - name: Real Chromium, original implementation comparison and dual-product isolation
         run: |
@@ -178,7 +178,6 @@ jobs:
       - name: Reverify the exact staging artifacts
         run: |
           npm run pwa:verify
-          node projects/world-travel/scripts/source-build/build.mjs --verify
       - name: Archive qualified products with repository-relative paths
         run: |
           mkdir -p dist

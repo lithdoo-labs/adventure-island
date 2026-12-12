@@ -636,7 +636,7 @@
   var NPC_FONT_SYMBOL = Symbol.for("adventure-island.npc-fonts.v1");
   var npcFontRegistry = globalThis[NPC_FONT_SYMBOL] ?? { frames: /* @__PURE__ */ new WeakMap(), serial: 0 };
   if (!globalThis[NPC_FONT_SYMBOL]) Object.defineProperty(globalThis, NPC_FONT_SYMBOL, { value: npcFontRegistry });
-  var NPC_FONT_FACES = Object.freeze(["Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC"]);
+  var NPC_FONT_FACES = Object.freeze(["Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "NotoSansCJKsc-Regular"]);
   function npcFontError(message) {
     return Object.assign(new Error("NPC_FONT_UNAVAILABLE " + message), { code: "NPC_FONT_UNAVAILABLE" });
   }

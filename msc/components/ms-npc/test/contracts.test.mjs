@@ -72,12 +72,12 @@ test('NPC single/handoff count and byte admission are atomic and leave global/sk
   assert.equal(SKILL_PRELOAD_LIMITS.maxResources,256);assert.equal(SKILL_PRELOAD_LIMITS.maxBytes,32*1024*1024);
 });
 
-function fakeFonts({failAll=false,missingGlyph=false,wide=false,hold=null}={}) {
+function fakeFonts({failAll=false,missingGlyph=false,wide=false,hold=null,onlyFace=null}={}) {
   const added=new Set(),attempts=[],canvases=[];
   const document={fonts:{add:f=>added.add(f),delete:f=>added.delete(f)}};
   const createCanvas=()=>{const c={width:0,height:0},ctx={measureText:text=>({width:wide?999:text.length*10,actualBoundingBoxAscent:9,actualBoundingBoxDescent:2}),fillRect(){},fillText(){}};
     c.getContext=()=>ctx;canvases.push(c);return c;};
-  const font=createNpcFontContext(document,{loadFace:async(family,local)=>{attempts.push(local);if(hold)await hold;if(failAll||local==='Microsoft YaHei')throw Error('missing');return {family,local};},
+  const font=createNpcFontContext(document,{loadFace:async(family,local)=>{attempts.push(local);if(hold)await hold;if(failAll||local==='Microsoft YaHei'||(onlyFace&&local!==onlyFace))throw Error('missing');return {family,local};},
     createCanvas,glyphAvailable:()=>!missingGlyph});return {font,added,attempts,canvases};
 }
 test('font selection uses explicit local load order once per Frame; same text shares a bounded reference-counted raster',async()=>{
@@ -91,6 +91,18 @@ test('missing all explicit fonts, missing glyphs and oversized metrics fail; hid
   for(const config of [{failAll:true},{missingGlyph:true},{wide:true}]){const f=fakeFonts(config);await assert.rejects(f.font.acquire(dataFor().namePlan),/NPC_FONT_UNAVAILABLE/);assert.equal(f.font.diagnostics().refs,0);f.font.close();}
   const f=fakeFonts({failAll:true});assert.equal((await f.font.acquire({...dataFor().namePlan,hideName:true})).canvas,null);
   assert.equal((await f.font.acquire(dataFor('9250023').namePlan)).canvas,null);assert.deepEqual(f.attempts,[]);f.font.close();
+});
+
+test('Android resolves the same Noto SC face by its explicit PostScript name after desktop names fail',async()=>{
+  const f=fakeFonts({onlyFace:'NotoSansCJKsc-Regular'}),raster=await f.font.acquire(dataFor().namePlan);
+  assert.deepEqual(f.attempts,['Microsoft YaHei','PingFang SC','Noto Sans CJK SC','NotoSansCJKsc-Regular']);
+  assert.equal(f.font.diagnostics().face,'NotoSansCJKsc-Regular');
+  assert.ok(raster.width<=512&&raster.height<=64);raster.release();f.font.close();
+  for(const config of [{missingGlyph:true},{wide:true}]){
+    const failed=fakeFonts({...config,onlyFace:'NotoSansCJKsc-Regular'});
+    await assert.rejects(failed.font.acquire(dataFor().namePlan),/NPC_FONT_UNAVAILABLE/);
+    assert.equal(failed.font.diagnostics().refs,0);failed.font.close();
+  }
 });
 test('a font finishing after Frame close is discarded and never leaves a font or raster reference',async()=>{
   let release;const gate=new Promise(r=>release=r),f=fakeFonts({hold:gate});const pending=f.font.acquire(dataFor().namePlan);

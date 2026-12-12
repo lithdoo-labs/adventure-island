@@ -5,6 +5,7 @@
   "type": "module",
   "workspaces": [
     "projects/world-travel",
+    "projects/boss-battle",
     "projects/world-travel/loom-realm/packages/*",
     "projects/world-travel/loom-realm/game-libs/*"
   ],

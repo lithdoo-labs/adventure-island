@@ -13,3 +13,5 @@
 `appearance.mjs` 提供 v1 Appearance 的 Body/Action 到 clip/资源绑定合同；World Travel 的 Mob 表现实际由此投影。资源/NPC sidecar 仍按原准入与发布顺序协调。此合同不宣布所有历史 MSC 标签 ABI 冻结，不扩大原技能/NPC 闭集。
 
 NPC 目录生成器共享相同资源三元组，生成后的完整目录与固定原提交深度相等；减少 worker 中重复记录，不删内容或放宽预算。最终验证见 [完整交付验收](../lrss-msc/DELIVERY-ACCEPTANCE.md)。
+
+[Boss Battle](../projects/boss-battle/README.md) 是第二个独立产品宿主：仅自由市场、基础角色动作和原 NPC，不接入 World Travel 战斗或技能系统。两个产品共享 `ms-field/src` 下的相机/视口投影函数，以及 `ms-viewport/src` 下的场景准备握手和视口包装；产品侧仅保留兼容导出。NPC 准入目录和兼容命名空间仍沿用原合同。

@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "initialMapId": "910000000",
+  "mapIds": [
+    "910000000"
+  ],
+  "avatarActions": [
+    "stand1",
+    "walk1",
+    "jump",
+    "fly",
+    "rope",
+    "ladder",
+    "prone",
+    "sit"
+  ],
+  "playerSkills": [],
+  "mapMonsters": []
+}

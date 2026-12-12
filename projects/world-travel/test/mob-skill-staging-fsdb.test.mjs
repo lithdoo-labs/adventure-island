@@ -4,17 +4,19 @@ import { readFile } from 'node:fs/promises';
 import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
 import test from 'node:test';
 import { openFsdb, listFsdbEntries, openFsdbObject } from '../loom-realm/packages/fsdb/dist/index.js';
+import { sourceGameRoot } from '../scripts/source-build/test-support.mjs';
 
 const stage = process.env.M86_SKILL_STAGE;
 test('M86 isolated source overlay and unchanged body dependencies round-trip through real FSDB',
   { skip: !stage && 'set M86_SKILL_STAGE to an exported [FSDB]adventure directory' }, async () => {
   const directory = resolve(stage);
+  const sourceRoot = sourceGameRoot().gameRoot ?? process.cwd();
   const workRelative = relative(resolve('.work'), directory);
   assert.ok(workRelative && !workRelative.startsWith('..') && !isAbsolute(workRelative));
   const manifest = JSON.parse(await readFile(join(directory, 'mob-skill-import-manifest.json'), 'utf8'));
-  const audit = JSON.parse(await readFile(resolve('design/references/M8.6-CONTENT-AUDIT.json'), 'utf8'));
+  const audit = JSON.parse(await readFile(resolve(sourceRoot, 'design/references/M8.6-CONTENT-AUDIT.json'), 'utf8'));
   const db = await openFsdb({ root: dirname(directory), path: 'adventure' });
-  const base = await openFsdb({ root: resolve('content'), path: 'adventure' });
+  const base = await openFsdb({ root: resolve(sourceRoot, 'content'), path: 'adventure' });
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   const read = async (database, identity) => {
     const object = await openFsdbObject(database, identity, new AbortController().signal);

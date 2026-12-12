@@ -169,6 +169,8 @@ jobs:
           npm run test:runtime
           node --test projects/boss-battle/test/initialization.test.mjs tests/pages-assembly.test.mjs
           node --max-old-space-size=4096 scripts/test-source.mjs
+      - name: Source-built historical skill, NPC and hub fixtures with zero skips
+        run: node scripts/test-source.mjs --milestones
       - name: Real Chromium, original implementation comparison and dual-product isolation
         run: |
           node scripts/compare-original-game.mjs

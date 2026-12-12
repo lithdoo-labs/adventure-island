@@ -5,7 +5,6 @@ on:
       previous_run:
         description: Successful trusted source CI run containing earlier signed-apks
         required: true
-        default: '48979047101'
         type: string
 permissions:
   contents: read

@@ -21,6 +21,7 @@ node projects/world-travel/scripts/source-build/build.mjs --no-cache --parser-ch
 node projects/boss-battle/scripts/build.mjs
 npm run pwa:verify
 npm run test:source
+node scripts/test-source.mjs --milestones
 node scripts/compare-original-game.mjs
 npm run test:products
 node scripts/test-pwa.mjs

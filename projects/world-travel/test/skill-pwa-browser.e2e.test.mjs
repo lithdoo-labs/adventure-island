@@ -5,8 +5,8 @@ import test from "node:test";
 const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
 test("canonical PWA: prepared resources survive C/X/V, retain facing, paint small frames and recover movement", { timeout: 180_000 }, async (t) => {
-  const url = process.env.LOOMREALM_PWA_URL ?? "http://127.0.0.1:4173/pwa/adventure-island/";
-  assert.ok(url.endsWith("/pwa/adventure-island/"));
+  const url = process.env.LOOMREALM_PWA_URL ?? "http://127.0.0.1:4173/pwa/world-travel/";
+  assert.ok(url.endsWith("/pwa/world-travel/"));
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({ serviceWorkers: "allow", viewport: { width: 900, height: 650 } });

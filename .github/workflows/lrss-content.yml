@@ -1,68 +1,9 @@
-name: LRSS original-game migration
+name: LRSS delivery manual entry
 on:
-  pull_request:
-    paths:
-      - 'lrss/**'
-      - 'msc/**'
-      - 'lrss-msc/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'projects/world-travel/**'
-      - 'package*.json'
-      - '.gitattributes'
-      - '.github/workflows/lrss-content.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  original-game:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip install -r scripts/requirements-content.txt
-      - run: npm ci --no-audit --no-fund
-      - run: npm ci --prefix projects/world-travel/loom-realm --no-audit --no-fund
-      - run: npm run build:framework
-      - run: node projects/world-travel/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
-      - run: npm run build
-      - run: npm run check:msc
-      - run: npm run test:content
-      - run: npm run test:msc
-      - run: npm run test:lrss
-      - run: npm run pwa:verify
-      - run: node scripts/compare-original-game.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: original-game-migration-evidence
-          path: |
-            .work/lrss-map-extraction/*.json
-            .work/lrss-map-lifecycle/*.json
-            .work/lrss-combat-state/*.json
-            .work/lrss-portal-preparation/*.json
-            .work/lrss-residency/*.json
-            .work/lrss-avatar-queries/*.json
-            .work/lrss-actor-writes/*.json
-            .work/lrss-execution/*.json
-            .work/lrss-mainchain/*.json
-            .work/lrss-mainchain-visual/*.json
-            .work/lrss-transfer/*.json
-            .work/lrss-transfer-v5/*.json
-            .work/lrss-portal-logical/*.json
-            .work/original-runtime/tests.tap
-            .work/original-new-comparison/**/*.png
-            .work/original-new-comparison/**/run.json
-            .work/original-new-comparison/comparison.json
-            projects/world-travel/.work/test-hub/*.json
-          if-no-files-found: warn
+  delivery:
+    uses: ./.github/workflows/pwa-ci.yml
+    secrets: inherit

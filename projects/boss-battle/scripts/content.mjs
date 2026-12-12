@@ -4,7 +4,6 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
-import {readReviewedBaseline} from '../../world-travel/scripts/test-hub/reviewed-baseline.mjs';
 import {createNpcRuntime} from '../../world-travel/systems/adventure-map/npc-runtime-state.mjs';
 import {buildNpcProjection} from '../../world-travel/systems/adventure-map/npc-projection.mjs';
 import {buildNpcRenderNodes} from '../../world-travel/systems/adventure-map/npc-render-tree.mjs';
@@ -16,13 +15,13 @@ export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export const record = (namespace, key, value) => ({databasePath: 'adventure', kind: 'record', namespace, key,
   mime: 'application/json; charset=utf-8', encoding: 'base64', body: Buffer.from(JSON.stringify(value)).toString('base64')});
 
-export async function adoptField() {
+export async function adoptField({gameRoot = sourceRoot} = {}) {
   const config = JSON.parse(await readFile(resolve(projectRoot, 'content/project.json')));
   assert.deepEqual(config.mapIds, ['910000000']);
   assert.equal(config.initialMapId, config.mapIds[0]);
   assert.deepEqual(config.playerSkills, []); assert.deepEqual(config.mapMonsters, []);
-  const bytes = await readFile(resolve(sourceRoot, 'content/test-hub/free-market-field.json'));
-  const admission = JSON.parse(await readFile(resolve(sourceRoot, 'content/test-hub/admission.json')));
+  const bytes = await readFile(resolve(gameRoot, 'content/test-hub/free-market-field.json'));
+  const admission = JSON.parse(await readFile(resolve(gameRoot, 'content/test-hub/admission.json')));
   assert.equal(sha256(bytes), admission.fieldSha256, 'reviewed Free Market source changed');
   const original = JSON.parse(bytes), root = structuredClone(original.root);
   assert.equal(original.mapId, config.initialMapId); assert.equal(original.mobPlan.placements.length, 0);
@@ -59,18 +58,14 @@ export async function adoptField() {
   };
 }
 
-export async function adoptContent(field) {
-  const baseline = await readReviewedBaseline();
+export async function adoptContent(field, {payload: baseline} = {}) {
+  assert.ok(Array.isArray(baseline?.content), "Boss Battle production requires the admitted WZ source payload");
   const byKey = new Map(baseline.content.map(e => [e.namespace + '/' + e.key, e]));
   const content = [record('struct.BossBattleField', 'bootstrap', field)];
   for (const {resource: r, width, height} of collectRenderResources(field)) {
     assert.ok(['resource.Avatar', 'resource.Map', 'resource.Npc', 'resource.NpcUi'].includes(r.namespace), r.namespace);
     let entry = byKey.get(r.namespace + '/' + r.key);
-    if (!entry) {
-      const bytes = await readFile(resolve(sourceRoot, `content/[FSDB]adventure/[resource]${r.namespace.slice(9)}/${r.key}.png`));
-      entry = {databasePath: 'adventure', kind: 'resource', namespace: r.namespace, key: r.key,
-        mime: 'image/png', encoding: 'base64', body: bytes.toString('base64')};
-    }
+    assert.ok(entry, 'admitted source payload is missing ' + r.namespace + '/' + r.key);
     const bytes = Buffer.from(entry.body, 'base64');
     assert.equal('sha256:' + sha256(bytes), r.contentVersion);
     // Original Avatar atlas extents describe used pixels; the PNG page may be padded.

@@ -22,7 +22,7 @@ await writeFile(resolve(out,'original-payload.json'),JSON.stringify(reference));
 const staging=resolve(out,'original-staging');assert.equal(relative(out,staging),'original-staging');
 for(const dir of [root,resolve(root,'.work'),out])assert.ok(!(await lstat(dir)).isSymbolicLink());
 try{assert.ok(!(await lstat(staging)).isSymbolicLink());}catch(e){if(e.code!=='ENOENT')throw e;}
-const build=spawnSync(process.execPath,[resolve(game,'loom-realm/apps/pwa/scripts/build-bundle.mjs'),'--bundle',resolve(out,'original-payload.json'),'--app-id','adventure-island','--base-path','/pwa/adventure-island/','--output-dir',staging],{cwd:game,encoding:'utf8',maxBuffer:4*1024*1024});
+const build=spawnSync(process.execPath,[resolve(game,'loom-realm/apps/pwa/scripts/build-bundle.mjs'),'--bundle',resolve(out,'original-payload.json'),'--app-id','adventure-island','--base-path','/pwa/world-travel/','--output-dir',staging],{cwd:game,encoding:'utf8',maxBuffer:4*1024*1024});
 assert.equal(build.status,0,build.stderr);await writeInstallShell(staging);
 const reports={};
 for(const [name,dir] of [['original',staging],['current',resolve(game,'dist/staging/adventure-island')]]){

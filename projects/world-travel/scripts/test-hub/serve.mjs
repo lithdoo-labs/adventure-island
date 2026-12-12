@@ -4,7 +4,7 @@ import {createReadStream} from 'node:fs';
 import {stat} from 'node:fs/promises';
 import {resolve,relative,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-const prefix='/pwa/adventure-island/';
+const prefix='/pwa/world-travel/';
 export function createGameServer(directory=fileURLToPath(new URL('../../dist/staging/adventure-island/',import.meta.url))){
 const root=resolve(directory);
 return createServer(async(req,res)=>{
@@ -14,7 +14,7 @@ return createServer(async(req,res)=>{
  try{const url=new URL(req.url,'http://localhost'),name=decodeURIComponent(url.pathname.slice(prefix.length))||'index.html',path=resolve(root,name);
   const inside=relative(root,path);
   if(!url.pathname.startsWith(prefix)||!inside||inside.startsWith('..')||isAbsolute(inside)||!(await stat(path)).isFile()){res.writeHead(404).end();return;}
-  const type=name.endsWith('.js')?'text/javascript':name.endsWith('.html')?'text/html':name.endsWith('.png')?'image/png':'application/json';
+  const type=/\.m?js$/.test(name)?'text/javascript':name.endsWith('.html')?'text/html':name.endsWith('.png')?'image/png':'application/json';
   res.writeHead(200,{'content-type':type,'cache-control':'no-store'});createReadStream(path).on('error',()=>res.destroy()).pipe(res);
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });

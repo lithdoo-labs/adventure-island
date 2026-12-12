@@ -18,7 +18,7 @@ const handlers=[previous,current].map(dir=>createGameServer(dir).listeners('requ
 let version=0;
 const server=createServer((req,res)=>handlers[version](req,res));
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const url=`http://127.0.0.1:${server.address().port}/pwa/adventure-island/`;
+const url=`http://127.0.0.1:${server.address().port}/pwa/world-travel/`;
 const {chromium}=createRequire(new URL('../../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1000,height:700}});

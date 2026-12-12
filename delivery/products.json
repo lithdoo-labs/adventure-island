@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "origin": "https://lithdoo-labs.github.io",
+  "siteRepository": "lithdoo-labs/lithdoo-labs.github.io",
+  "sourceRepository": "lithdoo-labs/adventure-island",
+  "certificateSha256": "B9:3E:88:03:D4:36:05:1D:45:5C:22:55:57:7D:07:69:14:F0:FF:C2:22:6F:62:E4:6C:FF:B9:BB:4B:1A:CF:C7",
+  "products": [
+    {
+      "id": "world-travel",
+      "name": "World Travel",
+      "packageId": "ltd.lithd.adventureisland",
+      "basePath": "/pwa/world-travel/",
+      "apkPath": "/twa/world-travel.apk",
+      "staging": "projects/world-travel/dist/staging/adventure-island"
+    },
+    {
+      "id": "boss-battle",
+      "name": "Boss Battle",
+      "packageId": "ltd.lithd.bossbattle",
+      "basePath": "/pwa/boss-battle/",
+      "apkPath": "/twa/boss-battle.apk",
+      "staging": "projects/boss-battle/dist/staging/boss-battle"
+    }
+  ]
+}

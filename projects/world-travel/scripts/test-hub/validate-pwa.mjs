@@ -7,7 +7,7 @@ import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {createGameServer} from './serve.mjs';
-const staging=resolve(process.env.GAME_STAGING_DIR??'dist/staging/adventure-island'),out=process.env.GAME_BROWSER_OUTPUT??'.work/test-hub/pwa',prefix='/pwa/adventure-island/';await mkdir(out,{recursive:true});
+const staging=resolve(process.env.GAME_STAGING_DIR??'dist/staging/adventure-island'),out=process.env.GAME_BROWSER_OUTPUT??'.work/test-hub/pwa',prefix='/pwa/world-travel/';await mkdir(out,{recursive:true});
 const bytes=await readFile(join(staging,'installation-bundle.json')),payload=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
 const route=JSON.parse(await readFile('content/test-hub/routes.json')),errors=[];
 const server=createGameServer(staging);

@@ -26,14 +26,14 @@ test("the TWA shell opens the live Adventure Island site in sticky immersive lan
   assert.match(manifest, /package android:name="com.android.chrome"/);
   assert.match(manifest, /android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"/);
   assert.match(manifest, /android:exported="true"/);
-  assert.match(manifest, new RegExp(`android:value="https://lithd\\.ltd${INSTALL_BASE_PATH}"`));
-  assert.match(manifest, /android:host="lithd\.ltd"/);
-  assert.match(manifest, new RegExp(`android:pathPrefix="${INSTALL_BASE_PATH}"`));
+  assert.ok(manifest.includes('android:value="${launchUrl}"'));
+  assert.ok(manifest.includes('android:host="${siteHost}"'));
+  assert.ok(manifest.includes('android:pathPrefix="${productPath}"'));
   assert.match(manifest, /android:scheme="https"/);
   assert.match(manifest, /android:value="sticky-immersive"/);
   assert.match(manifest, /android:value="landscape"/);
   assert.match(strings, /delegate_permission\/common\.handle_all_urls/);
-  assert.match(strings, /site\\": \\"https:\/\/lithd\.ltd\\"/);
+  assert.match(strings, /site\\": \\"https:\/\/lithdoo-labs\.github\.io\\"/);
   assert.match(colors, new RegExp(INSTALL_THEME_COLOR.slice(1), "i"));
   assert.doesNotMatch(manifest, /127\.0\.0\.1|localhost/);
 });

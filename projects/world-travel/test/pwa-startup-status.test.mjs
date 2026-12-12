@@ -11,14 +11,14 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
     res.writeHead(200, {'content-type':'text/html'}).end(installIndexHtml());
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const url = `http://127.0.0.1:${server.address().port}/pwa/adventure-island/`;
+  const url = `http://127.0.0.1:${server.address().port}/pwa/world-travel/`;
   const browser = await chromium.launch();
   try {
     await t.test('feedback is visible before the runtime module arrives and waits for all ready signals', async () => {
       const page = await browser.newPage();
       let release;
       const gate = new Promise(resolve => { release = resolve; });
-      await page.route('**/window.js', async route => {
+      await page.route('**/bootstrap.mjs', async route => {
         await gate;
         await route.fulfill({contentType:'text/javascript', body:'document.documentElement.dataset.loomrealmProduct="starting";'});
       });
@@ -43,7 +43,7 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
       await t.test(`${failure} produces an actionable error and retry preserves origin/storage`, async () => {
         const page = await browser.newPage();
         let requests = 0;
-        await page.route('**/window.js', async route => {
+        await page.route('**/bootstrap.mjs', async route => {
           requests++;
           if (requests === 1 && failure === 'module-fetch') return route.abort();
           const body = requests > 1

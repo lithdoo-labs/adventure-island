@@ -18,7 +18,7 @@
  *   2. The payload is produced by scripts/pwa/build-installation-bundle.mjs
  *      (deterministic, path-safe, validated against the upstream schema).
  *   3. The REAL generic builder CLI is invoked with pinned arguments
- *      (--app-id adventure-island --base-path /pwa/adventure-island/) and a
+ *      (--app-id adventure-island --base-path /pwa/world-travel/) and a
  *      single fixed, untracked staging directory
  *      <repo>/dist/staging/adventure-island/ — no CLI override exists. The
  *      generic builder recursively deletes that directory, so the existing
@@ -48,7 +48,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 
 /** Pinned product identity — never overridable from the command line. */
 export const STAGING_APP_ID = "adventure-island";
-export const STAGING_BASE_PATH = "/pwa/adventure-island/";
+export const STAGING_BASE_PATH = "/pwa/world-travel/";
 
 if (INSTALL_BASE_PATH !== STAGING_BASE_PATH) {
   throw new Error("the install shell base path must match the pinned staging base path");

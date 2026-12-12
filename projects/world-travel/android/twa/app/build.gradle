@@ -2,6 +2,13 @@ plugins {
     id "com.android.application"
 }
 
+def delivery = new groovy.json.JsonSlurper().parse(rootProject.file("../../../../delivery/products.json"))
+def productId = project.findProperty("product") ?: "world-travel"
+def product = delivery.products.find { it.id == productId }
+if (product == null) throw new GradleException("Unknown TWA product: " + productId)
+def site = new URI(delivery.origin)
+layout.buildDirectory = file("build/" + productId)
+
 def twaVersion = (project.findProperty("versionCode") ?: System.getenv("TWA_VERSION_CODE") ?: "1").toInteger()
 def keystorePath = System.getenv("TWA_KEYSTORE_PATH") ?: ""
 
@@ -10,7 +17,10 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "ltd.lithd.adventureisland"
+        applicationId product.packageId
+        manifestPlaceholders = [launchUrl: delivery.origin + product.basePath, siteHost: site.host, productPath: product.basePath]
+        resValue "string", "appName", product.name
+        resValue "string", "providerAuthority", product.packageId + ".fileprovider"
         minSdk 26
         targetSdk 35
         versionCode twaVersion

@@ -42,7 +42,7 @@
     "lrss:client:build": "npm run build",
     "lrss:client:serve": "npm run dev --",
     "test:lrss:browser": "npm run test:lrss:browser --workspace adventure-island",
-    "build": "npm run build:msc && npm run pwa:staging",
+    "build": "npm run build:msc && npm run pwa:staging && node projects/boss-battle/scripts/build.mjs",
     "dev": "npm run dev --workspace adventure-island --",
     "pwa:staging:classic": "npm run pwa:staging:classic --workspace adventure-island --",
     "test:combat": "node scripts/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/contact-runtime.test.mjs",
@@ -56,7 +56,10 @@
     "lrss:host:roundtrip": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 200010000 --roundtrip",
     "lrss:host:portals": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 222000001 --portal-scenario",
     "test:host": "node scripts/verify-original-runtime.mjs --test-name-pattern=\"independent logical\" systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/portal-logical-host.test.mjs",
-    "test:delivery": "node scripts/verify-delivery.mjs"
+    "test:delivery": "node scripts/verify-delivery.mjs",
+    "test:source": "node --max-old-space-size=4096 scripts/test-source.mjs",
+    "test:products": "node --test projects/boss-battle/test/initialization.test.mjs projects/boss-battle/test/browser.test.mjs tests/pages-coexistence.test.mjs",
+    "pages:assemble": "node scripts/pages/assemble.mjs"
   },
   "engines": {
     "node": ">=20"

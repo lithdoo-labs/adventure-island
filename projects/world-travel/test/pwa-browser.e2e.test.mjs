@@ -54,7 +54,7 @@ const { chromium } = requireFromFramework("playwright");
 // ---------------------------------------------------------------------------
 test("Adventure Island Base → Adventure Map PWA runs active under its isolated Service Worker scope", { timeout: 300_000 }, async (t) => {
   const url = process.env.LOOMREALM_PWA_URL;
-  assert.ok(url?.endsWith("/pwa/adventure-island/"), "real upstream loopback E2E URL must use Adventure Island scope");
+  assert.ok(url?.endsWith("/pwa/world-travel/"), "real upstream loopback E2E URL must use Adventure Island scope");
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({
@@ -119,7 +119,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         statuses: window.__loomrealmPwa?.statuses ?? [],
       };
     });
-    assert.equal(evidence.pathname, "/pwa/adventure-island/");
+    assert.equal(evidence.pathname, "/pwa/world-travel/");
     assert.equal(evidence.productState, "ready", `the canonical slice must stay ACTIVE, not settle: ${JSON.stringify({ diagnostics, evidence })}`);
     assert.equal(evidence.presentationState, "ready", `the canonical presentation bootstrap must succeed: ${JSON.stringify({ diagnostics, evidence })}`);
     assert.equal(evidence.presentationError, null, JSON.stringify({ diagnostics, evidence }));
@@ -132,7 +132,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.equal(evidence.controlled, true, JSON.stringify({ diagnostics, evidence }));
     assert.match(evidence.controllerScript, /\/pwa\/adventure-island\/service-worker\.js$/);
     assert.equal(evidence.generation.appId, "adventure-island");
-    assert.equal(evidence.generation.basePath, "/pwa/adventure-island/");
+    assert.equal(evidence.generation.basePath, "/pwa/world-travel/");
     assert.deepEqual(evidence.executableModules, ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
     assert.equal(evidence.contentCount, CANONICAL_CONTENT_COUNT);
     assert.deepEqual(evidence.presentationScripts, [
@@ -1425,7 +1425,7 @@ test("the canonical synthetic Content projects a paper-doll actor in the real PW
     GENERIC_BUILDER,
     "--bundle", fixtureBundlePath,
     "--app-id", "adventure-island",
-    "--base-path", "/pwa/adventure-island/",
+    "--base-path", "/pwa/world-travel/",
     "--output-dir", stagingDir,
   ], { cwd: path.dirname(GENERIC_BUILDER), encoding: "utf8" });
   assert.equal(build.status, 0, `the generic PWA builder must succeed: ${build.stderr}\n${build.stdout}`);
@@ -1434,7 +1434,7 @@ test("the canonical synthetic Content projects a paper-doll actor in the real PW
   }
 
   // 3. Serve exactly like the CI staging loopback and drive real Chromium.
-  server = await serveStaging(stagingDir, "/pwa/adventure-island/");
+  server = await serveStaging(stagingDir, "/pwa/world-travel/");
   try {
     browser = await chromium.launch({ headless: true });
   } catch (cause) {
@@ -1478,7 +1478,7 @@ test("the canonical synthetic Content projects a paper-doll actor in the real PW
   assert.equal(productState.state, "ready", `the avatar fixture must start, not fail: ${JSON.stringify({ productState, diagnostics })}`);
   assert.equal(productState.presentation, "ready", `the presentation bootstrap must succeed: ${JSON.stringify({ productState, diagnostics })}`);
   assert.equal(evidence.generation.appId, "adventure-island");
-  assert.equal(evidence.generation.basePath, "/pwa/adventure-island/");
+  assert.equal(evidence.generation.basePath, "/pwa/world-travel/");
   assert.deepEqual(evidence.executableModules, [FIXTURE_LOGICAL_MODULE]);
   assert.equal(evidence.contentCount, FIXTURE_CONTENT_COUNT);
   assert.equal(evidence.controlled, true, "the Service Worker must control the fixture page");

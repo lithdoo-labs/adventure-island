@@ -16,7 +16,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { startupStatusHtml } from "./startup-status.mjs";
 
-export const INSTALL_BASE_PATH = "/pwa/adventure-island/";
+export const INSTALL_BASE_PATH = "/pwa/world-travel/";
 export const INSTALL_NAME = "Adventure Island";
 export const INSTALL_SHORT_NAME = "Adventure";
 export const INSTALL_DISPLAY = "fullscreen";
@@ -229,7 +229,7 @@ export function installIndexHtml() {
     "<link rel=\"icon\" href=\"./icons/icon-192.png\" sizes=\"192x192\" type=\"image/png\">",
     "<link rel=\"apple-touch-icon\" href=\"./icons/icon-192.png\">",
     "</head>",
-    `<body>${startupStatusHtml()}<script type="module" src="./window.js"></script></body>`,
+    `<body>${startupStatusHtml()}<script type="module" src="./bootstrap.mjs"></script></body>`,
     "</html>",
     "",
   ].join("\n");
@@ -238,6 +238,7 @@ export function installIndexHtml() {
 /** Write manifest.json, both icons, and the page that links them. */
 export async function writeInstallShell(stagingDir) {
   const manifest = installManifest();
+  await writeFile(join(stagingDir, "bootstrap.mjs"), await readFile(new URL("../../../../scripts/pwa/product-bootstrap.mjs", import.meta.url)));
   await writeFile(join(stagingDir, INSTALL_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   for (const icon of INSTALL_ICONS) {
     const file = join(stagingDir, icon.file);

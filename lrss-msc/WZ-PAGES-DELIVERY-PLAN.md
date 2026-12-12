@@ -32,7 +32,7 @@
 - 不更新验收快照、预算或源哈希来消除失败。发现差异时修复生成器、装配或兼容适配，并保留失败证据。
 - 源 WZ、解析器、压缩工具链、产品策略、MSC/LRSS 与输出产物都必须能追溯到确定版本。
 - 不改动原 Android 私钥，不生成新密钥冒充既有签名；密钥只通过已授权的签名环境使用，不能进入仓库和发布目录。
-- 不因本计划自动推送或部署。实施阶段可先完成本地可验收内容；远端验证、main 合并和正式发布分别明确执行。
+- 用户在后续消息“一次性逐步完成以上内容”中要求执行整体交付。本次依次完成本地验收、远程 CI、main 合并与正式发布；不得跳过验收。旧 Docker 服务不下线。
 
 ## 阶段与通过条件
 
@@ -40,7 +40,7 @@
 
 交付：保存 Boss Battle 与 MSC 共享函数改动的本地检查点；记录当前证据；从该检查点创建 `codex/wz-pages-delivery` 集成分支，仍使用本工作区。进入集成前刷新远端分支状态并固定实际输入 SHA。
 
-明确配置：最终 HTTPS 域名、两个产品的 appId/路径/名称/Android 包名、签名证书指纹、版本号来源。建议专用子域名 `games.lithd.ltd`，尚未确认；本阶段不修改 DNS。World Travel Android 包名保留 `ltd.lithd.adventureisland`，Boss Battle 包名另定。最终域名未确定前，可以推进不依赖域名的源构建工作。
+明确配置：最终 HTTPS 域名、两个产品的 appId/路径/名称/Android 包名、签名证书指纹、版本号来源。采用 GitHub 默认域名 `https://lithdoo-labs.github.io`，站点仓库为 `lithdoo-labs/lithdoo-labs.github.io`；不修改自定义 DNS。World Travel Android 包名保留 `ltd.lithd.adventureisland`，Boss Battle 包名另定。最终域名未确定前，可以推进不依赖域名的源构建工作。
 
 通过：检查点可恢复；变更归属清楚；本地构建与现有针对性回归通过；没有混入其他工作区或子模块临时文件。域名、签名与版本身份在 P4 正式打包前确定。
 
@@ -125,3 +125,13 @@ CI 路径过滤覆盖 root `lrss/`、`msc/`、源构建脚本、`source-assets/`
 - [GitHub Pages Actions 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 - [Pages 大小与带宽限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 - [TWA 与 Digital Asset Links](https://developer.chrome.com/docs/android/trusted-web-activity/quick-start)
+
+
+## 本次实施记录（2026-12-12）
+
+- 集成分支：`codex/wz-pages-delivery`；起点检查点 `9d9df469`；WZ 合并 `87c20f567`。
+- 框架安装/清理协调独立提交：`e43a7748b8f4df82ab7274c0240df04e316c3976`，产品显式 pin 提交 `cad6c5c4`。46 项单元测试、12 项真实 Chromium 安装测试通过，含并发暂停安装与另一标签页启动 GC。
+- WZ 无缓存内容生成准入通过：6493 文件，6306 精确相同、146 仅换行差异、11 保留审核行顺序、6 人工维护、24 已审核保留项；无新增差异。正式 FSDB 6310 文件身份保持不变。
+- 版本方案：原 `pwa-ci.yml` 最高已见 run_number 为 114；新 APK 使用 `1000000000 + github.run_number`，保留原 World Travel 包名及签名，Boss Battle 独立包名。版本不得达到 Android 上限 2100000000。
+- 发布配置统一在 `delivery/products.json`。源仓库生成完整 release artifact；站点仓库读取公开成功 main 产物，避免新增跨仓库写权限或复制签名密钥。
+- 后续各验收结果以本次实际报告为准；以上局部通过不代表完整交付完成。

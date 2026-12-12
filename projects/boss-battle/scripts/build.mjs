@@ -9,12 +9,22 @@ import {buildPwaBundle} from '../../world-travel/loom-realm/apps/pwa/scripts/bui
 import {assertInstallationBudget} from '../../world-travel/scripts/pwa/assert-installation-budget.mjs';
 import {writeShell} from './shell.mjs';
 
-export async function buildProject() {
+export async function buildProject({sourceReport = resolve(sourceRoot, ".work/source-build/out/source-build.json")} = {}) {
   const root = resolve(projectRoot, '../..'), framework = resolve(sourceRoot, 'loom-realm');
   const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim();
   assert.equal(git(framework, 'rev-parse', 'HEAD'), git(root, 'rev-parse', 'HEAD:projects/world-travel/loom-realm'), 'framework must retain its reviewed pin');
   execFileSync(process.execPath, [resolve(root, 'scripts/build-msc.mjs')], {cwd: root, stdio: 'inherit'});
-  const field = await adoptField(), content = await adoptContent(field);
+  const source = JSON.parse(await readFile(sourceReport, 'utf8'));
+  assert.equal(source.route, 'wz-source');
+  assert.equal(source.steps['source-view-from-wz']?.identical, true);
+  assert.equal(source.steps.product?.deterministic, true);
+  assert.deepEqual(source.admission.differences, []);
+  assert.deepEqual(source.admission.outsideScope, []);
+  const payloadBytes = await readFile(resolve(source.steps.product.stagingDir, '../../adventure-island-installation-bundle.json'));
+  assert.equal(sha256(payloadBytes), source.steps.product.payloadSha256, 'source payload changed after admission');
+  const sourcePayload = JSON.parse(payloadBytes);
+  const field = await adoptField({gameRoot: source.fixtures.SOURCE_VIEW_ROOT});
+  const content = await adoptContent(field, {payload: sourcePayload});
   const presentation = JSON.parse(await readFile(resolve(projectRoot, 'presentation.json')));
   for (const ref of presentation.scripts) {
     const path = ref.key.startsWith('controls/')
@@ -49,7 +59,7 @@ export async function buildProject() {
   const product = await buildPwaBundle({bundlePath, outputDir, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
   await writeShell(outputDir);
   const report = {mapIds: [field.mapId], playerSkills: 0, mapMonsters: 0, npcCount: field.npcOrderKeys.length,
-    sourceSha256: field.sourceSha256, runtimeInputs: [...inputs].sort(), ...budget, product};
+    sourceSha256: field.sourceSha256, source: {route: source.route, payloadSha256: source.steps.product.payloadSha256, viewStamp: source.steps['source-view'].stamp}, runtimeInputs: [...inputs].sort(), ...budget, product};
   await writeFile(resolve(dist, 'build-report.json'), JSON.stringify(report, null, 2));
   return {mapIds: report.mapIds, npcCount: report.npcCount, ...budget, outputDir};
 }

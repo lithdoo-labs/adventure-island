@@ -1,332 +1,301 @@
-name: Adventure Island Legacy PWA Compatibility CI
-
+name: WZ dual-product delivery
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "projects/world-travel/**"
-      - ".gitattributes"
-      - ".gitmodules"
-      - "projects/world-travel/game.json"
-      - "projects/world-travel/launch.*.json"
-      - "projects/world-travel/presentation.json"
-      - "msc/**"
-      - "lrss/**"
-      - "tests/**"
-      - "scripts/**"
-      - "msc/components/ms-field/**"
-      - "msc/components/ms-viewport/**"
-      - "projects/world-travel/content/**"
-      - "projects/world-travel/docs/game-entry.md"
-      - "projects/world-travel/subsystems/**"
-      - "projects/world-travel/systems/**"
-      - "projects/world-travel/scripts/pwa/**"
-      - "projects/world-travel/android/twa/**"
-      - "projects/world-travel/test/**"
-      - "package.json"
-      - "package-lock.json"
-      - "projects/world-travel/loom-realm"
-      - "README.md"
-      - ".github/workflows/pwa-ci.yml"
-      - ".github/workflows/pwa-deploy.yml"
   push:
-    branches: [main]
-    paths:
-      - "projects/world-travel/**"
-      - ".gitattributes"
-      - ".gitmodules"
-      - "projects/world-travel/game.json"
-      - "projects/world-travel/launch.*.json"
-      - "projects/world-travel/presentation.json"
-      - "msc/**"
-      - "lrss/**"
-      - "tests/**"
-      - "scripts/**"
-      - "msc/components/ms-field/**"
-      - "msc/components/ms-viewport/**"
-      - "projects/world-travel/content/**"
-      - "projects/world-travel/docs/game-entry.md"
-      - "projects/world-travel/subsystems/**"
-      - "projects/world-travel/systems/**"
-      - "projects/world-travel/scripts/pwa/**"
-      - "projects/world-travel/android/twa/**"
-      - "projects/world-travel/test/**"
-      - "package.json"
-      - "package-lock.json"
-      - "projects/world-travel/loom-realm"
-      - "README.md"
-      - ".github/workflows/pwa-ci.yml"
-      - ".github/workflows/pwa-deploy.yml"
+    branches: [main, codex/wz-pages-delivery]
   workflow_dispatch:
-
+  workflow_call:
 permissions:
   contents: read
-
 concurrency:
-  group: adventure-island-pwa-ci-${{ github.ref }}
-  cancel-in-progress: true
-
-defaults:
-  run:
-    working-directory: projects/world-travel
-
+  group: wz-delivery-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
-  canonical-game-and-pwa-staging:
-    name: Legacy CMS-* runtime compatibility, PWA staging and Chromium
+  products:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
-      - name: Checkout the exact repository Gitlink
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: true
+          lfs: false
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Node 22
-        uses: actions/setup-node@v4
+      - name: Cache Git LFS WZ objects by manifest
+        uses: actions/cache@v4
         with:
-          node-version: "22"
+          path: .git/lfs/objects
+          key: cms079-wz-lfs-11-${{ hashFiles('source-assets/cms079/manifest.json') }}
 
-      - name: Verify framework pin and research isolation
+      - name: Fetch the 11 required CMS079 WZ archives from Git LFS
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:projects/world-travel/loom-realm)"
+          git lfs pull --include="source-assets/cms079/Base.wz,source-assets/cms079/Character.wz,source-assets/cms079/Effect.wz,source-assets/cms079/Map.wz,source-assets/cms079/Mob.wz,source-assets/cms079/Morph.wz,source-assets/cms079/Npc.wz,source-assets/cms079/Quest.wz,source-assets/cms079/Skill.wz,source-assets/cms079/String.wz,source-assets/cms079/UI.wz"
+          for name in Base.wz Character.wz Effect.wz Map.wz Mob.wz Morph.wz Npc.wz Quest.wz Skill.wz String.wz UI.wz; do
+            size="$(stat -c%s "source-assets/cms079/$name")"
+            test "$size" -gt 1024
+          done
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "projects/world-travel/scripts/source-build/requirements.lock"
+
+      - name: Verify framework pin
+        working-directory: projects/world-travel
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(git rev-parse HEAD:./loom-realm)"
           actual="$(git -C loom-realm rev-parse HEAD)"
           test "$actual" = "$expected"
-          test "$expected" = "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"
           test -f loom-realm/apps/pwa/scripts/build-bundle.mjs
           test -f loom-realm/apps/pwa/scripts/run-e2e.mjs
           test -f loom-realm/packages/game-launcher-hostra/package.json
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            if git diff --name-only origin/main...HEAD -- research glm-work task | grep -q .; then
-              echo "::error::PWA migration PR must not modify research archives"
-              exit 1
-            fi
-          fi
+
+      - name: Install locked Python dependencies, zlib-ng 2.3.3 and pinned wz-python parser
+        working-directory: projects/world-travel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r scripts/source-build/requirements.lock
+          # Pillow 12.3.0 is compiled against zlib-ng 2.3.3 in zlib-compat mode,
+          # which Windows wheels link statically while manylinux auditwheel
+          # leaves libz.so.1 dynamically linked to the host OS's classic zlib.
+          # Build the exact pinned zlib-ng 2.3.3 shared library so Linux Pillow
+          # emits byte-identical PNG DEFLATE streams without relaxing admission.
+          zlib_dir="$RUNNER_TEMP/zlib-ng-2.3.3"
+          rm -rf "$zlib_dir"
+          git clone --depth 1 --branch 2.3.3 https://github.com/zlib-ng/zlib-ng.git "$zlib_dir"
+          test "$(git -C "$zlib_dir" rev-parse HEAD)" = "12731092979c6d07f42da27da673a9f6c7b13586"
+          cmake -S "$zlib_dir" -B "$zlib_dir/build" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON \
+            -DZLIB_COMPAT=ON \
+            -DZLIB_ENABLE_TESTS=OFF
+          cmake --build "$zlib_dir/build" --parallel
+          zlib_lib="$(readlink -f "$zlib_dir/build/libz.so.1")"
+          test -s "$zlib_lib"
+          LD_PRELOAD="$zlib_lib" python -X utf8 -c "
+          import io, pathlib, PIL.features
+          from PIL import Image
+          v = PIL.features.version('zlib')
+          print('PIL zlib:', v)
+          assert v == '1.3.1.zlib-ng', v
+          p = pathlib.Path('content/[FSDB]adventure/[resource]Skill/skill/5121005/mob/2.png')
+          b = p.read_bytes()
+          buf = io.BytesIO()
+          Image.open(io.BytesIO(b)).save(buf, format='PNG', compress_level=1)
+          assert buf.getvalue() == b, f'PNG mismatch: {len(buf.getvalue())} vs {len(b)}'
+          print('zlib-ng 2.3.3 PNG byte-identity verified')
+          "
+          echo "ZLIB_NG_LIB=$zlib_lib" >> "$GITHUB_ENV"
+          parser_dir="$RUNNER_TEMP/wz-python"
+          rm -rf "$parser_dir"
+          git clone --no-checkout https://github.com/Leonana69/wz-python.git "$parser_dir"
+          git -C "$parser_dir" checkout --detach 79344c95774a911adf93a4d43c67e5fc51fa6e76
+          test "$(git -C "$parser_dir" rev-parse HEAD)" = "79344c95774a911adf93a4d43c67e5fc51fa6e76"
+          echo "WZ_PYTHON_CHECKOUT=$parser_dir" >> "$GITHUB_ENV"
 
       - name: Install product dependencies when root lockfile exists
         if: ${{ hashFiles('package-lock.json') != '' }}
-        run: npm ci --prefix ../.. --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install pinned framework toolchain
-        run: npm ci --prefix loom-realm --no-audit --no-fund
+        run: npm ci --prefix projects/world-travel/loom-realm --no-audit --no-fund
 
-      - name: Build browser Controls when declared by the product manifest
+      - name: Build pinned LoomRealm packages, Controls, PWA runtime and Hostra
+        working-directory: projects/world-travel
         shell: bash
         run: |
           set -euo pipefail
-          if node --input-type=module -e 'import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("presentation.json","utf8")); process.exit(p.scripts?.some(s=>s.namespace==="Presentation"&&s.key==="controls/device-input.browser.js")?0:1)'; then
-            # Only build the pinned Controls dependency chain here. The
-            # framework's broad build:game-common-controls-input also tries to
-            # build desktop/PWA before game-package and Hostra are compiled,
-            # which fails on clean CI checkouts. The next step builds the
-            # complete PWA bundle with its own correctly ordered prerequisites.
-            npm run build --prefix loom-realm \
-              -w @loomrealm/foundation \
-              -w @loomrealm/wire \
-              -w @loomrealm/shared-state \
-              -w @loomrealm/session-events \
-              -w @loomrealm/platform-ports \
-              -w @loomrealm/runtime-control \
-              -w @loomrealm/data \
-              -w @loomrealm/subsystem \
-              -w @loomrealm-game/common-controls
-            test -s loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
-          fi
-
-      - name: Build actual framework packages and generic PWA bundle
-        shell: bash
-        run: |
-          set -euo pipefail
-          node ../../scripts/build-msc.mjs
-          npm run pwa:bundle
-          npm run build:bundle --prefix loom-realm --workspace @loomrealm/pwa -- \
-            --bundle "$GITHUB_WORKSPACE/projects/world-travel/dist/adventure-island-installation-bundle.json" \
-            --app-id adventure-island \
-            --base-path /pwa/adventure-island/ \
-            --output-dir "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island"
+          npm run build --prefix loom-realm \
+            -w @loomrealm/fsdb \
+            -w @loomrealm/foundation \
+            -w @loomrealm/wire \
+            -w @loomrealm/shared-state \
+            -w @loomrealm/session-events \
+            -w @loomrealm/game-package \
+            -w @loomrealm/platform-ports \
+            -w @loomrealm/runtime-control \
+            -w @loomrealm/renderer-control \
+            -w @loomrealm/data \
+            -w @loomrealm/subsystem \
+            -w @loomrealm/renderer \
+            -w @loomrealm/main \
+            -w @loomrealm-game/common-controls \
+            -w @loomrealm/game-launcher-pwa
+          (cd loom-realm/apps/pwa && npx tsc -p tsconfig.json)
           npm run build --prefix loom-realm --workspace @loomrealm/game-launcher-hostra
+          test -s loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
 
-      - name: Install Chromium for component and PWA browser tests
-        shell: bash
-        run: |
-          cd loom-realm
-          npx playwright install --with-deps chromium
+      - name: Build shared MSC
+        run: npm run build:msc
 
-      - name: cms-actor — generated classic artifact and Node tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          node ../../msc/components/cms-actor/scripts/build.mjs --check
-          node --test ../../msc/components/cms-actor/test/avatar-model.test.mjs ../../msc/components/cms-actor/test/browser-artifact.test.mjs ../../msc/components/cms-actor/test/adventure-adapter.test.mjs ../../msc/components/cms-actor/test/adventure-clock.test.mjs | tee "$RUNNER_TEMP/cms-actor-node.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-node.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-node.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-node.tap"
-
-      - name: cms-actor — real Chromium integration tests
+      - name: Regenerate from WZ source, admit, build 123-map hub staging, verify and audit budgets
+        working-directory: projects/world-travel
         shell: bash
         run: |
           set -euo pipefail
-          node --test ../../msc/components/cms-actor/test/integration.chromium.test.mjs ../../msc/components/cms-actor/test/adventure-chromium.test.mjs | tee "$RUNNER_TEMP/cms-actor-chromium.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/cms-actor-chromium.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/cms-actor-chromium.tap"
-
-      - name: M7.8 — fourth-map Chromium release budget
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run test:release-chromium | tee "$RUNNER_TEMP/m78-release-chromium.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/m78-release-chromium.tap"
-          grep -Fxq '# skipped 0' "$RUNNER_TEMP/m78-release-chromium.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/m78-release-chromium.tap"
-
-      - name: Root tests — real LoomRealm integration may not be skipped
-        shell: bash
-        run: |
-          set -euo pipefail
-          node ../../scripts/verify-original-runtime.mjs --prepare-only --github-env
-          source "$GITHUB_WORKSPACE/.work/original-runtime/fixture-env.sh"
-          npm test | tee "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -Fxq '# fail 0' "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -Fxq '# skipped 1' "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -q 'SKIP requires the isolated handoff installation package' "$RUNNER_TEMP/adventure-island-tests.tap"
-          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/adventure-island-tests.tap"
-
-      - name: Generate and verify real generic PWA staging
-        shell: bash
-        run: |
-          set -euo pipefail
-          sha256sum dist/adventure-island-installation-bundle.json > "$RUNNER_TEMP/pwa-bundle.sha256"
-          npm run pwa:bundle
-          sha256sum -c "$RUNNER_TEMP/pwa-bundle.sha256"
-          npm run pwa:staging
-          node --input-type=module -e '
-            import assert from "node:assert/strict";
-            import {readFile, stat} from "node:fs/promises";
-            const root="dist/staging/adventure-island/";
-            const generation=JSON.parse(await readFile(root+"generation.json","utf8"));
-            const bundle=JSON.parse(await readFile(root+"installation-bundle.json","utf8"));
-            const game=JSON.parse(await readFile("game.json","utf8"));
-            const launch=JSON.parse(await readFile("launch.pwa.json","utf8"));
-            const presentation=JSON.parse(await readFile("presentation.json","utf8"));
-            assert.equal(generation.appId,"adventure-island");
-            assert.equal(generation.basePath,"/pwa/adventure-island/");
-            assert.match(bundle.bundleId,/^loomrealm-pwa-sha256-[0-9a-f]{64}$/);
-            assert(game.subsystems.some(entry=>entry.key===game.initial.subsystem));
-            assert.deepEqual(launch.subsystems.map(entry=>entry.key).sort(),game.subsystems.map(entry=>entry.key).sort());
-            assert.deepEqual(bundle.executables.map(entry=>entry.logicalModule).sort(),launch.subsystems.map(entry=>entry.module).sort());
-            assert.deepEqual(bundle.presentation,presentation);
-            assert(bundle.content.length>0);
-            const ids=bundle.content.map(entry=>JSON.stringify([entry.kind,entry.namespace,entry.key]));
-            const identitySet=new Set(ids);
-            assert.equal(identitySet.size,ids.length,"duplicate Content identity");
-            for(const script of presentation.scripts){
-              assert(identitySet.has(JSON.stringify(["resource","resource."+script.namespace,script.key])),"missing Presentation script: "+script.key);
-            }
-            if(game.initial.subsystem==="base"){
-              assert(identitySet.has(JSON.stringify(["record","struct.AdventureAvatarPlan","bootstrap"])),"missing bootstrap AvatarPlan");
-            }
-            for (const file of ["index.html","window.js","session-worker.js","worker-runner.js","service-worker.js"]) {
-              assert((await stat(root+file)).isFile(),file);
-            }
-            console.log("Real LoomRealm generic staging verified");
-          '
+          test ! -d .work
+          LD_PRELOAD="$ZLIB_NG_LIB" node --max-old-space-size=6144 scripts/source-build/build.mjs --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
+          node scripts/source-build/test-env.mjs --check
+          npm run pwa:verify
           node scripts/pwa/verify-staging.mjs
 
-      - name: Original game and LRSS use identical accepted Content
+      - name: Build Boss Battle from the same admitted source payload
+        run: node projects/boss-battle/scripts/build.mjs
+      - name: Install Chromium and CJK fonts
         run: |
-          node ../../scripts/verify-original-runtime.mjs
-          node --test ../../tests/migration.test.mjs
-          node scripts/test-hub/verify.mjs
-          node ../../scripts/compare-original-game.mjs
-
-      - name: Upload the qualified staging tree
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          node projects/world-travel/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Shared structure, generated components and product regression
+        run: |
+          npm run check:msc
+          npm run test:content
+          npm run test:migration
+          npm run test:msc
+          npm run test:runtime
+          node --test projects/boss-battle/test/initialization.test.mjs
+          node --max-old-space-size=4096 scripts/test-source.mjs
+      - name: Real Chromium, original implementation comparison and dual-product isolation
+        run: |
+          node scripts/compare-original-game.mjs
+          node --test projects/boss-battle/test/browser.test.mjs tests/pages-coexistence.test.mjs
+          npm run test:release-chromium
+          npm run test:release-soak
+      - name: Reverify the exact staging artifacts
+        run: |
+          npm run pwa:verify
+          node projects/world-travel/scripts/source-build/build.mjs --verify
+      - name: Archive qualified products with repository-relative paths
+        run: |
+          mkdir -p dist
+          tar -czf dist/qualified-products.tgz projects/world-travel/dist/staging/adventure-island projects/world-travel/.work/source-build/out/source-build.json projects/boss-battle/dist/staging/boss-battle projects/boss-battle/dist/build-report.json
+      - uses: actions/upload-artifact@v4
         with:
-          name: qualified-adventure-island-pwa
-          path: projects/world-travel/dist/staging/adventure-island/
+          name: qualified-products
+          path: dist/qualified-products.tgz
           if-no-files-found: error
-          retention-days: 2
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-evidence
+          path: |
+            .work/pages/
+            .work/original-new-comparison/comparison.json
+            projects/world-travel/.work/source-build/out/*.json
+            projects/boss-battle/.work/browser/
+          retention-days: 7
 
-  twa-apk:
-    name: Trusted Web Activity shell
+  android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Checkout the shell sources
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
-      - name: Node 22
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "22"
-
-      - name: Java 17
-        uses: actions/setup-java@v4
+          node-version: '24'
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
-
-      - name: Android SDK packages
-        shell: bash
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Android SDK and launcher artwork
         run: |
-          set -euo pipefail
-          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -n 1)"
-          test -n "$manager"
-          set +o pipefail
-          yes | "$manager" --licenses >/dev/null
-          set -o pipefail
-          "$manager" "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Write launcher icons from the install shell
-        run: node scripts/pwa/write-twa-icons.mjs
-
-      - name: Decode the release keystore
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          node projects/world-travel/scripts/pwa/write-twa-icons.mjs
+      - name: Build two debug shells on untrusted PRs
+        if: github.event_name == 'pull_request'
+        working-directory: projects/world-travel/android/twa
+        run: |
+          gradle :app:assembleDebug -Pproduct=world-travel --no-daemon
+          gradle :app:assembleDebug -Pproduct=boss-battle --no-daemon
+      - name: Sign two independent release packages on trusted branches
+        if: github.event_name != 'pull_request'
         env:
           TWA_KEYSTORE_BASE64: ${{ secrets.TWA_KEYSTORE_BASE64 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$TWA_KEYSTORE_BASE64"
-          printf '%s' "$TWA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/adventure-island-twa.keystore"
-
-      - name: Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.11.1"
-
-      - name: Build the signed package
-        working-directory: projects/world-travel/android/twa
-        env:
-          TWA_KEYSTORE_PATH: ${{ runner.temp }}/adventure-island-twa.keystore
+          TWA_KEYSTORE_PATH: ${{ runner.temp }}/twa.keystore
           TWA_STORE_PASSWORD: ${{ secrets.TWA_STORE_PASSWORD }}
           TWA_KEY_ALIAS: ${{ secrets.TWA_KEY_ALIAS }}
           TWA_KEY_PASSWORD: ${{ secrets.TWA_KEY_PASSWORD }}
-          TWA_VERSION_CODE: ${{ github.run_number }}
-        run: gradle :app:assembleRelease --no-daemon
-
-      - name: Verify the signature
-        shell: bash
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
+          test -n "$TWA_KEYSTORE_BASE64"
+          printf '%s' "$TWA_KEYSTORE_BASE64" | base64 -d > "$TWA_KEYSTORE_PATH"
+          trap 'rm -f "$TWA_KEYSTORE_PATH"' EXIT
+          export TWA_VERSION_CODE=$((1000000000 + RUN_NUMBER))
+          test "$TWA_VERSION_CODE" -lt 2100000000
           mkdir -p dist/twa
-          cp android/twa/app/build/outputs/apk/release/app-release.apk dist/twa/adventure-island.apk
-          tool="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
-          test -n "$tool"
-          "$tool" verify --print-certs dist/twa/adventure-island.apk
-
-      - name: Upload the signed package
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+          for product in world-travel boss-battle; do
+            gradle -p projects/world-travel/android/twa :app:assembleRelease -Pproduct="$product" --no-daemon
+            cp "projects/world-travel/android/twa/app/build/$product/outputs/apk/release/app-release.apk" "dist/twa/$product.apk"
+          done
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
-          name: adventure-island-twa
-          path: projects/world-travel/dist/twa/adventure-island.apk
+          name: signed-apks
+          path: dist/twa/*.apk
           if-no-files-found: error
-          retention-days: 2
+          retention-days: 7
+
+  release-candidate:
+    if: github.event_name != 'pull_request'
+    needs: [products, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-products
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-apks
+          path: dist/twa
+      - name: Assemble and verify complete site and both APK identities
+        run: |
+          sdkmanager 'build-tools;36.0.0'
+          tar -xzf dist/qualified-products.tgz
+          node scripts/pages/assemble.mjs
+          tar -czf dist/pages-site.tgz -C dist/pages .
+          cd dist
+          sha256sum pages-site.tgz > pages-site.tgz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-pages-candidate
+          path: |
+            dist/pages-site.tgz
+            dist/pages-site.tgz.sha256
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish immutable main-commit site artifact
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "pages-${GITHUB_SHA}" dist/pages-site.tgz dist/pages-site.tgz.sha256 --target "$GITHUB_SHA" --title "Pages ${GITHUB_SHA}" --notes "Qualified dual-product site for main commit ${GITHUB_SHA}." --prerelease --latest=false

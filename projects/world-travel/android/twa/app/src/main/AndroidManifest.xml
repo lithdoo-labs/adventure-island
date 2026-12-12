@@ -29,7 +29,7 @@
 
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://lithd.ltd/pwa/adventure-island/" />
+                android:value="${launchUrl}" />
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
                 android:resource="@color/backgroundColor" />
@@ -59,8 +59,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:host="lithd.ltd"
-                    android:pathPrefix="/pwa/adventure-island/"
+                    android:host="${siteHost}"
+                    android:pathPrefix="${productPath}"
                     android:scheme="https" />
             </intent-filter>
         </activity>

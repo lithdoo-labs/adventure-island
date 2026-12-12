@@ -12,7 +12,7 @@ const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json"
 const staging = new URL(process.env.M84_PWA_STAGING ?? "../dist/staging/adventure-island/", import.meta.url);
 export const canonical = JSON.parse(await readFile(new URL("installation-bundle.json", staging)));
 const generation = JSON.parse(await readFile(new URL("generation.json", staging)));
-const basePath = "/pwa/adventure-island/";
+const basePath = "/pwa/world-travel/";
 export const evidenceDir = new URL("../dist/m82-evidence/", import.meta.url);
 await mkdir(evidenceDir, { recursive: true });
 

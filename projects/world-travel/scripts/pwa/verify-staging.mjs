@@ -39,7 +39,7 @@ export async function verifyStaging({
   ]);
   assert.equal(generation.version, 1);
   assert.equal(generation.appId, "adventure-island");
-  assert.equal(generation.basePath, "/pwa/adventure-island/");
+  assert.equal(generation.basePath, "/pwa/world-travel/");
   assert.equal(bundle.formatVersion, 1);
   assert.match(bundle.bundleId ?? "", /^loomrealm-pwa-sha256-[0-9a-f]{64}$/);
   assert.deepEqual(bundle.executables.map((entry) => entry.logicalModule).sort(), [

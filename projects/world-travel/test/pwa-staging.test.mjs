@@ -8,7 +8,7 @@
 //   - against isolated git fixtures (real gitlink via --cacheinfo 160000) and
 //     a faithful stub of the upstream generic builder (including its
 //     recursive rm of the output directory): pinned CLI arguments
-//     (--app-id adventure-island --base-path /pwa/adventure-island/), fixed
+//     (--app-id adventure-island --base-path /pwa/world-travel/), fixed
 //     staging target, post-build verification of generation.json /
 //     installation-bundle.json / runtime scripts, payload consistency;
 //   - negative paths: missing builder, missing built artifacts, Gitlink
@@ -293,7 +293,7 @@ test("staging orchestrates payload and generic builder with pinned arguments", a
       "--output-dir": stagingDir,
     });
     assert.equal(STAGING_APP_ID, "adventure-island");
-    assert.equal(STAGING_BASE_PATH, "/pwa/adventure-island/");
+    assert.equal(STAGING_BASE_PATH, "/pwa/world-travel/");
 
     // The payload is the deterministic product input.
     const payload = JSON.parse(await readText(payloadPath));

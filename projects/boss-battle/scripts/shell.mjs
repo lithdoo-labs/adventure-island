@@ -29,5 +29,5 @@ export async function writeShell(directory) {
   await writeFile(join(directory, 'manifest.json'), JSON.stringify({id: '/pwa/boss-battle/', name: 'Boss Battle', short_name: 'Boss Battle',
     start_url: '/pwa/boss-battle/', scope: '/pwa/boss-battle/', display: 'fullscreen', background_color: '#112337', theme_color: '#1860a8', icons}, null, 2));
   await writeFile(join(directory, 'index.html'), indexHtml());
-  await writeFile(join(directory, 'bootstrap.js'), await readFile(new URL('./bootstrap.mjs', import.meta.url)));
+  await writeFile(join(directory, 'bootstrap.js'), await readFile(new URL('../../../scripts/pwa/product-bootstrap.mjs', import.meta.url)));
 }

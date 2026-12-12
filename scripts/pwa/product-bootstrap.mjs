@@ -1,7 +1,7 @@
 /** Select this product's narrower scope without removing other products' registrations/data. */
 async function start() {
   const directory = new URL('./', import.meta.url), script = new URL('service-worker.js', directory);
-  const marker = 'boss-battle-controller-reload:' + directory.pathname;
+  const marker = 'pwa-controller-reload:' + directory.pathname;
   if (!('serviceWorker' in navigator)) throw new Error('此浏览器不支持离线应用。');
   if (navigator.serviceWorker.controller?.scriptURL !== script.href) {
     const registration = await navigator.serviceWorker.register(script.href, {type: 'module', scope: directory.pathname});
@@ -26,7 +26,9 @@ async function start() {
 }
 start().catch(error => {
   // Expose startup failure to the same visible Retry shell as the framework bootstrap.
-  document.getElementById('failure-detail').textContent = String(error?.message ?? error);
-  document.getElementById('failure').hidden = false;
+  const detail = document.getElementById('failure-detail') ?? document.getElementById('adventure-startup-detail');
+  if (detail) detail.textContent = String(error?.message ?? error);
+  const panel = document.getElementById('failure');
+  if (panel) panel.hidden = false;
   document.documentElement.dataset.loomrealmProduct = 'failed';
 });

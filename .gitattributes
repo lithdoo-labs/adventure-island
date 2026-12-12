@@ -138,3 +138,11 @@ projects/world-travel/content/*adventure/*map.Map/map.922200000.json text eol=cr
 
 # Fixed CMS079 source archive bodies are stored in Git LFS.
 /source-assets/cms079/*.wz filter=lfs diff=lfs merge=lfs -text
+
+# Importer verification reads these original reviewed records directly.
+projects/world-travel/design/references/M8.6-ADOPTION-REGISTRY.json text eol=crlf
+projects/world-travel/design/references/M8.6-DESIGN-REVIEW.json text eol=crlf
+projects/world-travel/design/references/M8.6-DR01-SOURCE-IMPORT-VERIFICATION.json text eol=crlf
+projects/world-travel/design/references/M8.7-NPC-CONTENT-AUDIT.json text eol=crlf
+projects/world-travel/scripts/wz_fsdb/import_mob_content.py text eol=crlf
+projects/world-travel/scripts/wz_fsdb/village-walk-map-ids.txt text eol=crlf

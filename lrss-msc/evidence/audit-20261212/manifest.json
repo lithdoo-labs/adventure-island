@@ -1,0 +1,265 @@
+{
+  "date": "2026-12-12",
+  "timezone": "Asia/Hong_Kong",
+  "head": "ae4f11aa46a6745760572b3f80c16fd83eab01f5",
+  "indexTreeBeforeAuditDocs": "32f67d9cd5487eba1e52e801e61122e54fd022cc",
+  "status": "migration-not-accepted",
+  "previousOverallPercentWithdrawn": 80,
+  "previousThreeBatchCompletionWithdrawn": true,
+  "findings": {
+    "total": 17,
+    "P1": 11,
+    "P2": 6,
+    "inherited": [
+      "A11",
+      "A12"
+    ]
+  },
+  "coverage": {
+    "sameMappedTargetEntries": 10414,
+    "modifiedExistingTargets": 35,
+    "newFilesBeforeAudit": 80,
+    "missingPriorPaths": []
+  },
+  "tests": [
+    {
+      "scope": "source content",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "LRSS runtime/combat",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "legacy entry/presentation/TWA/scene preparation",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "legacy adventure-map systems",
+      "passed": 424,
+      "failed": 0,
+      "skipped": 16
+    }
+  ],
+  "probes": {
+    "confirmed": 7,
+    "errors": 0,
+    "note": "confirmed means a defect was reproduced, not feature acceptance"
+  },
+  "browser": {
+    "scope": "Audit of actual served entries, not product migration acceptance",
+    "browser": "153.0.8010.12",
+    "currentBundleMatchesSource": true,
+    "clientSha256": "81e8c9848bc1ac2752b886a9da592c0830eef1aa010ad56060448288a9843c89",
+    "defaultEntry": {
+      "path": "/play/",
+      "title": "World Travel · LRSS",
+      "mapId": "222000000",
+      "hp": 100,
+      "mobTemplates": [
+        "2230108",
+        "3000001",
+        "3000002"
+      ],
+      "npcElements": 0,
+      "loomrealmViewportElements": 0
+    },
+    "classicEntry": {
+      "status": 404,
+      "body": ""
+    },
+    "errors": [],
+    "heldInputAcrossCommand": {
+      "physicalKey": "ArrowLeft held throughout",
+      "command": "Digit2 (restore Avatar)",
+      "before": {
+        "medium": "land",
+        "worldX": -45.8,
+        "worldY": 333,
+        "velocityX": 0,
+        "velocityY": 0,
+        "facing": "left",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 5,
+          "platform": 0,
+          "footholdId": 311
+        },
+        "tickIndex": 16,
+        "simulationTimeMs": 320,
+        "layer": 5,
+        "platform": 0,
+        "locomotion": "stand",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 0,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      },
+      "after": {
+        "medium": "land",
+        "worldX": -45.8,
+        "worldY": 333,
+        "velocityX": 0,
+        "velocityY": 0,
+        "facing": "left",
+        "mode": "stand",
+        "grounded": true,
+        "contact": {
+          "layer": 5,
+          "platform": 0,
+          "footholdId": 311
+        },
+        "tickIndex": 41,
+        "simulationTimeMs": 820,
+        "layer": 5,
+        "platform": 0,
+        "locomotion": "stand",
+        "ropeContact": null,
+        "ignoredFootholdId": null,
+        "spacePlatform": 0,
+        "fallTerminalTicks": 0,
+        "fallLanding": null,
+        "seat": null
+      },
+      "lostHeldInput": true
+    },
+    "screenshots": [
+      {
+        "path": ".work/lrss-audit-20261212/actual-default-entry.png"
+      },
+      {
+        "path": ".work/lrss-audit-20261212/classic-entry-404.png"
+      }
+    ]
+  },
+  "notClaimed": [
+    "Complete legacy npm test",
+    "All old/new map and gameplay equivalence",
+    "Remote CI",
+    "TWA package or deployment",
+    "No remaining hidden defects"
+  ],
+  "applicationFiles": [
+    {
+      "path": "src/runtime.mjs",
+      "sha256": "96cffece962f465c8200d387b051ba9dd2dc625517a6117d44fa8dd1e9cdfb20",
+      "bytes": 27600
+    },
+    {
+      "path": "src/combat.mjs",
+      "sha256": "cc5c5c49c28d47f6072a2780ff90fa92da98e0ed7ffc7862ef3fc84ef8386c82",
+      "bytes": 4896
+    },
+    {
+      "path": "src/contracts.mjs",
+      "sha256": "fcabdba299802f31fd675a1f02aa89cc6a376e51b138fe2afccf69f7fea0514c",
+      "bytes": 1367
+    },
+    {
+      "path": "src/adapters/exported-content.mjs",
+      "sha256": "b9e5126602041a162a8c69283e5fe50b7f8cd4d1d2064ee9c2c85bbdf24ad724",
+      "bytes": 7213
+    },
+    {
+      "path": "projects/world-travel/apps/lrss/client.mjs",
+      "sha256": "108cfc1938f9cdc5c87f24b61c1fc2d7a046f1edd315dcca9c3e5af3a8537b79",
+      "bytes": 9054
+    },
+    {
+      "path": "projects/world-travel/apps/lrss/presentation.mjs",
+      "sha256": "b9e93a4b05728502062dbc42e28c78f33c7a2107445ee407f91466b59da518f6",
+      "bytes": 10899
+    },
+    {
+      "path": "projects/world-travel/apps/lrss/resources.mjs",
+      "sha256": "3bb4cd3217a55c920920ff8b9103c0d3797900a0fb09302b6b046afb79e4cc96",
+      "bytes": 4223
+    },
+    {
+      "path": "projects/world-travel/apps/lrss/session.mjs",
+      "sha256": "89c6823271886787690ea0ce9cfdc5fe327d28445f406e3afbd227f7169207d7",
+      "bytes": 2826
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/build.mjs",
+      "sha256": "0648dd4c8f2a1cdaa1d8e8cd08d6b4e31dcd33daed1b40c62cedf59022635dc4",
+      "bytes": 6153
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/combat-content.mjs",
+      "sha256": "db94d36e97db3e0bbf817b38d6d939bf2cf1abb1e4d2ec1d8b60ec7cfcceee70",
+      "bytes": 4507
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/serve.mjs",
+      "sha256": "00af48a7479d27a14b11f911998edbd5f001c76bf434bb5bc0a8fccc1e6eb2b6",
+      "bytes": 1882
+    }
+  ],
+  "evidence": [
+    {
+      "path": "lrss-msc/evidence/audit-20261212/browser.mjs",
+      "sha256": "5928407e3ebe9ccc6cc88b0a4d12dec1623564720fc95d6de39bf81162d815d0",
+      "bytes": 4036
+    },
+    {
+      "path": "lrss-msc/evidence/audit-20261212/reproduce.mjs",
+      "sha256": "cd089d7b3ed6b4ae4da45aca6ea670b7472157c4bc96f81e81fce6d9d0a26db4",
+      "bytes": 8104
+    },
+    {
+      "path": "lrss-msc/evidence/audit-20261212/reproductions.json",
+      "sha256": "e670da9d900d299ae39d03082f65b7f1cadead1c2ef139f8c41e81186d4f7fdc",
+      "bytes": 4749
+    },
+    {
+      "path": "lrss-msc/evidence/audit-20261212/browser.json",
+      "sha256": "0178702edd605188b4ecf6cc4578edfaf6a4340c6c9bb3021cccc072e7120dbb",
+      "bytes": 2076
+    },
+    {
+      "path": "lrss-msc/evidence/audit-20261212/inventory.json",
+      "sha256": "9013d5639b495d6b0acb217d5377c47da706986fc2aef9c90e517fe76025fb86",
+      "bytes": 9161
+    },
+    {
+      "path": ".work/lrss-audit-20261212/content-tests.log",
+      "sha256": "36a693c23536079f241c7639ebd30309df3e8c806dfc24132ef65d3adb12f554",
+      "bytes": 2775
+    },
+    {
+      "path": ".work/lrss-audit-20261212/legacy-entry-tests.log",
+      "sha256": "a9f6dc3c3f58770748eae4a639d2e5f225f1ecbc5a8d2dd2596127232b9da210",
+      "bytes": 1866
+    },
+    {
+      "path": ".work/lrss-audit-20261212/legacy-systems-tests.log",
+      "sha256": "47ae1968f1d939dc122bbf81cade55a45a0a7b84a67ca8dd8e9cedbf43991606",
+      "bytes": 46396
+    },
+    {
+      "path": ".work/lrss-audit-20261212/runtime-tests.log",
+      "sha256": "b3c4d6120ef280bb43703651f28e3bc009ea18090033cc369d63a331618ffdb5",
+      "bytes": 3750
+    },
+    {
+      "path": ".work/lrss-audit-20261212/actual-default-entry.png",
+      "sha256": "039e8f1ff9eec255d996d9973f71ce70fb6efdf17b8f60939b2b77ffd2eb5db4",
+      "bytes": 774139
+    },
+    {
+      "path": ".work/lrss-audit-20261212/classic-entry-404.png",
+      "sha256": "3878570f4a62a0d65f57cf1754e0269e56ec797f4e36e26b44c172eb6e800401",
+      "bytes": 4254
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+/** Product presentation companion: bindings, ranks and independently restored NPC state. */
+import { mobPlacement } from './mob-placement.mjs';
+import { hasOrdinaryCombat } from './mob-skill-content.mjs';
+import { captureSnapshot, mobPosition, activeMobs } from './map-runtime-state.mjs';
+import { createMobVisualAllocator } from './mob-visual-identity.mjs';
+import { buildMobProjection } from './mob-render-projection.mjs';
+import { bindStaticDepthUnits, playerDynamicOrderKey } from './world-depth-plan.mjs';
+import { mobWorldOrderKey, attachedEffectOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import { planWorldRanks, applyWorldRankPlan } from './world-rank-plan.mjs';
+import { validateFieldTree } from '../../../../msc/components/ms-field/src/validate.mjs';
+import { effectOwnerOrderKey } from './mob-ordinary-feedback.mjs';
+import { projectCasterEffects } from './mob-skill-feedback.mjs';
+import { createNpcVisualAllocator } from './npc-visual-identity.mjs';
+import { advanceNpcRuntime, captureNpcSnapshot } from './npc-runtime-state.mjs';
+import { prepareNpcSession, npcSessionKeys, npcSessionNodes, stageNpcTicks } from './npc-map-session.mjs';
+
+export function mapSessionDynamicKeys(active, player, effects, numbers = []) {
+  const plan = active.runtime.plan, owner = playerDynamicOrderKey(player, active.depth);
+  return [{ key: "player:adventure", orderKey: owner }, ...activeMobs(active.runtime).map((mob) => {
+    const placement = mobPlacement(plan,mob);
+    const anchor = mob.motion.kind === "ground" ? active.supports.get(mobPosition(plan, mob).supportId) : placement.depthAnchor;
+    return { key: active.bindings[mob.instanceId].hostKey, orderKey: mobWorldOrderKey(placement, anchor) };
+  }), ...npcSessionKeys(active.npc), ...effects.map((e) => ({ key: e.key, orderKey: attachedEffectOrderKey(
+    effectOwnerOrderKey(active.runtime, e.owner, owner),
+    { relation: e.relation, castSerial: e.orderSerial, componentIndex: e.componentIndex ?? 0 }) })), ...numbers];
+}
+export function ranksFor(active, player, effects = [], numbers = []) {
+  return planWorldRanks({ staticUnits: active.staticUnits, dynamics: mapSessionDynamicKeys(active, player, effects, numbers), previous: active.ranks });
+}
+export function createMapPresentationSession() {
+  const visuals=createMobVisualAllocator(),npcVisuals=createNpcVisualAllocator();
+  let pending=null;
+  return {
+    get pending(){return pending;},
+    installed(){pending=null;},
+    retire(value){value?.scene.retire();value?.npc?.scene.retire();},
+    capture(value){const npc=value?.npc;return npc?{npcSidecar:{plan:npc.plan,snapshot:captureNpcSnapshot(npc.plan,npc.state)}}:{};},
+    replaceBatch(active,batch,closed){
+      if(closed||!active?.npc)throw new TypeError('NPC Frame owner unavailable');
+      const n=active.npc,next=advanceNpcRuntime(n.plan,n.state,{ticks:1,batch,contextRevision:n.contextRevision});
+      if(next.displayRevision===n.state.displayRevision)return {kind:'idempotent',revision:n.state.displayRevision};
+      if(pending){const prior=advanceNpcRuntime(n.plan,n.state,{ticks:1,batch:pending,contextRevision:n.contextRevision});
+        if(prior.lastBatch.key!==next.lastBatch.key)throw new TypeError('conflicting pending NPC batch');
+        return {kind:'pending',revision:batch.revision};}
+      pending=structuredClone(batch);return {kind:'pending',revision:batch.revision};
+    },
+    stage(npc,ticks){
+      const batch=pending,state=stageNpcTicks(npc,ticks,batch);
+      return {state,commit(){if(npc){npc.state=state;if(ticks&&pending===batch)pending=null;}}};
+    },
+    prepare({fieldPlan,baseRoot,player,sceneEpoch,selection,current,carriedEffects}){
+      const {runtime}=selection,plan=fieldPlan.mobPlan;
+      const scene = visuals.createScene(sceneEpoch), reservation = scene.prepareBindings(activeMobs(runtime).map((m) => m.instanceId));
+      // This binding owner is private until publication; no live owner is mutated.
+      scene.commitBindings(reservation);
+      const depth = fieldPlan.worldDepthPlan;
+      const staticUnits = bindStaticDepthUnits(depth, Object.fromEntries(depth.staticUnits.map((u) => [u.planKey, sceneEpoch ? `${u.planKey}:e${sceneEpoch}` : u.planKey])));
+      const next = { map: selection.map, runtime, scene, bindings: reservation.bindings, retiredBindings: [], depth, staticUnits, ranks: null, attrs: new Map(),
+        supports: new Map(plan.footholdCollisionPlan.segments.map((s) => [s.id, s])) };
+      next.npc=prepareNpcSession(fieldPlan.npcPlan,fieldPlan.npcPlan?npcVisuals.createScene(sceneEpoch):null,null,selection.hit.kind==='hit'?selection.hit.entry:null,
+        selection.sameMap&&current?.npc?.plan.compatibilityStamp===fieldPlan.npcPlan?.compatibilityStamp?current.npc:null);
+      const entryEffects = [...carriedEffects, ...projectCasterEffects(runtime)];
+      next.ranks = ranksFor(next, player, entryEffects.map(entry=>entry.effect));
+      const ranks = Object.fromEntries(activeMobs(runtime).map((m) => [m.instanceId, Number(next.ranks.ranks[next.bindings[m.instanceId].hostKey])]));
+      const projected = buildMobProjection({ plan, ...(hasOrdinaryCombat(plan) ? {runtime} : {snapshot:captureSnapshot(runtime)}), sceneEpoch, bindings: next.bindings, ranks });
+      const baseChildren = baseRoot.children.map((n) => {
+        if (n.key !== "player:adventure") return n;
+        const body = n.children[0], presentation = { sceneEpoch, bodyKey: body.key };
+        return { ...n, data: { ...n.data, presentation }, children: [{ ...body, data: { ...body.data, presentation } }] };
+      });
+      const npcNodes=npcSessionNodes(next.npc,next.ranks);
+      const renderRoot = { ...baseRoot,data:{...baseRoot.data,...(next.npc?{npcSource:{planStamp:next.npc.plan.compatibilityStamp,sceneEpoch}}:{})}, children: applyWorldRankPlan([...baseChildren, ...projected.nodes,...npcNodes, ...entryEffects.map(entry=>entry.node)], next.ranks) };
+      const validation = validateFieldTree(renderRoot);
+      if (!validation.ok) { scene.retire();next.npc?.scene.retire(); throw new TypeError(`invalid target scene: ${validation.path}: ${validation.detail}`); }
+      for (const node of [...projected.nodes,...npcNodes]) { next.attrs.set(node.key, node.attrs); next.attrs.set(node.children[0].key, node.children[0].attrs); }
+      return {renderRoot,next};
+    },
+  };
+}

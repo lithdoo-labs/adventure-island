@@ -1,0 +1,22 @@
+✔ the canonical root Game Entry is the base → adventure-map entry; apps/* stay legacy smoke fixtures (156.5696ms)
+✔ both root launch manifests bind exactly the Game Entry subsystem keys (6.2131ms)
+✔ the root bindings resolve to physical modules inside the repository installation root (6.8273ms)
+✔ the root bindings re-export the shared implementations instead of duplicating them (4.243ms)
+✔ the root Base binding forwards the factory and runs its producer/call/finally contract (7.0494ms)
+✔ the root Adventure Map binding forwards the shared factory (169.1511ms)
+✔ the root shims and the raw sources must never be published as PWA executables (122.1983ms)
+✔ built LoomRealm APIs validate the root Game Entry and both launch compositions (15.6362ms)
+✔ the root presentation manifest registers Controls, ms-avatar, ms-field, and cms-actor classic scripts in order (26.4243ms)
+✔ the mirrored Web Presentation Config rules reject malformed documents (3.9588ms)
+✔ the built LoomRealm renderer validator accepts the root presentation manifest (3.4224ms)
+✔ the TWA shell opens the live Adventure Island site in sticky immersive landscape (1.4609ms)
+✔ TWA icons come from the install-shell scene (57.876ms)
+✔ the public package route stays outside the PWA scope (1.1186ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 652.0692

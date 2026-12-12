@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { validateMobData, validateMobAttrs, MobRenderInputError } from "../src/validate.mjs";
+import { validateFieldTree, validateWorldData } from "../../ms-field/src/validate.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../../../../projects/world-travel/systems/adventure-map/map-runtime-state.mjs";
+import { createMobVisualAllocator } from "../../../../projects/world-travel/systems/adventure-map/mob-visual-identity.mjs";
+import { buildMobProjection } from "../../../../projects/world-travel/systems/adventure-map/mob-render-projection.mjs";
+import { fixturePlan } from "../../../../projects/world-travel/systems/adventure-map/test/mob-plan-fixture.mjs";
+
+function tree() {
+  const plan = fixturePlan(), snapshot = captureSnapshot(createMapRuntime(plan, createMapInstanceAllocator()));
+  const scene = createMobVisualAllocator().createScene(), candidate = scene.prepareBindings(snapshot.mobs.map((m) => m.instanceId));
+  const ranks = Object.fromEntries(snapshot.mobs.map((m, i) => [m.instanceId, i + 1]));
+  const { nodes } = buildMobProjection({ plan, snapshot, ...candidate, ranks });
+  return structuredClone({ key: "scene", tag: "ms-scene-view", attrs: { "camera-x": "0", "camera-y": "0", visible: "true" },
+    data: { mapId: plan.mapId, pixelSnap: "round" }, children: nodes });
+}
+
+test("Mob ABI rejects extra simulation fields, bad images/durations and invalid binding data", () => {
+  const data = tree().children[0].children[0].data;
+  assert.equal(validateMobData(data), data);
+  for (const mutate of [
+    (d) => { d.velocityX = 1; }, (d) => { delete d.presentation; },
+    (d) => { d.presentation.sceneEpoch = -1; }, (d) => { d.presentation.bodyKey = "\u0000"; },
+    (d) => { d.actions.attack = d.actions.stand; }, (d) => { d.mirroring = "flip"; },
+    (d) => { d.actions.move.frames = []; }, (d) => { d.actions.move.frames[0].durationMs = 0; },
+    (d) => { d.actions.move.frames[0].durationMs = null; },
+    (d) => { d.actions.move.frames[0].resource.namespace = "resource.Skill"; },
+    (d) => { d.actions.move.frames[0].resource.key = "../other.png"; },
+    (d) => { d.actions.move.frames[0].resource.contentVersion = "latest"; },
+    (d) => { d.actions.move.frames[0].origin = [0, Infinity]; },
+    (d) => { d.actions.move.frames[0].width = 0; },
+    (d) => { d.actions.move.frames[1].resource = d.actions.move.frames[0].resource; d.actions.move.frames[1].height++; },
+  ]) {
+    const copy = structuredClone(data); mutate(copy); assert.throws(() => validateMobData(copy), MobRenderInputError);
+  }
+});
+
+test("Mob attrs are closed string values; freeze-first never advances frame or phase", () => {
+  const body = tree().children[0].children[0], attrs = body.attrs, data = body.data;
+  assert.equal(validateMobAttrs(attrs, data).opacity, 255);
+  for (const patch of [{ action: "attack" }, { "frame-index": 0 }, { "frame-index": "-0" }, { "frame-index": "1.0" },
+    { "frame-index": "2" }, { "elapsed-ms": "1e2" }, { "elapsed-ms": "NaN" }, { facing: "up" },
+    { opacity: "256" }, { opacity: "" }, { "world-x": "1" }]) {
+    assert.throws(() => validateMobAttrs({ ...attrs, ...patch }, data), MobRenderInputError);
+  }
+  data.actions.move.frames[0].durationMs = null; data.actions.move.playback.mode = "freeze-first";
+  validateMobData(data);
+  validateMobAttrs({ ...attrs, "frame-index": "0", "elapsed-ms": "0" }, data);
+  assert.throws(() => validateMobAttrs({ ...attrs, "elapsed-ms": "1" }, data), /frozen/);
+  assert.throws(() => validateMobAttrs({ ...attrs, "frame-index": "1" }, data), /frozen/);
+});
+
+test("field validator enforces Mob origin anchors, both bindings and unique visual identities", () => {
+  assert.equal(validateFieldTree(tree()).ok, true);
+  for (const mutate of [
+    (t) => { t.children[0].data.anchor = "feet"; },
+    (t) => { delete t.children[0].data.presentation; },
+    (t) => { t.children[0].children[0].data.presentation = { ...t.children[0].children[0].data.presentation, sceneEpoch: 2 }; },
+    (t) => { t.children[0].children[0].key += "old"; },
+    (t) => { t.children[0].children.push(t.children[1].children[0]); },
+    (t) => { t.children[0].children[0].children.push(t.children[1].children[0]); },
+    (t) => { t.children[1].data.actorVisualId = t.children[0].data.actorVisualId; },
+    (t) => { t.children[0].data.templateId = "1000000"; },
+    (t) => { t.children[0].children[0].tag = "ms-avatar"; },
+    (t) => { t.children[0].children[0].tag = "ms-morph"; },
+  ]) { const value = tree(); mutate(value); assert.equal(validateFieldTree(value).ok, false); }
+  assert.equal(validateWorldData({ actorVisualId: "player", anchor: "feet", provenance: { layer: 0 } }).ok, true);
+});

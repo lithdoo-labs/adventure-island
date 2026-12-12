@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "id": "lrss-ground-player-adoption-v0",
+  "avatar": {
+    "bodyId": "avatar:default",
+    "geometryBasis": "OpenMS-reference product adoption; not derived from images",
+    "standing": [
+      -22,
+      -65,
+      22,
+      0
+    ],
+    "prone": [
+      -46,
+      -31,
+      0,
+      0
+    ],
+    "actions": {
+      "stand": "stand1",
+      "walk": "walk1",
+      "jump": "jump",
+      "prone": "prone",
+      "rope": "rope",
+      "ladder": "ladder"
+    },
+    "climbPolicy": "Source l=0 uses rope, l=1 uses ladder; source frame clock advances only during actual vertical travel. Grounded/falling capture and end/jump semantics use the documented Adventure ground-rope adoption."
+  },
+  "skills": {
+    "5121003": {
+      "sourceLevel": 20,
+      "kind": "body-selection",
+      "bodyId": "morph:1001",
+      "optionalVisual": "basic.Transform",
+      "businessDuration": "host-owned"
+    },
+    "5121005": {
+      "sourceLevel": 30,
+      "kind": "attack",
+      "requiredBodyId": "morph:1001",
+      "action": "snatch",
+      "nodeTimesMs": [
+        270
+      ],
+      "maxTargets": 6,
+      "range": [
+        -300,
+        -100,
+        -50,
+        15
+      ],
+      "rangeFacing": "left",
+      "specialMovement": false,
+      "targetOrder": "horizontal-distance-slot-order-life-id",
+      "visualPaths": [
+        "effect",
+        "hit/0",
+        "mob"
+      ]
+    }
+  },
+  "excludedBusinessFields": [
+    "damage",
+    "MP",
+    "cooldown",
+    "buff-duration",
+    "equipment-qualification",
+    "HP",
+    "death-policy"
+  ]
+}

@@ -1,0 +1,30 @@
+
+> lrss-msc@0.1.0 test:migration
+> node --test tests/migration.test.mjs tests/lrss-boundaries.test.mjs tests/portal-preparation.test.mjs tests/portal-handoff.test.mjs
+
+✔ Avatar residency is a revocable map view with one live movement owner across arrival, teleport and close (3.1194ms)
+✔ handoff checks precede publication and post-publication installation failure cannot replay publication (0.2443ms)
+✔ Actor query grants use private projections, reject foreign maps and expire after each execution or departure (0.4999ms)
+✔ map candidates isolate execution ownership and survive rejected publication without consuming state (0.8641ms)
+✔ tick driver commits a stopped private batch once and rejects edited inputs, changed owners and close (0.5972ms)
+✔ logical lifecycle works without presentation and pauses/reuses/restores only committed maps (0.5363ms)
+✔ lifecycle releases only rejected target companions; cleanup and close invalidate pending handoffs (0.3277ms)
+✔ private phases and prepared committed state do not survive phase, projection or publication failures (0.6075ms)
+✔ migration worker growth is bounded against the frozen original worker (171.4991ms)
+✔ content recorder uses game-relative paths and reads committed originals after relocation (329.1349ms)
+✔ all 122 original maps retain tick-for-tick movement under the original controls (8291.8849ms)
+✔ LRSS ownership preserves prepared candidates and closes the original drivers once (1.2161ms)
+✔ LRSS and MSC production source graphs cannot import the game or the rejected pilot (77.8319ms)
+✔ the default server opens the original PWA and retires the unsupported prototype (131.9389ms)
+✔ fixed baseline final handoff preserves publication, resources, combat and Avatar installation order (50.7199ms)
+✔ new residency guard rejects before publication and releases only locally prepared resources (3.1119ms)
+✔ preparation lifetime preserves generations, parent abort linkage and older completion isolation (1.4981ms)
+✔ pinned original async portal workflow matches extraction under success, late completion and rejection (23.4046ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9369.8874

@@ -1,0 +1,165 @@
+{
+  "formatVersion": 1,
+  "date": "2026-12-12",
+  "timezone": "Asia/Hong_Kong",
+  "status": "local-lrss-three-batch-validation-passed",
+  "profile": "lrss-combat-v1",
+  "batches": {
+    "combat": "passed",
+    "defaultBrowserEntry": "passed",
+    "focusedAcceptance": "passed"
+  },
+  "entry": "/play/",
+  "classicEntry": "/pwa/adventure-island/",
+  "legacyWorkerRewritten": false,
+  "build": {
+    "contentSha256": "43e1bfc87904b2c2b4ae4ad35c44df1f2c89a885cf1add0ec7d34606b93dfe26",
+    "clientSha256": "81e8c9848bc1ac2752b886a9da592c0830eef1aa010ad56060448288a9843c89",
+    "combatSourceSha256": "5bd14d5d91350e2813c83c97ff8255be8a29be411fbc7838e2d6964379f1ba3a",
+    "maps": [
+      "222000000",
+      "222000001"
+    ],
+    "resources": 348,
+    "pngBytes": 8653770
+  },
+  "tests": {
+    "content": {
+      "passed": 20,
+      "logSha256": "adfcc8b6bd9f46342f988df9df54102fb54851dfaa96d5f67bb7ffe852bafe23"
+    },
+    "coreAndCombat": {
+      "passed": 36,
+      "core": 25,
+      "combat": 11,
+      "logSha256": "0893964c79bcec51ca5ef2526601a724a10ef36d12ea12046f4229676f949ed2",
+      "workspaceCombatLogSha256": "fdeff68ee74d5dbea7e110a32bbf466740e891d619e90401e6df0cb01a28e6e8"
+    },
+    "demo": {
+      "status": "passed",
+      "traceEntries": 13,
+      "logSha256": "9ffb7bac2cc31aa499f98cd9c04cbceb116acca892c9384e10356929786f843a"
+    },
+    "browser": {
+      "passed": 15,
+      "browser": "153.0.8010.12",
+      "unexpectedErrors": [],
+      "reportSha256": "9e30de445397722d2f4d5bc78d4442e1da310d1e792c379c0cbaf2a71d98fff9",
+      "steps": [
+        "真实地图、普通 Avatar 和 Mob 完成图片绘制",
+        "真实键盘行走、跳跃、落地和下蹲",
+        "损坏的 Morph PNG 不切换身体；重试真实解码后成功",
+        "270ms 节点、技能表现、普通反击、退场与新生命",
+        "真实移动和两次跳跃到井沿；跨图失败重试；攀绳返回保持身份",
+        "第二次真实往返验证下爬、方向跳离、重新抓绳和顶端悬停",
+        "连续身体切换复用图片缓存，缩放后仍可操作",
+        "正常入口中的眩晕、暂停恢复与输入限制使用真实按键",
+        "连续战斗按 HP 击败技能怪物并自动生成新生命",
+        "封印限制施法但保留普通 Avatar 移动",
+        "真实接触伤害导致死亡，重生重建资源并恢复可玩状态",
+        "窄屏触控按住移动与释放不残留输入",
+        "关闭客户端释放场景、图片租约与解码缓存",
+        "启动内容摘要错误可重试，不留下半初始化场景",
+        "图片请求尚未完成时关闭，迟到结果不安装身体或泄漏资源"
+      ],
+      "realKeyboardRoundTrips": 2,
+      "touchViewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "legacySchemaRecheck": {
+      "passed": 1,
+      "logSha256": "553a8de994b9e450ca4e5905e9da7805d9f58dab7a7dad34155703e395597c51",
+      "repair": "Pre-M8 500 KB guard updated to explicit 1.5 MiB; accepted M8.7 source is 1312001 bytes, current classic executable 1412799 bytes."
+    },
+    "fullLegacyRegression": {
+      "status": "stopped-optional-incomplete",
+      "observedPassed": 585,
+      "observedFailed": 1,
+      "observedSkipped": 55,
+      "logSha256": "0c00c9a4eb38dfe0c318cb91938a3f7a1b579c9c6be21c47d559fa7b5fe7c124",
+      "log": ".work/lrss-full-regression.log",
+      "reason": "Stopped the optional unchanged classic full-package regression after focused LRSS acceptance and the discovered obsolete size assertion recheck passed. No claim of a complete classic suite run.",
+      "knownFailureResolution": "payload schema/provenance size assertion repaired; targeted recheck passed 1/1"
+    }
+  },
+  "implementationSha256": {
+    ".github/workflows/lrss-content.yml": "be4988ce0f8a028d1bf73f909a9f4bc0df0e4eb739ee36a96ea6bf8c68502b7b",
+    "projects/world-travel/apps/lrss/client.mjs": "108cfc1938f9cdc5c87f24b61c1fc2d7a046f1edd315dcca9c3e5af3a8537b79",
+    "projects/world-travel/apps/lrss/index.html": "b56e1a2dcfbb22702868d5adb568a76e9680dfc273954f86fb40c0a139e95d86",
+    "projects/world-travel/apps/lrss/presentation.mjs": "b9e93a4b05728502062dbc42e28c78f33c7a2107445ee407f91466b59da518f6",
+    "projects/world-travel/apps/lrss/resources.mjs": "3bb4cd3217a55c920920ff8b9103c0d3797900a0fb09302b6b046afb79e4cc96",
+    "projects/world-travel/apps/lrss/session.mjs": "89c6823271886787690ea0ce9cfdc5fe327d28445f406e3afbd227f7169207d7",
+    "projects/world-travel/content/lrss-combat/README.md": "bea689cd8afedcda8d56e9dbfd55ec200d9e7f4d3a94a26c69be30e2854b9379",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/0.png": "e412df43bd8a1fd4af253a047050caf34404a232aca36349377d57acfca73fa7",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/1.png": "bcdc0d53210bb26e62d5cebc98113e3b63690bffdd8d93a94721b28de1c40ace",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/2.png": "079a04498700f0aa148a2365c2e8f9294feabe935cf7fa4df644b06c723f0995",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/3.png": "761146fcb44145cf0b6e22172a059b8c8bb43f2d96b886362914e05ef7f9cc4e",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/4.png": "ac59b74ef2d4857d8e313e4e894a46b74f7f54f8e6fd406abbce5a4ef6fb5641",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/5.png": "11b7ad31538b6b9a87f4e13315c7189515936f5bc57c6774a8c57dc6060b64de",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/6.png": "9ec9607b516ab859ebf35edc7dc7e8224e6c969c82dd90b83cae01cf8f28a30d",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/7.png": "dd75076153badd8f7699201802171ad9848839e66cc5b19ace19d8281e9b262c",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/8.png": "244df567df34ce02c2bfd3a97ddaab8be6f7dbdbfb184583c4f486f7516e133a",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/9.png": "822ace68564dafe783087d7d5f82b23f21cdd353aae5953ae511376b3616121d",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/0.png": "4c3acb042f144820ee94f01f4ad3bdb0f73c0037e25fd19c2e3840597190edb2",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/1.png": "10f402d57305283decd7e98c2106310bc7852a4ff4ae1955cdae540c9c36d044",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/2.png": "7876903328881aa75e9e3fbc700bd7dbc47cf51f7d5479c5ea31c26b23dee36a",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/3.png": "bfc83368b5c1868fddb87c89d62816421917c87671c18800cb136cf52216379e",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/4.png": "7dd12b07b27cc519a58cbbbe46fefd8e8cffdfee6c4181f00df2b1fc06e83505",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/5.png": "569e2a53911bfc2d05c62c12b96a83c23cb4c4091421c35fa288b0328be935ae",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/6.png": "a23404690e716cf6970b882dc911f3ca764a5e92cc2b0ba78500ccaa424d3964",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/7.png": "e2970b12ed365290358dfe0addb5187de222e41fa46d1b16429af1ec8c6dde50",
+    "projects/world-travel/content/lrss-combat/mobSkill/123/1/affected/0.png": "9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe",
+    "projects/world-travel/content/lrss-combat/mobSkill/123/1/affected/1.png": "f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462",
+    "projects/world-travel/content/lrss-combat/mobSkill/123/1/affected/2.png": "d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f",
+    "projects/world-travel/content/lrss-combat/source.json": "5bd14d5d91350e2813c83c97ff8255be8a29be411fbc7838e2d6964379f1ba3a",
+    "projects/world-travel/content/lrss-combat/source.sha256": "4413dafc47ebaf673956b4f9a0685cc8fc64116d67f2fe218f44f06323929762",
+    "projects/world-travel/scripts/lrss/build.mjs": "0648dd4c8f2a1cdaa1d8e8cd08d6b4e31dcd33daed1b40c62cedf59022635dc4",
+    "projects/world-travel/scripts/lrss/combat-content.mjs": "db94d36e97db3e0bbf817b38d6d939bf2cf1abb1e4d2ec1d8b60ec7cfcceee70",
+    "projects/world-travel/scripts/lrss/serve.mjs": "acc15ed69ecfa201c620e638aa65c3ba273e4f74c49cd233bb9701b143bc33fe",
+    "projects/world-travel/scripts/lrss/validate-browser.mjs": "827a8b2b9aadec3ee40a549c2df3bfc39195068d487a103cccd77424d2e88c93",
+    "projects/world-travel/scripts/test-hub/serve.mjs": "00af48a7479d27a14b11f911998edbd5f001c76bf434bb5bc0a8fccc1e6eb2b6",
+    "projects/world-travel/test/pwa-bundle.test.mjs": "6fac2831d5033aad94d239defd1d450f045e46aa91e5d703533a4e76428e4791",
+    "scripts/extract-combat-source.py": "838b3d3c5b3b4ec7b39645d41443a748bde32e6f6d99095dbdd9420ea2b07a80",
+    "src/combat.mjs": "cc5c5c49c28d47f6072a2780ff90fa92da98e0ed7ffc7862ef3fc84ef8386c82",
+    "src/runtime.mjs": "96cffece962f465c8200d387b051ba9dd2dc625517a6117d44fa8dd1e9cdfb20",
+    "tests/combat.test.mjs": "fb73d687620143db5ea149e765947e2242644d6df1d7a5885a234170d37643bd"
+  },
+  "screenshots": {
+    "01-avatar.png": "9b3363b63daa5cafdf9284d6e5e4851c8fbaee143f39b1b3fb4682b60d5935e3",
+    "02-jump.png": "7b8a15b25bc4f8676aa99dcb6247b478c7b58ac5bb0143be449e69eb71b247e1",
+    "03-prone.png": "16a5926aad17d3451464e7b95d29feb36e9569561b8af7a6a34e6b56799a5496",
+    "04-transform.png": "eb51eaeddf43b5c74296c3c1273b3fbbd8158813c5dfe5cd16a7e3b1c614cbf3",
+    "05-skill.png": "5d42274e51eaf559f7813d7a1fbfed2fb7e7042217abc572edc4bdeb31a66fe1",
+    "06-map-retry.png": "f20b1bb49cb287dd7fc813f73e04c251821f06d4a738cda9e555167e7472ae49",
+    "06-well-rim.png": "8694a2169ade18e60797a7993ceb708e4c69b73ea1ca1dab33960328a83f3f6c",
+    "07-well.png": "6e2c7c04f6e7f2ee2822a8703cad8fc60191387766b796e21f2627f5e3c1bc67",
+    "08-rope-held.png": "c459aaa7971f389928673805a97c0c6991d38a2d008eb9851b3ea87135e2465e",
+    "09-rope-top.png": "95bc88fb3b1f91989c4cae33f93410343808b02bf40328d80eb0d2a1b203afeb",
+    "10-return.png": "9db10c956eac3f45976df3af314e882f75c80dca395ed6f89fecaa4f5c4d424c",
+    "11-resize.png": "f2613569bb06feb6c24943925f12f4a784893fe53fad0ef934692cada8b0180a",
+    "12-rope-down.png": "aa5fc72dce4c774796abaa538bac64972cf0e9fc3e0b8a05847f17cae22f17cc",
+    "13-jump-off.png": "316b1bc7b3296832437325c6935b5337f39bc90eefcaf2c60a053f71cd975f79",
+    "14-rope-top.png": "a97b082f2bc1d7088242b4b5a1043b4a7944537b4fc5c8f145c423674989fead",
+    "15-natural-return.png": "bbd03a3b58eefc0c3456a640d40232df5a10bfa9eb13b580f2da32e81d8f44a5",
+    "16-stun.png": "53ccb67d111e7368964ad024d7488dd718088aa3db210be90556fd814747e142",
+    "17-auto-respawn.png": "66d744adf32fd3830c10f39a0bb59f718c22f9cd14fb22fd11c8a261386a3e63",
+    "18-seal.png": "2f03ad40d2ed29383a48b4541027c25c3e255558af63a498d64aad55fdbc3ba4",
+    "19-death.png": "ce89f4ee37fcdff29ada7829a6e8a0ad2e3d0c75a5f6c8d9c9fb7429d2b721cf",
+    "20-respawn.png": "6e8e5bc917288a4e5287e50eb1d4e999445d4dc68692e97ab52a583395406be8",
+    "21-touch.png": "64c78e1ae7b7e56ba0a08e249cb680d52799de51d581a32c0a1388de089ffa9a"
+  },
+  "progressEstimate": {
+    "percent": 80,
+    "basis": "engineering milestones, not legacy feature parity or code coverage"
+  },
+  "remaining": [
+    "123-map content migration",
+    "Water and complete equipment",
+    "other MobSkill families and Mob patrol/chase",
+    "NPC and fuller gameplay",
+    "offline installation and final classic-worker disposition",
+    "remote CI, long soak, deployment"
+  ]
+}

@@ -1,0 +1,1873 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "rows": [
+    {
+      "legacy": false,
+      "fail": null,
+      "traceSha256": "5a366861a42af18f77babe9075dc39ae424c9e75daeaac2facba2dcbe6979b96",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "renderRoot": {
+              "id": "render"
+            }
+          },
+          {},
+          {
+            "epoch": 1
+          }
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "id": "next"
+          }
+        ],
+        [
+          "set:eventSequence",
+          4
+        ],
+        [
+          "set:fieldState",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          }
+        ],
+        [
+          "movement",
+          {
+            "worldX": 20,
+            "worldY": 30,
+            "velocityX": 0,
+            "velocityY": 0
+          }
+        ],
+        [
+          "clear-ordinary"
+        ],
+        [
+          "arrive",
+          {
+            "mapId": "source"
+          },
+          {
+            "worldX": 20,
+            "worldY": 30
+          }
+        ],
+        [
+          "set:cameraX",
+          "2"
+        ],
+        [
+          "set:cameraY",
+          "3"
+        ],
+        [
+          "set:projectedWorldX",
+          "20"
+        ],
+        [
+          "set:projectedWorldY",
+          "30"
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "prepare",
+      "traceSha256": "23457185538cdb61c0681153f59c0ef60fd764f74f32e5c7238d48c23ebcd647",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "stage",
+      "traceSha256": "6a194619081a7410b3e7a0c6756818022d40bdf23f6ffdc71176cc5b982307c7",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "publish",
+      "traceSha256": "3c6885039deda335f46235d8cfd38d4e10843fa46ec4522032af5f95aeb18ba5",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "render",
+      "traceSha256": "b592ff392421dd09997ca94e362ad3e7967c5e3fe1adce9c6e4d614cf88aae36",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "renderRoot": {
+              "id": "render"
+            }
+          },
+          {},
+          {
+            "epoch": 1
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "source-install",
+      "traceSha256": "6a1b952e68bd7495e502f7b0666b7f14e397245c1603522654856bb90587425b",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "renderRoot": {
+              "id": "render"
+            }
+          },
+          {},
+          {
+            "epoch": 1
+          }
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "source-install"
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "set:attackOwner",
+      "traceSha256": "fa83517a1c58e0abd72531237defc4be43d962a8f96441707f5bb0bfe0f7493b",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "renderRoot": {
+              "id": "render"
+            }
+          },
+          {},
+          {
+            "epoch": 1
+          }
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "id": "next"
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "movement",
+      "traceSha256": "b0c859b068735f02a8ffa2c83b351f60385d56572b9d392444bf82f0c174fb0d",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "renderRoot": {
+              "id": "render"
+            }
+          },
+          {},
+          {
+            "epoch": 1
+          }
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "id": "next"
+          }
+        ],
+        [
+          "set:eventSequence",
+          4
+        ],
+        [
+          "set:fieldState",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          }
+        ],
+        [
+          "movement",
+          {
+            "worldX": 20,
+            "worldY": 30,
+            "velocityX": 0,
+            "velocityY": 0
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "arrive",
+      "traceSha256": "1fcd2af73b680d3766b1ca5073f619e3d8f3e1c6bc9d46e35b1b27df9b61486d",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "renderRoot": {
+              "id": "render"
+            }
+          },
+          {},
+          {
+            "epoch": 1
+          }
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "id": "next"
+          }
+        ],
+        [
+          "set:eventSequence",
+          4
+        ],
+        [
+          "set:fieldState",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          }
+        ],
+        [
+          "movement",
+          {
+            "worldX": 20,
+            "worldY": 30,
+            "velocityX": 0,
+            "velocityY": 0
+          }
+        ],
+        [
+          "clear-ordinary"
+        ],
+        [
+          "arrive",
+          {
+            "mapId": "source"
+          },
+          {
+            "worldX": 20,
+            "worldY": 30
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": false,
+      "fail": "clear-ordinary",
+      "traceSha256": "d7abba487486bd343aa389d212a74cd1d8dfabdc6cadcbec1eaedbb27d9e4080",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport",
+            "context": {
+              "sceneEpoch": 1,
+              "contextRevision": 1
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "feedback"
+          },
+          {
+            "id": "private"
+          },
+          {
+            "id": "ordinary"
+          },
+          {
+            "playerEffects": []
+          }
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "renderRoot": {
+              "id": "render"
+            }
+          },
+          {},
+          {
+            "epoch": 1
+          }
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "id": "next"
+          }
+        ],
+        [
+          "set:eventSequence",
+          4
+        ],
+        [
+          "set:fieldState",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          }
+        ],
+        [
+          "movement",
+          {
+            "worldX": 20,
+            "worldY": 30,
+            "velocityX": 0,
+            "velocityY": 0
+          }
+        ],
+        [
+          "clear-ordinary"
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": null,
+      "traceSha256": "c3fff2f8eadb0eed4a7c380d493e4454023098eb96afdeacd396a58fd3d90689",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "zIndex": 0,
+            "roots": [
+              {
+                "tree": {
+                  "id": "render"
+                },
+                "binding": {
+                  "epoch": 1
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "install-cancel"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "feedback": {
+              "id": "cancelled"
+            },
+            "ticket": {
+              "runtime": {
+                "id": "cancel-draft"
+              }
+            }
+          }
+        ],
+        [
+          "set:fieldState",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          }
+        ],
+        [
+          "movement",
+          {
+            "worldX": 20,
+            "worldY": 30,
+            "velocityX": 0,
+            "velocityY": 0
+          }
+        ],
+        [
+          "arrive",
+          {
+            "mapId": "source"
+          },
+          {
+            "worldX": 20,
+            "worldY": 30
+          }
+        ],
+        [
+          "set:cameraX",
+          "2"
+        ],
+        [
+          "set:cameraY",
+          "3"
+        ],
+        [
+          "set:projectedWorldX",
+          "20"
+        ],
+        [
+          "set:projectedWorldY",
+          "30"
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "prepare",
+      "traceSha256": "d3192dffffa5469e9bc405d82b4f4f8210c922edf81cd3a29186721e0443a236",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "stage",
+      "traceSha256": "98773c07c10d64d00ea7132c99b16719a9e388b8e899ae907e4946b4f88dc4f3",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "publish",
+      "traceSha256": "3cf53f7e2efed86ede895670a4ab1192397cf3734b7fc33dfdd4059604ba0011",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "render",
+      "traceSha256": "04475b7d214edee7fe5adf16351b98564881ec038aeaf07ad054ee22c064de3d",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "zIndex": 0,
+            "roots": [
+              {
+                "tree": {
+                  "id": "render"
+                },
+                "binding": {
+                  "epoch": 1
+                }
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "source-install",
+      "traceSha256": "da0b0965c477720a0b5064cb3d484067500cea539510b27bb6db71c494636753",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "zIndex": 0,
+            "roots": [
+              {
+                "tree": {
+                  "id": "render"
+                },
+                "binding": {
+                  "epoch": 1
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "source-install"
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "set:attackOwner",
+      "traceSha256": "b471a37d09c701bea68088a988ec0a87b0a2aba9fe319f32c812e4c4ad0e71a7",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "zIndex": 0,
+            "roots": [
+              {
+                "tree": {
+                  "id": "render"
+                },
+                "binding": {
+                  "epoch": 1
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "install-cancel"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "feedback": {
+              "id": "cancelled"
+            },
+            "ticket": {
+              "runtime": {
+                "id": "cancel-draft"
+              }
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "movement",
+      "traceSha256": "b84484eeb7340be8d6788a7c0684482aaa8ead59bd3ebcca6f5f168ae560973f",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "zIndex": 0,
+            "roots": [
+              {
+                "tree": {
+                  "id": "render"
+                },
+                "binding": {
+                  "epoch": 1
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "install-cancel"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "feedback": {
+              "id": "cancelled"
+            },
+            "ticket": {
+              "runtime": {
+                "id": "cancel-draft"
+              }
+            }
+          }
+        ],
+        [
+          "set:fieldState",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          }
+        ],
+        [
+          "movement",
+          {
+            "worldX": 20,
+            "worldY": 30,
+            "velocityX": 0,
+            "velocityY": 0
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "arrive",
+      "traceSha256": "7d1646d7cf6be9e01cbc3b3bb2600563706405448acdfb4360fb13828e29371a",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "zIndex": 0,
+            "roots": [
+              {
+                "tree": {
+                  "id": "render"
+                },
+                "binding": {
+                  "epoch": 1
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "install-cancel"
+        ],
+        [
+          "set:attackOwner",
+          {
+            "feedback": {
+              "id": "cancelled"
+            },
+            "ticket": {
+              "runtime": {
+                "id": "cancel-draft"
+              }
+            }
+          }
+        ],
+        [
+          "set:fieldState",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          }
+        ],
+        [
+          "movement",
+          {
+            "worldX": 20,
+            "worldY": 30,
+            "velocityX": 0,
+            "velocityY": 0
+          }
+        ],
+        [
+          "arrive",
+          {
+            "mapId": "source"
+          },
+          {
+            "worldX": 20,
+            "worldY": 30
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "cancel",
+      "traceSha256": "60872b0cc57364fd53a1520c99437f386426877c61011f405ae6a0e0e11705e6",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "assert-cancel",
+      "traceSha256": "ce0a9882776633c53313173e1fb0be3757371058557c9a966c7caf3998a2446c",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ]
+      ]
+    },
+    {
+      "legacy": true,
+      "fail": "install-cancel",
+      "traceSha256": "9aa9da3957bc9e8bc9725d8076bfa03d443c6e63d8e4feb464032eda9b11ff03",
+      "events": [
+        [
+          "prepare",
+          {
+            "kind": "teleport"
+          }
+        ],
+        [
+          "cancel",
+          {
+            "id": "source"
+          },
+          {
+            "numbers": true,
+            "runtime": {
+              "id": "source-map"
+            }
+          }
+        ],
+        [
+          "stage",
+          {
+            "player": {
+              "worldX": 20,
+              "worldY": 30
+            }
+          },
+          {
+            "id": "incoming"
+          },
+          {
+            "cameraX": 2,
+            "cameraY": 3
+          },
+          {
+            "id": "cancelled"
+          },
+          {
+            "id": "cancel-draft"
+          },
+          null,
+          null
+        ],
+        [
+          "assert-cancel"
+        ],
+        [
+          "publish",
+          {
+            "state": {
+              "id": "incoming"
+            },
+            "runtime": {
+              "id": "private"
+            },
+            "attack": {
+              "feedback": {
+                "id": "feedback"
+              }
+            },
+            "ordinary": {
+              "id": "ordinary"
+            }
+          }
+        ],
+        [
+          "render",
+          {
+            "zIndex": 0,
+            "roots": [
+              {
+                "tree": {
+                  "id": "render"
+                },
+                "binding": {
+                  "epoch": 1
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "source-install"
+        ],
+        [
+          "stage-install"
+        ],
+        [
+          "install-cancel"
+        ]
+      ]
+    }
+  ],
+  "scope": "Verbatim pinned and current same-map host code, actual product cancellation command adapter, controlled product/publication ports; compares partial effects and errors, not gameplay."
+}

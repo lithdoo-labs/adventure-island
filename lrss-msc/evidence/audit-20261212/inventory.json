@@ -1,0 +1,229 @@
+{
+  "head": "ae4f11aa46a6745760572b3f80c16fd83eab01f5",
+  "unchangedCount": 10414,
+  "changed": [
+    {
+      "path": ".github/workflows/cms079-backup-tests.yml",
+      "previous": ".github/workflows/cms079-backup-tests.yml"
+    },
+    {
+      "path": ".github/workflows/cms079-full-conversion.yml",
+      "previous": ".github/workflows/cms079-full-conversion.yml"
+    },
+    {
+      "path": ".github/workflows/issue-agent-validation.yml",
+      "previous": ".github/workflows/issue-agent-validation.yml"
+    },
+    {
+      "path": ".github/workflows/issue-agent.yml",
+      "previous": ".github/workflows/issue-agent.yml"
+    },
+    {
+      "path": ".github/workflows/pwa-ci.yml",
+      "previous": ".github/workflows/pwa-ci.yml"
+    },
+    {
+      "path": ".github/workflows/pwa-deploy.yml",
+      "previous": ".github/workflows/pwa-deploy.yml"
+    },
+    {
+      "path": ".gitignore",
+      "previous": ".gitignore"
+    },
+    {
+      "path": ".gitmodules",
+      "previous": ".gitmodules"
+    },
+    {
+      "path": "README.md",
+      "previous": "README.md"
+    },
+    {
+      "path": "lrss-msc/DESIGN.md",
+      "previous": "lrss-msc/DESIGN.md"
+    },
+    {
+      "path": "lrss-msc/MINIMAL-FSDB.md",
+      "previous": "lrss-msc/MINIMAL-FSDB.md"
+    },
+    {
+      "path": "lrss-msc/examples/minimal-map-content-v0/README.md",
+      "previous": "lrss-msc/examples/minimal-map-content-v0/README.md"
+    },
+    {
+      "path": "lrss-msc/examples/minimal-map-content-v0/maps/map.222000000.json",
+      "previous": "lrss-msc/examples/minimal-map-content-v0/maps/map.222000000.json"
+    },
+    {
+      "path": "lrss-msc/examples/minimal-map-content-v0/maps/map.222000001.json",
+      "previous": "lrss-msc/examples/minimal-map-content-v0/maps/map.222000001.json"
+    },
+    {
+      "path": "lrss-msc/examples/minimal-map-content-v0/mob/mob-template.2230108.candidate.json",
+      "previous": "lrss-msc/examples/minimal-map-content-v0/mob/mob-template.2230108.candidate.json"
+    },
+    {
+      "path": "lrss-msc/examples/minimal-map-content-v0/profile.ground.json",
+      "previous": "lrss-msc/examples/minimal-map-content-v0/profile.ground.json"
+    },
+    {
+      "path": "lrss-msc/examples/minimal-map-content-v0/source-lock.json",
+      "previous": "lrss-msc/examples/minimal-map-content-v0/source-lock.json"
+    },
+    {
+      "path": "lrss-msc/examples/minimal-map-content-v0/spatial/spatial-definitions.candidate.json",
+      "previous": "lrss-msc/examples/minimal-map-content-v0/spatial/spatial-definitions.candidate.json"
+    },
+    {
+      "path": "package-lock.json",
+      "previous": "package-lock.json"
+    },
+    {
+      "path": "package.json",
+      "previous": "package.json"
+    },
+    {
+      "path": "projects/world-travel/README.md",
+      "previous": "README.md"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/browser/ms-viewport.browser.js",
+      "previous": "components/ms-viewport/browser/ms-viewport.browser.js"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/src/scene-preparation.mjs",
+      "previous": "components/ms-viewport/src/scene-preparation.mjs"
+    },
+    {
+      "path": "projects/world-travel/components/ms-viewport/test/scene-preparation.test.mjs",
+      "previous": "components/ms-viewport/test/scene-preparation.test.mjs"
+    },
+    {
+      "path": "projects/world-travel/package.json",
+      "previous": "package.json"
+    },
+    {
+      "path": "projects/world-travel/scripts/issue_agent/agent.py",
+      "previous": "scripts/issue_agent/agent.py"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/build-installation-bundle.mjs",
+      "previous": "scripts/pwa/build-installation-bundle.mjs"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/build-staging.mjs",
+      "previous": "scripts/pwa/build-staging.mjs"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/verify-staging.mjs",
+      "previous": "scripts/pwa/verify-staging.mjs"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/derive-back.py",
+      "previous": "scripts/test-hub/derive-back.py"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/record-validation.mjs",
+      "previous": "scripts/test-hub/record-validation.mjs"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/serve.mjs",
+      "previous": "scripts/test-hub/serve.mjs"
+    },
+    {
+      "path": "projects/world-travel/scripts/test-hub/validate-pwa.mjs",
+      "previous": "scripts/test-hub/validate-pwa.mjs"
+    },
+    {
+      "path": "projects/world-travel/test/pwa-bundle.test.mjs",
+      "previous": "test/pwa-bundle.test.mjs"
+    },
+    {
+      "path": "projects/world-travel/tests/test_issue_agent.py",
+      "previous": "tests/test_issue_agent.py"
+    }
+  ],
+  "added": [
+    ".gitattributes",
+    ".github/workflows/lrss-content.yml",
+    "examples/ground-demo.mjs",
+    "lrss-msc/CLIENT-PILOT.md",
+    "lrss-msc/COMBAT-AND-ENTRY.md",
+    "lrss-msc/CONTENT-BASELINE.md",
+    "lrss-msc/MIGRATION.md",
+    "lrss-msc/ROPE-PILOT.md",
+    "lrss-msc/RUNTIME-PILOT.md",
+    "lrss-msc/evidence/client-runtime-20261212.json",
+    "lrss-msc/evidence/combat-entry-20261212.json",
+    "lrss-msc/evidence/content-baseline-20261211.json",
+    "lrss-msc/evidence/ground-runtime-20261212.json",
+    "lrss-msc/evidence/preparation-and-morph-20261212.json",
+    "lrss-msc/evidence/rope-runtime-20261212.json",
+    "lrss-msc/examples/minimal-map-content-v0/source-digest-corrections.json",
+    "lrss-msc/examples/minimal-morph-content-v0/README.md",
+    "lrss-msc/examples/minimal-morph-content-v0/profile.json",
+    "lrss-msc/examples/minimal-morph-content-v0/source-lock.json",
+    "lrss-msc/examples/minimal-player-content-v0/README.md",
+    "lrss-msc/examples/minimal-player-content-v0/adoption.json",
+    "lrss-msc/examples/minimal-player-content-v0/source-lock.json",
+    "projects/world-travel/apps/lrss/client.mjs",
+    "projects/world-travel/apps/lrss/index.html",
+    "projects/world-travel/apps/lrss/presentation.mjs",
+    "projects/world-travel/apps/lrss/resources.mjs",
+    "projects/world-travel/apps/lrss/session.mjs",
+    "projects/world-travel/content/lrss-combat/README.md",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/0.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/1.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/2.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/3.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/4.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/5.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/6.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/7.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/8.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/affected/9.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/0.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/1.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/2.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/3.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/4.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/5.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/6.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/120/1/effect/7.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/123/1/affected/0.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/123/1/affected/1.png",
+    "projects/world-travel/content/lrss-combat/mobSkill/123/1/affected/2.png",
+    "projects/world-travel/content/lrss-combat/source.json",
+    "projects/world-travel/content/lrss-combat/source.sha256",
+    "projects/world-travel/content/reviewed-text-bytes.json",
+    "projects/world-travel/scripts/lrss/build.mjs",
+    "projects/world-travel/scripts/lrss/combat-content.mjs",
+    "projects/world-travel/scripts/lrss/serve.mjs",
+    "projects/world-travel/scripts/lrss/validate-browser.mjs",
+    "scripts/build-ground-content.mjs",
+    "scripts/export-map-content.py",
+    "scripts/export-morph-content.py",
+    "scripts/export-player-content.py",
+    "scripts/extract-combat-source.py",
+    "scripts/prepare-avatar-input.mjs",
+    "scripts/requirements-content.txt",
+    "scripts/verify-ground.mjs",
+    "src/adapters/exported-content.mjs",
+    "src/combat.mjs",
+    "src/contracts.mjs",
+    "src/movement/foothold-collision-plan.mjs",
+    "src/movement/movement-dynamics.mjs",
+    "src/movement/movement-rope.mjs",
+    "src/movement/movement-sim.mjs",
+    "src/movement/provenance.json",
+    "src/movement/rope-collision-plan.mjs",
+    "src/runtime.mjs",
+    "tests/combat.test.mjs",
+    "tests/runtime.test.mjs",
+    "tests/test_map_content_export.py",
+    "tests/test_morph_content_export.py",
+    "tests/test_player_content_export.py",
+    "tests/test_reviewed_text_bytes.py"
+  ],
+  "removed": []
+}

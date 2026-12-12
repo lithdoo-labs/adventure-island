@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-12",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "worktree": "C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island",
+  "branch": "design/lrss-msc",
+  "tests": {
+    "runtime": {
+      "passed": 533,
+      "failed": 0,
+      "skipped": 1
+    },
+    "migration": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "controlComparison": {
+      "maps": 3,
+      "ticks": 1920,
+      "stateCheckpoints": 1929
+    },
+    "combatComparison": {
+      "maps": 4,
+      "ticks": 1280
+    },
+    "lifecycleComparison": {
+      "maps": 3,
+      "checkpoints": 14
+    },
+    "movementComparison": {
+      "maps": 122,
+      "ticks": 78080
+    },
+    "browserComparison": {
+      "originalSteps": 7,
+      "currentSteps": 7,
+      "unchangedContentEntries": 6249,
+      "browser": "153.0.8010.12"
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "mscArtifacts": "passed",
+    "pwaVerify": "passed",
+    "diffCheck": "passed"
+  },
+  "localPreview": {
+    "url": "http://127.0.0.1:4174/",
+    "rightPanel": "opened and reloaded; game screenshot visible; DOM product/presentation ready and renderer installed",
+    "serverPid": 27376,
+    "existing4173Untouched": true
+  },
+  "notRun": [
+    "full historical npm test",
+    "full MSC suite (3 historical material skips remain)",
+    "remote CI",
+    "123-map browser coverage",
+    "all-skill pixel equivalence",
+    "long soak",
+    "Android device"
+  ],
+  "scopeNotes": [
+    "Original v5 control comparison explicitly engages caster and fixes initial player position; it is deterministic state coverage, not a natural browser skill encounter.",
+    "Original content, RNG, control timing and snapshot fixtures preserved.",
+    "Trusted synchronous non-reentrant adapter contract; not arbitrary external storage rollback.",
+    "No new gameplay or respawn.",
+    "No commit, push or remote deployment."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-comparison.log",
+      "sha256": "9576133377c8d963200cd33d5e4925a1cbe6da55a99baec916e7e1f9154ab76a"
+    },
+    {
+      "path": "browser-current.json",
+      "sha256": "fd48ba47dc28e5c3747313dc24846c8f03dcc4ee62ff7614f9b84096d1d233cf"
+    },
+    {
+      "path": "browser-original.json",
+      "sha256": "9f5b2cb87db2c108417292a98ae78930594199f8de9c33addaf5d7b04de3cc1a"
+    },
+    {
+      "path": "build.log",
+      "sha256": "549d055b29a854e15c60c76a2890864c465ac9536c67b866b33df23922c0795d"
+    },
+    {
+      "path": "combat-comparison.json",
+      "sha256": "780ce4156aec55d489575762647593744d3cff4cdd80b2b4dbeb5f36ca419472"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "ae3554570dc6d922c8c221e6a9839e391cb607d4bf563615bf6043635bb982b5"
+    },
+    {
+      "path": "control-comparison.json",
+      "sha256": "b8b1d05ed060020bc7988525dcf71e928a04ee26e0b13896cc6b229048fbbc72"
+    },
+    {
+      "path": "current-startup.png",
+      "sha256": "ec972595cca5e555875be42633bb191d5b2a0c3e9ce4aee4f53adb9d9082f35a"
+    },
+    {
+      "path": "lifecycle-comparison.json",
+      "sha256": "d8cbd2264ea0789bbef69ccdfb472bd74393f1a7e3e5cac8106217f242e96107"
+    },
+    {
+      "path": "migration-tests.txt",
+      "sha256": "ef46d5cf98dcd9b33040d2f5d0b2c95fbd7e427a97a2887431f8005cd2667c87"
+    },
+    {
+      "path": "msc-artifacts.log",
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75"
+    },
+    {
+      "path": "original-startup.png",
+      "sha256": "bd70ae23d16ab4ba7a6d431bf8069d4fb029780e6dda4253c1dad943e1310853"
+    },
+    {
+      "path": "pwa-verify.log",
+      "sha256": "07b7f87a7c212148b2d177efb07899cfabf59b456f66c83043bbad15959cedfb"
+    },
+    {
+      "path": "reference-inputs.json",
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    },
+    {
+      "path": "runtime-tests.tap",
+      "sha256": "66258ff7c49d3b76f8cf5edfe4f664e7265111cb5fd0d331af2ffc8ba0d0b179"
+    },
+    {
+      "path": "source-check.json",
+      "sha256": "2c2621ea03731f5658ffd4ecac6f6254aa3f34fc48739a0a4a1f70276648cb45"
+    }
+  ]
+}

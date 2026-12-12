@@ -1,0 +1,70 @@
+{
+  "basis": "Existing gitBlobSha identities retained; independently recomputed exact object bytes.",
+  "records": [
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
+      "previousSha256": "5947d775517a234d7a2e612559ae751046a5bcefbe2c16af403602315c15880f",
+      "gitBlobSha256": "30690c3dffa3aba543c195016000903432b76efef4e89312b714fe60d615f1de"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000000.jsonl",
+      "previousSha256": "c69d23fa280b8b23ff71d961395db9dc13be872a6cfaa589a36abdc8c526d613",
+      "gitBlobSha256": "5c5d502385ea7ce4c1ee0a1ecfa36a183cf92414d223b655ec5ef54a5ce67a90"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000000.jsonl",
+      "previousRecordCount": 23,
+      "gitBlobRecordCount": 22
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Rope/map.222000000.jsonl",
+      "previousSha256": "379c36449e9acb02c8607c869f3d68a3d3fac5bbd30c9d76d1b2cce35de1c138",
+      "gitBlobSha256": "b15dcc82efdf363b08681e13645669aa19e54f7f38c71f7cb5b9250f0188cd1e"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]map.Map/map.222000001.json",
+      "previousSha256": "c99839895c5b1ffca341e99b21f4f468f02542ccd5f6615a3d342df623b140e3",
+      "gitBlobSha256": "37958467a23da8e12f173f7f3943e77bac7728a674fb5e8c23127194668e65d7"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000001.jsonl",
+      "previousSha256": "46d360e446c56f9fd11b10cf7f2d5f088a2ccce9bb83034ca0533b09d5f3f576",
+      "gitBlobSha256": "c8e67e5706171bdfc0fede0f7976cf344321c3da02803713843207a958ddcfa5"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Rope/map.222000001.jsonl",
+      "previousSha256": "f925702c709ceb5fbb23ddc95c9ed7696a4677343e2d1628cb25c9a8d0ce5253",
+      "gitBlobSha256": "af1fbb8283fa35d785b32d28085ec858fddd12312db5979b4ff22f11985e5e84"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]mob.Mob/mob.2230108.json",
+      "previousSha256": "71708783781c5163fec9db26605ea660c01aef56b165f7f03e3591b779226b44",
+      "gitBlobSha256": "0917a9e2850375a9f972912036776b3f5b9c4a47ee4fef8e638bb61419a9e31d"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
+      "previousSha256": "679583675ec0dd8da6bede70de2a1ed680d584e0cbb6a41d558d8803af3d436b",
+      "gitBlobSha256": "9d8f700dce8788e3589f93bc3a9516fc3c4d3001f7046f33f70d7bd1db439a44"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000001.jsonl",
+      "previousSha256": "02c452daa794572e5b56582bf13e6df36e414f6cee07adc57671d67253539c05",
+      "gitBlobSha256": "49dbf45293192a5f706fbb55415d8054c70d5e44d189c11eeebfeb8a2e479eeb"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230108.jsonl",
+      "previousSha256": "0fea97632ec71ad263e59cef9c58c36eb3c51cad38960e02b997180178e0c749",
+      "gitBlobSha256": "759e41fb0bd95cb6d63f09e98b7dbd16b0df8a813a43227f3c935f17e8700164"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.Attack/mob.2230108.jsonl",
+      "previousSha256": "10c86ff58e415b9d2c196b9e8363e5401887c5a559edbf22eff7bd538ad67c14",
+      "gitBlobSha256": "cb63242d3dcd41daefcd4f56368f0795a8ac20b6148f5148676b31c4f55088c2"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.AttackVisualFrame/mob.2230108.jsonl",
+      "previousSha256": "04f23dcb1da21ab5e6d0d38530591162046bee5e92ab18c628dad07d3f85e285",
+      "gitBlobSha256": "44d545efd3168c4ec6bc5a7f244829b210eda6b3238ed6196de79b97d85d55d9"
+    }
+  ]
+}

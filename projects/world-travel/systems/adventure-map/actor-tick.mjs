@@ -1,0 +1,38 @@
+/** Original 20ms body/movement/combat ordering, shared by the PWA and render-free host. */
+import {movementIntentDuringSkillBody} from '../../../../lrss/movement/movement-intent.mjs';
+import {applyMovementToFieldState} from './movement-field-projection.mjs';
+import {projectAvatarLocomotionAttrs} from './avatar-locomotion.mjs';
+import {avatarCombatQueries} from './avatar-combat-queries.mjs';
+
+export function prepareActorTicks({handler,combat,count,body,field,movement,jump,intent,stepMovement,writes,
+  contactView=value=>value,ready,ordinaryPrepared,travelPending,avatar,skillPlan,visuals,afterTick}) {
+  let stunned=false;
+  const use=(state,work)=>handler.withAvatarWrites(writes(state),work);
+  const ticket=combat.prepareTicks(count,prior=>{
+    const previousBodyKey=body.activeBody.key;body=structuredClone(body);
+    const expired=body.activeBody.kind==='morph'&&body.morphRemainingMs<=20;
+    return use(body,write=>{
+      if(expired)write.write('morph',field);
+      stunned=Boolean(prior.stun);
+      const locked=body.activeCast!=null||stunned,pressed=!locked&&jump;
+      const input=locked?movementIntentDuringSkillBody(intent,body.activeCast?.facing??movement.facing):intent;
+      const moved=stepMovement(movement,input,body,pressed,prior.slow?.activeMotionScale??1);
+      const before=projectAvatarLocomotionAttrs(field).action;
+      field=applyMovementToFieldState(field,moved);
+      if(!body.activeCast&&before!==projectAvatarLocomotionAttrs(field).action)body.locomotionElapsedMs=0;
+      write.write('advance',movement,moved);
+      if(!expired)write.write('morph',field);jump=false;
+      const args={ready,ordinaryPrepared,travelPending:travelPending(field),previousPlayer:movement,movement:moved,
+        presentation:contactView(body),fieldState:field,avatar,skillPlan,visuals,
+        bodyChanged:previousBodyKey!==body.activeBody.key,morphExpired:expired};
+      return {...args,avatarQueries:handler.prepareAvatarQueries(handler.currentMap,avatarCombatQueries(args))};
+    });
+  },result=>{
+    const before=projectAvatarLocomotionAttrs(field).action;
+    movement=result.movement;field=applyMovementToFieldState(field,movement);
+    if(result.dispelMorph){body=structuredClone(body);use(body,write=>write.write('dispel',field));}
+    if(!body.activeCast&&before!==projectAvatarLocomotionAttrs(field).action)body={...body,locomotionElapsedMs:0};
+    return afterTick?.(result,{body,field,movement,stunned});
+  });
+  return {ticket,body,field,movement,jump};
+}

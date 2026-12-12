@@ -1,0 +1,11 @@
+{
+  "bundleId": "loomrealm-pwa-sha256-44ef81aaac0d2a4c4c1d217c20e54f2b90c86f9f2cffb3ed80fde983d69998b1",
+  "sha256": "8abbec4d3302be7909b01dfc820a4a7ef4c9691ce06b85fe81a07c319a552907",
+  "fileBytes": 269168260,
+  "initialMapId": "910000000",
+  "classicArtifacts": 8,
+  "workerSha256": "12d90c01acdd73ab06cfe2a6d0b804842ae1cfe5ed6e9a9316828edc4214c271",
+  "contentCount": 6257,
+  "executableCount": 2,
+  "conservativeInstallationBytes": 201441547
+}

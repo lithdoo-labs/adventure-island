@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-12",
+  "scope": "experimental headless ground runtime; no World Travel integration",
+  "contentTests": {
+    "passed": 19,
+    "failed": 0
+  },
+  "runtimeTests": {
+    "passed": 21,
+    "failed": 0
+  },
+  "demo": {
+    "status": "passed",
+    "traceEntries": 11,
+    "stages": [
+      "spawn",
+      "morph-installed",
+      "retired",
+      "new-life",
+      "failed-portal-unchanged",
+      "target-arrival",
+      "returned"
+    ],
+    "traceSha256": "42c4693fcb72b79ab9b02b775be9d469f0bb88609a6f1125dc2bf6e338730ab1"
+  },
+  "content": {
+    "map": {
+      "manifestSha256": "21edbad271939755c42466de53ddb477544bfe3774d511980a72b7f04ebfb70b",
+      "resources": 22
+    },
+    "morph": {
+      "manifestSha256": "2d18ec38721cf7affe0ce6aa21ba726b1448a06973e57dad883f28337fb0ff47",
+      "resources": 52
+    },
+    "player": {
+      "manifestSha256": "010fd6a4f5a2c42e5e228879d780ff145a61c244ac2e4374a9e96e1350401eba",
+      "resources": 34
+    }
+  },
+  "implementation": {
+    "src/runtime.mjs": "a9220d0359f021e0f2cef777f6992f4a4aa59c4fde00568ba33360f86bcf76c7",
+    "src/contracts.mjs": "fcabdba299802f31fd675a1f02aa89cc6a376e51b138fe2afccf69f7fea0514c",
+    "src/adapters/exported-content.mjs": "311524dde870fb2a720a31ced69b453e2ea53228fa5e6a87926f1734d349875c",
+    "src/movement/movement-sim.mjs": "aa905aa501dfd6c90a7b5b64808b17f1eb04d2b5c815777ddbb88a347288f075",
+    "src/movement/movement-dynamics.mjs": "5a810a60bf28490545dd0c9522f6fee9dccc647855cfd81e8d56ce75efcda219",
+    "src/movement/foothold-collision-plan.mjs": "6d32d955ea694dd88fc74970a24dbafdbbd7d3b40dc44f0d08a8fecb057eed7e"
+  },
+  "limitations": [
+    "headless resource leases",
+    "explicit host relocation for Portal reachability",
+    "no Rope/Water",
+    "no game product integration"
+  ],
+  "remoteCiExecuted": false
+}

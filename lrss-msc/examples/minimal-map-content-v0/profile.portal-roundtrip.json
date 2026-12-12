@@ -1,0 +1,28 @@
+{
+  "formatVersion": 1,
+  "profileId": "lrss-portal-roundtrip-two-map-v0",
+  "status": "blocked-pending-capability-closure",
+  "extends": "lrss-ground-two-map-v0",
+  "maps": [
+    "222000000",
+    "222000001"
+  ],
+  "additionalCapabilities": [
+    "rope-capture",
+    "rope-climb",
+    "rope-dismount",
+    "rope-jump-off"
+  ],
+  "additionalContent": {
+    "spatial": [
+      "group.map.Rope for both maps"
+    ],
+    "avatarBody": "Morph1001 with rope action enabled; total selected actions 64 logical frames and 58 resource keys per MINIMAL-FSDB §2.2",
+    "movementAdoption": "pending",
+    "arrivalAndReturnValidation": "pending"
+  },
+  "limitations": [
+    "Map 222000001 Rope source is x=-51, y=-499..474, l=0; do not infer ladder support.",
+    "No natural traversal claim until movement, body actions, resources, and portal arrival behavior pass runtime validation."
+  ]
+}

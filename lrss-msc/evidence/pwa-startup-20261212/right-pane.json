@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:4174/pwa/adventure-island/",
+  "browser": "Existing Codex in-app browser profile and original origin",
+  "refreshesAfterFix": 2,
+  "product": "ready",
+  "presentation": "ready",
+  "npcs": 11,
+  "readyNpcs": 11,
+  "startupOverlayPresent": false,
+  "siteDataCleared": false,
+  "originChangedForRepair": false,
+  "tabMarkedDeliverable": true
+}

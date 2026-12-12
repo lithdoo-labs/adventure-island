@@ -1,0 +1,16 @@
+✔ separate skill schemas reject unsupported capabilities/dependencies/conflicts and preserve bound revisions (1.2053ms)
+✔ Slot preparation/failure, dying occupancy, retirement and regeneration never rebind old life tickets (0.5164ms)
+✔ population snapshots contain only data, preserve life serials and reject incompatible or forged populations (1.1084ms)
+✔ all 122 frozen original maps normalize without render resources or changed action timing (1185.3935ms)
+✔ interned NPC catalog is exactly the pinned original catalog, including resource permissions (177.5023ms)
+✔ public host forwards explicit product ports and closes once (0.8009ms)
+✔ business candidates isolate rejected resolver writes and do not replay a publication (1.9987ms)
+✔ post-publication adapter installation failure reports its actual phase and cannot replay publication (0.3116ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1548.4191

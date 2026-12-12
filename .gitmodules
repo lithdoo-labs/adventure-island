@@ -1,3 +1,3 @@
 [submodule "loom-realm"]
-	path = loom-realm
+	path = projects/world-travel/loom-realm
 	url = https://github.com/lithdoo/loom-realm.git

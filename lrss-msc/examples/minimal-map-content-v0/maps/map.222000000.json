@@ -1,0 +1,114 @@
+{
+  "formatVersion": 1,
+  "mapId": "222000000",
+  "status": "source-bound-static-validated-runtime-pending",
+  "source": {
+    "namespace": "struct.map.Map",
+    "key": "map.222000000",
+    "path": "projects/world-travel/content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
+    "gitBlobSha": "5a4d503c04b0a403ac2d4875ba0ee6a40aa6aac5"
+  },
+  "metadata": {
+    "sourceInfoVersion": 10,
+    "environment": {
+      "swim": 0,
+      "sourceField": "info.swim"
+    },
+    "worldBounds": {
+      "left": -3510,
+      "top": -1000,
+      "right": 3600,
+      "bottom": 510,
+      "source": "vr"
+    }
+  },
+  "definitions": {
+    "spatial": {
+      "id": "spatial:222000000",
+      "source": {
+        "namespace": "group.map.Foothold",
+        "key": "map.222000000",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
+        "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157",
+        "contentSha256": "9d8f700dce8788e3589f93bc3a9516fc3c4d3001f7046f33f70d7bd1db439a44"
+      },
+      "recordCount": 376,
+      "rope": null,
+      "derivation": "static-candidate-source-validated",
+      "derivedCandidatePath": "spatial/spatial-definitions.candidate.json#/maps/222000000"
+    },
+    "interaction": {
+      "id": "interaction:222000000",
+      "source": {
+        "namespace": "group.map.Portal",
+        "key": "map.222000000",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000000.jsonl",
+        "gitBlobSha": "bd71405aca7fb2bd8cb991f6fff54ab4f2cb55bc"
+      },
+      "selectedPortalIds": [
+        "portal:222000000:row:6"
+      ],
+      "entryPointIds": [
+        "entry:222000000:row:6"
+      ]
+    },
+    "population": {
+      "id": "population:222000000",
+      "slotFixture": "fixtures/map.222000000.mob-slots.json",
+      "templateIds": [
+        "2230108"
+      ],
+      "mobTemplateCandidatePath": "mob/mob-template.2230108.candidate.json",
+      "fixtureStatus": "static-anchor-identified-runtime-clearance-pending"
+    },
+    "presentation": null
+  },
+  "portals": [
+    {
+      "portalId": "portal:222000000:row:6",
+      "sourceOrder": 6,
+      "sourceName": "in00",
+      "sourceType": 1,
+      "position": {
+        "x": -508,
+        "y": 244
+      },
+      "target": {
+        "mapId": "222000001",
+        "entryPointId": "entry:222000001:row:1"
+      },
+      "availability": "candidate-pending-arrival-adoption"
+    },
+    {
+      "portalId": "portal:222000000:row:7",
+      "sourceOrder": 7,
+      "sourceName": "tower00",
+      "sourceType": 1,
+      "position": {
+        "x": -90,
+        "y": 227
+      },
+      "target": {
+        "mapId": "222020000",
+        "sourceName": "out01"
+      },
+      "availability": "outside-profile-unavailable"
+    }
+  ],
+  "entryPoints": [
+    {
+      "entryPointId": "entry:222000000:row:6",
+      "sourceOrder": 6,
+      "sourceName": "in00",
+      "position": {
+        "x": -508,
+        "y": 244
+      },
+      "facing": "unadopted"
+    }
+  ],
+  "compatibility": {
+    "logicalStamp": "not-computed",
+    "presentationStamp": null
+  }
+}

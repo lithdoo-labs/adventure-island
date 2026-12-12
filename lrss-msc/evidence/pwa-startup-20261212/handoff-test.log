@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions
+ok 1 - DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions
+  ---
+  duration_ms: 1422.957
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3119.9798

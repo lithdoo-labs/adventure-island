@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-12",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "worktree": "C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island",
+  "branch": "design/lrss-msc",
+  "tests": {
+    "runtime": {
+      "passed": 534,
+      "failed": 0,
+      "skipped": 1
+    },
+    "targetedHost": {
+      "passed": 88,
+      "failed": 0,
+      "skipped": 1,
+      "alsoIncludedInRuntime": true
+    },
+    "targetedCombat": {
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "alsoIncludedInRuntime": true
+    },
+    "migration": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    "controlComparison": {
+      "maps": 3,
+      "ticks": 1920,
+      "currentUsesResidencyQueries": true
+    },
+    "combatComparison": {
+      "maps": 4,
+      "ticks": 1280,
+      "currentUsesResidencyQueries": true
+    },
+    "finalHandoffComparison": {
+      "scenarios": 17
+    },
+    "asyncPreparationComparison": {
+      "scenarios": 15
+    },
+    "lifecycleComparison": {
+      "maps": 3,
+      "checkpoints": 14
+    },
+    "movementComparison": {
+      "maps": 122,
+      "ticks": 78080
+    },
+    "browserComparison": {
+      "originalSteps": 7,
+      "currentSteps": 7,
+      "unchangedContentEntries": 6249,
+      "browser": "153.0.8010.12"
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "mscArtifacts": "passed",
+    "pwaVerify": "passed",
+    "diffCheck": "passed"
+  },
+  "localPreview": {
+    "url": "http://127.0.0.1:4174/",
+    "rightPanel": "reloaded; Free Market visible; product/presentation ready and renderer installed",
+    "bundleId": "loomrealm-pwa-sha256-086b2fa346020bcbb814e226a383c2d779530fb3b3ed47488cca51db117dd265",
+    "existing4173Untouched": true
+  },
+  "notRun": [
+    "full historical npm test",
+    "full MSC suite (3 historical material skips remain)",
+    "remote CI",
+    "123-map browser coverage",
+    "all-skill pixel equivalence",
+    "long soak",
+    "Android device"
+  ],
+  "scopeNotes": [
+    "Formal combat obtains narrow Avatar projections through single-use residency-bound query grants.",
+    "Queries read private per-tick inputs, never substitute committed movement for the private candidate.",
+    "Original fixed Git differential now runs the current four-map and v5 three-map paths with real Handler residency grants; original side remains unchanged.",
+    "Legacy unbound entry points retain a product projection adapter; controlled execution, cancellation, write capabilities and complete public API remain unfinished.",
+    "Trusted synchronous adapter contract; not an untrusted-code security sandbox or asynchronous gameplay permission.",
+    "No commit, push or remote deployment."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-comparison.log",
+      "sha256": "90dd3cae0f8cd25ab156e6a4e87831e4e36b0030cd88c8addf8dccda6706475a"
+    },
+    {
+      "path": "browser-current.json",
+      "sha256": "3c719ce95d96b29bf838a442d22dd3b8c77671191e6ebc5aaa1b61d3d7ebd1b0"
+    },
+    {
+      "path": "browser-original.json",
+      "sha256": "d1a3062be5d97bd8d3e1eed7c0b28b36720a4f08fdf819a0c4d7524b83b6f5c9"
+    },
+    {
+      "path": "build.log",
+      "sha256": "f66b242ff5fd59679f7f138b3ca02dd61da4f0e789b8468a845b492ef2b05a17"
+    },
+    {
+      "path": "combat-comparison.json",
+      "sha256": "cb818ac140da6d3dc715556d783aa9e3c2148c4a73d41a2827333a8318038f0b"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "e20471c3466b08b7f79764d3f8c8a45ef1576d866d98ca710e517d7f61819027"
+    },
+    {
+      "path": "control-comparison.json",
+      "sha256": "f14446a0c565d10eae0f82b3d1432b62a96fe1717a1580c54dcb031b29affb9f"
+    },
+    {
+      "path": "current-startup.png",
+      "sha256": "c197bc00779f85d0a861847d27f187f96496312ceba08699388fb2fb5d8d2101"
+    },
+    {
+      "path": "handoff-comparison.json",
+      "sha256": "f140e5c56291844683e68fbaf54ef3219189915be68c9ca49c41b4c62e86cc66"
+    },
+    {
+      "path": "host-tests.tap",
+      "sha256": "d97adeb533ff14d9544b75d2cb444b1988dfabfcf7bf94122ee7861638f003ed"
+    },
+    {
+      "path": "lifecycle-comparison.json",
+      "sha256": "d8cbd2264ea0789bbef69ccdfb472bd74393f1a7e3e5cac8106217f242e96107"
+    },
+    {
+      "path": "migration-tests.txt",
+      "sha256": "370632dedcdb38393bc62e67c81cc7351268e185c498c3d2e0dee57e33a31325"
+    },
+    {
+      "path": "msc-artifacts.log",
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75"
+    },
+    {
+      "path": "original-startup.png",
+      "sha256": "e960f370e0ae2e566da9a93f184740a3a024e0207c1c6c578cea92e9d09f3312"
+    },
+    {
+      "path": "preparation-comparison.json",
+      "sha256": "7ece1e58a5b2e3955683763a6c842f65924eb3931de77621a04c5b64001fb6df"
+    },
+    {
+      "path": "pwa-verify.log",
+      "sha256": "1eeddf4563e685013542a5d79067a23f9ed342bbe0d4a1b4130c7c65ba2ed5cb"
+    },
+    {
+      "path": "runtime-tests.tap",
+      "sha256": "e8beda03173b02bc13aeb793ba8003c6674779ec4e14dcd731974aa79d5367e3"
+    },
+    {
+      "path": "source-check.json",
+      "sha256": "3a98fb287b89fa20ad9b1b7a13f13b7cd30df7459048b32e599ea8bfdbc425fe"
+    },
+    {
+      "path": "targeted-tests.tap",
+      "sha256": "eebaa2fcf254f9386cf9515c5800464dba6436c7f5e9445ddeb412261c9932f8"
+    }
+  ]
+}

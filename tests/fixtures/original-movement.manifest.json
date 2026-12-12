@@ -1,0 +1,46 @@
+{
+  "source": "Pre-repair original game on design/lrss-msc; ae4f11aa HEAD plus staged original game migration",
+  "sources": [
+    {
+      "path": "projects/world-travel/systems/adventure-map/foothold-collision-plan.mjs",
+      "sha256": "6d32d955ea694dd88fc74970a24dbafdbbd7d3b40dc44f0d08a8fecb057eed7e"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/map-environment.mjs",
+      "sha256": "f9b6c90af06d40383ed44cd3602837f79e0de830c683bf969650f22114819271"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-dynamics.mjs",
+      "sha256": "5a810a60bf28490545dd0c9522f6fee9dccc647855cfd81e8d56ce75efcda219"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-intent.mjs",
+      "sha256": "6d7b694cfbac1749438b08abd9c1bf814aac348867c02a007f91334cf1fbcee0"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-rope.mjs",
+      "sha256": "9b29335fc8d42133653663ae46e09b3d48b705698319d8342a6d59ef21bdf376"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-sim.mjs",
+      "sha256": "a034f24e97aa15e1a0c062a9da77f8a9852fc4c24f8c38da341bbf5ee4427021"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-step.mjs",
+      "sha256": "a455ef54e0cdd88d09bbb9e5d1b5fd8900c8cd0e8a93ef79897861c0bc88dea7"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-water.mjs",
+      "sha256": "5afcbe7b00768ba05f2c0dedfb99271ea042983ebd9a671c9d72c542225a5ec6"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/rope-collision-plan.mjs",
+      "sha256": "c82478e4531cd870869c64fa1da228d966baeccb4ffd987f6358ef0c4bc89357"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/simulation-scheduler.mjs",
+      "sha256": "9ad864cae922c3a72ba60d11dad6fee50803804388feb9da580fd2564d527ba2"
+    }
+  ],
+  "bundleSha256": "272728107be665d9834e3551c86699874e3a67077ff8c043735fa85105d201d6"
+}

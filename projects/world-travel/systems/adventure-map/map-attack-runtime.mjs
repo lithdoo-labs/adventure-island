@@ -1,0 +1,112 @@
+import { prepareExecutionResult } from '../../../../lrss/skill-execution.mjs';
+import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
+/** Business transaction adapter; the formal owner supplies the feedback preflight. */
+import { requireMob } from "./mob-contract.mjs";
+import { validateMapRuntime, mobPosition, mobActionFrame, mobFacing } from "./map-runtime-state.mjs";
+import { applyMobCombatReaction, sameMobTargetContext } from './mob-combat-state.mjs';
+import { createAttackMapState, createPlayerAttackState, synchronizePlayerAttackMap, stepPlayerAttackTick, rejectPlayerAttackTick, finishPlayerAttack } from "./player-attack-state.mjs";
+
+import { mapRuntimeFor } from './lrss-map-runtime.mjs';
+
+/** Compatibility entry: the LRSS map owns candidate and execution isolation. */
+export function prepareMapBusinessCandidate(runtime, work) {
+  return mapRuntimeFor(runtime).prepare(work);
+}
+function readMap(runtime) {
+  return createAttackMapState({ plan: runtime.plan, instanceGeneration: runtime.instanceGeneration,
+    attackRngState: runtime.attackRngState, mobs: runtime.mobs.map(m => ({ instanceId: m.instanceId,
+      ...(m.summon && {summonPlacement:m.summon.placement}), placementId: m.placementId, templateId: m.templateId, life: m.combat.life, skillHitCount: m.combat.skillHitCount })) });
+}
+
+export function createMapAttackState(runtime, { contentPlan, sceneEpoch, atMs = 0, eventSequence = 0, lastCastSerial = 0 }) {
+  validateMapRuntime(runtime);
+  if (hasOrdinaryCombat(runtime.plan)) requireMob(runtime.combatContext?.sceneEpoch === sceneEpoch, 'v4 attack owner has foreign target context');
+  const previous = mapRuntimeFor(runtime).executionOwner, context = runtime.combatContext;
+  requireMob(!previous || sceneEpoch > previous.sceneEpoch || (hasOrdinaryCombat(runtime.plan)
+    && sceneEpoch === previous.sceneEpoch && context?.playerSessionToken === previous.combatContext?.playerSessionToken
+    && context.contextRevision > previous.combatContext.contextRevision), "runtime already has an attack owner");
+  const state = createPlayerAttackState({ map: readMap(runtime), contentPlan, sceneEpoch, atMs, eventSequence, lastCastSerial });
+  mapRuntimeFor(runtime).executionOwner = { sceneEpoch, atMs, simulationTimeMs: runtime.simulationTimeMs,
+    ...(hasOrdinaryCombat(runtime.plan) ? { combatContext: { ...context } } : {}) };
+  return state;
+}
+
+export function mapAttackTargetViews(runtime) {
+  return runtime.mobs.filter(m => m.combat.life === "alive").map(m => {
+    const position = mobPosition(runtime.plan, m);
+    return { instanceId: m.instanceId, worldX: position.worldX, worldY: position.worldY,
+      facing: mobFacing(runtime.plan, m), action: m.action, frameIndex: mobActionFrame(runtime.plan, m).frameIndex };
+  });
+}
+
+/** Apply only a DR-02 reaction on a private draft, before any live mutation. */
+function react(plan, mob, reaction, count, context) {
+  if (hasOrdinaryCombat(plan)) { applyMobCombatReaction(plan, mob, reaction, count, context); return; }
+  const c = mob.combat, incomingFacing = reaction.direction === 1 ? "left" : "right";
+  const facing = reaction.terminal && c.pose === "hit" ? mobFacing(plan, mob) : incomingFacing;
+  c.life = reaction.terminal ? "dying" : "alive"; c.skillHitCount = count;
+  c.pose = reaction.terminal ? "die" : "hit"; c.reactionFacing = facing;
+  c.recoil = reaction.recoil === "replace" ? { direction: reaction.direction, elapsedMs: 0 }
+    : reaction.recoil === "clear" ? null : c.recoil;
+  mob.action = reaction.action; mob.actionElapsedMs = 0;
+  if (mob.motion.kind === "free") mob.motion.velocityX = mob.motion.velocityY = 0;
+}
+
+function prepareResult(runtime, result, prepareFeedback) {
+  const changed = result.reactions.length || result.settlements.length;
+  const draft = { ...runtime, attackRngState: result.map.attackRngState,
+    mobs: changed ? structuredClone(runtime.mobs) : runtime.mobs };
+  const byId = new Map(draft.mobs.map(m => [m.instanceId, m]));
+  for (const reaction of result.reactions) react(runtime.plan, byId.get(reaction.targetInstanceId), reaction,
+    byId.get(reaction.targetInstanceId).combat.skillHitCount, runtime.combatContext);
+  for (const settled of result.settlements) byId.get(settled.targetInstanceId).combat.skillHitCount = settled.countAfter;
+  // Settle every hit on this node before removing children belonging to a defeated caster.
+  const feedback=prepareFeedback?.(draft,result);
+  if (changed && draft.mobs.some(m=>m.summon)) {
+    draft.mobs=draft.mobs.filter(m=>!m.summon || byId.get(m.summon.owner)?.combat.life==='alive');
+  }
+  if (changed) validateMapRuntime(draft);
+  return { draft, feedback };
+}
+
+/** No live writes until the caller's Portal publication succeeds. */
+export function prepareMapAttackCancellation(runtime, state, prepareFeedback = null) {
+  const owner = mapRuntimeFor(runtime).executionOwner;
+  requireMob(owner && owner.sceneEpoch === state.sceneEpoch && owner.atMs === state.atMs
+    && owner.simulationTimeMs === runtime.simulationTimeMs, "stale attack cancellation");
+  if (hasOrdinaryCombat(runtime.plan)) requireMob(sameMobTargetContext(owner.combatContext, runtime.combatContext), 'stale attack target context');
+  const result = finishPlayerAttack(synchronizePlayerAttackMap(state, readMap(runtime)));
+  const prepared = prepareResult(runtime, result, prepareFeedback);
+  let committed = false;
+  return { state: result.state, runtime: prepared.draft, feedback: prepared.feedback, settlements: result.settlements,
+    assertCurrent() { requireMob(!committed && mapRuntimeFor(runtime).executionOwner === owner, "stale attack cancellation"); },
+    commit() { runtime.mobs = prepared.draft.mobs; runtime.attackRngState = prepared.draft.attackRngState;
+      mapRuntimeFor(runtime).executionOwner = { ...owner }; committed = true; } };
+}
+
+/** Call after exactly one motion tick. Returned state/sequence/feedback must be retained by the caller.
+ * The transient DR-02 map is only a read/compute view: all persistent fields commit here together.
+ */
+export function stepMapAttackTick(runtime, state, input, prepareFeedback = null) {
+  const owner = mapRuntimeFor(runtime).executionOwner;
+  const stale = () => Object.freeze({ kind: "stale", state, eventSequence: state.eventSequenceFloor,
+    outcomes: Object.freeze([]), reactions: Object.freeze([]) });
+  if (!owner || state.sceneEpoch !== owner.sceneEpoch || state.atMs !== owner.atMs
+    || (hasOrdinaryCombat(runtime.plan) && !sameMobTargetContext(runtime.combatContext, owner.combatContext))
+    || input.sceneEpoch !== owner.sceneEpoch || input.mapGeneration !== runtime.instanceGeneration
+    || input.atMs <= state.atMs || runtime.simulationTimeMs !== owner.simulationTimeMs + 20) return stale();
+  const map = readMap(runtime), rebased = synchronizePlayerAttackMap(state, map);
+  let result = stepPlayerAttackTick(rebased, map, { ...input, targets: mapAttackTargetViews(runtime) });
+  if (result.kind === "stale") return stale();
+  const resolved=prepareExecutionResult(result,
+    outcome=>prepareResult(runtime,outcome,prepareFeedback),
+    error=>rejectPlayerAttackTick(rebased,result.state.atMs,input.eventSequence,error));
+  result=resolved.result;
+  const prepared=resolved.prepared;
+  let feedback;
+  runtime.mobs = prepared.draft.mobs; feedback = prepared.feedback;
+  runtime.attackRngState = result.map.attackRngState;
+  mapRuntimeFor(runtime).executionOwner = { ...owner, atMs: result.state.atMs, simulationTimeMs: runtime.simulationTimeMs };
+  const { map: _readView, ...committed } = result;
+  return Object.freeze({ ...committed, feedback });
+}

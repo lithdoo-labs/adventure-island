@@ -1,0 +1,40 @@
+{
+  "formatVersion": 1,
+  "profileId": "lrss-morph1001-ground-input-v0",
+  "status": "source-bound-static-candidate-runtime-pending",
+  "morphId": "1001",
+  "actions": {
+    "stand": {
+      "frames": 30,
+      "playback": "loop"
+    },
+    "walk": {
+      "frames": 6,
+      "playback": "loop"
+    },
+    "jump": {
+      "frames": 5,
+      "playback": "hold"
+    },
+    "prone": {
+      "frames": 6,
+      "playback": "loop"
+    },
+    "snatch": {
+      "frames": 11,
+      "playback": "hold"
+    }
+  },
+  "logicalFrameCount": 58,
+  "resourceCount": 52,
+  "geometry": "Preserve source origin, lt/rb and head separately; no canvas-based collision geometry.",
+  "timing": "Preserve source delay; jump hold duration does not determine movement duration.",
+  "excluded": [
+    "ordinary-avatar",
+    "player-skill-execution",
+    "equipment",
+    "rope-and-ladder-actions",
+    "body-installation",
+    "runtime-collision"
+  ]
+}

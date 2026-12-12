@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: smoke and fade start after both paints, finish independently, and never block locomotion
+ok 1 - smoke and fade start after both paints, finish independently, and never block locomotion
+  ---
+  duration_ms: 2.1845
+  type: 'test'
+  ...
+# Subtest: manual cancellation, expiry on a rope, rapid toggles and failed smoke use isolated instances
+ok 2 - manual cancellation, expiry on a rope, rapid toggles and failed smoke use isolated instances
+  ---
+  duration_ms: 0.9462
+  type: 'test'
+  ...
+# Subtest: body swaps clear one-shot actions and fade independently of locomotion in both directions
+ok 3 - body swaps clear one-shot actions and fade independently of locomotion in both directions
+  ---
+  duration_ms: 0.2192
+  type: 'test'
+  ...
+# Subtest: attack admission requires the exact form and prepared clips; ground/field/repeat policies are explicit
+ok 4 - attack admission requires the exact form and prepared clips; ground/field/repeat policies are explicit
+  ---
+  duration_ms: 0.4417
+  type: 'test'
+  ...
+# Subtest: snatch body ends before its tail; demolition can start while that tail retains its own facing and clock
+ok 5 - snatch body ends before its tail; demolition can start while that tail retains its own facing and clock
+  ---
+  duration_ms: 0.7554
+  type: 'test'
+  ...
+# Subtest: demolition's long small-frame phase is not held back by paints, effects, or eight invented hit clips
+ok 6 - demolition's long small-frame phase is not held back by paints, effects, or eight invented hit clips
+  ---
+  duration_ms: 0.2978
+  type: 'test'
+  ...
+# Subtest: attack speed scales each body frame with truncation and never mutates source durations
+ok 7 - attack speed scales each body frame with truncation and never mutates source durations
+  ---
+  duration_ms: 0.4042
+  type: 'test'
+  ...
+# Subtest: walk timing returns to frame 0 at 900ms and a facing change is not a new body
+ok 8 - walk timing returns to frame 0 at 900ms and a facing change is not a new body
+  ---
+  duration_ms: 0.315
+  type: 'test'
+  ...
+# Subtest: climb refuses morph in both directions
+ok 9 - climb refuses morph in both directions
+  ---
+  duration_ms: 0.2102
+  type: 'test'
+  ...
+# Subtest: a repeated selection does not decode again and a stale completion cannot commit
+ok 10 - a repeated selection does not decode again and a stale completion cannot commit
+  ---
+  duration_ms: 0.7701
+  type: 'test'
+  ...
+# Subtest: C opens a 120s form, a second press restores the avatar, and expiry does too
+ok 11 - C opens a 120s form, a second press restores the avatar, and expiry does too
+  ---
+  duration_ms: 0.3248
+  type: 'test'
+  ...
+# Subtest: a map change while morphed does not reinsert the removed avatar key
+ok 12 - a map change while morphed does not reinsert the removed avatar key
+  ---
+  duration_ms: 0.3563
+  type: 'test'
+  ...
+# Subtest: morph climb selects ladder or rope consistently and pauses the selected clip when still
+ok 13 - morph climb selects ladder or rope consistently and pauses the selected clip when still
+  ---
+  duration_ms: 0.7189
+  type: 'test'
+  ...
+# Subtest: one action mapper keeps morph stand apart from avatar stand1
+ok 14 - one action mapper keeps morph stand apart from avatar stand1
+  ---
+  duration_ms: 0.123
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.1212

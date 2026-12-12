@@ -1,0 +1,289 @@
+{
+  "status": "passed-with-disclosed-coverage-gaps",
+  "date": "2026-12-12",
+  "branch": "design/lrss-msc",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "batchAcceptance": {
+    "budgetAndDuplication": "passed",
+    "logicalBodyAction": "passed",
+    "sustainedExecutionAndBusinessResolver": "passed",
+    "cancellationAndPublication": "passed",
+    "independentMinimalHost": "passed",
+    "systemBuildAndRealBrowser": "passed"
+  },
+  "runtime": {
+    "passed": 536,
+    "failed": 0,
+    "historicalSkipped": 1
+  },
+  "migration": {
+    "passed": 24,
+    "failed": 0
+  },
+  "msc": {
+    "passed": 246,
+    "failed": 0,
+    "historicalSkipped": 3
+  },
+  "content": {
+    "passed": 20,
+    "failed": 0
+  },
+  "host": {
+    "scenarios": 6,
+    "comparedTicks": 900,
+    "additionalBatchChecks": 6,
+    "ticksPerAdditionalBatch": 8,
+    "explicitRejectedPublications": 14,
+    "cliTicks": 160
+  },
+  "visualLifetime": {
+    "pinnedChecks": 32
+  },
+  "productionExecution": {
+    "pinnedTicks": 330
+  },
+  "build": {
+    "passed": true,
+    "mscReproducible": true,
+    "maps": 123,
+    "pairs": 7626,
+    "originalWorkerBytes": 1412799,
+    "currentWorkerBytes": 1429107,
+    "workerGrowth": 16308,
+    "workerGrowthBudget": 16384,
+    "remainingBytes": 76
+  },
+  "browser": {
+    "status": "passed",
+    "browser": "153.0.8010.12",
+    "stepsPerVersion": 7,
+    "unchangedContentEntries": 6249,
+    "bundleId": "loomrealm-pwa-sha256-a08ae95d4bce7658996e90639ed7f7ec0ebd364c0e1c35d5b114850b557de476",
+    "rightPane": {
+      "url": "http://127.0.0.1:4174/pwa/adventure-island/",
+      "product": "ready",
+      "presentation": "ready",
+      "renderer": "installed",
+      "visuallyObserved": "Free Market player, NPCs, TV and portals"
+    }
+  },
+  "overallProgress": {
+    "scope": "Batch acceptance, not overall library release qualification",
+    "completedWorkstream": [
+      "MSC source ownership and restored product integration"
+    ],
+    "partialWorkstreams": [
+      "core coordination (now includes independent host)",
+      "Map and generation",
+      "transfer",
+      "execution and facts",
+      "business adapters",
+      "presentation adapters"
+    ],
+    "notIndependentlyClosed": [
+      "content definitions and separate PlayerSkill/MobSkill registries"
+    ]
+  },
+  "notCovered": [
+    "4 historical fixture gaps",
+    "complete historical game suite",
+    "remote CI",
+    "123-map browser sweep",
+    "all-skill pixel equivalence",
+    "long soak",
+    "Android device",
+    "standalone async cross-map/cache/sidecar host",
+    "universal BodyDefinition/AppearanceDefinition ABI",
+    "complete MobSkill capability interface",
+    "dynamic Slot/respawn",
+    "public dual registries and generic Transfer"
+  ],
+  "safety": {
+    "frozenSnapshotsUnchanged": true,
+    "contentUnchanged": true,
+    "budgetsUnchanged": true,
+    "archivedPilotUnchanged": true,
+    "originalWorkspaceUntouched": true,
+    "pushed": false,
+    "remoteDeployed": false,
+    "committed": false
+  },
+  "artifacts": [
+    {
+      "path": "attack-tests.tap",
+      "bytes": 5461,
+      "sha256": "6ac54a1c11211dbf4246dcdb5f53c0b86d1264300af1142087e867e8812f4b5a"
+    },
+    {
+      "path": "body-tests.tap",
+      "bytes": 3470,
+      "sha256": "78116bf5a6429bc8d048354c20ffec4c6f2a7dba7a2ff0dab52717567d00229d"
+    },
+    {
+      "path": "browser.log",
+      "bytes": 2631,
+      "sha256": "92623ba2525378d11b3e80a57e02bb5a68c3682dae379767a5fb1654e63c0609"
+    },
+    {
+      "path": "build.log",
+      "bytes": 1264,
+      "sha256": "badc7d98e414f6f2d23adda45038f49967a1df04ff3fbccc2df1115a53b2910e"
+    },
+    {
+      "path": "combat-comparison.json",
+      "bytes": 1042,
+      "sha256": "cb818ac140da6d3dc715556d783aa9e3c2148c4a73d41a2827333a8318038f0b"
+    },
+    {
+      "path": "combat-reference-inputs.json",
+      "bytes": 15923,
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    },
+    {
+      "path": "comparison.json",
+      "bytes": 2235,
+      "sha256": "337756f54db8760f8919e6121a2c061744abaf042ac954899c084d1a63c20233"
+    },
+    {
+      "path": "content.log",
+      "bytes": 2861,
+      "sha256": "f4901c1a3226d22d66e7396cf441df95b70d31c4b8369f97bb9f17e2374c9e04"
+    },
+    {
+      "path": "control-comparison.json",
+      "bytes": 1028,
+      "sha256": "f14446a0c565d10eae0f82b3d1432b62a96fe1717a1580c54dcb031b29affb9f"
+    },
+    {
+      "path": "control-reference-inputs.json",
+      "bytes": 15923,
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    },
+    {
+      "path": "current-held-skills.png",
+      "bytes": 613880,
+      "sha256": "17a73b9063aadf72510482cd6ebb92cbabfd7770bc793ddf84e2941a6b95695e"
+    },
+    {
+      "path": "current-run.json",
+      "bytes": 119469,
+      "sha256": "c9b20dd7527869b10596e528df8b7e9fa6d1d53e68ba0d6cbfc6acda66d25e8a"
+    },
+    {
+      "path": "current-source-hashes.json",
+      "bytes": 7816,
+      "sha256": "cd998b2c11f252e9cd721b126101ab837e958c1b1756a3a62b7ab9041ffaba09"
+    },
+    {
+      "path": "current-startup.png",
+      "bytes": 608232,
+      "sha256": "f3c8fd0980dbf216a7a903dfb38218f365fb54608de3203f3c5e8b859eef5ec5"
+    },
+    {
+      "path": "execution-comparison.json",
+      "bytes": 1217,
+      "sha256": "1793e8b749423d1552ede90db70563e8b062415b171521d377f5bb6f3be00931"
+    },
+    {
+      "path": "execution-reference-inputs.json",
+      "bytes": 15923,
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    },
+    {
+      "path": "host-comparison.json",
+      "bytes": 6743,
+      "sha256": "de6e281e2f75d711d636635e805b6e25943c44199c6d6a55a7c41facd9aae0c9"
+    },
+    {
+      "path": "host-reference-inputs.json",
+      "bytes": 16359,
+      "sha256": "c8613a6e66a53af7a28fd158be14886faf9366d9b20048d8f0c8c444c7ac023e"
+    },
+    {
+      "path": "host-run.json",
+      "bytes": 6685,
+      "sha256": "2eaaa1ca733d447353cb473e6d54305a3654a8372ed849b7b3f2ab0f0246786c"
+    },
+    {
+      "path": "host-tests.tap",
+      "bytes": 600,
+      "sha256": "d4650f9d914785cf1eda91e888e6fec731fe060f3126f59d8b2e4ff3a4f97252"
+    },
+    {
+      "path": "lifecycle-comparison.json",
+      "bytes": 1068,
+      "sha256": "d8cbd2264ea0789bbef69ccdfb472bd74393f1a7e3e5cac8106217f242e96107"
+    },
+    {
+      "path": "lifecycle-reference-inputs.json",
+      "bytes": 15923,
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    },
+    {
+      "path": "migration.log",
+      "bytes": 3034,
+      "sha256": "3056c374fec1d992fb3f34886c235d972e35d2e57fddae390b6dbacb4a7bdcaa"
+    },
+    {
+      "path": "msc-build.log",
+      "bytes": 331,
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75"
+    },
+    {
+      "path": "msc-tests.log",
+      "bytes": 23902,
+      "sha256": "b750af351525a564e8614e3d5a20cf33834a6e0e9c7ff54969915e934d695648"
+    },
+    {
+      "path": "original-held-skills.png",
+      "bytes": 615470,
+      "sha256": "e3acd19551e1350800afe9d84f1ab5bfa39a5a7e78b0aebd1dfbfb41ca6de6ff"
+    },
+    {
+      "path": "original-run.json",
+      "bytes": 119416,
+      "sha256": "c5645ad901732f5cd8be8503132ed35733c6f1f01050a78d0dae9c106a7168bb"
+    },
+    {
+      "path": "original-startup.png",
+      "bytes": 607493,
+      "sha256": "f72589ebc5914003d5a0977be8203903fe8dc7d1a43e15acdd21c7b46d772ffa"
+    },
+    {
+      "path": "portal-cancellation-comparison.json",
+      "bytes": 35769,
+      "sha256": "6fb0d44ce9b08694674b6ea7d5b72ca58b8e88c8fb04dab7564114cbba194ea1"
+    },
+    {
+      "path": "pwa.log",
+      "bytes": 1029,
+      "sha256": "017a25265cd045072451218e84c5a4ee78020f63b284c23e69d2ea68e7202ff3"
+    },
+    {
+      "path": "runtime.tap",
+      "bytes": 134438,
+      "sha256": "7b44c6eab7eccc570cc14ea6fd1f2a6ecaff7273ec29307b2ccb063d04fd96ba"
+    },
+    {
+      "path": "source-check.json",
+      "bytes": 706,
+      "sha256": "121c73775f1de9c146f18db53e9b6e6f5d82b098262c7098296fe835f5cab03f"
+    },
+    {
+      "path": "stage1-tests.tap",
+      "bytes": 1689,
+      "sha256": "22ce399da123ab56a355d1b01a8272294f397ef9841c63979775d6fbc064da4b"
+    },
+    {
+      "path": "visual-comparison.json",
+      "bytes": 4304,
+      "sha256": "e241f4ea7d67f46c1145866a7d03ab9ba9a352ccc1064e25f5c95ff2af7deafe"
+    },
+    {
+      "path": "visual-reference-inputs.json",
+      "bytes": 15923,
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    }
+  ]
+}

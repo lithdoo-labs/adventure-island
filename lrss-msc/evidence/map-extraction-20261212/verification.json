@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-12",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "worktree": "C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island",
+  "branch": "design/lrss-msc",
+  "tests": {
+    "runtime": {
+      "passed": 530,
+      "failed": 0,
+      "skipped": 1
+    },
+    "migration": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "movementComparison": {
+      "maps": 122,
+      "ticks": 78080
+    },
+    "combatComparison": {
+      "maps": 4,
+      "ticks": 1280,
+      "stateComparisons": 1292
+    },
+    "browserComparison": {
+      "originalSteps": 7,
+      "currentSteps": 7,
+      "unchangedContentEntries": 6249
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "mscArtifacts": "passed",
+    "pwaVerify": "passed",
+    "diffCheck": "passed"
+  },
+  "notRun": [
+    "full historical npm test",
+    "full MSC suite (3 existing historical material skips remain)",
+    "remote CI",
+    "123-map browser coverage",
+    "all-skill pixel equivalence",
+    "long soak",
+    "Android device"
+  ],
+  "unchanged": [
+    "original snapshots",
+    "product content",
+    "combat reducers",
+    "damage and CR-01",
+    "1500ms protection",
+    "skill timings",
+    "cache policy",
+    "budgets"
+  ],
+  "artifacts": [
+    {
+      "path": "state-comparison.json",
+      "sha256": "780ce4156aec55d489575762647593744d3cff4cdd80b2b4dbeb5f36ca419472"
+    },
+    {
+      "path": "reference-inputs.json",
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    },
+    {
+      "path": "policy-equivalence.json",
+      "sha256": "fb35bce29b61752392c23f6697219ece793243f2fef21d93a3733328e9b408f5"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "6f63a119848d67ee4d0fd015fca6ae61703c8bb2b298ebf9c5450be5ef36db38"
+    },
+    {
+      "path": "browser-original.json",
+      "sha256": "c501cc37c508314b407f6c465219246feaec3eeca4edafd07dab3ebaedba7ac9"
+    },
+    {
+      "path": "browser-current.json",
+      "sha256": "80d45ea24afe4347fd1eafb1993f007b660d3e668dfada68e95245f8d8893025"
+    },
+    {
+      "path": "original-startup.png",
+      "sha256": "f8c17815432b78162e2f1d104784c43095d444caad2aece280f46ed2fdee6c3b"
+    },
+    {
+      "path": "current-startup.png",
+      "sha256": "11c649125a40fc5ecb47e0c9c7f125dc112c73cdf318b1b5b9976fda02020575"
+    },
+    {
+      "path": "runtime-tests.tap",
+      "sha256": "875b7da0e3b827a0a6cef75ebe21612c548000dc1c315e2d63f0477303c6ec14"
+    },
+    {
+      "path": "migration-tests.txt",
+      "sha256": "5a2e50e054c391d5bcb74db2928a1b5b1c196ff0c40ef731f917352d8a76ffc8"
+    },
+    {
+      "path": "build.log",
+      "sha256": "dcfc83d9b0dc11d4371801707a624f02b48b46ecce7ebf6e14fa3ecb4eed5f7f"
+    },
+    {
+      "path": "msc-check.log",
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75"
+    },
+    {
+      "path": "pwa-verify.log",
+      "sha256": "28e69399b02bf08ce238d8606e87ace273f8982b471b555fc2043c1daffbdfcb"
+    },
+    {
+      "path": "browser-comparison.log",
+      "sha256": "cd38589fd84075c90ee6e313ec89a56b8283c089a80a0fe6cb5915438e14c5b1"
+    }
+  ]
+}

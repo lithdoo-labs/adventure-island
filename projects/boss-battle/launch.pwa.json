@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "subsystems": [
+    {
+      "key": "base",
+      "module": "subsystems/base.mjs"
+    },
+    {
+      "key": "boss-map",
+      "module": "subsystems/boss-map.mjs"
+    }
+  ]
+}

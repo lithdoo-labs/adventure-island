@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "rows": [
+    {
+      "mapId": "200010000",
+      "ticks": 320,
+      "comparisons": 323,
+      "traceSha256": "a6c3db299259de03e0e9dad1e18f3a771f9ae7c6ebe09419df4417fe50d2bb77"
+    },
+    {
+      "mapId": "200030000",
+      "ticks": 320,
+      "comparisons": 323,
+      "traceSha256": "c9d01e3da6122963ebc70309643b83c51390a474eeb9bff496498f2774e7e36a"
+    },
+    {
+      "mapId": "222010401",
+      "ticks": 320,
+      "comparisons": 323,
+      "traceSha256": "9315b1b12572d3a3e25a3a566afba3fbb28f71ebfe1e5977308a467b4eeaf4ba"
+    },
+    {
+      "mapId": "230030100",
+      "ticks": 320,
+      "comparisons": 323,
+      "traceSha256": "74aa65c4884bc3d9eea8e1cc3202a1d309838995d8f810c4378fd7e24a18f38b"
+    }
+  ],
+  "scope": "Four original v4 map plans; identical RNG tapes and inputs; full runtime, combat, feedback, bindings and ranks. Includes V, rejection, same-map and cross-map return. Current combat ticks use residency-bound Avatar queries."
+}

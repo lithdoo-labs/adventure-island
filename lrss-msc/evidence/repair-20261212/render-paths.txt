@@ -1,0 +1,13 @@
+{"pixelCases":22,"skyAlpha":[97],"periods":[77,57]}
+✔ real Canvas preserves sky/water alpha and scaled periods through flip, motion and animation envelopes (575.4634ms)
+{"cases":2160,"visible":24834,"failures":[]}
+✔ Obj flow Canvas matches independent world-grid pixels for actual frames and synthetic flow=3 (4181.8602ms)
+✔ WebProjector preserves retained canvases through capacity growth, effect removal and depth changes (732.2732ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4709.5075

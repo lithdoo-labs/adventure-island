@@ -1,0 +1,5 @@
+
+> lrss-msc@0.1.0 lrss:host:roundtrip
+> node projects/world-travel/scripts/lrss/run-logical-host.mjs 200010000 --roundtrip
+
+{"mapId":"200010000","ticks":160,"admission":[["west",true],["east",true]],"traceSha256":"a85638ab09b6636d4876897d5fc7cd4b47ae883f8f0916e6fa55bb04af00c733","output":"C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island\\.work\\lrss-transfer\\host-roundtrip.json"}

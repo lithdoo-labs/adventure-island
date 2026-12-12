@@ -1,0 +1,49 @@
+{
+  "name": "adventure-island",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "World Travel game workspace.",
+  "scripts": {
+    "test:background": "node --test ../../msc/components/ms-map-adapter/test/*.test.mjs ../../msc/components/ms-field/test/back-slide-canvas.test.mjs ../../msc/components/ms-field/test/batch-canvas-tiles.test.mjs ../../msc/components/ms-field/test/validate.test.mjs test/back-tiling-browser.e2e.test.mjs",
+    "test:background-pwa": "node --test test/back-tiling-pwa.e2e.test.mjs",
+    "test": "node --test test/game-entry.test.mjs test/presentation.test.mjs test/adventure-runtime.test.mjs test/adventure-map-field-bridge.test.mjs test/adventure-map-movement.test.mjs test/adventure-map-portal.test.mjs test/pwa-bundle.test.mjs test/pwa-staging.test.mjs test/skill-pwa-content.test.mjs test/twa-shell.test.mjs test/release-soak-config.test.mjs ../../msc/components/ms-skill-visual/test/*.test.mjs ../../msc/components/ms-mob/test/*.test.mjs ../../msc/components/ms-avatar/test/plan-projection.test.mjs ../../msc/components/ms-avatar/test/composition.test.mjs ../../msc/components/ms-avatar/test/presentation-timing.test.mjs ../../msc/components/ms-avatar/test/validate.test.mjs ../../msc/components/ms-field/test/field-project.test.mjs ../../msc/components/ms-field/test/camera.test.mjs ../../msc/components/ms-field/test/batch-canvas-tiles.test.mjs ../../msc/components/ms-field/test/resource-read-pool.test.mjs ../../msc/components/ms-field/test/render-resource-service.test.mjs ../../msc/components/ms-viewport/test/layout.test.mjs ../../msc/components/ms-viewport/test/scene-preparation.test.mjs systems/adventure-map/test/*.test.mjs systems/loomrealm-smoke/test/smoke.test.mjs",
+    "pwa:bundle": "node --max-old-space-size=6144 scripts/source-build/build.mjs --payload-only",
+    "pwa:staging": "node --max-old-space-size=6144 scripts/source-build/build.mjs",
+    "pwa:staging:legacy": "node scripts/pwa/build-staging.mjs",
+    "pwa:serve": "node scripts/test-hub/serve.mjs",
+    "test:test-hub": "node --max-old-space-size=4096 --test test/test-hub-content.test.mjs",
+    "pwa:verify": "node --max-old-space-size=4096 scripts/source-build/build.mjs --verify",
+    "test:mob-render": "node --test ../../msc/components/ms-mob/test/validate.test.mjs ../../msc/components/ms-field/test/render-preparation.test.mjs test/mob-browser.e2e.test.mjs test/world-depth-browser.e2e.test.mjs",
+    "test:world-depth": "node --test systems/adventure-map/test/world-depth.test.mjs systems/adventure-map/test/movement-render-projection.test.mjs ../../msc/components/ms-field/test/validate.test.mjs test/world-depth-browser.e2e.test.mjs",
+    "test:mob-projection": "node --test ../../msc/components/ms-mob/test/validate.test.mjs systems/adventure-map/test/mob-visual-identity.test.mjs systems/adventure-map/test/mob-render-projection.test.mjs",
+    "test:mob-state": "node --test systems/adventure-map/test/map-simulation-plan.test.mjs systems/adventure-map/test/map-runtime-state.test.mjs systems/adventure-map/test/map-state-cache.test.mjs",
+    "test:mob-runtime": "node --test systems/adventure-map/test/mob-simulation.test.mjs systems/adventure-map/test/map-session.test.mjs systems/adventure-map/test/world-placement.test.mjs test/adventure-runtime.test.mjs",
+    "test:mob-pwa": "npm run pwa:staging:classic && node --test test/mob-pwa-browser.e2e.test.mjs",
+    "test:mob-release": "node --test test/mob-release.e2e.test.mjs",
+    "test:render-resources": "node --test --test-concurrency=1 ../../msc/components/ms-viewport/test/scene-preparation.test.mjs ../../msc/components/ms-field/test/resource-read-pool.test.mjs ../../msc/components/ms-field/test/render-resource-service.test.mjs ../../msc/components/ms-skill-visual/test/skill-resource-cache.test.mjs test/render-resources-browser.e2e.test.mjs test/skill-resource-browser.e2e.test.mjs",
+    "test:skill-pwa": "node --test --test-concurrency=1 test/skill-resource-browser.e2e.test.mjs test/skill-pwa-browser.e2e.test.mjs",
+    "test:release-chromium": "node --test --test-concurrency=1 ../../msc/components/ms-field/test/release-chromium.test.mjs",
+    "test:release-soak": "node scripts/release/run-release-soak.mjs",
+    "release:soak": "node scripts/release/run-release-soak.mjs",
+    "test:entry": "node --test test/game-entry.test.mjs test/presentation.test.mjs test/twa-shell.test.mjs",
+    "build:framework": "npm run build:shared-state-stack --prefix loom-realm && npm run build --prefix loom-realm -w @loomrealm-game/common-controls",
+    "lrss:client:build": "npm run build --prefix ../..",
+    "lrss:client:serve": "node scripts/test-hub/serve.mjs",
+    "test:lrss:browser": "node scripts/test-hub/validate-pwa.mjs",
+    "pwa:staging:classic": "node --max-old-space-size=4096 scripts/test-hub/build.mjs",
+    "build": "npm run pwa:staging",
+    "dev": "node scripts/test-hub/serve.mjs",
+    "test:lrss:combat": "node ../../scripts/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs"
+  },
+  "dependencies": {
+    "@loomrealm-game/common-controls": "0.1.0-beta.1",
+    "@loomrealm/subsystem": "file:loom-realm/packages/subsystem"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

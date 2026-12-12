@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "rows": [
+    {
+      "name": "expiry-before-node",
+      "ticks": 110,
+      "comparisons": 110,
+      "rejectedPublications": 2,
+      "sawDispel": false,
+      "sawExpiry": true,
+      "continuedNode": false,
+      "traceSha256": "f9977aa6395712d5b0ec1c1db03b5e47d96fe4bcbb26768ebbd75caf20f8b2fc"
+    },
+    {
+      "name": "expiry-after-node",
+      "ticks": 110,
+      "comparisons": 110,
+      "rejectedPublications": 2,
+      "sawDispel": false,
+      "sawExpiry": true,
+      "continuedNode": false,
+      "traceSha256": "df0eeb18b613143707ffff774f6c23a3bc6f95d0cf38892f8e06419d106b255c"
+    },
+    {
+      "name": "dispel",
+      "ticks": 110,
+      "comparisons": 110,
+      "rejectedPublications": 2,
+      "sawDispel": true,
+      "sawExpiry": false,
+      "continuedNode": true,
+      "traceSha256": "c26dfc0115a2e7f183d2e5168dc2bf3f2672b734918589dede903b5a377947a9"
+    }
+  ],
+  "scope": "Pinned original policies versus scoped current commands, stationary player inputs; two explicit expiry boundary fixtures and a real v5 dispel caster with seeded target. Does not claim natural browser aggro or all skills."
+}

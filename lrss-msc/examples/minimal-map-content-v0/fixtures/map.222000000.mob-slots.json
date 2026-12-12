@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "fixtureId": "fixture:map.222000000:mob-slot-2230108-v0",
+  "status": "candidate-static-anchor-pending-runtime-clearance",
+  "sourceType": "author-authored-overlay",
+  "mapId": "222000000",
+  "rationale": "The source map has no native group.mob.Placement; do not represent this fixture as source FSDB placement.",
+  "slots": [
+    {
+      "slotId": "slot:sea-urchin-ground-demo-01",
+      "spawnAnchor": {
+        "x": 45,
+        "y": 333,
+        "facing": "right",
+        "anchorSemantics": "actor-ground-contact-point"
+      },
+      "spatialAnchor": {
+        "footholdId": 312,
+        "layer": 5,
+        "platform": 0
+      },
+      "sourceGeometry": {
+        "namespace": "group.map.Foothold",
+        "key": "map.222000000",
+        "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157",
+        "record": {
+          "id": 312,
+          "layer": 5,
+          "platform": 0,
+          "x1": 0,
+          "y1": 333,
+          "x2": 90,
+          "y2": 333,
+          "prev": 311,
+          "next": 309
+        }
+      },
+      "sourceOrder": null,
+      "sourceIndex": null
+    }
+  ],
+  "spawnRules": [
+    {
+      "ruleId": "spawn-rule:slot:sea-urchin-ground-demo-01",
+      "slotId": "slot:sea-urchin-ground-demo-01",
+      "defaultTemplateId": "2230108",
+      "maxAlive": 1,
+      "initialSpawn": true,
+      "respawn": "disabled"
+    }
+  ]
+}

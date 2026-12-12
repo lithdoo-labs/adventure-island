@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "rows": [
+    {
+      "scenario": "success",
+      "status": "passed"
+    },
+    {
+      "scenario": "load-failed",
+      "status": "passed"
+    },
+    {
+      "scenario": "cancel-during-load",
+      "status": "passed"
+    },
+    {
+      "scenario": "parent-abort",
+      "status": "passed"
+    },
+    {
+      "scenario": "wrong-map",
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-target",
+      "status": "passed"
+    },
+    {
+      "scenario": "duplicate-target",
+      "status": "passed"
+    },
+    {
+      "scenario": "reject-publication",
+      "status": "passed"
+    },
+    {
+      "scenario": "tick-after-preparation",
+      "status": "passed"
+    },
+    {
+      "scenario": "old-decision",
+      "status": "passed"
+    },
+    {
+      "scenario": "same-map-retry",
+      "status": "passed"
+    },
+    {
+      "scenario": "readiness-does-not-consume-overlap",
+      "status": "passed"
+    },
+    {
+      "scenario": "close-during-load",
+      "status": "passed"
+    },
+    {
+      "scenario": "old-load-cannot-clear-new",
+      "status": "passed"
+    },
+    {
+      "scenario": "cancel-prepared-target",
+      "status": "passed"
+    }
+  ],
+  "scope": "Real original 222000001 out00 / 222000000 in00 and hidden ph00 Portal edges. Explicit initial placement at original portal anchors; no natural browser reachability claim."
+}

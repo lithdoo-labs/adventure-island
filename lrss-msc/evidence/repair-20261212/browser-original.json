@@ -1,0 +1,3922 @@
+{
+  "schemaVersion": 1,
+  "bundleId": "loomrealm-pwa-sha256-405b899bcf452fb55efbb55e0ae61502ad3e47e1e8718140e6e37afc88edbe1b",
+  "sha256": "eff668779f56fda4cfa51594add69e82cf396b0504bff2a94657b830bfccd6f5",
+  "browser": "153.0.8010.12",
+  "steps": [
+    {
+      "name": "fresh install starts in Free Market with eleven ready NPCs and its TV",
+      "evidence": {
+        "map": "910000000",
+        "x": 455,
+        "y": 4,
+        "action": "stand1",
+        "npcs": [
+          {
+            "id": "9310082",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 60,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "请双击冒险TV查看官网新闻",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9030000",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 300,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "生命树",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9030100",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 30,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "轮回是道",
+              "sourceFunc": "仓库管理员",
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310074",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 60,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河尊→虚无天尊",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310071",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 60,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河魔→阿木",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310070",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 60,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河神→江浩",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310073",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 60,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河大喵→不纯",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310072",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 60,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河大洋→老冒险家",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9250025",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 60,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": 5100,
+              "mediaFrame": 34
+            },
+            "name": {
+              "sourceName": null,
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310059",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 780,
+              "bodyFrame": 4,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "段段",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310022",
+            "ready": "ready",
+            "state": {
+              "sequence": 255,
+              "bodyPhaseMs": 380,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "金猪",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          }
+        ],
+        "documentState": "complete",
+        "bodyText": "",
+        "preparation": {
+          "state": "ready",
+          "generation": 2,
+          "pending": 0,
+          "retained": 550,
+          "error": null,
+          "admission": {
+            "images": 550,
+            "bytes": 47717204
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 196,
+            "bytes": 28104732
+          }
+        },
+        "resources": {
+          "entries": 550,
+          "bytes": 52507996,
+          "decodes": 550,
+          "decodesByNamespace": {
+            "resource.Skill": 130,
+            "resource.Avatar": 11,
+            "resource.Map": 120,
+            "resource.Npc": 40,
+            "resource.Effect": 56,
+            "resource.NpcUi": 156,
+            "resource.MobSkill": 37
+          },
+          "hits": 1241,
+          "evictions": 0,
+          "active": 0,
+          "queued": 0,
+          "refs": 1606,
+          "reads": {
+            "entries": 550,
+            "bytes": 8010378,
+            "reads": 550,
+            "byNamespace": {
+              "resource.Skill": 130,
+              "resource.Map": 120,
+              "resource.Avatar": 11,
+              "resource.Npc": 40,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "active": 0,
+            "queued": 0
+          },
+          "config": {
+            "maxDecodedBytes": 268435456,
+            "maxRawBytes": 67108864,
+            "idleTtlMs": 60000,
+            "decodeConcurrency": 2,
+            "prepareTimeoutMs": 30000
+          }
+        },
+        "failure": null
+      },
+      "status": "passed"
+    },
+    {
+      "name": "天空之城 real keyboard round trip",
+      "evidence": {
+        "city": {
+          "map": "200000000",
+          "x": -1181,
+          "y": -457,
+          "action": "stand1",
+          "npcs": [
+            {
+              "id": "9000036",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2620,
+                "bodyFrame": 3,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "克莱丽丝",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9000017",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2080,
+                "bodyFrame": 13,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "可可",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2010000",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2230,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "查里中士",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9102001",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 880,
+                "bodyFrame": 4,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "迦尔努斯",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310084",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 1380,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "情人节红线女",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9000021",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 5380,
+                "bodyFrame": 4,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "佳佳",
+                "sourceFunc": "冬季男子",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9000011",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 160,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "马丁",
+                "sourceFunc": "活动向导",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2042002",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 5380,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "休彼德蔓",
+                "sourceFunc": "怪物嘉年华",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9330090",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 340,
+                "bodyFrame": 1,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "担心鬼 ",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310085",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 340,
+                "bodyFrame": 1,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "豆豆屋",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9000018",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 940,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "大姐大",
+                "sourceFunc": "装备出租商",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2041017",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2210,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "库克斯",
+                "sourceFunc": "制果师",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2012012",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 1880,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "莉萨",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310060",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 700,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "晨风丶",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2010005",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 160,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "晓零",
+                "sourceFunc": "导游",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310082",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 160,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "请双击冒险TV查看官网新闻",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9250046",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 130,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": 5380,
+                "mediaFrame": 35
+              },
+              "name": {
+                "sourceName": null,
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2010006",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2280,
+                "bodyFrame": 9,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "小刘",
+                "sourceFunc": "仓库老板",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2012019",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 340,
+                "bodyFrame": 1,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "波达",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9300001",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 1380,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "四善法师",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9330042",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 400,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "微微安",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9010009",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 1880,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "杜宜",
+                "sourceFunc": "送货员",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9000020",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 160,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "导游妮妮",
+                "sourceFunc": "世界旅游向导",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310057",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 340,
+                "bodyFrame": 2,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "迷途呆子",
+                "sourceFunc": "英语村村长",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9209000",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 40,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "阿得拉",
+                "sourceFunc": "中介商人",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9209001",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 580,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "天堂奶妈",
+                "sourceFunc": "冒险岛周末集市欢迎人员",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2091006",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 380,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "武陵道场布告",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310088",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2500,
+                "bodyFrame": 6,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "喔喔",
+                "sourceFunc": "工作人员",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9330078",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2320,
+                "bodyFrame": 12,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "酷男孩",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9209103",
+              "ready": "ready",
+              "state": {
+                "sequence": 262,
+                "bodyPhaseMs": 2500,
+                "bodyFrame": 13,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "热热闹闹过新年",
+                "sourceFunc": null,
+                "hideName": true,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            }
+          ],
+          "documentState": "complete",
+          "bodyText": "",
+          "preparation": {
+            "state": "ready",
+            "generation": 3,
+            "pending": 0,
+            "retained": 746,
+            "error": null,
+            "admission": {
+              "images": 746,
+              "bytes": 80881204
+            },
+            "npcTask": {
+              "id": "npc-resources",
+              "images": 300,
+              "bytes": 38217204
+            }
+          },
+          "resources": {
+            "entries": 915,
+            "bytes": 100560244,
+            "decodes": 915,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Avatar": 11,
+              "resource.Map": 342,
+              "resource.Npc": 183,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "hits": 3591,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 2054,
+            "reads": {
+              "entries": 915,
+              "bytes": 18272489,
+              "reads": 915,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 342,
+                "resource.Avatar": 11,
+                "resource.Npc": 183,
+                "resource.Effect": 56,
+                "resource.NpcUi": 156,
+                "resource.MobSkill": 37
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          },
+          "failure": null
+        },
+        "back": {
+          "map": "910000000",
+          "x": 520,
+          "y": 4,
+          "action": "stand1",
+          "npcs": [
+            {
+              "id": "9310082",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "请双击冒险TV查看官网新闻",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9030000",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 3500,
+                "bodyFrame": 9,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "生命树",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9030100",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 110,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "轮回是道",
+                "sourceFunc": "仓库管理员",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310074",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河尊→虚无天尊",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310071",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河魔→阿木",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310070",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河神→江浩",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310073",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河大喵→不纯",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310072",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河大洋→老冒险家",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9250025",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": 8300,
+                "mediaFrame": 54
+              },
+              "name": {
+                "sourceName": null,
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310059",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 740,
+                "bodyFrame": 4,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "段段",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310022",
+              "ready": "ready",
+              "state": {
+                "sequence": 24,
+                "bodyPhaseMs": 1220,
+                "bodyFrame": 2,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "金猪",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            }
+          ],
+          "documentState": "complete",
+          "bodyText": "",
+          "preparation": {
+            "state": "ready",
+            "generation": 4,
+            "pending": 0,
+            "retained": 550,
+            "error": null,
+            "admission": {
+              "images": 550,
+              "bytes": 47717204
+            },
+            "npcTask": {
+              "id": "npc-resources",
+              "images": 196,
+              "bytes": 28104732
+            }
+          },
+          "resources": {
+            "entries": 915,
+            "bytes": 100560244,
+            "decodes": 915,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Avatar": 11,
+              "resource.Map": 342,
+              "resource.Npc": 183,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "hits": 5377,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 1606,
+            "reads": {
+              "entries": 915,
+              "bytes": 18272489,
+              "reads": 915,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 342,
+                "resource.Avatar": 11,
+                "resource.Npc": 183,
+                "resource.Effect": 56,
+                "resource.NpcUi": 156,
+                "resource.MobSkill": 37
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          },
+          "failure": null
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "name": "雪域集市 real keyboard round trip",
+      "evidence": {
+        "city": {
+          "map": "211000100",
+          "x": -390,
+          "y": 94,
+          "action": "stand1",
+          "npcs": [
+            {
+              "id": "2020000",
+              "ready": "ready",
+              "state": {
+                "sequence": 56,
+                "bodyPhaseMs": 1200,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "伯坚",
+                "sourceFunc": "冶炼师",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2020002",
+              "ready": "ready",
+              "state": {
+                "sequence": 56,
+                "bodyPhaseMs": 120,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "高登",
+                "sourceFunc": "制鞋工匠",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2020004",
+              "ready": "ready",
+              "state": {
+                "sequence": 56,
+                "bodyPhaseMs": 120,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "武先生",
+                "sourceFunc": "仓库老板",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2020005",
+              "ready": "ready",
+              "state": {
+                "sequence": 56,
+                "bodyPhaseMs": 200,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "阿尔卡斯特",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            }
+          ],
+          "documentState": "complete",
+          "bodyText": "",
+          "preparation": {
+            "state": "ready",
+            "generation": 5,
+            "pending": 0,
+            "retained": 403,
+            "error": null,
+            "admission": {
+              "images": 403,
+              "bytes": 25689064
+            },
+            "npcTask": {
+              "id": "npc-resources",
+              "images": 27,
+              "bytes": 293464
+            }
+          },
+          "resources": {
+            "entries": 1024,
+            "bytes": 113733808,
+            "decodes": 1024,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Avatar": 11,
+              "resource.Map": 444,
+              "resource.Npc": 190,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "hits": 6176,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 837,
+            "reads": {
+              "entries": 1024,
+              "bytes": 22264687,
+              "reads": 1024,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 444,
+                "resource.Avatar": 11,
+                "resource.Npc": 190,
+                "resource.Effect": 56,
+                "resource.NpcUi": 156,
+                "resource.MobSkill": 37
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          },
+          "failure": null
+        },
+        "back": {
+          "map": "910000000",
+          "x": 673,
+          "y": 4,
+          "action": "stand1",
+          "npcs": [
+            {
+              "id": "9310082",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 140,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "请双击冒险TV查看官网新闻",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9030000",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 1160,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "生命树",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9030100",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 230,
+                "bodyFrame": 1,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "轮回是道",
+                "sourceFunc": "仓库管理员",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310074",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 140,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河尊→虚无天尊",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310071",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 140,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河魔→阿木",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310070",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 140,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河神→江浩",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310073",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 140,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河大喵→不纯",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310072",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 140,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河大洋→老冒险家",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9250025",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 320,
+                "bodyFrame": 2,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": 10760,
+                "mediaFrame": 67
+              },
+              "name": {
+                "sourceName": null,
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310059",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 1040,
+                "bodyFrame": 5,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "段段",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310022",
+              "ready": "ready",
+              "state": {
+                "sequence": 26,
+                "bodyPhaseMs": 1320,
+                "bodyFrame": 3,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "金猪",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            }
+          ],
+          "documentState": "complete",
+          "bodyText": "",
+          "preparation": {
+            "state": "ready",
+            "generation": 6,
+            "pending": 0,
+            "retained": 550,
+            "error": null,
+            "admission": {
+              "images": 550,
+              "bytes": 47717204
+            },
+            "npcTask": {
+              "id": "npc-resources",
+              "images": 196,
+              "bytes": 28104732
+            }
+          },
+          "resources": {
+            "entries": 1024,
+            "bytes": 113733808,
+            "decodes": 1024,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Avatar": 11,
+              "resource.Map": 444,
+              "resource.Npc": 190,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "hits": 7962,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 1606,
+            "reads": {
+              "entries": 1024,
+              "bytes": 22264687,
+              "reads": 1024,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 444,
+                "resource.Avatar": 11,
+                "resource.Npc": 190,
+                "resource.Effect": 56,
+                "resource.NpcUi": 156,
+                "resource.MobSkill": 37
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          },
+          "failure": null
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "name": "水下世界 real keyboard round trip",
+      "evidence": {
+        "city": {
+          "map": "230000000",
+          "x": 1511,
+          "y": 40,
+          "action": "stand1",
+          "npcs": [
+            {
+              "id": "9000068",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 80,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "冰片",
+                "sourceFunc": null,
+                "hideName": true,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "2060009",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 740,
+                "bodyFrame": 3,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "海豚",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9010000",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 3500,
+                "bodyFrame": 2,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "冒险岛运营员",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310084",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 1500,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "情人节红线女",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310060",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 380,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "晨风丶",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9010009",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 0,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "杜宜",
+                "sourceFunc": "送货员",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9250023",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 1700,
+                "bodyFrame": 9,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": 3500,
+                "mediaFrame": 23
+              },
+              "name": {
+                "sourceName": null,
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310082",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 80,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "请双击冒险TV查看官网新闻",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9000018",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 540,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "大姐大",
+                "sourceFunc": "装备出租商",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9330078",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 440,
+                "bodyFrame": 2,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "酷男孩",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9330090",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 620,
+                "bodyFrame": 3,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "担心鬼 ",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9050006",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 80,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河童→陈小猪",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310100",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 3500,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "诺诺",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9000021",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 3500,
+                "bodyFrame": 2,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "佳佳",
+                "sourceFunc": "冬季男子",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9209103",
+              "ready": "ready",
+              "state": {
+                "sequence": 170,
+                "bodyPhaseMs": 620,
+                "bodyFrame": 3,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "热热闹闹过新年",
+                "sourceFunc": null,
+                "hideName": true,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            }
+          ],
+          "documentState": "complete",
+          "bodyText": "",
+          "preparation": {
+            "state": "ready",
+            "generation": 7,
+            "pending": 0,
+            "retained": 718,
+            "error": null,
+            "admission": {
+              "images": 718,
+              "bytes": 89252692
+            },
+            "npcTask": {
+              "id": "npc-resources",
+              "images": 237,
+              "bytes": 37940232
+            }
+          },
+          "resources": {
+            "entries": 1273,
+            "bytes": 162981312,
+            "decodes": 1273,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Avatar": 11,
+              "resource.Map": 663,
+              "resource.Npc": 220,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "hits": 9762,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 1815,
+            "reads": {
+              "entries": 1273,
+              "bytes": 29518922,
+              "reads": 1273,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 663,
+                "resource.Avatar": 11,
+                "resource.Npc": 220,
+                "resource.Effect": 56,
+                "resource.NpcUi": 156,
+                "resource.MobSkill": 37
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          },
+          "failure": null
+        },
+        "back": {
+          "map": "910000000",
+          "x": 827,
+          "y": 4,
+          "action": "stand1",
+          "npcs": [
+            {
+              "id": "9310082",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "请双击冒险TV查看官网新闻",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9030000",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 4100,
+                "bodyFrame": 12,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "生命树",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9030100",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 50,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "轮回是道",
+                "sourceFunc": "仓库管理员",
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310074",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河尊→虚无天尊",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310071",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河魔→阿木",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310070",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河神→江浩",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310073",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河大喵→不纯",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310072",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "河大洋→老冒险家",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9250025",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 20,
+                "bodyFrame": 0,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": 13700,
+                "mediaFrame": 84
+              },
+              "name": {
+                "sourceName": null,
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310059",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 740,
+                "bodyFrame": 4,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "段段",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            },
+            {
+              "id": "9310022",
+              "ready": "ready",
+              "state": {
+                "sequence": 32,
+                "bodyPhaseMs": 1900,
+                "bodyFrame": 4,
+                "markerSemantic": "none",
+                "markerPhaseMs": 0,
+                "markerFrame": null,
+                "mediaPhaseMs": null,
+                "mediaFrame": null
+              },
+              "name": {
+                "sourceName": "金猪",
+                "sourceFunc": null,
+                "hideName": false,
+                "fontPolicy": "m87-local-cjk-v1",
+                "sizePx": 12,
+                "color": "#ffff00",
+                "backgroundAlpha": 160,
+                "maxCanvas": {
+                  "width": 512,
+                  "height": 64
+                },
+                "demoSuffix": null
+              }
+            }
+          ],
+          "documentState": "complete",
+          "bodyText": "",
+          "preparation": {
+            "state": "ready",
+            "generation": 8,
+            "pending": 0,
+            "retained": 550,
+            "error": null,
+            "admission": {
+              "images": 550,
+              "bytes": 47717204
+            },
+            "npcTask": {
+              "id": "npc-resources",
+              "images": 196,
+              "bytes": 28104732
+            }
+          },
+          "resources": {
+            "entries": 1273,
+            "bytes": 162981312,
+            "decodes": 1273,
+            "decodesByNamespace": {
+              "resource.Skill": 130,
+              "resource.Avatar": 11,
+              "resource.Map": 663,
+              "resource.Npc": 220,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "hits": 11548,
+            "evictions": 0,
+            "active": 0,
+            "queued": 0,
+            "refs": 1606,
+            "reads": {
+              "entries": 1273,
+              "bytes": 29518922,
+              "reads": 1273,
+              "byNamespace": {
+                "resource.Skill": 130,
+                "resource.Map": 663,
+                "resource.Avatar": 11,
+                "resource.Npc": 220,
+                "resource.Effect": 56,
+                "resource.NpcUi": 156,
+                "resource.MobSkill": 37
+              },
+              "active": 0,
+              "queued": 0
+            },
+            "config": {
+              "maxDecodedBytes": 268435456,
+              "maxRawBytes": 67108864,
+              "idleTtlMs": 60000,
+              "decodeConcurrency": 2,
+              "prepareTimeoutMs": 30000
+            }
+          },
+          "failure": null
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "name": "Retry recovers resource rejection on the actual hub",
+      "evidence": {
+        "map": "910000000",
+        "x": 827,
+        "y": 4,
+        "action": "stand1",
+        "npcs": [
+          {
+            "id": "9310082",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 40,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "请双击冒险TV查看官网新闻",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9030000",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 1660,
+              "bodyFrame": 2,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "生命树",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9030100",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 70,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "轮回是道",
+              "sourceFunc": "仓库管理员",
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310074",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 40,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河尊→虚无天尊",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310071",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 40,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河魔→阿木",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310070",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 40,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河神→江浩",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310073",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 40,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河大喵→不纯",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310072",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 40,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河大洋→老冒险家",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9250025",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 220,
+              "bodyFrame": 1,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": 16060,
+              "mediaFrame": 102
+            },
+            "name": {
+              "sourceName": null,
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310059",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 940,
+              "bodyFrame": 5,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "段段",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310022",
+            "ready": "ready",
+            "state": {
+              "sequence": 150,
+              "bodyPhaseMs": 1900,
+              "bodyFrame": 4,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "金猪",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          }
+        ],
+        "documentState": "complete",
+        "bodyText": "",
+        "preparation": {
+          "state": "ready",
+          "generation": 9,
+          "pending": 0,
+          "retained": 550,
+          "error": null,
+          "admission": {
+            "images": 550,
+            "bytes": 47717204
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 196,
+            "bytes": 28104732
+          }
+        },
+        "resources": {
+          "entries": 550,
+          "bytes": 52507996,
+          "decodes": 1600,
+          "decodesByNamespace": {
+            "resource.Skill": 130,
+            "resource.Avatar": 22,
+            "resource.Map": 783,
+            "resource.Npc": 260,
+            "resource.Effect": 56,
+            "resource.NpcUi": 312,
+            "resource.MobSkill": 37
+          },
+          "hits": 12789,
+          "evictions": 1050,
+          "active": 0,
+          "queued": 0,
+          "refs": 1606,
+          "reads": {
+            "entries": 1273,
+            "bytes": 29518922,
+            "reads": 1273,
+            "byNamespace": {
+              "resource.Skill": 130,
+              "resource.Map": 663,
+              "resource.Avatar": 11,
+              "resource.Npc": 220,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "active": 0,
+            "queued": 0
+          },
+          "config": {
+            "maxDecodedBytes": 268435456,
+            "maxRawBytes": 67108864,
+            "idleTtlMs": 60000,
+            "decodeConcurrency": 2,
+            "prepareTimeoutMs": 30000
+          }
+        },
+        "failure": null
+      },
+      "status": "passed"
+    },
+    {
+      "name": "removed left exit has no portal or door artwork and Up cannot leave the hub",
+      "evidence": {
+        "map": "910000000",
+        "x": -956.79,
+        "y": 34,
+        "action": "stand1",
+        "npcs": [
+          {
+            "id": "9310082",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 0,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "请双击冒险TV查看官网新闻",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9030000",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 1980,
+              "bodyFrame": 4,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "生命树",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9030100",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 360,
+              "bodyFrame": 2,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "轮回是道",
+              "sourceFunc": "仓库管理员",
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310074",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 0,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河尊→虚无天尊",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310071",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 0,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河魔→阿木",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310070",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 0,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河神→江浩",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310073",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 0,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河大喵→不纯",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310072",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 0,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "河大洋→老冒险家",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9250025",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 180,
+              "bodyFrame": 1,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": 10800,
+              "mediaFrame": 68
+            },
+            "name": {
+              "sourceName": null,
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310059",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 540,
+              "bodyFrame": 3,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "段段",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          },
+          {
+            "id": "9310022",
+            "ready": "ready",
+            "state": {
+              "sequence": 886,
+              "bodyPhaseMs": 100,
+              "bodyFrame": 0,
+              "markerSemantic": "none",
+              "markerPhaseMs": 0,
+              "markerFrame": null,
+              "mediaPhaseMs": null,
+              "mediaFrame": null
+            },
+            "name": {
+              "sourceName": "金猪",
+              "sourceFunc": null,
+              "hideName": false,
+              "fontPolicy": "m87-local-cjk-v1",
+              "sizePx": 12,
+              "color": "#ffff00",
+              "backgroundAlpha": 160,
+              "maxCanvas": {
+                "width": 512,
+                "height": 64
+              },
+              "demoSuffix": null
+            }
+          }
+        ],
+        "documentState": "complete",
+        "bodyText": "",
+        "preparation": {
+          "state": "ready",
+          "generation": 9,
+          "pending": 0,
+          "retained": 550,
+          "error": null,
+          "admission": {
+            "images": 550,
+            "bytes": 47717204
+          },
+          "npcTask": {
+            "id": "npc-resources",
+            "images": 196,
+            "bytes": 28104732
+          }
+        },
+        "resources": {
+          "entries": 550,
+          "bytes": 52507996,
+          "decodes": 1600,
+          "decodesByNamespace": {
+            "resource.Skill": 130,
+            "resource.Avatar": 22,
+            "resource.Map": 783,
+            "resource.Npc": 260,
+            "resource.Effect": 56,
+            "resource.NpcUi": 312,
+            "resource.MobSkill": 37
+          },
+          "hits": 12789,
+          "evictions": 1050,
+          "active": 0,
+          "queued": 0,
+          "refs": 1606,
+          "reads": {
+            "entries": 1273,
+            "bytes": 29518922,
+            "reads": 1273,
+            "byNamespace": {
+              "resource.Skill": 130,
+              "resource.Map": 663,
+              "resource.Avatar": 11,
+              "resource.Npc": 220,
+              "resource.Effect": 56,
+              "resource.NpcUi": 156,
+              "resource.MobSkill": 37
+            },
+            "active": 0,
+            "queued": 0
+          },
+          "config": {
+            "maxDecodedBytes": 268435456,
+            "maxRawBytes": 67108864,
+            "idleTtlMs": 60000,
+            "decodeConcurrency": 2,
+            "prepareTimeoutMs": 30000
+          }
+        },
+        "failure": null
+      },
+      "status": "passed"
+    },
+    {
+      "name": "held direction resumes after the original C, X and V skill commands",
+      "evidence": [
+        {
+          "key": "KeyC",
+          "before": {
+            "x": -917.44,
+            "action": "walk"
+          },
+          "after": {
+            "x": -884.875,
+            "action": "walk"
+          }
+        },
+        {
+          "key": "KeyX",
+          "before": {
+            "x": -875.085,
+            "action": "stand"
+          },
+          "after": {
+            "x": -845.735,
+            "action": "walk"
+          }
+        },
+        {
+          "key": "KeyV",
+          "before": {
+            "x": -833.445,
+            "action": "stand"
+          },
+          "after": {
+            "x": -804,
+            "action": "walk"
+          }
+        }
+      ],
+      "status": "passed"
+    }
+  ],
+  "fixture": "none; unmodified staging scripts, Content, executable and clock",
+  "retiredPrototypeStatus": 410,
+  "status": "passed",
+  "errors": []
+}

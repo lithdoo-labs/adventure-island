@@ -1,0 +1,406 @@
+{
+  "formatVersion": 1,
+  "records": [
+    {
+      "path": "projects/world-travel/components/cms-actor/src/adventure-adapter.mjs",
+      "gitBlobSha": "86724b1fbd948e2267996f554ea80ad9a38ca752",
+      "contentSha256": "7e483a38cfc7f32c968355fe1f6c5dd2daf5e830a09ffa6aa82db814e2343445"
+    },
+    {
+      "path": "projects/world-travel/components/cms-actor/src/avatar-model.mjs",
+      "gitBlobSha": "041082c056f70e56ae0c2793baff798757868ed2",
+      "contentSha256": "e7d588eb9dd02f91b8f405c90f7f36f74b2a344317484ef69e82939d00325348"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.cap.01000000.jsonl",
+      "gitBlobSha": "65189dd4fd6538a069e52f7aa404944b1294a178",
+      "contentSha256": "95e2e247a46cfbb7959e85d23300ee6770800a7f8a8fd4974a9057f14d2d03ba"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.coat.01040002.jsonl",
+      "gitBlobSha": "1da427e42fed8c57f30ecc5bb3b90f4b3fdf284e",
+      "contentSha256": "98b4f76dc0c2c3070fd959fa9a14cee713db42551680f11d490adaa0e4fec728"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.glove.01082002.jsonl",
+      "gitBlobSha": "42cd685ea0b16ffa63ee834a99229a968c3a1ac1",
+      "contentSha256": "5cb9a3b478640e88cd8175d3ec29c760e8d8b56394c31363ad0fc9ac74577195"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.pants.01062001.jsonl",
+      "gitBlobSha": "339f6e6e4c738e6ce92440d045b4fd798506128e",
+      "contentSha256": "9d7c6e8168b3bf5b2dde541f9940eadb16fa14508aa3bd3b094fc7f3ed026780"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.shield.01092003.jsonl",
+      "gitBlobSha": "fa39ef3268ff41acb48ab584a88bd8d95514ab73",
+      "contentSha256": "39725628dae1e106753e0c1a7029c46567dbca329ddb8a0eea54a40ee04d1946"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.shoes.01070000.jsonl",
+      "gitBlobSha": "485cbc333d79ae230375c516ff7aef179c470bdd",
+      "contentSha256": "506a9a65786a5fed40e11730834365d253f652907648799b5ce10d72ddc6578a"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.weapon.01302000.jsonl",
+      "gitBlobSha": "b997ed23f92fdd56272cb1aac830d06f8ead1eda",
+      "contentSha256": "aa11854e92a0abfeb8303faaa463c57d163af30cd0f3a0396adb7970622fab03"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.body.00002000.jsonl",
+      "gitBlobSha": "64b829d7d1c6bfd15589e6bccecfb8a5cbfbb2c0",
+      "contentSha256": "0189dce33b8c3cf86ae876fcaacaeac7183d179104d6e706ac2af0164f637d92"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.face.00020100.jsonl",
+      "gitBlobSha": "f30e7ac587986086aa71298eb0a4101beb7b3277",
+      "contentSha256": "832531f654781299a6cef6ba2b4088858fa75367cdadc0f097029723d54bbf73"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.hair.00030000.jsonl",
+      "gitBlobSha": "92dc01dcf2c17c6825d802143e6cba15ec830532",
+      "contentSha256": "f80833477540ea36f17890bfb18b9a8346bead0644be989f0a3a034e21b84e61"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.part.head.00012000.jsonl",
+      "gitBlobSha": "68e7d9a36a8e0f7a6dc0581e1c5f6aa5bfe5dd61",
+      "contentSha256": "f865b7cecc83460515089a2f9e7bef3bb1c5770d3035acba7ecd128a3da55bab"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.equip.cap.01000000.jsonl",
+      "gitBlobSha": "0ba0c61889e27c5c51131cadbaa1124cae6b9955",
+      "contentSha256": "ad815a539b45b421b4b09777513c0f85f386396feb9c663dd11528efd61b258b"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.equip.coat.01040002.jsonl",
+      "gitBlobSha": "169cbae7c751454861018bc6b6bf6d07e5cc6b47",
+      "contentSha256": "437712a0171a1382fe3d0c8ec86cab7e3aac512952509bd0529dbeb559c06dc1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.equip.glove.01082002.jsonl",
+      "gitBlobSha": "08a7412c6f3b55a32fb253e6d7827d39c032326d",
+      "contentSha256": "21ca8e189503fb2c74f7b604442ac7bdaf054b0abdbd0e218940139c7fc5b163"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.equip.pants.01062001.jsonl",
+      "gitBlobSha": "04e976cde62c1be17e7ae07ba66f07f831cefabe",
+      "contentSha256": "e1e249647074b64045023b4af7c7a70e826b03f8dfb52678891b20f5af716c5e"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.equip.shield.01092003.jsonl",
+      "gitBlobSha": "8991dc953a0016a0916281e5742c93af3f53c883",
+      "contentSha256": "70f294172d0a393fd2ab3b7ca7c868cfeffb4b3ad0d03587b520405c04e4d327"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.equip.shoes.01070000.jsonl",
+      "gitBlobSha": "ab022825fb6fedd0fbd362879f878dc8cff318a6",
+      "contentSha256": "d2b843a9d676aecb544ab32b6621036ea32dab881e4d89b0922fd8aeb26764fc"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.equip.weapon.01302000.jsonl",
+      "gitBlobSha": "08708a8a9214f28ddaa2321ac7b9f89831298421",
+      "contentSha256": "809d462fc2c5ca62fb00f8e77e828373ae4fd4065cc81937f6b640e59a730374"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.part.body.00002000.jsonl",
+      "gitBlobSha": "2007b162d4a8a242e5216b11f982a8ccbb3e613b",
+      "contentSha256": "adcdd316ab1d5d12d877963761c68b9841a2bb06b0ce88af1d8714fab2c05b55"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.part.face.00020100.jsonl",
+      "gitBlobSha": "9fbdb44d51932170e28bbf7e2ccea1ce29ca6f9e",
+      "contentSha256": "5dbbe308568f6b849554de8efaece26578f7f5570ca05a177bf4f97237b45e3e"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.part.hair.00030000.jsonl",
+      "gitBlobSha": "751d1f97ba2ae6eb792878aa6c827d6af534c407",
+      "contentSha256": "987b013bd6e8b6815f47fa2954cd174725e1f9164f5ac4bfab6a0c354b519c83"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.Resource/avatar.part.head.00012000.jsonl",
+      "gitBlobSha": "5c3dcd5e0826e479fdae067f86405a13eb662f82",
+      "contentSha256": "8377d243ef045f99de680e6a684e8348927ca125111f234de5c811ef1c3df382"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]effect.Frame/basic.Transform.jsonl",
+      "gitBlobSha": "5523ffe4dd957e459733c945986220fa0ebf3dd0",
+      "contentSha256": "74480a315bec1634c86d2d3eef9f75e4e62ed6d2ba76174b66d40665dc731e8b"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]skill.Level/skill.5121003.jsonl",
+      "gitBlobSha": "33baa1905215390ff6748fdf65575edea097f255",
+      "contentSha256": "0704b68831f1a9bcef7f9280ceca67cc3ce5691faf8a873f4855cec7bab83cc7"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]skill.Level/skill.5121005.jsonl",
+      "gitBlobSha": "16955edac2e0824674c74d26c97a996d2ad592f3",
+      "contentSha256": "f6e615da0887064dd74f609ed4733369460c6fc42e82091bdc867c924af653bf"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]skill.VisualFrame/skill.5121005.jsonl",
+      "gitBlobSha": "f0231fb249d0a52992754d236876776c32740a3f",
+      "contentSha256": "98ae860e7f4ab5f7ea75c24f90475f4f027f644ebc7560d12de2e87c52b8fa54"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]skill.VisualNode/skill.5121005.jsonl",
+      "gitBlobSha": "4af2a2dd27fa04f6b7a16ae2e126561af1bb930d",
+      "contentSha256": "28dd7bbd4555ddb53eeb3851671f0923dff9cf198d8216499f37e38e6ba0ae4b"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/equip/cap/01000000/0.png",
+      "gitBlobSha": "641a9d231017c8ba56d248b87a54789fa55a552b",
+      "contentSha256": "9127cece6ba98cc173514f55dfd067e5ee5975afbcaf9d9ae1e1966595dd1c5a"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/equip/coat/01040002/0.png",
+      "gitBlobSha": "9aef68bc53d86cdb57284173bb7b94f31396d7b4",
+      "contentSha256": "d07ae773df14c4af866fb326890c8c4df3a68049a326bd8d9082444e510b45b1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/equip/glove/01082002/0.png",
+      "gitBlobSha": "2098d8d7431e28ecc97669327b6ed5901b7dd0e4",
+      "contentSha256": "efcd2dee921635a9ff5ca97e63828d68779779691013e24534f4cb3801ff75da"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/equip/pants/01062001/0.png",
+      "gitBlobSha": "8aea968d21e7d2ac6536986112ebbf963552e160",
+      "contentSha256": "e204e58cdfa6de86c732cc35790329f34404a46c2bdf12f93d25ea0107c4e2c7"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/equip/shield/01092003/0.png",
+      "gitBlobSha": "0321e3d477501c59ae18dcf98862e3dcc5a349c7",
+      "contentSha256": "f8013108eb094dab654e66a53a16ea715eeb3ecc7852d08f69fd2ff197509fcd"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/equip/shoes/01070000/0.png",
+      "gitBlobSha": "fe90e520b34ce5937bed8754ae5bae2bbb5cbaa0",
+      "contentSha256": "6e32454d4523179fd86aea068fcf18f690bef81e1a896cb789de44ca0b2eeb8f"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/equip/weapon/01302000/0.png",
+      "gitBlobSha": "c1ea78838105eae1bcb70c6d0660efefbae933fc",
+      "contentSha256": "76e9a34b6856221adab5f8dbb75ab3fdf782d2fce44cab825a89b4fa47d80bc9"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/part/body/00002000/0.png",
+      "gitBlobSha": "450d1df4572d2326671ad47b2ce1ce90853681a9",
+      "contentSha256": "0ee9fb378220d007df52d93c0385ac476bcb0c0cfeb49ff110a08884075f3f2e"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/part/face/00020100/0.png",
+      "gitBlobSha": "e8b8e60578319bfdfa6880f287be21914edfa9e8",
+      "contentSha256": "fce86d99e340fe16ff4e4bacc6658abb4ed90febff1c022b9231eaf8c018cdd1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/part/hair/00030000/0.png",
+      "gitBlobSha": "b73e29bed37ee58f07678559a23f07f810393eaf",
+      "contentSha256": "eff9e78d0812b32060e01a1bb65262b88972be1a643cb99171729a60cf0acdb1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Avatar/part/head/00012000/0.png",
+      "gitBlobSha": "2fb55a0d3068f9f7c030f2c205b9e58fca0ffecd",
+      "contentSha256": "4c70d3ed7bc5b0d68d7d15fc5abad62c119ea706ced251851b677dd321515758"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Effect/BasicEff/Transform/0.png",
+      "gitBlobSha": "823618aeaccdb71e42a16592f9e9430b52b43c9c",
+      "contentSha256": "ccc7a1acca3b3e1985efe0708a7774d9fa14ca4658b0b87e0eea0c05ba726ded"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Effect/BasicEff/Transform/1.png",
+      "gitBlobSha": "3d68dd0d23ddeb553a3e3457c056d0d31c96a813",
+      "contentSha256": "c067a9a1d34904dd99abf7dda3c5902adce87b288bd91b86c1cb5eed59c80d24"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Effect/BasicEff/Transform/2.png",
+      "gitBlobSha": "1ef7d7aa94c7544e06dee4b7fd4b06a94a050d72",
+      "contentSha256": "ff8705b391364fa4ccf54630384d1d65c94c73052300f6f67275f22001b86efd"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Effect/BasicEff/Transform/3.png",
+      "gitBlobSha": "f8d29e4306a1d23c01be361d3ed2f2c2b8ca7b9f",
+      "contentSha256": "9742d05b12b875494c89485ab700ed5aea6352ca981d54f6d9c3a4bc3f144195"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Effect/BasicEff/Transform/4.png",
+      "gitBlobSha": "7ced8dc0693cbfc255d8e2e6bb05b6859d4345d2",
+      "contentSha256": "a4499050d521cae57cc1f3370fb40ca247b82dab48bd08e30796234a73bb2038"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Effect/BasicEff/Transform/5.png",
+      "gitBlobSha": "c95796048f6792e9127d4ec5f3514c57ca608447",
+      "contentSha256": "2da9e0fb5fa7384f872d814df46528b6b6284d00ec15b4bd9e962fed742aaca5"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Effect/BasicEff/Transform/6.png",
+      "gitBlobSha": "fef156c79ccc4ed711a09306e6cc6c45d26f9cc7",
+      "contentSha256": "3adbdb1e853fc6b1efb5c5188a7ae67b7af5443251eaca2b7b68cf2bfc73c0cf"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/0.png",
+      "gitBlobSha": "46e42c2a41838762cbb18e7fa57deac4ba41c205",
+      "contentSha256": "85505bd1fdb9432a860bd5952a8ce99c7abc604cccf4d208fb74f9c69dc1a06e"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/1.png",
+      "gitBlobSha": "dbc6523c3808465c2b1134ff4866b0c15d26d465",
+      "contentSha256": "bb10ec04dbb55ea1e243a4d98dc5e56541237229641e0790a94bc701c832b2b1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/2.png",
+      "gitBlobSha": "ce24dddb6d20e4524859949d81e2087ad6c2c71e",
+      "contentSha256": "bd5a24501ac519458d9c3d5ca1159467bcdcef4cf5a4a3bbd76f866514412ace"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/3.png",
+      "gitBlobSha": "1c78f487e2b99ad6e0d09550f759883ac0e53631",
+      "contentSha256": "a665f7a5f7d929ed04cace89b4fae943230a2c9ed14748d9c6dd9cd227e85870"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/4.png",
+      "gitBlobSha": "4620a977aa307d437a21bee9b8c551cb42837912",
+      "contentSha256": "5f3a4074341a5b59c475a3c893aa336a2ceb53c290063efe77c14630b6b6fbc9"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/5.png",
+      "gitBlobSha": "d86ea57b159ae238a78d7dfc96906a0f0912def9",
+      "contentSha256": "654efc1fa550a2da3036828347509da30ee943ed7ee997147f38f1827e532bde"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/6.png",
+      "gitBlobSha": "f1eb327e894a02216c7ddb397e4cca16eda52b85",
+      "contentSha256": "d6f098f7babd711af4ea8701cd4a15a5d8723e6db49cae8a2a1f3a6523d62e9b"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/7.png",
+      "gitBlobSha": "c40b402b99a3130bcf0ecb1e152785190c24a20c",
+      "contentSha256": "7ebaf12409cf6e79b975b935f001a7b3299c47c919e0ad08a0935fd776302ca9"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/8.png",
+      "gitBlobSha": "460160e8db2cedbed8555680c4615197694a79e6",
+      "contentSha256": "cd7444d904aa2f45ccd22f89afff65e7869fa1e320e2bcd1e44bc5d994d9e20c"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/effect/9.png",
+      "gitBlobSha": "542d9695304c276062e334ffe5c4acad62f224be",
+      "contentSha256": "bfc1d996be1090cd8ef4113c71b844bf7e20b24cd53cd6e8662003cc9e02dc08"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/hit/0/0.png",
+      "gitBlobSha": "795f70e8a813110d9b7da0f760bf0d898c47ce79",
+      "contentSha256": "9007b233f1bcf0cc32bd7a967c1e2ed9adc237379da224cd6acd6a3e91b53463"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/hit/0/1.png",
+      "gitBlobSha": "f90e03f948d1348a3da1a4db9cfec3e6f6538306",
+      "contentSha256": "d902d9b9789bc539832b56f76e966e0b9d76c25aa66371a83aa871dff241ee76"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/hit/0/2.png",
+      "gitBlobSha": "7b4ae5dfbe4ec3dd9a7328e38e46c1347ab562ba",
+      "contentSha256": "b8f74ce132f5d583724ff8278726c592f63cc046b2b91fe6d3276f5eec47da13"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/mob/0.png",
+      "gitBlobSha": "17120b8627b20157b91e18fb70bdf8c430c5c6f2",
+      "contentSha256": "9626594e0c9c86d46588fe415199b752da5f86ac9d190d9f43b4a29c3b587ebe"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/mob/1.png",
+      "gitBlobSha": "1b74721f9b01ad78d381b0e6477f5a958c2ba60a",
+      "contentSha256": "f2d08a2ba29594753a6314edeadb35aecc6c13cddb548091202d722a8a287462"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[resource]Skill/skill/5121005/mob/2.png",
+      "gitBlobSha": "dff5ac9047fe2d125a5b9974ca24fed7fb0c72e6",
+      "contentSha256": "d4578ceafea3247de7ea38f0f1977bf3166f169fe109e60edb6d116b5da0f84f"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.DrawOrder/avatar.json",
+      "gitBlobSha": "058750f3b539c48881bcab4359d3bb9fc3b3cc2a",
+      "contentSha256": "abad5817474ff6a9860e5b19a0948fa05637c1a473b821235c56e9e0ee5e6431"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.LayerSlot/avatar.json",
+      "gitBlobSha": "ccf1a0f1177421a2279c93c1503b7af719c418c8",
+      "contentSha256": "f4afbaabca39e9dc09269e832326606081d99e258a6d7aa0c2127f819a3fb3bb"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.equip.cap.01000000.json",
+      "gitBlobSha": "957c191c79e9a001c2c56638718e968e87d68410",
+      "contentSha256": "0d9a7bf4a1530feec3f806a3049084813143430325de0d278b0fc324906cbfe5"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.equip.coat.01040002.json",
+      "gitBlobSha": "c615a2f927c1d572660113b888e8f72db496f01a",
+      "contentSha256": "8110ff8b2e195b5c9575d60019fa10b3d5a15b5d875eec2a18eac42d33ba10e6"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.equip.glove.01082002.json",
+      "gitBlobSha": "8660a1bf773711188f4627ecddfba2eee65c99a1",
+      "contentSha256": "b43f4d777d41eaf9a784f9cfcac21d4800856684a2e4b9c53758fd9bbe900c4e"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.equip.pants.01062001.json",
+      "gitBlobSha": "4798f98fc79ca339405bf4f9c737a9081f6a4eb3",
+      "contentSha256": "75c5253366bb4c577ce61cfae70903f913bf493c425406cd84c57f7403c20b61"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.equip.shield.01092003.json",
+      "gitBlobSha": "6aaacf27962bce4a81d10529610063f14b1c725c",
+      "contentSha256": "40f201788c378b0614489c94601b929891161a297723d13be190497554685806"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.equip.shoes.01070000.json",
+      "gitBlobSha": "bf2de167fb109e7e85596f426d2c8cb179ffb768",
+      "contentSha256": "01b674c918ec6a6556797f054c8b7b5ed5f4d59e5a857b1bddd429712bbf83ce"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.equip.weapon.01302000.json",
+      "gitBlobSha": "e9967a64aa7f60ae3429f6922b78b4bd434c930e",
+      "contentSha256": "5819e74e32a97a3f8184cc651ca986ae4d3a4cfff70ecc70e8a4442139299ff1"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.part.body.00002000.json",
+      "gitBlobSha": "c2ec14a803f9c229204a2b563a22a89edb709128",
+      "contentSha256": "c2b06260d5ccdffc2467468a10a9d7db1dd5cb229d31983309062b68d76eda77"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.part.face.00020100.json",
+      "gitBlobSha": "437fcb9782136c0d8956844189bfa2ae19ce17cd",
+      "contentSha256": "c8bb8483f69a16c9264015fe60305af4b23740076ed34ed75a52d0ce3eb5131b"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.part.hair.00030000.json",
+      "gitBlobSha": "ba926bfa8558829a0569f8a81ce687367faa0e99",
+      "contentSha256": "eee95c641eff75e5763b1b02a7bf9ad538ae290cce1f0dfce798c3111fad47c6"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]avatar.Part/avatar.part.head.00012000.json",
+      "gitBlobSha": "d3e02f5632c28210b569963d97e4fb85d6369744",
+      "contentSha256": "8801744a12409edc41c9c53f2ca9b7e56467040108b28fac23acff4384738e18"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]skill.Skill/skill.5121003.json",
+      "gitBlobSha": "8bb87549369a29f76d9c1d6b6e70748febef259d",
+      "contentSha256": "01cd8f8b28d0ca5452792ea1f0871e558fea7b61e76a79f3881bb3e09f9df6ba"
+    },
+    {
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]skill.Skill/skill.5121005.json",
+      "gitBlobSha": "8b1c741f3ab0949ad07266fa5e73861fac6ef714",
+      "contentSha256": "243db1e2c225bdae7276146a10cb5b3f743c106cfa294a43ce40855995ee18b3"
+    },
+    {
+      "path": "projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs",
+      "gitBlobSha": "2520468d7a96a92ffd1d4a9a05d1f7bfe2b8735d",
+      "contentSha256": "81a063648aed9906a61a3b977afd3d2358ab67a3adaa0b0cadb1c3450470ab2d"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/content-database.mjs",
+      "gitBlobSha": "73ee07d4dc0eb336550dc54c1d36df433eea0db4",
+      "contentSha256": "d824f4a10af0a939c0a6d0b40c483a5d8e21fbf074ef144843b364b87efa27ee"
+    }
+  ],
+  "digestSemantics": "Exact Git blobs. Source text checkout may differ only by CRLF/LF; PNGs must match byte-for-byte."
+}

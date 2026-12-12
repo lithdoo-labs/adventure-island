@@ -1,0 +1,110 @@
+{
+  "formatVersion": 1,
+  "mapId": "222000001",
+  "status": "source-bound-static-validated-runtime-pending",
+  "source": {
+    "namespace": "struct.map.Map",
+    "key": "map.222000001",
+    "path": "projects/world-travel/content/[FSDB]adventure/[struct]map.Map/map.222000001.json",
+    "gitBlobSha": "389e1ebb33a95c7996542880cee62960a4c4ca23"
+  },
+  "metadata": {
+    "sourceInfoVersion": 10,
+    "environment": {
+      "swim": 0,
+      "sourceField": "info.swim"
+    },
+    "worldBounds": {
+      "left": -400,
+      "top": -530,
+      "right": 400,
+      "bottom": 630,
+      "source": "vr"
+    }
+  },
+  "definitions": {
+    "spatial": {
+      "id": "spatial:222000001",
+      "source": {
+        "namespace": "group.map.Foothold",
+        "key": "map.222000001",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000001.jsonl",
+        "gitBlobSha": "5598998c750e3b05a81b6f1e833d86fead2ed9d6",
+        "contentSha256": "49dbf45293192a5f706fbb55415d8054c70d5e44d189c11eeebfeb8a2e479eeb"
+      },
+      "recordCount": 18,
+      "rope": null,
+      "derivation": "static-candidate-source-validated",
+      "derivedCandidatePath": "spatial/spatial-definitions.candidate.json#/maps/222000001"
+    },
+    "interaction": {
+      "id": "interaction:222000001",
+      "source": {
+        "namespace": "group.map.Portal",
+        "key": "map.222000001",
+        "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000001.jsonl",
+        "gitBlobSha": "c6ec02e8cf69f21a4a1259ba71d7e818fec414f5"
+      },
+      "selectedPortalIds": [
+        "portal:222000001:row:3"
+      ],
+      "entryPointIds": [
+        "entry:222000001:row:1"
+      ]
+    },
+    "population": {
+      "id": "population:222000001",
+      "slotFixture": null,
+      "templateIds": []
+    },
+    "presentation": null
+  },
+  "portals": [
+    {
+      "portalId": "portal:222000001:row:3",
+      "sourceOrder": 3,
+      "sourceName": "out00",
+      "sourceType": 3,
+      "position": {
+        "x": -31,
+        "y": -463
+      },
+      "target": {
+        "mapId": "222000000",
+        "entryPointId": "entry:222000000:row:6"
+      },
+      "availability": "candidate-pending-arrival-adoption"
+    },
+    {
+      "portalId": "portal:222000001:row:2",
+      "sourceOrder": 2,
+      "sourceName": "sea00",
+      "sourceType": 1,
+      "position": {
+        "x": 6,
+        "y": 513
+      },
+      "target": {
+        "mapId": "230030200",
+        "sourceName": "east00"
+      },
+      "availability": "outside-profile-unavailable"
+    }
+  ],
+  "entryPoints": [
+    {
+      "entryPointId": "entry:222000001:row:1",
+      "sourceOrder": 1,
+      "sourceName": "st00",
+      "position": {
+        "x": 22,
+        "y": -286
+      },
+      "facing": "unadopted"
+    }
+  ],
+  "compatibility": {
+    "logicalStamp": "not-computed",
+    "presentationStamp": null
+  }
+}

@@ -1,0 +1,110 @@
+/** World Travel cross-map preparation policy. The LRSS lifetime owns only the
+ * generation and abort linkage; source checks, resources and publication stay here.
+ */
+import { skillHandoff } from './skill-handoff-config.mjs';
+import { planCrossMapPortalCommit } from './portal-transaction.mjs';
+import { contentErrorCode as portalContentErrorCode, idlePortalTravelAfterFailedPrepare, prepareCrossMapPortalCommit } from './portal-runtime-bridge.mjs';
+import { prepareNpcTarget } from './npc-preparation-owner.mjs';
+import { PortalRenderPublicationError } from './portal-cross-map-commit.mjs';
+
+export function createPortalPreparation(host, failureCode) {
+  return (cross) => {
+    host.lifetime.cancel();
+    host.fieldState = cross.fieldState;
+    const operation = host.lifetime.begin(host.signal);
+    const generation = operation.generation;
+    const travelToken = cross.travelToken;
+    const sourceContext=host.combat?{...host.combat.context}:null;
+
+    void (async () => {
+      let preparedResources = null,npcPrepared=null;
+      try {
+        const prepared = await prepareCrossMapPortalCommit({
+          scope: host.scope,
+          signal: operation.signal,
+          sourcePlan: host.activePlan,
+          bootstrapMapId: host.bootstrapMapId,
+          fieldState: host.fieldState,
+          movementState: host.movement,
+          sourcePortal: cross.sourcePortal, banish:cross.banish,
+          viewport: host.viewport(),
+          travelToken,
+          sceneEpoch: host.sceneEpoch,
+          deferCommit: true, prepareGeneration: generation,
+          sourceInstanceGeneration: host.maps?.active.runtime.instanceGeneration ?? null,
+        });
+        const targetMobPlan = prepared.ticket?.targetPlan?.mobPlan;
+        const skillSeed = targetMobPlan?.formatVersion === 5 ? await host.maps.prepareSkillSeed(targetMobPlan) : undefined;
+        if (host.closed || host.fatalCode !== null || host.signal.aborted) return;
+        if (generation !== host.lifetime.generation) return;
+        if (travelToken !== host.fieldState.portalTravel?.activeToken) return;
+        if (!prepared.ok) {
+          host.applySafely(() => {
+            host.fieldState = idlePortalTravelAfterFailedPrepare(host.fieldState, prepared.code);
+          });
+          return;
+        }
+        let handoffEpoch;
+        if (skillHandoff && targetMobPlan?.formatVersion === 5) {
+          handoffEpoch = host.maps.nextEpoch();
+          try {
+            preparedResources = await skillHandoff.prepare(host.scope, token =>
+              host.prepareResourceDomain(prepared.ticket.targetPlan, handoffEpoch, host.activePlan.mapId, token), operation.signal);
+          } catch {
+            // A rejected subscription or domain open also leaves the source authoritative.
+            preparedResources = null;
+          }
+          if (host.closed || host.fatalCode !== null || host.signal.aborted || generation !== host.lifetime.generation ||
+              travelToken !== host.fieldState.portalTravel?.activeToken) return;
+          if (!preparedResources || (sourceContext && ['playerSessionToken','sceneEpoch','contextRevision']
+            .some(key=>host.combat?.context?.[key]!==sourceContext[key]))) {
+            host.fieldState = idlePortalTravelAfterFailedPrepare(host.fieldState);
+            return;
+          }
+        }
+        if(prepared.ticket.targetPlan.npcPlan){
+          handoffEpoch??=host.maps.nextEpoch();
+          npcPrepared=await prepareNpcTarget(host.scope,host.domain,prepared.ticket.targetPlan,handoffEpoch,operation.signal);
+          if(!npcPrepared||host.closed||host.signal.aborted||generation!==host.lifetime.generation||travelToken!==host.fieldState.portalTravel?.activeToken){host.fieldState=idlePortalTravelAfterFailedPrepare(host.fieldState);return;}
+        }
+        host.applySafely(() => {
+          try {
+            const ticket = prepared.ticket;
+            if (ticket.sourceMapId !== host.activePlan.mapId || ticket.prepareGeneration !== generation
+              || ticket.sourceInstanceGeneration !== (host.maps?.active.runtime.instanceGeneration ?? null)) return;
+            if(sourceContext&&['playerSessionToken','sceneEpoch','contextRevision'].some(key=>host.combat?.context?.[key]!==sourceContext[key]))return;
+            host.onWallClock();
+            if (host.fatalCode !== null) return;
+            const commit = planCrossMapPortalCommit({ sourcePlan: host.activePlan, targetPlan: ticket.targetPlan,
+              fieldState: host.fieldState, movementState: host.movement, sourcePortal: ticket.sourcePortal, targetPortal: ticket.targetPortal,
+              viewport: host.viewport(), travelToken, nextSceneEpoch: handoffEpoch ?? (host.maps ? host.maps.nextEpoch() : host.sceneEpoch + 1) });
+            host.applyCrossMapPortalCommit(commit, skillSeed, cross.banish, preparedResources);
+            preparedResources = null;
+          } catch (cause) {
+            // replace failed before the authority commit. Preserve the
+            // current source-map movement state and only clear travel.
+            host.fieldState = idlePortalTravelAfterFailedPrepare(host.fieldState);
+            if(host.combat&&cause instanceof PortalRenderPublicationError)return;
+            throw cause;
+          }
+        }, failureCode);
+      } catch (cause) {
+        if (host.closed || host.fatalCode !== null || host.signal.aborted) return;
+        if (generation !== host.lifetime.generation) return;
+        if (travelToken !== host.fieldState.portalTravel?.activeToken) return;
+        if (portalContentErrorCode(cause) === "CONTENT_CANCELLED" || operation.signal.aborted) {
+          host.applySafely(() => {
+            host.fieldState = idlePortalTravelAfterFailedPrepare(host.fieldState);
+          });
+          return;
+        }
+        host.applySafely(() => { throw cause; }, failureCode);
+      } finally {
+        npcPrepared?.close();
+        preparedResources?.close();
+        operation.finish();
+      }
+    })();
+  };
+
+}

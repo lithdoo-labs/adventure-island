@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "rows": [
+    {
+      "mapId": "222010100",
+      "family": "slow",
+      "ticks": 640,
+      "comparisons": 643,
+      "controlled": true,
+      "traceSha256": "55744e3f8f8f629d80d63184d976a01670aae4404fee8e36ed089c72ebcd91dc"
+    },
+    {
+      "mapId": "200020000",
+      "family": "stun",
+      "ticks": 640,
+      "comparisons": 643,
+      "controlled": true,
+      "traceSha256": "c821b5ecc95f73dd0a14e1cd488ff8a6b82b8019c99d98d50848ab84b1abf0e5"
+    },
+    {
+      "mapId": "200030000",
+      "family": "seal",
+      "ticks": 640,
+      "comparisons": 643,
+      "controlled": true,
+      "traceSha256": "ced17509746c4d5cdb4103b568e5b2262cd6596160e8a6dd642867255264f5e5"
+    }
+  ],
+  "scope": "Original M8.7 v5 field and skill definitions, seed 0, identical random tapes; explicitly engaged real caster and fixed player position; state/tick-result equality, not a natural-browser encounter."
+}

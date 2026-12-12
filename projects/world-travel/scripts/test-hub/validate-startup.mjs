@@ -1,0 +1,103 @@
+/** Real same-origin upgrade, interrupted installation, and warm reload regression. */
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import {createGameServer} from './serve.mjs';
+
+const root=resolve(import.meta.dirname,'../../../..');
+const current=resolve(root,'projects/world-travel/dist/staging/adventure-island');
+const previous=resolve(root,'.work/original-new-comparison/original-staging');
+const out=resolve(root,'.work/pwa-refresh/startup-browser');
+await mkdir(out,{recursive:true});
+const before=JSON.parse(await readFile(resolve(previous,'installation-launch.json'),'utf8'));
+const after=JSON.parse(await readFile(resolve(current,'installation-launch.json'),'utf8'));
+assert.notEqual(before.bundleId,after.bundleId,'Use the already-built frozen original and current products');
+const handlers=[previous,current].map(dir=>createGameServer(dir).listeners('request')[0]);
+let version=0;
+const server=createServer((req,res)=>handlers[version](req,res));
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url=`http://127.0.0.1:${server.address().port}/pwa/world-travel/`;
+const {chromium}=createRequire(new URL('../../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
+const browser=await chromium.launch();
+const page=await browser.newPage({viewport:{width:1000,height:700}});
+const errors=[],requests=[];
+page.on('pageerror',error=>errors.push(error.message));
+page.on('request',request=>{if(request.url().endsWith('/installation-bundle.json'))requests.push(request.url());});
+const report={status:'running',url,browser:browser.version(),originalBundle:before.bundleId,currentBundle:after.bundleId,steps:[]};
+const save=()=>writeFile(resolve(out,'run.json'),JSON.stringify(report,null,2)+'\n');
+async function step(name,run){
+  const start=Date.now(),row={name};report.steps.push(row);
+  try{row.evidence=await run();row.status='passed';}
+  catch(error){row.status='failed';row.error=error.stack;throw error;}
+  finally{row.durationMs=Date.now()-start;await save();console.log(name,row.status);}
+}
+async function ready(){
+  await page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state==='ready',null,{timeout:180000});
+  return page.evaluate(()=>({installationId:window.__loomrealmPwa.installationId,map:document.querySelector('ms-scene-view')._data.mapId,
+    npcs:[...document.querySelectorAll('ms-npc')].map(n=>n.getAttribute('data-render-state'))}));
+}
+let originalInstallation,currentInstallation,interruptedInstallation;
+try{
+  await step('original product installed on the origin',async()=>{
+    await page.goto(url);const state=await ready();originalInstallation=state.installationId;
+    assert.equal(state.map,'910000000');return state;
+  });
+  version=1;
+  await step('upgrade shows feedback; interrupt only an uncommitted staging install',async()=>{
+    await page.reload({waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('#adventure-startup').isVisible(),true);
+    await page.screenshot({path:resolve(out,'upgrade-loading.png')});
+    // Read actual IDB and OPFS state. No installation record or object is fabricated.
+    const handle=await page.waitForFunction(async()=>{
+      const records=await new Promise((resolve,reject)=>{
+        const open=indexedDB.open('loomrealm-pwa-installations-v1',1);
+        open.onerror=()=>reject(open.error);open.onsuccess=()=>{
+          const db=open.result,tx=db.transaction('installations','readonly'),get=tx.objectStore('installations').getAll();
+          get.onsuccess=()=>resolve(get.result);get.onerror=()=>reject(get.error);tx.oncomplete=()=>db.close();
+        };
+      });
+      const staging=records.find(record=>record.state==='staging');if(!staging)return false;
+      try{
+        const root=await navigator.storage.getDirectory();
+        const product=await root.getDirectoryHandle('loomrealm-pwa');
+        const installations=await product.getDirectoryHandle('installations');
+        const install=await installations.getDirectoryHandle(staging.rootId);
+        const objects=await install.getDirectoryHandle('objects');let count=0;
+        for await(const name of objects.keys()){if(++count>=3)return staging.installationId;}
+      }catch{return false;}return false;
+    },null,{timeout:30000});
+    interruptedInstallation=await handle.jsonValue();
+    assert.notEqual(interruptedInstallation,originalInstallation);
+    return {interruptedInstallation,atLeastThreeObjectsWritten:true,published:false};
+  });
+  await step('same-origin refresh completes upgrade and cleans abandoned staging',async()=>{
+    await page.reload({waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('#adventure-startup').isVisible(),true);
+    const state=await ready();currentInstallation=state.installationId;
+    await page.locator('#adventure-startup').waitFor({state:'detached'});
+    assert.equal(state.map,'910000000');assert.equal(state.npcs.length,11);assert.ok(state.npcs.every(n=>n==='ready'));
+    assert.notEqual(currentInstallation,originalInstallation);assert.notEqual(currentInstallation,interruptedInstallation);
+    const records=await page.evaluate(()=>new Promise((resolve,reject)=>{
+      const open=indexedDB.open('loomrealm-pwa-installations-v1',1);open.onerror=()=>reject(open.error);
+      open.onsuccess=()=>{const db=open.result,tx=db.transaction('installations','readonly'),get=tx.objectStore('installations').getAll();
+        get.onsuccess=()=>resolve(get.result.map(({installationId,state})=>({installationId,state})));tx.oncomplete=()=>db.close();};
+    }));
+    assert.deepEqual(new Set(records.filter(r=>r.state==='complete').map(r=>r.installationId)),new Set([originalInstallation,currentInstallation]));
+    assert.ok(!records.some(r=>r.installationId===interruptedInstallation));
+    await page.screenshot({path:resolve(out,'upgrade-ready.png')});return {state,records};
+  });
+  await step('two warm refreshes reuse the completed installation without downloading again',async()=>{
+    const downloads=requests.length,states=[];
+    for(let i=0;i<2;i++){
+      await page.reload();const state=await ready();states.push(state);
+      assert.equal(state.installationId,currentInstallation);assert.equal(page.url(),url);
+      await page.locator('#adventure-startup').waitFor({state:'detached'});
+    }
+    assert.equal(requests.length,downloads);assert.equal(errors.length,0,errors.join('\n'));
+    await page.screenshot({path:resolve(out,'warm-refresh-ready.png')});return {states,packageDownloadsBefore:downloads,packageDownloadsAfter:requests.length};
+  });
+  report.status='passed';
+}catch(error){report.status='failed';report.error=error.stack;await page.screenshot({path:resolve(out,'failure.png')}).catch(()=>{});process.exitCode=1;}
+finally{report.errors=errors;await save();await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

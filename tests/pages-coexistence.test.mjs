@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createServer} from 'node:http';
+import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
+import {createGameServer as worldServer} from '../projects/world-travel/scripts/test-hub/serve.mjs';
+import {createGameServer as bossServer} from '../projects/boss-battle/scripts/serve.mjs';
+import {buildPwaBundle} from '../projects/world-travel/loom-realm/apps/pwa/scripts/build-bundle.mjs';
+import {writeShell} from '../projects/boss-battle/scripts/shell.mjs';
+const {chromium} = createRequire(new URL('../projects/world-travel/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
+const output = resolve('.work/pages');
+const ready = page => page.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'ready'
+  && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready'
+  && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11, null, {timeout: 180000});
+const id = page => page.evaluate(() => window.__loomrealmPwa.installationId);
+const records = async page => page.evaluate(async () => {
+  const db = await new Promise((resolve, reject) => {const r = indexedDB.open('loomrealm-pwa-installations-v1', 1); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);});
+  const values = await new Promise((resolve, reject) => {const r = db.transaction('installations').objectStore('installations').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);});
+  db.close(); return values.map(({installationId, state}) => ({installationId, state}));
+});
+const pauseWrites = page => page.addInitScript(() => {
+  const original = FileSystemDirectoryHandle.prototype.getFileHandle;
+  let first = true;
+  FileSystemDirectoryHandle.prototype.getFileHandle = async function(...args) {
+    if (first && args[1]?.create) {first = false; window.installPaused = true; await new Promise(resolve => {window.releaseInstall = resolve;});}
+    return original.apply(this, args);
+  };
+});
+const pendingGc = page => page.waitForFunction(async () => (await navigator.locks.query()).pending.some(
+  lock => lock.name === 'loomrealm-pwa-installations-v1:maintenance' && lock.mode === 'exclusive'), null, {timeout: 180000});
+
+test('same-origin products retain active installations across refresh, update, interrupted install and retry', {timeout: 540000}, async () => {
+  await mkdir(output, {recursive: true});
+  const updateRoot = resolve('projects/boss-battle/dist/coexistence-update');
+  const payload = JSON.parse(await readFile('projects/boss-battle/dist/installation-bundle.json'));
+  // A build identity change only: no gameplay or resource mutation.
+  payload.executables[0].source += '\n// coexistence update qualification\n';
+  payload.executables[0].contentVersion = 'sha256:' + createHash('sha256').update(payload.executables[0].source).digest('hex');
+  const updatePayload = resolve(output, 'boss-update.json');
+  await writeFile(updatePayload, JSON.stringify(payload));
+  await buildPwaBundle({bundlePath: updatePayload, outputDir: updateRoot, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
+  await writeShell(updateRoot);
+  const world = worldServer().listeners('request')[0], boss = bossServer().listeners('request')[0], nextBoss = bossServer(updateRoot).listeners('request')[0];
+  let update = false, rejectBundle = false;
+  const server = createServer((req, res) => {
+    if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Legacy root worker</title>');
+    if (req.url === '/service-worker.js') return res.writeHead(200, {'content-type': 'text/javascript'}).end('self.addEventListener("fetch",()=>{});');
+    if (req.url.startsWith('/pwa/boss-battle/')) {
+      if (rejectBundle && /installation-(launch|bundle)\.json/.test(req.url)) return res.writeHead(503).end('qualification retry');
+      return (update ? nextBoss : boss)(req, res);
+    }
+    return world(req, res);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch(), context = await browser.newContext({viewport: {width: 1100, height: 720}});
+  const evidence = [];
+  try {
+    const legacy = await context.newPage();
+    await legacy.goto(origin + '/legacy.html');
+    await legacy.evaluate(async () => {await navigator.serviceWorker.register('/service-worker.js', {scope: '/'}); await navigator.serviceWorker.ready; localStorage.setItem('coexistence-sentinel', 'retained');});
+    const a = await context.newPage(), b = await context.newPage();
+    await pauseWrites(a);
+    await a.goto(origin + '/pwa/world-travel/', {waitUntil: 'domcontentloaded'});
+    await a.waitForFunction(() => window.installPaused, null, {timeout: 180000});
+    await b.goto(origin + '/pwa/boss-battle/', {waitUntil: 'domcontentloaded'});
+    await pendingGc(a);
+    await b.reload({waitUntil: 'domcontentloaded'});
+    await pendingGc(a);
+    await a.evaluate(() => window.releaseInstall());
+    await Promise.all([ready(a), ready(b)]);
+    const worldId = await id(a), bossId = await id(b);
+    assert.notEqual(worldId, bossId);
+    evidence.push({step: 'concurrent cold installation and refresh during install', worldId, bossId, records: await records(a)});
+    await b.close();
+    update = true;
+    const interrupted = await context.newPage(); await pauseWrites(interrupted);
+    await interrupted.goto(origin + '/pwa/boss-battle/', {waitUntil: 'domcontentloaded'});
+    await interrupted.waitForFunction(() => window.installPaused, null, {timeout: 180000});
+    const orphan = (await records(interrupted)).find(row => row.state === 'staging'); assert.ok(orphan);
+    await a.reload({waitUntil: 'domcontentloaded'});
+    await pendingGc(interrupted);
+    await interrupted.close();
+    await ready(a);
+    assert.equal(await id(a), worldId);
+    assert.ok(!(await records(a)).some(row => row.installationId === orphan.installationId));
+    const c = await context.newPage(); await c.goto(origin + '/pwa/boss-battle/', {waitUntil: 'domcontentloaded'}); await ready(c);
+    const updatedId = await id(c); assert.notEqual(updatedId, bossId);
+    assert.equal(await id(a), worldId);
+    evidence.push({step: 'interrupted update cleanup and successful retry', worldId, updatedId, removedOrphan: orphan.installationId});
+    rejectBundle = true;
+    await c.reload({waitUntil: 'domcontentloaded'});
+    await c.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'failed');
+    rejectBundle = false;
+    await c.reload({waitUntil: 'domcontentloaded'}); await ready(c);
+    assert.equal(await id(c), updatedId);
+    assert.equal(await a.evaluate(() => localStorage.getItem('coexistence-sentinel')), 'retained');
+    assert.ok((await a.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map(r => new URL(r.scope).pathname))).includes('/'));
+    for (const page of [a, c]) {
+      await page.bringToFront();
+      await page.keyboard.down('ArrowRight'); await page.waitForTimeout(400); await page.keyboard.up('ArrowRight');
+      assert.equal(await page.evaluate(() => document.querySelector('ms-scene-view')._data.mapId), '910000000');
+    }
+    await a.screenshot({path: resolve(output, 'world-travel.png')});
+    await c.screenshot({path: resolve(output, 'boss-battle.png')});
+    evidence.push({step: 'failed download retry, original root registration and both controls preserved', records: await records(a)});
+    await writeFile(resolve(output, 'coexistence.json'), JSON.stringify({status: 'passed', evidence}, null, 2));
+  } finally {await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve));}
+});

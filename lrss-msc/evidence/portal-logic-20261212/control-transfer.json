@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "rows": [
+    {
+      "mapId": "222010100",
+      "targetId": "222010000",
+      "family": "slow",
+      "seedRejection": true,
+      "carried": true,
+      "arrivalTickCompared": true
+    },
+    {
+      "mapId": "200020000",
+      "targetId": "200010000",
+      "family": "stun",
+      "seedRejection": true,
+      "carried": true,
+      "arrivalTickCompared": true
+    },
+    {
+      "mapId": "200030000",
+      "targetId": "200020000",
+      "family": "seal",
+      "seedRejection": true,
+      "carried": true,
+      "arrivalTickCompared": true
+    },
+    {
+      "mapId": "211010000",
+      "targetId": "211000000",
+      "family": "banish",
+      "seedRejection": true,
+      "carried": true,
+      "arrivalTickCompared": true
+    }
+  ],
+  "scope": "Original v5 definitions; explicit already-applied control fixtures and adopted 129/4 banish destination. Does not claim natural acquisition of these slots."
+}

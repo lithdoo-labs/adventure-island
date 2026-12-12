@@ -1,0 +1,121 @@
+{
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "status": "passed",
+  "rows": [
+    {
+      "name": "retained",
+      "trace": [
+        {
+          "mapId": "200000000",
+          "cacheResult": "absent",
+          "generation": 4
+        },
+        {
+          "mapId": "200010000",
+          "cacheResult": "restored",
+          "generation": 1
+        },
+        {
+          "mapId": "200000000",
+          "cacheResult": "restored",
+          "generation": 4
+        },
+        {
+          "mapId": "200000100",
+          "cacheResult": "absent",
+          "generation": 5
+        },
+        {
+          "mapId": "200000000",
+          "cacheResult": "restored",
+          "generation": 4
+        },
+        {
+          "mapId": "200010000",
+          "cacheResult": "restored",
+          "generation": 1
+        }
+      ],
+      "ticks": 415,
+      "compares": 424,
+      "traceSha256": "39dfddebc8a1af4e99e8bcbdff74e41155463f2077a5d781415c80635acd35ef"
+    },
+    {
+      "name": "evicted",
+      "trace": [
+        {
+          "mapId": "200000000",
+          "cacheResult": "absent",
+          "generation": 4
+        },
+        {
+          "mapId": "200010000",
+          "cacheResult": "restored",
+          "generation": 1
+        },
+        {
+          "mapId": "200000000",
+          "cacheResult": "restored",
+          "generation": 4
+        },
+        {
+          "mapId": "200000100",
+          "cacheResult": "absent",
+          "generation": 5
+        },
+        {
+          "mapId": "200000000",
+          "cacheResult": "restored",
+          "generation": 4
+        },
+        {
+          "mapId": "200010000",
+          "cacheResult": "absent",
+          "generation": 6
+        }
+      ],
+      "ticks": 415,
+      "compares": 424,
+      "traceSha256": "ba22ea7729097429e234b79143916161b31f7aa887a2b17592a21858d7c006dc"
+    },
+    {
+      "name": "expired",
+      "trace": [
+        {
+          "mapId": "200000000",
+          "cacheResult": "absent",
+          "generation": 4
+        },
+        {
+          "mapId": "200010000",
+          "cacheResult": "expired",
+          "generation": 5
+        },
+        {
+          "mapId": "200000000",
+          "cacheResult": "expired",
+          "generation": 6
+        },
+        {
+          "mapId": "200000100",
+          "cacheResult": "absent",
+          "generation": 7
+        },
+        {
+          "mapId": "200000000",
+          "cacheResult": "expired",
+          "generation": 8
+        },
+        {
+          "mapId": "200010000",
+          "cacheResult": "absent",
+          "generation": 9
+        }
+      ],
+      "ticks": 415,
+      "compares": 424,
+      "traceSha256": "1cf0af72c10fd95d8324d60a13c6770fa36df7e5c2c6e2a43350b868a1110134"
+    }
+  ],
+  "scope": "Three original linked maps, explicit caller-planned Portal commits; no fabricated map edges, placement, spawn or respawn. NPC sidecar excluded from independent host."
+}

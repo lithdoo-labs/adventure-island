@@ -1,0 +1,89 @@
+{
+  "scope": "Audit of actual served entries, not product migration acceptance",
+  "browser": "153.0.8010.12",
+  "currentBundleMatchesSource": true,
+  "clientSha256": "81e8c9848bc1ac2752b886a9da592c0830eef1aa010ad56060448288a9843c89",
+  "defaultEntry": {
+    "path": "/play/",
+    "title": "World Travel · LRSS",
+    "mapId": "222000000",
+    "hp": 100,
+    "mobTemplates": [
+      "2230108",
+      "3000001",
+      "3000002"
+    ],
+    "npcElements": 0,
+    "loomrealmViewportElements": 0
+  },
+  "classicEntry": {
+    "status": 404,
+    "body": ""
+  },
+  "errors": [],
+  "heldInputAcrossCommand": {
+    "physicalKey": "ArrowLeft held throughout",
+    "command": "Digit2 (restore Avatar)",
+    "before": {
+      "medium": "land",
+      "worldX": -45.8,
+      "worldY": 333,
+      "velocityX": 0,
+      "velocityY": 0,
+      "facing": "left",
+      "mode": "stand",
+      "grounded": true,
+      "contact": {
+        "layer": 5,
+        "platform": 0,
+        "footholdId": 311
+      },
+      "tickIndex": 16,
+      "simulationTimeMs": 320,
+      "layer": 5,
+      "platform": 0,
+      "locomotion": "stand",
+      "ropeContact": null,
+      "ignoredFootholdId": null,
+      "spacePlatform": 0,
+      "fallTerminalTicks": 0,
+      "fallLanding": null,
+      "seat": null
+    },
+    "after": {
+      "medium": "land",
+      "worldX": -45.8,
+      "worldY": 333,
+      "velocityX": 0,
+      "velocityY": 0,
+      "facing": "left",
+      "mode": "stand",
+      "grounded": true,
+      "contact": {
+        "layer": 5,
+        "platform": 0,
+        "footholdId": 311
+      },
+      "tickIndex": 41,
+      "simulationTimeMs": 820,
+      "layer": 5,
+      "platform": 0,
+      "locomotion": "stand",
+      "ropeContact": null,
+      "ignoredFootholdId": null,
+      "spacePlatform": 0,
+      "fallTerminalTicks": 0,
+      "fallLanding": null,
+      "seat": null
+    },
+    "lostHeldInput": true
+  },
+  "screenshots": [
+    {
+      "path": ".work/lrss-audit-20261212/actual-default-entry.png"
+    },
+    {
+      "path": ".work/lrss-audit-20261212/classic-entry-404.png"
+    }
+  ]
+}

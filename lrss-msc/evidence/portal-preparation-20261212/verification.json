@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-12",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "worktree": "C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island",
+  "branch": "design/lrss-msc",
+  "tests": {
+    "runtime": {
+      "passed": 533,
+      "failed": 0,
+      "skipped": 1
+    },
+    "migration": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "asyncPreparationComparison": {
+      "scenarios": 15,
+      "usesControlledIOPorts": true
+    },
+    "controlComparison": {
+      "maps": 3,
+      "ticks": 1920
+    },
+    "combatComparison": {
+      "maps": 4,
+      "ticks": 1280
+    },
+    "lifecycleComparison": {
+      "maps": 3,
+      "checkpoints": 14
+    },
+    "movementComparison": {
+      "maps": 122,
+      "ticks": 78080
+    },
+    "browserComparison": {
+      "originalSteps": 7,
+      "currentSteps": 7,
+      "unchangedContentEntries": 6249,
+      "browser": "153.0.8010.12"
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "mscArtifacts": "passed",
+    "pwaVerify": "passed",
+    "diffCheck": "passed"
+  },
+  "localPreview": {
+    "url": "http://127.0.0.1:4174/",
+    "rightPanel": "reloaded; Free Market visible; product/presentation ready and renderer installed",
+    "bundleId": "loomrealm-pwa-sha256-3f7e521f814802850eb9f94ff733fa36c36fd88b4b1e2af1996503c65f664656",
+    "existing4173Untouched": true
+  },
+  "notRun": [
+    "full historical npm test",
+    "full MSC suite (3 historical material skips remain)",
+    "remote CI",
+    "123-map browser coverage",
+    "all-skill pixel equivalence",
+    "long soak",
+    "Android device"
+  ],
+  "scopeNotes": [
+    "Async workflow differential evaluates verbatim pinned original function body and complete current product module with controlled I/O/publication dependencies.",
+    "No asynchronous workflow difference was repaired as part of extraction; old NPC late-completion travel cleanup retained.",
+    "Same-map and final cross-map publication function text unchanged.",
+    "Avatar residency and final cross-map publication coordination remain unfinished.",
+    "No commit, push or remote deployment."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-comparison.log",
+      "sha256": "88b368c65f3b0ad0f82326f316ccb78ee6339298747f5c7249f15fc33303205e"
+    },
+    {
+      "path": "browser-current.json",
+      "sha256": "6685f716025dc2da4a528651efa48c6e06e1c8a998090dcf64f7a074f79eb07d"
+    },
+    {
+      "path": "browser-original.json",
+      "sha256": "58a15c5109e644120946ff8ded42896e86f4661dec82216ca27bf7c9f9749af4"
+    },
+    {
+      "path": "build.log",
+      "sha256": "7f7e1ff68dd88a2520e53b02d249005a125e760ca6c7dfd83609c81f91c413f9"
+    },
+    {
+      "path": "combat-comparison.json",
+      "sha256": "780ce4156aec55d489575762647593744d3cff4cdd80b2b4dbeb5f36ca419472"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "f332e0d79e2005b108f4377625b40f5f10338049297115d4245f44b04dce2193"
+    },
+    {
+      "path": "control-comparison.json",
+      "sha256": "b8b1d05ed060020bc7988525dcf71e928a04ee26e0b13896cc6b229048fbbc72"
+    },
+    {
+      "path": "current-startup.png",
+      "sha256": "ba585c274a033d249c15b9ad8501a80dba472feaefd1965bab10ced3aa7cac6d"
+    },
+    {
+      "path": "lifecycle-comparison.json",
+      "sha256": "d8cbd2264ea0789bbef69ccdfb472bd74393f1a7e3e5cac8106217f242e96107"
+    },
+    {
+      "path": "migration-tests.txt",
+      "sha256": "95c078c5628f9fc41d0ad555d0a34f5e1eca055fba3cc0988c1d558f4a37b9ae"
+    },
+    {
+      "path": "msc-artifacts.log",
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75"
+    },
+    {
+      "path": "original-startup.png",
+      "sha256": "5c31dad0bff98e9546885a4449ea49d1655164a591d1724bad916ef83b1ed4b4"
+    },
+    {
+      "path": "preparation-comparison.json",
+      "sha256": "7ece1e58a5b2e3955683763a6c842f65924eb3931de77621a04c5b64001fb6df"
+    },
+    {
+      "path": "pwa-verify.log",
+      "sha256": "c3106620eb9ad76ac7312d686f2d1ad36e8f1f62f8ab0baf7157b6625536031b"
+    },
+    {
+      "path": "runtime-tests.tap",
+      "sha256": "d1cbea8a805bf793a435ab103f3b59d956c2dfb469b5523c6521b4f51d431408"
+    },
+    {
+      "path": "source-check.json",
+      "sha256": "6ab99ea90a03f9de86d0953197a87f98e1f0afd665fad169c91c91a8a52d15fb"
+    }
+  ]
+}

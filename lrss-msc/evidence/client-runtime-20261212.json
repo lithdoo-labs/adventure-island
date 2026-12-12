@@ -1,0 +1,78 @@
+{
+  "formatVersion": 1,
+  "date": "2026-12-12",
+  "timezone": "Asia/Hong_Kong",
+  "status": "local-client-pilot-passed",
+  "scope": "World Travel experimental LRSS entry, real Chromium rendering; legacy LoomRealm PWA worker not replaced",
+  "browser": "153.0.8010.12",
+  "contentSha256": "3b138b8760d43e3c25d7084825d2d45b23ff7e697f7ba02e8ce3932bac1cfb74",
+  "clientSha256": "a4cff1493279233b4f4e2a2a448512af8adaa4e77c521eb51ec0dfefea627e21",
+  "maps": [
+    "222000000",
+    "222000001"
+  ],
+  "resourceIdentities": 306,
+  "pngBytes": 8479417,
+  "tests": {
+    "content": {
+      "passed": 19,
+      "logSha256": "2616bea836673a0474963f94d328dfead811aa03baf54fbf8362fd4b3aa8a260"
+    },
+    "core": {
+      "passed": 21,
+      "logSha256": "1b3af658cb0f311b32d2d1120fa9f5dd9122530a8c407154acbf96ae86fccf42"
+    },
+    "gameResources": {
+      "passed": 25,
+      "logSha256": "e8a4c97325ded72036862b6d3461d9f34ca468567def7a98471370f075c59714"
+    },
+    "browser": {
+      "passed": 9,
+      "unexpectedErrors": [],
+      "expectedFaultCancellationCount": 20,
+      "reportSha256": "c0ba694b3b8b652917e0b75dfcfa62d346a7b312e25fb33bb7a766991d356b35",
+      "steps": [
+        "真实地图、普通 Avatar 和 Mob 完成图片绘制",
+        "真实键盘行走、跳跃、落地和下蹲",
+        "损坏的 Morph PNG 不切换身体；重试真实解码后成功",
+        "270ms 节点、技能表现、普通反击、退场与新生命",
+        "跨图准备失败保留原场景，重试与返回保持 Avatar 和 Mob 身份",
+        "连续身体切换复用图片缓存，缩放后仍可操作",
+        "关闭客户端释放场景、图片租约与解码缓存",
+        "启动内容摘要错误可重试，不留下半初始化场景",
+        "图片请求尚未完成时关闭，迟到结果不安装身体或泄漏资源"
+      ]
+    }
+  },
+  "implementationSha256": {
+    "projects/world-travel/apps/lrss/client.mjs": "816d60aa865280b7697dbf2afb2035ea4641aa88a64c9fc68ff73413e4042b4a",
+    "projects/world-travel/apps/lrss/index.html": "d2752fbdf0b75db48b4b6accafe76a450eebde8d1cec1cd4665239dea2feca7b",
+    "projects/world-travel/apps/lrss/presentation.mjs": "ff4a14a8d2039332f5a5cdee6c7e7ef0a00965142cecf3ad6084b362cb37f578",
+    "projects/world-travel/apps/lrss/resources.mjs": "e63a51e84fa4ab2853e1a0c77d94f4bac9064f56ea9ccc8771e5910a0fe49b1b",
+    "projects/world-travel/scripts/lrss/build.mjs": "7c562a263d79c2cefef6957a34c17067ae076f1c7cf863e7d5b84d4e28a02544",
+    "projects/world-travel/scripts/lrss/serve.mjs": "174307775b73b1fe716bbc41cbb59b33d88120fe10530458dd7121d8636e3867",
+    "projects/world-travel/scripts/lrss/validate-browser.mjs": "ec846713d1be04cf6e90eec4480af0e5c6a95a6c37717b8af3d540a40b4f3ab3",
+    "projects/world-travel/scripts/test-hub/serve.mjs": "3bc414b9c15011ef7cbf43d452ed69034d7ad2297756a9565da31e0309032f82"
+  },
+  "screenshots": {
+    "01-avatar.png": "543c7a408b8e278109f695a1a031769be2ddde4fe41cf96fe5c7e0637c220aa9",
+    "02-jump.png": "cee2f83563c27cef9f40fd4c14fce212aac63a4400bd92ee946f786ef6c2eacf",
+    "03-prone.png": "36611864a5b34b4a0d209fba75a3d5882c1473dc6190119e7c14ba9b5158aee8",
+    "04-transform.png": "db6ca5b2074de619203b1aa1652a904bb85fcbff3e000bceeac189a0cdeccc2d",
+    "05-skill.png": "e3583d964cec2de661233a1bff2b723b0ca88b906560a52926e245eb1ffda3f6",
+    "06-map-retry.png": "80e8a816d8966920784d970fdd7e4d184a7b673d359513b40af55f571210a8aa",
+    "07-well.png": "7eee72ebbe59cc6934baa6e3b1b61f1cdb7214be10a5fab92eec48e4e962d209",
+    "08-return.png": "a314debdbb4246db3eb804c51571cea2682a18c3617adcf6aaefd879b2521412",
+    "09-resize.png": "70835e681cdbbc64f024832e39c9ed83fe0c6262cfc55dc9e5e6a301e2a23ae0"
+  },
+  "limitations": [
+    "explicit host relocation for Portal approach; no natural Rope traversal",
+    "experimental ground profile; no Water/complete equipment/MobSkill migration",
+    "no replacement of legacy PWA worker or full 123-map product",
+    "no full historical game regression, remote CI, offline installation, touch-device validation, long soak, or deployment"
+  ],
+  "progressEstimate": {
+    "percent": 65,
+    "basis": "engineering milestones, not code coverage or source parity"
+  }
+}

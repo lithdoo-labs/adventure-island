@@ -1,0 +1,783 @@
+{
+  "formatVersion": 1,
+  "templateId": "2230108",
+  "status": "candidate-source-bound-mob-template-not-runtime-ready",
+  "sources": {
+    "actionFrames": {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230108.jsonl",
+      "gitBlobSha": "a20294979153779dd08acb30c9d7bb72b6a210ce",
+      "contentSha256": "759e41fb0bd95cb6d63f09e98b7dbd16b0df8a813a43227f3c935f17e8700164"
+    },
+    "ordinaryAttacks": {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.Attack/mob.2230108.jsonl",
+      "gitBlobSha": "3b602213bdb7d0cb04a7278fa2507579657dfab7",
+      "contentSha256": "cb63242d3dcd41daefcd4f56368f0795a8ac20b6148f5148676b31c4f55088c2"
+    },
+    "attackVisualFrames": {
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.AttackVisualFrame/mob.2230108.jsonl",
+      "gitBlobSha": "54fe1b845c60fbecf9f90567b1537f294cefbe52",
+      "contentSha256": "44d545efd3168c4ec6bc5a7f244829b210eda6b3238ed6196de79b97d85d55d9"
+    }
+  },
+  "selectedActions": {
+    "stand": [
+      {
+        "action": "stand",
+        "frame": "0",
+        "width": 43,
+        "height": 25,
+        "resource": "mob/2230108/stand/0",
+        "properties": {
+          "origin": [
+            21,
+            24
+          ],
+          "lt": [
+            -21,
+            -24
+          ],
+          "rb": [
+            22,
+            1
+          ],
+          "head": [
+            0,
+            -20
+          ],
+          "delay": 250
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "stand",
+        "frame": "1",
+        "width": 40,
+        "height": 27,
+        "resource": "mob/2230108/stand/1",
+        "properties": {
+          "origin": [
+            19,
+            26
+          ],
+          "lt": [
+            -19,
+            -26
+          ],
+          "rb": [
+            21,
+            1
+          ],
+          "head": [
+            0,
+            -22
+          ],
+          "delay": 250
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "stand",
+        "frame": "2",
+        "width": 36,
+        "height": 29,
+        "resource": "mob/2230108/stand/2",
+        "properties": {
+          "origin": [
+            18,
+            28
+          ],
+          "lt": [
+            -18,
+            -28
+          ],
+          "rb": [
+            18,
+            1
+          ],
+          "head": [
+            0,
+            -24
+          ],
+          "delay": 250
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "stand",
+        "frame": "3",
+        "width": 33,
+        "height": 30,
+        "resource": "mob/2230108/stand/3",
+        "properties": {
+          "origin": [
+            16,
+            29
+          ],
+          "lt": [
+            -16,
+            -29
+          ],
+          "rb": [
+            17,
+            1
+          ],
+          "head": [
+            0,
+            -25
+          ],
+          "delay": 250
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "stand",
+        "frame": "4",
+        "width": 36,
+        "height": 29,
+        "resource": "mob/2230108/stand/4",
+        "properties": {
+          "origin": [
+            18,
+            28
+          ],
+          "lt": [
+            -18,
+            -28
+          ],
+          "rb": [
+            18,
+            1
+          ],
+          "head": [
+            0,
+            -24
+          ],
+          "delay": 250
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "stand",
+        "frame": "5",
+        "width": 40,
+        "height": 27,
+        "resource": "mob/2230108/stand/5",
+        "properties": {
+          "origin": [
+            19,
+            26
+          ],
+          "lt": [
+            -19,
+            -26
+          ],
+          "rb": [
+            21,
+            1
+          ],
+          "head": [
+            0,
+            -22
+          ],
+          "delay": 250
+        },
+        "bodyRectStatus": "source"
+      }
+    ],
+    "attack1": [
+      {
+        "action": "attack1",
+        "frame": "0",
+        "width": 40,
+        "height": 27,
+        "resource": "mob/2230108/attack1/0",
+        "properties": {
+          "origin": [
+            20,
+            25
+          ],
+          "lt": [
+            -20,
+            -25
+          ],
+          "rb": [
+            20,
+            2
+          ],
+          "head": [
+            0,
+            -21
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "1",
+        "width": 36,
+        "height": 29,
+        "resource": "mob/2230108/attack1/1",
+        "properties": {
+          "origin": [
+            19,
+            27
+          ],
+          "lt": [
+            -19,
+            -27
+          ],
+          "rb": [
+            17,
+            2
+          ],
+          "head": [
+            -1,
+            -23
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "2",
+        "width": 75,
+        "height": 68,
+        "resource": "mob/2230108/attack1/2",
+        "properties": {
+          "origin": [
+            36,
+            68
+          ],
+          "lt": [
+            -17,
+            -50
+          ],
+          "rb": [
+            17,
+            -14
+          ],
+          "head": [
+            0,
+            -45
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "3",
+        "width": 75,
+        "height": 68,
+        "resource": "mob/2230108/attack1/3",
+        "properties": {
+          "origin": [
+            36,
+            77
+          ],
+          "lt": [
+            -19,
+            -59
+          ],
+          "rb": [
+            17,
+            -22
+          ],
+          "head": [
+            0,
+            -55
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "4",
+        "width": 75,
+        "height": 68,
+        "resource": "mob/2230108/attack1/4",
+        "properties": {
+          "origin": [
+            36,
+            79
+          ],
+          "lt": [
+            -17,
+            -60
+          ],
+          "rb": [
+            16,
+            -25
+          ],
+          "head": [
+            0,
+            -56
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "5",
+        "width": 75,
+        "height": 68,
+        "resource": "mob/2230108/attack1/5",
+        "properties": {
+          "origin": [
+            36,
+            77
+          ],
+          "lt": [
+            -17,
+            -60
+          ],
+          "rb": [
+            17,
+            -24
+          ],
+          "head": [
+            0,
+            -56
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "6",
+        "width": 75,
+        "height": 68,
+        "resource": "mob/2230108/attack1/6",
+        "properties": {
+          "origin": [
+            36,
+            68
+          ],
+          "lt": [
+            -17,
+            -50
+          ],
+          "rb": [
+            17,
+            -14
+          ],
+          "head": [
+            0,
+            -46
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "7",
+        "width": 60,
+        "height": 59,
+        "resource": "mob/2230108/attack1/7",
+        "properties": {
+          "origin": [
+            28,
+            54
+          ],
+          "lt": [
+            -16,
+            -40
+          ],
+          "rb": [
+            18,
+            -4
+          ],
+          "head": [
+            -1,
+            -36
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      },
+      {
+        "action": "attack1",
+        "frame": "8",
+        "width": 38,
+        "height": 25,
+        "resource": "mob/2230108/attack1/8",
+        "properties": {
+          "origin": [
+            19,
+            23
+          ],
+          "lt": [
+            -19,
+            -23
+          ],
+          "rb": [
+            18,
+            0
+          ],
+          "head": [
+            0,
+            -18
+          ],
+          "delay": 130
+        },
+        "bodyRectStatus": "source"
+      }
+    ],
+    "hit1": [
+      {
+        "action": "hit1",
+        "frame": "0",
+        "width": 71,
+        "height": 64,
+        "resource": "mob/2230108/hit1/0",
+        "properties": {
+          "origin": [
+            30,
+            54
+          ],
+          "lt": [
+            -18,
+            -38
+          ],
+          "rb": [
+            16,
+            0
+          ],
+          "head": [
+            0,
+            -33
+          ],
+          "delay": 600
+        },
+        "bodyRectStatus": "source"
+      }
+    ],
+    "die1": [
+      {
+        "action": "die1",
+        "frame": "0",
+        "width": 71,
+        "height": 64,
+        "resource": "mob/2230108/die1/0",
+        "properties": {
+          "origin": [
+            30,
+            54
+          ],
+          "head": [
+            0,
+            -32
+          ],
+          "delay": 200
+        },
+        "bodyRectStatus": "source-absent"
+      },
+      {
+        "action": "die1",
+        "frame": "1",
+        "width": 54,
+        "height": 57,
+        "resource": "mob/2230108/die1/1",
+        "properties": {
+          "origin": [
+            27,
+            49
+          ],
+          "head": [
+            0,
+            -30
+          ],
+          "delay": 150
+        },
+        "bodyRectStatus": "source-absent"
+      },
+      {
+        "action": "die1",
+        "frame": "2",
+        "width": 45,
+        "height": 48,
+        "resource": "mob/2230108/die1/2",
+        "properties": {
+          "origin": [
+            23,
+            42
+          ],
+          "head": [
+            0,
+            -30
+          ],
+          "delay": 150
+        },
+        "bodyRectStatus": "source-absent"
+      },
+      {
+        "action": "die1",
+        "frame": "3",
+        "width": 45,
+        "height": 48,
+        "resource": "mob/2230108/die1/3",
+        "properties": {
+          "origin": [
+            23,
+            41
+          ],
+          "head": [
+            0,
+            -32
+          ],
+          "delay": 150
+        },
+        "bodyRectStatus": "source-absent"
+      },
+      {
+        "action": "die1",
+        "frame": "4",
+        "width": 45,
+        "height": 45,
+        "resource": "mob/2230108/die1/4",
+        "properties": {
+          "origin": [
+            23,
+            41
+          ],
+          "delay": 150,
+          "a0": 255,
+          "a1": 0
+        },
+        "bodyRectStatus": "source-absent"
+      }
+    ]
+  },
+  "ordinaryAttacks": [
+    {
+      "templateId": "2230108",
+      "artworkId": "2230108",
+      "action": "attack1",
+      "properties": {
+        "range": {
+          "lt": [
+            -99,
+            -89
+          ],
+          "rb": [
+            113,
+            42
+          ]
+        },
+        "type": 0,
+        "attackAfter": 400,
+        "PADamage": 100
+      },
+      "clips": {
+        "hit": {
+          "properties": {},
+          "frames": [
+            {
+              "frame": "0",
+              "resource": "mob/2230108/attack1/hit/0"
+            }
+          ]
+        }
+      },
+      "source": "Mob.wz/2230108.img/attack1",
+      "sourceSha256": "6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec"
+    }
+  ],
+  "attackVisualFrames": [
+    {
+      "templateId": "2230108",
+      "artworkId": "2230108",
+      "action": "attack1",
+      "clip": "hit",
+      "frame": "0",
+      "width": 45,
+      "height": 45,
+      "properties": {
+        "origin": [
+          58,
+          82
+        ],
+        "delay": 100
+      },
+      "sourceDelay": 100,
+      "delayStatus": "source",
+      "resource": "mob/2230108/attack1/hit/0",
+      "source": "Mob.wz/2230108.img/attack1/info/hit/0",
+      "resolvedSource": "Mob.wz/2230108.img/attack1/info/hit/0",
+      "uol": null,
+      "sourceSha256": "6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec"
+    }
+  ],
+  "resourceDependencies": [
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/0",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/1",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/2",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/3",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/4",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/5",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/6",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/7",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/8",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/attack1/hit/0",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/die1/0",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/die1/1",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/die1/2",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/die1/3",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/die1/4",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/hit1/0",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/stand/0",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/stand/1",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/stand/2",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/stand/3",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/stand/4",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    },
+    {
+      "namespace": "resource.Mob",
+      "key": "mob/2230108/stand/5",
+      "contentVersion": null,
+      "preparation": "not-checked"
+    }
+  ],
+  "counts": {
+    "actionFrames": 21,
+    "actions": [
+      "stand",
+      "attack1",
+      "hit1",
+      "die1"
+    ],
+    "ordinaryAttacks": 1,
+    "attackVisualFrames": 1,
+    "uniqueResourceKeys": 22
+  },
+  "exclusions": {
+    "businessFields": [
+      "HP",
+      "MP",
+      "PADamage",
+      "PDDamage",
+      "MADamage",
+      "MDDamage",
+      "accuracy",
+      "evasion",
+      "experience",
+      "level"
+    ],
+    "mobSkills": true
+  },
+  "notes": [
+    "die1 frames explicitly report bodyRectStatus=source-absent; preserve this fact.",
+    "No PNG bytes were fetched, decoded or prepared.",
+    "Playback policy, behavior selection and runtime movement have not been validated."
+  ]
+}

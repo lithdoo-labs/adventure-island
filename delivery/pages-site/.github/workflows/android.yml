@@ -1,0 +1,51 @@
+name: Verify published Android applications
+on:
+  workflow_dispatch:
+    inputs:
+      previous_run:
+        description: Successful trusted source CI run containing earlier signed-apks
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch earlier signed packages for real upgrade testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS_RUN: ${{ inputs.previous_run }}
+        run: |
+          [[ "$PREVIOUS_RUN" =~ ^[0-9]+$ ]]
+          gh run download "$PREVIOUS_RUN" --repo lithdoo-labs/adventure-island --name signed-apks --dir previous
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, launch, coexist and upgrade on Android
+        uses: ReactiveCircus/android-emulator-runner@69c8581131285561115a2e413eb0037446bdc2d6
+        with:
+          api-level: 35
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_7_pro
+          ram-size: 4096M
+          disk-size: 8G
+          disable-animations: true
+          script: node android-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-live-evidence
+          path: evidence/
+          retention-days: 30

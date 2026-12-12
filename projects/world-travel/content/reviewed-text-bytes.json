@@ -1,0 +1,535 @@
+{
+  "basis": "Exact historical admission hashes reproduced by CRLF alone; no semantic content changes.",
+  "files": [
+    {
+      "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.3000006.jsonl",
+      "sha256": "699592022e0f987166aeb5be3ef09788817007d5f90298d606d10ca48c396802",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230123.jsonl",
+      "sha256": "facf69a719d17c5a3829a206984f64b0bb7409e0a79a3ca02c1fc70c2e46edb0",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.4230124.jsonl",
+      "sha256": "08f5f091e17e8891b377763173143e11a7ece60fa16f5414834fcac85fc4229b",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.5100005.jsonl",
+      "sha256": "62cbc7b5dd97f07a0f77b80850404f956d61058fca30b54bdd54797e213e3203",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.7130102.jsonl",
+      "sha256": "8add0b64fcdc8cad9cd56965674d3ed0f6c843fed0a95f92ac415394f46791be",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[group]mob.ActionFrame/mob.8142100.jsonl",
+      "sha256": "ff43ee1c3a610d6bd29af63ac40ba91d9811381b999c85b43f3be406a33104a7",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/test-hub/back-layout.json",
+      "sha256": "b3c575b04f1876161902304ffe39a4f183a5e3976c07f0dbfabd17ab1ef7a2c3",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230010001.json",
+      "sha256": "3aa81b4d63f12475d733ad1089b33ed521262f9dcf4de5bd5cd7ddbee4d12fb9",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230010200.json",
+      "sha256": "d0f8d5473adc2eaf8d3166573bb9cbf3c32c3ab7e049362a18ec42e29ceada6b",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]physics.Default/physics.default.json",
+      "sha256": "86dbeabbdfeb1c4a8c3bfdef97398177abc1cb0fabdbea8d5e1b0984e264515b",
+      "eol": "crlf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
+      "sha256": "2a16f639543362e62bc5c7b8b8640e3058a5c1aa4b0e2c6994010a87cb3d099c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000000.json",
+      "sha256": "336e99e86f11f9bff4ef7df19af1c7d4c2f05ceaebd016ca2bb6a17ccfe231b2"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000001.json",
+      "sha256": "f96bf363fe22d9345c566272416c42f280d3d0b95e87c2ff6ef94a5704baf55a"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000002.json",
+      "sha256": "84996319367b2df581203f64c34b5b08d7238ed9c4c069b9d893aa936193ea1a"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000100.json",
+      "sha256": "7c1406905c4ba51663593d97ad02303fb92d0ae8c2a01e5dae6f3de563991f92"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000200.json",
+      "sha256": "79bbd6f32f8428dc43f6e5c0f1852d4c8b7780283953a6f93f803203bc06a792"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000201.json",
+      "sha256": "ebdd0862be182f5433a1fc905c14e5fc50ffd0516943fbbb3b09cd97137e6cc6"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000202.json",
+      "sha256": "011741ba27533804e55734a56d0db822b0ccc2d72214e43d707ea9d6faa46f48"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000203.json",
+      "sha256": "e25b23d4a24b63d37508c4c36f3646e99c6367a83569e11877d67de365782d64"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000300.json",
+      "sha256": "7b39fd853a22831fdeded14b7a0d81988b57d83ef27a704296fd69a0c4380fe3"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200000301.json",
+      "sha256": "3fa59f71c2fe787db102f693c5beaab4665dbb5a4cea8965476a68faa36bc3c7"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010000.json",
+      "sha256": "89962bcecbc03a770cedcf72ee551bc464519191496e02c339f77c7576369a17"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010100.json",
+      "sha256": "4cc576933c708b59e7ee792153ed648837aa35a21afcee1474cc875e84a1d367"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010110.json",
+      "sha256": "d63d79aa4609887c08d1bfe62e112f7e5cf07dd9b3087d2006ee9ffa13f69adc"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010111.json",
+      "sha256": "ce371fb041b0f0280d7c31378e288c997d4d86585b5678ee0e6be8dfb685d438"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010120.json",
+      "sha256": "a05b96a6bfcc3955eff548dd48709c949695b62ccb832bb9a26086e6783e1674"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010121.json",
+      "sha256": "e93da55b0bb0a89cd6499a34a6feceb210ba13a39a2ba71e21794847beae182e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010130.json",
+      "sha256": "4195bab537b7718d67ba2e68438a107a147c205f6a6cec2780b547eb9071760a"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010131.json",
+      "sha256": "2e85e4fde1f3a9b196a5b7dbe862fd231fd4f97ed829e0673fe245e13e0e1459"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010200.json",
+      "sha256": "e5cc24151fa9e758c9c294f4e294cc1f27f0663cf82db0664bd976fd3ba324db"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010300.json",
+      "sha256": "53a09066bd7082d8039cf078103ec548716b734db7610546108b5bc3ce6fcc06"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010301.json",
+      "sha256": "a6515b7c7b1e168826deba6ebb03b5e322b58ee38682fc041abcefa18ab12d1b"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200010302.json",
+      "sha256": "86cbd11b23a2a573e750a603f2971b47a7fe7526d24767a59f741967c383eb41"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200020000.json",
+      "sha256": "b470d3e1653e9dba34dc63f33498ed71320a2f9c3c1a144f205e3a9520ae0bd4"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200030000.json",
+      "sha256": "a9e0ffbe7c1c3f8ddfd0d6d76505e389411836b742a46361814234a8b40b55b9"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200040000.json",
+      "sha256": "8a237f362b7368e41a62ab2692ba43a7ed2b0a2be81275bfdb7da6d183cd357a"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200040001.json",
+      "sha256": "3db17bf8132da22289273f6ab1c4c56e71dfe4c0041b3c7b46bc779d0a49753a"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200050000.json",
+      "sha256": "7a3a23e2197016703015ef704db01f930f50cb0b7b06db76c6b8b0db0728264e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200050001.json",
+      "sha256": "cd236b51bc11cc5ab4d0992bb09041c326ee2eb39d8253e5926461a948b91c84"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200060000.json",
+      "sha256": "b05c34903317c8e86fc909296085db05c049200f0bd941a7c16f74ab0697b465"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200070000.json",
+      "sha256": "ca66fa95a1639c52f9371855a64b83bb837014468c5e29c27dac76cae030208e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080000.json",
+      "sha256": "506642b52e26a6da9139156b90c57a44624488fb8a4a4e3f29cd7c6157fcca20"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080100.json",
+      "sha256": "1bc48d771f5d7aa5121bd5dc13e6190a3cc15a8b19c85f6b3d9f9277e7c61eda"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080101.json",
+      "sha256": "2e6625d01e50d23ed0671f66ab4de7c26ffd246988b57d058a0622fb05f9aba3"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080200.json",
+      "sha256": "19c128c7cb691199790ce62cfe45e60ca8d7b12bbde00e44a43009942dfdc844"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080300.json",
+      "sha256": "56dfbc6f93325374a11fb0822887ff299e7ca6b8516a09ab806c5991086fc3eb"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080400.json",
+      "sha256": "74659fd1ecdc0bc4682732fe271ac66423bc81206a194c8f8ddcc7096d5405e8"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080500.json",
+      "sha256": "d0c97d33924f78dc239803a3bf3158414b1104a8e2022c7456a246caa7a6797c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080600.json",
+      "sha256": "c8d57bfc8aeb22f067c30dbe0c2e4fcb7a4b1d436c66c296af0ba08bd2de34d6"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080700.json",
+      "sha256": "6bf55a6e2fa106b152a5a40e4cfa4ce8cead9962d40cd593de23993c9dd36d1c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080800.json",
+      "sha256": "6de24feaed538b4a3b310ff8dcbc9776a55495c047025883581f50ae4215943c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200080900.json",
+      "sha256": "b80f7434267d057d8c35262c33c704713f3c4dc3df330e50e3247bba16881075"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081000.json",
+      "sha256": "d4c8bd27ab8470e08c38efb2f8b1d4275beac3d4d188538f48ae678d6c7d7783"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081100.json",
+      "sha256": "6c127d2a4a75d0b4852bd591793115731c0654b9e693537d8194ac209582ce64"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081200.json",
+      "sha256": "5a0cb57d655604f5acb0b00df37680ac0a12fffda09d6d7e363ef2b520ddd368"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081201.json",
+      "sha256": "ef7fd0c5b15698d00a94202b88eea02851ca47b6bd18d7a7fae4912631adb299"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081300.json",
+      "sha256": "9c3c6b553d0075831a16689ccd9818f577a54d49ce4ed3e8ba42af735df2f74f"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081400.json",
+      "sha256": "8869b5166b93c59efed120213d8a68629a6b366539de386d4d32c3f12de04069"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081500.json",
+      "sha256": "732c82c06ee59587d054897e926de61fc1861f51f79a1f2b33abd4a499732646"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081600.json",
+      "sha256": "66293abaea1581af473f17c9bfc9a8b5081ed7862f7794f241f28574431ccf2a"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081700.json",
+      "sha256": "79764cc2d4b6a0239ab30ee87bad2dd89ae0eab013184f5796f5e26d0285f759"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081800.json",
+      "sha256": "d04fecb85c6d9144f2719533e9132837acc2a77cb7073f3ba5a6556ba455a40c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200081900.json",
+      "sha256": "4a58470bab5249d9d5e27bf0b5b68e7c0ca5f0098a177220eaf0486dcf867c42"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200082000.json",
+      "sha256": "9a892e7a741e9dcba60450a78811ae592cecdcdae7169e0a05f611297086446f"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200082100.json",
+      "sha256": "8a413c26e7b0bfefad8f00f8572a22d036a842cdc5521f41340df47d024599be"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200082200.json",
+      "sha256": "a533cb2ae0c7b11f150be01a708fdc9a8e725ca9641b90a82c9f128a4128b084"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200082300.json",
+      "sha256": "0ed83eb9151ef56a3c4c36b4755ec3eef1291aca85f1da88cfb190fcc9656651"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.200082301.json",
+      "sha256": "21fb235630ebc6d2f1d4a7844e1951262d16e73e021b63bf61c1535a9c85128f"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211000000.json",
+      "sha256": "0e5fa0cd610f3b250bd447093e8422e3aea1f24dcbda09f0de97fd129147074c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211000001.json",
+      "sha256": "8f0799604244ca4df64d5e8bc62ea637d53917af3c48e0393209c1edf3a9aaca"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211000100.json",
+      "sha256": "09c8b086715e75e84d8c0b98655a3c223bacbec93ba82f7d9de8d98496c7d338"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211000101.json",
+      "sha256": "3afec4eae9638719177c740581d917b3cb012eb7214826c6462daaac8552c6d5"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211000102.json",
+      "sha256": "cb9a33f05a3489c9348efc4b8008f29398cfc1638b9ee1c267455e4e2c5f19c3"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211000200.json",
+      "sha256": "2c3735297da7f1c56427ae51fdc1caad303e11a4b91bab63aab576190bfe46ad"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211010000.json",
+      "sha256": "586797c172de8c67a347844721209b57db35b6c9cfc0640b8fc3ee9ef44cf269"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211020000.json",
+      "sha256": "b8a369c5807a92468d6a136c8dde5b10f6b362ee386c7e6c81a8ecaa01b8a2f9"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211030000.json",
+      "sha256": "fc563f97ffefbe3b1122bf573208e1a1bd1cbb400301e472cfb426219e3f558e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211040000.json",
+      "sha256": "ed39f8d78996396b4ce58035e7cd59e3346dfa47b5074bd05ca6867c98808f0e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211040001.json",
+      "sha256": "dbebdb3543812dd10a0540148c7e726ef3dded551f51c3e368e2210fa2c4db61"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211040100.json",
+      "sha256": "7552cb872a15fd1207f27bf2fd9239349a8a910ce09efdb0f56d6347eeb7a8a9"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211040101.json",
+      "sha256": "2781ae43d7ad86e34a8e207988a6d346f7eed6a3933e547a1b1b3da4521dce63"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211040102.json",
+      "sha256": "5b614e158105b8511caa6c1e05b12b5336a538bc6567f30501375f0de06c0908"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211040200.json",
+      "sha256": "573617c2cf39e1eead3de7097b3f2b37cb8e7962e85777037b0f2cb1569c87fd"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.211050000.json",
+      "sha256": "4c5e7c1918618ad3dddea3a9ad21293a6a7decad3db4e6be66f50ccc6716c846"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222000001.json",
+      "sha256": "b2c87156a37f0bda3c5e4519935da3beb770d8b2c92273399b587ec36542133e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010000.json",
+      "sha256": "56f387bfdc15324cd24ebae89d9ebb18c92747e9a5d01f89ea0dfb03ded2ebb6"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010001.json",
+      "sha256": "50fe281b19adc27e017ec03836992c265e2259455b761b0a8b170b399d60c7ea"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010002.json",
+      "sha256": "d2a6e580ad6d93f7fe8a2d17a2b3eb8c87416e02c07e2755d1e3f7f11c97e615"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010100.json",
+      "sha256": "040822557a512b573283403527808fcea10f8542567174af2cd32a83491be2a7"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010101.json",
+      "sha256": "83682e6da3629a2d050a309a648a05c62ef761463882b64fb98bddfaeee38cf1"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010102.json",
+      "sha256": "d3e8814c0db742c0c8b0266876d48e8985710e061f78f0d018bbaa1025aa472c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010200.json",
+      "sha256": "25ae79aba1b0f0dea9736a29bedf212905da467433a004da11dac3a17d12b52b"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010201.json",
+      "sha256": "a238b41df851a4fb69fd993b8055a9618d12dc763a0558e8ecec798811211ace"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010300.json",
+      "sha256": "9081722f4afe84d0534f3db60238f26e25fe546970ef944d59c97de4a13bacfa"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010310.json",
+      "sha256": "f687c1d6a5b9c6b1d6ac33c2915ddccacabd704f33f466e03d38e74d6e804a2e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010400.json",
+      "sha256": "d27ebbc1f856f63437b7b7a55b644eb75ba08e4e7493018c639eb6d47384b56d"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010401.json",
+      "sha256": "e7fee32680232cf19ac4f3036ae2765c05e10c40bcc32a9e3e1fdd4113281f36"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222010402.json",
+      "sha256": "2446ed44171b07aafd92830cfa7fef917b02bd741a97e1b37468f5f60592b4e8"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222020000.json",
+      "sha256": "dee35bd3d151055be07eaebdd1dd21039cf3a81d1f52b30061c00e9a874cfb34"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.222020100.json",
+      "sha256": "88fbd359b0f9d9458da87c652a5e6d4748f67d8628a4285db92ce25c25195b72"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230000000.json",
+      "sha256": "4cf1a9652f0bc0a356be176feb35f4e8769909e63a9cd08edd48364bfd4067e3"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230000001.json",
+      "sha256": "895ead268c581d3ec68a78aedc10aad6a30a02b385ba06b7af34dc98df394417"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230000002.json",
+      "sha256": "96c626cfb29e10c7a4f7632791dd5e707e583ac555bf71bcc014d843508b8cfc"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230000003.json",
+      "sha256": "5bac77021aa2e759da038d2981ea9b0f9cb5fddb527856ba384fa8726d0afbb0"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230010000.json",
+      "sha256": "8143bdbef46ef81ae3477e202d671d3a69b8d02807ae25107d0464904e2f94d5"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230010100.json",
+      "sha256": "5f6bfd19d804d4826e81edc598190ce1f8017fb991fc71eacdd9f61c2018d4ab"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230010201.json",
+      "sha256": "d9ef7e0a23b9a0395ae0baa314d4fb126baf41363af441943c0bb1e39d6b95d2"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230010300.json",
+      "sha256": "360ab5e79dcbbdc485062f8ebed844ce8a1d90b8e6c844a084f291c6c6c3b2dc"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230010400.json",
+      "sha256": "e92ee480d791f4518efff96f80522cb02b4ee74e01169174ff506d6718f6f3e5"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230020000.json",
+      "sha256": "6422b35c1e41694140aa7dfbc500aaa52c84a1b83b9d6e405a4429a016f847e7"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230020100.json",
+      "sha256": "2e2e4794d27b1ec99d887d72615ee893280020c7c458894c1bfdeda0dccf4aec"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230020101.json",
+      "sha256": "5c3c0f6f99288420b8b7bb1d99cd5be540a96fff82974c4d760cf1fabbced6c1"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230020200.json",
+      "sha256": "3a3e1f32c5b5b143c079f038469bd72501cdbf80198784e64c82fd386d3565b6"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230020201.json",
+      "sha256": "b5092c15140a0b2290392b061c0873287b10b30a7cd5ec98007d959848f0ac90"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230020300.json",
+      "sha256": "7d51791854147349ed7232bef5d582a793aebf17ceb7559ff6c0a6174f528375"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230030000.json",
+      "sha256": "62430403e125d49a85906793e47cd2c460f62e742471c8b09b4486ad7b917b13"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230030001.json",
+      "sha256": "61ac7d9b895f05b6a285592553bae2002836137081336e5addf47fa6e1124553"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230030100.json",
+      "sha256": "9afffeb5f03ea5b41ceb669d1959af5af0b0f094d8c8cedf6d370fadcfdc7bed"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230030101.json",
+      "sha256": "7fb15a69cb9e7d44c8fda70ef631a8074957e1cc51822d97a2b7f5bda1636c95"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230030200.json",
+      "sha256": "d75badecc4dd767a2227a26acedef33f6d6b22e6cde31a72cc0025ed3aa3525d"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040000.json",
+      "sha256": "71dba00975032df8eef920a975bb174cb4c0577cf0148badf13e363a31d2283d"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040001.json",
+      "sha256": "7e1e36431b1681f3aadf14482412ad60fa86102c4b58d7299e73a208692d3f8a"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040100.json",
+      "sha256": "10e37d08af302803b4b80b9eeca211af55ce1487957e05cbf0dd23240254f3a8"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040200.json",
+      "sha256": "9a9ec452f958f0621875b5a1cc0101a1c5cb1d4555993410c1fd19d93cdfe845"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040300.json",
+      "sha256": "19e34166af835d79025dabc4aaa70ca28cb208f29115d3113807dcde10a5cc1c"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040301.json",
+      "sha256": "2beef2a408062e74521cbe3387604b8146713cc84cb443ba45db55c2fa6d5bcf"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040400.json",
+      "sha256": "8b417f13d08ae64be0743f9fa96b28ac3c7f05c7e80b41e2d3a3cb57ca8bf70e"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040401.json",
+      "sha256": "c9fdfb1e7939959af4813e7bbc1b6ea9afb40e6cf910df6769dca664bef3f150"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.230040410.json",
+      "sha256": "4d30c7253563d572ef9b33be8d879f327c4319dfd92a7041f32277fbe5a30ef2"
+    },
+    {
+      "path": "content/[FSDB]adventure/[struct]map.Map/map.922200000.json",
+      "sha256": "cb3e3fb901891e509092d39e1398f08024d7472ad376eae548e7d28f469fe009"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+name: LRSS delivery manual entry
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  delivery:
+    uses: ./.github/workflows/pwa-ci.yml
+    secrets: inherit

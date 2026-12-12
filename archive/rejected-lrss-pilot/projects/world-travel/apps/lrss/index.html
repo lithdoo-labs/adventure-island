@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>World Travel · LRSS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#e9f2f8;font:15px/1.5 system-ui,sans-serif}header,footer{max-width:1060px;margin:auto;padding:12px 24px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:21px;margin:0}small{color:#a8c0d2}#frame{position:relative;margin:auto;overflow:hidden;background:#182e40}#stage{position:absolute;width:1000px;height:700px;transform-origin:0 0;overflow:hidden}#stage:focus{outline:none}.scene-host{position:absolute;inset:0}.actor{position:absolute;pointer-events:none;image-rendering:pixelated}button{font:inherit;border:1px solid #527384;border-radius:7px;background:#203e50;color:#fff;padding:7px 12px;cursor:pointer}button:hover{background:#315b70}button:disabled{opacity:.45;cursor:wait}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#status{color:#9ee1c4}#error{color:#ffc2ab}#error[hidden]{display:none}details{color:#a8c0d2;margin-top:12px}#hud{font-variant-numeric:tabular-nums}a{color:#b1deff}
+.touch{display:none;gap:6px;margin:8px 0;touch-action:none}progress{width:150px;margin-right:12px;accent-color:#63d59c}#enemies{font-size:12px}#death{color:#ffc2ab}[hidden]{display:none!important}@media(pointer:coarse){.touch{display:flex}}
+</style>
+<header><div><h1>World Travel</h1><small>童话村冒险</small></div><button id="pause">暂停 · P</button><span id="status" role="status">正在准备资源…</span></header>
+<main id="frame"><div id="stage" tabindex="0" aria-label="游戏场景"></div></main>
+<footer>
+<div id="hud">童话村</div><progress id="health" max="100" value="100" aria-label="生命值">100</progress><small id="enemies"></small><p id="death" hidden>你已倒下。返回童话村恢复生命后，可继续探索。</p><button id="respawn" hidden>返回童话村 · R</button>
+<div class="actions"><button id="morph" disabled>变身 · 1</button><button id="avatar" disabled>恢复 Avatar · 2</button><button id="attack" disabled>抓取攻击 · X</button><button id="portal" disabled>进入传送门 · ↑</button></div>
+<div class="touch"><button data-hold="ArrowLeft" aria-label="向左移动">←</button><button data-hold="ArrowRight" aria-label="向右移动">→</button><button data-hold="ArrowUp" aria-label="向上攀爬或传送">↑</button><button data-hold="ArrowDown" aria-label="向下攀爬">↓</button><button data-hold="Space">跳跃</button></div><div>← → 移动　空格跳跃　↑ ↓ 抓绳与攀爬　↓ 下蹲　方向＋空格离绳　1 变身　2 恢复　X 攻击</div>
+<div id="error" role="alert" hidden><span></span> <button id="retry">重试</button></div>
+<details><summary>探索与战斗提示</summary><p>向左走到井旁，先跳上井左侧的矮台，再向右跳上井沿；靠近入口后按 ↑ 进入。井内靠近绳索并按住 ↑ 抓绳上爬；若已落到井底，先跳起再抓绳。松开可悬停，到顶部入口附近再按一次 ↑ 返回童话村。绳梯需普通 Avatar；变身后可按 2 恢复。</p><p>向右可遇到三只怪物。变身后用 X 攻击；眩晕会暂时限制移动，封印会限制施法。受击有短暂保护，击败的怪物会自动再生。按 P 暂停，倒下后按 R 返回童话村。</p><div class="actions"><button id="spawn" disabled>重新生成怪物</button></div></details>
+<small>童话村与井口 · 生命值与伤害采用本游戏规则</small>
+</footer>
+<script type="module" src="./client.js"></script>
+</html>

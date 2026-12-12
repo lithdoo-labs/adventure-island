@@ -1,0 +1,38 @@
+
+> lrss-msc@0.1.0 test:host
+> node scripts/verify-original-runtime.mjs --test-name-pattern="independent logical" systems/adventure-map/test/map-combat-runtime.test.mjs
+
+TAP version 13
+# Subtest: independent logical host matches pinned body, movement, sustained execution, cancellation and business state
+ok 1 - independent logical host matches pinned body, movement, sustained execution, cancellation and business state
+  ---
+  duration_ms: 15057.4558
+  type: 'test'
+  ...
+# Subtest: independent logical transfer: pinned original Portal routes, source settlement, cache restore, expiry and stale publication
+ok 2 - independent logical transfer: pinned original Portal routes, source settlement, cache restore, expiry and stale publication
+  ---
+  duration_ms: 11980.5463
+  type: 'test'
+  ...
+# Subtest: independent logical transfer preparation keeps latest source, rejects late loads and releases cancellation scopes
+ok 3 - independent logical transfer preparation keeps latest source, rejects late loads and releases cancellation scopes
+  ---
+  duration_ms: 487.7772
+  type: 'test'
+  ...
+# Subtest: independent logical transfer v5 preserves adopted control carry, banish arrival effect and seed rejection
+ok 4 - independent logical transfer v5 preserves adopted control carry, banish arrival effect and seed rejection
+  ---
+  duration_ms: 4547.4088
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34317.7771

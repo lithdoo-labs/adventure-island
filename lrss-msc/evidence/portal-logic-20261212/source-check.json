@@ -1,0 +1,110 @@
+{
+  "protectedTrackedInputsUnchanged": true,
+  "sources": [
+    {
+      "path": "projects/world-travel/systems/adventure-map/logical-host.mjs",
+      "bytes": 17724,
+      "sha256": "6ce2971055590a20a244f2afc1ab1f9a98e6890154b094e397b850b13a594461"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/logical-map-input.mjs",
+      "bytes": 639,
+      "sha256": "7b0742437e5397b4754fce7cb6ad3d21aa8d2ffb595180a8b4b1619bdde1941b"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-logical-transaction.mjs",
+      "bytes": 1440,
+      "sha256": "f339b1e1ade7f15ed2680bead2af6d116c2417168c562512a93d29e35d1a704b"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-decision.mjs",
+      "bytes": 2906,
+      "sha256": "58d3f71fda16cf87d9413f8a817fd29bf227639bde0489130ad39aec4cffff5b"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-transaction.mjs",
+      "bytes": 2584,
+      "sha256": "dfb3a283bdfcb5c10e102bad918343a4beb7f4db912e89e827916ff4d5fc65cd"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-runtime-bridge.mjs",
+      "bytes": 5225,
+      "sha256": "0d901f3a5cd2a72dd56d578ecaf8e71a1765925ef996bbcbf636e71ce52bc034"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/portal-target-resolve.mjs",
+      "bytes": 2052,
+      "sha256": "fdce9690a8b912e3947154339eb4b1378d78f80fffcc14eb2d768d87c6e318c8"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/render-attribute.mjs",
+      "bytes": 255,
+      "sha256": "f5893635adec13d06b1566b999e41941baf8ed4a231d0ac3ab984c790b3450e9"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/avatar-locomotion.mjs",
+      "bytes": 2956,
+      "sha256": "92ed6d8486b67843bb493cdbc8b8ef9c80ebaaf3f56c244a88fd7793844ab012"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/back-view-projection.mjs",
+      "bytes": 1705,
+      "sha256": "3fd0b6e897a6f8a5099b1ba29e3a230bf82bc115ca98d11b9f6ad8eb1f6c4211"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/obj-flow-view-projection.mjs",
+      "bytes": 1624,
+      "sha256": "04e5ecdcfb95f7657bae4dd7330c969369a40f3e99494aad319bccc1ba770446"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/viewport-view-projection.mjs",
+      "bytes": 5550,
+      "sha256": "2da479c468f92ad752611dfe3ba71b2f4983ad5bb218a12dceddfbcfa2671acc"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/movement-render-projection.mjs",
+      "bytes": 5919,
+      "sha256": "e114820d96552db4544e52a877cd9e6ee4e38dc7d6c06f5d19448a3b80fb1a92"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/field-scene-runtime.mjs",
+      "bytes": 2685,
+      "sha256": "8cb3f83ff1fcb29049a9a1800f24e19b6ec00d1f6191ccb830786cb7527dec39"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/subsystem.mjs",
+      "bytes": 56456,
+      "sha256": "ad3a758f75c19b3048b2eebfaa8401ea0a3b1aa03477b852138e2e742aaa28ea"
+    },
+    {
+      "path": "projects/world-travel/systems/adventure-map/test/portal-logical-host.test.mjs",
+      "bytes": 17911,
+      "sha256": "0b5a84abfcafe33225fb329218647e4ae6e6c5ff8d650f9016d1855cb4b5b187"
+    },
+    {
+      "path": "projects/world-travel/scripts/lrss/run-logical-host.mjs",
+      "bytes": 8871,
+      "sha256": "3928dd59ba3877104684212e1b2928349af1c91f29583e7ad1a3362bc7ad642f"
+    },
+    {
+      "path": "package.json",
+      "bytes": 4450,
+      "sha256": "b21a0132694287825a5829d6f2e1eb4a3aeee3cf31c37f3c9656c045df8c43f3"
+    },
+    {
+      "path": ".github/workflows/lrss-content.yml",
+      "bytes": 2380,
+      "sha256": "5b7c070c0aa04a08b054f58bab67cd2ac3ec2e9ac1e1b577b6751f53025fa4ce"
+    },
+    {
+      "path": "tests/fixtures/original-presentation.json.gz",
+      "bytes": 1252145,
+      "sha256": "9557906a02e267da69e6b65b2edd2630520a3e4b770a3eaefbfc00739d53c115"
+    },
+    {
+      "path": "tests/fixtures/original-runtime-records.json.gz",
+      "bytes": 27561599,
+      "sha256": "b9cfaa8c70c7ab99ffda7c65e359896cf972b21fae50d98482349c55eda24c42"
+    }
+  ]
+}

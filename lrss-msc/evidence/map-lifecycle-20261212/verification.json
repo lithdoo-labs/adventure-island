@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-12",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "worktree": "C:\\Users\\lithd\\.codex\\worktrees\\isolated-20261211\\adventure-island",
+  "branch": "design/lrss-msc",
+  "tests": {
+    "runtime": {
+      "passed": 532,
+      "failed": 0,
+      "skipped": 1
+    },
+    "migration": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "lifecycleComparison": {
+      "maps": 3,
+      "checkpoints": 14
+    },
+    "combatComparison": {
+      "maps": 4,
+      "ticks": 1280
+    },
+    "movementComparison": {
+      "maps": 122,
+      "ticks": 78080
+    },
+    "browserComparison": {
+      "originalSteps": 7,
+      "currentSteps": 7,
+      "unchangedContentEntries": 6249
+    }
+  },
+  "checks": {
+    "build": "passed",
+    "mscArtifacts": "passed",
+    "pwaVerify": "passed",
+    "diffCheck": "passed"
+  },
+  "notRun": [
+    "full historical npm test",
+    "full MSC suite (3 historical material skips remain)",
+    "remote CI",
+    "123-map browser coverage",
+    "all-skill pixel equivalence",
+    "long soak",
+    "Android device"
+  ],
+  "scopeNotes": [
+    "NPC invalid sidecar is an independent restore-boundary probe, not a corrupt-cache full-render scenario",
+    "Original same-map context validation is retained",
+    "No new gameplay or respawn"
+  ],
+  "artifacts": [
+    {
+      "path": "lifecycle-comparison.json",
+      "sha256": "d8cbd2264ea0789bbef69ccdfb472bd74393f1a7e3e5cac8106217f242e96107"
+    },
+    {
+      "path": "reference-inputs.json",
+      "sha256": "171796fa201fb6c9bd08a5094903573496752594c524afa77e02428679b64df3"
+    },
+    {
+      "path": "source-check.json",
+      "sha256": "f37ab670089e126e0181e105991fac828e4fa395362bf04a924fdf404151aa9a"
+    },
+    {
+      "path": "combat-comparison.json",
+      "sha256": "780ce4156aec55d489575762647593744d3cff4cdd80b2b4dbeb5f36ca419472"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "5cf768e611fd6406d5339df156f992bca82f5e548f53920e00382cb4c1124dab"
+    },
+    {
+      "path": "browser-original.json",
+      "sha256": "4a7c0dc6dad2c63d0b36a3b1c7a0da9f017f0dd74e70293b08005f976af69f33"
+    },
+    {
+      "path": "browser-current.json",
+      "sha256": "d30c45d059243e8259ce96cb9317a44baa7b5ebecd5d303a35bbc32179b88d9c"
+    },
+    {
+      "path": "original-startup.png",
+      "sha256": "70ee0e86e5d0a393be914479f44b8b7cfe1cf3cb94829a2d8fed6b7ce68b8562"
+    },
+    {
+      "path": "current-startup.png",
+      "sha256": "997ae30e9082534c05734ebc548dc5300c6f36ef9e95c8f79531625e8b167ebf"
+    },
+    {
+      "path": "runtime-tests.tap",
+      "sha256": "3f487353d502d13e9bae440b5e5d6bb5e083f0af26a832701def0e4f2256f3ad"
+    },
+    {
+      "path": "migration-tests.txt",
+      "sha256": "ed8de6bec345f8760a3dfa5f9989ba64ff983424f18aacedeaf93e96c0d5ad18"
+    },
+    {
+      "path": "build.log",
+      "sha256": "096234f70213b49f3059216275aca559add71a34750c49407131a1fdbfb958e1"
+    },
+    {
+      "path": "msc-check.log",
+      "sha256": "89ea81d8455fc02f98a972509527213df2199ce14c6854afff7dfb97bdbf1b75"
+    },
+    {
+      "path": "pwa-verify.log",
+      "sha256": "2a0d799bfbcf18f5b569336960eae40e9c352cda71a1fc25888d8a4b66003f1e"
+    },
+    {
+      "path": "browser-comparison.log",
+      "sha256": "281cf37a4b0b702dbff04b1948407189c1943f35512e9dcfcdbeb00fd165f55e"
+    }
+  ]
+}

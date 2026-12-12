@@ -1,0 +1,11 @@
+
+> lrss-msc@0.1.0 build:msc
+> node scripts/build-msc.mjs
+
+wrote browser\cms-actor.browser.js (66908 bytes)
+wrote browser\ms-avatar.browser.js (112958 bytes)
+built ms-mob browser script
+ms-npc browser build written
+wrote browser\ms-skill-visual.browser.js
+wrote browser\ms-field.browser.js (1031359 bytes)
+wrote browser\ms-viewport.browser.js (745628 bytes)

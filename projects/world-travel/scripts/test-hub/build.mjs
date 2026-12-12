@@ -1,0 +1,83 @@
+import {readReviewedBaseline} from './reviewed-baseline.mjs';
+/** Current playable PWA: accepted M87 content plus the source-backed Free Market test hub. */
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const productRoot=fileURLToPath(new URL('../../',import.meta.url));
+import {createHash} from 'node:crypto';
+import {projectionHash} from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import {validateFieldPlan} from '../../systems/adventure-map/field-plan-model.mjs';
+import {prepareAdventureField} from '../../systems/adventure-map/prepare-field-content.mjs';
+import {collectRenderResources} from '../../../../msc/components/ms-field/src/render-preparation.mjs';
+import {CONTENT_SCRIPT_SOURCE_BINDINGS,bundleExecutableSource,assertExecutableGraph} from '../pwa/build-installation-bundle.mjs';
+import {buildAdventureIslandPwaStaging,assertPublishableBundleContent} from '../pwa/build-staging.mjs';
+import {assertInstallationBudget} from '../pwa/assert-installation-budget.mjs';
+import {refreshFlowField} from './refresh-flow-fields.mjs';
+const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
+export const BASELINE_SHA='0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3';
+const record=(namespace,key,value)=>({databasePath:'adventure',kind:'record',namespace,key,mime:'application/json; charset=utf-8',encoding:'base64',body:Buffer.from(JSON.stringify(value)).toString('base64')});
+/** Historical base: the frozen accepted M87 package, identified by its SHA-256. */
+async function frozenBase(){ return readReviewedBaseline(); }
+export function connectHubField(field,route,publishedMapIds){
+  const entries=field.portalLogicalIndex.entries.map(p=>{
+    const link=route.links.find(l=>field.mapId===route.initialMapId?l.hubPortal===p.name:l.mapId===field.mapId&&l.portal===p.name);
+    const next=link?{...p,targetMap:Number(field.mapId===route.initialMapId?link.mapId:route.initialMapId),targetName:field.mapId===route.initialMapId?link.portal:link.hubPortal}:p;
+    return field.mapId===route.initialMapId?{...next,enabled:next.type!==0&&next.targetName!==''&&publishedMapIds.has(String(next.targetMap))}:link?{...next,enabled:true}:next;
+  });
+  if(JSON.stringify(entries)===JSON.stringify(field.portalLogicalIndex.entries))return field;
+  return {...field,portalLogicalIndex:{...field.portalLogicalIndex,entries},hash:projectionHash({sourceFieldHash:field.hash,route,entries})};
+}
+/**
+ * Compose the playable hub payload on top of the accepted M87 content.
+ *
+ * `base` is that M87 package: the frozen reviewed package by default, or the
+ * package the from-source pipeline assembled in the same run. `gameRoot` is
+ * where the content, the classic scripts and the production subsystem are read
+ * from; the from-source pipeline passes its isolated source view.
+ */
+export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd()}={}){
+  base??=await frozenBase();
+  const root=resolve(gameRoot),read=path=>readFile(resolve(root,path));
+  const admission=JSON.parse(await read('content/test-hub/admission.json'));
+  for(const [path,key] of [['free-market-source.json','sourceSha256'],['free-market-plan.json','npcPlanSha256'],['free-market-mob-plan.json','mobPlanSha256'],
+   ['free-market-field.json','fieldSha256'],['back-layout.json','backLayoutSha256'],['routes.json','routesSha256']])
+   assert.equal(sha(await read('content/test-hub/'+path)),admission[key],path);
+  const route=JSON.parse(await read('content/test-hub/routes.json'));
+  const content=new Map(base.content.map(e=>[e.namespace+'/'+e.key,e]));
+  const fields=[];for(const e of base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan'))fields.push(await refreshFlowField(decode(e),{gameRoot:root}));
+  const free=JSON.parse(await read('content/test-hub/free-market-field.json'));fields.push(free);
+  const ids=new Set(fields.map(f=>f.mapId));assert.equal(ids.size,123);
+  const put=e=>content.set(e.namespace+'/'+e.key,e);
+  for(const field of fields){const connected=connectHubField(field,route,ids);put(record('struct.AdventureFieldPlan','map'+field.mapId,connected));
+   if(field.mapId===route.initialMapId)put(record('struct.AdventureFieldPlan','bootstrap',connected));}
+  put(record('struct.AdventureNpcMapPlan','map'+free.mapId,free.npcPlan));
+  put(record('struct.AdventureMapSimulationPlan','map.'+free.mapId,free.mobPlan));
+  put(record('struct.map.Map','map.'+free.mapId,JSON.parse(await read('content/[FSDB]adventure/[struct]map.Map/map.'+free.mapId+'.json'))));
+  for(const field of fields)for(const d of collectRenderResources(field)){
+   const r=d.resource,key=r.namespace+'/'+r.key;if(content.has(key)){assert.equal('sha256:'+sha(Buffer.from(content.get(key).body,'base64')),r.contentVersion,key);continue;}
+   assert.ok(['resource.Map','resource.Npc'].includes(r.namespace),'unknown extra resource '+key);
+   const png=await read('content/[FSDB]adventure/[resource]'+r.namespace.slice('resource.'.length)+'/'+r.key+'.png');
+   assert.equal('sha256:'+sha(png),r.contentVersion,key);assert.equal(png.readUInt32BE(16),d.width);assert.equal(png.readUInt32BE(20),d.height);
+   put({databasePath:'adventure',kind:'resource',namespace:r.namespace,key:r.key,mime:'image/png',encoding:'base64',body:png.toString('base64')});
+  }
+  for(const [id,path] of Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS)){
+   const [kind,namespace,key]=id.split('\0');put({databasePath:'adventure',kind,namespace,key,mime:'text/javascript; charset=utf-8',encoding:'base64',body:(await read(path)).toString('base64')});}
+  const executables=[];for(const e of base.executables){const source=e.logicalModule==='subsystems/adventure-map.mjs'?await bundleExecutableSource(root,resolve(root,'systems/adventure-map/subsystem.mjs'),e.logicalModule):e.source;
+   executables.push({...e,source,contentVersion:'sha256:'+sha(source)});}assertExecutableGraph(executables);
+  const {bundleId,...inherited}=base,payload={...inherited,presentation:JSON.parse(await read('presentation.json')),executables,
+   content:[...content.values()].sort((a,b)=>a.namespace<b.namespace?-1:a.namespace>b.namespace?1:a.key<b.key?-1:a.key>b.key?1:0)};
+  const reader={record:async(_,ns,key)=>{const e=content.get(ns+'/'+key);assert.ok(e,'missing Content '+ns+'/'+key);return {value:decode(e)};}};
+  for(const id of ids){const f=await prepareAdventureField(decode(content.get('struct.AdventureFieldPlan/map'+id)),reader);validateFieldPlan(f);}
+  for(const l of route.links){const a=decode(content.get('struct.AdventureFieldPlan/bootstrap')).portalLogicalIndex.entries.find(p=>p.name===l.hubPortal);
+   const b=decode(content.get('struct.AdventureFieldPlan/map'+l.mapId)).portalLogicalIndex.entries.find(p=>p.name===l.portal);
+   assert.ok(a.enabled&&b.enabled);assert.equal(a.targetName,b.name);assert.equal(b.targetName,a.name);}
+  assertPublishableBundleContent(payload);const budget=assertInstallationBudget(payload);
+  const output=resolve(outputFile),allowed=[resolve(productRoot,'dist'),resolve(productRoot,'.work')];assert.ok(allowed.some(p=>output.startsWith(p+'\\')||output.startsWith(p+'/')),'output must stay in dist or .work');
+  await mkdir(dirname(output),{recursive:true});await writeFile(output,JSON.stringify(payload));
+  return {outputFile:output,...budget,initialMapId:route.initialMapId,maps:ids.size,baselineSha256:BASELINE_SHA};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  if(process.argv.includes('--payload-only')){const i=process.argv.indexOf('--output');console.log(JSON.stringify(await buildTestHubPayload(i>=0?{outputFile:process.argv[i+1]}:{})));}
+  else console.log(JSON.stringify(await buildAdventureIslandPwaStaging({runPayloadBuilder:buildTestHubPayload})));
+}

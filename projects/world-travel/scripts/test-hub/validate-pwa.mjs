@@ -1,0 +1,66 @@
+/** Unmodified shipped worker, actual install, actual Controls: three hub round trips. */
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createReadStream} from 'node:fs';
+import {createServer} from 'node:http';
+import {resolve,join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {createGameServer} from './serve.mjs';
+const staging=resolve(process.env.GAME_STAGING_DIR??'dist/staging/adventure-island'),out=process.env.GAME_BROWSER_OUTPUT??'.work/test-hub/pwa',prefix='/pwa/world-travel/';await mkdir(out,{recursive:true});
+const bytes=await readFile(join(staging,'installation-bundle.json')),payload=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
+const route=JSON.parse(await readFile('content/test-hub/routes.json')),errors=[];
+const server=createGameServer(staging);
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
+const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));page.setDefaultTimeout(15000);
+const report={schemaVersion:1,bundleId:payload.bundleId,sha256:sha(bytes),browser:browser.version(),steps:[],fixture:'none; unmodified staging scripts, Content, executable and clock'};
+const ready=(timeout=60000)=>page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state==='ready',null,{timeout});
+const snapshot=()=>page.evaluate(()=>{const f=document.querySelector('ms-viewport-frame'),b=document.querySelector('ms-avatar,ms-morph'),h=b?.parentElement;
+ return {map:document.querySelector('ms-scene-view')?._data.mapId,x:Number(h?.getAttribute('world-x')),y:Number(h?.getAttribute('world-y')),
+  action:b?.getAttribute('action'),npcs:[...document.querySelectorAll('ms-npc')].map(n=>({id:n._data.templateId,ready:n.getAttribute('data-render-state'),state:n._state,name:n._data.namePlan})),
+  documentState:document.readyState,bodyText:document.body.innerText.slice(0,2000),preparation:f?.diagnostics().preparation,resources:f?.diagnostics({includeResources:true}).resources,failure:window.__loomrealmPwa?.failure};});
+async function moveX(x){const p=await snapshot();if(Math.abs(p.x-x)<6)return;const key=p.x<x?'ArrowRight':'ArrowLeft';await page.keyboard.down(key);
+ try{await page.waitForFunction(({x,right})=>{const b=document.querySelector('ms-avatar,ms-morph'),p=Number(b?.parentElement?.getAttribute('world-x'));return right?p>=x-4:p<=x+4;},{x,right:p.x<x},{timeout:18000});}
+ finally{await page.keyboard.up(key);}}
+async function step(name,fn){const row={name};report.steps.push(row);try{row.evidence=await fn();row.status='passed';}catch(e){row.status='failed';row.error=e.stack;throw e;}finally{await writeFile(join(out,'run.json'),JSON.stringify(report,null,2)+'\n');console.log(name,row.status);}}
+try{
+ const origin='http://127.0.0.1:'+server.address().port;
+ const response=await page.goto(origin+'/');assert.equal(response.status(),200);assert.equal(new URL(page.url()).pathname,prefix);await ready(180000);
+ await step('fresh install starts in Free Market with eleven ready NPCs and its TV',async()=>{
+  const s=await snapshot();assert.equal(s.map,'910000000');assert.equal(s.npcs.length,11);assert.ok(s.npcs.every(n=>n.ready==='ready'));assert.ok(s.npcs.some(n=>n.id==='9250025'));
+  assert.ok(await page.evaluate(id=>navigator.serviceWorker.controller&&Object.keys(localStorage).some(k=>k.endsWith(id)),payload.bundleId));
+  await page.screenshot({path:join(out,'startup.png')});return s;
+ });
+ for(const link of route.links)await step(link.label+' real keyboard round trip',async()=>{
+  const entry=JSON.parse(Buffer.from(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap').body,'base64')).portalLogicalIndex.entries.find(p=>p.name===link.hubPortal);
+  await moveX(entry.x);await page.keyboard.press('ArrowUp',{delay:30});await page.waitForFunction(id=>document.querySelector('ms-scene-view')?._data.mapId===id,link.mapId);await ready();
+  const city=await snapshot();assert.equal(city.map,link.mapId);await page.screenshot({path:join(out,link.mapId+'.png')});
+  await page.keyboard.press('ArrowUp',{delay:30});await page.waitForFunction(()=>document.querySelector('ms-scene-view')?._data.mapId==='910000000');await ready();
+  const back=await snapshot();assert.ok(Math.abs(back.x-entry.x)<=5);await page.screenshot({path:join(out,'return-'+link.hubPortal+'.png')});return {city,back};
+ });
+ await step('Retry recovers resource rejection on the actual hub',async()=>{const limit=await page.evaluate(()=>{const f=document.querySelector('ms-viewport-frame'),s=f.getRenderResourceService(),limit=s.config.maxDecodedBytes;s.configure({maxDecodedBytes:1});f._preparation.schedule();return limit;});
+  await page.waitForFunction(()=>document.querySelector('ms-viewport-frame').diagnostics().preparation.state==='error');await page.evaluate(limit=>document.querySelector('ms-viewport-frame').getRenderResourceService().configure({maxDecodedBytes:limit}),limit);
+  await page.getByRole('button',{name:'Retry',exact:true}).click();await ready();return snapshot();});
+ await step('removed left exit has no portal or door artwork and Up cannot leave the hub',async()=>{
+  await moveX(-950);await page.keyboard.press('ArrowUp',{delay:30});await page.waitForTimeout(300);const s=await snapshot();assert.equal(s.map,'910000000');
+  await page.screenshot({path:join(out,'removed-exit.png')});return s;
+ });
+ await step('held direction resumes after the original C, X and V skill commands',async()=>{
+  const samples=[];await page.keyboard.down('ArrowRight');
+  try{
+   for(const key of ['KeyC','KeyX','KeyV']){
+    await page.keyboard.press(key,{delay:30});
+    await page.waitForTimeout(250);
+    await page.waitForFunction(()=>!['demolition','snatch'].includes(document.querySelector('ms-avatar,ms-morph')?.getAttribute('action')),null,{timeout:10000});
+    const before=await snapshot();
+    await page.waitForTimeout(250);const after=await snapshot();
+    assert.ok(after.x>before.x+5,`${key} lost held movement: ${before.x} -> ${after.x}`);
+    samples.push({key,before:{x:before.x,action:before.action},after:{x:after.x,action:after.action}});
+   }
+  }finally{await page.keyboard.up('ArrowRight');}
+  await page.screenshot({path:join(out,'held-skills.png')});return samples;
+ });
+ report.retiredPrototypeStatus=(await page.request.get(origin+'/play')).status();assert.equal(report.retiredPrototypeStatus,410);
+ assert.deepEqual(errors,[]);report.status='passed';
+}catch(e){report.status='failed';report.error=e.stack;report.failure=await snapshot().catch(()=>null);await page.screenshot({path:join(out,'failure.png')}).catch(()=>{});process.exitCode=1;}
+finally{report.errors=errors;await writeFile(join(out,'run.json'),JSON.stringify(report,null,2)+'\n');await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}

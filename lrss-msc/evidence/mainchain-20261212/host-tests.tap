@@ -1,0 +1,20 @@
+
+> lrss-msc@0.1.0 test:host
+> node scripts/verify-original-runtime.mjs --test-name-pattern="independent logical host" systems/adventure-map/test/map-combat-runtime.test.mjs
+
+TAP version 13
+# Subtest: independent logical host matches pinned body, movement, sustained execution, cancellation and business state
+ok 1 - independent logical host matches pinned body, movement, sustained execution, cancellation and business state
+  ---
+  duration_ms: 18872.8895
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20846.55

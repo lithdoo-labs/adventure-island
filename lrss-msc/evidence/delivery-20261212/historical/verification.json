@@ -1,0 +1,130 @@
+{
+  "status": "failed",
+  "baseline": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "steps": [
+    {
+      "name": "contracts",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 1902,
+      "log": ".work/delivery-acceptance/contracts.log",
+      "sha256": "0bb9d3d4a2e085c0255519591f0d99187c06ae27bb3931eb1019e5befa70bcee",
+      "summary": [
+        "ℹ tests 8",
+        "ℹ pass 8",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ],
+      "skips": []
+    },
+    {
+      "name": "types",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 2271,
+      "log": ".work/delivery-acceptance/types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "migration",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 6798,
+      "log": ".work/delivery-acceptance/migration.log",
+      "sha256": "eae393ea394e7eb09c9236a5c4dae4af5edc8a89107de326f6f1a6ed9d3fc762",
+      "summary": [
+        "ℹ tests 24",
+        "ℹ pass 24",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ],
+      "skips": []
+    },
+    {
+      "name": "content",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 36783,
+      "log": ".work/delivery-acceptance/content.log",
+      "sha256": "9b54d8b9aa0b3ded7ae0bde8641f164b4ba79ca28aaf707090c22ffcaff05e51",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 20578,
+      "log": ".work/delivery-acceptance/build.log",
+      "sha256": "be0c0ae64e2d23c78a4ff43bf039ce8ccedf79a0bf8b0c2e1aee1d31af34a13a",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "msc-reproducibility",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 1404,
+      "log": ".work/delivery-acceptance/msc-reproducibility.log",
+      "sha256": "2b15838060fab4935b3908964337dbd336de5d50f09b93226178f905e9d4aff4",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "installation",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 9139,
+      "log": ".work/delivery-acceptance/installation.log",
+      "sha256": "c198dd7422597525ce62c64bef512dfbd4118d4e03efc09439e13bfad474474d",
+      "summary": [],
+      "skips": []
+    },
+    {
+      "name": "game",
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 3240930,
+      "log": ".work/delivery-acceptance/game.log",
+      "sha256": "f0953a31dd4fdeefc495eaf05c5314c0d7cd8addf62f999576a70c5cdf15fd68",
+      "summary": [
+        "not ok 596 - DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions",
+        "not ok 654 - non-sanctioned Content script sources are rejected — never the ESM sources",
+        "not ok 663 - the artifact carries no research material or sensitive markers",
+        "# tests 680",
+        "# pass 674",
+        "# fail 3",
+        "# skipped 3",
+        "# duration_ms 3239419.488"
+      ],
+      "skips": [
+        "ok 659 - output path safety: a symlink destination (including dangling) is rejected without following it # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped",
+        "ok 660 - output path safety: parent-directory symlinks are rejected before any directory is created # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped",
+        "ok 670 - staging refuses a symlinked staging target or ancestor without deleting anything # SKIP symlink creation unavailable on this platform (EPERM); symlink staging tests skipped"
+      ]
+    }
+  ],
+  "node": "v24.19.0",
+  "sourceSha256": "d86873ac7033e5977bcb951d9d40078caf0eef79ca262dfa5e2e558424344925",
+  "originalInputs": [
+    {
+      "name": "original-presentation.json.gz",
+      "sha256": "9557906a02e267da69e6b65b2edd2630520a3e4b770a3eaefbfc00739d53c115"
+    },
+    {
+      "name": "original-runtime-records.json.gz",
+      "sha256": "b9cfaa8c70c7ab99ffda7c65e359896cf972b21fae50d98482349c55eda24c42"
+    }
+  ],
+  "build": {
+    "bundleId": "loomrealm-pwa-sha256-52e70bfbb6b34edd5a50db4d0612bf856991ba044e8fd9a7b863a0739a6e7afc",
+    "sha256": "5f2fe44e017e8d6c8c1bf7d27d1fe8b9eb553b8cace301fa94a35c0df505223e",
+    "originalWorkerBytes": 1412799,
+    "workerBytes": 1054385,
+    "growth": -358414,
+    "limit": 16384
+  },
+  "error": "unexpected skipped acceptance: ok 659 - output path safety: a symlink destination (including dangling) is rejected without following it # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped\nok 660 - output path safety: parent-directory symlinks are rejected before any directory is created # SKIP symlink creation unavailable on this platform (EPERM); symlink rejection tests skipped\nok 670 - staging refuses a symlinked staging target or ancestor without deleting anything # SKIP symlink creation unavailable on this platform (EPERM); symlink staging tests skipped"
+}

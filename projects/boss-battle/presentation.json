@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "styles": [],
+  "scripts": [
+    {
+      "databasePath": "adventure",
+      "namespace": "Presentation",
+      "key": "controls/device-input.browser.js"
+    },
+    {
+      "databasePath": "adventure",
+      "namespace": "Presentation",
+      "key": "ms-viewport/ms-viewport.browser.js"
+    },
+    {
+      "databasePath": "adventure",
+      "namespace": "Presentation",
+      "key": "ms-avatar/ms-avatar.browser.js"
+    },
+    {
+      "databasePath": "adventure",
+      "namespace": "Presentation",
+      "key": "ms-npc/ms-npc.browser.js"
+    },
+    {
+      "databasePath": "adventure",
+      "namespace": "Presentation",
+      "key": "ms-field/ms-field.browser.js"
+    }
+  ]
+}

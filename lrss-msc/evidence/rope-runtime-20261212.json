@@ -1,0 +1,106 @@
+{
+  "formatVersion": 1,
+  "date": "2026-12-12",
+  "timezone": "Asia/Hong_Kong",
+  "status": "local-rope-client-pilot-passed",
+  "profile": "lrss-ground-rope-experimental-v1",
+  "browser": "153.0.8010.12",
+  "contentSha256": "a1d3187fd73ea0418aa79a317b95ad876a254d19720ddd73563afe06755219c6",
+  "clientSha256": "88b4c478aeecca8a905aab8cf95d7f62431cafbbf8d444cf8a44dc3cf7a74a15",
+  "contentManifests": {
+    "map": "1892a61f4c0123f61679591abfc0ac3b1b4ef4fd1173ceb0edbee2289b2e9950",
+    "morph": "2d18ec38721cf7affe0ce6aa21ba726b1448a06973e57dad883f28337fb0ff47",
+    "player": "b76a1096957cfdc44e179a69e4269ac11a3fd7f9fed3e796bb6530561607f2b3"
+  },
+  "resources": 306,
+  "pngBytes": 8479417,
+  "avatarFrames": 13,
+  "tests": {
+    "content": {
+      "passed": 20,
+      "logSha256": "8410734a3d37b398990f5db7b01a7ebcaab14250a6fe74e8a0a34c4812145f8c"
+    },
+    "core": {
+      "passed": 25,
+      "logSha256": "763a641dda483f64704cc814d6f0cd6010629d92572216134459c3c7c4bb420b"
+    },
+    "demo": {
+      "status": "passed",
+      "traceEntries": 13,
+      "traceSha256": "0efc8e1cc661b6e06f756cac6319d5dd5e7d9443fe03e5d84490ee43ab5cb4d0"
+    },
+    "browser": {
+      "passed": 10,
+      "steps": [
+        "真实地图、普通 Avatar 和 Mob 完成图片绘制",
+        "真实键盘行走、跳跃、落地和下蹲",
+        "损坏的 Morph PNG 不切换身体；重试真实解码后成功",
+        "270ms 节点、技能表现、普通反击、退场与新生命",
+        "真实移动和两次跳跃到井沿；跨图失败重试；攀绳返回保持身份",
+        "第二次真实往返验证下爬、方向跳离、重新抓绳和顶端悬停",
+        "连续身体切换复用图片缓存，缩放后仍可操作",
+        "关闭客户端释放场景、图片租约与解码缓存",
+        "启动内容摘要错误可重试，不留下半初始化场景",
+        "图片请求尚未完成时关闭，迟到结果不安装身体或泄漏资源"
+      ],
+      "reportSha256": "35bcc680ead70ec222ada576736ca4a3059a89dcdb665f992d3f7c72dacdc554",
+      "unexpectedErrors": [],
+      "expectedFaultCancellationCount": 23
+    }
+  },
+  "traversal": {
+    "input": "real keyboard, no relocation/state injection/clock override",
+    "roundTrips": 2,
+    "portalContinuityChanges": 4,
+    "sourceRopeTop": -499,
+    "clientRelocateCalls": 0
+  },
+  "implementationSha256": {
+    "src/runtime.mjs": "ab8023c9d1e6afd3cc67bf7ab9235e863f854140eaf918a90efb54f255b1f497",
+    "src/adapters/exported-content.mjs": "b9e5126602041a162a8c69283e5fe50b7f8cd4d1d2064ee9c2c85bbdf24ad724",
+    "src/movement/provenance.json": "9429c37edd965a389a80224222a3eb37ef06faf37fe86409fc7bb12b8e580d5a",
+    "src/movement/movement-rope.mjs": "9b29335fc8d42133653663ae46e09b3d48b705698319d8342a6d59ef21bdf376",
+    "src/movement/rope-collision-plan.mjs": "2d37e63d942f437d9775936b82a8984d1f83a306bb1d7f72dda9b45f72231a40",
+    "scripts/export-map-content.py": "95e9baca3954a3e689da04f49cfa35a5a99c63cdcb6187c226bc978b22609344",
+    "scripts/prepare-avatar-input.mjs": "a9b2093be0ce522b193a55ad91dc9c474bb2de7b15d1fa6401cdd01a16fd948a",
+    "examples/ground-demo.mjs": "b4fdaa2dccbd2d606ad5e5cfca7329b8d393d450c16d7c8439e070485117071e",
+    "tests/runtime.test.mjs": "9e60a9155716145b56485d514f9747e8486619da89ca3f1e1b87e9314d44400b",
+    "tests/test_map_content_export.py": "b518d1242ce9d269984d05c424d24de1b62bb27d31b3a9ba5ef5e64c3cf5780b",
+    "tests/test_player_content_export.py": "72f94d1da08258248627d932d802db6837fdf8c1e90e362bab2273b056dad9ee",
+    "lrss-msc/examples/minimal-player-content-v0/adoption.json": "0dd0b91760206bca39b2bdfe234a2a09e836d1ae6a7923218675b028bef56f99",
+    "projects/world-travel/apps/lrss/client.mjs": "c7787e9f10100e88fa9acb66973c6adc03272430744a7e51f509437b7c0cd7d2",
+    "projects/world-travel/apps/lrss/index.html": "c379b7fd6f841c60663f72bcea44f493d7dc14055995ce7e392f173a0b74b2ca",
+    "projects/world-travel/apps/lrss/presentation.mjs": "a68332142e08b2df1d1e49397b2b5cdbeab0eed8f01028ce0fb5209e7399b5fa",
+    "projects/world-travel/apps/lrss/resources.mjs": "e63a51e84fa4ab2853e1a0c77d94f4bac9064f56ea9ccc8771e5910a0fe49b1b",
+    "projects/world-travel/scripts/lrss/build.mjs": "ca1a63c52a44ea7fbb7a9decf2ac07d72e2b182c4f8dafd5959a5b1b02502c7a",
+    "projects/world-travel/scripts/lrss/validate-browser.mjs": "69e29d52942b98918ff1bec4d93fff36dbca1df0a42d3e48960f9c8c39387569"
+  },
+  "screenshots": {
+    "01-avatar.png": "2694486b8fed650fdc280b7063e8221318f31583a4b7882d5b1c1d609e285a98",
+    "02-jump.png": "311047b126a6f9ef47ece6268cbfa06a6315f368e239fb51cbdeb783d93af570",
+    "03-prone.png": "a1713a0bf21d0d3d07b867a6f54a7176ce62742084eec68bd5fb8dc3590ff4f8",
+    "04-transform.png": "5c5829ad4f8131e3d09e27042c50e9ae8a9f937e794af7c6444d8ea2dcfe74f8",
+    "05-skill.png": "3b6aa30dc146984e080c4d1c424c56e479c14f0de8c4bf3e3ea8ef570f5d6365",
+    "06-map-retry.png": "245bbcbae5ef03befecd48e390eb9c703c50496f27a4493c13f7403bcf4e25fa",
+    "06-well-rim.png": "582fbf89b8893545fed714a2d9724f5e8a8eaedabfd8d9ed8ee96dd9306ee21a",
+    "07-well.png": "177a5e106b2e31419631e2920d11300fc2ac7ee037a29fa4de7a247bdab664be",
+    "08-rope-held.png": "5ad25349c1dfdf6ef9492fabbf0d486603d93ceb1cf3ab990a71b0cd3ed6c383",
+    "09-rope-top.png": "103e9e185e4a326793e259d0d81239006241778ae41ef7a41fccb9ec61ae9d7b",
+    "10-return.png": "25aeacfabc7bbc47ccbdfb5dbe79492407a8bfbd61a8676ea5dacb1fb63ed822",
+    "11-resize.png": "8e8b223ba22211a7a0602863235f56ee3ea0a568e69ccd263dca701eb3780f94",
+    "12-rope-down.png": "565f57be56414db1e9f1f18bc9ddfe8ca77705adb1c633cb6d642a5664b98811",
+    "13-jump-off.png": "a3b8182e4f9f7f706610fb6dc7d9bff83acab2f8d68734dddc040b08df2bf964",
+    "14-rope-top.png": "4dbc0094e4f588f7824c914ec19a4846057e8854d1b0e8edbd9db732107a88ee",
+    "15-natural-return.png": "a0d2573c4d4c33cd7cc4c1a8f4eb8d8b5e71a03bf2101067ccf71667ef5395a4"
+  },
+  "presentationAdoption": "Fit scene into remaining window height; allow camera Y above source VR only to keep the entire climbing body visible with 16px margin. No logical bounds/pose changes.",
+  "limitations": [
+    "authored ropes in the two maps; ladder flag branch covered by core fixtures",
+    "Morph1001 does not expose climbing actions",
+    "no Water, full equipment/MobSkill, legacy PWA worker migration, remote CI, full historical regression, touch/offline/soak validation, or deployment"
+  ],
+  "progressEstimate": {
+    "percent": 70,
+    "basis": "engineering milestones; not code coverage or parity"
+  }
+}

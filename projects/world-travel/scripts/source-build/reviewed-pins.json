@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "scope": "Reviewed byte identities that were recorded on a checkout with a specific line-ending convention. The source view restores exactly these bytes when the LF or CRLF variant of the repository text matches the identity; any other difference is rejected.",
+  "files": {
+    "content/test-hub/back-layout.json": {
+      "sha256": "b3c575b04f1876161902304ffe39a4f183a5e3976c07f0dbfabd17ab1ef7a2c3",
+      "reviewedEol": "crlf",
+      "provenance": "Free Market test-hub admission: content/test-hub/admission.json backLayoutSha256"
+    },
+    "content/test-hub/free-market-field.json": {
+      "sha256": "23c5b13b56d4e1cc9c13bff35f18cfa5768046e6f72512e10fb3a17cf64637c3",
+      "reviewedEol": "as-committed",
+      "provenance": "Free Market test-hub admission: content/test-hub/admission.json fieldSha256"
+    },
+    "content/test-hub/free-market-mob-plan.json": {
+      "sha256": "527a8f44bc0b8d334619dc842848f8ee1e19cacfc6f4ea81ac350ea20ee69558",
+      "reviewedEol": "as-committed",
+      "provenance": "Free Market test-hub admission: content/test-hub/admission.json mobPlanSha256"
+    },
+    "content/test-hub/free-market-plan.json": {
+      "sha256": "9334c7413c5da51f7deaffb350846fd886de1b4767771739cd872f5dd208c7de",
+      "reviewedEol": "as-committed",
+      "provenance": "Free Market test-hub admission: content/test-hub/admission.json npcPlanSha256"
+    },
+    "content/test-hub/free-market-source.json": {
+      "sha256": "3928cd10b8c38eb72a6125803362165a9bd9f8944e87e3ca05ee1d113e89524e",
+      "reviewedEol": "as-committed",
+      "provenance": "Free Market test-hub admission: content/test-hub/admission.json sourceSha256"
+    },
+    "content/test-hub/routes.json": {
+      "sha256": "c9800c646a4547a40d7a20f30ae2d7d2595b2766981d6729b2306f2590ebd21c",
+      "reviewedEol": "as-committed",
+      "provenance": "Free Market test-hub admission: content/test-hub/admission.json routesSha256"
+    },
+    "design/references/M8.6-ADOPTION-REGISTRY.json": {
+      "sha256": "6607dcc74bd502e865c085f42e64a63205f54b1fcd52275ab8ca99087f4f259a",
+      "reviewedEol": "crlf",
+      "provenance": "M8.6 adoption registry: derive-isolated-content PINS.adoption and M8.6-DESIGN-REVIEW adoptionRegistry.sha256"
+    },
+    "design/references/M8.6-BLOCKED-SOURCE-REPAIRS.json": {
+      "sha256": "2b1e9eaff4101aa6825b9e0470dbef648081bb2cd4fe55b62c7417c4f3a47287",
+      "reviewedEol": "as-committed",
+      "provenance": "M8.6 blocked-source repairs: derive-complete-skills REPAIR_SHA"
+    },
+    "design/references/M8.6-CONTENT-AUDIT.json": {
+      "sha256": "ddf99d00a5f859c4b4d6e922f9d0cafcf33ad5f0281d44e30cbfb2e751c2556a",
+      "reviewedEol": "as-committed",
+      "provenance": "M8.6-CONTENT-AUDIT identity pinned by scripts/m86/derive-isolated-content.mjs PINS.audit and import_mob_skill_content.AUDIT_SHA"
+    },
+    "design/references/M8.6-DESIGN-REVIEW.json": {
+      "sha256": "84d3a39cf0ec21191a6ea50308556dfc71570a7beac152f3ca5d9a4c2ed71f2f",
+      "reviewedEol": "crlf",
+      "provenance": "M8.6 design review: historicalDesignReview.sha256 in M8.6-DR01-SOURCE-IMPORT-VERIFICATION.json"
+    },
+    "design/references/M8.6-DR01-SOURCE-IMPORT-VERIFICATION.json": {
+      "sha256": "a7e8efae78056f7c8d6fc3afb590364a94fa452ef61527bda74d13aa452de150",
+      "reviewedEol": "crlf",
+      "provenance": "M8.6 DR-01 record: derive-isolated-content PINS.dr01"
+    },
+    "design/references/M8.7-ADOPTION-REGISTRY.json": {
+      "sha256": "fe913472ca96e5df4939d57fe44b579b50893bb32274432fcae4c3fb850beade",
+      "reviewedEol": "as-committed",
+      "provenance": "M8.7 adoption registry: derive-content PINS.adoption"
+    },
+    "design/references/M8.7-NPC-CONTENT-AUDIT.json": {
+      "sha256": "bfeadd719727c351b0ef0e9b3c78c29ca55415545317822c5ef6519c9001467b",
+      "reviewedEol": "crlf",
+      "provenance": "M8.7 NPC source audit: import_npc_content.AUDIT_SHA and M8.7-ADOPTION-REGISTRY sourceAudit.sha256"
+    },
+    "research/scripts/audit_m87_npc.py": {
+      "sha256": "47234fd56ec837853b6393298e8ad54f83b9f963823549318460ff7bcb648edc",
+      "reviewedEol": "as-committed",
+      "provenance": "read-only NPC auditor: import_npc_content.AUDIT_SCRIPT_SHA"
+    },
+    "scripts/wz_fsdb/import_mob_content.py": {
+      "sha256": "fec10c96447b8491a47dfa34f1da6331695a1aee61b6bd17040686436f7a2bfc",
+      "reviewedEol": "crlf",
+      "provenance": "M8 mob importer (dependency of the M8.6 skill importer): recorded in M8.5-DR01-VALIDATION.json"
+    },
+    "scripts/wz_fsdb/import_mob_skill_content.py": {
+      "sha256": "2ee0b272778dd157df596cc12389d25b4a0bd951094412fc5dc9a24bd4d7ad0e",
+      "reviewedEol": "as-committed",
+      "provenance": "M8.6 skill importer: tooling in M8.6-DR01-SOURCE-IMPORT-VERIFICATION.json"
+    },
+    "scripts/wz_fsdb/village-walk-map-ids.txt": {
+      "sha256": "b6fc1230b1fa9cbbfb40340ba40db6c0d85db21727da38b36547deb0f8ef526c",
+      "reviewedEol": "crlf",
+      "provenance": "reviewed 122-map list: mapListSha256 in M8.7-NPC-CONTENT-AUDIT.json (also M8.3-CONTACT-INPUT-INVENTORY.json)"
+    }
+  },
+  "parser": {
+    "repository": "https://github.com/Leonana69/wz-python.git",
+    "revision": "79344c95774a911adf93a4d43c67e5fc51fa6e76",
+    "provenance": "readerSources in design/references/M8.6-CONTENT-AUDIT.json (same identities as readerSourcesSha256 in the reviewed M8.6 DR-01 staging manifest and parserSources in M8.7-NPC-CONTENT-AUDIT.json)",
+    "files": {
+      "wzpy/__init__.py": "b875ce68bb72482264bc3b4004fd3cd0d493f3136194ac057ce23880f66a53bc",
+      "wzpy/_gen_snow2_tables.py": "9dd51bbe2180ab0a54760d245435a93f78ec0e9908b22519dd3e6f071b0f8fc4",
+      "wzpy/_snow2_tables.py": "b7be746d8bddd81158106cbf961592cb43f90b1a09de7579bc9bf322c1c90d37",
+      "wzpy/canvas.py": "b18a92a848089c588b5208ce5ce13f57d3ba64d14b12f700e112d6bf8ef8033a",
+      "wzpy/chacha20.py": "f93c0f19d8984d136fea9c0e8057dd4a0cad383cffabf3e5aa23f41e524604bc",
+      "wzpy/character.py": "e549a9250f56d6783d9381b607610011c408650803f0ef8006c28ffb4aa0aa01",
+      "wzpy/crypto.py": "7fd3cd54f3ac194ab2d84584b7e460baf742d5377d19115ee4def591e1970cd2",
+      "wzpy/effect_lookup.py": "1f411d55cbcb075a3483c9fca8072b22924c911892a9dba871d8146001672875",
+      "wzpy/json_export.py": "b2de00c3f9fd3a36af12dbcffbb02f4ad98955cdda9906f9e704fa11252fd69e",
+      "wzpy/map.py": "b9b2648f80f2622ae810bb4dcd5901c61cb21372dbbef30750df3fedf6a77aa4",
+      "wzpy/mob.py": "eba389a1c3eb90bd04d2fdc8c9f5f4bf9b6c1d5d20364fbc9cace09a0c84e767",
+      "wzpy/ms_container.py": "fe201d19babf0093b81859f62f5dc9286855a5a0d1ce2e0536b615c31d98f850",
+      "wzpy/ms_file_v2.py": "88dc928ea9412e190313027cf0e71ac9001f22bbd3f40f2b7ac0980a86be6761",
+      "wzpy/ms_spine.py": "90867d95fc90692dc8152fe688db38f1154d8ec529b994b0c75e613affc1fc91",
+      "wzpy/ms_wz.py": "c133bb7b7babbe54f7ee40e2d5269df825c663b781ea0936e8b16697a7c025e6",
+      "wzpy/properties.py": "ff72064ee2fa5c3bf541730e871cdd35e499c94d4dd4568d78e731bbced89b38",
+      "wzpy/reader.py": "f47dbc5e328e3c45ca78b40b51ce4688f8cde8a7f87d5833ec2e09c53570f2fb",
+      "wzpy/snow2.py": "f7f3b8d4771c089c568f258ff2418abea093defb4fd96a7da11b0d9e765806ea",
+      "wzpy/string_lookup.py": "bb50ff7ca1a53cfa2108a6b057c7ae85c2c452f10f2644a480ab6ed754f6c749",
+      "wzpy/writer.py": "16e3b26512b73944e89faf855c5793b08be8c369388ea7ea53730b008a95760b",
+      "wzpy/wz_file.py": "a464869fb2ef2619be2acd405dc01ec37c969bf1eaaccfd48e33ce3e69177b72",
+      "wzpy/wz_image.py": "ba52344a5ce443485416ad749f5b5546a627456501fbbb5045746516cdbee840",
+      "wzpy/wz_package.py": "d3fbed4ecf9bbfbf48024f47e3a604829fbb6fcef9130f422fc203d8c590f495"
+    }
+  }
+}

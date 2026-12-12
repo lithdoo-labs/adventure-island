@@ -1,0 +1,119 @@
+import {Handler} from '../../../../lrss/handler.mjs';
+import {movementIntentFromHeldForState} from '../../../../lrss/movement/movement-intent.mjs';
+import {cameraForViewport, stepCameraFollow} from '../../../../msc/components/ms-field/src/camera.mjs';
+import {projectBackCameraUpdates} from '../../../../msc/components/ms-field/src/back-view-projection.mjs';
+import {projectObjFlowCameraUpdates} from '../../../../msc/components/ms-field/src/obj-flow-view-projection.mjs';
+import {projectViewportRelayoutUpdates} from '../../../../msc/components/ms-field/src/viewport-view-projection.mjs';
+import {compareWorldOrder, playerWorldOrderKey} from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import {presentationTimingAttrs} from '../../../../msc/components/ms-avatar/src/presentation-attrs.mjs';
+
+const actions = {stand: 'stand1', walk: 'walk1', jump: 'jump', swim: 'fly', climb: 'rope', prone: 'prone', sit: 'sit'};
+export const actionFor = movement => movement.mode === 'climb' && movement.ropeContact?.l === 1 ? 'ladder' : actions[movement.locomotion] ?? 'stand1';
+
+/** Original ambient NPC clip timing; no quest overrides or NPC business system. */
+export function ambientNpcState(data, timeMs, sequence) {
+  function seek(clip) {
+    const phase = timeMs % clip.durationMs;
+    let end = 0;
+    return {phase, frame: clip.frames.findIndex(f => (end += f.delayMs) > phase)};
+  }
+  const body = seek(data.bodyClip), media = data.screenPlan ? seek(data.screenPlan.media) : null;
+  return {sequence, bodyPhaseMs: body.phase, bodyFrame: body.frame,
+    markerSemantic: 'none', markerPhaseMs: 0, markerFrame: null,
+    mediaPhaseMs: media?.phase ?? null, mediaFrame: media?.frame ?? null};
+}
+
+/** Same sparse rank allocation as the original, for this host's player and ambient NPCs. */
+export function worldRanks(field, movement) {
+  const dynamics = [...field.npcOrderKeys, {key: field.player.nodeKey,
+    orderKey: playerWorldOrderKey({...field.player, layer: movement.layer, zM: movement.platform})}]
+    .sort((a, b) => compareWorldOrder(a.orderKey, b.orderKey));
+  const capacity = 2 ** Math.ceil(Math.log2(Math.max(4, dynamics.length))), width = capacity + 1;
+  const buckets = field.staticUnits.map(() => []); buckets.push([]);
+  for (const d of dynamics) {
+    let i = 0;
+    while (i < field.staticUnits.length && compareWorldOrder(field.staticUnits[i].lastOrderKey, d.orderKey) < 0) i++;
+    if (i < field.staticUnits.length && compareWorldOrder(d.orderKey, field.staticUnits[i].firstOrderKey) >= 0)
+      throw new Error('dynamic depth inside an unsplit static unit');
+    buckets[i].push(d.key);
+  }
+  const ranks = {};
+  buckets.forEach((keys, i) => {
+    keys.forEach((key, j) => { ranks[key] = String(width * i + j + 1); });
+    if (i < field.staticUnits.length) ranks[field.staticUnits[i].key] = String(width * (i + 1));
+  });
+  return ranks;
+}
+
+/** A publication failure leaves logical movement, animation and camera at the last commit. */
+export function createMapHost(field) {
+  const handler = new Handler({avatarId: 'boss-battle-player'});
+  handler.movement = handler.createMovement({...field.player, platform: field.player.zM,
+    mapEnvironment: field.mapEnvironment, segments: field.footholdCollisionPlan.segments});
+  const avatar = field.root.children.find(n => n.key === field.player.nodeKey).children[0];
+  const clips = new Map(avatar.children.map(n => [n.attrs.name, n.data.clip]));
+  let current = {movement: handler.movement, action: actionFor(handler.movement), elapsedMs: 0,
+    follow: null, root: field.root, viewport: null};
+  let closed = false;
+  function stage(ticks, held, jumpPressed, viewport) {
+    if (closed) throw new Error('map host closed');
+    if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
+    let {movement, action, elapsedMs} = current;
+    const intent = movementIntentFromHeldForState(held);
+    for (let i = 0; i < ticks; i++) {
+      const previous = movement;
+      movement = handler.stepMovement(movement, intent, field.footholdCollisionPlan, field.ropeCollisionPlan,
+        field.movementConfig, field.mapEnvironment, {jumpPressed: i === 0 && jumpPressed && !intent.down,
+          jumpHeld: intent.jump, dropPressed: i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
+      const nextAction = actionFor(movement);
+      if (nextAction !== action) elapsedMs = 0;
+      action = nextAction;
+      if (movement.mode !== 'climb' || previous.mode === 'climb' && previous.worldY !== movement.worldY) elapsedMs += 20;
+    }
+    const follow = stepCameraFollow(current.follow, movement, movement.simulationTimeMs);
+    const camera = cameraForViewport({worldX: follow.x, worldY: follow.y}, viewport, field.root.data.bounds);
+    const root = {...current.root, attrs: {...current.root.attrs, 'camera-x': String(camera.cameraX), 'camera-y': String(camera.cameraY)}};
+    const patches = new Map(), add = patch => {
+      const previous = patches.get(patch.key) ?? {key: patch.key};
+      patches.set(patch.key, {...previous,
+        ...(patch.attrs ? {attrs: {set: {...previous.attrs?.set, ...patch.attrs.set}}} : {}),
+        ...(patch.data ? {data: {set: {...previous.data?.set, ...patch.data.set}}} : {})});
+    };
+    add({key: root.key, attrs: {set: root.attrs}});
+    const ranks = worldRanks(field, movement);
+    for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
+    add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
+    add({key: avatar.key, attrs: {set: {action, facing: movement.facing, locomotion: movement.locomotion,
+      ...presentationTimingAttrs(clips.get(action), elapsedMs)}}});
+    for (const host of root.children) {
+      const npc = host.children?.find(n => n.tag === 'ms-npc');
+      if (npc) add({key: npc.key, attrs: {set: {'visual-state': JSON.stringify(ambientNpcState(npc.data, movement.simulationTimeMs, movement.tickIndex))}}});
+    }
+    for (const patch of [...projectBackCameraUpdates(root.children, camera), ...projectObjFlowCameraUpdates(root.children, camera),
+      ...projectViewportRelayoutUpdates(root.children, viewport, camera)]) add(patch);
+    function project(node) {
+      const patch = patches.get(node.key);
+      return {...node, ...(patch?.attrs ? {attrs: {...node.attrs, ...patch.attrs.set}} : {}),
+        ...(patch?.data ? {data: {...node.data, ...patch.data.set}} : {}), children: node.children.map(project)};
+    }
+    // Remove unchanged scalar patches, while retaining relayout data when the viewport changes.
+    const before = new Map();
+    const index = n => { before.set(n.key, n); n.children.forEach(index); }; index(current.root);
+    const nodes = [...patches.values()].flatMap(p => {
+      const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
+      return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
+    });
+    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport}, nodes};
+  }
+  return {
+    get state() { return current; },
+    publish({ticks = 0, held = [], jumpPressed = false, viewport}, publish) {
+      const candidate = stage(ticks, held, jumpPressed, viewport);
+      publish(candidate.nodes, candidate.next.root);
+      handler.movement = candidate.next.movement;
+      current = candidate.next;
+      return current;
+    },
+    close() { closed = true; handler.close(); },
+  };
+}

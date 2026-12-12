@@ -1,0 +1,103 @@
+{
+  "formatVersion": 1,
+  "lockId": "lrss-minimal-two-map-source-candidate-v0",
+  "repository": "lithdoo-labs/adventure-island",
+  "ref": "design/lrss-msc",
+  "sourceCommit": "526ed439c3612fac61bf8bd66aef8f7edde3627c",
+  "digestSemantics": "contentSha256 hashes exact Git blob bytes pinned by gitBlobSha; path locates the current checkout, which may use explicitly reviewed CRLF.",
+  "records": [
+    {
+      "role": "map-definition",
+      "mapId": "222000000",
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]map.Map/map.222000000.json",
+      "gitBlobSha": "5a4d503c04b0a403ac2d4875ba0ee6a40aa6aac5",
+      "contentSha256": "30690c3dffa3aba543c195016000903432b76efef4e89312b714fe60d615f1de"
+    },
+    {
+      "role": "portal-source",
+      "mapId": "222000000",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000000.jsonl",
+      "gitBlobSha": "bd71405aca7fb2bd8cb991f6fff54ab4f2cb55bc",
+      "recordCount": 22,
+      "contentSha256": "5c5d502385ea7ce4c1ee0a1ecfa36a183cf92414d223b655ec5ef54a5ce67a90"
+    },
+    {
+      "role": "rope-source-optional",
+      "mapId": "222000000",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Rope/map.222000000.jsonl",
+      "gitBlobSha": "f0d139943de46db4d4abda5aed9ffdba9f701e85",
+      "recordCount": 1,
+      "contentSha256": "b15dcc82efdf363b08681e13645669aa19e54f7f38c71f7cb5b9250f0188cd1e"
+    },
+    {
+      "role": "map-definition",
+      "mapId": "222000001",
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]map.Map/map.222000001.json",
+      "gitBlobSha": "389e1ebb33a95c7996542880cee62960a4c4ca23",
+      "contentSha256": "37958467a23da8e12f173f7f3943e77bac7728a674fb5e8c23127194668e65d7"
+    },
+    {
+      "role": "portal-source",
+      "mapId": "222000001",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Portal/map.222000001.jsonl",
+      "gitBlobSha": "c6ec02e8cf69f21a4a1259ba71d7e818fec414f5",
+      "recordCount": 4,
+      "contentSha256": "c8e67e5706171bdfc0fede0f7976cf344321c3da02803713843207a958ddcfa5"
+    },
+    {
+      "role": "rope-source-optional",
+      "mapId": "222000001",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Rope/map.222000001.jsonl",
+      "gitBlobSha": "fccdbd337f68365a82b8c0b0e16cd56e134eb730",
+      "recordCount": 1,
+      "contentSha256": "af1fbb8283fa35d785b32d28085ec858fddd12312db5979b4ff22f11985e5e84"
+    },
+    {
+      "role": "mob-template-source",
+      "templateId": "2230108",
+      "path": "projects/world-travel/content/[FSDB]adventure/[struct]mob.Mob/mob.2230108.json",
+      "gitBlobSha": "1cc0a8d4b9680dea892528b2bca414b6b7b19118",
+      "contentSha256": "0917a9e2850375a9f972912036776b3f5b9c4a47ee4fef8e638bb61419a9e31d"
+    },
+    {
+      "role": "foothold-source",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000000.jsonl",
+      "gitBlobSha": "7646a03aa58d9eef5656ab1499af0ba2ef663157",
+      "contentSha256": "9d8f700dce8788e3589f93bc3a9516fc3c4d3001f7046f33f70d7bd1db439a44",
+      "mapId": "222000000",
+      "recordCount": 376
+    },
+    {
+      "role": "foothold-source",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]map.Foothold/map.222000001.jsonl",
+      "gitBlobSha": "5598998c750e3b05a81b6f1e833d86fead2ed9d6",
+      "contentSha256": "49dbf45293192a5f706fbb55415d8054c70d5e44d189c11eeebfeb8a2e479eeb",
+      "mapId": "222000001",
+      "recordCount": 18
+    },
+    {
+      "role": "mob-action-frames",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.ActionFrame/mob.2230108.jsonl",
+      "gitBlobSha": "a20294979153779dd08acb30c9d7bb72b6a210ce",
+      "contentSha256": "759e41fb0bd95cb6d63f09e98b7dbd16b0df8a813a43227f3c935f17e8700164",
+      "templateId": "2230108",
+      "recordCount": 21
+    },
+    {
+      "role": "mob-ordinary-attack",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.Attack/mob.2230108.jsonl",
+      "gitBlobSha": "3b602213bdb7d0cb04a7278fa2507579657dfab7",
+      "contentSha256": "cb63242d3dcd41daefcd4f56368f0795a8ac20b6148f5148676b31c4f55088c2",
+      "templateId": "2230108",
+      "recordCount": 1
+    },
+    {
+      "role": "mob-attack-visual",
+      "path": "projects/world-travel/content/[FSDB]adventure/[group]mob.AttackVisualFrame/mob.2230108.jsonl",
+      "gitBlobSha": "54fe1b845c60fbecf9f90567b1537f294cefbe52",
+      "contentSha256": "44d545efd3168c4ec6bc5a7f244829b210eda6b3238ed6196de79b97d85d55d9",
+      "templateId": "2230108",
+      "recordCount": 1
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+import { mapRuntimeFor } from './lrss-map-runtime.mjs';
+import { createMapCombatState } from './map-combat-state.mjs';
+import { reduceMapCombatTick } from './map-combat-phases.mjs';
+import { TickDriver } from '../../../../lrss/tick-driver.mjs';
+/** Stage player and monster combat on the map's shared 20 ms simulation clock. */
+import { hasOrdinaryCombat } from './mob-skill-content.mjs';
+import { MAX_CATCH_UP_TICKS } from '../../../../lrss/movement/simulation-scheduler.mjs';
+import { requireMob } from './mob-contract.mjs';
+import { contactRandomDefaults } from './contact-random-defaults.mjs';
+import { createIncomingHitState, incomingHitContext, resetIncomingHitContext } from './incoming-hit-state.mjs';
+import { prepareMapBusinessCandidate } from './map-attack-runtime.mjs';
+import { prepareMapRuntimeDeparture } from './map-runtime-state.mjs';
+import { disengageMobCombat, sameMobTargetContext, validateMobTargetContext } from './mob-combat-state.mjs';
+import { createPlayerAttackRuntime, admitPlayerAttack, cancelPlayerAttackRuntime } from './player-attack-runtime.mjs';
+import { createMobOrdinaryFeedback, clearMobOrdinaryFeedback, pruneMobOrdinaryFeedback } from './mob-ordinary-feedback.mjs';
+
+export function nextCombatContext(context,sceneEpoch=context.sceneEpoch) {
+  validateMobTargetContext(context);
+  const next={...context,sceneEpoch,contextRevision:context.contextRevision+1};validateMobTargetContext(next);return next;
+}
+
+export function createMapCombatRuntime(session,runtime,{contentPlan,incomingState,resultRandom,jitterRandom,eventSequence=0,atMs=0,controls}={}) {
+  requireMob(hasOrdinaryCombat(runtime.plan) && runtime.combatContext,'formal combat requires a combat-enabled map and context');
+  if(!incomingState) ({resultRandom,jitterRandom}=contactRandomDefaults(resultRandom,jitterRandom));
+  const incoming=incomingState??createIncomingHitState({context:runtime.combatContext,resultRandom,jitterRandom,eventSequence});
+  requireMob(sameMobTargetContext(incomingHitContext(incoming),runtime.combatContext),'foreign combat incoming context');
+  const attack=createPlayerAttackRuntime(runtime,{contentPlan,sceneEpoch:runtime.combatContext.sceneEpoch,atMs,eventSequence});
+  const state=createMapCombatState({incoming,attack,ordinary:createMobOrdinaryFeedback(runtime),eventSequence,controls});
+  const driver=new TickDriver();
+  const transitions=new WeakMap(),open=()=>requireMob(!driver.closed,'combat runtime closed');
+  const active=()=>{open();requireMob(session.active?.runtime===runtime,'retired combat map');};
+  const owner={
+    get state(){return driver.closed?null:state.current.state;},get attack(){return state.current.attack;},
+    get ordinary(){return state.current.ordinary;},get eventSequence(){return state.current.eventSequence;},
+    get context(){return runtime.combatContext;},get slow(){return state.current.slow;},get stun(){return state.current.stun;},get seal(){return state.current.seal;},
+    get playerEffects(){return state.current.playerEffects;},
+    admit(cast,admission){
+      active();const attack=admitPlayerAttack(state.current.attack,cast,admission);
+      state.install(state.preparePatch({attack}));driver.invalidate();return attack;
+    },
+    bodyChanged(){
+      active();const {state:incoming,attack,ordinary}=state.current,nextIncoming=resetIncomingHitContext(incoming,{kind:'body'});
+      if (attack.dispelledCast) {state.install(state.preparePatch({state:nextIncoming}));driver.invalidate();return;}
+      const candidate=session.prepareBusiness(draft=>{
+        const next=cancelPlayerAttackRuntime(attack,{runtime:draft});next.ticket.commit();
+        return {attack:next,ordinary:pruneMobOrdinaryFeedback(ordinary,draft)};
+      });
+      const nextState=state.preparePatch({state:nextIncoming,attack:candidate.result.attack,ordinary:candidate.result.ordinary,pursuitIntents:[]});
+      candidate.commit();state.install(nextState);driver.invalidate();
+    },
+    prepareTick(args,preflight){
+      return owner.prepareTicks(1,()=>args,(result,draft)=>{preflight?.(result,draft);});
+    },
+    /** One publication per scheduler drain. Each player step sees the previous private tick. */
+    prepareTicks(count,playerStep,afterTick){
+      return driver.prepareTicks(count,playerStep,afterTick,{
+        assertActive:active,assert:requireMob,maxTicks:MAX_CATCH_UP_TICKS,
+        prepare:work=>session.prepareBusiness(work),
+        readState:()=>({...state.current}),
+        reduce:(draft,prior,args)=>reduceMapCombatTick(draft,prior,args,mapRuntimeFor(runtime)),
+        fingerprint:args=>{
+          const map=mapRuntimeFor(runtime);
+          requireMob(!map.avatar||args.avatarQueries,'bound combat requires Avatar queries');
+          args.avatarQueries?.assertBinding(map);
+          return JSON.stringify([args.movement,args.presentation,args.fieldState]);
+        },
+        prepareState:state.prepareTick,install:state.install,
+      });
+    },
+    step(args,preflight){return owner.prepareTick(args,preflight).commit();},
+    /** Build source cancellation and incoming context reset without installing either. */
+    prepareTransition({kind,context=nextCombatContext(runtime.combatContext)}){
+      active();requireMob(kind==='scene'||kind==='teleport','invalid combat transition');
+      const {state:incoming,attack,ordinary,eventSequence:sequence,seal,stun,slow,applicationSequence}=state.current;
+      const nextIncoming=resetIncomingHitContext(incoming,{kind,context}),stamp=driver.revision;
+      const work=draft=>{
+        const cancelled=cancelPlayerAttackRuntime(attack,{numbers:true,runtime:draft});cancelled.ticket.commit();
+        const normalized=prepareMapRuntimeDeparture(draft);draft.mobs=normalized.runtime.mobs;
+        let nextAttack=cancelled,nextOrdinary=clearMobOrdinaryFeedback(ordinary);
+        if(kind==='teleport'){
+          const old=draft.combatContext;draft.combatContext={...context};
+          for(const mob of draft.mobs)if(sameMobTargetContext(mob.ai.target,old))mob.ai.target={...context};
+          nextAttack=createPlayerAttackRuntime(draft,{contentPlan,sceneEpoch:context.sceneEpoch,atMs:attack.state.atMs,
+            eventSequence:sequence,lastCastSerial:attack.state.lastCastSerial});
+          nextOrdinary=createMobOrdinaryFeedback(draft);
+        }
+        return {attack:nextAttack,ordinary:nextOrdinary};
+      };
+      // Cross-map publication replaces the active session before source normalization installs.
+      const candidate=kind==='scene'?prepareMapBusinessCandidate(runtime,work):session.prepareBusiness(work);
+      const ticket=Object.freeze({kind,context:Object.freeze({...context}),state:nextIncoming,runtime:candidate.runtime,
+        attack:candidate.result.attack,ordinary:candidate.result.ordinary,
+        controls:Object.freeze({seal,stun,slow,applicationSequence})});
+      const nextState=state.preparePatch({state:nextIncoming,attack:ticket.attack,ordinary:ticket.ordinary,pursuitIntents:[],playerEffects:[]});
+      transitions.set(ticket,{candidate,stamp,nextState});return ticket;
+    },
+    assertTransition(ticket){active();const value=transitions.get(ticket);requireMob(value?.stamp===driver.revision,'stale combat transition');value.candidate.assertCurrent();},
+    publishTransition(ticket,publish){
+      owner.assertTransition(ticket);const {candidate,nextState}=transitions.get(ticket);
+      candidate.publish(()=>publish(ticket.state));state.install(nextState);driver.invalidate();transitions.delete(ticket);if(ticket.kind==='scene')driver.close();
+    },
+    close(){
+      if(driver.closed)return;const controlsCleared=state.preparePatch({slow:null,stun:null,seal:null});driver.close();state.install(controlsCleared);
+      for(const mob of runtime.mobs)disengageMobCombat(runtime.plan,mob);
+      runtime.combatContext=null;state.install(state.preparePatch({ordinary:clearMobOrdinaryFeedback(state.current.ordinary),state:null,attack:null,pursuitIntents:[]}));
+    },
+  };
+  return Object.freeze(owner);
+}

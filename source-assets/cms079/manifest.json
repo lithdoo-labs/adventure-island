@@ -1,0 +1,96 @@
+{
+  "formatVersion": 1,
+  "dataset": "CMS079",
+  "totalBytes": 3460348471,
+  "archives": [
+    {
+      "path": "Base.wz",
+      "bytes": 8885,
+      "sha256": "8040f3ab36d2fb02b31ae04d794f36699c0f6c58e5cd7b87cd81d361da0aad7d"
+    },
+    {
+      "path": "Character.wz",
+      "bytes": 1238707905,
+      "sha256": "d55303588b10a8a5b76f1bd065c238447c708af21c5f55cd319a3ae9db646074"
+    },
+    {
+      "path": "Effect.wz",
+      "bytes": 142666079,
+      "sha256": "46702f06c45a3198c36d810aabc4241ad267ee30346f541b76d802b64078ad82"
+    },
+    {
+      "path": "Etc.wz",
+      "bytes": 19435393,
+      "sha256": "5177d6ac654aeac1e3db83a1f98445df26c80472bc75fb43e3ea41337e25bc6f"
+    },
+    {
+      "path": "Item.wz",
+      "bytes": 139053911,
+      "sha256": "0c58678973dbcdd12e5d936e03a060ee606f80416722dbb530797a8584a182d3"
+    },
+    {
+      "path": "List.wz",
+      "bytes": 65470,
+      "sha256": "1a9bed23d87213545e2ce40765ca45e1b5464659c21bb7276d924edc2eb0cc9e"
+    },
+    {
+      "path": "Map.wz",
+      "bytes": 835954262,
+      "sha256": "9e0d2a0fcecac2c99ee3cb15b03c41b5617d7d0637b55fb132f0eeed27155f69"
+    },
+    {
+      "path": "Mob.wz",
+      "bytes": 421628507,
+      "sha256": "6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec"
+    },
+    {
+      "path": "Morph.wz",
+      "bytes": 35707082,
+      "sha256": "e9461b90aae1a46e1f41b527a1232974408b8bbb802a5df36868df10f24efe90"
+    },
+    {
+      "path": "Npc.wz",
+      "bytes": 53772873,
+      "sha256": "19562193d7cb93213110f4a54cc62568ec536251e8b7d546bd3915b3a009df65"
+    },
+    {
+      "path": "Quest.wz",
+      "bytes": 3726297,
+      "sha256": "48716b137d84b7e80dc4e6a4ef7e1cf4f908e90370d48ad4cb9aad9052fbeffe"
+    },
+    {
+      "path": "Reactor.wz",
+      "bytes": 85233536,
+      "sha256": "68786bf5d7530eca7519d7bdebd0c3dbd6a13a0193c2e984c2e82d12d4a17e20"
+    },
+    {
+      "path": "Skill.wz",
+      "bytes": 74821220,
+      "sha256": "c23c1409ec801c89b5bbc13308014c202efbfb3002efb4da7f33359f0430323f"
+    },
+    {
+      "path": "Sound.wz",
+      "bytes": 366212494,
+      "sha256": "d1a9fd213173d531d9710d6f568eb5e4d1a7fa390ed50fa7fcbb35b98f981505"
+    },
+    {
+      "path": "String.wz",
+      "bytes": 9608592,
+      "sha256": "76aa28a540296c91633f097c9429caa2f16e0f7d0a8d9d0f449192ec51abc510"
+    },
+    {
+      "path": "TamingMob.wz",
+      "bytes": 1876,
+      "sha256": "64756585542455417e2de696395700e430a2510bd45cc1a4c22677cb273953a4"
+    },
+    {
+      "path": "UI.wz",
+      "bytes": 33744089,
+      "sha256": "f5d804c30a707c968d1d7d1f522935cd7c3fd455e3d02891e996abc7c033848d"
+    }
+  ],
+  "parser": {
+    "repository": "https://github.com/Leonana69/wz-python.git",
+    "commit": "79344c95774a911adf93a4d43c67e5fc51fa6e76"
+  }
+}

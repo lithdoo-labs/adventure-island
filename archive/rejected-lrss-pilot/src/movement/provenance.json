@@ -1,0 +1,32 @@
+[
+  {
+    "source": "projects/world-travel/systems/adventure-map/foothold-collision-plan.mjs",
+    "sourceSha256": "6d32d955ea694dd88fc74970a24dbafdbbd7d3b40dc44f0d08a8fecb057eed7e",
+    "destination": "src/movement/foothold-collision-plan.mjs",
+    "change": "Unmodified pure module"
+  },
+  {
+    "source": "projects/world-travel/systems/adventure-map/movement-dynamics.mjs",
+    "sourceSha256": "5a810a60bf28490545dd0c9522f6fee9dccc647855cfd81e8d56ce75efcda219",
+    "destination": "src/movement/movement-dynamics.mjs",
+    "change": "Unmodified pure module"
+  },
+  {
+    "source": "projects/world-travel/systems/adventure-map/movement-sim.mjs",
+    "sourceSha256": "a034f24e97aa15e1a0c062a9da77f8a9852fc4c24f8c38da341bbf5ee4427021",
+    "destination": "src/movement/movement-sim.mjs",
+    "change": "Omit product FieldState projection helper"
+  },
+  {
+    "source": "projects/world-travel/systems/adventure-map/movement-rope.mjs",
+    "sourceSha256": "9b29335fc8d42133653663ae46e09b3d48b705698319d8342a6d59ef21bdf376",
+    "destination": "src/movement/movement-rope.mjs",
+    "change": "Unmodified pure module; LRSS calls ground-only entry points."
+  },
+  {
+    "source": "projects/world-travel/systems/adventure-map/rope-collision-plan.mjs",
+    "sourceSha256": "c82478e4531cd870869c64fa1da228d966baeccb4ffd987f6358ef0c4bc89357",
+    "destination": "src/movement/rope-collision-plan.mjs",
+    "change": "Inline source-status constants to remove the game dependency; preserve validation/query semantics."
+  }
+]

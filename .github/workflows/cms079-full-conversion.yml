@@ -56,6 +56,6 @@ jobs:
           CMS079_ROUND: ${{ inputs.round_number || '1' }}
         run: |
           set -euo pipefail
-          python3 "$GITHUB_WORKSPACE/ops/scripts/issue_agent/cms079_full_conversion.py" \
+          python3 "$GITHUB_WORKSPACE/ops/projects/world-travel/scripts/issue_agent/cms079_full_conversion.py" \
             --source "$GITHUB_WORKSPACE/source" \
             --round "$CMS079_ROUND"

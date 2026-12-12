@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "status": "passed",
+  "url": "http://localhost:4174/pwa/adventure-island/",
+  "server": "Existing isolated worktree local server on port 4174; no remote deployment",
+  "observedWith": "Real Codex in-app browser, screenshot and read-only DOM attributes",
+  "product": "ready",
+  "presentation": "ready",
+  "renderer": "installed",
+  "npcs": 11,
+  "readyNpcs": 11,
+  "avatarAction": "stand1",
+  "visual": "Free Market, player, original portals, NPCs and TV visible",
+  "tab": "Visible in right pane and marked deliverable",
+  "persistentPreviewLimitation": "The existing 127.0.0.1 origin remained blank after reload with no captured console error. The same server and final build loaded successfully using the fresh localhost origin. No site data was cleared and no claim is made that the previous persisted-origin startup was repaired. Independent fresh Chromium original/current acceptance passed all seven flows each."
+}

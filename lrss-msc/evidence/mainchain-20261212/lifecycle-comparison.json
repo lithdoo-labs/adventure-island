@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "baselineCommit": "84d6b873cb6504afe65f15163bbeb595d68fb889",
+  "maps": [
+    "222000000",
+    "200000000",
+    "230000000"
+  ],
+  "comparisons": [
+    "initial",
+    "NPC and logical clocks advance",
+    "rejected tick and target retain source and pending batch",
+    "source consumes retained batch once",
+    "same-map scene replacement without context rebind remains rejected",
+    "depart with latest source sidecar",
+    "inactive source does not advance",
+    "restore logical snapshot and independent sidecar",
+    "leave before sidecar mismatch",
+    "invalid sidecar restores independently of valid logical snapshot",
+    "return after independent sidecar probe",
+    "depart before TTL boundary",
+    "exact TTL boundary creates a new map",
+    "cleanup and close invalidate pending targets"
+  ],
+  "traceSha256": "25346ea8e29618e68585c71e02186efabcc4451a66472bacf7eff8a3a9bd1c3e",
+  "scope": "Original M8.7 definitions and deterministic seed; one explicit copied-sidecar incompatibility fixture; state and RenderNode equality."
+}

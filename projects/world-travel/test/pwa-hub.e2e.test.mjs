@@ -1,0 +1,196 @@
+/**
+ * Real-Chromium E2E regression for the current from-source Free Market hub PWA.
+ *
+ * Driven by `LOOMREALM_PWA_URL` (the upstream `run-e2e.mjs staging` loopback)
+ * with unmodified staging scripts, worker, Service Worker, Content, and clock.
+ */
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import test from "node:test";
+
+const requireFromFramework = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url));
+const { chromium } = requireFromFramework("playwright");
+const routes = JSON.parse(await readFile(new URL("../content/test-hub/routes.json", import.meta.url), "utf8"));
+
+test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, and completes all 3 city round trips", { timeout: 300_000 }, async (t) => {
+  const url = process.env.LOOMREALM_PWA_URL;
+  assert.ok(url?.endsWith("/pwa/world-travel/"), "LOOMREALM_PWA_URL staging scope is required");
+
+  const browser = await chromium.launch({ headless: true });
+  const diagnostics = [];
+  const pageErrors = [];
+  t.after(async () => {
+    await browser.close().catch(() => {});
+  });
+
+  const context = await browser.newContext({
+    serviceWorkers: "allow",
+    viewport: { width: 1000, height: 700 },
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20_000);
+  page.on("pageerror", (error) => {
+    pageErrors.push(error.stack ?? error.message);
+    diagnostics.push(`pageerror:${error.stack ?? error.message}`);
+  });
+  page.on("requestfailed", (request) => diagnostics.push(`requestfailed:${request.url()}:${request.failure()?.errorText}`));
+  page.on("response", (response) => {
+    if (response.status() >= 400) diagnostics.push(`http:${response.status()}:${response.url()}`);
+  });
+
+  const ready = async (label = "scene ready", { allowTransientError = false } = {}) => {
+    try {
+      await page.waitForFunction(
+        ({ allowError }) => {
+          const frame = document.querySelector("ms-viewport-frame");
+          const state = frame?.diagnostics?.().presentation?.state;
+          const product = document.documentElement.dataset.loomrealmProduct;
+          if (state === "ready") return true;
+          if (!allowError && (state === "error" || product === "failed")) return true;
+          return false;
+        },
+        { allowError: allowTransientError },
+        { timeout: 90_000 },
+      );
+    } catch (cause) {
+      const state = await snapshot().catch(() => null);
+      throw new Error(`${label}: ${cause.message}\n${JSON.stringify({ state, diagnostics, pageErrors }, null, 2)}`);
+    }
+    const state = await snapshot();
+    assert.equal(
+      state.frameDiagnostics?.presentation?.state,
+      "ready",
+      `${label} did not reach ready: ${JSON.stringify({ state, diagnostics, pageErrors }, null, 2)}`,
+    );
+  };
+  const snapshot = () => page.evaluate(() => {
+    const frame = document.querySelector("ms-viewport-frame");
+    const body = document.querySelector("ms-avatar,ms-morph");
+    const host = body?.parentElement;
+    return {
+      productState: document.documentElement.dataset.loomrealmProduct ?? null,
+      presentationState: document.documentElement.dataset.loomrealmPresentation ?? null,
+      presentationError: document.documentElement.dataset.loomrealmPresentationError ?? null,
+      controlled: navigator.serviceWorker.controller !== null,
+      controllerScript: navigator.serviceWorker.controller?.scriptURL ?? null,
+      map: document.querySelector("ms-scene-view")?._data?.mapId ?? null,
+      x: Number(host?.getAttribute("world-x")),
+      y: Number(host?.getAttribute("world-y")),
+      action: body?.getAttribute("action") ?? null,
+      npcs: [...document.querySelectorAll("ms-npc")].map((node) => ({
+        id: node._data.templateId,
+        ready: node.getAttribute("data-render-state"),
+        name: node._data.namePlan,
+      })),
+      customElements: {
+        sceneView: typeof customElements.get("ms-scene-view"),
+        viewportFrame: typeof customElements.get("ms-viewport-frame"),
+        avatar: typeof customElements.get("ms-avatar"),
+        mob: typeof customElements.get("ms-mob"),
+        npc: typeof customElements.get("ms-npc"),
+        controls: typeof customElements.get("game-controls-input"),
+      },
+      frameDiagnostics: frame?.diagnostics?.() ?? null,
+      failure: window.__loomrealmPwa?.failure ?? null,
+    };
+  });
+  async function moveX(targetX) {
+    const current = await snapshot();
+    if (Math.abs(current.x - targetX) < 6) return;
+    const key = current.x < targetX ? "ArrowRight" : "ArrowLeft";
+    await page.keyboard.down(key);
+    try {
+      await page.waitForFunction(
+        ({ x, right }) => {
+          const body = document.querySelector("ms-avatar,ms-morph");
+          const pos = Number(body?.parentElement?.getAttribute("world-x"));
+          return right ? pos >= x - 4 : pos <= x + 4;
+        },
+        { x: targetX, right: current.x < targetX },
+        { timeout: 25_000 },
+      );
+    } finally {
+      await page.keyboard.up(key);
+    }
+  }
+
+  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  assert.equal(response?.status(), 200, `index.html response: ${response?.status()}`);
+  await ready();
+
+  const bundle = await page.evaluate(async () => {
+    const data = await (await fetch("installation-bundle.json")).json();
+    const fieldPlans = data.content.filter((entry) => entry.namespace === "struct.AdventureFieldPlan");
+    return {
+      bundleId: data.bundleId,
+      fieldPlanCount: fieldPlans.length,
+      bootstrapBody: fieldPlans.find((entry) => entry.key === "bootstrap")?.body ?? null,
+    };
+  });
+  assert.equal(bundle.fieldPlanCount, 124, "expected 123 maps plus bootstrap alias");
+  assert.ok(bundle.bootstrapBody, "missing bootstrap FieldPlan entry");
+  const bootstrap = JSON.parse(Buffer.from(bundle.bootstrapBody, "base64").toString("utf8"));
+  assert.equal(bootstrap.mapId, "910000000");
+
+  const startup = await snapshot();
+  assert.equal(startup.productState, "ready", JSON.stringify({ startup, diagnostics }));
+  assert.equal(startup.presentationState, "ready", JSON.stringify({ startup, diagnostics }));
+  assert.equal(startup.controlled, true, JSON.stringify({ startup, diagnostics }));
+  assert.match(startup.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
+  assert.equal(startup.failure, null);
+  assert.equal(startup.map, "910000000");
+  assert.equal(startup.npcs.length, 11);
+  assert.ok(startup.npcs.every((npc) => npc.ready === "ready"), JSON.stringify(startup.npcs));
+  assert.ok(startup.npcs.some((npc) => npc.id === "9250025" && npc.name?.sourceName === null));
+  assert.deepEqual(startup.customElements, {
+    sceneView: "function",
+    viewportFrame: "function",
+    avatar: "function",
+    mob: "function",
+    npc: "function",
+    controls: "function",
+  });
+  assert.ok(await page.evaluate((id) => Object.keys(localStorage).some((key) => key.endsWith(id)), bundle.bundleId));
+
+  for (const link of routes.links) {
+    const entry = bootstrap.portalLogicalIndex.entries.find((portal) => portal.name === link.hubPortal);
+    assert.ok(entry, `missing hub portal ${link.hubPortal}`);
+    await moveX(entry.x);
+    await page.keyboard.press("ArrowUp", { delay: 30 });
+    await page.waitForFunction((id) => document.querySelector("ms-scene-view")?._data?.mapId === id, link.mapId, { timeout: 45_000 });
+    await ready();
+    const city = await snapshot();
+    assert.equal(city.map, link.mapId, `expected arrival at ${link.label} (${link.mapId})`);
+    await page.keyboard.press("ArrowUp", { delay: 30 });
+    await page.waitForFunction(() => document.querySelector("ms-scene-view")?._data?.mapId === "910000000", null, { timeout: 45_000 });
+    await ready();
+    const back = await snapshot();
+    assert.equal(back.map, "910000000");
+    assert.ok(Math.abs(back.x - entry.x) <= 6, `return from ${link.label} landed at ${back.x}, expected near ${entry.x}`);
+  }
+
+  // Retry recovery after a forced render-resource budget rejection.
+  const limit = await page.evaluate(() => {
+    const frame = document.querySelector("ms-viewport-frame");
+    const service = frame.getRenderResourceService();
+    const previous = service.config.maxDecodedBytes;
+    service.configure({ maxDecodedBytes: 1 });
+    frame._preparation.schedule();
+    return previous;
+  });
+  await page.waitForFunction(() => document.querySelector("ms-viewport-frame")?.diagnostics().preparation.state === "error", null, { timeout: 20_000 });
+  await page.evaluate((previous) => document.querySelector("ms-viewport-frame").getRenderResourceService().configure({ maxDecodedBytes: previous }), limit);
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await ready("retry recovery", { allowTransientError: true });
+
+  // Removed left exit (`out00`) cannot leave the hub.
+  await moveX(-950);
+  await page.keyboard.press("ArrowUp", { delay: 30 });
+  await page.waitForTimeout(300);
+  const removed = await snapshot();
+  assert.equal(removed.map, "910000000");
+
+  assert.deepEqual(pageErrors, [], `unexpected pageerrors: ${JSON.stringify(pageErrors)}`);
+  assert.deepEqual(diagnostics.filter((entry) => entry.startsWith("http:") || entry.startsWith("requestfailed:")), [], JSON.stringify(diagnostics));
+});

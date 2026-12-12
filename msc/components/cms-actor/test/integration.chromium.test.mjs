@@ -752,12 +752,17 @@ test("rapid delayed plan replacements cancel stale reads; the latest plan still 
     serverState().delays.clear();
     await page.evaluate((view) => window.__applyView(view), actorView());
     await waitAction(page, "stand1", "latest plan active");
-    await waitFor(page, () => window.__actor()?.getAttribute("data-render-state") === "ready", "latest plan ready");
+    // Last-good pixels remain ready while the replacement paint is pending.
+    // Sample completion and diagnostics together; a later browser round trip
+    // may already observe the next animation frame's preparation.
+    const settled = await waitFor(page, () => {
+      const diagnostics = window.__actor()?.diagnostics();
+      return diagnostics?.state === "ready" && !diagnostics.paintPending ? diagnostics : false;
+    }, "latest plan paint completed");
     await waitPixel(page, POINTS.faceThroughHairHole, COLORS.face, "hair restored by the latest plan");
 
     const calls = await page.evaluate(() => window.__resourceCalls);
     assert.ok(calls.some((call) => call.aborted), "stale-plan reads must be cancelled, not left running");
-    const settled = await page.evaluate(() => window.__actor().diagnostics());
     assert.equal(settled.cache.loading, 0, "no reads may remain in flight after settling");
     assert.equal(settled.cache.pendingClose, 0, "no evicted bitmaps may remain pinned after settling");
     assert.ok(settled.cache.entries <= settled.cache.maxEntries, "cache within the entry cap");

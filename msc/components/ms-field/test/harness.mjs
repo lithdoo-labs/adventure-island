@@ -138,7 +138,12 @@ export async function startFieldServer({ index, scriptBytes, resourceDelayMs = n
   return {
     origin: `http://127.0.0.1:${address.port}`,
     metrics,
-    close: () => new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve()))),
+    close: () => new Promise((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+      // This hook runs before page teardown; Chromium may retain a speculative
+      // connection that has never sent an HTTP request and is not an idle request.
+      server.closeAllConnections();
+    }),
   };
 }
 

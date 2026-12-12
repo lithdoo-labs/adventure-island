@@ -139,7 +139,10 @@ export function startContentServer({ index, scriptBytes, scriptPath, installatio
       resolve({
         origin: `http://127.0.0.1:${server.address().port}`,
         state,
-        close: () => new Promise((done) => server.close(done)),
+        close: () => new Promise((done) => {
+          server.close(done);
+          server.closeAllConnections();
+        }),
       });
     });
   });

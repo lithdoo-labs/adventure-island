@@ -301,8 +301,10 @@ async function verifyStagingOutput(stagingDir, payload, payloadPath) {
 
 /**
  * Runs the full Stage 4B-0 staging orchestration against a game repository.
- * `builderScript`, `runPayloadBuilder`, and `runGenericBuilder` are injection
- * points for deterministic tests only — the CLI never overrides them.
+ * `builderScript`, `runPayloadBuilder`, `runGenericBuilder` and `stagingDir`
+ * are injection points for tests only — the CLI never overrides them.
+ * `stagingDir` lets a test stage into its own directory below `<repo>/dist/`
+ * instead of replacing the product staging; every safety check still applies.
  */
 export async function buildAdventureIslandPwaStaging({
   gameRoot = root,
@@ -311,13 +313,16 @@ export async function buildAdventureIslandPwaStaging({
   builderScript,
   runPayloadBuilder = defaultRunPayloadBuilder,
   runGenericBuilder = defaultRunGenericBuilder,
+  stagingDir: isolatedStagingDir,
 } = {}) {
   const game = resolveGameRoot(gameRoot);
   const framework = frameworkRoot === undefined ? join(game, "loom-realm") : resolveGameRoot(frameworkRoot);
   const payloadPath = payloadOutputFile === undefined
     ? join(game, "dist", "adventure-island-installation-bundle.json")
     : resolveGameRoot(payloadOutputFile);
-  const stagingDir = join(game, "dist", "staging", STAGING_APP_ID);
+  const stagingDir = isolatedStagingDir === undefined
+    ? join(game, "dist", "staging", STAGING_APP_ID)
+    : resolveGameRoot(isolatedStagingDir);
   const builder = builderScript === undefined ? join(framework, GENERIC_BUILDER) : resolveGameRoot(builderScript);
 
   // Preconditions — all fail closed before anything is written or deleted.

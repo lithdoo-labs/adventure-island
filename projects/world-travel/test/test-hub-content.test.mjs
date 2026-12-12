@@ -13,8 +13,9 @@ import {connectHubField} from '../scripts/test-hub/build.mjs';
 import {prepareCrossMapPortalCommit} from '../systems/adventure-map/portal-runtime-bridge.mjs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {reviewedBytes} from '../scripts/source-build/reviewed.mjs';
 let pixels;
-const verifyPixels=()=>pixels??=promisify(execFile)('python',['scripts/test-hub/verify-pixels.py']).then(r=>JSON.parse(r.stdout));
+const verifyPixels=()=>pixels??=promisify(execFile)(process.env.PYTHON??'python',['scripts/test-hub/verify-pixels.py']).then(r=>JSON.parse(r.stdout));
 const json=async p=>JSON.parse(await readFile(p,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
 const route=await json('content/test-hub/routes.json'),raw=await json('content/test-hub/free-market-source.json'),field=await json('content/test-hub/free-market-field.json');
 const ids=new Set(['910000000',...route.links.map(l=>l.mapId)]);
@@ -59,7 +60,7 @@ test('oversized background pieces reconstruct every original RGBA pixel without 
 test('all adopted Free Market inputs match the recorded admission bytes',async()=>{
  const a=await json('content/test-hub/admission.json');for(const [file,key] of [['free-market-source.json','sourceSha256'],['free-market-plan.json','npcPlanSha256'],
   ['free-market-mob-plan.json','mobPlanSha256'],['free-market-field.json','fieldSha256'],['back-layout.json','backLayoutSha256'],['routes.json','routesSha256']])
-  assert.equal(sha(await readFile('content/test-hub/'+file)),a[key]);
+  assert.equal(sha(reviewedBytes(await readFile('content/test-hub/'+file),a[key],'content/test-hub/'+file)),a[key]);
 });
 test('the actual target reader reaches the published village record when Free Market owns bootstrap',{
  skip:!process.env.TEST_HUB_BUNDLE&&'set TEST_HUB_BUNDLE to the built hub installation'

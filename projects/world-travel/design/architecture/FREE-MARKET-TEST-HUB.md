@@ -1,5 +1,7 @@
 # 自由市场测试枢纽
 
+> **2026-12-12 更新（WZ 源构建）：** `npm run pwa:staging`、`npm run pwa:bundle`、`npm run pwa:verify` 现已接入 `scripts/source-build/build.mjs`，直接从 Git LFS `source-assets/cms079/` 重新生成内容、M8.6/M8.7 staging 与自由市场测试枢纽包，不再要求本机存在冻结的 `.work/m87-dr07/final-v2/` 归档（冻结包本地入口仍以 `pwa:staging:frozen` / `pwa:verify:frozen` 保留）；详见 [WZ 源构建与 CI 管线](./WZ-SOURCE-CI-BUILD.md)。下文保留 2026-12-11 初版实施与历史验证记录。
+
 2026-12-11。基于 M8.7 提交 `b695bf5245fac9d7f1d7a78985d2b8c6c0eadda0`，在 `codex/free-market-test-hub` 实施。初始地图为 `910000000`「自由市场入口」；最下排前三个门与现有城市入口固定双向联通，仍无 NPC 对话、仓库、商店、任务或脚本交互。历史 M8.7 验收包/记录和 LoomRealm 保持原身份。
 
 ## 1. 操作与连接

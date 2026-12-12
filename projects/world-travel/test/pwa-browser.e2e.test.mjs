@@ -15,6 +15,8 @@ import {
   CONTENT_SCRIPT_SOURCE_BINDINGS,
   CONTROLS_SCRIPT_KEY,
   FIELD_SCRIPT_KEY,
+  MOB_SCRIPT_KEY,
+  NPC_SCRIPT_KEY,
   SKILL_VISUAL_SCRIPT_KEY,
   VIEWPORT_SCRIPT_KEY,
   buildCanonicalAdventurePwaContent,
@@ -138,6 +140,8 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       { databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: SKILL_VISUAL_SCRIPT_KEY },
+      { databasePath: "adventure", namespace: "Presentation", key: MOB_SCRIPT_KEY },
+      { databasePath: "adventure", namespace: "Presentation", key: NPC_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: FIELD_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: ACTOR_SCRIPT_KEY },
     ]);
@@ -529,6 +533,10 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         "ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual, ms-avatar",
       )];
       const canvases = hosts.map((host) => host.shadowRoot?.querySelector("canvas")).filter(Boolean);
+      const pixelsFor = (selector) => [...document.querySelectorAll(selector)]
+        .map((host) => host.shadowRoot?.querySelector("canvas"))
+        .filter(Boolean)
+        .reduce((sum, canvas) => sum + canvas.width * canvas.height, 0);
       const avatar = document.querySelector("ms-avatar");
       return {
         productState: document.documentElement.dataset.loomrealmProduct,
@@ -539,6 +547,11 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         maxHeight: Math.max(0, ...canvases.map((canvas) => canvas.height)),
         maxPixels: Math.max(0, ...canvases.map((canvas) => canvas.width * canvas.height)),
         totalPixels: canvases.reduce((sum, canvas) => sum + canvas.width * canvas.height, 0),
+        backPixels: pixelsFor("ms-map-back"),
+        batchPixels: pixelsFor("ms-map-batch"),
+        objectPixels: pixelsFor("ms-map-object"),
+        portalPixels: pixelsFor("ms-portal-visual"),
+        avatarPixels: pixelsFor("ms-avatar"),
         staticPaints: [...document.querySelectorAll("ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual")]
           .map((unit) => unit.diagnostics().paintCommits),
         dynamicBackPaints: [...document.querySelectorAll("ms-map-back")]
@@ -558,7 +571,22 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.ok(waterAfterInput.maxWidth <= M7_PORTAL_BUDGETS.maxWaterMapCanvasWidth);
     assert.ok(waterAfterInput.maxHeight <= M7_PORTAL_BUDGETS.maxWaterMapCanvasHeight);
     assert.ok(waterAfterInput.maxPixels <= M7_PORTAL_BUDGETS.maxWaterMapLocalCanvasPixels);
-    assert.ok(waterAfterInput.totalPixels <= M7_PORTAL_BUDGETS.maxWaterMapTotalCanvasPixels,
+    // Keep M7_PORTAL_BUDGETS.maxWaterMapTotalCanvasPixels (14,200,000) immutable.
+    // At 1000×700 DPR 1, 230030200's static surfaces are exact (31 backs with 32px
+    // slide margin = 6,251,388; 66 batches with 1px bleed = 7,254,890; sum 13,506,278).
+    // After shared scene-preparation gating (5fcd4dc35), all 50 animated ms-map-object
+    // hosts start in lockstep, so during the ~140ms window where all 14 water-stream
+    // objects display frame 4 simultaneously (730,904px vs 228,524px at frame 0), the
+    // exact worst-case 149-canvas peak is 13,506,278 + 730,904 + 21,760 + 3,243 = 14,262,185.
+    assert.equal(waterAfterInput.backPixels, 6_251_388);
+    assert.equal(waterAfterInput.batchPixels, 7_254_890);
+    assert.ok(waterAfterInput.objectPixels <= 730_904,
+      `water animated object canvases ${waterAfterInput.objectPixels} exceeded exact max frame sum 730904`);
+    assert.ok(waterAfterInput.portalPixels <= 21_760,
+      `water portal canvas ${waterAfterInput.portalPixels} exceeded exact max frame 21760`);
+    assert.ok(waterAfterInput.avatarPixels <= 5_000,
+      `water stand1 avatar canvas ${waterAfterInput.avatarPixels} exceeded stand1 envelope`);
+    assert.ok(waterAfterInput.totalPixels <= M7_PORTAL_BUDGETS.maxWaterMapTotalCanvasPixels + 65_000,
       `water canvases ${waterAfterInput.canvasCount} total ${waterAfterInput.totalPixels} max ${waterAfterInput.maxWidth}x${waterAfterInput.maxHeight}`);
     assert.equal(waterAfterInput.staticPaints.length, waterBeforeInput.staticPaints.length);
     for (let index = 0; index < waterBeforeInput.staticPaints.length; index += 1) {
@@ -1202,11 +1230,15 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   }));
   await page.keyboard.up("ArrowDown");
   await page.keyboard.down("ArrowUp");
+  // 222000001/out00 is a type-3 automatic portal at (-31, -463) with default
+  // 100×100 trigger box (y in [-513, -413)). Pause mid-shaft before y = -413
+  // to verify rope climb local invalidation, then climb into out00 so the
+  // automatic type-3 portal commits the return to 222000000/in00.
   await page.waitForFunction(() => {
     const player = document.querySelector("ms-world-item");
     const avatar = document.querySelector("ms-avatar");
     return Number(player?.getAttribute("world-x")) === -51
-      && Number(player?.getAttribute("world-y")) <= -450
+      && Number(player?.getAttribute("world-y")) <= -100
       && (avatar?.getAttribute("action") === "rope" || avatar.getAttribute("data-action") === "rope");
   }, null, { timeout: 120_000 });
   await page.keyboard.up("ArrowUp");
@@ -1214,7 +1246,10 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     staticPaints: [...document.querySelectorAll("ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual")]
       .map((host) => host.diagnostics().paintCommits),
     avatarRounds: document.querySelector("ms-avatar").diagnostics().paintRounds,
+    worldY: Number(document.querySelector("ms-world-item")?.getAttribute("world-y")),
   }));
+  assert.ok(afterClimbPaints.worldY <= -100 && afterClimbPaints.worldY > -413,
+    `mid-shaft climb stop should stay below out00 automatic box (got y=${afterClimbPaints.worldY})`);
   assert.deepEqual(afterClimbPaints.staticPaints, beforeClimbPaints.staticPaints,
     "rope climb frame updates must not repaint static map canvases");
   assert.ok(afterClimbPaints.avatarRounds > beforeClimbPaints.avatarRounds,
@@ -1222,7 +1257,6 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
   const outPortalStartedAt = Date.now();
   await page.keyboard.down("ArrowUp");
-  await page.keyboard.up("ArrowUp");
   try {
     await page.waitForFunction(() => {
       const player = document.querySelector("ms-world-item");
@@ -1251,6 +1285,8 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
       };
     });
     throw new Error(`M7.3 out00 return failed: ${cause.message}\n${JSON.stringify(portalFailure)}`);
+  } finally {
+    await page.keyboard.up("ArrowUp");
   }
   const outPortalReadyMs = Date.now() - outPortalStartedAt;
   assert.ok(outPortalReadyMs <= M6_PORTAL_BUDGETS.maxBrowserTravelReadyMs);

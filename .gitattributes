@@ -135,3 +135,6 @@ projects/world-travel/content/*adventure/*map.Map/map.230040400.json text eol=cr
 projects/world-travel/content/*adventure/*map.Map/map.230040401.json text eol=crlf
 projects/world-travel/content/*adventure/*map.Map/map.230040410.json text eol=crlf
 projects/world-travel/content/*adventure/*map.Map/map.922200000.json text eol=crlf
+
+# Fixed CMS079 source archive bodies are stored in Git LFS.
+/source-assets/cms079/*.wz filter=lfs diff=lfs merge=lfs -text

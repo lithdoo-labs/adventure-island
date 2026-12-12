@@ -594,16 +594,19 @@ function compareContentEntries(left, right) {
  * Canonical Avatar plan + map 222000000 resource closure for the M3 Field PWA.
  */
 export async function buildCanonicalAdventurePwaContent({ gameRoot = root } = {}) {
+  const game = resolve(gameRoot);
   const [avatar,combat] = await Promise.all([
     buildCanonicalAdventureAvatarContent({ gameRoot }),
     buildM85PreparedContent({gameRoot}),
   ]);
-  const fieldBundle=await buildAllCanonicalAdventureFieldPlans({gameRoot,repoRoot:root,includeMobs:true,mobPlans:combat.maps});
+  // The Field projection and the map PNG lookup read the same game root as every
+  // other Content reader, so an isolated source view is followed consistently.
+  const fieldBundle=await buildAllCanonicalAdventureFieldPlans({gameRoot,repoRoot:game,includeMobs:true,mobPlans:combat.maps});
   const bootstrapPlan = fieldBundle.plans.find((plan) => plan.mapId === "222000000")
     ?? fieldBundle.plans[0];
   const map = await buildCanonicalAdventureMapResourceContent({
     gameRoot,
-    repoRoot: root,
+    repoRoot: game,
     fieldPlanRoot: bootstrapPlan.root,
     extraFieldPlanRoots: fieldBundle.plans
       .filter((plan) => plan.mapId !== bootstrapPlan.mapId)
@@ -1013,6 +1016,15 @@ function assertFrameworkPin(game, framework) {
     );
   }
   return checkedOut;
+}
+
+/**
+ * The repository Gitlink is the only trusted framework pin. Exported for the
+ * from-source pipeline, which builds from an isolated source view and verifies
+ * the pin against the repository itself.
+ */
+export function assertRepositoryFrameworkPin(repoRoot, frameworkRoot = join(repoRoot, "loom-realm")) {
+  return assertFrameworkPin(resolve(repoRoot), resolve(frameworkRoot));
 }
 
 /**

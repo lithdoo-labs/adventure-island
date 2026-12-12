@@ -121,12 +121,31 @@ export function upgradeNpcField(field,npcPlan) {
   validateNpcFieldPlan(upgraded,npcPlan);return {field:upgraded,splitCount};
 }
 
-export async function deriveNpcContent(inputs) {
+/**
+ * Compile the NPC delta from closed source bytes.
+ *
+ * The M8.6 package in `inputs.baselineText` is accepted by exactly one of two
+ * routes, never by both at once:
+ *
+ *   - historical (default): its bytes are the frozen reviewed package `PINS.baseline`;
+ *   - source (`options.sourceBaseline` given): it was assembled in the same run
+ *     and is proved against the M8.5 base and the verified complete-skill
+ *     candidate (scripts/source-build/m86-baseline.mjs, loaded only here so the
+ *     historical route keeps its narrow, filesystem-restricted import graph).
+ */
+export async function deriveNpcContent(inputs,{sourceBaseline}={}) {
   same(Object.keys(inputs).sort(),['adoptionText','baselineText','stageFiles'],'closed source archive');
-  need(sha(Buffer.from(inputs.baselineText))===PINS.baseline,'accepted M86 package bytes');
   need(sha(Buffer.from(inputs.adoptionText))===PINS.adoption,'reviewed adoption bytes');
+  if(sourceBaseline===undefined)need(sha(Buffer.from(inputs.baselineText))===PINS.baseline,'accepted M86 package bytes');
+  else {
+    const {verifySourceM86Baseline}=await import('../source-build/m86-baseline.mjs');
+    await verifySourceM86Baseline(inputs.baselineText,sourceBaseline);
+  }
   const baseline=JSON.parse(inputs.baselineText),registry=JSON.parse(inputs.adoptionText),files=rawFiles(inputs);
-  const original=new Map(baseline.content.map(e=>[identity(e),e]));need(original.size===5311,'M86 content closure');
+  const original=new Map(baseline.content.map(e=>[identity(e),e]));
+  if(sourceBaseline===undefined)need(original.size===5311,'M86 content closure');
+  else need(original.size===baseline.content.length&&original.size===5324&&original.has('resource.Presentation/ms-npc/ms-npc.browser.js')
+    &&[...original.keys()].filter(k=>/^resource\.Map\/obj\/acc5\/aquaRoad\/fish\/[03]\/[0-5]$/u.test(k)).length===12,'M86 content closure');
   const manifest=json(files,'npc-import-manifest.json');
   need(manifest.publishable===false&&manifest.runtimeIntegrated===false,'source staging only');
   const decisions=new Map(registry.frameDecisions.map(d=>[d.sourcePath,d]));
@@ -192,10 +211,10 @@ export function serializeNpcContent(inputs,derived) {
   return {kind:KIND,formatVersion:1,policy:'m87-npc-display-v1',publishable:false,runtimeIntegrated:false,promotionPerformed:false,
     inputs,entries:derived.entries,contentStamp:derived.contentStamp,qualifications:derived.qualifications};
 }
-export async function verifyNpcContent(candidate) {
+export async function verifyNpcContent(candidate,options={}) {
   same(Object.keys(candidate).sort(),['contentStamp','entries','formatVersion','inputs','kind','policy','promotionPerformed','publishable','qualifications','runtimeIntegrated'],'closed candidate');
   need(candidate.kind===KIND&&candidate.formatVersion===1&&candidate.policy==='m87-npc-display-v1'&&candidate.publishable===false&&candidate.runtimeIntegrated===false&&candidate.promotionPerformed===false,'isolated candidate format');
-  const derived=await deriveNpcContent(candidate.inputs);
+  const derived=await deriveNpcContent(candidate.inputs,options);
   same(candidate.entries,derived.entries,'rederived runtime bytes');same(candidate.qualifications,derived.qualifications,'qualifications');
   need(candidate.contentStamp===derived.contentStamp,'candidate stamp');return derived;
 }

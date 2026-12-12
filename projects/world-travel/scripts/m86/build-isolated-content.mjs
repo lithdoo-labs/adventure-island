@@ -27,17 +27,29 @@ async function fileArchive(root, paths) {
   return result.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
 
-export async function buildM86IsolatedContent({ stage = DEFAULT_STAGE } = {}) {
+/**
+ * Build the offline M86 candidate from reviewed source views.
+ *
+ * `stage` must stay below the repository `.work` directory, so the read-only
+ * verification runs the repository's own importer. `gameRoot` holds
+ * `design/references` and `content/[FSDB]adventure`; the from-source pipeline
+ * passes its isolated source view there. `sourceFsdb` is the formal FSDB the
+ * importer verifies against (the default is the game root's own content).
+ */
+export async function buildM86IsolatedContent({
+  stage = DEFAULT_STAGE, gameRoot = ROOT, sourceFsdb, python = process.env.PYTHON ?? 'python',
+} = {}) {
   const work = await realpath(join(ROOT, '.work')), sourceStage = await realpath(resolve(stage));
   need(inRoot(work, sourceStage), 'staging must be under repository .work');
   const facts = {};
   for (const [name, path] of Object.entries({ audit: 'M8.6-CONTENT-AUDIT.json', adoption: 'M8.6-ADOPTION-REGISTRY.json', dr01: 'M8.6-DR01-SOURCE-IMPORT-VERIFICATION.json' })) {
-    const bytes = await regular(join(ROOT, 'design/references'), path);
+    const bytes = await regular(join(gameRoot, 'design/references'), path);
     need(sha256Hex(bytes) === PINS[name], 'source fact identity changed'); facts[name] = bytes.toString('base64');
   }
   // The original source checker also verifies the unchanged 6,310-file formal FSDB.
-  const verified = await run('python', [join(ROOT, 'scripts/wz_fsdb/import_mob_skill_content.py'), '--verify-only', '--out', sourceStage],
-    { cwd: ROOT, timeout: 60000, maxBuffer: 2 * 1024 * 1024, encoding: 'utf8' });
+  const verified = await run(python, ['-X', 'utf8', join(ROOT, 'scripts/wz_fsdb/import_mob_skill_content.py'), '--verify-only', '--out', sourceStage,
+    ...(sourceFsdb === undefined ? [] : ['--source-fsdb', resolve(sourceFsdb)])],
+    { cwd: ROOT, timeout: 300000, maxBuffer: 2 * 1024 * 1024, encoding: 'utf8' });
   const sourceCheck = JSON.parse(verified.stdout);
   need(sourceCheck.definitions === 22 && sourceCheck.publicationBlockers === 9, 'DR01 staging verification incomplete');
   const audit = JSON.parse(Buffer.from(facts.audit, 'base64')), registry = JSON.parse(Buffer.from(facts.adoption, 'base64'));
@@ -49,8 +61,8 @@ export async function buildM86IsolatedContent({ stage = DEFAULT_STAGE } = {}) {
     const template = audit.templates.find(t => t.templateId === binding.templateId);
     for (const frame of template.skillActions.find(a => a.action === binding.action).frames) bodyPaths.add(`[resource]Mob/${frame.resource}.png`);
   }
-  const bodySourceFiles = await fileArchive(join(ROOT, 'content/[FSDB]adventure'), [...bodyPaths].sort());
-  const baseline = serializeM85PreparedContent(await buildM85PreparedContent({ gameRoot: ROOT }));
+  const bodySourceFiles = await fileArchive(join(gameRoot, 'content/[FSDB]adventure'), [...bodyPaths].sort());
+  const baseline = serializeM85PreparedContent(await buildM85PreparedContent({ gameRoot }));
   const inputs = { facts, baseline, stageFiles, bodySourceFiles };
   const derived = await deriveM86Content(inputs);
   return { candidate: serializeM86Content(inputs, derived), derived };

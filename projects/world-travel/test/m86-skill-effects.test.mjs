@@ -7,6 +7,7 @@ import { advanceControlledMovement } from '../scripts/m86/skill-effects.mjs';
 import { createMovementStateForMap } from '../../../lrss/movement/movement-step.mjs';
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureFieldPlanContent } from '../scripts/pwa/read-adventure-field-plan.mjs';
+import { sourceGameRoot } from '../scripts/source-build/test-support.mjs';
 import { createContactRandom, drawContactAmount } from '../systems/adventure-map/contact-random.mjs';
 import { createMapInstanceAllocator, createMapRuntime, mobPosition } from '../systems/adventure-map/map-runtime-state.mjs';
 import { beginMobOrdinaryOccupancy } from '../systems/adventure-map/mob-combat-state.mjs';
@@ -75,7 +76,7 @@ function session(plan, point, options = {}) {
 test('real slow release affects the next committed ground step and a rejected ticket can be retried',real,async () => {
   const plan = maps.get('222010100'), p = plan.placements.find(p => p.templateId === '5100005');
   const movement = createMovementStateForMap({ ...p,segments:plan.footholdCollisionPlan.segments,mapEnvironment:plan.mapEnvironment });
-  const field = (await buildCanonicalAdventureFieldPlanContent({mapId:plan.mapId})).plan;
+  const field = (await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId:plan.mapId})).plan;
   const options = { movement,motionPlans:new Map([[plan.mapId,field]]) };
   const slowed = session(plan,movement,options), baseline = session(plan,movement,options);
   slowed.tick({positiveHit:p.placementId}); baseline.tick();
@@ -93,7 +94,7 @@ test('stun discards portal requests, permits accepted travel and rebuilds the de
   const movement = createMovementStateForMap({ ...p,segments:plan.footholdCollisionPlan.segments,mapEnvironment:plan.mapEnvironment });
   const target = maps.get('222010100'), request = { mapId:target.mapId, point:{x:20,y:100,sourceIndex:0} };
   const fields = new Map(await Promise.all([plan,target].map(async p =>
-    [p.mapId,(await buildCanonicalAdventureFieldPlanContent({mapId:p.mapId})).plan])));
+    [p.mapId,(await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId:p.mapId})).plan])));
   for(let seed=1;seed<=24;seed++) {
     const s = session(plan,movement,{ seed,movement,motionPlans:fields });
     s.tick({positiveHit:p.placementId}); s.tick();
@@ -112,7 +113,7 @@ test('stun discards portal requests, permits accepted travel and rebuilds the de
 });
 
 test('mist MISS keeps the real water rope attached; a positive result releases it with one unscaled impulse',real,async () => {
-  const plan=maps.get('230040200'), field=(await buildCanonicalAdventureFieldPlanContent({mapId:plan.mapId})).plan;
+  const plan=maps.get('230040200'), field=(await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId:plan.mapId})).plan;
   const rope=field.ropeCollisionPlan.segments[0], point={worldX:rope.x,worldY:Math.floor((rope.y1+rope.y2)/2)};
   const p=plan.placements.find(p=>p.templateId==='8141300');
   const movement={...createMovementStateForMap({...point,mapEnvironment:plan.mapEnvironment,segments:[]}),

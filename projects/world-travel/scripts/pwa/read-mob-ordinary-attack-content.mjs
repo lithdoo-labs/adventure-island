@@ -7,10 +7,26 @@ import { ORDINARY_SOURCE_VERSIONS, ORDINARY_ADOPTION } from '../../systems/adven
 import { assertOrdinarySourceBytes, buildMobOrdinaryAttackPlan, assertMobOrdinaryAttackPlanHash } from '../../systems/adventure-map/mob-ordinary-attack-plan-build.mjs';
 import { MOB_ORDINARY_PLAN_KEY, MOB_ORDINARY_PLAN_NAMESPACE } from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';
 import { requireMob } from '../../systems/adventure-map/mob-contract.mjs';
+import { reviewedBytes } from '../source-build/reviewed.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
 const rows = bytes => bytes.toString('utf8').trim().split(/\r?\n/u).filter(Boolean).map(JSON.parse);
 const identity = entry => `${entry.kind}\0${entry.namespace}\0${entry.key}`;
+/**
+ * Restore the reviewed LF/CRLF bytes when reading a checked-out text source
+ * file from disk (Git stores LF while some reviewed pins were hashed as CRLF).
+ * Real content differences and any PNG difference still reject as unreviewed.
+ */
+export function readReviewedOrdinarySourceBytes(path, bytes) {
+  const expected = ORDINARY_SOURCE_VERSIONS[path];
+  requireMob(expected !== undefined, `unreviewed ordinary source bytes: ${path}`);
+  if (contentVersionOf(bytes) === expected) return bytes;
+  if (!path.endsWith('.png')) {
+    try { return reviewedBytes(bytes, expected, path); } catch {}
+  }
+  assertOrdinarySourceBytes(path, bytes);
+  return bytes;
+}
 export function ordinaryPublishedBodyBytes(record, bytes) {
   const names = record.actions;
   const admitted = new Set([...(names.includes('fly') ? ['fly'] : names.includes('move') ? ['stand', 'move'] : ['stand']),
@@ -93,7 +109,7 @@ export async function buildCanonicalMobOrdinaryAttackContent({ gameRoot = defaul
       const lexical = join(root, path), actual = await realpath(lexical), inside = relative(root, actual), facts = await lstat(lexical);
       requireMob(inside && !isAbsolute(inside) && inside !== '..' && !inside.startsWith(`..${sep}`)
         && facts.isFile() && !facts.isSymbolicLink(), 'ordinary source must be a contained regular file');
-      let bytes = await readFile(actual);
+      let bytes = readReviewedOrdinarySourceBytes(path, await readFile(actual));
       assertOrdinarySourceBytes(path, bytes);
       if (path.startsWith('[group]mob.ActionFrame/')) {
         const id = /mob\.([0-9]{7})\.jsonl$/u.exec(path)[1];

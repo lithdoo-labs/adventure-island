@@ -25,6 +25,7 @@ dist/
 *.dll
 *.sys
 *.wz
+!source-assets/cms079/*.wz
 
 # Memory dumps / crash dumps
 *.dmp

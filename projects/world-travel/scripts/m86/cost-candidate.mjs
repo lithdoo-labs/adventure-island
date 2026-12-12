@@ -1,8 +1,8 @@
 /** Assemble an offline measurement payload from reviewed map records and the local installation base. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile,writeFile,mkdir,mkdtemp } from 'node:fs/promises';
-import { join,resolve } from 'node:path';
+import { readFile,writeFile,mkdir,mkdtemp,readdir,realpath } from 'node:fs/promises';
+import { join,resolve,isAbsolute,relative } from 'node:path';
 import { buildPwaBundle } from '../../loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import { verifyCompleteSkills } from './derive-complete-skills.mjs';
 import { assertInstallationBudget } from '../pwa/assert-installation-budget.mjs';
@@ -29,17 +29,31 @@ function upgradeField(field, mobPlan) {
   return {...field,mobPlan,worldDepthPlan,hash:projectionHash({fieldHash,mobPlan,worldDepthPlan})};
 }
 
-export async function assembleMeasurement(baseFile,candidateFile,overlay) {
+/**
+ * `directory` selects an explicit output directory below the repository `.work`
+ * (the from-source pipeline stages below its own run); the historical default
+ * is a fresh `.work/m8.6-dr07/audit-*` directory.
+ */
+export async function assembleMeasurement(baseFile,candidateFile,overlay,{directory,gameRoot}={}) {
   const candidateBytes=await readFile(candidateFile);
   const candidate=JSON.parse(candidateBytes);
   await verifyCompleteSkills(candidate);
   const baseBytes=await readFile(baseFile),base=JSON.parse(baseBytes);
   const original=measurementPayload(base,candidate);
-  const payload=overlay?await overlay(original):original;
-  const root=resolve('.work/m8.6-dr07');
-  await mkdir(root,{recursive:true});
-  const directory=await mkdtemp(join(root,'audit-'));
-  const bundlePath=join(directory,'payload.json'),outputDir=join(directory,'staging');
+  const payload=overlay?await overlay(original,{gameRoot}):original;
+  const work=await realpath(resolve('.work')),root=join(work,'m8.6-dr07');
+  let directoryOut;
+  if(directory) {
+    directoryOut=resolve(directory);
+    const inside=relative(work,directoryOut);
+    assert.ok(inside&&!inside.startsWith('..')&&!isAbsolute(inside),'measurement output must stay below repository .work');
+    await mkdir(directoryOut,{recursive:true});
+    assert.equal((await readdir(directoryOut)).length,0,'measurement output must be empty');
+  } else {
+    await mkdir(root,{recursive:true});
+    directoryOut=await mkdtemp(join(root,'audit-'));
+  }
+  const bundlePath=join(directoryOut,'payload.json'),outputDir=join(directoryOut,'staging');
   await writeFile(bundlePath,JSON.stringify(payload));
   const build=await buildPwaBundle({bundlePath,outputDir,appId:'adventure-island',basePath:'/pwa/adventure-island/'});
   const installedBytes=await readFile(join(outputDir,'installation-bundle.json')),installed=JSON.parse(installedBytes);
@@ -53,8 +67,8 @@ export async function assembleMeasurement(baseFile,candidateFile,overlay) {
     contentBytes:sizes.reduce((s,e)=>s+e.bytes,0),gameEntryBytes:Buffer.byteLength(installed.gameEntryText),
     launchManifestBytes:Buffer.byteLength(installed.launchManifestText),
     executableBytes:installed.executables.map(e=>({module:e.logicalModule,bytes:Buffer.byteLength(e.source)}))};
-  await writeFile(join(directory,'installation.json'),JSON.stringify(installation,null,2));
-  return {base,installed,directory,installation};
+  await writeFile(join(directoryOut,'installation.json'),JSON.stringify(installation,null,2));
+  return {base,installed,directory:directoryOut,installation};
 }
 
 export function measurementPayload(base,candidate) {

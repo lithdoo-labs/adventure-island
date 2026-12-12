@@ -28,6 +28,7 @@ import {
   waitAction,
   waitFor,
   repoRoot,
+  componentRoot,
 } from "./harness.mjs";
 import { buildRealAvatarPlan, readRealRecords } from "./real-look-adapter.mjs";
 import { measureAvatarPlanDataBytes } from "../src/avatar-model.mjs";

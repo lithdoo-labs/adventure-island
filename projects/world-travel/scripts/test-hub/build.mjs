@@ -3,7 +3,8 @@ import {readReviewedBaseline} from './reviewed-baseline.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const productRoot=fileURLToPath(new URL('../../',import.meta.url));
 import {createHash} from 'node:crypto';
 import {projectionHash} from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
 import {validateFieldPlan} from '../../systems/adventure-map/field-plan-model.mjs';
@@ -15,7 +16,6 @@ import {assertInstallationBudget} from '../pwa/assert-installation-budget.mjs';
 import {refreshFlowField} from './refresh-flow-fields.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
 export const BASELINE_SHA='0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3';
-const basePath='.work/m87-dr07/final-v2/staging/installation-bundle.json';
 const record=(namespace,key,value)=>({databasePath:'adventure',kind:'record',namespace,key,mime:'application/json; charset=utf-8',encoding:'base64',body:Buffer.from(JSON.stringify(value)).toString('base64')});
 /** Historical base: the frozen accepted M87 package, identified by its SHA-256. */
 async function frozenBase(){ return readReviewedBaseline(); }
@@ -73,7 +73,7 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
    const b=decode(content.get('struct.AdventureFieldPlan/map'+l.mapId)).portalLogicalIndex.entries.find(p=>p.name===l.portal);
    assert.ok(a.enabled&&b.enabled);assert.equal(a.targetName,b.name);assert.equal(b.targetName,a.name);}
   assertPublishableBundleContent(payload);const budget=assertInstallationBudget(payload);
-  const output=resolve(outputFile),allowed=[resolve('dist'),resolve('.work')];assert.ok(allowed.some(p=>output.startsWith(p+'\\')||output.startsWith(p+'/')),'output must stay in dist or .work');
+  const output=resolve(outputFile),allowed=[resolve(productRoot,'dist'),resolve(productRoot,'.work')];assert.ok(allowed.some(p=>output.startsWith(p+'\\')||output.startsWith(p+'/')),'output must stay in dist or .work');
   await mkdir(dirname(output),{recursive:true});await writeFile(output,JSON.stringify(payload));
   return {outputFile:output,...budget,initialMapId:route.initialMapId,maps:ids.size,baselineSha256:BASELINE_SHA};
 }

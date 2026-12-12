@@ -263,6 +263,13 @@ async function main() {
   await step("stages", async () => ({ cached: stages.cached, skillFiles: stageReport.skillFiles, npcFiles: stageReport.npcFiles,
     skillContentIdentity: stageReport.skill.contentIdentity, npcCounts: stageReport.npc.counts }));
 
+  await step("real-actor-fixture", async () => {
+    const {stdout} = await run(PYTHON, ["-X", "utf8", join(ROOT, "scripts/source-build/real-actor.py"),
+      "--wz-root", options.wzRoot, "--parser-root", parser.directory, "--tools", seed.directory,
+      "--out", join(out, "real-actor")], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
+    return JSON.parse(stdout.trim().split("\n").at(-1));
+  });
+
   const m85Path = join(fixtures, FIXTURES.M85_SOURCE_BASE);
   const m85CachePath = join(options.cache, `m85-base-${sha(seed.stamp + frameworkSha).slice(0, 16)}.json`);
   await step("m85-base", async () => {
@@ -353,6 +360,7 @@ async function main() {
   report.fixtures = {
     ...Object.fromEntries(Object.entries(FIXTURES).map(([name, file]) => [name, join(fixtures, file)])),
     SOURCE_VIEW_ROOT: seed.directory,
+    CMS_ACTOR_REAL_FSDB: join(out, "real-actor"),
     M86_SKILL_STAGE: join(stages.directory, "skill/[FSDB]adventure"),
     M87_NPC_STAGE: join(stages.directory, "npc/[FSDB]adventure"),
     ...(options.payloadOnly ? {} : { TEST_HUB_BUNDLE: join(ROOT, "dist/staging/adventure-island/installation-bundle.json") }),

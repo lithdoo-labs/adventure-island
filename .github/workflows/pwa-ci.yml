@@ -164,6 +164,7 @@ jobs:
           npm run check:msc
           npm run test:content
           npm run test:migration
+          export CMS_ACTOR_REAL_FSDB="$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")"
           npm run test:msc
           npm run test:runtime
           node --test projects/boss-battle/test/initialization.test.mjs
@@ -218,7 +219,9 @@ jobs:
           gradle-version: '8.11.1'
       - name: Android SDK and launcher artwork
         run: |
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -n 1)"
+          "$manager" 'platforms;android-36' 'build-tools;36.0.0'
           node projects/world-travel/scripts/pwa/write-twa-icons.mjs
       - name: Build two debug shells on untrusted PRs
         if: github.event_name == 'pull_request'
@@ -279,7 +282,9 @@ jobs:
           path: dist/twa
       - name: Assemble and verify complete site and both APK identities
         run: |
-          sdkmanager 'build-tools;36.0.0'
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -n 1)"
+          "$manager" 'build-tools;36.0.0'
           tar -xzf dist/qualified-products.tgz
           node scripts/pages/assemble.mjs
           tar -czf dist/pages-site.tgz -C dist/pages .

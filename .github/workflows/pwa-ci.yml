@@ -196,7 +196,9 @@ jobs:
           path: |
             .work/pages/
             .work/original-new-comparison/comparison.json
-            projects/world-travel/.work/source-build/out/*.json
+            projects/world-travel/.work/source-build/out/source-build.json
+            projects/world-travel/.work/source-build/out/hub-costs.json
+            projects/world-travel/.work/source-build/out/flow-fields.json
             projects/boss-battle/.work/browser/
           retention-days: 7
 

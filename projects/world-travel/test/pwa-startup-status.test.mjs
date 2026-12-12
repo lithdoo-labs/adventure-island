@@ -18,7 +18,7 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
       const page = await browser.newPage();
       let release;
       const gate = new Promise(resolve => { release = resolve; });
-      await page.route('**/bootstrap.mjs', async route => {
+      await page.route('**/bootstrap.js', async route => {
         await gate;
         await route.fulfill({contentType:'text/javascript', body:'document.documentElement.dataset.loomrealmProduct="starting";'});
       });
@@ -43,7 +43,7 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
       await t.test(`${failure} produces an actionable error and retry preserves origin/storage`, async () => {
         const page = await browser.newPage();
         let requests = 0;
-        await page.route('**/bootstrap.mjs', async route => {
+        await page.route('**/bootstrap.js', async route => {
           requests++;
           if (requests === 1 && failure === 'module-fetch') return route.abort();
           const body = requests > 1

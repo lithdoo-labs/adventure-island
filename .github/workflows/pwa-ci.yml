@@ -173,7 +173,7 @@ jobs:
           node scripts/compare-original-game.mjs
           node --test projects/boss-battle/test/browser.test.mjs tests/pages-coexistence.test.mjs
           npm run test:release-chromium
-          npm run test:release-soak
+          node scripts/test-pwa.mjs
       - name: Reverify the exact staging artifacts
         run: |
           npm run pwa:verify

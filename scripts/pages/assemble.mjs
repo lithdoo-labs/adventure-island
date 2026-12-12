@@ -43,7 +43,7 @@ export async function assembleSite({output = resolve(root, 'dist/pages'), apkDir
   };
   for (const product of config.products) {
     const prefix = product.basePath.slice(1), staging = resolve(root, product.staging);
-    for (const name of [...common, product.id === 'world-travel' ? 'bootstrap.mjs' : 'bootstrap.js']) await admit(prefix + name, resolve(staging, name));
+    for (const name of [...common, product.id === 'world-travel' ? 'bootstrap.js' : 'bootstrap.js']) await admit(prefix + name, resolve(staging, name));
     const manifest = JSON.parse(files.get(prefix + 'manifest.json'));
     for (const key of ['id', 'scope', 'start_url']) assert.equal(manifest[key], product.basePath, product.id + ':' + key);
     const generation = JSON.parse(files.get(prefix + 'generation.json'));

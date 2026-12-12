@@ -40,7 +40,7 @@ test("install shell is a fullscreen app with 192 and 512 icons", async () => {
     assert.ok(manifest.icons.every((icon) => icon.purpose === "any" && icon.type === "image/png"));
     assert.match(html, /name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.json"/);
-    assert.match(html, /<script type="module" src="\.\/bootstrap\.mjs"><\/script>/);
+    assert.match(html, /<script type="module" src="\.\/bootstrap\.js"><\/script>/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

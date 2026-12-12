@@ -34,7 +34,7 @@ export function observeStartupStatus() {
     }
   };
   const moduleError = event => {
-    const runtimes = ['./window.js', './bootstrap.mjs'].map(path => new URL(path, document.baseURI).href);
+    const runtimes = ['./window.js', './bootstrap.js'].map(path => new URL(path, document.baseURI).href);
     if (runtimes.some(runtime => event.target?.src === runtime || event.filename === runtime)) failed();
   };
   const observer = new MutationObserver(update);

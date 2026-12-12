@@ -62,7 +62,7 @@ assert set(files) == set(manifest["files"]) | {"release.json"}
 allowed_root = {"index.html", ".nojekyll", ".well-known/assetlinks.json", "pwa/adventure-island/index.html"}
 allowed_product = {"index.html", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js", "generation.json", "installation-bundle.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"}
 allowed = set(allowed_root)
-for product, bootstrap in [("world-travel", "bootstrap.mjs"), ("boss-battle", "bootstrap.js")]:
+for product, bootstrap in [("world-travel", "bootstrap.js"), ("boss-battle", "bootstrap.js")]:
     allowed |= {"pwa/" + product + "/" + n for n in allowed_product | {bootstrap}}
     allowed.add("twa/" + product + ".apk")
 assert set(manifest["files"]) == allowed, "Unexpected or missing publishable files"

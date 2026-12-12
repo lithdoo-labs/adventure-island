@@ -2,7 +2,8 @@
 const NPC_FONT_SYMBOL=Symbol.for('adventure-island.npc-fonts.v1');
 const npcFontRegistry=globalThis[NPC_FONT_SYMBOL]??{frames:new WeakMap(),serial:0};
 if(!globalThis[NPC_FONT_SYMBOL])Object.defineProperty(globalThis,NPC_FONT_SYMBOL,{value:npcFontRegistry});
-export const NPC_FONT_FACES=Object.freeze(['Microsoft YaHei','PingFang SC','Noto Sans CJK SC']);
+// Android exposes this same Noto SC face by its PostScript name, not its family name.
+export const NPC_FONT_FACES=Object.freeze(['Microsoft YaHei','PingFang SC','Noto Sans CJK SC','NotoSansCJKsc-Regular']);
 function npcFontError(message){return Object.assign(new Error('NPC_FONT_UNAVAILABLE '+message),{code:'NPC_FONT_UNAVAILABLE'});}
 function npcNameLines(plan) {return plan.hideName||plan.sourceName===null?[]:[plan.sourceName+(plan.demoSuffix??''),...(plan.sourceFunc?[plan.sourceFunc]:[])];}
 export function createNpcFontContext(document,{loadFace=async(family,local)=>new FontFace(family,`local("${local}")`).load(),

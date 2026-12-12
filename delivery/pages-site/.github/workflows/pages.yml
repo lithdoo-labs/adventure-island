@@ -38,11 +38,21 @@ jobs:
         run: python publish.py
       - uses: actions/configure-pages@v5
         if: steps.site.outputs.changed == 'true'
-      - uses: actions/upload-pages-artifact@v4
+      - name: Archive the exact verified site, including association and rollback files
+        if: steps.site.outputs.changed == 'true'
+        run: |
+          tar --directory site -cf "$RUNNER_TEMP/artifact.tar" .
+          tar -tf "$RUNNER_TEMP/artifact.tar" > "$RUNNER_TEMP/site-files.txt"
+          for required in './.well-known/assetlinks.json' './.deployment.json' './.nojekyll' './release.json'; do
+            grep -Fx "$required" "$RUNNER_TEMP/site-files.txt"
+          done
+      - uses: actions/upload-artifact@v4
         if: steps.site.outputs.changed == 'true'
         with:
-          path: site
-          include-hidden-files: true
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
   deploy:
     if: needs.prepare.outputs.changed == 'true'
     needs: prepare

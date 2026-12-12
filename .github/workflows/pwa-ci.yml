@@ -8,6 +8,7 @@ on:
   workflow_call:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: wz-delivery-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -160,6 +161,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           node projects/world-travel/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
       - name: Shared structure, generated components and product regression
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm run check:msc
           npm run test:content
@@ -167,7 +170,7 @@ jobs:
           export CMS_ACTOR_REAL_FSDB="$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")"
           npm run test:msc
           npm run test:runtime
-          node --test projects/boss-battle/test/initialization.test.mjs tests/pages-assembly.test.mjs
+          node --test projects/boss-battle/test/initialization.test.mjs tests/pages-assembly.test.mjs tests/source-test-proof.test.mjs
           node --max-old-space-size=4096 scripts/test-source.mjs
       - name: Source-built historical skill, NPC and hub fixtures with zero skips
         run: node scripts/test-source.mjs --milestones
@@ -194,6 +197,7 @@ jobs:
         if: always()
         with:
           name: product-evidence
+          include-hidden-files: true
           path: |
             .work/pages/
             .work/original-new-comparison/comparison.json

@@ -1,0 +1,33 @@
+name: Verify published web applications
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Expected qualified source SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - run: node live-check.mjs
+        env:
+          EXPECTED_SOURCE_SHA: ${{ inputs.source_sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-web-evidence
+          path: evidence/web/
+          retention-days: 30

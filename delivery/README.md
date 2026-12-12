@@ -37,6 +37,10 @@ PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构�
 
 main 成功后生成 `pages-<完整 main SHA>` prerelease，包含 `pages-site.tgz` 与校验文件。站点仓库的发布器只接受 main 历史中具有成功发布 CI 的对应 SHA，验证整个产物后原子部署两应用。它使用本站点的 GitHub token，不持有源仓库写令牌或 APK 签名密钥。站点工作流每 15 分钟检查一次；手动立即发布：
 
+合并后可复用候选的完整源测试结果，但仅接受受信集成分支上成功的 push CI，且合并父提交、Git 树、Node/runner 镜像、全部源夹具的逐字节摘要和零跳过 TAP 摘要均一致。证据缺失、变化或下载失败时执行完整测试；main 的 WZ 无缓存构建、预算、MSC、原实现断言、历史夹具和浏览器验证始终重新执行。证据保存在 `source-tests.proof.json`，复用时明确记录原 run，不将其伪报为本轮执行。
+
+发布器直接归档已验证目录，并在上传前确认 `.well-known/assetlinks.json`、`.deployment.json` 和 `.nojekyll` 在 tar 内。固定的 `upload-pages-artifact@v4` 会排除隐藏文件，不能向它传入不支持的 `include-hidden-files` 参数。
+
 ```sh
 gh workflow run pages.yml --repo lithdoo-labs/lithdoo-labs.github.io
 ```
@@ -46,6 +50,8 @@ gh workflow run pages.yml --repo lithdoo-labs/lithdoo-labs.github.io
 ```sh
 gh workflow run android.yml --repo lithdoo-labs/lithdoo-labs.github.io -f previous_run=<含较早 signed-apks 的成功 Android 构建 run ID>
 ```
+
+`web.yml` 的 `source_sha` 输入对应已发布版本；它在具有原 CI 中文字体环境的真实 Chromium 中验证 HTTPS、两应用冷启动/操作/刷新和 APK 摘要。Android 临时模拟器关闭 Play Store 后台自动更新以固定 Chrome，仍启用 Chrome、Google Play Services 和 Digital Asset Links 验证。
 
 构建成功、桌面浏览器通过、Android 安装和真实 TWA 关联是独立验收项，查看实际证据后分别报告。
 

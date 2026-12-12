@@ -6,6 +6,11 @@ on:
         description: Successful trusted source CI run containing earlier signed-apks
         required: true
         type: string
+      source_sha:
+        description: Optional expected qualified source SHA on the live site
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: read
   actions: read
@@ -34,6 +39,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Install, launch, coexist and upgrade on Android
         uses: ReactiveCircus/android-emulator-runner@69c8581131285561115a2e413eb0037446bdc2d6
+        env:
+          EXPECTED_SOURCE_SHA: ${{ inputs.source_sha }}
         with:
           api-level: 35
           target: google_apis_playstore

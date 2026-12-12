@@ -10,8 +10,18 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 await mkdir('evidence', {recursive: true});
 const releaseResponse = await fetch(origin + '/release.json'); assert.equal(releaseResponse.status, 200);
 const release = await releaseResponse.json();
+if (process.env.EXPECTED_SOURCE_SHA) assert.equal(release.sourceSha, process.env.EXPECTED_SOURCE_SHA);
+const linksResponse = await fetch(origin + '/.well-known/assetlinks.json'); assert.equal(linksResponse.status, 200);
+const links = await linksResponse.json();
+for (const product of release.products) {
+  assert.ok(links.some(link => link.target.package_name === product.apk.packageId
+    && link.target.sha256_cert_fingerprints.includes(product.apk.certificateSha256)), 'assetlinks missing ' + product.apk.packageId);
+}
 await writeFile('evidence/release.json', JSON.stringify(release, null, 2));
 assert.ok(adb('shell', 'pm', 'path', 'com.android.chrome').includes('package:'), 'Google Chrome must be installed');
+// Freeze only Play Store background updates in this disposable test emulator.
+// Chrome and Google Play Services remain enabled, including origin verification.
+adb('shell', 'pm', 'disable-user', '--user', '0', 'com.android.vending');
 // Only skip Chrome onboarding and expose inspection. Origin verification remains enabled.
 await writeFile('evidence/chrome-command-line', 'chrome --no-first-run --disable-fre --remote-debugging-socket-name=chrome_devtools_remote\n');
 adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome');
@@ -38,7 +48,23 @@ async function connectPage(path) {
   }
   throw new Error('No Chrome target for ' + path);
 }
+function dumpUi() {
+  adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml');
+  return adb('shell', 'cat', '/sdcard/window.xml');
+}
+async function dismissImmersiveCling(ui) {
+  if (!ui.includes('resource-id="android:id/immersive_cling_title"')) return ui;
+  const ok = ui.match(/resource-id="android:id\/ok"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (!ok) return ui;
+  const x = Math.round((Number(ok[1]) + Number(ok[3])) / 2);
+  const y = Math.round((Number(ok[2]) + Number(ok[4])) / 2);
+  console.log('Dismissing Android first-time fullscreen cling at', x, y);
+  adb('shell', 'input', 'tap', String(x), String(y));
+  await pause(1000);
+  return dumpUi();
+}
 async function inspect(product, phase) {
+  console.log('Inspecting',product.id,phase);
   adb('logcat', '-c');
   adb('shell', 'am', 'force-stop', 'com.android.chrome');
   adb('shell', 'am', 'force-stop', product.apk.packageId);
@@ -47,23 +73,48 @@ async function inspect(product, phase) {
   let state;
   try {
     for (let attempt = 0; attempt < 180; attempt++) {
-      const result = await page.call('Runtime.evaluate', {expression: `JSON.stringify({url:location.href,product:document.documentElement.dataset.loomrealmProduct,map:document.querySelector('ms-scene-view')?._data?.mapId,scene:document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state,controller:navigator.serviceWorker.controller?.scriptURL,npcs:document.querySelectorAll('ms-npc').length,avatar:!!document.querySelector('ms-avatar')})`, returnByValue:true});
+      const result = await page.call('Runtime.evaluate', {expression: `(() => {
+        const frame = document.querySelector('ms-viewport-frame');
+        const diag = frame?.diagnostics?.();
+        const font = globalThis[Symbol.for('adventure-island.npc-fonts.v1')]?.frames?.get(frame)?.diagnostics?.();
+        return JSON.stringify({
+          url: location.href,
+          product: document.documentElement.dataset.loomrealmProduct,
+          map: document.querySelector('ms-scene-view')?._data?.mapId,
+          scene: diag?.presentation?.state,
+          preparationError: diag?.preparation?.error ?? null,
+          fontFace: font?.face ?? null,
+          controller: navigator.serviceWorker.controller?.scriptURL,
+          npcs: document.querySelectorAll('ms-npc').length,
+          readyNpcs: document.querySelectorAll('ms-npc[data-render-state="ready"]').length,
+          avatar: !!document.querySelector('ms-avatar'),
+          avatarReady: document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready',
+          mobs: document.querySelectorAll('ms-mob').length,
+          skills: document.querySelectorAll('ms-skill-visual,ms-morph').length
+        });
+      })()`, returnByValue:true});
       state = JSON.parse(result.result.value);
-      if (state.product === 'failed') throw new Error(JSON.stringify(state));
-      if (state.product === 'ready' && state.scene === 'ready') break;
+      if (attempt === 0 || attempt % 15 === 0) console.log(product.id,phase,JSON.stringify(state));
+      if (state.product === 'failed' || state.scene === 'error') throw new Error(JSON.stringify(state));
+      if (state.product === 'ready' && state.scene === 'ready' && state.readyNpcs === 11 && state.avatarReady) break;
       await pause(1000);
     }
     assert.equal(state.product, 'ready'); assert.equal(state.scene, 'ready');
-    assert.equal(state.map, '910000000'); assert.equal(state.avatar, true);
+    assert.equal(state.map, '910000000'); assert.equal(state.npcs, 11); assert.equal(state.readyNpcs, 11);
+    assert.equal(state.avatar, true); assert.equal(state.avatarReady, true);
+    assert.ok(['Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'NotoSansCJKsc-Regular'].includes(state.fontFace), 'unexpected font face: ' + state.fontFace);
+    if (product.id === 'boss-battle') {assert.equal(state.mobs, 0); assert.equal(state.skills, 0);}
     assert.equal(state.controller, origin + product.basePath + 'service-worker.js');
+    await page.call('Runtime.evaluate', {expression: 'new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))', awaitPromise: true});
     const shot = await page.call('Page.captureScreenshot', {format:'png'});
     await writeFile(`evidence/${product.id}-${phase}.png`, Buffer.from(shot.data, 'base64'));
   } finally {page.close();}
-  adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml');
-  const ui = adb('shell', 'cat', '/sdcard/window.xml');
+  const ui = await dismissImmersiveCling(dumpUi());
   await writeFile(`evidence/${product.id}-${phase}.xml`, ui);
+  await writeFile(`evidence/${product.id}-${phase}-device.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], {timeout: 30000}));
   const logs = adb('logcat', '-d'); await writeFile(`evidence/${product.id}-${phase}.log`, logs);
   // A Custom Tab fallback exposes browser URL controls; a verified TWA does not.
+  assert.match(ui, /package="com\.android\.chrome"/, 'UI hierarchy must show the Chrome TWA window');
   assert.doesNotMatch(ui, /resource-id="com\.android\.chrome:id\/(?:url_bar|toolbar|custom_tabs_toolbar|custom_tabs_close_button)"/, 'Unverified Custom Tab fallback');
   assert.match(adb('shell', 'dumpsys', 'activity', 'activities'), /com\.android\.chrome/, 'Chrome must own the visible web activity');
   return state;
@@ -93,4 +144,8 @@ try {
 } finally {
   await writeFile('evidence/result.json', JSON.stringify(evidence, null, 2));
   await writeFile('evidence/logcat-final.txt', adb('logcat', '-d'));
+  adb('shell', 'uiautomator', 'dump', '/sdcard/final.xml');
+  await writeFile('evidence/window-final.xml', adb('shell','cat','/sdcard/final.xml'));
+  await writeFile('evidence/screen-final.png',execFileSync('adb',['exec-out','screencap','-p'],{timeout:30000}));
+  await writeFile('evidence/chrome-targets.json',JSON.stringify(await fetch('http://127.0.0.1:9222/json').then(r=>r.json()).catch(e=>({error:String(e)})),null,2));
 }

@@ -2,7 +2,7 @@
 
 **当前分支：** `docs/core-architecture-and-layout`  
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段：** M1 完成；M2 的 Simulation 入口已实现，Presentation/Content 入口暂缓公开，等待各自 API 合同审查。  
+**当前阶段：** M1 完成；M2 Simulation 入口已实现；M3.1 已迁移 Movement 内核到 `src/simulation/movement/`，M3 其余领域仍待迁移。  
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
-| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | 待开始 | LRSS 文件与 import/exports/test | Tick、Movement、Map lifecycle、授权、handoff 和原差分通过 |
+| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **进行中（M3.1 Movement）** | 按领域分批迁移 LRSS 文件、兼容转导出、source-view 与依赖测试 | 各批次 L1；阶段结束 L2，覆盖 Tick、Movement、Map lifecycle、授权、handoff 和原差分 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | 待开始 | 组件、classic builder、resource bindings | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
@@ -51,6 +51,14 @@
 - `lrss-msc/content` 与 `lrss-msc/content/node` 暂不启用：目前没有独立于产品构建流程的完整、稳定、纯浏览器内容模型 API；FSDB reader 也不应被误暴露为 browser-safe。先在 M5 定义数据合同和 Node-only 边界。
 - `lrss-msc/loom-realm` 暂不启用：框架适配尚未从产品装配中提取，避免把产品内部路径伪装成稳定公共 API。
 - 不创建空模块或虚假类型声明来满足目录形状；未启用的子路径应当解析失败，而不是返回没有能力的空对象。
+
+## M3.1 Movement 迁移记录
+
+- 已将 10 个 Movement 实现文件从 `lrss/movement/` 移至 `src/simulation/movement/`，保留原路径为 `export *` 兼容转导出。
+- 新旧 Movement 路径应导出同一函数对象；`tests/entrypoints.test.mjs` 增加对象身份检查。
+- World Travel 隔离 Source View 已加入 `src/simulation/` 共享源码树，确保构建隔离视图不会漏掉新实现。
+- 文件内容未改写，Movement 算法和内部同目录相对导入保持原样。
+- 本批尚未完成 L1 自动化验证；等待 M3 PR 的快速 CI。source-view stamp 会因纳入新路径而变化，这是路径集合变化，不代表 FSDB 内容变化。
 
 ## M1 尚未声称完成的事项
 

@@ -36,6 +36,27 @@ jobs:
           cache: npm
       - name: Install root dependencies
         run: npm ci --no-audit --no-fund
+      - name: Install pinned LoomRealm toolchain
+        run: npm ci --prefix projects/world-travel/loom-realm --no-audit --no-fund
+      - name: Build framework packages required by the migration bundle fixture
+        working-directory: projects/world-travel
+        run: |
+          npm run build --prefix loom-realm \
+            -w @loomrealm/fsdb \
+            -w @loomrealm/foundation \
+            -w @loomrealm/wire \
+            -w @loomrealm/shared-state \
+            -w @loomrealm/session-events \
+            -w @loomrealm/game-package \
+            -w @loomrealm/platform-ports \
+            -w @loomrealm/runtime-control \
+            -w @loomrealm/renderer-control \
+            -w @loomrealm/data \
+            -w @loomrealm/subsystem \
+            -w @loomrealm/renderer \
+            -w @loomrealm/main \
+            -w @loomrealm-game/common-controls \
+            -w @loomrealm/game-launcher-pwa
       - name: LRSS movement, migration and boundary regression
         run: npm run test:migration
       - name: Public and simulation subpath TypeScript contract

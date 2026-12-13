@@ -3,9 +3,9 @@ import {decimalAttr} from './render-attribute.mjs';
  * Viewport-bounded relayout for repeated Back and reference Obj flow=2/3.
  * Camera counter-position and local Canvas geometry change; Content identity stays put.
  */
-import { layoutBackView, backViewAttrsForCamera, SUPPORTED_BACK_LAYOUT_TYPES } from "../../ms-map-adapter/src/back-layout.mjs";
-import { layoutObjFlowView, SUPPORTED_OBJ_FLOW_VALUES } from "../../ms-map-adapter/src/obj-flow.mjs";
-import { assertViewportRelayoutEnvelope } from "../../ms-map-adapter/src/viewport-envelope.mjs";
+import { layoutBackView, backViewAttrsForCamera, SUPPORTED_BACK_LAYOUT_TYPES } from "../../../projection/map-adapter/back-layout.mjs";
+import { layoutObjFlowView, SUPPORTED_OBJ_FLOW_VALUES } from "../../../projection/map-adapter/obj-flow.mjs";
+import { assertViewportRelayoutEnvelope } from "../../../projection/map-adapter/viewport-envelope.mjs";
 
 
 function layoutDependsOnViewport(layout) {

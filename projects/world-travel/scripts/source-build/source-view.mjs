@@ -58,7 +58,11 @@ async function walk(root, directory, files) {
     if (SKIPPED_SEGMENTS.has(entry.name) || entry.name.startsWith(".git")) continue;
     const path = join(directory, entry.name);
     const facts = await lstat(path);
-    if (facts.isSymbolicLink()) throw new TypeError(`source view refuses symlinks: ${relative(root, path)}`);
+    if (facts.isSymbolicLink()) {
+      const rel = relative(root, path).split(sep).join("/");
+      if (rel.startsWith("components/") && ["cms-actor", "ms-avatar", "ms-field", "ms-mob", "ms-npc", "ms-skill-visual", "ms-viewport"].includes(rel.slice("components/".length))) continue;
+      throw new TypeError(`source view refuses symlinks: ${rel}`);
+    }
     if (facts.isDirectory()) await walk(root, path, files);
     else if (entry.isFile()) {
       const rel = relative(root, path).split(sep).join("/");
@@ -202,6 +206,16 @@ export async function planSourceView(repoRoot, { content } = {}) {
     for (const name of await listFiles(sharedRoot, ".")) {
       const path = `../../${shared}/${name.replace(/^\.\//u, "")}`;
       files.set(path, repositoryBytes(await readFile(join(sharedRoot, name)), path));
+    }
+  }
+  // Legacy MSC component paths are Git symlink facades in a checkout. The
+  // isolated source view refuses symlinks, so materialize these aliases as regular
+  // bytes from the canonical Presentation files.
+  for (const name of ["cms-actor", "ms-avatar", "ms-field", "ms-mob", "ms-npc", "ms-skill-visual", "ms-viewport"]) {
+    const shared = `src/presentation/components/${name}`;
+    for (const relativePath of await listFiles(repoRoot, shared)) {
+      const legacyPath = `../../msc/components/${name}/${relativePath.slice(shared.length + 1)}`;
+      files.set(legacyPath, repositoryBytes(await readFile(join(repoRoot, relativePath)), legacyPath));
     }
   }
   for (const path of ROOT_DOCUMENTS) await put(path);

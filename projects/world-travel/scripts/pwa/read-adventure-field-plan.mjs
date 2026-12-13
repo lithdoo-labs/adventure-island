@@ -21,7 +21,7 @@ import {
   MOVEMENT_CONFIG_NAMESPACE,
   validateMovementConfig,
 } from "../../systems/adventure-map/movement-config.mjs";
-import { buildPortalLogicalIndex } from "../../systems/adventure-map/portal-logical-index.mjs";
+import { buildPortalLogicalIndex } from "../../systems/adventure-map/portal/logic/portal-logical-index.mjs";
 import {
   MAP_ENVIRONMENT_NAMESPACE,
   mapEnvironmentRecordKey,

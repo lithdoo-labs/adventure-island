@@ -1,4 +1,4 @@
-import { cancelPlayerAttackRuntime } from './player-attack-runtime.mjs';
+import { cancelPlayerAttackRuntime } from '../../player-attack-runtime.mjs';
 /** Preparing cancellation produces candidates; it never installs source state. */
 export function portalExecutionWrites(contact,attack,readRuntime) {
   return {

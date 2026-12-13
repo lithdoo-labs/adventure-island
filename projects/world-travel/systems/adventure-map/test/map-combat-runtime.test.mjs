@@ -19,7 +19,7 @@ import { createAttackRandomSequence } from '../player-attack-random.mjs';
 import { prepareContactVisuals } from '../contact-runtime.mjs';
 import { mobPosition,mobActionDuration,captureSnapshot,validateMapRuntime } from '../map-runtime-state.mjs';
 import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
-import { applySceneEpochToRenderRoot } from '../portal-scene-epoch.mjs';
+import { applySceneEpochToRenderRoot } from '../portal/host/portal-scene-epoch.mjs';
 import { beginMobOrdinaryOccupancy } from '../mob-combat-state.mjs';
 
 const ordinary=await buildCanonicalMobOrdinaryAttackContent();
@@ -624,7 +624,7 @@ test('fixed baseline execution boundaries: private expiry, dispel continuation a
 
 
 test('independent logical host matches pinned body, movement, sustained execution, cancellation and business state',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
   const {createBodyActionState}=await import('../avatar-body-action.mjs');
   const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
   const {applyMovementToFieldState}=await import('../movement-field-projection.mjs');
@@ -736,7 +736,7 @@ test('independent logical host matches pinned body, movement, sustained executio
     assert.throws(()=>host.admit({button:'west'}),/closed/);w.owner.close();w.session.close(3160);
     rows.push({scenario,ticks:150,rejections,sawPositive,sawDispel,traceSha256:digest.digest('hex')});
   }
-  const bundled=await build({entryPoints:[resolve(root,'projects/world-travel/systems/adventure-map/logical-host.mjs')],bundle:true,write:false,metafile:true,platform:'node',format:'esm'});
+  const bundled=await build({entryPoints:[resolve(root,'projects/world-travel/systems/adventure-map/hosts/logical-host.mjs')],bundle:true,write:false,metafile:true,platform:'node',format:'esm'});
   const inputs=Object.keys(bundled.metafile.inputs);
   assert.ok(!inputs.some(path=>/subsystem|map-session\.mjs|loom-realm|rejected-lrss-pilot/.test(path)));
   await writeFile(resolve(outputDirectory,'host-comparison.json'),JSON.stringify({status:'passed',baselineCommit,rows,dependencyInputs:inputs,
@@ -745,7 +745,7 @@ test('independent logical host matches pinned body, movement, sustained executio
 
 
 test('independent logical transfer: pinned original Portal routes, source settlement, cache restore, expiry and stale publication',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
   const {createBodyActionState}=await import('../avatar-body-action.mjs');
   const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
   const {applyMovementToFieldState}=await import('../movement-field-projection.mjs');
@@ -861,9 +861,9 @@ test('independent logical transfer: pinned original Portal routes, source settle
 
 
 test('independent logical transfer preparation keeps latest source, rejects late loads and releases cancellation scopes',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
   const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
-  const {planCrossMapPortalCommit}=await import('../portal-transaction.mjs');
+  const {planCrossMapPortalCommit}=await import('../portal/host/portal-transaction.mjs');
   const {writeFile,mkdir}=await import('node:fs/promises');const {resolve}=await import('node:path');
   const {root}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
   const {plan:mobPlan}=await buildCanonicalAdventureMapSimulationPlanContent({mapId:'200000000',formatVersion:4,ordinaryContent:ordinary});
@@ -937,7 +937,7 @@ test('independent logical transfer preparation keeps latest source, rejects late
 
 
 test('independent logical transfer v5 preserves adopted control carry, banish arrival effect and seed rejection',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
   const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
   const current=await import('../mob-skill-content.mjs');
   const {readFile,writeFile}=await import('node:fs/promises');const {gunzipSync}=await import('node:zlib');const {resolve}=await import('node:path');

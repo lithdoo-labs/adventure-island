@@ -1,25 +1,25 @@
-import {combatBusiness} from './map-combat-phases.mjs';
-import {prepareActorTicks} from './actor-tick.mjs';
-import {planCrossMapPortalArrival} from './portal/logic/portal-logical-transaction.mjs';
+import {combatBusiness} from '../map-combat-phases.mjs';
+import {prepareActorTicks} from '../actor-tick.mjs';
+import {planCrossMapPortalArrival} from '../portal/logic/portal-logical-transaction.mjs';
 import {createLogicalMapSession} from './logical-map-lifecycle.mjs';
-import {prepareHandoff} from '../../../../lrss/handoff.mjs';
-import {carryPortalControls} from './portal-control-carry.mjs';
-import {AVATAR_BODY_KEY} from './avatar-body-action.mjs';
+import {prepareHandoff} from '../../../../../lrss/handoff.mjs';
+import {carryPortalControls} from '../portal/logic/portal-control-carry.mjs';
+import {AVATAR_BODY_KEY} from '../avatar-body-action.mjs';
 /** Independent World Travel host with synchronous publication. No AdventureSubsystem, MapSession,
  * Render domain, paint readiness, wall clock or background loop. Callers supply
  * already admitted original content and a runtime; policy remains in this project.
  */
-import {Handler} from '../../../../lrss/handler.mjs';
-import {createMapCombatRuntime,nextCombatContext} from './map-combat-runtime.mjs';
-import {mapRuntimeFor} from './lrss-map-runtime.mjs';
-import {validateMapRuntime} from './map-runtime-state.mjs';
-import {createBodyActionState,admitSkill,applyAdmission,advanceBodyAction,tickMorph,endMorph,scaledMovementConfig} from './avatar-body-action.mjs';
-import {projectAvatarLocomotionAttrs} from './avatar-locomotion.mjs';
-import {applyMovementToFieldState} from './movement-field-projection.mjs';
-import {portalExecutionWrites} from './portal-execution-writes.mjs';
-import {createAutomaticPortalGate} from './portal-automatic.mjs';
-import {evaluatePortalOnUpEdge,evaluatePortalCandidate,idlePortalTravelAfterFailedPrepare} from './portal/logic/portal-decision.mjs';
-import {resolvePortalDestination} from './portal/logic/portal-target-resolve.mjs';
+import {Handler} from '../../../../../lrss/handler.mjs';
+import {createMapCombatRuntime,nextCombatContext} from '../map-combat-runtime.mjs';
+import {mapRuntimeFor} from '../lrss-map-runtime.mjs';
+import {validateMapRuntime} from '../map-runtime-state.mjs';
+import {createBodyActionState,admitSkill,applyAdmission,advanceBodyAction,tickMorph,endMorph,scaledMovementConfig} from '../avatar-body-action.mjs';
+import {projectAvatarLocomotionAttrs} from '../avatar-locomotion.mjs';
+import {applyMovementToFieldState} from '../movement-field-projection.mjs';
+import {portalExecutionWrites} from '../portal/logic/portal-execution-writes.mjs';
+import {createAutomaticPortalGate} from '../portal/logic/portal-automatic.mjs';
+import {evaluatePortalOnUpEdge,evaluatePortalCandidate,idlePortalTravelAfterFailedPrepare} from '../portal/logic/portal-decision.mjs';
+import {resolvePortalDestination} from '../portal/logic/portal-target-resolve.mjs';
 
 // Compatibility projection is disposable. No visual state can write logical time,
 // body, action or geometry; source visual bounds are still used for number anchors.

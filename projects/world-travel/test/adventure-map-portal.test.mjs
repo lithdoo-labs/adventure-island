@@ -10,10 +10,10 @@ import {
 import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mjs";
 import { FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/field-plan-model.mjs";
 import { buildCanonicalAdventurePwaContent } from "../scripts/pwa/build-installation-bundle.mjs";
-import { prepareCrossMapPortalCommit } from "../systems/adventure-map/portal-runtime-bridge.mjs";
-import { bootstrapPortalState } from "../systems/adventure-map/portal-runtime-bridge.mjs";
+import { prepareCrossMapPortalCommit } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";
+import { bootstrapPortalState } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";
 import { createMovementState } from "../../../lrss/movement/movement-sim.mjs";
-import { idlePortalTravelAfterFailedPrepare } from "../systems/adventure-map/portal-runtime-bridge.mjs";
+import { idlePortalTravelAfterFailedPrepare } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";
 import {
   M6_PORTAL_BUDGETS,
   M7_PORTAL_BUDGETS,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { controlsUpEdgeFromEvent, movementIntentFromHeldForState } from "../portal-controls.mjs";
+import { controlsUpEdgeFromEvent, movementIntentFromHeldForState } from "../portal/host/portal-controls.mjs";
 import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
 
 test("controlsUpEdgeFromEvent accepts up down when held already includes up (state before event)", () => {

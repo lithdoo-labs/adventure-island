@@ -7,7 +7,7 @@ import { fixturePlan, planInput } from "./mob-plan-fixture.mjs";
 import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
 import { validateFieldTree } from "../../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { MOB_RENDER_LIMITS } from "../../../../../src/presentation/components/ms-mob/src/limits.mjs";
-import { applySceneEpochToRenderRoot } from "../portal-scene-epoch.mjs";
+import { applySceneEpochToRenderRoot } from "../portal/host/portal-scene-epoch.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { PUBLISHED_FIELD_PLAN_MAP_IDS, buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 

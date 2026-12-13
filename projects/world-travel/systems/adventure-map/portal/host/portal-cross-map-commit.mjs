@@ -1,7 +1,7 @@
 /**
  * Cross-map render replace must succeed before any authority variables commit.
  */
-import { wrapSceneWithViewportFrame } from "./viewport-frame.mjs";
+import { wrapSceneWithViewportFrame } from "../../viewport-frame.mjs";
 
 /** A rejected external tree publication leaves both map authorities unchanged. */
 export class PortalRenderPublicationError extends Error {

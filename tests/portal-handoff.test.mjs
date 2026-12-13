@@ -16,10 +16,10 @@ const path='projects/world-travel/systems/adventure-map/subsystem.mjs';
 const original=execFileSync('git',['show',`${baselineCommit}:${path}`],{cwd:root,encoding:'utf8'});
 const current=await readFile(resolve(root,path),'utf8');
 const extract=s=>s.slice(s.indexOf('      const applyCrossMapPortalCommit ='),s.indexOf('      const startCrossMapPortalPrepare'));
-const product=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal-handoff.mjs'),'utf8');
-const executionSource=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal-execution-writes.mjs'),'utf8');
+const product=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal/host/portal-handoff.mjs'),'utf8');
+const executionSource=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal/logic/portal-execution-writes.mjs'),'utf8');
 const executionCode=executionSource.replace(/^import .*;\r?\n/gm,'').replace('export function','function');
-const carryCode=(await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal-control-carry.mjs'),'utf8')).replace(/^import .*;\r?\n/gm,'').replace('export function','function');
+const carryCode=(await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal/logic/portal-control-carry.mjs'),'utf8')).replace(/^import .*;\r?\n/gm,'').replace('export function','function');
 const moduleCode=carryCode+'\n'+product.replace(/^import .*;\r?\n/gm,'').replace('export function','function');
 const plain=value=>JSON.parse(JSON.stringify(value,(_key,v)=>v instanceof Map?[...v]:v));
 

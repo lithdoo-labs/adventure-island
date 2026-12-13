@@ -1,7 +1,7 @@
 import {prepareActorTicks} from './actor-tick.mjs';
 import {installBodyCarrier} from './body-carrier.mjs';
 import {decimalAttr} from './render-attribute.mjs';
-import { portalExecutionWrites } from './portal-execution-writes.mjs';
+import { portalExecutionWrites } from './portal/logic/portal-execution-writes.mjs';
 import { avatarExecutionWrites } from './avatar-execution-writes.mjs';
 import { createAvatarSkillAdmission, avatarSkillWrites } from './avatar-skill-admission.mjs';
 import {Handler} from "../../../../lrss/index.mjs";
@@ -11,8 +11,8 @@ import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./s
 import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs";
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map-session.mjs";
 import { skillHandoff } from "./skill-handoff-config.mjs";
-import { createPortalPreparation } from "./portal-preparation.mjs";
-import { preparePortalHandoff } from "./portal-handoff.mjs";
+import { createPortalPreparation } from "./portal/host/portal-preparation.mjs";
+import { preparePortalHandoff } from "./portal/host/portal-handoff.mjs";
 import { stableChildren } from "./world-rank-plan.mjs";
 import { loadPlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
 import { createPlayerAttackRuntime, stepPlayerAttackRuntime } from "./player-attack-runtime.mjs";
@@ -40,14 +40,14 @@ import {
   controlsUpEdgeFromEvent,
   movementIntentAfterPortal,
   movementIntentFromHeldForState,
-} from "./portal-controls.mjs";
+} from "./portal/host/portal-controls.mjs";
 import { playerInPortalRevealBox } from "./portal/logic/portal-trigger.mjs";
-import { createAutomaticPortalGate } from "./portal-automatic.mjs";
+import { createAutomaticPortalGate } from "./portal/logic/portal-automatic.mjs";
 import {
   bootstrapPortalState,
   evaluatePortalOnUpEdge,
   evaluatePortalCandidate,
-} from "./portal-runtime-bridge.mjs";
+} from "./portal/host/portal-runtime-bridge.mjs";
 import {
   findAvatarActionClip,
   PLAYER_AVATAR_KEY,
@@ -85,7 +85,7 @@ import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../
 import {
   applyCrossMapPortalRenderReplace,
   PortalRenderPublicationError,
-} from "./portal-cross-map-commit.mjs";
+} from "./portal/host/portal-cross-map-commit.mjs";
 import {BUSINESS_TICK_MS} from "../../../../lrss/movement/movement-sim.mjs";
 import {applyMovementToFieldState} from "./movement-field-projection.mjs";
 import { validateFootholdCollisionPlan } from "../../../../lrss/movement/foothold-collision-plan.mjs";

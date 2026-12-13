@@ -1,4 +1,4 @@
-import {mobDefinition} from './logical-definitions.mjs';
+import {mobDefinition} from './hosts/logical-definitions.mjs';
 import { actionDuration } from "../../../../lrss/action-state.mjs";
 import { mobPlacement } from "./mob-placement.mjs";
 import { admittedSkillBinding, hasOrdinaryCombat } from "./mob-skill-content.mjs";

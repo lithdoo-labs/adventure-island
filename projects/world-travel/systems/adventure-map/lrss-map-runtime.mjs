@@ -1,4 +1,4 @@
-import {mapDefinitions} from './logical-definitions.mjs';
+import {mapDefinitions} from './hosts/logical-definitions.mjs';
 /** World Travel schema adapter. Product snapshots and fixed population remain unchanged. */
 import { createMapRuntimeRegistry } from '../../../../lrss/map-runtime.mjs';
 import { requireMob, freezeDeep } from './mob-contract.mjs';

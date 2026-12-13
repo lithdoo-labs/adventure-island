@@ -11,7 +11,7 @@ const path='projects/world-travel/systems/adventure-map/subsystem.mjs';
 const original=execFileSync('git',['show',`${baselineCommit}:${path}`],{cwd:root,encoding:'utf8'});
 const current=await readFile(resolve(root,path),'utf8');
 const extract=s=>s.slice(s.indexOf('      const applySameMapPortalCommit ='),s.indexOf('      const rebindHiddenPortals'));
-const source=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal-execution-writes.mjs'),'utf8');
+const source=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal/logic/portal-execution-writes.mjs'),'utf8');
 const moduleCode=source.replace(/^import .*;\r?\n/gm,'').replace('export function','function');
 const plain=value=>JSON.parse(JSON.stringify(value));
 class PublicationError extends Error {}

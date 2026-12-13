@@ -1,4 +1,4 @@
-import {mobDefinition} from './logical-definitions.mjs';
+import {mobDefinition} from './hosts/logical-definitions.mjs';
 /** Resolve monster actions, projectile geometry and incoming candidates after player motion. */
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contract.mjs';

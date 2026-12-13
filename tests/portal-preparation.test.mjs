@@ -13,7 +13,7 @@ const original=execFileSync('git',['show',`${baselineCommit}:${sourcePath}`],{cw
 const between=(text,a,b)=>text.slice(text.indexOf(a),text.indexOf(b,text.indexOf(a)));
 const baselineCode=between(original,'      const cancelPortalPrepare =','      const applyCrossMapPortalCommit =')+
   between(original,'      const startCrossMapPortalPrepare =','      const tryPortalTravel =');
-const currentSource=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal-preparation.mjs'),'utf8');
+const currentSource=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal/host/portal-preparation.mjs'),'utf8');
 const currentCode=currentSource.replace(/^import .*;\r?\n/gm,'').replace('export function','function');
 const plain=value=>JSON.parse(JSON.stringify(value));
 const flush=()=>new Promise(resolve=>setImmediate(resolve));

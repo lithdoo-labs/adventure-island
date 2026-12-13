@@ -1,9 +1,9 @@
-import {planSameMapPortalArrival,planCrossMapPortalArrival} from './portal/logic/portal-logical-transaction.mjs';
-import { applyCameraToFieldState } from "./camera-state.mjs";
-import { projectAdventureMapFieldSceneFromPlan } from "./field-scene-runtime.mjs";
-import { buildArrivalMovementState } from "./portal/logic/portal-arrival.mjs";
+import {planSameMapPortalArrival,planCrossMapPortalArrival} from '../logic/portal-logical-transaction.mjs';
+import { applyCameraToFieldState } from "../../camera-state.mjs";
+import { projectAdventureMapFieldSceneFromPlan } from "../../field-scene-runtime.mjs";
+import { buildArrivalMovementState } from "../logic/portal-arrival.mjs";
 import { applySceneEpochToRenderRoot } from "./portal-scene-epoch.mjs";
-import { projectInitialMovementRoot } from "./movement-render-projection.mjs";
+import { projectInitialMovementRoot } from "../../movement-render-projection.mjs";
 
 /**
  * Plan an atomic same-map commit (Player/Movement/Camera/portalTravel only).

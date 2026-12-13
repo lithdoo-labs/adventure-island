@@ -9,7 +9,7 @@ import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/re
 import { M7_5_OBJ_FLOW_BUDGETS, M7_5_MEASURED_WATER_MAP_BUDGETS, M7_6_VIEWPORT_BUDGETS, M7_6_MEASURED_SOAK_BUDGETS, M7_7_MEASURED_WATER_MAP_BUDGETS, M7_PORTAL_BUDGETS } from "../portal-budgets.mjs";
 import { projectViewportRelayoutUpdates } from "../viewport-view-projection.mjs";
 import { projectAdventureMapFieldSceneFromPlan } from "../field-scene-runtime.mjs";
-import { planCrossMapPortalCommit } from "../portal-transaction.mjs";
+import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
 import { createMovementState } from "../../../../../lrss/movement/movement-sim.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");

@@ -7,7 +7,7 @@ import { validateMobData, validateMobAttrs } from "../../../../src/presentation/
 import { freezeDeep, id, number, record, requireMob } from "./mob-contract.mjs";
 import { copyMapRuntimeSnapshot, validateMapRuntime, mobActionFrame, mobPosition, mobFacing, activeMobs, mobOpacity } from "./map-runtime-state.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
-import { applySceneEpochToRenderRoot } from "./portal-scene-epoch.mjs";
+import { applySceneEpochToRenderRoot } from "./portal/host/portal-scene-epoch.mjs";
 import { crossMapBodyRoot } from "./skill-presentation.mjs";
 
 /** Preserve numeric precision while expanding exponent notation for field attrs. */

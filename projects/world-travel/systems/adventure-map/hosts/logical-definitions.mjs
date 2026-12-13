@@ -1,7 +1,7 @@
 /** Adapts already admitted World Travel content. Source Plans stay private to the product. */
-import {defineAction,defineBody,defineMap,defineMobTemplate} from '../../../../lrss/definitions.mjs';
-import {PlayerSkillRegistry,MobSkillRegistry} from '../../../../lrss/skill-registry.mjs';
-import {ATTACK_PRESENTATIONS} from './avatar-body-action.mjs';
+import {defineAction,defineBody,defineMap,defineMobTemplate} from '../../../../../lrss/definitions.mjs';
+import {PlayerSkillRegistry,MobSkillRegistry} from '../../../../../lrss/skill-registry.mjs';
+import {ATTACK_PRESENTATIONS} from '../avatar-body-action.mjs';
 const maps=new WeakMap(),players=new WeakMap(),bindings=new WeakMap();
 export function playerDefinitions(content) {
   let registry=players.get(content);if(registry)return registry;

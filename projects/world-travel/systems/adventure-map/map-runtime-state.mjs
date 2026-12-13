@@ -1,4 +1,4 @@
-import {mapDefinitions} from './logical-definitions.mjs';
+import {mapDefinitions} from './hosts/logical-definitions.mjs';
 import { actionDuration as mobActionDuration } from "../../../../lrss/action-state.mjs";
 import { mobPlacement } from "./mob-placement.mjs";
 import { hasOrdinaryCombat } from "./mob-skill-content.mjs";

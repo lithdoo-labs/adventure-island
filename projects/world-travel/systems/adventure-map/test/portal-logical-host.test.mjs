@@ -7,13 +7,13 @@ import {runInNewContext} from 'node:vm';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {loadBaselineMapRuntime,root,baselineCommit} from '../../../../../tests/helpers/baseline-map-runtime.mjs';
-import {planSameMapPortalCommit,planCrossMapPortalCommit} from '../portal-transaction.mjs';
+import {planSameMapPortalCommit,planCrossMapPortalCommit} from '../portal/host/portal-transaction.mjs';
 import {planSameMapPortalArrival,planCrossMapPortalArrival} from '../portal/logic/portal-logical-transaction.mjs';
 import {evaluatePortalOnUpEdge,evaluatePortalCandidate} from '../portal/logic/portal-decision.mjs';
 import {prepareSkillMap} from '../mob-skill-content.mjs';
 import {mapEnvironmentIsSwim} from '../../../../../lrss/movement/map-environment.mjs';
 import {decimalAttr} from '../render-attribute.mjs';
-import {logicalMapInput} from '../logical-map-input.mjs';
+import {logicalMapInput} from '../hosts/logical-map-input.mjs';
 const directory=resolve(root,'.work/lrss-portal-logical');
 const records=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/original-runtime-records.json.gz'))));
 const rawPlans=records.m87.entries.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>JSON.parse(Buffer.from(e.body,'base64')));
@@ -87,7 +87,7 @@ test('shared Render numeric conversion preserves all seven original copies inclu
 });
 
 test('independent logical Portal dispatch preserves gate publication, original targets and cancellation boundaries',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
   const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
   const {buildCanonicalMobOrdinaryAttackContent}=await import('../../../scripts/pwa/read-mob-ordinary-attack-content.mjs');
   const {buildCanonicalAdventureMapSimulationPlanContent}=await import('../../../scripts/pwa/read-adventure-map-simulation-plan.mjs');

@@ -1,14 +1,14 @@
-import { carryPortalControls } from './portal-control-carry.mjs';
-import { portalExecutionWrites } from './portal-execution-writes.mjs';
+import { carryPortalControls } from '../logic/portal-control-carry.mjs';
+import { portalExecutionWrites } from '../logic/portal-execution-writes.mjs';
 /** World Travel final cross-map plan; all product policy remains here. */
-import { prepareHandoff } from '../../../../lrss/handoff.mjs';
-import { nextCombatContext, createMapCombatRuntime } from './map-combat-runtime.mjs';
-import { crossMapBodyRoot, createPresentationState } from './skill-presentation.mjs';
-import { PLAYER_WORLD_ITEM_KEY, PLAYER_AVATAR_KEY, projectAvatarLocomotionAttrs } from './avatar-locomotion.mjs';
-import { prepareContactVisuals, contactBodySelection } from './contact-runtime.mjs';
-import { applyProjectionPatches } from './render-node-patches.mjs';
-import { createPlayerAttackRuntime } from './player-attack-runtime.mjs';
-import { projectControlFeedback } from './mob-skill-feedback.mjs';
+import { prepareHandoff } from '../../../../../../lrss/handoff.mjs';
+import { nextCombatContext, createMapCombatRuntime } from '../../map-combat-runtime.mjs';
+import { crossMapBodyRoot, createPresentationState } from '../../skill-presentation.mjs';
+import { PLAYER_WORLD_ITEM_KEY, PLAYER_AVATAR_KEY, projectAvatarLocomotionAttrs } from '../../avatar-locomotion.mjs';
+import { prepareContactVisuals, contactBodySelection } from '../../contact-runtime.mjs';
+import { applyProjectionPatches } from '../../render-node-patches.mjs';
+import { createPlayerAttackRuntime } from '../../player-attack-runtime.mjs';
+import { projectControlFeedback } from '../../mob-skill-feedback.mjs';
 import { authorityAfterCrossMapReplace, applyCrossMapPortalRenderReplace } from './portal-cross-map-commit.mjs';
 import { movementIntentAfterPortal } from './portal-controls.mjs';
 

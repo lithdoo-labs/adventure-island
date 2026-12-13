@@ -13,7 +13,7 @@ import { FIELD_PLAN_NAMESPACE } from "../field-plan-model.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
 import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../../../msc/components/ms-viewport/src/layout.mjs";
 import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
-import { planCrossMapPortalCommit } from "../portal-transaction.mjs";
+import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
 import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
 import { assertPublishedExtraMapFieldPlanPublishable } from "../map-m7-publishability.mjs";
 import {

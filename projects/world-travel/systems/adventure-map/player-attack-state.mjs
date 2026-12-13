@@ -1,4 +1,4 @@
-import {playerDefinitions} from './logical-definitions.mjs';
+import {playerDefinitions} from './hosts/logical-definitions.mjs';
 import { resolveAttackNode, resolveAttackTermination } from './player-attack-resolver.mjs';
 import { executionNodeDue,advanceExecution } from '../../../../lrss/skill-execution.mjs';
 /** Pure DR-02 transactions. No Movement, MapSession, DOM, clocks or scheduler imports.

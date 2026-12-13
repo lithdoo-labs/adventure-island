@@ -10,7 +10,7 @@ import {npcBodyData} from '../systems/adventure-map/npc-projection.mjs';
 import {validateNpcData} from '../../../src/presentation/components/ms-npc/src/validate.mjs';
 import {collectRenderResources} from '../../../src/presentation/components/ms-field/src/render-preparation.mjs';
 import {connectHubField} from '../scripts/test-hub/build.mjs';
-import {prepareCrossMapPortalCommit} from '../systems/adventure-map/portal-runtime-bridge.mjs';
+import {prepareCrossMapPortalCommit} from '../systems/adventure-map/portal/host/portal-runtime-bridge.mjs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {reviewedBytes} from '../scripts/source-build/reviewed.mjs';

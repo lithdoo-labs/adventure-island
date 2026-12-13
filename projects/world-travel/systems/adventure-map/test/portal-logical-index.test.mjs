@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal-logical-index.mjs";
+import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal/logic/portal-logical-index.mjs";
 import { fieldPlanContentKey } from "../field-plan-keys.mjs";
 import { PORTAL_LOGICAL_INDEX_MAX } from "../portal/logic/portal-constants.mjs";
 

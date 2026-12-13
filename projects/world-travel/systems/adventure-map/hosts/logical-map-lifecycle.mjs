@@ -1,9 +1,9 @@
 /** Logical companion of the original MapSession. The same lifecycle/cache policy
  * is used without visual binding, NPC sidecar, ranking or render publication.
  */
-import {createMapLifecycle} from './map-lifecycle-policy.mjs';
-import {mapRuntimeFor} from './lrss-map-runtime.mjs';
-import {MAP_STATE_CACHE_DEVELOPMENT_CONFIG} from './map-state-cache.mjs';
+import {createMapLifecycle} from '../map-lifecycle-policy.mjs';
+import {mapRuntimeFor} from '../lrss-map-runtime.mjs';
+import {MAP_STATE_CACHE_DEVELOPMENT_CONFIG} from '../map-state-cache.mjs';
 export function createLogicalMapSession(runtime,instances,config=MAP_STATE_CACHE_DEVELOPMENT_CONFIG,sceneEpoch=0) {
   const lifecycle=createMapLifecycle(config,instances,{capture:()=>({})});
   let lastEpoch=sceneEpoch;

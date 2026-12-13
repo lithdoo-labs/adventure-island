@@ -5,10 +5,10 @@ import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/re
 import { createMovementStateForMap, stepMovementForMap } from "../../../../../lrss/movement/movement-step.mjs";
 import { stepSwimMapMovement } from "../../../../../lrss/movement/movement-water.mjs";
 import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
-import { createAutomaticPortalGate, playerInAutomaticPortal } from "../portal-automatic.mjs";
-import { evaluatePortalCandidate, evaluatePortalOnUpEdge } from "../portal-runtime-bridge.mjs";
+import { createAutomaticPortalGate, playerInAutomaticPortal } from "../portal/logic/portal-automatic.mjs";
+import { evaluatePortalCandidate, evaluatePortalOnUpEdge } from "../portal/host/portal-runtime-bridge.mjs";
 import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
-import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal-logical-index.mjs";
+import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal/logic/portal-logical-index.mjs";
 import { mergeContactImpulse } from "../contact-impulse.mjs";
 const gameRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const ids = ["230010200", "230010201", "230020200", "230020201", "230030100", "230030101", "230040000"];

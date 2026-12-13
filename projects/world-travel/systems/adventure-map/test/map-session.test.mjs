@@ -7,7 +7,7 @@ import { beginPlayerAttack } from "../player-attack-state.mjs";
 import { createAttackRandomSequence } from "../player-attack-random.mjs";
 import { buildCanonicalAdventureSkillContent } from "../../../scripts/pwa/read-adventure-skill-content.mjs";
 import { assertPublishedPlayerAttackContent } from "../../../scripts/pwa/validate-player-attack-content.mjs";
-import { applySceneEpochToRenderRoot } from "../portal-scene-epoch.mjs";
+import { applySceneEpochToRenderRoot } from "../portal/host/portal-scene-epoch.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent as buildField } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import {damageNumberWorldOrderKey} from '../../../../../msc/components/ms-map-adapter/src/world-order.mjs';

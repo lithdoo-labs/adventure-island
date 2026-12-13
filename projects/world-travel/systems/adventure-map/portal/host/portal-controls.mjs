@@ -1,4 +1,4 @@
-import { movementIntentFromHeld, movementIntentFromHeldForState } from "../../../../lrss/movement/movement-intent.mjs";
+import { movementIntentFromHeld, movementIntentFromHeldForState } from "../../../../../../lrss/movement/movement-intent.mjs";
 
 /**
  * Up press from controls.event. common-controls delivers controls.state (with up

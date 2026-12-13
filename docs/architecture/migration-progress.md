@@ -55,10 +55,12 @@
 ## M3.1 Movement 迁移记录
 
 - 已将 10 个 Movement 实现文件从 `lrss/movement/` 移至 `src/simulation/movement/`，保留原路径为 `export *` 兼容转导出。
+- M3.2 已将 Actor/Residency 领域的 7 个模块移至 `src/simulation/actor/`：Actor、能力授权、Queries、Writes、AvatarResidency、CommittedState、PreparationLifetime；旧路径保留兼容转导出。
 - 新旧 Movement 路径应导出同一函数对象；`tests/entrypoints.test.mjs` 增加对象身份检查。
 - World Travel 隔离 Source View 已加入 `src/simulation/` 共享源码树，确保构建隔离视图不会漏掉新实现。
 - 文件内容未改写，Movement 算法和内部同目录相对导入保持原样。
-- 本批尚未完成 L1 自动化验证；等待 M3 PR 的快速 CI。source-view stamp 会因纳入新路径而变化，这是路径集合变化，不代表 FSDB 内容变化。
+- M3.1 快速 CI 首次失败，原因是测试导入 World Travel 构建预算模块时需要 LoomRealm 子模块文件，而快速工作流原先未 checkout submodules。工作流已修正为 `submodules: true`，并增加 migration 分支 push 触发；修复后的运行结果仍待确认。
+- M3.2 已追加到同一 M3 分支，尚未通过 L1 验证。source-view stamp 会因纳入新路径而变化，这是路径集合变化，不代表 FSDB 内容变化。
 
 ## M1 尚未声称完成的事项
 

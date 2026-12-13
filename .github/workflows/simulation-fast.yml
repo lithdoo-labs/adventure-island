@@ -1,5 +1,7 @@
 name: Simulation fast checks
 on:
+  push:
+    branches: [refactor/m3-simulation]
   pull_request:
     branches: [main, docs/core-architecture-and-layout]
     paths:

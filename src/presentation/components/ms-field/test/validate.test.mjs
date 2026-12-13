@@ -1,7 +1,7 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { writeSyntheticMap, resetSyntheticFsdb } from "../../ms-map-adapter/test/fixtures/synthetic-fsdb.mjs";
+import { writeSyntheticMap, resetSyntheticFsdb } from "../../../../../msc/components/ms-map-adapter/test/fixtures/synthetic-fsdb.mjs";
 import { buildFieldProjection } from "../src/field-project.mjs";
 import { validateBackData, validateFieldTree, validateMapObjectData } from "../src/validate.mjs";
 

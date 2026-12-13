@@ -2,8 +2,8 @@
  * M8.1 skill presentation state. The subsystem owns time and admission.
  * Components only display the nodes this module publishes.
  */
-import { nextClipBoundaryMs, seekClipPresentation } from "../../../../msc/components/ms-avatar/src/presentation-timing.mjs";
-import { presentationTimingAttrs } from "../../../../msc/components/ms-avatar/src/presentation-attrs.mjs";
+import { nextClipBoundaryMs, seekClipPresentation } from "../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs";
+import { presentationTimingAttrs } from "../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
 
 import { buildPlayerContactPlan } from "./contact-plan.mjs";
 import { loadDamageGlyphPlan } from "./damage-glyph-plan.mjs";

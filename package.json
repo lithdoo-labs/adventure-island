@@ -48,7 +48,7 @@
     "test:combat": "node scripts/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/contact-runtime.test.mjs",
     "build:msc": "node scripts/build-msc.mjs",
     "check:msc": "node scripts/build-msc.mjs --check",
-    "test:msc": "node --test --test-concurrency=2 msc/components/*/test/*.test.mjs",
+    "test:msc": "node --test --test-concurrency=2 src/presentation/components/*/test/*.test.mjs",
     "test:migration": "node --test tests/entrypoints.test.mjs tests/migration.test.mjs tests/lrss-boundaries.test.mjs tests/portal-preparation.test.mjs tests/portal-handoff.test.mjs tests/avatar-skill-admission.test.mjs tests/portal-cancellation.test.mjs tests/visual-allocation.test.mjs",
     "test:game": "node scripts/verify-original-runtime.mjs --game-suite",
     "test:comparison": "node scripts/compare-original-game.mjs",

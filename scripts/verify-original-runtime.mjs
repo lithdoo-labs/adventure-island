@@ -1,4 +1,5 @@
 /** Run original regression assertions using the original reviewed record fixtures. */
+import {gameTests} from '../projects/world-travel/scripts/test-suites.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
@@ -28,9 +29,7 @@ if(process.argv.includes('--prepare-only')){
 }
 const requested=process.argv.slice(2);
 if(requested.includes('--game-suite')){
-  const pkg=JSON.parse(await readFile(resolve(game,'package.json')));
-  assert.ok(pkg.scripts.test.startsWith('node --test '));
-  requested.splice(0,requested.length,...pkg.scripts.test.slice('node --test '.length).split(/\s+/));
+  requested.splice(0, requested.length, ...gameTests);
 }
 const args=['--test','--test-reporter=tap',...requested];
 if(args.length===2)args.push('test/adventure-runtime.test.mjs','systems/adventure-map/test/*.test.mjs');

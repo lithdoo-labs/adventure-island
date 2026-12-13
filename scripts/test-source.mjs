@@ -1,3 +1,4 @@
+import {gameTests, milestoneTests} from '../projects/world-travel/scripts/test-suites.mjs';
 import assert from 'node:assert/strict';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -6,16 +7,10 @@ import {spawn} from 'node:child_process';
 import {sourceTestProof,reuseMergedSourceTests,saveSourceProof} from './source-test-proof.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url)), game = resolve(root, 'projects/world-travel');
 const report = JSON.parse(await readFile(resolve(game, '.work/source-build/out/source-build.json')));
-const pkg = JSON.parse(await readFile(resolve(game, 'package.json')));
-assert.ok(pkg.scripts.test.startsWith('node --test '));
 const milestones = process.argv.includes('--milestones');
 const proof=!milestones&&process.env.GITHUB_ACTIONS==='true'?await sourceTestProof(root,report.fixtures):null;
 if(proof&&await reuseMergedSourceTests(root,proof))process.exit(0);
-const files = milestones ? [
-  'mob-skill-staging-fsdb', 'npc-staging-fsdb', 'm86-isolated-content', 'm86-complete-skills',
-  'm86-skill-effects', 'm86-skill-render', 'm86-skill-session', 'm86-reference-skills',
-  'm87-isolated-content', 'm87-npc-registration', 'test-hub-content',
-].map(name => 'test/' + name + '.test.mjs') : pkg.scripts.test.slice('node --test '.length).split(/\s+/);
+const files = milestones ? milestoneTests : gameTests;
 const args = ['--max-old-space-size=4096', '--test', '--test-reporter=tap',
   ...(milestones ? ['--test-concurrency=1'] : []), ...files];
 const child = spawn(process.execPath, args, {cwd: game, env: {...process.env, ...report.fixtures}, stdio: ['ignore', 'pipe', 'pipe']});

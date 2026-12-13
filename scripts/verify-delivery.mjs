@@ -1,4 +1,5 @@
 /** Reproducible local delivery gate. No network publication, fixture updates or budget changes. */
+import {gameTests} from '../projects/world-travel/scripts/test-suites.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync,openSync,closeSync,readdirSync,existsSync} from 'node:fs';
 import {spawnSync,execFileSync} from 'node:child_process';
@@ -117,9 +118,9 @@ try{
   // Restore the canonical 123-map product and prove its bytes still match the initial build.
   script('product-restaging','pwa:staging');
   if(!selection||selection.includes('product-restaging'))assert.equal(sha(readFileSync(bundlePath)),report.build.sha256,'canonical rebuild changed');
-  const gameArgs=JSON.parse(readFileSync(resolve(game,'package.json'),'utf8')).scripts.test.slice('node --test '.length).split(/\s+/);
-  const included=new Set(gameArgs.flatMap(p=>expand(p,game)));
-  const remaining=expand('msc/components/*/test/*.test.mjs').filter(p=>!included.has(p));
+  const included=new Set(gameTests.flatMap(p=>expand(p,game)));
+  const remaining=[...expand('src/presentation/components/*/test/*.test.mjs'),
+    ...expand('msc/components/ms-map-adapter/test/*.test.mjs')].filter(p=>!included.has(p));
   run('msc-remaining',['--test','--test-reporter=tap','--test-concurrency=2',...remaining]);
   script('host','lrss:host');script('host-roundtrip','lrss:host:roundtrip');script('host-portals','lrss:host:portals');
   script('browser-comparison','test:comparison');

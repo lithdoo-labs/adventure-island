@@ -1,9 +1,9 @@
 # LRSS-MSC 目录迁移进度
 
-**当前分支**　`refactor/m7-engineering`
+**当前分支**　`refactor/m8-cleanup`
 
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段**　M7 工程目录已迁移，见 [M7 记录](m7-engineering.md)。M8 在最终工程布局上验收两款产品。
+**当前阶段**　[M8 兼容清理](m8-cleanup.md)。清理前的双产品干净检出已通过。清理后以 [PR #91 最新提交的检查](https://github.com/lithdoo-labs/lrss-msc/pull/91/checks)为准。
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -14,10 +14,10 @@
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7）；L1 通过，L2 待阶段验收** | 已完成领域迁移、兼容转导出、source-view 与入口测试 | 各批次 L1 已通过；阶段 L2 尚待执行 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 完成，[L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691518) 与 [L2](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691514) 通过** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
-| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.5 已实施，[M5.6 验收](https://github.com/lithdoo-labs/lrss-msc/pull/88/checks)** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
-| M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | **M6.0–M6.7 已实施，92 项定向检查通过，完整回归待 M8** | 产品源码、脚本和测试引用 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
-| M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 已迁移，待 M8 干净检出验收 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
-| M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | 待开始 | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
+| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.5 已实施，[M5.6 双产品 CI 通过](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49123194879)** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
+| M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | **M6.0–M6.7 已实施，92 项定向检查通过，完整回归由 M8 覆盖** | 产品源码、脚本和测试引用 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
+| M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | [已迁移](m7-engineering.md)，M8 清理前干净检出已通过 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
+| M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | [清理与保留项](m8-cleanup.md)，合并前复核最终 CI | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
 
 ## 批次执行模板
 

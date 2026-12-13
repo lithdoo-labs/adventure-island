@@ -20,6 +20,8 @@
 
 ## 构建与运行
 
+从仓库根目录执行。完整构建需要 Git LFS 中的 11 份 WZ、Python 依赖、zlib-ng 和固定版本的 wz-python 检出目录。`WZ_PYTHON_CHECKOUT` 指向该检出目录。具体版本、校验方法与环境变量见[双产品工作流](.github/workflows/pwa-ci.yml)。
+
 ```powershell
 npm ci
 npm ci --prefix frameworks/loom-realm
@@ -28,15 +30,18 @@ npm run build
 npm run dev -- --port 4174
 ```
 
-本隔离工作区使用 4174，保留原工作区的 4173 服务。打开 `http://127.0.0.1:4174/`，自动进入 `/pwa/adventure-island/`：自由市场、11 个 NPC 和原 123 图内容。当前右侧使用此原地址；安装等待空白已补足启动反馈，原会话刷新验收见 [启动修复记录](lrss-msc/PWA-STARTUP-20261212.md)。`/play`、`/lrss` 返回 410，防止误用旧试验。构建输入是仓库内的原 M8.7 内容快照及 FSDB，逐文件验证摘要，不依赖被忽略的历史安装归档。
+打开 `http://127.0.0.1:4174/` 后进入 `/pwa/world-travel/`，从自由市场开始。刷新与启动反馈见 [启动修复记录](lrss-msc/PWA-STARTUP-20261212.md)。`/play`、`/lrss` 返回 410，防止误用旧试验。World Travel 从 WZ 重新生成并核验内容，Boss Battle 读取已准入的构建报告。
 
 ## 验证
+
+[兼容路径和命令对照](docs/architecture/m8-cleanup.md)记录旧命令的替代入口及保留的公开合同。
 
 ```powershell
 python -m pip install -r tools/content/requirements-content.txt
 npm run check:components
 npm run test:presentation
 npm run test:simulation
+npm run test:host:traces
 npm run pwa:verify
 node tools/verification/compare-original-game.mjs
 ```

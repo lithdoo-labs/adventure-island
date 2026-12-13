@@ -68,13 +68,13 @@
   },
   "exports": {
     ".": {
-      "types": "./lrss/index.d.ts",
-      "import": "./lrss/index.mjs"
+      "types": "./src/simulation/index.d.ts",
+      "import": "./src/simulation/index.mjs"
     },
     "./simulation": {
       "types": "./src/simulation/index.d.ts",
       "import": "./src/simulation/index.mjs"
     }
   },
-  "types": "./lrss/index.d.ts"
+  "types": "./src/simulation/index.d.ts"
 }

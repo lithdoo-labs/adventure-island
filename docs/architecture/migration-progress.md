@@ -1,9 +1,9 @@
 # LRSS-MSC 目录迁移进度
 
-**当前分支**　`refactor/m6-world-travel`
+**当前分支**　`refactor/m7-engineering`
 
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段**　M6 World Travel 源码迁移与定向检查已完成。基于 [M5 0ce2aa8d](https://github.com/lithdoo-labs/lrss-msc/commit/0ce2aa8dd69558b5eebbb751c127d9413e1dcdae)，详见 [M6 路径对照和检查范围](m6-world-travel.md)。整体验收安排在 M8。
+**当前阶段**　M7 工程目录已迁移，见 [M7 记录](m7-engineering.md)。M8 在最终工程布局上验收两款产品。
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -16,7 +16,7 @@
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 完成，[L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691518) 与 [L2](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691514) 通过** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.5 已实施，[M5.6 验收](https://github.com/lithdoo-labs/lrss-msc/pull/88/checks)** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | **M6.0–M6.7 已实施，92 项定向检查通过，完整回归待 M8** | 产品源码、脚本和测试引用 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
-| M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
+| M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 已迁移，待 M8 干净检出验收 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
 | M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | 待开始 | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
 
 ## 批次执行模板

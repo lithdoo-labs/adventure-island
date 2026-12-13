@@ -208,7 +208,7 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 
 ### 保留一个包名
 
-根包当前是 private 包；M3.7 后 `.` 与 `./simulation` 的运行入口和类型入口均指向 `src/simulation/`。[类型用例](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/tests/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
+根包当前是 private 包；M3.7 后 `.` 与 `./simulation` 的运行入口和类型入口均指向 `src/simulation/`。[类型用例](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/tests/delivery/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
 
 | 拟议入口 | 主要使用者与能力 |
 | --- | --- |
@@ -242,9 +242,9 @@ import { Handler, TickDriver } from 'lrss-msc/simulation'
 | `test:msc` | `test:presentation` | 保留现有组件覆盖。地图内容测试迁出时接入对应套件。 |
 | `test:lrss` | `test:simulation` | 保留原迁移验证和运行时回归，列明其产品夹具依赖。 |
 | `lrss:host` 及 `:roundtrip`、`:portals` | `simulation:host` 及相同后缀 | 继续运行 World Travel 的无绘制场景。 |
-| `tools/components/build.mjs` | `tools/components/build.mjs` | 保留 `--check` 选项和非零失败退出码。 |
+| `scripts/build-msc.mjs` | `tools/components/build.mjs` | 保留 `--check` 选项和非零失败退出码。 |
 
-三个脚本当前会解析 World Travel 的 `scripts.test` 字符串，分别是[源码测试](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/test-source.mjs)、[原运行时回归](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/verify-original-runtime.mjs)和[历史交付验证](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/verify-delivery.mjs)。先让这些消费者读取统一的套件清单，再移动测试或改写命令。对比迁移前后的实际测试文件集合、去重结果与跳过条件，避免遗漏通过通配符发现的用例。
+M7 已将 World Travel 的[游戏与里程碑清单](../../projects/world-travel/scripts/test-suites.mjs)接入产品测试、[源码测试](../../tools/testing/test-source.mjs)、[原运行时回归](../../tools/verification/verify-original-runtime.mjs)和[历史交付验证](../../tools/verification/verify-delivery.mjs)。[目录与用例核对](m7-engineering.md)记录了展开后的文件数。
 
 ## 迁移顺序
 
@@ -289,7 +289,7 @@ import { Handler, TickDriver } from 'lrss-msc/simulation'
 
 | 检查范围 | 当前入口 | 通过标准 |
 | --- | --- | --- |
-| 公开合同与类型 | `node --test tests/delivery-contracts.test.mjs`，按 [交付脚本](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/verify-delivery.mjs) 的 `tsc --noEmit` 参数检查 `tests/delivery-types.mts` | 原有导出和类型样例通过，新子路径的示例也能在各自使用环境中解析。 |
+| 公开合同与类型 | `node --test tests/delivery/delivery-contracts.test.mjs`，按 [交付脚本](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/verify-delivery.mjs) 的 `tsc --noEmit` 参数检查 `tests/delivery/delivery-types.mts` | 原有导出和类型样例通过，新子路径的示例也能在各自使用环境中解析。 |
 | 模拟边界与行为 | `npm run test:migration`、`npm run test:runtime`、`npm run test:host` | 运行时无反向依赖，固定基线差分、取消、过期候选和发布失败用例通过。 |
 | 无绘制场景 | `npm run lrss:host`、`npm run lrss:host:roundtrip`、`npm run lrss:host:portals` | 角色推进、跨图返回、自动传送与按键触发保持原语义。 |
 | 表现与内容 | `npm run check:msc`、`npm run test:msc`、`npm run test:content` | 产物检查、组件回归和内容导出校验通过，无新增跳过项。 |

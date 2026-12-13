@@ -55,7 +55,7 @@ Requires Python 3.12+ and Pillow.
 
 ```powershell
 python -X utf8 tools/content/export-map-content.py --output .work/lrss-map-export
-python -X utf8 -m unittest discover -s tests -v
+python -X utf8 -m unittest discover -s tests/content -v
 ```
 
 The output directory must be empty. Source drift, incorrect digests, candidate drift and resource closure failures are rejected. The export validates static content; body clearance, spawning, Portal arrival and natural Rope traversal still require runtime validation.

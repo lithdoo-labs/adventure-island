@@ -2,7 +2,7 @@ import {decimalAttr} from './render-attribute.mjs';
 /**
  * Camera-only RenderNode updates for ms-map-object flow layout hosts.
  */
-import { objFlowViewAttrsForCamera } from "../../ms-map-adapter/src/obj-flow.mjs";
+import { objFlowViewAttrsForCamera } from "../../../projection/map-adapter/obj-flow.mjs";
 
 
 function needsCameraRelativeFlowUpdates(layout) {

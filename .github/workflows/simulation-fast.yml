@@ -1,0 +1,40 @@
+name: Simulation fast checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "lrss/**"
+      - "src/simulation/**"
+      - "tests/entrypoints.test.mjs"
+      - "tests/migration.test.mjs"
+      - "tests/lrss-boundaries.test.mjs"
+      - "projects/world-travel/scripts/source-build/source-view.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/simulation-fast.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: simulation-fast-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install root dependencies
+        run: npm ci --no-audit --no-fund
+      - name: LRSS movement, migration and boundary regression
+        run: npm run test:migration
+      - name: Public and simulation subpath TypeScript contract
+        run: npm run test:entrypoints:types

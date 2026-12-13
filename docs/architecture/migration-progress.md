@@ -2,7 +2,7 @@
 
 **当前分支：** `docs/core-architecture-and-layout`  
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段：** M1 完成；M2 Simulation 入口已实现；M3.1 已迁移 Movement 内核到 `src/simulation/movement/`，M3 其余领域仍待迁移。  
+**当前阶段：** M1 完成；M2 Simulation 入口已实现；M3.1 Movement、M3.2 Actor/Residency、M3.3 Contracts/Execution 已迁入新目录，M3.4–M3.7 待实施。  
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
-| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **进行中（M3.1 Movement）** | 按领域分批迁移 LRSS 文件、兼容转导出、source-view 与依赖测试 | 各批次 L1；阶段结束 L2，覆盖 Tick、Movement、Map lifecycle、授权、handoff 和原差分 |
+| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **进行中（M3.1–M3.3 已提交）** | 按领域分批迁移 LRSS 文件、兼容转导出、source-view 与依赖测试 | 各批次 L1；阶段结束 L2，覆盖 Tick、Movement、Map lifecycle、授权、handoff 和原差分 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | 待开始 | 组件、classic builder、resource bindings | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
@@ -61,6 +61,15 @@
 - 文件内容未改写，Movement 算法和内部同目录相对导入保持原样。
 - M3.1 快速 CI 首次失败，原因是测试导入 World Travel 构建预算模块时需要 LoomRealm 子模块文件，而快速工作流原先未 checkout submodules。工作流已修正为 `submodules: true`，并增加 migration 分支 push 触发；第二次运行已确认子模块 checkout 正常，Actor/Movement 兼容身份测试及 122 地图逐 Tick 差分通过；但迁移 worker bundle 测试需要 LoomRealm workspace 的构建产物（`@loomrealm/subsystem`、`@loomrealm-game/common-controls` 等 dist）。快速工作流已补上固定子模块 npm install 和与正式 CI 相同的框架包构建步骤；第三次运行待确认。
 - M3.2 已追加到同一 M3 分支，尚未通过 L1 验证。source-view stamp 会因纳入新路径而变化，这是路径集合变化，不代表 FSDB 内容变化。
+
+## M3.3 Contracts / Execution 迁移记录
+
+- 已将 `definitions.mjs`、`business-result.mjs`、`population.mjs`、`skill-registry.mjs` 迁至 `src/simulation/contracts/`。
+- 已将 `skill-execution.mjs`、`action-state.mjs` 迁至 `src/simulation/execution/`。
+- 原 `lrss/` 路径保留兼容转导出，现有根入口及产品导入不变。
+- `tests/entrypoints.test.mjs` 已增加新旧六个模块的导出名称和对象身份断言。
+- 未改变定义校验、Population 生命周期、Skill 注册/执行、Action 时钟语义。
+- 本批待 L1 快速 CI 验证；完整 M3 阶段门禁仍需在 M3.7 执行。
 
 ## M1 尚未声称完成的事项
 

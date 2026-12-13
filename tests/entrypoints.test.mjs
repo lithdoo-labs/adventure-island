@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as root from 'lrss-msc';
+import * as canonicalEntry from '../src/simulation/index.mjs';
+import * as legacyEntry from '../lrss/index.mjs';
+
 import * as mapRuntimeImpl from '../src/simulation/map/map-runtime.mjs';
 import * as mapRuntimeLegacy from '../lrss/map-runtime.mjs';
 import * as mapLifecycleImpl from '../src/simulation/map/map-lifecycle.mjs';
@@ -55,6 +58,12 @@ import * as legacyMovement from '../lrss/movement/movement-step.mjs';
 test('simulation subpath exposes the exact existing LRSS root implementation', () => {
   assert.deepEqual(Object.keys(simulation).sort(), Object.keys(root).sort());
   for (const key of Object.keys(root)) assert.strictEqual(simulation[key], root[key], `${key} must be the same binding`);
+});
+
+test('canonical package entry, simulation subpath and legacy LRSS entry share one v1 surface', () => {
+  const entries = [root,simulation,canonicalEntry,legacyEntry];
+  for (const entry of entries) assert.deepEqual(Object.keys(entry).sort(),Object.keys(root).sort());
+  for (const key of Object.keys(root)) for (const entry of entries.slice(1)) assert.strictEqual(entry[key],root[key],key+' must resolve to one canonical binding');
 });
 
 test('moved movement implementation and legacy path expose identical bindings', () => {

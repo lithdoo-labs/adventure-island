@@ -11,9 +11,9 @@ const HEADER = `/*! ms-avatar browser entry (classic script; candidate ABI — n
 const sources = [
   path.join(componentRoot, "..", "..", "compat", "content-database.mjs"),
   path.join(componentRoot, "..", "cms-actor", "src", "avatar-model.mjs"),
-  path.join(componentRoot, "..", "ms-field", "src", "resource-read-pool.mjs"),
-  path.join(componentRoot, "..", "ms-field", "src", "render-resource-service.mjs"),
-  path.join(componentRoot, "..", "ms-field", "src", "render-preparation.mjs"),
+  path.join(componentRoot, "..", "..", "..", "src", "presentation", "components", "ms-field", "src", "resource-read-pool.mjs"),
+  path.join(componentRoot, "..", "..", "..", "src", "presentation", "components", "ms-field", "src", "render-resource-service.mjs"),
+  path.join(componentRoot, "..", "..", "..", "src", "presentation", "components", "ms-field", "src", "render-preparation.mjs"),
   path.join(componentRoot, "src", "limits.mjs"),
   path.join(componentRoot, "src", "action-clip.mjs"),
   path.join(componentRoot, "src", "avatar-render-data.mjs"),

@@ -1,7 +1,7 @@
 name: WZ dual-product delivery
 on:
   pull_request:
-    branches: [main, refactor/m3-simulation, refactor/m4-presentation]
+    branches: [main, refactor/m3-simulation, refactor/m4-presentation, refactor/m7-engineering]
   push:
     branches: [main, codex/wz-pages-delivery]
   workflow_dispatch:
@@ -16,9 +16,10 @@ jobs:
   products:
     if: >-
       (github.base_ref != 'refactor/m3-simulation' || github.head_ref == 'refactor/m4-presentation') &&
-      (github.base_ref != 'refactor/m4-presentation' || github.head_ref == 'refactor/m5-content')
+      (github.base_ref != 'refactor/m4-presentation' || github.head_ref == 'refactor/m5-content') &&
+      (github.base_ref != 'refactor/m7-engineering' || github.head_ref == 'refactor/m8-cleanup')
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: ${{ github.head_ref == 'refactor/m8-cleanup' && 120 || 90 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -174,6 +175,11 @@ jobs:
           npm run test:entrypoints:types
           node --test projects/boss-battle/test/initialization.test.mjs tests/delivery/pages-assembly.test.mjs tests/delivery/source-test-proof.test.mjs
           echo "actor_fsdb=$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")" >> "$GITHUB_OUTPUT"
+      - name: Public v1 and logical host regression
+        run: |
+          node --test tests/delivery/delivery-contracts.test.mjs
+          npm run test:host
+          npm run test:host:traces
       - name: Full presentation suite with real actor fixtures
         env:
           CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
@@ -220,6 +226,9 @@ jobs:
           include-hidden-files: true
           path: |
             .work/pages/
+            .work/lrss-mainchain/host-run.json
+            .work/lrss-transfer/host-roundtrip.json
+            .work/lrss-portal-logical/host-portals.json
             .work/original-new-comparison/comparison.json
             projects/world-travel/.work/source-build/out/source-build.json
             projects/world-travel/dist/free-market-input.json
@@ -230,7 +239,9 @@ jobs:
           retention-days: 7
 
   android:
-    if: github.base_ref != 'refactor/m3-simulation' && github.base_ref != 'refactor/m4-presentation'
+    if: >-
+      github.base_ref != 'refactor/m3-simulation' && github.base_ref != 'refactor/m4-presentation' &&
+      (github.base_ref != 'refactor/m7-engineering' || github.head_ref == 'refactor/m8-cleanup')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

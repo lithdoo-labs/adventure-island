@@ -49,7 +49,7 @@
     "build:msc": "node scripts/build-msc.mjs",
     "check:msc": "node scripts/build-msc.mjs --check",
     "test:msc": "node --test --test-concurrency=2 msc/components/ms-map-adapter/test/*.test.mjs src/presentation/components/*/test/*.test.mjs",
-    "test:migration": "node --test tests/entrypoints.test.mjs tests/presentation-layout.test.mjs tests/migration.test.mjs tests/lrss-boundaries.test.mjs tests/portal-preparation.test.mjs tests/portal-handoff.test.mjs tests/avatar-skill-admission.test.mjs tests/portal-cancellation.test.mjs tests/visual-allocation.test.mjs",
+    "test:migration": "node --test tests/entrypoints.test.mjs tests/content-compat.test.mjs tests/presentation-layout.test.mjs tests/migration.test.mjs tests/lrss-boundaries.test.mjs tests/portal-preparation.test.mjs tests/portal-handoff.test.mjs tests/avatar-skill-admission.test.mjs tests/portal-cancellation.test.mjs tests/visual-allocation.test.mjs",
     "test:game": "node scripts/verify-original-runtime.mjs --game-suite",
     "test:comparison": "node scripts/compare-original-game.mjs",
     "lrss:host": "node projects/world-travel/scripts/lrss/run-logical-host.mjs",

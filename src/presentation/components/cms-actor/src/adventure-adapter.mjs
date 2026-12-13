@@ -1,5 +1,5 @@
 import { validateAvatarPlan } from "./avatar-model.mjs";
-import { ADVENTURE_DATABASE_PATH } from "../../../compat/content-database.mjs";
+import { ADVENTURE_DATABASE_PATH } from "../../../../../msc/compat/content-database.mjs";
 
 /**
  * Project an AvatarPlanV1 from the self-designed paper-doll tables.

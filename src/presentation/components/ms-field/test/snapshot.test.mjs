@@ -1,4 +1,4 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

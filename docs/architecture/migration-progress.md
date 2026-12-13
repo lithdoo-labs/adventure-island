@@ -2,7 +2,7 @@
 
 **当前分支：** `refactor/m4-presentation`  
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段：** M1 完成；M2 稳定入口完成；M3.1–M3.7 实现迁移与入口收敛已完成，等待 M3 阶段 L1/L2 验收。  
+**当前阶段**　M4.1–M4.6 已迁移七个组件和五个投影模块。M4 验收以 [PR #87](https://github.com/lithdoo-labs/lrss-msc/pull/87) 最新提交的快速检查与双产品回归为准。
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -12,7 +12,7 @@
 | M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7）；L1 通过，L2 待阶段验收** | 已完成领域迁移、兼容转导出、source-view 与入口测试 | 各批次 L1 已通过；阶段 L2 尚待执行 |
-| M4 Presentation | 将正式组件迁入 `src/presentation/` | **进行中：M4.1 迁移完成，L1 CI 运行中** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
+| M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 已迁移，见下方验收记录** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
 | M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
@@ -105,7 +105,16 @@
 - L1 已通过：Run `49096147511`，`npm run test:migration` 与 `npm run test:entrypoints:types` 均成功；该运行包含 122 张地图逐 Tick 差分和新旧入口身份测试。
 - M3.7 代码迁移与入口收敛完成；M3 整体仍需 L2 原运行时/双产品集成验收。
 
-## M1 尚未声称完成的事项
+## M4.1–M4.6 Presentation 迁移与验收
+
+- 分支 `refactor/m4-presentation` 从 M3 的 `704cba17` 开始。[M4.1 记录](m4.1-migration-record.md) 只描述第一批。七个浏览器产物在 [947dbc88 的 L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49104245708) 通过检查，与 M3 的 Git 文件内容相同。
+- 七个组件及各自的测试、构建器和浏览器脚本移到 `src/presentation/components/`。Field 与 Avatar 的资源和渲染辅助模块仍随组件维护。五个地图投影模块移到 `src/presentation/projection/map-adapter/`，原模块转导出相同对象。FSDB 读取、地图事实和内容校验留给 M5。
+- 两个产品都从新目录读取浏览器脚本。未改动两个 `presentation.json` 的键及顺序、标签、WZ / FSDB、冻结基线或 LoomRealm 提交。旧组件目录为 Git 符号链接，仍有消费者依赖它们。检出时需支持符号链接。隔离构建只校验这些链接的目标，写入普通脚本和转导出模块，避免复制一份有不同相对路径的实现。
+- `npm run test:msc` 分别发现新组件和原地图适配器的测试，避免通过目录链接重复运行。新增 `tests/presentation-layout.test.mjs`，检查隔离视图中的产品脚本、对象身份和链接处理。未删减既有用例。
+- M4 的 L2 使用 [双产品工作流](../../.github/workflows/pwa-ci.yml) 的 `products` 作业。它在 PR 中从 WZ 重建并检查 World Travel 和 Boss Battle，执行原版对照、Chromium、安装预算和共存回归。结果随提交记录在 [PR 检查页](https://github.com/lithdoo-labs/lrss-msc/pull/87/checks)。Android 签名和发布不属于本次检查。M3 独立分支的验收仍单列。
+- 若需回滚，按相反顺序还原 PR #87 的路径、脚本和兼容入口，回到 M3 起点，再用空缓存复验。保留冻结基线、内容准入记录与失败日志。
+
+## M1 审计时尚未完成的事项（历史记录）
 
 - 未生成完整 AST/动态 import 机器依赖图；
 - M2 已启用 Simulation 子路径；Presentation/Content/loom-realm 子路径仍待合同审查；

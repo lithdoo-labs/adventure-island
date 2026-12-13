@@ -1,4 +1,4 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
@@ -8,7 +8,7 @@ import { presentationViewFromStore } from "../src/store-bridge.mjs";
 
 const storeUrl = pathToFileURL(path.resolve(
   import.meta.dirname,
-  "../../../../projects/world-travel/loom-realm/packages/renderer/dist/internal/render-store.js",
+  "../../../../../projects/world-travel/loom-realm/packages/renderer/dist/internal/render-store.js",
 ));
 
 test("RendererRenderStore snapshot carries inserted player and camera attrs", async () => {

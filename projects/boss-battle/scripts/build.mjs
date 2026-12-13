@@ -29,7 +29,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   for (const ref of presentation.scripts) {
     const path = ref.key.startsWith('controls/')
       ? resolve(framework, 'game-libs/game-common-controls/dist/browser/device-input.browser.js')
-      : resolve(root, 'msc/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]);
+      : resolve(root, 'src/presentation/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]);
     content.push({databasePath: ref.databasePath, kind: 'resource', namespace: 'resource.Presentation', key: ref.key,
       mime: 'text/javascript; charset=utf-8', encoding: 'base64', body: (await readFile(path)).toString('base64')});
   }

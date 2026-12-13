@@ -1,11 +1,11 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test, { after, before } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildCanonicalAdventureAvatarContent } from "../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
+import { buildCanonicalAdventureAvatarContent } from "../../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
 import { projectAvatarFromPlan } from "../src/plan-projection.mjs";
 import { launchChromium, preparePresentation, waitFor } from "../../cms-actor/test/harness.mjs";
 import {

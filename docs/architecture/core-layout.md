@@ -1,6 +1,6 @@
 # LRSS-MSC 核心架构与目录迁移方案
 
-**状态**　设计提案，尚未迁移源码。
+**状态**　分阶段实施中。Simulation 和七个表现组件已迁入 `src/`，各批次的实际范围和检查结果见[迁移进度](migration-progress.md)。
 
 **基线**　[main · c7efe956](https://github.com/lithdoo-labs/lrss-msc/commit/c7efe956ce2ce79f679a2162754052126eebd600)（2026-12-13）
 
@@ -8,7 +8,7 @@
 
 **LRSS-MSC** 是 **LoomRealm Subsystem MapleStory Core** 的完整简称。仓库名与 npm 包名统一使用 `lrss-msc`。内部模块按职责命名，开发者可以从路径判断代码处理的是世界状态、视觉表现、内容数据，还是 LoomRealm 接入。
 
-当前代码仍使用 `lrss/`、`msc/` 等历史路径。下文把现有路径和提议路径分开列出。文中的源码链接固定在基线提交，便于目录变更后继续核对原实现。当前可用命令以根 [package.json](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/package.json) 与 [PWA CI](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/.github/workflows/pwa-ci.yml) 为准。
+基线代码使用 `lrss/`、`msc/` 等历史路径。下文把现有路径和提议路径分开列出。文中的源码链接固定在基线提交，便于目录变更后继续核对原实现。当前可用命令以根 [package.json](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/package.json) 与 [PWA CI](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/.github/workflows/pwa-ci.yml) 为准。
 
 ## 阅读导航
 
@@ -208,7 +208,7 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 
 ### 保留一个包名
 
-[根包当前是 private 包；M3.7 后 `.` 与 `./simulation` 的运行入口和类型入口均指向 `src/simulation/`。[类型用例](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/tests/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
+根包当前是 private 包；M3.7 后 `.` 与 `./simulation` 的运行入口和类型入口均指向 `src/simulation/`。[类型用例](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/tests/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
 
 | 拟议入口 | 主要使用者与能力 |
 | --- | --- |

@@ -1,4 +1,4 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import test from "node:test";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { buildFieldProjection, stackRankOrder } from "../src/field-project.mjs";
 import { validateFieldTree } from "../src/validate.mjs";
 import { FIELD_MAP_222000000 } from "../src/field-state.mjs";
-import { buildCanonicalAdventureAvatarContent } from "../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
+import { buildCanonicalAdventureAvatarContent } from "../../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
 import {
   CANONICAL_FIELD_BUDGETS,
   MEASURED_CANVAS_COUNT,

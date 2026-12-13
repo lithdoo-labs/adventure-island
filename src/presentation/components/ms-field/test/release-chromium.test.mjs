@@ -1,16 +1,16 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test, { after, before } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildCanonicalAdventureFieldPlanContent } from "../../../../projects/world-travel/scripts/pwa/read-adventure-field-plan.mjs";
+import { buildCanonicalAdventureFieldPlanContent } from "../../../../../projects/world-travel/scripts/pwa/read-adventure-field-plan.mjs";
 import {
   M7_8_MEASURED_RELEASE_BUDGETS,
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../../../../projects/world-travel/systems/adventure-map/portal-budgets.mjs";
+} from "../../../../../projects/world-travel/systems/adventure-map/portal-budgets.mjs";
 import { summarizeProjectionCanvasBudget } from "./canonical-budgets.mjs";
 import {
   BEARER,

@@ -1,4 +1,4 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 /**
  * cms-actor performance measurement (NOT a node:test suite).
  *

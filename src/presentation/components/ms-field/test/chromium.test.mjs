@@ -1,4 +1,4 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -8,15 +8,15 @@ import { fileURLToPath } from "node:url";
 import { chooseBackCanvas } from "../src/elements.mjs";
 import { buildFieldProjection } from "../src/field-project.mjs";
 import { RESOURCE_READ_CONCURRENCY } from "../src/resource-read-pool.mjs";
-import { buildCanonicalAdventureAvatarContent } from "../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
-import { buildCanonicalAdventureFieldPlanContent } from "../../../../projects/world-travel/scripts/pwa/read-adventure-field-plan.mjs";
+import { buildCanonicalAdventureAvatarContent } from "../../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
+import { buildCanonicalAdventureFieldPlanContent } from "../../../../../projects/world-travel/scripts/pwa/read-adventure-field-plan.mjs";
 import { validateFieldTree } from "../src/validate.mjs";
 import {
   M7_6_VIEWPORT_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../../../../projects/world-travel/systems/adventure-map/portal-budgets.mjs";
-import { projectViewportRelayoutUpdates } from "../../../../projects/world-travel/systems/adventure-map/viewport-view-projection.mjs";
+} from "../../../../../projects/world-travel/systems/adventure-map/portal-budgets.mjs";
+import { projectViewportRelayoutUpdates } from "../../../../../projects/world-travel/systems/adventure-map/viewport-view-projection.mjs";
 import {
   BEARER,
   INSTALLATION_ID,

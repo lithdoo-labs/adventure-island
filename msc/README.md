@@ -1,8 +1,8 @@
 # MSC 组件
 
-通用表现组件的唯一源码位置是本目录。游戏中不保留 `components/` 副本。
+七个通用表现组件的源码位于 [`src/presentation/components/`](../src/presentation/components/)，地图投影位于 [`src/presentation/projection/map-adapter/`](../src/presentation/projection/map-adapter/)。产品通过构建映射使用同一份浏览器脚本。
 
-- `components/`：正式入口使用的 cms-actor、ms-avatar、ms-field、ms-map-adapter、ms-mob、ms-npc、ms-skill-visual、ms-viewport。公开标签、Content 逻辑键、锚点、资源准入和表现行为沿用原实现。
+- `components/`：`ms-map-adapter` 保留地图读取、内容处理和投影兼容入口，其余七个目录是指向新组件的 Git 符号链接。公开标签、Content 逻辑键、锚点、资源准入和表现行为沿用原实现。
 - `legacy/`：9 个历史组件或试验模块，不由当前 `presentation.json` 注册。
 - `compat/content-database.mjs`：原 Adventure FSDB 命名空间的兼容常量；没有反向导入游戏代码。
 - `test/world-travel-fixture.mjs`：组件集成测试使用的原游戏数据路径，生产组件不依赖它。

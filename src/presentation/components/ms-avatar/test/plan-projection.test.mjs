@@ -1,8 +1,8 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildCanonicalAdventureAvatarContent } from "../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
+import { buildCanonicalAdventureAvatarContent } from "../../../../../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs";
 import { projectAvatarFromPlan } from "../src/plan-projection.mjs";
 
 const repoRoot = worldTravelRoot;

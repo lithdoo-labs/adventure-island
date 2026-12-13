@@ -1,23 +1,15 @@
 name: Presentation fast checks
 on:
-  push:
-    branches: [refactor/m4-presentation]
   pull_request:
     branches: [refactor/m3-simulation]
     paths:
-      - "msc/components/cms-actor/**"
-      - "msc/components/ms-mob/**"
-      - "msc/components/ms-npc/**"
-      - "src/presentation/components/cms-actor/**"
-      - "src/presentation/components/ms-mob/**"
-      - "src/presentation/components/ms-npc/**"
-      - "src/presentation/components/ms-field/**"
-      - "src/presentation/components/ms-avatar/**"
-      - "src/presentation/components/ms-skill-visual/**"
-      - "src/presentation/components/ms-viewport/**"
+      - "msc/**"
+      - "src/presentation/**"
+      - "tests/**"
+      - "projects/world-travel/**"
+      - "projects/boss-battle/**"
       - "scripts/build-msc.mjs"
       - "package.json"
-      - "projects/world-travel/scripts/source-build/source-view.mjs"
       - ".github/workflows/presentation-fast.yml"
   workflow_dispatch:
 permissions:

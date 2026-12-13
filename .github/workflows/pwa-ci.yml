@@ -1,7 +1,7 @@
 name: WZ dual-product delivery
 on:
   pull_request:
-    branches: [main]
+    branches: [main, refactor/m3-simulation]
   push:
     branches: [main, codex/wz-pages-delivery]
   workflow_dispatch:
@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   products:
+    if: github.base_ref != 'refactor/m3-simulation' || github.head_ref == 'refactor/m4-presentation'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -209,6 +210,7 @@ jobs:
           retention-days: 7
 
   android:
+    if: github.base_ref != 'refactor/m3-simulation'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -82,7 +82,7 @@ import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyp
 import {
   measureAvatarPlanDataBytes,
   validateAvatarPlan,
-} from "../../../../msc/components/cms-actor/src/avatar-model.mjs";
+} from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -122,28 +122,28 @@ export const CONTROLS_SCRIPT_PATH = "loom-realm/game-libs/game-common-controls/d
 /** Logical Content key of the fullscreen viewport frame. */
 export const VIEWPORT_SCRIPT_KEY = "ms-viewport/ms-viewport.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const VIEWPORT_SCRIPT_PATH = "../../msc/components/ms-viewport/browser/ms-viewport.browser.js";
+export const VIEWPORT_SCRIPT_PATH = "../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js";
 /** Logical Content key of the ms-field classic IIFE (M3 Field scene). */
 export const FIELD_SCRIPT_KEY = "ms-field/ms-field.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const FIELD_SCRIPT_PATH = "../../msc/components/ms-field/browser/ms-field.browser.js";
+export const FIELD_SCRIPT_PATH = "../../src/presentation/components/ms-field/browser/ms-field.browser.js";
 /** Logical Content key of the ms-avatar classic IIFE (M4 Field avatar host). */
 export const AVATAR_SCRIPT_KEY = "ms-avatar/ms-avatar.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const AVATAR_SCRIPT_PATH = "../../msc/components/ms-avatar/browser/ms-avatar.browser.js";
+export const AVATAR_SCRIPT_PATH = "../../src/presentation/components/ms-avatar/browser/ms-avatar.browser.js";
 /** Logical Content key of the skill visual classic IIFE. */
 export const MOB_SCRIPT_KEY = "ms-mob/ms-mob.browser.js";
-export const MOB_SCRIPT_PATH = "../../msc/components/ms-mob/browser/ms-mob.browser.js";
+export const MOB_SCRIPT_PATH = "../../src/presentation/components/ms-mob/browser/ms-mob.browser.js";
 export const NPC_SCRIPT_KEY = 'ms-npc/ms-npc.browser.js';
-export const NPC_SCRIPT_PATH = '../../msc/components/ms-npc/browser/ms-npc.browser.js';
+export const NPC_SCRIPT_PATH = '../../src/presentation/components/ms-npc/browser/ms-npc.browser.js';
 
 export const SKILL_VISUAL_SCRIPT_KEY = "ms-skill-visual/ms-skill-visual.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const SKILL_VISUAL_SCRIPT_PATH = "../../msc/components/ms-skill-visual/browser/ms-skill-visual.browser.js";
+export const SKILL_VISUAL_SCRIPT_PATH = "../../src/presentation/components/ms-skill-visual/browser/ms-skill-visual.browser.js";
 /** Logical Content key of the cms-actor classic IIFE (legacy compatibility slice). */
 export const ACTOR_SCRIPT_KEY = "cms-actor/cms-actor.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const ACTOR_SCRIPT_PATH = "../../msc/components/cms-actor/browser/cms-actor.browser.js";
+export const ACTOR_SCRIPT_PATH = "../../src/presentation/components/cms-actor/browser/cms-actor.browser.js";
 
 /**
  * The frozen Content-script whitelist: Content identity (kind\0namespace\0key)

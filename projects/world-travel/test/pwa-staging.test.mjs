@@ -101,34 +101,34 @@ async function makeStagingFixture() {
   }
   await mkdir(path.join(game, "components", "ms-viewport", "browser"), { recursive: true });
   await copyFile(
-    fileURLToPath(new URL("../../msc/components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)),
+    fileURLToPath(new URL("../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)),
     path.join(game, "components", "ms-viewport", "browser", "ms-viewport.browser.js"),
   );
   await mkdir(path.join(game, "components", "ms-field", "browser"), { recursive: true });
   await copyFile(
-    fileURLToPath(new URL("../../msc/components/ms-field/browser/ms-field.browser.js", repoRoot)),
+    fileURLToPath(new URL("../../src/presentation/components/ms-field/browser/ms-field.browser.js", repoRoot)),
     path.join(game, "components", "ms-field", "browser", "ms-field.browser.js"),
   );
   await mkdir(path.join(game, "components", "ms-avatar", "browser"), { recursive: true });
   await copyFile(
-    fileURLToPath(new URL("../../msc/components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)),
+    fileURLToPath(new URL("../../src/presentation/components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)),
     path.join(game, "components", "ms-avatar", "browser", "ms-avatar.browser.js"),
   );
   await mkdir(path.join(game, "components", "ms-skill-visual", "browser"), { recursive: true });
   await copyFile(
-    fileURLToPath(new URL("../../msc/components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)),
+    fileURLToPath(new URL("../../src/presentation/components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)),
     path.join(game, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
   );
   await mkdir(path.join(game, "components", "cms-actor", "browser"), { recursive: true });
   await mkdir(path.join(game, "components", "ms-mob", "browser"), { recursive: true });
   await mkdir(path.join(game, "components", "ms-npc", "browser"), { recursive: true });
-  await copyFile(path.join(repoRootPath,'../../msc/components','ms-npc','browser','ms-npc.browser.js'),path.join(game,'components','ms-npc','browser','ms-npc.browser.js'));
+  await copyFile(path.join(repoRootPath,'../../src/presentation/components','ms-npc','browser','ms-npc.browser.js'),path.join(game,'components','ms-npc','browser','ms-npc.browser.js'));
   await copyFile(
-    path.join(repoRootPath, "../../msc/components", "ms-mob", "browser", "ms-mob.browser.js"),
+    path.join(repoRootPath, "../../src/presentation/components", "ms-mob", "browser", "ms-mob.browser.js"),
     path.join(game, "components", "ms-mob", "browser", "ms-mob.browser.js"),
   );
   await copyFile(
-    fileURLToPath(new URL("../../msc/components/cms-actor/browser/cms-actor.browser.js", repoRoot)),
+    fileURLToPath(new URL("../../src/presentation/components/cms-actor/browser/cms-actor.browser.js", repoRoot)),
     path.join(game, "components", "cms-actor", "browser", "cms-actor.browser.js"),
   );
   const controlsSegments = "loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js".split("/");
@@ -161,7 +161,7 @@ function fixturePayloadBuilder({ gameRoot, frameworkRoot, outputFile }) {
     frameworkRoot,
     outputFile,
     executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
-    contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../msc/','')])),
+    contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','')])),
   });
 }
 

@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { collectSharedSources } from '../projects/world-travel/scripts/source-build/shared-sources.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+
+async function temporaryRoot(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'lrss-msc-view-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+test('isolated product view preserves classic bytes and a single ESM implementation', async t => {
+  const files = new Map();
+  await collectSharedSources(join(root, 'projects/world-travel'), files);
+  const scripts = new Set();
+  for (const product of ['world-travel', 'boss-battle']) {
+    const manifest = JSON.parse(await readFile(join(root, 'projects', product, 'presentation.json')));
+    for (const {key} of manifest.scripts) {
+      if (key.startsWith('controls/')) continue;
+      const [name, script] = key.split('/');
+      const path = `components/${name}/browser/${script}`;
+      const canonical = files.get('../../src/presentation/' + path);
+      assert.ok(canonical?.length, product + ': ' + key);
+      assert.deepEqual(files.get('../../msc/' + path), canonical);
+      scripts.add(key);
+    }
+  }
+  assert.equal(scripts.size, 7);
+  assert.ok(files.has('../../src/simulation/index.mjs'));
+  const view = await temporaryRoot(t);
+  const game = join(view, 'projects/world-travel');
+  for (const [name, bytes] of files) {
+    assert.doesNotMatch(name, /\/(test|tests|node_modules)\//);
+    if (!name.endsWith('.mjs')) continue;
+    const path = resolve(game, name);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, bytes);
+  }
+  const load = path => import(pathToFileURL(join(view, path)).href);
+  for (const [name, binding] of [
+    ['resource-read-pool', 'readSharedResource'],
+    ['validate', 'validateFieldTree'],
+  ]) {
+    const path = `components/ms-field/src/${name}.mjs`;
+    const [legacy, canonical] = await Promise.all([load('msc/' + path), load('src/presentation/' + path)]);
+    assert.equal(typeof canonical[binding], 'function');
+    assert.equal(legacy[binding], canonical[binding]);
+  }
+  for (const name of ['back-layout', 'obj-flow-geometry', 'obj-flow', 'project', 'viewport-envelope']) {
+    const [legacy, canonical] = await Promise.all([
+      load(`msc/components/ms-map-adapter/src/${name}.mjs`),
+      load(`src/presentation/projection/map-adapter/${name}.mjs`),
+    ]);
+    assert.ok(Object.keys(canonical).length);
+    assert.deepEqual(Object.keys(legacy), Object.keys(canonical));
+    for (const key of Object.keys(canonical)) assert.equal(legacy[key], canonical[key]);
+  }
+});
+
+test('a Git text alias is never staged as a file or followed outside the source tree', async t => {
+  const dir = await temporaryRoot(t);
+  for (const name of ['msc/components', 'lrss', 'src/simulation', 'src/presentation']) {
+    await mkdir(join(dir, name), { recursive: true });
+  }
+  const alias = join(dir, 'msc/components/ms-field');
+  const game = join(dir, 'projects/world-travel');
+  await writeFile(alias, '../../src/presentation/components/ms-field');
+  const files = new Map();
+  await collectSharedSources(game, files);
+  assert.equal(files.has('../../msc/components/ms-field'), false);
+  await writeFile(alias, '../../other');
+  await assert.rejects(collectSharedSources(game, new Map()), /unexpected component alias/);
+});

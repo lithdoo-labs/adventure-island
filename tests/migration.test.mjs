@@ -73,13 +73,19 @@ test('LRSS ownership preserves prepared candidates and closes the original drive
 
 test('LRSS and MSC production source graphs cannot import the game or the rejected pilot',async()=>{
   const runtime=await build({entryPoints:[resolve(root,'lrss/index.mjs')],bundle:true,platform:'neutral',format:'esm',write:false,metafile:true});
-  for(const input of Object.keys(runtime.metafile.inputs))assert.ok(!/projects\/|msc\/|src\/runtime/.test(input.replaceAll('\\','/')),input);
+  for(const input of Object.keys(runtime.metafile.inputs))assert.ok(!/projects\/|msc\/|src\/(runtime|presentation)/.test(input.replaceAll('\\','/')),input);
   async function files(dir){const result=[];for(const e of await readdir(dir,{withFileTypes:true})){
     const p=resolve(dir,e.name);if(e.isDirectory())result.push(...await files(p));else if(e.name.endsWith('.mjs'))result.push(p);
   }return result;}
-  for(const component of await readdir(resolve(root,'msc/components'))){
-    for(const path of await files(resolve(root,'msc/components',component,'src'))){
-      const source=await readFile(path,'utf8');assert.doesNotMatch(source,/from\s*['"][^'"]*projects\/world-travel/,relative(root,path));
+  const components = resolve(root, 'src/presentation/components');
+  const sources = [
+    resolve(root, 'msc/components/ms-map-adapter/src'),
+    resolve(root, 'src/presentation/projection'),
+    ...(await readdir(components)).map(name => resolve(components, name, 'src')),
+  ];
+  for(const directory of sources){
+    for(const path of await files(directory)){
+      const source=await readFile(path,'utf8');assert.doesNotMatch(source,/from\s*['"][^'"]*projects\/(world-travel|boss-battle)/,relative(root,path));
     }
   }
   const source=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/subsystem.mjs'),'utf8');

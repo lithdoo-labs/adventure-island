@@ -138,7 +138,7 @@ test('source tampering, an old header, or a forged map even with new hashes cann
 
 test('isolated verifier reads only compiler code and candidate, and publication remains denied', real, async () => {
   const cli = resolve('scripts/m86/build-complete-skills.mjs'), abs = resolve(path);
-  const options = ['--permission', ...['scripts', 'systems', '../../msc', '../../lrss', '../../node_modules', 'node_modules', abs].map(p => '--allow-fs-read=' + resolve(p)), cli];
+  const options = ['--permission', ...['scripts', 'systems', '../../msc', '../../lrss', '../../src/simulation', '../../src/presentation', '../../node_modules', 'node_modules', abs].map(p => '--allow-fs-read=' + resolve(p)), cli];
   const run = promisify(execFile);
   const { stdout } = await run(process.execPath, [...options, '--verify', abs], { timeout: 120000 });
   assert.equal(JSON.parse(stdout).contentStamp, checked.contentStamp);

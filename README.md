@@ -2,14 +2,14 @@
 
 **LoomRealm Subsystem MapleStory Core** 提供游戏世界模拟、表现组件和内容处理能力。World Travel（原 Adventure Island）与 Boss Battle 分别在 `projects/world-travel/` 和 `projects/boss-battle/` 中装配这些能力。
 
-[核心架构与目录迁移方案](docs/architecture/core-layout.md) 说明统一命名、模块边界、路径对照、迁移顺序及验证方法。方案仍在分阶段实施：目前只启用 `lrss-msc/simulation` 稳定转发入口，源码仍位于 `lrss/`；Presentation 与 Content 子路径尚未发布。下文保留现有目录名与命令名。
+[核心架构与目录迁移方案](docs/architecture/core-layout.md) 说明统一命名、模块边界、路径对照、迁移顺序及验证方法。[迁移进度](docs/architecture/migration-progress.md) 记录各批次的实现和验证。根包与 `lrss-msc/simulation` 共用 `src/simulation/`，Presentation 与 Content 子路径尚未发布。
 
 ## 当前结构
 
-2026-12-12 已恢复原 PWA 默认入口，撤销自编 HP/伤害/复活的双图客户端。通用组件移入 `msc/components/`，原宿主接入 `lrss/` 下的模拟逻辑。当前完整交付状态见 [DELIVERY-ACCEPTANCE.md](lrss-msc/DELIVERY-ACCEPTANCE.md)，公开合同见 [LRSS v1](lrss/PUBLIC-CONTRACT.md)。早期修复与验证见 [修复记录](lrss-msc/REPAIR-20261212.md)，原问题见 [核查记录](lrss-msc/AUDIT-20261212.md)。
+2026-12-12 已恢复原 PWA 默认入口，撤销自编 HP/伤害/复活的双图客户端。当前完整交付状态见 [DELIVERY-ACCEPTANCE.md](lrss-msc/DELIVERY-ACCEPTANCE.md)，公开合同见 [LRSS v1](lrss/PUBLIC-CONTRACT.md)。早期修复与验证见 [修复记录](lrss-msc/REPAIR-20261212.md)，原问题见 [核查记录](lrss-msc/AUDIT-20261212.md)。
 
-- `lrss/`：公开 Host/类型、定义与双 Registry、Handler/Avatar/Actor、Map/Slot、持续执行、业务候选与交接协调，以及原运动内核。
-- `msc/components/`：8 个正式组件模块、测试与生成产物；历史组件在 `msc/legacy/`。
+- `src/simulation/`（旧 `lrss/` 入口继续转发）提供公开 Host/类型、定义与双 Registry、Handler/Avatar/Actor、Map/Slot、持续执行、业务候选与交接协调，以及原运动内核。
+- `src/presentation/` 包含七个组件、测试、浏览器脚本和地图投影。`msc/components/ms-map-adapter/` 保留地图读取与校验。旧组件目录使用 Git 符号链接，检出时需要启用符号链接支持。
 - `projects/world-travel/`：原入口、内容、游戏策略、LoomRealm 适配和历史资料。
 - `projects/boss-battle/`：第二个产品宿主，独立装配基础移动、自由市场场景和 NPC。
 - `lrss-msc/`：现有设计、决策和验收证据。

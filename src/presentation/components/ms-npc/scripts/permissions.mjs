@@ -18,7 +18,7 @@ for(const p of input) {
 }
 const catalog={templates,plans,markerClips:input.find(p=>p.markerClips).markerClips};
 const script=catalogSource(catalog);
-const output='../../msc/components/ms-npc/src/permissions.mjs';
+const output=new URL('../src/permissions.mjs', import.meta.url);
 if(process.argv.includes('--check')) {if((await readFile(output,'utf8')).replace(/\r\n/gu,'\n')!==script)throw new Error('stale NPC catalog');}
-else {await mkdir('../../msc/components/ms-npc/src',{recursive:true});await writeFile(output,script);}
+else {await mkdir(new URL('.', output),{recursive:true});await writeFile(output,script);}
 console.log(JSON.stringify({templates:Object.keys(templates).length,plans:Object.keys(plans).length,bytes:Buffer.byteLength(script),sha256:sha(script)}));

@@ -215,18 +215,18 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 | `lrss-msc` | 保持现有 v1 导出。新应用优先使用 `createHost`、定义、注册表和数据查询。 |
 | `lrss-msc/simulation` | 可信适配器使用的 Handler、TickDriver、MapLifecycle、运动内核等。 |
 | `lrss-msc/presentation` | 浏览器可用的相机、投影和场景准备能力。组件注册按需加载。 |
-| `lrss-msc/content` | 可在浏览器使用的内容模型和纯校验函数。 |
-| `lrss-msc/content/node` | 仅供 Node 构建工具使用的 FSDB 文件读取能力。 |
-| `lrss-msc/loom-realm` | 确认跨产品复用后再导出的框架接入能力。 |
+| `lrss-msc/content` | 后续候选入口；M2 不发布，待 M5 定义可复用内容模型与纯校验合同。 |
+| `lrss-msc/content/node` | 后续候选入口；M2 不发布，待 M5 明确 Node-only FSDB reader 合同。 |
+| `lrss-msc/loom-realm` | 后续候选入口；M2 不发布，待 LoomRealm adapter 从产品装配中提取。 |
 
-每个启用的子路径都应提供匹配的 `import` 和 `types`。根入口不聚合会注册 DOM 元素或读取文件系统的模块。应用调用方只通过公开查询与候选提交操作状态，适配器的授权、运行时对象和内部写入能力不作为应用参数。
+目前仅 `lrss-msc/simulation` 启用，并提供匹配的 `import` 和 `types`。其他子路径不得创建空壳占位；待其职责、消费者、运行环境和合同明确后再加入 exports。根入口不聚合会注册 DOM 元素或读取文件系统的模块。应用调用方只通过公开查询与候选提交操作状态，适配器的授权、运行时对象和内部写入能力不作为应用参数。
 
-下例展示希望支持的用法。基线只配置了根导出，下面的子路径尚未启用。
+下例中 `lrss-msc/simulation` 已在 M2 启用；Presentation、Content 与 LoomRealm 子路径仍是后续阶段提案，不能提前假定已发布。
 
 ```js
 import { createHost } from 'lrss-msc'
 import { Handler, TickDriver } from 'lrss-msc/simulation'
-import { cameraForViewport } from 'lrss-msc/presentation'
+// Presentation/Content 子路径将在其合同获批后启用。
 ```
 
 根包的自引用测试只覆盖根包作用域。两个产品各有自己的 `package.json`。先使用相对路径指向稳定入口，再分别验证产品 workspace、Node、浏览器打包和隔离源码目录下的模块解析。根据验证结果配置实际的包依赖或构建解析方式，最后再迁移产品的裸包导入。

@@ -1,6 +1,6 @@
 import {combatBusiness} from './map-combat-phases.mjs';
 import {prepareActorTicks} from './actor-tick.mjs';
-import {planCrossMapPortalArrival} from './portal-logical-transaction.mjs';
+import {planCrossMapPortalArrival} from './portal/logic/portal-logical-transaction.mjs';
 import {createLogicalMapSession} from './logical-map-lifecycle.mjs';
 import {prepareHandoff} from '../../../../lrss/handoff.mjs';
 import {carryPortalControls} from './portal-control-carry.mjs';
@@ -18,8 +18,8 @@ import {projectAvatarLocomotionAttrs} from './avatar-locomotion.mjs';
 import {applyMovementToFieldState} from './movement-field-projection.mjs';
 import {portalExecutionWrites} from './portal-execution-writes.mjs';
 import {createAutomaticPortalGate} from './portal-automatic.mjs';
-import {evaluatePortalOnUpEdge,evaluatePortalCandidate,idlePortalTravelAfterFailedPrepare} from './portal-decision.mjs';
-import {resolvePortalDestination} from './portal-target-resolve.mjs';
+import {evaluatePortalOnUpEdge,evaluatePortalCandidate,idlePortalTravelAfterFailedPrepare} from './portal/logic/portal-decision.mjs';
+import {resolvePortalDestination} from './portal/logic/portal-target-resolve.mjs';
 
 // Compatibility projection is disposable. No visual state can write logical time,
 // body, action or geometry; source visual bounds are still used for number anchors.

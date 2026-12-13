@@ -3,10 +3,10 @@ import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { resolveTravelTarget } from "../portal-target-resolve.mjs";
+import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
 import { planCrossMapPortalCommit } from "../portal-transaction.mjs";
-import { buildArrivalMovementState } from "../portal-arrival.mjs";
-import { playerInPortalRevealBox } from "../portal-trigger.mjs";
+import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
+import { playerInPortalRevealBox } from "../portal/logic/portal-trigger.mjs";
 import { evaluatePortalOnUpEdge } from "../portal-runtime-bridge.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");

@@ -7,7 +7,7 @@ import { stepSwimMapMovement } from "../../../../../lrss/movement/movement-water
 import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
 import { createAutomaticPortalGate, playerInAutomaticPortal } from "../portal-automatic.mjs";
 import { evaluatePortalCandidate, evaluatePortalOnUpEdge } from "../portal-runtime-bridge.mjs";
-import { resolveTravelTarget } from "../portal-target-resolve.mjs";
+import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
 import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal-logical-index.mjs";
 import { mergeContactImpulse } from "../contact-impulse.mjs";
 const gameRoot = fileURLToPath(new URL("../../../", import.meta.url));

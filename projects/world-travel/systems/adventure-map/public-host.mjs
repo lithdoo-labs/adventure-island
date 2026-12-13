@@ -8,7 +8,7 @@ import {createMapRuntime,createMapInstanceAllocator} from './map-runtime-state.m
 import {validateMapSimulationPlan} from './map-simulation-plan.mjs';
 import {validatePlayerAttackContentPlan} from './player-attack-content-plan.mjs';
 import {createMovementStateForMap} from '../../../../lrss/movement/movement-step.mjs';
-import {resolvePortalDestination} from './portal-target-resolve.mjs';
+import {resolvePortalDestination} from './portal/logic/portal-target-resolve.mjs';
 import {deriveSkillSeed} from './mob-skill-random.mjs';
 import {scaledMovementConfig} from './avatar-body-action.mjs';
 const sources=new WeakMap();

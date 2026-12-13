@@ -98,7 +98,7 @@ test("Mob free depth is spawn-fixed; ground support and player controller/rope d
 });
 
 test("122 paired FieldPlans preserve validation, all authored Portal arrival depths and multi-actor ranks", { timeout: 600000 }, async (t) => {
-  const { buildArrivalMovementState } = await import("../portal-arrival.mjs");
+  const { buildArrivalMovementState } = await import("../portal/logic/portal-arrival.mjs");
   const business = createMapInstanceAllocator(), visuals = createMobVisualAllocator(); let population = 0;
   for (const mapId of PUBLISHED_FIELD_PLAN_MAP_IDS) {
     const { plan: mobPlan } = await buildMob({ mapId }), { plan } = await buildField({ mapId, mobPlan });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {setup,ready,canonical} from './mob-pwa-shared.mjs';
-import {playerInPortalTriggerBox} from '../systems/adventure-map/portal-trigger.mjs';
+import {playerInPortalTriggerBox} from '../systems/adventure-map/portal/logic/portal-trigger.mjs';
 const dir=process.env.DR07_EVIDENCE_DIR,startedAt=process.env.DR07_STARTED_AT;
 assert.ok(/^dist\/m84-cr01-dr07-[a-z0-9-]+$/.test(dir)&&Number.isFinite(Date.parse(startedAt)));
 await fs.mkdir(dir);

@@ -41,7 +41,7 @@ import {
   movementIntentAfterPortal,
   movementIntentFromHeldForState,
 } from "./portal-controls.mjs";
-import { playerInPortalRevealBox } from "./portal-trigger.mjs";
+import { playerInPortalRevealBox } from "./portal/logic/portal-trigger.mjs";
 import { createAutomaticPortalGate } from "./portal-automatic.mjs";
 import {
   bootstrapPortalState,

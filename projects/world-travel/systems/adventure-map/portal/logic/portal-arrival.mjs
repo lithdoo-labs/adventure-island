@@ -1,6 +1,6 @@
-import { mapEnvironmentIsSwim } from "../../../../lrss/movement/map-environment.mjs";
-import { createMovementStateForMap } from "../../../../lrss/movement/movement-step.mjs";
-import { GROUND_EPSILON_PX } from "../../../../lrss/movement/movement-sim.mjs";
+import { mapEnvironmentIsSwim } from "../../../../../../lrss/movement/map-environment.mjs";
+import { createMovementStateForMap } from "../../../../../../lrss/movement/movement-step.mjs";
+import { GROUND_EPSILON_PX } from "../../../../../../lrss/movement/movement-sim.mjs";
 
 /** CMS079 cross-map spawn writes the portal anchor, then adds y - 0xA. */
 export const PORTAL_ARRIVAL_Y_OFFSET = 10;

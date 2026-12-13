@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve,dirname} from 'node:path';
 import {defineWorldTravel,createWorldTravelHost} from '../../systems/adventure-map/public-host.mjs';
-import {buildArrivalMovementState} from '../../systems/adventure-map/portal-arrival.mjs';
+import {buildArrivalMovementState} from '../../systems/adventure-map/portal/logic/portal-arrival.mjs';
 import {createMovementStateForMap} from '../../../../lrss/movement/movement-step.mjs';
 import {createContactRandom} from '../../systems/adventure-map/contact-random.mjs';
 import {createAttackRandom} from '../../systems/adventure-map/player-attack-random.mjs';

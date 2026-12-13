@@ -4,7 +4,7 @@
 import {
   DISABLED_TARGET_MAP,
   PORTAL_LOGICAL_INDEX_MAX,
-} from "./portal-constants.mjs";
+} from "./portal/logic/portal-constants.mjs";
 
 function portalRowEnabled(_mapId, row, publishedTargetMapIds) {
   const pt = Number(row.pt);

@@ -1,8 +1,8 @@
 # MSC 组件
 
-七个通用表现组件的源码位于 [`src/presentation/components/`](../src/presentation/components/)，地图投影位于 [`src/presentation/projection/map-adapter/`](../src/presentation/projection/map-adapter/)。产品通过构建映射使用同一份浏览器脚本。
+七个通用表现组件的源码位于 [`src/presentation/components/`](../src/presentation/components/)，地图投影位于 [`src/presentation/projection/map-adapter/`](../src/presentation/projection/map-adapter/)。产品通过构建映射使用同一份浏览器脚本。组件共享[读取和解码服务](../src/presentation/resources/)以及[渲染准备和绘制协调](../src/presentation/rendering/)。
 
-- `components/`：`ms-map-adapter` 保留地图装配和兼容入口，内容模型与 FSDB 读取已移至 [`src/content/`](../src/content/)，其余七个目录是指向新组件的 Git 符号链接。公开标签、Content 逻辑键、锚点、资源准入和表现行为沿用原实现。
+- `components/`：`ms-map-adapter` 保留原测试和兼容入口，离线装配已移至 [`build.node.mjs`](../src/presentation/projection/map-adapter/build.node.mjs)，地图内容、排序与 FSDB 读取已移至 [`src/content/`](../src/content/)，其余七个目录是指向新组件的 Git 符号链接。公开标签、Content 逻辑键、锚点、资源准入和表现行为沿用原实现。
 - `legacy/`：9 个历史组件或试验模块，不由当前 `presentation.json` 注册。
 - `compat/content-database.mjs`：原 Adventure FSDB 命名空间的兼容常量；没有反向导入游戏代码。
 - `test/world-travel-fixture.mjs`：组件集成测试使用的原游戏数据路径，生产组件不依赖它。

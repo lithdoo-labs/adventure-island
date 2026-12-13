@@ -13,7 +13,7 @@
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7）；L1 通过，L2 待阶段验收** | 已完成领域迁移、兼容转导出、source-view 与入口测试 | 各批次 L1 已通过；阶段 L2 尚待执行 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 完成，[L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691518) 与 [L2](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691514) 通过** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
-| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.2 已实施，M5.3–M5.6 待完成** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
+| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.5 已实施，[M5.6 验收](https://github.com/lithdoo-labs/lrss-msc/pull/88/checks)** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
 | M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
 | M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | 待开始 | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
@@ -48,7 +48,7 @@
 - 已启用 `lrss-msc/simulation`，运行时与类型均转发到现有 `lrss/` 实现，不复制代码。
 - 根 `lrss-msc` 导出保持不变，现有产品 import 不迁移。
 - `lrss-msc/presentation` 暂不启用：MSC README 明确当前组件为候选实现/NOT APPROVED/不是冻结 ABI，且组件内部模块不是一致的稳定组件入口。先完成 M4 的组件合同与入口盘点，再公开子路径。
-- `lrss-msc/content` 与 `lrss-msc/content/node` 暂不启用：目前没有独立于产品构建流程的完整、稳定、纯浏览器内容模型 API；FSDB reader 也不应被误暴露为 browser-safe。先在 M5 定义数据合同和 Node-only 边界。
+- `lrss-msc/content` 与 `lrss-msc/content/node` 暂不启用：目前没有独立于产品构建流程的完整、稳定、纯浏览器内容模型 API；FSDB reader 也不应被误暴露为 browser-safe。M5 已建立内部入口。公开子路径仍需单独审核。
 - `lrss-msc/loom-realm` 暂不启用：框架适配尚未从产品装配中提取，避免把产品内部路径伪装成稳定公共 API。
 - 不创建空模块或虚假类型声明来满足目录形状；未启用的子路径应当解析失败，而不是返回没有能力的空对象。
 
@@ -119,7 +119,13 @@
 - 迁移起点为 [M4 a825f096](https://github.com/lithdoo-labs/lrss-msc/commit/a825f09629b057e2e1ba5c8f9a95cbfee5df5e9b)。[依赖盘点与批次计划](m5-content-plan.md) 记录 17 个原地图适配模块的职责。
 - 浏览器通过 [内部内容入口](../../src/content/index.mjs) 使用地图状态、边界、规范 JSON 与内容闭包校验。[Node 入口](../../src/content/node.mjs) 提供 FSDB 文件读取与同步摘要。保留六个历史模块的导出，没有增加 npm 子路径。
 - World Travel 的隔离源码视图和受限测试进程已纳入 `src/content`。原合成夹具的八组结果锁定在 `tests/content-compat.test.mjs`。通过 `npm run test:migration` 验证新旧对象身份、两个产品的浏览器依赖图及隔离构建。地图适配器回归使用 `node --test --test-concurrency=2 msc/components/ms-map-adapter/test/*.test.mjs`。
-- M5.3 将处理地图解析及排序边界。Boss Battle 构建仍有跨产品 NPC 输入依赖，M5 阶段 L2 尚未执行。
+
+## M5.3–M5.6 地图装配、资源与双产品验收
+
+- [M5.3 地图解析与排序](https://github.com/lithdoo-labs/lrss-msc/commit/9680db47a386756fe51fadfc6408124704b6d773) 把世界排序和场景解析移到 Content。Presentation 提供 Back 与 Obj 布局规则并负责分批绘制。旧适配器的 17 个文件全部转导出，保留原测试及八组 M4 对照。
+- [M5.4 共享资源](https://github.com/lithdoo-labs/lrss-msc/commit/9241b6eed4deb2825dc795b1b5cf8ad5f72754f9) 将读取池、解码所有权、渲染资源服务、绘制协调和渲染准备移出组件目录。组件入口仍指向同一份对象。七份浏览器脚本按字节检查。
+- [M5.5 双产品输入](https://github.com/lithdoo-labs/lrss-msc/commit/cdd3affb39876cc4bb0f1483aa159f8584bb6877) 明确包路径、版本与摘要。World Travel 导出已准入的自由市场地图和 NPC 初始显示。Boss Battle 独立校验，跨产品逐 Tick 对照放在测试层。
+- M5.6 执行 [PR #88 检查](https://github.com/lithdoo-labs/lrss-msc/pull/88/checks)。快速检查覆盖组件、地图和构建合同。双产品作业覆盖 WZ 冷构建、历史夹具、原版对照、Chromium、共存和安装预算。验收结果以该 PR 最新提交的两个工作流为准。此分支不触发 Android 或上线发布。
 
 ## M1 审计时尚未完成的事项（历史记录）
 

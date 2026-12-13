@@ -1,7 +1,7 @@
 name: WZ dual-product delivery
 on:
   pull_request:
-    branches: [main, refactor/m3-simulation]
+    branches: [main, refactor/m3-simulation, refactor/m4-presentation]
   push:
     branches: [main, codex/wz-pages-delivery]
   workflow_dispatch:
@@ -14,7 +14,9 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   products:
-    if: github.base_ref != 'refactor/m3-simulation' || github.head_ref == 'refactor/m4-presentation'
+    if: >-
+      (github.base_ref != 'refactor/m3-simulation' || github.head_ref == 'refactor/m4-presentation') &&
+      (github.base_ref != 'refactor/m4-presentation' || github.head_ref == 'refactor/m5-content')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -161,7 +163,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           node projects/world-travel/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
-      - name: Shared structure, generated components and product regression
+      - name: Shared structure, build inputs and public contracts
+        id: contracts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -169,10 +172,25 @@ jobs:
           npm run test:content
           npm run test:migration
           npm run test:entrypoints:types
-          export CMS_ACTOR_REAL_FSDB="$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")"
-          npm run test:msc
-          npm run test:runtime
           node --test projects/boss-battle/test/initialization.test.mjs tests/pages-assembly.test.mjs tests/source-test-proof.test.mjs
+          echo "actor_fsdb=$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")" >> "$GITHUB_OUTPUT"
+      - name: Full presentation suite with real actor fixtures
+        env:
+          CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm run test:msc
+      - name: Runtime regression
+        env:
+          CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm run test:runtime
+      - name: Source-built regression with WZ fixtures
+        env:
+          CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
           node --max-old-space-size=4096 scripts/test-source.mjs
       - name: Source-built historical skill, NPC and hub fixtures with zero skips
         run: node scripts/test-source.mjs --milestones
@@ -204,13 +222,15 @@ jobs:
             .work/pages/
             .work/original-new-comparison/comparison.json
             projects/world-travel/.work/source-build/out/source-build.json
+            projects/world-travel/dist/free-market-input.json
+            projects/boss-battle/dist/build-report.json
             projects/world-travel/.work/source-build/out/hub-costs.json
             projects/world-travel/.work/source-build/out/flow-fields.json
             projects/boss-battle/.work/browser/
           retention-days: 7
 
   android:
-    if: github.base_ref != 'refactor/m3-simulation'
+    if: github.base_ref != 'refactor/m3-simulation' && github.base_ref != 'refactor/m4-presentation'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -26,12 +26,12 @@ const frameworkStaging = path.join(
   "dist",
   "staging",
   "pwa",
-  "adventure-island",
+  "world-travel",
 );
 
 const env = { ...process.env };
 if (!env.LOOMREALM_PWA_BASE_PATH) {
-  env.LOOMREALM_PWA_BASE_PATH = "/pwa/adventure-island/";
+  env.LOOMREALM_PWA_BASE_PATH = "/pwa/world-travel/";
 }
 if (!env.ADVENTURE_RELEASE_SOAK_MS && !env.ADVENTURE_RELEASE_SOAK_CYCLES) {
   env.ADVENTURE_RELEASE_SOAK_CYCLES = String(6);

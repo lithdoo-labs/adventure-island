@@ -130,7 +130,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.equal(evidence.cmsActorRegistered, "function", "the canonical cms-actor classic script must register cms-actor");
     assert.equal(evidence.controlsInputRegistered, "function", "the pinned Controls classic script must register game-controls-input");
     assert.equal(evidence.controlled, true, JSON.stringify({ diagnostics, evidence }));
-    assert.match(evidence.controllerScript, /\/pwa\/adventure-island\/service-worker\.js$/);
+    assert.match(evidence.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
     assert.equal(evidence.generation.appId, "adventure-island");
     assert.equal(evidence.generation.basePath, "/pwa/world-travel/");
     assert.deepEqual(evidence.executableModules, ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
@@ -1482,7 +1482,7 @@ test("the canonical synthetic Content projects a paper-doll actor in the real PW
   assert.deepEqual(evidence.executableModules, [FIXTURE_LOGICAL_MODULE]);
   assert.equal(evidence.contentCount, FIXTURE_CONTENT_COUNT);
   assert.equal(evidence.controlled, true, "the Service Worker must control the fixture page");
-  assert.match(evidence.controllerScript, /\/pwa\/adventure-island\/service-worker\.js$/);
+  assert.match(evidence.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
   assert.equal(evidence.cmsActorRegistered, "function", "the canonical cms-actor IIFE must be bootstrapped from the Service Worker Content route");
 
   // 5. The worker consumed the published records through the real Content API.

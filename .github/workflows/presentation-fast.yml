@@ -1,7 +1,7 @@
 name: Presentation and Content fast checks
 on:
   pull_request:
-    branches: [refactor/m3-simulation, refactor/m4-presentation]
+    branches: [refactor/m3-simulation, refactor/m4-presentation, refactor/m7-engineering]
     paths:
       - ".gitmodules"
       - "frameworks/loom-realm"
@@ -11,9 +11,9 @@ on:
       - "tests/**"
       - "projects/world-travel/**"
       - "projects/boss-battle/**"
-      - "tools/components/build.mjs"
-      - "tools/content/export-player-content.py"
-      - "tools/content/prepare-avatar-input.mjs"
+      - "tools/**"
+      - "examples/**"
+      - "package-lock.json"
       - "package.json"
       - ".github/workflows/presentation-fast.yml"
   workflow_dispatch:

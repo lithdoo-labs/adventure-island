@@ -12,7 +12,8 @@ import {readReviewedBaseline} from '../../projects/world-travel/scripts/test-hub
 import {createGameServer} from '../../projects/world-travel/scripts/test-hub/serve.mjs';
 import {gunzipSync} from 'node:zlib';
 import {ensureSourceView} from '../../projects/world-travel/scripts/source-build/source-view.mjs';
-import {bundleExecutableSource} from '../../projects/world-travel/scripts/pwa/build-installation-bundle.mjs';
+import {repositoryBytes} from '../../projects/world-travel/scripts/source-build/reviewed.mjs';
+import {bundleExecutableSource,CONTROLS_SCRIPT_PATH} from '../../projects/world-travel/scripts/pwa/build-installation-bundle.mjs';
 import {changedGameContentPaths,readHeadGameFile} from '../../projects/world-travel/scripts/test-hub/git-content-paths.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -27,6 +28,9 @@ test('migration worker matches the isolated source view and stays within the fro
   t.after(() => rm(parent, {recursive: true, force: true}));
   const bundle = dir => bundleExecutableSource(dir, resolve(dir, 'systems/adventure-map/subsystem.mjs'), 'subsystems/adventure-map.mjs');
   const [after, view] = await Promise.all([bundle(game), ensureSourceView({repoRoot: game, parent})]);
+  const controls = resolve(view.directory, CONTROLS_SCRIPT_PATH);
+  assert.equal(controls, resolve(parent, 'view/frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js'));
+  assert.deepEqual(await readFile(controls), repositoryBytes(await readFile(resolve(game, CONTROLS_SCRIPT_PATH)), CONTROLS_SCRIPT_PATH));
   const isolated = await bundle(view.directory);
   assert.equal(sha(isolated), sha(after), 'checkout and isolated M8.6 worker must be byte-identical');
   // Migration overhead guard, separate from unchanged installer/object limits.

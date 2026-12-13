@@ -1,0 +1,178 @@
+name: M8 clean checkout before compatibility removal
+on:
+  pull_request:
+    branches: [refactor/m7-engineering]
+permissions:
+  contents: read
+concurrency:
+  group: m8-compat-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  products:
+    if: github.head_ref == 'refactor/m8-cleanup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          lfs: false
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache Git LFS WZ objects by manifest
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: cms079-wz-lfs-11-${{ hashFiles('source-assets/cms079/manifest.json') }}
+
+      - name: Fetch the 11 required CMS079 WZ archives from Git LFS
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs pull --include="source-assets/cms079/Base.wz,source-assets/cms079/Character.wz,source-assets/cms079/Effect.wz,source-assets/cms079/Map.wz,source-assets/cms079/Mob.wz,source-assets/cms079/Morph.wz,source-assets/cms079/Npc.wz,source-assets/cms079/Quest.wz,source-assets/cms079/Skill.wz,source-assets/cms079/String.wz,source-assets/cms079/UI.wz"
+          for name in Base.wz Character.wz Effect.wz Map.wz Mob.wz Morph.wz Npc.wz Quest.wz Skill.wz String.wz UI.wz; do
+            size="$(stat -c%s "source-assets/cms079/$name")"
+            test "$size" -gt 1024
+          done
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "projects/world-travel/scripts/source-build/requirements.lock"
+
+      - name: Verify framework pin
+        working-directory: projects/world-travel
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(git rev-parse HEAD:frameworks/loom-realm)"
+          actual="$(git -C ../../frameworks/loom-realm rev-parse HEAD)"
+          test "$actual" = "$expected"
+          test -f ../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs
+          test -f ../../frameworks/loom-realm/apps/pwa/scripts/run-e2e.mjs
+          test -f ../../frameworks/loom-realm/packages/game-launcher-hostra/package.json
+
+      - name: Install locked Python dependencies, zlib-ng 2.3.3 and pinned wz-python parser
+        working-directory: projects/world-travel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r scripts/source-build/requirements.lock
+          # Pillow 12.3.0 is compiled against zlib-ng 2.3.3 in zlib-compat mode,
+          # which Windows wheels link statically while manylinux auditwheel
+          # leaves libz.so.1 dynamically linked to the host OS's classic zlib.
+          # Build the exact pinned zlib-ng 2.3.3 shared library so Linux Pillow
+          # emits byte-identical PNG DEFLATE streams without relaxing admission.
+          zlib_dir="$RUNNER_TEMP/zlib-ng-2.3.3"
+          rm -rf "$zlib_dir"
+          git clone --depth 1 --branch 2.3.3 https://github.com/zlib-ng/zlib-ng.git "$zlib_dir"
+          test "$(git -C "$zlib_dir" rev-parse HEAD)" = "12731092979c6d07f42da27da673a9f6c7b13586"
+          cmake -S "$zlib_dir" -B "$zlib_dir/build" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON \
+            -DZLIB_COMPAT=ON \
+            -DZLIB_ENABLE_TESTS=OFF
+          cmake --build "$zlib_dir/build" --parallel
+          zlib_lib="$(readlink -f "$zlib_dir/build/libz.so.1")"
+          test -s "$zlib_lib"
+          LD_PRELOAD="$zlib_lib" python -X utf8 -c "
+          import io, pathlib, PIL.features
+          from PIL import Image
+          v = PIL.features.version('zlib')
+          print('PIL zlib:', v)
+          assert v == '1.3.1.zlib-ng', v
+          p = pathlib.Path('content/[FSDB]adventure/[resource]Skill/skill/5121005/mob/2.png')
+          b = p.read_bytes()
+          buf = io.BytesIO()
+          Image.open(io.BytesIO(b)).save(buf, format='PNG', compress_level=1)
+          assert buf.getvalue() == b, f'PNG mismatch: {len(buf.getvalue())} vs {len(b)}'
+          print('zlib-ng 2.3.3 PNG byte-identity verified')
+          "
+          echo "ZLIB_NG_LIB=$zlib_lib" >> "$GITHUB_ENV"
+          parser_dir="$RUNNER_TEMP/wz-python"
+          rm -rf "$parser_dir"
+          git clone --no-checkout https://github.com/Leonana69/wz-python.git "$parser_dir"
+          git -C "$parser_dir" checkout --detach 79344c95774a911adf93a4d43c67e5fc51fa6e76
+          test "$(git -C "$parser_dir" rev-parse HEAD)" = "79344c95774a911adf93a4d43c67e5fc51fa6e76"
+          echo "WZ_PYTHON_CHECKOUT=$parser_dir" >> "$GITHUB_ENV"
+
+      - name: Install product dependencies when root lockfile exists
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Install pinned framework toolchain
+        run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
+
+      - name: Build pinned LoomRealm packages, Controls, PWA runtime and Hostra
+        working-directory: projects/world-travel
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build --prefix ../../frameworks/loom-realm \
+            -w @loomrealm/fsdb \
+            -w @loomrealm/foundation \
+            -w @loomrealm/wire \
+            -w @loomrealm/shared-state \
+            -w @loomrealm/session-events \
+            -w @loomrealm/game-package \
+            -w @loomrealm/platform-ports \
+            -w @loomrealm/runtime-control \
+            -w @loomrealm/renderer-control \
+            -w @loomrealm/data \
+            -w @loomrealm/subsystem \
+            -w @loomrealm/renderer \
+            -w @loomrealm/main \
+            -w @loomrealm-game/common-controls \
+            -w @loomrealm/game-launcher-pwa
+          (cd ../../frameworks/loom-realm/apps/pwa && npx tsc -p tsconfig.json)
+          npm run build --prefix ../../frameworks/loom-realm --workspace @loomrealm/game-launcher-hostra
+          test -s ../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
+
+      - name: Build shared MSC
+        run: npm run build:components
+
+      - name: Regenerate from WZ source, admit, build 123-map hub staging, verify and audit budgets
+        working-directory: projects/world-travel
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -d .work
+          LD_PRELOAD="$ZLIB_NG_LIB" node --max-old-space-size=6144 scripts/source-build/build.mjs --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
+          node scripts/source-build/test-env.mjs --check
+          npm run pwa:verify
+          node scripts/pwa/verify-staging.mjs
+
+      - name: Build Boss Battle from the same admitted source payload
+        run: node projects/boss-battle/scripts/build.mjs
+      - name: Install Chromium and CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          node frameworks/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Shared structure, build inputs and public contracts
+        id: contracts
+        run: |
+          npm run check:components
+          npm run test:content
+          npm run test:migration
+          npm run test:entrypoints:types
+          node --test projects/boss-battle/test/initialization.test.mjs tests/delivery/pages-assembly.test.mjs tests/delivery/source-test-proof.test.mjs
+          echo "actor_fsdb=$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")" >> "$GITHUB_OUTPUT"
+      - name: Public v1 contracts and independent logical host routes
+        run: |
+          node --test tests/delivery/delivery-contracts.test.mjs
+          npm run test:host
+          npm run simulation:host
+          npm run simulation:host:roundtrip
+          npm run simulation:host:portals
+      - name: Browser installation and independent product scopes
+        run: |
+          node --test projects/boss-battle/test/browser.test.mjs tests/delivery/pages-coexistence.test.mjs
+          npm run pwa:verify

@@ -1,6 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as root from 'lrss-msc';
+import * as definitionsImpl from '../src/simulation/contracts/definitions.mjs';
+import * as definitionsLegacy from '../lrss/definitions.mjs';
+import * as businessImpl from '../src/simulation/contracts/business-result.mjs';
+import * as businessLegacy from '../lrss/business-result.mjs';
+import * as populationImpl from '../src/simulation/contracts/population.mjs';
+import * as populationLegacy from '../lrss/population.mjs';
+import * as registryImpl from '../src/simulation/contracts/skill-registry.mjs';
+import * as registryLegacy from '../lrss/skill-registry.mjs';
+import * as executionImpl from '../src/simulation/execution/skill-execution.mjs';
+import * as executionLegacy from '../lrss/skill-execution.mjs';
+import * as actionImpl from '../src/simulation/execution/action-state.mjs';
+import * as actionLegacy from '../lrss/action-state.mjs';
+
 import * as actorImpl from '../src/simulation/actor/actor.mjs';
 import * as actorLegacy from '../lrss/actor.mjs';
 import * as actorQueriesImpl from '../src/simulation/actor/actor-queries.mjs';
@@ -32,6 +45,14 @@ test('moved movement implementation and legacy path expose identical bindings', 
 
 test('moved actor ownership modules and legacy paths expose identical bindings', () => {
   const pairs = [[actorImpl,actorLegacy],[actorQueriesImpl,actorQueriesLegacy],[actorWritesImpl,actorWritesLegacy],[residencyImpl,residencyLegacy],[committedImpl,committedLegacy],[lifetimeImpl,lifetimeLegacy],[capabilitiesImpl,capabilitiesLegacy]];
+  for (const [next,legacy] of pairs) {
+    assert.deepEqual(Object.keys(next).sort(),Object.keys(legacy).sort());
+    for (const key of Object.keys(next)) assert.strictEqual(next[key],legacy[key],key+' must share one implementation');
+  }
+});
+
+test('moved contract and execution modules retain legacy binding identity', () => {
+  const pairs = [[definitionsImpl,definitionsLegacy],[businessImpl,businessLegacy],[populationImpl,populationLegacy],[registryImpl,registryLegacy],[executionImpl,executionLegacy],[actionImpl,actionLegacy]];
   for (const [next,legacy] of pairs) {
     assert.deepEqual(Object.keys(next).sort(),Object.keys(legacy).sort());
     for (const key of Object.keys(next)) assert.strictEqual(next[key],legacy[key],key+' must share one implementation');

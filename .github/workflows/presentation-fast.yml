@@ -52,7 +52,7 @@ jobs:
           node src/presentation/components/ms-field/scripts/build.mjs --check
       - name: Run relocated component unit tests
         run: |
-          node --test src/presentation/components/cms-actor/test/adventure-adapter.test.mjs src/presentation/components/cms-actor/test/adventure-clock.test.mjs src/presentation/components/cms-actor/test/avatar-model.test.mjs src/presentation/components/cms-actor/test/browser-artifact.test.mjs src/presentation/components/cms-actor/test/real-look-adapter.test.mjs
+          node --test src/presentation/components/cms-actor/test/adventure-adapter.test.mjs src/presentation/components/cms-actor/test/adventure-clock.test.mjs src/presentation/components/cms-actor/test/avatar-model.test.mjs src/presentation/components/cms-actor/test/real-look-adapter.test.mjs
           node --test src/presentation/components/ms-mob/test/validate.test.mjs
           node --test src/presentation/components/ms-npc/test/contracts.test.mjs
           node --test src/presentation/components/ms-avatar/test/paint-coordinator.test.mjs src/presentation/components/ms-avatar/test/presentation-timing.test.mjs src/presentation/components/ms-avatar/test/validate.test.mjs

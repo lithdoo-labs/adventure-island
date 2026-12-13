@@ -2,7 +2,7 @@
 
 **当前分支：** `docs/core-architecture-and-layout`  
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段：** M1 完成；M2 尚未开始。  
+**当前阶段：** M1 完成；M2 的 Simulation 入口已实现，Presentation/Content 入口暂缓公开，等待各自 API 合同审查。  
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -10,7 +10,7 @@
 | 阶段 | 目标 | 状态 | 允许修改范围 | 完成门槛 |
 |---|---|---|---|---|
 | M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
-| M2 稳定入口 | 新增 simulation/presentation/content 的入口与类型映射，旧路径仍可用 | 待开始 | 入口、exports、类型和边界测试；不移动实现 | 新旧入口同一实现；根/子路径解析正确；两个产品隔离构建 |
+| M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | 待开始 | LRSS 文件与 import/exports/test | Tick、Movement、Map lifecycle、授权、handoff 和原差分通过 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | 待开始 | 组件、classic builder、resource bindings | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
@@ -43,10 +43,19 @@
 - [兼容合同](compatibility-contract.md)
 - [核心架构与目录迁移提案](core-layout.md)
 
+## M2 决策与当前状态
+
+- 已启用 `lrss-msc/simulation`，运行时与类型均转发到现有 `lrss/` 实现，不复制代码。
+- 根 `lrss-msc` 导出保持不变，现有产品 import 不迁移。
+- `lrss-msc/presentation` 暂不启用：MSC README 明确当前组件为候选实现/NOT APPROVED/不是冻结 ABI，且组件内部模块不是一致的稳定组件入口。先完成 M4 的组件合同与入口盘点，再公开子路径。
+- `lrss-msc/content` 与 `lrss-msc/content/node` 暂不启用：目前没有独立于产品构建流程的完整、稳定、纯浏览器内容模型 API；FSDB reader 也不应被误暴露为 browser-safe。先在 M5 定义数据合同和 Node-only 边界。
+- `lrss-msc/loom-realm` 暂不启用：框架适配尚未从产品装配中提取，避免把产品内部路径伪装成稳定公共 API。
+- 不创建空模块或虚假类型声明来满足目录形状；未启用的子路径应当解析失败，而不是返回没有能力的空对象。
+
 ## M1 尚未声称完成的事项
 
 - 未生成完整 AST/动态 import 机器依赖图；
-- 未执行 M2 的新入口实现；
+- M2 已启用 Simulation 子路径；Presentation/Content/loom-realm 子路径仍待合同审查；
 - 未对全仓库每个路径字符串做消费者闭包证明；
 - 未执行任何源码目录迁移；
 - 未运行本轮完整产品 CI。

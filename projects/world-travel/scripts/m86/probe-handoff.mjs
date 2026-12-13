@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from '../../systems/adventure-map/map/map-session.mjs';
-import { applySceneEpochToRenderRoot } from '../../systems/adventure-map/portal/host/portal-scene-epoch.mjs';
+import { applySceneEpochToRenderRoot } from '../../systems/adventure-map/presentation/field/portal-scene-epoch.mjs';
 import { prepareSkillMap } from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 import { skillHandoff } from './handoff-domain.mjs';
 

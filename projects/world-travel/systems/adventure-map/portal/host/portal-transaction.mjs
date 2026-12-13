@@ -2,7 +2,7 @@ import {planSameMapPortalArrival,planCrossMapPortalArrival} from '../logic/porta
 import { applyCameraToFieldState } from "../../presentation/field/camera-state.mjs";
 import { projectAdventureMapFieldSceneFromPlan } from "../../presentation/field/field-scene-runtime.mjs";
 import { buildArrivalMovementState } from "../logic/portal-arrival.mjs";
-import { applySceneEpochToRenderRoot } from "./portal-scene-epoch.mjs";
+import { applySceneEpochToRenderRoot } from "../../presentation/field/portal-scene-epoch.mjs";
 import { projectInitialMovementRoot } from "../../presentation/field/movement-render-projection.mjs";
 
 /**

@@ -7,7 +7,7 @@ import { buildPortalLogicalIndex } from "../portal/logic/portal-logical-index.mj
 import { selectPortalTriggerCandidate } from "../portal/logic/portal-trigger.mjs";
 import { resolveTargetPortalByName, resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
 import { planCrossMapPortalCommit, planSameMapPortalCommit } from "../portal/host/portal-transaction.mjs";
-import { applySceneEpochToRenderRoot } from "../portal/host/portal-scene-epoch.mjs";
+import { applySceneEpochToRenderRoot } from "../presentation/field/portal-scene-epoch.mjs";
 import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");

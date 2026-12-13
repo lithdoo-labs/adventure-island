@@ -3,7 +3,7 @@ import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { applySceneEpochToRenderRoot } from "../portal/host/portal-scene-epoch.mjs";
+import { applySceneEpochToRenderRoot } from "../presentation/field/portal-scene-epoch.mjs";
 import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
 import { createMovementState } from "../../../../../lrss/movement/movement-sim.mjs";
 

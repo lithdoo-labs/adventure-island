@@ -19,7 +19,7 @@ import { createAttackRandomSequence } from '../combat/player/player-attack-rando
 import { prepareContactVisuals } from '../combat/contact/contact-runtime.mjs';
 import { mobPosition,mobActionDuration,captureSnapshot,validateMapRuntime } from '../map/map-runtime-state.mjs';
 import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
-import { applySceneEpochToRenderRoot } from '../portal/host/portal-scene-epoch.mjs';
+import { applySceneEpochToRenderRoot } from '../presentation/field/portal-scene-epoch.mjs';
 import { beginMobOrdinaryOccupancy } from '../combat/mob/mob-combat-state.mjs';
 
 const ordinary=await buildCanonicalMobOrdinaryAttackContent();

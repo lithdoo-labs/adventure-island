@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { prepareAdventureField } from '../../systems/adventure-map/map/prepare-field-content.mjs';
 import { createMapSession,MAP_SESSION_DEFAULT_CONFIG } from '../../systems/adventure-map/map/map-session.mjs';
-import { applySceneEpochToRenderRoot } from '../../systems/adventure-map/portal/host/portal-scene-epoch.mjs';
+import { applySceneEpochToRenderRoot } from '../../systems/adventure-map/presentation/field/portal-scene-epoch.mjs';
 import { stepMobSimulation } from '../../systems/adventure-map/combat/mob/mob-simulation.mjs';
 import { validateFieldTree } from '../../../../msc/components/ms-field/src/validate.mjs';
 import { applyProjectionPatches } from '../../systems/adventure-map/presentation/render-node-patches.mjs';

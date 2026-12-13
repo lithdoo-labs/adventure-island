@@ -43,3 +43,33 @@ test('both product workers stay independent of Node content readers and the sibl
     }
   }
 });
+
+test('World Travel hosts share gameplay while scene publication stays on the worker side', async () => {
+  const base = 'projects/world-travel/systems/adventure-map/';
+  async function graph(file) {
+    const {metafile} = await build({...browser, entryPoints: [base + file], format: 'esm'});
+    return new Set(Object.keys(metafile.inputs));
+  }
+  const [worker, logical, decision] = await Promise.all([
+    graph('subsystem.mjs'), graph('public-host.mjs'), graph('portal/logic/portal-decision.mjs'),
+  ]);
+  for (const module of ['avatar/actor-tick', 'combat/map-combat-runtime', 'map/map-runtime-state',
+    'portal/logic/portal-decision', 'portal/logic/portal-logical-transaction']) {
+    const path = base + module + '.mjs';
+    assert.ok(worker.has(path) && logical.has(path), path);
+  }
+  assert.ok(worker.has(base + 'portal/host/portal-handoff.mjs'));
+  assert.ok(logical.has(base + 'hosts/logical-host.mjs'));
+  for (const path of logical) {
+    assert.doesNotMatch(path, /^projects\/boss-battle\/|\/loom-realm\/|@loomrealm/);
+    assert.ok(!path.startsWith(base + 'portal/host/'), path);
+    assert.notEqual(path, base + 'map/map-session.mjs');
+    assert.notEqual(path, base + 'subsystem.mjs');
+  }
+  for (const path of decision) {
+    assert.ok(path.startsWith(base + 'portal/logic/') || /^(?:lrss|src\/simulation)\/movement\//.test(path), path);
+  }
+  for (const name of ['constants', 'trigger', 'target-resolve', 'decision', 'arrival', 'logical-transaction']) {
+    assert.ok(decision.has(base + 'portal/logic/portal-' + name + '.mjs'), name);
+  }
+});

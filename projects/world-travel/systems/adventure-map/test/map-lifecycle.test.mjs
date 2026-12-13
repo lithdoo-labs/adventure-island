@@ -11,7 +11,7 @@ import { prepareNpcSession } from '../npc/npc-map-session.mjs';
 import { createNpcVisualAllocator } from '../npc/npc-visual-identity.mjs';
 import { captureNpcSnapshot } from '../npc/npc-runtime-state.mjs';
 import { captureSnapshot, restoreSnapshot } from '../map/map-runtime-state.mjs';
-import { applySceneEpochToRenderRoot } from '../portal/host/portal-scene-epoch.mjs';
+import { applySceneEpochToRenderRoot } from '../presentation/field/portal-scene-epoch.mjs';
 import { loadBaselineMapRuntime, baselineCommit, root } from '../../../../../tests/helpers/baseline-map-runtime.mjs';
 
 const plain = value => JSON.parse(JSON.stringify(value));

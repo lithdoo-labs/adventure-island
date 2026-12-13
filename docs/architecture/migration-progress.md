@@ -2,7 +2,7 @@
 
 **当前分支：** `docs/core-architecture-and-layout`  
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段：** M1 完成；M2 Simulation 入口已实现；M3.1–M3.6 的主要实现域已迁入 `src/simulation/`，M3.7 统一入口、类型映射和剩余兼容审计待实施。  
+**当前阶段：** M1 完成；M2 稳定入口完成；M3.1–M3.7 实现迁移与入口收敛已完成，等待 M3 阶段 L1/L2 验收。  
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
-| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **进行中（M3.1–M3.6 已迁移，待 L1/L2）** | 按领域分批迁移 LRSS 文件、兼容转导出、source-view 与依赖测试 | 各批次 L1；阶段结束 L2，覆盖 Tick、Movement、Map lifecycle、授权、handoff 和原差分 |
+| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7），待 L1/L2 阶段验收** | 按领域分批迁移 LRSS 文件、兼容转导出、source-view 与依赖测试 | 各批次 L1；阶段结束 L2，覆盖 Tick、Movement、Map lifecycle、授权、handoff 和原差分 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | 待开始 | 组件、classic builder、resource bindings | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
@@ -92,6 +92,17 @@
 - `tests/entrypoints.test.mjs` 增加 Map/Tick、Skill 和 Orchestration 新旧模块导出身份断言。
 - M3.3 对应的 Simulation fast checks 已通过（Run `49094341412`）。
 - M3.4–M3.6 的最新代码尚待新一轮 L1 fast checks；M3 完成前仍需 L2 阶段回归。
+
+## M3.7 稳定入口收敛记录
+
+- `src/simulation/index.mjs` 已从转发旧根入口改为直接聚合 `actor`、`contracts`、`execution`、`map`、`movement`、`orchestration`、`skills` 的唯一实现。
+- `src/simulation/index.d.ts` 已承载完整 LRSS v1 类型合同。
+- 根包 `lrss-msc` 的 `.` 与 `./simulation` exports 现在都指向同一份 `src/simulation/index.mjs` 和 `src/simulation/index.d.ts`。
+- `lrss/index.mjs` 与 `lrss/index.d.ts` 降为历史兼容转导出；其他旧 `lrss/` 模块路径同样只保留兼容转导出，不再保留第二份实现。
+- `tests/entrypoints.test.mjs` 增加根包、simulation 子路径、canonical source entry 与 legacy entry 的导出集合及对象身份断言。
+- `lrss/README.md` 已说明旧目录只用于兼容；公共合同仍保留原文档路径，避免断开历史链接。
+- 本批没有删除兼容路径，没有改变 v1 API 名称、类型语义、Tick/Movement/Map/Actor/Skill 行为或产品 import。
+- 待验证：`npm run test:migration`、`npm run test:entrypoints:types`，并检查完整双产品集成。只有这些通过后才能宣布 M3 完成。
 
 ## M1 尚未声称完成的事项
 

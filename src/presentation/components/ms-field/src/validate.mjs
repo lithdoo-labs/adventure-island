@@ -1,5 +1,5 @@
 import { validateDamageNumberData, validateDamageNumberAttrs } from "../../ms-skill-visual/src/damage-number-contract.mjs";
-import { OBJ_FLOW_POLICY, objFlowMotion, assertObjCopyBudget } from "../../ms-map-adapter/src/obj-flow-geometry.mjs";
+import { OBJ_FLOW_POLICY, objFlowMotion, assertObjCopyBudget } from "../../../projection/map-adapter/obj-flow-geometry.mjs";
 import {
   FIELD_CANVAS_LIMITS,
   FIELD_INPUT_LIMITS,

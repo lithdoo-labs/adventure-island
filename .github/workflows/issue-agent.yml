@@ -30,7 +30,7 @@ jobs:
     name: Authenticate and snapshot Issue / PR inputs
     if: >-
       ${{
-        github.repository == 'lithdoo-labs/adventure-island' &&
+        github.repository == 'lithdoo-labs/lrss-msc' &&
         (
           (github.event_name == 'issue_comment' &&
            github.event.issue.pull_request == null &&

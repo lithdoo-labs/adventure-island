@@ -14,19 +14,21 @@ from unittest.mock import patch
 SCRIPT = pathlib.Path(__file__).with_name("publish.py").read_text(encoding="utf-8")
 SHA = "a" * 40
 TAG = "pages-" + SHA
+REPOSITORY = "lithdoo-labs/lrss-msc"
+LEGACY_REPOSITORY = "lithdoo-labs/adventure-island"
 ORIGIN = "https://lithdoo-labs.github.io"
 RELEASE = {"draft": False, "tag_name": TAG, "assets": [
     {"name": name, "browser_download_url": "https://download.example/" + name}
     for name in ["pages-site.tgz", "pages-site.tgz.sha256"]]}
 
 
-def archive(tamper=False):
+def archive(tamper=False, repository=REPOSITORY):
     files = {name: b"fixture" for name in ["index.html", ".nojekyll", ".well-known/assetlinks.json", "pwa/adventure-island/index.html"]}
     for product in ["world-travel", "boss-battle"]:
         files["twa/" + product + ".apk"] = b"fixture"
         for name in ["index.html", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js", "generation.json", "installation-bundle.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "bootstrap.js"]:
             files["pwa/" + product + "/" + name] = b"fixture"
-    manifest = {"sourceSha": SHA, "sourceRepository": "lithdoo-labs/adventure-island", "origin": ORIGIN,
+    manifest = {"sourceSha": SHA, "sourceRepository": repository, "origin": ORIGIN,
                 "files": {name: {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()} for name, data in files.items()}}
     files["release.json"] = json.dumps(manifest).encode()
     if tamper:
@@ -41,8 +43,8 @@ def archive(tamper=False):
 
 
 class PublisherTest(unittest.TestCase):
-    def execute(self, folder, *, tamper=False, already=False, wanted=""):
-        content = archive(tamper)
+    def execute(self, folder, *, tamper=False, already=False, wanted="", repository=REPOSITORY):
+        content = archive(tamper, repository)
         def respond(request, **kwargs):
             url = request.full_url
             if url == ORIGIN + "/.deployment.json":
@@ -97,6 +99,19 @@ class PublisherTest(unittest.TestCase):
             root = pathlib.Path(temp)
             self.execute(root, already=True, wanted=SHA)
             self.assertTrue((root / "site/release.json").exists())
+
+    def test_release_recorded_before_repository_rename_still_republishes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            self.execute(root, already=True, wanted=SHA, repository=LEGACY_REPOSITORY)
+            self.assertTrue((root / "site/release.json").exists())
+
+    def test_other_source_repository_rejected_before_writing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaises(AssertionError):
+                self.execute(root, wanted=SHA, repository="lithdoo-labs/another-repository")
+            self.assertFalse((root / "site").exists())
 
 
 if __name__ == "__main__":

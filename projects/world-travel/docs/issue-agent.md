@@ -20,8 +20,8 @@ An owner-only alternative is Actions → Issue Agent (OpenCode 2) → Run workfl
 
 ## GitHub and Runner prerequisites
 
-- Organization Runner Group permits **lithdoo-labs/adventure-island** and has the **labs** runner tag.
-- Configure Runner Group **Selected workflows** to allow the trusted workflow at **lithdoo-labs/adventure-island/.github/workflows/issue-agent.yml@refs/heads/main**, where supported. Public-repository self-hosted runners have significant exposure to untrusted code. Do not relax the preflight author restrictions.
+- Organization Runner Group permits **lithdoo-labs/lrss-msc** and has the **labs** runner tag.
+- Configure Runner Group **Selected workflows** to allow the trusted workflow at **lithdoo-labs/lrss-msc/.github/workflows/issue-agent.yml@refs/heads/main**, where supported. Public-repository self-hosted runners have significant exposure to untrusted code. Do not relax the preflight author restrictions.
 - Repository Actions settings must permit the publisher to create Pull Requests, with Contents / Issues / Pull requests write rights. An optional secret named **AGENT_GITHUB_TOKEN** can supply a minimum-scope PAT if repository policy prevents the default GITHUB_TOKEN from creating PRs or triggering other workflows.
 - The Runner must contain **opencode2** (OpenCode V2), a valid GLM config, and persistent read/write data under /runner/state/lithdoo-labs-org. It currently has **GLM_API_KEY** and writable /shared; OpenCode tool execution is not a strong security sandbox.
 - A publisher commit made using the default GITHUB_TOKEN might not trigger new push/PR workflows. Use a properly scoped GitHub App/PAT if CI-triggering commits are required.
@@ -101,4 +101,4 @@ The old Design PR Agent (`agent-spec-gate.yml`, `agent-implement.yml`, `agent-re
 
 The Issue Agent keeps its own persistent state under the existing `adventure-island/issue-agent/` runner namespace; old Design PR sessions are not migrated automatically and must not be deleted as part of this source cleanup.
 
-If you use a Runner Group selected-workflow allowlist, authorize `lithdoo-labs/adventure-island/.github/workflows/issue-agent.yml@refs/heads/main`. `issue-agent-validation.yml` runs on GitHub-hosted runners. See [migration plan](./migration/2026-11-04-issue-agent-and-pwa.md) for archived entry points and the independent PWA deployment plan.
+If you use a Runner Group selected-workflow allowlist, authorize `lithdoo-labs/lrss-msc/.github/workflows/issue-agent.yml@refs/heads/main`. `issue-agent-validation.yml` runs on GitHub-hosted runners. See [migration plan](./migration/2026-11-04-issue-agent-and-pwa.md) for archived entry points and the independent PWA deployment plan.

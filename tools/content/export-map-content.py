@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-CANDIDATE = ROOT / 'lrss-msc/examples/minimal-map-content-v0'
+CANDIDATE = ROOT / 'examples/minimal-map-content-v0'
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def dump(path, value):

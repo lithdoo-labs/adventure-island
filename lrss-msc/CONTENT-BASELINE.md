@@ -54,7 +54,7 @@ M8.7 安装归档与 costs.json、M8.6 预算报告从原工作区只读复制�
 
 场景专项 5/5、渲染资源专项 25/25 通过。修复后的正式 staging 包在全新 Chromium 安装中完成全部 6 步：自由市场 11 个 NPC/TV、天空之城/雪域集市/水下世界三组真实键盘往返、Retry 恢复和已移除出口检查；console/request/page errors 为空。新包核验覆盖 123 图、7,626 对组合，6,257 Content、2 executable。安装 SHA-256 为 `eff668779f56fda4cfa51594add69e82cf396b0504bff2a94657b830bfccd6f5`。
 
-新增 [Morph1001 五动作切片](examples/minimal-morph-content-v0/README.md)：两份源表与 52 张 PNG 固定 Git blob/SHA-256，58 帧保留源顺序、字符串帧名、几何、delay 与 UOL。导出器实际解码、核对图片尺寸，拒绝缺框、重复帧、漏包或摘要变化。两次输出的全部 58 个文件字节一致，manifest SHA-256 为 `2d18ec38721cf7affe0ce6aa21ba726b1448a06973e57dad883f28337fb0ff47`。内容测试现为 14/14；CI 同时导出 Map/Mob 与 Morph，远程 CI 尚未运行。
+新增 [Morph1001 五动作切片](../examples/minimal-morph-content-v0/README.md)：两份源表与 52 张 PNG 固定 Git blob/SHA-256，58 帧保留源顺序、字符串帧名、几何、delay 与 UOL。导出器实际解码、核对图片尺寸，拒绝缺框、重复帧、漏包或摘要变化。两次输出的全部 58 个文件字节一致，manifest SHA-256 为 `2d18ec38721cf7affe0ce6aa21ba726b1448a06973e57dad883f28337fb0ff47`。内容测试现为 14/14；CI 同时导出 Map/Mob 与 Morph，远程 CI 尚未运行。
 
 Morph 仍未安装到 Avatar，也未验证运动、技能或身体替换。接下来补齐普通 Avatar 外观组合及玩家技能采用，再将各静态切片合并为最小运行输入，完成 Spawn 净空与 Handler/Avatar/Map/Slot/Mob 运行链。游戏浏览器验收通过不能代替 LRSS 核心运行验收。
 

@@ -35,7 +35,7 @@
 
 本轮围绕以下目标展开：最外层 Handler 接收上下左右和 action 输入；Handler 管理当前 Map 和 Avatar；Map 上有 MobSlot，结合 MobTemplate 生成具有独立状态的 Mob；Avatar 管理装备外观、移动/跳跃等运行配置和已注册的 Skill。业务方自行定义属性、读取数据并计算装备或技能的影响，只将本模块需要的最终配置交给模块。
 
-阅读顺序建议：第 33 节与 [main 同步复核](MAIN-SYNC-REVIEW.md) 是当前主线复核；第 32 节及 [ADR-001 Actor](decisions/ADR-001-actor-model.md)、[ADR-002 Body](decisions/ADR-002-body-definition.md)、[ADR-003 Movement](decisions/ADR-003-movement-model.md)、[ADR-004 MapPresentation](decisions/ADR-004-map-presentation.md)、[ADR-005 MobSkill](decisions/ADR-005-mob-skill-runtime.md) 是当前模型工作基线；第 30 节明确首批运行职责与验收；第 31 节及 [最小 FSDB 与内容资源契约](MINIMAL-FSDB.md) 明确数据前置；第 1–26 节保留模型结构和决策来由，第 27–29 节保留来源审查、场景不变量和内容历史。
+阅读顺序建议：第 33 节与 [main 同步复核](MAIN-SYNC-REVIEW.md) 是当前主线复核；第 32 节及 [ADR-001 Actor](../docs/decisions/ADR-001-actor-model.md)、[ADR-002 Body](../docs/decisions/ADR-002-body-definition.md)、[ADR-003 Movement](../docs/decisions/ADR-003-movement-model.md)、[ADR-004 MapPresentation](../docs/decisions/ADR-004-map-presentation.md)、[ADR-005 MobSkill](../docs/decisions/ADR-005-mob-skill-runtime.md) 是当前模型工作基线；第 30 节明确首批运行职责与验收；第 31 节及 [最小 FSDB 与内容资源契约](MINIMAL-FSDB.md) 明确数据前置；第 1–26 节保留模型结构和决策来由，第 27–29 节保留来源审查、场景不变量和内容历史。
 
 当前实现进展（2026-12-12）：根 `src/` 已贯通实验性地面运行链，普通 Avatar/玩家技能输入已补齐；游戏 `apps/lrss/` 已接入真实资源、地图绘制、Avatar/Morph/技能表现并通过浏览器验收。核心约定见 [运行样例](RUNTIME-PILOT.md)，实验客户端与尚未迁移的 Rope/Water/完整产品边界见 [客户端验收](CLIENT-PILOT.md)；本文较早章节中的“未实现”属于设计阶段历史。
 
@@ -1149,7 +1149,7 @@ Actor 的判定标准不是“地图里会动”，而是对象是否具有角�
 
 ## 17. Map 内部对象体系与所有权关系
 
-本节与 [ADR-006：Map 内部对象体系与所有权](decisions/ADR-006-map-internal-ownership.md)共同构成当前 Map 模型基线。ADR-001 至 ADR-005 分别定义 Actor、Body、Movement、MapPresentation 与 MobSkill 的专门边界；本节将这些约束组合为 Map 的内部领域和生命周期关系。
+本节与 [ADR-006：Map 内部对象体系与所有权](../docs/decisions/ADR-006-map-internal-ownership.md)共同构成当前 Map 模型基线。ADR-001 至 ADR-005 分别定义 Actor、Body、Movement、MapPresentation 与 MobSkill 的专门边界；本节将这些约束组合为 Map 的内部领域和生命周期关系。
 
 **MapInstance 是地图范围的运行容器与协调边界，不是所有地图对象的统一父类，也不是所有相关状态的唯一所有者。** Map 管理本地图拥有的运行实例和状态域；Handler 持有 Avatar 并管理当前 Map；不可变定义由 Content/Definition Catalog 提供；Renderer 只消费表现投影。
 
@@ -2368,7 +2368,7 @@ flowchart TD
 
 OpenMS 的 mob-skill-status.js 处理的是玩家技能作用于 Mob 的状态，包含属性/DOT逻辑，不是独立的怪物施法 Registry。它不能填补这里的怪物技能正例，也不会改变属性外置边界。[C20][c20]
 
-**main 后续更新（2026-12-11）：本节“没有 MobSkill 正例”的结论只描述本设计最初核对的 9841bfea 内容基线，不再代表当前 main。** main 已合入 M8.6，完成 MobSkill 内容采用、模板绑定、Mob 运行状态、反馈资源、独立随机流和正式入口的本地验收。当前最终口径为 22 条等级定义中 14 ADOPT/8 DISABLE，24 条主动引用中 15 ADOPT/9 DISABLE，普通攻击附带 125/1 另行禁用；计划版本为 Adventure 专用 m86.mob-skill.v2。具体模型影响见 [ADR-005](decisions/ADR-005-mob-skill-runtime.md) 和第 33 节。M8.6 已有项目正例，但它仍是 Adventure 产品采用，不是 CMS079 原版语义全部闭合，也不是 lrss-msc 已经抽取了独立 MobSkill Runtime。
+**main 后续更新（2026-12-11）：本节“没有 MobSkill 正例”的结论只描述本设计最初核对的 9841bfea 内容基线，不再代表当前 main。** main 已合入 M8.6，完成 MobSkill 内容采用、模板绑定、Mob 运行状态、反馈资源、独立随机流和正式入口的本地验收。当前最终口径为 22 条等级定义中 14 ADOPT/8 DISABLE，24 条主动引用中 15 ADOPT/9 DISABLE，普通攻击附带 125/1 另行禁用；计划版本为 Adventure 专用 m86.mob-skill.v2。具体模型影响见 [ADR-005](../docs/decisions/ADR-005-mob-skill-runtime.md) 和第 33 节。M8.6 已有项目正例，但它仍是 Adventure 产品采用，不是 CMS079 原版语义全部闭合，也不是 lrss-msc 已经抽取了独立 MobSkill Runtime。
 ### 29.6 扩展样例：Movement、阶段技能与生成对象
 
 以下均只取得固定 OpenMS 的工程路径，没有取得对应 Adventure 正式内容与完整资源准备。ID用于定位样例，不作为核心内置支持清单。[C15][c15] [C16][c16]
@@ -2684,9 +2684,9 @@ Map 先验证固定 Slot 空闲、Template 支持、必要资源和合法出生�
 
 本轮按“先冻结共同基础，再用首批 FSDB 和运行场景验证”的顺序，收敛三个基础模型。详细决策理由、代码依据、边界和验收分别记录在：
 
-- [ADR-001：Actor 共同基础模型](decisions/ADR-001-actor-model.md)
-- [ADR-002：BodyDefinition、Appearance 与 Action](decisions/ADR-002-body-definition.md)
-- [ADR-003：Movement 状态、配置与世界环境](decisions/ADR-003-movement-model.md)
+- [ADR-001：Actor 共同基础模型](../docs/decisions/ADR-001-actor-model.md)
+- [ADR-002：BodyDefinition、Appearance 与 Action](../docs/decisions/ADR-002-body-definition.md)
+- [ADR-003：Movement 状态、配置与世界环境](../docs/decisions/ADR-003-movement-model.md)
 
 这些 ADR 当前状态为 PROPOSED，作为首批设计基线；ADR-004/005 根据 main 新增的 M8.7/M8.6 实现补充 MapPresentation 与 MobSkill 关系。它们不宣称现有代码已经实现 lrss-msc 通用模型，也不把 062/OpenMS 或 Adventure 产品采用标记为 CMS079 原版事实。
 
@@ -2846,7 +2846,7 @@ MapDefinition、MapInstance、MapSnapshot 和 Portal 关系使用稳定 mapId/�
 
 ### 33.5 Map 内部对象体系与所有权决策
 
-本轮按 §17、[ADR-006：Map 内部对象体系与所有权](decisions/ADR-006-map-internal-ownership.md)及 [ADR-007：最小 Map 内容定义与引用闭包](decisions/ADR-007-map-content-model.md)形成以下基线：
+本轮按 §17、[ADR-006：Map 内部对象体系与所有权](../docs/decisions/ADR-006-map-internal-ownership.md)及 [ADR-007：最小 Map 内容定义与引用闭包](../docs/decisions/ADR-007-map-content-model.md)形成以下基线：
 
 1. MapInstance 是地图范围的运行容器与协调边界，不是万能 MapObject 基类，也不是所有状态的唯一所有者。
 2. Map 内部区分 Spatial World、Actor World、Gameplay World、MapPresentation、MapInteraction 五个领域；Simulation、Combat、WorldDepth、Snapshot/Restore 是跨领域能力。

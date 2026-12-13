@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-CANDIDATE = ROOT / 'lrss-msc/examples/minimal-player-content-v0'
+CANDIDATE = ROOT / 'examples/minimal-player-content-v0'
 GAME = ROOT / 'projects/world-travel'
 sha = lambda b: hashlib.sha256(b).hexdigest()
 

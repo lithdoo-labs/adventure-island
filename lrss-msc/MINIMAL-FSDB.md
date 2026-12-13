@@ -243,7 +243,7 @@ struct.skill.Morph 保留 morphId/source/info/actions；group.skill.MorphFrame �
 
 因此，profile 未开放 proneStab 动作，仍必须包含该资源。动作支持集合与资源目录集合不同。jump 的末帧 delay=600000 也不能解释为人物跳跃持续时间；运动状态决定何时切换动作。[B2][b2] [B3][b3]
 
-2026-12-12：上述五项已落实为 [Morph1001 静态内容切片](examples/minimal-morph-content-v0/README.md)。两份源表和 52 张 PNG 的 Git blob/SHA-256 均已固定，导出器实际解码图片、保留源行顺序与 UOL、检查源几何和帧时长。此结果不代表 Body 已安装到 Avatar，也不验证运动/技能运行。
+2026-12-12：上述五项已落实为 [Morph1001 静态内容切片](../examples/minimal-morph-content-v0/README.md)。两份源表和 52 张 PNG 的 Git blob/SHA-256 均已固定，导出器实际解码图片、保留源行顺序与 UOL、检查源几何和帧时长。此结果不代表 Body 已安装到 Avatar，也不验证运动/技能运行。
 
 首批五项的源框和 delay 齐全。demolition 缺框仍是 source-absent，不用画布、透明像素或相邻帧补造，不自动解释为免疫。
 
@@ -405,7 +405,7 @@ OpenMS 的 catalog 选择使用预期 SHA，网络层检查字节数及 SHA-256�
 
 本轮已经确定真实表族、首批根集合、关键字段/引用语义、资源推导方法、版本分层、存在性处理，以及需要修改的固定加载依赖。并通过静态数据核对补出了 Morph 跨动作资源、普通 Avatar 组合、试验 Slot、包外 Portal 和自然回程攀爬依赖。
 
-Map 内容模型已在本文件第 14 节形成 PROPOSED 基线，并由 [ADR-007：最小 Map 内容定义与引用闭包](decisions/ADR-007-map-content-model.md)记录。**下一步先把 ground profile、adoption 和 fixture 物化为可校验的小型数据样例，改造对应只读构建适配器，导出并验证实际发布包；再以这些稳定输入整理最小运行接口。** 运行包应能明确报告所选定义、资源数量和摘要、未开放能力及失败原因。本文没有把这些待实施步骤记作已完成。
+Map 内容模型已在本文件第 14 节形成 PROPOSED 基线，并由 [ADR-007：最小 Map 内容定义与引用闭包](../docs/decisions/ADR-007-map-content-model.md)记录。**下一步先把 ground profile、adoption 和 fixture 物化为可校验的小型数据样例，改造对应只读构建适配器，导出并验证实际发布包；再以这些稳定输入整理最小运行接口。** 运行包应能明确报告所选定义、资源数量和摘要、未开放能力及失败原因。本文没有把这些待实施步骤记作已完成。
 
 真 MobSkill、demolition 缺框、召唤/区域、完整 Snatch 特殊移动等继续按能力独立推进。当前未恢复的原版算法可使用明确记录的产品采用；不会为填满格式而增加虚构数据或把业务属性重新移回模块。
 
@@ -760,6 +760,6 @@ Map 逻辑兼容戳必须覆盖会改变 Mob 运动、生成空间、Portal 到�
 - 2230108 的 21 条 ActionFrame、1 条普通攻击、1 条攻击表现帧已形成 source-bound candidate，22 个资源 key 已经导出器实际字节校验与 PNG 解码，运行资源安装仍待验证；
 - ground profile 与 portal-roundtrip profile 的实际导出、资源解码及运行轨迹。
 
-候选数据文件位于 [minimal-map-content-v0](examples/minimal-map-content-v0/README.md)，现已通过 scripts/export-map-content.py 导出 Map/Mob 内容切片，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。
+候选数据文件位于 [minimal-map-content-v0](../examples/minimal-map-content-v0/README.md)，现已通过 scripts/export-map-content.py 导出 Map/Mob 内容切片，包括双图 Profile、MapDefinition 候选、两图完整 Foothold SpatialDefinition、MobSlot fixture、Mob 2230108 source-bound candidate/adoption 与含 UTF-8 SHA-256 的 source lock。它们仍不是完整资源 manifest 或可安装包。
 
 本节不冻结 JSON Schema、TypeScript 接口、Builder 参数、运行方法、缓存预算或 Snapshot 序列化格式，也不声称已经生成/验证可运行内容包。

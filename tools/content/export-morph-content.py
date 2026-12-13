@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-CANDIDATE = ROOT / 'lrss-msc/examples/minimal-morph-content-v0'
+CANDIDATE = ROOT / 'examples/minimal-morph-content-v0'
 
 
 def sha(raw):

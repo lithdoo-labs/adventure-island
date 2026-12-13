@@ -18,6 +18,12 @@ export async function loadBaselineMapRuntime({ outputDirectory = evidenceDirecto
     `export * from './${entry}${name}.mjs';`).join('\n'), resolveDir: root },
     bundle: true, platform: 'node', format: 'esm', outfile: output,
     plugins: [{ name: 'immutable-git-reference', setup(builder) {
+      // Resolve the historical graph before esbuild checks the current checkout.
+      // The pinned commit below owns both the names and bytes of these modules.
+      builder.onResolve({ filter: /^\.{1,2}\/.*\.mjs$/ }, ({ path, resolveDir }) => {
+        const file = resolve(resolveDir, path);
+        if (relative(root, file).replaceAll('\\', '/').startsWith(entry)) return { path: file };
+      });
       builder.onLoad({ filter: /\.mjs$/ }, ({ path }) => {
         const sourcePath = relative(root, path).replaceAll('\\', '/');
         if (sourcePath.startsWith('../')) throw new Error('reference escaped repository');

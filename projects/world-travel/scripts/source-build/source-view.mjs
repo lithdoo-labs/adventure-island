@@ -197,7 +197,7 @@ export async function planSourceView(repoRoot, { content } = {}) {
   for (const directory of SOURCE_TREES) {
     for (const path of await listFiles(repoRoot, directory)) await put(path);
   }
-  for (const shared of ["msc", "lrss", "src/simulation", "src/presentation/components/cms-actor", "src/presentation/components/ms-mob", "src/presentation/components/ms-npc", "src/presentation/components/ms-field", "src/presentation/components/ms-avatar"]) {
+  for (const shared of ["msc", "lrss", "src/simulation", "src/presentation/components/cms-actor", "src/presentation/components/ms-mob", "src/presentation/components/ms-npc", "src/presentation/components/ms-field", "src/presentation/components/ms-avatar", "src/presentation/components/ms-skill-visual", "src/presentation/components/ms-viewport"]) {
     const sharedRoot = resolve(repoRoot, "../..", shared);
     for (const name of await listFiles(sharedRoot, ".")) {
       const path = `../../${shared}/${name.replace(/^\.\//u, "")}`;

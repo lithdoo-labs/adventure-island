@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
+import { buildMapSimulationPlan } from "../content-build/map-simulation-plan-build.mjs";
 import { validateMapSimulationPlan } from "../map/map-simulation-plan.mjs";
 import { deriveContactFrame } from "../combat/contact/contact-plan.mjs";
 import { selectMobContactFrame, selectPlayerContactFrame } from "../combat/contact/contact-frame-selection.mjs";

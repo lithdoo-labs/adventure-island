@@ -4,12 +4,12 @@ import { resolve, join, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { contentVersionOf, projectionHash } from "../../../../src/content/identity/hash.mjs";
 import { resolveBounds } from "../../../../src/content/map/bounds.mjs";
-import { buildFootholdCollisionPlan } from "../../systems/adventure-map/foothold-collision-plan-build.mjs";
-import { buildMapSimulationPlan, deriveMobMotionConfig, assertMapSimulationPlanHash } from "../../systems/adventure-map/map-simulation-plan-build.mjs";
+import { buildFootholdCollisionPlan } from "../../systems/adventure-map/content-build/foothold-collision-plan-build.mjs";
+import { buildMapSimulationPlan, deriveMobMotionConfig, assertMapSimulationPlanHash } from "../../systems/adventure-map/content-build/map-simulation-plan-build.mjs";
 import { requireMob } from "../../systems/adventure-map/combat/mob/mob-contract.mjs";
 import { buildCanonicalMobOrdinaryAttackContent, assertPublishedMobOrdinaryAttackContent, ordinaryEntryIdentity, ordinaryPublishedBodyBytes, readReviewedOrdinarySourceBytes } from './read-mob-ordinary-attack-content.mjs';
-import { ORDINARY_SOURCE_VERSIONS } from '../../systems/adventure-map/mob-ordinary-attack-adoption.mjs';
-import { assertOrdinarySourceBytes } from '../../systems/adventure-map/mob-ordinary-attack-plan-build.mjs';
+import { ORDINARY_SOURCE_VERSIONS } from '../../systems/adventure-map/content-build/mob-ordinary-attack-adoption.mjs';
+import { assertOrdinarySourceBytes } from '../../systems/adventure-map/content-build/mob-ordinary-attack-plan-build.mjs';
 
 const defaultRoot = fileURLToPath(new URL("../../", import.meta.url));
 export const MAP_SIMULATION_PLAN_NAMESPACE = "struct.AdventureMapSimulationPlan";

@@ -15,7 +15,7 @@ import {
   M7_6_VIEWPORT_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../../../../../projects/world-travel/systems/adventure-map/portal-budgets.mjs";
+} from "../../../../../projects/world-travel/systems/adventure-map/validation/portal-budgets.mjs";
 import { projectViewportRelayoutUpdates } from "../../../../../projects/world-travel/systems/adventure-map/presentation/field/viewport-view-projection.mjs";
 import {
   BEARER,

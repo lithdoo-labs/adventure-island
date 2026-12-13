@@ -11,12 +11,12 @@ import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/m
 import {
   M7_230030200_KNOWN_PRESENTATION_GAPS,
   assertM7ExtraMapFieldPlanPublishable,
-} from "../map-m7-publishability.mjs";
+} from "../validation/map-m7-publishability.mjs";
 import {
   M7_PORTAL_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
   M7_7_MEASURED_WATER_MAP_BUDGETS,
-} from "../portal-budgets.mjs";
+} from "../validation/portal-budgets.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const THIRTEEN_MAP_IDS = Object.freeze([

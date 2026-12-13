@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { buildCanonicalAdventureSkillContent } from "../../../scripts/pwa/read-adventure-skill-content.mjs";
 import { assertPublishedPlayerAttackContent } from "../../../scripts/pwa/validate-player-attack-content.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
-import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
+import { buildMapSimulationPlan } from "../content-build/map-simulation-plan-build.mjs";
 import { validateMapSimulationPlan } from "../map/map-simulation-plan.mjs";
 import { validatePlayerAttackContentPlan } from "../combat/player/player-attack-content-plan.mjs";
 import { validateDamageGlyphRows } from "../presentation/combat/damage-glyph-plan.mjs";

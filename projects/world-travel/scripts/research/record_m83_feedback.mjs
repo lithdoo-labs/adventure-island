@@ -30,7 +30,7 @@ const files=[
   '../../msc/components/ms-avatar/src/plan-projection.mjs','../../msc/components/ms-avatar/src/ms-avatar.mjs','../../msc/components/ms-avatar/browser/ms-avatar.browser.js',
   '../../msc/components/ms-field/src/avatar-field-projection.mjs','../../msc/components/ms-field/src/player-node.mjs','../../msc/components/ms-field/src/field-project.mjs',
   '../../msc/components/ms-field/src/validate.mjs','../../msc/components/ms-field/src/elements.mjs','../../msc/components/ms-field/browser/ms-field.browser.js',
-  'systems/adventure-map/field-static-projection.mjs','systems/adventure-map/presentation/combat/contact-feedback-projection.mjs',
+  'systems/adventure-map/content-build/field-static-projection.mjs','systems/adventure-map/presentation/combat/contact-feedback-projection.mjs',
   'systems/adventure-map/test/contact-feedback-projection.test.mjs','test/m83-feedback-browser.e2e.test.mjs',
   'test/m83-feedback-pwa.e2e.test.mjs','scripts/research/record_m83_feedback.mjs'];
 const fingerprints=await Promise.all(files.map(async path=>({path,sha256:createHash('sha256').update(await readFile(new URL(path,root))).digest('hex')})));

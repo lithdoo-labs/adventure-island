@@ -7,7 +7,7 @@ import {
   assertM7ExtraMapFieldPlanPublishable,
   M7_230030200_KNOWN_PRESENTATION_GAPS,
   M7_230030200_SWIM_FACT,
-} from "../map-m7-publishability.mjs";
+} from "../validation/map-m7-publishability.mjs";
 import { UNSUPPORTED } from "../../../../../msc/components/ms-map-adapter/src/status.mjs";
 import {
   assertM7WaterMapResourceBoundary,

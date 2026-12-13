@@ -8,14 +8,14 @@ import { RESOURCE_READ_CONCURRENCY } from "../../../../../msc/components/ms-fiel
 import {
   assertM7ExtraMapFieldPlanPublishable,
   M7_230030200_KNOWN_PRESENTATION_GAPS,
-} from "../map-m7-publishability.mjs";
+} from "../validation/map-m7-publishability.mjs";
 import {
   M7_5_MEASURED_WATER_MAP_BUDGETS,
   M7_5_OBJ_FLOW_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
   M7_7_MEASURED_WATER_MAP_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../portal-budgets.mjs";
+} from "../validation/portal-budgets.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
 import { projectObjFlowCameraUpdates } from "../presentation/field/obj-flow-view-projection.mjs";

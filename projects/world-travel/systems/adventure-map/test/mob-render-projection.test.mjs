@@ -4,7 +4,7 @@ import { buildMobProjection, prepareMobSceneBase } from "../presentation/field/m
 import { createMobVisualAllocator } from "../presentation/field/mob-visual-identity.mjs";
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map/map-runtime-state.mjs";
 import { fixturePlan, planInput } from "./mob-plan-fixture.mjs";
-import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
+import { buildMapSimulationPlan } from "../content-build/map-simulation-plan-build.mjs";
 import { validateFieldTree } from "../../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { MOB_RENDER_LIMITS } from "../../../../../src/presentation/components/ms-mob/src/limits.mjs";
 import { applySceneEpochToRenderRoot } from "../portal/host/portal-scene-epoch.mjs";

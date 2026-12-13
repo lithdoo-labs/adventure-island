@@ -11,7 +11,7 @@ import {
   verticalAxisFromIntent,
 } from "../../../../../lrss/movement/movement-rope.mjs";
 import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
-import { hashFieldState, canonicalFieldState } from "../field-state-hash.mjs";
+import { hashFieldState, canonicalFieldState } from "../validation/field-state-hash.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

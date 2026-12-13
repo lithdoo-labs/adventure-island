@@ -10,7 +10,7 @@ import {
   M7_8_MEASURED_RELEASE_BUDGETS,
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../../../../../projects/world-travel/systems/adventure-map/portal-budgets.mjs";
+} from "../../../../../projects/world-travel/systems/adventure-map/validation/portal-budgets.mjs";
 import { summarizeProjectionCanvasBudget } from "./canonical-budgets.mjs";
 import {
   BEARER,

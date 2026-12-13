@@ -30,7 +30,7 @@ import {
   M7_7_MEASURED_WATER_MAP_BUDGETS,
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../systems/adventure-map/portal-budgets.mjs";
+} from "../systems/adventure-map/validation/portal-budgets.mjs";
 import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../msc/components/ms-viewport/src/layout.mjs";
 
 const repoRoot = new URL("../", import.meta.url);

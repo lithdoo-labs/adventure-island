@@ -3,9 +3,9 @@
  * Bundle build publishes `struct.AdventureFieldPlan/bootstrap`; browser
  * executables consume that record through `field-scene-runtime.mjs`.
  */
-import { buildFieldProjection } from "../../../../src/presentation/components/ms-field/src/field-project.mjs";
-import { createStaticFieldState, FIELD_MAP_222000000 } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
-import { buildCanonicalAdventureAvatarContent } from "../../scripts/pwa/read-adventure-fsdb.mjs";
+import { buildFieldProjection } from "../../../../../src/presentation/components/ms-field/src/field-project.mjs";
+import { createStaticFieldState, FIELD_MAP_222000000 } from "../../../../../src/presentation/components/ms-field/src/field-state.mjs";
+import { buildCanonicalAdventureAvatarContent } from "../../../scripts/pwa/read-adventure-fsdb.mjs";
 
 export { FIELD_MAP_222000000, createStaticFieldState };
 

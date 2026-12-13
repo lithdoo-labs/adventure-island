@@ -232,7 +232,7 @@ def main():
                              for name in ["README.md", "claims.csv", "evidence.csv", "gaps.csv", "documents.csv", "issue-crosswalk.csv"]}
     result["implementationFiles"] = {name: sha(ROOT / name) for name in [
         "scripts/wz_fsdb/import_mob_content.py", "scripts/pwa/read-adventure-map-simulation-plan.mjs",
-        "systems/adventure-map/map-simulation-plan-build.mjs", "systems/adventure-map/map/map-runtime-state.mjs",
+        "systems/adventure-map/content-build/map-simulation-plan-build.mjs", "systems/adventure-map/map/map-runtime-state.mjs",
         "systems/adventure-map/combat/mob/mob-simulation.mjs", "systems/adventure-map/subsystem.mjs",
         "../../src/presentation/components/ms-mob/src/validate.mjs", "systems/adventure-map/combat/contact/contact-runtime.mjs"]}
     result["preservation"] = {"before": before, "after": tree_identity()}

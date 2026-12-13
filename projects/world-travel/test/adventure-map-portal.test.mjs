@@ -19,7 +19,7 @@ import {
   M7_PORTAL_BUDGETS,
   M7_5_OBJ_FLOW_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
-} from "../systems/adventure-map/portal-budgets.mjs";
+} from "../systems/adventure-map/validation/portal-budgets.mjs";
 import { summarizeProjectionCanvasBudget } from "../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

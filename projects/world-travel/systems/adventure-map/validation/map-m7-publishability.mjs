@@ -3,7 +3,7 @@
  * Does not relax M3 bootstrap or M6 map222000001 gates.
  */
 import { assertM6ExtraMapFieldPlanPublishable } from "./map-m6-publishability.mjs";
-import { UNSUPPORTED } from "../../../../src/content/map/status.mjs";
+import { UNSUPPORTED } from "../../../../../src/content/map/status.mjs";
 
 /** FSDB-FACT: map 230030200 info.swim = 1 (validated at publish time). */
 export const M7_230030200_SWIM_FACT = Object.freeze({ mapId: "230030200", swim: 1 });

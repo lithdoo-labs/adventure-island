@@ -1,5 +1,5 @@
-import { playerWorldOrderKey, compareWorldOrder } from "../../../../src/content/map/world-order.mjs";
-import { reachableMobOrderKeys, validateWorldDepthPlan } from "./presentation/field/world-depth-plan.mjs";
+import { playerWorldOrderKey, compareWorldOrder } from "../../../../../src/content/map/world-order.mjs";
+import { reachableMobOrderKeys, validateWorldDepthPlan } from "../presentation/field/world-depth-plan.mjs";
 
 export function buildWorldDepthPlan({ mobPlan, mapProjection, extraPlayerPoints = [] }) {
   const keys = new Map();

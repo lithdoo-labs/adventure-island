@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
-import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
+import { buildMapSimulationPlan } from '../content-build/map-simulation-plan-build.mjs';
 import { createMapRuntime, createMapInstanceAllocator } from '../map/map-runtime-state.mjs';
 import { createPresentationState, loadSkillPresentationPlan, attackClipAtSpeed } from '../presentation/combat/skill-presentation.mjs';
 import { deriveContactFrame } from '../combat/contact/contact-plan.mjs';

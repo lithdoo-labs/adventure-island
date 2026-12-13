@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildMapSimulationPlan, assertMapSimulationPlanHash, deriveMobMotionConfig } from "../map-simulation-plan-build.mjs";
+import { buildMapSimulationPlan, assertMapSimulationPlanHash, deriveMobMotionConfig } from "../content-build/map-simulation-plan-build.mjs";
 import { validateMapSimulationPlan, mobSpeed, groundPosition } from "../map/map-simulation-plan.mjs";
 import { planInput, fixturePlan, stamp } from "./mob-plan-fixture.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";

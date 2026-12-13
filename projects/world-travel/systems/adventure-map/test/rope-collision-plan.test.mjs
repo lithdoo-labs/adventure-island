@@ -12,7 +12,7 @@ import {
   ROPE_COLLISION_PLAN_MAX_SEGMENTS,
   buildRopeCollisionPlan,
   assertRopeCollisionPlanHash,
-} from "../rope-collision-plan-build.mjs";
+} from "../content-build/rope-collision-plan-build.mjs";
 import { avatarSortKey } from "../../../../../msc/components/ms-map-adapter/src/depth.mjs";
 import { queryRopeSegments, validateRopeCollisionPlan } from "../../../../../lrss/movement/rope-collision-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";

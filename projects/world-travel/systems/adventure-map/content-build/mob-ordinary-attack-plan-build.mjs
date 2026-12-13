@@ -1,10 +1,10 @@
 /** Node-only compilation against the reviewed adoption and exact DR-01 source bytes. */
-import { projectionHash, contentVersionOf } from '../../../../src/content/identity/hash.mjs';
-import { requireMob } from './combat/mob/mob-contract.mjs';
-import { assertAdoptedValue } from './combat/player/player-attack-policy.mjs';
-import { MOB_ORDINARY_POLICY } from './combat/mob/mob-ordinary-attack-policy.mjs';
+import { projectionHash, contentVersionOf } from '../../../../../src/content/identity/hash.mjs';
+import { requireMob } from '../combat/mob/mob-contract.mjs';
+import { assertAdoptedValue } from '../combat/player/player-attack-policy.mjs';
+import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';
 import { ORDINARY_ADOPTION, ORDINARY_SOURCE_VERSIONS, ORDINARY_PUBLISHED_SOURCE_VERSIONS } from './mob-ordinary-attack-adoption.mjs';
-import { ordinaryTickCeil, validateMobOrdinaryAttackPlan } from './combat/mob/mob-ordinary-attack-plan.mjs';
+import { ordinaryTickCeil, validateMobOrdinaryAttackPlan } from '../combat/mob/mob-ordinary-attack-plan.mjs';
 
 export function assertOrdinarySourceBytes(path, bytes, { published = false } = {}) {
   const expected = published ? ORDINARY_PUBLISHED_SOURCE_VERSIONS : ORDINARY_SOURCE_VERSIONS;

@@ -2,7 +2,7 @@
 import { buildCanonicalMobOrdinaryAttackContent } from '../../../scripts/pwa/read-mob-ordinary-attack-content.mjs';
 import { projectionHash } from '../../../../../msc/components/ms-map-adapter/src/hash.mjs';
 import { planInput } from './mob-plan-fixture.mjs';
-import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
+import { buildMapSimulationPlan } from '../content-build/map-simulation-plan-build.mjs';
 import { M85_MOB_POLICY, validateMapSimulationPlan } from '../map/map-simulation-plan.mjs';
 import { M85_PLAYER_ATTACK_POLICY } from '../combat/player/player-attack-policy.mjs';
 import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';

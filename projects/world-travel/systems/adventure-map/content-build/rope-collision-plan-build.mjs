@@ -1,17 +1,17 @@
 /**
  * Node-only: build and hash-verify ropeCollisionPlan at bundle time.
  */
-import { projectionHash } from "../../../../src/content/identity/hash.mjs";
+import { projectionHash } from "../../../../../src/content/identity/hash.mjs";
 import {
   SOURCE_ABSENT,
   SOURCE_EMPTY,
   SOURCE_PRESENT,
-} from "../../../../src/content/map/status.mjs";
+} from "../../../../../src/content/map/status.mjs";
 import {
   ROPE_COLLISION_PLAN_MAX_SEGMENTS,
   finiteRopeSegment,
   validateRopeCollisionPlan,
-} from "../../../../lrss/movement/rope-collision-plan.mjs";
+} from "../../../../../lrss/movement/rope-collision-plan.mjs";
 
 export { ROPE_COLLISION_PLAN_MAX_SEGMENTS };
 

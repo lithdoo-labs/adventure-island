@@ -6,7 +6,7 @@ import {projectAvatarFromPlan} from '../../../../../msc/components/ms-avatar/src
 import {createContactRuntime,contactMobPositions,prepareContactVisuals,contactBodySelection} from '../combat/contact/contact-runtime.mjs';
 import {createContactRandom,createContactRandomSequence} from '../combat/contact/contact-random.mjs';
 import {loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph} from '../presentation/combat/skill-presentation.mjs';
-import {buildMapSimulationPlan} from '../map-simulation-plan-build.mjs';
+import {buildMapSimulationPlan} from '../content-build/map-simulation-plan-build.mjs';
 import {createMapRuntime,createMapInstanceAllocator} from '../map/map-runtime-state.mjs';
 import {createMovementState} from '../../../../../lrss/movement/movement-sim.mjs';
 import {planInput} from './mob-plan-fixture.mjs';

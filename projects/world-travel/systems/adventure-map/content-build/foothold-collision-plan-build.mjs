@@ -1,12 +1,12 @@
 /**
  * Node-only: build + hash-verify footholdCollisionPlan at bundle time.
  */
-import { projectionHash } from "../../../../src/content/identity/hash.mjs";
+import { projectionHash } from "../../../../../src/content/identity/hash.mjs";
 import {
   FOOTHOLD_COLLISION_PLAN_MAX_SEGMENTS,
   finiteFootholdSegment,
   validateFootholdCollisionPlan,
-} from "../../../../lrss/movement/foothold-collision-plan.mjs";
+} from "../../../../../lrss/movement/foothold-collision-plan.mjs";
 
 export { FOOTHOLD_COLLISION_PLAN_MAX_SEGMENTS };
 

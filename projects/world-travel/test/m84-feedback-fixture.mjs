@@ -1,7 +1,7 @@
 import { buildCanonicalAdventureSkillContent } from "../scripts/pwa/read-adventure-skill-content.mjs";
 import { assertPublishedPlayerAttackContent } from "../scripts/pwa/validate-player-attack-content.mjs";
 import { planInput } from "../systems/adventure-map/test/mob-plan-fixture.mjs";
-import { buildMapSimulationPlan } from "../systems/adventure-map/map-simulation-plan-build.mjs";
+import { buildMapSimulationPlan } from "../systems/adventure-map/content-build/map-simulation-plan-build.mjs";
 import { createMapRuntime, createMapInstanceAllocator } from "../systems/adventure-map/map/map-runtime-state.mjs";
 import { createAttackRandomSequence } from "../systems/adventure-map/combat/player/player-attack-random.mjs";
 import { createMapAttackState, stepMapAttackTick } from "../systems/adventure-map/combat/map-attack-runtime.mjs";

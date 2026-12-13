@@ -6,7 +6,7 @@ import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter
 import {
   assertM6ExtraMapFieldPlanPublishable,
   M6_222000001_KNOWN_UNRESOLVED_BACK,
-} from "../map-m6-publishability.mjs";
+} from "../validation/map-m6-publishability.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

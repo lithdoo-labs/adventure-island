@@ -1,6 +1,6 @@
 import {
   M7_8_RELEASE_VALIDATION_BUDGETS,
-} from "../systems/adventure-map/portal-budgets.mjs";
+} from "../systems/adventure-map/validation/portal-budgets.mjs";
 import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../msc/components/ms-viewport/src/layout.mjs";
 
 export function parseReleaseSoakConfig(env = process.env) {

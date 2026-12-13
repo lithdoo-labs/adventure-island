@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { validateFieldTree } from "../../../src/presentation/components/ms-field/src/validate.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
-import { projectAdventureMapFieldScene } from "../systems/adventure-map/field-static-projection.mjs";
+import { projectAdventureMapFieldScene } from "../systems/adventure-map/content-build/field-static-projection.mjs";
 import {
   FIELD_SCENE_ROOT_KEY,
   projectAdventureMapFieldSceneFromPlan,

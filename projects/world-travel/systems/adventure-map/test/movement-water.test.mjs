@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { movementIntentFromHeld, movementIntentFromHeldForState } from "../../../../../lrss/movement/movement-intent.mjs";
-import { hashFieldState } from "../field-state-hash.mjs";
+import { hashFieldState } from "../validation/field-state-hash.mjs";
 import { createStaticFieldState } from "../../../../../msc/components/ms-field/src/field-state.mjs";
 import {BUSINESS_TICK_MS} from "../../../../../lrss/movement/movement-sim.mjs";
 import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs";

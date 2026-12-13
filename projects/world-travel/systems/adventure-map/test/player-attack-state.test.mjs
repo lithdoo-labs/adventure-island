@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildCanonicalAdventureSkillContent } from "../../../scripts/pwa/read-adventure-skill-content.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { assertPublishedPlayerAttackContent } from "../../../scripts/pwa/validate-player-attack-content.mjs";
-import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
+import { buildMapSimulationPlan } from "../content-build/map-simulation-plan-build.mjs";
 import { planInput } from "./mob-plan-fixture.mjs";
 import { createPresentationState, buildSkillPresentationPlan, admitSkill, applyAdmission } from "../presentation/combat/skill-presentation.mjs";
 import { createAttackRandomSequence } from "../combat/player/player-attack-random.mjs";

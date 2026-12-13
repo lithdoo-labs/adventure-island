@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   M7_8_RELEASE_VALIDATION_BUDGETS,
-} from "../systems/adventure-map/portal-budgets.mjs";
+} from "../systems/adventure-map/validation/portal-budgets.mjs";
 import {
   assertReleaseSoakBudgets,
   buildSoakCycleSizes,

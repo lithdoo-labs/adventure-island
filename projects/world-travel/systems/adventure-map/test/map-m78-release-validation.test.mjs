@@ -15,7 +15,7 @@ import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../../../msc
 import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
 import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
 import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
-import { assertPublishedExtraMapFieldPlanPublishable } from "../map-m7-publishability.mjs";
+import { assertPublishedExtraMapFieldPlanPublishable } from "../validation/map-m7-publishability.mjs";
 import {
   M7_6_VIEWPORT_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
@@ -23,7 +23,7 @@ import {
   M7_8_MEASURED_RELEASE_BUDGETS,
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../portal-budgets.mjs";
+} from "../validation/portal-budgets.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 1000, height: 700 });

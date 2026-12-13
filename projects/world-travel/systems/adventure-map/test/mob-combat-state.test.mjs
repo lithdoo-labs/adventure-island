@@ -6,7 +6,7 @@ import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-a
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';
 import { projectionHash } from '../../../../../msc/components/ms-map-adapter/src/hash.mjs';
 import { planInput } from './mob-plan-fixture.mjs';
-import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
+import { buildMapSimulationPlan } from '../content-build/map-simulation-plan-build.mjs';
 import { validateMapSimulationPlan, M85_MOB_POLICY } from '../map/map-simulation-plan.mjs';
 import { M85_PLAYER_ATTACK_POLICY } from '../combat/player/player-attack-policy.mjs';
 import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';
@@ -326,7 +326,7 @@ test('inactive v4 cache retains frozen timers, complete dead populations, TTL/LR
 });
 
 test('all 122 actual maps initialize, tick and round-trip complete v4 snapshots without changing compatibility/content',async()=>{
-  const ids=(await import('../mob-ordinary-attack-adoption.mjs')).M85_MAP_IDS;let total=0;
+  const ids=(await import('../content-build/mob-ordinary-attack-adoption.mjs')).M85_MAP_IDS;let total=0;
   for(const mapId of ids){
     const built=await buildCanonicalAdventureMapSimulationPlanContent({mapId,formatVersion:4,ordinaryContent:ordinary});
     const r=createMapRuntime(built.plan,createMapInstanceAllocator(),{combatContext:ctx()});

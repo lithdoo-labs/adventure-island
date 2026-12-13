@@ -1,5 +1,5 @@
-import { buildMapSimulationPlan, deriveMobMotionConfig } from "../map-simulation-plan-build.mjs";
-import { buildAndAssertFootholdCollisionPlan } from "../foothold-collision-plan-build.mjs";
+import { buildMapSimulationPlan, deriveMobMotionConfig } from "../content-build/map-simulation-plan-build.mjs";
+import { buildAndAssertFootholdCollisionPlan } from "../content-build/foothold-collision-plan-build.mjs";
 
 export const stamp = (digit = "1") => `sha256:${digit.repeat(64)}`;
 export function planInput(mapId = "222000000") {

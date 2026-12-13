@@ -8,7 +8,7 @@ import { buildCanonicalMobOrdinaryAttackContent, assertPublishedMobOrdinaryAttac
 import { buildCanonicalAdventureMapSimulationPlanContent, MAP_SIMULATION_PLAN_NAMESPACE } from './read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureSkillContent } from './read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from './validate-player-attack-content.mjs';
-import { M85_MAP_IDS } from '../../systems/adventure-map/mob-ordinary-attack-adoption.mjs';
+import { M85_MAP_IDS } from '../../systems/adventure-map/content-build/mob-ordinary-attack-adoption.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
 const identity = e => `${e.kind}\0${e.namespace}\0${e.key}`;

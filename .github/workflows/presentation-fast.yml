@@ -55,6 +55,11 @@ jobs:
           node --test src/presentation/components/cms-actor/test/adventure-adapter.test.mjs src/presentation/components/cms-actor/test/adventure-clock.test.mjs src/presentation/components/cms-actor/test/avatar-model.test.mjs src/presentation/components/cms-actor/test/browser-artifact.test.mjs src/presentation/components/cms-actor/test/real-look-adapter.test.mjs
           node --test src/presentation/components/ms-mob/test/validate.test.mjs
           node --test src/presentation/components/ms-npc/test/contracts.test.mjs
+          node --test src/presentation/components/ms-avatar/test/paint-coordinator.test.mjs src/presentation/components/ms-avatar/test/presentation-timing.test.mjs src/presentation/components/ms-avatar/test/validate.test.mjs
+          node --test src/presentation/components/ms-skill-visual/test/skill-resource-cache.test.mjs src/presentation/components/ms-skill-visual/test/validate.test.mjs
+          node --test src/presentation/components/ms-viewport/test/layout.test.mjs src/presentation/components/ms-viewport/test/scene-preparation.test.mjs
+          node --test src/presentation/components/ms-field/test/camera.test.mjs src/presentation/components/ms-field/test/field-project.test.mjs src/presentation/components/ms-field/test/render-preparation.test.mjs src/presentation/components/ms-field/test/render-resource-service.test.mjs src/presentation/components/ms-field/test/resource-read-pool.test.mjs src/presentation/components/ms-field/test/validate.test.mjs
+          node --test msc/components/ms-map-adapter/test/obj-flow.test.mjs
       - name: Verify root MSC builder paths and migration contracts
         run: |
           npm run check:msc

@@ -59,7 +59,7 @@
 - 新旧 Movement 路径应导出同一函数对象；`tests/entrypoints.test.mjs` 增加对象身份检查。
 - World Travel 隔离 Source View 已加入 `src/simulation/` 共享源码树，确保构建隔离视图不会漏掉新实现。
 - 文件内容未改写，Movement 算法和内部同目录相对导入保持原样。
-- M3.1 快速 CI 首次失败，原因是测试导入 World Travel 构建预算模块时需要 LoomRealm 子模块文件，而快速工作流原先未 checkout submodules。工作流已修正为 `submodules: true`，并增加 migration 分支 push 触发；修复后的运行结果仍待确认。
+- M3.1 快速 CI 首次失败，原因是测试导入 World Travel 构建预算模块时需要 LoomRealm 子模块文件，而快速工作流原先未 checkout submodules。工作流已修正为 `submodules: true`，并增加 migration 分支 push 触发；第二次运行已确认子模块 checkout 正常，Actor/Movement 兼容身份测试及 122 地图逐 Tick 差分通过；但迁移 worker bundle 测试需要 LoomRealm workspace 的构建产物（`@loomrealm/subsystem`、`@loomrealm-game/common-controls` 等 dist）。快速工作流已补上固定子模块 npm install 和与正式 CI 相同的框架包构建步骤；第三次运行待确认。
 - M3.2 已追加到同一 M3 分支，尚未通过 L1 验证。source-view stamp 会因纳入新路径而变化，这是路径集合变化，不代表 FSDB 内容变化。
 
 ## M1 尚未声称完成的事项

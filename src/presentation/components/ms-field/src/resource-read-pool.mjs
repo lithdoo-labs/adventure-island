@@ -1,4 +1,4 @@
-import { ADVENTURE_DATABASE_PATH } from "../../../compat/content-database.mjs";
+import { ADVENTURE_DATABASE_PATH } from "../../../../../msc/compat/content-database.mjs";
 
 /** Shared immutable Content read pool (8 concurrent reads per resource client). */
 export const RESOURCE_READ_CONCURRENCY = 8;

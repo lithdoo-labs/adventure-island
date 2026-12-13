@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const componentRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sources = [
-  path.join(componentRoot, "..", "..", "compat", "content-database.mjs"),
+  path.join(componentRoot, "..", "..", "..", "..", "msc", "compat", "content-database.mjs"),
   path.join(componentRoot, "..", "ms-mob", "src", "limits.mjs"),
   path.join(componentRoot, "..", "ms-mob", "src", "skill-body-permissions.mjs"),
   path.join(componentRoot, "src", "limits.mjs"),

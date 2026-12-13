@@ -1,0 +1,54 @@
+# LRSS-MSC 目录迁移进度
+
+**当前分支：** `docs/core-architecture-and-layout`  
+**代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
+**当前阶段：** M1 完成；M2 尚未开始。  
+**总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
+
+## 阶段状态
+
+| 阶段 | 目标 | 状态 | 允许修改范围 | 完成门槛 |
+|---|---|---|---|---|
+| M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
+| M2 稳定入口 | 新增 simulation/presentation/content 的入口与类型映射，旧路径仍可用 | 待开始 | 入口、exports、类型和边界测试；不移动实现 | 新旧入口同一实现；根/子路径解析正确；两个产品隔离构建 |
+| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | 待开始 | LRSS 文件与 import/exports/test | Tick、Movement、Map lifecycle、授权、handoff 和原差分通过 |
+| M4 Presentation | 将正式组件迁入 `src/presentation/` | 待开始 | 组件、classic builder、resource bindings | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
+| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
+| M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
+| M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
+| M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | 待开始 | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
+
+## 批次执行模板
+
+每个实施 PR 必须填写：
+
+- 阶段/批次：
+- 起始基线 SHA：
+- 变更提交 SHA：
+- 旧路径与新路径：
+- 直接消费者：
+- 动态路径/字符串路径消费者：
+- 生成器、glob、CI、workspace 更新：
+- 行为不变证据：
+- 执行命令与结果：
+- 新增/删除/跳过测试：
+- 产品身份/内容摘要/构建预算影响：
+- 回滚提交或步骤：
+- 未解决风险：
+
+## M1 交付物
+
+- [迁移基线](migration-baseline.md)
+- [依赖地图](dependency-map.md)
+- [兼容合同](compatibility-contract.md)
+- [核心架构与目录迁移提案](core-layout.md)
+
+## M1 尚未声称完成的事项
+
+- 未生成完整 AST/动态 import 机器依赖图；
+- 未执行 M2 的新入口实现；
+- 未对全仓库每个路径字符串做消费者闭包证明；
+- 未执行任何源码目录迁移；
+- 未运行本轮完整产品 CI。
+
+以上事项必须在对应实施阶段前完成或纳入该阶段的验收证据。

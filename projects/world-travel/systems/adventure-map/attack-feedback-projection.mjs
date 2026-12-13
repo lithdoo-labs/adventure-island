@@ -5,7 +5,7 @@ import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mj
 import { effectRenderNode } from "./skill-presentation.mjs";
 import { presentationTimingAttrs } from "../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
 import { mobWorldOrderKey, attachedEffectOrderKey } from "../../../../src/content/map/world-order.mjs";
-import { mobPosition } from "./map-runtime-state.mjs";
+import { mobPosition } from "./map/map-runtime-state.mjs";
 import { mobDecimalAttr } from "./mob-render-projection.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";
 import { applyWorldRankPlan } from "./world-rank-plan.mjs";

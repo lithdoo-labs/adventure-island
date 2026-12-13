@@ -4,8 +4,8 @@ import { readFile, mkdir } from "node:fs/promises";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
 import { pwaBundleId } from "../loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs";
-import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/field-plan-model.mjs";
-import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mjs";
+import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/map/field-plan-model.mjs";
+import { fieldPlanContentKey } from "../systems/adventure-map/map/field-plan-keys.mjs";
 
 const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 // Explicit alternate staging for versioned acceptance runs; default remains unchanged.

@@ -7,7 +7,7 @@ import {createContactRuntime,contactMobPositions,prepareContactVisuals,contactBo
 import {createContactRandom,createContactRandomSequence} from '../contact-random.mjs';
 import {loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph} from '../skill-presentation.mjs';
 import {buildMapSimulationPlan} from '../map-simulation-plan-build.mjs';
-import {createMapRuntime,createMapInstanceAllocator} from '../map-runtime-state.mjs';
+import {createMapRuntime,createMapInstanceAllocator} from '../map/map-runtime-state.mjs';
 import {createMovementState} from '../../../../../lrss/movement/movement-sim.mjs';
 import {planInput} from './mob-plan-fixture.mjs';
 const built=await buildCanonicalAdventureAvatarContent();

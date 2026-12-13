@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {validateFieldPlan} from '../../systems/adventure-map/field-plan-model.mjs';
+import {validateFieldPlan} from '../../systems/adventure-map/map/field-plan-model.mjs';
 import {validateFieldTree} from '../../../../msc/components/ms-field/src/validate.mjs';
 import {layoutDamageNumber} from '../../systems/adventure-map/damage-number-projection.mjs';
 import {glyphPlan,numberOutcome} from '../../test/m83-number-fixture.mjs';
@@ -36,7 +36,7 @@ const unitFiles=['systems/adventure-map/test/damage-number.test.mjs','systems/ad
   '../../msc/components/ms-skill-visual/test/skill-resource-cache.test.mjs','../../msc/components/ms-skill-visual/test/validate.test.mjs',
   '../../msc/components/ms-avatar/test/composition.test.mjs','../../msc/components/ms-field/test/validate.test.mjs','../../msc/components/ms-field/test/render-preparation.test.mjs'];
 const files=['systems/adventure-map/body-visual-plan.mjs','systems/adventure-map/damage-number-projection.mjs',
-  'systems/adventure-map/map-session.mjs','systems/adventure-map/world-depth-plan.mjs','systems/adventure-map/world-rank-plan.mjs','systems/adventure-map/subsystem.mjs',
+  'systems/adventure-map/map/map-session.mjs','systems/adventure-map/world-depth-plan.mjs','systems/adventure-map/world-rank-plan.mjs','systems/adventure-map/subsystem.mjs',
   '../../msc/components/ms-map-adapter/src/world-order.mjs','../../msc/components/ms-avatar/src/visual-geometry.mjs','../../msc/components/ms-avatar/src/ms-avatar.mjs',
   '../../msc/components/ms-field/src/limits.mjs','../../msc/components/ms-field/src/validate.mjs',
   '../../msc/components/ms-skill-visual/src/damage-number-contract.mjs','../../msc/components/ms-skill-visual/src/ms-damage-number.mjs',

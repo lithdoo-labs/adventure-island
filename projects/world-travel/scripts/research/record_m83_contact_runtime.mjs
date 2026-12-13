@@ -22,7 +22,7 @@ const tests=['systems/adventure-map/test/contact-runtime.test.mjs','systems/adve
   'systems/adventure-map/test/map-session.test.mjs','systems/adventure-map/test/movement-render-projection.test.mjs',
   'systems/adventure-map/test/portal-cross-map-commit.test.mjs','systems/adventure-map/test/scene-presentation.test.mjs',
   'test/adventure-map-movement.test.mjs','test/adventure-runtime.test.mjs'];
-const files=['systems/adventure-map/contact-runtime.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/map-session.mjs',
+const files=['systems/adventure-map/contact-runtime.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/map/map-session.mjs',
   'systems/adventure-map/movement-render-projection.mjs','systems/adventure-map/contact-state.mjs','systems/adventure-map/contact-impulse.mjs',
   'systems/adventure-map/body-visual-plan.mjs','systems/adventure-map/contact-feedback-projection.mjs',
   'systems/adventure-map/damage-number-projection.mjs','systems/adventure-map/scene-presentation-gate.mjs',

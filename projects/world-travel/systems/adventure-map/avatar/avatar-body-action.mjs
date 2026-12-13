@@ -1,7 +1,7 @@
 /** World Travel logical body/action rules. No Renderer, MSC or paint readiness.
  * Identity strings, skill IDs, timers and adoption rules remain product policy.
  */
-import { advanceActionState } from '../../../../lrss/action-state.mjs';
+import { advanceActionState } from '../../../../../lrss/action-state.mjs';
 export const SKILL_BY_BUTTON = Object.freeze({
   west: "5121003",
   east: "5121004",

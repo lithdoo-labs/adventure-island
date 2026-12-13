@@ -67,7 +67,7 @@ import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
   validateFieldPlan,
-} from "../systems/adventure-map/field-plan-model.mjs";
+} from "../systems/adventure-map/map/field-plan-model.mjs";
 import {
   assertExactMapResourceRefSets,
   collectMapResourceRefsFromFieldTree,

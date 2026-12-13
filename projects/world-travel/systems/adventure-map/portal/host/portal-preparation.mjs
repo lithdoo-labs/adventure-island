@@ -1,7 +1,7 @@
 /** World Travel cross-map preparation policy. The LRSS lifetime owns only the
  * generation and abort linkage; source checks, resources and publication stay here.
  */
-import { skillHandoff } from '../../skill-handoff-config.mjs';
+import { skillHandoff } from '../../avatar/skill-handoff-config.mjs';
 import { planCrossMapPortalCommit } from './portal-transaction.mjs';
 import { contentErrorCode as portalContentErrorCode, idlePortalTravelAfterFailedPrepare, prepareCrossMapPortalCommit } from './portal-runtime-bridge.mjs';
 import { prepareNpcTarget } from '../../npc-preparation-owner.mjs';

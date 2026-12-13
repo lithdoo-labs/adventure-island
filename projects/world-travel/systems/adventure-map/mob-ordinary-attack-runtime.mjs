@@ -5,7 +5,7 @@ import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contr
 import { validateContactMotion, validateContactShape, validateContactPoint } from './contact-geometry.mjs';
 import { beginMobOrdinaryOccupancy, combatMobPosition, disengageMobCombat, decideMobCombat,
   finishMobOrdinaryOccupancy, finishMobSkill, sameMobTargetContext, validateMobTargetContext, mobOrdinaryGeometryReaches, mobSkillGeometryReaches } from './mob-combat-state.mjs';
-import { validateMapRuntime, spawnSkillMobs } from './map-runtime-state.mjs';
+import { validateMapRuntime, spawnSkillMobs } from './map/map-runtime-state.mjs';
 import { incomingHitContext, incomingMobSources, stepIncomingHitTick, synchronizeIncomingHitSequence, setIncomingHitAdmission } from './incoming-hit-state.mjs';
 import { applyContactOutcomeToMovement } from './contact-impulse.mjs';
 import { selectMobContactFrame } from './contact-frame-selection.mjs';

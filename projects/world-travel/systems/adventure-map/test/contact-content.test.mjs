@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
-import { createMapRuntime, createMapInstanceAllocator } from '../map-runtime-state.mjs';
+import { createMapRuntime, createMapInstanceAllocator } from '../map/map-runtime-state.mjs';
 import { createPresentationState, loadSkillPresentationPlan, attackClipAtSpeed } from '../skill-presentation.mjs';
 import { deriveContactFrame } from '../contact-plan.mjs';
 import { selectMobContactFrame, selectPlayerContactFrame } from '../contact-frame-selection.mjs';

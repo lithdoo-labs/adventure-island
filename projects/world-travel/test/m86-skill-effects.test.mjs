@@ -9,7 +9,7 @@ import { buildCanonicalAdventureMapSimulationPlanContent } from '../scripts/pwa/
 import { buildCanonicalAdventureFieldPlanContent } from '../scripts/pwa/read-adventure-field-plan.mjs';
 import { sourceGameRoot } from '../scripts/source-build/test-support.mjs';
 import { createContactRandom, drawContactAmount } from '../systems/adventure-map/contact-random.mjs';
-import { createMapInstanceAllocator, createMapRuntime, mobPosition } from '../systems/adventure-map/map-runtime-state.mjs';
+import { createMapInstanceAllocator, createMapRuntime, mobPosition } from '../systems/adventure-map/map/map-runtime-state.mjs';
 import { beginMobOrdinaryOccupancy } from '../systems/adventure-map/mob-combat-state.mjs';
 import { stepMobSimulation } from '../systems/adventure-map/mob-simulation.mjs';
 import { stepMobOrdinaryAttacks } from '../systems/adventure-map/mob-ordinary-attack-runtime.mjs';

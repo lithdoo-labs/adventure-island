@@ -4,13 +4,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
-import { createMapSession } from '../map-session.mjs';
+import { createMapSession } from '../map/map-session.mjs';
 import { prepareSkillMap } from '../mob-skill-content.mjs';
 import { stepMobSimulation } from '../mob-simulation.mjs';
 import { prepareNpcSession } from '../npc-map-session.mjs';
 import { createNpcVisualAllocator } from '../npc-visual-identity.mjs';
 import { captureNpcSnapshot } from '../npc-runtime-state.mjs';
-import { captureSnapshot, restoreSnapshot } from '../map-runtime-state.mjs';
+import { captureSnapshot, restoreSnapshot } from '../map/map-runtime-state.mjs';
 import { applySceneEpochToRenderRoot } from '../portal/host/portal-scene-epoch.mjs';
 import { loadBaselineMapRuntime, baselineCommit, root } from '../../../../../tests/helpers/baseline-map-runtime.mjs';
 

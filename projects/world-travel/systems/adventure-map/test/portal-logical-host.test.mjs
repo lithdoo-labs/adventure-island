@@ -88,7 +88,7 @@ test('shared Render numeric conversion preserves all seven original copies inclu
 
 test('independent logical Portal dispatch preserves gate publication, original targets and cancellation boundaries',async()=>{
   const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
-  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map/map-runtime-state.mjs');
   const {buildCanonicalMobOrdinaryAttackContent}=await import('../../../scripts/pwa/read-mob-ordinary-attack-content.mjs');
   const {buildCanonicalAdventureMapSimulationPlanContent}=await import('../../../scripts/pwa/read-adventure-map-simulation-plan.mjs');
   const {buildCanonicalAdventureFieldPlanContent}=await import('../../../scripts/pwa/read-adventure-field-plan.mjs');

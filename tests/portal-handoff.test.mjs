@@ -1,5 +1,5 @@
 import {Actor} from '../lrss/actor.mjs';
-import {installBodyCarrier} from '../projects/world-travel/systems/adventure-map/body-carrier.mjs';
+import {installBodyCarrier} from '../projects/world-travel/systems/adventure-map/avatar/body-carrier.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';

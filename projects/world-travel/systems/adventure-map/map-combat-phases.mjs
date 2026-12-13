@@ -7,7 +7,7 @@ import { createActorWrites } from '../../../../lrss/actor-writes.mjs';
 import { stepPlayerAttackRuntime } from './player-attack-runtime.mjs';
 /** Original World Travel combat phases and policy, executed on one private map draft. */
 import { createActorQueries } from '../../../../lrss/actor-queries.mjs';
-import { avatarCombatQueries } from './avatar-combat-queries.mjs';
+import { avatarCombatQueries } from './avatar/avatar-combat-queries.mjs';
 import { createPhaseDriver } from '../../../../lrss/phase-driver.mjs';
 import { requireMob } from './mob-contract.mjs';
 import { rollSkillProbability } from './mob-skill-random.mjs';

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { projectAvatarLocomotionAttrs } from "../avatar-locomotion.mjs";
+import { projectAvatarLocomotionAttrs } from "../avatar/avatar-locomotion.mjs";
 
 test("swim locomotion projects to fly action only", () => {
   const fieldState = Object.freeze({

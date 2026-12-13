@@ -12,7 +12,7 @@ import { validateMobData, collectMobRenderResources, validateMobAttrs } from '..
 import { validateEffectData, validateEffectAttrs, validateMorphData } from '../../../../../msc/components/ms-skill-visual/src/validate.mjs';
 import { validateSkillResources } from '../../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
 import { playerWorldOrderKey, compareWorldOrder, damageNumberWorldOrderKey } from '../../../../../msc/components/ms-map-adapter/src/world-order.mjs';
-import { mapSessionDynamicKeys } from '../map-session.mjs';
+import { mapSessionDynamicKeys } from '../map/map-session.mjs';
 import { planWorldRanks, applyWorldRankPlan } from '../world-rank-plan.mjs';
 import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback } from '../attack-feedback.mjs';
 import { createAttackFeedbackProjection } from '../attack-feedback-projection.mjs';

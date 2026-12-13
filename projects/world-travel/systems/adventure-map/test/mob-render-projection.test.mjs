@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildMobProjection, prepareMobSceneBase } from "../mob-render-projection.mjs";
 import { createMobVisualAllocator } from "../mob-visual-identity.mjs";
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map-runtime-state.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map/map-runtime-state.mjs";
 import { fixturePlan, planInput } from "./mob-plan-fixture.mjs";
 import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
 import { validateFieldTree } from "../../../../../src/presentation/components/ms-field/src/validate.mjs";

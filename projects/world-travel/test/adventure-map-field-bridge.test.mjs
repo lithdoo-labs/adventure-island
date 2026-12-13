@@ -12,7 +12,7 @@ import {
   FIELD_SCENE_ROOT_KEY,
   projectAdventureMapFieldSceneFromPlan,
 } from "../systems/adventure-map/field-scene-runtime.mjs";
-import { FIELD_PLAN_KEY, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/field-plan-model.mjs";
+import { FIELD_PLAN_KEY, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/map/field-plan-model.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 

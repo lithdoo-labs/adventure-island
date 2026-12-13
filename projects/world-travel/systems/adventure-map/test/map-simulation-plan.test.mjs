@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildMapSimulationPlan, assertMapSimulationPlanHash, deriveMobMotionConfig } from "../map-simulation-plan-build.mjs";
-import { validateMapSimulationPlan, mobSpeed, groundPosition } from "../map-simulation-plan.mjs";
+import { validateMapSimulationPlan, mobSpeed, groundPosition } from "../map/map-simulation-plan.mjs";
 import { planInput, fixturePlan, stamp } from "./mob-plan-fixture.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { PUBLISHED_FIELD_PLAN_MAP_IDS, buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { captureSnapshot, createMapInstanceAllocator, createMapRuntime, restoreSnapshot, mobPosition } from "../map-runtime-state.mjs";
+import { captureSnapshot, createMapInstanceAllocator, createMapRuntime, restoreSnapshot, mobPosition } from "../map/map-runtime-state.mjs";
 import { footholdYAtX } from "../../../../../lrss/movement/foothold-collision-plan.mjs";
 
 test("plan owns immutable business data and stable canonical identity, without presentation state", () => {

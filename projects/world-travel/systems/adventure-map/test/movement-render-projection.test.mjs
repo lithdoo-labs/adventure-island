@@ -3,7 +3,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import {createMovementState} from "../../../../../lrss/movement/movement-sim.mjs";
-import {applyMovementToFieldState} from "../movement-field-projection.mjs";
+import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs";
 import { applyCameraToFieldState } from "../camera-state.mjs";
 import { playerSortKey } from "../../../../../src/presentation/components/ms-field/src/player-node.mjs";
 import {

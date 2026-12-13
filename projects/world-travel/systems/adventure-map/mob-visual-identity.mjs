@@ -1,6 +1,6 @@
 /** Per-wire visual allocation. Never included in Map snapshots. */
 import {id,list,requireMob} from './mob-contract.mjs';
-import {MOB_PLAN_LIMITS} from './map-simulation-plan.mjs';
+import {MOB_PLAN_LIMITS} from './map/map-simulation-plan.mjs';
 import {createVisualAllocator} from './visual-allocation.mjs';
 const policy={
   messages:['scene epochs must increase for the lifetime of the wire','visual scene is retired',

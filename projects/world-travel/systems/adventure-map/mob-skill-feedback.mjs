@@ -1,6 +1,6 @@
 import { actionDuration } from "../../../../lrss/action-state.mjs";
 /** Project monster casts and player control effects from the same simulation candidate. */
-import { mobPosition } from './map-runtime-state.mjs';
+import { mobPosition } from './map/map-runtime-state.mjs';
 import { admittedSkillBinding } from './mob-skill-content.mjs';
 import { bodyNumberAnchor } from './body-visual-plan.mjs';
 import { ordinaryClipTiming } from './mob-ordinary-feedback-projection.mjs';

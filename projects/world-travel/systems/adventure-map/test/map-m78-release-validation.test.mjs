@@ -9,7 +9,7 @@ import {
   buildCanonicalAdventureFieldPlanContent,
 } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { buildCanonicalAdventurePwaContent } from "../../../scripts/pwa/build-installation-bundle.mjs";
-import { FIELD_PLAN_NAMESPACE } from "../field-plan-model.mjs";
+import { FIELD_PLAN_NAMESPACE } from "../map/field-plan-model.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
 import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../../../msc/components/ms-viewport/src/layout.mjs";
 import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";

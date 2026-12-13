@@ -4,7 +4,7 @@ import { portalExecutionWrites } from '../logic/portal-execution-writes.mjs';
 import { prepareHandoff } from '../../../../../../lrss/handoff.mjs';
 import { nextCombatContext, createMapCombatRuntime } from '../../map-combat-runtime.mjs';
 import { crossMapBodyRoot, createPresentationState } from '../../skill-presentation.mjs';
-import { PLAYER_WORLD_ITEM_KEY, PLAYER_AVATAR_KEY, projectAvatarLocomotionAttrs } from '../../avatar-locomotion.mjs';
+import { PLAYER_WORLD_ITEM_KEY, PLAYER_AVATAR_KEY, projectAvatarLocomotionAttrs } from '../../avatar/avatar-locomotion.mjs';
 import { prepareContactVisuals, contactBodySelection } from '../../contact-runtime.mjs';
 import { applyProjectionPatches } from '../../render-node-patches.mjs';
 import { createPlayerAttackRuntime } from '../../player-attack-runtime.mjs';

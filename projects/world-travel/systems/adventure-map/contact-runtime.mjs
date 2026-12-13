@@ -4,10 +4,10 @@ import { createContactState, setContactAdmission, synchronizeContactSequence, re
 import { contactRandomDefaults } from './contact-random-defaults.mjs';
 import { selectMobContactFrame, selectPlayerContactFrame } from './contact-frame-selection.mjs';
 import { applyContactOutcomeToMovement } from './contact-impulse.mjs';
-import { mobPosition } from './map-runtime-state.mjs';
+import { mobPosition } from './map/map-runtime-state.mjs';
 import { buildBodyVisualPlan, bodyNumberAnchor } from './body-visual-plan.mjs';
 import { projectContactFeedbackAttrs } from './contact-feedback-projection.mjs';
-import { findAvatarActionClip, projectAvatarLocomotionAttrs } from './avatar-locomotion.mjs';
+import { findAvatarActionClip, projectAvatarLocomotionAttrs } from './avatar/avatar-locomotion.mjs';
 import { morphRenderNode, presentationPhase } from './skill-presentation.mjs';
 import { createIncomingHitState, incomingHitContext, setIncomingHitAdmission, synchronizeIncomingHitSequence, resetIncomingHitContext } from './incoming-hit-state.mjs';
 import { prepareMobIncomingTick } from './mob-ordinary-attack-runtime.mjs';

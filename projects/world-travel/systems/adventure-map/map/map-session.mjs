@@ -1,15 +1,15 @@
 /** World Travel host adapter: logical lifecycle and presentation companion commit together. */
 import { createMapLifecycle } from './map-lifecycle-policy.mjs';
-import { createMapPresentationSession, ranksFor } from './map-session-presentation.mjs';
-export { mapSessionDynamicKeys } from './map-session-presentation.mjs';
-import { deriveSkillSeed } from './mob-skill-random.mjs';
+import { createMapPresentationSession, ranksFor } from '../map-session-presentation.mjs';
+export { mapSessionDynamicKeys } from '../map-session-presentation.mjs';
+import { deriveSkillSeed } from '../mob-skill-random.mjs';
 import { createMapInstanceAllocator, mobPosition, mobActionFrame, mobFacing, activeMobs, mobOpacity } from './map-runtime-state.mjs';
-import { createMapAttackState, stepMapAttackTick } from './map-attack-runtime.mjs';
-import { buildMobProjection, mobDecimalAttr } from './mob-render-projection.mjs';
-import { worldRankPatches } from './world-rank-plan.mjs';
+import { createMapAttackState, stepMapAttackTick } from '../map-attack-runtime.mjs';
+import { buildMobProjection, mobDecimalAttr } from '../mob-render-projection.mjs';
+import { worldRankPatches } from '../world-rank-plan.mjs';
 import { validateFieldPlan } from './field-plan-model.mjs';
-import { stepMobSimulation } from './mob-simulation.mjs';
-import { npcSessionAttributes } from './npc-map-session.mjs';
+import { stepMobSimulation } from '../mob-simulation.mjs';
+import { npcSessionAttributes } from '../npc-map-session.mjs';
 
 export const MAP_SESSION_DEFAULT_CONFIG = Object.freeze({ maxInactiveMaps: 3, inactiveTtlMs: 300000 });
 export function createMapSession(config) {

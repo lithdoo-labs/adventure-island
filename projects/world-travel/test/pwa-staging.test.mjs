@@ -43,7 +43,7 @@ import {
 import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
-} from "../systems/adventure-map/field-plan-model.mjs";
+} from "../systems/adventure-map/map/field-plan-model.mjs";
 
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
@@ -93,7 +93,7 @@ async function makeStagingFixture() {
     "systems/base/subsystem.mjs",
     "systems/adventure-map/subsystem.mjs",
     "systems/adventure-map/field-scene-runtime.mjs",
-    "systems/adventure-map/field-plan-model.mjs",
+    "systems/adventure-map/map/field-plan-model.mjs",
   ]) {
     const target = path.join(game, physical);
     await mkdir(path.dirname(target), { recursive: true });

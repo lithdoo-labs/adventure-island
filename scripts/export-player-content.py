@@ -58,6 +58,7 @@ def export(output):
         if not recorded.is_relative_to(GAME):
             raise ValueError('Source outside game')
         relocations = {
+            'projects/world-travel/systems/adventure-map/content-database.mjs': 'projects/world-travel/systems/adventure-map/map/content-database.mjs',
             'projects/world-travel/components/cms-actor/src/adventure-adapter.mjs': 'src/presentation/components/cms-actor/src/adventure-adapter.mjs',
             'projects/world-travel/components/cms-actor/src/avatar-model.mjs': 'src/presentation/components/cms-actor/src/avatar-model.mjs',
         }

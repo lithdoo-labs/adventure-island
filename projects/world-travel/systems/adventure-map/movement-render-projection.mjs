@@ -8,7 +8,7 @@ import {
   PLAYER_WORLD_ITEM_KEY,
   projectAvatarLocomotionAttrs,
   projectPlayerWorldAttrs,
-} from "./avatar-locomotion.mjs";
+} from "./avatar/avatar-locomotion.mjs";
 
 function childSortKey(node) {
   const provenance = node.data?.provenance;

@@ -5,7 +5,7 @@ import { mobPlacement } from "./mob-placement.mjs";
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { number, oneOf, record, requireMob, id, freezeDeep } from './mob-contract.mjs';
 import { MOB_ORDINARY_POLICY as policy } from './mob-ordinary-attack-policy.mjs';
-import { groundPosition, mobSpeed } from './map-simulation-plan.mjs';
+import { groundPosition, mobSpeed } from './map/map-simulation-plan.mjs';
 import { validateContactRect } from './contact-plan.mjs';
 import { contactRectsIntersect, shrinkMobContactRect } from './contact-geometry.mjs';
 

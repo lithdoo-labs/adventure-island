@@ -3,7 +3,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {decode,fieldNs,mapNs,sha} from './cost-candidate.mjs';
 import {prepareSkillField,prepareSkillMap,loadSkillPlayer} from '../../systems/adventure-map/mob-skill-content.mjs';
-import {createMapSession,MAP_SESSION_DEFAULT_CONFIG} from '../../systems/adventure-map/map-session.mjs';
+import {createMapSession,MAP_SESSION_DEFAULT_CONFIG} from '../../systems/adventure-map/map/map-session.mjs';
 import {applySceneEpochToRenderRoot} from '../../systems/adventure-map/portal/host/portal-scene-epoch.mjs';
 
 const dir=process.argv[2];

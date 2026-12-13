@@ -6,7 +6,7 @@ import { startFieldServer } from '../../../msc/components/ms-field/test/harness.
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalMobOrdinaryAttackContent } from '../scripts/pwa/read-mob-ordinary-attack-content.mjs';
 import { contentVersionOf } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
-import { createMapRuntime, createMapInstanceAllocator } from '../systems/adventure-map/map-runtime-state.mjs';
+import { createMapRuntime, createMapInstanceAllocator } from '../systems/adventure-map/map/map-runtime-state.mjs';
 import { createMobVisualAllocator } from '../systems/adventure-map/mob-visual-identity.mjs';
 import { buildMobProjection } from '../systems/adventure-map/mob-render-projection.mjs';
 import { beginMobOrdinaryOccupancy } from '../systems/adventure-map/mob-combat-state.mjs';

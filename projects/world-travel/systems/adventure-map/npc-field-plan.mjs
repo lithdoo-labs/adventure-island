@@ -1,5 +1,5 @@
 /** Explicit M87 capability gate; legacy package validation is unchanged. */
-import { validateFieldPlan } from './field-plan-model.mjs';
+import { validateFieldPlan } from './map/field-plan-model.mjs';
 import { validateNpcMapPlan, prepareNpcMapPlan, npcWorldOrderKey, NPC_POLICY } from './npc-plan.mjs';
 import { record, requireMob as need } from './mob-contract.mjs';
 import { canonicalJson } from '../../../../src/content/identity/canonical-json.mjs';

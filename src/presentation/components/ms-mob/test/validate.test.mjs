@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { validateMobData, validateMobAttrs, MobRenderInputError } from "../src/validate.mjs";
 import { validateFieldTree, validateWorldData } from "../../ms-field/src/validate.mjs";
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../../../../../projects/world-travel/systems/adventure-map/map-runtime-state.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../../../../../projects/world-travel/systems/adventure-map/map/map-runtime-state.mjs";
 import { createMobVisualAllocator } from "../../../../../projects/world-travel/systems/adventure-map/mob-visual-identity.mjs";
 import { buildMobProjection } from "../../../../../projects/world-travel/systems/adventure-map/mob-render-projection.mjs";
 import { fixturePlan } from "../../../../../projects/world-travel/systems/adventure-map/test/mob-plan-fixture.mjs";

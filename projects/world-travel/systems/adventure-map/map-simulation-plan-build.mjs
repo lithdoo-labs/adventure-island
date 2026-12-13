@@ -6,7 +6,7 @@ import { ordinaryBodyAppearance, validateMobOrdinaryAttackPlan } from './mob-ord
 import { assertMobOrdinaryAttackPlanHash } from './mob-ordinary-attack-plan-build.mjs';
 import { projectionHash } from "../../../../src/content/identity/hash.mjs";
 import { footholdYAtX } from "../../../../lrss/movement/foothold-collision-plan.mjs";
-import { MOB_POLICY, M85_MOB_POLICY, validateMapSimulationPlan } from "./map-simulation-plan.mjs";
+import { MOB_POLICY, M85_MOB_POLICY, validateMapSimulationPlan } from "./map/map-simulation-plan.mjs";
 import { deriveMobContact } from "./contact-plan.mjs";
 import { contains, number, oneOf, rect, requireMob, stamp, uniqueBy } from "./mob-contract.mjs";
 

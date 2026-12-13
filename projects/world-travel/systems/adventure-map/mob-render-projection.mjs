@@ -5,8 +5,8 @@ import { FIELD_INPUT_LIMITS } from "../../../../src/presentation/components/ms-f
 import { validateWorldItemTree } from "../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { validateMobData, validateMobAttrs } from "../../../../src/presentation/components/ms-mob/src/validate.mjs";
 import { freezeDeep, id, number, record, requireMob } from "./mob-contract.mjs";
-import { copyMapRuntimeSnapshot, validateMapRuntime, mobActionFrame, mobPosition, mobFacing, activeMobs, mobOpacity } from "./map-runtime-state.mjs";
-import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
+import { copyMapRuntimeSnapshot, validateMapRuntime, mobActionFrame, mobPosition, mobFacing, activeMobs, mobOpacity } from "./map/map-runtime-state.mjs";
+import { validateMapSimulationPlan } from "./map/map-simulation-plan.mjs";
 import { applySceneEpochToRenderRoot } from "./portal/host/portal-scene-epoch.mjs";
 import { crossMapBodyRoot } from "./skill-presentation.mjs";
 

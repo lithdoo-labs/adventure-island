@@ -1,7 +1,7 @@
-import {mapDefinitions} from './hosts/logical-definitions.mjs';
+import {mapDefinitions} from '../hosts/logical-definitions.mjs';
 /** World Travel schema adapter. Product snapshots and fixed population remain unchanged. */
-import { createMapRuntimeRegistry } from '../../../../lrss/map-runtime.mjs';
-import { requireMob, freezeDeep } from './mob-contract.mjs';
+import { createMapRuntimeRegistry } from '../../../../../lrss/map-runtime.mjs';
+import { requireMob, freezeDeep } from '../mob-contract.mjs';
 import { validateMapRuntime } from './map-runtime-state.mjs';
 
 const fingerprint = runtime => JSON.stringify({ mobs: runtime.mobs, time: runtime.simulationTimeMs,

@@ -6,7 +6,7 @@ import { executionNodeDue,advanceExecution } from '../../../../lrss/skill-execut
  * Map is a transaction read/compute view; DR-03 commits it into MapSession's sole live roster.
  */
 import { freezeDeep, list, number, oneOf, record, requireMob } from "./mob-contract.mjs";
-import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
+import { validateMapSimulationPlan } from "./map/map-simulation-plan.mjs";
 import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
 import { restoreAttackRandom } from "./player-attack-random.mjs";
 import { assertAdoptedValue } from './player-attack-policy.mjs';

@@ -11,12 +11,12 @@ import { loadDamageGlyphPlan } from "./damage-glyph-plan.mjs";
 import { createBodyActionState, setBodyAction, endMorph as endBodyMorph,
   tickMorph as tickBodyMorph, applyAdmission as applyBodyAdmission,
   AVATAR_BODY_KEY, MORPH_BODY_FADE_MS, MORPH_ACTIONS, TRANSFORM_EFFECT_NAMES,
-  ATTACK_PRESENTATIONS, morphStatsFromLevelRows, locomotionActionName, clipDuration } from './avatar-body-action.mjs';
+  ATTACK_PRESENTATIONS, morphStatsFromLevelRows, locomotionActionName, clipDuration } from './avatar/avatar-body-action.mjs';
 import { advanceActionState } from '../../../../lrss/action-state.mjs';
 export { SKILL_BY_BUTTON, ATTACK_PRESENTATIONS, PRESENTATION_ATTACK_SPEED, MORPH_ACTIONS,
   AVATAR_BODY_KEY, MORPH_BODY_KEY, MORPH_BODY_FADE_MS, TRANSFORM_EFFECT_NAMES,
   movementCoefficient, scaledMovementConfig, attackClipAtSpeed, displayedBodyAction,
-  locomotionActionName, morphStatsFromLevelRows, allocateBodyKey, admitSkill } from './avatar-body-action.mjs';
+  locomotionActionName, morphStatsFromLevelRows, allocateBodyKey, admitSkill } from './avatar/avatar-body-action.mjs';
 const SOURCE_FACING = "left";
 export function createPresentationState(sceneEpoch=0) {
   return {...createBodyActionState(sceneEpoch),effectSerial:0,bodyOpacity:255,

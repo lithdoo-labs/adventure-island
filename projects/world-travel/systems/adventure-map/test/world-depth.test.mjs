@@ -5,12 +5,12 @@ import { planPaintUnits, DEFAULT_BUDGET } from "../../../../../msc/components/ms
 import { planWorldRanks, worldRankPatches, stableChildren, applyWorldRankPlan } from "../world-rank-plan.mjs";
 import { validateWorldDepthPlan, reachableMobOrderKeys, mobDynamicOrderKeys, playerDynamicOrderKey, bindStaticDepthUnits } from "../world-depth-plan.mjs";
 import { fixturePlan } from "./mob-plan-fixture.mjs";
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../map-runtime-state.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../map/map-runtime-state.mjs";
 import { createMobVisualAllocator } from "../mob-visual-identity.mjs";
 import { buildMobProjection } from "../mob-render-projection.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent as buildField, PUBLISHED_FIELD_PLAN_MAP_IDS } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { validateFieldPlan } from "../field-plan-model.mjs";
+import { validateFieldPlan } from "../map/field-plan-model.mjs";
 import { validateFieldTree } from "../../../../../src/presentation/components/ms-field/src/validate.mjs";
 
 const placement = { placementId: "placement:15", sourceOrder: 15, depthAnchor: { layer: 0, platform: 0 } };

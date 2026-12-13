@@ -1,7 +1,7 @@
 /** Product presentation companion: bindings, ranks and independently restored NPC state. */
 import { mobPlacement } from './mob-placement.mjs';
 import { hasOrdinaryCombat } from './mob-skill-content.mjs';
-import { captureSnapshot, mobPosition, activeMobs } from './map-runtime-state.mjs';
+import { captureSnapshot, mobPosition, activeMobs } from './map/map-runtime-state.mjs';
 import { createMobVisualAllocator } from './mob-visual-identity.mjs';
 import { buildMobProjection } from './mob-render-projection.mjs';
 import { bindStaticDepthUnits, playerDynamicOrderKey } from './world-depth-plan.mjs';

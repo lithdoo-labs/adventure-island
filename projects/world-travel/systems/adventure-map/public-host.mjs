@@ -4,13 +4,13 @@ import {createHost} from '../../../../lrss/host.mjs';
 import {mapDefinitions,playerDefinitions,playerBodies} from './hosts/logical-definitions.mjs';
 import {createWorldTravelLogicalHost} from './hosts/logical-host.mjs';
 import {logicalMapInput} from './hosts/logical-map-input.mjs';
-import {createMapRuntime,createMapInstanceAllocator} from './map-runtime-state.mjs';
-import {validateMapSimulationPlan} from './map-simulation-plan.mjs';
+import {createMapRuntime,createMapInstanceAllocator} from './map/map-runtime-state.mjs';
+import {validateMapSimulationPlan} from './map/map-simulation-plan.mjs';
 import {validatePlayerAttackContentPlan} from './player-attack-content-plan.mjs';
 import {createMovementStateForMap} from '../../../../lrss/movement/movement-step.mjs';
 import {resolvePortalDestination} from './portal/logic/portal-target-resolve.mjs';
 import {deriveSkillSeed} from './mob-skill-random.mjs';
-import {scaledMovementConfig} from './avatar-body-action.mjs';
+import {scaledMovementConfig} from './avatar/avatar-body-action.mjs';
 const sources=new WeakMap();
 
 /** Only reviewed product content can acquire a World Travel binding. Pure definitions contain no Plan or resources. */

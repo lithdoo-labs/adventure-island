@@ -4,7 +4,7 @@ import { fixture,first,context,engage,player,rect,sourceInput,preparedInput,inco
 import { stepMobOrdinaryAttacks, ordinaryRelativeSegmentIntersection, prepareMobIncomingTick } from '../mob-ordinary-attack-runtime.mjs';
 import { mobOrdinaryGeometryReaches,beginMobOrdinaryOccupancy,applyMobCombatReaction,disengageMobCombat } from '../mob-combat-state.mjs';
 import { stepMobSimulation } from '../mob-simulation.mjs';
-import { validateMapRuntime,mobPosition,captureSnapshot } from '../map-runtime-state.mjs';
+import { validateMapRuntime,mobPosition,captureSnapshot } from '../map/map-runtime-state.mjs';
 import { createContactRandomSequence } from '../contact-random.mjs';
 import { createIncomingHitState,stepIncomingHitTick,incomingMobSources } from '../incoming-hit-state.mjs';
 import { createMapAttackState,stepMapAttackTick } from '../map-attack-runtime.mjs';

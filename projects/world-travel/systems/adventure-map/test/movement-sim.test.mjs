@@ -7,7 +7,7 @@ import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter
 import { buildFootholdCollisionPlan } from "../foothold-collision-plan-build.mjs";
 import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
 import {BUSINESS_TICK_MS,createMovementState,findLandingSegment,stepMovement,applyExternalImpulse,UNCONTACTED_LAYER} from "../../../../../lrss/movement/movement-sim.mjs";
-import {applyMovementToFieldState} from "../movement-field-projection.mjs";
+import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs";
 import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
 import { hashFieldState as stateHash } from "../field-state-hash.mjs";
 import { createStaticFieldState } from "../../../../../msc/components/ms-field/src/field-state.mjs";

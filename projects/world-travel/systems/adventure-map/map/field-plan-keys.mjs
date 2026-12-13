@@ -1,4 +1,4 @@
-import { FIELD_MAP_222000000 } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
+import { FIELD_MAP_222000000 } from "../../../../../src/presentation/components/ms-field/src/field-state.mjs";
 import { FIELD_PLAN_KEY, FIELD_PLAN_NAMESPACE } from "./field-plan-model.mjs";
 
 export { FIELD_PLAN_NAMESPACE, FIELD_PLAN_KEY };

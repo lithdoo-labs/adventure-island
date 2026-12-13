@@ -7,8 +7,8 @@ import {
   buildAllCanonicalAdventureFieldPlans,
   buildCanonicalAdventureFieldPlanContent,
 } from "../scripts/pwa/read-adventure-field-plan.mjs";
-import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mjs";
-import { FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/field-plan-model.mjs";
+import { fieldPlanContentKey } from "../systems/adventure-map/map/field-plan-keys.mjs";
+import { FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/map/field-plan-model.mjs";
 import { buildCanonicalAdventurePwaContent } from "../scripts/pwa/build-installation-bundle.mjs";
 import { prepareCrossMapPortalCommit } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";
 import { bootstrapPortalState } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";

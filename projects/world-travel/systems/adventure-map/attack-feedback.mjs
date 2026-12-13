@@ -1,7 +1,7 @@
 /** Bounded business feedback. No DOM, ready callbacks, wall clock or random draws. */
 import { freezeDeep, number, oneOf, requireMob } from "./mob-contract.mjs";
 import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
-import { mobActionFrame, mobPosition, mobFacing } from "./map-runtime-state.mjs";
+import { mobActionFrame, mobPosition, mobFacing } from "./map/map-runtime-state.mjs";
 import { layoutDamageNumber } from "./damage-number-projection.mjs";
 import { validateContactPoint } from "./contact-geometry.mjs";
 

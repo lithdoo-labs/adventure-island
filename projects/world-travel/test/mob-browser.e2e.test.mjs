@@ -5,7 +5,7 @@ import test from "node:test";
 import { startFieldServer } from "../../../msc/components/ms-field/test/harness.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { contentVersionOf } from "../../../msc/components/ms-map-adapter/src/hash.mjs";
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../systems/adventure-map/map-runtime-state.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../systems/adventure-map/map/map-runtime-state.mjs";
 import { createMobVisualAllocator } from "../systems/adventure-map/mob-visual-identity.mjs";
 import { buildMobProjection } from "../systems/adventure-map/mob-render-projection.mjs";
 

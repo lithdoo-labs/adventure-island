@@ -1,4 +1,4 @@
-import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar-locomotion.mjs";
+import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar/avatar-locomotion.mjs";
 import {contactContent,attackContentRecord} from "./contact-content-harness.mjs";
 import {createContactRandom,drawContactAmount} from '../systems/adventure-map/contact-random.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
@@ -36,11 +36,11 @@ import mapSubsystem from "../systems/adventure-map/subsystem.mjs";
 import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
-} from "../systems/adventure-map/field-plan-model.mjs";
+} from "../systems/adventure-map/map/field-plan-model.mjs";
 import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/field-scene-runtime.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
 import { sourceGameRoot } from "../scripts/source-build/test-support.mjs";
-import { fieldPlanContentKey,fieldPlanRecordKeyForMap } from "../systems/adventure-map/field-plan-keys.mjs";
+import { fieldPlanContentKey,fieldPlanRecordKeyForMap } from "../systems/adventure-map/map/field-plan-keys.mjs";
 import { fileURLToPath } from "node:url";
 
 const repoRootPath = fileURLToPath(new URL("../", import.meta.url));

@@ -4,7 +4,7 @@ import { movementIntentFromHeld, movementIntentFromHeldForState } from "../../..
 import { hashFieldState } from "../field-state-hash.mjs";
 import { createStaticFieldState } from "../../../../../msc/components/ms-field/src/field-state.mjs";
 import {BUSINESS_TICK_MS} from "../../../../../lrss/movement/movement-sim.mjs";
-import {applyMovementToFieldState} from "../movement-field-projection.mjs";
+import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs";
 import { createMovementStateForMap } from "../../../../../lrss/movement/movement-step.mjs";
 import {
   WATER_JUMP_SPEED_MULTIPLIER,
@@ -13,8 +13,8 @@ import {
   stepSwimMapMovement,
   stepWaterMovement,
 } from "../../../../../lrss/movement/movement-water.mjs";
-import { validateMovementConfig } from "../movement-config.mjs";
-import { MOVEMENT_CONFIG_KEY, MOVEMENT_CONFIG_NAMESPACE } from "../movement-config.mjs";
+import { validateMovementConfig } from "../avatar/movement-config.mjs";
+import { MOVEMENT_CONFIG_KEY, MOVEMENT_CONFIG_NAMESPACE } from "../avatar/movement-config.mjs";
 
 const movementConfig = validateMovementConfig(Object.freeze({
   formatVersion: 1,

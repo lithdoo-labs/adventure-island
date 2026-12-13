@@ -1,17 +1,17 @@
-import {mapDefinitions} from './hosts/logical-definitions.mjs';
-import { actionDuration as mobActionDuration } from "../../../../lrss/action-state.mjs";
-import { mobPlacement } from "./mob-placement.mjs";
-import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
-import { findLandingSegment } from '../../../../lrss/movement/movement-sim.mjs';
-import { createSkillRandom, validateSkillRandom } from "./mob-skill-random.mjs";
+import {mapDefinitions} from '../hosts/logical-definitions.mjs';
+import { actionDuration as mobActionDuration } from "../../../../../lrss/action-state.mjs";
+import { mobPlacement } from "../mob-placement.mjs";
+import { hasOrdinaryCombat } from "../mob-skill-content.mjs";
+import { findLandingSegment } from '../../../../../lrss/movement/movement-sim.mjs';
+import { createSkillRandom, validateSkillRandom } from "../mob-skill-random.mjs";
 /** Current-map state and pause/resume snapshots; no clocks, resources or simulation scheduler. */
-import { MobContractError, contains, freezeDeep, id, list, number, oneOf, record, requireMob, uniqueBy } from "./mob-contract.mjs";
+import { MobContractError, contains, freezeDeep, id, list, number, oneOf, record, requireMob, uniqueBy } from "../mob-contract.mjs";
 import { groundPosition, mobSpeed, resolveMobMedium, validateMapSimulationPlan, assertSnapshotPlanCompatibility } from "./map-simulation-plan.mjs";
-import { createAttackRandom, restoreAttackRandom } from "./player-attack-random.mjs";
+import { createAttackRandom, restoreAttackRandom } from "../player-attack-random.mjs";
 import { createMobAiState, validateMobTargetContext, validateMobCombatState, combatMobFacing,
-  leaveMobOrdinaryOccupancy, finishMobSkill, disengageMobCombat } from './mob-combat-state.mjs';
+  leaveMobOrdinaryOccupancy, finishMobSkill, disengageMobCombat } from '../mob-combat-state.mjs';
 
-export { actionDuration as mobActionDuration } from "../../../../lrss/action-state.mjs";
+export { actionDuration as mobActionDuration } from "../../../../../lrss/action-state.mjs";
 export const activeMobs = runtime => runtime.mobs.filter(m => m.combat.life !== "retired");
 export function mobFacing(plan, mob) {
   const template = plan.templates.find(t => t.templateId === mob.templateId);

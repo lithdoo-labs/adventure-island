@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fixturePlan } from "./mob-plan-fixture.mjs";
-import { createMapInstanceAllocator, createMapRuntime, captureSnapshot, restoreSnapshot } from "../map-runtime-state.mjs";
-import { createMapStateCache, peek, planTransition, pruneMapStateCache, clearMapStateCache } from "../map-state-cache.mjs";
+import { createMapInstanceAllocator, createMapRuntime, captureSnapshot, restoreSnapshot } from "../map/map-runtime-state.mjs";
+import { createMapStateCache, peek, planTransition, pruneMapStateCache, clearMapStateCache } from "../map/map-state-cache.mjs";
 
 const config = { maxInactiveMaps: 2, inactiveTtlMs: 100 };
 const allocator = createMapInstanceAllocator();

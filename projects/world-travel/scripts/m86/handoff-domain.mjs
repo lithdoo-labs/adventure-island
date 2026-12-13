@@ -1,1 +1,1 @@
-export { skillHandoff, HANDOFF_CHANNEL } from '../../systems/adventure-map/skill-handoff-config.mjs';
+export { skillHandoff, HANDOFF_CHANNEL } from '../../systems/adventure-map/avatar/skill-handoff-config.mjs';

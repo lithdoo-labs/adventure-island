@@ -8,7 +8,7 @@ import { layoutDamageNumber } from "../damage-number-projection.mjs";
 import { glyphPlan, numberOutcome } from "../../../test/m83-number-fixture.mjs";
 import { validateDamageNumberData } from "../../../../../msc/components/ms-skill-visual/src/damage-number-contract.mjs";
 import { SkillResourceCache } from "../../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs";
-import { mobOpacity, mobActionDuration, createMapRuntime, createMapInstanceAllocator } from "../map-runtime-state.mjs";
+import { mobOpacity, mobActionDuration, createMapRuntime, createMapInstanceAllocator } from "../map/map-runtime-state.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { validateMobAttrs } from "../../../../../msc/components/ms-mob/src/validate.mjs";
 

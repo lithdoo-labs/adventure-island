@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMapSession } from "../map-session.mjs";
-import { captureSnapshot, mobActionDuration, mobPosition } from "../map-runtime-state.mjs";
+import { createMapSession } from "../map/map-session.mjs";
+import { captureSnapshot, mobActionDuration, mobPosition } from "../map/map-runtime-state.mjs";
 import { prepareMapAttackCancellation } from "../map-attack-runtime.mjs";
 import { beginPlayerAttack } from "../player-attack-state.mjs";
 import { createAttackRandomSequence } from "../player-attack-random.mjs";

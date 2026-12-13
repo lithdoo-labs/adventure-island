@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { feedbackWorld, start, until } from '../../../test/m84-feedback-fixture.mjs';
 import { stepMobSimulation } from '../mob-simulation.mjs';
-import { captureSnapshot } from '../map-runtime-state.mjs';
+import { captureSnapshot } from '../map/map-runtime-state.mjs';
 import { stepMapAttackTick, prepareMapAttackCancellation } from '../map-attack-runtime.mjs';
 import { advanceAttackFeedback, commitAttackFeedback } from '../attack-feedback.mjs';
 

@@ -12,7 +12,7 @@ import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
   validateFieldPlan,
-} from "../../systems/adventure-map/field-plan-model.mjs";
+} from "../../systems/adventure-map/map/field-plan-model.mjs";
 import { buildFootholdCollisionPlan } from "../../systems/adventure-map/foothold-collision-plan-build.mjs";
 import { buildRopeCollisionPlan } from "../../systems/adventure-map/rope-collision-plan-build.mjs";
 import { SOURCE_ABSENT } from "../../../../src/content/map/status.mjs";
@@ -20,7 +20,7 @@ import {
   MOVEMENT_CONFIG_KEY,
   MOVEMENT_CONFIG_NAMESPACE,
   validateMovementConfig,
-} from "../../systems/adventure-map/movement-config.mjs";
+} from "../../systems/adventure-map/avatar/movement-config.mjs";
 import { buildPortalLogicalIndex } from "../../systems/adventure-map/portal/logic/portal-logical-index.mjs";
 import {
   MAP_ENVIRONMENT_NAMESPACE,
@@ -29,7 +29,7 @@ import {
 } from "../../../../lrss/movement/map-environment.mjs";
 import { assertPublishedExtraMapFieldPlanPublishable } from "../../systems/adventure-map/map-m7-publishability.mjs";
 import { FIELD_MAP_222000000 } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
-import { fieldPlanContentKey } from "../../systems/adventure-map/field-plan-keys.mjs";
+import { fieldPlanContentKey } from "../../systems/adventure-map/map/field-plan-keys.mjs";
 import { reachableMobOrderKeys } from "../../systems/adventure-map/world-depth-plan.mjs";
 import { buildWorldDepthPlan } from "../../systems/adventure-map/world-depth-plan-build.mjs";
 import { UNCONTACTED_LAYER } from "../../../../lrss/movement/movement-sim.mjs";

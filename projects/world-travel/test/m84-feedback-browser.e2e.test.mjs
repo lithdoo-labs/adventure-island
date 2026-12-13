@@ -7,7 +7,7 @@ import { startFieldServer } from "../../../msc/components/ms-field/test/harness.
 import { built, content, feedbackWorld, start, until } from "./m84-feedback-fixture.mjs";
 import { createAttackFeedbackProjection, withAttackResources } from "../systems/adventure-map/attack-feedback-projection.mjs";
 import { buildMobProjection } from "../systems/adventure-map/mob-render-projection.mjs";
-import { activeMobs, captureSnapshot } from "../systems/adventure-map/map-runtime-state.mjs";
+import { activeMobs, captureSnapshot } from "../systems/adventure-map/map/map-runtime-state.mjs";
 import { createMobVisualAllocator } from "../systems/adventure-map/mob-visual-identity.mjs";
 import { mobWorldOrderKey } from "../../../msc/components/ms-map-adapter/src/world-order.mjs";
 import { planWorldRanks, applyWorldRankPlan } from "../systems/adventure-map/world-rank-plan.mjs";

@@ -1,6 +1,6 @@
-import {decimalAttr} from './render-attribute.mjs';
-import { resolveActionName } from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
-import { presentationTimingAttrs } from "../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
+import {decimalAttr} from '../render-attribute.mjs';
+import { resolveActionName } from "../../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
+import { presentationTimingAttrs } from "../../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
 
 export const PLAYER_AVATAR_KEY = "player:adventure:avatar";
 export const PLAYER_WORLD_ITEM_KEY = "player:adventure";

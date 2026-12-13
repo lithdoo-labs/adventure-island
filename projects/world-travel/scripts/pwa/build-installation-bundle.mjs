@@ -60,7 +60,7 @@ import { assertPublishedPlayerAttackContent } from "./validate-player-attack-con
 import { auditPublishedSceneResources } from "./scene-resource-budget.mjs";
 import { accountSceneCanvases } from "./scene-canvas-accounting.mjs";
 import { buildM85PreparedContent, assertPublishedM85PreparedContent } from './build-m85-prepared-content.mjs';
-import { ADVENTURE_DATABASE_PATH } from "../../systems/adventure-map/content-database.mjs";
+import { ADVENTURE_DATABASE_PATH } from "../../systems/adventure-map/map/content-database.mjs";
 import { assertInstallationBudget } from './assert-installation-budget.mjs';
 
 import {
@@ -77,7 +77,7 @@ import {
   buildAllCanonicalAdventureFieldPlans,
   buildCanonicalAdventureFieldPlanContent,
 } from "./read-adventure-field-plan.mjs";
-import { validateFieldPlan } from "../../systems/adventure-map/field-plan-model.mjs";
+import { validateFieldPlan } from "../../systems/adventure-map/map/field-plan-model.mjs";
 import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
 import {
   measureAvatarPlanDataBytes,

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { planInput } from "./mob-plan-fixture.mjs";
 import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot, mobPosition, mobFacing, mobActionFrame } from "../map-runtime-state.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot, mobPosition, mobFacing, mobActionFrame } from "../map/map-runtime-state.mjs";
 import { stepMobSimulation } from "../mob-simulation.mjs";
 import { createMapAttackState, stepMapAttackTick } from "../map-attack-runtime.mjs";
 import { beginPlayerAttack } from "../player-attack-state.mjs";

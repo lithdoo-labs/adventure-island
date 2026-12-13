@@ -9,8 +9,8 @@ import { contentVersionOf, sha256Hex } from '../../../msc/components/ms-map-adap
 import { assertM86IsolatedContent, classifyM86Snapshot, inventoryStamp, inspectInputs,
   NAMES, ORDINARY_MAP_METADATA, assertStamp, stamped, mapResourceQualification } from '../scripts/m86/derive-isolated-content.mjs';
 import { MOB_ORDINARY_POLICY } from '../systems/adventure-map/mob-ordinary-attack-policy.mjs';
-import { validateMapSimulationPlan } from '../systems/adventure-map/map-simulation-plan.mjs';
-import { createMapRuntime } from '../systems/adventure-map/map-runtime-state.mjs';
+import { validateMapSimulationPlan } from '../systems/adventure-map/map/map-simulation-plan.mjs';
+import { createMapRuntime } from '../systems/adventure-map/map/map-runtime-state.mjs';
 import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../systems/adventure-map/player-attack-content-plan.mjs';
 import { validateMobContact } from '../systems/adventure-map/contact-plan.mjs';
 import { validateMobAttack } from '../systems/adventure-map/mob-attack-plan.mjs';

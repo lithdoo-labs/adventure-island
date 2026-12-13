@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fixturePlan, planInput } from "./mob-plan-fixture.mjs";
 import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
-import { captureSnapshot, restoreSnapshot, createMapRuntime, createMapInstanceAllocator, mobPosition, mobActionFrame } from "../map-runtime-state.mjs";
+import { captureSnapshot, restoreSnapshot, createMapRuntime, createMapInstanceAllocator, mobPosition, mobActionFrame } from "../map/map-runtime-state.mjs";
 
 test("snapshots own mutable state; restoring preserves identity, free goals/RNG/velocity and phase", () => {
   const plan = fixturePlan(), allocator = createMapInstanceAllocator(), active = createMapRuntime(plan, allocator);

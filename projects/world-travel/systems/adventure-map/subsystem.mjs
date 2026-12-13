@@ -1,16 +1,16 @@
-import {prepareActorTicks} from './actor-tick.mjs';
-import {installBodyCarrier} from './body-carrier.mjs';
+import {prepareActorTicks} from './avatar/actor-tick.mjs';
+import {installBodyCarrier} from './avatar/body-carrier.mjs';
 import {decimalAttr} from './render-attribute.mjs';
 import { portalExecutionWrites } from './portal/logic/portal-execution-writes.mjs';
-import { avatarExecutionWrites } from './avatar-execution-writes.mjs';
-import { createAvatarSkillAdmission, avatarSkillWrites } from './avatar-skill-admission.mjs';
+import { avatarExecutionWrites } from './avatar/avatar-execution-writes.mjs';
+import { createAvatarSkillAdmission, avatarSkillWrites } from './avatar/avatar-skill-admission.mjs';
 import {Handler} from "../../../../lrss/index.mjs";
 import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./contact-runtime.mjs";
 import { createDamageNumberProjection } from "./damage-number-projection.mjs";
 import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./scene-presentation-gate.mjs";
 import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs";
-import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map-session.mjs";
-import { skillHandoff } from "./skill-handoff-config.mjs";
+import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map/map-session.mjs";
+import { skillHandoff } from "./avatar/skill-handoff-config.mjs";
 import { createPortalPreparation } from "./portal/host/portal-preparation.mjs";
 import { preparePortalHandoff } from "./portal/host/portal-handoff.mjs";
 import { stableChildren } from "./world-rank-plan.mjs";
@@ -26,12 +26,12 @@ import { playerDynamicOrderKey } from './world-depth-plan.mjs';
  * Controls channel provided by Base's `game-controls-input`.
  */
 import { ContentReadError, cancelled, defineSubsystem, failed } from "@loomrealm/subsystem";
-import { ADVENTURE_DATABASE_PATH } from "./content-database.mjs";
+import { ADVENTURE_DATABASE_PATH } from "./map/content-database.mjs";
 import { createControlsConsumer } from "@loomrealm-game/common-controls/subsystem";
 import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
-} from "./field-plan-model.mjs";
+} from "./map/field-plan-model.mjs";
 import {
   FIELD_SCENE_ROOT_KEY,
   projectAdventureMapFieldSceneFromPlan,
@@ -55,7 +55,7 @@ import {
   projectAvatarLocomotionAttrs,
   projectPlayerWorldAttrs,
   withLiveWorldPlacement,
-} from "./avatar-locomotion.mjs";
+} from "./avatar/avatar-locomotion.mjs";
 import {
   createPresentationState,
   displayedBodyAction,
@@ -87,17 +87,17 @@ import {
   PortalRenderPublicationError,
 } from "./portal/host/portal-cross-map-commit.mjs";
 import {BUSINESS_TICK_MS} from "../../../../lrss/movement/movement-sim.mjs";
-import {applyMovementToFieldState} from "./movement-field-projection.mjs";
+import {applyMovementToFieldState} from "./avatar/movement-field-projection.mjs";
 import { validateFootholdCollisionPlan } from "../../../../lrss/movement/foothold-collision-plan.mjs";
 import { validateRopeCollisionPlan } from "../../../../lrss/movement/rope-collision-plan.mjs";
 import { projectControlFeedback, projectCasterEffects } from "./mob-skill-feedback.mjs";
 import { prepareSkillField, hasOrdinaryCombat } from "./mob-skill-content.mjs";
-import { prepareAdventureField } from './prepare-field-content.mjs';
+import { prepareAdventureField } from './map/prepare-field-content.mjs';
 const npcFrameOwners=new WeakMap();
 export function replaceNpcDisplayBatch(frame,batch){const session=npcFrameOwners.get(frame);if(!session)throw new TypeError('NPC Frame is not active');return session.replaceNpcDisplayBatch(batch);}
 export function npcFrameDiagnostics(frame){return npcFrameOwners.get(frame)?.diagnostics()??null;}
 import { planSchedulerDrain } from "../../../../lrss/movement/simulation-scheduler.mjs";
-import { validateMovementConfig } from "./movement-config.mjs";
+import { validateMovementConfig } from "./avatar/movement-config.mjs";
 import {
   playerStackRankPlan,
   projectInitialMovementRoot,

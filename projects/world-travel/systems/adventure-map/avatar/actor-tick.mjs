@@ -1,5 +1,5 @@
 /** Original 20ms body/movement/combat ordering, shared by the PWA and render-free host. */
-import {movementIntentDuringSkillBody} from '../../../../lrss/movement/movement-intent.mjs';
+import {movementIntentDuringSkillBody} from '../../../../../lrss/movement/movement-intent.mjs';
 import {applyMovementToFieldState} from './movement-field-projection.mjs';
 import {projectAvatarLocomotionAttrs} from './avatar-locomotion.mjs';
 import {avatarCombatQueries} from './avatar-combat-queries.mjs';

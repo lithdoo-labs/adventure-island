@@ -1,13 +1,13 @@
 /**
  * Map Adapter/Projection + static FieldState → ms-scene-view RenderNode tree.
  */
-import { buildMapProjection } from "../../ms-map-adapter/src/index.mjs";
+import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
 import { backViewAttrsForCamera } from "../../../projection/map-adapter/back-layout.mjs";
-import { projectionHash, canonicalJson } from "../../ms-map-adapter/src/hash.mjs";
+import { projectionHash, canonicalJson } from "../../../../../msc/components/ms-map-adapter/src/hash.mjs";
 import { cameraForViewport } from "./camera.mjs";
 import { createStaticFieldState } from "./field-state.mjs";
 import { createPlayerWorldItem, playerSortKey } from "./player-node.mjs";
-import { playerWorldOrderKey } from "../../ms-map-adapter/src/world-order.mjs";
+import { playerWorldOrderKey } from "../../../../../msc/components/ms-map-adapter/src/world-order.mjs";
 
 function decimalAttr(value) {
   if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);

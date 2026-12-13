@@ -1,6 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as root from 'lrss-msc';
+import * as actorImpl from '../src/simulation/actor/actor.mjs';
+import * as actorLegacy from '../lrss/actor.mjs';
+import * as actorQueriesImpl from '../src/simulation/actor/actor-queries.mjs';
+import * as actorQueriesLegacy from '../lrss/actor-queries.mjs';
+import * as actorWritesImpl from '../src/simulation/actor/actor-writes.mjs';
+import * as actorWritesLegacy from '../lrss/actor-writes.mjs';
+import * as residencyImpl from '../src/simulation/actor/avatar-residency.mjs';
+import * as residencyLegacy from '../lrss/avatar-residency.mjs';
+import * as committedImpl from '../src/simulation/actor/committed-state.mjs';
+import * as committedLegacy from '../lrss/committed-state.mjs';
+import * as lifetimeImpl from '../src/simulation/actor/preparation-lifetime.mjs';
+import * as lifetimeLegacy from '../lrss/preparation-lifetime.mjs';
+import * as capabilitiesImpl from '../src/simulation/actor/actor-capabilities.mjs';
+import * as capabilitiesLegacy from '../lrss/actor-capabilities.mjs';
+
 import * as simulation from 'lrss-msc/simulation';
 import * as movementFacade from '../src/simulation/movement/movement-step.mjs';
 import * as legacyMovement from '../lrss/movement/movement-step.mjs';
@@ -13,6 +28,14 @@ test('simulation subpath exposes the exact existing LRSS root implementation', (
 test('moved movement implementation and legacy path expose identical bindings', () => {
   assert.deepEqual(Object.keys(movementFacade).sort(), Object.keys(legacyMovement).sort());
   for (const key of Object.keys(movementFacade)) assert.strictEqual(movementFacade[key], legacyMovement[key], `${key} must be shared across compatibility path`);
+});
+
+test('moved actor ownership modules and legacy paths expose identical bindings', () => {
+  const pairs = [[actorImpl,actorLegacy],[actorQueriesImpl,actorQueriesLegacy],[actorWritesImpl,actorWritesLegacy],[residencyImpl,residencyLegacy],[committedImpl,committedLegacy],[lifetimeImpl,lifetimeLegacy],[capabilitiesImpl,capabilitiesLegacy]];
+  for (const [next,legacy] of pairs) {
+    assert.deepEqual(Object.keys(next).sort(),Object.keys(legacy).sort());
+    for (const key of Object.keys(next)) assert.strictEqual(next[key],legacy[key],key+' must share one implementation');
+  }
 });
 
 test('simulation facade remains a direct source re-export without duplicate implementation', async () => {

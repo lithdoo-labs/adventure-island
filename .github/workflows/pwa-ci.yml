@@ -167,6 +167,7 @@ jobs:
           npm run check:msc
           npm run test:content
           npm run test:migration
+          npm run test:entrypoints:types
           export CMS_ACTOR_REAL_FSDB="$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")"
           npm run test:msc
           npm run test:runtime

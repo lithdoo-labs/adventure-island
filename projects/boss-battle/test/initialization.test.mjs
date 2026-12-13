@@ -29,7 +29,10 @@ test('single original map, unchanged physics, only basic Avatar actions, no mons
   assert.ok(payload.content.every(e => !/Skill|Mob|Attack/.test(e.namespace)));
   assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-npc', 'ms-field']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
-  assert.ok(report.runtimeInputs.some(n => n.startsWith('msc/')));
+  assert.ok(report.runtimeInputs.some(n => n.startsWith('msc/components/ms-map-adapter/')));
+  assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/components/')));
+  assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/projection/')));
+  assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));
   assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/') || n.startsWith('projects/world-travel/loom-realm/')));
   assert.ok(report.conservativeInstallationBytes < 12 * 1024 * 1024);
   for (const size of [192, 512]) {

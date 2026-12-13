@@ -58,20 +58,23 @@ def export(output):
         if not recorded.is_relative_to(GAME):
             raise ValueError('Source outside game')
         relocations = {
-            'projects/world-travel/components/cms-actor/src/adventure-adapter.mjs': 'msc/components/cms-actor/src/adventure-adapter.mjs',
-            'projects/world-travel/components/cms-actor/src/avatar-model.mjs': 'msc/components/cms-actor/src/avatar-model.mjs',
+            'projects/world-travel/components/cms-actor/src/adventure-adapter.mjs': 'src/presentation/components/cms-actor/src/adventure-adapter.mjs',
+            'projects/world-travel/components/cms-actor/src/avatar-model.mjs': 'src/presentation/components/cms-actor/src/avatar-model.mjs',
         }
         p = (ROOT/relocations.get(item['path'], item['path'])).resolve()
         raw = subprocess.check_output(['git', 'cat-file', 'blob', item['gitBlobSha']], cwd=ROOT)
         if sha(raw) != item['contentSha256']:
             raise ValueError('Locked source digest mismatch')
         local = p.read_bytes()
-        if item['path'] in relocations:
+        if item['path'] == 'projects/world-travel/components/cms-actor/src/adventure-adapter.mjs':
             # Compare the recorded implementation exactly, allowing only the
             # reviewed dependency relocation; retain original bytes as evidence.
-            local = local.replace(b'../../../compat/content-database.mjs', b'../../../systems/adventure-map/content-database.mjs')
+            local = local.replace(b'from "../../../../../msc/compat/content-database.mjs"',
+                                  b'from "../../../systems/adventure-map/content-database.mjs"')
         if item['path'] == 'projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs':
-            local = local.replace(b'../../../../msc/components/', b'../../components/')
+            for name in (b'adventure-adapter.mjs', b'avatar-model.mjs'):
+                local = local.replace(b'from "../../../../src/presentation/components/cms-actor/src/' + name + b'"',
+                                      b'from "../../components/cms-actor/src/' + name + b'"')
         if (local != raw if p.suffix == '.png' else local.replace(b'\r\n', b'\n') != raw.replace(b'\r\n', b'\n')):
             raise ValueError('Source drift: '+item['path'])
         relative = recorded.relative_to(GAME).as_posix()

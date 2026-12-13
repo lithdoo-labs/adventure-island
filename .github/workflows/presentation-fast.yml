@@ -9,6 +9,8 @@ on:
       - "projects/world-travel/**"
       - "projects/boss-battle/**"
       - "scripts/build-msc.mjs"
+      - "scripts/export-player-content.py"
+      - "scripts/prepare-avatar-input.mjs"
       - "package.json"
       - ".github/workflows/presentation-fast.yml"
   workflow_dispatch:
@@ -62,3 +64,11 @@ jobs:
         run: |
           npm run check:msc
           npm run test:migration
+          node --test --test-name-pattern="the root shims and the raw sources" projects/world-travel/test/game-entry.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify locked Avatar sources and reproducible exports
+        run: |
+          python -m pip install -r scripts/requirements-content.txt
+          python -X utf8 -m unittest discover -s tests -p test_player_content_export.py -v

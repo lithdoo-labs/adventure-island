@@ -1,9 +1,9 @@
 import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar-locomotion.mjs";
 import {contactContent,attackContentRecord} from "./contact-content-harness.mjs";
 import {createContactRandom,drawContactAmount} from '../systems/adventure-map/contact-random.mjs';
-import {validateFieldTree} from '../../../msc/components/ms-field/src/validate.mjs';
+import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
 import {applyProjectionPatches} from '../systems/adventure-map/render-node-patches.mjs';
-import {seekClipPresentation} from '../../../msc/components/ms-avatar/src/presentation-timing.mjs';
+import {seekClipPresentation} from '../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 // Runtime contract tests for the Base → Adventure Map vertical slice
 // (issue #62, T1–T3 of docs/implementation/
 // 2026-11-06-base-adventure-map-actor-slice-draft.md §5).

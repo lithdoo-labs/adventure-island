@@ -11,7 +11,7 @@ import { buildMobProjection } from "../mob-render-projection.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent as buildField, PUBLISHED_FIELD_PLAN_MAP_IDS } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { validateFieldPlan } from "../field-plan-model.mjs";
-import { validateFieldTree } from "../../../../../msc/components/ms-field/src/validate.mjs";
+import { validateFieldTree } from "../../../../../src/presentation/components/ms-field/src/validate.mjs";
 
 const placement = { placementId: "placement:15", sourceOrder: 15, depthAnchor: { layer: 0, platform: 0 } };
 const mobKey = mobWorldOrderKey(placement);

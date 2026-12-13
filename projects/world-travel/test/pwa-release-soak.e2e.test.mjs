@@ -10,7 +10,7 @@ import {
   parseReleaseSoakConfig,
   runViewportResizeSoakCycle,
 } from "./release-soak-shared.mjs";
-import { launchChromium } from "../../../msc/components/cms-actor/test/harness.mjs";
+import { launchChromium } from "../../../src/presentation/components/cms-actor/test/harness.mjs";
 
 const soakConfig = parseReleaseSoakConfig();
 const testTimeout = soakConfig.qualification

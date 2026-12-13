@@ -2,16 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareReferenceSkills } from '../scripts/m86/prepare-reference-skills.mjs';
 import { createSkillSession, createSkillSessionOwner, stepReferenceEncounter } from '../scripts/m86/reference-skills.mjs';
-import { validateMobData } from '../../../msc/components/ms-mob/src/validate.mjs';
-import { validateEffectData, validateMorphData } from '../../../msc/components/ms-skill-visual/src/validate.mjs';
-import { validateSkillResources } from '../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
+import { validateMobData } from '../../../src/presentation/components/ms-mob/src/validate.mjs';
+import { validateEffectData, validateMorphData } from '../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
+import { validateSkillResources } from '../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
 import { damageNumberWorldOrderKey } from '../../../msc/components/ms-map-adapter/src/world-order.mjs';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 import { readFile,mkdir } from 'node:fs/promises';
-import { startFieldServer } from '../../../msc/components/ms-field/test/harness.mjs';
+import { startFieldServer } from '../../../src/presentation/components/ms-field/test/harness.mjs';
 import { buildCanonicalAdventureAvatarContent } from '../scripts/pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../msc/components/ms-avatar/src/plan-projection.mjs';
+import { projectAvatarFromPlan } from '../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 import { buildBodyVisualPlan } from '../systems/adventure-map/body-visual-plan.mjs';
 import { contentVersionOf } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
 import { buildCanonicalAdventureSkillContent } from '../scripts/pwa/read-adventure-skill-content.mjs';
@@ -174,7 +174,7 @@ test('Chromium classic components draw the prepared PNGs and share leases across
   const page=await browser.newPage({viewport:{width:800,height:600}}), errors=[];
   page.on('pageerror',e=>errors.push(e.message));await page.goto(server.origin);
   for(const name of ['ms-field','ms-skill-visual','ms-mob','ms-viewport']){
-    await page.addScriptTag({content:await readFile(new URL('../../../msc/components/'+name+'/browser/'+name+'.browser.js',import.meta.url),'utf8')});
+    await page.addScriptTag({content:await readFile(new URL('../../../src/presentation/components/'+name+'/browser/'+name+'.browser.js',import.meta.url),'utf8')});
   }
   const bundle=await build({entryPoints:['scripts/m86/skill-scene-resources.mjs'],bundle:true,format:'iife',globalName:'M86',write:false});
   await page.addScriptTag({content:bundle.outputFiles[0].text});

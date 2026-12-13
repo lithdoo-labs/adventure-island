@@ -9,7 +9,7 @@ import { buildCanonicalAdventureFieldPlanContent } from '../../../scripts/pwa/re
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';
 import { buildCanonicalAdventureAvatarContent } from '../../../scripts/pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
+import { projectAvatarFromPlan } from '../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 import { contactContent } from '../../../test/contact-content-harness.mjs';
 import { loadSkillPresentationPlan,createPresentationState,advancePresentation,admitSkill,applyAdmission } from '../skill-presentation.mjs';
 import { createMapSession } from '../map-session.mjs';

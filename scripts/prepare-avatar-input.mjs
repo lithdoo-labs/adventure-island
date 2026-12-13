@@ -3,7 +3,7 @@ import {writeFile, mkdir} from 'node:fs/promises';
 import {resolve, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildCanonicalAdventureAvatarContent} from '../projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs';
-import {layoutFrame, placeAnchoredLayers, validateAvatarPlan} from '../msc/components/cms-actor/src/avatar-model.mjs';
+import {layoutFrame, placeAnchoredLayers, validateAvatarPlan} from '../src/presentation/components/cms-actor/src/avatar-model.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const output=resolve(process.argv[2]??'');

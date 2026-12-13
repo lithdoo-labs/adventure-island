@@ -95,7 +95,7 @@ test('independent logical Portal dispatch preserves gate publication, original t
   const {buildCanonicalAdventureSkillContent}=await import('../../../scripts/pwa/read-adventure-skill-content.mjs');
   const {assertPublishedPlayerAttackContent}=await import('../../../scripts/pwa/validate-player-attack-content.mjs');
   const {buildCanonicalAdventureAvatarContent}=await import('../../../scripts/pwa/read-adventure-fsdb.mjs');
-  const {projectAvatarFromPlan}=await import('../../../../../msc/components/ms-avatar/src/plan-projection.mjs');
+  const {projectAvatarFromPlan}=await import('../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs');
   const {loadSkillPresentationPlan}=await import('../skill-presentation.mjs');
   const {contactContent}=await import('../../../test/contact-content-harness.mjs');
   const {prepareContactVisuals}=await import('../contact-runtime.mjs');

@@ -5,7 +5,7 @@ import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/re
 import {createMovementState} from "../../../../../lrss/movement/movement-sim.mjs";
 import {applyMovementToFieldState} from "../movement-field-projection.mjs";
 import { applyCameraToFieldState } from "../camera-state.mjs";
-import { playerSortKey } from "../../../../../msc/components/ms-field/src/player-node.mjs";
+import { playerSortKey } from "../../../../../src/presentation/components/ms-field/src/player-node.mjs";
 import {
   projectInitialMovementRoot,
   projectPlayerDepthUpdate,

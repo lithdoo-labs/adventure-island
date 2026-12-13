@@ -1,6 +1,6 @@
-import { collectRenderResources, renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
+import { collectRenderResources, renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
 import { acquireSprite } from "./handoff-cache.mjs";
-import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
+import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
 import { publishBodyReady, publishEffectState } from "../../ms-avatar/src/body-presentation.mjs";
 import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "./validate.mjs";
 

@@ -51,6 +51,20 @@ test('isolated product view preserves classic bytes and a single ESM implementat
   assert.equal(adapter.validateContentClosure, model.validateContentClosure);
   assert.equal(adapter.readMapFacts, node.readMapFacts);
   assert.equal(adapter.projectionHash, node.projectionHash);
+  assert.equal(adapter.orderDrawables, model.orderDrawables);
+  for (const [component, group, module] of [
+    ['ms-field', 'resources', 'render-resource-service'],
+    ['ms-avatar', 'resources', 'decoded-resource-owner'],
+    ['ms-field', 'rendering', 'render-preparation'],
+    ['ms-avatar', 'rendering', 'paint-coordinator'],
+  ]) {
+    const [legacy, current] = await Promise.all([
+      load(`msc/components/${component}/src/${module}.mjs`),
+      load(`src/presentation/${group}/${module}.mjs`),
+    ]);
+    assert.ok(Object.keys(current).length, module);
+    for (const key of Object.keys(current)) assert.equal(legacy[key], current[key], key);
+  }
   for (const [name, binding] of [
     ['resource-read-pool', 'readSharedResource'],
     ['validate', 'validateFieldTree'],
@@ -60,7 +74,7 @@ test('isolated product view preserves classic bytes and a single ESM implementat
     assert.equal(typeof canonical[binding], 'function');
     assert.equal(legacy[binding], canonical[binding]);
   }
-  for (const name of ['back-layout', 'obj-flow-geometry', 'obj-flow', 'project', 'viewport-envelope']) {
+  for (const name of ['back-layout', 'obj-flow-geometry', 'obj-flow', 'project', 'viewport-envelope', 'batch-planner', 'resolve']) {
     const [legacy, canonical] = await Promise.all([
       load(`msc/components/ms-map-adapter/src/${name}.mjs`),
       load(`src/presentation/projection/map-adapter/${name}.mjs`),

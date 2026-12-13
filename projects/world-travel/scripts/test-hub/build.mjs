@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 import {projectionHash} from '../../../../src/content/identity/hash.mjs';
 import {validateFieldPlan} from '../../systems/adventure-map/field-plan-model.mjs';
 import {prepareAdventureField} from '../../systems/adventure-map/prepare-field-content.mjs';
-import {collectRenderResources} from '../../../../src/presentation/components/ms-field/src/render-preparation.mjs';
+import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
 import {CONTENT_SCRIPT_SOURCE_BINDINGS,bundleExecutableSource,assertExecutableGraph} from '../pwa/build-installation-bundle.mjs';
 import {buildAdventureIslandPwaStaging,assertPublishableBundleContent} from '../pwa/build-staging.mjs';
 import {assertInstallationBudget} from '../pwa/assert-installation-budget.mjs';

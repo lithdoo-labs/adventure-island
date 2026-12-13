@@ -1,6 +1,6 @@
 import { avatarVisualItems, avatarVisualRects } from "./visual-geometry.mjs";
-import { collectRenderResources, renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
-import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
+import { collectRenderResources, renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
+import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
 import {
   formatSkippedLayers,
   frameDuration,
@@ -13,8 +13,8 @@ import {
 } from "../../cms-actor/src/avatar-model.mjs";
 import { validateAvatarRenderData } from "./avatar-render-data.mjs";
 import { composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal-plan.mjs";
-import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "./decoded-resource-owner.mjs";
-import { createPaintCoordinator } from "./paint-coordinator.mjs";
+import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "../../../resources/decoded-resource-owner.mjs";
+import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
 import { publishBodyReady } from "./body-presentation.mjs";
 
 function actionSignature(action) {

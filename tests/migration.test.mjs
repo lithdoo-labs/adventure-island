@@ -90,6 +90,8 @@ test('LRSS and MSC production source graphs cannot import the game or the reject
   const sources = [
     resolve(root, 'msc/components/ms-map-adapter/src'),
     resolve(root, 'src/presentation/projection'),
+    resolve(root, 'src/presentation/resources'),
+    resolve(root, 'src/presentation/rendering'),
     resolve(root, 'src/content'),
     ...(await readdir(components)).map(name => resolve(components, name, 'src')),
   ];

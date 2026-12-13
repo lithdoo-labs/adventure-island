@@ -1,6 +1,6 @@
 import { DAMAGE_NUMBER_ATTRS, validateDamageNumberAttrs, validateDamageNumberData, damageNumberMotion } from './damage-number-contract.mjs';
 import { acquireSprite } from './handoff-cache.mjs';
-import { collectRenderResources, renderPreparationSuspended } from '../../ms-field/src/render-preparation.mjs';
+import { collectRenderResources, renderPreparationSuspended } from '../../../rendering/render-preparation.mjs';
 
 const DamageNumberHTMLElement = globalThis.HTMLElement ?? class {};
 /** One frozen row, one private canvas. All timing comes from business attrs. */

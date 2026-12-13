@@ -1,7 +1,7 @@
 /** Final-byte image closure and shared-client budget checks. No WZ reads or renderer. */
 import {createHash} from 'node:crypto';
-import {collectRenderResources} from '../../../../src/presentation/components/ms-field/src/render-preparation.mjs';
-import {RENDER_RESOURCE_DEFAULTS} from '../../../../src/presentation/components/ms-field/src/render-resource-service.mjs';
+import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
+import {RENDER_RESOURCE_DEFAULTS} from '../../../../src/presentation/resources/render-resource-service.mjs';
 import {loadSkillPresentationPlan,skillResourcesRenderNode} from '../../systems/adventure-map/skill-presentation.mjs';
 import {validateSkillResources,SKILL_PRELOAD_LIMITS} from '../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
 import {assertPublishedPlayerAttackContent} from './validate-player-attack-content.mjs';

@@ -1,4 +1,4 @@
-import { preflightRenderResources } from "../../ms-field/src/render-preparation.mjs";
+import { preflightRenderResources } from "../../../rendering/render-preparation.mjs";
 import { reserveNpcTasks,releaseNpcTasks } from '../../ms-npc/src/admission.mjs';
 /** Renderer-local barrier. The projector inserts a complete domain synchronously.
  * MutationObserver sees that final tree before paint; it is not a network-idle heuristic.

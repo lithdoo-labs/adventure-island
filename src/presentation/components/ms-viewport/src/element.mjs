@@ -1,6 +1,6 @@
 import { validateViewportData } from "./scene-presentation-contract.mjs";
 import { ScenePresentationSession, sceneConnectionDiagnostics } from "./scene-presentation-session.mjs";
-import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
+import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
 import { ScenePreparation } from "./scene-preparation.mjs";
 import { closeNpcFontContext } from '../../ms-npc/src/fonts.mjs';
 import { NPC_RENDER_CATALOG } from '../../ms-npc/src/permissions.mjs';

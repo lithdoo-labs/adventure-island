@@ -1,5 +1,5 @@
 import { acquireManifest } from './handoff-cache.mjs';
-import { collectRenderResources } from "../../ms-field/src/render-preparation.mjs";
+import { collectRenderResources } from "../../../rendering/render-preparation.mjs";
 import { validateSkillResources } from "./skill-resource-cache.mjs";
 
 const SkillResourcesHTMLElement = globalThis.HTMLElement ?? class {};

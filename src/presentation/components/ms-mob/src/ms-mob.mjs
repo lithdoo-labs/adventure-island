@@ -1,6 +1,6 @@
-import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
-import { renderPreparationSuspended } from "../../ms-field/src/render-preparation.mjs";
-import { createPaintCoordinator } from "../../ms-avatar/src/paint-coordinator.mjs";
+import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
+import { renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
+import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
 import { validateMobData, validateMobAttrs, collectMobRenderResources } from "./validate.mjs";
 
 const MobHTMLElement = globalThis.HTMLElement ?? class {};

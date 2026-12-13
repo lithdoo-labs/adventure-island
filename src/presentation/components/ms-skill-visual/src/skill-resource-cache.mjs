@@ -1,5 +1,5 @@
-import { getRenderResourceService } from "../../ms-field/src/render-resource-service.mjs";
-import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
+import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
+import { DecodedResourceOwner } from "../../../resources/decoded-resource-owner.mjs";
 import { SKILL_VISUAL_LIMITS } from "./limits.mjs";
 import { damageGlyphFamily } from "./damage-number-contract.mjs";
 import { isMobOrdinaryAuxResource } from "./validate.mjs";

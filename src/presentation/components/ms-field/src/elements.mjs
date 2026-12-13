@@ -1,9 +1,9 @@
-import { collectRenderResources, renderPreparationSuspended } from "./render-preparation.mjs";
+import { collectRenderResources, renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
 import { horizontalScreenAnchor, verticalScreenAnchor, referenceMotionOffset } from "../../../projection/map-adapter/back-layout.mjs";
 import { objFlowCopies } from "../../../projection/map-adapter/obj-flow-geometry.mjs";
 import { hiddenPortalClipAfterFinish, hiddenPortalClipForDesire } from "./portal-sequence.mjs";
 import { FIELD_CANVAS_LIMITS } from "./limits.mjs";
-import { borrowSharedBitmap, releaseSharedBitmap } from "./render-resource-service.mjs";
+import { borrowSharedBitmap, releaseSharedBitmap } from "../../../resources/render-resource-service.mjs";
 import {
   placementDestRect,
   validateBackAttrs,

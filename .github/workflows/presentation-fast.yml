@@ -1,0 +1,53 @@
+name: Presentation fast checks
+on:
+  push:
+    branches: [refactor/m4-presentation]
+  pull_request:
+    branches: [refactor/m3-simulation]
+    paths:
+      - "msc/components/cms-actor/**"
+      - "msc/components/ms-mob/**"
+      - "msc/components/ms-npc/**"
+      - "src/presentation/components/cms-actor/**"
+      - "src/presentation/components/ms-mob/**"
+      - "src/presentation/components/ms-npc/**"
+      - "scripts/build-msc.mjs"
+      - "package.json"
+      - "projects/world-travel/scripts/source-build/source-view.mjs"
+      - ".github/workflows/presentation-fast.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: presentation-fast-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  presentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install root dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build relocated independent presentation components
+        run: |
+          node src/presentation/components/cms-actor/scripts/build.mjs --check
+          node src/presentation/components/ms-mob/scripts/build.mjs --check
+          node src/presentation/components/ms-npc/scripts/build.mjs --check
+      - name: Run relocated component unit tests
+        run: |
+          node --test src/presentation/components/cms-actor/test/adventure-adapter.test.mjs src/presentation/components/cms-actor/test/adventure-clock.test.mjs src/presentation/components/cms-actor/test/avatar-model.test.mjs src/presentation/components/cms-actor/test/browser-artifact.test.mjs src/presentation/components/cms-actor/test/real-look-adapter.test.mjs
+          node --test src/presentation/components/ms-mob/test/validate.test.mjs
+          node --test src/presentation/components/ms-npc/test/contracts.test.mjs
+      - name: Verify root MSC builder paths and migration contracts
+        run: |
+          npm run check:msc
+          npm run test:migration

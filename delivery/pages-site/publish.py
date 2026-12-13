@@ -1,7 +1,9 @@
 """Fetch one successful main release; validate every file before Pages upload."""
 import hashlib, io, json, os, pathlib, re, tarfile, urllib.request, urllib.error
 ROOT = pathlib.Path(__file__).resolve().parent
-REPOSITORY = "lithdoo-labs/adventure-island"
+REPOSITORY = "lithdoo-labs/lrss-msc"
+# Releases published before the repository was renamed record its previous name.
+LEGACY_REPOSITORY = "lithdoo-labs/adventure-island"
 ORIGIN = "https://lithdoo-labs.github.io"
 
 def request(url, binary=False):
@@ -57,7 +59,7 @@ with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
         files[name] = tar.extractfile(member).read()
 assert sum(map(len, files.values())) < 1000000000
 manifest = json.loads(files["release.json"])
-assert manifest["sourceSha"] == sha and manifest["sourceRepository"] == REPOSITORY and manifest["origin"] == ORIGIN
+assert manifest["sourceSha"] == sha and manifest["sourceRepository"] in (REPOSITORY, LEGACY_REPOSITORY) and manifest["origin"] == ORIGIN
 assert set(files) == set(manifest["files"]) | {"release.json"}
 allowed_root = {"index.html", ".nojekyll", ".well-known/assetlinks.json", "pwa/adventure-island/index.html"}
 allowed_product = {"index.html", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js", "generation.json", "installation-bundle.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"}

@@ -18,7 +18,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-REPO = "lithdoo-labs/adventure-island"
+REPO = "lithdoo-labs/lrss-msc"
 OWNER_LOGIN = "lithdoo"
 OWNER_ID = 130959182
 MARKER = "<!-- adventure-island-issue-agent:issue={issue} -->"

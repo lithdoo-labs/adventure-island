@@ -41,7 +41,7 @@ export async function sourceTestProof(root,fixtures) {
     imageOS:process.env.ImageOS??'',imageVersion:process.env.ImageVersion??'',runId:process.env.GITHUB_RUN_ID??'local'};
 }
 export async function reuseMergedSourceTests(root,current) {
-  const repo='lithdoo-labs/adventure-island';
+  const repo='lithdoo-labs/lrss-msc';
   if(process.env.GITHUB_REF!=='refs/heads/main'||process.env.GITHUB_EVENT_NAME!=='push')return false;
   if(process.env.GITHUB_REPOSITORY&&process.env.GITHUB_REPOSITORY!==repo)return false;
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();

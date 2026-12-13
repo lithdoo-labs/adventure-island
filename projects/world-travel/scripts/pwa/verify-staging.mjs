@@ -66,7 +66,7 @@ export async function verifyStaging({
   if (expectedSha) assert.equal(gameSha, expectedSha);
   const record = {
     version: 1,
-    repository: "lithdoo-labs/adventure-island",
+    repository: "lithdoo-labs/lrss-msc",
     gameCommit: gameSha,
     frameworkCommit: frameworkSha,
     gameSha256: sha256(gitBlob(game, "HEAD:./game.json")),

@@ -10,7 +10,7 @@ import sys
 import time
 from urllib.request import Request, urlopen
 
-REPO = "lithdoo-labs/adventure-island"
+REPO = "lithdoo-labs/lrss-msc"
 WORK = Path("/runner/state/lithdoo-labs-org/agent-projects/adventure-island/issue-agent/work/cms079-issue-50")
 WZ = Path("/shared/CMS079/怀旧岛079V5客户端/冒险岛online")
 PACKAGES = ("Base.wz", "Character.wz", "Effect.wz", "Etc.wz", "Item.wz", "Map.wz",

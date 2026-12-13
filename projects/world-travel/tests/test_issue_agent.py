@@ -63,7 +63,7 @@ class AuthTests(unittest.TestCase):
                             "body": "Do work", "user": {"id": agent.OWNER_ID}}
                 if route.endswith("/issues/comments/777"):
                     return {"id": 777, "user": {"id": agent.OWNER_ID},
-                            "issue_url": "https://api.github.com/repos/lithdoo-labs/adventure-island/issues/43"}
+                            "issue_url": "https://api.github.com/repos/lithdoo-labs/lrss-msc/issues/43"}
                 if "/pulls?" in route:
                     return []
                 if route.endswith("/git/ref/heads/agent/issue-43"):
@@ -185,7 +185,7 @@ class AuthTests(unittest.TestCase):
                             "body": "Implement docs", "user": {"id": agent.OWNER_ID}}
                 if route.endswith("/issues/comments/250"):
                     return {"id": 250, "user": {"id": agent.OWNER_ID},
-                            "issue_url": "https://api.github.com/repos/lithdoo-labs/adventure-island/issues/42"}
+                            "issue_url": "https://api.github.com/repos/lithdoo-labs/lrss-msc/issues/42"}
                 if "/pulls?" in route:
                     return []
                 if route.endswith("/git/ref/heads/agent/issue-42"):
@@ -224,7 +224,7 @@ class AuthTests(unittest.TestCase):
                             "body": "Continue", "user": {"id": agent.OWNER_ID}}
                 if route.endswith("/issues/comments/300"):
                     return {"id": 300, "user": {"id": agent.OWNER_ID},
-                            "issue_url": "https://api.github.com/repos/lithdoo-labs/adventure-island/issues/42"}
+                            "issue_url": "https://api.github.com/repos/lithdoo-labs/lrss-msc/issues/42"}
                 if "/pulls?" in route:
                     return [{
                         "number": 88, "state": "open",
@@ -272,8 +272,8 @@ class AuthTests(unittest.TestCase):
                             "body": "Implement test", "user": {"id": agent.OWNER_ID}}
                 if route.endswith("/issues/comments/201"):
                     return {"id": 201, "user": {"id": agent.OWNER_ID},
-                            "issue_url": "https://api.github.com/repos/lithdoo-labs/adventure-island/issues/42"}
-                if route.startswith("/repos/lithdoo-labs/adventure-island/pulls?"):
+                            "issue_url": "https://api.github.com/repos/lithdoo-labs/lrss-msc/issues/42"}
+                if route.startswith("/repos/lithdoo-labs/lrss-msc/pulls?"):
                     return []
                 if route.endswith("/git/ref/heads/agent/issue-42"):
                     raise LookupError(route)

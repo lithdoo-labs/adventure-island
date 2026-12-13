@@ -1,6 +1,6 @@
 # WZ → 两个 PWA / TWA → GitHub Pages
 
-发布配置以 `products.json` 为准。源码仓库是 `lithdoo-labs/adventure-island`，站点仓库是 `lithdoo-labs/lithdoo-labs.github.io`，使用 GitHub 默认 HTTPS 域名。
+发布配置以 `products.json` 为准。源码仓库是 `lithdoo-labs/lrss-msc`，站点仓库是 `lithdoo-labs/lithdoo-labs.github.io`，使用 GitHub 默认 HTTPS 域名。
 
 - World Travel：`https://lithdoo-labs.github.io/pwa/world-travel/`
 - Boss Battle：`https://lithdoo-labs.github.io/pwa/boss-battle/`
@@ -60,6 +60,8 @@ gh workflow run android.yml --repo lithdoo-labs/lithdoo-labs.github.io -f previo
 新站点保留 `/pwa/adventure-island/` 跳转到 World Travel。相同源内，启动引导选择产品自己的 Service Worker，不注销其他注册或清空存储。两产品的安装与 GC 通过原点级 Web Lock 协调，GC 等待安装提交或回滚完成。
 
 旧 Docker/Caddy 服务没有随新 Pages 发布下线。迁移到不同域名后，浏览器安装数据不会自动跨域迁移。原 Android 包升级保留原签名和包名，但新 HTTPS 源需要首次下载资源。
+
+源码仓库已由 `lithdoo-labs/adventure-island` 更名为 `lithdoo-labs/lrss-msc`。更名前发布的 Release 在 `release.json` 中仍记录原名称；发布器只对这一个原名称保持兼容，因此按完整 SHA 回滚到这些历史版本不受影响，其他仓库的产物一律拒绝。
 
 站点回滚必须选取已通过 main CI 的完整 SHA：
 

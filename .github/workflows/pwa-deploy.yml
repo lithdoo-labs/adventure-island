@@ -1,7 +1,7 @@
 name: Adventure Island PWA Deploy
 
 # This file does nothing until a human does both of the following:
-# 1. Add lithdoo-labs/adventure-island and this workflow on main to the
+# 1. Add lithdoo-labs/lrss-msc and this workflow on main to the
 #    pwa-deploy-labs runner group. Do not add pwa-ci.yml to that group.
 # 2. Create the repository variable PWA_STAGING_DEPLOY_ENABLED and set it
 #    to the literal true, only after lab-server's shared publisher is on
@@ -31,7 +31,7 @@ jobs:
     name: Publish approved Adventure Island PWA via labs Docker runner
     if: >-
       ${{
-        github.repository == 'lithdoo-labs/adventure-island' &&
+        github.repository == 'lithdoo-labs/lrss-msc' &&
         false && vars.PWA_STAGING_DEPLOY_ENABLED == 'true' &&
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push' &&

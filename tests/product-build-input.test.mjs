@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import {mkdir, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import test from 'node:test';
+import {sha256Hex} from '../src/content/identity/hash.mjs';
+import {exportProductInput} from '../projects/world-travel/scripts/source-build/product-input.mjs';
+import {readProductInput} from '../projects/boss-battle/scripts/product-input.mjs';
+import {adoptField, projectRoot, sourceRoot as gameRoot} from '../projects/boss-battle/scripts/content.mjs';
+
+test('Boss Battle build code uses no private World Travel systems or inferred staging paths', async () => {
+  const scripts = await Promise.all(['build', 'content', 'product-input'].map(name =>
+    readFile(join(projectRoot, 'scripts', name + '.mjs'), 'utf8')));
+  for (const script of scripts) {
+    assert.doesNotMatch(script, /world-travel\/systems\/|\.stagingDir\b|SOURCE_VIEW_ROOT/);
+  }
+});
+
+// Use the reviewed field and a small stand-in for the payload. No staging tree or WZ build is needed.
+async function fixture(t) {
+  const sourceRoot = await mkdtemp(join(tmpdir(), 'product-input-'));
+  t.after(() => rm(sourceRoot, {recursive: true, force: true}));
+  const out = join(sourceRoot, 'reports'), sourceReport = join(out, 'source-build.json');
+  const files = join(sourceRoot, 'packages'), payloadPath = join(files, 'renamed.json'), payload = '{"content":[]}';
+  await Promise.all([mkdir(out), mkdir(files)]);
+  await writeFile(payloadPath, payload);
+  const viewStamp = sha256Hex('source-view');
+  const options = {productRoot: sourceRoot, gameRoot, payloadPath, payloadSha256: sha256Hex(payload), viewStamp};
+  const product = {...await exportProductInput(options), deterministic: true};
+  const report = {formatVersion: 1, route: 'wz-source', admission: {differences: [], outsideScope: []},
+    steps: {'source-view': {stamp: viewStamp}, 'source-view-from-wz': {identical: true}, product}};
+  async function read(value = report) {
+    await writeFile(sourceReport, JSON.stringify(value));
+    return readProductInput({sourceRoot, sourceReport});
+  }
+  return {options, report, read, sidecar: join(sourceRoot, product.freeMarket.path)};
+}
+
+test('declared inputs reproduce the reviewed Boss Battle field without staging or source-view paths', async t => {
+  const {options, report, read} = await fixture(t);
+  const {product} = report.steps;
+  assert.equal(product.payloadPath, 'packages/renamed.json');
+  assert.equal(product.freeMarket.path, 'packages/free-market-input.json');
+  assert.deepEqual({...await exportProductInput(options), deterministic: true}, product);
+  const {payload, fieldInput} = await read();
+  assert.deepEqual(payload, {content: []});
+  const field = await adoptField(fieldInput);
+  assert.equal(field.mapId, '910000000');
+  assert.equal(field.npcOrderKeys.length, 11);
+  // SHA-256 of JSON.stringify(await adoptField()) before M5.5 (35e06b18).
+  assert.equal(sha256Hex(JSON.stringify(field)), 'd59b248d90b3b68f23a72d8ec117a254ca0b1d5ba6678a680a929fb73d8d7427');
+});
+
+test('rejects unadmitted, incomplete or ambiguously located inputs', async t => {
+  const {report, read} = await fixture(t);
+  for (const mutate of [
+    r => r.route = 'snapshot',
+    r => r.admission.differences.push('changed'),
+    r => r.admission.outsideScope.push('unreviewed'),
+    r => r.steps['source-view-from-wz'].identical = false,
+    r => delete r.steps.product,
+    r => r.steps.product.deterministic = false,
+    r => r.steps.product.pathBase = 'staging',
+    r => delete r.steps.product.payloadPath,
+    r => delete r.steps.product.payloadSha256,
+    r => delete r.steps.product.freeMarket.sha256,
+    r => r.steps.product.payloadPath = '../renamed.json',
+    r => r.steps.product.payloadPath = 'C:\\outside.json',
+    r => r.steps.product.freeMarket.path = '/absolute.json',
+    r => r.steps.product.freeMarket.formatVersion++,
+    r => r.steps.product.freeMarket.fieldSha256 = sha256Hex('stale'),
+    r => r.steps['source-view'].stamp = sha256Hex('stale'),
+  ]) {
+    const changed = structuredClone(report);
+    mutate(changed);
+    await assert.rejects(read(changed), {code: 'ERR_ASSERTION'}, String(mutate));
+  }
+});
+
+test('rejects missing or changed files before decoding, even when the old staging layout exists', async t => {
+  const {report, options, sidecar, read} = await fixture(t);
+  report.steps.product.stagingDir = join(options.productRoot, 'staging', 'legacy');
+  await writeFile(join(options.productRoot, 'adventure-island-installation-bundle.json'), '{"content":[]}');
+  await writeFile(options.payloadPath, 'corrupt');
+  await assert.rejects(read(), /source payload changed after admission/);
+  await rm(options.payloadPath);
+  await assert.rejects(read(), {code: 'ENOENT'});
+  await writeFile(options.payloadPath, '{"content":[]}');
+  await writeFile(sidecar, 'corrupt');
+  await assert.rejects(read(), /Free Market input changed after admission/);
+  await rm(sidecar);
+  await assert.rejects(read(), {code: 'ENOENT'});
+});
+
+test('rechecks the NPC display, field and payload binding even for a rehashed input', async t => {
+  const {report, sidecar, read} = await fixture(t);
+  const input = await readFile(sidecar, 'utf8');
+  for (const [mutate, message] of [
+    [v => v.payloadSha256 = sha256Hex('different'), /payload mismatch/],
+    [v => v.fieldJson += '\n', /reviewed Free Market source changed/],
+    [v => v.npc.nodes.pop(), /NPC count mismatch/],
+    [v => v.npc.orderKeys.reverse(), /NPC host mismatch/],
+    [v => v.npc.planStamp = 'stale', /NPC plan mismatch/],
+    [v => v.npc.nodes[0].tag = 'invalid', /invalid NPC display/],
+  ]) {
+    const changed = JSON.parse(input);
+    mutate(changed);
+    const body = JSON.stringify(changed);
+    report.steps.product.freeMarket.sha256 = sha256Hex(body);
+    await writeFile(sidecar, body);
+    await assert.rejects(read(), message);
+  }
+});
+
+test('a declared relative directory cannot redirect the payload outside the product', async t => {
+  const {report, options, read} = await fixture(t);
+  const outside = await mkdtemp(join(tmpdir(), 'external-input-'));
+  t.after(() => rm(outside, {recursive: true, force: true}));
+  await writeFile(join(outside, 'payload.json'), '{"content":[]}');
+  await symlink(outside, join(options.productRoot, 'alias'), 'junction');
+  report.steps.product.payloadPath = 'alias/payload.json';
+  await assert.rejects(read(), /outside World Travel/);
+});

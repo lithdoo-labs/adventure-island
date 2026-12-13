@@ -2,17 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {adoptField, projectRoot, sourceRoot} from '../scripts/content.mjs';
+import {projectRoot, sourceRoot} from '../scripts/content.mjs';
 import {createMapHost, ambientNpcState, worldRanks} from '../systems/boss-map/runtime.mjs';
-import {createNpcRuntime, advanceNpcRuntime} from '../../world-travel/systems/adventure-map/npc-runtime-state.mjs';
-import {npcFrameAt} from '../../world-travel/systems/adventure-map/npc-plan.mjs';
-import {planWorldRanks} from '../../world-travel/systems/adventure-map/world-rank-plan.mjs';
-import {playerWorldOrderKey} from '../../../src/content/map/world-order.mjs';
+import {freeMarketFrames, freeMarketRanks} from '../../../tests/helpers/free-market-reference.mjs';
 import {createMovementStateForMap, stepMovementForMap} from '../../../lrss/movement/movement-step.mjs';
 import {movementIntentFromHeldForState} from '../../../lrss/movement/movement-intent.mjs';
 import {decodePng} from '../../world-travel/scripts/pwa/install-shell.mjs';
 
-const field = await adoptField();
+const payload = JSON.parse(await readFile(resolve(projectRoot, 'dist/installation-bundle.json')));
+const bootstrap = payload.content.find(e => e.namespace === 'struct.BossBattleField' && e.key === 'bootstrap');
+const field = JSON.parse(Buffer.from(bootstrap.body, 'base64'));
 const original = JSON.parse(await readFile(resolve(sourceRoot, 'content/test-hub/free-market-field.json')));
 const viewport = {width: 1000, height: 700};
 
@@ -24,11 +23,12 @@ test('single original map, unchanged physics, only basic Avatar actions, no mons
   for (const node of avatar.children) assert.deepEqual(node, original.root.children.find(n => n.key === field.player.nodeKey).children[0].children.find(n => n.attrs.name === node.attrs.name));
   assert.equal(field.npcOrderKeys.length, 11);
   assert.ok(!('mobPlan' in field) && !('portalLogicalIndex' in field));
-  const payload = JSON.parse(await readFile(resolve(projectRoot, 'dist/installation-bundle.json')));
   assert.equal(payload.content.filter(e => e.kind === 'record').length, 1);
   assert.ok(payload.content.every(e => !/Skill|Mob|Attack/.test(e.namespace)));
   assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-npc', 'ms-field']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
+  assert.equal(report.source.freeMarket.formatVersion, 1);
+  assert.equal(report.source.freeMarket.fieldSha256, field.sourceSha256);
   assert.ok(report.runtimeInputs.includes('src/content/map/world-order.mjs'));
   assert.ok(!report.runtimeInputs.some(n => n.startsWith('msc/components/ms-map-adapter/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/components/')));
@@ -62,8 +62,7 @@ test('movement and depth match original Free Market rules; denied publication co
         {jumpPressed: jump && !intent.down, jumpHeld: intent.jump, dropPressed: jump && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
       host.publish({viewport, ticks: 1, held, jumpPressed: jump}, () => {});
       assert.deepEqual(host.state.movement, reference, `tick ${tick}`);
-      assert.deepEqual(worldRanks(field, reference), planWorldRanks({staticUnits: field.staticUnits,
-        dynamics: [...field.npcOrderKeys, {key: field.player.nodeKey, orderKey: playerWorldOrderKey({...field.player, layer: reference.layer, zM: reference.platform})}]}).ranks);
+      assert.deepEqual(worldRanks(field, reference), freeMarketRanks(field, reference));
     }
     const before = host.state.movement;
     host.publish({viewport: {width: 800, height: 600}}, () => {});
@@ -72,16 +71,11 @@ test('movement and depth match original Free Market rules; denied publication co
 });
 
 test('ambient NPC body and TV timing match original for 24 seconds', () => {
-  let state = createNpcRuntime(original.npcPlan);
   const nodes = field.root.children.flatMap(n => n.children).filter(n => n.tag === 'ms-npc');
-  for (let tick = 0; tick <= 1200; tick++) {
-    if (tick) state = advanceNpcRuntime(original.npcPlan, state);
+  assert.equal(nodes.length, 11);
+  for (const {tick, frames} of freeMarketFrames(original.npcPlan, nodes, 1200)) {
     nodes.forEach((node, i) => {
-      const p = state.placements[i], data = node.data;
-      assert.deepEqual(ambientNpcState(data, tick * 20, tick), {sequence: tick,
-        bodyPhaseMs: p.bodyPhaseMs, bodyFrame: npcFrameAt(data.bodyClip, p.bodyPhaseMs),
-        markerSemantic: p.markerSemantic, markerPhaseMs: p.markerPhaseMs, markerFrame: null,
-        mediaPhaseMs: p.mediaPhaseMs, mediaFrame: data.screenPlan ? npcFrameAt(data.screenPlan.media, p.mediaPhaseMs) : null});
+      assert.deepEqual(ambientNpcState(node.data, tick * 20, tick), frames[i], `NPC ${i} tick ${tick}`);
     });
   }
 });

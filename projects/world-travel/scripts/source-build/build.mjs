@@ -40,6 +40,7 @@ import { verifyInstalledHub } from "../test-hub/verify.mjs";
 import { collectRenderResources } from "../../../../src/presentation/rendering/render-preparation.mjs";
 import { OBJ_FLOW_POLICY } from "../../../../src/presentation/projection/map-adapter/obj-flow-geometry.mjs";
 import { admitContent, admittedStamp } from "./admit.mjs";
+import { exportProductInput } from "./product-input.mjs";
 import { ensureParserView } from "./parser-view.mjs";
 import { ensureSourceView, loadReviewedPins } from "./source-view.mjs";
 
@@ -350,7 +351,8 @@ async function main() {
       skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
     await writeJson(join(out, "hub-costs.json"), costs);
     await writeJson(join(out, "flow-fields.json"), verified.flow);
-    await step("product", async () => ({ stagingDir: staging.stagingDir, payloadSha256: first, deterministic: true, bundleId: staging.bundleId,
+    const input = await exportProductInput({ productRoot: ROOT, gameRoot: seed.directory, payloadPath, payloadSha256: first, viewStamp: seed.stamp });
+    await step("product", async () => ({ stagingDir: staging.stagingDir, ...input, deterministic: true, bundleId: staging.bundleId,
       content: staging.contentCount, installation: verified.report,
       flow: { regeneratedMaps: verified.flow.maps.length, legacyFlow1: verified.flow.legacyFlow1 },
       costs: { maps: costs.maps.length, pairs: costs.pairs.length, peakSceneRgba: costs.peakScene.scene.rgba, peakNpcRgba: costs.peakNpc.npc.rgba } }));

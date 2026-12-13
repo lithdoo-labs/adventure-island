@@ -1,4 +1,4 @@
-import { avatarSortKey } from "../../ms-map-adapter/src/depth.mjs";
+import { avatarSortKey } from "../../../../../msc/components/ms-map-adapter/src/depth.mjs";
 import { buildPlayerAvatarSubtree } from "./avatar-field-projection.mjs";
 
 export const MS_AVATAR_TAG = "ms-avatar";

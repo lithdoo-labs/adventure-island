@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { contentVersionOf } from '../../../../src/content/identity/hash.mjs';
 import { ORDINARY_SOURCE_VERSIONS, ORDINARY_ADOPTION } from '../../systems/adventure-map/mob-ordinary-attack-adoption.mjs';
 import { assertOrdinarySourceBytes, buildMobOrdinaryAttackPlan, assertMobOrdinaryAttackPlanHash } from '../../systems/adventure-map/mob-ordinary-attack-plan-build.mjs';
-import { MOB_ORDINARY_PLAN_KEY, MOB_ORDINARY_PLAN_NAMESPACE } from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';
-import { requireMob } from '../../systems/adventure-map/mob-contract.mjs';
+import { MOB_ORDINARY_PLAN_KEY, MOB_ORDINARY_PLAN_NAMESPACE } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
+import { requireMob } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
 import { reviewedBytes } from '../source-build/reviewed.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));

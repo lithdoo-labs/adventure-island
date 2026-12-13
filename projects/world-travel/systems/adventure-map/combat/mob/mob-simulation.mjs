@@ -1,9 +1,9 @@
-import {mobDefinition} from './hosts/logical-definitions.mjs';
-import { actionDuration } from "../../../../lrss/action-state.mjs";
+import {mobDefinition} from '../../hosts/logical-definitions.mjs';
+import { actionDuration } from "../../../../../../lrss/action-state.mjs";
 import { mobPlacement } from "./mob-placement.mjs";
 import { admittedSkillBinding, hasOrdinaryCombat } from "./mob-skill-content.mjs";
-import { mobSpeed, resolveMobMedium } from "./map/map-simulation-plan.mjs";
-import { mobActionDuration, validateMapRuntime } from "./map/map-runtime-state.mjs";
+import { mobSpeed, resolveMobMedium } from "../../map/map-simulation-plan.mjs";
+import { mobActionDuration, validateMapRuntime } from "../../map/map-runtime-state.mjs";
 import { number, oneOf, record, requireMob, list, uniqueBy } from './mob-contract.mjs';
 import { sameMobTargetContext, validateMobTargetContext, decideMobCombat, validateMobCombatDecisionInput, finishMobOrdinaryOccupancy } from './mob-combat-state.mjs';
 

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createContactRandomSequence } from '../contact-random.mjs';
+import { createContactRandomSequence } from '../combat/contact/contact-random.mjs';
 import { contactFeedback, createContactSession, resetContactContext, setContactAdmission,
-  stepContactTick, stepContactTicks } from '../contact-state.mjs';
+  stepContactTick, stepContactTicks } from '../combat/contact/contact-state.mjs';
 import { planSchedulerDrain } from '../../../../../lrss/movement/simulation-scheduler.mjs';
 import { inputFor, stateWith, point, motion } from './contact-state-fixture.mjs';
 

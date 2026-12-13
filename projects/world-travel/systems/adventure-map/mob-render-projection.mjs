@@ -1,10 +1,10 @@
-import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
+import { hasOrdinaryCombat } from "./combat/mob/mob-skill-content.mjs";
 /** Pure business -> Mob subtree projection. Rank decisions belong to DR-05. */
 import {mobAppearance} from './appearance-definitions.mjs';
 import { FIELD_INPUT_LIMITS } from "../../../../src/presentation/components/ms-field/src/limits.mjs";
 import { validateWorldItemTree } from "../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { validateMobData, validateMobAttrs } from "../../../../src/presentation/components/ms-mob/src/validate.mjs";
-import { freezeDeep, id, number, record, requireMob } from "./mob-contract.mjs";
+import { freezeDeep, id, number, record, requireMob } from "./combat/mob/mob-contract.mjs";
 import { copyMapRuntimeSnapshot, validateMapRuntime, mobActionFrame, mobPosition, mobFacing, activeMobs, mobOpacity } from "./map/map-runtime-state.mjs";
 import { validateMapSimulationPlan } from "./map/map-simulation-plan.mjs";
 import { applySceneEpochToRenderRoot } from "./portal/host/portal-scene-epoch.mjs";

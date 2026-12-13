@@ -1,6 +1,6 @@
 /** Current-frame endpoint unions; intentionally not exact relative-motion CCD. */
 import { validateContactRect, MAX_CONTACT_RECTS } from './contact-plan.mjs';
-import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
+import { freezeDeep, list, number, oneOf, record, requireMob } from '../mob/mob-contract.mjs';
 
 export function validateContactPoint(point) {
   record(point, ['worldX', 'worldY']);

@@ -6,9 +6,9 @@ import { assertPublishedPlayerAttackContent } from "../../../scripts/pwa/validat
 import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
 import { planInput } from "./mob-plan-fixture.mjs";
 import { createPresentationState, buildSkillPresentationPlan, admitSkill, applyAdmission } from "../skill-presentation.mjs";
-import { createAttackRandomSequence } from "../player-attack-random.mjs";
+import { createAttackRandomSequence } from "../combat/player/player-attack-random.mjs";
 import { createAttackMapState, createPlayerAttackState, beginPlayerAttack, cancelPlayerAttack,
-  clearPlayerAttackError, stepPlayerAttackTick, stepPlayerAttackTicks } from "../player-attack-state.mjs";
+  clearPlayerAttackError, stepPlayerAttackTick, stepPlayerAttackTicks } from "../combat/player/player-attack-state.mjs";
 
 const built = await buildCanonicalAdventureSkillContent();
 const contentPlan = assertPublishedPlayerAttackContent(built.entries);

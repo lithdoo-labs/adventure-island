@@ -26,7 +26,7 @@ const classic=['ms-avatar','ms-field','ms-mob','ms-skill-visual','ms-viewport'];
 const priorImplementation=await json('design/references/M8.4-CR01-VALIDATION.json');
 const files=['scripts/pwa/scene-resource-budget.mjs','scripts/pwa/scene-canvas-accounting.mjs','scripts/pwa/attack-feedback-budget.mjs',
   'scripts/pwa/build-installation-bundle.mjs','scripts/pwa/validate-player-attack-content.mjs',
-  'scripts/research/record_m84_cr01_resource_budget.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/attack-feedback.mjs',
+  'scripts/research/record_m84_cr01_resource_budget.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/combat/player/attack-feedback.mjs',
   ...priorImplementation.changedCodeAndTests.map(f=>f.path),...tests,...classic.map(n=>`components/${n}/browser/${n}.browser.js`)];
 const compatibility=await json('dist/m84-cr01-dr06/cr01-compatibility.json');
 const classicChecks=await json('.work/m84-cr01-dr06-classic-checks.json');

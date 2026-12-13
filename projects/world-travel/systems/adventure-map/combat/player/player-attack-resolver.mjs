@@ -2,9 +2,9 @@
  * positive-summary settlement. It returns facts; it never writes a live Map.
  * All original rules stay in World Travel, separate from execution scheduling.
  */
-import { hasOrdinaryCombat } from './mob-skill-content.mjs';
-import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
-import { contactWorldRect, contactRectsIntersect, validateContactPoint } from './contact-geometry.mjs';
+import { hasOrdinaryCombat } from '../mob/mob-skill-content.mjs';
+import { freezeDeep, list, number, oneOf, record, requireMob } from '../mob/mob-contract.mjs';
+import { contactWorldRect, contactRectsIntersect, validateContactPoint } from '../contact/contact-geometry.mjs';
 import { drawOutcome201, attackNumberJitter } from './player-attack-random.mjs';
 /** Visible-frame facts are taken after motion, before this tick's incoming contact. */
 function targetViews(context, map, rows) {

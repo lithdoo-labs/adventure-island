@@ -1,7 +1,7 @@
 /** World Travel projections for one private Avatar tick, not committed movement.
  * Body/action selection and presentation assets stay behind this product adapter.
  */
-import { selectAvatarContactInput } from '../contact-runtime.mjs';
+import { selectAvatarContactInput } from '../combat/contact/contact-runtime.mjs';
 
 export function avatarCombatQueries(args) {
   return {

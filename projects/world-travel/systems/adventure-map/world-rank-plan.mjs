@@ -1,7 +1,7 @@
 /** Pure rank and structure planning. Never sort retained DOM children by rank. */
 import { compareWorldOrder, validateWorldOrderKey } from "../../../../src/content/map/world-order.mjs";
 import { FIELD_INPUT_LIMITS } from "../../../../src/presentation/components/ms-field/src/limits.mjs";
-import { number, record, id, list, requireMob, uniqueBy, freezeDeep } from "./mob-contract.mjs";
+import { number, record, id, list, requireMob, uniqueBy, freezeDeep } from "./combat/mob/mob-contract.mjs";
 const rankPlans = new WeakSet();
 
 export function planWorldRanks({ staticUnits, dynamics, previous = null, minimumCapacity = 0 }) {

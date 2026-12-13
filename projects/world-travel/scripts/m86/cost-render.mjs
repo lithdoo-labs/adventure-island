@@ -1,6 +1,6 @@
 /** V5 additions to the M8.5 ordinary-attack, player and static-scene envelopes. */
 import assert from 'node:assert/strict';
-import { ordinaryBodyAppearance } from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';
+import { ordinaryBodyAppearance } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
 import { validateEffectData } from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
 import { validateMobData } from '../../../../msc/components/ms-mob/src/validate.mjs';
 

@@ -6,10 +6,10 @@ import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-a
 import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
 import { createMapRuntime, createMapInstanceAllocator } from '../map/map-runtime-state.mjs';
 import { createPresentationState, loadSkillPresentationPlan, attackClipAtSpeed } from '../skill-presentation.mjs';
-import { deriveContactFrame } from '../contact-plan.mjs';
-import { selectMobContactFrame, selectPlayerContactFrame } from '../contact-frame-selection.mjs';
-import { contactPairIntersection } from '../contact-geometry.mjs';
-import { stepContactTick } from '../contact-state.mjs';
+import { deriveContactFrame } from '../combat/contact/contact-plan.mjs';
+import { selectMobContactFrame, selectPlayerContactFrame } from '../combat/contact/contact-frame-selection.mjs';
+import { contactPairIntersection } from '../combat/contact/contact-geometry.mjs';
+import { stepContactTick } from '../combat/contact/contact-state.mjs';
 import { planInput } from './mob-plan-fixture.mjs';
 import { inputFor, stateWith, rect, shape, point, motion } from './contact-state-fixture.mjs';
 

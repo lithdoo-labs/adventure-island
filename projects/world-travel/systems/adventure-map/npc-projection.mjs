@@ -1,5 +1,5 @@
 /** DR-03 pure display descriptors, consumed by the later ms-npc renderer. */
-import { number,freezeDeep,requireMob as need } from './mob-contract.mjs';
+import { number,freezeDeep,requireMob as need } from './combat/mob/mob-contract.mjs';
 import { validateNpcMapPlan,npcFrameAt,npcWorldOrderKey } from './npc-plan.mjs';
 import { validateNpcRuntime } from './npc-runtime-state.mjs';
 import { validateNpcBindings } from './npc-visual-identity.mjs';

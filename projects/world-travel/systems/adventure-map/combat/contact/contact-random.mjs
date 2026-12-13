@@ -1,5 +1,5 @@
 /** Replayable uint32 sources. No callbacks, wall clock, global RNG or mutation. */
-import { freezeDeep, id, list, number, requireMob } from './mob-contract.mjs';
+import { freezeDeep, id, list, number, requireMob } from '../mob/mob-contract.mjs';
 
 export const CONTACT_RANDOM_LIMIT = 4294967196;
 export const MAX_CONTACT_RANDOM_DRAWS = 32;

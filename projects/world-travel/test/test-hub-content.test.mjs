@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fieldPlanRecordKeyForMap} from '../systems/adventure-map/map/field-plan-keys.mjs';
-import {prepareSkillMap} from '../systems/adventure-map/mob-skill-content.mjs';
+import {prepareSkillMap} from '../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 import {validateFieldPlan} from '../systems/adventure-map/map/field-plan-model.mjs';
 import {prepareNpcMapPlan} from '../systems/adventure-map/npc-plan.mjs';
 import {npcBodyData} from '../systems/adventure-map/npc-projection.mjs';

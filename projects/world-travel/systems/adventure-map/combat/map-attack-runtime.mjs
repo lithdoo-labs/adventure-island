@@ -1,12 +1,12 @@
-import { prepareExecutionResult } from '../../../../lrss/skill-execution.mjs';
-import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
+import { prepareExecutionResult } from '../../../../../lrss/skill-execution.mjs';
+import { hasOrdinaryCombat } from "./mob/mob-skill-content.mjs";
 /** Business transaction adapter; the formal owner supplies the feedback preflight. */
-import { requireMob } from "./mob-contract.mjs";
-import { validateMapRuntime, mobPosition, mobActionFrame, mobFacing } from "./map/map-runtime-state.mjs";
-import { applyMobCombatReaction, sameMobTargetContext } from './mob-combat-state.mjs';
-import { createAttackMapState, createPlayerAttackState, synchronizePlayerAttackMap, stepPlayerAttackTick, rejectPlayerAttackTick, finishPlayerAttack } from "./player-attack-state.mjs";
+import { requireMob } from "./mob/mob-contract.mjs";
+import { validateMapRuntime, mobPosition, mobActionFrame, mobFacing } from "../map/map-runtime-state.mjs";
+import { applyMobCombatReaction, sameMobTargetContext } from './mob/mob-combat-state.mjs';
+import { createAttackMapState, createPlayerAttackState, synchronizePlayerAttackMap, stepPlayerAttackTick, rejectPlayerAttackTick, finishPlayerAttack } from "./player/player-attack-state.mjs";
 
-import { mapRuntimeFor } from './map/lrss-map-runtime.mjs';
+import { mapRuntimeFor } from '../map/lrss-map-runtime.mjs';
 
 /** Compatibility entry: the LRSS map owns candidate and execution isolation. */
 export function prepareMapBusinessCandidate(runtime, work) {

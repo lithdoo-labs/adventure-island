@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fixturePlan } from "./mob-plan-fixture.mjs";
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map/map-runtime-state.mjs";
-import { stepMobSimulation } from "../mob-simulation.mjs";
+import { stepMobSimulation } from "../combat/mob/mob-simulation.mjs";
 import { mobSpeed } from "../map/map-simulation-plan.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as build } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { PUBLISHED_FIELD_PLAN_MAP_IDS } from "../../../scripts/pwa/read-adventure-field-plan.mjs";

@@ -1,12 +1,12 @@
 /** Pure projection from a complete isolated skill session to existing Field components. */
-import { ordinaryBodyAppearance } from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';
+import { ordinaryBodyAppearance } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
 import { bodyNumberAnchor } from '../../systems/adventure-map/body-visual-plan.mjs';
 import { planWorldRanks } from '../../systems/adventure-map/world-rank-plan.mjs';
 import { attachedEffectOrderKey, mobWorldOrderKey, playerWorldOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
 import { seekClipPresentation } from '../../../../msc/components/ms-avatar/src/presentation-timing.mjs';
 import { validateWorldItemTree } from '../../../../msc/components/ms-field/src/validate.mjs';
 import { validateEffectData, validateEffectAttrs } from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
-import { requireMob } from '../../systems/adventure-map/mob-contract.mjs';
+import { requireMob } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
 import { mobDecimalAttr } from '../../systems/adventure-map/mob-render-projection.mjs';
 import { createHash } from 'node:crypto';
 

@@ -1,8 +1,8 @@
 /** Isolated DR-03 departure snapshots. Session controls and transient casts never belong to a room. */
 import { projectionHash } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
-import { freezeDeep, requireMob, record } from '../../systems/adventure-map/mob-contract.mjs';
+import { freezeDeep, requireMob, record } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
 import { MAP_STATE_CACHE_DEVELOPMENT_CONFIG as limits } from '../../systems/adventure-map/map/map-state-cache.mjs';
-import { wordAt } from '../../systems/adventure-map/mob-skill-random.mjs';
+import { wordAt } from '../../systems/adventure-map/combat/mob/mob-skill-random.mjs';
 
 const integer = (n, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= 0 && n <= max;
 const tick = n => integer(n) && n % 20 === 0;

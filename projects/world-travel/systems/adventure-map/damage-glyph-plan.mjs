@@ -1,5 +1,5 @@
 /** Source glyph catalog, without random results, layout or a RenderNode. */
-import { freezeDeep, list, number, record, requireMob, stamp } from "./mob-contract.mjs";
+import { freezeDeep, list, number, record, requireMob, stamp } from "./combat/mob/mob-contract.mjs";
 
 export function validateDamageGlyphRows(rows, family = "NoViolet") {
   requireMob(["NoViolet", "NoRed"].includes(family), "unsupported glyph family");

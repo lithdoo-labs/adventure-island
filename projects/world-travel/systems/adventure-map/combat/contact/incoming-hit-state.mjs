@@ -1,11 +1,11 @@
-import { mobPlacement } from "./mob-placement.mjs";
+import { mobPlacement } from "../mob/mob-placement.mjs";
 /** One incoming reducer for ordinary + body contact. Same RNG, clocks, feedback and impulse request. */
 import { createContactState, setContactAdmission, synchronizeContactSequence, resetContactContext,
   validateContactTickInput, settleIncomingSelection, contactFeedback } from './contact-state.mjs';
 import { contactPairIntersection, validateContactPoint } from './contact-geometry.mjs';
-import { freezeDeep, id, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
-import { sameMobTargetContext, validateMobTargetContext } from './mob-combat-state.mjs';
-import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
+import { freezeDeep, id, list, number, oneOf, record, requireMob } from '../mob/mob-contract.mjs';
+import { sameMobTargetContext, validateMobTargetContext } from '../mob/mob-combat-state.mjs';
+import { MOB_ORDINARY_POLICY } from '../mob/mob-ordinary-attack-policy.mjs';
 
 export const INCOMING_POLICY_ID = MOB_ORDINARY_POLICY.incomingPolicyId;
 const contexts = new WeakMap();

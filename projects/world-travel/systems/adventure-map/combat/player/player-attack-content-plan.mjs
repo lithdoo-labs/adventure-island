@@ -1,11 +1,11 @@
-import { actionDuration } from "../../../../lrss/action-state.mjs";
+import { actionDuration } from "../../../../../../lrss/action-state.mjs";
 /** Immutable attack content only: no RNG, target selection, state or tick processing. */
-import { isReviewedSkillPlayer,loadSkillPlayer } from "./mob-skill-content.mjs";
-import { freezeDeep, list, number, record, requireMob, stamp } from "./mob-contract.mjs";
+import { isReviewedSkillPlayer,loadSkillPlayer } from "../mob/mob-skill-content.mjs";
+import { freezeDeep, list, number, record, requireMob, stamp } from "../mob/mob-contract.mjs";
 import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
-import { contactRectFromPoints } from "./contact-plan.mjs";
-import { validateEffectData } from "../../../../src/presentation/components/ms-skill-visual/src/validate.mjs";
-import { buildDamageGlyphPlan, validateDamageGlyphRows } from "./damage-glyph-plan.mjs";
+import { contactRectFromPoints } from "../contact/contact-plan.mjs";
+import { validateEffectData } from "../../../../../../src/presentation/components/ms-skill-visual/src/validate.mjs";
+import { buildDamageGlyphPlan, validateDamageGlyphRows } from "../../damage-glyph-plan.mjs";
 
 export const PLAYER_ATTACK_PLAN_NAMESPACE = "struct.AdventurePlayerAttackPlan";
 export const PLAYER_ATTACK_PLAN_KEY = "m84.player-attack";

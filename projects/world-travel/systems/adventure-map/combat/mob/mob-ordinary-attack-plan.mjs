@@ -1,9 +1,9 @@
-import { actionDuration } from "../../../../lrss/action-state.mjs";
+import { actionDuration } from "../../../../../../lrss/action-state.mjs";
 /** Browser-safe ordinary content contract. No AI, clock, RNG, WZ or image acquisition. */
 import { freezeDeep, list, number, oneOf, record, requireMob, stamp, uniqueBy } from './mob-contract.mjs';
-import { assertAdoptedValue } from './player-attack-policy.mjs';
+import { assertAdoptedValue } from '../player/player-attack-policy.mjs';
 import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
-import { contactRectFromPoints } from './contact-plan.mjs';
+import { contactRectFromPoints } from '../contact/contact-plan.mjs';
 
 export const MOB_ORDINARY_PLAN_NAMESPACE = 'struct.AdventureMobOrdinaryAttackPlan';
 export const MOB_ORDINARY_PLAN_KEY = 'm85.mob-ordinary-attack';

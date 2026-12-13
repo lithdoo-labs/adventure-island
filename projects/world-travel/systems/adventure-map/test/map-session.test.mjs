@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createMapSession } from "../map/map-session.mjs";
 import { captureSnapshot, mobActionDuration, mobPosition } from "../map/map-runtime-state.mjs";
-import { prepareMapAttackCancellation } from "../map-attack-runtime.mjs";
-import { beginPlayerAttack } from "../player-attack-state.mjs";
-import { createAttackRandomSequence } from "../player-attack-random.mjs";
+import { prepareMapAttackCancellation } from "../combat/map-attack-runtime.mjs";
+import { beginPlayerAttack } from "../combat/player/player-attack-state.mjs";
+import { createAttackRandomSequence } from "../combat/player/player-attack-random.mjs";
 import { buildCanonicalAdventureSkillContent } from "../../../scripts/pwa/read-adventure-skill-content.mjs";
 import { assertPublishedPlayerAttackContent } from "../../../scripts/pwa/validate-player-attack-content.mjs";
 import { applySceneEpochToRenderRoot } from "../portal/host/portal-scene-epoch.mjs";
@@ -209,7 +209,7 @@ test("Portal publishes the settled v3 source snapshot atomically; failed replace
 
 test('Handler currentMap exposes committed fixed Slots without duplicating population or treating dying as vacant',async()=>{
   const {Handler}=await import('../../../../../lrss/index.mjs');
-  const {stepMobSimulation}=await import('../mob-simulation.mjs');
+  const {stepMobSimulation}=await import('../combat/mob/mob-simulation.mjs');
   const s=createMapSession({maxInactiveMaps:2,inactiveTtlMs:1000}),h=new Handler({avatarId:'player:adventure'});h.maps=s;
   const first=prepare(s,plans[2],0);assert.equal(h.currentMap,null);s.publish(first,()=>{});
   const map=h.currentMap,runtime=s.active.runtime,mob=runtime.mobs[0];

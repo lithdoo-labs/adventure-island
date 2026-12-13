@@ -6,7 +6,7 @@ import { contentVersionOf, projectionHash } from "../../../../src/content/identi
 import { resolveBounds } from "../../../../src/content/map/bounds.mjs";
 import { buildFootholdCollisionPlan } from "../../systems/adventure-map/foothold-collision-plan-build.mjs";
 import { buildMapSimulationPlan, deriveMobMotionConfig, assertMapSimulationPlanHash } from "../../systems/adventure-map/map-simulation-plan-build.mjs";
-import { requireMob } from "../../systems/adventure-map/mob-contract.mjs";
+import { requireMob } from "../../systems/adventure-map/combat/mob/mob-contract.mjs";
 import { buildCanonicalMobOrdinaryAttackContent, assertPublishedMobOrdinaryAttackContent, ordinaryEntryIdentity, ordinaryPublishedBodyBytes, readReviewedOrdinarySourceBytes } from './read-mob-ordinary-attack-content.mjs';
 import { ORDINARY_SOURCE_VERSIONS } from '../../systems/adventure-map/mob-ordinary-attack-adoption.mjs';
 import { assertOrdinarySourceBytes } from '../../systems/adventure-map/mob-ordinary-attack-plan-build.mjs';

@@ -8,13 +8,13 @@ import { createMovementStateForMap } from '../../../lrss/movement/movement-step.
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureFieldPlanContent } from '../scripts/pwa/read-adventure-field-plan.mjs';
 import { sourceGameRoot } from '../scripts/source-build/test-support.mjs';
-import { createContactRandom, drawContactAmount } from '../systems/adventure-map/contact-random.mjs';
+import { createContactRandom, drawContactAmount } from '../systems/adventure-map/combat/contact/contact-random.mjs';
 import { createMapInstanceAllocator, createMapRuntime, mobPosition } from '../systems/adventure-map/map/map-runtime-state.mjs';
-import { beginMobOrdinaryOccupancy } from '../systems/adventure-map/mob-combat-state.mjs';
-import { stepMobSimulation } from '../systems/adventure-map/mob-simulation.mjs';
-import { stepMobOrdinaryAttacks } from '../systems/adventure-map/mob-ordinary-attack-runtime.mjs';
-import { selectMobContactFrame } from '../systems/adventure-map/contact-frame-selection.mjs';
-import { incomingMobSources } from '../systems/adventure-map/incoming-hit-state.mjs';
+import { beginMobOrdinaryOccupancy } from '../systems/adventure-map/combat/mob/mob-combat-state.mjs';
+import { stepMobSimulation } from '../systems/adventure-map/combat/mob/mob-simulation.mjs';
+import { stepMobOrdinaryAttacks } from '../systems/adventure-map/combat/mob/mob-ordinary-attack-runtime.mjs';
+import { selectMobContactFrame } from '../systems/adventure-map/combat/contact/contact-frame-selection.mjs';
+import { incomingMobSources } from '../systems/adventure-map/combat/contact/incoming-hit-state.mjs';
 
 const path = process.env.M86_COMPLETE_CANDIDATE;
 const real = { skip: !path && 'requires complete DR-02 candidate' };

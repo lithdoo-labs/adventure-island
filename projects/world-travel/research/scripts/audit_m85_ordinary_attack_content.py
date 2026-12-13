@@ -233,8 +233,8 @@ def main():
     result["implementationFiles"] = {name: sha(ROOT / name) for name in [
         "scripts/wz_fsdb/import_mob_content.py", "scripts/pwa/read-adventure-map-simulation-plan.mjs",
         "systems/adventure-map/map-simulation-plan-build.mjs", "systems/adventure-map/map/map-runtime-state.mjs",
-        "systems/adventure-map/mob-simulation.mjs", "systems/adventure-map/subsystem.mjs",
-        "components/ms-mob/src/validate.mjs", "systems/adventure-map/contact-runtime.mjs"]}
+        "systems/adventure-map/combat/mob/mob-simulation.mjs", "systems/adventure-map/subsystem.mjs",
+        "../../src/presentation/components/ms-mob/src/validate.mjs", "systems/adventure-map/combat/contact/contact-runtime.mjs"]}
     result["preservation"] = {"before": before, "after": tree_identity()}
     if result["preservation"]["before"] != result["preservation"]["after"]:
         raise ValueError("FSDB changed during read-only audit")

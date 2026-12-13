@@ -1,6 +1,6 @@
 /** Source geometry remains in contact.actions; reaction alpha/overrides stay business-side. */
 import { list, number, record, requireMob } from "./mob-contract.mjs";
-import { assertAdoptedValue } from "./player-attack-policy.mjs";
+import { assertAdoptedValue } from "../player/player-attack-policy.mjs";
 
 export const ATTACK_INELIGIBLE_TEMPLATES = Object.freeze(["9500200", "9500201", "9500202", "9500203", "9500204"]);
 export const MOB_DELAY_OVERRIDE = Object.freeze({ action: "die1", sourceFrame: "4", sourceValue: null,

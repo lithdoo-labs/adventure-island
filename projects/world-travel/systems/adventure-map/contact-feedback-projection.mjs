@@ -1,5 +1,5 @@
 /** DR-05 pure attrs projection. The DR-08 owner will publish these patches. */
-import { contactFeedback, CONTACT_ALERT_MS } from './contact-state.mjs';
+import { contactFeedback, CONTACT_ALERT_MS } from './combat/contact/contact-state.mjs';
 import { presentationTimingAttrs } from '../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs';
 
 export function projectContactFeedbackAttrs(state, { bodyKind, locomotion, skillActive, bodyAttrs, actionClips }) {

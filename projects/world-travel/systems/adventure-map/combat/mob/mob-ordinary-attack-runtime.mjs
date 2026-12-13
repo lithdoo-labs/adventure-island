@@ -1,14 +1,14 @@
-import {mobDefinition} from './hosts/logical-definitions.mjs';
+import {mobDefinition} from '../../hosts/logical-definitions.mjs';
 /** Resolve monster actions, projectile geometry and incoming candidates after player motion. */
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
-import { validateContactMotion, validateContactShape, validateContactPoint } from './contact-geometry.mjs';
+import { validateContactMotion, validateContactShape, validateContactPoint } from '../contact/contact-geometry.mjs';
 import { beginMobOrdinaryOccupancy, combatMobPosition, disengageMobCombat, decideMobCombat,
   finishMobOrdinaryOccupancy, finishMobSkill, sameMobTargetContext, validateMobTargetContext, mobOrdinaryGeometryReaches, mobSkillGeometryReaches } from './mob-combat-state.mjs';
-import { validateMapRuntime, spawnSkillMobs } from './map/map-runtime-state.mjs';
-import { incomingHitContext, incomingMobSources, stepIncomingHitTick, synchronizeIncomingHitSequence, setIncomingHitAdmission } from './incoming-hit-state.mjs';
-import { applyContactOutcomeToMovement } from './contact-impulse.mjs';
-import { selectMobContactFrame } from './contact-frame-selection.mjs';
+import { validateMapRuntime, spawnSkillMobs } from '../../map/map-runtime-state.mjs';
+import { incomingHitContext, incomingMobSources, stepIncomingHitTick, synchronizeIncomingHitSequence, setIncomingHitAdmission } from '../contact/incoming-hit-state.mjs';
+import { applyContactOutcomeToMovement } from '../contact/contact-impulse.mjs';
+import { selectMobContactFrame } from '../contact/contact-frame-selection.mjs';
 
 import { drawTileWord, rollSkillProbability } from './mob-skill-random.mjs';
 

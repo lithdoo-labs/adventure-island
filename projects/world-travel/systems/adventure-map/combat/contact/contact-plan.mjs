@@ -1,5 +1,5 @@
 /** Pure source/contact contracts. No collision, outcome RNG or renderer state. */
-import { freezeDeep, list, number, oneOf, record, requireMob } from "./mob-contract.mjs";
+import { freezeDeep, list, number, oneOf, record, requireMob } from "../mob/mob-contract.mjs";
 
 export const CONTACT_POLICY = "player-body-contact-v1";
 export const MAX_CONTACT_RECTS = 32;

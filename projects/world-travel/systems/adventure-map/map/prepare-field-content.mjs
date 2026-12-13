@@ -1,4 +1,4 @@
-import { prepareSkillField } from '../mob-skill-content.mjs';
+import { prepareSkillField } from '../combat/mob/mob-skill-content.mjs';
 import { prepareNpcFieldPlan } from '../npc-field-plan.mjs';
 export async function prepareAdventureField(field,content,signal){
   const prepared=await prepareSkillField(field,content,signal);

@@ -1,7 +1,7 @@
 import { projectionHash } from '../../../../src/content/identity/hash.mjs';
-import { freezeDeep, requireMob } from '../../systems/adventure-map/mob-contract.mjs';
-import { CONTACT_TICK_MS as TICK } from '../../systems/adventure-map/contact-state.mjs';
-import { M85_PLAYER_ATTACK_POLICY } from '../../systems/adventure-map/player-attack-policy.mjs';
+import { freezeDeep, requireMob } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
+import { CONTACT_TICK_MS as TICK } from '../../systems/adventure-map/combat/contact/contact-state.mjs';
+import { M85_PLAYER_ATTACK_POLICY } from '../../systems/adventure-map/combat/player/player-attack-policy.mjs';
 
 const FAMILY = { 127: 'dispel', 129: 'banish', 131: 'mist', 140: 'physical', 141: 'magic', 200: 'summon' };
 export const REFERENCE_POLICY = 'm86-reference-skills-v2';

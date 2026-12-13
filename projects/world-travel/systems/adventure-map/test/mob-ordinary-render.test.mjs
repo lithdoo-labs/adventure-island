@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture, first, engage, player, rect, reviewed, incoming, preparedInput, context, setAge } from './mob-ordinary-runtime-fixture.mjs';
-import { createMobOrdinaryFeedback, stepMobOrdinaryFeedback, clearMobOrdinaryFeedback, effectOwnerOrderKey } from '../mob-ordinary-feedback.mjs';
+import { createMobOrdinaryFeedback, stepMobOrdinaryFeedback, clearMobOrdinaryFeedback, effectOwnerOrderKey } from '../combat/mob/mob-ordinary-feedback.mjs';
 import { createMobOrdinaryFeedbackProjection, createMobOrdinaryRenderPublisher, ordinaryClipTiming } from '../mob-ordinary-feedback-projection.mjs';
-import { prepareMobIncomingTick } from '../mob-ordinary-attack-runtime.mjs';
-import { stepMobSimulation } from '../mob-simulation.mjs';
-import { beginMobOrdinaryOccupancy, applyMobCombatReaction, disengageMobCombat } from '../mob-combat-state.mjs';
+import { prepareMobIncomingTick } from '../combat/mob/mob-ordinary-attack-runtime.mjs';
+import { stepMobSimulation } from '../combat/mob/mob-simulation.mjs';
+import { beginMobOrdinaryOccupancy, applyMobCombatReaction, disengageMobCombat } from '../combat/mob/mob-combat-state.mjs';
 import { buildMobProjection } from '../mob-render-projection.mjs';
 import { createMobVisualAllocator } from '../mob-visual-identity.mjs';
 import { validateMobData, collectMobRenderResources, validateMobAttrs } from '../../../../../msc/components/ms-mob/src/validate.mjs';
@@ -14,7 +14,7 @@ import { validateSkillResources } from '../../../../../msc/components/ms-skill-v
 import { playerWorldOrderKey, compareWorldOrder, damageNumberWorldOrderKey } from '../../../../../msc/components/ms-map-adapter/src/world-order.mjs';
 import { mapSessionDynamicKeys } from '../map/map-session.mjs';
 import { planWorldRanks, applyWorldRankPlan } from '../world-rank-plan.mjs';
-import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback } from '../attack-feedback.mjs';
+import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback } from '../combat/player/attack-feedback.mjs';
 import { createAttackFeedbackProjection } from '../attack-feedback-projection.mjs';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';

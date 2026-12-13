@@ -5,7 +5,7 @@ import { validateFieldPlan } from '../../systems/adventure-map/map/field-plan-mo
 import { compareWorldOrder, staticWorldOrderKey, playerWorldOrderKey } from '../../../../src/content/map/world-order.mjs';
 import { planWorldRanks } from '../../systems/adventure-map/world-rank-plan.mjs';
 import { validateNpcFieldPlan } from '../../systems/adventure-map/npc-field-plan.mjs';
-import { prepareSkillMap } from '../../systems/adventure-map/mob-skill-content.mjs';
+import { prepareSkillMap } from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 
 export const PINS=Object.freeze({baseline:'2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567',
   stage:'9db0946506a43b91d0ce41fe84381a8a652295989b9e5720fb3059e980aeb055',

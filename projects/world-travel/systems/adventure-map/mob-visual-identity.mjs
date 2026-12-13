@@ -1,5 +1,5 @@
 /** Per-wire visual allocation. Never included in Map snapshots. */
-import {id,list,requireMob} from './mob-contract.mjs';
+import {id,list,requireMob} from './combat/mob/mob-contract.mjs';
 import {MOB_PLAN_LIMITS} from './map/map-simulation-plan.mjs';
 import {createVisualAllocator} from './visual-allocation.mjs';
 const policy={

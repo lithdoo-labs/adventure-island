@@ -1,11 +1,11 @@
 /** DR-05 ordinary-only Render projection; full metadata never crosses the component ABI. */
-import { assertMobOrdinaryFeedback, effectOwnerOrderKey } from './mob-ordinary-feedback.mjs';
-import { ordinaryBodyAppearance } from './mob-ordinary-attack-plan.mjs';
+import { assertMobOrdinaryFeedback, effectOwnerOrderKey } from './combat/mob/mob-ordinary-feedback.mjs';
+import { ordinaryBodyAppearance } from './combat/mob/mob-ordinary-attack-plan.mjs';
 import { mobDecimalAttr } from './mob-render-projection.mjs';
 import { seekClipPresentation } from '../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 import { validateEffectData, validateEffectAttrs } from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 import { attachedEffectOrderKey } from '../../../../src/content/map/world-order.mjs';
-import { freezeDeep } from './mob-contract.mjs';
+import { freezeDeep } from './combat/mob/mob-contract.mjs';
 import { createFeedbackRenderPublisher } from './attack-feedback-projection.mjs';
 
 export function ordinaryClipTiming(clip, ageMs) {

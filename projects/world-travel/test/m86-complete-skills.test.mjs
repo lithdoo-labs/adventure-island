@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { inventoryStamp, classifyM86Snapshot, NAMES, recordEntry } from '../scripts/m86/derive-isolated-content.mjs';
 import { verifyCompleteSkills, prepareCompleteMapImages } from '../scripts/m86/derive-complete-skills.mjs';
 import { createReferenceEncounter, stepReferenceEncounter, referenceScene } from '../scripts/m86/reference-skills.mjs';
-import { M85_PLAYER_ATTACK_POLICY } from '../systems/adventure-map/player-attack-policy.mjs';
+import { M85_PLAYER_ATTACK_POLICY } from '../systems/adventure-map/combat/player/player-attack-policy.mjs';
 
 const path = process.env.M86_COMPLETE_CANDIDATE;
 const real = { skip: !path && 'set M86_COMPLETE_CANDIDATE to a serialized full candidate' };

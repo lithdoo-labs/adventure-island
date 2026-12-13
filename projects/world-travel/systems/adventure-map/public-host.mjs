@@ -6,10 +6,10 @@ import {createWorldTravelLogicalHost} from './hosts/logical-host.mjs';
 import {logicalMapInput} from './hosts/logical-map-input.mjs';
 import {createMapRuntime,createMapInstanceAllocator} from './map/map-runtime-state.mjs';
 import {validateMapSimulationPlan} from './map/map-simulation-plan.mjs';
-import {validatePlayerAttackContentPlan} from './player-attack-content-plan.mjs';
+import {validatePlayerAttackContentPlan} from './combat/player/player-attack-content-plan.mjs';
 import {createMovementStateForMap} from '../../../../lrss/movement/movement-step.mjs';
 import {resolvePortalDestination} from './portal/logic/portal-target-resolve.mjs';
-import {deriveSkillSeed} from './mob-skill-random.mjs';
+import {deriveSkillSeed} from './combat/mob/mob-skill-random.mjs';
 import {scaledMovementConfig} from './avatar/avatar-body-action.mjs';
 const sources=new WeakMap();
 

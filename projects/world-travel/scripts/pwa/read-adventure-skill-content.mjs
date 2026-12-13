@@ -11,7 +11,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { contentVersionOf, projectionHash } from "../../../../src/content/identity/hash.mjs";
-import { derivePlayerAttackContent, validatePlayerAttackContentPlan, PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY, M85_PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/player-attack-content-plan.mjs";
+import { derivePlayerAttackContent, validatePlayerAttackContentPlan, PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY, M85_PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/combat/player/player-attack-content-plan.mjs";
 import { MORPH_ACTIONS } from "../../systems/adventure-map/skill-presentation.mjs";
 import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
 

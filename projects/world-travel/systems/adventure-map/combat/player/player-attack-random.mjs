@@ -1,6 +1,6 @@
-import { nextLcgWord } from './contact-random.mjs';
+import { nextLcgWord } from '../contact/contact-random.mjs';
 /** Serializable, independent attack stream. No global randomness or mutable callback. */
-import { list, number, record, requireMob } from "./mob-contract.mjs";
+import { list, number, record, requireMob } from "../mob/mob-contract.mjs";
 
 export const ATTACK_RANDOM_LIMIT = 4294967196; // floor(2**32 / 201) * 201
 export const ATTACK_RANDOM_MAX_DRAWS = 32;

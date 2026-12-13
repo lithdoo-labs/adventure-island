@@ -8,17 +8,17 @@ import { projectionHash } from '../../../../../msc/components/ms-map-adapter/src
 import { planInput } from './mob-plan-fixture.mjs';
 import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
 import { validateMapSimulationPlan, M85_MOB_POLICY } from '../map/map-simulation-plan.mjs';
-import { M85_PLAYER_ATTACK_POLICY } from '../player-attack-policy.mjs';
-import { MOB_ORDINARY_POLICY } from '../mob-ordinary-attack-policy.mjs';
-import { ordinaryBodyAppearance } from '../mob-ordinary-attack-plan.mjs';
+import { M85_PLAYER_ATTACK_POLICY } from '../combat/player/player-attack-policy.mjs';
+import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';
+import { ordinaryBodyAppearance } from '../combat/mob/mob-ordinary-attack-plan.mjs';
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, copyMapRuntimeSnapshot, restoreSnapshot,
   validateMapRuntime, prepareMapRuntimeDeparture, mobPosition, mobFacing, mobActionFrame } from '../map/map-runtime-state.mjs';
-import { createMapAttackState, stepMapAttackTick } from '../map-attack-runtime.mjs';
-import { beginPlayerAttack, finishPlayerAttack } from '../player-attack-state.mjs';
-import { createAttackRandomSequence } from '../player-attack-random.mjs';
+import { createMapAttackState, stepMapAttackTick } from '../combat/map-attack-runtime.mjs';
+import { beginPlayerAttack, finishPlayerAttack } from '../combat/player/player-attack-state.mjs';
+import { createAttackRandomSequence } from '../combat/player/player-attack-random.mjs';
 import { applyMobCombatReaction, beginMobOrdinaryOccupancy, decideMobCombat, disengageMobCombat,
-  finishMobOrdinaryOccupancy, mobOrdinaryGeometryReaches } from '../mob-combat-state.mjs';
-import { stepMobSimulation, stepMobCombatTick, stepMobCombatTicks } from '../mob-simulation.mjs';
+  finishMobOrdinaryOccupancy, mobOrdinaryGeometryReaches } from '../combat/mob/mob-combat-state.mjs';
+import { stepMobSimulation, stepMobCombatTick, stepMobCombatTicks } from '../combat/mob/mob-simulation.mjs';
 import { createMapStateCache, planTransition, peek, MAP_STATE_CACHE_DEVELOPMENT_CONFIG } from '../map/map-state-cache.mjs';
 
 const ordinary = await buildCanonicalMobOrdinaryAttackContent();

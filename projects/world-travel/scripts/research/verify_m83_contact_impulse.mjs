@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { applyContactOutcomeToMovement } from '../../systems/adventure-map/contact-impulse.mjs';
+import { applyContactOutcomeToMovement } from '../../systems/adventure-map/combat/contact/contact-impulse.mjs';
 import { movement, outcome, step } from '../../systems/adventure-map/test/contact-impulse-fixture.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -36,8 +36,16 @@ const traces = scenarios.map(([name, before, amount, vx, vy]) => {
   return { name, amount, before: summary(before), afterContact: summary(after), afterNextPhysicsTick: next ? summary(next) : null };
 });
 const files = [...tests, 'systems/adventure-map/test/contact-impulse-fixture.mjs', 'systems/adventure-map/test/contact-state-fixture.mjs',
-  ...['contact-impulse','contact-state','contact-frame-selection','movement-step','movement-sim','movement-water',
-    'movement-rope','movement-dynamics','movement-intent','skill-presentation'].map(n => `systems/adventure-map/${n}.mjs`),
+  'systems/adventure-map/combat/contact/contact-impulse.mjs',
+  'systems/adventure-map/combat/contact/contact-state.mjs',
+  'systems/adventure-map/combat/contact/contact-frame-selection.mjs',
+  '../../src/simulation/movement/movement-step.mjs',
+  '../../src/simulation/movement/movement-sim.mjs',
+  '../../src/simulation/movement/movement-water.mjs',
+  '../../src/simulation/movement/movement-rope.mjs',
+  '../../src/simulation/movement/movement-dynamics.mjs',
+  '../../src/simulation/movement/movement-intent.mjs',
+  'systems/adventure-map/skill-presentation.mjs',
   'scripts/research/verify_m83_contact_impulse.mjs'];
 const fingerprints = await Promise.all(files.map(async path => ({ path,
   sha256: createHash('sha256').update(await readFile(new URL(`../../${path}`, import.meta.url))).digest('hex') })));

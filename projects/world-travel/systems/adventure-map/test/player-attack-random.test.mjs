@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ATTACK_RANDOM_LIMIT, ATTACK_RANDOM_MAX_DRAWS, createAttackRandom, createAttackRandomSequence,
-  restoreAttackRandom, drawOutcome201, attackNumberJitter } from "../player-attack-random.mjs";
-import { createContactRandom, drawContactAmount } from "../contact-random.mjs";
+  restoreAttackRandom, drawOutcome201, attackNumberJitter } from "../combat/player/player-attack-random.mjs";
+import { createContactRandom, drawContactAmount } from "../combat/contact/contact-random.mjs";
 
 test("attack uint32 rejection maps all 201 outcomes without modulo bias", () => {
   assert.equal(ATTACK_RANDOM_LIMIT % 201, 0);

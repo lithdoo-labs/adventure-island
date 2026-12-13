@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { built, content, feedbackWorld, start, tick, until } from "../../../test/m84-feedback-fixture.mjs";
-import { clearAttackFeedback, commitAttackFeedback, advanceAttackFeedback } from "../attack-feedback.mjs";
+import { clearAttackFeedback, commitAttackFeedback, advanceAttackFeedback } from "../combat/player/attack-feedback.mjs";
 import { createAttackFeedbackProjection, withAttackResources } from "../attack-feedback-projection.mjs";
 import { layoutDamageNumber } from "../damage-number-projection.mjs";
 import { glyphPlan, numberOutcome } from "../../../test/m83-number-fixture.mjs";

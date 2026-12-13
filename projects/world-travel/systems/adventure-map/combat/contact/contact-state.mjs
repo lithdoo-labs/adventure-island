@@ -1,7 +1,7 @@
 /** Pure 20ms contact reducer plus a small owner-side atomic commit guard.
  * Movement, skill state, renderer readiness protocol and pixel layout stay outside.
  */
-import { freezeDeep, id, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
+import { freezeDeep, id, list, number, oneOf, record, requireMob } from '../mob/mob-contract.mjs';
 import { assertContactRandom, drawContactAmount, drawContactJitter } from './contact-random.mjs';
 import { contactPairIntersection, validateContactMotion, validateContactPoint, validateContactShape } from './contact-geometry.mjs';
 

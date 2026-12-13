@@ -1,7 +1,7 @@
 const business=new WeakMap();
 export const attackBusiness=result=>business.get(result);
 /** Formal attack owner: called once after MapSession.tick and before incoming contact. */
-import { createMapAttackState, prepareMapAttackCancellation } from "./map-attack-runtime.mjs";
+import { createMapAttackState, prepareMapAttackCancellation } from "../map-attack-runtime.mjs";
 import { beginPlayerAttack, cancelPlayerAttack } from "./player-attack-state.mjs";
 import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, clearAttackFeedback, attackFeedbackSlots } from "./attack-feedback.mjs";
 

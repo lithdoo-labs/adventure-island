@@ -1,7 +1,7 @@
-import { mobPlacement } from "./mob-placement.mjs";
+import { mobPlacement } from "./combat/mob/mob-placement.mjs";
 /** Sidecar depth contract: content keys, never scene-epoch keys or renderer objects. */
 import { compareWorldOrder, mobWorldOrderKey, playerWorldOrderKey, staticWorldOrderKey, validateWorldOrderKey } from "../../../../src/content/map/world-order.mjs";
-import { record, id, stamp, list, requireMob, freezeDeep, uniqueBy } from "./mob-contract.mjs";
+import { record, id, stamp, list, requireMob, freezeDeep, uniqueBy } from "./combat/mob/mob-contract.mjs";
 import { validateMapSimulationPlan } from "./map/map-simulation-plan.mjs";
 import { copyMapRuntimeSnapshot, mobPosition } from "./map/map-runtime-state.mjs";
 import { validateNpcMapPlan,npcWorldOrderKey } from './npc-plan.mjs';

@@ -2,12 +2,12 @@ import { mobPlacement } from "./mob-placement.mjs";
 import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
 /** DR-05 bounded ordinary presentation state. Explicit 20ms business input; no Render/ready clock. */
 import { freezeDeep, number, record, requireMob } from './mob-contract.mjs';
-import { validateMapRuntime, mobPosition } from './map/map-runtime-state.mjs';
+import { validateMapRuntime, mobPosition } from '../../map/map-runtime-state.mjs';
 import { sameMobTargetContext } from './mob-combat-state.mjs';
 import { ordinaryPlayerWorldRect } from './mob-ordinary-attack-runtime.mjs';
-import { validateContactMotion, validateContactShape, validateContactPoint } from './contact-geometry.mjs';
-import { mobWorldOrderKey, compareWorldOrder, validateWorldOrderKey } from '../../../../src/content/map/world-order.mjs';
-import { reachableMobOrderKeys } from './world-depth-plan.mjs';
+import { validateContactMotion, validateContactShape, validateContactPoint } from '../contact/contact-geometry.mjs';
+import { mobWorldOrderKey, compareWorldOrder, validateWorldOrderKey } from '../../../../../../src/content/map/world-order.mjs';
+import { reachableMobOrderKeys } from '../../world-depth-plan.mjs';
 
 const owned = new WeakSet(), depths = new WeakMap();
 const own = state => { freezeDeep(state); owned.add(state); return state; };

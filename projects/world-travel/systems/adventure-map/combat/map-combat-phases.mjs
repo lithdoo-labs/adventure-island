@@ -1,23 +1,23 @@
-import {attackBusiness} from './player-attack-runtime.mjs';
+import {attackBusiness} from './player/player-attack-runtime.mjs';
 const business=new WeakMap();
 const controlBusiness=new WeakMap();
 export const combatBusiness=result=>business.get(result);
-import { actionDuration } from "../../../../lrss/action-state.mjs";
-import { createActorWrites } from '../../../../lrss/actor-writes.mjs';
-import { stepPlayerAttackRuntime } from './player-attack-runtime.mjs';
+import { actionDuration } from "../../../../../lrss/action-state.mjs";
+import { createActorWrites } from '../../../../../lrss/actor-writes.mjs';
+import { stepPlayerAttackRuntime } from './player/player-attack-runtime.mjs';
 /** Original World Travel combat phases and policy, executed on one private map draft. */
-import { createActorQueries } from '../../../../lrss/actor-queries.mjs';
-import { avatarCombatQueries } from './avatar/avatar-combat-queries.mjs';
-import { createPhaseDriver } from '../../../../lrss/phase-driver.mjs';
-import { requireMob } from './mob-contract.mjs';
-import { rollSkillProbability } from './mob-skill-random.mjs';
-import { resetIncomingHitContext } from './incoming-hit-state.mjs';
-import { buildMapContactTickInput, contactMobPositions } from './contact-runtime.mjs';
+import { createActorQueries } from '../../../../../lrss/actor-queries.mjs';
+import { avatarCombatQueries } from '../avatar/avatar-combat-queries.mjs';
+import { createPhaseDriver } from '../../../../../lrss/phase-driver.mjs';
+import { requireMob } from './mob/mob-contract.mjs';
+import { rollSkillProbability } from './mob/mob-skill-random.mjs';
+import { resetIncomingHitContext } from './contact/incoming-hit-state.mjs';
+import { buildMapContactTickInput, contactMobPositions } from './contact/contact-runtime.mjs';
 import { stepMapAttackTick } from './map-attack-runtime.mjs';
-import { stepMobSimulation } from './mob-simulation.mjs';
-import { sameMobTargetContext } from './mob-combat-state.mjs';
-import { prepareMobIncomingTick } from './mob-ordinary-attack-runtime.mjs';
-import { stepMobOrdinaryFeedback } from './mob-ordinary-feedback.mjs';
+import { stepMobSimulation } from './mob/mob-simulation.mjs';
+import { sameMobTargetContext } from './mob/mob-combat-state.mjs';
+import { prepareMobIncomingTick } from './mob/mob-ordinary-attack-runtime.mjs';
+import { stepMobOrdinaryFeedback } from './mob/mob-ordinary-feedback.mjs';
 
 // Releases are already ordered by placement. A live slot ignores every same-family application.
 function tickSlot(slot) {

@@ -1,6 +1,6 @@
 import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar/avatar-locomotion.mjs";
 import {contactContent,attackContentRecord} from "./contact-content-harness.mjs";
-import {createContactRandom,drawContactAmount} from '../systems/adventure-map/contact-random.mjs';
+import {createContactRandom,drawContactAmount} from '../systems/adventure-map/combat/contact/contact-random.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
 import {applyProjectionPatches} from '../systems/adventure-map/render-node-patches.mjs';
 import {seekClipPresentation} from '../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
@@ -1687,7 +1687,7 @@ async function startReviewedSkillField(t,field,record,baseline,...targetFields) 
 test('M8.6 formal 126/1 uses a real V hit, projects skill1 and slows held Controls movement', {
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
 },async t=>{
-  const {prepareSkillMap,prepareSkillField,loadSkillPlayer}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap,prepareSkillField,loadSkillPlayer}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const {record,baseline}=await reviewedSkillRecords();
   const mapId='222010100',raw=record('struct.AdventureMapSimulationPlan','map.'+mapId);
   const mob5=await prepareSkillMap(raw);
@@ -1778,7 +1778,7 @@ const reviewedCandidate = {
 };
 
 async function combinationField(record,mapId,nextMap,{templateId,climb,arrival}) {
-  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
   const field=structuredClone((await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId,mobPlan})).plan);
   let x,y;
@@ -2011,7 +2011,7 @@ for (const [templateId,arrival,family] of [
 
 test('M8.6 formal combination banishment carries slow into the authored destination',reviewedCandidate,async t=>{
   const {record,baseline}=await reviewedSkillRecords();
-  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const targetMap='211000000';
   const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+targetMap));
   const target=(await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId:targetMap,mobPlan})).plan;
@@ -2042,7 +2042,7 @@ test('M8.6 formal combination banishment carries slow into the authored destinat
 test('M8.6 formal combination stun holds an attached rope and resumes held climb on expiry',reviewedCandidate,async t=>{
   const {record,baseline}=await reviewedSkillRecords();
   const mapId='200020000';
-  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
   const field=structuredClone((await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId,mobPlan})).plan);
   const spawn=mobPlan.placements.find(p=>p.templateId==='3000001');
@@ -2076,7 +2076,7 @@ test('M8.6 formal combination stun holds an attached rope and resumes held climb
 });
 
 async function startStunCast(t, seed, portalAtRelease=false) {
-  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { prepareSkillMap } = await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const { record, baseline } = await reviewedSkillRecords();
   const mapId = '200020000';
   const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
@@ -2186,7 +2186,7 @@ test('M8.6 formal 123/1 retries atomically and gates input and portals until exp
 });
 
 async function startSealCast(t, seed, { testExit=false, rejectStart=false }={}) {
-  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { prepareSkillMap } = await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const { record, baseline } = await reviewedSkillRecords();
   const mapId = '200030000';
   const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
@@ -2357,7 +2357,7 @@ test('M8.6 formal 120/1 permits Portal travel and retains seal through return', 
 });
 
 async function startControlField(t, mapId, record, baseline, playerStart, destination) {
-  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { prepareSkillMap } = await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
   const field = structuredClone((await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId,mobPlan})).plan);
   Object.assign(field.fieldState.player, playerStart, {facing:'right'});

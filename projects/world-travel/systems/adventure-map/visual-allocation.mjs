@@ -1,5 +1,5 @@
 /** Shared reservation lifetime only. Mob and NPC identity/admission remain separate. */
-import {number,freezeDeep,requireMob} from './mob-contract.mjs';
+import {number,freezeDeep,requireMob} from './combat/mob/mob-contract.mjs';
 export function createVisualAllocator({lastSceneEpoch=-1,lastVisualSerial=0},policy) {
   number(lastSceneEpoch,-1,Number.MAX_SAFE_INTEGER,true);number(lastVisualSerial,0,Number.MAX_SAFE_INTEGER,true);
   let epoch=lastSceneEpoch,serial=lastVisualSerial;

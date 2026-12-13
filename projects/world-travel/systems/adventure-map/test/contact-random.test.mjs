@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONTACT_RANDOM_LIMIT, MAX_CONTACT_RANDOM_DRAWS, createContactRandom, createContactRandomSequence,
-  drawContactAmount, drawContactJitter } from '../contact-random.mjs';
+  drawContactAmount, drawContactJitter } from '../combat/contact/contact-random.mjs';
 const tape = words => createContactRandomSequence({ id: 'results', words });
 
 test('all 201 residues and uint32 acceptance endpoints map without modulo bias', () => {

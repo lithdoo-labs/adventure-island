@@ -3,8 +3,8 @@
  * The older movement-sim applyExternalImpulse may integrate: do not use it here.
  */
 import { CONTACT_RULES_VERSION } from './contact-state.mjs';
-import { number, oneOf, record, requireMob } from './mob-contract.mjs';
-import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
+import { number, oneOf, record, requireMob } from '../mob/mob-contract.mjs';
+import { MOB_ORDINARY_POLICY } from '../mob/mob-ordinary-attack-policy.mjs';
 
 function mergeAxis(current, requested) {
   if (requested < 0 && current > requested) return Math.max(requested, requested + current);

@@ -4,14 +4,14 @@ import { projectionHash } from '../../../../../msc/components/ms-map-adapter/src
 import { planInput } from './mob-plan-fixture.mjs';
 import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
 import { M85_MOB_POLICY, validateMapSimulationPlan } from '../map/map-simulation-plan.mjs';
-import { M85_PLAYER_ATTACK_POLICY } from '../player-attack-policy.mjs';
-import { MOB_ORDINARY_POLICY } from '../mob-ordinary-attack-policy.mjs';
-import { ordinaryBodyAppearance } from '../mob-ordinary-attack-plan.mjs';
+import { M85_PLAYER_ATTACK_POLICY } from '../combat/player/player-attack-policy.mjs';
+import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';
+import { ordinaryBodyAppearance } from '../combat/mob/mob-ordinary-attack-plan.mjs';
 import { createMapRuntime, createMapInstanceAllocator, mobPosition } from '../map/map-runtime-state.mjs';
-import { createAttackRandomSequence } from '../player-attack-random.mjs';
-import { createIncomingHitState } from '../incoming-hit-state.mjs';
-import { createContactRandom, createContactRandomSequence } from '../contact-random.mjs';
-import { selectMobContactFrame } from '../contact-frame-selection.mjs';
+import { createAttackRandomSequence } from '../combat/player/player-attack-random.mjs';
+import { createIncomingHitState } from '../combat/contact/incoming-hit-state.mjs';
+import { createContactRandom, createContactRandomSequence } from '../combat/contact/contact-random.mjs';
+import { selectMobContactFrame } from '../combat/contact/contact-frame-selection.mjs';
 
 export const reviewed=await buildCanonicalMobOrdinaryAttackContent();
 export const context=(edit={})=>({playerId:'player:adventure',playerSessionToken:'ordinary-fixture',sceneEpoch:1,contextRevision:0,...edit});

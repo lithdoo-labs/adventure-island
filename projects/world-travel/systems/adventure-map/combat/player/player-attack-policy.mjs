@@ -1,5 +1,5 @@
 /** M8.4 product decisions, not a recovered CMS079 damage/timing formula. */
-import { freezeDeep, record, requireMob } from "./mob-contract.mjs";
+import { freezeDeep, record, requireMob } from "../mob/mob-contract.mjs";
 
 export const PLAYER_ATTACK_POLICY = freezeDeep({
   id: "m84-player-attack-v2", attackSpeed: 6, level: 30,

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createIncomingHitState, stepIncomingHitTick, stepIncomingHitTicks, setIncomingHitAdmission,
-  incomingHitContext, incomingHitFeedback, resetIncomingHitContext, synchronizeIncomingHitSequence } from '../incoming-hit-state.mjs';
-import { createContactState, stepContactTick, CONTACT_RULES_VERSION } from '../contact-state.mjs';
-import { createContactRandom, createContactRandomSequence } from '../contact-random.mjs';
+  incomingHitContext, incomingHitFeedback, resetIncomingHitContext, synchronizeIncomingHitSequence } from '../combat/contact/incoming-hit-state.mjs';
+import { createContactState, stepContactTick, CONTACT_RULES_VERSION } from '../combat/contact/contact-state.mjs';
+import { createContactRandom, createContactRandomSequence } from '../combat/contact/contact-random.mjs';
 import { inputFor, point } from './contact-state-fixture.mjs';
-import { applyContactOutcomeToMovement } from '../contact-impulse.mjs';
+import { applyContactOutcomeToMovement } from '../combat/contact/contact-impulse.mjs';
 
 const context={playerId:'player:adventure',playerSessionToken:'incoming-test',sceneEpoch:0,contextRevision:0};
 function state(words=[1],extra={}){

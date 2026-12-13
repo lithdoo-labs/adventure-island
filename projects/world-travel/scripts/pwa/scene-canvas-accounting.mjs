@@ -7,7 +7,7 @@ import {avatarVisualItems,avatarVisualRects} from '../../../../src/presentation/
 import {projectViewportRelayoutUpdates} from '../../systems/adventure-map/viewport-view-projection.mjs';
 import {applyProjectionPatches} from '../../systems/adventure-map/render-node-patches.mjs';
 import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
-import {validatePlayerAttackContentPlan} from '../../systems/adventure-map/player-attack-content-plan.mjs';
+import {validatePlayerAttackContentPlan} from '../../systems/adventure-map/combat/player/player-attack-content-plan.mjs';
 import {auditAttackFeedbackSlots} from './attack-feedback-budget.mjs';
 import {ordinaryMapEnvelope} from './mob-ordinary-publication-budget.mjs';
 

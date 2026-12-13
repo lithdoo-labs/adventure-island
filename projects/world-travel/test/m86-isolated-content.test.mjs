@@ -8,12 +8,12 @@ import { promisify } from 'node:util';
 import { contentVersionOf, sha256Hex } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
 import { assertM86IsolatedContent, classifyM86Snapshot, inventoryStamp, inspectInputs,
   NAMES, ORDINARY_MAP_METADATA, assertStamp, stamped, mapResourceQualification } from '../scripts/m86/derive-isolated-content.mjs';
-import { MOB_ORDINARY_POLICY } from '../systems/adventure-map/mob-ordinary-attack-policy.mjs';
+import { MOB_ORDINARY_POLICY } from '../systems/adventure-map/combat/mob/mob-ordinary-attack-policy.mjs';
 import { validateMapSimulationPlan } from '../systems/adventure-map/map/map-simulation-plan.mjs';
 import { createMapRuntime } from '../systems/adventure-map/map/map-runtime-state.mjs';
-import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../systems/adventure-map/player-attack-content-plan.mjs';
-import { validateMobContact } from '../systems/adventure-map/contact-plan.mjs';
-import { validateMobAttack } from '../systems/adventure-map/mob-attack-plan.mjs';
+import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../systems/adventure-map/combat/player/player-attack-content-plan.mjs';
+import { validateMobContact } from '../systems/adventure-map/combat/contact/contact-plan.mjs';
+import { validateMobAttack } from '../systems/adventure-map/combat/mob/mob-attack-plan.mjs';
 
 const run = promisify(execFile), path = process.env.M86_DR02_CANDIDATE;
 const real = { skip: !path && 'set M86_DR02_CANDIDATE to a verified isolated candidate' };

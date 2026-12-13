@@ -1,4 +1,4 @@
-import {combatBusiness} from '../map-combat-phases.mjs';
+import {combatBusiness} from '../combat/map-combat-phases.mjs';
 import {prepareActorTicks} from '../avatar/actor-tick.mjs';
 import {planCrossMapPortalArrival} from '../portal/logic/portal-logical-transaction.mjs';
 import {createLogicalMapSession} from './logical-map-lifecycle.mjs';
@@ -10,7 +10,7 @@ import {AVATAR_BODY_KEY} from '../avatar/avatar-body-action.mjs';
  * already admitted original content and a runtime; policy remains in this project.
  */
 import {Handler} from '../../../../../lrss/handler.mjs';
-import {createMapCombatRuntime,nextCombatContext} from '../map-combat-runtime.mjs';
+import {createMapCombatRuntime,nextCombatContext} from '../combat/map-combat-runtime.mjs';
 import {mapRuntimeFor} from '../map/lrss-map-runtime.mjs';
 import {validateMapRuntime} from '../map/map-runtime-state.mjs';
 import {createBodyActionState,admitSkill,applyAdmission,advanceBodyAction,tickMorph,endMorph,scaledMovementConfig} from '../avatar/avatar-body-action.mjs';

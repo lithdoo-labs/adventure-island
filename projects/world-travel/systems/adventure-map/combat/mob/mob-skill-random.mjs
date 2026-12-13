@@ -1,4 +1,4 @@
-import { nextLcgWord } from './contact-random.mjs';
+import { nextLcgWord } from '../contact/contact-random.mjs';
 import { number, record, requireMob } from './mob-contract.mjs';
 
 export async function deriveSkillSeed(sessionSeed, plan, generation) {

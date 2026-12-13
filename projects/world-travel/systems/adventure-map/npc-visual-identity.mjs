@@ -1,5 +1,5 @@
 /** NPC ownership rules remain distinct from Mob visual identity. */
-import {number,list,id,record,requireMob as need} from './mob-contract.mjs';
+import {number,list,id,record,requireMob as need} from './combat/mob/mob-contract.mjs';
 import {createVisualAllocator} from './visual-allocation.mjs';
 const policy={
   messages:['NPC scene epoch must increase','NPC visual scene retired','NPC stale visual candidate',

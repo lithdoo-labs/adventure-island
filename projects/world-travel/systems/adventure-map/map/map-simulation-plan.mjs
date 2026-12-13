@@ -1,16 +1,16 @@
 /** Immutable Mob business plan. No renderer, timers, images or Node imports.
  * Like the existing foothold contract, SHA-256 verification is build-time.
  */
-import { isReviewedSkillMap, hasOrdinaryCombat } from "../mob-skill-content.mjs";
-import { validateMobAttack } from "../mob-attack-plan.mjs";
-import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "../player-attack-policy.mjs";
-import { MOB_ORDINARY_POLICY } from '../mob-ordinary-attack-policy.mjs';
-import { validateOrdinaryAttack, ordinaryBodyAppearance } from '../mob-ordinary-attack-plan.mjs';
-import { contains, freezeDeep, id, list, number, oneOf, record, rect, requireMob, stamp, uniqueBy } from "../mob-contract.mjs";
+import { isReviewedSkillMap, hasOrdinaryCombat } from "../combat/mob/mob-skill-content.mjs";
+import { validateMobAttack } from "../combat/mob/mob-attack-plan.mjs";
+import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "../combat/player/player-attack-policy.mjs";
+import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';
+import { validateOrdinaryAttack, ordinaryBodyAppearance } from '../combat/mob/mob-ordinary-attack-plan.mjs';
+import { contains, freezeDeep, id, list, number, oneOf, record, rect, requireMob, stamp, uniqueBy } from "../combat/mob/mob-contract.mjs";
 import { footholdYAtX } from "../../../../../lrss/movement/foothold-collision-plan.mjs";
 import { validateMobAppearance } from "../../../../../src/presentation/components/ms-mob/src/validate.mjs";
 import { MOB_RENDER_LIMITS } from "../../../../../src/presentation/components/ms-mob/src/limits.mjs";
-import { CONTACT_POLICY, validateMobContact } from "../contact-plan.mjs";
+import { CONTACT_POLICY, validateMobContact } from "../combat/contact/contact-plan.mjs";
 
 export const MOB_PLAN_LIMITS = Object.freeze({ maxInstances: 128, maxTemplates: 16,
   maxImages: MOB_RENDER_LIMITS.maxImages, maxDecodedBytes: MOB_RENDER_LIMITS.maxDecodedBytes, maxFramesPerAction: MOB_RENDER_LIMITS.maxFramesPerAction });

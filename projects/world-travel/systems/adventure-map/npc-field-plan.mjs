@@ -1,10 +1,10 @@
 /** Explicit M87 capability gate; legacy package validation is unchanged. */
 import { validateFieldPlan } from './map/field-plan-model.mjs';
 import { validateNpcMapPlan, prepareNpcMapPlan, npcWorldOrderKey, NPC_POLICY } from './npc-plan.mjs';
-import { record, requireMob as need } from './mob-contract.mjs';
+import { record, requireMob as need } from './combat/mob/mob-contract.mjs';
 import { canonicalJson } from '../../../../src/content/identity/canonical-json.mjs';
 import { compareWorldOrder } from '../../../../src/content/map/world-order.mjs';
-import { prepareSkillMap } from './mob-skill-content.mjs';
+import { prepareSkillMap } from './combat/mob/mob-skill-content.mjs';
 
 export async function prepareNpcFieldPlan(field,independentPlan) {
   const prepared={...field,npcPlan:await prepareNpcMapPlan(field.npcPlan),mobPlan:await prepareSkillMap(field.mobPlan)};

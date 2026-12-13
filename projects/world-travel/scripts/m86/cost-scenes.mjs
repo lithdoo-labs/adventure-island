@@ -4,9 +4,9 @@ import { RenderResourceService,RENDER_RESOURCE_DEFAULTS as cache } from '../../.
 import { SKILL_PRELOAD_LIMITS,SkillResourceCache,validateSkillResources } from '../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
 import { MOB_RENDER_LIMITS } from '../../../../msc/components/ms-mob/src/limits.mjs';
 import { FIELD_INPUT_LIMITS } from '../../../../msc/components/ms-field/src/limits.mjs';
-import { prepareSkillMap } from '../../systems/adventure-map/mob-skill-content.mjs';
+import { prepareSkillMap } from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 import { createMapRuntime,createMapInstanceAllocator,captureSnapshot } from '../../systems/adventure-map/map/map-runtime-state.mjs';
-import { createSkillRandom } from '../../systems/adventure-map/mob-skill-random.mjs';
+import { createSkillRandom } from '../../systems/adventure-map/combat/mob/mob-skill-random.mjs';
 import { MAP_STATE_CACHE_DEVELOPMENT_CONFIG } from '../../systems/adventure-map/map/map-state-cache.mjs';
 import { projectViewportRelayoutUpdates } from '../../systems/adventure-map/viewport-view-projection.mjs';
 import { applyProjectionPatches } from '../../systems/adventure-map/render-node-patches.mjs';

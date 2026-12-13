@@ -1,13 +1,13 @@
-import { actionDuration as duration } from "../../../../lrss/action-state.mjs";
-import { contactWorldRect } from './contact-geometry.mjs';
+import { actionDuration as duration } from "../../../../../../lrss/action-state.mjs";
+import { contactWorldRect } from '../contact/contact-geometry.mjs';
 import { mobPlacement } from "./mob-placement.mjs";
 /** Combat state, body occupancy and pursuit decisions for active monsters. */
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { number, oneOf, record, requireMob, id, freezeDeep } from './mob-contract.mjs';
 import { MOB_ORDINARY_POLICY as policy } from './mob-ordinary-attack-policy.mjs';
-import { groundPosition, mobSpeed } from './map/map-simulation-plan.mjs';
-import { validateContactRect } from './contact-plan.mjs';
-import { contactRectsIntersect, shrinkMobContactRect } from './contact-geometry.mjs';
+import { groundPosition, mobSpeed } from '../../map/map-simulation-plan.mjs';
+import { validateContactRect } from '../contact/contact-plan.mjs';
+import { contactRectsIntersect, shrinkMobContactRect } from '../contact/contact-geometry.mjs';
 
 
 const point = p => { record(p, ['worldX', 'worldY']); number(p.worldX, -2_000_000, 2_000_000); number(p.worldY, -2_000_000, 2_000_000); };

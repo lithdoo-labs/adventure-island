@@ -10,7 +10,7 @@ import {loadBaselineMapRuntime,root,baselineCommit} from '../../../../../tests/h
 import {planSameMapPortalCommit,planCrossMapPortalCommit} from '../portal/host/portal-transaction.mjs';
 import {planSameMapPortalArrival,planCrossMapPortalArrival} from '../portal/logic/portal-logical-transaction.mjs';
 import {evaluatePortalOnUpEdge,evaluatePortalCandidate} from '../portal/logic/portal-decision.mjs';
-import {prepareSkillMap} from '../mob-skill-content.mjs';
+import {prepareSkillMap} from '../combat/mob/mob-skill-content.mjs';
 import {mapEnvironmentIsSwim} from '../../../../../lrss/movement/map-environment.mjs';
 import {decimalAttr} from '../render-attribute.mjs';
 import {logicalMapInput} from '../hosts/logical-map-input.mjs';
@@ -98,10 +98,10 @@ test('independent logical Portal dispatch preserves gate publication, original t
   const {projectAvatarFromPlan}=await import('../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs');
   const {loadSkillPresentationPlan}=await import('../skill-presentation.mjs');
   const {contactContent}=await import('../../../test/contact-content-harness.mjs');
-  const {prepareContactVisuals}=await import('../contact-runtime.mjs');
+  const {prepareContactVisuals}=await import('../combat/contact/contact-runtime.mjs');
   const {buildArrivalMovementState}=await import('../portal/logic/portal-arrival.mjs');
-  const {createContactRandom}=await import('../contact-random.mjs');
-  const {createAttackRandom}=await import('../player-attack-random.mjs');
+  const {createContactRandom}=await import('../combat/contact/contact-random.mjs');
+  const {createAttackRandom}=await import('../combat/player/player-attack-random.mjs');
   const ordinaryContent=await buildCanonicalMobOrdinaryAttackContent(),plans=new Map();
   for(const mapId of ['222000000','222000001']){
     const {plan:mobPlan}=await buildCanonicalAdventureMapSimulationPlanContent({mapId,formatVersion:4,ordinaryContent});

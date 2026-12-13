@@ -1,5 +1,5 @@
 /** Pure, bounded inactive-map cache. The owner installs a returned value only after commit. */
-import { freezeDeep, number, record, requireMob, stamp } from "../mob-contract.mjs";
+import { freezeDeep, number, record, requireMob, stamp } from "../combat/mob/mob-contract.mjs";
 import { copyMapRuntimeSnapshot } from "./map-runtime-state.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { captureNpcSnapshot } from '../npc-runtime-state.mjs';

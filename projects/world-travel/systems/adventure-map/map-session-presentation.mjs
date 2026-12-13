@@ -1,6 +1,6 @@
 /** Product presentation companion: bindings, ranks and independently restored NPC state. */
-import { mobPlacement } from './mob-placement.mjs';
-import { hasOrdinaryCombat } from './mob-skill-content.mjs';
+import { mobPlacement } from './combat/mob/mob-placement.mjs';
+import { hasOrdinaryCombat } from './combat/mob/mob-skill-content.mjs';
 import { captureSnapshot, mobPosition, activeMobs } from './map/map-runtime-state.mjs';
 import { createMobVisualAllocator } from './mob-visual-identity.mjs';
 import { buildMobProjection } from './mob-render-projection.mjs';
@@ -8,7 +8,7 @@ import { bindStaticDepthUnits, playerDynamicOrderKey } from './world-depth-plan.
 import { mobWorldOrderKey, attachedEffectOrderKey } from '../../../../src/content/map/world-order.mjs';
 import { planWorldRanks, applyWorldRankPlan } from './world-rank-plan.mjs';
 import { validateFieldTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
-import { effectOwnerOrderKey } from './mob-ordinary-feedback.mjs';
+import { effectOwnerOrderKey } from './combat/mob/mob-ordinary-feedback.mjs';
 import { projectCasterEffects } from './mob-skill-feedback.mjs';
 import { createNpcVisualAllocator } from './npc-visual-identity.mjs';
 import { advanceNpcRuntime, captureNpcSnapshot } from './npc-runtime-state.mjs';

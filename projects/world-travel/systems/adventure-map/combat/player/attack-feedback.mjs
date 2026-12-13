@@ -1,9 +1,9 @@
 /** Bounded business feedback. No DOM, ready callbacks, wall clock or random draws. */
-import { freezeDeep, number, oneOf, requireMob } from "./mob-contract.mjs";
+import { freezeDeep, number, oneOf, requireMob } from "../mob/mob-contract.mjs";
 import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
-import { mobActionFrame, mobPosition, mobFacing } from "./map/map-runtime-state.mjs";
-import { layoutDamageNumber } from "./damage-number-projection.mjs";
-import { validateContactPoint } from "./contact-geometry.mjs";
+import { mobActionFrame, mobPosition, mobFacing } from "../../map/map-runtime-state.mjs";
+import { layoutDamageNumber } from "../../damage-number-projection.mjs";
+import { validateContactPoint } from "../contact/contact-geometry.mjs";
 
 const owned = new WeakSet();
 const own = state => { freezeDeep(state); owned.add(state); return state; };

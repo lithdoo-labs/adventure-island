@@ -5,7 +5,7 @@ import { projectAvatarFromPlan } from '../../../../../msc/components/ms-avatar/s
 import { validateWorldItemAttrs, validateWorldAttrs, validateAvatarAttrs, validateWorldItemTree } from '../../../../../msc/components/ms-field/src/validate.mjs';
 import { collectRenderResources } from '../../../../../msc/components/ms-field/src/render-preparation.mjs';
 import { projectContactFeedbackAttrs } from '../contact-feedback-projection.mjs';
-import { stepContactTick } from '../contact-state.mjs';
+import { stepContactTick } from '../combat/contact/contact-state.mjs';
 import { stateWith, inputFor } from './contact-state-fixture.mjs';
 const built = await buildCanonicalAdventureAvatarContent();
 const avatar = projectAvatarFromPlan(built.plan, { expressionPlans: built.feedbackPlans });

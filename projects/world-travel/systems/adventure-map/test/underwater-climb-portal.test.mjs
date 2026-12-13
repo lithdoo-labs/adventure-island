@@ -9,7 +9,7 @@ import { createAutomaticPortalGate, playerInAutomaticPortal } from "../portal/lo
 import { evaluatePortalCandidate, evaluatePortalOnUpEdge } from "../portal/host/portal-runtime-bridge.mjs";
 import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
 import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal/logic/portal-logical-index.mjs";
-import { mergeContactImpulse } from "../contact-impulse.mjs";
+import { mergeContactImpulse } from "../combat/contact/contact-impulse.mjs";
 const gameRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const ids = ["230010200", "230010201", "230020200", "230020201", "230030100", "230030101", "230040000"];
 const plans = new Map(await Promise.all(ids.map(async mapId => [mapId,

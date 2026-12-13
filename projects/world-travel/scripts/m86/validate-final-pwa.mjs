@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {join,resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {decode,sha,fieldNs} from './cost-candidate.mjs';
-import {drawContactAmount,createContactRandom} from '../../systems/adventure-map/contact-random.mjs';
+import {drawContactAmount,createContactRandom} from '../../systems/adventure-map/combat/contact/contact-random.mjs';
 
 const [dir,...selected]=process.argv.slice(2), staging=join(dir,'staging'), out=join(dir,'pwa');
 await mkdir(out,{recursive:true});

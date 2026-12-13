@@ -5,7 +5,7 @@
 import { nextClipBoundaryMs, seekClipPresentation } from "../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs";
 import { presentationTimingAttrs } from "../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
 
-import { buildPlayerContactPlan } from "./contact-plan.mjs";
+import { buildPlayerContactPlan } from "./combat/contact/contact-plan.mjs";
 import { loadDamageGlyphPlan } from "./damage-glyph-plan.mjs";
 
 import { createBodyActionState, setBodyAction, endMorph as endBodyMorph,

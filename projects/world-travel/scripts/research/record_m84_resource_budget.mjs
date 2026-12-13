@@ -25,7 +25,7 @@ const tests=['test/m84-resource-budget.test.mjs','../../msc/components/ms-field/
 const classic=['ms-avatar','ms-field','ms-mob','ms-skill-visual','ms-viewport'];
 const files=['scripts/pwa/scene-resource-budget.mjs','scripts/pwa/scene-canvas-accounting.mjs','scripts/pwa/attack-feedback-budget.mjs',
   'scripts/pwa/build-installation-bundle.mjs','scripts/pwa/validate-player-attack-content.mjs',
-  'scripts/research/record_m84_resource_budget.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/attack-feedback.mjs',
+  'scripts/research/record_m84_resource_budget.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/combat/player/attack-feedback.mjs',
   ...tests,...classic.map(n=>`components/${n}/browser/${n}.browser.js`)];
 const maxBy=(rows,field)=>rows.reduce((a,b)=>a[field]>b[field]?a:b);
 const mobMaps=resource.maps.map(m=>({mapId:m.mapId,...(m.byNamespace['resource.Mob']??{images:0,decodedBytes:0,rawBytes:0})}));

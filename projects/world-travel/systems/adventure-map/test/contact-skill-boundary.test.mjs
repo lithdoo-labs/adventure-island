@@ -4,9 +4,9 @@ import { createHash } from 'node:crypto';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { createPresentationState, loadSkillPresentationPlan, admitSkill, applyAdmission,
   advancePresentation, tickMorph, presentationPhase } from '../skill-presentation.mjs';
-import { selectPlayerContactFrame } from '../contact-frame-selection.mjs';
-import { stepContactTick, contactFeedback, resetContactContext } from '../contact-state.mjs';
-import { applyContactOutcomeToMovement } from '../contact-impulse.mjs';
+import { selectPlayerContactFrame } from '../combat/contact/contact-frame-selection.mjs';
+import { stepContactTick, contactFeedback, resetContactContext } from '../combat/contact/contact-state.mjs';
+import { applyContactOutcomeToMovement } from '../combat/contact/contact-impulse.mjs';
 import { movementIntentDuringSkillBody, movementIntentFromHeld } from '../../../../../lrss/movement/movement-intent.mjs';
 import { inputFor, stateWith, rect, point, motion } from './contact-state-fixture.mjs';
 import { movement, step } from './contact-impulse-fixture.mjs';

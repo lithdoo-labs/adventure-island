@@ -1,10 +1,10 @@
 import { actionDuration } from "../../../../lrss/action-state.mjs";
 /** Project monster casts and player control effects from the same simulation candidate. */
 import { mobPosition } from './map/map-runtime-state.mjs';
-import { admittedSkillBinding } from './mob-skill-content.mjs';
+import { admittedSkillBinding } from './combat/mob/mob-skill-content.mjs';
 import { bodyNumberAnchor } from './body-visual-plan.mjs';
 import { ordinaryClipTiming } from './mob-ordinary-feedback-projection.mjs';
-import { ordinaryBodyAppearance } from './mob-ordinary-attack-plan.mjs';
+import { ordinaryBodyAppearance } from './combat/mob/mob-ordinary-attack-plan.mjs';
 import { mobDecimalAttr } from './mob-render-projection.mjs';
 import { validateEffectAttrs, validateEffectData } from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 

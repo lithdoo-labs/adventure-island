@@ -3,7 +3,7 @@ import { avatarVisualItems, avatarVisualRects } from '../../../../src/presentati
 import { validateAvatarRenderData } from '../../../../src/presentation/components/ms-avatar/src/avatar-render-data.mjs';
 import { validateActionClip } from '../../../../src/presentation/components/ms-avatar/src/action-clip.mjs';
 import { validateMorphData } from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
-import { freezeDeep } from './mob-contract.mjs';
+import { freezeDeep } from './combat/mob/mob-contract.mjs';
 
 /** Compile prepared render plans once; never infer height from contact lt/rb or DOM. */
 export function buildBodyVisualPlan(body) {

@@ -5,7 +5,7 @@ import { portalExecutionWrites } from './portal/logic/portal-execution-writes.mj
 import { avatarExecutionWrites } from './avatar/avatar-execution-writes.mjs';
 import { createAvatarSkillAdmission, avatarSkillWrites } from './avatar/avatar-skill-admission.mjs';
 import {Handler} from "../../../../lrss/index.mjs";
-import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./contact-runtime.mjs";
+import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./combat/contact/contact-runtime.mjs";
 import { createDamageNumberProjection } from "./damage-number-projection.mjs";
 import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./scene-presentation-gate.mjs";
 import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs";
@@ -14,12 +14,12 @@ import { skillHandoff } from "./avatar/skill-handoff-config.mjs";
 import { createPortalPreparation } from "./portal/host/portal-preparation.mjs";
 import { preparePortalHandoff } from "./portal/host/portal-handoff.mjs";
 import { stableChildren } from "./world-rank-plan.mjs";
-import { loadPlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
-import { createPlayerAttackRuntime, stepPlayerAttackRuntime } from "./player-attack-runtime.mjs";
+import { loadPlayerAttackContentPlan } from "./combat/player/player-attack-content-plan.mjs";
+import { createPlayerAttackRuntime, stepPlayerAttackRuntime } from "./combat/player/player-attack-runtime.mjs";
 import { createAttackFeedbackProjection, withAttackResources } from "./attack-feedback-projection.mjs";
-import { createMapCombatRuntime, nextCombatContext } from './map-combat-runtime.mjs';
+import { createMapCombatRuntime, nextCombatContext } from './combat/map-combat-runtime.mjs';
 import { createMobOrdinaryFeedbackProjection } from './mob-ordinary-feedback-projection.mjs';
-import { loadMobOrdinaryAttackPlan } from './mob-ordinary-attack-plan.mjs';
+import { loadMobOrdinaryAttackPlan } from './combat/mob/mob-ordinary-attack-plan.mjs';
 import { playerDynamicOrderKey } from './world-depth-plan.mjs';
 /**
  * Adventure Map Subsystem — authoritative Movement + Camera (M5) on the unified
@@ -91,7 +91,7 @@ import {applyMovementToFieldState} from "./avatar/movement-field-projection.mjs"
 import { validateFootholdCollisionPlan } from "../../../../lrss/movement/foothold-collision-plan.mjs";
 import { validateRopeCollisionPlan } from "../../../../lrss/movement/rope-collision-plan.mjs";
 import { projectControlFeedback, projectCasterEffects } from "./mob-skill-feedback.mjs";
-import { prepareSkillField, hasOrdinaryCombat } from "./mob-skill-content.mjs";
+import { prepareSkillField, hasOrdinaryCombat } from "./combat/mob/mob-skill-content.mjs";
 import { prepareAdventureField } from './map/prepare-field-content.mjs';
 const npcFrameOwners=new WeakMap();
 export function replaceNpcDisplayBatch(frame,batch){const session=npcFrameOwners.get(frame);if(!session)throw new TypeError('NPC Frame is not active');return session.replaceNpcDisplayBatch(batch);}

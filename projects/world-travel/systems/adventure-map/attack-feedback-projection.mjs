@@ -1,7 +1,7 @@
-import { mobPlacement } from "./mob-placement.mjs";
+import { mobPlacement } from "./combat/mob/mob-placement.mjs";
 /** Shared attack projection/publication boundary, consumed by the formal scene owner. */
 import { createDamageNumberProjection } from "./damage-number-projection.mjs";
-import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
+import { validatePlayerAttackContentPlan } from "./combat/player/player-attack-content-plan.mjs";
 import { effectRenderNode } from "./skill-presentation.mjs";
 import { presentationTimingAttrs } from "../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
 import { mobWorldOrderKey, attachedEffectOrderKey } from "../../../../src/content/map/world-order.mjs";
@@ -11,8 +11,8 @@ import { applyProjectionPatches } from "./render-node-patches.mjs";
 import { applyWorldRankPlan } from "./world-rank-plan.mjs";
 import { validateFieldTree } from "../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { validateSkillResources } from "../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs";
-import { freezeDeep, requireMob } from "./mob-contract.mjs";
-import { attackFeedbackReactionActive } from "./attack-feedback.mjs";
+import { freezeDeep, requireMob } from "./combat/mob/mob-contract.mjs";
+import { attackFeedbackReactionActive } from "./combat/player/attack-feedback.mjs";
 import { playerDynamicOrderKey } from "./world-depth-plan.mjs";
 
 /** Extend the existing shared preparation owner, preserving its key and all incoming/Use resources. */

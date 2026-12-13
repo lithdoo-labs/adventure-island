@@ -3,11 +3,11 @@ import { assertPublishedPlayerAttackContent } from "../scripts/pwa/validate-play
 import { planInput } from "../systems/adventure-map/test/mob-plan-fixture.mjs";
 import { buildMapSimulationPlan } from "../systems/adventure-map/map-simulation-plan-build.mjs";
 import { createMapRuntime, createMapInstanceAllocator } from "../systems/adventure-map/map/map-runtime-state.mjs";
-import { createAttackRandomSequence } from "../systems/adventure-map/player-attack-random.mjs";
-import { createMapAttackState, stepMapAttackTick } from "../systems/adventure-map/map-attack-runtime.mjs";
-import { beginPlayerAttack } from "../systems/adventure-map/player-attack-state.mjs";
-import { stepMobSimulation } from "../systems/adventure-map/mob-simulation.mjs";
-import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, attackFeedbackSlots } from "../systems/adventure-map/attack-feedback.mjs";
+import { createAttackRandomSequence } from "../systems/adventure-map/combat/player/player-attack-random.mjs";
+import { createMapAttackState, stepMapAttackTick } from "../systems/adventure-map/combat/map-attack-runtime.mjs";
+import { beginPlayerAttack } from "../systems/adventure-map/combat/player/player-attack-state.mjs";
+import { stepMobSimulation } from "../systems/adventure-map/combat/mob/mob-simulation.mjs";
+import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, attackFeedbackSlots } from "../systems/adventure-map/combat/player/attack-feedback.mjs";
 
 export const built = await buildCanonicalAdventureSkillContent();
 export const content = assertPublishedPlayerAttackContent(built.entries);

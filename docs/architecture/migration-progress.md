@@ -2,7 +2,7 @@
 
 **当前分支：** `docs/core-architecture-and-layout`  
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段：** M1 完成；M2 Simulation 入口已实现；M3.1 Movement、M3.2 Actor/Residency、M3.3 Contracts/Execution 已迁入新目录，M3.4–M3.7 待实施。  
+**当前阶段：** M1 完成；M2 Simulation 入口已实现；M3.1–M3.6 的主要实现域已迁入 `src/simulation/`，M3.7 统一入口、类型映射和剩余兼容审计待实施。  
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
-| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **进行中（M3.1–M3.3 已提交）** | 按领域分批迁移 LRSS 文件、兼容转导出、source-view 与依赖测试 | 各批次 L1；阶段结束 L2，覆盖 Tick、Movement、Map lifecycle、授权、handoff 和原差分 |
+| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **进行中（M3.1–M3.6 已迁移，待 L1/L2）** | 按领域分批迁移 LRSS 文件、兼容转导出、source-view 与依赖测试 | 各批次 L1；阶段结束 L2，覆盖 Tick、Movement、Map lifecycle、授权、handoff 和原差分 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | 待开始 | 组件、classic builder、resource bindings | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
@@ -70,6 +70,28 @@
 - `tests/entrypoints.test.mjs` 已增加新旧六个模块的导出名称和对象身份断言。
 - 未改变定义校验、Population 生命周期、Skill 注册/执行、Action 时钟语义。
 - 本批待 L1 快速 CI 验证；完整 M3 阶段门禁仍需在 M3.7 执行。
+
+## M3.4–M3.6 迁移记录
+
+### M3.4 Map / Tick
+- `map-runtime.mjs`、`map-lifecycle.mjs`、`phase-driver.mjs`、`tick-driver.mjs` 已迁入 `src/simulation/map/`。
+- 原 `lrss/` 路径保留转导出；未改变候选准备/提交、生命周期、Tick 时钟或阶段顺序。
+
+### M3.5 Skill domain
+- Skill Registry 从 contracts 进一步归类到 `src/simulation/skills/skill-registry.mjs`。
+- Skill Execution 从 execution 归类到 `src/simulation/skills/skill-execution.mjs`。
+- `src/simulation/contracts/skill-registry.mjs` 与 `src/simulation/execution/skill-execution.mjs` 保留过渡转导出；原 `lrss/` 路径亦保留兼容转导出。
+- Action state 继续位于 `src/simulation/execution/`，因为它是通用 Action 时间状态，不是 Skill Registry。
+
+### M3.6 Orchestration
+- `handler.mjs`、`host.mjs`、`handoff.mjs` 已迁入 `src/simulation/orchestration/`。
+- Handler 的内部导入已指向新的 Actor、Movement 目录；Host 指向 contracts 定义。
+- 原 `lrss/` 路径保留兼容转导出，根入口暂时继续通过旧路径，避免一次性改变公共解析。
+
+### M3.4–M3.6 验证
+- `tests/entrypoints.test.mjs` 增加 Map/Tick、Skill 和 Orchestration 新旧模块导出身份断言。
+- M3.3 对应的 Simulation fast checks 已通过（Run `49094341412`）。
+- M3.4–M3.6 的最新代码尚待新一轮 L1 fast checks；M3 完成前仍需 L2 阶段回归。
 
 ## M1 尚未声称完成的事项
 

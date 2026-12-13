@@ -34,7 +34,7 @@
     "pwa:staging:classic": "node --max-old-space-size=4096 scripts/test-hub/build.mjs",
     "build": "npm run pwa:staging",
     "dev": "node scripts/test-hub/serve.mjs",
-    "test:lrss:combat": "node ../../scripts/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs"
+    "test:lrss:combat": "node ../../tools/verification/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs"
   },
   "dependencies": {
     "@loomrealm-game/common-controls": "0.1.0-beta.1",

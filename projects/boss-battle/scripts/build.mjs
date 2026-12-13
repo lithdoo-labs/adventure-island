@@ -14,7 +14,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   const root = resolve(projectRoot, '../..'), framework = resolve(sourceRoot, 'loom-realm');
   const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim();
   assert.equal(git(framework, 'rev-parse', 'HEAD'), git(root, 'rev-parse', 'HEAD:projects/world-travel/loom-realm'), 'framework must retain its reviewed pin');
-  execFileSync(process.execPath, [resolve(root, 'scripts/build-msc.mjs')], {cwd: root, stdio: 'inherit'});
+  execFileSync(process.execPath, [resolve(root, 'tools/components/build.mjs')], {cwd: root, stdio: 'inherit'});
   const {source, payload: sourcePayload, fieldInput} = await readProductInput({sourceRoot, sourceReport});
   const field = await adoptField(fieldInput);
   const content = await adoptContent(field, {payload: sourcePayload});

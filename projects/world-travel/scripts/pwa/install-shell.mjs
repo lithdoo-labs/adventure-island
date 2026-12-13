@@ -238,7 +238,7 @@ export function installIndexHtml() {
 /** Write manifest.json, both icons, and the page that links them. */
 export async function writeInstallShell(stagingDir) {
   const manifest = installManifest();
-  await writeFile(join(stagingDir, "bootstrap.js"), await readFile(new URL("../../../../scripts/pwa/product-bootstrap.mjs", import.meta.url)));
+  await writeFile(join(stagingDir, "bootstrap.js"), await readFile(new URL("../../../../tools/pwa/product-bootstrap.mjs", import.meta.url)));
   await writeFile(join(stagingDir, INSTALL_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   for (const icon of INSTALL_ICONS) {
     const file = join(stagingDir, icon.file);

@@ -53,7 +53,7 @@
 
 - 两个入口、产品测试、PWA 构建和校验、研究脚本、组件测试与根测试都更新了引用。对 M5 样本的相对导入、转导出和字面量动态导入做反向追踪，117 个文件合计有 236 个直接消费者，含传递调用方共 301 个模块，按路径去重。该统计包括模块之间的引用，不包括任意字符串拼接。
 - [入口测试](../../projects/world-travel/test/game-entry.test.mjs)列出的 54 条直接依赖与真实入口一致。另查了 Worker 测试插桩、浏览器测试内嵌的打包源、路径指纹数组、源码读取、[NPC 初始数据导出](../../projects/world-travel/scripts/source-build/product-input.mjs)及[跨产品对照](../../tests/helpers/free-market-reference.mjs)。
-- [历史对照加载器](../../tests/helpers/baseline-map-runtime.mjs)在 esbuild 检查磁盘前解析历史地图模块，仍从 `84d6b873cb6504afe65f15163bbeb595d68fb889` 读取源码。保留 `git show` 字符串、历史夹具、内容锁及其原始路径。[玩家导出器](../../scripts/export-player-content.py)从新位置读取 `content-database.mjs`，SHA-256 仍为 `d824f4a10af0a939c0a6d0b40c483a5d8e21fbf074ef144843b364b87efa27ee`。
+- [历史对照加载器](../../tests/helpers/baseline-map-runtime.mjs)在 esbuild 检查磁盘前解析历史地图模块，仍从 `84d6b873cb6504afe65f15163bbeb595d68fb889` 读取源码。保留 `git show` 字符串、历史夹具、内容锁及其原始路径。[玩家导出器](../../tools/content/export-player-content.py)从新位置读取 `content-database.mjs`，SHA-256 仍为 `d824f4a10af0a939c0a6d0b40c483a5d8e21fbf074ef144843b364b87efa27ee`。
 - [隔离源码视图](../../projects/world-travel/scripts/source-build/source-view.mjs)递归采集 `systems/`，受限测试已允许该目录。相对路径参与摘要，重新生成源码视图时应重算。未修改内容准入、FSDB、LFS、浏览器产物、产品身份、框架提交和工作流。
 
 ## 本地定向检查
@@ -61,11 +61,11 @@
 Node 24.24.0。下列命令从仓库根目录在 Bash 执行。第一条在 M5 和 M6 各通过 90 项，名称一致。过滤的 5 项依赖完整角色或地图数据。第二条在 M6 通过 2 项，使用已准入的自由市场地图和独立 NPC 计划，对比同图与跨图到达、两个朝向、拒绝发布的错误回传及原址合同。
 
 ```bash
-node --test --test-concurrency=3 --test-skip-pattern='all admitted real-map|122 paired FieldPlans|all 122 maps project|base epoch/player fix|canonical complete Avatar bounds' tests/product-build-input.test.mjs projects/world-travel/systems/adventure-map/test/{avatar-climb-projection,avatar-swim-projection,portal-controls,portal-logical-index,contact-random,contact-geometry,mob-visual-identity,mob-simulation,mob-render-projection,player-attack-random,contact-state,map-runtime-state,map-state-cache,world-placement,world-depth,scene-presentation,damage-number,simulation-scheduler}.test.mjs
-node --test tests/world-travel-layout.test.mjs
+node --test --test-concurrency=3 --test-skip-pattern='all admitted real-map|122 paired FieldPlans|all 122 maps project|base epoch/player fix|canonical complete Avatar bounds' tests/integration/product-build-input.test.mjs projects/world-travel/systems/adventure-map/test/{avatar-climb-projection,avatar-swim-projection,portal-controls,portal-logical-index,contact-random,contact-geometry,mob-visual-identity,mob-simulation,mob-render-projection,player-attack-random,contact-state,map-runtime-state,map-state-cache,world-placement,world-depth,scene-presentation,damage-number,simulation-scheduler}.test.mjs
+node --test tests/architecture/world-travel-layout.test.mjs
 ```
 
-- 原有 `systems/adventure-map/test/*.test.mjs` 仍发现 68 个文件。未删除用例或增加仓库级跳过条件。新增 [2 个直接测试](../../tests/world-travel-layout.test.mjs)和 [1 个浏览器依赖图测试](../../tests/content-browser.test.mjs)，均纳入 `npm run test:migration`。
+- 原有 `systems/adventure-map/test/*.test.mjs` 仍发现 68 个文件。未删除用例或增加仓库级跳过条件。新增 [2 个直接测试](../../tests/architecture/world-travel-layout.test.mjs)和 [1 个浏览器依赖图测试](../../tests/content/content-browser.test.mjs)，均纳入 `npm run test:migration`。
 - 使用 Node 的 `vm.SourceTextModule` 比较 692 个 M5 模块与迁移后对应文件的 3,504 条静态请求，按路径映射核对顺序和目标，另复核 114 条相对字面量动态导入，其中 57 条指向迁移文件。四个 LoomRealm 源码或构建路径在本地样本外，前后均有 18 条相同引用。未发现新增缺失路径。
 - 只沿本仓库相对依赖遍历，World Travel Worker 和无绘制入口分别可达 203、144 个模块，共用 137 个。Boss Battle Worker 可达 41 个模块。两个产品的运行时没有互相导入。Portal 决策入口仅依赖六个试点模块及运动内核相关模块。定向用例也校验了 11 个自由市场 NPC 与 Boss Battle 采用后的字段摘要。
 

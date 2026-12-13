@@ -2,7 +2,7 @@
 
 原游戏现在是默认入口：从仓库根执行 `npm run build`、`npm run dev`，打开 `http://127.0.0.1:4173/`。初始自由市场、11 个 NPC、123 图内容与原规则保留；没有增加 HP、固定伤害、替代怪物或自动复活玩法。
 
-组件源码、测试与 classic 产物位于根级 `msc/`。原主循环接入根级 `lrss/Handler`，复用原地面、水域和绳梯算法。新旧代码共用原内容的对照脚本为根目录 `scripts/compare-original-game.mjs`。详见 [修复与验证记录](../../lrss-msc/REPAIR-20261212.md) 和 [组件归属](../../msc/README.md)。
+组件源码、测试与 classic 产物位于根级 `msc/`。原主循环接入根级 `lrss/Handler`，复用原地面、水域和绳梯算法。新旧代码共用原内容的对照脚本为根目录 `tools/verification/compare-original-game.mjs`。详见 [修复与验证记录](../../lrss-msc/REPAIR-20261212.md) 和 [组件归属](../../msc/README.md)。
 
 正式构建读取 `content/test-hub/baseline/` 的校验快照与 FSDB；不再要求 `.work/m87-dr07/...` 归档。被否决的双图试验已封存到根目录 `archive/rejected-lrss-pilot/`，原 `/play`、`/lrss` 入口停用。包名、appId 和发布路径仍为 `adventure-island`。
 

@@ -7,9 +7,9 @@ on:
     paths:
       - "lrss/**"
       - "src/simulation/**"
-      - "tests/entrypoints.test.mjs"
-      - "tests/migration.test.mjs"
-      - "tests/lrss-boundaries.test.mjs"
+      - "tests/architecture/entrypoints.test.mjs"
+      - "tests/integration/migration.test.mjs"
+      - "tests/architecture/lrss-boundaries.test.mjs"
       - "projects/world-travel/scripts/source-build/source-view.mjs"
       - "package.json"
       - "package-lock.json"

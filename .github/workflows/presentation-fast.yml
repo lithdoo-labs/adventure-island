@@ -9,9 +9,9 @@ on:
       - "tests/**"
       - "projects/world-travel/**"
       - "projects/boss-battle/**"
-      - "scripts/build-msc.mjs"
-      - "scripts/export-player-content.py"
-      - "scripts/prepare-avatar-input.mjs"
+      - "tools/components/build.mjs"
+      - "tools/content/export-player-content.py"
+      - "tools/content/prepare-avatar-input.mjs"
       - "package.json"
       - ".github/workflows/presentation-fast.yml"
   workflow_dispatch:
@@ -72,5 +72,5 @@ jobs:
           python-version: "3.12"
       - name: Verify locked Avatar sources and reproducible exports
         run: |
-          python -m pip install -r scripts/requirements-content.txt
-          python -X utf8 -m unittest discover -s tests -p test_player_content_export.py -v
+          python -m pip install -r tools/content/requirements-content.txt
+          python -X utf8 -m unittest discover -s tests/content -p test_player_content_export.py -v

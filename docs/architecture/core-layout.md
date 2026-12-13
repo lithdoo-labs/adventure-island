@@ -242,7 +242,7 @@ import { Handler, TickDriver } from 'lrss-msc/simulation'
 | `test:msc` | `test:presentation` | 保留现有组件覆盖。地图内容测试迁出时接入对应套件。 |
 | `test:lrss` | `test:simulation` | 保留原迁移验证和运行时回归，列明其产品夹具依赖。 |
 | `lrss:host` 及 `:roundtrip`、`:portals` | `simulation:host` 及相同后缀 | 继续运行 World Travel 的无绘制场景。 |
-| `scripts/build-msc.mjs` | `tools/components/build.mjs` | 保留 `--check` 选项和非零失败退出码。 |
+| `tools/components/build.mjs` | `tools/components/build.mjs` | 保留 `--check` 选项和非零失败退出码。 |
 
 三个脚本当前会解析 World Travel 的 `scripts.test` 字符串，分别是[源码测试](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/test-source.mjs)、[原运行时回归](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/verify-original-runtime.mjs)和[历史交付验证](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/verify-delivery.mjs)。先让这些消费者读取统一的套件清单，再移动测试或改写命令。对比迁移前后的实际测试文件集合、去重结果与跳过条件，避免遗漏通过通配符发现的用例。
 
@@ -294,7 +294,7 @@ import { Handler, TickDriver } from 'lrss-msc/simulation'
 | 无绘制场景 | `npm run lrss:host`、`npm run lrss:host:roundtrip`、`npm run lrss:host:portals` | 角色推进、跨图返回、自动传送与按键触发保持原语义。 |
 | 表现与内容 | `npm run check:msc`、`npm run test:msc`、`npm run test:content` | 产物检查、组件回归和内容导出校验通过，无新增跳过项。 |
 | 源码构建 | World Travel 的 `scripts/source-build/build.mjs --no-cache`，随后执行 `npm run pwa:verify`、构建 Boss Battle 并运行 `npm run test:source` | 重新准入内容，核对来源、确定性、资源预算与测试夹具。 |
-| 双产品与浏览器 | `npm run test:products`、`npm run test:comparison`、`node scripts/test-pwa.mjs` | 两个产品独立安装与刷新，比较原游戏的场景、角色输入、NPC、传送及失败恢复。 |
+| 双产品与浏览器 | `npm run test:products`、`npm run test:comparison`、`node tools/testing/test-pwa.mjs` | 两个产品独立安装与刷新，比较原游戏的场景、角色输入、NPC、传送及失败恢复。 |
 
 **历史复验单列。** 现有 `npm run test:delivery` 会先断言当前分支名为 `design/lrss-msc`，还会与固定提交比较部分文件。普通开发分支使用上面的分项检查及 CI，历史复验保留原基线与条件。不要为通过当前迁移而删除原始差分断言。
 

@@ -31,12 +31,12 @@ npm run dev -- --port 4174
 ## 验证
 
 ```powershell
-python -m pip install -r scripts/requirements-content.txt
+python -m pip install -r tools/content/requirements-content.txt
 npm run check:msc
 npm run test:msc
 npm run test:lrss
 npm run pwa:verify
-node scripts/compare-original-game.mjs
+node tools/verification/compare-original-game.mjs
 ```
 
 最后一条会以相同原内容分别运行冻结的修复前代码和当前代码，执行真实浏览器安装、NPC、城市往返、Retry 和技能后保持方向键的对照。证据写入 `.work/original-new-comparison/`。原历史测试入口仍为 `npm test`。`npm run test:delivery` 用于 `design/lrss-msc` 分支的历史复验。当前分支的分项检查见[验证与回滚](docs/architecture/core-layout.md#验证与回滚)，DR-07 的原包输入与历史例外见[最终报告](lrss-msc/DELIVERY-ACCEPTANCE.md)。

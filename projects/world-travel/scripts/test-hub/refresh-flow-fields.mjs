@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {buildCanonicalAdventureFieldPlanContent} from '../pwa/read-adventure-field-plan.mjs';
 import {upgradeNpcField} from '../m87/derive-content.mjs';
-import {OBJ_FLOW_POLICY} from '../../../../msc/components/ms-map-adapter/src/obj-flow-geometry.mjs';
+import {OBJ_FLOW_POLICY} from '../../../../src/presentation/projection/map-adapter/obj-flow-geometry.mjs';
 import {prepareSkillMap} from '../../systems/adventure-map/mob-skill-content.mjs';
 export const FLOW_FIELD_COUNTS=Object.freeze({'230010001':2,'230010200':3});
 /** `gameRoot` selects where the map source is read from; the from-source pipeline passes its source view. */

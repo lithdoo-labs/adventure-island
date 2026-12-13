@@ -5,7 +5,7 @@ import { captureSnapshot, mobPosition, activeMobs } from './map-runtime-state.mj
 import { createMobVisualAllocator } from './mob-visual-identity.mjs';
 import { buildMobProjection } from './mob-render-projection.mjs';
 import { bindStaticDepthUnits, playerDynamicOrderKey } from './world-depth-plan.mjs';
-import { mobWorldOrderKey, attachedEffectOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import { mobWorldOrderKey, attachedEffectOrderKey } from '../../../../src/content/map/world-order.mjs';
 import { planWorldRanks, applyWorldRankPlan } from './world-rank-plan.mjs';
 import { validateFieldTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import { effectOwnerOrderKey } from './mob-ordinary-feedback.mjs';

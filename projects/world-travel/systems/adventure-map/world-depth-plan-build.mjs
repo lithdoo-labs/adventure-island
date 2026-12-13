@@ -1,4 +1,4 @@
-import { playerWorldOrderKey, compareWorldOrder } from "../../../../msc/components/ms-map-adapter/src/world-order.mjs";
+import { playerWorldOrderKey, compareWorldOrder } from "../../../../src/content/map/world-order.mjs";
 import { reachableMobOrderKeys, validateWorldDepthPlan } from "./world-depth-plan.mjs";
 
 export function buildWorldDepthPlan({ mobPlan, mapProjection, extraPlayerPoints = [] }) {

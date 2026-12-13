@@ -74,7 +74,7 @@ import { projectBackCameraUpdates } from "./back-view-projection.mjs";
 import { projectObjFlowCameraUpdates } from "./obj-flow-view-projection.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";
 import { projectViewportRelayoutUpdates } from "./viewport-view-projection.mjs";
-import { assertViewportRelayoutEnvelope } from "../../../../msc/components/ms-map-adapter/src/viewport-envelope.mjs";
+import { assertViewportRelayoutEnvelope } from "../../../../src/presentation/projection/map-adapter/viewport-envelope.mjs";
 import {
   logicalViewportFromResolutionEvent,
   logicalViewportFromScreen,

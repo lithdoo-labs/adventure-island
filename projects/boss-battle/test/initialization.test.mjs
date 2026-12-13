@@ -7,7 +7,7 @@ import {createMapHost, ambientNpcState, worldRanks} from '../systems/boss-map/ru
 import {createNpcRuntime, advanceNpcRuntime} from '../../world-travel/systems/adventure-map/npc-runtime-state.mjs';
 import {npcFrameAt} from '../../world-travel/systems/adventure-map/npc-plan.mjs';
 import {planWorldRanks} from '../../world-travel/systems/adventure-map/world-rank-plan.mjs';
-import {playerWorldOrderKey} from '../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import {playerWorldOrderKey} from '../../../src/content/map/world-order.mjs';
 import {createMovementStateForMap, stepMovementForMap} from '../../../lrss/movement/movement-step.mjs';
 import {movementIntentFromHeldForState} from '../../../lrss/movement/movement-intent.mjs';
 import {decodePng} from '../../world-travel/scripts/pwa/install-shell.mjs';
@@ -29,7 +29,8 @@ test('single original map, unchanged physics, only basic Avatar actions, no mons
   assert.ok(payload.content.every(e => !/Skill|Mob|Attack/.test(e.namespace)));
   assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-npc', 'ms-field']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
-  assert.ok(report.runtimeInputs.some(n => n.startsWith('msc/components/ms-map-adapter/')));
+  assert.ok(report.runtimeInputs.includes('src/content/map/world-order.mjs'));
+  assert.ok(!report.runtimeInputs.some(n => n.startsWith('msc/components/ms-map-adapter/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/components/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/projection/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));

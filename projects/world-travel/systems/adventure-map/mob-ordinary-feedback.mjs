@@ -6,7 +6,7 @@ import { validateMapRuntime, mobPosition } from './map-runtime-state.mjs';
 import { sameMobTargetContext } from './mob-combat-state.mjs';
 import { ordinaryPlayerWorldRect } from './mob-ordinary-attack-runtime.mjs';
 import { validateContactMotion, validateContactShape, validateContactPoint } from './contact-geometry.mjs';
-import { mobWorldOrderKey, compareWorldOrder, validateWorldOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import { mobWorldOrderKey, compareWorldOrder, validateWorldOrderKey } from '../../../../src/content/map/world-order.mjs';
 import { reachableMobOrderKeys } from './world-depth-plan.mjs';
 
 const owned = new WeakSet(), depths = new WeakMap();

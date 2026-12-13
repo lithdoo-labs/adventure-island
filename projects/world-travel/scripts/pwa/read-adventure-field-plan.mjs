@@ -33,7 +33,7 @@ import { fieldPlanContentKey } from "../../systems/adventure-map/field-plan-keys
 import { reachableMobOrderKeys } from "../../systems/adventure-map/world-depth-plan.mjs";
 import { buildWorldDepthPlan } from "../../systems/adventure-map/world-depth-plan-build.mjs";
 import { UNCONTACTED_LAYER } from "../../../../lrss/movement/movement-sim.mjs";
-import { playerWorldOrderKey } from "../../../../msc/components/ms-map-adapter/src/world-order.mjs";
+import { playerWorldOrderKey } from "../../../../src/content/map/world-order.mjs";
 import { projectionHash } from "../../../../src/content/identity/hash.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent } from "./read-adventure-map-simulation-plan.mjs";
 

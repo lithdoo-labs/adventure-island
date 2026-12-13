@@ -1,6 +1,6 @@
 import { mobPlacement } from "./mob-placement.mjs";
 /** Sidecar depth contract: content keys, never scene-epoch keys or renderer objects. */
-import { compareWorldOrder, mobWorldOrderKey, playerWorldOrderKey, staticWorldOrderKey, validateWorldOrderKey } from "../../../../msc/components/ms-map-adapter/src/world-order.mjs";
+import { compareWorldOrder, mobWorldOrderKey, playerWorldOrderKey, staticWorldOrderKey, validateWorldOrderKey } from "../../../../src/content/map/world-order.mjs";
 import { record, id, stamp, list, requireMob, freezeDeep, uniqueBy } from "./mob-contract.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { copyMapRuntimeSnapshot, mobPosition } from "./map-runtime-state.mjs";

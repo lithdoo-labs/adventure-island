@@ -9,3 +9,13 @@ export {
 export {
   assertTraceable, listDiagnosticsByCode, summarizeGroupStatus, validateContentClosure,
 } from "./validation/validate.mjs";
+export {
+  DEPTH_BASE, avatarSortKey, backSortKey, compareDrawOrder, objSortKey,
+  portalVisualSortKey, tileSortKey,
+} from "./map/depth.mjs";
+export {
+  attachedEffectOrderKey, compareWorldOrder, damageNumberWorldOrderKey,
+  mobWorldOrderKey, playerWorldOrderKey, staticWorldOrderKey, validateWorldOrderKey,
+} from "./map/world-order.mjs";
+export { assertStrictlyIncreasingOrder, orderDrawables } from "./map/order.mjs";
+export { hiddenPortalClipSources, portalImageVariant, resolveMapSceneWithLayout } from "./map/resolve.mjs";

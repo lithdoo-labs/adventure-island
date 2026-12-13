@@ -519,7 +519,7 @@ test("the root shims and the raw sources must never be published as PWA executab
         "../../../../lrss/movement/rope-collision-plan.mjs",
         "../../../../lrss/movement/simulation-scheduler.mjs",
         "../../../../src/presentation/components/ms-avatar/src/body-presentation.mjs",
-        "../../../../msc/components/ms-map-adapter/src/viewport-envelope.mjs",
+        "../../../../src/presentation/projection/map-adapter/viewport-envelope.mjs",
         "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs",
         "./actor-tick.mjs",
         "./attack-feedback-projection.mjs",

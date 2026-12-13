@@ -38,7 +38,7 @@ import { auditHubCosts, readReviewedEnvelopes } from "../test-hub/audit-costs.mj
 import { FLOW_FIELD_COUNTS } from "../test-hub/refresh-flow-fields.mjs";
 import { verifyInstalledHub } from "../test-hub/verify.mjs";
 import { collectRenderResources } from "../../../../src/presentation/components/ms-field/src/render-preparation.mjs";
-import { OBJ_FLOW_POLICY } from "../../../../msc/components/ms-map-adapter/src/obj-flow-geometry.mjs";
+import { OBJ_FLOW_POLICY } from "../../../../src/presentation/projection/map-adapter/obj-flow-geometry.mjs";
 import { admitContent, admittedStamp } from "./admit.mjs";
 import { ensureParserView } from "./parser-view.mjs";
 import { ensureSourceView, loadReviewedPins } from "./source-view.mjs";

@@ -4,7 +4,7 @@ import { createDamageNumberProjection } from "./damage-number-projection.mjs";
 import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
 import { effectRenderNode } from "./skill-presentation.mjs";
 import { presentationTimingAttrs } from "../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
-import { mobWorldOrderKey, attachedEffectOrderKey } from "../../../../msc/components/ms-map-adapter/src/world-order.mjs";
+import { mobWorldOrderKey, attachedEffectOrderKey } from "../../../../src/content/map/world-order.mjs";
 import { mobPosition } from "./map-runtime-state.mjs";
 import { mobDecimalAttr } from "./mob-render-projection.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";

@@ -3,8 +3,8 @@ import test from 'node:test';
 import * as content from '../src/content/index.mjs';
 
 test('the internal content entry and historical map modules share all pure bindings', async () => {
-  const expected = new Set();
-  for (const name of ['status', 'bounds', 'canonical-json', 'validate']) {
+  const expected = new Set(['resolveMapSceneWithLayout', 'hiddenPortalClipSources', 'portalImageVariant']);
+  for (const name of ['status', 'bounds', 'canonical-json', 'validate', 'depth', 'order', 'world-order']) {
     const legacy = await import(`../msc/components/ms-map-adapter/src/${name}.mjs`);
     assert.ok(Object.keys(legacy).length, name);
     for (const [key, value] of Object.entries(legacy)) {
@@ -32,4 +32,17 @@ test('map status and canonical data retain source semantics without a file reade
   const { bounds, diagnostics } = content.resolveBounds({}, [], scene.mapId);
   assert.equal(bounds, null);
   assert.equal(diagnostics[0].code, 'bounds-unavailable');
+});
+
+test('historical adapter paths forward the same projection and offline bindings', async () => {
+  for (const [name, module] of [['index', 'build.node'], ['batch-planner', 'batch-planner'], ['resolve', 'resolve']]) {
+    const legacy = await import(`../msc/components/ms-map-adapter/src/${name}.mjs`);
+    const current = await import(`../src/presentation/projection/map-adapter/${module}.mjs`);
+    assert.deepEqual(Object.keys(legacy), Object.keys(current), name);
+    for (const key of Object.keys(current)) assert.equal(legacy[key], current[key], key);
+  }
+  const resolver = await import('../msc/components/ms-map-adapter/src/resolve.mjs');
+  assert.equal(resolver.hiddenPortalClipSources, content.hiddenPortalClipSources);
+  assert.equal(resolver.portalImageVariant, content.portalImageVariant);
+  assert.equal(typeof content.resolveMapSceneWithLayout, 'function');
 });

@@ -1,5 +1,5 @@
 import { validateDamageNumberData, validateDamageNumberAttrs } from '../../../../src/presentation/components/ms-skill-visual/src/damage-number-contract.mjs';
-import { damageNumberWorldOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import { damageNumberWorldOrderKey } from '../../../../src/content/map/world-order.mjs';
 import { freezeDeep } from './mob-contract.mjs';
 import { mobDecimalAttr } from './mob-render-projection.mjs';
 

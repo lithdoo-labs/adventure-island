@@ -7,7 +7,7 @@ import {FIELD_INPUT_LIMITS} from '../../../../src/presentation/components/ms-fie
 import {validateFieldTree} from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import {ordinaryBodyAppearance} from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';
 import {planWorldRanks} from '../../systems/adventure-map/world-rank-plan.mjs';
-import {attachedEffectOrderKey,damageNumberWorldOrderKey} from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import {attachedEffectOrderKey,damageNumberWorldOrderKey} from '../../../../src/content/map/world-order.mjs';
 import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
 import {layoutDamageNumber} from '../../systems/adventure-map/damage-number-projection.mjs';
 import {auditAttackFeedbackSlots} from './attack-feedback-budget.mjs';

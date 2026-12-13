@@ -11,6 +11,7 @@ test('the content model bundles and runs without Node, DOM, products or renderin
   const result = await build({ ...browser, entryPoints: ['src/content/index.mjs'], format: 'iife', globalName: 'Content' });
   const inputs = Object.keys(result.metafile.inputs);
   assert.ok(inputs.includes('src/content/validation/validate.mjs'));
+  assert.ok(inputs.includes('src/content/map/resolve.mjs'));
   for (const name of inputs) {
     assert.match(name, /^src\/content\//);
     assert.doesNotMatch(name, /\/(?:fsdb\/|node\.mjs$|identity\/hash\.mjs$)/);
@@ -30,7 +31,9 @@ test('both product workers stay independent of Node content readers and the sibl
     const { metafile } = await build({ ...browser, entryPoints: [entry], format: 'esm' });
     const inputs = Object.keys(metafile.inputs);
     assert.ok(inputs.includes(entry), entry);
+    assert.ok(inputs.includes('src/content/map/world-order.mjs'), entry);
     for (const path of inputs) {
+      assert.ok(!path.startsWith('msc/components/ms-map-adapter/'), path);
       assert.doesNotMatch(path, /^src\/content\/(?:fsdb\/|node\.mjs$|identity\/hash\.mjs$)/);
       assert.ok(!path.startsWith(`projects/${sibling}/`) || path.startsWith('projects/world-travel/loom-realm/'), path);
     }

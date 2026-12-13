@@ -1,6 +1,6 @@
 import {decimalAttr} from './render-attribute.mjs';
 /** Pure Movement -> RenderNode projection helpers (no simulation or DOM). */
-import { staticWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey } from "../../../../msc/components/ms-map-adapter/src/world-order.mjs";
+import { staticWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey } from "../../../../src/content/map/world-order.mjs";
 import { planWorldRanks } from "./world-rank-plan.mjs";
 import { playerSortKey } from "../../../../src/presentation/components/ms-field/src/player-node.mjs";
 import {

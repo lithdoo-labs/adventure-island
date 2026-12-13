@@ -12,7 +12,7 @@
 | M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | 待开始 | LRSS 文件与 import/exports/test | Tick、Movement、Map lifecycle、授权、handoff 和原差分通过 |
-| M4 Presentation | 将正式组件迁入 `src/presentation/` | 待开始 | 组件、classic builder、resource bindings | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
+| M4 Presentation | 将正式组件迁入 `src/presentation/` | **预审完成 / 源码迁移阻塞** | 先完成组件消费者/ABI/构建器审计；源码迁移需 M2 合并及 M3 完成 | 组件标签、逻辑键、生成字节/差异解释、浏览器回归通过 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | 待开始 | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
 | M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
@@ -35,6 +35,14 @@
 - 产品身份/内容摘要/构建预算影响：
 - 回滚提交或步骤：
 - 未解决风险：
+
+## M4 预审记录
+
+- [M4 Presentation 迁移审计与实施计划](m4-presentation-plan.md)
+- 当前 MSC 组件共有 351 个 tracked files；ms-map-adapter 的 213 项含 195 项测试，不能整体简单归入 Presentation。
+- 七个 browser build 组件及构建顺序已记录；ms-map-adapter 不在根七项 browser build 清单中。
+- 当前 MSC README 明确历史标签 ABI 并未整体冻结；M4 先迁移实现，是否开放 `lrss-msc/presentation` 必须另行审查。
+- M4.1 源码迁移暂不启动：M2 PR #85 仍为 Draft/CI in progress，M3 尚未完成。
 
 ## M1 交付物
 

@@ -21,7 +21,12 @@ export async function loadBaselineMapRuntime({ outputDirectory = evidenceDirecto
       builder.onLoad({ filter: /\.mjs$/ }, ({ path }) => {
         const sourcePath = relative(root, path).replaceAll('\\', '/');
         if (sourcePath.startsWith('../')) throw new Error('reference escaped repository');
-        const contents = execFileSync('git', ['show', `${baselineCommit}:${sourcePath}`],
+        const baselinePath = sourcePath.startsWith('src/presentation/components/')
+          ? sourcePath.replace('src/presentation/components/', 'msc/components/')
+          : sourcePath.startsWith('src/presentation/projection/map-adapter/')
+            ? sourcePath.replace('src/presentation/projection/map-adapter/', 'msc/components/ms-map-adapter/src/')
+            : sourcePath;
+        const contents = execFileSync('git', ['show', `${baselineCommit}:${baselinePath}`],
           { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
         inputs.push({ path: sourcePath, sha256: createHash('sha256').update(contents).digest('hex') });
         return { contents, loader: 'js' };

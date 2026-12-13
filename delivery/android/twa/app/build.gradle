@@ -2,7 +2,7 @@ plugins {
     id "com.android.application"
 }
 
-def delivery = new groovy.json.JsonSlurper().parse(rootProject.file("../../../../delivery/products.json"))
+def delivery = new groovy.json.JsonSlurper().parse(rootProject.file("../../products.json"))
 def productId = project.findProperty("product") ?: "world-travel"
 def product = delivery.products.find { it.id == productId }
 if (product == null) throw new GradleException("Unknown TWA product: " + productId)

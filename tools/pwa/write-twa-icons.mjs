@@ -4,9 +4,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { encodePng, paintIcon } from "./install-shell.mjs";
+import { encodePng, paintIcon } from "../../projects/world-travel/scripts/pwa/install-shell.mjs";
 
-const root = fileURLToPath(new URL("../../", import.meta.url));
+export const TWA_RES_DIR = fileURLToPath(new URL("../../delivery/android/twa/app/src/main/res/", import.meta.url));
 
 export const TWA_ICON_DENSITIES = Object.freeze([
   Object.freeze(["mipmap-mdpi", 48]),
@@ -28,7 +28,6 @@ export async function writeTwaIcons(resDir) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const resDir = process.argv[2] ?? join(root, "android", "twa", "app", "src", "main", "res");
-  const written = await writeTwaIcons(resDir);
+  const written = await writeTwaIcons(process.argv[2] ?? TWA_RES_DIR);
   console.log(written.join("\n"));
 }

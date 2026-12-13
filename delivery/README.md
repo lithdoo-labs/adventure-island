@@ -31,6 +31,8 @@ node tools/testing/test-pwa.mjs
 
 ## CI 与发布
 
+两个产品共用 [Android 工程](android/twa/app/build.gradle)。从仓库根目录执行 `node tools/pwa/write-twa-icons.mjs` 生成启动图标，随后在 `delivery/android/twa/` 下运行 `gradle :app:assembleDebug -Pproduct=world-travel` 或 `gradle :app:assembleDebug -Pproduct=boss-battle`。包名和启动路径来自 [产品清单](products.json)。
+
 PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构建。受信集成分支和 main 额外使用现有签名身份构建两个 release APK；World Travel 保持原包名，Boss Battle 使用独立包名。versionCode 为 `1000000000 + github.run_number`。
 
 `tools/pages/assemble.mjs` 在 Android SDK 36 工具下检查实际 APK 签名、包名、版本及启动 URL，再按白名单装配完整站点。`release.json` 记录 source SHA、WZ 清单摘要、框架 SHA、两产品 bundleId、APK 身份及每个发布文件的大小和 SHA-256。站点不得超过原定 1 GB 限制。

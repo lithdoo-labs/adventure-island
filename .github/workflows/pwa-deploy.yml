@@ -89,7 +89,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/projects/world-travel/dist/twa/adventure-island.apk" \
             "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/twa/adventure-island.apk"
           mkdir -p "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known"
-          cp "$GITHUB_WORKSPACE/projects/world-travel/android/twa/assetlinks.json" \
+          cp "$GITHUB_WORKSPACE/delivery/android/twa/assetlinks.json" \
             "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known/assetlinks.json"
           test -s "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known/assetlinks.json"
           test -S /var/run/docker.sock

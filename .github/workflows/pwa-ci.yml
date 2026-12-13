@@ -252,10 +252,10 @@ jobs:
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -n 1)"
           "$manager" 'platforms;android-36' 'build-tools;36.0.0'
-          node projects/world-travel/scripts/pwa/write-twa-icons.mjs
+          node tools/pwa/write-twa-icons.mjs
       - name: Build two debug shells on untrusted PRs
         if: github.event_name == 'pull_request'
-        working-directory: projects/world-travel/android/twa
+        working-directory: delivery/android/twa
         run: |
           gradle :app:assembleDebug -Pproduct=world-travel --no-daemon
           gradle :app:assembleDebug -Pproduct=boss-battle --no-daemon
@@ -277,8 +277,8 @@ jobs:
           test "$TWA_VERSION_CODE" -lt 2100000000
           mkdir -p dist/twa
           for product in world-travel boss-battle; do
-            gradle -p projects/world-travel/android/twa :app:assembleRelease -Pproduct="$product" --no-daemon
-            cp "projects/world-travel/android/twa/app/build/$product/outputs/apk/release/app-release.apk" "dist/twa/$product.apk"
+            gradle -p delivery/android/twa :app:assembleRelease -Pproduct="$product" --no-daemon
+            cp "delivery/android/twa/app/build/$product/outputs/apk/release/app-release.apk" "dist/twa/$product.apk"
           done
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'

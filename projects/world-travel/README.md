@@ -33,7 +33,7 @@ Adventure Island 是基于 LoomRealm 的 CMS079 风格客户端项目。当前�
 | --- | --- |
 | `design/` | 当前设计入口、路线图、候选契约和有日期的验收证据 |
 | `systems/adventure-map/`、`components/ms-*/` | 正式 Field 业务与视觉实现 |
-| `scripts/pwa/`、`android/twa/` | PWA 构建、安装壳和 TWA 配置 |
+| `scripts/pwa/`、`../../delivery/android/twa/` | PWA 构建、安装壳和 TWA 配置 |
 | `components/cms-*/`、`apps/pwa/`、`apps/hostra/` | 旧组件与隔离的 smoke 夹具 |
 | `research/` | CMS079 研究证据；不自动成为产品接口或批准记录 |
 

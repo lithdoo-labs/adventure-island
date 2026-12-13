@@ -2,7 +2,7 @@
 
 **LoomRealm Subsystem MapleStory Core** 提供游戏世界模拟、表现组件和内容处理能力。World Travel（原 Adventure Island）与 Boss Battle 分别在 `projects/world-travel/` 和 `projects/boss-battle/` 中装配这些能力。
 
-[核心架构与目录迁移方案](docs/architecture/core-layout.md) 说明统一命名、模块边界、路径对照、迁移顺序及验证方法。方案尚未实施。下文保留现有目录名与命令名。
+[核心架构与目录迁移方案](docs/architecture/core-layout.md) 说明统一命名、模块边界、路径对照、迁移顺序及验证方法。方案仍在分阶段实施：目前只启用 `lrss-msc/simulation` 稳定转发入口，源码仍位于 `lrss/`；Presentation 与 Content 子路径尚未发布。下文保留现有目录名与命令名。
 
 ## 当前结构
 

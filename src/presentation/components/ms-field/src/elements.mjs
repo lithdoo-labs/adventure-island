@@ -1,6 +1,6 @@
 import { collectRenderResources, renderPreparationSuspended } from "./render-preparation.mjs";
-import { horizontalScreenAnchor, verticalScreenAnchor, referenceMotionOffset } from "../../ms-map-adapter/src/back-layout.mjs";
-import { objFlowCopies } from "../../ms-map-adapter/src/obj-flow-geometry.mjs";
+import { horizontalScreenAnchor, verticalScreenAnchor, referenceMotionOffset } from "../../../projection/map-adapter/back-layout.mjs";
+import { objFlowCopies } from "../../../projection/map-adapter/obj-flow-geometry.mjs";
 import { hiddenPortalClipAfterFinish, hiddenPortalClipForDesire } from "./portal-sequence.mjs";
 import { FIELD_CANVAS_LIMITS } from "./limits.mjs";
 import { borrowSharedBitmap, releaseSharedBitmap } from "./render-resource-service.mjs";

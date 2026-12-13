@@ -60,7 +60,8 @@
     "test:source": "node --max-old-space-size=4096 scripts/test-source.mjs",
     "test:products": "node --test projects/boss-battle/test/initialization.test.mjs projects/boss-battle/test/browser.test.mjs tests/pages-coexistence.test.mjs",
     "pages:assemble": "node scripts/pages/assemble.mjs",
-    "test:entrypoints": "node --test tests/entrypoints.test.mjs"
+    "test:entrypoints": "node --test tests/entrypoints.test.mjs",
+    "test:entrypoints:types": "node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck false --target ES2022 --module NodeNext --moduleResolution NodeNext tests/delivery-types.mts"
   },
   "engines": {
     "node": ">=20"

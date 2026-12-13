@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildMapProjection } from "../../../../msc/components/ms-map-adapter/src/index.mjs";
 import { assertPublishedExtraMapFieldPlanPublishable, WALK_MAP_KNOWN_UNSUPPORTED } from "../../systems/adventure-map/map-m7-publishability.mjs";
 import { UNSUPPORTED } from "../../../../src/content/index.mjs";
-import { defaultAdventureFsdbRoot } from "../../../../msc/components/ms-map-adapter/src/fsdb-reader.mjs";
+import { defaultAdventureFsdbRoot } from "../../../../src/content/node.mjs";
 import { FIELD_MAP_222000000 } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
 import {
   assertExactMapResourceRefSets,

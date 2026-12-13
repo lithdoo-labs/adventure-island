@@ -1,7 +1,7 @@
 /**
  * Node-only: build + hash-verify footholdCollisionPlan at bundle time.
  */
-import { projectionHash } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { projectionHash } from "../../../../src/content/identity/hash.mjs";
 import {
   FOOTHOLD_COLLISION_PLAN_MAX_SEGMENTS,
   finiteFootholdSegment,

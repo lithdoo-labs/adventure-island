@@ -1,5 +1,5 @@
 /** Pure DR-02 compiler for the 14 adopted levels. Every data input comes from the archive. */
-import { canonicalJson, projectionHash, sha256Hex } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { canonicalJson, projectionHash, sha256Hex } from '../../../../src/content/identity/hash.mjs';
 import { deriveContactFrame, validateMobContact } from '../../systems/adventure-map/contact-plan.mjs';
 import { validateMobAttack } from '../../systems/adventure-map/mob-attack-plan.mjs';
 import { compileReferencePolicy, policy } from './reference-policy.mjs';

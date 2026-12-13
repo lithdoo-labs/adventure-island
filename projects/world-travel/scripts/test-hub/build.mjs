@@ -6,7 +6,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const productRoot=fileURLToPath(new URL('../../',import.meta.url));
 import {createHash} from 'node:crypto';
-import {projectionHash} from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import {projectionHash} from '../../../../src/content/identity/hash.mjs';
 import {validateFieldPlan} from '../../systems/adventure-map/field-plan-model.mjs';
 import {prepareAdventureField} from '../../systems/adventure-map/prepare-field-content.mjs';
 import {collectRenderResources} from '../../../../src/presentation/components/ms-field/src/render-preparation.mjs';

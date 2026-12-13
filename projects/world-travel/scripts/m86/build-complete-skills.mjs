@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { newOutput } from './build-isolated-content.mjs';
 import { assertM86IsolatedContent, need } from './derive-isolated-content.mjs';
 import { deriveCompleteSkills, neededBodies, readRepair, serializeCompleteSkills, verifyCompleteSkills } from './derive-complete-skills.mjs';
-import { sha256Hex } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { sha256Hex } from '../../../../src/content/identity/hash.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 /** `gameRoot` holds the reviewed references and content; the from-source pipeline passes its source view. */

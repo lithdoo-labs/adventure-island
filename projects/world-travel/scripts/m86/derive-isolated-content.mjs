@@ -1,5 +1,5 @@
 /** Offline M86-DR-02 compiler. No filesystem, runtime loader, state machine or publication entry. */
-import { contentVersionOf, projectionHash, canonicalJson, sha256Hex } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { contentVersionOf, projectionHash, canonicalJson, sha256Hex } from '../../../../src/content/identity/hash.mjs';
 import { assertPublishedM85PreparedContent } from '../pwa/build-m85-prepared-content.mjs';
 import { M85_PLAYER_ATTACK_POLICY } from '../../systems/adventure-map/player-attack-policy.mjs';
 import { MOB_ORDINARY_POLICY } from '../../systems/adventure-map/mob-ordinary-attack-policy.mjs';

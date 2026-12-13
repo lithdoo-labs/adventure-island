@@ -4,7 +4,7 @@ import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY } from "./player-attack-
 import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
 import { ordinaryBodyAppearance, validateMobOrdinaryAttackPlan } from './mob-ordinary-attack-plan.mjs';
 import { assertMobOrdinaryAttackPlanHash } from './mob-ordinary-attack-plan-build.mjs';
-import { projectionHash } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { projectionHash } from "../../../../src/content/identity/hash.mjs";
 import { footholdYAtX } from "../../../../lrss/movement/foothold-collision-plan.mjs";
 import { MOB_POLICY, M85_MOB_POLICY, validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { deriveMobContact } from "./contact-plan.mjs";

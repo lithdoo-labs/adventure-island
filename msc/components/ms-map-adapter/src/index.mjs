@@ -3,10 +3,10 @@
  *
  * FSDB → MapFacts → ResolvedMapScene → OrderedDrawable[] → PaintUnitPlan[] → RenderNode candidate
  *
- * Pure data only: no DOM, Canvas, or WebProjector.
+ * Offline composition. Browser code imports the pure content or projection modules directly.
  */
 import { planPaintUnits } from "./batch-planner.mjs";
-import { readMapFacts } from "./fsdb-reader.mjs";
+import { readMapFacts } from "../../../../src/content/node.mjs";
 import { orderDrawables, assertStrictlyIncreasingOrder } from "./order.mjs";
 import { projectRenderTree } from "./project.mjs";
 import { resolveMapScene } from "./resolve.mjs";
@@ -43,7 +43,8 @@ export {
   portalVisualName,
 } from "../../../../src/content/index.mjs";
 
-export { projectionHash, contentVersionOf, canonicalJson } from "./hash.mjs";
+export { projectionHash, contentVersionOf } from "../../../../src/content/node.mjs";
+export { canonicalJson } from "../../../../src/content/index.mjs";
 export { DEFAULT_BUDGET } from "./batch-planner.mjs";
 
 /**

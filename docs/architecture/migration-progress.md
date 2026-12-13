@@ -13,7 +13,7 @@
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7）；L1 通过，L2 待阶段验收** | 已完成领域迁移、兼容转导出、source-view 与入口测试 | 各批次 L1 已通过；阶段 L2 尚待执行 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 完成，[L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691518) 与 [L2](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691514) 通过** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
-| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.1 已实施，待分离 Node 读取** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
+| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.2 已实施，M5.3–M5.6 待完成** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
 | M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
 | M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | 待开始 | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
@@ -113,6 +113,13 @@
 - `npm run test:msc` 分别发现新组件和原地图适配器的测试，避免通过目录链接重复运行。新增 `tests/presentation-layout.test.mjs`，检查隔离视图中的产品脚本、对象身份和链接处理。未删减既有用例。
 - M4 的 L2 使用 [双产品工作流](../../.github/workflows/pwa-ci.yml) 的 `products` 作业。它在 PR 中从 WZ 重建并检查 World Travel 和 Boss Battle，执行原版对照、Chromium、安装预算和共存回归。结果随提交记录在 [PR 检查页](https://github.com/lithdoo-labs/lrss-msc/pull/87/checks)。Android 签名和发布不属于本次检查。M3 独立分支的验收仍单列。
 - 若需回滚，按相反顺序还原 PR #87 的路径、脚本和兼容入口，回到 M3 起点，再用空缓存复验。保留冻结基线、内容准入记录与失败日志。
+
+## M5.0–M5.2 内容模型与 Node 读取
+
+- 迁移起点为 [M4 a825f096](https://github.com/lithdoo-labs/lrss-msc/commit/a825f09629b057e2e1ba5c8f9a95cbfee5df5e9b)。[依赖盘点与批次计划](m5-content-plan.md) 记录 17 个原地图适配模块的职责。
+- 浏览器通过 [内部内容入口](../../src/content/index.mjs) 使用地图状态、边界、规范 JSON 与内容闭包校验。[Node 入口](../../src/content/node.mjs) 提供 FSDB 文件读取与同步摘要。保留六个历史模块的导出，没有增加 npm 子路径。
+- World Travel 的隔离源码视图和受限测试进程已纳入 `src/content`。原合成夹具的八组结果锁定在 `tests/content-compat.test.mjs`。通过 `npm run test:migration` 验证新旧对象身份、两个产品的浏览器依赖图及隔离构建。地图适配器回归使用 `node --test --test-concurrency=2 msc/components/ms-map-adapter/test/*.test.mjs`。
+- M5.3 将处理地图解析及排序边界。Boss Battle 构建仍有跨产品 NPC 输入依赖，M5 阶段 L2 尚未执行。
 
 ## M1 审计时尚未完成的事项（历史记录）
 

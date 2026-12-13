@@ -9,7 +9,8 @@
 2026-12-12 已恢复原 PWA 默认入口，撤销自编 HP/伤害/复活的双图客户端。当前完整交付状态见 [DELIVERY-ACCEPTANCE.md](lrss-msc/DELIVERY-ACCEPTANCE.md)，公开合同见 [LRSS v1](lrss/PUBLIC-CONTRACT.md)。早期修复与验证见 [修复记录](lrss-msc/REPAIR-20261212.md)，原问题见 [核查记录](lrss-msc/AUDIT-20261212.md)。
 
 - `src/simulation/`（旧 `lrss/` 入口继续转发）提供公开 Host/类型、定义与双 Registry、Handler/Avatar/Actor、Map/Slot、持续执行、业务候选与交接协调，以及原运动内核。
-- `src/presentation/` 包含七个组件、测试、浏览器脚本和地图投影。`msc/components/ms-map-adapter/` 保留地图读取与校验。旧组件目录使用 Git 符号链接，检出时需要启用符号链接支持。
+- `src/presentation/` 包含七个组件、测试、浏览器脚本和地图投影。旧组件目录使用 Git 符号链接，检出时需要启用符号链接支持。
+- `src/content/` 将[浏览器可用的地图数据与校验](src/content/index.mjs)和 [Node 文件读取与摘要计算](src/content/node.mjs)分开。`msc/components/ms-map-adapter/` 继续装配地图解析、排序和投影。
 - `projects/world-travel/`：原入口、内容、游戏策略、LoomRealm 适配和历史资料。
 - `projects/boss-battle/`：第二个产品宿主，独立装配基础移动、自由市场场景和 NPC。
 - `lrss-msc/`：现有设计、决策和验收证据。

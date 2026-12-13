@@ -21,7 +21,7 @@
 
 import { fileURLToPath } from "node:url";
 import { lfBytes } from "./reviewed.mjs";
-import { canonicalJson, sha256Hex } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { canonicalJson, sha256Hex } from "../../../../src/content/identity/hash.mjs";
 import { CONTENT_SCRIPT_SOURCE_BINDINGS } from "../pwa/build-installation-bundle.mjs";
 import { buildHandoffOverlay } from "../m86/build-handoff-overlay.mjs";
 import { measurementPayload } from "../m86/cost-candidate.mjs";

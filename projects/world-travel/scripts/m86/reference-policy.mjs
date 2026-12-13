@@ -1,4 +1,4 @@
-import { projectionHash } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { projectionHash } from '../../../../src/content/identity/hash.mjs';
 import { freezeDeep, requireMob } from '../../systems/adventure-map/mob-contract.mjs';
 import { CONTACT_TICK_MS as TICK } from '../../systems/adventure-map/contact-state.mjs';
 import { M85_PLAYER_ATTACK_POLICY } from '../../systems/adventure-map/player-attack-policy.mjs';

@@ -43,6 +43,14 @@ test('isolated product view preserves classic bytes and a single ESM implementat
     await writeFile(path, bytes);
   }
   const load = path => import(pathToFileURL(join(view, path)).href);
+  const [model, node, adapter] = await Promise.all([
+    load('src/content/index.mjs'),
+    load('src/content/node.mjs'),
+    load('msc/components/ms-map-adapter/src/index.mjs'),
+  ]);
+  assert.equal(adapter.validateContentClosure, model.validateContentClosure);
+  assert.equal(adapter.readMapFacts, node.readMapFacts);
+  assert.equal(adapter.projectionHash, node.projectionHash);
   for (const [name, binding] of [
     ['resource-read-pool', 'readSharedResource'],
     ['validate', 'validateFieldTree'],

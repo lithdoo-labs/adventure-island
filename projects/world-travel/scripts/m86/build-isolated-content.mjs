@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { buildM85PreparedContent, serializeM85PreparedContent } from '../pwa/build-m85-prepared-content.mjs';
 import { PINS, need, deriveM86Content, serializeM86Content, assertM86IsolatedContent, assertM86PublicationAllowed } from './derive-isolated-content.mjs';
-import { sha256Hex } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { sha256Hex } from '../../../../src/content/identity/hash.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const run = promisify(execFile);

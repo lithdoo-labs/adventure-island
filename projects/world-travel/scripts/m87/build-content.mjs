@@ -2,7 +2,7 @@
 import { readFile,writeFile,mkdir,realpath,lstat } from 'node:fs/promises';
 import { resolve,dirname,relative,isAbsolute,join } from 'node:path';
 import { fileURLToPath,pathToFileURL } from 'node:url';
-import { sha256Hex } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { sha256Hex } from '../../../../src/content/identity/hash.mjs';
 import { PINS,need,deriveNpcContent,serializeNpcContent,verifyNpcContent } from './derive-content.mjs';
 
 const ROOT=fileURLToPath(new URL('../../',import.meta.url));

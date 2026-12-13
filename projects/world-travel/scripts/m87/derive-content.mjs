@@ -1,5 +1,5 @@
 /** Offline deterministic compiler. All source bytes are passed in; no filesystem fallback. */
-import { canonicalJson, projectionHash as hash, sha256Hex as sha } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { canonicalJson, projectionHash as hash, sha256Hex as sha } from '../../../../src/content/identity/hash.mjs';
 import { validateNpcMapPlan, npcClipBounds, npcWorldOrderKey, npcResourceId } from '../../systems/adventure-map/npc-plan.mjs';
 import { validateFieldPlan } from '../../systems/adventure-map/field-plan-model.mjs';
 import { compareWorldOrder, staticWorldOrderKey, playerWorldOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';

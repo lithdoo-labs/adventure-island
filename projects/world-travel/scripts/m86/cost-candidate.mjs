@@ -6,7 +6,7 @@ import { join,resolve,isAbsolute,relative } from 'node:path';
 import { buildPwaBundle } from '../../loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import { verifyCompleteSkills } from './derive-complete-skills.mjs';
 import { assertInstallationBudget } from '../pwa/assert-installation-budget.mjs';
-import { projectionHash } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { projectionHash } from '../../../../src/content/identity/hash.mjs';
 
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 export const identity = e => [e.kind,e.namespace,e.key].join('\0');

@@ -1,5 +1,5 @@
 /** Node-only compilation against the reviewed adoption and exact DR-01 source bytes. */
-import { projectionHash, contentVersionOf } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { projectionHash, contentVersionOf } from '../../../../src/content/identity/hash.mjs';
 import { requireMob } from './mob-contract.mjs';
 import { assertAdoptedValue } from './player-attack-policy.mjs';
 import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';

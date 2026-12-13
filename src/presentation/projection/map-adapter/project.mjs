@@ -6,7 +6,7 @@
  */
 import { layoutBackView } from "./back-layout.mjs";
 import { layoutObjFlowView } from "./obj-flow.mjs";
-import { projectionHash } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { projectionHash } from "../../../content/identity/hash.mjs";
 
 function decimalAttr(value) {
   if (!Number.isFinite(value)) throw new TypeError(`non-finite attr value ${value}`);

@@ -3,7 +3,7 @@
  */
 import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
 import { backViewAttrsForCamera } from "../../../projection/map-adapter/back-layout.mjs";
-import { projectionHash, canonicalJson } from "../../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { projectionHash, canonicalJson } from "../../../../content/identity/hash.mjs";
 import { cameraForViewport } from "./camera.mjs";
 import { createStaticFieldState } from "./field-state.mjs";
 import { createPlayerWorldItem, playerSortKey } from "./player-node.mjs";

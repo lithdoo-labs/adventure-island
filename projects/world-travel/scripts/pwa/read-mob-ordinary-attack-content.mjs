@@ -2,7 +2,7 @@
 import { lstat, readFile, realpath, readdir } from 'node:fs/promises';
 import { resolve, join, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contentVersionOf } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { contentVersionOf } from '../../../../src/content/identity/hash.mjs';
 import { ORDINARY_SOURCE_VERSIONS, ORDINARY_ADOPTION } from '../../systems/adventure-map/mob-ordinary-attack-adoption.mjs';
 import { assertOrdinarySourceBytes, buildMobOrdinaryAttackPlan, assertMobOrdinaryAttackPlanHash } from '../../systems/adventure-map/mob-ordinary-attack-plan-build.mjs';
 import { MOB_ORDINARY_PLAN_KEY, MOB_ORDINARY_PLAN_NAMESPACE } from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';

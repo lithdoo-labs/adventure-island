@@ -1,7 +1,7 @@
 /**
  * Node-only: build and hash-verify ropeCollisionPlan at bundle time.
  */
-import { projectionHash } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { projectionHash } from "../../../../src/content/identity/hash.mjs";
 import {
   SOURCE_ABSENT,
   SOURCE_EMPTY,

@@ -33,10 +33,10 @@ const sources = [
   path.join(componentRoot, "..", "ms-mob", "src", "validate.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "permissions.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "validate.mjs"),
-  path.join(componentRoot, "..", "..", "..", "projection", "map-adapter", "obj-flow-geometry.mjs"),
+  path.join(componentRoot, "..", "..", "..", "..", "src", "presentation", "projection", "map-adapter", "obj-flow-geometry.mjs"),
   path.join(componentRoot, "src", "validate.mjs"),
   path.join(componentRoot, "src", "portal-sequence.mjs"),
-  path.join(componentRoot, "..", "..", "..", "projection", "map-adapter", "back-layout.mjs"),
+  path.join(componentRoot, "..", "..", "..", "..", "src", "presentation", "projection", "map-adapter", "back-layout.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "body-visual-lease.mjs"),
   path.join(componentRoot, "src", "elements.mjs"),
 ];

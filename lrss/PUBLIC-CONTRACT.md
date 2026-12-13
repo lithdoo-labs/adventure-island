@@ -11,9 +11,9 @@ World Travel 提供 `defineWorldTravel` 和 `createWorldTravelHost`，位置为 
 运行原规则最小宿主：
 
 ```sh
-npm run lrss:host
-npm run lrss:host:roundtrip
-npm run lrss:host:portals
+npm run simulation:host
+npm run simulation:host:roundtrip
+npm run simulation:host:portals
 ```
 
 第三个场景明确从原 Portal anchor 开始；不是出生点自然寻路演示。普通攻击和 v5 控制/放逐的输入链由 `delivery public host` 回归单独验证，初始位置和确定性 RNG 条件写入证据。

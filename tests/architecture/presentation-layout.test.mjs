@@ -26,7 +26,9 @@ test('isolated product view preserves classic bytes and a single ESM implementat
       const path = `components/${name}/browser/${script}`;
       const canonical = files.get('../../src/presentation/' + path);
       assert.ok(canonical?.length, product + ': ' + key);
-      assert.deepEqual(files.get('../../msc/' + path), canonical);
+      assert.equal(files.has('../../msc/' + path), false);
+      const checkedIn = await readFile(join(root, 'src/presentation', path), 'utf8');
+      assert.deepEqual(canonical, Buffer.from(checkedIn.replaceAll('\r\n', '\n')));
       scripts.add(key);
     }
   }
@@ -36,7 +38,7 @@ test('isolated product view preserves classic bytes and a single ESM implementat
   const view = await temporaryRoot(t);
   const game = join(view, 'projects/world-travel');
   for (const [name, bytes] of files) {
-    assert.doesNotMatch(name, /\/(test|tests|node_modules)\//);
+    assert.doesNotMatch(name, /\/(test|tests|node_modules|lrss)\//);
     if (!name.endsWith('.mjs')) continue;
     const path = resolve(game, name);
     await mkdir(dirname(path), { recursive: true });
@@ -59,21 +61,21 @@ test('isolated product view preserves classic bytes and a single ESM implementat
     ['ms-avatar', 'rendering', 'paint-coordinator'],
   ]) {
     const [legacy, current] = await Promise.all([
-      load(`msc/components/${component}/src/${module}.mjs`),
+      load(`src/presentation/components/${component}/src/${module}.mjs`),
       load(`src/presentation/${group}/${module}.mjs`),
     ]);
     assert.ok(Object.keys(current).length, module);
     for (const key of Object.keys(current)) assert.equal(legacy[key], current[key], key);
   }
-  for (const [name, binding] of [
-    ['resource-read-pool', 'readSharedResource'],
-    ['validate', 'validateFieldTree'],
-  ]) {
-    const path = `components/ms-field/src/${name}.mjs`;
-    const [legacy, canonical] = await Promise.all([load('msc/' + path), load('src/presentation/' + path)]);
-    assert.equal(typeof canonical[binding], 'function');
-    assert.equal(legacy[binding], canonical[binding]);
-  }
+  const [pool, sharedPool, validator] = await Promise.all([
+    load('src/presentation/components/ms-field/src/resource-read-pool.mjs'),
+    load('src/presentation/resources/resource-read-pool.mjs'),
+    load('src/presentation/components/ms-field/src/validate.mjs'),
+  ]);
+  assert.equal(typeof pool.readSharedResource, 'function');
+  assert.equal(pool.readSharedResource, sharedPool.readSharedResource);
+  assert.equal(typeof validator.validateFieldTree, 'function');
+  assert.equal(files.has('../../msc/components/ms-field/src/validate.mjs'), false);
   for (const name of ['back-layout', 'obj-flow-geometry', 'obj-flow', 'project', 'viewport-envelope', 'batch-planner', 'resolve']) {
     const [legacy, canonical] = await Promise.all([
       load(`msc/components/ms-map-adapter/src/${name}.mjs`),
@@ -87,15 +89,15 @@ test('isolated product view preserves classic bytes and a single ESM implementat
 
 test('a Git text alias is never staged as a file or followed outside the source tree', async t => {
   const dir = await temporaryRoot(t);
-  for (const name of ['msc/components', 'lrss', 'src/simulation', 'src/presentation', 'src/content']) {
+  for (const name of ['msc/components', 'src/simulation', 'src/presentation', 'src/content']) {
     await mkdir(join(dir, name), { recursive: true });
   }
   const alias = join(dir, 'msc/components/ms-field');
   const game = join(dir, 'projects/world-travel');
-  await writeFile(alias, '../../src/presentation/components/ms-field');
-  const files = new Map();
-  await collectSharedSources(game, files);
-  assert.equal(files.has('../../msc/components/ms-field'), false);
-  await writeFile(alias, '../../other');
-  await assert.rejects(collectSharedSources(game, new Map()), /unexpected component alias/);
+  for (const target of ['../../src/presentation/components/ms-field', '../../other']) {
+    await writeFile(alias, target);
+    const files = new Map();
+    await assert.rejects(collectSharedSources(game, files), /unexpected legacy source/);
+    assert.equal(files.has('../../msc/components/ms-field'), false);
+  }
 });

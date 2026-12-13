@@ -34,7 +34,6 @@ test('both product workers stay independent of Node content readers and the sibl
     assert.ok(inputs.includes('src/content/map/world-order.mjs'), entry);
     for (const path of inputs) {
       assert.doesNotMatch(path, /^(?:lrss|msc\/components)\//, path);
-      assert.ok(!path.startsWith('msc/components/ms-map-adapter/'), path);
       assert.doesNotMatch(path, /^src\/content\/(?:fsdb\/|node\.mjs$|identity\/hash\.mjs$)/);
       assert.ok(!path.startsWith(`projects/${sibling}/`), path);
     }

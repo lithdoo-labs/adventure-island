@@ -33,10 +33,10 @@ M8.3 DR-05的`body-tint`仅允许在`ms-world-item`，省略为`#ffffff`，显�
 ## 命令
 
 ```powershell
-node components/ms-field/scripts/build.mjs --check
-node --test components/ms-field/test/field-project.test.mjs components/ms-field/test/map-222-field.test.mjs components/ms-field/test/map-222-canonical.test.mjs components/ms-field/test/validate.test.mjs components/ms-field/test/snapshot.test.mjs components/ms-field/test/store-bridge.test.mjs components/ms-field/test/performance-baseline.test.mjs components/ms-field/test/carrier-lifecycle.test.mjs
-node --test components/ms-field/test/chromium.test.mjs components/ms-field/test/map-222-chromium-canonical.test.mjs
-node --test test/adventure-map-field-bridge.test.mjs
+node src/presentation/components/ms-field/scripts/build.mjs --check
+node --test src/presentation/components/ms-field/test/field-project.test.mjs src/presentation/components/ms-field/test/map-222-field.test.mjs src/presentation/components/ms-field/test/map-222-canonical.test.mjs src/presentation/components/ms-field/test/validate.test.mjs src/presentation/components/ms-field/test/snapshot.test.mjs src/presentation/components/ms-field/test/store-bridge.test.mjs src/presentation/components/ms-field/test/performance-baseline.test.mjs src/presentation/components/ms-field/test/carrier-lifecycle.test.mjs
+node --test src/presentation/components/ms-field/test/chromium.test.mjs src/presentation/components/ms-field/test/map-222-chromium-canonical.test.mjs
+node --test projects/world-travel/test/adventure-map-field-bridge.test.mjs
 ```
 
 ## M8.3 数字 Paint Unit

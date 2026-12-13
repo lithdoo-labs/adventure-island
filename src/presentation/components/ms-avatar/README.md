@@ -31,9 +31,9 @@ Canvas 只覆盖人物局部 bounds，不与地图 Back/Tile/Obj 合并。异步
 ## 构建与验证
 
 ```powershell
-node components/ms-avatar/scripts/build.mjs
-node components/ms-avatar/scripts/build.mjs --check
-node --test components/ms-avatar/test/*.test.mjs
+node src/presentation/components/ms-avatar/scripts/build.mjs
+node src/presentation/components/ms-avatar/scripts/build.mjs --check
+node --test src/presentation/components/ms-avatar/test/*.test.mjs
 ```
 
 覆盖纯合成锚点/z-order/遮挡/翻转、动作时序与校验、真实 CMS079/FSDB Chromium 像素、旧 epoch 资源回写和 teardown。完整 Field/PWA 证据见 [`design/roadmap/M4-AVATAR-EVIDENCE.md`](../../design/roadmap/M4-AVATAR-EVIDENCE.md)。

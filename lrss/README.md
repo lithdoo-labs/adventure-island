@@ -1,10 +1,10 @@
 # LRSS 逻辑运行接口
 
-> 目录迁移说明：自 M3.7 起，唯一实现和正式 v1 入口位于 `src/simulation/`。本目录 `lrss/` 仅保留历史路径兼容转导出、`PUBLIC-CONTRACT.md` 与本说明文档；不要在这里新增第二份运行时代码。根包 `lrss-msc` 与子路径 `lrss-msc/simulation` 均解析到 `src/simulation/index.mjs`，类型均解析到 `src/simulation/index.d.ts`。
+> 目录迁移说明：自 M3.7 起，唯一实现和正式 v1 入口位于 `src/simulation/`。本目录 `lrss/` 仅保留公开入口 `index.mjs` 和 `index.d.ts` 的兼容转导出、`PUBLIC-CONTRACT.md` 与本说明文档；不要在这里新增第二份运行时代码。根包 `lrss-msc` 与子路径 `lrss-msc/simulation` 均解析到 `src/simulation/index.mjs`，类型均解析到 `src/simulation/index.d.ts`。
 
 公共合同、版本和宿主运行说明见 [PUBLIC-CONTRACT.md](PUBLIC-CONTRACT.md)，类型入口为 `index.d.ts`，完整交付验收见 [DELIVERY-ACCEPTANCE.md](../lrss-msc/DELIVERY-ACCEPTANCE.md)。统一验收命令为 `npm run test:delivery`。
 
-`index.mjs` 是根包导出。`Handler` 持有 Avatar 的权威移动状态、原 MapSession 驱动和战斗驱动；候选只在原宿主提交成功的边界安装。`movement/` 从原游戏搬迁地面、水域、绳梯、输入与固定步调度算法，没有新写移动规则。
+`index.mjs` 与根包导出的对象相同。`Handler` 持有 Avatar 的权威移动状态、原 MapSession 驱动和战斗驱动；候选只在原宿主提交成功的边界安装。`src/simulation/movement/` 从原游戏搬迁地面、水域、绳梯、输入与固定步调度算法，没有新写移动规则。
 
 `projects/world-travel/systems/adventure-map/subsystem.mjs` 使用本 Handler。原地图内容准入、随机伤害、CR-01、技能、NPC、地图缓存和绘制发布继续由游戏适配代码执行；不在 LRSS 内定义 HP、固定伤害、三秒复活或替代怪物。
 

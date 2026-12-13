@@ -132,7 +132,7 @@ flowchart TD
 
 ### 游戏模拟
 
-[当前公开入口](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/index.mjs) 混合导出应用 API 和可信适配接口。先按下表移动实现，再考虑缩短文件名。每次移动只保留一份实现，旧路径在兼容期显式转导出同一对象。
+[M3.7 当前公开入口](https://github.com/lithdoo-labs/lrss-msc/blob/refactor/m3-simulation/src/simulation/index.mjs) 由 `src/simulation/` 域模块直接聚合；历史 `lrss/index.mjs` 仅转发到该入口。先按下表移动实现，再考虑缩短文件名。每次移动只保留一份实现，旧路径在兼容期显式转导出同一对象。
 
 | 现有文件（相对 `lrss/`） | 目标目录 | 职责与约束 |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ flowchart TD
 | `tick-driver.mjs`、`phase-driver.mjs`、`committed-state.mjs`、`preparation-lifetime.mjs`、`business-result.mjs` | `src/simulation/execution/` | 统一阶段推进、取消、结果与提交机制。产品注入 RNG、数值和阶段策略。 |
 | `definitions.mjs` | `src/simulation/definitions/` | Map、MobTemplate、Body、Action 和几何定义的版本与不可变性。 |
 | `handler.mjs`、`host.mjs` | `src/simulation/host/` | 装配一次运行，维护唯一的角色和地图状态所有者。 |
-| `index.mjs`、`index.d.ts` | `src/index.mjs`、`src/index.d.ts` | 根包保持 v1 导出。模拟专用入口由 `src/simulation/index.mjs` 提供。 |
+| `index.mjs`、`index.d.ts` | `src/simulation/index.mjs`、`src/simulation/index.d.ts` | M3.7 已将根包与 Simulation 子路径收敛到同一 v1 实现和类型合同。 |
 
 例如 `lrss/actor-queries.mjs` 先迁入 `src/simulation/actor/actor-queries.mjs`。等调用方都通过稳定入口使用它后，可单独改名为 `queries.mjs`。这样可以区分文件搬迁、命名调整与行为变化。
 
@@ -208,7 +208,7 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 
 ### 保留一个包名
 
-[根包](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/package.json) 当前是 private 包，`.` 的运行入口和类型入口分别为 `lrss/index.mjs` 与 `lrss/index.d.ts`。[类型用例](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/tests/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
+[根包当前是 private 包；M3.7 后 `.` 与 `./simulation` 的运行入口和类型入口均指向 `src/simulation/`。[类型用例](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/tests/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
 
 | 拟议入口 | 主要使用者与能力 |
 | --- | --- |

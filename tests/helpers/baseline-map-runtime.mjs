@@ -29,7 +29,7 @@ export async function loadBaselineMapRuntime({ outputDirectory = evidenceDirecto
         const contents = execFileSync('git', ['show', `${baselineCommit}:${baselinePath}`],
           { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
         inputs.push({ path: sourcePath, sha256: createHash('sha256').update(contents).digest('hex') });
-        return { contents, loader: 'js' };
+        return { contents, loader: 'js', resolveDir: resolve(root, dirname(baselinePath)) };
       });
     } }],
   });

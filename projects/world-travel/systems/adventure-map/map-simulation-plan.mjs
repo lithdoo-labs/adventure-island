@@ -8,8 +8,8 @@ import { MOB_ORDINARY_POLICY } from './mob-ordinary-attack-policy.mjs';
 import { validateOrdinaryAttack, ordinaryBodyAppearance } from './mob-ordinary-attack-plan.mjs';
 import { contains, freezeDeep, id, list, number, oneOf, record, rect, requireMob, stamp, uniqueBy } from "./mob-contract.mjs";
 import { footholdYAtX } from "../../../../lrss/movement/foothold-collision-plan.mjs";
-import { validateMobAppearance } from "../../../../msc/components/ms-mob/src/validate.mjs";
-import { MOB_RENDER_LIMITS } from "../../../../msc/components/ms-mob/src/limits.mjs";
+import { validateMobAppearance } from "../../../../src/presentation/components/ms-mob/src/validate.mjs";
+import { MOB_RENDER_LIMITS } from "../../../../src/presentation/components/ms-mob/src/limits.mjs";
 import { CONTACT_POLICY, validateMobContact } from "./contact-plan.mjs";
 
 export const MOB_PLAN_LIMITS = Object.freeze({ maxInstances: 128, maxTemplates: 16,

@@ -7,7 +7,7 @@ import { createPresentationState, loadSkillPresentationPlan, admitSkill, applyAd
 import { selectPlayerContactFrame } from '../combat/contact/contact-frame-selection.mjs';
 import { stepContactTick, contactFeedback, resetContactContext } from '../combat/contact/contact-state.mjs';
 import { applyContactOutcomeToMovement } from '../combat/contact/contact-impulse.mjs';
-import { movementIntentDuringSkillBody, movementIntentFromHeld } from '../../../../../lrss/movement/movement-intent.mjs';
+import { movementIntentDuringSkillBody, movementIntentFromHeld } from '../../../../../src/simulation/movement/movement-intent.mjs';
 import { inputFor, stateWith, rect, point, motion } from './contact-state-fixture.mjs';
 import { movement, step } from './contact-impulse-fixture.mjs';
 

@@ -1170,7 +1170,7 @@ test("T3: a Viewport projection failure uses its own stable code", async () => {
 
 async function mobTravelPlans() {
   const { buildCanonicalAdventureMapSimulationPlanContent } = await import("../scripts/pwa/read-adventure-map-simulation-plan.mjs");
-  const { createMovementStateForMap } = await import("../../../lrss/movement/movement-step.mjs");
+  const { createMovementStateForMap } = await import("../../../src/simulation/movement/movement-step.mjs");
   const ids = ["222010000", "222010001"], plans = [];
   for (let i = 0; i < ids.length; i++) {
     const { plan: mobPlan } = await buildCanonicalAdventureMapSimulationPlanContent({ mapId: ids[i] });
@@ -1322,7 +1322,7 @@ test('water pt3 runtime: failed preparation does not loop or roll back movement;
 });
 
 test('pt3 same-map runtime commits once and suppresses reciprocal arrival overlap', async t => {
-  const {createMovementStateForMap}=await import('../../../lrss/movement/movement-step.mjs');
+  const {createMovementStateForMap}=await import('../../../src/simulation/movement/movement-step.mjs');
   const player=createMovementStateForMap({...canonicalFieldPlan.fieldState.player,
     mapEnvironment:canonicalFieldPlan.mapEnvironment,segments:canonicalFieldPlan.footholdCollisionPlan.segments});
   const entry={sourceOrder:0,name:'auto',type:3,x:player.worldX,y:player.worldY+10,

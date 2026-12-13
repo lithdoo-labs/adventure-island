@@ -8,7 +8,7 @@ import {
   applyCrossMapPortalRenderReplace,
   authorityAfterCrossMapReplace,
 } from "../portal/host/portal-cross-map-commit.mjs";
-import { createMovementState } from "../../../../../lrss/movement/movement-sim.mjs";
+import { createMovementState } from "../../../../../src/simulation/movement/movement-sim.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 800, height: 600 });

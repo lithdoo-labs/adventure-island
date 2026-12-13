@@ -1,10 +1,10 @@
 import { mapRuntimeFor } from '../map/lrss-map-runtime.mjs';
 import { createMapCombatState } from './map-combat-state.mjs';
 import { reduceMapCombatTick } from './map-combat-phases.mjs';
-import { TickDriver } from '../../../../../lrss/tick-driver.mjs';
+import { TickDriver } from '../../../../../src/simulation/map/tick-driver.mjs';
 /** Stage player and monster combat on the map's shared 20 ms simulation clock. */
 import { hasOrdinaryCombat } from './mob/mob-skill-content.mjs';
-import { MAX_CATCH_UP_TICKS } from '../../../../../lrss/movement/simulation-scheduler.mjs';
+import { MAX_CATCH_UP_TICKS } from '../../../../../src/simulation/movement/simulation-scheduler.mjs';
 import { requireMob } from './mob/mob-contract.mjs';
 import { contactRandomDefaults } from './contact/contact-random-defaults.mjs';
 import { createIncomingHitState, incomingHitContext, resetIncomingHitContext } from './contact/incoming-hit-state.mjs';

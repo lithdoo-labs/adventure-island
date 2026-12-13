@@ -26,13 +26,13 @@ import {
   MAP_ENVIRONMENT_NAMESPACE,
   mapEnvironmentRecordKey,
   validateMapEnvironment,
-} from "../../../../lrss/movement/map-environment.mjs";
+} from "../../../../src/simulation/movement/map-environment.mjs";
 import { assertPublishedExtraMapFieldPlanPublishable } from "../../systems/adventure-map/validation/map-m7-publishability.mjs";
 import { FIELD_MAP_222000000 } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
 import { fieldPlanContentKey } from "../../systems/adventure-map/map/field-plan-keys.mjs";
 import { reachableMobOrderKeys } from "../../systems/adventure-map/presentation/field/world-depth-plan.mjs";
 import { buildWorldDepthPlan } from "../../systems/adventure-map/content-build/world-depth-plan-build.mjs";
-import { UNCONTACTED_LAYER } from "../../../../lrss/movement/movement-sim.mjs";
+import { UNCONTACTED_LAYER } from "../../../../src/simulation/movement/movement-sim.mjs";
 import { playerWorldOrderKey } from "../../../../src/content/map/world-order.mjs";
 import { projectionHash } from "../../../../src/content/identity/hash.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent } from "./read-adventure-map-simulation-plan.mjs";

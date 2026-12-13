@@ -1,4 +1,4 @@
-import {immutableData,requireContract} from '../../../lrss/definitions.mjs';
+import {immutableData,requireContract} from '../contracts/definitions.mjs';
 
 /** One logical Body/Action carrier. Product adapters own fields and write policies. */
 export class Actor {

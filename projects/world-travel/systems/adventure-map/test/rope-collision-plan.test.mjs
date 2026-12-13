@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
 import {
   SOURCE_ABSENT,
   SOURCE_EMPTY,
   SOURCE_PRESENT,
-} from "../../../../../msc/components/ms-map-adapter/src/status.mjs";
+} from "../../../../../src/content/map/status.mjs";
 import {
   ROPE_COLLISION_PLAN_MAX_SEGMENTS,
   buildRopeCollisionPlan,
   assertRopeCollisionPlanHash,
 } from "../content-build/rope-collision-plan-build.mjs";
-import { avatarSortKey } from "../../../../../msc/components/ms-map-adapter/src/depth.mjs";
-import { queryRopeSegments, validateRopeCollisionPlan } from "../../../../../lrss/movement/rope-collision-plan.mjs";
+import { avatarSortKey } from "../../../../../src/content/map/depth.mjs";
+import { queryRopeSegments, validateRopeCollisionPlan } from "../../../../../src/simulation/movement/rope-collision-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");

@@ -1,4 +1,4 @@
-import {Actor} from '../../lrss/actor.mjs';
+import {Actor} from '../../src/simulation/actor/actor.mjs';
 import {installBodyCarrier} from '../../projects/world-travel/systems/adventure-map/avatar/body-carrier.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,9 +7,9 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import { resolve } from 'node:path';
-import { createActorWrites } from '../../lrss/actor-writes.mjs';
-import { actionDuration } from '../../lrss/action-state.mjs';
-import { prepareHandoff } from '../../lrss/handoff.mjs';
+import { createActorWrites } from '../../src/simulation/actor/actor-writes.mjs';
+import { actionDuration } from '../../src/simulation/execution/action-state.mjs';
+import { prepareHandoff } from '../../src/simulation/orchestration/handoff.mjs';
 import { root, baselineCommit } from '../helpers/baseline-map-runtime.mjs';
 
 const path='projects/world-travel/systems/adventure-map/subsystem.mjs';

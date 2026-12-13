@@ -12,7 +12,7 @@ import { assertMapSimulationPlanHash } from '../content-build/map-simulation-pla
 import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY } from '../combat/player/player-attack-policy.mjs';
 import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../combat/player/player-attack-content-plan.mjs';
 import { createMapRuntime, restoreSnapshot, mobActionFrame, mobOpacity } from '../map/map-runtime-state.mjs';
-import { validateMobAppearance, validateMobData, collectMobRenderResources } from '../../../../../msc/components/ms-mob/src/validate.mjs';
+import { validateMobAppearance, validateMobData, collectMobRenderResources } from '../../../../../src/presentation/components/ms-mob/src/validate.mjs';
 
 const built = await buildM85PreparedContent();
 const prepared = serializeM85PreparedContent(built);

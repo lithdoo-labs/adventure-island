@@ -1,4 +1,4 @@
-import {defineAppearance} from '../../../../../msc/appearance.mjs';
+import {defineAppearance} from '../../../../../src/presentation/appearance/appearance.mjs';
 import {ordinaryBodyAppearance} from '../combat/mob/mob-ordinary-attack-plan.mjs';
 const cache=new WeakMap();
 export function mobAppearance(template){

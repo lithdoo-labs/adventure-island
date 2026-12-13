@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/ms-field/test/canonical-budgets.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { summarizeProjectionCanvasBudget } from "../../../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
 import {
   PUBLISHED_FIELD_PLAN_MAP_IDS,
   buildCanonicalAdventureFieldPlanContent,
@@ -11,7 +11,7 @@ import {
 import { buildCanonicalAdventurePwaContent } from "../../../scripts/pwa/build-installation-bundle.mjs";
 import { FIELD_PLAN_NAMESPACE } from "../map/field-plan-model.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
-import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../../../msc/components/ms-viewport/src/layout.mjs";
+import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../../../src/presentation/components/ms-viewport/src/layout.mjs";
 import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
 import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
 import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";

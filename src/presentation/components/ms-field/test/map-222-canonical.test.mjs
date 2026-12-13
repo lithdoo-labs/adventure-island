@@ -1,4 +1,4 @@
-import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../tests/helpers/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import test from "node:test";

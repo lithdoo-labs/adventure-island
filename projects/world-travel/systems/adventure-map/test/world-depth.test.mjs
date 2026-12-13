@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { staticWorldOrderKey as staticKey, mobWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey, compareWorldOrder } from "../../../../../msc/components/ms-map-adapter/src/world-order.mjs";
-import { planPaintUnits, DEFAULT_BUDGET } from "../../../../../msc/components/ms-map-adapter/src/batch-planner.mjs";
+import { staticWorldOrderKey as staticKey, mobWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey, compareWorldOrder } from "../../../../../src/content/map/world-order.mjs";
+import { planPaintUnits, DEFAULT_BUDGET } from "../../../../../src/presentation/projection/map-adapter/batch-planner.mjs";
 import { planWorldRanks, worldRankPatches, stableChildren, applyWorldRankPlan } from "../presentation/field/world-rank-plan.mjs";
 import { validateWorldDepthPlan, reachableMobOrderKeys, mobDynamicOrderKeys, playerDynamicOrderKey, bindStaticDepthUnits } from "../presentation/field/world-depth-plan.mjs";
 import { fixturePlan } from "./mob-plan-fixture.mjs";

@@ -91,7 +91,7 @@ try{
   run('contracts',['--test','tests/delivery/delivery-contracts.test.mjs']);
   run('types',['node_modules/typescript/bin/tsc','--noEmit','--strict','--skipLibCheck','false','--target','ES2022','--module','NodeNext','--moduleResolution','NodeNext','tests/delivery/delivery-types.mts']);
   script('migration','test:migration');script('content','test:content');
-  script('build');script('msc-reproducibility','check:msc');script('installation','pwa:verify');
+  script('build');script('msc-reproducibility','check:components');script('installation','pwa:verify');
   const bundlePath=resolve(game,'dist/staging/adventure-island/installation-bundle.json');
   if(existsSync(bundlePath)){
     const bytes=readFileSync(bundlePath),bundle=JSON.parse(bytes);
@@ -122,7 +122,7 @@ try{
   const remaining=[...expand('src/presentation/components/*/test/*.test.mjs'),
     ...expand('msc/components/ms-map-adapter/test/*.test.mjs')].filter(p=>!included.has(p));
   run('msc-remaining',['--test','--test-reporter=tap','--test-concurrency=2',...remaining]);
-  script('host','lrss:host');script('host-roundtrip','lrss:host:roundtrip');script('host-portals','lrss:host:portals');
+  script('host','simulation:host');script('host-roundtrip','simulation:host:roundtrip');script('host-portals','simulation:host:portals');
   script('browser-comparison','test:comparison');
   const changed=inputs.filter(({path,sha256})=>!existsSync(resolve(root,path))||sha(readFileSync(resolve(root,path)))!==sha256);
   assert.deepEqual(changed,[],'source changed during acceptance');

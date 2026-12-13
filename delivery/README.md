@@ -16,7 +16,7 @@ World Travel 在独立源目录生成内容并逐项比对已审核内容；人�
 构建前需要根目录和固定 LoomRealm 的 npm 依赖、框架/MSC 构建，以及锁定的 Python/解析器环境。完整环境安装顺序见 `.github/workflows/pwa-ci.yml`，不要以平台默认 Pillow/zlib 代替其字节一致性配置。
 
 ```sh
-npm run build:msc
+npm run build:components
 node projects/world-travel/scripts/source-build/build.mjs --no-cache --parser-checkout /absolute/path/to/wz-python
 node projects/boss-battle/scripts/build.mjs
 npm run pwa:verify

@@ -1,4 +1,4 @@
-import { canonicalJson, projectionHash } from "../../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { canonicalJson, projectionHash } from "../../../../../src/content/identity/hash.mjs";
 
 /**
  * Stable FieldState fingerprint for replay tests (map-local authority only).

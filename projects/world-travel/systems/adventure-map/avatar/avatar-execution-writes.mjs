@@ -1,4 +1,4 @@
-import { BUSINESS_TICK_MS } from '../../../../../lrss/movement/movement-sim.mjs';
+import { BUSINESS_TICK_MS } from '../../../../../src/simulation/movement/movement-sim.mjs';
 import { advancePresentation, tickMorph, endMorph } from '../presentation/combat/skill-presentation.mjs';
 import { projectAvatarLocomotionAttrs } from './avatar-locomotion.mjs';
 

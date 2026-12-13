@@ -4,7 +4,7 @@ import { resolve,join,relative } from 'node:path';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { build } from 'esbuild';
-import { sha256Hex as sha,canonicalJson } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { sha256Hex as sha,canonicalJson } from '../../../../src/content/identity/hash.mjs';
 import { verifyNpcContent,decode,materializeNpcContent,identity } from './derive-content.mjs';
 
 const root=resolve('.'),run=promisify(execFile),candidatePath=resolve(process.argv[2]??'.work/m87-dr02/candidate.json');

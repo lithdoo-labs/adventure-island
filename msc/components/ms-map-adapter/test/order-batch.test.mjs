@@ -1,9 +1,9 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../tests/helpers/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { validateBatchData } from "../../ms-field/src/validate.mjs";
+import { validateBatchData } from "../../../../src/presentation/components/ms-field/src/validate.mjs";
 import {
   assertStrictlyIncreasingOrder,
   avatarSortKey,

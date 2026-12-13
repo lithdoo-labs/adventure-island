@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile,writeFile,mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { startFieldServer } from '../../../msc/components/ms-field/test/harness.mjs';
+import { startFieldServer } from '../../../src/presentation/components/ms-field/test/harness.mjs';
 import { createNpcRuntime,advanceNpcRuntime } from '../systems/adventure-map/npc/npc-runtime-state.mjs';
 import { createNpcVisualAllocator } from '../systems/adventure-map/npc/npc-visual-identity.mjs';
 import { buildNpcProjection } from '../systems/adventure-map/npc/npc-projection.mjs';
@@ -44,7 +44,7 @@ async function setup(t,{fontFailure=false,holdFont=false}={}) {
         async load(){fontCalls.push(this.originalSource);if(holdFont)await fontGate;if(window.fontFailure)throw Error('controlled missing local face');return super.load();}};}
   },{fontFailure,holdFont});
   for(const name of ['ms-viewport','ms-avatar','ms-skill-visual','ms-mob','ms-npc','ms-field'])await page.addScriptTag({content:await readFile(`components/${name}/browser/${name}.browser.js`,'utf8')});
-  const admissionCode=await readFile('../../msc/components/ms-npc/src/admission.mjs','utf8');
+  const admissionCode=await readFile('../../src/presentation/components/ms-npc/src/admission.mjs','utf8');
   await page.evaluate(async({images,admissionCode})=>{
     const admissionUrl=URL.createObjectURL(new Blob([admissionCode],{type:'text/javascript'}));window.admission=await import(admissionUrl);URL.revokeObjectURL(admissionUrl);
     const {WebProjector}=await import('/packages/renderer/dist/internal/web-projector.js');
@@ -102,7 +102,7 @@ const evidence='.work/m87-dr04';await mkdir(evidence,{recursive:true});
 test('real classic Field renders ordinary/flip/float/stone/default/hidden-name and all four local TVs with source pixels',async t=>{
   const page=await setup(t),results=[];
   const ordinary=plans.flatMap(p=>p.placements).find(p=>!p.hidden&&p.flipX).templateId;
-  const hiddenName=Object.entries((await import('../../../msc/components/ms-npc/src/permissions.mjs')).NPC_RENDER_CATALOG.templates).find(([,t])=>t.namePlan.hideName)[0];
+  const hiddenName=Object.entries((await import('../../../src/presentation/components/ms-npc/src/permissions.mjs')).NPC_RENDER_CATALOG.templates).find(([,t])=>t.namePlan.hideName)[0];
   for(const [tid,flipX] of [[ordinary,false],[ordinary,true],['2012003',null],['9040004',null],[hiddenName,null],['9250023',null],['9250024',null],['9250046',null],['9270004',null]]){
     const f=fixture(tid,{flipX});await page.evaluate(f=>render(f),f);await ready(page);
     const pixels=await page.evaluate(()=>comparePixels());assert.ok(pixels.layers.filter(l=>!l.hidden).every(l=>l.equal),tid);

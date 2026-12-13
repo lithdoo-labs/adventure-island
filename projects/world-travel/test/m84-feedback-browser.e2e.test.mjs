@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
-import { startFieldServer } from "../../../msc/components/ms-field/test/harness.mjs";
+import { startFieldServer } from "../../../src/presentation/components/ms-field/test/harness.mjs";
 import { built, content, feedbackWorld, start, until } from "./m84-feedback-fixture.mjs";
 import { createAttackFeedbackProjection, withAttackResources } from "../systems/adventure-map/presentation/combat/attack-feedback-projection.mjs";
 import { buildMobProjection } from "../systems/adventure-map/presentation/field/mob-render-projection.mjs";
 import { activeMobs, captureSnapshot } from "../systems/adventure-map/map/map-runtime-state.mjs";
 import { createMobVisualAllocator } from "../systems/adventure-map/presentation/field/mob-visual-identity.mjs";
-import { mobWorldOrderKey } from "../../../msc/components/ms-map-adapter/src/world-order.mjs";
+import { mobWorldOrderKey } from "../../../src/content/map/world-order.mjs";
 import { planWorldRanks, applyWorldRankPlan } from "../systems/adventure-map/presentation/field/world-rank-plan.mjs";
 import { createDamageNumberProjection } from "../systems/adventure-map/presentation/combat/damage-number-projection.mjs";
 const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
@@ -40,7 +40,7 @@ async function setup(t) {
   page.on("pageerror", e => errors.push(e.message)); t.after(() => assert.deepEqual(errors, []));
   await page.goto(server.origin);
   for (const name of ["ms-field", "ms-skill-visual", "ms-mob", "ms-viewport"]) await page.addScriptTag({ content:
-    await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
+    await readFile(new URL(`../../../src/presentation/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
   await page.evaluate(async ({ resources, manifest, frames }) => {
     const { WebProjector } = await import("/packages/renderer/dist/internal/web-projector.js");
     window.frames = frames; window.manifest = manifest; window.resources = resources; window.reads = []; window.failures = [];

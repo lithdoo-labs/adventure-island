@@ -5,7 +5,7 @@ import { createSkillSession, createSkillSessionOwner, stepReferenceEncounter } f
 import { validateMobData } from '../../../src/presentation/components/ms-mob/src/validate.mjs';
 import { validateEffectData, validateMorphData } from '../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 import { validateSkillResources } from '../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
-import { damageNumberWorldOrderKey } from '../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import { damageNumberWorldOrderKey } from '../../../src/content/map/world-order.mjs';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 import { readFile,mkdir } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import { startFieldServer } from '../../../src/presentation/components/ms-field/
 import { buildCanonicalAdventureAvatarContent } from '../scripts/pwa/read-adventure-fsdb.mjs';
 import { projectAvatarFromPlan } from '../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 import { buildBodyVisualPlan } from '../systems/adventure-map/presentation/combat/body-visual-plan.mjs';
-import { contentVersionOf } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { contentVersionOf } from '../../../src/content/identity/hash.mjs';
 import { buildCanonicalAdventureSkillContent } from '../scripts/pwa/read-adventure-skill-content.mjs';
 import { buildSkillPresentationPlan, morphRenderNode } from '../systems/adventure-map/presentation/combat/skill-presentation.mjs';
 

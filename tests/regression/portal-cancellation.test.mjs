@@ -5,7 +5,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {Handler} from '../../lrss/handler.mjs';
+import {Handler} from '../../src/simulation/orchestration/handler.mjs';
 import {root,baselineCommit} from '../helpers/baseline-map-runtime.mjs';
 const path='projects/world-travel/systems/adventure-map/subsystem.mjs';
 const original=execFileSync('git',['show',`${baselineCommit}:${path}`],{cwd:root,encoding:'utf8'});

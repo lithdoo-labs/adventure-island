@@ -23,6 +23,8 @@ export async function loadBaselineMapRuntime({ outputDirectory = evidenceDirecto
       builder.onResolve({ filter: /^\.{1,2}\/.*\.mjs$/ }, ({ path, resolveDir }) => {
         const file = resolve(resolveDir, path);
         if (relative(root, file).replaceAll('\\', '/').startsWith(entry)) return { path: file };
+        // Historical records import the original Simulation and Presentation trees.
+        if (/^(?:lrss|msc)\//.test(relative(root, file).replaceAll('\\', '/'))) return { path: file };
       });
       builder.onLoad({ filter: /\.mjs$/ }, ({ path }) => {
         const sourcePath = relative(root, path).replaceAll('\\', '/');

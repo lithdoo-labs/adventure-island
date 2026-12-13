@@ -11,7 +11,7 @@ import {auditPublishedSceneResources}from'../scripts/pwa/scene-resource-budget.m
 import {accountSceneCanvases}from'../scripts/pwa/scene-canvas-accounting.mjs';
 import {auditM85RenderBudgets,ordinaryMapEnvelope}from'../scripts/pwa/mob-ordinary-publication-budget.mjs';
 import {assertPublishedMobOrdinaryAttackContent}from'../scripts/pwa/read-mob-ordinary-attack-content.mjs';
-import {RenderResourceService}from'../../../msc/components/ms-field/src/render-resource-service.mjs';
+import {RenderResourceService}from'../../../src/presentation/components/ms-field/src/render-resource-service.mjs';
 
 const directory=new URL('../dist/m85-dr07/',import.meta.url),read=async name=>JSON.parse(await readFile(new URL(name,directory),'utf8'));
 const installedBytes=await readFile(new URL('installation-bundle.json',directory)),installed=validatePwaBundlePayload(JSON.parse(installedBytes));

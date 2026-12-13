@@ -15,7 +15,7 @@ import { createPresentationState, loadSkillPresentationPlan, attackClipAtSpeed, 
 import { planInput, stamp } from "./mob-plan-fixture.mjs";
 import { buildCanonicalAdventureSkillContent } from "../../../scripts/pwa/read-adventure-skill-content.mjs";
 import { buildCanonicalAdventureAvatarContent } from "../../../scripts/pwa/read-adventure-fsdb.mjs";
-import { validateSkillResources } from "../../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs";
+import { validateSkillResources } from "../../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs";
 
 const sha = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 const built = await buildCanonicalAdventureSkillContent();

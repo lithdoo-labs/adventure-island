@@ -66,7 +66,7 @@ jobs:
         run: node --test --test-concurrency=2 msc/components/ms-map-adapter/test/*.test.mjs
       - name: Verify root MSC builder paths and migration contracts
         run: |
-          npm run check:msc
+          npm run check:components
           npm run test:migration
           node --test --test-name-pattern="the root shims and the raw sources" projects/world-travel/test/game-entry.test.mjs
       - uses: actions/setup-python@v5

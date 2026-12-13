@@ -23,9 +23,9 @@ import {
   setPresentationBody,
   tickMorph,
 } from "../presentation/combat/skill-presentation.mjs";
-import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
-import { DecodedResourceOwner } from "../../../../../msc/components/ms-avatar/src/decoded-resource-owner.mjs";
-import { createPaintCoordinator } from "../../../../../msc/components/ms-avatar/src/paint-coordinator.mjs";
+import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../../src/simulation/movement/movement-intent.mjs";
+import { DecodedResourceOwner } from "../../../../../src/presentation/components/ms-avatar/src/decoded-resource-owner.mjs";
+import { createPaintCoordinator } from "../../../../../src/presentation/components/ms-avatar/src/paint-coordinator.mjs";
 
 const version = `sha256:${"cd".repeat(32)}`;
 

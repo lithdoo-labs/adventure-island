@@ -1,7 +1,7 @@
 import { carryPortalControls } from '../logic/portal-control-carry.mjs';
 import { portalExecutionWrites } from '../logic/portal-execution-writes.mjs';
 /** World Travel final cross-map plan; all product policy remains here. */
-import { prepareHandoff } from '../../../../../../lrss/handoff.mjs';
+import { prepareHandoff } from '../../../../../../src/simulation/orchestration/handoff.mjs';
 import { nextCombatContext, createMapCombatRuntime } from '../../combat/map-combat-runtime.mjs';
 import { crossMapBodyRoot, createPresentationState } from '../../presentation/combat/skill-presentation.mjs';
 import { PLAYER_WORLD_ITEM_KEY, PLAYER_AVATAR_KEY, projectAvatarLocomotionAttrs } from '../../avatar/avatar-locomotion.mjs';

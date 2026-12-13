@@ -9,8 +9,8 @@ const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/
 
 test("real Canvas preserves sky/water alpha and scaled periods through flip, motion and animation envelopes", { timeout: 60_000 }, async (t) => {
   const bundled = await build({ stdin: { contents: `
-    export { paintBackTiles } from '../../msc/components/ms-field/src/elements.mjs';
-    export { layoutBackView } from '../../msc/components/ms-map-adapter/src/back-layout.mjs';
+    export { paintBackTiles } from '../../src/presentation/components/ms-field/src/elements.mjs';
+    export { layoutBackView } from '../../src/presentation/projection/map-adapter/back-layout.mjs';
   `, resolveDir: fileURLToPath(new URL("../", import.meta.url)) },
   bundle: true, format: "iife", globalName: "BackTest", write: false });
   const browser = await chromium.launch({ headless: true });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMapRuntimeRegistry, TickDriver, MapLifecycle, CommittedState, createPhaseDriver, Handler, prepareHandoff } from '../../lrss/index.mjs';
+import { createMapRuntimeRegistry, TickDriver, MapLifecycle, CommittedState, createPhaseDriver, Handler, prepareHandoff } from '../../src/simulation/index.mjs';
 
 // An unrelated schema verifies that the extracted mechanics need no Adventure
 // plan, Mob policy, 20 ms clock, presentation object or gameplay constants.

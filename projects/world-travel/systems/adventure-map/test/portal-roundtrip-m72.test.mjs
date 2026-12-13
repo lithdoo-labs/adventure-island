@@ -10,9 +10,9 @@ import { PORTAL_ARRIVAL_Y_OFFSET, buildArrivalMovementState } from "../portal/lo
 import { playerInPortalTriggerBox } from "../portal/logic/portal-trigger.mjs";
 import { selectPortalTriggerCandidate } from "../portal/logic/portal-trigger.mjs";
 import { evaluatePortalOnUpEdge } from "../portal/host/portal-runtime-bridge.mjs";
-import { createMovementStateForMap, stepMovementForMap } from "../../../../../lrss/movement/movement-step.mjs";
-import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
-import { CLIMB_DELTA_PER_TICK } from "../../../../../lrss/movement/movement-rope.mjs";
+import { createMovementStateForMap, stepMovementForMap } from "../../../../../src/simulation/movement/movement-step.mjs";
+import { movementIntentFromHeld } from "../../../../../src/simulation/movement/movement-intent.mjs";
+import { CLIMB_DELTA_PER_TICK } from "../../../../../src/simulation/movement/movement-rope.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 800, height: 600 });

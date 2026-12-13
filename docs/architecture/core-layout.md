@@ -166,7 +166,7 @@ flowchart TD
 
 [Field 构建器](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/msc/components/ms-field/scripts/build.mjs) 和 [技能表现构建器](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/msc/components/ms-skill-visual/scripts/build.mjs) 按手工清单读取源码，去除模块语法后依次拼接为 classic script。若只在旧路径保留转导出，构建器将读不到真实实现。
 
-迁移每个共享文件时，同一个提交要更新有序源码清单、[World Travel 的资源绑定](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/scripts/pwa/build-installation-bundle.mjs) 和 [Boss Battle 的文件解析](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/boss-battle/scripts/build.mjs)。先基于现有产物跑 `npm run check:msc`，再重建并核对差异。路径调整若改变了生成字节，逐项解释来源并重新校验内容版本、安装预算和浏览器行为。
+迁移每个共享文件时，同一个提交要更新有序源码清单、[World Travel 的资源绑定](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/scripts/pwa/build-installation-bundle.mjs) 和 [Boss Battle 的文件解析](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/boss-battle/scripts/build.mjs)。先基于现有产物跑 `npm run check:components`，再重建并核对差异。路径调整若改变了生成字节，逐项解释来源并重新校验内容版本、安装预算和浏览器行为。
 
 ## 产品与共享构建
 
@@ -291,8 +291,8 @@ M7 已将 World Travel 的[游戏与里程碑清单](../../projects/world-travel
 | --- | --- | --- |
 | 公开合同与类型 | `node --test tests/delivery/delivery-contracts.test.mjs`，按 [交付脚本](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/scripts/verify-delivery.mjs) 的 `tsc --noEmit` 参数检查 `tests/delivery/delivery-types.mts` | 原有导出和类型样例通过，新子路径的示例也能在各自使用环境中解析。 |
 | 模拟边界与行为 | `npm run test:migration`、`npm run test:runtime`、`npm run test:host` | 运行时无反向依赖，固定基线差分、取消、过期候选和发布失败用例通过。 |
-| 无绘制场景 | `npm run lrss:host`、`npm run lrss:host:roundtrip`、`npm run lrss:host:portals` | 角色推进、跨图返回、自动传送与按键触发保持原语义。 |
-| 表现与内容 | `npm run check:msc`、`npm run test:msc`、`npm run test:content` | 产物检查、组件回归和内容导出校验通过，无新增跳过项。 |
+| 无绘制场景 | `npm run simulation:host`、`npm run simulation:host:roundtrip`、`npm run simulation:host:portals` | 角色推进、跨图返回、自动传送与按键触发保持原语义。 |
+| 表现与内容 | `npm run check:components`、`npm run test:presentation`、`npm run test:content` | 产物检查、组件回归和内容导出校验通过，无新增跳过项。 |
 | 源码构建 | World Travel 的 `scripts/source-build/build.mjs --no-cache`，随后执行 `npm run pwa:verify`、构建 Boss Battle 并运行 `npm run test:source` | 重新准入内容，核对来源、确定性、资源预算与测试夹具。 |
 | 双产品与浏览器 | `npm run test:products`、`npm run test:comparison`、`node tools/testing/test-pwa.mjs` | 两个产品独立安装与刷新，比较原游戏的场景、角色输入、NPC、传送及失败恢复。 |
 

@@ -2,10 +2,10 @@
 import { ordinaryBodyAppearance } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
 import { bodyNumberAnchor } from '../../systems/adventure-map/presentation/combat/body-visual-plan.mjs';
 import { planWorldRanks } from '../../systems/adventure-map/presentation/field/world-rank-plan.mjs';
-import { attachedEffectOrderKey, mobWorldOrderKey, playerWorldOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
-import { seekClipPresentation } from '../../../../msc/components/ms-avatar/src/presentation-timing.mjs';
-import { validateWorldItemTree } from '../../../../msc/components/ms-field/src/validate.mjs';
-import { validateEffectData, validateEffectAttrs } from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
+import { attachedEffectOrderKey, mobWorldOrderKey, playerWorldOrderKey } from '../../../../src/content/map/world-order.mjs';
+import { seekClipPresentation } from '../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
+import { validateWorldItemTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
+import { validateEffectData, validateEffectAttrs } from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 import { requireMob } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
 import { mobDecimalAttr } from '../../systems/adventure-map/presentation/field/mob-render-projection.mjs';
 import { createHash } from 'node:crypto';

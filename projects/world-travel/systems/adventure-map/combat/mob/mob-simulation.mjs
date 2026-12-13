@@ -1,5 +1,5 @@
 import {mobDefinition} from '../../hosts/logical-definitions.mjs';
-import { actionDuration } from "../../../../../../lrss/action-state.mjs";
+import { actionDuration } from "../../../../../../src/simulation/execution/action-state.mjs";
 import { mobPlacement } from "./mob-placement.mjs";
 import { admittedSkillBinding, hasOrdinaryCombat } from "./mob-skill-content.mjs";
 import { mobSpeed, resolveMobMedium } from "../../map/map-simulation-plan.mjs";

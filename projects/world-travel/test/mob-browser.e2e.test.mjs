@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { startFieldServer } from "../../../msc/components/ms-field/test/harness.mjs";
+import { startFieldServer } from "../../../src/presentation/components/ms-field/test/harness.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../scripts/pwa/read-adventure-map-simulation-plan.mjs";
-import { contentVersionOf } from "../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { contentVersionOf } from "../../../src/content/identity/hash.mjs";
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../systems/adventure-map/map/map-runtime-state.mjs";
 import { createMobVisualAllocator } from "../systems/adventure-map/presentation/field/mob-visual-identity.mjs";
 import { buildMobProjection } from "../systems/adventure-map/presentation/field/mob-render-projection.mjs";
@@ -16,7 +16,7 @@ async function setup(t) {
   const page = await browser.newPage(), errors = []; page.on("pageerror", (e) => errors.push(e.message));
   t.after(() => assert.deepEqual(errors, []));
   await page.goto(server.origin);
-  for (const name of ["ms-viewport", "ms-field", "ms-skill-visual", "ms-mob"]) await page.addScriptTag({ content: await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
+  for (const name of ["ms-viewport", "ms-field", "ms-skill-visual", "ms-mob"]) await page.addScriptTag({ content: await readFile(new URL(`../../../src/presentation/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
   await page.evaluate(async () => {
     const { WebProjector } = await import("/packages/renderer/dist/internal/web-projector.js");
     const c = document.createElement("canvas"); c.width = 2; c.height = 1; const ctx = c.getContext("2d");

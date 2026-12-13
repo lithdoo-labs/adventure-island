@@ -23,7 +23,7 @@ import {
 } from "../scripts/pwa/build-installation-bundle.mjs";
 import { buildCanonicalSyntheticAvatarContent } from "../scripts/pwa/synthetic-avatar-content.mjs";
 import { FIXTURE_LOGICAL_MODULE, composeAvatarFixturePayload } from "./pwa-avatar-fixture.mjs";
-import { COLORS, FRAME_MARKERS } from "../../../msc/components/cms-actor/test/synthetic-fsdb.mjs";
+import { COLORS, FRAME_MARKERS } from "../../../src/presentation/components/cms-actor/test/synthetic-fsdb.mjs";
 import {
   M6_PORTAL_BUDGETS,
   M7_6_VIEWPORT_BUDGETS,
@@ -31,7 +31,7 @@ import {
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
 } from "../systems/adventure-map/validation/portal-budgets.mjs";
-import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../msc/components/ms-viewport/src/layout.mjs";
+import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../src/presentation/components/ms-viewport/src/layout.mjs";
 
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);

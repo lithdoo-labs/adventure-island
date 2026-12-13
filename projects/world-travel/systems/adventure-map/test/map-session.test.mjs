@@ -10,7 +10,7 @@ import { assertPublishedPlayerAttackContent } from "../../../scripts/pwa/validat
 import { applySceneEpochToRenderRoot } from "../presentation/field/portal-scene-epoch.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent as buildField } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import {damageNumberWorldOrderKey} from '../../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import {damageNumberWorldOrderKey} from '../../../../../src/content/map/world-order.mjs';
 
 const plans = await Promise.all(["230040410", "222010000", "230010000"].map(async (mapId) => {
   const { plan: mobPlan } = await buildMob({ mapId }); return (await buildField({ mapId, mobPlan })).plan;
@@ -208,7 +208,7 @@ test("Portal publishes the settled v3 source snapshot atomically; failed replace
 
 
 test('Handler currentMap exposes committed fixed Slots without duplicating population or treating dying as vacant',async()=>{
-  const {Handler}=await import('../../../../../lrss/index.mjs');
+  const {Handler}=await import('../../../../../src/simulation/index.mjs');
   const {stepMobSimulation}=await import('../combat/mob/mob-simulation.mjs');
   const s=createMapSession({maxInactiveMaps:2,inactiveTtlMs:1000}),h=new Handler({avatarId:'player:adventure'});h.maps=s;
   const first=prepare(s,plans[2],0);assert.equal(h.currentMap,null);s.publish(first,()=>{});

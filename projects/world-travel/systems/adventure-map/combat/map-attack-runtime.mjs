@@ -1,4 +1,4 @@
-import { prepareExecutionResult } from '../../../../../lrss/skill-execution.mjs';
+import { prepareExecutionResult } from '../../../../../src/simulation/skills/skill-execution.mjs';
 import { hasOrdinaryCombat } from "./mob/mob-skill-content.mjs";
 /** Business transaction adapter; the formal owner supplies the feedback preflight. */
 import { requireMob } from "./mob/mob-contract.mjs";

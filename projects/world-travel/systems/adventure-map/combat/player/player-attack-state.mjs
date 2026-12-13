@@ -1,6 +1,6 @@
 import {playerDefinitions} from '../../hosts/logical-definitions.mjs';
 import { resolveAttackNode, resolveAttackTermination } from './player-attack-resolver.mjs';
-import { executionNodeDue,advanceExecution } from '../../../../../../lrss/skill-execution.mjs';
+import { executionNodeDue,advanceExecution } from '../../../../../../src/simulation/skills/skill-execution.mjs';
 /** Pure DR-02 transactions. No Movement, MapSession, DOM, clocks or scheduler imports.
  * The owner must commit state + map + shared eventSequence + outcomes together.
  * Map is a transaction read/compute view; DR-03 commits it into MapSession's sole live roster.

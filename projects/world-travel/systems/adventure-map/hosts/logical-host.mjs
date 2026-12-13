@@ -2,14 +2,14 @@ import {combatBusiness} from '../combat/map-combat-phases.mjs';
 import {prepareActorTicks} from '../avatar/actor-tick.mjs';
 import {planCrossMapPortalArrival} from '../portal/logic/portal-logical-transaction.mjs';
 import {createLogicalMapSession} from './logical-map-lifecycle.mjs';
-import {prepareHandoff} from '../../../../../lrss/handoff.mjs';
+import {prepareHandoff} from '../../../../../src/simulation/orchestration/handoff.mjs';
 import {carryPortalControls} from '../portal/logic/portal-control-carry.mjs';
 import {AVATAR_BODY_KEY} from '../avatar/avatar-body-action.mjs';
 /** Independent World Travel host with synchronous publication. No AdventureSubsystem, MapSession,
  * Render domain, paint readiness, wall clock or background loop. Callers supply
  * already admitted original content and a runtime; policy remains in this project.
  */
-import {Handler} from '../../../../../lrss/handler.mjs';
+import {Handler} from '../../../../../src/simulation/orchestration/handler.mjs';
 import {createMapCombatRuntime,nextCombatContext} from '../combat/map-combat-runtime.mjs';
 import {mapRuntimeFor} from '../map/lrss-map-runtime.mjs';
 import {validateMapRuntime} from '../map/map-runtime-state.mjs';

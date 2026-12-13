@@ -5,7 +5,7 @@ import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mj
 import { ordinaryBodyAppearance, validateMobOrdinaryAttackPlan } from '../combat/mob/mob-ordinary-attack-plan.mjs';
 import { assertMobOrdinaryAttackPlanHash } from './mob-ordinary-attack-plan-build.mjs';
 import { projectionHash } from "../../../../../src/content/identity/hash.mjs";
-import { footholdYAtX } from "../../../../../lrss/movement/foothold-collision-plan.mjs";
+import { footholdYAtX } from "../../../../../src/simulation/movement/foothold-collision-plan.mjs";
 import { MOB_POLICY, M85_MOB_POLICY, validateMapSimulationPlan } from "../map/map-simulation-plan.mjs";
 import { deriveMobContact } from "../combat/contact/contact-plan.mjs";
 import { contains, number, oneOf, rect, requireMob, stamp, uniqueBy } from "../combat/mob/mob-contract.mjs";

@@ -2,13 +2,13 @@ import {attackBusiness} from './player/player-attack-runtime.mjs';
 const business=new WeakMap();
 const controlBusiness=new WeakMap();
 export const combatBusiness=result=>business.get(result);
-import { actionDuration } from "../../../../../lrss/action-state.mjs";
-import { createActorWrites } from '../../../../../lrss/actor-writes.mjs';
+import { actionDuration } from "../../../../../src/simulation/execution/action-state.mjs";
+import { createActorWrites } from '../../../../../src/simulation/actor/actor-writes.mjs';
 import { stepPlayerAttackRuntime } from './player/player-attack-runtime.mjs';
 /** Original World Travel combat phases and policy, executed on one private map draft. */
-import { createActorQueries } from '../../../../../lrss/actor-queries.mjs';
+import { createActorQueries } from '../../../../../src/simulation/actor/actor-queries.mjs';
 import { avatarCombatQueries } from '../avatar/avatar-combat-queries.mjs';
-import { createPhaseDriver } from '../../../../../lrss/phase-driver.mjs';
+import { createPhaseDriver } from '../../../../../src/simulation/map/phase-driver.mjs';
 import { requireMob } from './mob/mob-contract.mjs';
 import { rollSkillProbability } from './mob/mob-skill-random.mjs';
 import { resetIncomingHitContext } from './contact/incoming-hit-state.mjs';

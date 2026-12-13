@@ -1,14 +1,14 @@
 /**
  * Browser-safe validation for the derived bootstrap AdventureFieldPlan record.
  */
-import { validateFootholdCollisionPlan } from "../../../../../lrss/movement/foothold-collision-plan.mjs";
-import { validateRopeCollisionPlan } from "../../../../../lrss/movement/rope-collision-plan.mjs";
-import { validateMapEnvironment } from "../../../../../lrss/movement/map-environment.mjs";
+import { validateFootholdCollisionPlan } from "../../../../../src/simulation/movement/foothold-collision-plan.mjs";
+import { validateRopeCollisionPlan } from "../../../../../src/simulation/movement/rope-collision-plan.mjs";
+import { validateMapEnvironment } from "../../../../../src/simulation/movement/map-environment.mjs";
 import { validateMovementConfig } from "../avatar/movement-config.mjs";
 import { validatePortalLogicalIndex } from "../portal/logic/portal-logical-index.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
 import { validateWorldDepthPlan } from "../presentation/field/world-depth-plan.mjs";
-import { UNCONTACTED_LAYER } from "../../../../../lrss/movement/movement-sim.mjs";
+import { UNCONTACTED_LAYER } from "../../../../../src/simulation/movement/movement-sim.mjs";
 import { validateNpcMapPlan,NPC_POLICY } from '../npc/npc-plan.mjs';
 
 export const FIELD_PLAN_NAMESPACE = "struct.AdventureFieldPlan";

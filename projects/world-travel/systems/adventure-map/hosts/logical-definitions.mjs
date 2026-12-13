@@ -1,6 +1,6 @@
 /** Adapts already admitted World Travel content. Source Plans stay private to the product. */
-import {defineAction,defineBody,defineMap,defineMobTemplate} from '../../../../../lrss/definitions.mjs';
-import {PlayerSkillRegistry,MobSkillRegistry} from '../../../../../lrss/skill-registry.mjs';
+import {defineAction,defineBody,defineMap,defineMobTemplate} from '../../../../../src/simulation/contracts/definitions.mjs';
+import {PlayerSkillRegistry,MobSkillRegistry} from '../../../../../src/simulation/skills/skill-registry.mjs';
 import {ATTACK_PRESENTATIONS} from '../avatar/avatar-body-action.mjs';
 const maps=new WeakMap(),players=new WeakMap(),bindings=new WeakMap();
 export function playerDefinitions(content) {

@@ -26,8 +26,8 @@
  */
 import { createHash } from "node:crypto";
 
-import { validateAvatarPlan, measureAvatarPlanDataBytes } from "../../../../msc/components/cms-actor/src/avatar-model.mjs";
-import { paintCanvas } from "../../../../msc/components/cms-actor/test/png.mjs";
+import { validateAvatarPlan, measureAvatarPlanDataBytes } from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
+import { paintCanvas } from "../../../../src/presentation/components/cms-actor/test/png.mjs";
 import {
   CANVAS_SPECS,
   COLORS,
@@ -35,8 +35,8 @@ import {
   IMAGE_NAMESPACE,
   PRESENTATION_NAMESPACE,
   SYNTHETIC_ZMAP,
-} from "../../../../msc/components/cms-actor/test/synthetic-fsdb.mjs";
-import { buildAvatarPlan } from "../../../../msc/components/cms-actor/test/look-adapter.mjs";
+} from "../../../../src/presentation/components/cms-actor/test/synthetic-fsdb.mjs";
+import { buildAvatarPlan } from "../../../../src/presentation/components/cms-actor/test/look-adapter.mjs";
 
 /** Canonical image Content namespace (the synthetic `[resource]图` table). */
 export { IMAGE_NAMESPACE };
@@ -46,7 +46,7 @@ export const PRESENTATION_SCRIPT_NAMESPACE = PRESENTATION_NAMESPACE;
 /** Logical Content key of the cms-actor classic IIFE inside that namespace. */
 export const PRESENTATION_SCRIPT_KEY = "cms-actor/cms-actor.browser.js";
 /** Physical artifact (PR-A build) published under that identity. */
-export const PRESENTATION_SCRIPT_PATH = "../../msc/components/cms-actor/browser/cms-actor.browser.js";
+export const PRESENTATION_SCRIPT_PATH = "../../src/presentation/components/cms-actor/browser/cms-actor.browser.js";
 
 export const ZMAP_NAMESPACE = "struct.ZMap";
 export const LOOK_NAMESPACE = "struct.Look";

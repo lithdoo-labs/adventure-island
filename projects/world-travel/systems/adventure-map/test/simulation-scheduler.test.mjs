@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BUSINESS_TICK_MS } from "../../../../../lrss/movement/movement-sim.mjs";
-import { MAX_CATCH_UP_TICKS, planSchedulerDrain, SCHEDULER_PURGE_DIAGNOSTIC } from "../../../../../lrss/movement/simulation-scheduler.mjs";
+import { BUSINESS_TICK_MS } from "../../../../../src/simulation/movement/movement-sim.mjs";
+import { MAX_CATCH_UP_TICKS, planSchedulerDrain, SCHEDULER_PURGE_DIAGNOSTIC } from "../../../../../src/simulation/movement/simulation-scheduler.mjs";
 
 test("planSchedulerDrain runs at most eight ticks and discards surplus", () => {
   const first = planSchedulerDrain(BUSINESS_TICK_MS * 20, 0);

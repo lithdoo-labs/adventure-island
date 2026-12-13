@@ -34,13 +34,13 @@ npm run dev -- --port 4174
 
 ```powershell
 python -m pip install -r tools/content/requirements-content.txt
-npm run check:msc
-npm run test:msc
-npm run test:lrss
+npm run check:components
+npm run test:presentation
+npm run test:simulation
 npm run pwa:verify
 node tools/verification/compare-original-game.mjs
 ```
 
 最后一条会以相同原内容分别运行冻结的修复前代码和当前代码，执行真实浏览器安装、NPC、城市往返、Retry 和技能后保持方向键的对照。证据写入 `.work/original-new-comparison/`。原历史测试入口仍为 `npm test`。`npm run test:delivery` 用于 `design/lrss-msc` 分支的历史复验。当前分支的分项检查见[验证与回滚](docs/architecture/core-layout.md#验证与回滚)，DR-07 的原包输入与历史例外见[最终报告](lrss-msc/DELIVERY-ACCEPTANCE.md)。
 
-独立无绘制宿主通过 `npm run lrss:host`、`npm run lrss:host:roundtrip` 和 `npm run lrss:host:portals` 运行。产品内容、数值、技能及 Portal 政策留在 World Travel；PWA 与独立宿主共用实际逻辑主链。验收按 D1–D8 明确项报告，不用文件数或测试数量估算百分比。
+独立无绘制宿主通过 `npm run simulation:host`、`npm run simulation:host:roundtrip` 和 `npm run simulation:host:portals` 运行。产品内容、数值、技能及 Portal 政策留在 World Travel；PWA 与独立宿主共用实际逻辑主链。验收按 D1–D8 明确项报告，不用文件数或测试数量估算百分比。

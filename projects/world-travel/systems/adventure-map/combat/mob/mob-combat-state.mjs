@@ -1,4 +1,4 @@
-import { actionDuration as duration } from "../../../../../../lrss/action-state.mjs";
+import { actionDuration as duration } from "../../../../../../src/simulation/execution/action-state.mjs";
 import { contactWorldRect } from '../contact/contact-geometry.mjs';
 import { mobPlacement } from "./mob-placement.mjs";
 /** Combat state, body occupancy and pursuit decisions for active monsters. */

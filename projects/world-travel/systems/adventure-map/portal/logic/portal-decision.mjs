@@ -1,5 +1,5 @@
 /** Trigger admission and travel decisions shared by original and logical hosts. */
-import {mapEnvironmentIsSwim} from '../../../../../../lrss/movement/map-environment.mjs';
+import {mapEnvironmentIsSwim} from '../../../../../../src/simulation/movement/map-environment.mjs';
 import {selectPortalTriggerCandidate} from './portal-trigger.mjs';
 import {resolveTravelTarget} from './portal-target-resolve.mjs';
 import {planSameMapPortalArrival} from './portal-logical-transaction.mjs';

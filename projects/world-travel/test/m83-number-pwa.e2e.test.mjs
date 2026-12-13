@@ -6,7 +6,7 @@ import {glyphPlan,numberOutcome} from './m83-number-fixture.mjs';
 import {createDamageNumberProjection} from '../systems/adventure-map/presentation/combat/damage-number-projection.mjs';
 import {buildBodyVisualPlan,bodyNumberAnchor} from '../systems/adventure-map/presentation/combat/body-visual-plan.mjs';
 import {planWorldRanks} from '../systems/adventure-map/presentation/field/world-rank-plan.mjs';
-import {staticWorldOrderKey} from '../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import {staticWorldOrderKey} from '../../../src/content/map/world-order.mjs';
 
 async function pixel(page,point) {
   const png=await page.screenshot();

@@ -1,5 +1,5 @@
-import {Handler} from '../../../../lrss/handler.mjs';
-import {movementIntentFromHeldForState} from '../../../../lrss/movement/movement-intent.mjs';
+import {Handler} from '../../../../src/simulation/orchestration/handler.mjs';
+import {movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
 import {cameraForViewport, stepCameraFollow} from '../../../../src/presentation/components/ms-field/src/camera.mjs';
 import {projectBackCameraUpdates} from '../../../../src/presentation/components/ms-field/src/back-view-projection.mjs';
 import {projectObjFlowCameraUpdates} from '../../../../src/presentation/components/ms-field/src/obj-flow-view-projection.mjs';

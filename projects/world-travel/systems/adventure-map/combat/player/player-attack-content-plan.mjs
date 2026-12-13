@@ -1,4 +1,4 @@
-import { actionDuration } from "../../../../../../lrss/action-state.mjs";
+import { actionDuration } from "../../../../../../src/simulation/execution/action-state.mjs";
 /** Immutable attack content only: no RNG, target selection, state or tick processing. */
 import { isReviewedSkillPlayer,loadSkillPlayer } from "../mob/mob-skill-content.mjs";
 import { freezeDeep, list, number, record, requireMob, stamp } from "../mob/mob-contract.mjs";

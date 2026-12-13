@@ -3,12 +3,12 @@ import {createRequire} from 'node:module';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import test from 'node:test';
 import {build} from 'esbuild';
-import {buildMapProjection} from '../../../msc/components/ms-map-adapter/src/index.mjs';
+import {buildMapProjection} from '../../../src/presentation/projection/map-adapter/build.node.mjs';
 const {chromium}=createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 const dir='.work/issue70-78';await mkdir(dir,{recursive:true});
 
 test('Obj flow Canvas matches independent world-grid pixels for actual frames and synthetic flow=3',{timeout:60000},async t=>{
- const bundle=await build({stdin:{contents:`export {paintMapObjectFrame} from '../../msc/components/ms-field/src/elements.mjs';export {layoutObjFlowView} from '../../msc/components/ms-map-adapter/src/obj-flow.mjs';`,resolveDir:process.cwd()},bundle:true,format:'iife',globalName:'FlowTest',write:false});
+ const bundle=await build({stdin:{contents:`export {paintMapObjectFrame} from '../../src/presentation/components/ms-field/src/elements.mjs';export {layoutObjFlowView} from '../../src/presentation/projection/map-adapter/obj-flow.mjs';`,resolveDir:process.cwd()},bundle:true,format:'iife',globalName:'FlowTest',write:false});
  const nodes=[];for(const mapId of ['230010001','230010200']){
   const p=await buildMapProjection({gameRoot:process.cwd(),mapId,viewport:{width:200,height:140}});
   for(const n of p.projection.root.children.filter(n=>n.data.source?.policy)){

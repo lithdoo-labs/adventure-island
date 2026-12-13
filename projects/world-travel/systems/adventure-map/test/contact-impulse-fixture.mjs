@@ -1,6 +1,6 @@
-import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
-import { stepMovementForMap } from '../../../../../lrss/movement/movement-step.mjs';
-import { movementIntentFromHeld } from '../../../../../lrss/movement/movement-intent.mjs';
+import { createMovementState } from '../../../../../src/simulation/movement/movement-sim.mjs';
+import { stepMovementForMap } from '../../../../../src/simulation/movement/movement-step.mjs';
+import { movementIntentFromHeld } from '../../../../../src/simulation/movement/movement-intent.mjs';
 import { stepContactTick } from '../combat/contact/contact-state.mjs';
 import { inputFor, stateWith } from './contact-state-fixture.mjs';
 

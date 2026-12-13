@@ -1,5 +1,5 @@
 /** World Travel map/cache policy; LRSS does not know Plan versions, seeds or TTL. */
-import { MapLifecycle } from '../../../../../lrss/map-lifecycle.mjs';
+import { MapLifecycle } from '../../../../../src/simulation/map/map-lifecycle.mjs';
 import { mapRuntimeFor } from './lrss-map-runtime.mjs';
 import { createMapRuntime, captureSnapshot, restoreSnapshot } from './map-runtime-state.mjs';
 import { createMapStateCache, peek, planTransition, pruneMapStateCache, clearMapStateCache } from './map-state-cache.mjs';

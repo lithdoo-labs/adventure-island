@@ -6,7 +6,7 @@ import { prepareAdventureField } from '../../systems/adventure-map/map/prepare-f
 import { createMapSession,MAP_SESSION_DEFAULT_CONFIG } from '../../systems/adventure-map/map/map-session.mjs';
 import { applySceneEpochToRenderRoot } from '../../systems/adventure-map/presentation/field/portal-scene-epoch.mjs';
 import { stepMobSimulation } from '../../systems/adventure-map/combat/mob/mob-simulation.mjs';
-import { validateFieldTree } from '../../../../msc/components/ms-field/src/validate.mjs';
+import { validateFieldTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import { applyProjectionPatches } from '../../systems/adventure-map/presentation/render-node-patches.mjs';
 const directory=process.argv[2]??'.work/m87-dr07/final-v1',bytes=await readFile(join(directory,'staging/installation-bundle.json'));
 const installation=JSON.parse(await readFile(join(directory,'installation.json')));assert.equal(createHash('sha256').update(bytes).digest('hex'),installation.sha256);

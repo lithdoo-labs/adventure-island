@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { SKILL_PRELOAD_LIMITS } from '../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
-import { RENDER_RESOURCE_DEFAULTS } from '../../../msc/components/ms-field/src/render-resource-service.mjs';
+import { SKILL_PRELOAD_LIMITS } from '../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
+import { RENDER_RESOURCE_DEFAULTS } from '../../../src/presentation/components/ms-field/src/render-resource-service.mjs';
 
 const file=new URL('../design/references/M8.6-DR07-COSTS.json',import.meta.url);
 const report=JSON.parse(await readFile(file));

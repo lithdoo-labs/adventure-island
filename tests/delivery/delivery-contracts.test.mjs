@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
-import {defineMap,defineAction,Population,PlayerSkillRegistry,MobSkillRegistry,createHost} from '../../lrss/index.mjs';
+import {defineMap,defineAction,Population,PlayerSkillRegistry,MobSkillRegistry,createHost} from '../../src/simulation/index.mjs';
 import {mapDefinitions} from '../../projects/world-travel/systems/adventure-map/hosts/logical-definitions.mjs';
 import {mobAppearance} from '../../projects/world-travel/systems/adventure-map/presentation/appearance-definitions.mjs';
 const slot={id:'one',template:'mob',placement:{x:0,y:0}};
@@ -80,10 +80,10 @@ test('all 122 frozen original maps normalize without render resources or changed
 test('interned NPC catalog is exactly the pinned original catalog, including resource permissions',async()=>{
   const source=execFileSync('git',['show','84d6b873cb6504afe65f15163bbeb595d68fb889:msc/components/ms-npc/src/permissions.mjs'],{encoding:'utf8',maxBuffer:8*1024*1024});
   const original=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
-  const {NPC_RENDER_CATALOG:current}=await import('../../msc/components/ms-npc/src/permissions.mjs');
+  const {NPC_RENDER_CATALOG:current}=await import('../../src/presentation/components/ms-npc/src/permissions.mjs');
   assert.deepEqual(current,original.NPC_RENDER_CATALOG);
-  const {catalogSource}=await import('../../msc/components/ms-npc/scripts/catalog-source.mjs');
-  assert.equal(await readFile(new URL('../../msc/components/ms-npc/src/permissions.mjs',import.meta.url),'utf8'),catalogSource(current));
+  const {catalogSource}=await import('../../src/presentation/components/ms-npc/scripts/catalog-source.mjs');
+  assert.equal(await readFile(new URL('../../src/presentation/components/ms-npc/src/permissions.mjs',import.meta.url),'utf8'),catalogSource(current));
   assert.ok(Object.isFrozen(Object.values(current.plans)[0].resources));
 });
 
@@ -97,7 +97,7 @@ test('public host forwards explicit product ports and closes once',()=>{
 
 
 test('business candidates isolate rejected resolver writes and do not replay a publication',async()=>{
-  const {createMapRuntimeRegistry,prepareBusiness,businessResult,Actor}=await import('../../lrss/index.mjs');
+  const {createMapRuntimeRegistry,prepareBusiness,businessResult,Actor}=await import('../../src/simulation/index.mjs');
   const registry=createMapRuntimeRegistry({validate:()=>{},captureBase:s=>s.value,matchesBase:(s,v)=>s.value===v,
     fork:s=>({...s}),freeze:Object.freeze,assert:(ok,message)=>assert.ok(ok,message),slots:()=>[],
     prepareInstall:(live,draft)=>()=>{live.value=draft.value;}});
@@ -119,7 +119,7 @@ test('business candidates isolate rejected resolver writes and do not replay a p
 
 
 test('post-publication adapter installation failure reports its actual phase and cannot replay publication',async()=>{
-  const {createMapRuntimeRegistry}=await import('../../lrss/index.mjs');let publications=0;
+  const {createMapRuntimeRegistry}=await import('../../src/simulation/index.mjs');let publications=0;
   const get=createMapRuntimeRegistry({validate:()=>{},captureBase:()=>0,matchesBase:()=>true,fork:s=>({...s}),freeze:Object.freeze,
     assert:(ok,message)=>assert.ok(ok,message),slots:()=>[],prepareInstall:()=>()=>{throw Error('install');}});
   const ticket=get({}).prepare(()=>null);

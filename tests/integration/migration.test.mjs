@@ -5,9 +5,9 @@ import {fileURLToPath} from 'node:url';
 import {resolve,relative} from 'node:path';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
-import {Handler,stepMovementForMap,createMovementStateForMap} from '../../lrss/index.mjs';
+import {Handler,stepMovementForMap,createMovementStateForMap} from '../../src/simulation/index.mjs';
 import * as original from '../fixtures/original-movement.mjs';
-import {movementIntentFromHeld} from '../../lrss/movement/movement-intent.mjs';
+import {movementIntentFromHeld} from '../../src/simulation/movement/movement-intent.mjs';
 import {readReviewedBaseline} from '../../projects/world-travel/scripts/test-hub/reviewed-baseline.mjs';
 import {createGameServer} from '../../projects/world-travel/scripts/test-hub/serve.mjs';
 import {gunzipSync} from 'node:zlib';
@@ -89,6 +89,7 @@ test('LRSS and MSC production source graphs cannot import the game or the reject
   const components = resolve(root, 'src/presentation/components');
   const sources = [
     resolve(root, 'msc/components/ms-map-adapter/src'),
+    resolve(root, 'src/presentation/appearance'),
     resolve(root, 'src/presentation/projection'),
     resolve(root, 'src/presentation/resources'),
     resolve(root, 'src/presentation/rendering'),

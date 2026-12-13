@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { prepareReferenceSkills } from '../scripts/m86/prepare-reference-skills.mjs';
 import { createSkillSessionOwner } from '../scripts/m86/reference-skills.mjs';
 import { advanceControlledMovement } from '../scripts/m86/skill-effects.mjs';
-import { createMovementStateForMap } from '../../../lrss/movement/movement-step.mjs';
+import { createMovementStateForMap } from '../../../src/simulation/movement/movement-step.mjs';
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureFieldPlanContent } from '../scripts/pwa/read-adventure-field-plan.mjs';
 import { sourceGameRoot } from '../scripts/source-build/test-support.mjs';

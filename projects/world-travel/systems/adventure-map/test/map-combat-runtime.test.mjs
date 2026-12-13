@@ -1,5 +1,5 @@
 import { avatarExecutionWrites } from '../avatar/avatar-execution-writes.mjs';
-import { Handler } from '../../../../../lrss/handler.mjs';
+import { Handler } from '../../../../../src/simulation/orchestration/handler.mjs';
 import { avatarCombatQueries } from '../avatar/avatar-combat-queries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ import { createContactRandomSequence,createContactRandom } from '../combat/conta
 import { createAttackRandomSequence } from '../combat/player/player-attack-random.mjs';
 import { prepareContactVisuals } from '../combat/contact/contact-runtime.mjs';
 import { mobPosition,mobActionDuration,captureSnapshot,validateMapRuntime } from '../map/map-runtime-state.mjs';
-import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
+import { createMovementState } from '../../../../../src/simulation/movement/movement-sim.mjs';
 import { applySceneEpochToRenderRoot } from '../presentation/field/portal-scene-epoch.mjs';
 import { beginMobOrdinaryOccupancy } from '../combat/mob/mob-combat-state.mjs';
 
@@ -629,7 +629,7 @@ test('independent logical host matches pinned body, movement, sustained executio
   const {createMapRuntime,createMapInstanceAllocator}=await import('../map/map-runtime-state.mjs');
   const {applyMovementToFieldState}=await import('../avatar/movement-field-projection.mjs');
   const {projectAvatarLocomotionAttrs}=await import('../avatar/avatar-locomotion.mjs');
-  const {movementIntentDuringSkillBody}=await import('../../../../../lrss/movement/movement-intent.mjs');
+  const {movementIntentDuringSkillBody}=await import('../../../../../src/simulation/movement/movement-intent.mjs');
   const {readFile,writeFile}=await import('node:fs/promises');
   const {gunzipSync}=await import('node:zlib');
   const {createHash}=await import('node:crypto');

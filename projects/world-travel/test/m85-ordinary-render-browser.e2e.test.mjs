@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { startFieldServer } from '../../../msc/components/ms-field/test/harness.mjs';
+import { startFieldServer } from '../../../src/presentation/components/ms-field/test/harness.mjs';
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalMobOrdinaryAttackContent } from '../scripts/pwa/read-mob-ordinary-attack-content.mjs';
-import { contentVersionOf } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { contentVersionOf } from '../../../src/content/identity/hash.mjs';
 import { createMapRuntime, createMapInstanceAllocator } from '../systems/adventure-map/map/map-runtime-state.mjs';
 import { createMobVisualAllocator } from '../systems/adventure-map/presentation/field/mob-visual-identity.mjs';
 import { buildMobProjection } from '../systems/adventure-map/presentation/field/mob-render-projection.mjs';
@@ -46,7 +46,7 @@ async function setup(t) {
   const browser=await chromium.launch({headless:true});t.after(()=>browser.close());const page=await browser.newPage({viewport:{width:800,height:600}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[]));
   await page.goto(server.origin);
-  for(const name of ['ms-viewport','ms-field','ms-skill-visual','ms-mob'])await page.addScriptTag({content:await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`,import.meta.url),'utf8')});
+  for(const name of ['ms-viewport','ms-field','ms-skill-visual','ms-mob'])await page.addScriptTag({content:await readFile(new URL(`../../../src/presentation/components/${name}/browser/${name}.browser.js`,import.meta.url),'utf8')});
   await page.evaluate(async ({images,idle,attacking,effects,bodyKey,hostKey})=>{
     const {WebProjector}=await import('/packages/renderer/dist/internal/web-projector.js');
     Object.assign(window,{images,idle,attacking,effects,bodyKey,hostKey,reads:[],failKeys:new Set(),failures:[],events:[]});

@@ -143,7 +143,7 @@ jobs:
           test -s ../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
 
       - name: Build shared MSC
-        run: npm run build:msc
+        run: npm run build:components
 
       - name: Regenerate from WZ source, admit, build 123-map hub staging, verify and audit budgets
         working-directory: projects/world-travel
@@ -168,7 +168,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          npm run check:msc
+          npm run check:components
           npm run test:content
           npm run test:migration
           npm run test:entrypoints:types
@@ -179,7 +179,7 @@ jobs:
           CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          npm run test:msc
+          npm run test:presentation
       - name: Runtime regression
         env:
           CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}

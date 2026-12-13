@@ -1,7 +1,7 @@
 /** Isolated scene owner. Components and adjacent maps use the same decoded image service. */
-import { preflightRenderResources } from '../../../../msc/components/ms-field/src/render-preparation.mjs';
-import { getRenderResourceService } from '../../../../msc/components/ms-field/src/render-resource-service.mjs';
-import { permittedMobSkillImage } from '../../../../msc/components/ms-skill-visual/src/mob-skill-permissions.mjs';
+import { preflightRenderResources } from '../../../../src/presentation/components/ms-field/src/render-preparation.mjs';
+import { getRenderResourceService } from '../../../../src/presentation/components/ms-field/src/render-resource-service.mjs';
+import { permittedMobSkillImage } from '../../../../src/presentation/components/ms-skill-visual/src/mob-skill-permissions.mjs';
 
 export function createSkillSceneResources(client) {
   const service = getRenderResourceService(client);

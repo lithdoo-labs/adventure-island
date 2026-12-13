@@ -1,6 +1,6 @@
 /** Pure geometry fixture: reviewed clip data, synthetic flat stationary placement and edited timing/range. */
 import { buildCanonicalMobOrdinaryAttackContent } from '../../../scripts/pwa/read-mob-ordinary-attack-content.mjs';
-import { projectionHash } from '../../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { projectionHash } from '../../../../../src/content/identity/hash.mjs';
 import { planInput } from './mob-plan-fixture.mjs';
 import { buildMapSimulationPlan } from '../content-build/map-simulation-plan-build.mjs';
 import { M85_MOB_POLICY, validateMapSimulationPlan } from '../map/map-simulation-plan.mjs';

@@ -4,7 +4,7 @@ import {decimalAttr} from './presentation/render-attribute.mjs';
 import { portalExecutionWrites } from './portal/logic/portal-execution-writes.mjs';
 import { avatarExecutionWrites } from './avatar/avatar-execution-writes.mjs';
 import { createAvatarSkillAdmission, avatarSkillWrites } from './avatar/avatar-skill-admission.mjs';
-import {Handler} from "../../../../lrss/index.mjs";
+import {Handler} from "../../../../src/simulation/index.mjs";
 import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./combat/contact/contact-runtime.mjs";
 import { createDamageNumberProjection } from "./presentation/combat/damage-number-projection.mjs";
 import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./presentation/scene-presentation-gate.mjs";
@@ -81,22 +81,22 @@ import {
   VIEWPORT_RESOLUTION_CHANNEL,
   wrapSceneWithViewportFrame,
 } from "./presentation/field/viewport-frame.mjs";
-import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../lrss/movement/movement-intent.mjs";
+import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../src/simulation/movement/movement-intent.mjs";
 import {
   applyCrossMapPortalRenderReplace,
   PortalRenderPublicationError,
 } from "./portal/host/portal-cross-map-commit.mjs";
-import {BUSINESS_TICK_MS} from "../../../../lrss/movement/movement-sim.mjs";
+import {BUSINESS_TICK_MS} from "../../../../src/simulation/movement/movement-sim.mjs";
 import {applyMovementToFieldState} from "./avatar/movement-field-projection.mjs";
-import { validateFootholdCollisionPlan } from "../../../../lrss/movement/foothold-collision-plan.mjs";
-import { validateRopeCollisionPlan } from "../../../../lrss/movement/rope-collision-plan.mjs";
+import { validateFootholdCollisionPlan } from "../../../../src/simulation/movement/foothold-collision-plan.mjs";
+import { validateRopeCollisionPlan } from "../../../../src/simulation/movement/rope-collision-plan.mjs";
 import { projectControlFeedback, projectCasterEffects } from "./presentation/combat/mob-skill-feedback.mjs";
 import { prepareSkillField, hasOrdinaryCombat } from "./combat/mob/mob-skill-content.mjs";
 import { prepareAdventureField } from './map/prepare-field-content.mjs';
 const npcFrameOwners=new WeakMap();
 export function replaceNpcDisplayBatch(frame,batch){const session=npcFrameOwners.get(frame);if(!session)throw new TypeError('NPC Frame is not active');return session.replaceNpcDisplayBatch(batch);}
 export function npcFrameDiagnostics(frame){return npcFrameOwners.get(frame)?.diagnostics()??null;}
-import { planSchedulerDrain } from "../../../../lrss/movement/simulation-scheduler.mjs";
+import { planSchedulerDrain } from "../../../../src/simulation/movement/simulation-scheduler.mjs";
 import { validateMovementConfig } from "./avatar/movement-config.mjs";
 import {
   playerStackRankPlan,

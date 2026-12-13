@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createContactRandomSequence } from '../combat/contact/contact-random.mjs';
 import { contactFeedback, createContactSession, resetContactContext, setContactAdmission,
   stepContactTick, stepContactTicks } from '../combat/contact/contact-state.mjs';
-import { planSchedulerDrain } from '../../../../../lrss/movement/simulation-scheduler.mjs';
+import { planSchedulerDrain } from '../../../../../src/simulation/movement/simulation-scheduler.mjs';
 import { inputFor, stateWith, point, motion } from './contact-state-fixture.mjs';
 
 const feedback = state => contactFeedback(state, { bodyKind: 'avatar', idle: true, skillActive: false });

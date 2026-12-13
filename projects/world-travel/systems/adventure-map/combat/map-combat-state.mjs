@@ -1,7 +1,7 @@
 /** World Travel's persistent combat fields. Per-tick outcomes and source candidates
  * are deliberately excluded; an uncommitted decision never becomes pursuit intent.
  */
-import { CommittedState } from '../../../../../lrss/committed-state.mjs';
+import { CommittedState } from '../../../../../src/simulation/actor/committed-state.mjs';
 
 function committedFields(result) {
   const { state, attack, ordinary, eventSequence, pursuitIntents,

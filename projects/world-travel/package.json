@@ -31,6 +31,7 @@
     "lrss:client:build": "npm run build --prefix ../..",
     "lrss:client:serve": "node scripts/test-hub/serve.mjs",
     "test:lrss:browser": "node scripts/test-hub/validate-pwa.mjs",
+    "test:client:browser": "node scripts/test-hub/validate-pwa.mjs",
     "pwa:staging:classic": "node --max-old-space-size=4096 scripts/test-hub/build.mjs",
     "build": "npm run pwa:staging",
     "dev": "node scripts/test-hub/serve.mjs",

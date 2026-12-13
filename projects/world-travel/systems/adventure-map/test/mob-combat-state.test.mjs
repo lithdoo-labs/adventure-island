@@ -4,7 +4,7 @@ import { buildCanonicalMobOrdinaryAttackContent } from '../../../scripts/pwa/rea
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../../../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';
-import { projectionHash } from '../../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { projectionHash } from '../../../../../src/content/identity/hash.mjs';
 import { planInput } from './mob-plan-fixture.mjs';
 import { buildMapSimulationPlan } from '../content-build/map-simulation-plan-build.mjs';
 import { validateMapSimulationPlan, M85_MOB_POLICY } from '../map/map-simulation-plan.mjs';

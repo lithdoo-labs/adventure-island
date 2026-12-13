@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { layoutBackView } from "../../../../../msc/components/ms-map-adapter/src/back-layout.mjs";
+import { layoutBackView } from "../../../../../src/presentation/projection/map-adapter/back-layout.mjs";
 import { projectBackCameraUpdates } from "../presentation/field/back-view-projection.mjs";
 import { applyProjectionPatches } from "../presentation/render-node-patches.mjs";
 import { projectViewportRelayoutUpdates } from "../presentation/field/viewport-view-projection.mjs";

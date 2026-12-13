@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {glyphPlan,numberOutcome} from '../../../test/m83-number-fixture.mjs';
 import {layoutDamageNumber,createDamageNumberProjection} from '../presentation/combat/damage-number-projection.mjs';
 import {bodyNumberAnchor,buildBodyVisualPlan} from '../presentation/combat/body-visual-plan.mjs';
-import {validateDamageNumberAttrs,validateDamageNumberData,damageNumberMotion} from '../../../../../msc/components/ms-skill-visual/src/damage-number-contract.mjs';
-import {validateFieldTree} from '../../../../../msc/components/ms-field/src/validate.mjs';
+import {validateDamageNumberAttrs,validateDamageNumberData,damageNumberMotion} from '../../../../../src/presentation/components/ms-skill-visual/src/damage-number-contract.mjs';
+import {validateFieldTree} from '../../../../../src/presentation/components/ms-field/src/validate.mjs';
 import {planWorldRanks,applyWorldRankPlan} from '../presentation/field/world-rank-plan.mjs';
-import {staticWorldOrderKey,playerWorldOrderKey,attachedEffectOrderKey,validateWorldOrderKey} from '../../../../../msc/components/ms-map-adapter/src/world-order.mjs';
+import {staticWorldOrderKey,playerWorldOrderKey,attachedEffectOrderKey,validateWorldOrderKey} from '../../../../../src/content/map/world-order.mjs';
 import {buildCanonicalAdventureAvatarContent} from '../../../scripts/pwa/read-adventure-fsdb.mjs';
-import {projectAvatarFromPlan} from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
-import {avatarVisualItems,avatarVisualRects} from '../../../../../msc/components/ms-avatar/src/visual-geometry.mjs';
-import {SkillResourceCache} from '../../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
+import {projectAvatarFromPlan} from '../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
+import {avatarVisualItems,avatarVisualRects} from '../../../../../src/presentation/components/ms-avatar/src/visual-geometry.mjs';
+import {SkillResourceCache} from '../../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
 
 test('all 1186 positive layouts and MISS use actual PNG identities and bounded exact layout',()=>{
   let count=0,maxWidth=0,maxHeight=0;

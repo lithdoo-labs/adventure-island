@@ -1,8 +1,8 @@
 import {mapDefinitions} from '../hosts/logical-definitions.mjs';
-import { actionDuration as mobActionDuration } from "../../../../../lrss/action-state.mjs";
+import { actionDuration as mobActionDuration } from "../../../../../src/simulation/execution/action-state.mjs";
 import { mobPlacement } from "../combat/mob/mob-placement.mjs";
 import { hasOrdinaryCombat } from "../combat/mob/mob-skill-content.mjs";
-import { findLandingSegment } from '../../../../../lrss/movement/movement-sim.mjs';
+import { findLandingSegment } from '../../../../../src/simulation/movement/movement-sim.mjs';
 import { createSkillRandom, validateSkillRandom } from "../combat/mob/mob-skill-random.mjs";
 /** Current-map state and pause/resume snapshots; no clocks, resources or simulation scheduler. */
 import { MobContractError, contains, freezeDeep, id, list, number, oneOf, record, requireMob, uniqueBy } from "../combat/mob/mob-contract.mjs";
@@ -11,7 +11,7 @@ import { createAttackRandom, restoreAttackRandom } from "../combat/player/player
 import { createMobAiState, validateMobTargetContext, validateMobCombatState, combatMobFacing,
   leaveMobOrdinaryOccupancy, finishMobSkill, disengageMobCombat } from '../combat/mob/mob-combat-state.mjs';
 
-export { actionDuration as mobActionDuration } from "../../../../../lrss/action-state.mjs";
+export { actionDuration as mobActionDuration } from "../../../../../src/simulation/execution/action-state.mjs";
 export const activeMobs = runtime => runtime.mobs.filter(m => m.combat.life !== "retired");
 export function mobFacing(plan, mob) {
   const template = plan.templates.find(t => t.templateId === mob.templateId);

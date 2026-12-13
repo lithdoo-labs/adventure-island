@@ -9,7 +9,7 @@ import { buildMapSimulationPlan } from "../content-build/map-simulation-plan-bui
 import { validateMapSimulationPlan } from "../map/map-simulation-plan.mjs";
 import { validatePlayerAttackContentPlan } from "../combat/player/player-attack-content-plan.mjs";
 import { validateDamageGlyphRows } from "../presentation/combat/damage-glyph-plan.mjs";
-import { validateMobData } from "../../../../../msc/components/ms-mob/src/validate.mjs";
+import { validateMobData } from "../../../../../src/presentation/components/ms-mob/src/validate.mjs";
 import { planInput, stamp } from "./mob-plan-fixture.mjs";
 
 const root = new URL("../../../", import.meta.url);

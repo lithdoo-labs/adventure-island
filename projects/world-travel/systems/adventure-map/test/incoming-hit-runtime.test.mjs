@@ -4,10 +4,10 @@ import { fixture,first,context,engage,setAge } from './mob-ordinary-runtime-fixt
 import { createIncomingHitRuntime,contactMobPositions,prepareContactVisuals,contactBodySelection } from '../combat/contact/contact-runtime.mjs';
 import { createContactRandom,createContactRandomSequence } from '../combat/contact/contact-random.mjs';
 import { buildCanonicalAdventureAvatarContent } from '../../../scripts/pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
+import { projectAvatarFromPlan } from '../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 import { contactContent } from '../../../test/contact-content-harness.mjs';
 import { loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph } from '../presentation/combat/skill-presentation.mjs';
-import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
+import { createMovementState } from '../../../../../src/simulation/movement/movement-sim.mjs';
 import { beginMobOrdinaryOccupancy } from '../combat/mob/mob-combat-state.mjs';
 import { stepMobSimulation } from '../combat/mob/mob-simulation.mjs';
 

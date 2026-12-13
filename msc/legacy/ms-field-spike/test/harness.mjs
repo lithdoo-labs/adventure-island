@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { paintCanvas } from "../../../components/cms-actor/test/png.mjs";
-import { FSDB_NAMES_URL, launchChromium, preparePresentation, presentationDocument, readFsdbNamesModule, rendererDistInternal, waitFor } from "../../../components/cms-actor/test/harness.mjs";
+import { paintCanvas } from "../../../../src/presentation/components/cms-actor/test/png.mjs";
+import { FSDB_NAMES_URL, launchChromium, preparePresentation, presentationDocument, readFsdbNamesModule, rendererDistInternal, waitFor } from "../../../../src/presentation/components/cms-actor/test/harness.mjs";
 
 const componentRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rendererDist = path.resolve(rendererDistInternal, "..");

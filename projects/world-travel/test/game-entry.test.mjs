@@ -512,12 +512,12 @@ test("the root shims and the raw sources must never be published as PWA executab
     [
       "systems/adventure-map/subsystem.mjs",
       [
-        "../../../../lrss/index.mjs",
-        "../../../../lrss/movement/foothold-collision-plan.mjs",
-        "../../../../lrss/movement/movement-intent.mjs",
-        "../../../../lrss/movement/movement-sim.mjs",
-        "../../../../lrss/movement/rope-collision-plan.mjs",
-        "../../../../lrss/movement/simulation-scheduler.mjs",
+        "../../../../src/simulation/index.mjs",
+        "../../../../src/simulation/movement/foothold-collision-plan.mjs",
+        "../../../../src/simulation/movement/movement-intent.mjs",
+        "../../../../src/simulation/movement/movement-sim.mjs",
+        "../../../../src/simulation/movement/rope-collision-plan.mjs",
+        "../../../../src/simulation/movement/simulation-scheduler.mjs",
         "../../../../src/presentation/components/ms-avatar/src/body-presentation.mjs",
         "../../../../src/presentation/projection/map-adapter/viewport-envelope.mjs",
         "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs",

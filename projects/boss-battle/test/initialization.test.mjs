@@ -5,8 +5,8 @@ import {resolve} from 'node:path';
 import {projectRoot, sourceRoot} from '../scripts/content.mjs';
 import {createMapHost, ambientNpcState, worldRanks} from '../systems/boss-map/runtime.mjs';
 import {freeMarketFrames, freeMarketRanks} from '../../../tests/helpers/free-market-reference.mjs';
-import {createMovementStateForMap, stepMovementForMap} from '../../../lrss/movement/movement-step.mjs';
-import {movementIntentFromHeldForState} from '../../../lrss/movement/movement-intent.mjs';
+import {createMovementStateForMap, stepMovementForMap} from '../../../src/simulation/movement/movement-step.mjs';
+import {movementIntentFromHeldForState} from '../../../src/simulation/movement/movement-intent.mjs';
 import {decodePng} from '../../world-travel/scripts/pwa/install-shell.mjs';
 
 const payload = JSON.parse(await readFile(resolve(projectRoot, 'dist/installation-bundle.json')));

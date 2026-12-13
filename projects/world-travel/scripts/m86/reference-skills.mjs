@@ -6,7 +6,7 @@ import { freezeDeep, requireMob } from '../../systems/adventure-map/combat/mob/m
 import { CONTACT_TICK_MS as TICK, createContactState, resetContactContext,
   setContactAdmission } from '../../systems/adventure-map/combat/contact/contact-state.mjs';
 import { createContactRandom } from '../../systems/adventure-map/combat/contact/contact-random.mjs';
-import { findLandingSegment } from '../../../../lrss/movement/movement-sim.mjs';
+import { findLandingSegment } from '../../../../src/simulation/movement/movement-sim.mjs';
 import { buildArrivalMovementState } from '../../systems/adventure-map/portal/logic/portal-arrival.mjs';
 import { mobOrdinaryGeometryReaches } from '../../systems/adventure-map/combat/mob/mob-combat-state.mjs';
 import { switchSkillRoom } from './skill-departure.mjs';

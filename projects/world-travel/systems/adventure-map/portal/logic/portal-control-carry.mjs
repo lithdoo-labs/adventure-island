@@ -1,4 +1,4 @@
-import {actionDuration} from '../../../../../../lrss/action-state.mjs';
+import {actionDuration} from '../../../../../../src/simulation/execution/action-state.mjs';
 /** Original control carry at cross-map arrival; no new control or duration rule. */
 export function carryPortalControls(carried,banish) {
   if (banish) {

@@ -9,7 +9,7 @@ import {accountSceneCanvases} from '../scripts/pwa/scene-canvas-accounting.mjs';
 import {auditAttackFeedbackSlots} from '../scripts/pwa/attack-feedback-budget.mjs';
 import {buildAdventureIslandInstallationBundle} from '../scripts/pwa/build-installation-bundle.mjs';
 import {assertPublishedPlayerAttackContent} from '../scripts/pwa/validate-player-attack-content.mjs';
-import {RenderResourceService} from '../../../msc/components/ms-field/src/render-resource-service.mjs';
+import {RenderResourceService} from '../../../src/presentation/components/ms-field/src/render-resource-service.mjs';
 
 const directory=new URL('../dist/m84-cr01-dr06/',import.meta.url);
 const bytes=await readFile(new URL('installation-bundle.json',directory));

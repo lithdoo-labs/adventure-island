@@ -29,8 +29,8 @@ assert.equal(installed.state,'complete');assert.equal(installed.executables,2);a
 assert.equal(installed.allContentVersionsMatched,true);assert.equal(installed.npcReady,true);
 assert.equal(installed.npcCount,32);assert.equal(installed.fontPreparation.maps,122);assert.deepEqual(installed.errors,[]);
 const builds=[];
-for(const script of ['../../msc/components/ms-npc/scripts/permissions.mjs','../../msc/components/ms-npc/scripts/build.mjs',
-  '../../msc/components/ms-field/scripts/build.mjs','../../msc/components/ms-viewport/scripts/build.mjs']){
+for(const script of ['../../src/presentation/components/ms-npc/scripts/permissions.mjs','../../src/presentation/components/ms-npc/scripts/build.mjs',
+  '../../src/presentation/components/ms-field/scripts/build.mjs','../../src/presentation/components/ms-viewport/scripts/build.mjs']){
   const {stdout}=await run(process.execPath,[script,'--check']);builds.push({command:['node',script,'--check'],stdout});
 }
 const tests=[];
@@ -57,7 +57,7 @@ assert.equal((await run('git',['-C','../../frameworks/loom-realm','status','--po
 const priorEvidence={};for(const name of ['DR01-SOURCE-IMPORT','DR02-ISOLATED-CONTENT','DR03-DISPLAY-STATE','DR04-NPC-RENDER','DR05-NPC-PREPARATION']){
   const p='design/references/M8.7-'+name+'-VERIFICATION.json';priorEvidence[p]=sha(await readFile(p));
 }
-const hashes={};for(const root of ['systems/adventure-map','../../msc/components/ms-npc','../../msc/components/ms-field','../../msc/components/ms-viewport','scripts/m87'])
+const hashes={};for(const root of ['systems/adventure-map','../../src/presentation/components/ms-npc','../../src/presentation/components/ms-field','../../src/presentation/components/ms-viewport','scripts/m87'])
   for(const [path,hash] of Object.entries(await tree(resolve(root))))hashes[root+'/'+path]=hash;
 for(const path of ['presentation.json','scripts/pwa/build-installation-bundle.mjs','test/adventure-runtime.test.mjs','test/m87-npc-browser.e2e.test.mjs'])
   hashes[path]=sha(await readFile(path));

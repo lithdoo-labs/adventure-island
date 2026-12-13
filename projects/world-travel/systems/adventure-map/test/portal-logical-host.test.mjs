@@ -11,7 +11,7 @@ import {planSameMapPortalCommit,planCrossMapPortalCommit} from '../portal/host/p
 import {planSameMapPortalArrival,planCrossMapPortalArrival} from '../portal/logic/portal-logical-transaction.mjs';
 import {evaluatePortalOnUpEdge,evaluatePortalCandidate} from '../portal/logic/portal-decision.mjs';
 import {prepareSkillMap} from '../combat/mob/mob-skill-content.mjs';
-import {mapEnvironmentIsSwim} from '../../../../../lrss/movement/map-environment.mjs';
+import {mapEnvironmentIsSwim} from '../../../../../src/simulation/movement/map-environment.mjs';
 import {decimalAttr} from '../presentation/render-attribute.mjs';
 import {logicalMapInput} from '../hosts/logical-map-input.mjs';
 const directory=resolve(root,'.work/lrss-portal-logical');

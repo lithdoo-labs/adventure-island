@@ -1,7 +1,7 @@
 /** Isolated consumers of the skill session's entry controls and prepared M8.5 geometry. */
 import { requireMob } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
-import { movementIntentDuringSkillBody, movementIntentFromHeld } from '../../../../lrss/movement/movement-intent.mjs';
-import { stepMovementForMap } from '../../../../lrss/movement/movement-step.mjs';
+import { movementIntentDuringSkillBody, movementIntentFromHeld } from '../../../../src/simulation/movement/movement-intent.mjs';
+import { stepMovementForMap } from '../../../../src/simulation/movement/movement-step.mjs';
 import { selectIncomingHit } from '../../systems/adventure-map/combat/contact/incoming-hit-state.mjs';
 import { ordinaryPlayerWorldRect } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-runtime.mjs';
 import { settleIncomingSelection } from '../../systems/adventure-map/combat/contact/contact-state.mjs';

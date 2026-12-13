@@ -33,6 +33,7 @@ test('both product workers stay independent of Node content readers and the sibl
     assert.ok(inputs.includes(entry), entry);
     assert.ok(inputs.includes('src/content/map/world-order.mjs'), entry);
     for (const path of inputs) {
+      assert.doesNotMatch(path, /^(?:lrss|msc\/components)\//, path);
       assert.ok(!path.startsWith('msc/components/ms-map-adapter/'), path);
       assert.doesNotMatch(path, /^src\/content\/(?:fsdb\/|node\.mjs$|identity\/hash\.mjs$)/);
       assert.ok(!path.startsWith(`projects/${sibling}/`), path);
@@ -67,7 +68,7 @@ test('World Travel hosts share gameplay while scene publication stays on the wor
     assert.notEqual(path, base + 'subsystem.mjs');
   }
   for (const path of decision) {
-    assert.ok(path.startsWith(base + 'portal/logic/') || /^(?:lrss|src\/simulation)\/movement\//.test(path), path);
+    assert.ok(path.startsWith(base + 'portal/logic/') || /^src\/simulation\/movement\//.test(path), path);
   }
   for (const name of ['constants', 'trigger', 'target-resolve', 'decision', 'arrival', 'logical-transaction']) {
     assert.ok(decision.has(base + 'portal/logic/portal-' + name + '.mjs'), name);

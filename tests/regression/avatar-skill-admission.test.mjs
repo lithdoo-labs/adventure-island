@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import { resolve } from 'node:path';
-import { Handler } from '../../lrss/index.mjs';
+import { Handler } from '../../src/simulation/index.mjs';
 import { root, baselineCommit } from '../helpers/baseline-map-runtime.mjs';
 
 const sourcePath='projects/world-travel/systems/adventure-map/subsystem.mjs';

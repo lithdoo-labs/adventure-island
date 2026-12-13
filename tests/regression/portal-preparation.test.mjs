@@ -4,7 +4,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
-import { PreparationLifetime, Handler } from '../../lrss/index.mjs';
+import { PreparationLifetime, Handler } from '../../src/simulation/index.mjs';
 import { root, baselineCommit } from '../helpers/baseline-map-runtime.mjs';
 import { resolve } from 'node:path';
 

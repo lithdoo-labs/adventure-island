@@ -6,7 +6,7 @@ import {
   FOOTHOLD_COLLISION_PLAN_MAX_SEGMENTS,
   finiteFootholdSegment,
   validateFootholdCollisionPlan,
-} from "../../../../../lrss/movement/foothold-collision-plan.mjs";
+} from "../../../../../src/simulation/movement/foothold-collision-plan.mjs";
 
 export { FOOTHOLD_COLLISION_PLAN_MAX_SEGMENTS };
 

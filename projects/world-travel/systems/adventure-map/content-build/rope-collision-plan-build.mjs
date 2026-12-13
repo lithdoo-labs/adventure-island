@@ -11,7 +11,7 @@ import {
   ROPE_COLLISION_PLAN_MAX_SEGMENTS,
   finiteRopeSegment,
   validateRopeCollisionPlan,
-} from "../../../../../lrss/movement/rope-collision-plan.mjs";
+} from "../../../../../src/simulation/movement/rope-collision-plan.mjs";
 
 export { ROPE_COLLISION_PLAN_MAX_SEGMENTS };
 

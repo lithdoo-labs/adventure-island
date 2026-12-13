@@ -6,11 +6,11 @@ import { clearAttackFeedback, commitAttackFeedback, advanceAttackFeedback } from
 import { createAttackFeedbackProjection, withAttackResources } from "../presentation/combat/attack-feedback-projection.mjs";
 import { layoutDamageNumber } from "../presentation/combat/damage-number-projection.mjs";
 import { glyphPlan, numberOutcome } from "../../../test/m83-number-fixture.mjs";
-import { validateDamageNumberData } from "../../../../../msc/components/ms-skill-visual/src/damage-number-contract.mjs";
-import { SkillResourceCache } from "../../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs";
+import { validateDamageNumberData } from "../../../../../src/presentation/components/ms-skill-visual/src/damage-number-contract.mjs";
+import { SkillResourceCache } from "../../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs";
 import { mobOpacity, mobActionDuration, createMapRuntime, createMapInstanceAllocator } from "../map/map-runtime-state.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
-import { validateMobAttrs } from "../../../../../msc/components/ms-mob/src/validate.mjs";
+import { validateMobAttrs } from "../../../../../src/presentation/components/ms-mob/src/validate.mjs";
 
 test("X first positive starts one Hit; later positives reset marker only; death clears targets and keeps frozen lethal numbers", () => {
   const w = feedbackWorld(Array(8).fill(1), 1, 2); start(w); until(w, 540);

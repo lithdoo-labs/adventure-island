@@ -1,4 +1,4 @@
-import { actionDuration } from "../../../../../../lrss/action-state.mjs";
+import { actionDuration } from "../../../../../../src/simulation/execution/action-state.mjs";
 /** Browser-safe ordinary content contract. No AI, clock, RNG, WZ or image acquisition. */
 import { freezeDeep, list, number, oneOf, record, requireMob, stamp, uniqueBy } from './mob-contract.mjs';
 import { assertAdoptedValue } from '../player/player-attack-policy.mjs';

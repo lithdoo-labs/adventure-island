@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve,dirname} from 'node:path';
 import {defineWorldTravel,createWorldTravelHost} from '../../systems/adventure-map/public-host.mjs';
 import {buildArrivalMovementState} from '../../systems/adventure-map/portal/logic/portal-arrival.mjs';
-import {createMovementStateForMap} from '../../../../lrss/movement/movement-step.mjs';
+import {createMovementStateForMap} from '../../../../src/simulation/movement/movement-step.mjs';
 import {createContactRandom} from '../../systems/adventure-map/combat/contact/contact-random.mjs';
 import {createAttackRandom} from '../../systems/adventure-map/combat/player/player-attack-random.mjs';
 import {prepareContactVisuals} from '../../systems/adventure-map/combat/contact/contact-runtime.mjs';
@@ -18,7 +18,7 @@ import {buildCanonicalMobOrdinaryAttackContent} from '../pwa/read-mob-ordinary-a
 import {buildCanonicalAdventureMapSimulationPlanContent} from '../pwa/read-adventure-map-simulation-plan.mjs';
 import {buildCanonicalAdventureFieldPlanContent} from '../pwa/read-adventure-field-plan.mjs';
 import {buildCanonicalAdventureAvatarContent} from '../pwa/read-adventure-fsdb.mjs';
-import {projectAvatarFromPlan} from '../../../../msc/components/ms-avatar/src/plan-projection.mjs';
+import {projectAvatarFromPlan} from '../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const mapId=process.argv[2]??'200010000';
 const roundtrip=process.argv.includes('--roundtrip');

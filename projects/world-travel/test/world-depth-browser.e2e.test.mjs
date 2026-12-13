@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { build } from "esbuild";
-import { startFieldServer } from "../../../msc/components/ms-field/test/harness.mjs";
+import { startFieldServer } from "../../../src/presentation/components/ms-field/test/harness.mjs";
 
 const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
@@ -32,8 +32,8 @@ test("WebProjector preserves retained canvases through capacity growth, effect r
     };
 
   });
-  for (const name of ["ms-field", "ms-skill-visual", "ms-mob"]) await page.addScriptTag({ content: await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
-  const bundle = await build({ stdin: { contents: 'export * from "./systems/adventure-map/presentation/field/world-rank-plan.mjs"; export * from "../../msc/components/ms-map-adapter/src/world-order.mjs";', resolveDir: process.cwd() }, bundle: true, write: false, format: "iife", globalName: "Depth" });
+  for (const name of ["ms-field", "ms-skill-visual", "ms-mob"]) await page.addScriptTag({ content: await readFile(new URL(`../../../src/presentation/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
+  const bundle = await build({ stdin: { contents: 'export * from "./systems/adventure-map/presentation/field/world-rank-plan.mjs"; export * from "../../src/content/map/world-order.mjs";', resolveDir: process.cwd() }, bundle: true, write: false, format: "iife", globalName: "Depth" });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   await page.evaluate(async () => {
     const { WebProjector } = await import("/packages/renderer/dist/internal/web-projector.js");

@@ -7,7 +7,7 @@ import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } fr
 import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';
 import { validateOrdinaryAttack, ordinaryBodyAppearance } from '../combat/mob/mob-ordinary-attack-plan.mjs';
 import { contains, freezeDeep, id, list, number, oneOf, record, rect, requireMob, stamp, uniqueBy } from "../combat/mob/mob-contract.mjs";
-import { footholdYAtX } from "../../../../../lrss/movement/foothold-collision-plan.mjs";
+import { footholdYAtX } from "../../../../../src/simulation/movement/foothold-collision-plan.mjs";
 import { validateMobAppearance } from "../../../../../src/presentation/components/ms-mob/src/validate.mjs";
 import { MOB_RENDER_LIMITS } from "../../../../../src/presentation/components/ms-mob/src/limits.mjs";
 import { CONTACT_POLICY, validateMobContact } from "../combat/contact/contact-plan.mjs";

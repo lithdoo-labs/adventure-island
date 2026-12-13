@@ -10,7 +10,7 @@ test("real skill elements share prepared ImageBitmaps across instance removal an
   try {
     const page = await browser.newPage();
     const errors = []; page.on("pageerror", (error) => errors.push(error.message));
-    await page.addScriptTag({ content: await readFile(new URL("../../../msc/components/ms-skill-visual/browser/ms-skill-visual.browser.js", import.meta.url), "utf8") });
+    await page.addScriptTag({ content: await readFile(new URL("../../../src/presentation/components/ms-skill-visual/browser/ms-skill-visual.browser.js", import.meta.url), "utf8") });
     const result = await page.evaluate(async () => {
       const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;
       canvas.getContext("2d").fillRect(0, 0, 1, 1);

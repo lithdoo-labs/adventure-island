@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-import {startFieldServer} from '../../../msc/components/ms-field/test/harness.mjs';
+import {startFieldServer} from '../../../src/presentation/components/ms-field/test/harness.mjs';
 import {glyphPlan,glyphResources,numberOutcome} from './m83-number-fixture.mjs';
 import {createDamageNumberProjection} from '../systems/adventure-map/presentation/combat/damage-number-projection.mjs';
 import {buildBodyVisualPlan,bodyNumberAnchor} from '../systems/adventure-map/presentation/combat/body-visual-plan.mjs';
 import {buildCanonicalAdventureAvatarContent} from '../scripts/pwa/read-adventure-fsdb.mjs';
-import {projectAvatarFromPlan} from '../../../msc/components/ms-avatar/src/plan-projection.mjs';
+import {projectAvatarFromPlan} from '../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 const {chromium}=createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 
 test('DR-06 real glyph paint, Avatar bounds, warm insertion, camera, fade, retirement and async lease cleanup', {timeout:60000},async t=>{
@@ -18,7 +18,7 @@ test('DR-06 real glyph paint, Avatar bounds, warm insertion, camera, fade, retir
   const server=await startFieldServer({index:new Map(),scriptBytes:new Uint8Array()});t.after(()=>server.close());
   const browser=await chromium.launch({headless:true});t.after(()=>browser.close());
   const page=await browser.newPage({viewport:{width:800,height:600}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(server.origin);
-  for(const name of ['ms-field','ms-skill-visual','ms-viewport']) await page.addScriptTag({content:await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`,import.meta.url),'utf8')});
+  for(const name of ['ms-field','ms-skill-visual','ms-viewport']) await page.addScriptTag({content:await readFile(new URL(`../../../src/presentation/components/${name}/browser/${name}.browser.js`,import.meta.url),'utf8')});
   await page.evaluate(async ({avatar,resources,glyphPlan,nodes})=>{
     document.documentElement.style.background=document.body.style.background='transparent';
     const {WebProjector}=await import('/packages/renderer/dist/internal/web-projector.js');

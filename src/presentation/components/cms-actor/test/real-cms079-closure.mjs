@@ -1,4 +1,4 @@
-import {worldTravelRoot} from "../../../../../msc/test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../../tests/helpers/world-travel-fixture.mjs";
 /**
  * Real CMS079 closure: ContentClient against the desktop content service,
  * a production AvatarPlan, then Chromium through bootstrapWebPresentation,

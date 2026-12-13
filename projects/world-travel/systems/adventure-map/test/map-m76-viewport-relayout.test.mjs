@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { CANONICAL_VIEWPORT_LARGE, CANONICAL_VIEWPORT_SMALL } from "../../../../../msc/components/ms-map-adapter/src/viewport-envelope.mjs";
-import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/ms-field/test/canonical-budgets.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { CANONICAL_VIEWPORT_LARGE, CANONICAL_VIEWPORT_SMALL } from "../../../../../src/presentation/projection/map-adapter/viewport-envelope.mjs";
+import { summarizeProjectionCanvasBudget } from "../../../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { M7_5_OBJ_FLOW_BUDGETS, M7_5_MEASURED_WATER_MAP_BUDGETS, M7_6_VIEWPORT_BUDGETS, M7_6_MEASURED_SOAK_BUDGETS, M7_7_MEASURED_WATER_MAP_BUDGETS, M7_PORTAL_BUDGETS } from "../validation/portal-budgets.mjs";
 import { projectViewportRelayoutUpdates } from "../presentation/field/viewport-view-projection.mjs";
 import { projectAdventureMapFieldSceneFromPlan } from "../presentation/field/field-scene-runtime.mjs";
 import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
-import { createMovementState } from "../../../../../lrss/movement/movement-sim.mjs";
+import { createMovementState } from "../../../../../src/simulation/movement/movement-sim.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

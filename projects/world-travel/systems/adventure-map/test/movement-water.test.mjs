@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { movementIntentFromHeld, movementIntentFromHeldForState } from "../../../../../lrss/movement/movement-intent.mjs";
+import { movementIntentFromHeld, movementIntentFromHeldForState } from "../../../../../src/simulation/movement/movement-intent.mjs";
 import { hashFieldState } from "../validation/field-state-hash.mjs";
-import { createStaticFieldState } from "../../../../../msc/components/ms-field/src/field-state.mjs";
-import {BUSINESS_TICK_MS} from "../../../../../lrss/movement/movement-sim.mjs";
+import { createStaticFieldState } from "../../../../../src/presentation/components/ms-field/src/field-state.mjs";
+import {BUSINESS_TICK_MS} from "../../../../../src/simulation/movement/movement-sim.mjs";
 import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs";
-import { createMovementStateForMap } from "../../../../../lrss/movement/movement-step.mjs";
+import { createMovementStateForMap } from "../../../../../src/simulation/movement/movement-step.mjs";
 import {
   WATER_JUMP_SPEED_MULTIPLIER,
   createWaterMovementState,
   physicalBoundsFromFootholds,
   stepSwimMapMovement,
   stepWaterMovement,
-} from "../../../../../lrss/movement/movement-water.mjs";
+} from "../../../../../src/simulation/movement/movement-water.mjs";
 import { validateMovementConfig } from "../avatar/movement-config.mjs";
 import { MOVEMENT_CONFIG_KEY, MOVEMENT_CONFIG_NAMESPACE } from "../avatar/movement-config.mjs";
 

@@ -6,8 +6,8 @@
   "workspaces": [
     "projects/world-travel",
     "projects/boss-battle",
-    "projects/world-travel/loom-realm/packages/*",
-    "projects/world-travel/loom-realm/game-libs/*"
+    "frameworks/loom-realm/packages/*",
+    "frameworks/loom-realm/game-libs/*"
   ],
   "scripts": {
     "test:background": "npm run test:background --workspace adventure-island --",

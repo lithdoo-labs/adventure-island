@@ -7,7 +7,7 @@ import {buildCanonicalAdventureAvatarContent} from '../scripts/pwa/read-adventur
 import {projectAvatarFromPlan} from '../../../msc/components/ms-avatar/src/plan-projection.mjs';
 import {glyphPlan,glyphResources,numberOutcome} from './m83-number-fixture.mjs';
 import {createDamageNumberProjection} from '../systems/adventure-map/presentation/combat/damage-number-projection.mjs';
-const {chromium}=createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
+const {chromium}=createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 test('DR-07 actual WebProjector handshake, cold/Retry/zero size, warm feedback and renderer rebuild', {timeout:90000},async t=>{
   const built=await buildCanonicalAdventureAvatarContent(),avatar=projectAvatarFromPlan(built.plan,{expressionPlans:built.feedbackPlans});
   const resources=[...glyphResources,...built.entries.filter(e=>e.kind==='resource').map(e=>({namespace:e.namespace,key:e.key,bytes:e.bytes.toString('base64'),contentVersion:Object.values(avatar.data.sprites.pages).find(p=>p.resource.namespace===e.namespace&&p.resource.key===e.key).resource.contentVersion}))];

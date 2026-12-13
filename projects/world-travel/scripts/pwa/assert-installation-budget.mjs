@@ -1,4 +1,4 @@
-import { MAX_CONTENT_ENTRIES, MAX_EXECUTABLE_MODULES, MAX_OBJECT_BYTES, MAX_INSTALLATION_BYTES } from '../../loom-realm/apps/pwa/src/installation-limits.mjs';
+import { MAX_CONTENT_ENTRIES, MAX_EXECUTABLE_MODULES, MAX_OBJECT_BYTES, MAX_INSTALLATION_BYTES } from '../../../../frameworks/loom-realm/apps/pwa/src/installation-limits.mjs';
 
 /** Product-side gate, shared installer constants; no builder execution or output writes. */
 export function assertInstallationBudget(payload) {

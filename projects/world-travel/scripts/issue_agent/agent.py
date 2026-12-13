@@ -27,7 +27,7 @@ STATUS_COMMAND_RE = re.compile(r"<!-- adventure-island-agent-status:issue=(\d+);
 RUN_TIMEOUT_SECONDS = 14400
 STATUS_TIMEOUT_SECONDS = 600
 SESSION_RE = re.compile(r"^ses_[A-Za-z0-9_-]+$")
-PROTECTED = ("projects/world-travel/scripts/issue_agent/", "projects/world-travel/scripts/agent/", "projects/world-travel/research/", "projects/world-travel/glm-work/", "projects/world-travel/task/", "projects/world-travel/loom-realm/", ".github/", "scripts/issue_agent/", "scripts/agent/", "research/",
+PROTECTED = ("projects/world-travel/scripts/issue_agent/", "projects/world-travel/scripts/agent/", "projects/world-travel/research/", "projects/world-travel/glm-work/", "projects/world-travel/task/", "frameworks/loom-realm/", ".github/", "scripts/issue_agent/", "scripts/agent/", "research/",
              ".git/", ".gitmodules", ".env", ".raw/",
              "AGENTS.md", "opencode.json", "opencode.jsonc",
              "glm-work/opencode.json", "glm-work/start-opencode.bat")
@@ -83,6 +83,7 @@ def authorized_author(item):
 def is_protected(path):
     name = path.replace("\\", "/")
     return (name.startswith("/") or "../" in name or name.startswith("../")
+            or name == "frameworks/loom-realm"
             or any(name == p or name.startswith(p) for p in PROTECTED)
             or "/.github/" in name or "/.env" in ("/" + name)
             or name.endswith("/AGENTS.md") or name.endswith("/opencode.json")

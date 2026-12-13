@@ -20,7 +20,7 @@
 
 ```powershell
 npm ci
-npm ci --prefix projects/world-travel/loom-realm
+npm ci --prefix frameworks/loom-realm
 npm run build:framework
 npm run build
 npm run dev -- --port 4174

@@ -201,7 +201,7 @@ Canvas 2D 上下文不可用、`createImageBitmap` 缺失等技术错误同样�
 
 前置条件：
 
-- `loom-realm/` 子模块已 `npm install` 并构建 `@loomrealm/renderer`（dist）；如 staging 相关包过期，按其标准脚本重建（例如 `npm run build -w @loomrealm/session-events`）。
+- `frameworks/loom-realm/` 子模块已 `npm install` 并构建 `@loomrealm/renderer`（dist）；如 staging 相关包过期，按其标准脚本重建（例如 `npm run build -w @loomrealm/session-events`）。
 - Chromium：`LOOMREALM_CHROMIUM_PATH` 指定可执行文件，或存在系统 Chrome/Chromium；否则 playwright 使用其下载的 Chromium（Linux 无 root 环境需自备系统库后通过 `LD_LIBRARY_PATH` 提供）。
 - PR-A 不修改根 `package.json` 与 CI 工作流；把组件套件纳入 GitHub CI 属于 PR-B 的维护者工作。
 

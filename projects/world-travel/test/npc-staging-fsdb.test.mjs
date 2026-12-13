@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import test from 'node:test';
-import { openFsdb, listFsdbEntries, openFsdbObject } from '../loom-realm/packages/fsdb/dist/index.js';
+import { openFsdb, listFsdbEntries, openFsdbObject } from '../../../frameworks/loom-realm/packages/fsdb/dist/index.js';
 
 const stage = process.env.M87_NPC_STAGE;
 test('M87 raw NPC staging round-trips every record/resource through real FSDB without adoption defaults',

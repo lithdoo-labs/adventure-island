@@ -12,7 +12,7 @@ import { buildMobProjection } from '../systems/adventure-map/presentation/field/
 import { beginMobOrdinaryOccupancy } from '../systems/adventure-map/combat/mob/mob-combat-state.mjs';
 import { ordinaryBodyAppearance } from '../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
 import { ordinaryClipTiming } from '../systems/adventure-map/presentation/combat/mob-ordinary-feedback-projection.mjs';
-const { chromium } = createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
+const { chromium } = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 const ordinary=await buildCanonicalMobOrdinaryAttackContent();
 const built=await buildCanonicalAdventureMapSimulationPlanContent({mapId:'200010000',formatVersion:4,ordinaryContent:ordinary,includeResources:true});
 const context={playerId:'player:adventure',playerSessionToken:'render-test',sceneEpoch:1,contextRevision:0};

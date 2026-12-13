@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { buildCanonicalAdventureAvatarContent } from '../scripts/pwa/read-adventure-fsdb.mjs';
 import { projectAvatarFromPlan } from '../../../msc/components/ms-avatar/src/plan-projection.mjs';
 import { startFieldServer } from '../../../msc/components/ms-field/test/harness.mjs';
-const { chromium } = createRequire(new URL('../loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
+const { chromium } = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
 async function screenPixels(page, points) {
   const png = await page.screenshot({ omitBackground: true });

@@ -4,7 +4,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import test from 'node:test';
 import {build} from 'esbuild';
 import {buildMapProjection} from '../../../msc/components/ms-map-adapter/src/index.mjs';
-const {chromium}=createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
+const {chromium}=createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 const dir='.work/issue70-78';await mkdir(dir,{recursive:true});
 
 test('Obj flow Canvas matches independent world-grid pixels for actual frames and synthetic flow=3',{timeout:60000},async t=>{

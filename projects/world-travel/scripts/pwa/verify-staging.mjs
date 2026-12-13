@@ -61,7 +61,7 @@ export async function verifyStaging({
   await assertInstallShell(dir);
 
   const gameSha = git(game, ["rev-parse", "HEAD"]);
-  let frameworkSha;try{frameworkSha=git(game,["rev-parse","HEAD:./loom-realm"]);}catch{frameworkSha=git(game,["rev-parse","HEAD:loom-realm"]);}
+  const frameworkSha = git(game, ["rev-parse", "HEAD:frameworks/loom-realm"]);
   assert.equal(frameworkSha, FRAMEWORK_PIN);
   if (expectedSha) assert.equal(gameSha, expectedSha);
   const record = {

@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
 test("real Canvas preserves sky/water alpha and scaled periods through flip, motion and animation envelopes", { timeout: 60_000 }, async (t) => {
   const bundled = await build({ stdin: { contents: `

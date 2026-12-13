@@ -115,6 +115,7 @@ class AuthTests(unittest.TestCase):
         for name in (".github/workflows/malicious.yml", ".env", "AGENTS.md",
                      "scripts/issue_agent/agent.py", "scripts/agent/github_api.py",
                      ".gitmodules", ".raw/client.bin",
+                     "frameworks/loom-realm", "frameworks/loom-realm/package.json",
                      "glm-work/opencode.json", "research/result/legacy.json",
                      "research/glm-work/bootstrap/opencode.json",
                      "research/task/dev/README.md", "tools/.env.secret",

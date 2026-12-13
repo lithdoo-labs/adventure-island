@@ -59,12 +59,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:./loom-realm)"
-          actual="$(git -C loom-realm rev-parse HEAD)"
+          expected="$(git rev-parse HEAD:frameworks/loom-realm)"
+          actual="$(git -C ../../frameworks/loom-realm rev-parse HEAD)"
           test "$actual" = "$expected"
-          test -f loom-realm/apps/pwa/scripts/build-bundle.mjs
-          test -f loom-realm/apps/pwa/scripts/run-e2e.mjs
-          test -f loom-realm/packages/game-launcher-hostra/package.json
+          test -f ../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs
+          test -f ../../frameworks/loom-realm/apps/pwa/scripts/run-e2e.mjs
+          test -f ../../frameworks/loom-realm/packages/game-launcher-hostra/package.json
 
       - name: Install locked Python dependencies, zlib-ng 2.3.3 and pinned wz-python parser
         working-directory: projects/world-travel
@@ -115,14 +115,14 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Install pinned framework toolchain
-        run: npm ci --prefix projects/world-travel/loom-realm --no-audit --no-fund
+        run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
 
       - name: Build pinned LoomRealm packages, Controls, PWA runtime and Hostra
         working-directory: projects/world-travel
         shell: bash
         run: |
           set -euo pipefail
-          npm run build --prefix loom-realm \
+          npm run build --prefix ../../frameworks/loom-realm \
             -w @loomrealm/fsdb \
             -w @loomrealm/foundation \
             -w @loomrealm/wire \
@@ -138,9 +138,9 @@ jobs:
             -w @loomrealm/main \
             -w @loomrealm-game/common-controls \
             -w @loomrealm/game-launcher-pwa
-          (cd loom-realm/apps/pwa && npx tsc -p tsconfig.json)
-          npm run build --prefix loom-realm --workspace @loomrealm/game-launcher-hostra
-          test -s loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
+          (cd ../../frameworks/loom-realm/apps/pwa && npx tsc -p tsconfig.json)
+          npm run build --prefix ../../frameworks/loom-realm --workspace @loomrealm/game-launcher-hostra
+          test -s ../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
 
       - name: Build shared MSC
         run: npm run build:msc
@@ -162,7 +162,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-          node projects/world-travel/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
+          node frameworks/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
       - name: Shared structure, build inputs and public contracts
         id: contracts
         env:

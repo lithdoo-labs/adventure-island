@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assertInstallationBudget} from '../scripts/pwa/assert-installation-budget.mjs';
-import {MAX_CONTENT_ENTRIES,MAX_OBJECT_BYTES} from '../loom-realm/apps/pwa/src/installation-limits.mjs';
+import {MAX_CONTENT_ENTRIES,MAX_OBJECT_BYTES} from '../../../frameworks/loom-realm/apps/pwa/src/installation-limits.mjs';
 const payload=()=>({gameEntryText:'{}',launchManifestText:'{}',executables:[{source:'export default 1'}],content:[]});
 test('product prewrite gate accepts the full 5076-entry closure and rejects count/byte excess',()=>{
  const p=payload();p.content=Array.from({length:5076},()=>({body:'e30='}));assert.equal(assertInstallationBudget(p).contentCount,5076);

@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {createServer} from 'node:http';
 import {createGameServer, prefix} from '../scripts/serve.mjs';
 import {projectRoot} from '../scripts/content.mjs';
-const {chromium} = createRequire(new URL('../../world-travel/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
+const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
 test('real PWA cold install, controls, no skills/monsters, resize and same-origin warm refresh', {timeout: 180000}, async () => {
   const game = createGameServer(), serve = game.listeners('request')[0];

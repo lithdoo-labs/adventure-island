@@ -3,11 +3,11 @@ import { createRequire } from "node:module";
 import { readFile, mkdir } from "node:fs/promises";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
-import { pwaBundleId } from "../loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs";
+import { pwaBundleId } from "../../../frameworks/loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs";
 import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/map/field-plan-model.mjs";
 import { fieldPlanContentKey } from "../systems/adventure-map/map/field-plan-keys.mjs";
 
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 // Explicit alternate staging for versioned acceptance runs; default remains unchanged.
 const staging = new URL(process.env.M84_PWA_STAGING ?? "../dist/staging/adventure-island/", import.meta.url);
 export const canonical = JSON.parse(await readFile(new URL("installation-bundle.json", staging)));

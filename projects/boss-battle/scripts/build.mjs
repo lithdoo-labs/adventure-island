@@ -5,15 +5,15 @@ import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
 import {projectRoot, sourceRoot, adoptField, adoptContent, sha256} from './content.mjs';
-import {buildPwaBundle} from '../../world-travel/loom-realm/apps/pwa/scripts/build-bundle.mjs';
+import {buildPwaBundle} from '../../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import {assertInstallationBudget} from '../../world-travel/scripts/pwa/assert-installation-budget.mjs';
 import {writeShell} from './shell.mjs';
 import {readProductInput} from './product-input.mjs';
 
 export async function buildProject({sourceReport = resolve(sourceRoot, ".work/source-build/out/source-build.json")} = {}) {
-  const root = resolve(projectRoot, '../..'), framework = resolve(sourceRoot, 'loom-realm');
+  const root = resolve(projectRoot, '../..'), framework = resolve(root, 'frameworks/loom-realm');
   const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim();
-  assert.equal(git(framework, 'rev-parse', 'HEAD'), git(root, 'rev-parse', 'HEAD:projects/world-travel/loom-realm'), 'framework must retain its reviewed pin');
+  assert.equal(git(framework, 'rev-parse', 'HEAD'), git(root, 'rev-parse', 'HEAD:frameworks/loom-realm'), 'framework must retain its reviewed pin');
   execFileSync(process.execPath, [resolve(root, 'tools/components/build.mjs')], {cwd: root, stdio: 'inherit'});
   const {source, payload: sourcePayload, fieldInput} = await readProductInput({sourceRoot, sourceReport});
   const field = await adoptField(fieldInput);
@@ -32,7 +32,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
       format: 'esm', platform: 'browser', target: 'chrome140', write: false, metafile: true});
     for (const file of Object.keys(result.metafile.inputs)) {
       const path = resolve(projectRoot, file), name = relative(root, path).replaceAll('\\', '/');
-      assert.ok(!name.startsWith('projects/world-travel/') || name.startsWith('projects/world-travel/loom-realm/'), 'runtime must not import World Travel product code: ' + name);
+      assert.ok(!name.startsWith('projects/world-travel/'), 'runtime must not import World Travel product code: ' + name);
       inputs.add(name);
     }
     assert.ok(Object.values(result.metafile.outputs).every(output => output.imports.length === 0));

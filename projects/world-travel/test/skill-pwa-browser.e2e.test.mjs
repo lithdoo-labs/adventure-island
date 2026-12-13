@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
 
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
 test("canonical PWA: prepared resources survive C/X/V, retain facing, paint small frames and recover movement", { timeout: 180_000 }, async (t) => {
   const url = process.env.LOOMREALM_PWA_URL ?? "http://127.0.0.1:4173/pwa/world-travel/";

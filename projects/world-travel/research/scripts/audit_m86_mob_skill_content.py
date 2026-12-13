@@ -96,9 +96,9 @@ def main():
     def snapshot():
         return {"fsdb": identity(FSDB.rglob("*"), FSDB),
                 "runtimeLedgerAndHistoricalReports": identity(protected),
-                "loomRealmGitlink": git("rev-parse", "HEAD:loom-realm"),
-                "loomRealmHead": git("-C", "loom-realm", "rev-parse", "HEAD"),
-                "loomRealmStatus": git("-C", "loom-realm", "status", "--porcelain")}
+                "loomRealmGitlink": git("rev-parse", "HEAD:frameworks/loom-realm"),
+                "loomRealmHead": git("-C", "../../frameworks/loom-realm", "rev-parse", "HEAD"),
+                "loomRealmStatus": git("-C", "../../frameworks/loom-realm", "status", "--porcelain")}
 
     protected = [p for p in protected_paths() if p != output]
     before = snapshot()

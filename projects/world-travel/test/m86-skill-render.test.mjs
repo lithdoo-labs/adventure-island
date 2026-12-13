@@ -169,7 +169,7 @@ test('Chromium classic components draw the prepared PNGs and share leases across
     const r=f.resource;images[r.key]={namespace:r.namespace,version:r.contentVersion,bytes:skillAssets.get(r.key).toString('base64')};
   }
   const server=await startFieldServer({index:new Map(),scriptBytes:new Uint8Array()});t.after(()=>server.close());
-  const {chromium}=createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
+  const {chromium}=createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
   const browser=await chromium.launch({headless:true});t.after(()=>browser.close());
   const page=await browser.newPage({viewport:{width:800,height:600}}), errors=[];
   page.on('pageerror',e=>errors.push(e.message));await page.goto(server.origin);

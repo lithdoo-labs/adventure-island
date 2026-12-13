@@ -5,6 +5,8 @@ on:
   pull_request:
     branches: [main, docs/core-architecture-and-layout]
     paths:
+      - ".gitmodules"
+      - "frameworks/loom-realm"
       - "lrss/**"
       - "src/simulation/**"
       - "tests/architecture/entrypoints.test.mjs"
@@ -37,11 +39,11 @@ jobs:
       - name: Install root dependencies
         run: npm ci --no-audit --no-fund
       - name: Install pinned LoomRealm toolchain
-        run: npm ci --prefix projects/world-travel/loom-realm --no-audit --no-fund
+        run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
       - name: Build framework packages required by the migration bundle fixture
         working-directory: projects/world-travel
         run: |
-          npm run build --prefix loom-realm \
+          npm run build --prefix ../../frameworks/loom-realm \
             -w @loomrealm/fsdb \
             -w @loomrealm/foundation \
             -w @loomrealm/wire \

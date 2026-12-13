@@ -25,7 +25,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const repoRoot = new URL("../", import.meta.url);
-const loomRealmRoot = new URL("loom-realm/", repoRoot);
+const loomRealmRoot = new URL("../../frameworks/loom-realm/", repoRoot);
 
 const EXPECTED_PRESENTATION = Object.freeze({
   formatVersion: 1,
@@ -135,7 +135,7 @@ test("the root presentation manifest registers Controls, ms-avatar, ms-field, an
   // convention (`resource.<namespace>`, renderer-host.ts), to real classic
   // artifacts — regular files that are NOT ES modules.
   const controlsArtifact = await readFile(
-    new URL("loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot),
+    new URL("../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot),
     "utf8",
   ).catch(() => null);
   if (controlsArtifact !== null) {
@@ -224,7 +224,7 @@ async function tryImportLoomRealmPackage(packagePath) {
 const rendererConfig = await tryImportLoomRealmPackage("packages/renderer/dist/internal/web-presentation-config.js");
 
 test("the built LoomRealm renderer validator accepts the root presentation manifest", {
-  skip: !rendererConfig && "loom-realm packages are not built; run `npm install && npm run build:packages` inside loom-realm/ to enable deep validation",
+  skip: !rendererConfig && "loom-realm packages are not built; run `npm install && npm run build:packages` inside frameworks/loom-realm/ to enable deep validation",
 }, async () => {
   const presentation = JSON.parse(await readText(new URL("presentation.json", repoRoot)));
   assert.deepEqual(

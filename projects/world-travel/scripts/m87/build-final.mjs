@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { verifyNpcContent,materializeNpcContent } from './derive-content.mjs';
 import { CONTENT_SCRIPT_SOURCE_BINDINGS,bundleExecutableSource,assertExecutableGraph } from '../pwa/build-installation-bundle.mjs';
 import { assertInstallationBudget } from '../pwa/assert-installation-budget.mjs';
-import { buildPwaBundle } from '../../loom-realm/apps/pwa/scripts/build-bundle.mjs';
+import { buildPwaBundle } from '../../../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const out=resolve(process.argv[2]??'.work/m87-dr07/final'),work=resolve('.work');assert.ok(out.startsWith(work+'\\')||out.startsWith(work+'/'));
 await mkdir(out,{recursive:true});const output=join(out,'payload.json');

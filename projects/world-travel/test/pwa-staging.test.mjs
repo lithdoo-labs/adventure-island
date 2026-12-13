@@ -131,15 +131,15 @@ async function makeStagingFixture() {
     fileURLToPath(new URL("../../src/presentation/components/cms-actor/browser/cms-actor.browser.js", repoRoot)),
     path.join(game, "components", "cms-actor", "browser", "cms-actor.browser.js"),
   );
-  const controlsSegments = "loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js".split("/");
+  const controlsSegments = "frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js".split("/");
   await mkdir(path.dirname(path.join(game, ...controlsSegments)), { recursive: true });
   await copyFile(
-    path.join(repoRootPath, ...controlsSegments),
+    path.join(repoRootPath, "../..", ...controlsSegments),
     path.join(game, ...controlsSegments),
   );
   await copyPwaContentInputs(repoRootPath, game, canonicalAdventure.sources);
 
-  const framework = path.join(game, "loom-realm");
+  const framework = path.join(game, "frameworks/loom-realm");
   await mkdir(path.join(framework, "apps", "pwa"), { recursive: true });
   await writeFile(path.join(framework, "apps", "pwa", "README.md"), "fixture framework\n", "utf8");
   runGit(framework, "init", "-q");
@@ -148,7 +148,7 @@ async function makeStagingFixture() {
   const frameworkSha = runGit(framework, "rev-parse", "HEAD");
 
   runGit(game, "init", "-q");
-  runGit(game, "update-index", "--add", "--cacheinfo", `160000,${frameworkSha},loom-realm`);
+  runGit(game, "update-index", "--add", "--cacheinfo", `160000,${frameworkSha},frameworks/loom-realm`);
   runGit(game, "add", "game.json", "launch.pwa.json", "presentation.json", "systems", "content");
   runGit(game, "commit", "-q", "-m", "fixture game");
   return { game, framework, frameworkSha };
@@ -161,7 +161,7 @@ function fixturePayloadBuilder({ gameRoot, frameworkRoot, outputFile }) {
     frameworkRoot,
     outputFile,
     executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
-    contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','')])),
+    contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','').replace('../../frameworks/','frameworks/')])),
   });
 }
 
@@ -255,7 +255,7 @@ test("staging preflight matches the checked-out framework capability", async () 
 
   // A generic-builder-capable pin must not be treated as an absent builder.
   // Its real success path is asserted by the explicit integration test below.
-  const genericBuilderAvailable = await access(new URL("loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot))
+  const genericBuilderAvailable = await access(new URL("../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot))
     .then(() => true, () => false);
   if (genericBuilderAvailable) return;
 
@@ -528,7 +528,7 @@ test("staging verifies the builder's real output and fails on divergence", async
 
 const realBuilderPresent = await (async () => {
   try {
-    await access(new URL("loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot));
+    await access(new URL("../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot));
     return true;
   } catch {
     return false;
@@ -537,7 +537,7 @@ const realBuilderPresent = await (async () => {
 
 test("real generic-builder integration produces a verifiable staging directory", {
   skip: !realBuilderPresent
-    && "requires the pinned LoomRealm generic builder and its generated SDK artifacts; run npm ci and npm run build:bundle inside loom-realm first",
+    && "requires the pinned LoomRealm generic builder and its generated SDK artifacts; run npm ci and npm run build:bundle inside frameworks/loom-realm first",
 }, async (t) => {
   // dist/staging/adventure-island is the product output of the from-source build;
   // the integration test stages the canonical legacy payload into its own directory.

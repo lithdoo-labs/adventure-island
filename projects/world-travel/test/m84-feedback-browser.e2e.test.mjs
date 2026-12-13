@@ -12,7 +12,7 @@ import { createMobVisualAllocator } from "../systems/adventure-map/presentation/
 import { mobWorldOrderKey } from "../../../msc/components/ms-map-adapter/src/world-order.mjs";
 import { planWorldRanks, applyWorldRankPlan } from "../systems/adventure-map/presentation/field/world-rank-plan.mjs";
 import { createDamageNumberProjection } from "../systems/adventure-map/presentation/combat/damage-number-projection.mjs";
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 const manifest = withAttackResources({ key: "shared", tag: "ms-skill-resources", attrs: {}, data: { resources: [] }, children: [] }, content);
 const resources = built.entries.filter(e => e.kind === "resource").map(e => ({ namespace: e.namespace, key: e.key,
   bytes: e.bytes.toString("base64"), contentVersion: `sha256:${createHash("sha256").update(e.bytes).digest("hex")}` }));

@@ -7,7 +7,7 @@ import { presentationViewFromStore } from "../src/store-bridge.mjs";
 
 const storeUrl = pathToFileURL(path.resolve(
   import.meta.dirname,
-  "../../../../projects/world-travel/loom-realm/packages/renderer/dist/internal/render-store.js",
+  "../../../../frameworks/loom-realm/packages/renderer/dist/internal/render-store.js",
 ));
 
 test("RendererRenderStore facts are the only presentation view", async () => {

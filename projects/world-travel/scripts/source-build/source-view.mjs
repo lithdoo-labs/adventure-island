@@ -178,7 +178,7 @@ export async function planSourceView(repoRoot, { content } = {}) {
     /\/M8[^/]*\.json$/u.test(path) || pinned.has(path) || path === FORMAL_IDENTITY_PATH);
   for (const path of references) await put(path);
   for (const artifact of new Set(Object.values(CONTENT_SCRIPT_SOURCE_BINDINGS))) {
-    if (artifact.startsWith("loom-realm/")) await put(artifact);
+    if (artifact.startsWith("../../frameworks/loom-realm/")) await put(artifact);
   }
   for (const path of pinned.keys()) if (!files.has(path)) await put(path);
 

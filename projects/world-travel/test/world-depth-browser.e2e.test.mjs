@@ -5,7 +5,7 @@ import test from "node:test";
 import { build } from "esbuild";
 import { startFieldServer } from "../../../msc/components/ms-field/test/harness.mjs";
 
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
 test("WebProjector preserves retained canvases through capacity growth, effect removal and depth changes", { timeout: 30000 }, async (t) => {
   const server = await startFieldServer({ index: new Map(), scriptBytes: new Uint8Array() });

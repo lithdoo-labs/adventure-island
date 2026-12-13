@@ -280,7 +280,7 @@ async function main() {
       const parsed = JSON.parse(bytes.toString("utf8"));
       return { cached: true, content: parsed.content.length, executables: parsed.executables.map((e) => e.logicalModule) };
     }
-    const built = await buildAdventureIslandInstallationBundle({ gameRoot: seed.directory, frameworkRoot: join(ROOT, "loom-realm"),
+    const built = await buildAdventureIslandInstallationBundle({ gameRoot: seed.directory, frameworkRoot: join(ROOT, "../../frameworks/loom-realm"),
       verifyGitlink: false, outputFile: join(seed.directory, "dist/m85-base.json") });
     await rename(built.outputFile, m85Path);
     if (!options.noCache) {
@@ -335,7 +335,7 @@ async function main() {
     const bytes = await readFile(outputFile);
     await step("hub-payload", async () => ({ outputFile, content: JSON.parse(bytes.toString("utf8")).content.length, sha256: sha(bytes) }));
   } else {
-    const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "loom-realm"),
+    const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "../../frameworks/loom-realm"),
       runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile }) });
     const payloadPath = staging.payloadOutputFile;
     const installed = await readFile(join(staging.stagingDir, "installation-bundle.json"));

@@ -26,8 +26,8 @@ const formal={files:Object.keys(formalFiles).length,sha256:sha(Buffer.from(JSON.
 need(canonicalJson(formal)===canonicalJson(proof01.officialContentBeforeAndAfter),'formal FSDB changed');
 for(const [path,expected] of Object.entries(proof01.protectedBeforeAndAfter))need(sha(await readFile(path))===expected,'protected history changed: '+path);
 need((await run('git',['rev-parse','HEAD'])).stdout.trim()===proof01.head,'HEAD changed');
-need((await run('git',['-C','loom-realm','rev-parse','HEAD'])).stdout.trim()===proof01.submoduleHead,'submodule changed');
-need((await run('git',['-C','loom-realm','status','--porcelain'])).stdout.trim()==='','submodule dirty');
+need((await run('git',['-C','../../frameworks/loom-realm','rev-parse','HEAD'])).stdout.trim()===proof01.submoduleHead,'submodule changed');
+need((await run('git',['-C','../../frameworks/loom-realm','status','--porcelain'])).stdout.trim()==='','submodule dirty');
 const planPath=resolve('.work/m87-dr02/plans.json');
 await mkdir(resolve('.work/m87-dr03'),{recursive:true});
 const plansBytes=Buffer.from(JSON.stringify(derived.plans));await writeFile(planPath,plansBytes);

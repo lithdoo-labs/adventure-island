@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, join, relative } from "node:path";
-import { openFsdb, openFsdbObject, listFsdbEntries } from "../../../loom-realm/packages/fsdb/dist/index.js";
+import { openFsdb, openFsdbObject, listFsdbEntries } from "../../../../../frameworks/loom-realm/packages/fsdb/dist/index.js";
 
 const root = resolve(fileURLToPath(new URL("../../../content/[FSDB]adventure/", import.meta.url)));
 const mapIds = readFileSync(new URL("../../../scripts/wz_fsdb/village-walk-map-ids.txt", import.meta.url), "utf8")

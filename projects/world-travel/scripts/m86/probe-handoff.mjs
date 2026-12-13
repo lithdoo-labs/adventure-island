@@ -9,7 +9,7 @@ import { skillHandoff } from './handoff-domain.mjs';
 const required = ['211040101','230040200'];
 
 export async function probeDirections(installed,fields,sets,images,frame) {
-  const {chromium}=createRequire(resolve('loom-realm/apps/pwa/package.json'))('playwright');
+  const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright');
   const browser=await chromium.launch();
   const component=installed.content.find(e=>e.key==='ms-skill-visual/ms-skill-visual.browser.js');
   const script=Buffer.from(component.body,'base64').toString();

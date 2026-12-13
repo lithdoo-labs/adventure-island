@@ -34,7 +34,7 @@ test('single original map, unchanged physics, only basic Avatar actions, no mons
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/components/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/projection/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));
-  assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/') || n.startsWith('projects/world-travel/loom-realm/')));
+  assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/')));
   assert.ok(report.conservativeInstallationBytes < 12 * 1024 * 1024);
   for (const size of [192, 512]) {
     const icon = decodePng(await readFile(resolve(projectRoot, `dist/staging/boss-battle/icons/icon-${size}.png`)));

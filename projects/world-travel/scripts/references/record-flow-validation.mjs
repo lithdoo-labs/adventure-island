@@ -31,7 +31,7 @@ const screenshots={};for(const [source,name]of [['.work/issue66/native-start-cur
  await copyFile(source,dir+'/'+name);screenshots[name]=sha(await readFile(source));
 }
 const report={date:'2026-12-11',baseCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),testedWorkingTree:true,
- framework:execFileSync('git',['-C','loom-realm','rev-parse','HEAD'],{encoding:'utf8'}).trim(),
+ framework:execFileSync('git',['-C','../../frameworks/loom-realm','rev-parse','HEAD'],{encoding:'utf8'}).trim(),
  adoption:{approved:'fixed GMS062 Obj and OpenMS Back reference adoption',cms079PixelEquivalenceVerified:false,npcInteraction:false},
  references:{openms:reference.reference,gms062:{commit:gmsCommit,files:gmsFiles}},sources,installation,
  content:{legacyFlow1:flow.legacyFlow1,unchangedStaticMaps:flow.unchangedStaticMaps,restoredFlow2:flow.maps.reduce((n,m)=>n+m.objects.length,0),addedPngs:flow.addedPngs.length,addedPngBytes:flow.addedPngBytes},

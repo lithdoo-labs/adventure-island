@@ -3,6 +3,8 @@ name: Issue Agent Validation
 on:
   pull_request:
     paths:
+      - ".gitmodules"
+      - "frameworks/loom-realm"
       - "projects/world-travel/scripts/issue_agent/**"
       - ".github/workflows/cms079-full-conversion.yml"
       - "projects/world-travel/tests/test_cms079_full_conversion.py"
@@ -31,13 +33,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:projects/world-travel/loom-realm)"
-          actual="$(git -C loom-realm rev-parse HEAD)"
+          expected="$(git rev-parse HEAD:frameworks/loom-realm)"
+          actual="$(git -C ../../frameworks/loom-realm rev-parse HEAD)"
           test "$expected" = "$actual"
           test "$actual" = "26856377f72d6fd6725e630294ef42616318a2c3"
-          test -f loom-realm/apps/pwa/scripts/build-bundle.mjs
-          test -f loom-realm/packages/game-package/package.json
-          test -f loom-realm/packages/game-launcher-hostra/package.json
+          test -f ../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs
+          test -f ../../frameworks/loom-realm/packages/game-package/package.json
+          test -f ../../frameworks/loom-realm/packages/game-launcher-hostra/package.json
           echo "Pinned LoomRealm submodule checkout verified"
       - name: Python syntax
         run: python3 -m py_compile scripts/issue_agent/agent.py scripts/issue_agent/cms079_full_conversion.py tests/test_issue_agent.py tests/test_cms079_full_conversion.py

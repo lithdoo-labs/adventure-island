@@ -40,7 +40,7 @@ const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + Object.keys(
 const FIXTURE_CONTENT_COUNT = buildCanonicalSyntheticAvatarContent().entries.length + 1;
 
 // Resolve Playwright from the exact pinned framework workspace installed by CI.
-const requireFromFramework = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url));
+const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
 
 // ---------------------------------------------------------------------------
@@ -1316,24 +1316,24 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
 // cache release. Never a bare customElements.get check.
 // ---------------------------------------------------------------------------
 
-const GENERIC_BUILDER = fileURLToPath(new URL("loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot));
+const GENERIC_BUILDER = fileURLToPath(new URL("../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot));
 
 /** Explicit, honest skip reasons when the environment lacks a prerequisite. */
 async function actorE2eSkipReason() {
   const required = [
     GENERIC_BUILDER,
-    fileURLToPath(new URL("loom-realm/apps/pwa/scripts/build-identity.mjs", repoRoot)),
-    fileURLToPath(new URL("loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs", repoRoot)),
-    fileURLToPath(new URL("loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot)),
+    fileURLToPath(new URL("../../frameworks/loom-realm/apps/pwa/scripts/build-identity.mjs", repoRoot)),
+    fileURLToPath(new URL("../../frameworks/loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs", repoRoot)),
+    fileURLToPath(new URL("../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot)),
   ];
   for (const file of required) {
-    try { await access(file); } catch { return `pinned LoomRealm generic PWA builder artifacts are missing (${path.relative(repoRootPath, file)}); run the framework build inside loom-realm/ first`; }
+    try { await access(file); } catch { return `pinned LoomRealm generic PWA builder artifacts are missing (${path.relative(repoRootPath, file)}); run the framework build inside frameworks/loom-realm/ first`; }
   }
   try {
     requireFromFramework.resolve("esbuild");
   } catch {
     try {
-      createRequire(new URL("../loom-realm/package.json", import.meta.url)).resolve("esbuild");
+      createRequire(new URL("../../../frameworks/loom-realm/package.json", import.meta.url)).resolve("esbuild");
     } catch {
       return "esbuild is not installed inside the pinned loom-realm checkout (the generic builder bundles its runtime scripts with it)";
     }

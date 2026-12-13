@@ -41,7 +41,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = new URL("../", import.meta.url);
 const appsPwaRoot = new URL("apps/pwa/", repoRoot);
 const appsHostraRoot = new URL("apps/hostra/", repoRoot);
-const loomRealmRoot = new URL("loom-realm/", repoRoot);
+const loomRealmRoot = new URL("../../frameworks/loom-realm/", repoRoot);
 
 const MODULE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const ENCODER = new TextEncoder();
@@ -107,7 +107,7 @@ function assertLogicalModuleShape(module, label) {
   }
 }
 
-/** Mirrors parseGameEntryV1 (loom-realm/packages/game-package/src/validate.ts). */
+/** Mirrors parseGameEntryV1 (frameworks/loom-realm/packages/game-package/src/validate.ts). */
 function validateGameEntryStructural(text, label) {
   let value;
   try {
@@ -212,7 +212,7 @@ function validateLaunchManifestStructural(text, label) {
   return value;
 }
 
-/** Mirrors joinBindings (loom-realm/packages/game-launcher-hostra/src/launch-plan.ts). */
+/** Mirrors joinBindings (frameworks/loom-realm/packages/game-launcher-hostra/src/launch-plan.ts). */
 function assertJoinedBindings(game, manifest, label) {
   const gameKeys = new Set(game.subsystems.map(({ key }) => key));
   const manifestKeys = new Set(manifest.subsystems.map(({ key }) => key));
@@ -608,7 +608,7 @@ const hostraManifestModule = await tryImportLoomRealmPackage("packages/game-laun
 
 const deepValidationAvailable = Boolean(gamePackage && pwaLauncher && hostraLauncher && hostraManifestModule);
 
-const UNBUILT_NOTE = "loom-realm packages are not built; run `npm install && npm run build:packages` inside loom-realm/ to enable deep validation";
+const UNBUILT_NOTE = "loom-realm packages are not built; run `npm install && npm run build:packages` inside frameworks/loom-realm/ to enable deep validation";
 
 test("built LoomRealm APIs validate the root Game Entry and both launch compositions", { skip: !deepValidationAvailable && UNBUILT_NOTE }, async () => {
   const game = gamePackage.parseGameEntryV1(await readText(new URL("game.json", repoRoot)));

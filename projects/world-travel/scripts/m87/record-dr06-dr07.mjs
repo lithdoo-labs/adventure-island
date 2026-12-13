@@ -52,8 +52,8 @@ const files=await tree(resolve('content/[FSDB]adventure')),formal={files:Object.
 assert.deepEqual(formal,proof01.officialContentBeforeAndAfter);
 for(const [path,expected] of Object.entries(proof01.protectedBeforeAndAfter))assert.equal(sha(await readFile(path)),expected,path);
 assert.equal((await run('git',['rev-parse','HEAD'])).stdout.trim(),proof01.head);
-assert.equal((await run('git',['-C','loom-realm','rev-parse','HEAD'])).stdout.trim(),proof01.submoduleHead);
-assert.equal((await run('git',['-C','loom-realm','status','--porcelain'])).stdout.trim(),'');
+assert.equal((await run('git',['-C','../../frameworks/loom-realm','rev-parse','HEAD'])).stdout.trim(),proof01.submoduleHead);
+assert.equal((await run('git',['-C','../../frameworks/loom-realm','status','--porcelain'])).stdout.trim(),'');
 const priorEvidence={};for(const name of ['DR01-SOURCE-IMPORT','DR02-ISOLATED-CONTENT','DR03-DISPLAY-STATE','DR04-NPC-RENDER','DR05-NPC-PREPARATION']){
   const p='design/references/M8.7-'+name+'-VERIFICATION.json';priorEvidence[p]=sha(await readFile(p));
 }

@@ -9,7 +9,7 @@ import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from ".
 import { createMobVisualAllocator } from "../systems/adventure-map/presentation/field/mob-visual-identity.mjs";
 import { buildMobProjection } from "../systems/adventure-map/presentation/field/mob-render-projection.mjs";
 
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 async function setup(t) {
   const server = await startFieldServer({ index: new Map(), scriptBytes: new Uint8Array() }); t.after(() => server.close());
   const browser = await chromium.launch({ headless: true }); t.after(() => browser.close());

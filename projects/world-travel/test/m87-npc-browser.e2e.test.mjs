@@ -8,7 +8,7 @@ import { createNpcRuntime,advanceNpcRuntime } from '../systems/adventure-map/npc
 import { createNpcVisualAllocator } from '../systems/adventure-map/npc/npc-visual-identity.mjs';
 import { buildNpcProjection } from '../systems/adventure-map/npc/npc-projection.mjs';
 import { buildNpcRenderNodes } from '../systems/adventure-map/npc/npc-render-tree.mjs';
-const {chromium}=createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
+const {chromium}=createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 const proof=JSON.parse(await readFile('design/references/M8.7-DR02-ISOLATED-CONTENT-VERIFICATION.json','utf8'));
 const planBytes=await readFile(proof.plans.path);assert.equal(createHash('sha256').update(planBytes).digest('hex'),proof.plans.sha256);
 const plans=JSON.parse(planBytes),images={};

@@ -16,11 +16,11 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const soakTest = path.join(repoRoot, "test", "pwa-release-soak.e2e.test.mjs");
-const runE2e = path.join(repoRoot, "loom-realm", "apps", "pwa", "scripts", "run-e2e.mjs");
+const runE2e = path.join(repoRoot, "../../frameworks/loom-realm", "apps", "pwa", "scripts", "run-e2e.mjs");
 const productStaging = path.join(repoRoot, "dist", "staging", "adventure-island");
 const frameworkStaging = path.join(
   repoRoot,
-  "loom-realm",
+  "../../frameworks/loom-realm",
   "apps",
   "pwa",
   "dist",

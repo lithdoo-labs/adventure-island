@@ -22,7 +22,7 @@ import {
 const componentRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = worldTravelRoot;
 const scriptBytes = await readFile(path.join(componentRoot, "browser", "ms-field.browser.js"));
-const storeUrl = pathToFileURL(path.resolve(repoRoot, "loom-realm/packages/renderer/dist/internal/render-store.js"));
+const storeUrl = pathToFileURL(path.resolve(repoRoot, "../../frameworks/loom-realm/packages/renderer/dist/internal/render-store.js"));
 
 function sha256(bytes) {
   return `sha256:${createHash("sha256").update(bytes).digest("hex")}`;

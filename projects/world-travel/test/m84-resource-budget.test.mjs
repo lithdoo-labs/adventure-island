@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {validatePwaBundlePayload} from '../loom-realm/apps/pwa/scripts/build-bundle.mjs';
+import {validatePwaBundlePayload} from '../../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import {auditPublishedSceneResources} from '../scripts/pwa/scene-resource-budget.mjs';
 import {accountSceneCanvases} from '../scripts/pwa/scene-canvas-accounting.mjs';
 import {auditAttackFeedbackSlots} from '../scripts/pwa/attack-feedback-budget.mjs';

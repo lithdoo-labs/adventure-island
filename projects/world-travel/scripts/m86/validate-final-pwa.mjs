@@ -50,7 +50,7 @@ const server=createServer((req,res)=>{
   createReadStream(join(staging,name)).on('error',()=>res.destroy()).pipe(res);
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const {chromium}=createRequire(resolve('loom-realm/apps/pwa/package.json'))('playwright');
+const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright');
 const browser=await chromium.launch();
 const ready=page=>page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state==='ready',null,{timeout:60000});
 function snapshot(){

@@ -6,6 +6,8 @@
 
 正式构建读取 `content/test-hub/baseline/` 的校验快照与 FSDB；不再要求 `.work/m87-dr07/...` 归档。被否决的双图试验已封存到根目录 `archive/rejected-lrss-pilot/`，原 `/play`、`/lrss` 入口停用。包名、appId 和发布路径仍为 `adventure-island`。
 
+当前共享子模块位于仓库根目录下的 `frameworks/loom-realm/`，版本以 `HEAD:frameworks/loom-realm` 为准。从产品目录执行 `npm ci --prefix ../../frameworks/loom-realm` 安装框架依赖。
+
 以下内容是原游戏历次实现资料，日期、阶段数字和旧相对目录属于当时记录，不代表本次改造完成度。
 
 # Adventure Island 游戏资料

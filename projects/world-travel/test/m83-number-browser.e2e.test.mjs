@@ -8,7 +8,7 @@ import {createDamageNumberProjection} from '../systems/adventure-map/presentatio
 import {buildBodyVisualPlan,bodyNumberAnchor} from '../systems/adventure-map/presentation/combat/body-visual-plan.mjs';
 import {buildCanonicalAdventureAvatarContent} from '../scripts/pwa/read-adventure-fsdb.mjs';
 import {projectAvatarFromPlan} from '../../../msc/components/ms-avatar/src/plan-projection.mjs';
-const {chromium}=createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
+const {chromium}=createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 
 test('DR-06 real glyph paint, Avatar bounds, warm insertion, camera, fade, retirement and async lease cleanup', {timeout:60000},async t=>{
   const built=await buildCanonicalAdventureAvatarContent(),avatar=projectAvatarFromPlan(built.plan,{expressionPlans:built.feedbackPlans});

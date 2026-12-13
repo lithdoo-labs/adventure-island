@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { startFieldServer } from "../../../msc/components/ms-field/test/harness.mjs";
 
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
 test("real projector keeps the scene covered through independent preloading and first paint; warm return, cancellation and retry", { timeout: 60_000 }, async (t) => {
   const server = await startFieldServer({ index: new Map(), scriptBytes: new Uint8Array() });

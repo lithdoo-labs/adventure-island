@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, relative, resolve } from "node:path";
-import { listFsdbEntries, openFsdb, openFsdbObject } from "../../../loom-realm/packages/fsdb/dist/index.js";
+import { listFsdbEntries, openFsdb, openFsdbObject } from "../../../../../frameworks/loom-realm/packages/fsdb/dist/index.js";
 
 const root = resolve(fileURLToPath(new URL("../../../content/[FSDB]adventure/", import.meta.url)));
 const manifest = JSON.parse(readFileSync(

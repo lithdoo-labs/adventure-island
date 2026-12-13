@@ -7,9 +7,9 @@ import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {createGameServer as worldServer} from '../../projects/world-travel/scripts/test-hub/serve.mjs';
 import {createGameServer as bossServer} from '../../projects/boss-battle/scripts/serve.mjs';
-import {buildPwaBundle} from '../../projects/world-travel/loom-realm/apps/pwa/scripts/build-bundle.mjs';
+import {buildPwaBundle} from '../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import {writeShell} from '../../projects/boss-battle/scripts/shell.mjs';
-const {chromium} = createRequire(new URL('../../projects/world-travel/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
+const {chromium} = createRequire(new URL('../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 const output = resolve('.work/pages');
 const ready = page => page.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'ready'
   && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready'

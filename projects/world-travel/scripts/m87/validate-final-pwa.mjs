@@ -42,7 +42,7 @@ runner=once(runner,'definition: imported.default,',`definition: game ? (scope)=>
 const server=createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname,name=path.slice(prefix.length)||'index.html';
  if(!path.startsWith(prefix)||!files.has(name)){res.writeHead(404).end();return;}res.writeHead(200,{'content-type':name.endsWith('.js')?'text/javascript':name.endsWith('.html')?'text/html':'application/json','cache-control':'no-store'});
  if(name==='worker-runner.js')res.end(adapter.replace('__FIXTURE__',JSON.stringify({route,entries}))+'\n'+runner);else createReadStream(join(staging,name)).pipe(res);});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
 const report={date:'2026-12-11',sha256:sha(bytes),bundleId:pkg.bundleId,steps:[],fixture:'loopback worker-runner: player entry, Portal ring, controlled business clock, trusted owner batch API only; installed Content/executables unchanged',startedAt:new Date().toISOString()};
 const save=()=>writeFile(join(out,'run.json'),JSON.stringify(report,null,2)+'\n');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

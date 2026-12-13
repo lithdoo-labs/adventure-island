@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 
 const componentRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = worldTravelRoot;
-const loomRealmRoot = path.join(repoRoot, "loom-realm");
+const loomRealmRoot = path.join(repoRoot, "../../frameworks/loom-realm");
 
 async function importLoomRealmInternal(module) {
   const { pathToFileURL } = await import("node:url");

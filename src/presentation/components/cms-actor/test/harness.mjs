@@ -18,7 +18,7 @@ import { createRequire } from "node:module";
 
 export const componentRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const repoRoot = worldTravelRoot;
-export const loomRoot = path.join(repoRoot, "loom-realm");
+export const loomRoot = path.join(repoRoot, "../../frameworks/loom-realm");
 export const rendererDistInternal = path.join(loomRoot, "packages", "renderer", "dist", "internal");
 export const FSDB_NAMES_URL = "/packages/fsdb/dist/names.js";
 const fsdbNamesFile = path.join(loomRoot, "packages", "fsdb", "dist", "names.js");
@@ -36,7 +36,7 @@ export function readFsdbNamesModule() {
 export function importRendererInternal(module) {
   const file = path.join(rendererDistInternal, `${module}.js`);
   if (!existsSync(file)) {
-    assert.fail(`loom-realm renderer dist is missing ${module}.js — run: npm install && npm run build -w @loomrealm/renderer (inside loom-realm/)`);
+    assert.fail(`loom-realm renderer dist is missing ${module}.js — run: npm install && npm run build -w @loomrealm/renderer (inside frameworks/loom-realm/)`);
   }
   return import(pathToFileURL(file).href);
 }
@@ -56,7 +56,7 @@ export async function launchChromium() {
   const playwrightUrl = pathToFileURL(require.resolve("playwright")).href;
   const playwrightModule = await import(playwrightUrl);
   const chromiumApi = playwrightModule.chromium ?? playwrightModule.default?.chromium;
-  if (!chromiumApi) assert.fail("playwright could not be resolved from loom-realm/node_modules");
+  if (!chromiumApi) assert.fail("playwright could not be resolved from frameworks/loom-realm/node_modules");
   const executable = executablePath();
   return chromiumApi.launch({ headless: true, ...(executable ? { executablePath: executable } : {}) });
 }

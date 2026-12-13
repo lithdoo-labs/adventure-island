@@ -22,7 +22,7 @@ import { actorView, launchChromium, waitAction, waitFor } from "./harness.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = worldTravelRoot;
-const loomRoot = path.join(repoRoot, "loom-realm");
+const loomRoot = path.join(repoRoot, "../../frameworks/loom-realm");
 const componentRoot = path.resolve(here, "..");
 const LOOKS = [
   ["00002000", "Bd", "body"],

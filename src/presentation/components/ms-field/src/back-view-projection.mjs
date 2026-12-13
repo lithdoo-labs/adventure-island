@@ -2,7 +2,7 @@ import {decimalAttr} from './render-attribute.mjs';
 /**
  * Camera-only RenderNode updates for ms-map-back hosts with layout metadata.
  */
-import { backViewAttrsForCamera } from "../../ms-map-adapter/src/back-layout.mjs";
+import { backViewAttrsForCamera } from "../../../projection/map-adapter/back-layout.mjs";
 
 
 function needsCameraRelativeBackUpdates(layout) {

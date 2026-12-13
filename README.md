@@ -1,13 +1,18 @@
-# lrss-msc
+# LRSS-MSC
 
-仓库根目录是 LRSS/MSC 工程；原 Adventure Island 游戏位于 `projects/world-travel/`，该目录名不代表另写一款游戏。
+**LoomRealm Subsystem MapleStory Core** 提供游戏世界模拟、表现组件和内容处理能力。World Travel（原 Adventure Island）与 Boss Battle 分别在 `projects/world-travel/` 和 `projects/boss-battle/` 中装配这些能力。
 
-2026-12-12 已恢复原 PWA 默认入口，撤销自编 HP/伤害/复活的双图客户端。通用组件移入根级 MSC，原宿主接入根级 LRSS。当前完整交付状态见 [DELIVERY-ACCEPTANCE.md](lrss-msc/DELIVERY-ACCEPTANCE.md)，公开合同见 [LRSS v1](lrss/PUBLIC-CONTRACT.md)。早期修复与验证见 [修复记录](lrss-msc/REPAIR-20261212.md)，原问题见 [核查记录](lrss-msc/AUDIT-20261212.md)。
+[核心架构与目录迁移方案](docs/architecture/core-layout.md) 说明统一命名、模块边界、路径对照、迁移顺序及验证方法。方案尚未实施。下文保留现有目录名与命令名。
+
+## 当前结构
+
+2026-12-12 已恢复原 PWA 默认入口，撤销自编 HP/伤害/复活的双图客户端。通用组件移入 `msc/components/`，原宿主接入 `lrss/` 下的模拟逻辑。当前完整交付状态见 [DELIVERY-ACCEPTANCE.md](lrss-msc/DELIVERY-ACCEPTANCE.md)，公开合同见 [LRSS v1](lrss/PUBLIC-CONTRACT.md)。早期修复与验证见 [修复记录](lrss-msc/REPAIR-20261212.md)，原问题见 [核查记录](lrss-msc/AUDIT-20261212.md)。
 
 - `lrss/`：公开 Host/类型、定义与双 Registry、Handler/Avatar/Actor、Map/Slot、持续执行、业务候选与交接协调，以及原运动内核。
 - `msc/components/`：8 个正式组件模块、测试与生成产物；历史组件在 `msc/legacy/`。
 - `projects/world-travel/`：原入口、内容、游戏策略、LoomRealm 适配和历史资料。
-- `lrss-msc/`：设计、决策和验收证据。
+- `projects/boss-battle/`：第二个产品宿主，独立装配基础移动、自由市场场景和 NPC。
+- `lrss-msc/`：现有设计、决策和验收证据。
 - `archive/rejected-lrss-pilot/`：被否决的试验，仅用于追溯，不参与运行或验收。
 
 ## 构建与运行
@@ -33,6 +38,6 @@ npm run pwa:verify
 node scripts/compare-original-game.mjs
 ```
 
-最后一条会以相同原内容分别运行冻结的修复前代码和当前代码，执行真实浏览器安装、NPC、城市往返、Retry 和技能后保持方向键的对照。证据写入 `.work/original-new-comparison/`。原历史测试入口仍为 `npm test`。完整交付使用 `npm run test:delivery`，去重组织系统/MSC/内容/原历史套件、构建、原预算和真实浏览器；DR-07 的原包输入与历史例外见 [最终报告](lrss-msc/DELIVERY-ACCEPTANCE.md)。
+最后一条会以相同原内容分别运行冻结的修复前代码和当前代码，执行真实浏览器安装、NPC、城市往返、Retry 和技能后保持方向键的对照。证据写入 `.work/original-new-comparison/`。原历史测试入口仍为 `npm test`。`npm run test:delivery` 用于 `design/lrss-msc` 分支的历史复验。当前分支的分项检查见[验证与回滚](docs/architecture/core-layout.md#验证与回滚)，DR-07 的原包输入与历史例外见[最终报告](lrss-msc/DELIVERY-ACCEPTANCE.md)。
 
 独立无绘制宿主通过 `npm run lrss:host`、`npm run lrss:host:roundtrip` 和 `npm run lrss:host:portals` 运行。产品内容、数值、技能及 Portal 政策留在 World Travel；PWA 与独立宿主共用实际逻辑主链。验收按 D1–D8 明确项报告，不用文件数或测试数量估算百分比。

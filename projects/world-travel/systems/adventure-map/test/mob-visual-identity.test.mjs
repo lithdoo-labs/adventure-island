@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMobVisualAllocator } from "../mob-visual-identity.mjs";
+import { createMobVisualAllocator } from "../presentation/field/mob-visual-identity.mjs";
 
 test("visual identities remain separate from business IDs and survive same-scene replacements", () => {
   const owner = createMobVisualAllocator(), scene = owner.createScene();

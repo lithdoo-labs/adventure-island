@@ -2,7 +2,7 @@
 import { freezeDeep, number, record, requireMob, stamp } from "../combat/mob/mob-contract.mjs";
 import { copyMapRuntimeSnapshot } from "./map-runtime-state.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
-import { captureNpcSnapshot } from '../npc-runtime-state.mjs';
+import { captureNpcSnapshot } from '../npc/npc-runtime-state.mjs';
 
 export const MAP_STATE_CACHE_DEVELOPMENT_CONFIG = Object.freeze({ maxInactiveMaps: 3, inactiveTtlMs: 300000 });
 const ownedCaches = new WeakSet();

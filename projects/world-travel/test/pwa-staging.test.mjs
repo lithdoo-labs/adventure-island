@@ -92,7 +92,7 @@ async function makeStagingFixture() {
   for (const physical of [
     "systems/base/subsystem.mjs",
     "systems/adventure-map/subsystem.mjs",
-    "systems/adventure-map/field-scene-runtime.mjs",
+    "systems/adventure-map/presentation/field/field-scene-runtime.mjs",
     "systems/adventure-map/map/field-plan-model.mjs",
   ]) {
     const target = path.join(game, physical);

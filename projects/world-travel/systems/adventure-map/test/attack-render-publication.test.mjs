@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { content } from "../../../test/m84-feedback-fixture.mjs";
 import { createMapSession } from "../map/map-session.mjs";
-import { createAttackRenderPublisher } from "../attack-feedback-projection.mjs";
+import { createAttackRenderPublisher } from "../presentation/combat/attack-feedback-projection.mjs";
 import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, clearAttackFeedback } from "../combat/player/attack-feedback.mjs";
 import { createAttackRandomSequence } from "../combat/player/player-attack-random.mjs";
 import { beginPlayerAttack } from "../combat/player/player-attack-state.mjs";

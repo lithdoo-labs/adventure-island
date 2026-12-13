@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { loadSkillPresentationPlan, skillResourcesRenderNode } from "../../systems/adventure-map/skill-presentation.mjs";
+import { loadSkillPresentationPlan, skillResourcesRenderNode } from "../../systems/adventure-map/presentation/combat/skill-presentation.mjs";
 import { validateSkillResources, SKILL_PRELOAD_LIMITS } from "../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -44,7 +44,7 @@ for (let amount = 1; amount <= 200; amount += 1) {
     maxWidth = Math.max(maxWidth, right); maxHeight = Math.max(maxHeight, maxBottom - minTop); layouts += 1;
   }
 }
-const files = ["scripts/research/audit_m83_number_contract.mjs", "systems/adventure-map/skill-presentation.mjs",
+const files = ["scripts/research/audit_m83_number_contract.mjs", "systems/adventure-map/presentation/combat/skill-presentation.mjs",
   "../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs", "../../msc/components/ms-viewport/src/scene-preparation.mjs",
   "design/references/M8.3-DAMAGE-CONTENT-AUDIT.json"];
 console.log(JSON.stringify({

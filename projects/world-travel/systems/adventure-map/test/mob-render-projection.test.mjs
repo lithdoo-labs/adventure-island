@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildMobProjection, prepareMobSceneBase } from "../mob-render-projection.mjs";
-import { createMobVisualAllocator } from "../mob-visual-identity.mjs";
+import { buildMobProjection, prepareMobSceneBase } from "../presentation/field/mob-render-projection.mjs";
+import { createMobVisualAllocator } from "../presentation/field/mob-visual-identity.mjs";
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map/map-runtime-state.mjs";
 import { fixturePlan, planInput } from "./mob-plan-fixture.mjs";
 import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";

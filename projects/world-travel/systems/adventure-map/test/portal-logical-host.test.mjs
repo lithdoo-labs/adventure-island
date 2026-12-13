@@ -12,7 +12,7 @@ import {planSameMapPortalArrival,planCrossMapPortalArrival} from '../portal/logi
 import {evaluatePortalOnUpEdge,evaluatePortalCandidate} from '../portal/logic/portal-decision.mjs';
 import {prepareSkillMap} from '../combat/mob/mob-skill-content.mjs';
 import {mapEnvironmentIsSwim} from '../../../../../lrss/movement/map-environment.mjs';
-import {decimalAttr} from '../render-attribute.mjs';
+import {decimalAttr} from '../presentation/render-attribute.mjs';
 import {logicalMapInput} from '../hosts/logical-map-input.mjs';
 const directory=resolve(root,'.work/lrss-portal-logical');
 const records=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/original-runtime-records.json.gz'))));
@@ -96,7 +96,7 @@ test('independent logical Portal dispatch preserves gate publication, original t
   const {assertPublishedPlayerAttackContent}=await import('../../../scripts/pwa/validate-player-attack-content.mjs');
   const {buildCanonicalAdventureAvatarContent}=await import('../../../scripts/pwa/read-adventure-fsdb.mjs');
   const {projectAvatarFromPlan}=await import('../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs');
-  const {loadSkillPresentationPlan}=await import('../skill-presentation.mjs');
+  const {loadSkillPresentationPlan}=await import('../presentation/combat/skill-presentation.mjs');
   const {contactContent}=await import('../../../test/contact-content-harness.mjs');
   const {prepareContactVisuals}=await import('../combat/contact/contact-runtime.mjs');
   const {buildArrivalMovementState}=await import('../portal/logic/portal-arrival.mjs');

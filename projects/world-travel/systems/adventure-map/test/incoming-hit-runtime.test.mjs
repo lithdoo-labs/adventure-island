@@ -6,7 +6,7 @@ import { createContactRandom,createContactRandomSequence } from '../combat/conta
 import { buildCanonicalAdventureAvatarContent } from '../../../scripts/pwa/read-adventure-fsdb.mjs';
 import { projectAvatarFromPlan } from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
 import { contactContent } from '../../../test/contact-content-harness.mjs';
-import { loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph } from '../skill-presentation.mjs';
+import { loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph } from '../presentation/combat/skill-presentation.mjs';
 import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
 import { beginMobOrdinaryOccupancy } from '../combat/mob/mob-combat-state.mjs';
 import { stepMobSimulation } from '../combat/mob/mob-simulation.mjs';

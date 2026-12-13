@@ -78,7 +78,7 @@ import {
   buildCanonicalAdventureFieldPlanContent,
 } from "./read-adventure-field-plan.mjs";
 import { validateFieldPlan } from "../../systems/adventure-map/map/field-plan-model.mjs";
-import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
+import { validateDamageGlyphRows } from "../../systems/adventure-map/presentation/combat/damage-glyph-plan.mjs";
 import {
   measureAvatarPlanDataBytes,
   validateAvatarPlan,

@@ -7,7 +7,7 @@ import { sameMobTargetContext } from './mob-combat-state.mjs';
 import { ordinaryPlayerWorldRect } from './mob-ordinary-attack-runtime.mjs';
 import { validateContactMotion, validateContactShape, validateContactPoint } from '../contact/contact-geometry.mjs';
 import { mobWorldOrderKey, compareWorldOrder, validateWorldOrderKey } from '../../../../../../src/content/map/world-order.mjs';
-import { reachableMobOrderKeys } from '../../world-depth-plan.mjs';
+import { reachableMobOrderKeys } from '../../presentation/field/world-depth-plan.mjs';
 
 const owned = new WeakSet(), depths = new WeakMap();
 const own = state => { freezeDeep(state); owned.add(state); return state; };

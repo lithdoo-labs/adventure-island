@@ -18,7 +18,7 @@ import {
 } from "../portal-budgets.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
-import { projectObjFlowCameraUpdates } from "../obj-flow-view-projection.mjs";
+import { projectObjFlowCameraUpdates } from "../presentation/field/obj-flow-view-projection.mjs";
 import { UNSUPPORTED } from "../../../../../msc/components/ms-map-adapter/src/status.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");

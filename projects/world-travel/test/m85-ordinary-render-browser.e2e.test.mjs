@@ -7,11 +7,11 @@ import { buildCanonicalAdventureMapSimulationPlanContent } from '../scripts/pwa/
 import { buildCanonicalMobOrdinaryAttackContent } from '../scripts/pwa/read-mob-ordinary-attack-content.mjs';
 import { contentVersionOf } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
 import { createMapRuntime, createMapInstanceAllocator } from '../systems/adventure-map/map/map-runtime-state.mjs';
-import { createMobVisualAllocator } from '../systems/adventure-map/mob-visual-identity.mjs';
-import { buildMobProjection } from '../systems/adventure-map/mob-render-projection.mjs';
+import { createMobVisualAllocator } from '../systems/adventure-map/presentation/field/mob-visual-identity.mjs';
+import { buildMobProjection } from '../systems/adventure-map/presentation/field/mob-render-projection.mjs';
 import { beginMobOrdinaryOccupancy } from '../systems/adventure-map/combat/mob/mob-combat-state.mjs';
 import { ordinaryBodyAppearance } from '../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
-import { ordinaryClipTiming } from '../systems/adventure-map/mob-ordinary-feedback-projection.mjs';
+import { ordinaryClipTiming } from '../systems/adventure-map/presentation/combat/mob-ordinary-feedback-projection.mjs';
 const { chromium } = createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 const ordinary=await buildCanonicalMobOrdinaryAttackContent();
 const built=await buildCanonicalAdventureMapSimulationPlanContent({mapId:'200010000',formatVersion:4,ordinaryContent:ordinary,includeResources:true});

@@ -1,26 +1,26 @@
 import {prepareActorTicks} from './avatar/actor-tick.mjs';
 import {installBodyCarrier} from './avatar/body-carrier.mjs';
-import {decimalAttr} from './render-attribute.mjs';
+import {decimalAttr} from './presentation/render-attribute.mjs';
 import { portalExecutionWrites } from './portal/logic/portal-execution-writes.mjs';
 import { avatarExecutionWrites } from './avatar/avatar-execution-writes.mjs';
 import { createAvatarSkillAdmission, avatarSkillWrites } from './avatar/avatar-skill-admission.mjs';
 import {Handler} from "../../../../lrss/index.mjs";
 import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./combat/contact/contact-runtime.mjs";
-import { createDamageNumberProjection } from "./damage-number-projection.mjs";
-import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./scene-presentation-gate.mjs";
+import { createDamageNumberProjection } from "./presentation/combat/damage-number-projection.mjs";
+import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./presentation/scene-presentation-gate.mjs";
 import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs";
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map/map-session.mjs";
 import { skillHandoff } from "./avatar/skill-handoff-config.mjs";
 import { createPortalPreparation } from "./portal/host/portal-preparation.mjs";
 import { preparePortalHandoff } from "./portal/host/portal-handoff.mjs";
-import { stableChildren } from "./world-rank-plan.mjs";
+import { stableChildren } from "./presentation/field/world-rank-plan.mjs";
 import { loadPlayerAttackContentPlan } from "./combat/player/player-attack-content-plan.mjs";
 import { createPlayerAttackRuntime, stepPlayerAttackRuntime } from "./combat/player/player-attack-runtime.mjs";
-import { createAttackFeedbackProjection, withAttackResources } from "./attack-feedback-projection.mjs";
+import { createAttackFeedbackProjection, withAttackResources } from "./presentation/combat/attack-feedback-projection.mjs";
 import { createMapCombatRuntime, nextCombatContext } from './combat/map-combat-runtime.mjs';
-import { createMobOrdinaryFeedbackProjection } from './mob-ordinary-feedback-projection.mjs';
+import { createMobOrdinaryFeedbackProjection } from './presentation/combat/mob-ordinary-feedback-projection.mjs';
 import { loadMobOrdinaryAttackPlan } from './combat/mob/mob-ordinary-attack-plan.mjs';
-import { playerDynamicOrderKey } from './world-depth-plan.mjs';
+import { playerDynamicOrderKey } from './presentation/field/world-depth-plan.mjs';
 /**
  * Adventure Map Subsystem — authoritative Movement + Camera (M5) on the unified
  * Controls channel provided by Base's `game-controls-input`.
@@ -35,7 +35,7 @@ import {
 import {
   FIELD_SCENE_ROOT_KEY,
   projectAdventureMapFieldSceneFromPlan,
-} from "./field-scene-runtime.mjs";
+} from "./presentation/field/field-scene-runtime.mjs";
 import {
   controlsUpEdgeFromEvent,
   movementIntentAfterPortal,
@@ -68,19 +68,19 @@ import {
   presentationPhase,
   rekeyAvatarNode,
   scaledMovementConfig,
-} from "./skill-presentation.mjs";
+} from "./presentation/combat/skill-presentation.mjs";
 import { BODY_READY_CHANNEL, BODY_READY_EVENT, EFFECT_READY_CHANNEL, EFFECT_READY_EVENT, EFFECT_FAILED_EVENT } from "../../../../src/presentation/components/ms-avatar/src/body-presentation.mjs";
-import { projectBackCameraUpdates } from "./back-view-projection.mjs";
-import { projectObjFlowCameraUpdates } from "./obj-flow-view-projection.mjs";
-import { applyProjectionPatches } from "./render-node-patches.mjs";
-import { projectViewportRelayoutUpdates } from "./viewport-view-projection.mjs";
+import { projectBackCameraUpdates } from "./presentation/field/back-view-projection.mjs";
+import { projectObjFlowCameraUpdates } from "./presentation/field/obj-flow-view-projection.mjs";
+import { applyProjectionPatches } from "./presentation/render-node-patches.mjs";
+import { projectViewportRelayoutUpdates } from "./presentation/field/viewport-view-projection.mjs";
 import { assertViewportRelayoutEnvelope } from "../../../../src/presentation/projection/map-adapter/viewport-envelope.mjs";
 import {
   logicalViewportFromResolutionEvent,
   logicalViewportFromScreen,
   VIEWPORT_RESOLUTION_CHANNEL,
   wrapSceneWithViewportFrame,
-} from "./viewport-frame.mjs";
+} from "./presentation/field/viewport-frame.mjs";
 import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../lrss/movement/movement-intent.mjs";
 import {
   applyCrossMapPortalRenderReplace,
@@ -90,7 +90,7 @@ import {BUSINESS_TICK_MS} from "../../../../lrss/movement/movement-sim.mjs";
 import {applyMovementToFieldState} from "./avatar/movement-field-projection.mjs";
 import { validateFootholdCollisionPlan } from "../../../../lrss/movement/foothold-collision-plan.mjs";
 import { validateRopeCollisionPlan } from "../../../../lrss/movement/rope-collision-plan.mjs";
-import { projectControlFeedback, projectCasterEffects } from "./mob-skill-feedback.mjs";
+import { projectControlFeedback, projectCasterEffects } from "./presentation/combat/mob-skill-feedback.mjs";
 import { prepareSkillField, hasOrdinaryCombat } from "./combat/mob/mob-skill-content.mjs";
 import { prepareAdventureField } from './map/prepare-field-content.mjs';
 const npcFrameOwners=new WeakMap();
@@ -102,8 +102,8 @@ import {
   playerStackRankPlan,
   projectInitialMovementRoot,
   projectPlayerDepthUpdate,
-} from "./movement-render-projection.mjs";
-import { applyCameraToFieldState } from "./camera-state.mjs";
+} from "./presentation/field/movement-render-projection.mjs";
+import { applyCameraToFieldState } from "./presentation/field/camera-state.mjs";
 
 /** Logical Subsystem key this module implements (game.json / launch.*.json). */
 export const ADVENTURE_MAP_SUBSYSTEM_KEY = "adventure-map";

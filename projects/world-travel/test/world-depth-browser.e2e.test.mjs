@@ -33,7 +33,7 @@ test("WebProjector preserves retained canvases through capacity growth, effect r
 
   });
   for (const name of ["ms-field", "ms-skill-visual", "ms-mob"]) await page.addScriptTag({ content: await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
-  const bundle = await build({ stdin: { contents: 'export * from "./systems/adventure-map/world-rank-plan.mjs"; export * from "../../msc/components/ms-map-adapter/src/world-order.mjs";', resolveDir: process.cwd() }, bundle: true, write: false, format: "iife", globalName: "Depth" });
+  const bundle = await build({ stdin: { contents: 'export * from "./systems/adventure-map/presentation/field/world-rank-plan.mjs"; export * from "../../msc/components/ms-map-adapter/src/world-order.mjs";', resolveDir: process.cwd() }, bundle: true, write: false, format: "iife", globalName: "Depth" });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   await page.evaluate(async () => {
     const { WebProjector } = await import("/packages/renderer/dist/internal/web-projector.js");

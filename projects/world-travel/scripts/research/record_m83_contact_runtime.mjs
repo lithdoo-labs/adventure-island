@@ -23,9 +23,9 @@ const tests=['systems/adventure-map/test/contact-runtime.test.mjs','systems/adve
   'systems/adventure-map/test/portal-cross-map-commit.test.mjs','systems/adventure-map/test/scene-presentation.test.mjs',
   'test/adventure-map-movement.test.mjs','test/adventure-runtime.test.mjs'];
 const files=['systems/adventure-map/combat/contact/contact-runtime.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/map/map-session.mjs',
-  'systems/adventure-map/movement-render-projection.mjs','systems/adventure-map/combat/contact/contact-state.mjs','systems/adventure-map/combat/contact/contact-impulse.mjs',
-  'systems/adventure-map/body-visual-plan.mjs','systems/adventure-map/contact-feedback-projection.mjs',
-  'systems/adventure-map/damage-number-projection.mjs','systems/adventure-map/scene-presentation-gate.mjs',
+  'systems/adventure-map/presentation/field/movement-render-projection.mjs','systems/adventure-map/combat/contact/contact-state.mjs','systems/adventure-map/combat/contact/contact-impulse.mjs',
+  'systems/adventure-map/presentation/combat/body-visual-plan.mjs','systems/adventure-map/presentation/combat/contact-feedback-projection.mjs',
+  'systems/adventure-map/presentation/combat/damage-number-projection.mjs','systems/adventure-map/presentation/scene-presentation-gate.mjs',
   ...tests,'test/contact-content-harness.mjs','test/m83-contact-pwa.e2e.test.mjs','scripts/research/record_m83_contact_runtime.mjs'];
 const report={schema:'m83-dr08-validation-v1',clientDate:'2026-12-04',generatedAt:new Date().toISOString(),
   scope:'Live player-session contact, one result and impulse per accepted tick, unified feedback/number projection and atomic Portal publication; no HP or damage formula',

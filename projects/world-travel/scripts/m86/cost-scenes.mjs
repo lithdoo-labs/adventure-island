@@ -8,10 +8,10 @@ import { prepareSkillMap } from '../../systems/adventure-map/combat/mob/mob-skil
 import { createMapRuntime,createMapInstanceAllocator,captureSnapshot } from '../../systems/adventure-map/map/map-runtime-state.mjs';
 import { createSkillRandom } from '../../systems/adventure-map/combat/mob/mob-skill-random.mjs';
 import { MAP_STATE_CACHE_DEVELOPMENT_CONFIG } from '../../systems/adventure-map/map/map-state-cache.mjs';
-import { projectViewportRelayoutUpdates } from '../../systems/adventure-map/viewport-view-projection.mjs';
-import { applyProjectionPatches } from '../../systems/adventure-map/render-node-patches.mjs';
+import { projectViewportRelayoutUpdates } from '../../systems/adventure-map/presentation/field/viewport-view-projection.mjs';
+import { applyProjectionPatches } from '../../systems/adventure-map/presentation/render-node-patches.mjs';
 import { FIELD_CANVAS_LIMITS } from '../../../../msc/components/ms-field/src/limits.mjs';
-import { skillResourcesRenderNode } from '../../systems/adventure-map/skill-presentation.mjs';
+import { skillResourcesRenderNode } from '../../systems/adventure-map/presentation/combat/skill-presentation.mjs';
 import { ordinaryMapEnvelope } from '../pwa/mob-ordinary-publication-budget.mjs';
 import { auditPublishedSceneResources } from '../pwa/scene-resource-budget.mjs';
 import { accountSceneCanvases } from '../pwa/scene-canvas-accounting.mjs';

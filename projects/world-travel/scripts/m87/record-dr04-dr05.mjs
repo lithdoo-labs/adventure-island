@@ -32,7 +32,7 @@ if((await run('git',['-C','loom-realm','rev-parse','HEAD'])).stdout.trim()!==pro
 const sources=[...Object.keys(await fileHashes(resolve('../../msc/components/ms-npc'))).map(p=>'../../msc/components/ms-npc'+p),
   '../../msc/components/ms-field/src/validate.mjs','../../msc/components/ms-field/src/limits.mjs','../../msc/components/ms-field/scripts/build.mjs','../../msc/components/ms-field/browser/ms-field.browser.js',
   '../../msc/components/ms-viewport/src/element.mjs','../../msc/components/ms-viewport/src/scene-preparation.mjs','../../msc/components/ms-viewport/scripts/build.mjs','../../msc/components/ms-viewport/browser/ms-viewport.browser.js',
-  'presentation.json','scripts/pwa/build-installation-bundle.mjs','systems/adventure-map/npc-render-tree.mjs','test/m87-npc-browser.e2e.test.mjs',
+  'presentation.json','scripts/pwa/build-installation-bundle.mjs','systems/adventure-map/npc/npc-render-tree.mjs','test/m87-npc-browser.e2e.test.mjs',
   'test/m87-npc-registration.test.mjs','test/m87-isolated-content.test.mjs','test/presentation.test.mjs','test/pwa-bundle.test.mjs','test/pwa-staging.test.mjs','scripts/m87/record-dr04-dr05.mjs'];
 const sourceHashes=Object.fromEntries(await Promise.all(sources.map(async p=>[p,sha(await readFile(p))])));
 const evidence=await fileHashes(resolve('.work/m87-dr04'));

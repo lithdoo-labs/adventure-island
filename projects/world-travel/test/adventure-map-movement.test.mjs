@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import mapSubsystem from "../systems/adventure-map/subsystem.mjs";
 import { FIELD_PLAN_KEY, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/map/field-plan-model.mjs";
-import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/field-scene-runtime.mjs";
+import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/presentation/field/field-scene-runtime.mjs";
 import { PLAYER_AVATAR_KEY, PLAYER_WORLD_ITEM_KEY } from "../systems/adventure-map/avatar/avatar-locomotion.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
 import { fileURLToPath } from "node:url";

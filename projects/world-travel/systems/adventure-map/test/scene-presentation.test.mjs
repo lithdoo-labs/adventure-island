@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createScenePresentationGate,sceneEventFromOwnerPublication} from '../scene-presentation-gate.mjs';
+import {createScenePresentationGate,sceneEventFromOwnerPublication} from '../presentation/scene-presentation-gate.mjs';
 import {ScenePresentationSession,sceneConnectionDiagnostics} from '../../../../../msc/components/ms-viewport/src/scene-presentation-session.mjs';
 import {validateViewportData,validateSceneStatus,SCENE_PRESENTATION_CHANNEL} from '../../../../../msc/components/ms-viewport/src/scene-presentation-contract.mjs';
-import {wrapSceneWithViewportFrame} from '../viewport-frame.mjs';
+import {wrapSceneWithViewportFrame} from '../presentation/field/viewport-frame.mjs';
 function fixture() {
   let n=0,r=0;const gate=createScenePresentationGate({newBindingId:()=>`b${++n}`}),events=[];
   const binding=gate.prepare('scene',0);gate.commit(binding);

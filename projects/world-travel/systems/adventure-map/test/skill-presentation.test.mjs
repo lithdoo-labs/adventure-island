@@ -22,7 +22,7 @@ import {
   scaledMovementConfig,
   setPresentationBody,
   tickMorph,
-} from "../skill-presentation.mjs";
+} from "../presentation/combat/skill-presentation.mjs";
 import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
 import { DecodedResourceOwner } from "../../../../../msc/components/ms-avatar/src/decoded-resource-owner.mjs";
 import { createPaintCoordinator } from "../../../../../msc/components/ms-avatar/src/paint-coordinator.mjs";

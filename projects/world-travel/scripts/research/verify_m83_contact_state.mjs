@@ -49,7 +49,7 @@ const files = [...tests, 'systems/adventure-map/test/contact-state-fixture.mjs',
   'systems/adventure-map/combat/contact/contact-plan.mjs',
   'systems/adventure-map/combat/contact/contact-frame-selection.mjs',
   'systems/adventure-map/combat/mob/mob-contract.mjs',
-  'systems/adventure-map/skill-presentation.mjs',
+  'systems/adventure-map/presentation/combat/skill-presentation.mjs',
   '../../src/simulation/movement/simulation-scheduler.mjs',
   'scripts/research/verify_m83_contact_state.mjs'];
 const fingerprints = await Promise.all(files.map(async path => ({ path,

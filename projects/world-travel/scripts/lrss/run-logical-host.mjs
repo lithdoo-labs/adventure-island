@@ -11,7 +11,7 @@ import {createMovementStateForMap} from '../../../../lrss/movement/movement-step
 import {createContactRandom} from '../../systems/adventure-map/combat/contact/contact-random.mjs';
 import {createAttackRandom} from '../../systems/adventure-map/combat/player/player-attack-random.mjs';
 import {prepareContactVisuals} from '../../systems/adventure-map/combat/contact/contact-runtime.mjs';
-import {loadSkillPresentationPlan} from '../../systems/adventure-map/skill-presentation.mjs';
+import {loadSkillPresentationPlan} from '../../systems/adventure-map/presentation/combat/skill-presentation.mjs';
 import {buildCanonicalAdventureSkillContent} from '../pwa/read-adventure-skill-content.mjs';
 import {assertPublishedPlayerAttackContent} from '../pwa/validate-player-attack-content.mjs';
 import {buildCanonicalMobOrdinaryAttackContent} from '../pwa/read-mob-ordinary-attack-content.mjs';

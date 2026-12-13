@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {buildMapProjection} from '../../../msc/components/ms-map-adapter/src/index.mjs';
 import {layoutObjFlowView} from '../../../msc/components/ms-map-adapter/src/obj-flow.mjs';
-import {projectViewportRelayoutUpdates} from '../systems/adventure-map/viewport-view-projection.mjs';
+import {projectViewportRelayoutUpdates} from '../systems/adventure-map/presentation/field/viewport-view-projection.mjs';
 import {startFieldServer,preparePresentation,openFieldPage,launchChromium,waitFor,SCRIPT_PATH,INSTALLATION_ID,BEARER} from '../../../msc/components/ms-field/test/harness.mjs';
 
 test('synthetic flow=3 retains both-axis phase, depth, decoded frames and retires cleanly',{timeout:60000},async t=>{

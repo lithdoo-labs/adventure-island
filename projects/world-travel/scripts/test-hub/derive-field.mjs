@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {projectionHash as hash} from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
 import {buildCanonicalAdventureFieldPlanContent} from '../pwa/read-adventure-field-plan.mjs';
 import {prepareSkillMap} from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
-import {npcClipBounds,npcResourceId,validateNpcMapPlan} from '../../systems/adventure-map/npc-plan.mjs';
+import {npcClipBounds,npcResourceId,validateNpcMapPlan} from '../../systems/adventure-map/npc/npc-plan.mjs';
 import {upgradeNpcField} from '../m87/derive-content.mjs';
 import {createStaticFieldState} from '../../../../msc/components/ms-field/src/field-state.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');

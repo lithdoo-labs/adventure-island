@@ -16,7 +16,7 @@ const gmsFiles={};for(const name of ['FUN_005a08cb.c','FUN_005a1a4d.c','FUN_005a
 const sources={};for(const path of ['../../msc/components/ms-map-adapter/src/obj-flow-geometry.mjs','../../msc/components/ms-map-adapter/src/obj-flow.mjs',
  '../../msc/components/ms-map-adapter/src/resolve.mjs','../../msc/components/ms-map-adapter/src/project.mjs','../../msc/components/ms-map-adapter/src/back-layout.mjs',
  '../../msc/components/ms-field/src/validate.mjs','../../msc/components/ms-field/src/elements.mjs','../../msc/components/ms-field/browser/ms-field.browser.js',
- 'systems/adventure-map/viewport-view-projection.mjs','systems/adventure-map/map-m7-publishability.mjs',
+ 'systems/adventure-map/presentation/field/viewport-view-projection.mjs','systems/adventure-map/map-m7-publishability.mjs',
  'scripts/test-hub/refresh-flow-fields.mjs','scripts/test-hub/build.mjs','scripts/test-hub/verify-flow-fields.mjs'])sources[path]=sha(await readFile(path));
 const checks={};for(const [name,path]of Object.entries({referenceAndPixels:'.work/flow-reference-final.log',fieldAndMapRegression:'.work/flow-regression-final.log',
  pwaJoint:'.work/flow-joint-pwa-final.log',postClockCorrectionBrowser:'.work/flow-browser-final.log',hub:'.work/flow-hub-final.log'})){

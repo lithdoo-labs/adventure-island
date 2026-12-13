@@ -35,7 +35,7 @@ const files = [
   "../../msc/components/ms-viewport/src/scene-preparation.mjs",
   "../../msc/components/ms-viewport/src/element.mjs",
   "systems/adventure-map/subsystem.mjs",
-  "systems/adventure-map/viewport-frame.mjs",
+  "systems/adventure-map/presentation/field/viewport-frame.mjs",
 ];
 const hashes = await Promise.all(files.map(async (path) => ({
   path,

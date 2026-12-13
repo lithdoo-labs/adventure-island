@@ -5,7 +5,7 @@ import {buildCanonicalAdventureAvatarContent} from '../../../scripts/pwa/read-ad
 import {projectAvatarFromPlan} from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
 import {createContactRuntime,contactMobPositions,prepareContactVisuals,contactBodySelection} from '../combat/contact/contact-runtime.mjs';
 import {createContactRandom,createContactRandomSequence} from '../combat/contact/contact-random.mjs';
-import {loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph} from '../skill-presentation.mjs';
+import {loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph} from '../presentation/combat/skill-presentation.mjs';
 import {buildMapSimulationPlan} from '../map-simulation-plan-build.mjs';
 import {createMapRuntime,createMapInstanceAllocator} from '../map/map-runtime-state.mjs';
 import {createMovementState} from '../../../../../lrss/movement/movement-sim.mjs';

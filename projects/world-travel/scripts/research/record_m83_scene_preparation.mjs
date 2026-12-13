@@ -18,8 +18,8 @@ const tests=['../../msc/components/ms-viewport/test/scene-preparation.test.mjs',
   'test/m83-scene-browser.e2e.test.mjs','test/m83-number-browser.e2e.test.mjs','test/m83-feedback-browser.e2e.test.mjs','test/render-resources-browser.e2e.test.mjs'];
 const files=['../../msc/components/ms-viewport/src/scene-presentation-contract.mjs','../../msc/components/ms-viewport/src/scene-presentation-session.mjs',
   '../../msc/components/ms-viewport/src/scene-preparation.mjs','../../msc/components/ms-viewport/src/element.mjs','../../msc/components/ms-viewport/scripts/build.mjs',
-  '../../msc/components/ms-viewport/browser/ms-viewport.browser.js','systems/adventure-map/scene-presentation-gate.mjs',
-  'systems/adventure-map/viewport-frame.mjs','systems/adventure-map/portal/host/portal-cross-map-commit.mjs','systems/adventure-map/subsystem.mjs',
+  '../../msc/components/ms-viewport/browser/ms-viewport.browser.js','systems/adventure-map/presentation/scene-presentation-gate.mjs',
+  'systems/adventure-map/presentation/field/viewport-frame.mjs','systems/adventure-map/portal/host/portal-cross-map-commit.mjs','systems/adventure-map/subsystem.mjs',
   '../../msc/components/ms-viewport/test/scene-preparation.test.mjs','systems/adventure-map/test/scene-presentation.test.mjs',
   'test/m83-scene-browser.e2e.test.mjs','test/m83-scene-pwa.e2e.test.mjs','scripts/research/record_m83_scene_preparation.mjs'];
 const report={schema:'m83-dr07-validation-v1',clientDate:'2026-12-04',generatedAt:new Date().toISOString(),

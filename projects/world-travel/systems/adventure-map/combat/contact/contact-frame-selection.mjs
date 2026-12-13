@@ -1,7 +1,7 @@
 import { mobPlacement } from "../mob/mob-placement.mjs";
 /** Uses the existing business presentation selectors, before advancing a tick. */
 import { mobActionFrame, mobFacing } from "../../map/map-runtime-state.mjs";
-import { presentationPhase } from "../../skill-presentation.mjs";
+import { presentationPhase } from "../../presentation/combat/skill-presentation.mjs";
 import { freezeDeep, oneOf, requireMob } from "../mob/mob-contract.mjs";
 
 export function selectMobContactFrame(plan, mob) {

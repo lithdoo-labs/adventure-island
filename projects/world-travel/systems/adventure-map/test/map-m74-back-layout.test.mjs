@@ -7,7 +7,7 @@ import { UNSUPPORTED } from "../../../../../msc/components/ms-map-adapter/src/st
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/ms-field/test/canonical-budgets.mjs";
 import { M7_PORTAL_BUDGETS } from "../portal-budgets.mjs";
-import { projectBackCameraUpdates } from "../back-view-projection.mjs";
+import { projectBackCameraUpdates } from "../presentation/field/back-view-projection.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 

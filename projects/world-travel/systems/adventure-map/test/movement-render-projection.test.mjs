@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import {createMovementState} from "../../../../../lrss/movement/movement-sim.mjs";
 import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs";
-import { applyCameraToFieldState } from "../camera-state.mjs";
+import { applyCameraToFieldState } from "../presentation/field/camera-state.mjs";
 import { playerSortKey } from "../../../../../src/presentation/components/ms-field/src/player-node.mjs";
 import {
   projectInitialMovementRoot,
   projectPlayerDepthUpdate,
   playerStackRankPlan,
-} from "../movement-render-projection.mjs";
+} from "../presentation/field/movement-render-projection.mjs";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 

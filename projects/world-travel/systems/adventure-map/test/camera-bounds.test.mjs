@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyCameraToFieldState, cameraBoundsForPlan } from "../camera-state.mjs";
+import { applyCameraToFieldState, cameraBoundsForPlan } from "../presentation/field/camera-state.mjs";
 
 const VR_SOURCE = Object.freeze({ left: -3510, top: -1000, right: 3600, bottom: 510 });
 const VR_EFFECTIVE = Object.freeze({ left: -3110, top: -700, right: 3200, bottom: 210 });

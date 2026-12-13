@@ -1,5 +1,5 @@
 import { avatarBodyContext } from './avatar-execution-writes.mjs';
-import { admitSkill, applyAdmission, SKILL_BY_BUTTON } from '../skill-presentation.mjs';
+import { admitSkill, applyAdmission, SKILL_BY_BUTTON } from '../presentation/combat/skill-presentation.mjs';
 import { admitPlayerAttack, cancelPlayerAttackRuntime } from '../combat/player/player-attack-runtime.mjs';
 
 /** Product writes retain the original owners and each original commit boundary. */

@@ -11,7 +11,7 @@ import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validat
 import { buildCanonicalAdventureAvatarContent } from '../../../scripts/pwa/read-adventure-fsdb.mjs';
 import { projectAvatarFromPlan } from '../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 import { contactContent } from '../../../test/contact-content-harness.mjs';
-import { loadSkillPresentationPlan,createPresentationState,advancePresentation,admitSkill,applyAdmission } from '../skill-presentation.mjs';
+import { loadSkillPresentationPlan,createPresentationState,advancePresentation,admitSkill,applyAdmission } from '../presentation/combat/skill-presentation.mjs';
 import { createMapSession } from '../map/map-session.mjs';
 import { createMapCombatRuntime,nextCombatContext } from '../combat/map-combat-runtime.mjs';
 import { createContactRandomSequence,createContactRandom } from '../combat/contact/contact-random.mjs';
@@ -376,7 +376,7 @@ test('M8.6 remaining boss snapshot restores summons and rotation without replayi
   const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map/map-runtime-state.mjs');
   const {stepMobOrdinaryAttacks}=await import('../combat/mob/mob-ordinary-attack-runtime.mjs');
   const {stepMobSimulation}=await import('../combat/mob/mob-simulation.mjs');
-  const {projectCasterEffects}=await import('../mob-skill-feedback.mjs');
+  const {projectCasterEffects}=await import('../presentation/combat/mob-skill-feedback.mjs');
   const archive=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
   const entry=archive.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan' && e.key==='map.211040101');
   const plan=await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));

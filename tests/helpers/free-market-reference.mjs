@@ -1,7 +1,7 @@
 /** Independent World Travel oracle for the two products' Free Market regression tests. */
-import {createNpcRuntime, advanceNpcRuntime} from '../../projects/world-travel/systems/adventure-map/npc-runtime-state.mjs';
-import {npcFrameAt} from '../../projects/world-travel/systems/adventure-map/npc-plan.mjs';
-import {planWorldRanks} from '../../projects/world-travel/systems/adventure-map/world-rank-plan.mjs';
+import {createNpcRuntime, advanceNpcRuntime} from '../../projects/world-travel/systems/adventure-map/npc/npc-runtime-state.mjs';
+import {npcFrameAt} from '../../projects/world-travel/systems/adventure-map/npc/npc-plan.mjs';
+import {planWorldRanks} from '../../projects/world-travel/systems/adventure-map/presentation/field/world-rank-plan.mjs';
 import {playerWorldOrderKey} from '../../src/content/map/world-order.mjs';
 
 export function freeMarketRanks(field, movement) {

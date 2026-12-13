@@ -7,9 +7,9 @@ import { validateMapEnvironment } from "../../../../../lrss/movement/map-environ
 import { validateMovementConfig } from "../avatar/movement-config.mjs";
 import { validatePortalLogicalIndex } from "../portal/logic/portal-logical-index.mjs";
 import { validateMapSimulationPlan } from "./map-simulation-plan.mjs";
-import { validateWorldDepthPlan } from "../world-depth-plan.mjs";
+import { validateWorldDepthPlan } from "../presentation/field/world-depth-plan.mjs";
 import { UNCONTACTED_LAYER } from "../../../../../lrss/movement/movement-sim.mjs";
-import { validateNpcMapPlan,NPC_POLICY } from '../npc-plan.mjs';
+import { validateNpcMapPlan,NPC_POLICY } from '../npc/npc-plan.mjs';
 
 export const FIELD_PLAN_NAMESPACE = "struct.AdventureFieldPlan";
 export const FIELD_PLAN_KEY = "bootstrap";

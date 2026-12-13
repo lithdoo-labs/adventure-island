@@ -5,7 +5,7 @@ import { ADVENTURE_DATABASE_PATH } from "../../map/content-database.mjs";
 import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "../../map/field-plan-model.mjs";
 import { validateFieldTree } from "../../../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { fieldPlanRecordKeyForMap } from "../../map/field-plan-keys.mjs";
-import { sceneRootKeyFromPlan } from "../../field-scene-runtime.mjs";
+import { sceneRootKeyFromPlan } from "../../presentation/field/field-scene-runtime.mjs";
 import { resolvePortalDestination } from "../logic/portal-target-resolve.mjs";
 import {
   planCrossMapPortalCommit,

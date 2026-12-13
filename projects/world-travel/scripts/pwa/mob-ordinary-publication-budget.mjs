@@ -6,10 +6,10 @@ import {SKILL_VISUAL_LIMITS} from '../../../../src/presentation/components/ms-sk
 import {FIELD_INPUT_LIMITS} from '../../../../src/presentation/components/ms-field/src/limits.mjs';
 import {validateFieldTree} from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import {ordinaryBodyAppearance} from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
-import {planWorldRanks} from '../../systems/adventure-map/world-rank-plan.mjs';
+import {planWorldRanks} from '../../systems/adventure-map/presentation/field/world-rank-plan.mjs';
 import {attachedEffectOrderKey,damageNumberWorldOrderKey} from '../../../../src/content/map/world-order.mjs';
-import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
-import {layoutDamageNumber} from '../../systems/adventure-map/damage-number-projection.mjs';
+import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/presentation/combat/skill-presentation.mjs';
+import {layoutDamageNumber} from '../../systems/adventure-map/presentation/combat/damage-number-projection.mjs';
 import {auditAttackFeedbackSlots} from './attack-feedback-budget.mjs';
 import {CONTACT_NUMBER_MS,CONTACT_PROTECTION_MS} from '../../systems/adventure-map/combat/contact/contact-state.mjs';
 

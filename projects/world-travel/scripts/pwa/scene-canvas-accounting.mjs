@@ -4,9 +4,9 @@ import {FIELD_CANVAS_LIMITS} from '../../../../src/presentation/components/ms-fi
 import {COMPOSITE_CANVAS_LIMITS} from '../../../../src/presentation/components/ms-avatar/src/ms-avatar.mjs';
 import {composeInternalPaintPlan} from '../../../../src/presentation/components/ms-avatar/src/compose-internal-plan.mjs';
 import {avatarVisualItems,avatarVisualRects} from '../../../../src/presentation/components/ms-avatar/src/visual-geometry.mjs';
-import {projectViewportRelayoutUpdates} from '../../systems/adventure-map/viewport-view-projection.mjs';
-import {applyProjectionPatches} from '../../systems/adventure-map/render-node-patches.mjs';
-import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
+import {projectViewportRelayoutUpdates} from '../../systems/adventure-map/presentation/field/viewport-view-projection.mjs';
+import {applyProjectionPatches} from '../../systems/adventure-map/presentation/render-node-patches.mjs';
+import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/presentation/combat/skill-presentation.mjs';
 import {validatePlayerAttackContentPlan} from '../../systems/adventure-map/combat/player/player-attack-content-plan.mjs';
 import {auditAttackFeedbackSlots} from './attack-feedback-budget.mjs';
 import {ordinaryMapEnvelope} from './mob-ordinary-publication-budget.mjs';

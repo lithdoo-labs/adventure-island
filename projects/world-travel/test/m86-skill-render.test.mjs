@@ -12,10 +12,10 @@ import { readFile,mkdir } from 'node:fs/promises';
 import { startFieldServer } from '../../../src/presentation/components/ms-field/test/harness.mjs';
 import { buildCanonicalAdventureAvatarContent } from '../scripts/pwa/read-adventure-fsdb.mjs';
 import { projectAvatarFromPlan } from '../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
-import { buildBodyVisualPlan } from '../systems/adventure-map/body-visual-plan.mjs';
+import { buildBodyVisualPlan } from '../systems/adventure-map/presentation/combat/body-visual-plan.mjs';
 import { contentVersionOf } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
 import { buildCanonicalAdventureSkillContent } from '../scripts/pwa/read-adventure-skill-content.mjs';
-import { buildSkillPresentationPlan, morphRenderNode } from '../systems/adventure-map/skill-presentation.mjs';
+import { buildSkillPresentationPlan, morphRenderNode } from '../systems/adventure-map/presentation/combat/skill-presentation.mjs';
 
 const candidate = process.env.M86_COMPLETE_CANDIDATE;
 const real = {skip:!candidate && 'requires a verified complete DR-02 candidate'};

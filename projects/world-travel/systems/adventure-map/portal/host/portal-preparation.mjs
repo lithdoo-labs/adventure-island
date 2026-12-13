@@ -4,7 +4,7 @@
 import { skillHandoff } from '../../avatar/skill-handoff-config.mjs';
 import { planCrossMapPortalCommit } from './portal-transaction.mjs';
 import { contentErrorCode as portalContentErrorCode, idlePortalTravelAfterFailedPrepare, prepareCrossMapPortalCommit } from './portal-runtime-bridge.mjs';
-import { prepareNpcTarget } from '../../npc-preparation-owner.mjs';
+import { prepareNpcTarget } from '../../npc/npc-preparation-owner.mjs';
 import { PortalRenderPublicationError } from './portal-cross-map-commit.mjs';
 
 export function createPortalPreparation(host, failureCode) {

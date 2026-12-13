@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
 import {defineMap,defineAction,Population,PlayerSkillRegistry,MobSkillRegistry,createHost} from '../lrss/index.mjs';
 import {mapDefinitions} from '../projects/world-travel/systems/adventure-map/hosts/logical-definitions.mjs';
-import {mobAppearance} from '../projects/world-travel/systems/adventure-map/appearance-definitions.mjs';
+import {mobAppearance} from '../projects/world-travel/systems/adventure-map/presentation/appearance-definitions.mjs';
 const slot={id:'one',template:'mob',placement:{x:0,y:0}};
 const definition=defineMap({version:1,id:'map',revision:'original',slots:[slot],dynamicSlots:true});
 

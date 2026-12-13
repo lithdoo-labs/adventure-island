@@ -1,4 +1,4 @@
-import {decimalAttr} from '../render-attribute.mjs';
+import {decimalAttr} from '../presentation/render-attribute.mjs';
 import { resolveActionName } from "../../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
 import { presentationTimingAttrs } from "../../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
 

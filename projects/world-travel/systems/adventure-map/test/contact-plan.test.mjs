@@ -9,9 +9,9 @@ import { selectMobContactFrame, selectPlayerContactFrame } from "../combat/conta
 import { contactBodySelection } from "../combat/contact/contact-runtime.mjs";
 import { createContactState } from "../combat/contact/contact-state.mjs";
 import { createContactRandom } from "../combat/contact/contact-random.mjs";
-import { buildDamageGlyphPlan, validateDamageGlyphRows } from "../damage-glyph-plan.mjs";
+import { buildDamageGlyphPlan, validateDamageGlyphRows } from "../presentation/combat/damage-glyph-plan.mjs";
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map/map-runtime-state.mjs";
-import { createPresentationState, loadSkillPresentationPlan, attackClipAtSpeed, skillResourcesRenderNode, presentationPhase } from "../skill-presentation.mjs";
+import { createPresentationState, loadSkillPresentationPlan, attackClipAtSpeed, skillResourcesRenderNode, presentationPhase } from "../presentation/combat/skill-presentation.mjs";
 import { planInput, stamp } from "./mob-plan-fixture.mjs";
 import { buildCanonicalAdventureSkillContent } from "../../../scripts/pwa/read-adventure-skill-content.mjs";
 import { buildCanonicalAdventureAvatarContent } from "../../../scripts/pwa/read-adventure-fsdb.mjs";

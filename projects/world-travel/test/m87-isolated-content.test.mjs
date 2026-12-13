@@ -5,8 +5,8 @@ import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { resolve } from 'node:path';
 import { verifyNpcContent,deriveNpcContent,materializeNpcContent,identity,decode,splitNpcStaticBatch } from '../scripts/m87/derive-content.mjs';
-import { prepareNpcFieldPlan } from '../systems/adventure-map/npc-field-plan.mjs';
-import { prepareNpcMapPlan } from '../systems/adventure-map/npc-plan.mjs';
+import { prepareNpcFieldPlan } from '../systems/adventure-map/npc/npc-field-plan.mjs';
+import { prepareNpcMapPlan } from '../systems/adventure-map/npc/npc-plan.mjs';
 import { projectionHash,sha256Hex,canonicalJson } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
 import { sourceBaseline,sourceCliArguments,sourceCliPermissions,sourceFixturePaths,sourceRoute } from '../scripts/source-build/test-support.mjs';
 

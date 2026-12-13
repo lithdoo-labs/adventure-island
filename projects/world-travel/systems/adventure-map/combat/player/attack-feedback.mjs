@@ -2,7 +2,7 @@
 import { freezeDeep, number, oneOf, requireMob } from "../mob/mob-contract.mjs";
 import { validatePlayerAttackContentPlan } from "./player-attack-content-plan.mjs";
 import { mobActionFrame, mobPosition, mobFacing } from "../../map/map-runtime-state.mjs";
-import { layoutDamageNumber } from "../../damage-number-projection.mjs";
+import { layoutDamageNumber } from "../../presentation/combat/damage-number-projection.mjs";
 import { validateContactPoint } from "../contact/contact-geometry.mjs";
 
 const owned = new WeakSet();

@@ -6,7 +6,7 @@ import {startFieldServer} from '../../../msc/components/ms-field/test/harness.mj
 import {buildCanonicalAdventureAvatarContent} from '../scripts/pwa/read-adventure-fsdb.mjs';
 import {projectAvatarFromPlan} from '../../../msc/components/ms-avatar/src/plan-projection.mjs';
 import {glyphPlan,glyphResources,numberOutcome} from './m83-number-fixture.mjs';
-import {createDamageNumberProjection} from '../systems/adventure-map/damage-number-projection.mjs';
+import {createDamageNumberProjection} from '../systems/adventure-map/presentation/combat/damage-number-projection.mjs';
 const {chromium}=createRequire(new URL('../loom-realm/apps/pwa/package.json',import.meta.url))('playwright');
 test('DR-07 actual WebProjector handshake, cold/Retry/zero size, warm feedback and renderer rebuild', {timeout:90000},async t=>{
   const built=await buildCanonicalAdventureAvatarContent(),avatar=projectAvatarFromPlan(built.plan,{expressionPlans:built.feedbackPlans});
@@ -16,7 +16,7 @@ test('DR-07 actual WebProjector handshake, cold/Retry/zero size, warm feedback a
   const browser=await chromium.launch({headless:true});t.after(()=>browser.close());const page=await browser.newPage({viewport:{width:800,height:600}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(server.origin);
   for(const name of ['ms-field','ms-skill-visual','ms-viewport'])await page.addScriptTag({content:await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`,import.meta.url),'utf8')});
-  const business=await Promise.all(['../../msc/components/ms-viewport/src/scene-presentation-contract.mjs','systems/adventure-map/scene-presentation-gate.mjs'].map(p=>readFile(new URL(`../${p}`,import.meta.url),'utf8')));
+  const business=await Promise.all(['../../msc/components/ms-viewport/src/scene-presentation-contract.mjs','systems/adventure-map/presentation/scene-presentation-gate.mjs'].map(p=>readFile(new URL(`../${p}`,import.meta.url),'utf8')));
   await page.addScriptTag({content:`(()=>{${business.map(s=>s.replace(/^import .*;$/gm,'').replace(/^export /gm,'')).join('\n')}\nwindow.createScenePresentationGate=createScenePresentationGate;window.sceneEventFromOwnerPublication=sceneEventFromOwnerPublication;})();`});
   await page.evaluate(async({avatar,resources,glyphPlan,number})=>{
     const {WebProjector}=await import('/packages/renderer/dist/internal/web-projector.js');

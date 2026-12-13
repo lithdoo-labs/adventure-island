@@ -2,7 +2,7 @@ import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar/avatar-loco
 import {contactContent,attackContentRecord} from "./contact-content-harness.mjs";
 import {createContactRandom,drawContactAmount} from '../systems/adventure-map/combat/contact/contact-random.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
-import {applyProjectionPatches} from '../systems/adventure-map/render-node-patches.mjs';
+import {applyProjectionPatches} from '../systems/adventure-map/presentation/render-node-patches.mjs';
 import {seekClipPresentation} from '../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 // Runtime contract tests for the Base → Adventure Map vertical slice
 // (issue #62, T1–T3 of docs/implementation/
@@ -37,7 +37,7 @@ import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
 } from "../systems/adventure-map/map/field-plan-model.mjs";
-import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/field-scene-runtime.mjs";
+import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/presentation/field/field-scene-runtime.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
 import { sourceGameRoot } from "../scripts/source-build/test-support.mjs";
 import { fieldPlanContentKey,fieldPlanRecordKeyForMap } from "../systems/adventure-map/map/field-plan-keys.mjs";

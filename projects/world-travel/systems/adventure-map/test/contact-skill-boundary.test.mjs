@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { createPresentationState, loadSkillPresentationPlan, admitSkill, applyAdmission,
-  advancePresentation, tickMorph, presentationPhase } from '../skill-presentation.mjs';
+  advancePresentation, tickMorph, presentationPhase } from '../presentation/combat/skill-presentation.mjs';
 import { selectPlayerContactFrame } from '../combat/contact/contact-frame-selection.mjs';
 import { stepContactTick, contactFeedback, resetContactContext } from '../combat/contact/contact-state.mjs';
 import { applyContactOutcomeToMovement } from '../combat/contact/contact-impulse.mjs';

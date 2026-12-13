@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { loadDamageGlyphPlan } from '../systems/adventure-map/damage-glyph-plan.mjs';
+import { loadDamageGlyphPlan } from '../systems/adventure-map/presentation/combat/damage-glyph-plan.mjs';
 export const glyphResources = [];
 export const glyphPlan = await loadDamageGlyphPlan({
   async group() { return {rows:(await readFile(new URL('../content/[FSDB]adventure/[group]effect.DamageGlyph/incoming.violet.jsonl',import.meta.url),'utf8')).trim().split(/\r?\n/).map(JSON.parse)}; },

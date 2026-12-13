@@ -11,7 +11,7 @@ import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs
 import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
 import { hashFieldState as stateHash } from "../field-state-hash.mjs";
 import { createStaticFieldState } from "../../../../../msc/components/ms-field/src/field-state.mjs";
-import { applyCameraToFieldState } from "../camera-state.mjs";
+import { applyCameraToFieldState } from "../presentation/field/camera-state.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const movementConfig = Object.freeze({

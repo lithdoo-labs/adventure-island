@@ -45,7 +45,7 @@ const files = [...tests, 'systems/adventure-map/test/contact-impulse-fixture.mjs
   '../../src/simulation/movement/movement-rope.mjs',
   '../../src/simulation/movement/movement-dynamics.mjs',
   '../../src/simulation/movement/movement-intent.mjs',
-  'systems/adventure-map/skill-presentation.mjs',
+  'systems/adventure-map/presentation/combat/skill-presentation.mjs',
   'scripts/research/verify_m83_contact_impulse.mjs'];
 const fingerprints = await Promise.all(files.map(async path => ({ path,
   sha256: createHash('sha256').update(await readFile(new URL(`../../${path}`, import.meta.url))).digest('hex') })));

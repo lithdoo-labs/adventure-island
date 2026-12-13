@@ -1,5 +1,5 @@
 import { BUSINESS_TICK_MS } from '../../../../../lrss/movement/movement-sim.mjs';
-import { advancePresentation, tickMorph, endMorph } from '../skill-presentation.mjs';
+import { advancePresentation, tickMorph, endMorph } from '../presentation/combat/skill-presentation.mjs';
 import { projectAvatarLocomotionAttrs } from './avatar-locomotion.mjs';
 
 export function avatarBodyContext(field) {

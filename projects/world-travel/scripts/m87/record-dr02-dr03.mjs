@@ -40,12 +40,12 @@ for(const [file,expected] of [['test/m87-isolated-content.test.mjs',8],['systems
   tests.push({file,command:['node',...args],passed:expected,failed:0,skipped:0,stdout,stderr});
 }
 // The pure browser modules must bundle without a Node shim, DOM helper, or file access.
-const browser=await build({entryPoints:['systems/adventure-map/npc-runtime-state.mjs','systems/adventure-map/npc-projection.mjs'],
+const browser=await build({entryPoints:['systems/adventure-map/npc/npc-runtime-state.mjs','systems/adventure-map/npc/npc-projection.mjs'],
   bundle:true,platform:'browser',format:'esm',write:false,outdir:'.work/m87-dr03/browser-modules',metafile:true});
 const forbidden=['node:','scripts/','node_modules/'];
 need(!Object.keys(browser.metafile.inputs).some(path=>forbidden.some(p=>path.includes(p))),'unexpected browser module dependency');
-const modules=['systems/adventure-map/npc-plan.mjs','systems/adventure-map/npc-field-plan.mjs','systems/adventure-map/npc-runtime-state.mjs',
-  'systems/adventure-map/npc-projection.mjs','systems/adventure-map/npc-visual-identity.mjs',
+const modules=['systems/adventure-map/npc/npc-plan.mjs','systems/adventure-map/npc/npc-field-plan.mjs','systems/adventure-map/npc/npc-runtime-state.mjs',
+  'systems/adventure-map/npc/npc-projection.mjs','systems/adventure-map/npc/npc-visual-identity.mjs',
   'scripts/m87/build-content.mjs','scripts/m87/derive-content.mjs','scripts/m87/record-dr02-dr03.mjs',
   'test/m87-isolated-content.test.mjs','systems/adventure-map/test/npc-display.test.mjs'];
 const toolHashes=Object.fromEntries(await Promise.all(modules.map(async p=>[p,sha(await readFile(p))])));

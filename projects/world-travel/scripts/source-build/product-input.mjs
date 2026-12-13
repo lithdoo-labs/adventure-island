@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {dirname, join, relative, sep} from 'node:path';
 import {sha256Hex} from '../../../../src/content/identity/hash.mjs';
-import {createNpcRuntime} from '../../systems/adventure-map/npc-runtime-state.mjs';
-import {createNpcVisualAllocator} from '../../systems/adventure-map/npc-visual-identity.mjs';
-import {buildNpcProjection} from '../../systems/adventure-map/npc-projection.mjs';
-import {buildNpcRenderNodes} from '../../systems/adventure-map/npc-render-tree.mjs';
+import {createNpcRuntime} from '../../systems/adventure-map/npc/npc-runtime-state.mjs';
+import {createNpcVisualAllocator} from '../../systems/adventure-map/npc/npc-visual-identity.mjs';
+import {buildNpcProjection} from '../../systems/adventure-map/npc/npc-projection.mjs';
+import {buildNpcRenderNodes} from '../../systems/adventure-map/npc/npc-render-tree.mjs';
 
 function initialDisplay(plan) {
   const sceneEpoch = 1;

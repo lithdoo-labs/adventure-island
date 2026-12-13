@@ -1,4 +1,4 @@
-import { sceneEventFromOwnerPublication } from '../scene-presentation-gate.mjs';
+import { sceneEventFromOwnerPublication } from '../presentation/scene-presentation-gate.mjs';
 
 export const HANDOFF_CHANNEL = 'adventure.skill-handoff';
 

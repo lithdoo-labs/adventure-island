@@ -6,8 +6,8 @@ import { startFieldServer } from "../../../msc/components/ms-field/test/harness.
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { contentVersionOf } from "../../../msc/components/ms-map-adapter/src/hash.mjs";
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../systems/adventure-map/map/map-runtime-state.mjs";
-import { createMobVisualAllocator } from "../systems/adventure-map/mob-visual-identity.mjs";
-import { buildMobProjection } from "../systems/adventure-map/mob-render-projection.mjs";
+import { createMobVisualAllocator } from "../systems/adventure-map/presentation/field/mob-visual-identity.mjs";
+import { buildMobProjection } from "../systems/adventure-map/presentation/field/mob-render-projection.mjs";
 
 const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 async function setup(t) {

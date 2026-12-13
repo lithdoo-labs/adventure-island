@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { createNpcRuntime,advanceNpcRuntime,createNpcDisplayOwner,captureNpcSnapshot,restoreNpcSnapshot } from '../npc-runtime-state.mjs';
-import { npcFrameAt,validateNpcMapPlan } from '../npc-plan.mjs';
-import { createNpcVisualAllocator } from '../npc-visual-identity.mjs';
-import { buildNpcProjection,createNpcProjectionOwner } from '../npc-projection.mjs';
+import { createNpcRuntime,advanceNpcRuntime,createNpcDisplayOwner,captureNpcSnapshot,restoreNpcSnapshot } from '../npc/npc-runtime-state.mjs';
+import { npcFrameAt,validateNpcMapPlan } from '../npc/npc-plan.mjs';
+import { createNpcVisualAllocator } from '../npc/npc-visual-identity.mjs';
+import { buildNpcProjection,createNpcProjectionOwner } from '../npc/npc-projection.mjs';
 
 const path=process.env.M87_NPC_PLANS;
 const plans=path?JSON.parse(await readFile(path,'utf8')).map(validateNpcMapPlan):[];

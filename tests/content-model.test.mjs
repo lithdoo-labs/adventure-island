@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as content from '../src/content/index.mjs';
+
+test('the internal content entry and historical map modules share all pure bindings', async () => {
+  const expected = new Set();
+  for (const name of ['status', 'bounds', 'canonical-json', 'validate']) {
+    const legacy = await import(`../msc/components/ms-map-adapter/src/${name}.mjs`);
+    assert.ok(Object.keys(legacy).length, name);
+    for (const [key, value] of Object.entries(legacy)) {
+      assert.equal(content[key], value, key);
+      expected.add(key);
+    }
+  }
+  assert.deepEqual(Object.keys(content).sort(), [...expected].sort());
+});
+
+test('map status and canonical data retain source semantics without a file reader', () => {
+  const groups = { back: { status: content.SOURCE_PRESENT }, seat: { status: content.SOURCE_ABSENT },
+    rope: { status: content.SOURCE_EMPTY } };
+  const scene = { mapId: '900000001', status: content.SOURCE_PRESENT, groups,
+    diagnostics: [], drawables: [], portals: [{ visualStatus: content.NO_VISUAL_PORTAL }] };
+  const report = content.validateContentClosure(scene);
+  assert.equal(report.ok, true);
+  assert.deepEqual(report.absentGroups, ['seat']);
+  assert.deepEqual(report.emptyGroups, ['rope']);
+  assert.deepEqual(report.presentGroups, ['back']);
+  assert.equal(report.noVisualPortals.length, 1);
+  assert.equal(content.canonicalJson({ z: [2, 1], a: { y: 0, x: 3 } }), '{"a":{"x":3,"y":0},"z":[2,1]}');
+  const missing = content.diagnose(content.RESOURCE_MISSING, 'missing map frame');
+  assert.equal(content.validateContentClosure({ ...scene, diagnostics: [missing] }).ok, false);
+  const { bounds, diagnostics } = content.resolveBounds({}, [], scene.mapId);
+  assert.equal(bounds, null);
+  assert.equal(diagnostics[0].code, 'bounds-unavailable');
+});

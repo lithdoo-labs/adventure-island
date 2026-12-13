@@ -32,6 +32,7 @@ test('isolated product view preserves classic bytes and a single ESM implementat
   }
   assert.equal(scripts.size, 7);
   assert.ok(files.has('../../src/simulation/index.mjs'));
+  assert.ok(files.has('../../src/content/index.mjs'));
   const view = await temporaryRoot(t);
   const game = join(view, 'projects/world-travel');
   for (const [name, bytes] of files) {
@@ -64,7 +65,7 @@ test('isolated product view preserves classic bytes and a single ESM implementat
 
 test('a Git text alias is never staged as a file or followed outside the source tree', async t => {
   const dir = await temporaryRoot(t);
-  for (const name of ['msc/components', 'lrss', 'src/simulation', 'src/presentation']) {
+  for (const name of ['msc/components', 'lrss', 'src/simulation', 'src/presentation', 'src/content']) {
     await mkdir(join(dir, name), { recursive: true });
   }
   const alias = join(dir, 'msc/components/ms-field');

@@ -1,10 +1,11 @@
-name: Presentation fast checks
+name: Presentation and Content fast checks
 on:
   pull_request:
-    branches: [refactor/m3-simulation]
+    branches: [refactor/m3-simulation, refactor/m4-presentation]
     paths:
       - "msc/**"
       - "src/presentation/**"
+      - "src/content/**"
       - "tests/**"
       - "projects/world-travel/**"
       - "projects/boss-battle/**"
@@ -59,7 +60,8 @@ jobs:
           node --test src/presentation/components/ms-skill-visual/test/skill-resource-cache.test.mjs src/presentation/components/ms-skill-visual/test/validate.test.mjs
           node --test src/presentation/components/ms-viewport/test/layout.test.mjs src/presentation/components/ms-viewport/test/scene-preparation.test.mjs
           node --test src/presentation/components/ms-field/test/camera.test.mjs src/presentation/components/ms-field/test/field-project.test.mjs src/presentation/components/ms-field/test/render-preparation.test.mjs src/presentation/components/ms-field/test/render-resource-service.test.mjs src/presentation/components/ms-field/test/resource-read-pool.test.mjs src/presentation/components/ms-field/test/validate.test.mjs
-          node --test msc/components/ms-map-adapter/test/obj-flow.test.mjs
+      - name: Run the complete map adapter suite
+        run: node --test --test-concurrency=2 msc/components/ms-map-adapter/test/*.test.mjs
       - name: Verify root MSC builder paths and migration contracts
         run: |
           npm run check:msc

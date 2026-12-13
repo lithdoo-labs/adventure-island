@@ -1,6 +1,6 @@
 /** Browser-safe NPC display contract. Source/hash verification belongs to the offline compiler. */
 import { record, number, stamp, list, uniqueBy, freezeDeep, requireMob as need } from './mob-contract.mjs';
-import { canonicalJson } from '../../../../msc/components/ms-map-adapter/src/canonical-json.mjs';
+import { canonicalJson } from '../../../../src/content/identity/canonical-json.mjs';
 import { validateWorldOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
 
 export const NPC_POLICY = 'm87-npc-display-v1';

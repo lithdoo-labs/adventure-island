@@ -13,7 +13,7 @@
 | M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7）；L1 通过，L2 待阶段验收** | 已完成领域迁移、兼容转导出、source-view 与入口测试 | 各批次 L1 已通过；阶段 L2 尚待执行 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 完成，[L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691518) 与 [L2](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691514) 通过** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
-| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0 完成，准备拆分入口** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
+| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.1 已实施，待分离 Node 读取** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
 | M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
 | M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
 | M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | 待开始 | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |

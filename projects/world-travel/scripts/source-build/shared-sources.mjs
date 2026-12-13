@@ -43,7 +43,7 @@ export async function listFiles(repoRoot, directory, aliases) {
 }
 
 export async function collectSharedSources(gameRoot, files) {
-  const sharedTrees = ["msc", "lrss", "src/simulation", "src/presentation"];
+  const sharedTrees = ["msc", "lrss", "src/simulation", "src/presentation", "src/content"];
   for (const shared of sharedTrees) {
     const root = resolve(gameRoot, "../..", shared);
     const aliases = shared === "msc" ? COMPONENT_ALIASES : undefined;

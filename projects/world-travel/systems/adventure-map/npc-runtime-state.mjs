@@ -1,6 +1,6 @@
 /** Pure display simulation. No timers, wall clock, RNG, task engine or input listeners. */
 import { record,number,list,freezeDeep,requireMob as need } from './mob-contract.mjs';
-import { canonicalJson } from '../../../../msc/components/ms-map-adapter/src/canonical-json.mjs';
+import { canonicalJson } from '../../../../src/content/identity/canonical-json.mjs';
 import { validateNpcMapPlan,NPC_PRIORITY,NPC_SEMANTICS } from './npc-plan.mjs';
 
 const visible=plan=>plan.placements.filter(p=>!p.hidden);

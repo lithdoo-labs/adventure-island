@@ -10,7 +10,7 @@ import { readMapFacts } from "./fsdb-reader.mjs";
 import { orderDrawables, assertStrictlyIncreasingOrder } from "./order.mjs";
 import { projectRenderTree } from "./project.mjs";
 import { resolveMapScene } from "./resolve.mjs";
-import { validateContentClosure } from "./validate.mjs";
+import { validateContentClosure } from "../../../../src/content/index.mjs";
 
 export {
   readMapFacts,
@@ -41,7 +41,7 @@ export {
   VISUAL_PORTAL,
   UNSUPPORTED,
   portalVisualName,
-} from "./status.mjs";
+} from "../../../../src/content/index.mjs";
 
 export { projectionHash, contentVersionOf, canonicalJson } from "./hash.mjs";
 export { DEFAULT_BUDGET } from "./batch-planner.mjs";

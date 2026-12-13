@@ -1,5 +1,5 @@
 /** Verify the reviewed skill maps before allocating their population or using player v3. */
-import { canonicalJson } from '../../../../msc/components/ms-map-adapter/src/canonical-json.mjs';
+import { canonicalJson } from '../../../../src/content/identity/canonical-json.mjs';
 import { freezeDeep, requireMob } from './mob-contract.mjs';
 import { FREE_MARKET_MOB_STAMP } from './test-hub-admission.mjs';
 

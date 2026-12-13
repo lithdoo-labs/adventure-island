@@ -113,7 +113,7 @@ run('source file order does not affect compiled runtime content or compatibility
 
 run('serialized archive verifies with filesystem permission restricted to compiler modules and the candidate',async()=>{
   const run=promisify(execFile),allow=['scripts/m87','systems/adventure-map','../../msc/components/ms-map-adapter/src','../../msc/components/ms-field/src','../../msc/components/ms-mob/src','../../msc/components/ms-avatar/src','../../msc/components/ms-npc/src',
-    '../../lrss','../../src/simulation','../../src/presentation/projection/map-adapter',
+    '../../lrss','../../src/simulation','../../src/content','../../src/presentation/projection/map-adapter',
     ...['ms-field','ms-mob','ms-avatar','ms-npc'].map(name=>'../../src/presentation/components/'+name+'/src'),
     resolve(path),...sourceFixturePaths()];
   const {stdout}=await run(process.execPath,['--max-old-space-size=4096','--permission',...allow.map(p=>'--allow-fs-read='+resolve(p)),...sourceCliPermissions(),

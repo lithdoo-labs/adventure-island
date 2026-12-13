@@ -3,7 +3,7 @@ import { readFile, realpath, lstat } from "node:fs/promises";
 import { resolve, join, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { contentVersionOf, projectionHash } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
-import { resolveBounds } from "../../../../msc/components/ms-map-adapter/src/bounds.mjs";
+import { resolveBounds } from "../../../../src/content/map/bounds.mjs";
 import { buildFootholdCollisionPlan } from "../../systems/adventure-map/foothold-collision-plan-build.mjs";
 import { buildMapSimulationPlan, deriveMobMotionConfig, assertMapSimulationPlanHash } from "../../systems/adventure-map/map-simulation-plan-build.mjs";
 import { requireMob } from "../../systems/adventure-map/mob-contract.mjs";

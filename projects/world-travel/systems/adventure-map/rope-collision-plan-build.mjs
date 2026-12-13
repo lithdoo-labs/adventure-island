@@ -6,7 +6,7 @@ import {
   SOURCE_ABSENT,
   SOURCE_EMPTY,
   SOURCE_PRESENT,
-} from "../../../../msc/components/ms-map-adapter/src/status.mjs";
+} from "../../../../src/content/map/status.mjs";
 import {
   ROPE_COLLISION_PLAN_MAX_SEGMENTS,
   finiteRopeSegment,

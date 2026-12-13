@@ -1,10 +1,10 @@
 /** M8.5 data, active shared-cache and sparse-rank envelopes. No runtime admission shortcuts. */
-import {validateMobData} from '../../../../msc/components/ms-mob/src/validate.mjs';
-import {validateEffectData} from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
-import {validateSkillResources,skillResourceKey,SKILL_PRELOAD_LIMITS} from '../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
-import {SKILL_VISUAL_LIMITS} from '../../../../msc/components/ms-skill-visual/src/limits.mjs';
-import {FIELD_INPUT_LIMITS} from '../../../../msc/components/ms-field/src/limits.mjs';
-import {validateFieldTree} from '../../../../msc/components/ms-field/src/validate.mjs';
+import {validateMobData} from '../../../../src/presentation/components/ms-mob/src/validate.mjs';
+import {validateEffectData} from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
+import {validateSkillResources,skillResourceKey,SKILL_PRELOAD_LIMITS} from '../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
+import {SKILL_VISUAL_LIMITS} from '../../../../src/presentation/components/ms-skill-visual/src/limits.mjs';
+import {FIELD_INPUT_LIMITS} from '../../../../src/presentation/components/ms-field/src/limits.mjs';
+import {validateFieldTree} from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import {ordinaryBodyAppearance} from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';
 import {planWorldRanks} from '../../systems/adventure-map/world-rank-plan.mjs';
 import {attachedEffectOrderKey,damageNumberWorldOrderKey} from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';

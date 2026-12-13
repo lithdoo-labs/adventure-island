@@ -3,7 +3,7 @@ import { prepareAdventureField as prepareSkillField } from './prepare-field-cont
 import { ContentReadError } from "@loomrealm/subsystem";
 import { ADVENTURE_DATABASE_PATH } from "./content-database.mjs";
 import { validateFieldPlan, FIELD_PLAN_NAMESPACE } from "./field-plan-model.mjs";
-import { validateFieldTree } from "../../../../msc/components/ms-field/src/validate.mjs";
+import { validateFieldTree } from "../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { fieldPlanRecordKeyForMap } from "./field-plan-keys.mjs";
 import { sceneRootKeyFromPlan } from "./field-scene-runtime.mjs";
 import { resolvePortalDestination } from "./portal-target-resolve.mjs";

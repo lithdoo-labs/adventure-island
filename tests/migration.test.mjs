@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile,readdir} from 'node:fs/promises';
+import {mkdir,mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve,relative} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -11,21 +11,30 @@ import {movementIntentFromHeld} from '../lrss/movement/movement-intent.mjs';
 import {readReviewedBaseline} from '../projects/world-travel/scripts/test-hub/reviewed-baseline.mjs';
 import {createGameServer} from '../projects/world-travel/scripts/test-hub/serve.mjs';
 import {gunzipSync} from 'node:zlib';
+import {ensureSourceView} from '../projects/world-travel/scripts/source-build/source-view.mjs';
 import {bundleExecutableSource} from '../projects/world-travel/scripts/pwa/build-installation-bundle.mjs';
 import {changedGameContentPaths,readHeadGameFile} from '../projects/world-travel/scripts/test-hub/git-content-paths.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const sha=b=>createHash('sha256').update(b).digest('hex');
 
-test('migration worker growth is bounded against the frozen original worker',async()=>{
+test('migration worker matches the isolated source view and stays within the frozen growth limit',async t=>{
   const original=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/original-presentation.json.gz'))));
   const before=original.executables.find(e=>e.logicalModule==='subsystems/adventure-map.mjs').source;
-  const after=await bundleExecutableSource(resolve(root,'projects/world-travel'),'systems/adventure-map/subsystem.mjs','subsystems/adventure-map.mjs');
+  const game = resolve(root, 'projects/world-travel');
+  const work = resolve(root, '.work');
+  await mkdir(work, {recursive: true});
+  const parent = await mkdtemp(resolve(work, 'worker-source-view-'));
+  t.after(() => rm(parent, {recursive: true, force: true}));
+  const bundle = dir => bundleExecutableSource(dir, resolve(dir, 'systems/adventure-map/subsystem.mjs'), 'subsystems/adventure-map.mjs');
+  const [after, view] = await Promise.all([bundle(game), ensureSourceView({repoRoot: game, parent})]);
+  const isolated = await bundle(view.directory);
+  assert.equal(sha(isolated), sha(after), 'checkout and isolated M8.6 worker must be byte-identical');
   // Migration overhead guard, separate from unchanged installer/object limits.
   assert.ok(Buffer.byteLength(after)<=Buffer.byteLength(before)+16*1024,'migration introduced more than 16 KiB of runtime code');
 });
 
 test('content recorder uses game-relative paths and reads committed originals after relocation',async()=>{
-  const {mkdtemp,mkdir,writeFile}=await import('node:fs/promises');const {execFileSync}=await import('node:child_process');
+  const {execFileSync}=await import('node:child_process');
   await mkdir(resolve(root,'.work'),{recursive:true});const repo=await mkdtemp(resolve(root,'.work/git-path-check-'));
   const game=resolve(repo,'projects/world-travel');await mkdir(resolve(game,'content'),{recursive:true});
   const file=resolve(game,'content/example.json');await writeFile(file,'{"original":true}\n');

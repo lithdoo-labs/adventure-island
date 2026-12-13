@@ -1,8 +1,8 @@
-import { composeInternalPaintPlan } from '../../../../msc/components/ms-avatar/src/compose-internal-plan.mjs';
-import { avatarVisualItems, avatarVisualRects } from '../../../../msc/components/ms-avatar/src/visual-geometry.mjs';
-import { validateAvatarRenderData } from '../../../../msc/components/ms-avatar/src/avatar-render-data.mjs';
-import { validateActionClip } from '../../../../msc/components/ms-avatar/src/action-clip.mjs';
-import { validateMorphData } from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
+import { composeInternalPaintPlan } from '../../../../src/presentation/components/ms-avatar/src/compose-internal-plan.mjs';
+import { avatarVisualItems, avatarVisualRects } from '../../../../src/presentation/components/ms-avatar/src/visual-geometry.mjs';
+import { validateAvatarRenderData } from '../../../../src/presentation/components/ms-avatar/src/avatar-render-data.mjs';
+import { validateActionClip } from '../../../../src/presentation/components/ms-avatar/src/action-clip.mjs';
+import { validateMorphData } from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 import { freezeDeep } from './mob-contract.mjs';
 
 /** Compile prepared render plans once; never infer height from contact lt/rb or DOM. */

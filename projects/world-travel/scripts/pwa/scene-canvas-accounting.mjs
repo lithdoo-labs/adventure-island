@@ -1,9 +1,9 @@
 /** Retained, preparation and redraw Canvas envelopes, separate from shared images. */
-import {batchCanvasTiles,batchSliceSurface,chooseBackCanvas} from '../../../../msc/components/ms-field/src/elements.mjs';
-import {FIELD_CANVAS_LIMITS} from '../../../../msc/components/ms-field/src/limits.mjs';
-import {COMPOSITE_CANVAS_LIMITS} from '../../../../msc/components/ms-avatar/src/ms-avatar.mjs';
-import {composeInternalPaintPlan} from '../../../../msc/components/ms-avatar/src/compose-internal-plan.mjs';
-import {avatarVisualItems,avatarVisualRects} from '../../../../msc/components/ms-avatar/src/visual-geometry.mjs';
+import {batchCanvasTiles,batchSliceSurface,chooseBackCanvas} from '../../../../src/presentation/components/ms-field/src/elements.mjs';
+import {FIELD_CANVAS_LIMITS} from '../../../../src/presentation/components/ms-field/src/limits.mjs';
+import {COMPOSITE_CANVAS_LIMITS} from '../../../../src/presentation/components/ms-avatar/src/ms-avatar.mjs';
+import {composeInternalPaintPlan} from '../../../../src/presentation/components/ms-avatar/src/compose-internal-plan.mjs';
+import {avatarVisualItems,avatarVisualRects} from '../../../../src/presentation/components/ms-avatar/src/visual-geometry.mjs';
 import {projectViewportRelayoutUpdates} from '../../systems/adventure-map/viewport-view-projection.mjs';
 import {applyProjectionPatches} from '../../systems/adventure-map/render-node-patches.mjs';
 import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';

@@ -1,6 +1,6 @@
 /** DR-05 pure attrs projection. The DR-08 owner will publish these patches. */
 import { contactFeedback, CONTACT_ALERT_MS } from './contact-state.mjs';
-import { presentationTimingAttrs } from '../../../../msc/components/ms-avatar/src/presentation-attrs.mjs';
+import { presentationTimingAttrs } from '../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs';
 
 export function projectContactFeedbackAttrs(state, { bodyKind, locomotion, skillActive, bodyAttrs, actionClips }) {
   const feedback = contactFeedback(state, { bodyKind, idle: locomotion === 'stand', skillActive });

@@ -1,2 +1,2 @@
 /** Shared MSC presentation contract. */
-export * from '../../../../msc/components/ms-viewport/src/viewport-frame.mjs';
+export * from '../../../../src/presentation/components/ms-viewport/src/viewport-frame.mjs';

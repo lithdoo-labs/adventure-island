@@ -4,7 +4,7 @@ import { isReviewedSkillPlayer,loadSkillPlayer } from "./mob-skill-content.mjs";
 import { freezeDeep, list, number, record, requireMob, stamp } from "./mob-contract.mjs";
 import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY, assertAdoptedValue } from "./player-attack-policy.mjs";
 import { contactRectFromPoints } from "./contact-plan.mjs";
-import { validateEffectData } from "../../../../msc/components/ms-skill-visual/src/validate.mjs";
+import { validateEffectData } from "../../../../src/presentation/components/ms-skill-visual/src/validate.mjs";
 import { buildDamageGlyphPlan, validateDamageGlyphRows } from "./damage-glyph-plan.mjs";
 
 export const PLAYER_ATTACK_PLAN_NAMESPACE = "struct.AdventurePlayerAttackPlan";

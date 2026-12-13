@@ -28,7 +28,7 @@ import {
   validateMapEnvironment,
 } from "../../../../lrss/movement/map-environment.mjs";
 import { assertPublishedExtraMapFieldPlanPublishable } from "../../systems/adventure-map/map-m7-publishability.mjs";
-import { FIELD_MAP_222000000 } from "../../../../msc/components/ms-field/src/field-state.mjs";
+import { FIELD_MAP_222000000 } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
 import { fieldPlanContentKey } from "../../systems/adventure-map/field-plan-keys.mjs";
 import { reachableMobOrderKeys } from "../../systems/adventure-map/world-depth-plan.mjs";
 import { buildWorldDepthPlan } from "../../systems/adventure-map/world-depth-plan-build.mjs";

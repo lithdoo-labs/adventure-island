@@ -3,9 +3,9 @@ import {decimalAttr} from './render-attribute.mjs';
  * Browser-safe static Field runtime: project camera attrs onto the published
  * bootstrap AdventureFieldPlan (no Node FSDB, no generated baseline module).
  */
-import { cameraForViewport, stepCameraFollow } from "../../../../msc/components/ms-field/src/camera.mjs";
+import { cameraForViewport, stepCameraFollow } from "../../../../src/presentation/components/ms-field/src/camera.mjs";
 import { cameraBoundsForPlan } from "./camera-state.mjs";
-import { createStaticFieldState } from "../../../../msc/components/ms-field/src/field-state.mjs";
+import { createStaticFieldState } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
 import { validateFieldPlan } from "./field-plan-model.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";
 import { projectViewportRelayoutUpdates } from "./viewport-view-projection.mjs";

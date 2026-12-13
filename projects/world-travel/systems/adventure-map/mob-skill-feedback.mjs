@@ -6,7 +6,7 @@ import { bodyNumberAnchor } from './body-visual-plan.mjs';
 import { ordinaryClipTiming } from './mob-ordinary-feedback-projection.mjs';
 import { ordinaryBodyAppearance } from './mob-ordinary-attack-plan.mjs';
 import { mobDecimalAttr } from './mob-render-projection.mjs';
-import { validateEffectAttrs, validateEffectData } from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
+import { validateEffectAttrs, validateEffectData } from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 
 const clips = new WeakMap();
 // Ordinary and player-hit feedback use indices 0–2 and have independent cast serials.

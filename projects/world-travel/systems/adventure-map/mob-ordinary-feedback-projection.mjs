@@ -2,8 +2,8 @@
 import { assertMobOrdinaryFeedback, effectOwnerOrderKey } from './mob-ordinary-feedback.mjs';
 import { ordinaryBodyAppearance } from './mob-ordinary-attack-plan.mjs';
 import { mobDecimalAttr } from './mob-render-projection.mjs';
-import { seekClipPresentation } from '../../../../msc/components/ms-avatar/src/presentation-timing.mjs';
-import { validateEffectData, validateEffectAttrs } from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
+import { seekClipPresentation } from '../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
+import { validateEffectData, validateEffectAttrs } from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 import { attachedEffectOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
 import { freezeDeep } from './mob-contract.mjs';
 import { createFeedbackRenderPublisher } from './attack-feedback-projection.mjs';

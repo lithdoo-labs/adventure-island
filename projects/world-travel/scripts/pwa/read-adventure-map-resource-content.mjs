@@ -10,7 +10,7 @@ import { buildMapProjection } from "../../../../msc/components/ms-map-adapter/sr
 import { assertPublishedExtraMapFieldPlanPublishable, WALK_MAP_KNOWN_UNSUPPORTED } from "../../systems/adventure-map/map-m7-publishability.mjs";
 import { UNSUPPORTED } from "../../../../msc/components/ms-map-adapter/src/status.mjs";
 import { defaultAdventureFsdbRoot } from "../../../../msc/components/ms-map-adapter/src/fsdb-reader.mjs";
-import { FIELD_MAP_222000000 } from "../../../../msc/components/ms-field/src/field-state.mjs";
+import { FIELD_MAP_222000000 } from "../../../../src/presentation/components/ms-field/src/field-state.mjs";
 import {
   assertExactMapResourceRefSets,
   assertFieldTreeMapResourcesSubsetOfAdapter,

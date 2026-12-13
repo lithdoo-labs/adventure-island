@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import {createNpcRuntime} from '../../world-travel/systems/adventure-map/npc-runtime-state.mjs';
 import {buildNpcProjection} from '../../world-travel/systems/adventure-map/npc-projection.mjs';
 import {buildNpcRenderNodes} from '../../world-travel/systems/adventure-map/npc-render-tree.mjs';
-import {collectRenderResources} from '../../../msc/components/ms-field/src/render-preparation.mjs';
+import {collectRenderResources} from '../../../src/presentation/components/ms-field/src/render-preparation.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 export const sourceRoot = fileURLToPath(new URL('../../world-travel/', import.meta.url));

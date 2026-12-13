@@ -1,4 +1,4 @@
-import { validateWorldItemTree } from '../../../../msc/components/ms-field/src/validate.mjs';
+import { validateWorldItemTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import { requireMob as need,number,record,freezeDeep } from './mob-contract.mjs';
 /** New RenderNode construction, kept out of the DR03 descriptor/archive identities. */
 export function buildNpcRenderNodes(projection,ranks) {

@@ -1,4 +1,4 @@
-import { cameraForViewport, stepCameraFollow } from "../../../../msc/components/ms-field/src/camera.mjs";
+import { cameraForViewport, stepCameraFollow } from "../../../../src/presentation/components/ms-field/src/camera.mjs";
 import { cameraRectFromFootholds, isClientVrInset } from "../../../../msc/components/ms-map-adapter/src/bounds.mjs";
 
 /**

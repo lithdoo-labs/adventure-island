@@ -8,7 +8,7 @@ import {Handler} from "../../../../lrss/index.mjs";
 import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./contact-runtime.mjs";
 import { createDamageNumberProjection } from "./damage-number-projection.mjs";
 import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./scene-presentation-gate.mjs";
-import { SCENE_PRESENTATION_CHANNEL } from "../../../../msc/components/ms-viewport/src/scene-presentation-contract.mjs";
+import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs";
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map-session.mjs";
 import { skillHandoff } from "./skill-handoff-config.mjs";
 import { createPortalPreparation } from "./portal-preparation.mjs";
@@ -69,7 +69,7 @@ import {
   rekeyAvatarNode,
   scaledMovementConfig,
 } from "./skill-presentation.mjs";
-import { BODY_READY_CHANNEL, BODY_READY_EVENT, EFFECT_READY_CHANNEL, EFFECT_READY_EVENT, EFFECT_FAILED_EVENT } from "../../../../msc/components/ms-avatar/src/body-presentation.mjs";
+import { BODY_READY_CHANNEL, BODY_READY_EVENT, EFFECT_READY_CHANNEL, EFFECT_READY_EVENT, EFFECT_FAILED_EVENT } from "../../../../src/presentation/components/ms-avatar/src/body-presentation.mjs";
 import { projectBackCameraUpdates } from "./back-view-projection.mjs";
 import { projectObjFlowCameraUpdates } from "./obj-flow-view-projection.mjs";
 import { applyProjectionPatches } from "./render-node-patches.mjs";

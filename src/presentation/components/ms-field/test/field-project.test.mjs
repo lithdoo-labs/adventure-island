@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { writeSyntheticMap, resetSyntheticFsdb } from "../../ms-map-adapter/test/fixtures/synthetic-fsdb.mjs";
+import { writeSyntheticMap, resetSyntheticFsdb } from "../../../../../msc/components/ms-map-adapter/test/fixtures/synthetic-fsdb.mjs";
 import { buildFieldProjection, stackRankOrder } from "../src/field-project.mjs";
 import { validateFieldTree } from "../src/validate.mjs";
 import { playerSortKey } from "../src/player-node.mjs";

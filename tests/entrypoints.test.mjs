@@ -1,6 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as root from 'lrss-msc';
+import * as mapRuntimeImpl from '../src/simulation/map/map-runtime.mjs';
+import * as mapRuntimeLegacy from '../lrss/map-runtime.mjs';
+import * as mapLifecycleImpl from '../src/simulation/map/map-lifecycle.mjs';
+import * as mapLifecycleLegacy from '../lrss/map-lifecycle.mjs';
+import * as phaseImpl from '../src/simulation/map/phase-driver.mjs';
+import * as phaseLegacy from '../lrss/phase-driver.mjs';
+import * as tickImpl from '../src/simulation/map/tick-driver.mjs';
+import * as tickLegacy from '../lrss/tick-driver.mjs';
+import * as handlerImpl from '../src/simulation/orchestration/handler.mjs';
+import * as handlerLegacy from '../lrss/handler.mjs';
+import * as hostImpl from '../src/simulation/orchestration/host.mjs';
+import * as hostLegacy from '../lrss/host.mjs';
+import * as handoffImpl from '../src/simulation/orchestration/handoff.mjs';
+import * as handoffLegacy from '../lrss/handoff.mjs';
+import * as skillsRegistryImpl from '../src/simulation/skills/skill-registry.mjs';
+import * as skillsRegistryLegacy from '../lrss/skill-registry.mjs';
+import * as skillsExecutionImpl from '../src/simulation/skills/skill-execution.mjs';
+import * as skillsExecutionLegacy from '../lrss/skill-execution.mjs';
+
 import * as definitionsImpl from '../src/simulation/contracts/definitions.mjs';
 import * as definitionsLegacy from '../lrss/definitions.mjs';
 import * as businessImpl from '../src/simulation/contracts/business-result.mjs';
@@ -53,6 +72,14 @@ test('moved actor ownership modules and legacy paths expose identical bindings',
 
 test('moved contract and execution modules retain legacy binding identity', () => {
   const pairs = [[definitionsImpl,definitionsLegacy],[businessImpl,businessLegacy],[populationImpl,populationLegacy],[registryImpl,registryLegacy],[executionImpl,executionLegacy],[actionImpl,actionLegacy]];
+  for (const [next,legacy] of pairs) {
+    assert.deepEqual(Object.keys(next).sort(),Object.keys(legacy).sort());
+    for (const key of Object.keys(next)) assert.strictEqual(next[key],legacy[key],key+' must share one implementation');
+  }
+});
+
+test('moved map, orchestration and skill modules retain legacy binding identity', () => {
+  const pairs = [[mapRuntimeImpl,mapRuntimeLegacy],[mapLifecycleImpl,mapLifecycleLegacy],[phaseImpl,phaseLegacy],[tickImpl,tickLegacy],[handlerImpl,handlerLegacy],[hostImpl,hostLegacy],[handoffImpl,handoffLegacy],[skillsRegistryImpl,skillsRegistryLegacy],[skillsExecutionImpl,skillsExecutionLegacy]];
   for (const [next,legacy] of pairs) {
     assert.deepEqual(Object.keys(next).sort(),Object.keys(legacy).sort());
     for (const key of Object.keys(next)) assert.strictEqual(next[key],legacy[key],key+' must share one implementation');

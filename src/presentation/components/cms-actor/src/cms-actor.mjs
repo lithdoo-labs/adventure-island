@@ -1,4 +1,4 @@
-import { ADVENTURE_DATABASE_PATH } from "../../../compat/content-database.mjs";
+import { ADVENTURE_DATABASE_PATH } from "../../../../../msc/compat/content-database.mjs";
 import {
   formatSkippedLayers,
   frameDuration,

@@ -1,8 +1,9 @@
 # LRSS-MSC 目录迁移进度
 
-**当前分支**　`refactor/m5-content`  
+**当前分支**　`refactor/m6-world-travel`
+
 **代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段**　M5 Content。分支起点为 [M4 的 a825f096](https://github.com/lithdoo-labs/lrss-msc/commit/a825f09629b057e2e1ba5c8f9a95cbfee5df5e9b)，详见 [M5 范围及验证](m5-content-plan.md)。
+**当前阶段**　M6 World Travel 源码迁移与定向检查已完成。基于 [M5 0ce2aa8d](https://github.com/lithdoo-labs/lrss-msc/commit/0ce2aa8dd69558b5eebbb751c127d9413e1dcdae)，详见 [M6 路径对照和检查范围](m6-world-travel.md)。整体验收安排在 M8。
 **总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
 
 ## 阶段状态
@@ -14,7 +15,7 @@
 | M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7）；L1 通过，L2 待阶段验收** | 已完成领域迁移、兼容转导出、source-view 与入口测试 | 各批次 L1 已通过；阶段 L2 尚待执行 |
 | M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 完成，[L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691518) 与 [L2](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691514) 通过** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
 | M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.5 已实施，[M5.6 验收](https://github.com/lithdoo-labs/lrss-msc/pull/88/checks)** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
-| M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | 待开始 | World Travel 产品内部路径 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
+| M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | **M6.0–M6.7 已实施，92 项定向检查通过，完整回归待 M8** | 产品源码、脚本和测试引用 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
 | M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | 待开始 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
 | M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | 待开始 | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
 
@@ -126,6 +127,11 @@
 - [M5.4 共享资源](https://github.com/lithdoo-labs/lrss-msc/commit/9241b6eed4deb2825dc795b1b5cf8ad5f72754f9) 将读取池、解码所有权、渲染资源服务、绘制协调和渲染准备移出组件目录。组件入口仍指向同一份对象。七份浏览器脚本按字节检查。
 - [M5.5 双产品输入](https://github.com/lithdoo-labs/lrss-msc/commit/cdd3affb39876cc4bb0f1483aa159f8584bb6877) 明确包路径、版本与摘要。World Travel 导出已准入的自由市场地图和 NPC 初始显示。Boss Battle 独立校验，跨产品逐 Tick 对照放在测试层。
 - M5.6 执行 [PR #88 检查](https://github.com/lithdoo-labs/lrss-msc/pull/88/checks)。快速检查覆盖组件、地图和构建合同。双产品作业覆盖 WZ 冷构建、历史夹具、原版对照、Chromium、共存和安装预算。验收结果以该 PR 最新提交的两个工作流为准。此分支不触发 Android 或上线发布。
+
+## M6.0–M6.7 World Travel 产品内部目录
+
+- 两个宿主入口和生成的准入文件留在地图子系统根目录，117 个内部文件保留文件名并按领域迁移。两款产品继续各自装配，公开 API、LoomRealm gitlink 和内容锁未变。
+- [M6 记录](m6-world-travel.md)列出分批提交、依赖和直接读文件的消费者。90 个基线用例与两个新用例已在本地通过。浏览器打包依赖图已加入 `test:migration`，连同整套 WZ、双宿主、双产品和浏览器回归在 M8 运行。
 
 ## M1 审计时尚未完成的事项（历史记录）
 

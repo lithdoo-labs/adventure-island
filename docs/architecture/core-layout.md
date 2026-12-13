@@ -1,6 +1,6 @@
 # LRSS-MSC 核心架构与目录迁移方案
 
-**状态**　分阶段实施中。Simulation 和七个表现组件已迁入 `src/`，各批次的实际范围和检查结果见[迁移进度](migration-progress.md)。
+**状态**　分阶段实施中。Simulation、Presentation 和 Content 已迁入 `src/`，World Travel 已按领域整理。各批次的实际范围和检查结果见[迁移进度](migration-progress.md)。
 
 **基线**　[main · c7efe956](https://github.com/lithdoo-labs/lrss-msc/commit/c7efe956ce2ce79f679a2162754052126eebd600)（2026-12-13）
 
@@ -178,7 +178,7 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 
 ### World Travel 内部按领域拆分
 
-基线的 `projects/world-travel/systems/adventure-map/` 直属目录包含 120 个 `.mjs` 文件。建议保留 `subsystem.mjs` 与 `public-host.mjs` 两个稳定入口。内部子目录按下表分批形成。
+基线的 `projects/world-travel/systems/adventure-map/` 直属目录包含 120 个 `.mjs` 文件。M6 保留 `subsystem.mjs` 与 `public-host.mjs` 两个稳定入口，生成文件 `test-hub-admission.mjs` 仍在原址。其余 117 个模块的去向和验收范围见 [M6 迁移记录](m6-world-travel.md)。
 
 | 子目录 | 代表文件或职责 |
 | --- | --- |
@@ -192,7 +192,7 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 | `presentation/` | 产品独有的视口、场景、战斗反馈和资源协调，按 `field/` 与 `combat/` 细分。 |
 | `content-build/`、`validation/` | 碰撞计划、地图模拟计划等离线生成逻辑，以及预算和回放校验。 |
 
-**首个试点**可以只移动 `portal-constants.mjs`、`portal-trigger.mjs`、`portal-target-resolve.mjs`、`portal-decision.mjs`、`portal-arrival.mjs`、`portal-logical-transaction.mjs`。这六个文件向组外的静态依赖集中在运动内核。同步检查 [命令行宿主](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/scripts/lrss/run-logical-host.mjs) 与相关测试的导入。
+**M6.1 试点**先移动了 `portal-constants.mjs`、`portal-trigger.mjs`、`portal-target-resolve.mjs`、`portal-decision.mjs`、`portal-arrival.mjs`、`portal-logical-transaction.mjs`。这六个文件向组外的静态依赖集中在运动内核。同步检查 [命令行宿主](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/scripts/lrss/run-logical-host.mjs) 与相关测试的导入。
 
 [逻辑到达计划](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/systems/adventure-map/portal-logical-transaction.mjs) 不加载画面资源，[画面提交](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/systems/adventure-map/portal-transaction.mjs) 需要场景和相机，[最终交接](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/systems/adventure-map/portal-handoff.mjs) 还会协调战斗及角色资源。这三类行为分别验证。`test-hub-admission.mjs` 由[生成器](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/projects/world-travel/scripts/test-hub/derive-mob.mjs)按固定路径写出，保持原址直至生成器与消费者一起调整。
 

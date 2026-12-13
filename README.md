@@ -11,7 +11,7 @@
 - `src/simulation/`（旧 `lrss/` 入口继续转发）提供公开 Host/类型、定义与双 Registry、Handler/Avatar/Actor、Map/Slot、持续执行、业务候选与交接协调，以及原运动内核。
 - `src/presentation/` 包含七个组件、浏览器脚本、共享资源服务、渲染准备和地图投影。旧组件目录使用 Git 符号链接，检出时需要启用符号链接支持。
 - `src/content/` 将[浏览器可用的地图数据与校验](src/content/index.mjs)和 [Node 文件读取与摘要计算](src/content/node.mjs)分开。地图解析和排序位于 `src/content/map/`，由[离线装配入口](src/presentation/projection/map-adapter/build.node.mjs)连接布局和投影。旧地图适配器保留转导出。
-- `projects/world-travel/`：原入口、内容、游戏策略、LoomRealm 适配和历史资料。
+- `projects/world-travel/` 保留游戏入口、内容和规则。[地图子系统](projects/world-travel/systems/adventure-map/)按宿主、传送、地图、角色、战斗、NPC、表现与离线处理分组。旧文件位置见 [M6 路径对照](docs/architecture/m6-world-travel.md)。
 - `projects/boss-battle/`：第二个产品宿主，按[构建报告](docs/architecture/m5-content-plan.md)接收已准入的安装包和自由市场 NPC 初始数据。
 - `lrss-msc/`：现有设计、决策和验收证据。
 - `archive/rejected-lrss-pilot/`：被否决的试验，仅用于追溯，不参与运行或验收。

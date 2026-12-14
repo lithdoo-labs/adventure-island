@@ -7,8 +7,7 @@ import {join} from 'node:path';
 import {launchChromium} from '../../../../src/presentation/components/ms-field/test/harness.mjs';
 import {validateFieldTree} from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import {readReactorTemplate} from '../../../../src/content/map/reactor.mjs';
-import {reactorDrawable} from '../../../../src/presentation/projection/map-adapter/reactor.mjs';
-import {avatarSortKey} from '../../../../src/content/map/depth.mjs';
+import {bindHeliosStation} from '../../systems/adventure-map/content-build/helios-binding.mjs';
 import {projectAdventureMapFieldScene} from '../../systems/adventure-map/content-build/field-static-projection.mjs';
 
 const [, , source, gameRoot = fileURLToPath(new URL('../../', import.meta.url))] = process.argv;
@@ -25,8 +24,7 @@ try {
   const page = await browser.newPage();
   await page.addScriptTag({path:fileURLToPath(new URL('../../../../src/presentation/components/ms-field/browser/ms-field.browser.js',import.meta.url))});
   for (const instance of template.instances) {
-    const order = instance.mapId === '222020100' ? 24 : 2;
-    const reactors = [reactorDrawable(template,instance,{sortKey:avatarSortKey(3,order)-1, sourceOrder:0, state:1})];
+    const {reactors} = bindHeliosStation(template,instance.mapId);
     const {root} = await projectAdventureMapFieldScene({gameRoot,mapId:instance.mapId,viewport:{width:1000,height:700},reactors});
     const checked = validateFieldTree(root);
     assert.ok(checked.ok,JSON.stringify(checked));

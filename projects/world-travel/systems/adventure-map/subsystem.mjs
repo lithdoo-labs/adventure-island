@@ -12,6 +12,7 @@ import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/compone
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map/map-session.mjs";
 import { skillHandoff } from "./avatar/skill-handoff-config.mjs";
 import { createPortalPreparation } from "./portal/host/portal-preparation.mjs";
+import { passengerTransfer, stationPatch } from "./transport/helios-elevator.mjs";
 import { preparePortalHandoff } from "./portal/host/portal-handoff.mjs";
 import { stableChildren } from "./presentation/field/world-rank-plan.mjs";
 import { loadPlayerAttackContentPlan } from "./combat/player/player-attack-content-plan.mjs";
@@ -208,6 +209,7 @@ export default defineSubsystem((scope) => ({
     let consumer = null;
     let activePlan = null;
     let portalIndex = null;
+    let transportMs = 0;
     let automaticPortalGate = createAutomaticPortalGate();
     let sceneEpoch = 0;
     let sceneRootKey = FIELD_SCENE_ROOT_KEY;
@@ -482,7 +484,7 @@ export default defineSubsystem((scope) => ({
 
       // Build a complete candidate without installing render caches or player authority.
       const stagePresentation = (nextField = fieldState, contactState = contactRuntime.state, camera = {cameraX:Number(cameraX),cameraY:Number(cameraY)}, outgoing = attackOwner?.feedback, attackRuntime = lrss.maps?.active.runtime, ordinaryFeedback = lrss.combat?.ordinary,
-        {playerPresentation=presentation,prepareMobRender=lrss.maps?.prepareRender,relayout=false,slow=lrss.combat?.slow,stun=lrss.combat?.stun,seal=lrss.combat?.seal,playerEffects=lrss.combat?.playerEffects ?? []}={}) => {
+        {playerPresentation=presentation,prepareMobRender=lrss.maps?.prepareRender,relayout=false,slow=lrss.combat?.slow,stun=lrss.combat?.stun,seal=lrss.combat?.seal,playerEffects=lrss.combat?.playerEffects ?? [],clock=transportMs}={}) => {
         const selection = contactBodySelection(contactState,playerPresentation,nextField,avatarTemplate,skillPlan);
         const {phase,bodyAttrs,hostAttrs} = selection;
         const numberTicket = numberProjection.prepare(contactState.numbers);
@@ -531,6 +533,8 @@ export default defineSubsystem((scope) => ({
           cameraPatches.push({key,attrs:{set:{visible:playerInPortalRevealBox(nextField.player,entry) ? 'true':'false'}}});
         }
         children=applyProjectionPatches(children,cameraPatches);
+        const door=stationPatch(portalIndex,children,clock);
+        if(door) children=applyProjectionPatches(children,[door]);
         const structural = currentBody.key!==body.key || children.length!==activeRenderChildren.length
           || children.some(child=>!oldKeys.has(child.key))
           || [...attack.nodes,...ordinary.nodes].some(child=>activeRenderChildren.find(old=>old.key===child.key)?.data!==child.data);
@@ -544,6 +548,7 @@ export default defineSubsystem((scope) => ({
         }};
         if(!structural){
           diff(children);
+          if(door) patches.push(door);
           for(const {key,data} of layoutPatches)if(data){
             const patch=patches.find(node=>node.key===key);
             if(patch)patch.data=data;
@@ -591,13 +596,17 @@ export default defineSubsystem((scope) => ({
       const runCombatTicks = (count) => {
         let portalDecision=null;
         const gate=automaticPortalGate.fork();
+        let clock=transportMs;
         let {ticket,field:nextField,movement:nextMovement,body:nextPresentation,jump}=prepareActorTicks({
           handler:lrss,combat:lrss.combat,count,body:presentation,field:fieldState,movement:lrss.movement,jump:jumpLatch,intent:movementIntent,
           stepMovement:stepAvatarMovement,writes:body=>avatarExecutionWrites(body,skillPlan),ready:sceneGate.ready,
           ordinaryPrepared:sceneGate.ready&&ordinaryPlan!==null,travelPending:field=>field.portalTravel?.phase==='preparing',
           avatar:avatarTemplate,skillPlan,visuals:contactVisuals,
           afterTick(result,{body,field,movement,stunned}){
+            clock+=BUSINESS_TICK_MS;
             portalDecision=automaticPortalDecision(gate,field,movement,body,stunned);
+            const transfer=!portalDecision && sceneGate.ready && passengerTransfer(field,clock);
+            if(transfer) portalDecision=evaluatePortalCandidate({activePlan,fieldState:field,candidate:transfer});
             if(!portalDecision&&result.banish){
               const binding=result.banish,decision=evaluatePortalCandidate({activePlan,fieldState:field,candidate:{
                 name:'mobSkill/'+binding.skillId+'/'+binding.level,targetMap:binding.destination.field,targetName:binding.destination.portal}});
@@ -611,7 +620,7 @@ export default defineSubsystem((scope) => ({
         nextField=view.fieldState;
         const relayout=logicalViewport && (logicalViewport.width!==projectedViewportWidth || logicalViewport.height!==projectedViewportHeight);
         const staged=stagePresentation(nextField,ticket.state,view.camera,ticket.attack.feedback,ticket.runtime,ticket.ordinary,
-          {playerPresentation:nextPresentation,prepareMobRender:ticket.prepareRender,relayout,slow:ticket.slow,stun:ticket.stun,seal:ticket.seal,playerEffects:ticket.playerEffects});
+          {clock,playerPresentation:nextPresentation,prepareMobRender:ticket.prepareRender,relayout,slow:ticket.slow,stun:ticket.stun,seal:ticket.seal,playerEffects:ticket.playerEffects});
         const sceneAttrs=diffAttrs(staged.root.attrs,{'camera-x':cameraX,'camera-y':cameraY},['camera-x','camera-y']);
         if(Object.keys(sceneAttrs).length)staged.patches.push({key:sceneRootKey,attrs:{set:sceneAttrs}});
         const replacement=staged.structural && {zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding)]};
@@ -634,6 +643,7 @@ export default defineSubsystem((scope) => ({
           return;
         }
         retryingCombatPublication=false;
+        transportMs=clock;
         staged.commit();
         fieldState=nextField;lrss.movement=nextMovement;presentation=installBodyCarrier(lrss,nextPresentation);jumpLatch=jump;
         attackOwner=lrss.combat.attack;eventSequence=lrss.combat.eventSequence;automaticPortalGate=gate;
@@ -845,6 +855,7 @@ export default defineSubsystem((scope) => ({
 
       const startCrossMapPortalPrepare = createPortalPreparation({
         lifetime: lrss.transfers, scope, domain, signal: frame.signal, bootstrapMapId: bootstrap.value.mapId,
+        get transportMs() { return transportMs; },
         get fieldState() { return fieldState; }, set fieldState(value) { fieldState = value; },
         get activePlan() { return activePlan; }, get sceneEpoch() { return sceneEpoch; },
         get movement() { return lrss.movement; }, get maps() { return lrss.maps; },
@@ -856,7 +867,7 @@ export default defineSubsystem((scope) => ({
       const tryPortalTravel = (upEdge) => {
         if (!upEdge || lrss.combat?.stun) return false;
         const decision = evaluatePortalOnUpEdge({
-          activePlan,
+          transportMs, activePlan,
           portalIndex,
           fieldState,
           movementState: lrss.movement,

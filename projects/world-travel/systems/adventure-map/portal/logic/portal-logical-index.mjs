@@ -6,7 +6,11 @@ import {
   PORTAL_LOGICAL_INDEX_MAX,
 } from "./portal-constants.mjs";
 
-function portalRowEnabled(_mapId, row, publishedTargetMapIds) {
+import {heliosMaps, isStationPortal} from "../../transport/helios-elevator.mjs";
+
+function portalRowEnabled(mapId, row, publishedTargetMapIds) {
+  if (mapId === '220000000' && /^ev0[0-7]$/u.test(row.pn) &&
+      row.pt === 3 && row.tm === 220000000 && ['ev99','ev12'].includes(row.tn)) return false;
   const pt = Number(row.pt);
   if (pt === 0) return false;
   const targetName = typeof row.tn === "string" ? row.tn : "";
@@ -26,6 +30,7 @@ function freezePortalEntry(entry) {
     targetMap: entry.targetMap,
     targetName: entry.targetName,
     enabled: entry.enabled,
+    ...(entry.script ? {script:entry.script} : {}),
     hRange: entry.hRange,
     vRange: entry.vRange,
   });
@@ -42,7 +47,7 @@ function validateRange(value, name) {
  * @param {ReadonlyArray<object>} portalRows adapter scene.portals or FSDB-shaped rows
  * @param {ReadonlySet<string>} publishedTargetMapIds maps with publishable FieldPlans
  */
-export function buildPortalLogicalIndex(mapId, portalRows, publishedTargetMapIds) {
+export function buildPortalLogicalIndex(mapId, portalRows, publishedTargetMapIds, elevator = null) {
   if (typeof mapId !== "string" || !/^\d{6,12}$/u.test(mapId)) {
     throw new TypeError("mapId must be a canonical numeric map id");
   }
@@ -52,6 +57,9 @@ export function buildPortalLogicalIndex(mapId, portalRows, publishedTargetMapIds
   }
   if (portalRows.length > PORTAL_LOGICAL_INDEX_MAX) {
     throw new TypeError(`portal logical index exceeds ${PORTAL_LOGICAL_INDEX_MAX} entries`);
+  }
+  if (elevator && !heliosMaps.every(id => publishedTargetMapIds.has(id))) {
+    throw new TypeError("Incomplete Helios corridor");
   }
   const entries = [];
   let lastSourceOrder = -1;
@@ -86,6 +94,7 @@ export function buildPortalLogicalIndex(mapId, portalRows, publishedTargetMapIds
     if (typeof row.tn !== "string") {
       throw new TypeError("portal tn must be a string");
     }
+    const station = elevator && isStationPortal(mapId, {name,type:pt,script:row.script,targetMap:targetMapNum,targetName:row.tn});
     entries.push(freezePortalEntry(Object.freeze({
       sourceOrder,
       name,
@@ -96,13 +105,15 @@ export function buildPortalLogicalIndex(mapId, portalRows, publishedTargetMapIds
       y,
       targetMap: targetMapNum,
       targetName: row.tn,
-      enabled: portalRowEnabled(mapId, row, publishedTargetMapIds),
+      ...(station ? {script:row.script} : {}),
+      enabled: Boolean(station) || portalRowEnabled(mapId, row, publishedTargetMapIds),
     })));
   }
   return Object.freeze({
     formatVersion: 1,
     mapId,
     entries: Object.freeze(entries),
+    ...(elevator ? {elevator} : {}),
   });
 }
 
@@ -146,6 +157,8 @@ export function validatePortalLogicalIndex(value, expectedMapId) {
     if (typeof entry.enabled !== "boolean") throw new TypeError("portal entry enabled invalid");
     Object.freeze(entry);
   }
+  if (value.elevator && value.entries.filter(p=>p.enabled && isStationPortal(value.mapId,p)).length !== 1)
+    throw new TypeError("Invalid Helios station");
   Object.freeze(value.entries);
   return Object.freeze(value);
 }

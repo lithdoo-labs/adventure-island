@@ -1,6 +1,7 @@
 /** Trigger admission and travel decisions shared by original and logical hosts. */
 import {mapEnvironmentIsSwim} from '../../../../../../src/simulation/movement/map-environment.mjs';
 import {selectPortalTriggerCandidate} from './portal-trigger.mjs';
+import {boardElevator} from '../../transport/helios-elevator.mjs';
 import {resolveTravelTarget} from './portal-target-resolve.mjs';
 import {planSameMapPortalArrival} from './portal-logical-transaction.mjs';
 export function evaluatePortalOnUpEdge({
@@ -9,6 +10,7 @@ export function evaluatePortalOnUpEdge({
   fieldState,
   movementState,
   viewport,
+  transportMs = 0,
 }, sameMapPlanner = planSameMapPortalArrival) {
   if (fieldState.portalTravel?.phase === "preparing") {
     return Object.freeze({ type: "none" });
@@ -20,7 +22,12 @@ export function evaluatePortalOnUpEdge({
     && (movementState?.grounded !== true || movementState.contact == null)) {
     return Object.freeze({ type: "none" });
   }
-  const candidate = selectPortalTriggerCandidate(portalIndex, fieldState.player, true);
+  let candidate = selectPortalTriggerCandidate(portalIndex, fieldState.player, true);
+  if (candidate?.type === 8 && candidate.script === 'elevator') {
+    candidate = boardElevator(portalIndex,candidate,movementState,transportMs);
+  }
+  if (fieldState.portalTravel?.passenger && transportMs >= fieldState.portalTravel.passenger.depart)
+    return Object.freeze({type:'none'});
   return evaluatePortalCandidate({ activePlan, portalIndex, fieldState, movementState, viewport, candidate },sameMapPlanner);
 }
 
@@ -65,12 +72,15 @@ export function evaluatePortalCandidate({ activePlan, portalIndex, fieldState, m
 }
 
 
-export function idlePortalTravelAfterFailedPrepare(fieldState, code) {
+export function idlePortalTravelAfterFailedPrepare(fieldState, code, transportMs = 0) {
   return Object.freeze({
     ...fieldState,
     portalTravel: Object.freeze({
       ...fieldState.portalTravel,
       phase: "idle",
+      ...(fieldState.portalTravel?.passenger ? {
+        failures:(fieldState.portalTravel.failures ?? 0) + 1, retryAt:transportMs + 1000,
+      } : {}),
       ...(code ? { lastRejectionCode: code } : {}),
     }),
   });

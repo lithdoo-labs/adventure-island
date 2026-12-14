@@ -34,7 +34,14 @@ export function resolveTravelTarget(sourcePortal, targetIndex) {
   return resolveTargetPortalByName(targetIndex, sourcePortal.targetName);
 }
 /** Original ordinary/banish destination resolution on an admitted target plan. */
+import {heliosLanding} from '../../transport/helios-elevator.mjs';
+
 export function resolvePortalDestination(targetPlan,sourcePortal,banish) {
+  if (sourcePortal.elevator && !banish) {
+    const portal = String(sourcePortal.targetMap) === targetPlan.mapId &&
+      targetPlan.mapId === targetPlan.portalLogicalIndex.mapId && heliosLanding(targetPlan.portalLogicalIndex);
+    return {ok:Boolean(portal),portal,code:'HELIOS_LANDING_MISMATCH'};
+  }
   if (banish) {
     const match=banish.matchingPortals.filter(p=>p.pt===0 && p.pn===banish.destination.portal)
       .sort((a,b)=>a.sourceIndex-b.sourceIndex)[0];

@@ -19,16 +19,20 @@ const field = JSON.parse(Buffer.from(bootstrap.body, 'base64'));
 const original = JSON.parse(await readFile(resolve(sourceRoot, 'content/test-hub/free-market-field.json')));
 const viewport = {width: 1000, height: 700};
 
-test('original hub physics and four level 30 skills on five maps without mobs', async () => {
+test('original hub physics and four level 30 skills on five maps with a dual ship invasion', async () => {
   for (const key of ['footholdCollisionPlan', 'ropeCollisionPlan', 'movementConfig', 'mapEnvironment']) assert.deepEqual(field[key], original[key]);
   assert.equal(field.mapId, '910000000');
   assert.equal(field.npcOrderKeys.length, 11);
   assert.ok(!('mobPlan' in field) && !('portalLogicalIndex' in field));
   assert.equal(payload.content.filter(e => e.kind === 'record').length, 5);
-  assert.ok(payload.content.every(e => !/Mob|Attack/.test(e.namespace)));
+  const mob = payload.content.filter(e => e.namespace === 'resource.Mob');
+  assert.equal(mob.length, 57);
+  assert.ok(mob.every(entry => entry.key.startsWith('mob/8150000/')));
   assert.ok(payload.content.some(e => e.namespace === 'resource.Skill'));
-  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-npc', 'ms-skill-visual', 'ms-field']);
+  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-mob', 'ms-npc', 'ms-skill-visual', 'ms-field']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
+  assert.equal(report.mapMonsters, 2);
+  assert.deepEqual(report.maps.map(m => m.bosses), [[], ['8150000','8150000'], [], [], []]);
   assert.equal(report.playerSkills, 4);
   assert.deepEqual(report.skillLevels, {1311001: 30, 1311003: 30, 1311006: 30, 1321003: 30});
   assert.equal(report.source.freeMarket.formatVersion, 1);
@@ -39,7 +43,11 @@ test('original hub physics and four level 30 skills on five maps without mobs', 
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/projection/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));
   assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/')));
-  assert.ok(report.conservativeInstallationBytes < 24 * 1024 * 1024);
+  const songs = payload.content.filter(r => r.namespace === 'resource.Sound');
+  assert.deepEqual(songs.map(r => [r.key, Buffer.byteLength(r.body, 'base64')]),
+    [['Bgm00/FloralLife', 1376392], ['Bgm04/ArabPirate', 2842123]]);
+  const audioBytes = songs.reduce((sum, song) => sum + Buffer.byteLength(song.body, 'base64'), 0);
+  assert.ok(report.conservativeInstallationBytes - audioBytes < 24 * 1024 * 1024);
   for (const size of [192, 512]) {
     const icon = decodePng(await readFile(resolve(projectRoot, `dist/staging/boss-battle/icons/icon-${size}.png`)));
     assert.equal(icon.width, size); assert.equal(icon.height, size);
@@ -153,6 +161,17 @@ test('only the four reviewed pairs travel, repeated visits keep the correct floo
     const {host, field: dest} = next;
     try {
       assert.equal(dest.mapId, start.targetMap);
+      assert.equal(Boolean(host.state.boss), dest.mapId === '200090010');
+      if (dest.boss) {
+        assert.equal(host.state.boss.time, 0);
+        assert.deepEqual(host.state.boss.mobs, []);
+        for (const slot of dest.boss.slots) {
+          assert.ok(!seen.has(slot.key));
+          seen.add(slot.key);
+          const body = dest.root.children.find(n => n.key === slot.key).children[0];
+          assert.deepEqual(body.data.presentation, {sceneEpoch: dest.sceneEpoch, bodyKey: body.key});
+        }
+      }
       assert.equal(dest.sceneEpoch, current.sceneEpoch + 1);
       assert.equal(dest.portals.length, i % 2 ? 4 : 1);
       assert.equal(dest.mapEnvironment.swim, 0);
@@ -182,6 +201,110 @@ test('only the four reviewed pairs travel, repeated visits keep the correct floo
       current = dest;
     } finally { host.close(); }
   }
+});
+
+test('ship flight uses the original frame clock and rolls back a failed publication', async () => {
+  const {field: ship, host} = await prepareTravel(content, field, field.portals[0], 'right', signal);
+  try {
+    const body = () => host.state.root.children.find(n => n.key === ship.boss.slots[0].key).children[0];
+    assert.equal(body().tag, 'ms-mob');
+    assert.equal(body().data.auxiliaryResources.length, 25);
+    assert.deepEqual(Object.keys(body().data.actions), ['fly','stand','attack1','attack2','hit1','die1']);
+    assert.deepEqual(ship.boss.geometry.fly[0].lt, [-70, -140]);
+    const before = host.state;
+    assert.throws(() => host.publish({viewport, ticks: 8}, () => { throw Error('denied'); }), /denied/);
+    assert.equal(host.state, before);
+    function advance(ticks) {
+      for (;ticks > 0; ticks -= 8) host.publish({viewport, ticks: Math.min(ticks, 8)}, () => {});
+    }
+    assert.deepEqual(host.state.boss.ship, {x:585, y:-321, opacity:0});
+    advance(50);
+    assert.deepEqual(host.state.boss.ship, {x:535, y:-271, opacity:128});
+    advance(50);
+    assert.deepEqual(host.state.boss.ship, {x:485, y:-221, opacity:255});
+    advance(149);
+    assert.equal(host.state.boss.mobs.length, 0);
+    advance(1);
+    assert.deepEqual(host.state.boss.mobs.map(m => [m.worldX, m.worldY, m.hp, m.mp]),
+      [[339,155,100000,500], [339,155,100000,500]]);
+    for (let i = 1; i <= 42; i++) {
+      host.publish({viewport, ticks: 1}, () => {});
+      const frame = [90, 190, 300, 420].findIndex(end => i * 20 % 420 < end);
+      assert.equal(Number(body().attrs['frame-index']), frame);
+      assert.equal(host.state.boss.mobs[0].frameIndex, frame);
+    }
+  } finally { host.close(); }
+});
+
+test('two live receivers take independent damage, counterattack, die and stay dead until re-entry', async () => {
+  const {field: ship, host} = await prepareTravel(content, field, field.portals[0], 'right', signal);
+  const seen = new Set();
+  const advance = (ticks, presses = []) => {
+    const strikes = [];
+    while (ticks > 0) {
+      const step = Math.min(8, ticks);
+      const {boss, requests} = host.publish({ticks: step, viewport, presses}, () => {});
+      presses = [];
+      strikes.push(...requests);
+      for (const m of boss.mobs) {
+        seen.add(m.action);
+        if (m.ball) seen.add('projectile');
+      }
+      ticks -= step;
+    }
+    return strikes;
+  };
+  try {
+    advance(250);
+    const original = host.state.boss;
+    advance(30);
+    assert.ok(host.state.boss.mobs.every(m => m.worldX < ship.boss.x));
+    advance(31, ['rightTrigger']);
+    const active = host.state;
+    const reject = () => { throw Error('rollback'); };
+    assert.throws(() => host.publish({ticks: 1, viewport}, reject), /rollback/);
+    assert.equal(host.state, active);
+    const [strike] = advance(1);
+    assert.equal(strike.targets.length, 2);
+    for (const target of strike.targets) {
+      assert.equal(target.damage.length, 3);
+      assert.ok(target.damage.every(n => n >= 2000 && n <= 4000 && Number.isInteger(n)));
+      assert.equal(target.pushX, 0);
+      assert.equal(host.state.boss.mobs.find(m => m.key === target.key).hp,
+        100000 - target.damage.reduce((sum, n) => sum + n, 0));
+    }
+    assert.equal(host.state.boss.numbers.length, 6);
+    assert.ok(validateFieldTree(host.state.root).ok);
+    assert.deepEqual(original.mobs.map(m => m.hp), [100000, 100000]);
+    advance(500);
+    assert.ok(host.state.boss.hits > 0);
+    assert.ok(seen.has('attack1') && seen.has('projectile') && seen.has('attack2'));
+    for (let i = 0; i < 55 && host.state.boss.mobs.some(m => m.hp); i++) {
+      const [request] = advance(80, ['north']);
+      assert.ok(request.targets.every(t => t.damage.length === 1));
+    }
+    assert.ok(seen.has('die1'));
+    advance(600);
+    assert.ok(host.state.boss.mobs.every(m => !m.hp && m.retired));
+    assert.ok(host.state.root.children.filter(n => n.children[0]?.tag === 'ms-mob').every(n => n.attrs.visible === 'false'));
+    assert.equal(advance(80, ['north'])[0].targets.length, 0);
+    const back = await prepareTravel(content, ship, ship.portals[0], 'right', signal);
+    const again = await prepareTravel(content, back.field, field.portals[0], 'right', signal);
+    try {
+      assert.equal(back.host.state.boss, null);
+      assert.deepEqual(again.host.state.boss.mobs, []);
+      assert.equal(again.host.state.boss.time, 0);
+      assert.notEqual(again.field.boss.slots[0].key, ship.boss.slots[0].key);
+    } finally { back.host.close(); again.host.close(); }
+  } finally { host.close(); }
+});
+
+test('ship preparation verifies attack artwork even while the boss is idle', async () => {
+  const bad = {...content, async resource(db, ns, key) {
+    if (key === 'mob/8150000/attack1/ball/0') return {contentVersion: 'bad'};
+    return content.resource(db, ns, key);
+  }};
+  await assert.rejects(prepareTravel(bad, field, field.portals[0], 'left', signal), /Changed scene resource mob/);
 });
 
 test('an absent resource, incorrect return door or cancelled read cannot complete travel', async () => {

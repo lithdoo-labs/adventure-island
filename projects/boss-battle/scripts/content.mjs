@@ -16,7 +16,7 @@ export async function adoptField({original, fieldSha256, npc}) {
   const config = JSON.parse(await readFile(resolve(projectRoot, 'content/project.json')));
   assert.equal(config.initialMapId, '910000000');
   assert.equal(config.initialMapId, config.mapIds[0]);
-  assert.deepEqual(config.mapMonsters, []);
+  assert.ok(!config.mapMonsters.some(p => p.mapId === original.mapId));
   const root = structuredClone(original.root);
   assert.equal(original.mapId, config.initialMapId); assert.equal(original.mobPlan.placements.length, 0);
   assert.equal(original.npcPlan.demo, null, 'this host admits original ambient NPCs only');
@@ -49,17 +49,17 @@ export async function adoptField({original, fieldSha256, npc}) {
 export async function adoptContent(fields, {payload: baseline, gameRoot, resources} = {}) {
   assert.ok(Array.isArray(baseline?.content), "Boss Battle production requires the admitted WZ source payload");
   // A part shared with the source avatar may have a different atlas for this action set.
-  const byKey = new Map(baseline.content.filter(e => !['resource.Avatar', 'resource.Skill'].includes(e.namespace))
+  const byKey = new Map(baseline.content.filter(e => !['resource.Avatar', 'resource.Skill', 'resource.Mob', 'resource.Effect'].includes(e.namespace))
     .map(e => [e.namespace + '/' + e.key, e]));
   for (const entry of resources) byKey.set(entry.namespace + '/' + entry.key, entry);
   const content = fields.map((field, i) => record('struct.BossBattleField', i ? 'map' + field.mapId : 'bootstrap', field));
   const included = new Set();
   for (const field of fields) {
     for (const {resource: r, width, height} of collectRenderResources(field)) {
-      assert.ok(['resource.Avatar', 'resource.Skill', 'resource.Map', 'resource.Npc', 'resource.NpcUi'].includes(r.namespace), r.namespace);
+      assert.ok(['resource.Avatar', 'resource.Skill', 'resource.Map', 'resource.Mob', 'resource.Effect', 'resource.Npc', 'resource.NpcUi'].includes(r.namespace), r.namespace);
       const id = r.namespace + '/' + r.key;
       let entry = byKey.get(id);
-      if (!entry && field !== fields[0] && ['resource.Map', 'resource.Npc'].includes(r.namespace)) {
+      if (!entry && field !== fields[0] && ['resource.Map', 'resource.Mob', 'resource.Npc'].includes(r.namespace)) {
         assert.ok(/^[a-zA-Z0-9_.\/-]+$/u.test(r.key) && !r.key.includes('..') && !r.key.startsWith('/'));
         const bytes = await readFile(resolve(gameRoot, 'content/[FSDB]adventure/[resource]' + r.namespace.slice(9), r.key + '.png'));
         entry = {databasePath: 'adventure', kind: 'resource', namespace: r.namespace, key: r.key,
@@ -79,5 +79,6 @@ export async function adoptContent(fields, {payload: baseline, gameRoot, resourc
       included.add(id);
     }
   }
+  for (const entry of resources.filter(r => r.namespace === 'resource.Sound' && r.key.startsWith('Bgm'))) content.push(entry);
   return content;
 }

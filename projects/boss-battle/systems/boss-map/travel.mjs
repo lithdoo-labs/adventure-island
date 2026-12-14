@@ -20,6 +20,7 @@ export function bindScene(field, epoch) {
     const key = rekey(node.key);
     keys.set(node.key, key);
     let data = node.data;
+    if (node.tag === 'ms-damage-number') data = {...data, presentation: {sceneEpoch: epoch, eventId: key}};
     if (data?.npcSource) data = {...data, npcSource: {...data.npcSource, sceneEpoch: epoch}};
     if (data?.presentation?.bodyKey) {
       data = {...data, presentation: {sceneEpoch: epoch, bodyKey: rekey(data.presentation.bodyKey)}};
@@ -30,7 +31,11 @@ export function bindScene(field, epoch) {
   const root = visit(field.root);
   const rename = row => ({...row, key: keys.get(row.key)});
   return {...field, root, sceneEpoch: epoch, staticUnits: field.staticUnits.map(rename),
-    npcOrderKeys: field.npcOrderKeys.map(rename)};
+    npcOrderKeys: field.npcOrderKeys.map(rename),
+    ...(field.boss && {boss: {...field.boss, shipKey: keys.get(field.boss.shipKey),
+      numbers: field.boss.numbers.map(key => keys.get(key)),
+      slots: field.boss.slots.map(slot => ({...rename(slot), bodyKey: keys.get(slot.bodyKey),
+        effects: Object.fromEntries(Object.entries(slot.effects).map(([id, key]) => [id, keys.get(key)]))}))}})};
 }
 
 export async function prepareTravel(content, source, portal, facing, signal) {
@@ -39,7 +44,7 @@ export async function prepareTravel(content, source, portal, facing, signal) {
   const exits = target.portals.filter(p => p.name === portal.targetName &&
     p.targetMap === source.mapId && p.targetName === portal.name);
   if (target.mapId !== portal.targetMap || exits.length !== 1) throw new Error('Missing reciprocal portal');
-  const resources = collectRenderResources(target.root);
+  const resources = collectRenderResources(target);
   for (let i = 0; i < resources.length; i += 8) {
     signal.throwIfAborted();
     await Promise.all(resources.slice(i, i + 8).map(async ({resource: r}) => {

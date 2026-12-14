@@ -28,7 +28,9 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       x: Number(avatar?.parentElement.getAttribute('world-x')), y: Number(avatar?.parentElement.getAttribute('world-y')),
       action: avatar?.getAttribute('action'), frame: avatar?.getAttribute('frame-index'),
       npcs: [...document.querySelectorAll('ms-npc')].map(n => ({template: n._data?.templateId, state: n.getAttribute('data-render-state'), visual: n.getAttribute('visual-state')})),
-      mobs: document.querySelectorAll('ms-mob').length, skills: document.querySelectorAll('ms-effect[visible=true],ms-morph').length,
+      mobs: document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length,
+      skills: [...document.querySelectorAll('ms-effect[visible=true]')].filter(n =>
+        n._data?.clip?.frames[0].resource.namespace === 'resource.Skill').length,
       diagnostics: frame?.diagnostics(), failure: window.__loomrealmPwa?.failure, text: document.body.innerText.slice(0, 1500)};
   }, label);
   const ready = () => page.waitForFunction(() => {
@@ -77,7 +79,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       await page.waitForTimeout({swingP1: 490, burster2: 750, alert3: 530, rush: 150}[action]);
       await page.screenshot({path: resolve(output, action + '.png')});
       await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2'
-        && !document.querySelector('ms-effect[visible=true]'), null, {timeout: 5000});
+        && ![...document.querySelectorAll('ms-effect[visible=true]')].some(n => n._data?.clip?.frames[0].resource.namespace === 'resource.Skill'), null, {timeout: 5000});
     };
     await cast('ShiftLeft', 'swingP1');
     await cast('ControlLeft', 'burster2');
@@ -126,7 +128,27 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
         const frame = await page.locator('ms-reactor').evaluate(n => n._data.frameIndex);
         await page.waitForFunction(i => document.querySelector('ms-reactor')?._data.frameIndex !== i, frame, {timeout: 3000});
       }
-      assert.equal(boss.mobs + boss.skills, 0);
+      assert.equal(boss.skills, 0);
+      assert.equal(boss.mobs, 0);
+      if (id === '200090010') {
+        await page.waitForFunction(() => document.querySelector('ms-field-music')?.dataset.state === 'playing',
+          null, {timeout: 3500});
+        assert.equal(await page.locator('ms-field-music').getAttribute('data-track'), 'Bgm04/ArabPirate');
+        await page.waitForFunction(() => [...document.querySelectorAll('ms-effect')].some(n =>
+          n._data.clip.frames[0].resource.key === 'ship/ossyria/97' && n.getAttribute('opacity') === '255'));
+        assert.equal((await snapshot('enemy ship')).mobs, 0);
+        await page.screenshot({path: resolve(output, 'approach.png')});
+        await page.waitForFunction(() => document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length === 2,
+          null, {timeout: 7000});
+        const mob = page.locator('ms-mob').first();
+        assert.equal(await mob.getAttribute('action'), 'fly');
+        await page.waitForFunction(() => {
+          const n = document.querySelector('ms-mob');
+          const canvas = n?.shadowRoot?.querySelector('canvas');
+          return n?.getAttribute('data-render-state') === 'ready' && n.diagnostics().paints >= 3
+            && canvas?.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v > 0);
+        }, null, {timeout: 5000});
+      }
       assert.equal(await page.locator('ms-portal-visual').count(), 1);
       assert.equal(await page.locator('ms-reactor').count(), npcCount);
       await page.screenshot({path: resolve(output, id + '.png')});
@@ -136,6 +158,26 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
         await page.waitForTimeout(160);
         assert.equal((await snapshot('restricted ship')).action, 'stand2');
         await cast('ControlLeft', 'burster2');
+        await page.waitForFunction(() => !document.querySelector('ms-damage-number[visible=true]'));
+        await page.keyboard.press('KeyV');
+        await page.waitForFunction(() => document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]').length >= 2,
+          null, {timeout: 5000});
+        const damage = await page.locator('ms-damage-number[visible=true]').evaluateAll(nodes =>
+          nodes.map(n => Number(n._data.glyphs.map(g => g.resource.key.at(-1)).join(''))));
+        assert.equal(damage.length, 2);
+        assert.ok(damage.every(amount => amount >= 2000 && amount <= 4000));
+        await page.screenshot({path: resolve(output, 'invasion-hit.png')});
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'stand2');
+        if (process.env.BB_FULL_FIGHT === '1') {
+          const visible = page.locator('ms-world-item[visible=true] > ms-mob');
+          for (let cast = 0; cast < 55 && await visible.count(); cast++) {
+            await page.keyboard.press('KeyV');
+            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'alert3');
+            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'stand2');
+          }
+          assert.equal(await visible.count(), 0);
+          await page.screenshot({path: resolve(output, 'deck-cleared.png')});
+        }
       } else if (id === '280030000') await cast('KeyV', 'alert3');
       else if (id === '220080001') await cast('KeyX', 'rush');
       else await cast('ShiftLeft', 'swingP1');
@@ -146,9 +188,23 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       snapshots.push(back);
       assert.equal(back.x, x);
       assert.equal(back.y, 4);
+      assert.equal(back.mobs, 0);
+      assert.equal(await page.locator('ms-mob,ms-damage-number').count(), 0);
+      assert.equal(await page.locator('ms-field-music').getAttribute('data-track'), 'Bgm00/FloralLife');
       assert.equal(back.npcs.length, 11);
       assert.equal(back.diagnostics.preparation.retained, snapshots[0].diagnostics.preparation.retained);
       assert.equal(back.diagnostics.presentation.binding.sceneEpoch, boss.diagnostics.presentation.binding.sceneEpoch + 1);
+      if (id === '200090010') {
+        await page.keyboard.press('ArrowUp');
+        await settled(id);
+        assert.equal((await snapshot('fresh approach')).mobs, 0);
+        await page.waitForFunction(() => document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length === 2,
+          null, {timeout: 8000});
+        await page.keyboard.press('ArrowUp');
+        await settled('910000000');
+        await ready();
+        assert.equal(await page.locator('ms-mob').count(), 0);
+      }
     }
     assert.deepEqual(errors, []);
   } finally {

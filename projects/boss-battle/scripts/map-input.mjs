@@ -3,6 +3,8 @@ import {execFileSync} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {adoptContent, adoptField, projectRoot, sourceRoot} from './content.mjs';
+import {extractBoss} from './boss-input.mjs';
+import {addShipBoss} from './boss-plan.mjs';
 import {stageParser} from './parser.mjs';
 import {readProductInput} from './product-input.mjs';
 import {pathToFileURL} from 'node:url';
@@ -23,7 +25,7 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
     const evidence = extractSkills(parserRoot, gameRoot);
     await verifySkills(evidence);
     const assets = await buildSkillContent(gameRoot, evidence, hub.player);
-    const {playerSkillLevel} = JSON.parse(await readFile(resolve(projectRoot, 'content/project.json')));
+    const {playerSkillLevel, mapMonsters, playerDamage} = JSON.parse(await readFile(resolve(projectRoot, 'content/project.json')));
     const compiled = compileSkills(assets, playerSkillLevel);
     const {avatar} = compiled;
     const {hashes, parts, resources} = assets;
@@ -34,14 +36,22 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
     const initialField = {...hub, root: {...hub.root, children}, locomotionActions};
     const {fields, source} = await buildMaps(gameRoot, initialField, original, writeCatalog);
     if (writeCatalog) return;
+    assert.equal(mapMonsters.length, 1);
+    const boss = await extractBoss(parserRoot, gameRoot);
+    const ship = fields.find(f => f.mapId === mapMonsters[0].mapId);
+    assert.ok(ship && source.maps[ship.mapId], 'missing ship map');
+    assert.deepEqual(source.maps[ship.mapId].life, []);
+    const arena = await addShipBoss(ship, mapMonsters[0], boss, source.maps[ship.mapId].shipObj, gameRoot, playerDamage);
+    fields[0].music = arena.hubMusic;
+    resources.push(...arena.resources);
     for (const field of fields) addSkills(field, compiled);
     const content = await adoptContent(fields, {payload, gameRoot, resources});
     const maps = fields.map(f => ({mapId: f.mapId, portals: f.portals, sourceSha256: f.sourceSha256,
-      npcs: f.npcOrderKeys.length, footholds: f.footholdCollisionPlan.segments.length,
+      npcs: f.npcOrderKeys.length, bosses: f.boss ? f.boss.slots.map(() => f.boss.templateId) : [], footholds: f.footholdCollisionPlan.segments.length,
       rawExit: source.maps[f.mapId]?.exit, reactor: source.maps[f.mapId]?.reactor?.templateId}));
     return {content, mapIds: fields.map(f => f.mapId), maps, initialAvatar: {parts, actions},
       skillLevels: Object.fromEntries(Object.keys(evidence.skills).map(id => [id, playerSkillLevel])),
-      archives: {...source.hashes, ...hashes, ...evidence.archives}};
+      archives: {...source.hashes, ...hashes, ...evidence.archives, ...boss.archives}};
   } finally {
     await rm(gameRoot, {recursive: true, force: true, maxRetries: 4});
   }

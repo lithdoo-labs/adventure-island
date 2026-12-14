@@ -19,5 +19,8 @@
     "sit"
   ],
   "playerSkillLevel": 30,
-  "mapMonsters": []
+  "playerDamage": {"min": 2000, "max": 4000},
+  "mapMonsters": [
+    {"mapId": "200090010", "templateId": "8150000", "x": 339, "y": 148, "count": 2, "spawnMs": 5000}
+  ]
 }

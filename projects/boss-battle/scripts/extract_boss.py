@@ -41,7 +41,8 @@ def extract(parser, out):
     hashes, actions, attacks, audio = {}, {}, {}, {}
     with ExitStack() as stack:
         mob = fixed_source(stack, "Mob", hashes)[TEMPLATE + ".img"].parse()
-        sounds = fixed_source(stack, "Sound", hashes)["Mob.img"].parse().get(TEMPLATE)
+        sound_images = fixed_source(stack, "Sound", hashes)
+        sounds = sound_images["Mob.img"].parse().get(TEMPLATE)
         info = properties(mob.get("info"))
         require(info["boss"] == 1 and info["maxHP"] == 100000 and info["maxMP"] == 500, TEMPLATE)
         require({a.name for a in mob.children()} == set(ACTIONS) | {"info"}, "unexpected actions")
@@ -60,6 +61,11 @@ def extract(parser, out):
                         attack[track] = clip(spec.get(track), name + "/" + track, dest)
                 attacks[name] = attack
         codec = cms.Codec(None, ["Sound"])
+        for book, track in (("Bgm00", "FloralLife"), ("Bgm04", "ArabPirate")):
+            song = sound_images[book + ".img"].parse().get(track)
+            data = codec.sound_bytes(song)
+            require(codec.sound_ext(data) == "mp3" and len(data) == song.value, track)
+            (out / (track + ".mp3")).write_bytes(data)
         for child in sounds.children():
             source, status = cms.resolve_uol(child)
             require(status == "ok", child.name)

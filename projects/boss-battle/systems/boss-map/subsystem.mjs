@@ -19,6 +19,17 @@ function sceneLayout(field, screen) {
     viewport: size && {width: size.width, height: size.height}};
 }
 
+function sceneRoots(field, viewport) {
+  const roots = [];
+  const suffix = ':e' + field.sceneEpoch;
+  if (field.music) roots.push({key: 'bgm' + suffix, tag: 'ms-field-music', attrs: {}, data: field.music, children: []});
+  if (field.boss) {
+    const resources = field.boss.glyphs.map(({width, height, resource}) => ({width, height, resource}));
+    roots.push({key: 'numbers' + suffix, tag: 'ms-skill-resources', attrs: {}, data: {resources}, children: []});
+  }
+  return [...roots, viewport];
+}
+
 export default defineSubsystem(scope => ({
   async frame(frame) {
     let host, domain, controls, subscription, unsubscribe, timer, stopped = false, abort;
@@ -48,7 +59,7 @@ export default defineSubsystem(scope => ({
         const size = layout.viewport ?? viewport;
         next.host.publish({viewport: size}, (_, root) => {
           const wrapped = wrapSceneWithViewportFrame(root, binding);
-          domain.replace({zIndex: 0, roots: [{...wrapped, attrs: layout.attrs}]});
+          domain.replace({zIndex: 0, roots: sceneRoots(next.field, {...wrapped, attrs: layout.attrs})});
         });
         gate.commit(binding);
         const previous = host;
@@ -79,7 +90,7 @@ export default defineSubsystem(scope => ({
           if (next) { viewport = next; if (domain) project(0); }
         }
       }));
-      host.publish({viewport}, (_, root) => { domain = scope.createRenderDomain({zIndex: 0, roots: [wrapSceneWithViewportFrame(root, gate.binding)]}); });
+      host.publish({viewport}, (_, root) => { domain = scope.createRenderDomain({zIndex: 0, roots: sceneRoots(field, wrapSceneWithViewportFrame(root, gate.binding))}); });
       controls = createControlsConsumer(scope.presentationEvents, frame, {
         onState(state) {
           const next = Array.isArray(state?.down) ? state.down : [];

@@ -1,3 +1,5 @@
+import {receivers, settle} from './boss/combat.mjs';
+import {createBoss, stepBoss, projectBoss} from './boss/boss-runtime.mjs';
 import {stepRush} from './skill/rush-motion.mjs';
 import {skillRegistry, initialSkills, admitSkill, stepSkills} from './skill/skill-runtime.mjs';
 import {placeTracks, projectTracks} from './skill/skill-presentation.mjs';
@@ -28,9 +30,9 @@ export function ambientNpcState(data, timeMs, sequence) {
     mediaPhaseMs: media?.phase ?? null, mediaFrame: media?.frame ?? null};
 }
 
-/** Same sparse rank allocation as the original, for this host's player and ambient NPCs. */
+/** Same sparse rank allocation as the original, for this host's player, boss and ambient NPCs. */
 export function worldRanks(field, movement) {
-  const dynamics = [...field.npcOrderKeys, {key: field.player.nodeKey,
+  const dynamics = [...field.npcOrderKeys, ...(field.boss?.slots ?? []), {key: field.player.nodeKey,
     orderKey: playerWorldOrderKey({...field.player, layer: movement.layer, zM: movement.platform})}]
     .sort((a, b) => compareWorldOrder(a.orderKey, b.orderKey));
   const capacity = 2 ** Math.ceil(Math.log2(Math.max(4, dynamics.length))), width = capacity + 1;
@@ -57,7 +59,18 @@ export function worldRanks(field, movement) {
     ranks[exit.key] = String(playerRank);
   }
   if (field.skillSet) placeTracks(ranks, field.player.nodeKey, field.skillSet.tracks,
-    field.root.children.filter(node => node.tag === 'ms-effect'));
+    field.root.children.filter(node => node.tag === 'ms-effect' && node.key.startsWith('use:')));
+  if (field.boss) {
+    // The invasion ship sails in front of the sky but behind the deck.
+    const firstBatch = field.root.children.find(node => node.tag === 'ms-map-batch');
+    const before = Math.min(Number(ranks[firstBatch.key]), Number(ranks[field.player.nodeKey]),
+      ...field.boss.slots.map(slot => Number(ranks[slot.key])));
+    for (const key of Object.keys(ranks)) if (Number(ranks[key]) >= before) ranks[key] = String(Number(ranks[key]) + 1);
+    ranks[field.boss.shipKey] = String(before);
+    let next = Math.max(...Object.values(ranks).map(Number));
+    for (const slot of field.boss.slots) for (const key of Object.values(slot.effects)) ranks[key] = String(++next);
+    for (const key of field.boss.numbers) ranks[key] = String(++next);
+  }
   return ranks;
 }
 
@@ -65,19 +78,25 @@ export function worldRanks(field, movement) {
 export function createMapHost(field, arrival) {
   const set = field.skillSet;
   const registry = set && skillRegistry(set);
-  const tracks = set && field.root.children.filter(node => node.tag === 'ms-effect');
+  const tracks = set && field.root.children.filter(node => node.tag === 'ms-effect' && node.key.startsWith('use:'));
   const handler = new Handler({avatarId: 'boss-battle-player'});
   handler.movement = arrival ?? handler.createMovement({...field.player, platform: field.player.zM,
     mapEnvironment: field.mapEnvironment, segments: field.footholdCollisionPlan.segments});
   const avatar = field.root.children.find(n => n.key === field.player.nodeKey).children[0];
   const clips = new Map(avatar.children.map(n => [n.attrs.name, n.data.clip]));
-  let current = {skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
+  const bossNodes = new Map();
+  if (field.boss) for (const node of field.root.children) {
+    bossNodes.set(node.key, node);
+    if (node.children[0]?.tag === 'ms-mob') bossNodes.set(node.children[0].key, node.children[0]);
+  }
+  const bossActions = field.boss && bossNodes.get(field.boss.slots[0].bodyKey).data.actions;
+  let current = {boss: createBoss(field), skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
   function stage(ticks, held, jumpPressed, viewport, presses, combat) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
-    let {movement, action, elapsedMs, skills} = current;
+    let {movement, action, elapsedMs, skills, boss} = current;
     const requests = [];
     const intent = movementIntentFromHeldForState(held);
     for (let i = 0; i < ticks; i++) {
@@ -93,7 +112,11 @@ export function createMapHost(field, arrival) {
       movement = handler.stepMovement(movement, stepIntent, field.footholdCollisionPlan, field.ropeCollisionPlan,
         field.movementConfig, field.mapEnvironment, {jumpPressed: !casting && i === 0 && jumpPressed && !intent.down,
           jumpHeld: stepIntent.jump, dropPressed: !casting && i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
-      if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests, combat);
+      if (boss) boss = stepBoss(boss, field, bossActions, movement);
+      const pending = requests.length;
+      if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests,
+        boss ? receivers(boss, field.boss) : combat);
+      if (boss && requests.length > pending) settle(boss, requests[pending], field);
       if (skills?.rush) {
         const next = stepRush(movement, skills.rush, 20, field.footholdCollisionPlan.segments);
         movement = next.movement;
@@ -122,6 +145,7 @@ export function createMapHost(field, arrival) {
     const ranks = worldRanks(field, movement);
     for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
     add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
+    if (boss) projectBoss(boss, field, bossNodes, add, movement, current.boss);
     if (skills) projectTracks(set.tracks, tracks, skills, movement, add);
     add({key: avatar.key, attrs: {set: {action, facing: skills?.activeCast?.facing ?? movement.facing,
       ...presentationTimingAttrs(clips.get(action), elapsedMs)}}});
@@ -150,7 +174,7 @@ export function createMapHost(field, arrival) {
       const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
       return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
     });
-    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, requests}, nodes};
+    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, boss, requests}, nodes};
   }
   return {
     get state() { return current; },

@@ -1,15 +1,23 @@
-# Boss Battle · BB2
+# Boss Battle · BB3
 
 从自由市场 `910000000` 出生，向右走到一层编号门前，站稳后按 ↑ 进入。到达后松开 ↑，在光门前重新按 ↑ 回到原编号门。方向键控制移动与攀爬，Z 跳跃。刷新后回到自由市场初始位置。
 
 | 一层编号门 | 目的地 | CMS079 地图 ID | 双向连接 | 场景内容 |
 |---|---|---|---|---|
-| 1 | 蝙蝠魔 · 开往天空之城 | 200090010 | in01 ↔ in00 | 飞船甲板、滚动云层 |
+| 1 | 蝙蝠魔 · 开往天空之城 | 200090010 | in01 ↔ in00 | 飞船甲板、入侵敌船、两只蝙蝠魔 |
 | 2 | 扎昆的祭台 | 280030000 | in02 ↔ st00 | NPC 2030010、祭台 2111001 |
 | 3 | 闹钟 · 时间塔的本源 | 220080001 | in03 ↔ st00 | NPC 2041025、机关 2201004 的七帧初始动画 |
 | 4 | 鱼王 · 皮亚奴斯洞穴 | 230040420 | in04 ↔ out00 | 陆地移动、中央绳梯 |
 
-地图已开放[四组往返](content/routes.json)。其余市场入口、原图支线、船舱、航程、敌船事件、机关交互、Boss 实体、伤害结算和存档均未开放。保留市场 11 个 NPC 及电视动画。鱼王洞穴的两条怪物放置记录仅用于源数据审计。
+地图已开放[四组往返](content/routes.json)。其余市场入口、原图支线、船舱、航程、机关交互、其余三图的 Boss 和存档均未开放。保留市场 11 个 NPC 及电视动画。鱼王洞穴的两条怪物放置记录仅用于源数据审计。
+
+## 1 号门的蝙蝠魔入侵
+
+进入甲板即触发入侵。背景音乐从自由市场的 FloralLife 切换为 ArabPirate，右上方敌船用 2 秒接近并渐显，随后漂浮。入场第 5 秒同时生成两只蝙蝠魔。每只初始 HP 100000、MP 500，可追击、碰撞、发射魔法弹和施放范围魔法。
+
+在甲板上按 V 可同时攻击靠近的两只怪物。面向目标按左 Ctrl 发动枪连击，每个命中目标显示三段独立伤害。[角色伤害配置](content/project.json)给出每段整数范围 2000～4000。角色受击时有短暂的颜色反馈和保护，HP 与 MP 不扣减。两只怪物死亡后留在当前甲板不会重新生成。随时回到 in00 门松开再按 ↑ 返回自由市场，再进入 1 号门将重新开始本次入侵。
+
+[入侵依据与验证步骤](research/bosses/BB3-INVASION.md)列出了版本差异、项目规则和未开放内容。
 
 ## 初始角色
 
@@ -32,7 +40,7 @@
 | N | V | 龙咆哮 | 周身范围攻击 |
 | E | X | 突进 | 地面施放，飞船甲板禁用。无目标只显示动作与特效 |
 
-[运行规则与参考范围](research/skills/BB2.3-REFERENCE-RUNTIME.md)列出原始资源和参考实现的区别。当前没有怪物受击、伤害数字和游戏内音效。[技能验收记录](research/skills/BB2.6-ACCEPTANCE.md)列出五张地图上的按键检查和独立目标测试。
+[运行规则与参考范围](research/skills/BB2.3-REFERENCE-RUNTIME.md)列出原始资源和参考实现的区别。甲板已接入怪物受击和逐段伤害数字。当前仅播放背景音乐。[技能验收记录](research/skills/BB2.6-ACCEPTANCE.md)列出五张地图上的按键检查和独立目标测试。
 
 ## BB2 技能研究
 
@@ -55,6 +63,7 @@ npm run test:skills:browser --workspace boss-battle
 ```powershell
 npm run build --workspace boss-battle
 npm test --workspace boss-battle
+npm run test:boss --workspace boss-battle
 npm run test:browser --workspace boss-battle
 npm run dev --workspace boss-battle
 ```

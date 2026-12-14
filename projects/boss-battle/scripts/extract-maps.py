@@ -38,6 +38,15 @@ def resting_reactor(archive, dest, mid, placement):
                 states=[dict(frame=0, transitions=[])], placements=[dict(index=0, mapId=mid, **placement)])
 
 
+def enemy_ship(images, root, dest):
+    obj = {p.name: p.value for p in root.get("shipObj").children()}
+    require(obj["shipKind"] == 1 and obj["shipObj"] == "Map/Obj/vehicle/ship/ossyria/97", "unexpected ship")
+    frame = images["Obj/vehicle.img"].parse().get("ship").get("ossyria").get("97").get("0")
+    with decode_scaled_canvas(frame, cms.decode_canvas, region=cms.REGION) as image:
+        image.save(dest / "enemy.png")
+        return dict(**obj, origin=frame.get("origin").value, width=image.width, height=image.height)
+
+
 def extract(out):
     routes = json.loads((PRODUCT / "content/routes.json").read_text(encoding="utf8"))
     ids = [route["mapId"] for route in routes]
@@ -75,7 +84,7 @@ def extract(out):
                 placement, = placements
                 idle = resting_reactor(reactors, dest, mid, placement)
             audit[mid] = dict(exit=door, reactor=idle, life=rows(root.get("life")),
-                              shipObj=bool(root.get("shipObj")))
+                              shipObj=enemy_ship(images, root, out) if mid == "200090010" else None)
         save(out / "source.json", dict(hashes=hashes, maps=audit))
     finally:
         maps.close()

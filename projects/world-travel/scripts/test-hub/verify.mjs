@@ -24,7 +24,7 @@ export async function verifyInstalledHub({stagingDir='dist/staging/adventure-isl
   assert.equal(executable.source,await bundleExecutableSource(root,resolve(root,'systems/adventure-map/subsystem.mjs'),executable.logicalModule),'stale production executable');
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap')).mapId,'910000000');
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map222000000')).mapId,'222000000');
-  await assertInstallShell(stagingDir);
+  await assertInstallShell(stagingDir,payload);
   const report={bundleId:payload.bundleId,sha256:sha(bytes),fileBytes:bytes.length,initialMapId:'910000000',classicArtifacts:Object.keys(CONTENT_SCRIPT_SOURCE_BINDINGS).length,
     workerSha256:sha(executable.source),...assertInstallationBudget(payload)};
   const flow=await verifyFlowFields(payload,{heliosRoot,base,gameRoot:root});

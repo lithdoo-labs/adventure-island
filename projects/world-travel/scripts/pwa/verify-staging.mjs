@@ -58,7 +58,7 @@ export async function verifyStaging({
   for (const name of ["index.html", "window.js", "session-worker.js", "worker-runner.js"]) {
     assert.ok((await readFile(join(dir, name))).length > 0, name);
   }
-  await assertInstallShell(dir);
+  await assertInstallShell(dir, bundle);
 
   const gameSha = git(game, ["rev-parse", "HEAD"]);
   const frameworkSha = git(game, ["rev-parse", "HEAD:frameworks/loom-realm"]);

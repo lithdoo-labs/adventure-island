@@ -254,7 +254,7 @@ async function verifyStagingOutput(stagingDir, payload, payloadPath) {
       throw new Error(`the generic builder output is missing ${artifact}`);
     }
   }
-  await assertInstallShell(stagingDir);
+  await assertInstallShell(stagingDir, bundle);
   return { generation, bundle };
 }
 
@@ -299,7 +299,7 @@ export async function buildAdventureIslandPwaStaging({
   // The builder deletes the output directory, so the install shell is written
   // after it and is part of the verified product.
   await runGenericBuilder({ builderScript: builder, payloadPath: payloadSummary.outputFile ?? payloadPath, stagingDir });
-  await writeInstallShell(stagingDir);
+  await writeInstallShell(stagingDir, payload);
 
   // Verify the builder's real outputs.
   const verified = await verifyStagingOutput(stagingDir, payload, payloadPath);

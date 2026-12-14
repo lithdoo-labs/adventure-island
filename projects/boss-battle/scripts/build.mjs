@@ -11,6 +11,26 @@ import {writeShell} from './shell.mjs';
 import {buildMapContent} from './map-input.mjs';
 import {readProductInput} from './product-input.mjs';
 
+async function buildControls(framework) {
+  const root = resolve(framework, 'game-libs/game-common-controls');
+  const layout = resolve(projectRoot, 'scripts/gamepad-layout.mjs');
+  const result = await build({
+    absWorkingDir: root, entryPoints: ['browser/device-input.browser.ts'], bundle: true,
+    format: 'iife', platform: 'browser', target: 'es2022', write: false, metafile: true,
+    banner: {js: 'for (const tag of ["game-keyboard-input", "game-pointer-input", "game-gamepad-input", "game-controls-input"]) { if (customElements.get(tag) !== undefined) throw new TypeError("Game Common Controls element collision: " + tag); }'},
+    plugins: [{
+      name: 'boss-battle-gamepad',
+      setup(builder) {
+        builder.onResolve({filter: /^\.\.\/src\/controls-machine\.js$/}, ({importer}) => {
+          if (importer === resolve(root, 'browser/controls-source.ts')) return {path: layout};
+        });
+      },
+    }],
+  });
+  assert.ok(Object.keys(result.metafile.inputs).some(file => resolve(root, file) === layout), 'Missing Boss Battle gamepad layout');
+  return Buffer.from(result.outputFiles[0].contents);
+}
+
 export async function buildProject({sourceReport = resolve(sourceRoot, ".work/source-build/out/source-build.json")} = {}) {
   const root = resolve(projectRoot, '../..'), framework = resolve(root, 'frameworks/loom-realm');
   const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim();
@@ -21,11 +41,11 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   const {content, mapIds, maps, initialAvatar, skillLevels, archives} = await buildMapContent(field, fieldInput.original, sourcePayload);
   const presentation = JSON.parse(await readFile(resolve(projectRoot, 'presentation.json')));
   for (const ref of presentation.scripts) {
-    const path = ref.key.startsWith('controls/')
-      ? resolve(framework, 'game-libs/game-common-controls/dist/browser/device-input.browser.js')
-      : resolve(root, 'src/presentation/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]);
+    const script = ref.key.startsWith('controls/')
+      ? await buildControls(framework)
+      : await readFile(resolve(root, 'src/presentation/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]));
     content.push({databasePath: ref.databasePath, kind: 'resource', namespace: 'resource.Presentation', key: ref.key,
-      mime: 'text/javascript; charset=utf-8', encoding: 'base64', body: (await readFile(path)).toString('base64')});
+      mime: 'text/javascript; charset=utf-8', encoding: 'base64', body: script.toString('base64')});
   }
   const executables = [], inputs = new Set();
   for (const key of ['base', 'boss-map']) {

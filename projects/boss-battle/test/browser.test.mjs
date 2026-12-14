@@ -59,6 +59,12 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
     assert.equal(await page.evaluate(() => localStorage.getItem('legacy-product-sentinel')), 'preserved');
     assert.ok(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).some(r => r.scope === location.origin + '/')));
     await page.screenshot({path: resolve(output, 'free-market.png')});
+    // Connect at rest so the first poll establishes a neutral baseline before any button press.
+    await page.evaluate(() => {
+      const pad = {connected: true, id: 'Test controller', mapping: 'standard', index: 0, axes: [0, 0, 0, 0],
+        buttons: Array.from({length: 17}, () => ({pressed: false, value: 0, touched: false}))};
+      Object.defineProperty(navigator, 'getGamepads', {configurable: true, value: () => [pad]});
+    });
     await page.keyboard.down('ArrowRight');
     await page.waitForFunction(() => Number(document.querySelector('ms-avatar')?.parentElement.getAttribute('world-x')) > 510);
     snapshots.push(await snapshot('walk'));
@@ -72,8 +78,17 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
     await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'prone');
     await page.keyboard.up('ArrowDown');
     await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2');
+    const press = async key => {
+      if (typeof key === 'string') return page.keyboard.press(key);
+      await page.evaluate(async index => {
+        const button = navigator.getGamepads()[0].buttons[index];
+        Object.assign(button, {pressed: true, touched: true, value: 1});
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        Object.assign(button, {pressed: false, touched: false, value: 0});
+      }, key);
+    };
     const cast = async (key, action) => {
-      await page.keyboard.press(key);
+      await press(key);
       await page.waitForFunction(name => document.querySelector('ms-avatar')?.getAttribute('action') === name &&
         document.querySelector('ms-effect[visible=true][data-render-state=ready]'), action, {timeout: 4000});
       await page.waitForTimeout({swingP1: 490, burster2: 750, alert3: 530, rush: 150}[action]);
@@ -81,14 +96,17 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       await page.waitForFunction(() => ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action'))
         && ![...document.querySelectorAll('ms-effect[visible=true]')].some(n => n._data?.clip?.frames[0].resource.namespace === 'resource.Skill'), null, {timeout: 5000});
     };
+    await cast(4, 'swingP1');
+    await cast(5, 'burster2');
     await cast('ShiftLeft', 'swingP1');
     await cast('ControlLeft', 'burster2');
     await cast('KeyV', 'alert3');
     await cast('KeyX', 'rush');
-    for (const key of ['KeyC', 'KeyA', 'KeyS', 'KeyD']) {
-      await page.keyboard.press(key); await page.waitForTimeout(80);
-      assert.equal((await snapshot(key)).action, 'stand2');
+    for (const key of [6, 7, 'KeyQ', 'KeyE', 'KeyC', 'KeyA', 'KeyS', 'KeyD']) {
+      await press(key); await page.waitForTimeout(100);
+      assert.equal((await snapshot(key)).action, 'stand2', 'unexpected action for ' + key);
     }
+    await page.evaluate(() => { delete navigator.getGamepads; });
     await page.setViewportSize({width: 700, height: 900});
     await page.waitForFunction(() => document.querySelector('ms-viewport-frame')?.diagnostics().screenWidth === 700);
     await ready();

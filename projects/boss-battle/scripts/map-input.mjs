@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
-import {dirname, resolve} from 'node:path';
-import {adoptContent, adoptField, projectRoot, sourceRoot, sha256} from './content.mjs';
-import {loadReviewedPins} from '../../world-travel/scripts/source-build/source-view.mjs';
+import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {adoptContent, adoptField, projectRoot, sourceRoot} from './content.mjs';
+import {stageParser} from './parser.mjs';
 import {readProductInput} from './product-input.mjs';
 import {pathToFileURL} from 'node:url';
 import {buildMaps} from './maps.mjs';
@@ -12,20 +12,11 @@ import {buildPlayerAvatarSubtree} from '../../../src/presentation/components/ms-
 
 // Reuse the parser view created by the complete source build. Only load pinned files.
 export async function buildMapContent(hub, original, payload, writeCatalog = false) {
-  const {parser} = await loadReviewedPins(sourceRoot);
-  const view = resolve(sourceRoot, '.work/source-build/parser');
   const work = resolve(projectRoot, '.work');
   await mkdir(work, {recursive: true});
   const gameRoot = await mkdtemp(resolve(work, 'maps-'));
   try {
-    const parserRoot = resolve(gameRoot, 'parser');
-    for (const [name, digest] of Object.entries(parser.files)) {
-      const bytes = await readFile(resolve(view, name));
-      assert.equal(sha256(bytes), digest, 'parser drift ' + name);
-      const dest = resolve(parserRoot, name);
-      await mkdir(dirname(dest), {recursive: true});
-      await writeFile(dest, bytes);
-    }
+    const parserRoot = await stageParser(gameRoot);
     execFileSync(process.env.PYTHON ?? 'python', ['-B', '-X', 'utf8', resolve(projectRoot, 'scripts/extract-maps.py'),
       '--parser-root', parserRoot, '--out', gameRoot], {stdio: 'inherit'});
     const {keys, parts, hashes} = JSON.parse(await readFile(resolve(gameRoot, 'avatar.json'), 'utf8'));

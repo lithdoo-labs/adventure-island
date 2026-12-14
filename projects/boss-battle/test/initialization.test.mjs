@@ -18,15 +18,18 @@ const field = JSON.parse(Buffer.from(bootstrap.body, 'base64'));
 const original = JSON.parse(await readFile(resolve(sourceRoot, 'content/test-hub/free-market-field.json')));
 const viewport = {width: 1000, height: 700};
 
-test('original hub physics, five maps without combat', async () => {
+test('original hub physics and four level 30 skills on five maps without mobs', async () => {
   for (const key of ['footholdCollisionPlan', 'ropeCollisionPlan', 'movementConfig', 'mapEnvironment']) assert.deepEqual(field[key], original[key]);
   assert.equal(field.mapId, '910000000');
   assert.equal(field.npcOrderKeys.length, 11);
   assert.ok(!('mobPlan' in field) && !('portalLogicalIndex' in field));
   assert.equal(payload.content.filter(e => e.kind === 'record').length, 5);
-  assert.ok(payload.content.every(e => !/Skill|Mob|Attack/.test(e.namespace)));
-  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-npc', 'ms-field']);
+  assert.ok(payload.content.every(e => !/Mob|Attack/.test(e.namespace)));
+  assert.ok(payload.content.some(e => e.namespace === 'resource.Skill'));
+  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-npc', 'ms-skill-visual', 'ms-field']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
+  assert.equal(report.playerSkills, 4);
+  assert.deepEqual(report.skillLevels, {1311001: 30, 1311003: 30, 1311006: 30, 1321003: 30});
   assert.equal(report.source.freeMarket.formatVersion, 1);
   assert.equal(report.source.freeMarket.fieldSha256, field.sourceSha256);
   assert.ok(report.runtimeInputs.includes('src/content/map/world-order.mjs'));
@@ -62,7 +65,10 @@ test('movement and depth match original Free Market rules; denied publication co
         {jumpPressed: jump && !intent.down, jumpHeld: intent.jump, dropPressed: jump && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
       host.publish({viewport, ticks: 1, held, jumpPressed: jump}, () => {});
       assert.deepEqual(host.state.movement, reference, `tick ${tick}`);
-      assert.deepEqual(worldRanks(field, reference), freeMarketRanks(field, reference));
+      const ranks = worldRanks(field, reference), originalRanks = freeMarketRanks(field, reference);
+      const ordered = table => Object.keys(originalRanks).sort((a, b) => table[a] - table[b]);
+      assert.deepEqual(ordered(ranks), ordered(originalRanks));
+      assert.equal(new Set(Object.values(ranks)).size, Object.keys(ranks).length);
     }
     const before = host.state.movement;
     host.publish({viewport: {width: 800, height: 600}}, () => {});
@@ -80,7 +86,7 @@ test('ambient NPC body and TV timing match original for 24 seconds', () => {
   }
 });
 
-test('skill buttons produce exactly the idle movement and animation trace', () => {
+test('held buttons without a press edge cannot cast repeatedly', () => {
   const idle = createMapHost(field), keys = createMapHost(field);
   try {
     for (let i = 0; i < 30; i++) {
@@ -116,7 +122,8 @@ test('all five scenes use the selected CMS079 parts, equipment and locomotion', 
   const avatarOf = f => f.root.children.find(n => n.key === f.player.nodeKey).children[0];
   const avatar = avatarOf(field);
   assert.equal(avatar.attrs.action, 'stand2');
-  assert.deepEqual(avatar.children.map(n => n.attrs.name), ['stand2', 'walk2', 'jump', 'fly', 'rope', 'ladder', 'prone', 'sit']);
+  assert.deepEqual(avatar.children.map(n => n.attrs.name), ['stand2', 'walk2', 'jump', 'fly', 'rope', 'ladder', 'prone', 'sit',
+    'alert3', 'burster1', 'burster2', 'rush', 'swingP1', 'swingP2']);
   for (const clip of avatar.children.slice(0, 2)) {
     for (const frame of clip.data.clip.frames) {
       const slots = new Set(frame.layers.map(l => l.id.split(':')[0]));
@@ -201,4 +208,64 @@ test('Pianus rope climbs to the exit without consuming a held Up as a new press'
     assert.equal(host.state.movement.worldY, 18);
     assert.equal(entrance(cave, host.state.movement, up).targetName, 'in04');
   } finally { host.close(); }
+});
+
+test('level 30 attacks commit a single request on the reference clock with no HP or MP gate', () => {
+  const casts = [
+    ['leftTrigger', 'swingP1', 1311003, 477, 250, 6, 1],
+    ['rightTrigger', 'burster2', 1311001, 636, 170, 3, 3],
+    ['north', 'alert3', 1311006, 1062, 240, 15, 1],
+    ['east', 'rush', 1321003, 0, 130, 15, 1],
+  ];
+  for (const [button, action, id, atMs, percent, cap, lines] of casts) {
+    const host = createMapHost(field);
+    const send = (ticks, presses = []) => host.publish({viewport, ticks, presses}, () => {});
+    const before = host.state;
+    assert.throws(() => host.publish({viewport, ticks: 1, presses: [button]}, () => {
+      throw Error('denied');
+    }), /denied/);
+    assert.equal(host.state, before);
+    assert.equal(send(0, [button]).action, 'stand2');
+    const requests = [];
+    let sourceTime = 0;
+    for (let round = 1; round <= 4; round++) {
+      const first = send(1, [button]);
+      requests.push(...first.requests);
+      assert.equal(first.action, action);
+      assert.equal(first.skills.activeCast.skill.rank, 30);
+      assert.equal(first.skills.serial, round);
+      assert.ok(first.root.children.some(n => n.tag === 'ms-effect' && n.attrs.visible === 'true'));
+      for (let step = 0; step < 11; step++) {
+        const result = send(8, step === 0 ? ['north'] : []);
+        requests.push(...result.requests);
+        assert.ok(validateFieldTree(result.root).ok);
+      }
+      assert.equal(requests.length, round);
+      const hit = requests.at(-1);
+      assert.deepEqual([hit.id, hit.serial, hit.atMs - sourceTime, hit.damagePercent, hit.maxTargets, hit.lines],
+        [String(id), round, atMs, percent, cap, lines]);
+      sourceTime = host.state.movement.simulationTimeMs;
+      assert.equal(host.state.action, 'stand2');
+      assert.equal(host.state.movement.worldX, field.player.worldX);
+      assert.ok(host.state.root.children.every(n => n.tag !== 'ms-effect' || n.attrs.visible === 'false'));
+    }
+    host.close();
+  }
+});
+
+test('attack range mirrors around the caster and airborne Rush is rejected', () => {
+  const host = createMapHost(field);
+  const step = args => host.publish({viewport, ticks: 1, ...args}, () => {});
+  step({held: ['left']});
+  for (let i = 0; i < 10; i++) step({});
+  const {worldX, worldY} = host.state.movement;
+  step({presses: ['rightTrigger']});
+  for (let i = 0; i < 3; i++) step({ticks: 8, held: ['right']});
+  const attack = step({ticks: 7}).requests[0];
+  assert.deepEqual(attack.rect, {left: worldX - 150, top: worldY - 70, right: worldX - 16, bottom: worldY});
+  assert.equal(attack.facing, 'left');
+  for (let i = 0; i < 4; i++) step({ticks: 8});
+  step({jumpPressed: true, held: ['south']});
+  assert.equal(step({presses: ['east']}).action, 'jump');
+  host.close();
 });

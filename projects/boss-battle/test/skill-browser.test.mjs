@@ -3,13 +3,12 @@ import test from 'node:test';
 import {mkdir, readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {output} from '../scripts/skill-content.mjs';
-import {assertInstallationBudget} from '../../world-travel/scripts/pwa/assert-installation-budget.mjs';
-import {projectRoot, record, sha256} from '../scripts/content.mjs';
+import {projectRoot, sha256} from '../scripts/content.mjs';
 import {BEARER, INSTALLATION_ID, SCRIPT_PATH, launchChromium, openFieldPage,
   preparePresentation, startFieldServer} from '../../../src/presentation/components/ms-field/test/harness.mjs';
 
 const components = resolve(projectRoot, '../../src/presentation/components');
-const {avatar, clips, evidence, sounds, resources} = JSON.parse(await readFile(output));
+const {avatar, clips, evidence, resources} = JSON.parse(await readFile(output));
 const position = {'world-x': '300', 'world-y': '275', 'stack-rank': '1', visible: 'true'};
 const actor = {key: 'player:preview', tag: 'ms-world-item', attrs: position,
   data: {actorVisualId: 'player:preview', anchor: 'feet', provenance: {sortKey: 0, layer: 0, zM: 0, controllerFlag: false}},
@@ -118,23 +117,4 @@ test('MSC renders every spear pose and independent effect frame facing both ways
   await page.screenshot({path: resolve(dir, 'overview.png')});
   assert.deepEqual(await page.evaluate(() => window.__presentationFailures), []);
   assert.deepEqual(page.__pageErrors, []);
-});
-
-test('the five-scene resource estimate fits the Boss Battle installation budget', async t => {
-  // Estimate using a copy. Gameplay still loads the original movement-only package.
-  const payload = JSON.parse(await readFile(resolve(projectRoot, 'dist/installation-bundle.json')));
-  payload.content = payload.content.filter(entry => entry.namespace !== 'resource.Avatar');
-  const scenes = payload.content.filter(entry => entry.namespace === 'struct.BossBattleField');
-  assert.equal(scenes.length, 5);
-  for (const entry of scenes) {
-    const field = JSON.parse(Buffer.from(entry.body, 'base64'));
-    field.root.children.find(node => node.key === field.player.nodeKey).children = [avatar];
-    entry.body = Buffer.from(JSON.stringify(field)).toString('base64');
-  }
-  const script = await readFile(resolve(components, 'ms-skill-visual/browser/ms-skill-visual.browser.js'));
-  payload.content.push(...resources, record('struct.SkillPreview', 'source', {evidence, clips, sounds}),
-    {body: script.toString('base64')});
-  const {conservativeInstallationBytes: bytes} = assertInstallationBudget(payload);
-  t.diagnostic('Five scenes plus skills and MSC effect script, before runtime integration: ' + bytes + ' bytes');
-  assert.ok(bytes < 24 * 1024 * 1024);
 });

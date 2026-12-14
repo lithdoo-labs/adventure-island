@@ -18,7 +18,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   execFileSync(process.execPath, [resolve(root, 'tools/components/build.mjs')], {cwd: root, stdio: 'inherit'});
   const {source, payload: sourcePayload, fieldInput} = await readProductInput({sourceRoot, sourceReport});
   const field = await adoptField(fieldInput);
-  const {content, mapIds, maps, initialAvatar, archives} = await buildMapContent(field, fieldInput.original, sourcePayload);
+  const {content, mapIds, maps, initialAvatar, skillLevels, archives} = await buildMapContent(field, fieldInput.original, sourcePayload);
   const presentation = JSON.parse(await readFile(resolve(projectRoot, 'presentation.json')));
   for (const ref of presentation.scripts) {
     const path = ref.key.startsWith('controls/')
@@ -52,7 +52,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   await writeFile(bundlePath, JSON.stringify(payload));
   const product = await buildPwaBundle({bundlePath, outputDir, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
   await writeShell(outputDir);
-  const report = {mapIds, maps, initialAvatar, playerSkills: 0, mapMonsters: 0, npcCount: maps.reduce((n, map) => n + map.npcs, 0),
+  const report = {mapIds, maps, initialAvatar, skillLevels, playerSkills: Object.keys(skillLevels).length, mapMonsters: 0, npcCount: maps.reduce((n, map) => n + map.npcs, 0),
     sourceSha256: field.sourceSha256, source: {archives, route: source.route, payloadSha256: source.steps.product.payloadSha256,
       freeMarket: source.steps.product.freeMarket, viewStamp: source.steps['source-view'].stamp},
     runtimeInputs: [...inputs].sort(), ...budget, product};

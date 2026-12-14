@@ -9,7 +9,6 @@ PRODUCT = Path(__file__).resolve().parents[1]
 WZ = PRODUCT.parents[1] / "source-assets/cms079"
 sys.path.insert(0, str(PRODUCT.parent / "world-travel/scripts/wz_fsdb"))
 import convert_cms as cms
-from extract_avatar import extract_avatar
 import import_adventure_field as field
 from audit_helios import require, rows, verify_inputs
 from build_helios_slice import export_life, save
@@ -90,4 +89,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     cms.load_dependencies(args.parser_root)
     extract(args.out)
-    extract_avatar(WZ, args.out)

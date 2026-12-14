@@ -7,8 +7,9 @@ import {stageParser} from './parser.mjs';
 import {readProductInput} from './product-input.mjs';
 import {pathToFileURL} from 'node:url';
 import {buildMaps} from './maps.mjs';
-import {buildCanonicalAdventureAvatarContent} from '../../world-travel/scripts/pwa/read-adventure-fsdb.mjs';
-import {buildPlayerAvatarSubtree} from '../../../src/presentation/components/ms-field/src/avatar-field-projection.mjs';
+import {extractSkills, verifySkills} from './skill-input.mjs';
+import {buildSkillContent} from './skill-content.mjs';
+import {compileSkills, addSkills} from './skill-plan.mjs';
 
 // Reuse the parser view created by the complete source build. Only load pinned files.
 export async function buildMapContent(hub, original, payload, writeCatalog = false) {
@@ -19,21 +20,28 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
     const parserRoot = await stageParser(gameRoot);
     execFileSync(process.env.PYTHON ?? 'python', ['-B', '-X', 'utf8', resolve(projectRoot, 'scripts/extract-maps.py'),
       '--parser-root', parserRoot, '--out', gameRoot], {stdio: 'inherit'});
-    const {keys, parts, hashes} = JSON.parse(await readFile(resolve(gameRoot, 'avatar.json'), 'utf8'));
-    const {plan, entries} = await buildCanonicalAdventureAvatarContent({gameRoot, parts: keys, includeContactFeedback: false});
-    const avatar = buildPlayerAvatarSubtree(hub.player, plan);
+    const evidence = extractSkills(parserRoot, gameRoot);
+    await verifySkills(evidence);
+    const assets = await buildSkillContent(gameRoot, evidence, hub.player);
+    const {playerSkillLevel} = JSON.parse(await readFile(resolve(projectRoot, 'content/project.json')));
+    const compiled = compileSkills(assets, playerSkillLevel);
+    const {avatar} = compiled;
+    const {hashes, parts, resources} = assets;
     const actions = avatar.children.map(node => node.attrs.name);
-    const locomotionActions = {...plan.locomotionActions, sit: 'sit'};
+    const locomotionActions = {...assets.locomotion, sit: 'sit'};
     for (const name of [...Object.values(locomotionActions), 'ladder']) assert.ok(actions.includes(name), name);
     const children = hub.root.children.map(n => n.key === hub.player.nodeKey ? {...n, children: [avatar]} : n);
     const initialField = {...hub, root: {...hub.root, children}, locomotionActions};
     const {fields, source} = await buildMaps(gameRoot, initialField, original, writeCatalog);
     if (writeCatalog) return;
-    const content = await adoptContent(fields, {payload, gameRoot, avatarEntries: entries});
+    for (const field of fields) addSkills(field, compiled);
+    const content = await adoptContent(fields, {payload, gameRoot, resources});
     const maps = fields.map(f => ({mapId: f.mapId, portals: f.portals, sourceSha256: f.sourceSha256,
       npcs: f.npcOrderKeys.length, footholds: f.footholdCollisionPlan.segments.length,
       rawExit: source.maps[f.mapId]?.exit, reactor: source.maps[f.mapId]?.reactor?.templateId}));
-    return {content, mapIds: fields.map(f => f.mapId), maps, initialAvatar: {parts, actions}, archives: {...source.hashes, ...hashes}};
+    return {content, mapIds: fields.map(f => f.mapId), maps, initialAvatar: {parts, actions},
+      skillLevels: Object.fromEntries(Object.keys(evidence.skills).map(id => [id, playerSkillLevel])),
+      archives: {...source.hashes, ...hashes, ...evidence.archives}};
   } finally {
     await rm(gameRoot, {recursive: true, force: true, maxRetries: 4});
   }

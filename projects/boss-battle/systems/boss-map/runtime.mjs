@@ -1,5 +1,7 @@
+import {skillRegistry, initialSkills, admitSkill, stepSkills} from './skill/skill-runtime.mjs';
+import {placeTracks, projectTracks} from './skill/skill-presentation.mjs';
 import {Handler} from '../../../../src/simulation/orchestration/handler.mjs';
-import {movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
+import {movementIntentDuringSkillBody, movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
 import {cameraForViewport, stepCameraFollow} from '../../../../src/presentation/components/ms-field/src/camera.mjs';
 import {projectBackCameraUpdates} from '../../../../src/presentation/components/ms-field/src/back-view-projection.mjs';
 import {projectObjFlowCameraUpdates} from '../../../../src/presentation/components/ms-field/src/obj-flow-view-projection.mjs';
@@ -53,29 +55,49 @@ export function worldRanks(field, movement) {
     }
     ranks[exit.key] = String(playerRank);
   }
+  if (field.skillSet) placeTracks(ranks, field.player.nodeKey, field.skillSet.tracks,
+    field.root.children.filter(node => node.tag === 'ms-effect'));
   return ranks;
 }
 
 /** A publication failure leaves logical movement, animation and camera at the last commit. */
 export function createMapHost(field, arrival) {
+  const set = field.skillSet;
+  const registry = set && skillRegistry(set);
+  const tracks = set && field.root.children.filter(node => node.tag === 'ms-effect');
   const handler = new Handler({avatarId: 'boss-battle-player'});
   handler.movement = arrival ?? handler.createMovement({...field.player, platform: field.player.zM,
     mapEnvironment: field.mapEnvironment, segments: field.footholdCollisionPlan.segments});
   const avatar = field.root.children.find(n => n.key === field.player.nodeKey).children[0];
   const clips = new Map(avatar.children.map(n => [n.attrs.name, n.data.clip]));
-  let current = {movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
+  let current = {skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
-  function stage(ticks, held, jumpPressed, viewport) {
+  function stage(ticks, held, jumpPressed, viewport, presses) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
-    let {movement, action, elapsedMs} = current;
+    let {movement, action, elapsedMs, skills} = current;
+    const requests = [];
     const intent = movementIntentFromHeldForState(held);
     for (let i = 0; i < ticks; i++) {
       const previous = movement;
-      movement = handler.stepMovement(movement, intent, field.footholdCollisionPlan, field.ropeCollisionPlan,
-        field.movementConfig, field.mapEnvironment, {jumpPressed: i === 0 && jumpPressed && !intent.down,
-          jumpHeld: intent.jump, dropPressed: i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
+      if (set && i === 0) {
+        for (const button of presses) {
+          const id = set.buttons[button];
+          if (registry.has(id)) skills = admitSkill(skills, registry.get(id), movement, field.mapEnvironment.fieldLimit);
+        }
+      }
+      const casting = skills?.activeCast;
+      const stepIntent = casting ? movementIntentDuringSkillBody(intent, casting.facing) : intent;
+      movement = handler.stepMovement(movement, stepIntent, field.footholdCollisionPlan, field.ropeCollisionPlan,
+        field.movementConfig, field.mapEnvironment, {jumpPressed: !casting && i === 0 && jumpPressed && !intent.down,
+          jumpHeld: stepIntent.jump, dropPressed: !casting && i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
+      if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests);
+      if (casting) {
+        action = skills.activeCast?.skill.action ?? actionFor(movement, field.locomotionActions);
+        elapsedMs = skills.activeCast?.elapsedMs ?? skills.remainder;
+        continue;
+      }
       const nextAction = actionFor(movement, field.locomotionActions);
       if (nextAction !== action) elapsedMs = 0;
       action = nextAction;
@@ -94,7 +116,8 @@ export function createMapHost(field, arrival) {
     const ranks = worldRanks(field, movement);
     for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
     add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
-    add({key: avatar.key, attrs: {set: {action, facing: movement.facing,
+    if (skills) projectTracks(set.tracks, tracks, skills, movement, add);
+    add({key: avatar.key, attrs: {set: {action, facing: skills?.activeCast?.facing ?? movement.facing,
       ...presentationTimingAttrs(clips.get(action), elapsedMs)}}});
     for (const host of root.children) {
       if (host.tag === 'ms-reactor' && host.data.frames.length > 1) {
@@ -121,12 +144,12 @@ export function createMapHost(field, arrival) {
       const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
       return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
     });
-    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport}, nodes};
+    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, requests}, nodes};
   }
   return {
     get state() { return current; },
-    publish({ticks = 0, held = [], jumpPressed = false, viewport}, publish) {
-      const candidate = stage(ticks, held, jumpPressed, viewport);
+    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = []}, publish) {
+      const candidate = stage(ticks, held, jumpPressed, viewport, presses);
       publish(candidate.nodes, candidate.next.root);
       handler.movement = candidate.next.movement;
       current = candidate.next;

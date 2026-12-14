@@ -16,7 +16,7 @@ export async function adoptField({original, fieldSha256, npc}) {
   const config = JSON.parse(await readFile(resolve(projectRoot, 'content/project.json')));
   assert.equal(config.initialMapId, '910000000');
   assert.equal(config.initialMapId, config.mapIds[0]);
-  assert.deepEqual(config.playerSkills, []); assert.deepEqual(config.mapMonsters, []);
+  assert.deepEqual(config.mapMonsters, []);
   const root = structuredClone(original.root);
   assert.equal(original.mapId, config.initialMapId); assert.equal(original.mobPlan.placements.length, 0);
   assert.equal(original.npcPlan.demo, null, 'this host admits original ambient NPCs only');
@@ -46,21 +46,17 @@ export async function adoptField({original, fieldSha256, npc}) {
   };
 }
 
-export async function adoptContent(fields, {payload: baseline, gameRoot, avatarEntries} = {}) {
+export async function adoptContent(fields, {payload: baseline, gameRoot, resources} = {}) {
   assert.ok(Array.isArray(baseline?.content), "Boss Battle production requires the admitted WZ source payload");
   // A part shared with the source avatar may have a different atlas for this action set.
-  const byKey = new Map(baseline.content.filter(e => e.namespace !== 'resource.Avatar')
+  const byKey = new Map(baseline.content.filter(e => !['resource.Avatar', 'resource.Skill'].includes(e.namespace))
     .map(e => [e.namespace + '/' + e.key, e]));
-  for (const {kind, namespace, key, mime, bytes} of avatarEntries) {
-    if (kind !== 'resource' || namespace !== 'resource.Avatar') continue;
-    byKey.set(namespace + '/' + key, {databasePath: 'adventure', kind, namespace, key, mime,
-      encoding: 'base64', body: bytes.toString('base64')});
-  }
+  for (const entry of resources) byKey.set(entry.namespace + '/' + entry.key, entry);
   const content = fields.map((field, i) => record('struct.BossBattleField', i ? 'map' + field.mapId : 'bootstrap', field));
   const included = new Set();
   for (const field of fields) {
     for (const {resource: r, width, height} of collectRenderResources(field)) {
-      assert.ok(['resource.Avatar', 'resource.Map', 'resource.Npc', 'resource.NpcUi'].includes(r.namespace), r.namespace);
+      assert.ok(['resource.Avatar', 'resource.Skill', 'resource.Map', 'resource.Npc', 'resource.NpcUi'].includes(r.namespace), r.namespace);
       const id = r.namespace + '/' + r.key;
       let entry = byKey.get(id);
       if (!entry && field !== fields[0] && ['resource.Map', 'resource.Npc'].includes(r.namespace)) {

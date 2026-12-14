@@ -19,6 +19,8 @@
 - [079 claims](../../../world-travel/research/source-of-truth/claims.csv) 的 C-035、C-039 只覆盖攻击变体及随机输入。它们未给出这四个技能的具体选择或施放条件。[G47、G48](../../../world-travel/research/source-of-truth/gaps.csv) 涉及目标接收、命中与怪物状态，不足以证明玩家技能规则。
 - 以下研究页中的 062 地址均相对 [GMS062 e7e4ca7](https://github.com/colemancda/MapleStory-v62-Decomp/tree/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain)。OpenMS 源路径相对 [07994de](https://github.com/tensorfish/openms/tree/07994de02756356e3e025e3aca9e79433898d2c8/client/src)。两份只读检出均已核对完整提交。
 
-## 进入正式玩法前
+## BB2.0 阶段的验收条件
+
+后续等级、消耗及正式施放采用情况见 [BB2.3 运行记录](BB2.3-REFERENCE-RUNTIME.md)。
 
 [输入与施放](SKILL-INPUT-AND-ADMISSION.md)、[动作与时钟](SKILL-ACTION-TIMING.md)、[命中与消耗](SKILL-HIT-AND-COST.md)、[突进](SKILL-RUSH-MOVEMENT.md)覆盖 R01 至 R12。未决项需要对应的 079 调用链、原版记录或补充台账。每个技能按其依赖独立验收。预览可以指定源动作和源帧，正式场景维持 BB1，不设置临时连发、满级、无限资源或无条件突进。

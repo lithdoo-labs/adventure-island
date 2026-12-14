@@ -30,12 +30,14 @@ export default defineSubsystem(scope => ({
     // Install the rejection handler before asynchronous content/preparation work.
     fatal.catch(() => {});
     const guarded = work => { if (!stopped) try { work(); } catch (error) { stopped = true; rejectFatal(error); } };
-    const project = ticks => host.publish({ticks, held, jumpPressed: jump, viewport}, nodes => {
+    const presses = [];
+    const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport}, nodes => {
       if (nodes.length) domain.update({nodes});
     });
     let field, travelling = false;
     async function travel(portal) {
       travelling = true;
+      presses.length = 0;
       jump = false;
       let next;
       try {
@@ -86,6 +88,9 @@ export default defineSubsystem(scope => ({
         },
         onEvent(event) {
           if (stopped || travelling || !gate.ready) return;
+          if (event.action === 'down' && !event.repeat && field.skillSet?.buttons[event.button]) {
+            presses.push(event.button);
+          }
           const portal = entrance(field, host.state.movement, event);
           if (portal) void travel(portal);
         },
@@ -97,9 +102,9 @@ export default defineSubsystem(scope => ({
       last = performance.now();
       timer = setInterval(() => guarded(() => {
         const now = performance.now(), elapsed = Math.max(0, now - last); last = now;
-        if (travelling || !gate.ready) { accumulator = 0; jump = false; return; }
+        if (travelling || !gate.ready) { accumulator = 0; jump = false; presses.length = 0; return; }
         const drain = planSchedulerDrain(elapsed, accumulator);
-        if (drain.ticksToRun) { project(drain.ticksToRun); jump = false; }
+        if (drain.ticksToRun) { project(drain.ticksToRun); jump = false; presses.length = 0; }
         accumulator = drain.nextAccumulatorMs;
       }), 4);
       const aborted = new Promise(resolve => { abort = resolve; frame.signal.addEventListener('abort', abort, {once: true}); if (frame.signal.aborted) resolve(); });

@@ -25,6 +25,11 @@
     {
       "databasePath": "adventure",
       "namespace": "Presentation",
+      "key": "ms-skill-visual/ms-skill-visual.browser.js"
+    },
+    {
+      "databasePath": "adventure",
+      "namespace": "Presentation",
       "key": "ms-field/ms-field.browser.js"
     }
   ]

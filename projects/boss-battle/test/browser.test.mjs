@@ -8,7 +8,7 @@ import {createGameServer, prefix} from '../scripts/serve.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
-test('PWA install, controls, resize, refresh and four reciprocal portal trips without combat', {timeout: 180000}, async () => {
+test('PWA install, controls, resize, refresh and four reciprocal portal trips with four player skills', {timeout: 180000}, async () => {
   const game = createGameServer(), serve = game.listeners('request')[0];
   const server = createServer((req, res) => {
     if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Prior product</title>');
@@ -28,7 +28,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       x: Number(avatar?.parentElement.getAttribute('world-x')), y: Number(avatar?.parentElement.getAttribute('world-y')),
       action: avatar?.getAttribute('action'), frame: avatar?.getAttribute('frame-index'),
       npcs: [...document.querySelectorAll('ms-npc')].map(n => ({template: n._data?.templateId, state: n.getAttribute('data-render-state'), visual: n.getAttribute('visual-state')})),
-      mobs: document.querySelectorAll('ms-mob').length, skills: document.querySelectorAll('ms-skill-visual,ms-morph').length,
+      mobs: document.querySelectorAll('ms-mob').length, skills: document.querySelectorAll('ms-effect[visible=true],ms-morph').length,
       diagnostics: frame?.diagnostics(), failure: window.__loomrealmPwa?.failure, text: document.body.innerText.slice(0, 1500)};
   }, label);
   const ready = () => page.waitForFunction(() => {
@@ -70,7 +70,20 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
     await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'prone');
     await page.keyboard.up('ArrowDown');
     await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2');
-    for (const key of ['KeyC', 'KeyX', 'KeyV', 'KeyA', 'KeyS', 'KeyD']) {
+    const cast = async (key, action) => {
+      await page.keyboard.press(key);
+      await page.waitForFunction(name => document.querySelector('ms-avatar')?.getAttribute('action') === name &&
+        document.querySelector('ms-effect[visible=true][data-render-state=ready]'), action, {timeout: 4000});
+      await page.waitForTimeout({swingP1: 490, burster2: 750, alert3: 530, rush: 150}[action]);
+      await page.screenshot({path: resolve(output, action + '.png')});
+      await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2'
+        && !document.querySelector('ms-effect[visible=true]'), null, {timeout: 5000});
+    };
+    await cast('ShiftLeft', 'swingP1');
+    await cast('ControlLeft', 'burster2');
+    await cast('KeyV', 'alert3');
+    await cast('KeyX', 'rush');
+    for (const key of ['KeyC', 'KeyA', 'KeyS', 'KeyD']) {
       await page.keyboard.press(key); await page.waitForTimeout(80);
       assert.equal((await snapshot(key)).action, 'stand2');
     }
@@ -118,6 +131,14 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       assert.equal(await page.locator('ms-reactor').count(), npcCount);
       await page.screenshot({path: resolve(output, id + '.png')});
       await page.keyboard.up('ArrowUp');
+      if (id === '200090010') {
+        await page.keyboard.press('KeyX');
+        await page.waitForTimeout(160);
+        assert.equal((await snapshot('restricted ship')).action, 'stand2');
+        await cast('ControlLeft', 'burster2');
+      } else if (id === '280030000') await cast('KeyV', 'alert3');
+      else if (id === '220080001') await cast('KeyX', 'rush');
+      else await cast('ShiftLeft', 'swingP1');
       await page.keyboard.press('ArrowUp');
       await settled('910000000');
       await ready();

@@ -21,7 +21,7 @@ function reference(entry, bytes) {
 }
 
 // Source clips are independent. No assumption about cast timing, hit order or eligibility.
-export async function buildSkillContent(root, evidence) {
+export async function buildSkillContent(root, evidence, player = {nodeKey: 'player:preview'}) {
   const resources = [], clips = {}, sounds = {};
   for (const [path, {size: [width, height]}] of Object.entries(evidence.images)) {
     const bytes = await readFile(resolve(root, path + '.png'));
@@ -53,11 +53,11 @@ export async function buildSkillContent(root, evidence) {
   const {plan, entries} = await buildCanonicalAdventureAvatarContent({
     gameRoot: root, parts: keys, additionalActions: evidence.actions, includeContactFeedback: false,
   });
-  const avatar = buildPlayerAvatarSubtree({nodeKey: 'player:preview'}, plan);
+  const avatar = buildPlayerAvatarSubtree(player, plan);
   for (const {kind, namespace, key, mime, bytes} of entries) {
     if (kind === 'resource') resources.push(resourceEntry(namespace, key, mime, bytes));
   }
-  return {formatVersion: 1, evidence, clips, sounds, avatar, parts, hashes, resources};
+  return {formatVersion: 1, evidence, clips, sounds, avatar, parts, hashes, resources, locomotion: plan.locomotionActions};
 }
 
 export async function buildSkillBundle() {

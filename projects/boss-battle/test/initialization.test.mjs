@@ -16,7 +16,7 @@ import {createMapHost, ambientNpcState, worldRanks} from '../systems/boss-map/ru
 import {freeMarketFrames, freeMarketRanks} from '../../../tests/helpers/free-market-reference.mjs';
 import {createMovementStateForMap, stepMovementForMap} from '../../../src/simulation/movement/movement-step.mjs';
 import {movementIntentFromHeldForState} from '../../../src/simulation/movement/movement-intent.mjs';
-import {decodePng} from '../../world-travel/scripts/pwa/install-shell.mjs';
+import {decodePng, paintIcon} from '../../../tools/pwa/product-icon.mjs';
 
 const payload = JSON.parse(await readFile(resolve(projectRoot, 'dist/installation-bundle.json')));
 const bootstrap = payload.content.find(e => e.namespace === 'struct.BossBattleField' && e.key === 'bootstrap');
@@ -69,6 +69,7 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   for (const size of [192, 512]) {
     const icon = decodePng(await readFile(resolve(projectRoot, `dist/staging/boss-battle/icons/icon-${size}.png`)));
     assert.equal(icon.width, size); assert.equal(icon.height, size);
+    assert.deepEqual(icon.rgba, paintIcon(size, 'boss-battle'));
   }
 });
 

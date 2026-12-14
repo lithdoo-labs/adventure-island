@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { INSTALL_BASE_PATH, INSTALL_THEME_COLOR } from "../scripts/pwa/install-shell.mjs";
-import { decodePng } from "../scripts/pwa/install-shell.mjs";
+import { decodePng, paintIcon } from "../../../tools/pwa/product-icon.mjs";
 import { TWA_ICON_DENSITIES, TWA_RES_DIR, writeTwaIcons } from "../../../tools/pwa/write-twa-icons.mjs";
 import {
   ASSETLINKS_HIDDEN_PATH,
@@ -27,8 +27,9 @@ const [manifest, strings, colors] = await Promise.all([
 ].map(path => readFile(new URL(path, shell), "utf8")));
 
 test("the shared Android shell uses both delivery products and the launcher artwork directory", async () => {
-  assert.equal(resolve(TWA_RES_DIR), resolve(fileURLToPath(shell), "app/src/main/res"));
+  assert.equal(resolve(TWA_RES_DIR), resolve(fileURLToPath(shell), "app/build/generated/icons"));
   const gradle = await readFile(new URL("app/build.gradle", shell), "utf8");
+  assert.ok(gradle.includes('sourceSets.main.res.srcDir file("build/generated/icons/" + productId)'));
   const reference = gradle.match(/rootProject\.file\("([^"]+)"\)/);
   assert.ok(reference, "Gradle must read the shared delivery manifest");
   const productsUrl = new URL(reference[1], shell);
@@ -62,12 +63,24 @@ test("TWA icons come from the install-shell scene", async () => {
   const directory = await mkdtemp(join(tmpdir(), "adventure-twa-icons-"));
   try {
     const written = await writeTwaIcons(directory);
-    assert.equal(written.length, TWA_ICON_DENSITIES.length);
-    for (const [folder, size] of TWA_ICON_DENSITIES) {
-      const png = decodePng(await readFile(join(directory, folder, "ic_launcher.png")));
-      assert.equal(png.width, size);
-      assert.equal(png.height, size);
+    assert.equal(written.length, 2 * 3 * TWA_ICON_DENSITIES.length);
+    const xml = await readFile(new URL("app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml", shell), "utf8");
+    for (const product of ["world-travel", "boss-battle"]) {
+      for (const [folder, size] of TWA_ICON_DENSITIES) {
+        const load = async suffix => decodePng(await readFile(join(directory, product, folder, "ic_launcher" + suffix + ".png")));
+        const png = await load("");
+        assert.equal(png.width, size);
+        assert.equal(png.height, size);
+        assert.deepEqual(png.rgba, paintIcon(size, product));
+        for (const layer of ["background", "foreground"]) {
+          assert.ok(xml.includes("@mipmap/ic_launcher_" + layer));
+          const image = await load("_" + layer);
+          assert.equal(image.width, size * 108 / 48);
+          assert.deepEqual(image.rgba, paintIcon(image.width, product, layer));
+        }
+      }
     }
+    assert.notDeepEqual(paintIcon(192, "world-travel"), paintIcon(192, "boss-battle"));
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

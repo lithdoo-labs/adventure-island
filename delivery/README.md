@@ -31,7 +31,7 @@ node tools/testing/test-pwa.mjs
 
 ## CI 与发布
 
-两个产品共用 [Android 工程](android/twa/app/build.gradle)。从仓库根目录执行 `node tools/pwa/write-twa-icons.mjs` 生成启动图标，随后在 `delivery/android/twa/` 下运行 `gradle :app:assembleDebug -Pproduct=world-travel` 或 `gradle :app:assembleDebug -Pproduct=boss-battle`。包名和启动路径来自 [产品清单](products.json)。
+两个产品共用 [Android 工程](android/twa/app/build.gradle)。从仓库根目录执行 `node tools/pwa/write-twa-icons.mjs` 按产品生成五档密度的桌面图标和自适应图层。World Travel 使用回城卷轴（2030000），Boss Battle 使用扎昆头盔（1002357），各自与 PWA 共享[原始素材](../tools/pwa/icons/README.md)。随后在 `delivery/android/twa/` 下运行 `gradle :app:assembleDebug -Pproduct=world-travel` 或 `gradle :app:assembleDebug -Pproduct=boss-battle`。包名和启动路径来自 [产品清单](products.json)。
 
 PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构建。受信集成分支和 main 额外使用现有签名身份构建两个 release APK；World Travel 保持原包名，Boss Battle 使用独立包名。versionCode 为 `1000000000 + github.run_number`。
 

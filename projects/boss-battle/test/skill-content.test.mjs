@@ -6,7 +6,7 @@ import {sha256} from '../scripts/content.mjs';
 import {verifySkills} from '../scripts/skill-input.mjs';
 import {decodePng} from '../../../src/presentation/components/ms-field/test/png-decode.mjs';
 
-const {evidence, clips, sounds, resources} = JSON.parse(await readFile(output));
+const {evidence, clips, sounds, resources, avatar, parts} = JSON.parse(await readFile(output));
 const {skills} = evidence;
 const index = new Map(resources.map(r => [r.namespace + '/' + r.key, Buffer.from(r.body, 'base64')]));
 
@@ -48,5 +48,21 @@ test('every PNG decodes to the pinned pixels and all source clips and audio reso
   assert.equal(Object.keys(sounds).length, 4);
   for (const ref of [...frames.map(f => f.resource), ...Object.values(sounds)]) {
     assert.equal(ref.contentVersion, 'sha256:' + sha256(index.get(ref.namespace + '/' + ref.key)));
+  }
+});
+
+test('all requested actions retain their signed source delays and resolve equipment layers', () => {
+  assert.equal(avatar.children.length, 14);
+  assert.ok(avatar.data.expressions.default);
+  assert.equal(Object.keys(avatar.data.sprites.pages).length, 12);
+  for (const name of evidence.actions) {
+    const {frames} = avatar.children.find(child => child.attrs.name === name).data.clip;
+    assert.deepEqual(frames.map(frame => frame.durationMs), evidence.bodyFrames[name].map(row => Math.abs(row.delay)));
+    for (const frame of frames) {
+      const ids = new Set(frame.layers.map(layer => layer.id.split(':')[0]));
+      for (const id of Object.keys(parts)) {
+        if (id !== 'face') assert.ok(ids.has(id), name + '/' + id);
+      }
+    }
   }
 });

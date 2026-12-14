@@ -15,7 +15,7 @@
 
 - `skills[id].source` 相对 Skill.wz。`data` 保留节点层级和字段类型。图像位于 `images[id/相对路径]`，记录尺寸和未压缩 RGBA 摘要。`text` 来自 String.wz 的 `Skill.img/{id}`。`useSound` 来自 Sound.wz 的 `Skill.img/{id}/Use`，突进的相对引用解析到 `1121006/Use`。这四项均未提供独立 Hit 声音。
 - `bodyFrames` 是 Character.wz 的 `00002000.img` 帧时序和引用，`weapon` 摘取 `Weapon/01432010.img/info`。四个技能共 120 条等级记录。30 级在研究中只用于边界比较。
-- 079 安装样本 SHA-256 为 `5d280cf1c5663e925104736e73e5715a5a529d25420babf410cc411b37940f4d`。本机缺少历史 `task-036/game-image-unpacked.bin` 及原服务器目录，详见[研究输入清单](../../../world-travel/research/README.md)。目前不能复现依赖这些输入的历史追踪。
+- 079 安装样本 SHA-256 为 `5d280cf1c5663e925104736e73e5715a5a529d25420babf410cc411b37940f4d`。本机缺少历史 `task-036/game-image-unpacked.bin` 及原服务器目录，详见[研究输入清单](../../../world-travel/research/README.md)。对安装样本只读检索四个 ID 的小端四字节、十进制 ASCII 与 UTF-16LE，以及六个动作名的 ASCII 与 UTF-16LE，均无直接命中。此结果不排除间接引用。[历史函数片段](../../../world-travel/research/result/atlas/module-src/mod1-top3.txt#L170)包含 0x140119 和 0x14011A 的区间比较，但在分支完成前截断。目前不能复现依赖解包镜像的历史追踪。
 - [079 claims](../../../world-travel/research/source-of-truth/claims.csv) 的 C-035、C-039 只覆盖攻击变体及随机输入。它们未给出这四个技能的具体选择或施放条件。[G47、G48](../../../world-travel/research/source-of-truth/gaps.csv) 涉及目标接收、命中与怪物状态，不足以证明玩家技能规则。
 - 以下研究页中的 062 地址均相对 [GMS062 e7e4ca7](https://github.com/colemancda/MapleStory-v62-Decomp/tree/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain)。OpenMS 源路径相对 [07994de](https://github.com/tensorfish/openms/tree/07994de02756356e3e025e3aca9e79433898d2c8/client/src)。两份只读检出均已核对完整提交。
 

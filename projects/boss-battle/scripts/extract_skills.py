@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 import sys
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stdout
 from pathlib import Path
 
 PRODUCT = Path(__file__).resolve().parents[1]
@@ -123,4 +123,8 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     evidence = extract(args.parser_root, args.out)
+    if args.out:
+        from extract_avatar import extract_avatar
+        with redirect_stdout(sys.stderr):
+            extract_avatar(WZ, args.out, evidence["bodyFrames"])
     print(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")))

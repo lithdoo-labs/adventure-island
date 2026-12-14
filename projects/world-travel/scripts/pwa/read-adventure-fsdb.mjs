@@ -132,6 +132,7 @@ export async function buildCanonicalAdventureAvatarContent({
   parts = ADVENTURE_PART_KEYS,
   expression = ADVENTURE_EXPRESSION,
   includeContactFeedback = true,
+  additionalActions = [],
 } = {}) {
   const game = resolve(gameRoot);
   const gameReal = await realpath(game);
@@ -287,7 +288,7 @@ export async function buildCanonicalAdventureAvatarContent({
     },
   };
 
-  const plan = await buildAdventureAvatarPlan(content, { parts: [...parts], expression,
+  const plan = await buildAdventureAvatarPlan(content, { parts: [...parts], expression, additionalActions,
     ...(includeContactFeedback ? { action: "alert" } : {}) });
   const validated = validateAvatarPlan(plan);
   const feedbackPlans = {};

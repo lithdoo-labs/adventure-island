@@ -3,6 +3,8 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {projectRoot, sha256} from './content.mjs';
+import {buildCanonicalAdventureAvatarContent} from '../../world-travel/scripts/pwa/read-adventure-fsdb.mjs';
+import {buildPlayerAvatarSubtree} from '../../../src/presentation/components/ms-field/src/avatar-field-projection.mjs';
 import {stageParser} from './parser.mjs';
 import {extractSkills, verifySkills} from './skill-input.mjs';
 import {validateEffectData} from '../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
@@ -45,7 +47,17 @@ export async function buildSkillContent(root, evidence) {
     resources.push(entry);
     sounds[id] = reference(entry, bytes);
   }
-  return {formatVersion: 1, evidence, clips, sounds, resources};
+  const {keys, parts, hashes} = JSON.parse(await readFile(resolve(root, 'avatar.json')));
+  assert.equal(parts.weapon, evidence.weaponId);
+  assert.equal(parts.body, evidence.body);
+  const {plan, entries} = await buildCanonicalAdventureAvatarContent({
+    gameRoot: root, parts: keys, additionalActions: evidence.actions, includeContactFeedback: false,
+  });
+  const avatar = buildPlayerAvatarSubtree({nodeKey: 'player:preview'}, plan);
+  for (const {kind, namespace, key, mime, bytes} of entries) {
+    if (kind === 'resource') resources.push(resourceEntry(namespace, key, mime, bytes));
+  }
+  return {formatVersion: 1, evidence, clips, sounds, avatar, parts, hashes, resources};
 }
 
 export async function buildSkillBundle() {

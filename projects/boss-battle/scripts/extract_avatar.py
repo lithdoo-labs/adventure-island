@@ -1,4 +1,4 @@
-"""Build a private, movement-only Avatar FSDB from the selected CMS079 records."""
+"""Build a private, Avatar FSDB from the selected CMS079 records."""
 import hashlib
 import json
 from pathlib import Path
@@ -15,7 +15,7 @@ FOLDERS = {
 }
 
 
-def extract_avatar(wz, out):
+def extract_avatar(wz, out, additional_actions=()):
     parts = json.loads(CONFIG.read_text(encoding="utf8"))
     require(parts.keys() == FOLDERS.keys(), "missing or unknown avatar slot")
     manifest = json.loads((wz / "manifest.json").read_text(encoding="utf8"))
@@ -57,6 +57,7 @@ def extract_avatar(wz, out):
     weapon = looks["weapon"][2]["info"]
     require(all(weapon.get(name) in (1, 2) for name in ("stand", "walk")), "unsupported weapon stance")
     movement = {"info", f"stand{weapon['stand']}", f"walk{weapon['walk']}", "jump", "fly", "rope", "ladder", "prone", "sit"}
+    movement.update(additional_actions)
     keys = []
     for kind, (branch, stem, data) in looks.items():
         actions = {"info", "default"} if kind == "face" else movement

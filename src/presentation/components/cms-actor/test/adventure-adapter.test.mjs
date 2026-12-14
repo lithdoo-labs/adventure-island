@@ -271,3 +271,13 @@ test("ladder frames keep showFace false and do not bake the face into the body",
   assert.equal(ladderPainted.includes("hair:backHairBelowCap"), true);
   assert.equal(plan.expression.name, "blink");
 });
+
+test("explicit additional actions reject missing clips and deduplicate existing requests", async () => {
+  const plan = await buildAdventureAvatarPlan(openLibrary(), {
+    parts: SET_A, action: "alert", additionalActions: ["alert", "alert", "jump"],
+  });
+  assert.ok(plan.actions.alert && plan.actions.jump);
+  await assert.rejects(buildAdventureAvatarPlan(openLibrary(), {
+    parts: SET_A, additionalActions: ["missingAction"],
+  }), /no valid additional action/);
+});

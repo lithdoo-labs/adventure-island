@@ -28,7 +28,10 @@
 ```powershell
 npm run audit:skills --workspace boss-battle
 npm run test:skills --workspace boss-battle
+npm run test:skills:browser --workspace boss-battle
 ```
+
+在运行浏览器测试前先完成下文的产品构建。测试逐帧检查六个角色动作及十五条特效轨道的两个朝向，输出 `.work/skill-preview/overview.png`。总览组合选定的身体帧与特效帧，用于检查图层和位置。未根据这些样张推断技能施放时刻、命中或位移。
 
 ## 运行与验证
 

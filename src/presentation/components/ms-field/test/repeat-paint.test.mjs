@@ -80,6 +80,29 @@ test("deferred object renders the latest phase on camera or viewport change with
   assert.equal(scene._deferred.size, 0);
 });
 
+test("object placement waits for paint and clears a stale larger pose on camera re-entry", () => {
+  const { scene, view } = fixture();
+  view.state = "ready";
+  const object = new MsMapObject();
+  const prior = { worldX: 900, worldY: 100, w: 160, h: 36 };
+  const latest = { worldX: 990, worldY: 112, w: 12, h: 10 };
+  const commits = [];
+  Object.assign(object, {
+    isConnected: true, parentElement: scene, _validated: { frames: [0] },
+    _fitUnlaidFrameCanvas() {},
+    _redrawFrame() { commits.push(this._placedBox); },
+  });
+  object._writeHost(true, prior);
+  object._box = latest;
+  object._paintAnimation();
+  assert.equal(object._placedBox, prior);
+  assert.deepEqual(commits, []);
+  scene._camera.x = 200; // Only the prior left edge enters the view.
+  scene.refreshPaints();
+  assert.deepEqual(commits, [latest]);
+  assert.equal(scene._deferred.size, 0);
+});
+
 test("field clock batches callbacks, supports cancellation during dispatch and releases the last frame", () => {
   const queue = new Map(), seen = [];
   let id = 0;

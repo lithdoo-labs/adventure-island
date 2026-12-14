@@ -216,7 +216,7 @@ test("camera update keeps static batch paint counts stable", { timeout: 120_000 
     const scene = document.querySelector("ms-scene-view");
     return {
       paints: batches.map((batch) => batch.diagnostics().paintCommits),
-      cameraX: getComputedStyle(scene.shadowRoot.querySelector(".world-plane")).getPropertyValue("--ms-scene-camera-x"),
+      cameraTransform: getComputedStyle(scene.shadowRoot.querySelector(".world-plane")).transform,
       backs: [...document.querySelectorAll("ms-map-back")].map((host) => {
         const canvas = host.shadowRoot.querySelector("canvas");
         const style = getComputedStyle(host);
@@ -237,7 +237,7 @@ test("camera update keeps static batch paint counts stable", { timeout: 120_000 
     };
   });
   assert.deepEqual(after.paints, before.paints);
-  assert.equal(after.cameraX.trim(), "10px");
+  assert.equal(after.cameraTransform, "matrix(1, 0, 0, 1, -10, -12)");
   assert.equal(after.backs.length, before.backs.length);
   for (let index = 0; index < before.backs.length; index += 1) {
     const earlier = before.backs[index];

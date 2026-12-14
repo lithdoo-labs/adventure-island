@@ -5261,18 +5261,24 @@ function hostStyleRule(styleElement) {
   return null;
 }
 
+// Each private :host rule belongs to a single placement type. Keep the last
+// applied box on the rule's lifetime, so reconnecting a new sheet starts fresh.
+const placements = new WeakMap();
 function writeHostPlacement(styleElement, shown, box, leftKey, topKey, sized) {
   const rule = hostStyleRule(styleElement);
   if (!rule) return;
   const style = rule.style;
-  assignStyleProperty(style, "left", cssPx(box[leftKey]));
-  assignStyleProperty(style, "top", cssPx(box[topKey]));
+  const last = placements.get(rule);
+  const previous = last?.box;
+  if (previous?.[leftKey] !== box[leftKey]) style.left = cssPx(box[leftKey]);
+  if (previous?.[topKey] !== box[topKey]) style.top = cssPx(box[topKey]);
   if (sized) {
-    assignStyleProperty(style, "width", cssPx(box.w));
-    assignStyleProperty(style, "height", cssPx(box.h));
+    if (previous?.w !== box.w) style.width = cssPx(box.w);
+    if (previous?.h !== box.h) style.height = cssPx(box.h);
   }
-  assignStyleProperty(style, "z-index", String(box.stackRank));
-  assignStyleProperty(style, "visibility", shown ? "" : "hidden");
+  if (previous?.stackRank !== box.stackRank) style.zIndex = String(box.stackRank);
+  if (last?.shown !== shown) style.visibility = shown ? "" : "hidden";
+  placements.set(rule, { box, shown });
 }
 
 const HOST_STATIC_BATCH = `
@@ -5305,8 +5311,7 @@ const HOST_STATIC_SCENE = `
   .viewport { position:absolute; inset:0; overflow:hidden; background:#000; }
   .world-plane {
     position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0;
-    --ms-scene-camera-x:0px; --ms-scene-camera-y:0px;
-    transform:translate(calc(-1 * var(--ms-scene-camera-x)), calc(-1 * var(--ms-scene-camera-y)));
+    transform:translate(0px, 0px);
   }
 `;
 
@@ -5719,8 +5724,11 @@ class MsSceneView extends SpikeElement {
     if (!data.ok) return this._failInput(data);
     const cameraX = snap(attrs.value.cameraX);
     const cameraY = snap(attrs.value.cameraY);
-    assignStyleProperty(this._plane.style, "--ms-scene-camera-x", cssPx(cameraX));
-    assignStyleProperty(this._plane.style, "--ms-scene-camera-y", cssPx(cameraY));
+    // Inherited camera variables invalidate every slotted sprite on each step.
+    // The projection already supplies the camera-relative Back placements.
+    if (this._camera?.x !== cameraX || this._camera?.y !== cameraY) {
+      this._plane.style.transform = `translate(${cssPx(-cameraX)}, ${cssPx(-cameraY)})`;
+    }
     this._state = "ready";
     this._code = null;
     this._detail = "";
@@ -7069,6 +7077,7 @@ class MsMapObject extends SpikeElement {
   _writeHost(shown, box = this._box) {
     this._desiredVisible = shown;
     this._box = box;
+    this._placedBox = box;
     if (!this._style || !box) return;
     writeHostPlacement(this._style, shown, box, "worldX", "worldY", true);
   }
@@ -7090,6 +7099,7 @@ class MsMapObject extends SpikeElement {
     if (this._data === undefined) return;
     const data = this._validateFrames();
     if (!data.ok) return this._failInput(data);
+    this._placementAttrs = attrs.value;
     const validated = data.value;
     const contentSignature = mapObjectContentSignature(validated);
     const layoutSignature = mapObjectLayoutSignature(validated);
@@ -7226,11 +7236,9 @@ class MsMapObject extends SpikeElement {
         const nextFrame = mapObjectFrameIndex(this._validated.frames, elapsed);
         if (nextFrame !== this._displayFrame) {
           this._displayFrame = nextFrame;
-          const declared = readDeclaredAttrs(this);
-          if (declared.ok) {
-            const attrs = validateWorldAttrs(declared.value);
-            if (attrs.ok) this._writeHost(attrs.value.visible, this._hostBox(attrs.value, this._validated, nextFrame));
-          }
+          // Attribute updates validate the anchor once. A local frame change
+          // only needs its new footprint; defer CSS along with the pixels.
+          if (!layout) this._box = this._hostBox(this._placementAttrs, this._validated, nextFrame);
           dirty = true;
         } else if (dirty) {
           // keep host geometry stable when only scroll moves
@@ -7243,11 +7251,16 @@ class MsMapObject extends SpikeElement {
   }
 
   _paintAnimation() {
-    const { w, h } = this._box;
+    const box = this._box, previous = this._placedBox ?? box;
+    // A camera step can expose either the stale canvas or the new pose.
+    const dx = previous.worldX - box.worldX, dy = previous.worldY - box.worldY;
     this._paintScene = this.parentElement;
-    this._animationDirty = this._paintScene?.deferPaint?.(this, this,
-      {left: 0, top: 0, right: w, bottom: h}, () => this._paintAnimation()) ?? false;
+    this._animationDirty = this._paintScene?.deferPaint?.(this, this, {
+      left: Math.min(0, dx), top: Math.min(0, dy),
+      right: Math.max(box.w, dx + previous.w), bottom: Math.max(box.h, dy + previous.h),
+    }, () => this._paintAnimation()) ?? false;
     if (this._animationDirty) return;
+    if (previous !== box) this._writeHost(this._desiredVisible, box);
     this._fitUnlaidFrameCanvas(this._validated.frames[this._displayFrame]);
     this._redrawFrame(false);
     this._animationPaints += 1;
@@ -7314,6 +7327,7 @@ class MsMapObject extends SpikeElement {
       if (!latest.ok) return this._failInput(latest);
       if (mapObjectContentSignature(latest.value) !== signature) return;
       validated = latest.value;
+      this._placementAttrs = attrs.value;
       visible = attrs.value.visible;
       const initialFrame = validated.frameIndex ?? 0;
       box = this._hostBox(attrs.value, validated, initialFrame);

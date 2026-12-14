@@ -71,7 +71,7 @@ ms-map-back 表示一个**可参与世界排序的 Back 绘制单元**，既可�
 
 `stack-rank`（必需，1..2147483646）、`visible`（必需）、`view-x` 和 `view-y`（必需，有限十进制字符串）。Back 的外部位置是**Viewport 内的呈现坐标**，不是普通 Obj 的 world-x/world-y；归属 World Depth Plane 仅为与 Actor 同域排序。
 
-- 真实 DOM 中，world-plane 施加负 Camera 平移。ms-map-back 的私有 CSS 宿主位置应将 `view-x` 与根继承的 `--ms-scene-camera-x` 相加，将 `view-y` 与 `--ms-scene-camera-y` 相加，确保屏幕最终位置是 view-x/view-y。
+- 真实 DOM 中，world-plane 施加负 Camera 平移。宿主直接使用投影给出的 `view-x` 和 `view-y`；背景画布根据布局在宿主内调整平铺相位，无需读取祖先的 CSS 变量。
 - 初版由 Subsystem 侧的 Render Projection/背景布局适配产出这些 view 坐标，不要求 Back Custom Element 自己寻址其他组件的 Camera 或重跑 Subsystem 逻辑；未来可评估纯本地 viewport background layout，但必须另行明确输入和性能成本。
 - 无 `world-x` 等普通世界坐标属性，以免 Camera 平移在两个地方计算。
 

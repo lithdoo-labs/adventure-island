@@ -120,8 +120,8 @@ interface SceneViewData {
 
 ### 8.4 DOM 映射、更新原子性
 
-- 根内部 `world-plane` 维护私有 CSS 自定义属性 `--ms-scene-camera-x` / `--ms-scene-camera-y`（长度 px）；普通世界 Paint Unit 随整个 world-plane 的 `translate(-cameraX,-cameraY)` 平移。
-- 特殊 Back 通过继承这些 CSS 属性抵消公共平移，使用其自己的 viewport-relative view-x/view-y；在 Chromium 中验收 computed transform、slot inheritance、包含块和 CSS stack。
+- 根内部 `world-plane` 将取整后的相机坐标直接写入 `transform: translate(-cameraX, -cameraY)`，避免通过继承的 CSS 变量触发整个场景的样式重算。
+- Back 由投影提供位置，并在画布内处理平铺相位。Chromium 验证实际平移矩阵、背景像素、包含块和 CSS 层叠顺序。
 - `visible=false` 仅隐藏本场景画面；不由 Element 自己发布结构变更。重新显示必须遵循资源/场景可见性策略。
 - Attrs 顺序写入时组件可在一次微任务/下一绘制机会合并读取，避免独立 x/y 采样造成中间态；不会把 DOM 数据回写 Subsystem。
 - Camera update 推荐仅改变 attrs；新地图同时更换 data 与 children 则使用一次权威 Domain 结构提交；**局部图片资源的 ready 仍是异步**，场景可见性 gate 需专项实现。

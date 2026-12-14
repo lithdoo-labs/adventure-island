@@ -246,11 +246,10 @@ test("canonical 222000000 full WebProjector scene: all visual canvases, ranks, b
   await waitFor(page, () => document.querySelector("ms-scene-view").getAttribute("camera-x") === "15", "camera moved");
   const afterCamera = await page.evaluate(() => ({
     paints: [...document.querySelectorAll("ms-map-batch, ms-map-back")].map((host) => host.diagnostics().paintCommits),
-    cameraX: getComputedStyle(document.querySelector("ms-scene-view").shadowRoot.querySelector(".world-plane"))
-      .getPropertyValue("--ms-scene-camera-x"),
+    cameraTransform: getComputedStyle(document.querySelector("ms-scene-view").shadowRoot.querySelector(".world-plane")).transform,
   }));
   assert.deepEqual(afterCamera.paints, beforePaints);
-  assert.equal(afterCamera.cameraX.trim(), "15px");
+  assert.equal(afterCamera.cameraTransform, "matrix(1, 0, 0, 1, -15, -18)");
 
   const beforeWorldMove = await page.evaluate(() => ({
     staticPaints: [...document.querySelectorAll("ms-map-back, ms-map-batch, ms-map-object, ms-portal-visual")]

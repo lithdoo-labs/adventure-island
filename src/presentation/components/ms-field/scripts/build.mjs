@@ -38,6 +38,7 @@ const sources = [
   path.join(componentRoot, "src", "portal-sequence.mjs"),
   path.join(componentRoot, "..", "..", "..", "..", "src", "presentation", "projection", "map-adapter", "back-layout.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "body-visual-lease.mjs"),
+  path.join(componentRoot, "src", "ms-field-music.mjs"),
   path.join(componentRoot, "src", "elements.mjs"),
 ];
 const outputPath = path.join(componentRoot, "browser", "ms-field.browser.js");

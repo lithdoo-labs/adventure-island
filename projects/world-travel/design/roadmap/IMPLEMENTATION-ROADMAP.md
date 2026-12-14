@@ -1,5 +1,7 @@
 # Adventure Island 实施路线图
 
+> **2026-12-14 · M9 规划中。** [赫丽奥斯塔电梯与玩具城、地球防御本部路线](./M9-HELIOS-ELEVATOR-PLAN.md)分阶段规划 MSC 机关、World Travel 双向乘梯与 57 张新增路线图。尚未实施。
+
 > **2026-12-11 #70/#78：固定参考采用已实施并完成本地联合验证。** 两图 5 处 Obj flow=2 恢复，flow=3 合成能力验证；100 处 flow=1 保持现状。Back 自动轴相位/camera 与非整数 camera 余数按固定 OpenMS 校正；正式测试包为 123 图、6257 Content，7626 个组合通过预算。CMS079 实机像素等价仍未验证，不含 NPC 交互。采用规则、内容刷新和当前证据见 [联合实施结果](../architecture/ISSUE-70-78-REFERENCE-ADOPTION-VERIFICATION.md)。下文日期较早的里程碑保留历史状态。
 
 > **2026-12-10 M8.6 本地 CLOSED，未发布。** DR-07、DR-08 已在同一安装包验收。 122/122 张地图已正式准入，最终本地包的 7,503 个组合全部通过预算。召唤采用四帧、每帧 100 ms 的项目规则。各阶段正文保留当时结论，最新状态、回归和同包 PWA 证据见 [M8.6 最终验收](../architecture/M8.6-FINAL-ACCEPTANCE.md)。

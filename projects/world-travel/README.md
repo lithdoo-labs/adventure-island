@@ -1,5 +1,7 @@
 # World Travel（原 Adventure Island 游戏目录）
 
+下一阶段见 [M9 赫丽奥斯塔电梯与路线扩展计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)，涵盖动态站门、双向乘梯、玩具城和地球防御本部。当前版本仍为 123 图。
+
 原游戏现在是默认入口：从仓库根执行 `npm run build`、`npm run dev`，打开 `http://127.0.0.1:4173/`。初始自由市场、11 个 NPC、123 图内容与原规则保留；没有增加 HP、固定伤害、替代怪物或自动复活玩法。
 
 组件源码、测试与 classic 产物位于 `src/presentation/components/`。原主循环接入 `src/simulation/` 的 Handler，复用原地面、水域和绳梯算法。新旧代码共用原内容的对照脚本为根目录 `tools/verification/compare-original-game.mjs`。详见 [修复与验证记录](../../lrss-msc/REPAIR-20261212.md) 和 [组件归属](../../msc/README.md)。

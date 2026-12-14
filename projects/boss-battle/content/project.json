@@ -2,9 +2,13 @@
   "formatVersion": 1,
   "initialMapId": "910000000",
   "mapIds": [
-    "910000000"
+    "910000000",
+    "200090010",
+    "280030000",
+    "220080001",
+    "230040420"
   ],
-  "avatarActions": [
+  "hubSourceActions": [
     "stand1",
     "walk1",
     "jump",
@@ -14,6 +18,9 @@
     "prone",
     "sit"
   ],
-  "playerSkills": [],
-  "mapMonsters": []
+  "playerSkillLevel": 30,
+  "playerDamage": {"min": 2000, "max": 4000},
+  "mapMonsters": [
+    {"mapId": "200090010", "templateId": "8150000", "x": 339, "y": 148, "count": 2, "spawnMs": 5000}
+  ]
 }

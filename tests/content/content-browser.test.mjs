@@ -68,9 +68,11 @@ test('World Travel hosts share gameplay while scene publication stays on the wor
   }
   for (const path of decision) {
     assert.ok(path.startsWith(base + 'portal/logic/') || /^src\/simulation\/movement\//.test(path)
+      || path === 'src/simulation/map/portal.mjs'
       || path === base + 'transport/helios-elevator.mjs' || path === 'src/simulation/map/reactor.mjs', path);
   }
-  for (const name of ['constants', 'trigger', 'target-resolve', 'decision', 'arrival', 'logical-transaction']) {
+  assert.ok(decision.has('src/simulation/map/portal.mjs'));
+  for (const name of ['trigger', 'target-resolve', 'decision', 'arrival', 'logical-transaction']) {
     assert.ok(decision.has(base + 'portal/logic/portal-' + name + '.mjs'), name);
   }
 });

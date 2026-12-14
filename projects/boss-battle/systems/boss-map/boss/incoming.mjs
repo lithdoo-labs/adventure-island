@@ -1,0 +1,85 @@
+import {createIncomingHitState, incomingHitContext, resetIncomingHitContext,
+  setIncomingHitAdmission, stepIncomingHitTick} from '../../../../../src/simulation/contact/incoming-hit-state.mjs';
+import {contactRandomDefaults} from '../../../../../src/simulation/contact/contact-random-defaults.mjs';
+import {buildPlayerContactPlan, contactRectFromPoints} from '../../../../../src/simulation/contact/contact-plan.mjs';
+import {playerCenter} from '../../../../../src/simulation/contact/contact-geometry.mjs';
+import {applyContactOutcomeToMovement} from '../../../../../src/simulation/contact/contact-impulse.mjs';
+import {bodyNumberAnchor} from '../../../../../src/presentation/projection/contact/body-visual-plan.mjs';
+import {layoutDamageGlyphs} from '../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
+
+const ordinary = buildPlayerContactPlan([], {}).ordinary;
+const point = ({worldX, worldY}) => ({worldX, worldY});
+
+export function enterIncoming(field, previous) {
+  if (!previous && !field.boss) return null;
+  const context = {playerId: field.player.nodeKey, playerSessionToken: 'boss-battle-player',
+    sceneEpoch: field.sceneEpoch, contextRevision: field.sceneEpoch};
+  if (!previous) return createIncomingHitState({context, admission: 'ready', ...contactRandomDefaults()});
+  // Travel clears numbers and stale targets, preserving player protection and alert clocks.
+  return setIncomingHitAdmission(resetIncomingHitContext(previous, {kind: 'scene', context}), 'ready');
+}
+
+export function playerContact(state, before, movement, attrs, visual) {
+  const {action, facing, expression} = attrs;
+  const mainRect = action === 'prone' ? ordinary.prone : ordinary.standing;
+  const frame = {facing, mainRect, contactRects: []};
+  const motion = {previous: point(before), current: point(movement), discontinuous: false};
+  const numberAnchor = bodyNumberAnchor(visual, {action, expression, frameIndex: Number(attrs['frame-index']), ...motion.current});
+  return {targetId: state.targetId, frame, motion, numberAnchor};
+}
+
+// Adapt only the encounter's roster and attack tracks. MSC owns candidate priority,
+// hit/MISS resolution, independent random streams, timers and impulse merging.
+export function receive(state, previous, boss, field, player, movement) {
+  const context = incomingHitContext(state);
+  const {nextTick: tick, geometryRevision, sceneEpoch} = state;
+  const candidates = [], ordinaryCandidates = [], sources = [];
+  for (const [sourceOrder, mob] of (boss?.mobs ?? []).entries()) {
+    if (!mob.hp) continue;
+    const identity = {sourcePlacementId: mob.key, sourceOrder};
+    sources.push({...identity, instanceId: mob.key, alive: true, issuedSerial: mob.castSerial, target: context});
+    const data = field.boss.geometry[mob.action][mob.frameIndex];
+    const frame = {eligible: !!field.boss.info.bodyAttack, facing: mob.facing,
+      mainRect: contactRectFromPoints(data.lt, data.rb),
+      contactRects: (data.rect ?? []).map(({lt, rb}, index) => ({index, ...contactRectFromPoints(lt, rb)}))};
+    const prior = previous.mobs[sourceOrder];
+    candidates.push({...identity, instanceId: mob.key, sceneEpoch, active: true, frame,
+      motion: {previous: point(prior ?? mob), current: point(mob), discontinuous: !prior}});
+    if (mob.impact) {
+      ordinaryCandidates.push({...identity, ...mob.impact, kind: 'ordinary', tick, geometryRevision, sceneEpoch,
+        contextRevision: context.contextRevision, targetSessionToken: context.playerSessionToken,
+        sourceInstanceId: mob.key, numberAnchor: player.numberAnchor});
+      mob.impact = null;
+    }
+  }
+  const result = stepIncomingHitTick(state, {tick, geometryRevision, sceneEpoch, player, context,
+    sources, candidates, ordinaryCandidates});
+  const {outcome} = result;
+  if (outcome) {
+    boss.hits++;
+    if (outcome.kind === 'damage') {
+      // The two reviewed hit clips have no attach/attachfacing flags. Freeze
+      // the player's center and cast direction, even if the source dies.
+      for (const mob of boss.mobs) mob.hit = null;
+      if (outcome.sourceKind === 'ordinary') {
+        const source = boss.mobs.find(m => m.key === outcome.sourceInstanceId);
+        source.hit = {name: outcome.action, at: boss.time, facing: source.castFacing, ...playerCenter(player)};
+      }
+    }
+  }
+  return {outcome, incoming: result.state, movement: applyContactOutcomeToMovement(movement, outcome)};
+}
+
+export function projectIncoming(state, previous, plan, add) {
+  const row = state.numbers[0];
+  const key = plan.incomingKey;
+  if (!row) return add({key, attrs: {set: {visible: 'false'}}});
+  const {outcome, ageMs} = row;
+  const {worldX, worldY} = outcome.numberAnchor;
+  const patch = {key, attrs: {set: {visible: 'true', 'elapsed-ms': String(ageMs),
+    'world-x': String(worldX), 'world-y': String(worldY)}}};
+  if (outcome !== previous.numbers[0]?.outcome) {
+    patch.data = {set: layoutDamageGlyphs(outcome, plan.incomingGlyphs)};
+  }
+  add(patch);
+}

@@ -43,7 +43,7 @@ test('closed ABI rejects unknown fields, resources, sizes, children, duplicate r
   const node=createDamageNumberProjection(glyphPlan).project([{outcome:numberOutcome(10),ageMs:20}]).nodes[0];
   const root={key:'scene',tag:'ms-scene-view',attrs:{'camera-x':'0','camera-y':'0',visible:'true'},data:{mapId:'1',pixelSnap:'round'},children:[node]};
   assert.equal(validateFieldTree(root).ok,true);
-  for(const mutate of [d=>d.extra=0,d=>d.glyphs.push(...d.glyphs),d=>d.bounds.width=129,d=>d.glyphs[0].left--,
+  for(const mutate of [d=>d.extra=0,d=>d.glyphs=Array(7).fill(d.glyphs[0]),d=>d.bounds.width=129,d=>d.glyphs[0].left--,
     d=>d.glyphs[0].resource.namespace='resource.Skill',d=>d.glyphs[0].resource.key='basic/other',d=>d.glyphs[0].resource.key=new String(d.glyphs[0].resource.key),d=>d.glyphs[0].resource.contentVersion='sha256:invalid']) {
     const d=structuredClone(node.data);mutate(d);assert.throws(()=>validateDamageNumberData(d));
   }

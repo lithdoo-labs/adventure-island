@@ -32,7 +32,7 @@ test('isolated product view preserves classic bytes and a single ESM implementat
       scripts.add(key);
     }
   }
-  assert.equal(scripts.size, 7);
+  assert.equal(scripts.size, 8);
   assert.ok(files.has('../../src/simulation/index.mjs'));
   assert.ok(files.has('../../src/content/index.mjs'));
   const view = await temporaryRoot(t);

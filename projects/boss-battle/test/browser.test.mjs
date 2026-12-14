@@ -8,7 +8,7 @@ import {createGameServer, prefix} from '../scripts/serve.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
-test('real PWA cold install, controls, no skills/monsters, resize and same-origin warm refresh', {timeout: 180000}, async () => {
+test('PWA install, controls, resize, refresh and four reciprocal portal trips with four player skills', {timeout: 180000}, async () => {
   const game = createGameServer(), serve = game.listeners('request')[0];
   const server = createServer((req, res) => {
     if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Prior product</title>');
@@ -20,7 +20,7 @@ test('real PWA cold install, controls, no skills/monsters, resize and same-origi
   const errors = [], snapshots = [], output = resolve(projectRoot, '.work/browser');
   await mkdir(output, {recursive: true});
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', message => { if (message.type() === 'error' || message.text().includes('Boss Battle portal failed')) errors.push(message.text()); });
   const snapshot = label => page.evaluate(label => {
     const frame = document.querySelector('ms-viewport-frame'), avatar = document.querySelector('ms-avatar');
     return {label, url: location.href, state: {...document.documentElement.dataset},
@@ -28,7 +28,9 @@ test('real PWA cold install, controls, no skills/monsters, resize and same-origi
       x: Number(avatar?.parentElement.getAttribute('world-x')), y: Number(avatar?.parentElement.getAttribute('world-y')),
       action: avatar?.getAttribute('action'), frame: avatar?.getAttribute('frame-index'),
       npcs: [...document.querySelectorAll('ms-npc')].map(n => ({template: n._data?.templateId, state: n.getAttribute('data-render-state'), visual: n.getAttribute('visual-state')})),
-      mobs: document.querySelectorAll('ms-mob').length, skills: document.querySelectorAll('ms-skill-visual,ms-morph').length,
+      mobs: document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length,
+      skills: [...document.querySelectorAll('ms-effect[visible=true]')].filter(n =>
+        n._data?.clip?.frames[0].resource.namespace === 'resource.Skill').length,
       diagnostics: frame?.diagnostics(), failure: window.__loomrealmPwa?.failure, text: document.body.innerText.slice(0, 1500)};
   }, label);
   const ready = () => page.waitForFunction(() => {
@@ -57,19 +59,72 @@ test('real PWA cold install, controls, no skills/monsters, resize and same-origi
     assert.equal(await page.evaluate(() => localStorage.getItem('legacy-product-sentinel')), 'preserved');
     assert.ok(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).some(r => r.scope === location.origin + '/')));
     await page.screenshot({path: resolve(output, 'free-market.png')});
+    // Connect at rest so the first poll establishes a neutral baseline before any button press.
+    await page.evaluate(() => {
+      const pad = {connected: true, id: 'Test controller', mapping: 'standard', index: 0, axes: [0, 0, 0, 0],
+        buttons: Array.from({length: 17}, () => ({pressed: false, value: 0, touched: false}))};
+      Object.defineProperty(navigator, 'getGamepads', {configurable: true, value: () => [pad]});
+    });
     await page.keyboard.down('ArrowRight');
     await page.waitForFunction(() => Number(document.querySelector('ms-avatar')?.parentElement.getAttribute('world-x')) > 510);
-    await page.keyboard.up('ArrowRight');
     snapshots.push(await snapshot('walk'));
+    assert.equal(snapshots.at(-1).action, 'walk2');
+    await page.keyboard.up('ArrowRight');
     await page.keyboard.press('KeyZ');
     await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'jump');
     snapshots.push(await snapshot('jump'));
-    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand1');
-    for (const key of ['KeyC', 'KeyX', 'KeyV', 'KeyA', 'KeyS', 'KeyD']) {
-      await page.keyboard.press(key); await page.waitForTimeout(80);
-      assert.equal((await snapshot(key)).action, 'stand1');
+    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2');
+    await page.keyboard.down('ArrowDown');
+    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'prone');
+    await page.keyboard.up('ArrowDown');
+    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2');
+    const press = async key => {
+      if (typeof key === 'string') return page.keyboard.press(key);
+      await page.evaluate(async index => {
+        const button = navigator.getGamepads()[0].buttons[index];
+        Object.assign(button, {pressed: true, touched: true, value: 1});
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        Object.assign(button, {pressed: false, touched: false, value: 0});
+      }, key);
+    };
+    const music = async track => {
+      await page.waitForFunction(key => {
+        const player = document.querySelector('ms-audio[group=bgm]');
+        return player?.dataset.track === key && player.dataset.state === 'playing' && player.music.currentTime > 0 &&
+          player.mixer.audio.state === 'running';
+      }, track, {timeout: 5000});
+      assert.equal(await page.locator('ms-audio-mixer').count(), 1);
+      assert.equal(await page.locator('ms-audio[group=bgm]').count(), 1);
+    };
+    await music('Bgm00/FloralLife');
+    const cast = async (key, action) => {
+      const sounds = page.locator('ms-audio[group=skill]');
+      const count = Number(await sounds.getAttribute('data-plays'));
+      await press(key);
+      await page.waitForFunction(name => document.querySelector('ms-avatar')?.getAttribute('action') === name &&
+        document.querySelector('ms-effect[visible=true][data-render-state=ready]'), action, {timeout: 4000});
+      await page.waitForTimeout({swingP1: 490, burster2: 750, alert3: 530, rush: 150}[action]);
+      await page.screenshot({path: resolve(output, action + '.png')});
+      assert.equal(await sounds.getAttribute('data-last-clip'),
+        {swingP1: '1311003', burster2: '1311001', alert3: '1311006', rush: '1321003'}[action]);
+      assert.equal(Number(await sounds.getAttribute('data-plays')), count + 1);
+      await page.waitForFunction(() => ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action'))
+        && ![...document.querySelectorAll('ms-effect[visible=true]')].some(n => n._data?.clip?.frames[0].resource.namespace === 'resource.Skill'), null, {timeout: 5000});
+    };
+    await cast(4, 'swingP1');
+    await cast(5, 'burster2');
+    await cast('ShiftLeft', 'swingP1');
+    await cast('ControlLeft', 'burster2');
+    await cast('KeyV', 'alert3');
+    await cast('KeyX', 'rush');
+    for (const key of [6, 7, 'KeyQ', 'KeyE', 'KeyC', 'KeyA', 'KeyS', 'KeyD']) {
+      await press(key); await page.waitForTimeout(100);
+      assert.equal((await snapshot(key)).action, 'stand2', 'unexpected action for ' + key);
     }
-    await page.setViewportSize({width: 700, height: 900}); await ready();
+    await page.evaluate(() => { delete navigator.getGamepads; });
+    await page.setViewportSize({width: 700, height: 900});
+    await page.waitForFunction(() => document.querySelector('ms-viewport-frame')?.diagnostics().screenWidth === 700);
+    await ready();
     snapshots.push(await snapshot('portrait'));
     await page.screenshot({path: resolve(output, 'portrait.png')});
     await page.evaluate(() => localStorage.setItem('boss-battle-refresh-sentinel', 'preserved'));
@@ -78,6 +133,141 @@ test('real PWA cold install, controls, no skills/monsters, resize and same-origi
     assert.equal(await page.evaluate(() => localStorage.getItem('boss-battle-refresh-sentinel')), 'preserved');
     assert.equal(snapshots.at(-1).x, 455);
     for (const sample of snapshots) { assert.equal(sample.map, '910000000'); assert.equal(sample.mobs, 0); assert.equal(sample.skills, 0); }
+    await page.setViewportSize({width: 1000, height: 700});
+    const settled = mapId => page.waitForFunction(id =>
+      document.querySelector('ms-scene-view')?._data?.mapId === id &&
+      document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state === 'ready' &&
+      ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action')), mapId, {timeout: 12000});
+    for (const [x, id, npcCount, floorY] of [[520, '200090010', 0, 166], [673, '280030000', 1, -213],
+      [827, '220080001', 1, -386], [1025, '230040420', 0, 18]]) {
+      await page.keyboard.down('ArrowRight');
+      await page.waitForFunction(x => Number(document.querySelector('ms-avatar')?.parentElement.getAttribute('world-x')) >= x - 13, x);
+      await page.keyboard.up('ArrowRight');
+      await settled('910000000');
+      const approach = await snapshot('approach ' + id);
+      snapshots.push(approach);
+      assert.ok(Math.abs(approach.x - x) <= 20, JSON.stringify([id, approach.x]));
+      await page.keyboard.down('ArrowUp');
+      await settled(id);
+      await page.waitForTimeout(350);
+      const boss = await snapshot('arrive ' + id);
+      snapshots.push(boss);
+      assert.equal(boss.map, id);
+      assert.ok(Math.abs(boss.y - floorY) < 2);
+      assert.equal(boss.npcs.length, npcCount);
+      assert.ok(boss.npcs.every(n => n.state === 'ready'));
+      assert.equal(boss.diagnostics.height, npcCount ? 600 : 700);
+      if (id === '220080001') {
+        const frame = await page.locator('ms-reactor').evaluate(n => n._data.frameIndex);
+        await page.waitForFunction(i => document.querySelector('ms-reactor')?._data.frameIndex !== i, frame, {timeout: 3000});
+      }
+      assert.equal(boss.skills, 0);
+      assert.equal(boss.mobs, 0);
+      await music({'200090010': 'Bgm04/ArabPirate', '280030000': 'Bgm06/WelcomeToTheHell',
+        '220080001': 'Bgm07/WhereverYouAre', '230040420': 'Bgm12/AquaCave'}[id]);
+      if (id === '200090010') {
+        assert.equal(await page.locator('ms-audio[group=mob]').count(), 2);
+        await page.waitForFunction(() => [...document.querySelectorAll('ms-effect')].some(n =>
+          n._data.clip.frames[0].resource.key === 'ship/ossyria/97' && n.getAttribute('opacity') === '255'));
+        assert.equal((await snapshot('enemy ship')).mobs, 0);
+        await page.screenshot({path: resolve(output, 'approach.png')});
+        await page.waitForFunction(() => document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length === 2,
+          null, {timeout: 7000});
+        const mob = page.locator('ms-mob').first();
+        assert.equal(await mob.getAttribute('action'), 'fly');
+        await page.waitForFunction(() => {
+          const n = document.querySelector('ms-mob');
+          const canvas = n?.shadowRoot?.querySelector('canvas');
+          return n?.getAttribute('data-render-state') === 'ready' && n.diagnostics().paints >= 3
+            && canvas?.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v > 0);
+        }, null, {timeout: 5000});
+      }
+      assert.equal(await page.locator('ms-portal-visual').count(), 1);
+      assert.equal(await page.locator('ms-reactor').count(), npcCount);
+      await page.screenshot({path: resolve(output, id + '.png')});
+      await page.keyboard.up('ArrowUp');
+      if (id === '200090010') {
+        await page.keyboard.press('KeyX');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'rush');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'rush');
+        await page.keyboard.press('ControlLeft');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'burster2');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'burster2');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('expression') === 'hit'
+          && [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
+            .some(n => n._data.glyphs[0].resource.key.startsWith('basic/NoViolet')), null, {timeout: 12000});
+        await page.screenshot({path: resolve(output, 'player-hit.png')});
+        await page.keyboard.press('KeyV');
+        await page.waitForFunction(() => [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
+          .filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed')).length === 2, null, {timeout: 5000});
+        const damage = await page.locator('ms-damage-number[visible=true]').evaluateAll(nodes =>
+          nodes.filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed'))
+            .map(n => Number(n._data.glyphs.map(g => g.resource.key.at(-1)).join(''))));
+        assert.equal(damage.length, 2);
+        assert.ok(damage.every(amount => amount >= 2000 && amount <= 4000));
+        await page.waitForFunction(() => [...document.querySelectorAll('ms-audio[group=mob]')]
+          .every(n => n.dataset.lastClip === 'Damage' && Number(n.dataset.plays) >= 2), null, {timeout: 2000});
+        await page.screenshot({path: resolve(output, 'invasion-hit.png')});
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
+        if (process.env.BB_FULL_FIGHT === '1') {
+          const visible = page.locator('ms-world-item[visible=true] > ms-mob');
+          for (let cast = 0; cast < 55 && await visible.count(); cast++) {
+            await page.keyboard.press('KeyV');
+            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'alert3');
+            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
+          }
+          assert.equal(await visible.count(), 0);
+          assert.deepEqual(await page.locator('ms-audio[group=mob]').evaluateAll(nodes => nodes.map(n => n.dataset.lastClip)), ['Die', 'Die']);
+          await page.screenshot({path: resolve(output, 'deck-cleared.png')});
+        }
+      } else if (id === '280030000') await cast('KeyV', 'alert3');
+      else if (id === '220080001') await cast('KeyX', 'rush');
+      else await cast('ShiftLeft', 'swingP1');
+      if (id === '200090010') {
+        // Rush and incoming impulses both move the avatar away from the exit.
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const {x: from} = await snapshot('exit approach');
+          const key = from < -2 ? 'ArrowRight' : 'ArrowLeft';
+          if (Math.abs(from + 2) > 13) {
+            await page.keyboard.down(key);
+            try {
+              await page.waitForFunction(right => {
+                const x = Number(document.querySelector('ms-avatar').parentElement.getAttribute('world-x'));
+                return right ? x >= -14 : x <= 10;
+              }, key === 'ArrowRight', {timeout: 8000});
+            } finally { await page.keyboard.up(key); }
+          }
+          await page.waitForTimeout(230);
+          await page.keyboard.press('ArrowUp');
+          await page.waitForTimeout(500);
+          if ((await snapshot('exit')).map === '910000000') break;
+        }
+      } else await page.keyboard.press('ArrowUp');
+      await settled('910000000');
+      await ready();
+      const back = await snapshot('return ' + id);
+      snapshots.push(back);
+      assert.equal(back.x, x);
+      assert.equal(back.y, 4);
+      assert.equal(back.mobs, 0);
+      assert.equal(await page.locator('ms-mob,ms-damage-number').count(), 0);
+      await music('Bgm00/FloralLife');
+      assert.equal(await page.locator('ms-audio[group=mob],ms-audio[group=character]').count(), 0);
+      assert.equal(back.npcs.length, 11);
+      assert.equal(back.diagnostics.preparation.retained, snapshots[0].diagnostics.preparation.retained);
+      assert.equal(back.diagnostics.presentation.binding.sceneEpoch, boss.diagnostics.presentation.binding.sceneEpoch + 1);
+      if (id === '200090010') {
+        await page.keyboard.press('ArrowUp');
+        await settled(id);
+        assert.equal((await snapshot('fresh approach')).mobs, 0);
+        await page.waitForFunction(() => document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length === 2,
+          null, {timeout: 8000});
+        await page.keyboard.press('ArrowUp');
+        await settled('910000000');
+        await ready();
+        assert.equal(await page.locator('ms-mob').count(), 0);
+      }
+    }
     assert.deepEqual(errors, []);
   } finally {
     snapshots.push(await snapshot('final diagnostics').catch(error => ({error: String(error)})));

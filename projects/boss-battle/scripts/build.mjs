@@ -4,11 +4,32 @@ import {resolve, relative, isAbsolute} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
-import {projectRoot, sourceRoot, adoptField, adoptContent, sha256} from './content.mjs';
+import {projectRoot, sourceRoot, adoptField, sha256} from './content.mjs';
 import {buildPwaBundle} from '../../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import {assertInstallationBudget} from '../../world-travel/scripts/pwa/assert-installation-budget.mjs';
 import {writeShell} from './shell.mjs';
+import {buildMapContent} from './map-input.mjs';
 import {readProductInput} from './product-input.mjs';
+
+async function buildControls(framework) {
+  const root = resolve(framework, 'game-libs/game-common-controls');
+  const layout = resolve(projectRoot, 'scripts/gamepad-layout.mjs');
+  const result = await build({
+    absWorkingDir: root, entryPoints: ['browser/device-input.browser.ts'], bundle: true,
+    format: 'iife', platform: 'browser', target: 'es2022', write: false, metafile: true,
+    banner: {js: 'for (const tag of ["game-keyboard-input", "game-pointer-input", "game-gamepad-input", "game-controls-input"]) { if (customElements.get(tag) !== undefined) throw new TypeError("Game Common Controls element collision: " + tag); }'},
+    plugins: [{
+      name: 'boss-battle-gamepad',
+      setup(builder) {
+        builder.onResolve({filter: /^\.\.\/src\/controls-machine\.js$/}, ({importer}) => {
+          if (importer === resolve(root, 'browser/controls-source.ts')) return {path: layout};
+        });
+      },
+    }],
+  });
+  assert.ok(Object.keys(result.metafile.inputs).some(file => resolve(root, file) === layout), 'Missing Boss Battle gamepad layout');
+  return Buffer.from(result.outputFiles[0].contents);
+}
 
 export async function buildProject({sourceReport = resolve(sourceRoot, ".work/source-build/out/source-build.json")} = {}) {
   const root = resolve(projectRoot, '../..'), framework = resolve(root, 'frameworks/loom-realm');
@@ -17,14 +38,14 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   execFileSync(process.execPath, [resolve(root, 'tools/components/build.mjs')], {cwd: root, stdio: 'inherit'});
   const {source, payload: sourcePayload, fieldInput} = await readProductInput({sourceRoot, sourceReport});
   const field = await adoptField(fieldInput);
-  const content = await adoptContent(field, {payload: sourcePayload});
+  const {content, mapIds, maps, initialAvatar, skillLevels, archives} = await buildMapContent(field, fieldInput.original, sourcePayload);
   const presentation = JSON.parse(await readFile(resolve(projectRoot, 'presentation.json')));
   for (const ref of presentation.scripts) {
-    const path = ref.key.startsWith('controls/')
-      ? resolve(framework, 'game-libs/game-common-controls/dist/browser/device-input.browser.js')
-      : resolve(root, 'src/presentation/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]);
+    const script = ref.key.startsWith('controls/')
+      ? await buildControls(framework)
+      : await readFile(resolve(root, 'src/presentation/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]));
     content.push({databasePath: ref.databasePath, kind: 'resource', namespace: 'resource.Presentation', key: ref.key,
-      mime: 'text/javascript; charset=utf-8', encoding: 'base64', body: (await readFile(path)).toString('base64')});
+      mime: 'text/javascript; charset=utf-8', encoding: 'base64', body: script.toString('base64')});
   }
   const executables = [], inputs = new Set();
   for (const key of ['base', 'boss-map']) {
@@ -51,8 +72,9 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   await writeFile(bundlePath, JSON.stringify(payload));
   const product = await buildPwaBundle({bundlePath, outputDir, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
   await writeShell(outputDir);
-  const report = {mapIds: [field.mapId], playerSkills: 0, mapMonsters: 0, npcCount: field.npcOrderKeys.length,
-    sourceSha256: field.sourceSha256, source: {route: source.route, payloadSha256: source.steps.product.payloadSha256,
+  const report = {mapIds, maps, initialAvatar, skillLevels, playerSkills: Object.keys(skillLevels).length, mapMonsters: maps.reduce((n, m) => n + m.bosses.length, 0),
+    npcCount: maps.reduce((n, map) => n + map.npcs, 0),
+    sourceSha256: field.sourceSha256, source: {archives, route: source.route, payloadSha256: source.steps.product.payloadSha256,
       freeMarket: source.steps.product.freeMarket, viewStamp: source.steps['source-view'].stamp},
     runtimeInputs: [...inputs].sort(), ...budget, product};
   await writeFile(resolve(dist, 'build-report.json'), JSON.stringify(report, null, 2));

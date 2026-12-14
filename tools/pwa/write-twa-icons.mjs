@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /** Write the TWA launcher icons from the same scene as the PWA install shell. */
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { encodePng, paintIcon } from "../../projects/world-travel/scripts/pwa/install-shell.mjs";
+import { encodePng, paintIcon } from "./product-icon.mjs";
 
-export const TWA_RES_DIR = fileURLToPath(new URL("../../delivery/android/twa/app/src/main/res/", import.meta.url));
+export const TWA_RES_DIR = fileURLToPath(new URL("../../delivery/android/twa/app/build/generated/icons/", import.meta.url));
 
 export const TWA_ICON_DENSITIES = Object.freeze([
   Object.freeze(["mipmap-mdpi", 48]),
@@ -16,13 +16,20 @@ export const TWA_ICON_DENSITIES = Object.freeze([
   Object.freeze(["mipmap-xxxhdpi", 192]),
 ]);
 
-export async function writeTwaIcons(resDir) {
+export async function writeTwaIcons(resDir = TWA_RES_DIR) {
   const written = [];
-  for (const [folder, size] of TWA_ICON_DENSITIES) {
-    const file = join(resDir, folder, "ic_launcher.png");
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, encodePng(size, size, paintIcon(size)));
-    written.push(file);
+  for (const product of ["world-travel", "boss-battle"]) {
+    for (const [folder, size] of TWA_ICON_DENSITIES) {
+      const directory = join(resDir, product, folder);
+      await mkdir(directory, { recursive: true });
+      for (const layer of ["full", "background", "foreground"]) {
+        const suffix = layer === "full" ? "" : "_" + layer;
+        const edge = layer === "full" ? size : size * 108 / 48;
+        const file = join(directory, "ic_launcher" + suffix + ".png");
+        await writeFile(file, encodePng(edge, edge, paintIcon(edge, product, layer)));
+        written.push(file);
+      }
+    }
   }
   return written;
 }

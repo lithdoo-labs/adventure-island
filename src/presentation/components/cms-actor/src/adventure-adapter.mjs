@@ -167,7 +167,7 @@ async function loadPart(content, key) {
 
 /**
  * @param {{ record: Function, group: Function, resource: Function }} content
- * @param {{ parts: string[], expression?: string, action?: string }} input
+ * @param {{ parts: string[], expression?: string, action?: string, additionalActions?: string[] }} input
  */
 export async function buildAdventureAvatarPlan(content, input) {
   const parts = input?.parts;
@@ -226,6 +226,14 @@ export async function buildAdventureAvatarPlan(content, input) {
     && !actionNames.includes(requestedAction)
     && rowsFor(body, requestedAction).length > 0) {
     actionNames.push(requestedAction);
+  }
+  const additional = input?.additionalActions ?? [];
+  if (!Array.isArray(additional)) throw new TypeError("additionalActions must be an array");
+  for (const name of additional) {
+    if (typeof name !== "string" || !/^[a-zA-Z][a-zA-Z0-9]{0,31}$/.test(name) || !rowsFor(body, name).length) {
+      throw new TypeError(`body ${body.key} has no valid additional action ${name}`);
+    }
+    if (!actionNames.includes(name)) actionNames.push(name);
   }
   for (const name of [standName, walkName, "jump"]) {
     if (rowsFor(body, name).length === 0) throw new TypeError(`body ${body.key} has no ${name} frames`);

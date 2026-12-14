@@ -12,13 +12,8 @@ import { contactRectsIntersect, shrinkMobContactRect } from '../contact/contact-
 
 const point = p => { record(p, ['worldX', 'worldY']); number(p.worldX, -2_000_000, 2_000_000); number(p.worldY, -2_000_000, 2_000_000); };
 const tickValue = (v, max = Number.MAX_SAFE_INTEGER) => { number(v, 0, max, true); requireMob(v % 20 === 0, 'combat clock must be on a 20ms boundary'); };
-export function validateMobTargetContext(context) {
-  record(context, ['playerId', 'playerSessionToken', 'sceneEpoch', 'contextRevision']);
-  oneOf(context.playerId, ['player:adventure']); id(context.playerSessionToken);
-  number(context.sceneEpoch, 0, Number.MAX_SAFE_INTEGER, true); number(context.contextRevision, 0, Number.MAX_SAFE_INTEGER, true);
-  return context;
-}
-export const sameMobTargetContext = (a, b) => !!a && !!b && ['playerId', 'playerSessionToken', 'sceneEpoch', 'contextRevision'].every(k => a[k] === b[k]);
+import {sameMobTargetContext, validateMobTargetContext} from '../../../../../../src/simulation/contact/target-context.mjs';
+export {sameMobTargetContext, validateMobTargetContext};
 export const createMobAiState = () => ({ target: null, aggroRemainingMs: 0, blockedMs: 0, cooldownRemainingMs: 0,
   attackCursor: 0, nextAttackSerial: policy.initialAttackSerial });
 export function combatMobPosition(plan, mob) {

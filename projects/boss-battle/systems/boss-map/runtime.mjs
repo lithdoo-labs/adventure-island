@@ -1,5 +1,15 @@
+import {skillSound, attackSounds, damageSounds, incomingSound} from './audio.mjs';
+import {enterIncoming, playerContact, receive, projectIncoming} from './boss/incoming.mjs';
+import {prepareAvatarVisual} from '../../../../src/presentation/projection/contact/body-visual-plan.mjs';
+import {projectContactFeedbackAttrs} from '../../../../src/presentation/projection/contact/contact-feedback-projection.mjs';
+import {deckDropLimit, skillLimit} from './deck.mjs';
+import {receivers, settle} from './boss/combat.mjs';
+import {createBoss, stepBoss, projectBoss} from './boss/boss-runtime.mjs';
+import {stepRush} from './skill/rush-motion.mjs';
+import {skillRegistry, initialSkills, admitSkill, stepSkills} from './skill/skill-runtime.mjs';
+import {placeTracks, projectTracks} from './skill/skill-presentation.mjs';
 import {Handler} from '../../../../src/simulation/orchestration/handler.mjs';
-import {movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
+import {movementIntentDuringSkillBody, movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
 import {cameraForViewport, stepCameraFollow} from '../../../../src/presentation/components/ms-field/src/camera.mjs';
 import {projectBackCameraUpdates} from '../../../../src/presentation/components/ms-field/src/back-view-projection.mjs';
 import {projectObjFlowCameraUpdates} from '../../../../src/presentation/components/ms-field/src/obj-flow-view-projection.mjs';
@@ -7,8 +17,10 @@ import {projectViewportRelayoutUpdates} from '../../../../src/presentation/compo
 import {compareWorldOrder, playerWorldOrderKey} from '../../../../src/content/map/world-order.mjs';
 import {presentationTimingAttrs} from '../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs';
 
-const actions = {stand: 'stand1', walk: 'walk1', jump: 'jump', swim: 'fly', climb: 'rope', prone: 'prone', sit: 'sit'};
-export const actionFor = movement => movement.mode === 'climb' && movement.ropeContact?.l === 1 ? 'ladder' : actions[movement.locomotion] ?? 'stand1';
+export function actionFor(movement, actions) {
+  if (movement.mode === 'climb' && movement.ropeContact?.l === 1) return 'ladder';
+  return actions[movement.locomotion] ?? actions.stand;
+}
 
 /** Original ambient NPC clip timing; no quest overrides or NPC business system. */
 export function ambientNpcState(data, timeMs, sequence) {
@@ -23,9 +35,9 @@ export function ambientNpcState(data, timeMs, sequence) {
     mediaPhaseMs: media?.phase ?? null, mediaFrame: media?.frame ?? null};
 }
 
-/** Same sparse rank allocation as the original, for this host's player and ambient NPCs. */
+/** Same sparse rank allocation as the original, for this host's player, boss and ambient NPCs. */
 export function worldRanks(field, movement) {
-  const dynamics = [...field.npcOrderKeys, {key: field.player.nodeKey,
+  const dynamics = [...field.npcOrderKeys, ...(field.boss?.slots ?? []), {key: field.player.nodeKey,
     orderKey: playerWorldOrderKey({...field.player, layer: movement.layer, zM: movement.platform})}]
     .sort((a, b) => compareWorldOrder(a.orderKey, b.orderKey));
   const capacity = 2 ** Math.ceil(Math.log2(Math.max(4, dynamics.length))), width = capacity + 1;
@@ -42,30 +54,122 @@ export function worldRanks(field, movement) {
     keys.forEach((key, j) => { ranks[key] = String(width * i + j + 1); });
     if (i < field.staticUnits.length) ranks[field.staticUnits[i].key] = String(width * (i + 1));
   });
+  // These exits double as spawn points. Keep the light behind the avatar.
+  const exit = field.root.children.find(n => n.tag === 'ms-portal-visual');
+  if (exit) {
+    const playerRank = Number(ranks[field.player.nodeKey]);
+    for (const key of Object.keys(ranks)) {
+      if (Number(ranks[key]) >= playerRank) ranks[key] = String(Number(ranks[key]) + 1);
+    }
+    ranks[exit.key] = String(playerRank);
+  }
+  if (field.skillSet) placeTracks(ranks, field.player.nodeKey, field.skillSet.tracks,
+    field.root.children.filter(node => node.tag === 'ms-effect' && node.key.startsWith('use:')));
+  if (field.boss) {
+    // The invasion ship sails in front of the sky but behind the deck.
+    const firstBatch = field.root.children.find(node => node.tag === 'ms-map-batch');
+    const before = Math.min(Number(ranks[firstBatch.key]), Number(ranks[field.player.nodeKey]),
+      ...field.boss.slots.map(slot => Number(ranks[slot.key])));
+    for (const key of Object.keys(ranks)) if (Number(ranks[key]) >= before) ranks[key] = String(Number(ranks[key]) + 1);
+    ranks[field.boss.shipKey] = String(before);
+    let next = Math.max(...Object.values(ranks).map(Number));
+    for (const slot of field.boss.slots) for (const key of Object.values(slot.effects)) ranks[key] = String(++next);
+    for (const key of field.boss.numbers) ranks[key] = String(++next);
+    ranks[field.boss.incomingKey] = String(++next);
+  }
   return ranks;
 }
 
 /** A publication failure leaves logical movement, animation and camera at the last commit. */
-export function createMapHost(field) {
+export function createMapHost(field, arrival, priorIncoming) {
+  const set = field.skillSet;
+  const registry = set && skillRegistry(set);
+  const tracks = set && field.root.children.filter(node => node.tag === 'ms-effect' && node.key.startsWith('use:'));
   const handler = new Handler({avatarId: 'boss-battle-player'});
-  handler.movement = handler.createMovement({...field.player, platform: field.player.zM,
+  handler.movement = arrival ?? handler.createMovement({...field.player, platform: field.player.zM,
     mapEnvironment: field.mapEnvironment, segments: field.footholdCollisionPlan.segments});
   const avatar = field.root.children.find(n => n.key === field.player.nodeKey).children[0];
   const clips = new Map(avatar.children.map(n => [n.attrs.name, n.data.clip]));
-  let current = {movement: handler.movement, action: actionFor(handler.movement), elapsedMs: 0,
+  const contact = enterIncoming(field, priorIncoming);
+  const visual = contact && prepareAvatarVisual(avatar);
+  function appearance(incoming, movement, cast, action, elapsedMs) {
+    const bodyAttrs = {action, facing: cast?.facing ?? movement.facing, ...presentationTimingAttrs(clips.get(action), elapsedMs)};
+    if (!incoming) return {bodyAttrs};
+    return projectContactFeedbackAttrs(incoming, {bodyKind: 'avatar', locomotion: movement.locomotion,
+      skillActive: !!cast, bodyAttrs, actionClips: {alert: clips.get('alert')}});
+  }
+  const bossNodes = new Map();
+  if (field.boss) for (const node of field.root.children) {
+    bossNodes.set(node.key, node);
+    if (node.children[0]?.tag === 'ms-mob') bossNodes.set(node.children[0].key, node.children[0]);
+  }
+  const bossActions = field.boss && bossNodes.get(field.boss.slots[0].bodyKey).data.actions;
+  let current = {incoming: contact, boss: createBoss(field), skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
-  function stage(ticks, held, jumpPressed, viewport) {
+  function stage(ticks, held, jumpPressed, viewport, presses, combat) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
-    let {movement, action, elapsedMs} = current;
+    let {movement, action, elapsedMs, skills, boss, incoming} = current;
+    const requests = [], sounds = [];
     const intent = movementIntentFromHeldForState(held);
     for (let i = 0; i < ticks; i++) {
       const previous = movement;
-      movement = handler.stepMovement(movement, intent, field.footholdCollisionPlan, field.ropeCollisionPlan,
-        field.movementConfig, field.mapEnvironment, {jumpPressed: i === 0 && jumpPressed && !intent.down,
-          jumpHeld: intent.jump, dropPressed: i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
-      const nextAction = actionFor(movement);
+      if (set && i === 0) {
+        for (const button of presses) {
+          const id = set.buttons[button];
+          if (!registry.has(id)) continue;
+          const next = admitSkill(skills, registry.get(id), movement, skillLimit(field, id));
+          if (next.serial !== skills.serial && set.sounds) sounds.push(skillSound(field, next));
+          skills = next;
+        }
+      }
+      const casting = skills?.activeCast;
+      const stepIntent = casting ? movementIntentDuringSkillBody(intent, casting.facing) : intent;
+      const dropPressed = !casting && i === 0 && jumpPressed && intent.down;
+      movement = handler.stepMovement(movement, stepIntent, field.footholdCollisionPlan, field.ropeCollisionPlan,
+        field.movementConfig, field.mapEnvironment, {jumpPressed: !casting && i === 0 && jumpPressed && !intent.down,
+          jumpHeld: stepIntent.jump, dropPressed, fieldLimit: dropPressed ? deckDropLimit(field, movement) : field.mapEnvironment.fieldLimit ?? 0});
+      const before = boss;
+      let player;
+      if (incoming) {
+        const pose = casting?.skill.action ?? actionFor(movement, field.locomotionActions);
+        const age = casting?.elapsedMs ?? (pose === action ? elapsedMs : 0);
+        const {bodyAttrs} = appearance(incoming, movement, casting, pose, age);
+        player = playerContact(incoming, previous, movement, bodyAttrs, visual);
+        if (boss) {
+          boss = stepBoss(boss, field, bossActions, movement, player);
+          if (field.boss.sounds) attackSounds(sounds, before, boss, movement);
+        }
+      }
+      const pending = requests.length;
+      if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests,
+        boss ? receivers(boss, field.boss) : combat);
+      if (boss && requests.length > pending) {
+        settle(boss, requests[pending], field);
+        if (field.boss.sounds) damageSounds(sounds, boss, requests[pending], movement);
+      }
+      // Match World Travel's simultaneous-hit order. A defeated mob cannot
+      // deal contact or ordinary damage on its killing tick.
+      if (incoming) {
+        const result = receive(incoming, before, boss, field, player, movement);
+        if (field.boss?.sounds && result.outcome) {
+          const sound = incomingSound(field, boss, result.outcome, movement);
+          if (sound) sounds.push(sound);
+        }
+        ({incoming, movement} = result);
+      }
+      if (skills?.rush) {
+        const next = stepRush(movement, skills.rush, 20, field.footholdCollisionPlan.segments);
+        movement = next.movement;
+        skills = {...skills, rush: next.rush};
+      }
+      if (casting) {
+        action = skills.activeCast?.skill.action ?? actionFor(movement, field.locomotionActions);
+        elapsedMs = skills.activeCast?.elapsedMs ?? skills.remainder;
+        continue;
+      }
+      const nextAction = actionFor(movement, field.locomotionActions);
       if (nextAction !== action) elapsedMs = 0;
       action = nextAction;
       if (movement.mode !== 'climb' || previous.mode === 'climb' && previous.worldY !== movement.worldY) elapsedMs += 20;
@@ -83,9 +187,20 @@ export function createMapHost(field) {
     const ranks = worldRanks(field, movement);
     for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
     add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
-    add({key: avatar.key, attrs: {set: {action, facing: movement.facing, locomotion: movement.locomotion,
-      ...presentationTimingAttrs(clips.get(action), elapsedMs)}}});
+    if (boss) projectBoss(boss, field, bossNodes, add, current.boss);
+    if (skills) projectTracks(set.tracks, tracks, skills, movement, add);
+    const appearanceAttrs = appearance(incoming, movement, skills?.activeCast, action, elapsedMs);
+    if (appearanceAttrs.hostAttrs) add({key: field.player.nodeKey, attrs: {set: appearanceAttrs.hostAttrs}});
+    add({key: avatar.key, attrs: {set: appearanceAttrs.bodyAttrs}});
+    if (boss) projectIncoming(incoming, current.incoming, field.boss, add);
     for (const host of root.children) {
+      if (host.tag === 'ms-reactor' && host.data.frames.length > 1) {
+        const duration = host.data.frames.reduce((sum, f) => sum + f.delay, 0);
+        const phase = movement.simulationTimeMs % duration;
+        let end = 0;
+        const frameIndex = host.data.frames.findIndex(f => (end += f.delay) > phase);
+        if (frameIndex !== host.data.frameIndex) add({key: host.key, data: {set: {frameIndex}}});
+      }
       const npc = host.children?.find(n => n.tag === 'ms-npc');
       if (npc) add({key: npc.key, attrs: {set: {'visual-state': JSON.stringify(ambientNpcState(npc.data, movement.simulationTimeMs, movement.tickIndex))}}});
     }
@@ -103,15 +218,16 @@ export function createMapHost(field) {
       const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
       return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
     });
-    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport}, nodes};
+    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, boss, incoming, requests}, nodes, sounds};
   }
   return {
     get state() { return current; },
-    publish({ticks = 0, held = [], jumpPressed = false, viewport}, publish) {
-      const candidate = stage(ticks, held, jumpPressed, viewport);
+    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat}, publish, emit) {
+      const candidate = stage(ticks, held, jumpPressed, viewport, presses, combat);
       publish(candidate.nodes, candidate.next.root);
       handler.movement = candidate.next.movement;
       current = candidate.next;
+      if (emit) for (const sound of candidate.sounds) emit(sound);
       return current;
     },
     close() { closed = true; handler.close(); },

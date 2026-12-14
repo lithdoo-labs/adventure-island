@@ -5,7 +5,7 @@ import { contactRandomDefaults } from './contact-random-defaults.mjs';
 import { selectMobContactFrame, selectPlayerContactFrame } from './contact-frame-selection.mjs';
 import { applyContactOutcomeToMovement } from './contact-impulse.mjs';
 import { mobPosition } from '../../map/map-runtime-state.mjs';
-import { buildBodyVisualPlan, bodyNumberAnchor } from '../../presentation/combat/body-visual-plan.mjs';
+import { buildBodyVisualPlan, bodyNumberAnchor, prepareAvatarVisual } from '../../presentation/combat/body-visual-plan.mjs';
 import { projectContactFeedbackAttrs } from '../../presentation/combat/contact-feedback-projection.mjs';
 import { findAvatarActionClip, projectAvatarLocomotionAttrs } from '../../avatar/avatar-locomotion.mjs';
 import { morphRenderNode, presentationPhase } from '../../presentation/combat/skill-presentation.mjs';
@@ -23,14 +23,7 @@ export function contactMobPositions(runtime) {
 /** Same selection drives contact anchors and visible feedback; compile only on body-plan change. */
 export function prepareContactVisuals(avatar, skillPlan) {
   if (!skillPlan?.contact || !skillPlan.damageGlyphs?.length) throw new TypeError('contact requires prepared player and damage plans');
-  const avatarVisual = buildBodyVisualPlan(avatar);
-  // Renderer owns facial animation. Current catalogs have invariant visual bounds
-  // across its facial frames; reject content that would need a new timing ABI.
-  for (const actions of Object.values(avatarVisual.expressions)) for (const frames of Object.values(actions)) {
-    for (const faces of frames) if (faces.some(face => face.top !== faces[0].top || face.height !== faces[0].height)) {
-      throw new TypeError('contact anchor requires invariant expression bounds');
-    }
-  }
+  const avatarVisual = prepareAvatarVisual(avatar);
   const morph = morphRenderNode({key:'contact:visual:morph',action:'stand',facing:'left',
     timing:{'frame-index':'0','elapsed-ms':'0'},actions:skillPlan.morph.actions,sceneEpoch:0});
   return {avatar:avatarVisual,morph:buildBodyVisualPlan(morph)};

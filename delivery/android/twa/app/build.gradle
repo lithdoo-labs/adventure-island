@@ -15,6 +15,7 @@ def keystorePath = System.getenv("TWA_KEYSTORE_PATH") ?: ""
 android {
     namespace "ltd.lithd.adventureisland"
     compileSdk 36
+    sourceSets.main.res.srcDir file("build/generated/icons/" + productId)
 
     defaultConfig {
         applicationId product.packageId

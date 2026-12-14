@@ -28,6 +28,10 @@ const pauseWrites = page => page.addInitScript(() => {
     return original.apply(this, args);
   };
 });
+// The narrower service worker takes over via a bootstrap reload. Wait for that
+// navigation before intentionally interrupting the installation with another reload.
+const bossBoot = page => page.waitForFunction(() => window.__loomrealmPwa &&
+  navigator.serviceWorker.controller?.scriptURL === location.origin + '/pwa/boss-battle/service-worker.js');
 const pendingGc = page => page.waitForFunction(async () => (await navigator.locks.query()).pending.some(
   lock => lock.name === 'loomrealm-pwa-installations-v1:maintenance' && lock.mode === 'exclusive'), null, {timeout: 180000});
 
@@ -66,8 +70,10 @@ test('same-origin products retain active installations across refresh, update, i
     await a.goto(origin + '/pwa/world-travel/', {waitUntil: 'domcontentloaded'});
     await a.waitForFunction(() => window.installPaused, null, {timeout: 180000});
     await b.goto(origin + '/pwa/boss-battle/', {waitUntil: 'domcontentloaded'});
+    await bossBoot(b);
     await pendingGc(a);
     await b.reload({waitUntil: 'domcontentloaded'});
+    await bossBoot(b);
     await pendingGc(a);
     await a.evaluate(() => window.releaseInstall());
     await Promise.all([ready(a), ready(b)]);

@@ -2,7 +2,8 @@ import {mobDefinition} from '../../hosts/logical-definitions.mjs';
 /** Resolve monster actions, projectile geometry and incoming candidates after player motion. */
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { freezeDeep, list, number, oneOf, record, requireMob } from './mob-contract.mjs';
-import { validateContactMotion, validateContactShape, validateContactPoint } from '../contact/contact-geometry.mjs';
+import { ordinaryPlayerWorldRect, ordinaryRelativeSegmentIntersection, ordinaryPointInside,
+  validateContactMotion, validateContactShape, validateContactPoint } from '../contact/contact-geometry.mjs';
 import { beginMobOrdinaryOccupancy, combatMobPosition, disengageMobCombat, decideMobCombat,
   finishMobOrdinaryOccupancy, finishMobSkill, sameMobTargetContext, validateMobTargetContext, mobOrdinaryGeometryReaches, mobSkillGeometryReaches } from './mob-combat-state.mjs';
 import { validateMapRuntime, spawnSkillMobs } from '../../map/map-runtime-state.mjs';
@@ -23,37 +24,7 @@ function createMist(runtime, binding, index, cast, point) {
 
 const xy = value => ({ worldX: value.worldX, worldY: value.worldY });
 const lexical = (a,b) => a < b ? -1 : a > b ? 1 : 0;
-export function ordinaryPlayerWorldRect(player) {
-  const r = player.frame.mainRect; if (r === null) return null;
-  const p = player.motion.current, right = player.frame.facing === 'right';
-  return { left: p.worldX + (right ? -r.right : r.left), right: p.worldX + (right ? -r.left : r.right),
-    top: p.worldY + r.top, bottom: p.worldY + r.bottom };
-}
-export const ordinaryPointInside = (p,r) => r !== null && p.worldX > r.left && p.worldX < r.right && p.worldY > r.top && p.worldY < r.bottom;
-
-/** Exact open rectangle slab interval, using CURRENT shape/facing and relative player translation. */
-export function ordinaryRelativeSegmentIntersection(previous, current, player) {
-  validateContactPoint(previous); validateContactPoint(current); validateContactShape(player.frame); validateContactMotion(player.motion);
-  const r = player.frame.mainRect; if (r === null) return null;
-  const right = player.frame.facing === 'right';
-  const bounds = { left: right ? -r.right : r.left, right: right ? -r.left : r.right, top: r.top, bottom: r.bottom };
-  const fromPlayer = player.motion.discontinuous ? player.motion.current : player.motion.previous;
-  const a = { x: previous.worldX - fromPlayer.worldX, y: previous.worldY - fromPlayer.worldY };
-  const b = { x: current.worldX - player.motion.current.worldX, y: current.worldY - player.motion.current.worldY };
-  let enter = 0, exit = 1;
-  for (const [axis,low,high] of [['x',bounds.left,bounds.right],['y',bounds.top,bounds.bottom]]) {
-    const delta = b[axis] - a[axis];
-    if (delta === 0) { if (a[axis] <= low || a[axis] >= high) return null; continue; }
-    const first = (low - a[axis]) / delta, last = (high - a[axis]) / delta;
-    enter = Math.max(enter, Math.min(first,last)); exit = Math.min(exit, Math.max(first,last));
-    if (enter >= exit) return null;
-  }
-  if (exit <= 0 || enter >= 1) return null;
-  const middle = (enter + exit) / 2;
-  return { kind: 'ordinary-projectile', enter, exit,
-    point: { worldX: previous.worldX + (current.worldX - previous.worldX) * middle,
-      worldY: previous.worldY + (current.worldY - previous.worldY) * middle } };
-}
+export {ordinaryPlayerWorldRect, ordinaryRelativeSegmentIntersection, ordinaryPointInside};
 function validateOrdinaryInput(runtime, input) {
   record(input, ['context','tick','geometryRevision','player','ready','ordinaryPrepared','travelPending']);
   validateMobTargetContext(input.context);

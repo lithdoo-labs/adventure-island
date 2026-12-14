@@ -1,46 +1,105 @@
-# Boss Battle
+# Boss Battle · BB3
 
-MSC 的第二个独立产品宿主。当前批次仅初始化场景，尚未加入 Boss 战玩法。
+从自由市场 `910000000` 出生，向右走到一层编号门前，站稳后按 ↑ 进入。到达后松开 ↑，在光门前重新按 ↑ 回到原编号门。方向键控制移动与攀爬，Z 跳跃。刷新后回到自由市场初始位置。
 
-- 唯一地图与初始地图：自由市场 `910000000`。
-- 保留 World Travel 的原角色外观、基础移动/跳跃/攀爬/下蹲、地形、背景、门的美术和 11 个 NPC（含电视）。
-- 人物技能、攻击动作、地图怪物和战斗内容均不发布。门不连接其他地图。
-- 左右方向键移动，`Z` 跳跃，向上攀爬，向下下蹲；`C/X/V` 不发动技能。
-- 独立 Game Entry、Subsystem、PWA appId、安装作用域及内容记录。仓库默认入口仍是 World Travel。
+| 一层编号门 | 目的地 | CMS079 地图 ID | 双向连接 | 场景内容 |
+|---|---|---|---|---|
+| 1 | 蝙蝠魔 · 开往天空之城 | 200090010 | in01 ↔ in00 | 飞船甲板、入侵敌船、两只蝙蝠魔 |
+| 2 | 扎昆的祭台 | 280030000 | in02 ↔ st00 | NPC 2030010、祭台 2111001 |
+| 3 | 闹钟 · 时间塔的本源 | 220080001 | in03 ↔ st00 | NPC 2041025、机关 2201004 的七帧初始动画 |
+| 4 | 鱼王 · 皮亚奴斯洞穴 | 230040420 | in04 ↔ out00 | 陆地移动、中央绳梯 |
 
-## 本地运行
+地图已开放[四组往返](content/routes.json)。其余市场入口、原图支线、船舱、航程、机关交互、其余三图的 Boss 和存档均未开放。保留市场 11 个 NPC 及电视动画。鱼王洞穴的两条怪物放置记录仅用于源数据审计。
 
-先在 World Travel 完成一次完整的 [WZ 源码构建](../../docs/architecture/m5-content-plan.md)。构建报告默认位于 `projects/world-travel/.work/source-build/out/source-build.json`。报告中的两个路径均相对于 `projects/world-travel/`，分别指向安装包和 `dist/free-market-input.json`。只构建 payload 或使用旧报告时缺少必需输入，请重新执行完整构建。
+## 1 号门的蝙蝠魔入侵
 
-随后在仓库根目录执行以下命令。
+进入甲板即触发入侵。背景音乐从自由市场的 FloralLife 切换为 ArabPirate，右上方敌船用 2 秒接近并渐显，随后漂浮。入场第 5 秒同时生成两只蝙蝠魔。每只初始 HP 100000、MP 500，可追击、碰撞、发射魔法弹和施放范围魔法。
+
+在甲板上按 V 可同时攻击靠近的两只怪物。面向目标按左 Ctrl 发动枪连击，每个命中目标显示三段独立伤害。[角色伤害配置](content/project.json)给出每段整数范围 2000～4000。角色受击时显示紫色数字或 MISS，命中时有击退、受击表情和灰白闪烁，站定后会进入警戒动作。玩家 HP 与 MP 不扣减。两只怪物死亡后留在当前甲板不会重新生成。随时回到 in00 门松开再按 ↑ 返回自由市场，再进入 1 号门将重新开始本次入侵。
+
+[入侵依据与验证步骤](research/bosses/BB3-INVASION.md)列出了版本差异、项目规则和未开放内容。
+
+## 初始角色
+
+五张地图共用[初始角色配置](content/initial-avatar.json)。头部、身体、发型、脸型分别为 `12000`、`2000`、`38330`、`21001`。
+
+| 武器 | 帽子 | 上衣 | 手套 | 下装 | 鞋子 | 眼饰 | 耳饰 |
+|---|---|---|---|---|---|---|---|
+| 1432010 | 1002502 | 1042001 | 1082002 | 1061129 | 1072234 | 1022044 | 1032001 |
+
+[角色提取脚本](scripts/extract_avatar.py)核验 CMS079 的 `Base.wz` 和 `Character.wz`，按装备槽位和图层顺序生成角色资源。武器决定站立和行走动作，当前为 `stand2` 和 `walk2`。另保留跳跃、飞行、攀绳、爬梯、趴下、坐下的动作资源。实际可用动作受地图和操作方式限制。构建报告的 `initialAvatar` 记录部件与动作，装备攻速参与技能时序计算。
+
+## 技能操作
+
+四技能均为 30 级，无 HP、MP 门槛及消耗。每次按下触发一次，动作期间不能叠放另一技能。S（Z）仍为跳跃。在甲板上层平台按住 ↓ 再按跳跃，可落到下方甲板。出生点下方的封闭船底禁止落入。
+
+Boss Battle 对所有手柄交换 LB 与 LT（按钮 4 和 6）、RB 与 RT（按钮 5 和 7）。下表按 GT78-VN 的实体按键标注。标准布局手柄用 LB 和 RB 施放两种枪技。键盘映射保持不变。
+
+| 按钮 | 键盘 | 技能 | 效果 |
+|---|---|---|---|
+| LT | 左 Shift | 无双枪 | 向前挥枪，显示枪残影 |
+| RT | 左 Ctrl | 枪连击 | 三段刺击 |
+| N | V | 龙咆哮 | 周身范围攻击 |
+| E | X | 突进 | 甲板可用。地面施放，命中后前移，空放只显示动作与特效 |
+
+[运行规则与参考范围](research/skills/BB2.3-REFERENCE-RUNTIME.md)列出原始资源和参考实现的区别。甲板已接入怪物受击和逐段伤害数字。[技能验收记录](research/skills/BB2.6-ACCEPTANCE.md)列出五张地图上的按键检查和独立目标测试。
+
+## 音频
+
+[MSC 音频组件](../../src/presentation/components/ms-audio/README.md)共享混音器。切换场景会替换地图的背景音乐、技能和怪物播放器。掌机 Chrome 如限制自动播放，触摸画面一次即可重试。受阻期间未播放的攻击不会在解锁时集中响起。
+
+| 场景 | 曲目 |
+|---|---|
+| 自由市场 | Bgm00/FloralLife |
+| 蝙蝠魔船入侵 | Bgm04/ArabPirate |
+| 扎昆 | Bgm06/WelcomeToTheHell |
+| 闹钟 | Bgm07/WhereverYouAre |
+| 鱼王 | Bgm12/AquaCave |
+
+构建读取 CMS079 Map.wz 的 info/bgm。甲板原始航行曲为 UponTheSky，本产品入场即触发[敌船事件](research/bosses/BB3-INVASION.md)，使用事件音乐。音频时机按以下 OpenMS 固定版本核对，尚未证明与 079 客户端逐帧一致。
+
+- [技能施放](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-system.js#L389-L396)成功后播放一次 Use。四个技能均无独立 Hit 资源。
+- [怪物声音](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/audio/audiovisual-system.js#L497-L543)随攻击动作开始播放 Attack1 或 Attack2。角色受到对应攻击的正伤害时播放 CharDam1 或 CharDam2，碰撞和 MISS 不触发。
+- 按[本地多段命中](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/online/local-hits.js#L302-L328)每个目标一次。按[结算](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/online/ui.js#L1136-L1147)区分 Damage 和 Die。距离衰减与音量曲线见 [audio.mjs](systems/boss-map/audio.mjs)。
+
+## BB2 技能研究
+
+[技能证据与未决行为](research/skills/BB2.0-SKILL-RESEARCH.md)记录 LT 无双枪、RT 枪连击、N 龙咆哮、E 突进的来源。S 保持原有跳跃。以下命令复用下文的固定解析器。独立资源包位于 `.work/skill-assets.json`，包含原始元数据、图像、音效及分轨特效，正式安装包保留角色和施放图像以及四个技能的 Use 音效。
+
+```powershell
+npm run audit:skills --workspace boss-battle
+npm run test:skills --workspace boss-battle
+npm run test:skills:browser --workspace boss-battle
+```
+
+在运行浏览器测试前先完成下文的产品构建。测试逐帧检查六个角色动作及十五条特效轨道的两个朝向，输出 `.work/skill-preview/overview.png`。总览组合选定的身体帧与特效帧，用于检查图层和位置。未根据这些样张推断技能施放时刻、命中或位移。
+
+## 运行与验证
+
+先初始化并构建仓库固定的 LoomRealm 子模块，按照[源码构建说明](../../docs/architecture/m5-content-plan.md)在 World Travel 完成一次完整构建。保留默认的 `.work/source-build/out/source-build.json`、同级工作目录下的 `parser/`、报告指向的安装包与自由市场输入。使用相同的 Python、Pillow 和 PNG 压缩环境。仅生成 payload 的报告缺少自由市场输入。
+
+在仓库根目录执行以下命令。
 
 ```powershell
 npm run build --workspace boss-battle
 npm test --workspace boss-battle
+npm run test:boss --workspace boss-battle
 npm run test:browser --workspace boss-battle
 npm run dev --workspace boss-battle
 ```
 
-打开 `http://127.0.0.1:4175/pwa/boss-battle/`。构建输出在本项目的 `dist/`，浏览器报告与截图在 `.work/browser/`；两者均不入库。运行依赖与 World Travel 相同的已初始化、已构建的固定 LoomRealm 子模块，不另选框架版本。
+打开 [Boss Battle](http://127.0.0.1:4175/pwa/boss-battle/)。构建报告位于 `dist/build-report.json`，浏览器截图与往返记录位于 `.work/browser/`。这些输出不入库。
 
-启动脚本先确认本项目的 Service Worker 作用域 `/pwa/boss-battle/`。若这个端口曾由根路径的旧应用接管，注册更窄的作用域并正常刷新交接，不注销旧应用、不清除存储；失败时显示重试与可展开的错误详情。
+- 单元测试核对初始角色、地形、NPC 时序、四组路线、重复访问的场景身份、落脚平台、按键条件和资源失败后的重试。
+- Chromium 从冷安装进入，检查键盘控制、竖屏和刷新，再从出生点实际走到四扇门，逐次进入和返回。每次返回检查坐标、NPC 数量和资源驻留数。
+- 同源安装和升级回归使用 `node --test tests/delivery/pages-coexistence.test.mjs`，需要两个产品的 staging。
 
-## 复用边界
+## 构建与运行边界
 
-`systems/boss-map` 直接使用根级 LRSS 移动内核及 MSC 的 Field、Avatar、NPC、Viewport。它不导入 World Travel 的 MapSession、Combat、技能准入或产品子系统；构建检查 esbuild 的实际依赖图，禁止运行时反向依赖 World Travel 产品代码。
+[提取脚本](scripts/extract-maps.py)从仓库固定的 CMS079 资源中独立转换四图。检查 WZ 文件摘要，复用经校验的解析器、地图导入及 NPC 构建工具。原始门记录保存在构建报告中。仅在临时地图投影里为三个没有光效的出口选择普通传送门画面。构建后清理临时 FSDB。五张地图用独立记录发布，按命名空间和键去重图片并核对 SHA-256 与尺寸。
 
-相机 Back/ObjFlow 更新、视口重排、数字属性格式化、Viewport 包装及场景准备握手已归入 MSC。World Travel 保留兼容导出并继续使用相同实现。项目自己的地图选择、NPC 环境动画驱动、控制准入和帧生命周期留在本项目。
+[场景编译](scripts/maps.mjs)使用 MSC 的 Field、Avatar、NPC、Reactor 和 Viewport。NPC 显示许可包含两个新模板。普通构建逐字节核对许可，审核资源变更后可用 `node projects/boss-battle/scripts/map-input.mjs --write-catalog` 重新生成，再运行组件构建和验证。
 
-构建期按报告校验来源、版本、确定性、视图摘要、安装包与自由市场输入的 SHA-256，并复查地图、11 个 NPC 的初始显示及顺序。资源 SHA-256、PNG 尺寸、固定框架和原安装预算仍单独校验。对 World Travel 私有 NPC 实现的引用仅用于根目录的跨产品回归对照。不会刷新原快照，也不会复制 123 张地图到本产品。人物图集保持原字节，动作表与 sprite 索引只保留基础动作；图集内原有的其他像素不会重新打包。
+[跨图控制](systems/boss-map/travel.mjs)由本产品持有。仅允许从已站立的状态按下新的 ↑ 事件。使用共享的[传送范围与落地计算](../../src/simulation/map/portal.mjs)，按目标门坐标减去 10 像素后自然落地。预读资源并核对反向连接后才替换场景。准备失败时保留当前场景，松开再按 ↑ 可重试。每次进入生成新的场景和 NPC 显示身份，等待显示就绪后再恢复模拟。运行时依赖图禁止导入 World Travel 产品代码。
 
-目前使用 MSC 既有的 Adventure 内容命名空间和 NPC 准入目录。这验证了第二个宿主无需接入 World Travel 战斗系统即可组合 MSC；不代表任意新 NPC、任意命名空间或新战斗规则已经完成泛化。未来增加 Boss 时需要独立的产品规则及验收。
-
-## 本批验证
-
-- 350 Tick 的原移动内核轨迹与原层级排序对照；模拟发布失败，状态保持在上一提交。
-- 24 秒 NPC 与电视动画逐 Tick 对照；原动作 clip 和物理配置深度相等。
-- 独立运行时依赖图、唯一地图、无技能/怪物内容、技能按键无作用。
-- 真实 Chromium 冷安装、行走、`Z` 跳跃、禁用技能键、竖屏适配和同源刷新；刷新保留存储，重新从原出生点进入地图。
-- 已有根作用域 Service Worker 的回归，以及右侧内嵌浏览器同一 `127.0.0.1` 地址的实际启动/刷新验证；旧注册和数据保留。
-- World Travel 重新构建后，与固定原表现快照做真实浏览器对照：6,249 项非脚本 Content 不变；天空之城、雪域集市、水下世界往返、资源失败 Retry、旧出口和原技能控制均通过。相关场景握手、地图投影和视口回归 26 项通过，结构合同与类型检查通过。
-- 本项目不提供存档、跨图或战斗，因此本批不声称覆盖这些尚未加入的功能，也未进行远程 CI、推送或远程部署。
+地图连接和回程光效属于本产品设计。原始坐标与地图环境取自 CMS079，按键依据见[移动研究](../world-travel/research/result/map/MAP-MOTION-REVERSE.md)，跨版本资料按[实现对齐参考](../world-travel/design/references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)使用。

@@ -1,0 +1,1395 @@
+{
+  "templateId": "8150000",
+  "archives": {
+    "Mob.wz": "6d5503fb78ec5a94f9f714d8712ab36b47257ac0b9ad8640e016e10fe67826ec",
+    "Sound.wz": "d1a9fd213173d531d9710d6f568eb5e4d1a7fa390ed50fa7fcbb35b98f981505"
+  },
+  "info": {
+    "bodyAttack": 1,
+    "level": 100,
+    "maxHP": 100000,
+    "maxMP": 500,
+    "flySpeed": 10,
+    "PADamage": 500,
+    "PDDamage": 800,
+    "MADamage": 720,
+    "MDDamage": 800,
+    "acc": 180,
+    "eva": 40,
+    "exp": 3500,
+    "undead": 0,
+    "pushed": 5000,
+    "hpRecovery": 200,
+    "mpRecovery": 5,
+    "elemAttr": "S1H3",
+    "boss": 1,
+    "fs": 10,
+    "summonType": 0,
+    "rareItemDropLevel": 2
+  },
+  "actions": {
+    "fly": [
+      {
+        "key": "mob/8150000/fly/0",
+        "width": 150,
+        "height": 304,
+        "rgba": "126fda64f377c502d031e1f5308f582f2fbd69defabef6dc5bb1f58a38b52ff2",
+        "origin": [
+          75,
+          304
+        ],
+        "lt": [
+          -70,
+          -140
+        ],
+        "rb": [
+          37,
+          -2
+        ],
+        "head": [
+          -38,
+          -133
+        ],
+        "delay": 90,
+        "rect": [
+          {
+            "lt": [
+              -75,
+              -304
+            ],
+            "rb": [
+              75,
+              -139
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/fly/1",
+        "width": 154,
+        "height": 153,
+        "rgba": "e100501dca8f1fe0f03fc46ef83a17537420552f49c6368eeb0575e0b880d8a5",
+        "origin": [
+          87,
+          164
+        ],
+        "lt": [
+          -87,
+          -160
+        ],
+        "rb": [
+          55,
+          -17
+        ],
+        "head": [
+          -35,
+          -150
+        ],
+        "delay": 100
+      },
+      {
+        "key": "mob/8150000/fly/2",
+        "width": 261,
+        "height": 168,
+        "rgba": "e1df431040b5ea2c57e0f31ee9c841a25383624b869e8b9713cf74f83b9b92e5",
+        "origin": [
+          135,
+          179
+        ],
+        "lt": [
+          -67,
+          -161
+        ],
+        "rb": [
+          35,
+          -11
+        ],
+        "head": [
+          -35,
+          -144
+        ],
+        "delay": 110,
+        "rect": [
+          {
+            "lt": [
+              -135,
+              -167
+            ],
+            "rb": [
+              -66,
+              -85
+            ]
+          },
+          {
+            "lt": [
+              34,
+              -179
+            ],
+            "rb": [
+              126,
+              -87
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/fly/3",
+        "width": 312,
+        "height": 223,
+        "rgba": "97121478270ce30d16b7dc8fd74cbe83562512066ac856182808bac4269f22dc",
+        "origin": [
+          169,
+          228
+        ],
+        "lt": [
+          -66,
+          -160
+        ],
+        "rb": [
+          40,
+          -5
+        ],
+        "head": [
+          -35,
+          -139
+        ],
+        "delay": 120,
+        "rect": [
+          {
+            "lt": [
+              -169,
+              -224
+            ],
+            "rb": [
+              -65,
+              -127
+            ]
+          },
+          {
+            "lt": [
+              39,
+              -228
+            ],
+            "rb": [
+              143,
+              -139
+            ]
+          }
+        ]
+      }
+    ],
+    "stand": [
+      {
+        "key": "mob/8150000/stand/0",
+        "width": 161,
+        "height": 311,
+        "rgba": "96367e63200c12cdea425e1a6deb1d6f4b8135737be53cfa40678e087780fd16",
+        "origin": [
+          87,
+          311
+        ],
+        "lt": [
+          -69,
+          -150
+        ],
+        "rb": [
+          35,
+          0
+        ],
+        "head": [
+          -33,
+          -146
+        ],
+        "delay": 90,
+        "rect": [
+          {
+            "lt": [
+              -76,
+              -311
+            ],
+            "rb": [
+              74,
+              -149
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/stand/1",
+        "width": 150,
+        "height": 160,
+        "rgba": "9bbeaa45d17d9ec1d7c01c13ca1bd8f967034c5a3ecca6f4b32e50934d954f34",
+        "origin": [
+          87,
+          171
+        ],
+        "lt": [
+          -82,
+          -160
+        ],
+        "rb": [
+          59,
+          -12
+        ],
+        "head": [
+          -33,
+          -158
+        ],
+        "delay": 100
+      },
+      {
+        "key": "mob/8150000/stand/2",
+        "width": 261,
+        "height": 178,
+        "rgba": "238189b6f5fca909a0a3888cb779f3639a8e791dec288de34fe3cd010c33c533",
+        "origin": [
+          137,
+          186
+        ],
+        "lt": [
+          -69,
+          -168
+        ],
+        "rb": [
+          40,
+          -8
+        ],
+        "head": [
+          -34,
+          -155
+        ],
+        "delay": 110,
+        "rect": [
+          {
+            "lt": [
+              -137,
+              -174
+            ],
+            "rb": [
+              -68,
+              -92
+            ]
+          },
+          {
+            "lt": [
+              39,
+              -186
+            ],
+            "rb": [
+              124,
+              -94
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/stand/3",
+        "width": 312,
+        "height": 233,
+        "rgba": "d255d4212b2eb94db8253ce65266b473532c3010c0219e14593e6edc9785b7e0",
+        "origin": [
+          171,
+          235
+        ],
+        "lt": [
+          -69,
+          -170
+        ],
+        "rb": [
+          42,
+          -2
+        ],
+        "head": [
+          -33,
+          -149
+        ],
+        "delay": 120,
+        "rect": [
+          {
+            "lt": [
+              -171,
+              -231
+            ],
+            "rb": [
+              -68,
+              -127
+            ]
+          },
+          {
+            "lt": [
+              41,
+              -235
+            ],
+            "rb": [
+              141,
+              -143
+            ]
+          }
+        ]
+      }
+    ],
+    "attack1": [
+      {
+        "key": "mob/8150000/attack1/0",
+        "width": 184,
+        "height": 311,
+        "rgba": "d839e289259336240f0d9221ceb78dfb6744ec4a345960b4ec87a0396f52b1ee",
+        "origin": [
+          110,
+          311
+        ],
+        "lt": [
+          -69,
+          -152
+        ],
+        "rb": [
+          41,
+          0
+        ],
+        "head": [
+          -33,
+          -146
+        ],
+        "delay": 100,
+        "rect": [
+          {
+            "lt": [
+              -76,
+              -311
+            ],
+            "rb": [
+              74,
+              -151
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack1/1",
+        "width": 174,
+        "height": 164,
+        "rgba": "53696d79936d754c0d612e63280db36c37bf63b0dc6fbf4d712e807f29db635b",
+        "origin": [
+          111,
+          176
+        ],
+        "lt": [
+          -82,
+          -162
+        ],
+        "rb": [
+          59,
+          -12
+        ],
+        "head": [
+          -33,
+          -158
+        ],
+        "delay": 100
+      },
+      {
+        "key": "mob/8150000/attack1/2",
+        "width": 261,
+        "height": 178,
+        "rgba": "4fd1ba3ce981a607d867fc65ecd171757abb5f7b43563b6ebb44c885eb343e0a",
+        "origin": [
+          137,
+          186
+        ],
+        "lt": [
+          -61,
+          -164
+        ],
+        "rb": [
+          24,
+          -8
+        ],
+        "head": [
+          -34,
+          -155
+        ],
+        "delay": 100,
+        "rect": [
+          {
+            "lt": [
+              -137,
+              -174
+            ],
+            "rb": [
+              -60,
+              -92
+            ]
+          },
+          {
+            "lt": [
+              23,
+              -186
+            ],
+            "rb": [
+              124,
+              -94
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack1/3",
+        "width": 312,
+        "height": 233,
+        "rgba": "8b4b3bdd29ef56b10563c5065b6057124137f2d26b421019b3b4f3bf9aa46286",
+        "origin": [
+          171,
+          235
+        ],
+        "lt": [
+          -52,
+          -155
+        ],
+        "rb": [
+          41,
+          -2
+        ],
+        "head": [
+          -37,
+          -145
+        ],
+        "delay": 100,
+        "rect": [
+          {
+            "lt": [
+              -171,
+              -231
+            ],
+            "rb": [
+              -51,
+              -112
+            ]
+          },
+          {
+            "lt": [
+              40,
+              -235
+            ],
+            "rb": [
+              141,
+              -144
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack1/4",
+        "width": 185,
+        "height": 311,
+        "rgba": "d6cb398dc5810069a9568bf1c67304417da7afd725a4bd338986d5e11ca93dae",
+        "origin": [
+          110,
+          311
+        ],
+        "lt": [
+          -70,
+          -152
+        ],
+        "rb": [
+          40,
+          0
+        ],
+        "head": [
+          -44,
+          -141
+        ],
+        "delay": 100,
+        "rect": [
+          {
+            "lt": [
+              -77,
+              -311
+            ],
+            "rb": [
+              73,
+              -151
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack1/5",
+        "width": 174,
+        "height": 164,
+        "rgba": "92290332a159703fe13099b891484686e04f111101f2ee587d5d2e53d0bd38d4",
+        "origin": [
+          111,
+          176
+        ],
+        "lt": [
+          -86,
+          -165
+        ],
+        "rb": [
+          59,
+          -12
+        ],
+        "head": [
+          -45,
+          -152
+        ],
+        "delay": 100
+      },
+      {
+        "key": "mob/8150000/attack1/6",
+        "width": 261,
+        "height": 178,
+        "rgba": "bd66f845dffa908501546e6999bbbf1c3c54cc6312a56c78924521396d7a5183",
+        "origin": [
+          137,
+          186
+        ],
+        "lt": [
+          -75,
+          -171
+        ],
+        "rb": [
+          40,
+          -8
+        ],
+        "head": [
+          -45,
+          -148
+        ],
+        "delay": 100,
+        "rect": [
+          {
+            "lt": [
+              -137,
+              -174
+            ],
+            "rb": [
+              -74,
+              -92
+            ]
+          },
+          {
+            "lt": [
+              39,
+              -186
+            ],
+            "rb": [
+              124,
+              -94
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack1/7",
+        "width": 312,
+        "height": 233,
+        "rgba": "e4e224514693068c2dd02ec5713f9b5c634076cb8c0f8c4af6008075cea03665",
+        "origin": [
+          171,
+          235
+        ],
+        "lt": [
+          -69,
+          -170
+        ],
+        "rb": [
+          41,
+          -2
+        ],
+        "head": [
+          -33,
+          -149
+        ],
+        "delay": 100,
+        "rect": [
+          {
+            "lt": [
+              -171,
+              -231
+            ],
+            "rb": [
+              -68,
+              -132
+            ]
+          },
+          {
+            "lt": [
+              40,
+              -235
+            ],
+            "rb": [
+              141,
+              -144
+            ]
+          }
+        ]
+      }
+    ],
+    "attack2": [
+      {
+        "key": "mob/8150000/attack2/0",
+        "width": 243,
+        "height": 199,
+        "rgba": "916d4243ebfa908850d41be201717e6550db99b1d8f5377a6992e1bfb53a9aff",
+        "origin": [
+          116,
+          208
+        ],
+        "lt": [
+          -55,
+          -208
+        ],
+        "rb": [
+          14,
+          -9
+        ],
+        "head": [
+          -4,
+          -158
+        ],
+        "delay": 240,
+        "rect": [
+          {
+            "lt": [
+              -116,
+              -208
+            ],
+            "rb": [
+              -54,
+              -70
+            ]
+          },
+          {
+            "lt": [
+              13,
+              -208
+            ],
+            "rb": [
+              127,
+              -64
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack2/1",
+        "width": 243,
+        "height": 199,
+        "rgba": "916d4243ebfa908850d41be201717e6550db99b1d8f5377a6992e1bfb53a9aff",
+        "origin": [
+          116,
+          206
+        ],
+        "lt": [
+          -55,
+          -206
+        ],
+        "rb": [
+          14,
+          -7
+        ],
+        "head": [
+          -4,
+          -156
+        ],
+        "delay": 240,
+        "rect": [
+          {
+            "lt": [
+              -116,
+              -206
+            ],
+            "rb": [
+              -54,
+              -68
+            ]
+          },
+          {
+            "lt": [
+              13,
+              -206
+            ],
+            "rb": [
+              127,
+              -62
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack2/2",
+        "width": 243,
+        "height": 199,
+        "rgba": "916d4243ebfa908850d41be201717e6550db99b1d8f5377a6992e1bfb53a9aff",
+        "origin": [
+          116,
+          204
+        ],
+        "lt": [
+          -55,
+          -204
+        ],
+        "rb": [
+          14,
+          -5
+        ],
+        "head": [
+          -4,
+          -154
+        ],
+        "delay": 240,
+        "rect": [
+          {
+            "lt": [
+              -116,
+              -204
+            ],
+            "rb": [
+              -54,
+              -66
+            ]
+          },
+          {
+            "lt": [
+              13,
+              -204
+            ],
+            "rb": [
+              127,
+              -60
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack2/3",
+        "width": 503,
+        "height": 201,
+        "rgba": "b467273ad30e1a2d87edc4d00903f40f4f3052b19a6a2b81ae94895d12921de2",
+        "origin": [
+          241,
+          197
+        ],
+        "lt": [
+          -59,
+          -190
+        ],
+        "rb": [
+          44,
+          0
+        ],
+        "head": [
+          -2,
+          -154
+        ],
+        "delay": 250,
+        "rect": [
+          {
+            "lt": [
+              -241,
+              -192
+            ],
+            "rb": [
+              -58,
+              -108
+            ]
+          },
+          {
+            "lt": [
+              43,
+              -197
+            ],
+            "rb": [
+              262,
+              -101
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mob/8150000/attack2/4",
+        "width": 503,
+        "height": 201,
+        "rgba": "b467273ad30e1a2d87edc4d00903f40f4f3052b19a6a2b81ae94895d12921de2",
+        "origin": [
+          241,
+          195
+        ],
+        "lt": [
+          -59,
+          -188
+        ],
+        "rb": [
+          44,
+          2
+        ],
+        "head": [
+          -2,
+          -152
+        ],
+        "delay": 305,
+        "rect": [
+          {
+            "lt": [
+              -241,
+              -190
+            ],
+            "rb": [
+              -58,
+              -106
+            ]
+          },
+          {
+            "lt": [
+              43,
+              -195
+            ],
+            "rb": [
+              262,
+              -99
+            ]
+          }
+        ]
+      }
+    ],
+    "hit1": [
+      {
+        "key": "mob/8150000/hit1/0",
+        "width": 157,
+        "height": 304,
+        "rgba": "dd5af544c682f816867dd37afc003b3a4d7558bb295ac00082ec3be0f45c0a46",
+        "origin": [
+          82,
+          304
+        ],
+        "lt": [
+          -70,
+          -140
+        ],
+        "rb": [
+          37,
+          -2
+        ],
+        "head": [
+          -37,
+          -134
+        ],
+        "delay": 600,
+        "rect": [
+          {
+            "lt": [
+              -75,
+              -304
+            ],
+            "rb": [
+              75,
+              -139
+            ]
+          }
+        ]
+      }
+    ],
+    "die1": [
+      {
+        "key": "mob/8150000/die1/0",
+        "width": 148,
+        "height": 330,
+        "rgba": "2d450fcd036b960dfcda8b100aab08de23a46792fb02bf1e07653fc5e17eb13b",
+        "origin": [
+          75,
+          330
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 120
+      },
+      {
+        "key": "mob/8150000/die1/1",
+        "width": 157,
+        "height": 332,
+        "rgba": "23891f1da440a2829b0514042db4ee8b41803432d84785e49475b4ea223df924",
+        "origin": [
+          83,
+          332
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 120
+      },
+      {
+        "key": "mob/8150000/die1/2",
+        "width": 156,
+        "height": 325,
+        "rgba": "07595b9f9bfa89a83df57516dce646cc409137d0965baea6b361020b23276662",
+        "origin": [
+          84,
+          325
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 120
+      },
+      {
+        "key": "mob/8150000/die1/3",
+        "width": 143,
+        "height": 347,
+        "rgba": "954527309cf0c34a148de80f12a76cda2df6a6625b5eb8ef352a566dd63b5862",
+        "origin": [
+          85,
+          323
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 120
+      },
+      {
+        "key": "mob/8150000/die1/4",
+        "width": 136,
+        "height": 349,
+        "rgba": "064329c97047a2650848c370644468ae8b11b5db3fb019ba6f7f1eec75268d7b",
+        "origin": [
+          84,
+          315
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 120
+      },
+      {
+        "key": "mob/8150000/die1/5",
+        "width": 137,
+        "height": 345,
+        "rgba": "683e421d94602fa83d596449dd563aa100a13561ee09ee428b4359e605142019",
+        "origin": [
+          85,
+          303
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 120
+      },
+      {
+        "key": "mob/8150000/die1/6",
+        "width": 137,
+        "height": 345,
+        "rgba": "1de18cb7f52b6b183269bd1a74349babbc732da7e855e4c2f61f667f38b5334e",
+        "origin": [
+          85,
+          303
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 130
+      },
+      {
+        "key": "mob/8150000/die1/7",
+        "width": 136,
+        "height": 331,
+        "rgba": "be69c1c5484e0780364499682492ffe6a45546dd5b6d14b6fe1219ba422fe7e3",
+        "origin": [
+          85,
+          303
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 140
+      },
+      {
+        "key": "mob/8150000/die1/8",
+        "width": 137,
+        "height": 343,
+        "rgba": "e6e63a1aa30c9d6b16aa3059ba14fec15c9b39926d2ae654c361a1a4ff374502",
+        "origin": [
+          86,
+          338
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 150
+      },
+      {
+        "key": "mob/8150000/die1/9",
+        "width": 137,
+        "height": 329,
+        "rgba": "a174dd21182d75e3d414f8fee33255b95f38527f20145f7be3e4bf55cb9cc4a3",
+        "origin": [
+          86,
+          334
+        ],
+        "head": [
+          -42,
+          -130
+        ],
+        "delay": 300,
+        "a0": 255,
+        "a1": 0
+      }
+    ]
+  },
+  "attacks": {
+    "attack1": {
+      "range": {
+        "r": 300,
+        "sp": [
+          -52,
+          -113
+        ]
+      },
+      "ball": [
+        {
+          "key": "mob/8150000/attack1/ball/0",
+          "width": 57,
+          "height": 61,
+          "rgba": "cffde5d6803c99769faa4fdaca22c4f5216ca385f9a1beadba7609e44bdf9bb0",
+          "origin": [
+            28,
+            30
+          ]
+        },
+        {
+          "key": "mob/8150000/attack1/ball/1",
+          "width": 69,
+          "height": 54,
+          "rgba": "a110d1248dc0868f2feac857a96d42fa4b6376863ad7e6c00d325dcbca6636b4",
+          "origin": [
+            36,
+            26
+          ]
+        },
+        {
+          "key": "mob/8150000/attack1/ball/2",
+          "width": 66,
+          "height": 58,
+          "rgba": "64830ae105acd328833e5268c70009b2eed2494e3dfe0f2b8c6346fa61e1d62b",
+          "origin": [
+            34,
+            30
+          ]
+        }
+      ],
+      "hit": [
+        {
+          "key": "mob/8150000/attack1/hit/0",
+          "width": 61,
+          "height": 78,
+          "rgba": "1331fc945e41f5b08106abd4a2fde6e90fe653384be989a02e726f5ccd702492",
+          "origin": [
+            30,
+            39
+          ]
+        },
+        {
+          "key": "mob/8150000/attack1/hit/1",
+          "width": 70,
+          "height": 75,
+          "rgba": "80eac6897615b537b1f4d574ec20006030f7d410dff7f7bcd99b60dab254a821",
+          "origin": [
+            35,
+            37
+          ]
+        },
+        {
+          "key": "mob/8150000/attack1/hit/2",
+          "width": 66,
+          "height": 80,
+          "rgba": "d10ec46568fa28850ac0318010796dc8a965e8709694e2f481c404483d5444fa",
+          "origin": [
+            33,
+            40
+          ]
+        }
+      ],
+      "type": 2,
+      "conMP": 2,
+      "attackAfter": 400,
+      "magic": 1
+    },
+    "attack2": {
+      "range": {
+        "lt": [
+          -300,
+          -192
+        ],
+        "rb": [
+          300,
+          0
+        ]
+      },
+      "effect": [
+        {
+          "key": "mob/8150000/attack2/effect/0",
+          "width": 22,
+          "height": 17,
+          "rgba": "73b6125f34bf65a1b5b3dba1bfa28c749d5348385291c2192ede63e2585324b5",
+          "origin": [
+            40,
+            123
+          ],
+          "delay": 120
+        },
+        {
+          "key": "mob/8150000/attack2/effect/1",
+          "width": 22,
+          "height": 18,
+          "rgba": "0c2014c404b1a51b1ab2367eac90caf7c46d01bb94b026e970418bac04287c76",
+          "origin": [
+            39,
+            124
+          ],
+          "delay": 120
+        },
+        {
+          "key": "mob/8150000/attack2/effect/2",
+          "width": 32,
+          "height": 28,
+          "rgba": "cd3b7c41e2385a96fd4ee258dc295ae1541504151bf834c469c50b4dc3a634f1",
+          "origin": [
+            42,
+            130
+          ],
+          "delay": 120
+        },
+        {
+          "key": "mob/8150000/attack2/effect/3",
+          "width": 33,
+          "height": 27,
+          "rgba": "5c4ee97d323b12fcddcb109932c2c495fd00a39e5bec5abae592ddf0542431e6",
+          "origin": [
+            43,
+            127
+          ],
+          "delay": 120
+        },
+        {
+          "key": "mob/8150000/attack2/effect/4",
+          "width": 45,
+          "height": 46,
+          "rgba": "51d54597448f7150a7766356960eb7cb23246a5b1d416b0b23833e8d28c8c824",
+          "origin": [
+            50,
+            137
+          ],
+          "delay": 120
+        },
+        {
+          "key": "mob/8150000/attack2/effect/5",
+          "width": 46,
+          "height": 43,
+          "rgba": "6cb7f71203cd7027699d220ea8f37627297b89dab9200ba1556dc5aa136ab4bb",
+          "origin": [
+            50,
+            137
+          ],
+          "delay": 120
+        },
+        {
+          "key": "mob/8150000/attack2/effect/6",
+          "width": 299,
+          "height": 307,
+          "rgba": "8d919967ebc65bbfbdc71fd38cd6cf23916f584d9649b6d19fe56de1ac5d4b06",
+          "origin": [
+            176,
+            271
+          ],
+          "delay": 120
+        },
+        {
+          "key": "mob/8150000/attack2/effect/7",
+          "width": 301,
+          "height": 290,
+          "rgba": "411d7e1fa2acc513165ddb5b430c7b6588bcae855f0e8558c0ccaf876e1a508f",
+          "origin": [
+            177,
+            262
+          ],
+          "delay": 130
+        },
+        {
+          "key": "mob/8150000/attack2/effect/8",
+          "width": 273,
+          "height": 271,
+          "rgba": "e8cab27230c052eedf28aab7d7228a7f318b8608e694ec7a6f8efe7573489829",
+          "origin": [
+            163,
+            246
+          ],
+          "delay": 145
+        },
+        {
+          "key": "mob/8150000/attack2/effect/9",
+          "width": 218,
+          "height": 231,
+          "rgba": "d361f3cbfb9a50a911bc68c7c80a60c08b3b4275cc5d07e336ba3dc64dedf13e",
+          "origin": [
+            142,
+            235
+          ],
+          "delay": 160
+        }
+      ],
+      "hit": [
+        {
+          "key": "mob/8150000/attack2/hit/0",
+          "width": 51,
+          "height": 264,
+          "rgba": "bfb7c382cad4196ddd643482adde3f9efc8e1f378fdfc9c74f8387f3ce376f2f",
+          "origin": [
+            26,
+            267
+          ],
+          "delay": 70
+        },
+        {
+          "key": "mob/8150000/attack2/hit/1",
+          "width": 55,
+          "height": 266,
+          "rgba": "762e0310fee93ff03d002b16667db49f4ea5b5d2124354f46d64f2edb321237c",
+          "origin": [
+            27,
+            266
+          ],
+          "delay": 70
+        },
+        {
+          "key": "mob/8150000/attack2/hit/2",
+          "width": 56,
+          "height": 269,
+          "rgba": "5579a2fd74d17a70403342f396bbb35ac5a15a89b77ef8d0283be6121a44abd7",
+          "origin": [
+            28,
+            266
+          ],
+          "delay": 70
+        },
+        {
+          "key": "mob/8150000/attack2/hit/3",
+          "width": 51,
+          "height": 264,
+          "rgba": "bfb7c382cad4196ddd643482adde3f9efc8e1f378fdfc9c74f8387f3ce376f2f",
+          "origin": [
+            26,
+            267
+          ],
+          "delay": 70,
+          "link": "0"
+        },
+        {
+          "key": "mob/8150000/attack2/hit/4",
+          "width": 55,
+          "height": 266,
+          "rgba": "762e0310fee93ff03d002b16667db49f4ea5b5d2124354f46d64f2edb321237c",
+          "origin": [
+            27,
+            266
+          ],
+          "delay": 70,
+          "link": "1"
+        },
+        {
+          "key": "mob/8150000/attack2/hit/5",
+          "width": 51,
+          "height": 264,
+          "rgba": "bfb7c382cad4196ddd643482adde3f9efc8e1f378fdfc9c74f8387f3ce376f2f",
+          "origin": [
+            26,
+            267
+          ],
+          "delay": 70,
+          "link": "0"
+        },
+        {
+          "key": "mob/8150000/attack2/hit/6",
+          "width": 56,
+          "height": 269,
+          "rgba": "5579a2fd74d17a70403342f396bbb35ac5a15a89b77ef8d0283be6121a44abd7",
+          "origin": [
+            28,
+            266
+          ],
+          "delay": 70,
+          "link": "2"
+        },
+        {
+          "key": "mob/8150000/attack2/hit/7",
+          "width": 51,
+          "height": 264,
+          "rgba": "bfb7c382cad4196ddd643482adde3f9efc8e1f378fdfc9c74f8387f3ce376f2f",
+          "origin": [
+            26,
+            267
+          ],
+          "delay": 70,
+          "link": "0"
+        },
+        {
+          "key": "mob/8150000/attack2/hit/8",
+          "width": 55,
+          "height": 266,
+          "rgba": "762e0310fee93ff03d002b16667db49f4ea5b5d2124354f46d64f2edb321237c",
+          "origin": [
+            27,
+            266
+          ],
+          "delay": 70,
+          "link": "1"
+        }
+      ],
+      "type": 0,
+      "conMP": 2,
+      "effectAfter": 0,
+      "attackAfter": 720,
+      "magic": 1
+    }
+  },
+  "audio": {
+    "Attack1": {
+      "durationMs": 2694,
+      "bytes": 8268,
+      "sha256": "3a4d1a2a273766d9c25921f6f1e7fe18daa2d590ed6e9db799c3b10ba62958de"
+    },
+    "Attack2": {
+      "durationMs": 2045,
+      "bytes": 6318,
+      "sha256": "958076f126baf63c4307fa5d4954921867f9926bf56f50cb1496ba64781ef42e"
+    },
+    "CharDam1": {
+      "durationMs": 1668,
+      "bytes": 5226,
+      "sha256": "b45859d9e54955888d8ac3d1a8e78c0a8b037a880fd5c5ddf3e22724198bc402"
+    },
+    "CharDam2": {
+      "durationMs": 1668,
+      "bytes": 5226,
+      "sha256": "b45859d9e54955888d8ac3d1a8e78c0a8b037a880fd5c5ddf3e22724198bc402"
+    },
+    "Damage": {
+      "durationMs": 908,
+      "bytes": 2964,
+      "sha256": "228cd7b4c6e3abc26c3ecc1453aace773ac07e3cb815a631a441abe241f435b9"
+    },
+    "Die": {
+      "durationMs": 3190,
+      "bytes": 9750,
+      "sha256": "45978f6faf8771f16cf6cd384548b4b7c8271837b55891974478ccd9899d3071"
+    }
+  }
+}

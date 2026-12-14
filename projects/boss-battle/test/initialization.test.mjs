@@ -3,6 +3,7 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {projectRoot, sourceRoot} from '../scripts/content.mjs';
+import {startRush, stepRush} from '../systems/boss-map/skill/rush-motion.mjs';
 import {entrance, prepareTravel} from '../systems/boss-map/travel.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
 import {sha256} from '../scripts/content.mjs';
@@ -267,5 +268,68 @@ test('attack range mirrors around the caster and airborne Rush is rejected', () 
   for (let i = 0; i < 4; i++) step({ticks: 8});
   step({jumpPressed: true, held: ['south']});
   assert.equal(step({presses: ['east']}).action, 'jump');
+  host.close();
+});
+
+// Explicit test receivers. No ambient NPC, map reactor or real mob is enrolled.
+function dummy(key, offset, extra = {}) {
+  const worldX = field.player.worldX + offset;
+  return {key, worldX, active: true, alive: true,
+    body: {left: worldX - 8, right: worldX + 8, top: -30, bottom: 4}, ...extra};
+}
+
+test('Crusher selects three nearest unique receivers and requests three lines per receiver', () => {
+  const host = createMapHost(field);
+  const combat = {receivers: [dummy('far', 146), dummy('inactive', 22, {active: false}), dummy('a', 60),
+    dummy('b', 100), dummy('a', 60), dummy('back', -50), dummy('immune', 40, {invincible: true}),
+    dummy('moving', 200, {previousBody: dummy('prev', 130).body})],
+    evaluate: (request, target, line) => request.damagePercent + line};
+  const step = presses => host.publish({ticks: 8, viewport, presses, combat}, () => {});
+  step(['rightTrigger']); step(); step();
+  const {targets} = step().requests[0];
+  assert.deepEqual(targets.map(t => t.key), ['a', 'b', 'far']);
+  for (const {damage} of targets) assert.deepEqual(damage, [170, 171, 172]);
+  assert.equal(step().requests.length, 0);
+  host.close();
+});
+
+test('Rush travels once after positive damage, preserves the guard, and never pushes a boss', () => {
+  for (const damage of [0, 1]) {
+    const host = createMapHost(field);
+    const combat = {receivers: [dummy('boss', 80, {boss: true}), dummy('ordinary', 120)], evaluate: () => damage};
+    const step = (ticks, presses = []) => host.publish({viewport, ticks, presses, combat}, () => {});
+    assert.throws(() => host.publish({viewport, ticks: 1, presses: ['east'], combat}, () => {throw Error('rollback');}));
+    assert.equal(host.state.skills.rushReadyMs, 0);
+    const start = step(1, ['east']);
+    assert.equal(start.requests[0].targets[0].pushX, 0);
+    assert.equal(start.requests[0].targets[1].pushX, damage ? 130 : 0);
+    assert.equal(start.movement.worldX, 455);
+    assert.equal(step(1).movement.worldX, damage ? 486 : 455);
+    step(8);
+    const end = step(4);
+    // Three 31px steps, then 24, 19, 15, 12, 9, 7.
+    assert.equal(end.movement.worldX, damage ? 634 : 455);
+    assert.equal(end.skills.rush, null);
+    assert.equal(end.skills.rushReadyMs, damage ? 1770 : 0);
+    for (let i = 0; i < 3; i++) step(8);
+    assert.equal(step(1, ['east']).skills.serial, damage ? 1 : 2);
+    for (let i = 0; i < 7; i++) step(8);
+    assert.equal(step(1, ['east']).skills.serial, damage ? 2 : 3);
+    host.close();
+  }
+});
+
+test('Rush uses original 30ms phases, stops at unsupported ground and cannot cross a wall', () => {
+  const host = createMapHost(field);
+  const state = host.state.movement;
+  const base = {...field.footholdCollisionPlan.segments.find(row => row.id === 69), x1: 100, x2: 900};
+  const rush = startRush({range: 250, facing: 'right'});
+  const wall = {...base, id: 100, x1: 490, x2: 490, y1: -80};
+  assert.equal(stepRush(state, rush, 270, [base, wall]).movement.worldX, 486);
+  assert.equal(stepRush(state, rush, 270, [{...base, x2: 500}, {...base, id: 101, x1: 680}]).movement.worldX, 486);
+  const reverse = startRush({range: 250, facing: 'left'});
+  assert.equal(stepRush(state, reverse, 270, [base]).movement.worldX, 276);
+  const slope = {...base, y1: -31.5, y2: 48.5};
+  assert.ok(Math.abs(stepRush(state, rush, 30, [slope]).movement.worldY - 7.1) < 1e-6);
   host.close();
 });

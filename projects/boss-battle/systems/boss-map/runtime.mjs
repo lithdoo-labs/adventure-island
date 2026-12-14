@@ -1,3 +1,4 @@
+import {stepRush} from './skill/rush-motion.mjs';
 import {skillRegistry, initialSkills, admitSkill, stepSkills} from './skill/skill-runtime.mjs';
 import {placeTracks, projectTracks} from './skill/skill-presentation.mjs';
 import {Handler} from '../../../../src/simulation/orchestration/handler.mjs';
@@ -73,7 +74,7 @@ export function createMapHost(field, arrival) {
   let current = {skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
-  function stage(ticks, held, jumpPressed, viewport, presses) {
+  function stage(ticks, held, jumpPressed, viewport, presses, combat) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
     let {movement, action, elapsedMs, skills} = current;
@@ -92,7 +93,12 @@ export function createMapHost(field, arrival) {
       movement = handler.stepMovement(movement, stepIntent, field.footholdCollisionPlan, field.ropeCollisionPlan,
         field.movementConfig, field.mapEnvironment, {jumpPressed: !casting && i === 0 && jumpPressed && !intent.down,
           jumpHeld: stepIntent.jump, dropPressed: !casting && i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
-      if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests);
+      if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests, combat);
+      if (skills?.rush) {
+        const next = stepRush(movement, skills.rush, 20, field.footholdCollisionPlan.segments);
+        movement = next.movement;
+        skills = {...skills, rush: next.rush};
+      }
       if (casting) {
         action = skills.activeCast?.skill.action ?? actionFor(movement, field.locomotionActions);
         elapsedMs = skills.activeCast?.elapsedMs ?? skills.remainder;
@@ -148,8 +154,8 @@ export function createMapHost(field, arrival) {
   }
   return {
     get state() { return current; },
-    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = []}, publish) {
-      const candidate = stage(ticks, held, jumpPressed, viewport, presses);
+    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat}, publish) {
+      const candidate = stage(ticks, held, jumpPressed, viewport, presses, combat);
       publish(candidate.nodes, candidate.next.root);
       handler.movement = candidate.next.movement;
       current = candidate.next;

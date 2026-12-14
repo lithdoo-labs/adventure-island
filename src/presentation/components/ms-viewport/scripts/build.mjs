@@ -23,6 +23,7 @@ const sources = [
   path.join(componentRoot, "..", "ms-npc", "src", "paint.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "target-preparation.mjs"),
   path.join(componentRoot, "src", "scene-preparation.mjs"),
+  path.join(componentRoot, "src", "transition-overlay.mjs"),
   path.join(componentRoot, "src", "element.mjs"),
 ];
 

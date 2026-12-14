@@ -14,7 +14,7 @@ export { VIEWPORT_RESOLUTION_CHANNEL };
 
 export const VIEWPORT_FRAME_KEY = "viewport:frame";
 
-export function wrapSceneWithViewportFrame(sceneRoot, presentation) {
+export function wrapSceneWithViewportFrame(sceneRoot, presentation, transition = null) {
   if (sceneRoot === null || typeof sceneRoot !== "object" || sceneRoot.tag !== "ms-scene-view") {
     throw new TypeError("viewport frame requires an ms-scene-view scene");
   }
@@ -23,7 +23,8 @@ export function wrapSceneWithViewportFrame(sceneRoot, presentation) {
     key: VIEWPORT_FRAME_KEY,
     tag: "ms-viewport-frame",
     attrs: Object.freeze({}),
-    data: Object.freeze({...presentation?{presentation}:{},...(sceneRoot.data?.npcSource?{npcSource:sceneRoot.data.npcSource}:{})}),
+    data: Object.freeze({...(presentation ? {presentation} : {}), ...(transition ? {transition} : {}),
+      ...(sceneRoot.data?.npcSource ? {npcSource:sceneRoot.data.npcSource} : {})}),
     children: Object.freeze([sceneRoot]),
   });
 }

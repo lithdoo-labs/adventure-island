@@ -35,7 +35,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
   }, label);
   const ready = () => page.waitForFunction(() => {
     const frame = document.querySelector('ms-viewport-frame');
-    return frame?.diagnostics().presentation?.state === 'ready'
+    return frame?.diagnostics().presentation?.state === 'ready' && frame.diagnostics().transition.phase === 'idle'
       && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11
       && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready';
   }, null, {timeout: 60000});
@@ -137,6 +137,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
     const settled = mapId => page.waitForFunction(id =>
       document.querySelector('ms-scene-view')?._data?.mapId === id &&
       document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state === 'ready' &&
+      document.querySelector('ms-viewport-frame').diagnostics().transition.phase === 'idle' &&
       ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action')), mapId, {timeout: 12000});
     for (const [x, id, npcCount, floorY] of [[520, '200090010', 0, 166], [673, '280030000', 1, -213],
       [827, '220080001', 1, -386], [1025, '230040420', 0, 18]]) {

@@ -8,6 +8,7 @@ import {Handler} from "../../../../src/simulation/index.mjs";
 import { createContactRuntime, contactMobPositions, contactBodySelection, prepareContactVisuals } from "./combat/contact/contact-runtime.mjs";
 import { createDamageNumberProjection } from "./presentation/combat/damage-number-projection.mjs";
 import { createScenePresentationGate, sceneEventFromOwnerPublication } from "./presentation/scene-presentation-gate.mjs";
+import { createMapTransition } from "../../../../src/presentation/components/ms-viewport/src/map-transition.mjs";
 import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs";
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map/map-session.mjs";
 import { skillHandoff } from "./avatar/skill-handoff-config.mjs";
@@ -240,6 +241,12 @@ export default defineSubsystem((scope) => ({
     let simAccumulatorMs = 0;
     let wallClockHandle = null;
     let wallClockLast = null;
+    const transition = createMapTransition(sceneGate, patch => domain.update(patch), () => {
+      wallClockLast = performance.now();
+      simAccumulatorMs = 0;
+      jumpLatch = false;
+      movementIntent = movementIntentFromHeldForState(heldButtons);
+    });
     let currentRanks = null;
     let currentRankCapacity = 4;
     let projectedControllerFlag = false;
@@ -353,6 +360,7 @@ export default defineSubsystem((scope) => ({
       // Await actual subscription installation before any preparation/scene publication.
       sceneListener = await scope.events.subscribe([SCENE_PRESENTATION_CHANNEL],event=>applySafely(()=>{
         sceneGate.receive(sceneEventFromOwnerPublication(event),binding=>domain.update({nodes:[{key:"viewport:frame",data:{set:{presentation:binding}}}]}));
+        transition.sync();
       },ADVENTURE_FAILURE_CODES.viewportProjectionFailed));
       sceneListener.closed.then(({reason})=>{
         if(reason!=='closed')applySafely(()=>{sceneGate.close();throw new Error(`scene subscription closed: ${reason}`);},ADVENTURE_FAILURE_CODES.viewportProjectionFailed);
@@ -378,7 +386,7 @@ export default defineSubsystem((scope) => ({
       initialArrival.assertCurrent();
       domain = scope.createRenderDomain({
         zIndex: 0,
-        roots: [wrapSceneWithViewportFrame(renderRoot, sceneGate.binding)],
+        roots: [wrapSceneWithViewportFrame(renderRoot, sceneGate.binding, transition.data)],
       });
 
       if (initialMapCandidate) lrss.maps.publish(initialMapCandidate, () => {});
@@ -575,7 +583,7 @@ export default defineSubsystem((scope) => ({
         const staged = stagePresentation();
         if(staged.structural) {
           flushProjectionBatch();
-          domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding)]});
+          domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding,transition.data)]});
         } else updateProjection(staged.patches);
         staged.commit();
       };
@@ -624,7 +632,7 @@ export default defineSubsystem((scope) => ({
           {clock,playerPresentation:nextPresentation,prepareMobRender:ticket.prepareRender,relayout,slow:ticket.slow,stun:ticket.stun,seal:ticket.seal,playerEffects:ticket.playerEffects});
         const sceneAttrs=diffAttrs(staged.root.attrs,{'camera-x':cameraX,'camera-y':cameraY},['camera-x','camera-y']);
         if(Object.keys(sceneAttrs).length)staged.patches.push({key:sceneRootKey,attrs:{set:sceneAttrs}});
-        const replacement=staged.structural && {zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding)]};
+        const replacement=staged.structural && {zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding,transition.data)]};
         let rejected=false;
         try {
           ticket.publish(()=>{
@@ -653,8 +661,10 @@ export default defineSubsystem((scope) => ({
         projectedWorldX=world['world-x'];projectedWorldY=world['world-y'];
         if(relayout){projectedViewportWidth=logicalViewport.width;projectedViewportHeight=logicalViewport.height;}
         if(portalDecision){
-          simAccumulatorMs+=(count-ticket.executed)*BUSINESS_TICK_MS;
-          if(portalDecision.type==='same-map')applySameMapPortalCommit(portalDecision.commit);
+          if(portalDecision.type==='same-map'){
+            simAccumulatorMs+=(count-ticket.executed)*BUSINESS_TICK_MS;
+            applySameMapPortalCommit(portalDecision.commit);
+          }
           else startCrossMapPortalPrepare(portalDecision);
         }
       };
@@ -704,7 +714,7 @@ export default defineSubsystem((scope) => ({
           });
           if (!presentation.activeCast?.body) poseAction = locomotionName;
           if (tryAutomaticPortalTravel()) {
-            simAccumulatorMs += (count - index - 1) * BUSINESS_TICK_MS;
+            if (transition.playable) simAccumulatorMs += (count - index - 1) * BUSINESS_TICK_MS;
             break;
           }
         }
@@ -757,7 +767,7 @@ export default defineSubsystem((scope) => ({
           attackOwner=combat.attack;eventSequence=combat.eventSequence;
         }else{
           nextAttack?.ticket.assertCurrent();
-          contactRuntime.publishTransition(ticket,()=>domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding)]}));
+          contactRuntime.publishTransition(ticket,()=>domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding,transition.data)]}));
           staged.commit();
           nextAttack?.ticket.commit();
           attackOwner=nextAttack;
@@ -797,7 +807,7 @@ export default defineSubsystem((scope) => ({
         const handoff = preparePortalHandoff({
           lrss, activePlan, ordinaryPlan, contactRuntime, presentation, skillPlan,
           attackOwner, attackContent, eventSequence, heldButtons, viewportSize, sceneGate,
-          skillImages, prepareResourceDomain, domain, decimalAttr,
+          skillImages, prepareResourceDomain, domain, decimalAttr, transition,
           installResources(nextResources) {
             skillResourceDomain.close();
             skillResourceDomain = nextResources;
@@ -855,7 +865,7 @@ export default defineSubsystem((scope) => ({
       };
 
       const startCrossMapPortalPrepare = createPortalPreparation({
-        lifetime: lrss.transfers, scope, domain, signal: frame.signal, bootstrapMapId: bootstrap.value.mapId,
+        lifetime: lrss.transfers, scope, domain, transition, signal: frame.signal, bootstrapMapId: bootstrap.value.mapId,
         get transportMs() { return transportMs; },
         get fieldState() { return fieldState; }, set fieldState(value) { fieldState = value; },
         get activePlan() { return activePlan; }, get sceneEpoch() { return sceneEpoch; },
@@ -904,7 +914,11 @@ export default defineSubsystem((scope) => ({
         const now = performance.now();
         const elapsed = wallClockLast === null ? WALL_CLOCK_POLL_MS : Math.max(0, now - wallClockLast);
         wallClockLast = now;
-        applySafely(() => { drainSimulation(elapsed); lrss.maps?.cleanup(now); }, ADVENTURE_FAILURE_CODES.simulationFailed);
+        applySafely(() => {
+          if (transition.running) drainSimulation(elapsed);
+          else { simAccumulatorMs = 0; jumpLatch = false; }
+          lrss.maps?.cleanup(now);
+        }, ADVENTURE_FAILURE_CODES.simulationFailed);
       };
 
       wallClockLast = performance.now();
@@ -938,7 +952,7 @@ export default defineSubsystem((scope) => ({
       closeResolutionEvents = () => resolutionSubscription?.close?.();
 
       const skillAdmissionHost={
-        onWallClock,publishPresentation,
+        onWallClock,publishPresentation,transition,
         get closed(){return closed;},get fatalCode(){return fatalCode;},
         get presentation(){return presentation;},get skillPlan(){return skillPlan;},
         get fieldState(){return fieldState;},get activePlan(){return activePlan;},
@@ -957,13 +971,13 @@ export default defineSubsystem((scope) => ({
             const down = Array.isArray(state?.down) ? state.down : [];
             heldButtons = [...down];
             const nextIntent = movementIntentFromHeldForState(down);
-            if (nextIntent.jump && !movementIntent.jump && !lrss.combat?.stun) jumpLatch = true;
+            if (transition.playable && nextIntent.jump && !movementIntent.jump && !lrss.combat?.stun) jumpLatch = true;
             movementIntent = nextIntent;
           });
         },
         onEvent(event) {
           applySafely(() => {
-            if (admitAvatarSkill(event)) return;
+            if (!transition.playable || admitAvatarSkill(event)) return;
             if (presentation.activeCast) return;
             const upEdge = controlsUpEdgeFromEvent(event);
             const portalConsumed = tryPortalTravel(upEdge);
@@ -1014,6 +1028,7 @@ export default defineSubsystem((scope) => ({
       consumer?.close();
       unsubscribeViewport?.();
       closeResolutionEvents();
+      transition.close();
       sceneGate.close();
       contactRuntime?.close();numberProjection?.clear();contactVisuals=null;
       lrss.combat?.close();lrss.combat=null;ordinaryProjection?.clear();ordinaryPlan=null;

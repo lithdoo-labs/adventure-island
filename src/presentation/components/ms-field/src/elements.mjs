@@ -290,6 +290,10 @@ function mapObjectLayoutSignature(validated) {
 }
 
 class SpikeElement extends SpikeHTMLElement {
+  _sceneTime(now = performance.now()) {
+    return this.closest?.("ms-viewport-frame")?.sceneTime?.(now) ?? now;
+  }
+
   constructor() {
     super();
     this._context = null;
@@ -1386,6 +1390,7 @@ export class MsMapBack extends SpikeElement {
     }
     if (this._animFrame !== null) return;
     const tick = (ts) => {
+      ts = this._sceneTime(ts);
       if (!this.isConnected || this._state !== "ready") {
         this._stopAnim();
         return;
@@ -1474,7 +1479,7 @@ export class MsMapBack extends SpikeElement {
       adopted = true;
       this._validated = validated;
       this._displayFrame = 0;
-      this._presentationStart = performance.now();
+      this._presentationStart = this._sceneTime();
       this._scrollOffsetX = 0;
       this._scrollPixel = 0;
       this._redrawBack();
@@ -1535,7 +1540,7 @@ export class MsMapBack extends SpikeElement {
       this._sourceBitmap = bitmap;
       bitmap = null;
       this._validated = validated;
-      this._presentationStart = performance.now();
+      this._presentationStart = this._sceneTime();
       this._scrollOffsetX = 0;
       this._scrollPixel = 0;
       this._redrawBack();
@@ -1991,6 +1996,7 @@ export class MsMapObject extends SpikeElement {
     }
     if (this._animFrame !== null) return;
     const tick = (ts) => {
+      ts = this._sceneTime(ts);
       if (!this.isConnected || this._state !== "ready") {
         this._stopAnim();
         return;
@@ -2135,7 +2141,7 @@ export class MsMapObject extends SpikeElement {
       adopted = true;
       this._validated = validated;
       this._displayFrame = initialFrame;
-      this._presentationStart = performance.now();
+      this._presentationStart = this._sceneTime();
       this._flowElapsedMs = 0;
       this._box = box;
       this._scrollOffsetX = 0;
@@ -2312,6 +2318,7 @@ class MsPortalVisual extends MsStandalonePaintUnit {
     }
     if (this._animFrame !== null) return;
     const tick = (ts) => {
+      ts = this._sceneTime(ts);
       if (!this.isConnected || this._state !== "ready" || this._validated?.phase !== "loop") {
         this._stopPortalAnim();
         return;
@@ -2416,7 +2423,7 @@ class MsPortalVisual extends MsStandalonePaintUnit {
       adopted = true;
       this._validated = validated;
       this._displayFrame = 0;
-      this._presentationStart = performance.now();
+      this._presentationStart = this._sceneTime();
       this._redrawPortalFrame();
       this._paintedSignature = signature;
       this._loadingSignature = null;
@@ -2483,7 +2490,7 @@ class MsPortalVisual extends MsStandalonePaintUnit {
 
   _beginSequenceClip(clip) {
     this._clipName = clip;
-    this._clipStartedAt = performance.now();
+    this._clipStartedAt = this._sceneTime();
     this._paintSequenceFrame(clip, 0, { shown: true, countCommit: false, countAnimation: false });
     this._ensureSequenceClock();
   }
@@ -2507,6 +2514,7 @@ class MsPortalVisual extends MsStandalonePaintUnit {
   _ensureSequenceClock() {
     if (this._animFrame !== null) return;
     const tick = (ts) => {
+      ts = this._sceneTime(ts);
       if (!this.isConnected || this._state !== "ready" || this._validated?.phase !== "sequence") {
         this._stopPortalAnim();
         return;

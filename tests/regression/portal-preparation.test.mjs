@@ -93,13 +93,22 @@ test('preparation lifetime preserves generations, parent abort linkage and older
   handler.close(0);assert.equal(operation.signal.aborted,true);operation.finish();
 });
 
+test('late NPC preparation cannot clear the newer transfer token or its preparing state',async()=>{
+  const w=world(false);
+  w.start();w.content();await flush();w.resource();await flush();
+  w.start(2);w.npc();await flush();
+  assert.deepEqual(w.state.fieldState.portalTravel,{activeToken:2,phase:'preparing'});
+  w.content(1,{skills:false,npc:false});await flush();
+  assert.equal(w.events.filter(e=>e[0]==='publish').length,1);
+  assert.equal(w.snapshot().listeners,0);
+});
+
 test('pinned original async portal workflow matches extraction under success, late completion and rejection',async()=>{
   const cases={
     async success(w){w.start();w.content();await flush();w.resource();await flush();w.npc();await flush();},
     async noResources(w){w.start();w.content(0,{skills:false,npc:false});await flush();},
     async missing(w){w.start();w.content(0,{ok:false});await flush();},
     async replacement(w){w.start();w.content();await flush();w.start(2);w.resource();await flush();w.content(1);await flush();w.resource(1);await flush();w.npc();await flush();},
-    async oldNpcFinishes(w){w.start();w.content();await flush();w.resource();await flush();w.start(2);w.npc();await flush();w.content(1,{skills:false,npc:false});await flush();},
     async changedContext(w){w.start();w.content();await flush();w.state.combat.context.sceneEpoch++;w.resource();await flush();},
     async changedSource(w){w.start();w.content();await flush();w.resource();await flush();w.state.maps.active.runtime.instanceGeneration++;w.npc();await flush();},
     async changedToken(w){w.start();w.state.fieldState.portalTravel.activeToken++;w.content();await flush();},

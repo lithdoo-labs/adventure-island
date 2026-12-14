@@ -1,5 +1,6 @@
 import { npcPlanResources } from '../../ms-npc/src/plan-resources.mjs';
 import { validateViewportData } from "./scene-presentation-contract.mjs";
+import { TransitionOverlay } from "./transition-overlay.mjs";
 import { ScenePresentationSession, sceneConnectionDiagnostics } from "./scene-presentation-session.mjs";
 import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
 import { ScenePreparation } from "./scene-preparation.mjs";
@@ -39,9 +40,16 @@ const HOST_STYLE = `
 }
 .loading {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  flex-direction: column; gap: 12px; background: #111; color: #eee; font: 16px sans-serif;
+  flex-direction: column; gap: 12px; background: #000; color: #eee; font: 16px system-ui;
 }
-.loading[hidden] { display: none; }
+.loading[hidden], .loading:not(.waiting) i, .loading:not(.waiting):has(button[hidden]) span { display: none; }
+.loading.waiting span { display: flex; align-items: baseline; gap: 4px; animation: label-in 90ms ease-out; }
+.loading i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: pulse 900ms ease-in-out infinite; }
+.loading i:nth-child(2) { animation-delay: -750ms; }
+.loading i:nth-child(3) { animation-delay: -600ms; }
+@keyframes label-in { from { opacity: 0; } }
+@keyframes pulse { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .loading.waiting span, .loading i { animation: none; } }
 `;
 
 function cssNumber(value) {
@@ -75,23 +83,24 @@ export class MsViewportFrame extends HTMLElement {
     this._loading = document.createElement("div");
     this._loading.className = "loading";
     this._loading.setAttribute("role", "status");
-    this._loadingText = document.createElement("span");
-    this._loadingText.textContent = "Loading…";
+    const label = document.createElement("span");
+    this._loadingText = document.createTextNode("Loading");
+    label.append(this._loadingText);
+    for (let i = 0; i < 3; i++) label.append(document.createElement("i"));
     this._retry = document.createElement("button");
     this._retry.textContent = "Retry";
     this._retry.hidden = true;
     this._retry.addEventListener("click", () => this._preparation.retry());
-    this._loading.append(this._loadingText, this._retry);
+    this._loading.append(label, this._retry);
     shadow.append(style, this._stage, this._loading);
+    this._overlay = new TransitionOverlay(this);
     this._preparation = new ScenePreparation(this, (state, details) => {
-      this._stage.style.opacity = state === "ready" ? "1" : "0";
-      this._loading.hidden = state === "ready";
-      this._loadingText.textContent = state === "error" ? "Unable to load this scene." : "Loading…";
-      this._retry.hidden = state !== "error";
       if (state === "ready") this.firstElementChild?.refreshPaints?.();
       this._reportPresentation(details);
     });
   }
+
+  sceneTime(now) { return this._overlay.sceneTime(now); }
 
   getRenderResourceService() { return getRenderResourceService(this._context.resources); }
 
@@ -135,6 +144,7 @@ export class MsViewportFrame extends HTMLElement {
       const changed = JSON.stringify(binding) !== JSON.stringify(this._binding);
       this._binding = binding; this._bindingInvalid = false;
       if (changed) this._bindingRoot = this.firstElementChild;
+      this._overlay.set(data.transition);
       this._schedulePresentation();
     } catch (error) {
       this._bindingInvalid = true; this._session?.close(); this._session = null;
@@ -167,7 +177,11 @@ export class MsViewportFrame extends HTMLElement {
       && this.firstElementChild===this._bindingRoot && this._preparation.root===this.firstElementChild;
     const state=this._bindingInvalid || this._state==='invalid' || this._preparation.state==='error' ? 'error'
       : this._state==='ready' && validRoot && this._preparation.state==='ready' ? 'ready' : 'loading';
-    this._session?.setState(state,details);
+    // ScenePreparation observes removal of the PWA's install panel. Keep the
+    // first scene paused until the player can see the start of the reveal.
+    const startup = state === 'ready' && this._overlay.data && this.ownerDocument.querySelector('[data-map-startup]');
+    this._session?.setState(startup ? 'loading' : state,details);
+    this._overlay.sync();
   }
 
   connectedCallback() {
@@ -185,6 +199,7 @@ export class MsViewportFrame extends HTMLElement {
     closeNpcFontContext(this);
     this._session?.close(); this._session=null;this._sessionClient=null;
     this._preparation.disconnect();
+    this._overlay.cancel();
     this._observer?.disconnect();
     this._observer = null;
   }
@@ -207,6 +222,7 @@ export class MsViewportFrame extends HTMLElement {
       screenWidth: this._screenWidth,
       screenHeight: this._screenHeight,
       preparation: this._preparation.diagnostics(),
+      transition: this._overlay.diagnostics(),
       presentation: this._session ? {binding:this._session.binding,connection:this._session.connection,attempt:this._session.attempt,
         sequence:this._session.sequence,state:this._session.state,accepted:this._session.accepted,
         registry:sceneConnectionDiagnostics(this._sessionClient)} : null,

@@ -75,7 +75,8 @@ try {
       await page.waitForFunction(
         (id) =>
           document.querySelector('ms-scene-view')?._data?.mapId === id &&
-          document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready',
+          document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready' &&
+          document.querySelector('ms-viewport-frame').diagnostics().transition.phase === 'idle',
         map,
         { timeout: booting ? 120000 : 65000 },
       );

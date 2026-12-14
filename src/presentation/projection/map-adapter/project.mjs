@@ -254,7 +254,7 @@ function projectMapObject(plan, projectionContext) {
     : { worldX: d.worldX, worldY: d.worldY, layout: null };
   return Object.freeze({
     key: plan.stableId,
-    tag: "ms-map-object",
+    tag: plan.kind,
     attrs: Object.freeze({
       "world-x": decimalAttr(laidOut.worldX),
       "world-y": decimalAttr(laidOut.worldY),
@@ -263,7 +263,8 @@ function projectMapObject(plan, projectionContext) {
     }),
     data: Object.freeze({
       placementId: d.stableId,
-      mode: "local-animation",
+      mode: plan.kind === "ms-reactor" ? "reactor" : "local-animation",
+      ...(plan.kind === "ms-reactor" ? {frameIndex: d.presentation.frameIndex} : {}),
       frames,
       layout: laidOut.layout,
       source: d.flowPlacement,
@@ -347,7 +348,7 @@ export function projectRenderTree(scene, paintUnits, { cameraX = 0, cameraY = 0,
   const children = paintUnits.map((plan) => {
     if (plan.kind === "ms-map-back") return projectBack(plan, projectionContext);
     if (plan.kind === "ms-portal-visual") return projectPortal(plan);
-    if (plan.kind === "ms-map-object") return projectMapObject(plan, projectionContext);
+    if (plan.kind === "ms-map-object" || plan.kind === "ms-reactor") return projectMapObject(plan, projectionContext);
     if (plan.kind === "ms-map-batch") return projectBatch(plan);
     throw new Error(`unknown paint unit kind ${plan.kind}`);
   });

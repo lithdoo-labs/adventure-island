@@ -30,6 +30,7 @@ export const FIELD_SCENE_CHILD_TAGS = Object.freeze([
   "ms-map-back",
   "ms-map-batch",
   "ms-map-object",
+  "ms-reactor",
   "ms-portal-visual",
   "ms-world-item",
   "ms-effect",

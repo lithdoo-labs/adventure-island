@@ -71,7 +71,7 @@ export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,heigh
           const pixels=surfaces.reduce((a,b)=>a+b,0);
           add(node.tag,tiles.length,pixels,surfaces.reduce((n,p)=>n+Math.max(p,handoffDefault),0));paintScratchPixels+=pixels;continue;
         }
-        if(!['ms-map-back','ms-map-object','ms-portal-visual'].includes(node.tag))throw new TypeError(`unaccounted paint unit ${node.tag}`);
+        if(!['ms-map-back','ms-map-object','ms-reactor','ms-portal-visual'].includes(node.tag))throw new TypeError(`unaccounted paint unit ${node.tag}`);
         const images=[d.image,...(d.frames??[]).map(f=>f.image),...Object.values(d.clips??{}).flatMap(c=>c.map(f=>f.image))].filter(Boolean);
         if(!images.length)throw new TypeError('missing Canvas image');
         const pixels=Math.max(...images.map(image=>{
@@ -83,7 +83,7 @@ export function accountSceneCanvases(plans,skillPlan,{viewport={width:1280,heigh
           return checked(Math.round((d.layout?.canvasWidth??image.source.w)*paintRatio),Math.round((d.layout?.canvasHeight??image.source.h)*paintRatio));
         }));
         add(node.tag,1,pixels);
-        if(node.tag==='ms-map-object')paintScratchPixels+=pixels;
+        if(node.tag==='ms-map-object'||node.tag==='ms-reactor')paintScratchPixels+=pixels;
       } catch(error) {
         if(!(error instanceof RangeError))throw error;
         rejections.push({key:node.key,reason:error.message});

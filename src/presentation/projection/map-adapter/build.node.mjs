@@ -6,6 +6,7 @@
  * Offline composition. Browser code imports the pure content or projection modules directly.
  */
 import { planPaintUnits } from "./batch-planner.mjs";
+import { withReactors } from "./reactor.mjs";
 import { readMapFacts } from "../../../content/node.mjs";
 import { orderDrawables, assertStrictlyIncreasingOrder } from "../../../content/map/order.mjs";
 import { projectRenderTree } from "./project.mjs";
@@ -59,9 +60,10 @@ export async function buildMapProjection({
   cameraY = 0,
   viewport,
   worldInsertionKeys,
+  reactors,
 } = {}) {
   const facts = await readMapFacts({ mapId, fsdbRoot, gameRoot });
-  const scene = resolveMapScene(facts);
+  const scene = withReactors(resolveMapScene(facts), reactors);
   const ordered = orderDrawables(scene);
   assertStrictlyIncreasingOrder(ordered);
   const paintUnits = planPaintUnits(ordered, scene, budget, { worldInsertionKeys });

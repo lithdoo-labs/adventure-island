@@ -36,5 +36,6 @@ export async function projectAdventureMapFieldScene(input) {
     avatarPlan,
     avatarExpressionPlans: input.avatarExpressionPlans ?? canonical?.feedbackPlans,
     worldInsertionKeys: input.worldInsertionKeys,
+    reactors: input.reactors,
   });
 }

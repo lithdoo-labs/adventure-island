@@ -23,7 +23,7 @@ domain.emit({targetKey: 'player:e1', name: 'play', data: {clip: 'use', eventId: 
 - 混音器的 `data.volume`、`data.groups`、播放器的 `volume` 属性及单次事件的 `data.volume` 均为 0 到 1 的线性增益。总输出对超过 0.8 的峰值做软限幅，避免同步播放相同声音造成硬削波。
 - `play` 需要命名片段和非空字符串事件 ID。在同一个播放器上，正在播放的 ID 和最近 256 个 ID 去重。指定正整数 `maxVoices` 后，超限时停止最早的实例。
 - `stop` 按 `eventId` 停止单次音效。`stopAll` 结束当前实例并将曲目归零。`pause` 和 `resume` 暂停、恢复整个播放器。页面隐藏会清除短音效，恢复时只重启未手动暂停的音乐。
-- 禁止自动播放或加载失败时，组件通过 `emitCustomEvent` 回报 `audio.blocked` 或 `audio.error`。触摸或键盘操作可重试音乐和音频上下文，受阻的战斗音效不会补播。手柄连接和播放请求也会尝试恢复，浏览器仍可能要求触摸。
+- 禁止自动播放或加载失败时，组件通过 `emitCustomEvent` 回报 `audio.blocked` 或 `audio.error`。音频受阻时，混音器在前台读取手柄按键和浏览器激活状态。按下实体按钮或将扳机按到底可重试音频上下文和背景音乐，解锁后停止轮询。不会吞掉游戏输入或补播受阻的战斗音效。不支持手柄激活的浏览器可触摸或按键盘重试。
 - 游戏逻辑应在成功提交后使用 `domain.emit` 投递一次性事件。投递目标必须是当前渲染域中的存活节点。音频解码不参与地图就绪判定。
 
 运行 `node tools/components/build.mjs` 更新浏览器文件，使用 `node --test src/presentation/components/ms-audio/test/audio.test.mjs` 检查生命周期和混音。

@@ -157,3 +157,103 @@ test('departed players drop pending loads and failed resource reads stay local',
   assert.equal(invalid.dataset.state, 'error');
   assert.equal(reports.length, 1);
 });
+
+function gamepad(doc) {
+  const frames = new Map();
+  let id = 0;
+  const button = {value: 0};
+  const navigator = {userActivation: {isActive: false}, getGamepads: () => [
+    null, {connected: true, axes: [1, 0], buttons: [button]},
+  ]};
+  Object.assign(doc.defaultView, {
+    navigator,
+    requestAnimationFrame(fn) { frames.set(++id, fn); return id; },
+    cancelAnimationFrame(id) { frames.delete(id); },
+  });
+  const tick = async value => {
+    button.value = value;
+    assert.equal(frames.size, 1);
+    const [next] = frames.values();
+    frames.clear();
+    next();
+    await flush();
+  };
+  return {frames, tick, navigator};
+}
+
+test('an already connected controller unlocks pending audio and music without replaying old cues', async t => {
+  const {mixer, player, doc, starts} = fixture(t);
+  const {frames, tick} = gamepad(doc);
+  const audio = mixer.audio;
+  audio.state = 'suspended';
+  audio.dispatchEvent(new Event('statechange'));
+  let attempts = 0;
+  audio.resume = () => {
+    attempts++;
+    if (!doc.activated) return new Promise(() => {});
+    audio.state = 'running';
+    return Promise.resolve();
+  };
+  const bgm = player({track: ref('music')}), fx = player();
+  await flush();
+  assert.equal(bgm.dataset.state, 'blocked');
+  play(fx, 'before');
+  await tick(0);
+  await tick(0.9);
+  assert.equal(attempts, 1);
+  await tick(1);
+  await tick(1);
+  assert.equal(attempts, 2);
+  await tick(0);
+  doc.activated = true;
+  await tick(1);
+  assert.equal(attempts, 3);
+  assert.equal(bgm.dataset.state, 'playing');
+  assert.deepEqual(starts, []);
+  await tick(1);
+  assert.equal(frames.size, 0);
+  play(fx, 'after');
+  await flush();
+  assert.deepEqual(starts, [0]);
+});
+
+test('a short gamepad activation can retry blocked music with a running context', async t => {
+  const {doc, player} = fixture(t);
+  const {frames, tick, navigator} = gamepad(doc);
+  const bgm = player({track: ref('music')});
+  await flush();
+  await tick(0);
+  assert.equal(bgm.dataset.state, 'blocked');
+  doc.activated = navigator.userActivation.isActive = true;
+  await tick(0);
+  await tick(0);
+  assert.equal(bgm.dataset.state, 'playing');
+  assert.equal(frames.size, 0);
+});
+
+test('gamepad retries stop on hide or disposal and tolerate disabled access', async t => {
+  const {doc, player, mixer, remove} = fixture(t);
+  const {frames, tick, navigator} = gamepad(doc);
+  const bgm = player({track: ref('music')});
+  await flush();
+  assert.equal(frames.size, 1);
+  doc.hidden = true;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(frames.size, 0);
+  doc.hidden = false;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  await flush();
+  navigator.getGamepads = () => { throw new DOMException('disabled', 'SecurityError'); };
+  await tick(0);
+  assert.equal(frames.size, 0);
+  doc.activated = true;
+  doc.defaultView.dispatchEvent(new Event('keydown'));
+  await flush();
+  assert.equal(bgm.dataset.state, 'playing');
+  mixer.audio.state = 'suspended';
+  mixer.audio.dispatchEvent(new Event('statechange'));
+  assert.equal(frames.size, 1);
+  remove(mixer);
+  await flush();
+  assert.equal(frames.size, 0);
+});

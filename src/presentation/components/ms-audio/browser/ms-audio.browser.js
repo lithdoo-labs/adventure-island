@@ -38,6 +38,7 @@
       for (const [name, node] of this.groups) node.gain.value = level(settings.groups?.[name]);
     }
     report(state, key) {
+      if (state === "blocked") this.watchGamepad?.();
       this.context?.emitCustomEvent("audio." + state, { key });
     }
     connectedCallback() {
@@ -50,23 +51,58 @@
         this.output = connectOutput(audio, this.master);
         this.controller = new AbortController();
         const { signal } = this.controller;
-        const update = () => {
-          this.dataset.state = audio.state;
-          if (audio.state === "running" && !doc.hidden) this.retryMusic();
-        };
-        audio.addEventListener("statechange", update, { signal });
         const unlock = () => {
           this.resume(true);
           this.retryMusic();
         };
+        const view = doc.defaultView;
+        let frame = null, held = false, active = false;
+        const stop = () => {
+          if (frame !== null) view.cancelAnimationFrame(frame);
+          frame = null;
+          held = active = false;
+        };
+        const poll = () => {
+          frame = null;
+          if (signal.aborted || doc.hidden || audio.state === "closed" || audio.state === "running" && !Array.from(this.children).some((child) => child.music?.paused && !child.paused && child.dataset.state === "blocked")) {
+            stop();
+            return;
+          }
+          let down;
+          try {
+            down = view.navigator.getGamepads().some((pad) => pad?.connected && pad.buttons.some((button) => button.value > 0.9));
+          } catch {
+            stop();
+            return;
+          }
+          const activated = view.navigator.userActivation?.isActive;
+          if (down && !held || activated && !active) unlock();
+          held = down;
+          active = activated;
+          frame = view.requestAnimationFrame(poll);
+        };
+        this.watchGamepad = () => {
+          if (frame === null && !doc.hidden && view.navigator?.getGamepads) frame = view.requestAnimationFrame(poll);
+        };
+        signal.addEventListener("abort", stop, { once: true });
+        const update = () => {
+          this.dataset.state = audio.state;
+          if (audio.state === "running" && !doc.hidden) this.retryMusic();
+          else this.watchGamepad();
+        };
+        audio.addEventListener("statechange", update, { signal });
         for (const type of ["pointerdown", "pointerup", "keydown", "gamepadconnected"])
           doc.defaultView.addEventListener(type, unlock, { signal, capture: true });
         doc.addEventListener("visibilitychange", () => {
           if (doc.hidden) {
+            stop();
             for (const child of this.children) child.suspend?.();
             audio.suspend().catch(() => {
             });
-          } else unlock();
+          } else {
+            unlock();
+            this.watchGamepad();
+          }
         }, { signal });
         update();
       } catch {
@@ -78,9 +114,11 @@
       const audio = this.audio;
       if (!audio || this.ownerDocument.hidden || audio.state === "running") return;
       if (this.pending && !gesture) return;
-      this.pending = audio.resume().catch(() => {
-      }).finally(() => {
-        this.pending = null;
+      const request = audio.resume().catch(() => {
+      });
+      this.pending = request;
+      request.then(() => {
+        if (this.pending === request) this.pending = null;
       });
     }
     retryMusic() {
@@ -113,6 +151,7 @@
       queueMicrotask(() => {
         if (this.isConnected) return;
         this.controller?.abort();
+        this.watchGamepad = null;
         this.audio?.close().catch(() => {
         });
         this.audio = this.master = this.output = this.pending = null;

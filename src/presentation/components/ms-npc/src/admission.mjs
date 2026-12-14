@@ -5,7 +5,8 @@ if(!globalThis[NPC_ADMISSION_SYMBOL])Object.defineProperty(globalThis,NPC_ADMISS
 function npcAdmissionError(message){throw new TypeError('NPC_RESOURCE_LIMIT '+message);}
 function npcUnion(manifests) {
   const unique=new Map();
-  for(const manifest of manifests)for(const d of manifest.resources) {
+  // Only skip identical lists. Separate declarations with the same stamp must still agree.
+  for(const resources of new Set(manifests.map(m=>m.resources)))for(const d of resources) {
     const r=d.resource,k=`${r?.namespace}/${r?.key}/${r?.contentVersion}`;
     if(!['resource.Npc','resource.NpcUi'].includes(r?.namespace)||!/^sha256:[0-9a-f]{64}$/u.test(r?.contentVersion)
       ||!Number.isSafeInteger(d.width)||!Number.isSafeInteger(d.height)||d.width<1||d.height<1)npcAdmissionError('invalid declaration');
@@ -39,7 +40,7 @@ export function reserveNpcTasks(client,owner,tasks,mapId) {
       ||target.sourceOwner===owner&&others[0][1].mapId===target.mapId&&first.sceneEpoch<target.sceneEpoch))npcAdmissionError('undeclared/third NPC domain');
   }
   const manifest={...first,resources:single.resources};
-  const union=npcUnion([...others.map(([,m])=>m),manifest]);if(union.images>512||union.bytes>64*1024*1024)npcAdmissionError('handoff admission');
+  const union=others.length===0?single:npcUnion([...others.map(([,m])=>m),manifest]);if(union.images>512||union.bytes>64*1024*1024)npcAdmissionError('handoff admission');
   registry.owners.set(owner,manifest);return single;
 }
 export function releaseNpcTasks(client,owner) {

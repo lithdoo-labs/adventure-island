@@ -1,5 +1,5 @@
 /** Shared synchronous painter for visible bodies and a map-scoped preparation sample. */
-export function paintNpcPrepared({data:d,state:s,bitmaps,text,layers,ratio}){
+export function paintNpcPrepared({data:d,state:s,bitmaps,text,layers,ratio,previous=null}){
   const bodyBounds=d.bodyClip.flipX?{...d.bodyClip.bounds,left:-d.bodyClip.bounds.right,right:-d.bodyClip.bounds.left}:d.bodyClip.bounds;
   const draws=[['body',d.bodyClip.frames[s.bodyFrame],bodyBounds,[0,0],d.bodyClip.flipX]];
   const translate=(b,o)=>({left:b.left+o[0],right:b.right+o[0],top:b.top+o[1],bottom:b.bottom+o[1]});
@@ -16,8 +16,14 @@ export function paintNpcPrepared({data:d,state:s,bitmaps,text,layers,ratio}){
     if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);}
     Object.assign(c.style,{width:w+'px',height:h+'px',left:b.left+'px',top:b.top+'px'});c.hidden=false;
     const ctx=c.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=false;return ctx;}
-  for(const [key,f,b,o,flip] of draws){const bitmap=bitmaps.get(`${f.resource.namespace}/${f.resource.key}/${f.resource.contentVersion}`);if(!bitmap)throw Error('NPC unprepared image');
+  for(const [key,f,b,o,flip] of draws){
+    // Previous is supplied only for the same prepared data, font lease and ratio.
+    if(previous && (key==='banner' || (key==='body' && previous.bodyFrame===s.bodyFrame)
+      || (key==='media' && previous.mediaFrame===s.mediaFrame)
+      || (key==='marker' && previous.markerSemantic===s.markerSemantic && previous.markerFrame===s.markerFrame)))continue;
+    const bitmap=bitmaps.get(`${f.resource.namespace}/${f.resource.key}/${f.resource.contentVersion}`);if(!bitmap)throw Error('NPC unprepared image');
     const ctx=surface(key,b);ctx.save();ctx.translate(o[0]-b.left,o[1]-b.top);if(flip)ctx.scale(-1,1);ctx.drawImage(bitmap,-f.origin[0],-f.origin[1]);ctx.restore();}
-  for(const key of ['media','banner','marker'])if(!draws.some(d=>d[0]===key)){layers[key].hidden=true;layers[key].width=layers[key].height=0;}
+  for(const key of ['media','banner','marker'])if(!layers[key].hidden&&!draws.some(d=>d[0]===key)){layers[key].hidden=true;layers[key].width=layers[key].height=0;}
+  if(previous)return;
   if(name)surface('name',name).drawImage(text.canvas,0,0);else{layers.name.hidden=true;layers.name.width=layers.name.height=0;}
 }

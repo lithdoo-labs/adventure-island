@@ -50,3 +50,26 @@ test('animation rewrites do not repeat admission; state changes and subtree repl
   notify([{type:'childList'}]);
   assert.equal(scheduled,4,'a replaced scene must still invalidate preparation');
 });
+
+test('lease bursts rescan only at the barrier and recheck the latest participant state', async t => {
+  const f = setup();
+  t.after(() => f.prep.disconnect());
+  f.setFrames(Array.from({length: 40}, (_, i) => ({...frame, resource: {...frame.resource, key: String(i)}})));
+  let scheduled = 0;
+  f.prep.schedule = () => { scheduled++; };
+  f.prep.check();
+  for (const read of f.reads.slice(0, -1)) {
+    read.resolve();
+    await Promise.resolve();
+    f.prep.changed({target: {_state: 'ready'}});
+  }
+  assert.equal(f.prep.pending, 1);
+  assert.equal(scheduled, 0);
+  f.prep.changed({target: {_state: 'error'}});
+  assert.equal(scheduled, 1);
+  f.reads.at(-1).resolve();
+  await Promise.resolve();
+  assert.equal(scheduled, 2);
+  f.prep.check();
+  assert.equal(f.prep.state, 'ready');
+});

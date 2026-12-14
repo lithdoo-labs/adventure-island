@@ -18,7 +18,13 @@ export class ScenePreparation {
     this.waitSerial = 0;
     this.scheduled = false;
     this.observer = null;
-    this.changed = () => this.schedule();
+    this.changed = (event) => {
+      if (!this.waitingForLeases() || event?.target?._state !== "ready") this.schedule();
+    };
+  }
+
+  waitingForLeases() {
+    return this.state === "loading" && this.pending > 0 && this.host.firstElementChild === this.root;
   }
 
   connect() {
@@ -26,8 +32,11 @@ export class ScenePreparation {
     // setAttribute emits records even when an animation rewrites the same state.
     // Only an actual preparation-state change needs another scene-wide check.
     this.observer = new MutationObserver((records) => {
-      if (records.some((record) => record.type !== "attributes"
-        || record.oldValue !== record.target.getAttribute(record.attributeName))) this.changed();
+      if (records.some((record) => {
+        if (record.type !== "attributes") return true;
+        const state = record.target.getAttribute(record.attributeName);
+        return record.oldValue !== state && !(state === "ready" && this.waitingForLeases());
+      })) this.schedule();
     });
     this.observer.observe(this.host.ownerDocument.body, { childList: true, subtree: true,
       attributes: true, attributeOldValue: true, attributeFilter: ["data-render-state", "data-resource-state"] });
@@ -121,8 +130,10 @@ export class ScenePreparation {
         this.leases.set(key, record);
         lease.ready.then(() => {
           if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
+          // Structural changes and failures still invalidate immediately. The last
+          // success re-reads all participant states and declarations before reveal.
           record.ready = true;
-          this.schedule();
+          if (--this.pending === 0) this.schedule();
         }, (error) => {
           if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
           record.error = error.message; this.schedule();

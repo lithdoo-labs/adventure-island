@@ -752,12 +752,20 @@
     attributeChangedCallback(name, oldValue, value) {
       if (oldValue === value) return;
       if ((name === "elapsed-ms" || name === "opacity") && this._data) {
+        if (name === "opacity") this._opacityDirty = true;
         if (!this._attrsQueued) {
           this._attrsQueued = true;
           queueMicrotask(() => {
             this._attrsQueued = false;
             if (!this._data || !this._connected || renderPreparationSuspended(this) || this._error) return;
+            const opacityDirty = this._opacityDirty;
+            this._opacityDirty = false;
             try {
+              const action = this._data.actions[this.getAttribute("action")];
+              if (!opacityDirty && action?.playback?.mode === "loop") {
+                mobDecimalAttr(this.getAttribute("elapsed-ms"));
+                return;
+              }
               this._canvas.style.opacity = String(this._selection().attrs.opacity / 255);
             } catch (error) {
               this._fail(error, "invalid");
@@ -773,6 +781,8 @@
     }
     cancelRenderPreparation({ suspend = false, token } = {}) {
       if (suspend) this._renderSuspension = token;
+      this._paintScene?.forgetPaint?.(this);
+      this._paintScene = null;
       this._coordinator.invalidate();
       this._lease?.release();
       this._lease = null;
@@ -824,9 +834,25 @@
       let lease;
       try {
         const { attrs, frame, mirror } = this._selection();
-        const signature = JSON.stringify([frame, mirror]);
         this._canvas.style.opacity = String(attrs.opacity / 255);
-        if (signature === this._painted) return;
+        const previous = this._painted;
+        const host = this.parentElement;
+        const scene = host?.parentElement;
+        const left = mirror ? frame.origin[0] - frame.width : -frame.origin[0];
+        const top = -frame.origin[1];
+        if (previous && this.getAttribute("data-render-state") === "ready") {
+          if (previous.frame === frame && previous.mirror === mirror) {
+            scene?.forgetPaint?.(this);
+            return;
+          }
+          this._paintScene = scene;
+          if (scene?.deferPaint?.(this, host, {
+            left: Math.min(left, previous.left),
+            top: Math.min(top, previous.top),
+            right: Math.max(left + frame.width, previous.left + previous.frame.width),
+            bottom: Math.max(top + frame.height, previous.top + previous.frame.height)
+          }, () => this._schedule())) return;
+        }
         this._lease?.release();
         lease = getRenderResourceService(this._context.resources).acquire(
           frame.resource,
@@ -837,11 +863,16 @@
         lease.ready.then((bitmap) => {
           if (!this._connected || !this._coordinator.matches(epoch) || this._lease !== lease) return;
           const canvas = this._canvas;
-          canvas.width = frame.width;
-          canvas.height = frame.height;
-          canvas.style.left = `${mirror ? frame.origin[0] - frame.width : -frame.origin[0]}px`;
-          canvas.style.top = `${-frame.origin[1]}px`;
+          const sameSize = canvas.width === frame.width && canvas.height === frame.height;
+          if (canvas.width !== frame.width) canvas.width = frame.width;
+          if (canvas.height !== frame.height) canvas.height = frame.height;
+          canvas.style.left = left + "px";
+          canvas.style.top = top + "px";
           const ctx = canvas.getContext("2d");
+          if (sameSize) {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, frame.width, frame.height);
+          }
           ctx.imageSmoothingEnabled = false;
           if (mirror) {
             ctx.translate(frame.width, 0);
@@ -849,9 +880,8 @@
           }
           ctx.drawImage(bitmap, 0, 0);
           this._paints++;
-          this._painted = signature;
-          this.removeAttribute("data-render-error");
-          this.setAttribute("data-render-state", "ready");
+          this._painted = { frame, mirror, left, top };
+          if (this.getAttribute("data-render-state") !== "ready") this.setAttribute("data-render-state", "ready");
         }).catch((error) => {
           if (this._connected && this._coordinator.matches(epoch) && this._lease === lease) this._fail(error);
         });

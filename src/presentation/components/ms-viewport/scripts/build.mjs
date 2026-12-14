@@ -19,6 +19,7 @@ const sources = [
   path.join(componentRoot, "..", "ms-npc", "src", "admission.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "fonts.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "render-catalog.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "plan-resources.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "paint.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "target-preparation.mjs"),
   path.join(componentRoot, "src", "scene-preparation.mjs"),

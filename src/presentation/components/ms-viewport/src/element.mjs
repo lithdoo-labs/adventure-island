@@ -1,3 +1,4 @@
+import { npcPlanResources } from '../../ms-npc/src/plan-resources.mjs';
 import { validateViewportData } from "./scene-presentation-contract.mjs";
 import { ScenePresentationSession, sceneConnectionDiagnostics } from "./scene-presentation-session.mjs";
 import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
@@ -87,6 +88,7 @@ export class MsViewportFrame extends HTMLElement {
       this._loading.hidden = state === "ready";
       this._loadingText.textContent = state === "error" ? "Unable to load this scene." : "Loading…";
       this._retry.hidden = state !== "error";
+      if (state === "ready") this.firstElementChild?.refreshPaints?.();
       this._reportPresentation(details);
     });
   }
@@ -188,7 +190,7 @@ export class MsViewportFrame extends HTMLElement {
   }
   getNpcSourceTask(){const p=NPC_RENDER_CATALOG.plans[this._npcSource?.planStamp];if(!p)return [];
     return [{id:'npc-resources',mapId:p.mapId,planStamp:this._npcSource.planStamp,sceneEpoch:this._npcSource.sceneEpoch,
-      resources:p.resources.map(({namespace,key,contentVersion,width,height})=>({resource:{namespace,key,contentVersion},width,height,mime:'image/png'}))}];}
+      resources:npcPlanResources(p)}];}
 
   attributeChangedCallback() {
     this._apply();
@@ -253,6 +255,7 @@ export class MsViewportFrame extends HTMLElement {
     this._stage.style.height = `${layout.height}px`;
     this._stage.style.transform = `translate(${cssNumber(offsetX)}px, ${cssNumber(offsetY)}px) scale(${cssNumber(layout.scaleX)}, ${cssNumber(layout.scaleY)})`;
     this._writeDiagnostics();
+    this.firstElementChild?.refreshPaints?.();
     this._publish();
   }
 

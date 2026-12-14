@@ -115,7 +115,7 @@ export function collectMobRenderResources(data) {
   return [...resources.values()];
 }
 
-function mobDecimalAttr(value, integerOnly = false, max = Number.MAX_SAFE_INTEGER) {
+export function mobDecimalAttr(value, integerOnly = false, max = Number.MAX_SAFE_INTEGER) {
   const pattern = integerOnly ? /^(?:0|[1-9]\d*)$/u : /^(?:0|[1-9]\d*)(?:\.\d+)?$/u;
   mobCheck(typeof value === "string" && pattern.test(value), "Mob attribute must be a nonnegative decimal string");
   const n = Number(value);

@@ -1,3 +1,4 @@
+import { createFieldFrames } from "./field-frames.mjs";
 import { collectRenderResources, renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
 import { horizontalScreenAnchor, verticalScreenAnchor, referenceMotionOffset } from "../../../projection/map-adapter/back-layout.mjs";
 import { objFlowCopies } from "../../../projection/map-adapter/obj-flow-geometry.mjs";
@@ -416,7 +417,53 @@ class SpikeElement extends SpikeHTMLElement {
   }
 }
 
+const fieldFrames = createFieldFrames();
+
 export class MsSceneView extends SpikeElement {
+  _deferred = new Map();
+
+  // Only repeat paints register here. Initial frames participate in admission.
+  // Bounds are relative to the host's current placement, in logical pixels.
+  deferPaint(node, host, bounds, resume) {
+    if (!this._outside(host, bounds)) {
+      this._deferred.delete(node);
+      return false;
+    }
+    this._deferred.set(node, { host, bounds, resume });
+    return true;
+  }
+
+  _outside(host, bounds) {
+    const view = this.parentElement;
+    if (view?.getScenePreparationStatus?.(this)?.state === "loading") return true;
+    const width = Number(view?.getAttribute("data-viewport-width"));
+    const height = Number(view?.getAttribute("data-viewport-height"));
+    if (!(width > 0 && height > 0) || !host._box || !this._camera) return false;
+    const x = host._box.worldX - this._camera.x;
+    const y = host._box.worldY - this._camera.y;
+    const margin = 32;
+    return x + bounds.left > width + margin || y + bounds.top > height + margin
+      || x + bounds.right < -margin || y + bounds.bottom < -margin;
+  }
+
+  forgetPaint(node) { this._deferred.delete(node); }
+
+  refreshPaint(node) {
+    const job = this._deferred.get(node);
+    if (!job || this._outside(job.host, job.bounds)) return;
+    this._deferred.delete(node);
+    if (node.isConnected && job.host.parentElement === this) job.resume();
+  }
+
+  refreshPaints() {
+    for (const node of this._deferred.keys()) this.refreshPaint(node);
+  }
+
+  disconnectedCallback() {
+    this._deferred.clear();
+    super.disconnectedCallback();
+  }
+
   static get observedAttributes() {
     return ["camera-x", "camera-y", "visible"];
   }
@@ -461,6 +508,8 @@ export class MsSceneView extends SpikeElement {
     this._code = null;
     this._detail = "";
     this._writeHost(attrs.value.visible);
+    this._camera = { x: cameraX, y: cameraY };
+    this.refreshPaints();
   }
 }
 
@@ -1009,7 +1058,7 @@ export class MsMapBack extends SpikeElement {
 
   _stopAnim() {
     if (this._animFrame !== null) {
-      cancelAnimationFrame(this._animFrame);
+      fieldFrames.cancel(this._animFrame);
       this._animFrame = null;
     }
     this._scrollLastTs = null;
@@ -1365,9 +1414,9 @@ export class MsMapBack extends SpikeElement {
       }
       if (dirty) this._redrawBack(false);
       if (advanced) this._animationPaints += 1;
-      this._animFrame = requestAnimationFrame(tick);
+      this._animFrame = fieldFrames.request(tick);
     };
-    this._animFrame = requestAnimationFrame(tick);
+    this._animFrame = fieldFrames.request(tick);
   }
 
   async _loadFrames(validated, signature, epoch, controller, visible, box) {
@@ -1696,7 +1745,7 @@ class MsStandalonePaintUnit extends SpikeElement {
   }
 }
 
-class MsMapObject extends SpikeElement {
+export class MsMapObject extends SpikeElement {
   _validateFrames() { return validateMapObjectData(this._data); }
 
   static get observedAttributes() {
@@ -1729,9 +1778,17 @@ class MsMapObject extends SpikeElement {
     });
   }
 
+  disconnectedCallback() {
+    this._paintScene?.forgetPaint?.(this);
+    this._paintScene = null;
+    super.disconnectedCallback();
+  }
+
   _stopAnim() {
+    this._paintScene?.forgetPaint?.(this);
+    this._paintScene = null;
     if (this._animFrame !== null) {
-      cancelAnimationFrame(this._animFrame);
+      fieldFrames.cancel(this._animFrame);
       this._animFrame = null;
     }
     this._scrollLastTs = null;
@@ -1836,7 +1893,7 @@ class MsMapObject extends SpikeElement {
       }
       const cameraChanged = this._box?.worldX !== box.worldX || this._box?.worldY !== box.worldY;
       this._writeHost(attrs.value.visible, box);
-      if (validated.layout?.flowMotion && cameraChanged) this._redrawFrame(false);
+      if (this._animationDirty || (validated.layout?.flowMotion && cameraChanged)) this._paintAnimation();
       this._syncAnimLoop();
       return;
     }
@@ -1957,22 +2014,31 @@ class MsMapObject extends SpikeElement {
             const attrs = validateWorldAttrs(declared.value);
             if (attrs.ok) this._writeHost(attrs.value.visible, this._hostBox(attrs.value, this._validated, nextFrame));
           }
-          this._fitUnlaidFrameCanvas(this._validated.frames[nextFrame]);
           dirty = true;
         } else if (dirty) {
           // keep host geometry stable when only scroll moves
         }
       }
-      if (dirty) {
-        this._redrawFrame(false);
-        this._animationPaints += 1;
-      }
-      this._animFrame = requestAnimationFrame(tick);
+      if (dirty) this._paintAnimation();
+      this._animFrame = fieldFrames.request(tick);
     };
-    this._animFrame = requestAnimationFrame(tick);
+    this._animFrame = fieldFrames.request(tick);
+  }
+
+  _paintAnimation() {
+    const { w, h } = this._box;
+    this._paintScene = this.parentElement;
+    this._animationDirty = this._paintScene?.deferPaint?.(this, this,
+      {left: 0, top: 0, right: w, bottom: h}, () => this._paintAnimation()) ?? false;
+    if (this._animationDirty) return;
+    this._fitUnlaidFrameCanvas(this._validated.frames[this._displayFrame]);
+    this._redrawFrame(false);
+    this._animationPaints += 1;
   }
 
   _redrawFrame(countCommit = true) {
+    this._animationDirty = false;
+    this._paintScene?.forgetPaint?.(this);
     if (!this._canvas || !this._validated) return;
     const bitmap = this._frameBitmaps[this._displayFrame];
     if (!bitmap) return;
@@ -2138,7 +2204,7 @@ class MsPortalVisual extends MsStandalonePaintUnit {
   }
 
   _stopPortalAnim() {
-    if (this._animFrame !== null) cancelAnimationFrame(this._animFrame);
+    if (this._animFrame !== null) fieldFrames.cancel(this._animFrame);
     this._animFrame = null;
   }
 
@@ -2251,9 +2317,9 @@ class MsPortalVisual extends MsStandalonePaintUnit {
         this._redrawPortalFrame(false);
         this._animationPaints += 1;
       }
-      this._animFrame = requestAnimationFrame(tick);
+      this._animFrame = fieldFrames.request(tick);
     };
-    this._animFrame = requestAnimationFrame(tick);
+    this._animFrame = fieldFrames.request(tick);
   }
 
   _fitPortalFrame(frame) {
@@ -2452,16 +2518,16 @@ class MsPortalVisual extends MsStandalonePaintUnit {
           return;
         }
         this._beginSequenceClip(finished);
-        this._animFrame = requestAnimationFrame(tick);
+        this._animFrame = fieldFrames.request(tick);
         return;
       }
       const nextFrame = clipFrameIndex(frames, elapsed, loop);
       if (nextFrame !== this._displayFrame) {
         this._paintSequenceFrame(clip, nextFrame, { shown: true, countCommit: false, countAnimation: true });
       }
-      this._animFrame = requestAnimationFrame(tick);
+      this._animFrame = fieldFrames.request(tick);
     };
-    this._animFrame = requestAnimationFrame(tick);
+    this._animFrame = fieldFrames.request(tick);
   }
 
   _applySequenceInput() {
@@ -2737,6 +2803,7 @@ export class MsWorldItem extends SpikeElement {
     this._code = null;
     this._detail = "";
     this._writeHost(attrs.value.visible, attrs.value);
+    this.parentElement?.refreshPaint?.(this.firstElementChild);
   }
 }
 

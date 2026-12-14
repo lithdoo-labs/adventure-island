@@ -1,7 +1,7 @@
 import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
 import { renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
 import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
-import { validateMobData, validateMobAttrs, collectMobRenderResources } from "./validate.mjs";
+import { mobDecimalAttr, validateMobData, validateMobAttrs, collectMobRenderResources } from "./validate.mjs";
 
 const MobHTMLElement = globalThis.HTMLElement ?? class {};
 
@@ -43,12 +43,24 @@ export class MsMob extends MobHTMLElement {
   attributeChangedCallback(name, oldValue, value) {
     if (oldValue === value) return;
     if ((name === "elapsed-ms" || name === "opacity") && this._data) {
+      if (name === "opacity") this._opacityDirty = true;
       if (!this._attrsQueued) {
         this._attrsQueued = true;
         queueMicrotask(() => {
           this._attrsQueued = false;
           if (!this._data || !this._connected || renderPreparationSuspended(this) || this._error) return;
-          try { this._canvas.style.opacity = String(this._selection().attrs.opacity / 255); }
+          const opacityDirty = this._opacityDirty;
+          this._opacityDirty = false;
+          try {
+            const action = this._data.actions[this.getAttribute("action")];
+            if (!opacityDirty && action?.playback?.mode === "loop") {
+              // Loop age cannot affect the selected frame. Every other attribute
+              // has its own callback, and once/frozen actions still validate phase.
+              mobDecimalAttr(this.getAttribute("elapsed-ms"));
+              return;
+            }
+            this._canvas.style.opacity = String(this._selection().attrs.opacity / 255);
+          }
           catch (error) { this._fail(error, "invalid"); }
         });
       }
@@ -61,6 +73,7 @@ export class MsMob extends MobHTMLElement {
   }
   cancelRenderPreparation({ suspend = false, token } = {}) {
     if (suspend) this._renderSuspension = token;
+    this._paintScene?.forgetPaint?.(this); this._paintScene = null;
     this._coordinator.invalidate(); this._lease?.release(); this._lease = null; this._painted = null;
   }
   retryRenderPreparation() {
@@ -90,9 +103,25 @@ export class MsMob extends MobHTMLElement {
     let lease;
     try {
       const { attrs, frame, mirror } = this._selection();
-      const signature = JSON.stringify([frame, mirror]);
       this._canvas.style.opacity = String(attrs.opacity / 255);
-      if (signature === this._painted) return;
+      const previous = this._painted;
+      const host = this.parentElement;
+      const scene = host?.parentElement;
+      const left = mirror ? frame.origin[0] - frame.width : -frame.origin[0];
+      const top = -frame.origin[1];
+      if (previous && this.getAttribute("data-render-state") === "ready") {
+        if (previous.frame === frame && previous.mirror === mirror) {
+          scene?.forgetPaint?.(this);
+          return;
+        }
+        // A larger old sprite must not remain visible when the new pose is outside.
+        this._paintScene = scene;
+        if (scene?.deferPaint?.(this, host, {
+          left: Math.min(left, previous.left), top: Math.min(top, previous.top),
+          right: Math.max(left + frame.width, previous.left + previous.frame.width),
+          bottom: Math.max(top + frame.height, previous.top + previous.frame.height),
+        }, () => this._schedule())) return;
+      }
       this._lease?.release();
       lease = getRenderResourceService(this._context.resources).acquire(frame.resource,
         { width: frame.width, height: frame.height, exactSize: true, mime: "image/png", priority: true });
@@ -101,13 +130,20 @@ export class MsMob extends MobHTMLElement {
       lease.ready.then((bitmap) => {
         if (!this._connected || !this._coordinator.matches(epoch) || this._lease !== lease) return;
         const canvas = this._canvas;
-        canvas.width = frame.width; canvas.height = frame.height;
-        canvas.style.left = `${mirror ? frame.origin[0] - frame.width : -frame.origin[0]}px`;
-        canvas.style.top = `${-frame.origin[1]}px`;
-        const ctx = canvas.getContext("2d"); ctx.imageSmoothingEnabled = false;
+        const sameSize = canvas.width === frame.width && canvas.height === frame.height;
+        if (canvas.width !== frame.width) canvas.width = frame.width;
+        if (canvas.height !== frame.height) canvas.height = frame.height;
+        canvas.style.left = left + "px";
+        canvas.style.top = top + "px";
+        const ctx = canvas.getContext("2d");
+        if (sameSize) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, frame.width, frame.height);
+        }
+        ctx.imageSmoothingEnabled = false;
         if (mirror) { ctx.translate(frame.width, 0); ctx.scale(-1, 1); }
-        ctx.drawImage(bitmap, 0, 0); this._paints++; this._painted = signature;
-        this.removeAttribute("data-render-error"); this.setAttribute("data-render-state", "ready");
+        ctx.drawImage(bitmap, 0, 0); this._paints++; this._painted = { frame, mirror, left, top };
+        if (this.getAttribute("data-render-state") !== "ready") this.setAttribute("data-render-state", "ready");
       }).catch((error) => {
         if (this._connected && this._coordinator.matches(epoch) && this._lease === lease) this._fail(error);
       });

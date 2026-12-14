@@ -35,7 +35,7 @@ export class MsNpc extends NpcHTMLElement {
     tasks:this._data?[npcMapTask(this._data)]:[],error:this._error};}
   cancelRenderPreparation({suspend=false,token}={}){if(suspend)this._renderSuspension=token;
     this._attempt++;this._coordinator.invalidate();for(const l of this._leases)l.release();this._leases=[];
-    this._text?.release();this._text=null;this._bitmaps=null;this._preparing=false;this._painted=null;}
+    this._text?.release();this._text=null;this._bitmaps=null;this._preparing=false;this._painted=null;this._lastLayers=null;}
   retryRenderPreparation(){this.cancelRenderPreparation();this._renderSuspension=null;this._error=null;
     this.removeAttribute('data-render-error');this.setAttribute('data-render-state','loading');this._schedule();}
   diagnostics(){return {state:this.getAttribute('data-render-state'),sequence:this._state?.sequence??null,attempt:this._attempt,
@@ -81,10 +81,12 @@ export class MsNpc extends NpcHTMLElement {
       const s=this._state,ratio=globalThis.devicePixelRatio||1;
       const signature=JSON.stringify([s.bodyFrame,s.markerSemantic,s.markerFrame,s.mediaFrame,ratio]);
       if(signature!==this._painted){
-        paintNpcPrepared({data:this._data,state:s,bitmaps:this._bitmaps,text:this._text,layers:this._layers,ratio});
+        paintNpcPrepared({data:this._data,state:s,bitmaps:this._bitmaps,text:this._text,layers:this._layers,ratio,
+          previous:this._lastLayers?.ratio===ratio?this._lastLayers.state:null});
+        this._lastLayers={ratio,state:s};
         this._painted=signature;this._paints++;
       }
-      this.removeAttribute('data-render-error');this.setAttribute('data-render-state','ready');
+      if(this.getAttribute('data-render-state')!=='ready')this.setAttribute('data-render-state','ready');
     }catch(error){this._fail(error);}
   }
 }

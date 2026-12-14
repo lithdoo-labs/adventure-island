@@ -1,3 +1,4 @@
+import { paintNpcPrepared } from "../src/paint.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NPC_RENDER_CATALOG as catalog } from '../src/render-catalog.mjs';
@@ -110,4 +111,43 @@ test('Android resolves the same Noto SC face by its explicit PostScript name aft
 test('a font finishing after Frame close is discarded and never leaves a font or raster reference',async()=>{
   let release;const gate=new Promise(r=>release=r),f=fakeFonts({hold:gate});const pending=f.font.acquire(dataFor().namePlan);
   f.font.close();release();await assert.rejects(pending,/NPC_FONT_UNAVAILABLE/);assert.equal(f.added.size,0);assert.equal(f.font.diagnostics().refs,0);
+});
+
+test('actor tasks reuse immutable declarations but distinct lists still undergo conflict checks', () => {
+  const a = npcMapTask(dataFor()), b = npcMapTask(dataFor());
+  assert.equal(a.resources, b.resources);
+  assert.ok(Object.isFrozen(a.resources) && Object.isFrozen(a.resources[0].resource));
+  const client = {}, owner = {};
+  const accepted = reserveNpcTasks(client, owner, [a, b], a.mapId);
+  assert.equal(accepted.images, a.resources.length);
+  const first = a.resources[0];
+  const conflict = {...b, resources: [{...first, width: first.width + 1}]};
+  assert.throws(() => reserveNpcTasks(client, owner, [a, conflict], a.mapId), /conflicting dimensions/);
+  assert.throws(() => reserveNpcTasks(client, owner, [a, {...b, sceneEpoch: 9}], a.mapId), /mixed/);
+  releaseNpcTasks(client, owner);
+});
+
+test('an NPC body tick retains the name canvas and clears a disappearing marker', () => {
+  const d = dataFor();
+  const s = validateNpcAttrs(attrs(d), d);
+  const bitmaps = new Map(collectNpcResources(d).map(({resource: r}) =>
+    [[r.namespace, r.key, r.contentVersion].join('/'), {}]));
+  const layers = {};
+  for (const key of ['media', 'body', 'marker', 'banner', 'name']) {
+    layers[key] = {style: {}, hidden: true, paints: 0, getContext: () => ({
+      setTransform() {}, clearRect() {}, save() {}, translate() {}, scale() {}, restore() {},
+      drawImage() { layers[key].paints++; },
+    })};
+  }
+  const input = {data: d, state: s, layers, bitmaps, ratio: 1, text: {canvas: {}, width: 40, height: 20}};
+  paintNpcPrepared(input);
+  layers.marker.hidden = false;
+  layers.marker.width = 10;
+  paintNpcPrepared({...input, previous: {...s, bodyFrame: 1, markerSemantic: 'available'}});
+  assert.equal(layers.body.paints, 2);
+  assert.equal(layers.name.paints, 1);
+  assert.equal(layers.marker.hidden, true);
+  assert.equal(layers.marker.width, 0);
+  paintNpcPrepared({...input, ratio: 2});
+  assert.equal(layers.name.paints, 2);
 });

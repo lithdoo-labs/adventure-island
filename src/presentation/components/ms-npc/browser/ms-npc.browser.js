@@ -512,6 +512,17 @@
     };
   }
 
+  // ../../msc/components/ms-npc/src/plan-resources.mjs
+  var npcResourcesByPlan = /* @__PURE__ */ new WeakMap();
+  function npcPlanResources(plan) {
+    let resources4 = npcResourcesByPlan.get(plan);
+    if (!resources4) {
+      resources4 = Object.freeze(plan.resources.map(({ namespace, key, contentVersion, width, height }) => Object.freeze({ resource: Object.freeze({ namespace, key, contentVersion }), width, height, mime: "image/png" })));
+      npcResourcesByPlan.set(plan, resources4);
+    }
+    return resources4;
+  }
+
   // ../../msc/components/ms-npc/src/permissions.mjs
   function npcFreezeCatalog(v) {
     if (v && typeof v === "object" && !Object.isFrozen(v)) {
@@ -663,7 +674,7 @@
       mapId: p.mapId,
       planStamp: data.planStamp,
       sceneEpoch: data.presentation.sceneEpoch,
-      resources: p.resources.map(({ namespace, key, contentVersion, width, height }) => ({ resource: { namespace, key, contentVersion }, width, height, mime: "image/png" }))
+      resources: npcPlanResources(p)
     };
   }
 
@@ -820,7 +831,7 @@
   }
 
   // ../../msc/components/ms-npc/src/paint.mjs
-  function paintNpcPrepared({ data: d, state: s, bitmaps, text, layers, ratio }) {
+  function paintNpcPrepared({ data: d, state: s, bitmaps, text, layers, ratio, previous = null }) {
     const bodyBounds = d.bodyClip.flipX ? { ...d.bodyClip.bounds, left: -d.bodyClip.bounds.right, right: -d.bodyClip.bounds.left } : d.bodyClip.bounds;
     const draws = [["body", d.bodyClip.frames[s.bodyFrame], bodyBounds, [0, 0], d.bodyClip.flipX]];
     const translate = (b, o) => ({ left: b.left + o[0], right: b.right + o[0], top: b.top + o[1], bottom: b.bottom + o[1] });
@@ -855,6 +866,7 @@
       return ctx;
     }
     for (const [key, f, b, o, flip] of draws) {
+      if (previous && (key === "banner" || key === "body" && previous.bodyFrame === s.bodyFrame || key === "media" && previous.mediaFrame === s.mediaFrame || key === "marker" && previous.markerSemantic === s.markerSemantic && previous.markerFrame === s.markerFrame)) continue;
       const bitmap = bitmaps.get(`${f.resource.namespace}/${f.resource.key}/${f.resource.contentVersion}`);
       if (!bitmap) throw Error("NPC unprepared image");
       const ctx = surface(key, b);
@@ -864,10 +876,11 @@
       ctx.drawImage(bitmap, -f.origin[0], -f.origin[1]);
       ctx.restore();
     }
-    for (const key of ["media", "banner", "marker"]) if (!draws.some((d2) => d2[0] === key)) {
+    for (const key of ["media", "banner", "marker"]) if (!layers[key].hidden && !draws.some((d2) => d2[0] === key)) {
       layers[key].hidden = true;
       layers[key].width = layers[key].height = 0;
     }
+    if (previous) return;
     if (name) surface("name", name).drawImage(text.canvas, 0, 0);
     else {
       layers.name.hidden = true;
@@ -976,6 +989,7 @@
       this._bitmaps = null;
       this._preparing = false;
       this._painted = null;
+      this._lastLayers = null;
     }
     retryRenderPreparation() {
       this.cancelRenderPreparation();
@@ -1076,12 +1090,20 @@
         const s = this._state, ratio = globalThis.devicePixelRatio || 1;
         const signature = JSON.stringify([s.bodyFrame, s.markerSemantic, s.markerFrame, s.mediaFrame, ratio]);
         if (signature !== this._painted) {
-          paintNpcPrepared({ data: this._data, state: s, bitmaps: this._bitmaps, text: this._text, layers: this._layers, ratio });
+          paintNpcPrepared({
+            data: this._data,
+            state: s,
+            bitmaps: this._bitmaps,
+            text: this._text,
+            layers: this._layers,
+            ratio,
+            previous: this._lastLayers?.ratio === ratio ? this._lastLayers.state : null
+          });
+          this._lastLayers = { ratio, state: s };
           this._painted = signature;
           this._paints++;
         }
-        this.removeAttribute("data-render-error");
-        this.setAttribute("data-render-state", "ready");
+        if (this.getAttribute("data-render-state") !== "ready") this.setAttribute("data-render-state", "ready");
       } catch (error) {
         this._fail(error);
       }

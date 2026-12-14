@@ -32,6 +32,7 @@ const sources = [
   path.join(componentRoot, "..", "ms-skill-visual", "src", "damage-number-contract.mjs"),
   path.join(componentRoot, "..", "ms-mob", "src", "validate.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "render-catalog.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "plan-resources.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "validate.mjs"),
   path.join(componentRoot, "..", "..", "..", "..", "src", "presentation", "projection", "map-adapter", "obj-flow-geometry.mjs"),
   path.join(componentRoot, "src", "validate.mjs"),
@@ -39,6 +40,7 @@ const sources = [
   path.join(componentRoot, "..", "..", "..", "..", "src", "presentation", "projection", "map-adapter", "back-layout.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "body-visual-lease.mjs"),
   path.join(componentRoot, "src", "ms-field-music.mjs"),
+  path.join(componentRoot, "src", "field-frames.mjs"),
   path.join(componentRoot, "src", "elements.mjs"),
 ];
 const outputPath = path.join(componentRoot, "browser", "ms-field.browser.js");

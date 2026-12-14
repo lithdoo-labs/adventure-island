@@ -1,3 +1,4 @@
+import { npcPlanResources } from './plan-resources.mjs';
 /** Closed component contract: exact reviewed content, not a resource-path pattern. */
 import { NPC_RENDER_CATALOG } from './render-catalog.mjs';
 export class NpcRenderInputError extends TypeError {constructor(message){super(message);this.code='INPUT_INVALID';}}
@@ -56,5 +57,5 @@ export function validateNpcAttrs(attrs,data) {
 export function npcMapTask(data) {
   validateNpcData(data);const p=NPC_RENDER_CATALOG.plans[data.planStamp];
   return {id:'npc-resources',mapId:p.mapId,planStamp:data.planStamp,sceneEpoch:data.presentation.sceneEpoch,
-    resources:p.resources.map(({namespace,key,contentVersion,width,height})=>({resource:{namespace,key,contentVersion},width,height,mime:'image/png'}))};
+    resources:npcPlanResources(p)};
 }

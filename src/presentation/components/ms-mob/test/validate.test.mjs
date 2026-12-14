@@ -1,3 +1,4 @@
+import { MsMob } from "../src/ms-mob.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateMobData, validateMobAttrs, MobRenderInputError } from "../src/validate.mjs";
@@ -66,4 +67,29 @@ test("field validator enforces Mob origin anchors, both bindings and unique visu
     (t) => { t.children[0].children[0].tag = "ms-morph"; },
   ]) { const value = tree(); mutate(value); assert.equal(validateFieldTree(value).ok, false); }
   assert.equal(validateWorldData({ actorVisualId: "player", anchor: "feet", provenance: { layer: 0 } }).ok, true);
+});
+
+test("loop age validates without selecting or writing opacity, while phase-bound playback still selects", async () => {
+  const mob = new MsMob();
+  let age = "40", selections = 0;
+  const playback = { mode: "loop" };
+  Object.assign(mob, {
+    _connected: true, _data: { actions: { stand: { playback } } }, _canvas: {style: {}},
+    getAttribute: name => name === "action" ? "stand" : age,
+    _selection() { selections++; return {attrs: {opacity: 255}}; },
+    _fail(error) { this._error = error; },
+  });
+  const tick = async () => { mob.attributeChangedCallback("elapsed-ms", "0", age); await Promise.resolve(); };
+  await tick();
+  assert.equal(selections, 0);
+  assert.equal(mob._canvas.style.opacity, undefined);
+  mob.attributeChangedCallback("opacity", "1", "255");
+  await tick();
+  assert.equal(mob._canvas.style.opacity, "1");
+  for (playback.mode of ["once", "freeze-first"]) await tick();
+  assert.equal(selections, 3);
+  playback.mode = "loop";
+  age = "-1";
+  await tick();
+  assert.ok(mob._error instanceof MobRenderInputError);
 });

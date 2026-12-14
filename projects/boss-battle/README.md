@@ -32,7 +32,7 @@
 | N | V | 龙咆哮 | 周身范围攻击 |
 | E | X | 突进 | 地面施放，飞船甲板禁用。无目标只显示动作与特效 |
 
-[运行规则与参考范围](research/skills/BB2.3-REFERENCE-RUNTIME.md)列出原始资源和参考实现的区别。当前没有怪物受击、伤害数字和游戏内音效。
+[运行规则与参考范围](research/skills/BB2.3-REFERENCE-RUNTIME.md)列出原始资源和参考实现的区别。当前没有怪物受击、伤害数字和游戏内音效。[技能验收记录](research/skills/BB2.6-ACCEPTANCE.md)列出五张地图上的按键检查和独立目标测试。
 
 ## BB2 技能研究
 

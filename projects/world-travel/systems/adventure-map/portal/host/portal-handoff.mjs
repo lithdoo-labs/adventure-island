@@ -51,7 +51,8 @@ export function preparePortalHandoff(host, commit, skillSeed, banish, preparedRe
     const nextAttack = nextCombat?.attack??(mapCandidate&&createPlayerAttackRuntime(mapCandidate.next.runtime,
       { contentPlan: attackContent, sceneEpoch: commit.sceneEpoch, eventSequence }));
     const targetRoot = mapCandidate?.renderRoot ?? retargetedRoot;
-    const applied = { ...commit, renderRoot: targetRoot };
+    const applied = { ...commit, renderRoot: targetRoot,
+      ...(host.transition && {transition: host.transition.data}) };
     const next = authorityAfterCrossMapReplace(applied);
     const renderRoot = next.renderRoot;
     const nextRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));

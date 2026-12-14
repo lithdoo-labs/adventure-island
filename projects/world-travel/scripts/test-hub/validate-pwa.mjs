@@ -14,7 +14,7 @@ const server=createGameServer(staging);
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));page.setDefaultTimeout(15000);
 const report={schemaVersion:1,bundleId:payload.bundleId,sha256:sha(bytes),browser:browser.version(),steps:[],fixture:'none; unmodified staging scripts, Content, executable and clock'};
-const ready=(timeout=60000)=>page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state==='ready',null,{timeout});
+const ready=(timeout=60000)=>page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state==='ready' && document.querySelector('ms-viewport-frame').diagnostics().transition.phase === 'idle',null,{timeout});
 const snapshot=()=>page.evaluate(()=>{const f=document.querySelector('ms-viewport-frame'),b=document.querySelector('ms-avatar,ms-morph'),h=b?.parentElement;
  return {map:document.querySelector('ms-scene-view')?._data.mapId,x:Number(h?.getAttribute('world-x')),y:Number(h?.getAttribute('world-y')),
   action:b?.getAttribute('action'),npcs:[...document.querySelectorAll('ms-npc')].map(n=>({id:n._data.templateId,ready:n.getAttribute('data-render-state'),state:n._state,name:n._data.namePlan})),

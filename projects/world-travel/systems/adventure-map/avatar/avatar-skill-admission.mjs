@@ -30,7 +30,7 @@ export function createAvatarSkillAdmission(host) {
     if (event?.action !== 'down' || event.repeat === true || !SKILL_BY_BUTTON[event.button]) return false;
     // Settle elapsed ticks before reading readiness, controls, body or admission.
     host.onWallClock();
-    if (host.closed || host.fatalCode !== null) return true;
+    if (host.closed || host.fatalCode !== null || host.transition?.playable === false) return true;
     const {presentation,fieldState,skillPlan,activePlan}=host;
     const attacking=SKILL_BY_BUTTON[event.button] !== '5121003';
     if ((host.combat?.stun || host.combat?.seal) && (attacking || presentation.activeBody.kind !== 'morph')) return true;

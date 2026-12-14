@@ -649,8 +649,20 @@ function validateSceneBinding(value) {
   if (value.requestId !== undefined) sceneString(value.requestId,128);
   return Object.freeze({...value});
 }
+
+// Worker and renderer share an absolute deadline, not a timeOrigin.
+const COVER_MS = 180;
+const transitionNow = () => performance.timeOrigin + performance.now();
+
+function validateTransition(data) {
+  sceneExact(data, ['phase', 'blackAt']);
+  if (!['cover', 'hold'].includes(data.phase) || !Number.isFinite(data.blackAt) || data.blackAt < 0)
+    throw new TypeError('invalid map transition');
+}
+
 function validateViewportData(data) {
-  sceneExact(data, [...(Object.hasOwn(data??{},'presentation')?['presentation']:[]),...(Object.hasOwn(data??{},'npcSource')?['npcSource']:[]),...(Object.hasOwn(data??{},'npcPreparation')?['npcPreparation']:[])]);
+  sceneExact(data, ['presentation','npcSource','npcPreparation','transition'].filter(k => Object.hasOwn(data ?? {}, k)));
+  if (data.transition != null) validateTransition(data.transition);
   for(const key of ['npcSource','npcPreparation'])if(data[key]!=null){const v=data[key];sceneExact(v,['planStamp','sceneEpoch',...(key==='npcPreparation'?['token']:[])]);
     if(!/^sha256:[0-9a-f]{64}$/u.test(v.planStamp))throw new TypeError('NPC viewport stamp');sceneCounter(v.sceneEpoch);if(key==='npcPreparation')sceneString(v.token,128);}
   return data.presentation === undefined ? null : validateSceneBinding(data.presentation);
@@ -1080,6 +1092,99 @@ class ScenePreparation {
   }
 }
 
+const REVEAL_MS = 240, LABEL_DELAY_MS = 120;
+
+// The curtain uses wall time. Map objects, backgrounds and portals share a
+// clock that excludes the fully covered interval, including resource retries.
+class TransitionOverlay {
+  constructor(host) {
+    this.host = host;
+    this.layer = host._loading;
+    this.data = null;
+    this.alpha = 1;
+    this.offset = 0;
+    this.frozenAt = null;
+    this.frame = this.timer = null;
+  }
+
+  sceneTime(now) {
+    return Math.min(now, this.frozenAt ?? Infinity) - this.offset;
+  }
+
+  cancel() {
+    cancelAnimationFrame(this.frame);
+    clearTimeout(this.timer);
+    this.frame = this.timer = null;
+  }
+
+  paint(alpha) {
+    this.alpha = alpha;
+    this.layer.style.opacity = String(alpha);
+    this.layer.hidden = alpha === 0;
+  }
+
+  set(data) {
+    if (this.data?.phase === data?.phase && this.data?.blackAt === data?.blackAt) return;
+    this.cancel();
+    this.data = data ?? null;
+    const now = performance.now();
+    if (!data) {
+      this.offset += Math.max(0, now - this.frozenAt);
+      this.frozenAt = null;
+      this.animate(0, REVEAL_MS, now);
+    } else {
+      const deadline = data.blackAt - performance.timeOrigin;
+      this.frozenAt = deadline;
+      this.layer.classList.remove('waiting');
+      if (data.phase === 'cover') this.animate(1, COVER_MS, deadline - COVER_MS);
+      else this.paint(1);
+      const wait = data.blackAt + LABEL_DELAY_MS - transitionNow();
+      if (wait > 0) this.timer = setTimeout(() => this.sync(), Math.ceil(wait));
+    }
+    this.sync();
+  }
+
+  animate(to, duration, start) {
+    const from = this.alpha;
+    // rAF timestamps can predate the synchronous first sample in the same frame.
+    const tick = () => {
+      const p = Math.max(0, Math.min(1, (performance.now() - start) / duration));
+      this.paint(from + (to - from) * p * p * (3 - 2 * p));
+      this.frame = p === 1 ? null : requestAnimationFrame(tick);
+      if (p === 1 && !this.data) this.layer.classList.remove('waiting');
+    };
+    tick();
+  }
+
+  sync() {
+    const host = this.host;
+    const state = host._preparation.state;
+    const error = state === 'error';
+    host._stage.style.opacity = state === 'ready' ? '1' : '0';
+    const text = error ? 'Unable to load this scene.' : 'Loading';
+    if (host._loadingText.data !== text) host._loadingText.data = text;
+    host._retry.hidden = !error;
+    if (error || (!this.data && state !== 'ready')) {
+      this.cancel();
+      this.paint(1);
+      this.layer.classList.toggle('waiting', !error);
+    } else if (this.data) {
+      this.layer.classList.toggle('waiting', transitionNow() >= this.data.blackAt + LABEL_DELAY_MS);
+      if (this.data.phase === 'hold' || transitionNow() >= this.data.blackAt) this.paint(1);
+    } else if (this.frame === null) {
+      this.layer.classList.remove('waiting');
+      this.paint(0);
+    }
+  }
+
+  diagnostics() {
+    const phase = this.data ? (this.alpha === 1 ? 'hold' : this.data.phase)
+      : this.frame !== null ? 'reveal' : 'idle';
+    return {phase, alpha: this.alpha, blackAt: this.data?.blackAt ?? null,
+      sceneTime: this.sceneTime(performance.now())};
+  }
+}
+
 const HOST_STYLE = `
 :host {
   position: fixed;
@@ -1105,9 +1210,16 @@ const HOST_STYLE = `
 }
 .loading {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  flex-direction: column; gap: 12px; background: #111; color: #eee; font: 16px sans-serif;
+  flex-direction: column; gap: 12px; background: #000; color: #eee; font: 16px system-ui;
 }
-.loading[hidden] { display: none; }
+.loading[hidden], .loading:not(.waiting) i, .loading:not(.waiting):has(button[hidden]) span { display: none; }
+.loading.waiting span { display: flex; align-items: baseline; gap: 4px; animation: label-in 90ms ease-out; }
+.loading i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: pulse 900ms ease-in-out infinite; }
+.loading i:nth-child(2) { animation-delay: -750ms; }
+.loading i:nth-child(3) { animation-delay: -600ms; }
+@keyframes label-in { from { opacity: 0; } }
+@keyframes pulse { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .loading.waiting span, .loading i { animation: none; } }
 `;
 
 function cssNumber(value) {
@@ -1141,22 +1253,23 @@ class MsViewportFrame extends HTMLElement {
     this._loading = document.createElement("div");
     this._loading.className = "loading";
     this._loading.setAttribute("role", "status");
-    this._loadingText = document.createElement("span");
-    this._loadingText.textContent = "Loading…";
+    const label = document.createElement("span");
+    this._loadingText = document.createTextNode("Loading");
+    label.append(this._loadingText);
+    for (let i = 0; i < 3; i++) label.append(document.createElement("i"));
     this._retry = document.createElement("button");
     this._retry.textContent = "Retry";
     this._retry.hidden = true;
     this._retry.addEventListener("click", () => this._preparation.retry());
-    this._loading.append(this._loadingText, this._retry);
+    this._loading.append(label, this._retry);
     shadow.append(style, this._stage, this._loading);
+    this._overlay = new TransitionOverlay(this);
     this._preparation = new ScenePreparation(this, (state, details) => {
-      this._stage.style.opacity = state === "ready" ? "1" : "0";
-      this._loading.hidden = state === "ready";
-      this._loadingText.textContent = state === "error" ? "Unable to load this scene." : "Loading…";
-      this._retry.hidden = state !== "error";
       this._reportPresentation(details);
     });
   }
+
+  sceneTime(now) { return this._overlay.sceneTime(now); }
 
   getRenderResourceService() { return getRenderResourceService(this._context.resources); }
 
@@ -1200,6 +1313,7 @@ class MsViewportFrame extends HTMLElement {
       const changed = JSON.stringify(binding) !== JSON.stringify(this._binding);
       this._binding = binding; this._bindingInvalid = false;
       if (changed) this._bindingRoot = this.firstElementChild;
+      this._overlay.set(data.transition);
       this._schedulePresentation();
     } catch (error) {
       this._bindingInvalid = true; this._session?.close(); this._session = null;
@@ -1232,7 +1346,11 @@ class MsViewportFrame extends HTMLElement {
       && this.firstElementChild===this._bindingRoot && this._preparation.root===this.firstElementChild;
     const state=this._bindingInvalid || this._state==='invalid' || this._preparation.state==='error' ? 'error'
       : this._state==='ready' && validRoot && this._preparation.state==='ready' ? 'ready' : 'loading';
-    this._session?.setState(state,details);
+    // ScenePreparation observes removal of the PWA's install panel. Keep the
+    // first scene paused until the player can see the start of the reveal.
+    const startup = state === 'ready' && this._overlay.data && this.ownerDocument.querySelector('[data-map-startup]');
+    this._session?.setState(startup ? 'loading' : state,details);
+    this._overlay.sync();
   }
 
   connectedCallback() {
@@ -1250,6 +1368,7 @@ class MsViewportFrame extends HTMLElement {
     closeNpcFontContext(this);
     this._session?.close(); this._session=null;this._sessionClient=null;
     this._preparation.disconnect();
+    this._overlay.cancel();
     this._observer?.disconnect();
     this._observer = null;
   }
@@ -1272,6 +1391,7 @@ class MsViewportFrame extends HTMLElement {
       screenWidth: this._screenWidth,
       screenHeight: this._screenHeight,
       preparation: this._preparation.diagnostics(),
+      transition: this._overlay.diagnostics(),
       presentation: this._session ? {binding:this._session.binding,connection:this._session.connection,attempt:this._session.attempt,
         sequence:this._session.sequence,state:this._session.state,accepted:this._session.accepted,
         registry:sceneConnectionDiagnostics(this._sessionClient)} : null,

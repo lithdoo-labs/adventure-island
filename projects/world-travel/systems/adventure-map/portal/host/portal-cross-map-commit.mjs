@@ -16,7 +16,7 @@ export function applyCrossMapPortalRenderReplace(commit, domain, presentation) {
   if (commit === null || typeof commit !== "object" || !commit.renderRoot) {
     throw new TypeError("cross-map commit must carry renderRoot");
   }
-  try{domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(commit.renderRoot, presentation)] });}
+  try{domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(commit.renderRoot, presentation, commit.transition)] });}
   catch(cause){throw new PortalRenderPublicationError(cause);}
 }
 

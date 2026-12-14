@@ -12,6 +12,7 @@ import { PortalRenderPublicationError } from './portal-cross-map-commit.mjs';
 
 export function createPortalPreparation(host, failureCode) {
   return (cross) => {
+    const transition = host.transition?.begin();
     host.lifetime.cancel();
     host.fieldState = cross.fieldState;
     const operation = host.lifetime.begin(host.signal);
@@ -22,6 +23,9 @@ export function createPortalPreparation(host, failureCode) {
     void (async () => {
       let preparedResources = null,npcPrepared=null;
       try {
+        if (transition && (!await transition.delay || host.closed || host.fatalCode !== null ||
+            operation.signal.aborted || generation !== host.lifetime.generation ||
+            travelToken !== host.fieldState.portalTravel?.activeToken)) return;
         const prepared = await prepareCrossMapPortalCommit({
           scope: host.scope,
           signal: operation.signal,
@@ -68,7 +72,12 @@ export function createPortalPreparation(host, failureCode) {
         if(prepared.ticket.targetPlan.npcPlan){
           handoffEpoch??=host.maps.nextEpoch();
           npcPrepared=await prepareNpcTarget(host.scope,host.domain,prepared.ticket.targetPlan,handoffEpoch,operation.signal);
-          if(!npcPrepared||host.closed||host.signal.aborted||generation!==host.lifetime.generation||travelToken!==host.fieldState.portalTravel?.activeToken){host.fieldState=idlePortalTravelAfterFailedPrepare(host.fieldState,undefined,host.transportMs);return;}
+          if (host.closed || host.signal.aborted || generation !== host.lifetime.generation ||
+              travelToken !== host.fieldState.portalTravel?.activeToken) return;
+          if (!npcPrepared) {
+            host.fieldState = idlePortalTravelAfterFailedPrepare(host.fieldState,undefined,host.transportMs);
+            return;
+          }
         }
         host.applySafely(() => {
           try {
@@ -114,6 +123,14 @@ export function createPortalPreparation(host, failureCode) {
         npcPrepared?.close();
         preparedResources?.close();
         operation.finish();
+        if (transition) host.applySafely(() => {
+          // An invalidated source may have returned before its ticket was installed.
+          if (generation === host.lifetime.generation && travelToken === host.fieldState.portalTravel?.activeToken &&
+              host.fieldState.portalTravel.phase === 'preparing') {
+            host.fieldState = idlePortalTravelAfterFailedPrepare(host.fieldState, undefined, host.transportMs);
+          }
+          transition.finish();
+        }, failureCode);
       }
     })();
   };

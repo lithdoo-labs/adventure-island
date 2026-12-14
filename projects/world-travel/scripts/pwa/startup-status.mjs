@@ -162,8 +162,9 @@ export function observeStartupStatus({ markers, total }, monitor) {
     function waitForScene() {
       if (finished) return;
       const frame = document.querySelector('ms-viewport-frame');
-      const state = frame?.diagnostics?.()?.presentation?.state;
-      if (total && state !== 'ready' && state !== 'error' && performance.now() < deadline) {
+      const status = frame?.diagnostics?.();
+      const state = status?.presentation?.state;
+      if (!status?.transition && state !== 'ready' && state !== 'error' && performance.now() < deadline) {
         sceneTimer = setTimeout(waitForScene, 150);
         return;
       }
@@ -246,7 +247,7 @@ export function observeStartupStatus({ markers, total }, monitor) {
 // The launch screen is self-contained so it can render before the first game request.
 export function startupStatusHtml(bundle) {
   const plan = installationCheckpoints(bundle);
-  return `<aside id="adventure-startup" data-state="preparing" aria-labelledby="adventure-startup-title">
+  return `<aside id="adventure-startup" data-map-startup data-state="preparing" aria-labelledby="adventure-startup-title">
 <style>
 #adventure-startup{position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;overflow:auto;display:grid;place-items:center;padding:22px;background:linear-gradient(#96d7fa,#d6f5fd 58%,#eefbff);color:#14375b;font:15px/1.5 system-ui,sans-serif}
 #adventure-startup .launch{width:min(100%,450px);border-radius:22px;background:#fff;box-shadow:0 18px 55px #215e8b28,0 4px 0 #aacfe0;overflow:hidden}

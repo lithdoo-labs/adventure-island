@@ -17,8 +17,20 @@ export function validateSceneBinding(value) {
   if (value.requestId !== undefined) sceneString(value.requestId,128);
   return Object.freeze({...value});
 }
+
+// Worker and renderer share an absolute deadline, not a timeOrigin.
+export const COVER_MS = 180;
+export const transitionNow = () => performance.timeOrigin + performance.now();
+
+function validateTransition(data) {
+  sceneExact(data, ['phase', 'blackAt']);
+  if (!['cover', 'hold'].includes(data.phase) || !Number.isFinite(data.blackAt) || data.blackAt < 0)
+    throw new TypeError('invalid map transition');
+}
+
 export function validateViewportData(data) {
-  sceneExact(data, [...(Object.hasOwn(data??{},'presentation')?['presentation']:[]),...(Object.hasOwn(data??{},'npcSource')?['npcSource']:[]),...(Object.hasOwn(data??{},'npcPreparation')?['npcPreparation']:[])]);
+  sceneExact(data, ['presentation','npcSource','npcPreparation','transition'].filter(k => Object.hasOwn(data ?? {}, k)));
+  if (data.transition != null) validateTransition(data.transition);
   for(const key of ['npcSource','npcPreparation'])if(data[key]!=null){const v=data[key];sceneExact(v,['planStamp','sceneEpoch',...(key==='npcPreparation'?['token']:[])]);
     if(!/^sha256:[0-9a-f]{64}$/u.test(v.planStamp))throw new TypeError('NPC viewport stamp');sceneCounter(v.sceneEpoch);if(key==='npcPreparation')sceneString(v.token,128);}
   return data.presentation === undefined ? null : validateSceneBinding(data.presentation);

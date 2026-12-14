@@ -534,6 +534,8 @@ test("the root shims and the raw sources must never be published as PWA executab
         "./presentation/combat/damage-number-projection.mjs",
         "./map/field-plan-model.mjs",
         "./presentation/field/field-scene-runtime.mjs",
+        "./presentation/field/helios-door.mjs",
+        "./transport/helios-elevator.mjs",
         "./combat/map-combat-runtime.mjs",
         "./map/map-session.mjs",
         "./combat/mob/mob-ordinary-attack-plan.mjs",

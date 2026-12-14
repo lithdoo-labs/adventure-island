@@ -1,6 +1,6 @@
 import { mapEnvironmentIsSwim } from "../movement/map-environment.mjs";
 import { createMovementStateForMap } from "../movement/movement-step.mjs";
-import { GROUND_EPSILON_PX } from "../movement/movement-sim.mjs";
+import { GROUND_EPSILON_PX, UNCONTACTED_LAYER } from "../movement/movement-sim.mjs";
 
 /** CMS079 cross-map spawn writes the portal anchor, then adds y - 0xA. */
 export const PORTAL_ARRIVAL_Y_OFFSET = 10;
@@ -23,6 +23,9 @@ export function buildArrivalMovementState(targetPortal, footholdCollisionPlan, o
   const pos = arrivalPositionFromPortal(targetPortal);
   const arrived = createMovementStateForMap({
     mapEnvironment: options.mapEnvironment,
+    // CMS079 0x9BC72B: water arrivals also start without a foothold.
+    layer: UNCONTACTED_LAYER,
+    platform: 0,
     worldX: pos.worldX,
     worldY: pos.worldY,
     facing: options.facing ?? "right",

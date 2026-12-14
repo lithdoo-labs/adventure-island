@@ -163,6 +163,10 @@ test("A→B→C→B→C→B repeat assigns monotonic scene epochs without key re
       nextSceneEpoch: epoch,
     });
     assert.equal(commit.sceneEpoch, epoch);
+    assert.equal(commit.fieldState.player.controllerFlag, 1);
+    if (targetId === "230030200") {
+      assert.deepEqual([commit.fieldState.player.layer, commit.fieldState.player.zM], [7, 0]);
+    }
     assert.ok(!seenRootKeys.has(commit.renderRoot.key));
     seenRootKeys.add(commit.renderRoot.key);
     for (const key of staticChildKeys(commit.renderRoot)) {
@@ -284,6 +288,7 @@ test("east00 arrival stands on foothold 42 and only then accepts Up", () => {
     viewport,
   }).type, "none");
   for (let tick = 0; tick < 40 && movement.grounded !== true; tick += 1) {
+    assert.deepEqual([movement.layer, movement.platform], [7, 0]);
     movement = stepMovementForMap(
       movement,
       movementIntentFromHeld([]),
@@ -300,6 +305,8 @@ test("east00 arrival stands on foothold 42 and only then accepts Up", () => {
   assert.equal(movement.velocityY, 0);
   assert.equal(movement.locomotion, "stand");
   assert.equal(movement.contact.footholdId, 42);
+  assert.equal(movement.layer, movement.contact.layer);
+  assert.equal(movement.platform, movement.contact.platform);
   const fieldState = Object.freeze({
     ...airborneField,
     player: Object.freeze({

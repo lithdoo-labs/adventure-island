@@ -6,6 +6,10 @@ import {fieldPlanRecordKeyForMap} from '../systems/adventure-map/map/field-plan-
 import {prepareSkillMap} from '../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 import {validateFieldPlan} from '../systems/adventure-map/map/field-plan-model.mjs';
 import {prepareNpcMapPlan} from '../systems/adventure-map/npc/npc-plan.mjs';
+import {applyMovementToFieldState} from '../systems/adventure-map/avatar/movement-field-projection.mjs';
+import {playerDynamicOrderKey} from '../systems/adventure-map/presentation/field/world-depth-plan.mjs';
+import {createMovementStateForMap} from '../../../src/simulation/movement/movement-step.mjs';
+import {compareWorldOrder} from '../../../src/content/map/world-order.mjs';
 import {npcBodyData} from '../systems/adventure-map/npc/npc-projection.mjs';
 import {validateNpcData} from '../../../src/presentation/components/ms-npc/src/validate.mjs';
 import {collectRenderResources} from '../../../src/presentation/components/ms-field/src/render-preparation.mjs';
@@ -45,6 +49,18 @@ test('new field retains eleven source NPCs, fieldLimit, ropes and accepted v5 co
  assert.ok(!prepared.root.children.some(n=>n.tag==='ms-portal-visual'&&n.data.provenance.sourceOrder===37));
  assert.ok(!collectRenderResources(prepared).some(d=>d.resource.key.startsWith('obj/signboard/market/potal0/')));
  assert.ok(!collectRenderResources(prepared).some(d=>d.resource.key.startsWith('obj/acc1/grassySoil/market/55/')));
+});
+test('Free Market local player draws above each NPC on the same foothold',()=>{
+ for(const npc of field.npcPlan.placements){
+  const movement=createMovementStateForMap({worldX:npc.worldX,worldY:npc.worldY,
+   mapEnvironment:field.mapEnvironment,segments:field.footholdCollisionPlan.segments});
+  const {player}=applyMovementToFieldState(field.fieldState,movement);
+  assert.deepEqual([player.layer,player.zM],[npc.layer,npc.platform],npc.placementId);
+  const owner=playerDynamicOrderKey(player,field.worldDepthPlan);
+  const body=field.worldDepthPlan.npcOrderKeys[npc.placementId];
+  assert.ok(compareWorldOrder(owner,body)>0,npc.placementId);
+  assert.equal(owner.primary-body.primary,2);
+ }
 });
 test('all new NPC data is statically admitted; empty TV name remains source-empty and renders no name',()=>{
  for(const [i,p] of field.npcPlan.placements.entries())validateNpcData(npcBodyData(field.npcPlan,p,{sceneEpoch:1,bodyKey:`npc:e1:v${i+1}:body`}));

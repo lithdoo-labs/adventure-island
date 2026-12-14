@@ -19,14 +19,29 @@ const records=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/
 const rawPlans=records.m87.entries.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>JSON.parse(Buffer.from(e.body,'base64')));
 const plain=v=>JSON.parse(JSON.stringify(v));
 const logicalField=({camera,...field})=>plain(field);
-const reference=await loadBaselineMapRuntime({outputDirectory:directory,extraModules:['portal-transaction','portal-trigger','portal-automatic','portal-target-resolve','mob-skill-content']});
+const reference=await loadBaselineMapRuntime({outputDirectory:directory,extraModules:['portal-transaction','portal-trigger','portal-automatic','portal-target-resolve','mob-skill-content','movement-render-projection','portal-scene-epoch']});
 const source=execFileSync('git',['show',`${baselineCommit}:projects/world-travel/systems/adventure-map/portal-runtime-bridge.mjs`],{cwd:root,encoding:'utf8'});
 const evaluation=source.slice(source.indexOf('export function evaluatePortalOnUpEdge'),source.indexOf('export async function prepareCrossMapPortalCommit')).replaceAll('export function','function');
 const original=runInNewContext(evaluation+'\n({evaluatePortalOnUpEdge,evaluatePortalCandidate})',{
   ...reference,mapEnvironmentIsSwim,
 });
 
-test('independent logical Portal planning preserves pinned arrival and presentation on 122 original maps',async()=>{
+// Only the local controller and uncontacted water plane differ from the pinned
+// client. Use its own renderer to check the complete resulting scene and ranks.
+function expectedLocalArrival(commit) {
+  const movementState=commit.movementState.medium==='water'
+    ? {...commit.movementState,layer:7,platform:0} : commit.movementState;
+  const player={...commit.fieldState.player,controllerFlag:1,layer:movementState.layer,zM:movementState.platform};
+  const fieldState={...commit.fieldState,player};
+  const expected={...commit,movementState,fieldState};
+  if(commit.crossMap){
+    const root=reference.applySceneEpochToRenderRoot(commit.projection.root,commit.sceneEpoch);
+    expected.renderRoot=reference.projectInitialMovementRoot(root,fieldState,commit.camera);
+  }
+  return expected;
+}
+
+test('logical Portal planning matches pinned behavior with corrected local depth on 122 original maps',async()=>{
   let commits=0,decisions=0;const trace=createHash('sha256');
   for(const raw of rawPlans){
     const old=structuredClone(raw),current=structuredClone(raw);
@@ -37,7 +52,8 @@ test('independent logical Portal planning preserves pinned arrival and presentat
       const input={activePlan:old,sourcePlan:old,targetPlan:old,fieldState:old.fieldState,
         movementState:{facing},sourcePortal:targetPortal,targetPortal,viewport,travelToken:7,nextSceneEpoch:9};
       const nextInput={...input,activePlan:current,sourcePlan:current,targetPlan:current};
-      const same=reference.planSameMapPortalCommit(input),cross=reference.planCrossMapPortalCommit(input);
+      const same=expectedLocalArrival(reference.planSameMapPortalCommit(input));
+      const cross=expectedLocalArrival(reference.planCrossMapPortalCommit(input));
       assert.deepEqual(plain(planSameMapPortalCommit(nextInput)),plain(same),raw.mapId+' same');
       assert.deepEqual(plain(planCrossMapPortalCommit(nextInput)),plain(cross),raw.mapId+' cross');
       const noRender={...current};Object.defineProperty(noRender,'root',{get(){throw Error('logical arrival read Render root');}});
@@ -59,8 +75,9 @@ test('independent logical Portal planning preserves pinned arrival and presentat
         const actual=evaluatePortalOnUpEdge({...input,activePlan:current,portalIndex:current.portalLogicalIndex});
         assert.equal(actual.type,expected.type);
         if(actual.type==='same-map'){
-          assert.deepEqual(plain(actual.commit.movementState),plain(expected.commit.movementState));
-          assert.deepEqual(logicalField(actual.commit.fieldState),logicalField(expected.commit.fieldState));
+          const arrival=expectedLocalArrival(expected.commit);
+          assert.deepEqual(plain(actual.commit.movementState),plain(arrival.movementState));
+          assert.deepEqual(logicalField(actual.commit.fieldState),logicalField(arrival.fieldState));
         }else assert.deepEqual(plain(actual),plain(expected));
         trace.update(JSON.stringify(plain(actual.type==='same-map'?actual.commit.movementState:actual)));decisions++;
       }

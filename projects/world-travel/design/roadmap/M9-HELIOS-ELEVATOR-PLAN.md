@@ -1,6 +1,6 @@
 # M9 · 赫丽奥斯塔电梯与玩具城、地球防御本部路线
 
-规划稿 · 2026-12-14 · 基线 [main@124096f22](https://github.com/lithdoo-labs/lrss-msc/commit/124096f22b64658d0f05171a9562004029f2e939) · M9.0–M9.5 均待实施
+实施记录 · 2026-12-14 · 基线 [main@124096f22](https://github.com/lithdoo-labs/lrss-msc/commit/124096f22b64658d0f05171a9562004029f2e939) · 东线已接入，西线在隔离环境验证
 
 玩家从童话村经图书馆到赫丽奥斯塔 2 楼，看见站门随班次开关。开门时按 ↑ 进入轿厢，发车前可以退出，发车后在行驶中的轿厢里自由移动，到站自动抵达 99 楼。玩家可从 100 楼走到玩具城，继续下玩具塔到地球防御本部，再沿原路返回。全程使用正式地图、角色与传送系统，无需调试传送。
 
@@ -10,7 +10,7 @@
 
 | 阶段 | 新增地图 | 路线图数 | 含自由市场的安装包 |
 | --- | --- | ---: | ---: |
-| 现状 | [路线清单](../../scripts/wz_fsdb/village-walk-map-ids.txt)，另有启动图 `910000000` | 122 | 123 |
+| M8 基线 | [路线清单](../../scripts/wz_fsdb/village-walk-map-ids.txt)，另有启动图 `910000000` | 122 | 123 |
 | M9.4 玩具城 | 4 张轿厢图、99 楼、100 楼、赫丽奥斯塔入口、玩具城，共 8 张 | 130 | 131 |
 | M9.5 地球防御本部 | 玩具城村落、玩具塔入口、45 张塔内图、安全地带、本部，共 49 张 | 179 | 180 |
 
@@ -30,11 +30,11 @@
 | [079 按键研究](../../research/result/map/MAP-MOTION-REVERSE.md)与 [GMS062 固定版本](https://github.com/colemancda/MapleStory-v62-Decomp/blob/e7e4ca75337fbb9581127614f7de8b6bfa83e4be/src/lifted/msmain/chunk_001e9.c#L1872-L1980) | 普通按上入口有立足判定，查询范围横向 ±20、纵向 ±50。哨兵目标下 7、8、11 存在独立分支。本期只开放两站已登记的 `elevator`，不放宽其他脚本门。 |
 | OpenMS 固定版本的[事件](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/infra/gameplay-definitions/event/Elevator.js)、[入口](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/infra/gameplay-definitions/portal/elevator.js)和[调度边界](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/docs/ingame-portals.md#online-transport-schedules) | 参考上下行顺序、候梯与行驶分图及落点。脚本中停靠和行驶各以 60 秒为基础并可缩放，编译器尚未支持 Elevator。仅研究行为，不移植或执行脚本。 |
 
-**M9.0 待定**　[079 服务端清单](../../research/result/server-file-manifest.csv)只提供两个 `elevator.js` 的路径和哈希。若找到匹配的原件，核对时长、开关次序和到站位置。否则把时长保留为产品配置，比较 60/60 秒参考档与 15/10 秒探索试验档，记录选定值及原因。两档均不作为已证实的 079 原版参数。
+**M9.0 时长选择**　[079 服务端清单](../../research/result/server-file-manifest.csv)只提供两个 `elevator.js` 的路径和哈希。[班次配置](../../systems/adventure-map/transport/helios-elevator.mjs)采用探索试验档，停靠 15 秒、行驶 10 秒，单站每 50 秒迎来一次电梯，便于往返探索。开门 520 毫秒计入停靠，关门 500 毫秒从发车开始。60/60 秒保留作参考测试。两档时长均未经 079 原版脚本确认。
 
 ## 乘梯规则与故障处理
 
-建议采用一部电梯、一个会话时钟和一份班次状态。世界运行时按已提交的模拟时间推进，离开楼层不重置，暂停时冻结。恢复游戏或重新进图时由当前时间直接计算阶段、班次编号和动画进度，不补播历史开关门。时钟可替换，测试无需真实等待。
+当前使用一部电梯、一个会话时钟和一份班次状态。世界运行时按已提交的模拟时间推进，离开楼层不重置，暂停时冻结。恢复游戏或重新进图时由当前时间直接计算阶段、班次编号和动画进度，不补播历史开关门。时钟可替换，测试无需真实等待。
 
 | 阶段 | 2 楼 | 99 楼 | 乘客交接 |
 | --- | --- | --- | --- |
@@ -87,6 +87,40 @@
 
 - 先验证合并楼层、长距离下落、顶端爬梯、密集地形和高资源地图，再接通全部 49 张新增图。按相邻地图记录两向目标、实际落点和回跳抑制。对怪物及 NPC 逐项核对新增模板、已有资源复用和运行时准入。
 - **完成条件**　179 张路线图加自由市场共 180 张。正式包验证西线 49 对相邻地图双向穿越及全程返航。保留原三条自由市场出口、既有水下移动、战斗、NPC 显示及另一产品的回归结果。
+
+## 本地进度与复验
+
+- **M9.0–M9.3**　[源数据清单](../references/M9-HELIOS-ROUTE.json)和[机关帧清单](../references/M9-HELIOS-REACTOR.json)已落库。共享层按时间采样，产品层按已提交的模拟时钟决定能否进门。测试覆盖开门结束、发车和到站边界，以及发车前退出、过期交接、迟到和失败重试。
+- **M9.4**　从 WZ 构建得到 131 张地图，另有启动别名。按同一基线重复组包，输出逐字节一致。保留旧版 123 图构建作为历史对照。安装包检查按真实门坐标触发传送、比较两种宿主的落点，检查 8 个无效自动门。Chromium 使用独立出生点验证双向乘梯、99 楼跳回站台、塔入口与玩具城往返及 35 个 NPC。尚缺从正式入口连续操控跑完全程的验收。
+- **M9.5**　隔离预览覆盖新增 49 图、98 个方向的传送目标、42 个 NPC、14 个怪物模板和 771 处放置。仅在地图 `221022200` 的原始碰撞数据摘要匹配时合并同向相邻竖墙，514 段竖墙合成 6 段，284 段地面不变。对原始墙段端点与中点按两方向、三种斜率做 9,252 次扫掠对比。运行时仍执行 512 段上限。
+- **西线发布前**　预览只验证基础怪物计划。还需导入 `3230103/attack1` 的普通攻击及特效、核对 14 个模板的接触和技能绑定、生成正式 v5 地图摘要与 NPC 渲染权限，再检查 180 张地图的安装和 16,290 组换图预算。通过后方可开放玩具城西侧出口。保留独立的 M8 内容摘要及历史复验入口。
+
+2026-12-14 本地源构建复验记录
+
+| 项目 | 结果 |
+| --- | --- |
+| World Travel 安装包 | 6,666 条内容记录、2 个可执行模块，按安装器口径占 213,311,935 字节 |
+| 场景交接 | 8,646 组含同图组合全部在限额内，场景 RGBA 峰值 134,919,500 字节，NPC RGBA 峰值 49,390,276 字节 |
+| 浏览器回归 | 自由市场三城往返、6 轮持续运行、双向乘梯均通过。原生 Android 未验收 |
+| Boss Battle | 使用同一份 World Travel 输出重新构建，保留自由市场 11 个 NPC |
+| 范围 | 本地构建复用了本轮从 WZ 重新生成的 M8 内容缓存，另行运行了安装包校验。尚未运行远端无缓存 CI |
+
+在仓库根目录按项目要求构建框架和组件，设置 `WZ_PYTHON_CHECKOUT` 后，在 `projects/world-travel` 下执行以下命令。浏览器检查使用独立测试包，正式包的出生点仍为自由市场。
+
+```powershell
+npm.cmd run pwa:staging
+npm.cmd run pwa:verify
+node scripts/pwa/verify-helios-trip.mjs --installed
+node scripts/m9/verify-browser.mjs
+node scripts/m9/verify-browser.mjs --city
+```
+
+西线只生成预览。每次导出使用新的空目录，避免混用两次导入的数据。
+
+```powershell
+python -B -X utf8 scripts/wz_fsdb/build_helios_slice.py --parser-root "$env:WZ_PYTHON_CHECKOUT" --west-preview --out .work/m9/west-preview
+node scripts/m9/verify-west-geometry.mjs .work/m9/west-preview
+```
 
 ## 验收与回退
 

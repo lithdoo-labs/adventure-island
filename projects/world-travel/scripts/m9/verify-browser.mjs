@@ -52,10 +52,13 @@ try {
         y: host?.getAttribute('world-y'),
         frame: door?._data?.frameIndex,
         state: document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state,
-        error: document.documentElement.dataset.loomrealmPresentationError,
+        product: document.documentElement.dataset.loomrealmProduct,
+        error: document.documentElement.dataset.loomrealmPresentationError ?? window.__loomrealmPwa?.failure,
+        preparation: document.querySelector('ms-viewport-frame')?.diagnostics?.().preparation?.error,
       };
     });
   await page.goto('http://127.0.0.1:' + server.address().port + '/pwa/world-travel/');
+  let booting = true;
   const wait = async (map) => {
     try {
       await page.waitForFunction(
@@ -63,12 +66,13 @@ try {
           document.querySelector('ms-scene-view')?._data?.mapId === id &&
           document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready',
         map,
-        { timeout: 65000 },
+        { timeout: booting ? 120000 : 65000 },
       );
     } catch (err) {
-      console.log(await sample());
+      console.log(await sample(), errors);
       throw err;
     }
+    booting = false;
     console.log(await sample());
   };
   const up = () => page.keyboard.press('ArrowUp', { delay: 100 });

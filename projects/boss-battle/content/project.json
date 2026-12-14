@@ -2,9 +2,13 @@
   "formatVersion": 1,
   "initialMapId": "910000000",
   "mapIds": [
-    "910000000"
+    "910000000",
+    "200090010",
+    "280030000",
+    "220080001",
+    "230040420"
   ],
-  "avatarActions": [
+  "hubSourceActions": [
     "stand1",
     "walk1",
     "jump",

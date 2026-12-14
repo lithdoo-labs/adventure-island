@@ -8,7 +8,7 @@ import {createGameServer, prefix} from '../scripts/serve.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
-test('real PWA cold install, controls, no skills/monsters, resize and same-origin warm refresh', {timeout: 180000}, async () => {
+test('PWA install, controls, resize, refresh and four reciprocal portal trips without combat', {timeout: 180000}, async () => {
   const game = createGameServer(), serve = game.listeners('request')[0];
   const server = createServer((req, res) => {
     if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Prior product</title>');
@@ -20,7 +20,7 @@ test('real PWA cold install, controls, no skills/monsters, resize and same-origi
   const errors = [], snapshots = [], output = resolve(projectRoot, '.work/browser');
   await mkdir(output, {recursive: true});
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', message => { if (message.type() === 'error' || message.text().includes('Boss Battle portal failed')) errors.push(message.text()); });
   const snapshot = label => page.evaluate(label => {
     const frame = document.querySelector('ms-viewport-frame'), avatar = document.querySelector('ms-avatar');
     return {label, url: location.href, state: {...document.documentElement.dataset},
@@ -59,17 +59,24 @@ test('real PWA cold install, controls, no skills/monsters, resize and same-origi
     await page.screenshot({path: resolve(output, 'free-market.png')});
     await page.keyboard.down('ArrowRight');
     await page.waitForFunction(() => Number(document.querySelector('ms-avatar')?.parentElement.getAttribute('world-x')) > 510);
-    await page.keyboard.up('ArrowRight');
     snapshots.push(await snapshot('walk'));
+    assert.equal(snapshots.at(-1).action, 'walk2');
+    await page.keyboard.up('ArrowRight');
     await page.keyboard.press('KeyZ');
     await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'jump');
     snapshots.push(await snapshot('jump'));
-    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand1');
+    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2');
+    await page.keyboard.down('ArrowDown');
+    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'prone');
+    await page.keyboard.up('ArrowDown');
+    await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2');
     for (const key of ['KeyC', 'KeyX', 'KeyV', 'KeyA', 'KeyS', 'KeyD']) {
       await page.keyboard.press(key); await page.waitForTimeout(80);
-      assert.equal((await snapshot(key)).action, 'stand1');
+      assert.equal((await snapshot(key)).action, 'stand2');
     }
-    await page.setViewportSize({width: 700, height: 900}); await ready();
+    await page.setViewportSize({width: 700, height: 900});
+    await page.waitForFunction(() => document.querySelector('ms-viewport-frame')?.diagnostics().screenWidth === 700);
+    await ready();
     snapshots.push(await snapshot('portrait'));
     await page.screenshot({path: resolve(output, 'portrait.png')});
     await page.evaluate(() => localStorage.setItem('boss-battle-refresh-sentinel', 'preserved'));
@@ -78,6 +85,50 @@ test('real PWA cold install, controls, no skills/monsters, resize and same-origi
     assert.equal(await page.evaluate(() => localStorage.getItem('boss-battle-refresh-sentinel')), 'preserved');
     assert.equal(snapshots.at(-1).x, 455);
     for (const sample of snapshots) { assert.equal(sample.map, '910000000'); assert.equal(sample.mobs, 0); assert.equal(sample.skills, 0); }
+    await page.setViewportSize({width: 1000, height: 700});
+    const settled = mapId => page.waitForFunction(id =>
+      document.querySelector('ms-scene-view')?._data?.mapId === id &&
+      document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state === 'ready' &&
+      document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2', mapId, {timeout: 12000});
+    for (const [x, id, npcCount, floorY] of [[520, '200090010', 0, 166], [673, '280030000', 1, -213],
+      [827, '220080001', 1, -386], [1025, '230040420', 0, 18]]) {
+      await page.keyboard.down('ArrowRight');
+      await page.waitForFunction(x => Number(document.querySelector('ms-avatar')?.parentElement.getAttribute('world-x')) >= x - 13, x);
+      await page.keyboard.up('ArrowRight');
+      await settled('910000000');
+      const approach = await snapshot('approach ' + id);
+      snapshots.push(approach);
+      assert.ok(Math.abs(approach.x - x) <= 20, JSON.stringify([id, approach.x]));
+      await page.keyboard.down('ArrowUp');
+      await settled(id);
+      await page.waitForTimeout(350);
+      const boss = await snapshot('arrive ' + id);
+      snapshots.push(boss);
+      assert.equal(boss.map, id);
+      assert.ok(Math.abs(boss.y - floorY) < 2);
+      assert.equal(boss.npcs.length, npcCount);
+      assert.ok(boss.npcs.every(n => n.state === 'ready'));
+      assert.equal(boss.diagnostics.height, npcCount ? 600 : 700);
+      if (id === '220080001') {
+        const frame = await page.locator('ms-reactor').evaluate(n => n._data.frameIndex);
+        await page.waitForFunction(i => document.querySelector('ms-reactor')?._data.frameIndex !== i, frame, {timeout: 3000});
+      }
+      assert.equal(boss.mobs + boss.skills, 0);
+      assert.equal(await page.locator('ms-portal-visual').count(), 1);
+      assert.equal(await page.locator('ms-reactor').count(), npcCount);
+      await page.screenshot({path: resolve(output, id + '.png')});
+      await page.keyboard.up('ArrowUp');
+      await page.keyboard.press('ArrowUp');
+      await settled('910000000');
+      await ready();
+      const back = await snapshot('return ' + id);
+      snapshots.push(back);
+      assert.equal(back.x, x);
+      assert.equal(back.y, 4);
+      assert.equal(back.npcs.length, 11);
+      assert.equal(back.diagnostics.preparation.retained, snapshots[0].diagnostics.preparation.retained);
+      assert.equal(back.diagnostics.presentation.binding.sceneEpoch, boss.diagnostics.presentation.binding.sceneEpoch + 1);
+    }
     assert.deepEqual(errors, []);
   } finally {
     snapshots.push(await snapshot('final diagnostics').catch(error => ({error: String(error)})));

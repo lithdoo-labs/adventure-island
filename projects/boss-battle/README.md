@@ -1,18 +1,31 @@
-# Boss Battle
+# Boss Battle · BB1
 
-MSC 的第二个独立产品宿主。当前批次仅初始化场景，尚未加入 Boss 战玩法。
+从自由市场 `910000000` 出生，向右走到一层编号门前，站稳后按 ↑ 进入。到达后松开 ↑，在光门前重新按 ↑ 回到原编号门。方向键控制移动与攀爬，Z 跳跃。刷新后回到自由市场初始位置。
 
-- 唯一地图与初始地图：自由市场 `910000000`。
-- 保留 World Travel 的原角色外观、基础移动/跳跃/攀爬/下蹲、地形、背景、门的美术和 11 个 NPC（含电视）。
-- 人物技能、攻击动作、地图怪物和战斗内容均不发布。门不连接其他地图。
-- 左右方向键移动，`Z` 跳跃，向上攀爬，向下下蹲；`C/X/V` 不发动技能。
-- 独立 Game Entry、Subsystem、PWA appId、安装作用域及内容记录。仓库默认入口仍是 World Travel。
+| 一层编号门 | 目的地 | CMS079 地图 ID | 双向连接 | 场景内容 |
+|---|---|---|---|---|
+| 1 | 蝙蝠魔 · 开往天空之城 | 200090010 | in01 ↔ in00 | 飞船甲板、滚动云层 |
+| 2 | 扎昆的祭台 | 280030000 | in02 ↔ st00 | NPC 2030010、祭台 2111001 |
+| 3 | 闹钟 · 时间塔的本源 | 220080001 | in03 ↔ st00 | NPC 2041025、机关 2201004 的七帧初始动画 |
+| 4 | 鱼王 · 皮亚奴斯洞穴 | 230040420 | in04 ↔ out00 | 陆地移动、中央绳梯 |
 
-## 本地运行
+本阶段只开放[四组往返](content/routes.json)。其余市场入口、原图支线、船舱、航程、敌船事件、机关交互、Boss 实体、攻击、技能和存档均未开放。保留市场 11 个 NPC 及电视动画。鱼王洞穴的两条怪物放置记录仅用于源数据审计。
 
-先在 World Travel 完成一次完整的 [WZ 源码构建](../../docs/architecture/m5-content-plan.md)。构建报告默认位于 `projects/world-travel/.work/source-build/out/source-build.json`。报告中的两个路径均相对于 `projects/world-travel/`，分别指向安装包和 `dist/free-market-input.json`。只构建 payload 或使用旧报告时缺少必需输入，请重新执行完整构建。
+## 初始角色
 
-随后在仓库根目录执行以下命令。
+五张地图共用[初始角色配置](content/initial-avatar.json)。头部、身体、发型、脸型分别为 `12000`、`2000`、`38330`、`21001`。
+
+| 武器 | 帽子 | 上衣 | 手套 | 下装 | 鞋子 | 眼饰 | 耳饰 |
+|---|---|---|---|---|---|---|---|
+| 1432010 | 1002502 | 1042001 | 1082002 | 1061129 | 1072234 | 1022044 | 1032001 |
+
+[角色提取脚本](scripts/extract_avatar.py)核验 CMS079 的 `Base.wz` 和 `Character.wz`，按装备槽位和图层顺序生成角色资源。武器决定站立和行走动作，当前为 `stand2` 和 `walk2`。另保留跳跃、飞行、攀绳、爬梯、趴下、坐下的动作资源。实际可用动作受地图和操作方式限制。构建报告的 `initialAvatar` 记录部件与动作，当前装备仅影响外观和动作。
+
+## 运行与验证
+
+先初始化并构建仓库固定的 LoomRealm 子模块，按照[源码构建说明](../../docs/architecture/m5-content-plan.md)在 World Travel 完成一次完整构建。保留默认的 `.work/source-build/out/source-build.json`、同级工作目录下的 `parser/`、报告指向的安装包与自由市场输入。使用相同的 Python、Pillow 和 PNG 压缩环境。仅生成 payload 的报告缺少自由市场输入。
+
+在仓库根目录执行以下命令。
 
 ```powershell
 npm run build --workspace boss-battle
@@ -21,26 +34,18 @@ npm run test:browser --workspace boss-battle
 npm run dev --workspace boss-battle
 ```
 
-打开 `http://127.0.0.1:4175/pwa/boss-battle/`。构建输出在本项目的 `dist/`，浏览器报告与截图在 `.work/browser/`；两者均不入库。运行依赖与 World Travel 相同的已初始化、已构建的固定 LoomRealm 子模块，不另选框架版本。
+打开 [Boss Battle](http://127.0.0.1:4175/pwa/boss-battle/)。构建报告位于 `dist/build-report.json`，浏览器截图与往返记录位于 `.work/browser/`。这些输出不入库。
 
-启动脚本先确认本项目的 Service Worker 作用域 `/pwa/boss-battle/`。若这个端口曾由根路径的旧应用接管，注册更窄的作用域并正常刷新交接，不注销旧应用、不清除存储；失败时显示重试与可展开的错误详情。
+- 单元测试核对初始角色、地形、NPC 时序、四组路线、重复访问的场景身份、落脚平台、按键条件和资源失败后的重试。
+- Chromium 从冷安装进入，检查键盘控制、竖屏和刷新，再从出生点实际走到四扇门，逐次进入和返回。每次返回检查坐标、NPC 数量和资源驻留数。
+- 同源安装和升级回归使用 `node --test tests/delivery/pages-coexistence.test.mjs`，需要两个产品的 staging。
 
-## 复用边界
+## 构建与运行边界
 
-`systems/boss-map` 直接使用根级 LRSS 移动内核及 MSC 的 Field、Avatar、NPC、Viewport。它不导入 World Travel 的 MapSession、Combat、技能准入或产品子系统；构建检查 esbuild 的实际依赖图，禁止运行时反向依赖 World Travel 产品代码。
+[提取脚本](scripts/extract-maps.py)从仓库固定的 CMS079 资源中独立转换四图。检查 WZ 文件摘要，复用经校验的解析器、地图导入及 NPC 构建工具。原始门记录保存在构建报告中。仅在临时地图投影里为三个没有光效的出口选择普通传送门画面。构建后清理临时 FSDB。五张地图用独立记录发布，按命名空间和键去重图片并核对 SHA-256 与尺寸。
 
-相机 Back/ObjFlow 更新、视口重排、数字属性格式化、Viewport 包装及场景准备握手已归入 MSC。World Travel 保留兼容导出并继续使用相同实现。项目自己的地图选择、NPC 环境动画驱动、控制准入和帧生命周期留在本项目。
+[场景编译](scripts/maps.mjs)使用 MSC 的 Field、Avatar、NPC、Reactor 和 Viewport。NPC 显示许可包含两个新模板。普通构建逐字节核对许可，审核资源变更后可用 `node projects/boss-battle/scripts/map-input.mjs --write-catalog` 重新生成，再运行组件构建和验证。
 
-构建期按报告校验来源、版本、确定性、视图摘要、安装包与自由市场输入的 SHA-256，并复查地图、11 个 NPC 的初始显示及顺序。资源 SHA-256、PNG 尺寸、固定框架和原安装预算仍单独校验。对 World Travel 私有 NPC 实现的引用仅用于根目录的跨产品回归对照。不会刷新原快照，也不会复制 123 张地图到本产品。人物图集保持原字节，动作表与 sprite 索引只保留基础动作；图集内原有的其他像素不会重新打包。
+[跨图控制](systems/boss-map/travel.mjs)由本产品持有。仅允许从已站立的状态按下新的 ↑ 事件。使用共享的[传送范围与落地计算](../../src/simulation/map/portal.mjs)，按目标门坐标减去 10 像素后自然落地。预读资源并核对反向连接后才替换场景。准备失败时保留当前场景，松开再按 ↑ 可重试。每次进入生成新的场景和 NPC 显示身份，等待显示就绪后再恢复模拟。运行时依赖图禁止导入 World Travel 产品代码。
 
-目前使用 MSC 既有的 Adventure 内容命名空间和 NPC 准入目录。这验证了第二个宿主无需接入 World Travel 战斗系统即可组合 MSC；不代表任意新 NPC、任意命名空间或新战斗规则已经完成泛化。未来增加 Boss 时需要独立的产品规则及验收。
-
-## 本批验证
-
-- 350 Tick 的原移动内核轨迹与原层级排序对照；模拟发布失败，状态保持在上一提交。
-- 24 秒 NPC 与电视动画逐 Tick 对照；原动作 clip 和物理配置深度相等。
-- 独立运行时依赖图、唯一地图、无技能/怪物内容、技能按键无作用。
-- 真实 Chromium 冷安装、行走、`Z` 跳跃、禁用技能键、竖屏适配和同源刷新；刷新保留存储，重新从原出生点进入地图。
-- 已有根作用域 Service Worker 的回归，以及右侧内嵌浏览器同一 `127.0.0.1` 地址的实际启动/刷新验证；旧注册和数据保留。
-- World Travel 重新构建后，与固定原表现快照做真实浏览器对照：6,249 项非脚本 Content 不变；天空之城、雪域集市、水下世界往返、资源失败 Retry、旧出口和原技能控制均通过。相关场景握手、地图投影和视口回归 26 项通过，结构合同与类型检查通过。
-- 本项目不提供存档、跨图或战斗，因此本批不声称覆盖这些尚未加入的功能，也未进行远程 CI、推送或远程部署。
+地图连接和回程光效属于本产品设计。原始坐标与地图环境取自 CMS079，按键依据见[移动研究](../world-travel/research/result/map/MAP-MOTION-REVERSE.md)，跨版本资料按[实现对齐参考](../world-travel/design/references/IMPLEMENTATION-ALIGNMENT-REFERENCE.md)使用。

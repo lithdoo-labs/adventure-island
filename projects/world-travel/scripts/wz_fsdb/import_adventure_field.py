@@ -368,12 +368,17 @@ def main() -> None:
             for line in Path(args.maps_file).read_text(encoding="utf-8").splitlines()
             if line.strip()
         )
-    importer = Importer(keep_existing=args.keep_existing)
+    check(import_maps(maps, keep_existing=args.keep_existing))
+
+
+def import_maps(maps, *, keep_existing=False):
+    """Import the selected maps. Each product validates its own route and physics."""
+    importer = Importer(keep_existing=keep_existing)
     write_metadata()
     imported = 0
     for map_id in maps:
         record_path = DEST / "[struct]map.Map" / f"map.{map_id}.json"
-        if args.keep_existing and record_path.is_file():
+        if keep_existing and record_path.is_file():
             continue
         imported += 1
         record = map_record(map_id)
@@ -451,13 +456,13 @@ def main() -> None:
         )
 
     helper_frames = DEST / "[group]map.HelperFrame" / "map.helper.jsonl"
-    if not (args.keep_existing and helper_frames.is_file()):
+    if not (keep_existing and helper_frames.is_file()):
         importer.add_helper()
         dump_json(DEST / "[struct]map.Helper" / "map.helper.json", {"gamePortal": ["pv", "ph", "psh"]})
         dump_jsonl(helper_frames, importer.helper_frames)
     physics_path = DEST / "[struct]physics.Default" / "physics.default.json"
     physics = load_json(SOURCE / "[struct]Physics" / "default.json")
-    if not (args.keep_existing and physics_path.is_file()):
+    if not (keep_existing and physics_path.is_file()):
         dump_json(physics_path, physics)
     missing = [
         map_id for map_id in maps
@@ -466,12 +471,12 @@ def main() -> None:
     ]
     if missing:
         raise SystemExit(f"import left {len(missing)} maps without a record, first {missing[:8]}")
-    check(physics)
     print(
         f"imported {imported} png {len(importer.copied)} backs {len(importer.back_frames)} "
         f"tilesets {len(importer.tile_frames)} objs {len(importer.obj_frames)} "
         f"helper {len(importer.helper_frames)}"
     )
+    return physics
 
 
 def check(physics: dict) -> None:

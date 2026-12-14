@@ -3,6 +3,9 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {projectRoot, sourceRoot} from '../scripts/content.mjs';
+import {entrance, prepareTravel} from '../systems/boss-map/travel.mjs';
+import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
+import {sha256} from '../scripts/content.mjs';
 import {createMapHost, ambientNpcState, worldRanks} from '../systems/boss-map/runtime.mjs';
 import {freeMarketFrames, freeMarketRanks} from '../../../tests/helpers/free-market-reference.mjs';
 import {createMovementStateForMap, stepMovementForMap} from '../../../src/simulation/movement/movement-step.mjs';
@@ -15,15 +18,12 @@ const field = JSON.parse(Buffer.from(bootstrap.body, 'base64'));
 const original = JSON.parse(await readFile(resolve(sourceRoot, 'content/test-hub/free-market-field.json')));
 const viewport = {width: 1000, height: 700};
 
-test('single original map, unchanged physics, only basic Avatar actions, no monsters/skills/routes', async () => {
+test('original hub physics, five maps without combat', async () => {
   for (const key of ['footholdCollisionPlan', 'ropeCollisionPlan', 'movementConfig', 'mapEnvironment']) assert.deepEqual(field[key], original[key]);
   assert.equal(field.mapId, '910000000');
-  const avatar = field.root.children.find(n => n.key === field.player.nodeKey).children[0];
-  assert.deepEqual(avatar.children.map(n => n.attrs.name), ['stand1', 'walk1', 'jump', 'fly', 'rope', 'ladder', 'prone', 'sit']);
-  for (const node of avatar.children) assert.deepEqual(node, original.root.children.find(n => n.key === field.player.nodeKey).children[0].children.find(n => n.attrs.name === node.attrs.name));
   assert.equal(field.npcOrderKeys.length, 11);
   assert.ok(!('mobPlan' in field) && !('portalLogicalIndex' in field));
-  assert.equal(payload.content.filter(e => e.kind === 'record').length, 1);
+  assert.equal(payload.content.filter(e => e.kind === 'record').length, 5);
   assert.ok(payload.content.every(e => !/Skill|Mob|Attack/.test(e.namespace)));
   assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-npc', 'ms-field']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
@@ -35,7 +35,7 @@ test('single original map, unchanged physics, only basic Avatar actions, no mons
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/presentation/projection/')));
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));
   assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/')));
-  assert.ok(report.conservativeInstallationBytes < 12 * 1024 * 1024);
+  assert.ok(report.conservativeInstallationBytes < 24 * 1024 * 1024);
   for (const size of [192, 512]) {
     const icon = decodePng(await readFile(resolve(projectRoot, `dist/staging/boss-battle/icons/icon-${size}.png`)));
     assert.equal(icon.width, size); assert.equal(icon.height, size);
@@ -89,4 +89,116 @@ test('skill buttons produce exactly the idle movement and animation trace', () =
       assert.deepEqual(keys.state, idle.state);
     }
   } finally { idle.close(); keys.close(); }
+});
+
+const records = new Map(payload.content.filter(e => e.kind === 'record').map(e =>
+  [e.key, JSON.parse(Buffer.from(e.body, 'base64'))]));
+const resources = new Map(payload.content.filter(e => e.kind === 'resource').map(e => [
+  e.namespace + '/' + e.key, {contentVersion: 'sha256:' + sha256(Buffer.from(e.body, 'base64'))}]));
+const content = {
+  async record(db, namespace, key) {
+    assert.equal(namespace, 'struct.BossBattleField');
+    return {value: records.get(key)};
+  },
+  async resource(db, namespace, key) { return resources.get(namespace + '/' + key); },
+};
+const up = {action: 'down', button: 'up'};
+const signal = new AbortController().signal;
+
+test('all five scenes use the selected CMS079 parts, equipment and locomotion', async () => {
+  const parts = {head: 12000, body: 2000, hair: 38330, face: 21001, weapon: 1432010, cap: 1002502,
+    coat: 1042001, glove: 1082002, pants: 1061129, shoes: 1072234, eyeAcc: 1022044, earAcc: 1032001};
+  const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
+  assert.deepEqual(report.initialAvatar.parts, parts);
+  const pages = Object.entries(parts).map(([slot, id]) =>
+    [id < 1000000 ? 'part' : 'equip', slot, String(id).padStart(8, '0'), 0].join('/'));
+  assert.deepEqual(payload.content.filter(e => e.namespace === 'resource.Avatar').map(e => e.key).sort(), pages.sort());
+  const avatarOf = f => f.root.children.find(n => n.key === f.player.nodeKey).children[0];
+  const avatar = avatarOf(field);
+  assert.equal(avatar.attrs.action, 'stand2');
+  assert.deepEqual(avatar.children.map(n => n.attrs.name), ['stand2', 'walk2', 'jump', 'fly', 'rope', 'ladder', 'prone', 'sit']);
+  for (const clip of avatar.children.slice(0, 2)) {
+    for (const frame of clip.data.clip.frames) {
+      const slots = new Set(frame.layers.map(l => l.id.split(':')[0]));
+      for (const slot of Object.keys(parts)) if (slot !== 'face') assert.ok(slots.has(slot), slot);
+      assert.ok(!slots.has('shield'));
+    }
+  }
+  for (const scene of records.values()) {
+    assert.deepEqual(avatarOf(scene), avatar);
+    assert.deepEqual(scene.locomotionActions, {stand: 'stand2', walk: 'walk2', jump: 'jump',
+      swim: 'fly', climb: 'rope', prone: 'prone', sit: 'sit'});
+  }
+});
+
+test('only the four reviewed pairs travel, repeated visits keep the correct floor and fresh identities', async () => {
+  assert.deepEqual(field.portals.map(p => [p.name, p.sourceOrder, p.targetMap, p.targetName]), [
+    ['in01', 3, '200090010', 'in00'], ['in02', 4, '280030000', 'st00'],
+    ['in03', 5, '220080001', 'st00'], ['in04', 6, '230040420', 'out00'],
+  ]);
+  let current = field;
+  const seen = new Set();
+  for (let i = 0; i < 16; i++) {
+    const index = Math.floor(i / 2) % 4;
+    const start = current.portals[i % 2 ? 0 : index];
+    const next = await prepareTravel(content, current, start, 'left', signal);
+    const {host, field: dest} = next;
+    try {
+      assert.equal(dest.mapId, start.targetMap);
+      assert.equal(dest.sceneEpoch, current.sceneEpoch + 1);
+      assert.equal(dest.portals.length, i % 2 ? 4 : 1);
+      assert.equal(dest.mapEnvironment.swim, 0);
+      assert.ok(!seen.has(dest.root.key));
+      seen.add(dest.root.key);
+      assert.equal(host.state.movement.facing, 'left');
+      assert.equal(host.state.movement.velocityX, 0);
+      assert.equal(host.state.movement.velocityY, 0);
+      for (let j = 0; j < 7; j++) host.publish({viewport, ticks: 8}, () => {});
+      const {movement, root} = host.state;
+      const check = validateFieldTree(root);
+      assert.ok(check.ok, dest.mapId + ': ' + check.detail);
+      assert.ok(movement.grounded);
+      assert.equal(movement.contact.footholdId, (i % 2 ? [57, 56, 59, 62] : [18, 36, 25, 20])[index]);
+      const exit = entrance(dest, movement, up);
+      assert.equal(exit.name, start.targetName);
+      assert.equal(exit.targetName, start.name);
+      assert.equal(entrance(dest, movement, {...up, repeat: true}), null);
+      assert.equal(entrance(dest, {...movement, grounded: false}, up), null);
+      assert.equal(entrance(dest, {...movement, mode: 'climb'}, up), null);
+      assert.equal(entrance(dest, {...movement, worldX: exit.x + 21}, up), null);
+      if (dest.mapId === '220080001') {
+        const clock = root.children.find(n => n.tag === 'ms-reactor');
+        assert.equal(clock.data.frames.length, 7);
+        assert.equal(clock.data.frameIndex, Math.floor(56 * 20 / 120) % 7);
+      }
+      current = dest;
+    } finally { host.close(); }
+  }
+});
+
+test('an absent resource, incorrect return door or cancelled read cannot complete travel', async () => {
+  const p = field.portals[0];
+  await assert.rejects(prepareTravel({...content, resource: async () => ({contentVersion: 'changed'})},
+    field, p, 'right', signal), /Changed scene resource/);
+  await assert.rejects(prepareTravel(content, field, {...p, targetName: 'under00'}, 'right', signal), /reciprocal/);
+  await assert.rejects(prepareTravel(content, field, p, 'right', AbortSignal.abort()), {name: 'AbortError'});
+  const retry = await prepareTravel(content, field, p, 'right', signal);
+  retry.host.close();
+});
+
+test('Pianus rope climbs to the exit without consuming a held Up as a new press', () => {
+  const cave = records.get('map230040420');
+  const movement = createMovementStateForMap({worldX: 93, worldY: 168, layer: 4, platform: 0,
+    segments: cave.footholdCollisionPlan.segments, mapEnvironment: cave.mapEnvironment});
+  const host = createMapHost(cave, movement);
+  try {
+    assert.equal(entrance(cave, movement, up), null);
+    for (let i = 0; i < 70; i++) {
+      host.publish({viewport, ticks: 1, held: ['up']}, () => {});
+      if (i === 1) assert.equal(host.state.movement.mode, 'climb');
+      assert.equal(entrance(cave, host.state.movement, {...up, repeat: true}), null);
+    }
+    assert.equal(host.state.movement.worldY, 18);
+    assert.equal(entrance(cave, host.state.movement, up).targetName, 'in04');
+  } finally { host.close(); }
 });

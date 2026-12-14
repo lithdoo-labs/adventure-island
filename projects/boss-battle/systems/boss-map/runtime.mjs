@@ -7,8 +7,10 @@ import {projectViewportRelayoutUpdates} from '../../../../src/presentation/compo
 import {compareWorldOrder, playerWorldOrderKey} from '../../../../src/content/map/world-order.mjs';
 import {presentationTimingAttrs} from '../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs';
 
-const actions = {stand: 'stand1', walk: 'walk1', jump: 'jump', swim: 'fly', climb: 'rope', prone: 'prone', sit: 'sit'};
-export const actionFor = movement => movement.mode === 'climb' && movement.ropeContact?.l === 1 ? 'ladder' : actions[movement.locomotion] ?? 'stand1';
+export function actionFor(movement, actions) {
+  if (movement.mode === 'climb' && movement.ropeContact?.l === 1) return 'ladder';
+  return actions[movement.locomotion] ?? actions.stand;
+}
 
 /** Original ambient NPC clip timing; no quest overrides or NPC business system. */
 export function ambientNpcState(data, timeMs, sequence) {
@@ -42,17 +44,26 @@ export function worldRanks(field, movement) {
     keys.forEach((key, j) => { ranks[key] = String(width * i + j + 1); });
     if (i < field.staticUnits.length) ranks[field.staticUnits[i].key] = String(width * (i + 1));
   });
+  // These exits double as spawn points. Keep the light behind the avatar.
+  const exit = field.root.children.find(n => n.tag === 'ms-portal-visual');
+  if (exit) {
+    const playerRank = Number(ranks[field.player.nodeKey]);
+    for (const key of Object.keys(ranks)) {
+      if (Number(ranks[key]) >= playerRank) ranks[key] = String(Number(ranks[key]) + 1);
+    }
+    ranks[exit.key] = String(playerRank);
+  }
   return ranks;
 }
 
 /** A publication failure leaves logical movement, animation and camera at the last commit. */
-export function createMapHost(field) {
+export function createMapHost(field, arrival) {
   const handler = new Handler({avatarId: 'boss-battle-player'});
-  handler.movement = handler.createMovement({...field.player, platform: field.player.zM,
+  handler.movement = arrival ?? handler.createMovement({...field.player, platform: field.player.zM,
     mapEnvironment: field.mapEnvironment, segments: field.footholdCollisionPlan.segments});
   const avatar = field.root.children.find(n => n.key === field.player.nodeKey).children[0];
   const clips = new Map(avatar.children.map(n => [n.attrs.name, n.data.clip]));
-  let current = {movement: handler.movement, action: actionFor(handler.movement), elapsedMs: 0,
+  let current = {movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
   function stage(ticks, held, jumpPressed, viewport) {
@@ -65,7 +76,7 @@ export function createMapHost(field) {
       movement = handler.stepMovement(movement, intent, field.footholdCollisionPlan, field.ropeCollisionPlan,
         field.movementConfig, field.mapEnvironment, {jumpPressed: i === 0 && jumpPressed && !intent.down,
           jumpHeld: intent.jump, dropPressed: i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
-      const nextAction = actionFor(movement);
+      const nextAction = actionFor(movement, field.locomotionActions);
       if (nextAction !== action) elapsedMs = 0;
       action = nextAction;
       if (movement.mode !== 'climb' || previous.mode === 'climb' && previous.worldY !== movement.worldY) elapsedMs += 20;
@@ -83,9 +94,16 @@ export function createMapHost(field) {
     const ranks = worldRanks(field, movement);
     for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
     add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
-    add({key: avatar.key, attrs: {set: {action, facing: movement.facing, locomotion: movement.locomotion,
+    add({key: avatar.key, attrs: {set: {action, facing: movement.facing,
       ...presentationTimingAttrs(clips.get(action), elapsedMs)}}});
     for (const host of root.children) {
+      if (host.tag === 'ms-reactor' && host.data.frames.length > 1) {
+        const duration = host.data.frames.reduce((sum, f) => sum + f.delay, 0);
+        const phase = movement.simulationTimeMs % duration;
+        let end = 0;
+        const frameIndex = host.data.frames.findIndex(f => (end += f.delay) > phase);
+        if (frameIndex !== host.data.frameIndex) add({key: host.key, data: {set: {frameIndex}}});
+      }
       const npc = host.children?.find(n => n.tag === 'ms-npc');
       if (npc) add({key: npc.key, attrs: {set: {'visual-state': JSON.stringify(ambientNpcState(npc.data, movement.simulationTimeMs, movement.tickIndex))}}});
     }

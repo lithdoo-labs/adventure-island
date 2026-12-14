@@ -159,7 +159,7 @@ jobs:
           node scripts/pwa/verify-helios-trip.mjs --installed
 
       - name: Build Boss Battle from the same admitted source payload
-        run: node projects/boss-battle/scripts/build.mjs
+        run: LD_PRELOAD="$ZLIB_NG_LIB" node projects/boss-battle/scripts/build.mjs
       - name: Install Chromium and CJK fonts
         run: |
           sudo apt-get update

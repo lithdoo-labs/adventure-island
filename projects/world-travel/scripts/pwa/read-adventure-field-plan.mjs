@@ -118,7 +118,7 @@ async function readMovementConfig(gameRoot) {
   });
 }
 
-async function readMapEnvironment(gameRoot, mapId) {
+export async function readMapEnvironment(gameRoot, mapId) {
   const game = resolve(gameRoot);
   const gameReal = await realpath(game);
   const contentDirectory = join(game, "content");

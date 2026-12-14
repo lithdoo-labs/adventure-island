@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Independent Free Market host for MSC reuse acceptance.",
+  "description": "Free Market hub and four connected Boss Battle arenas.",
   "scripts": {
     "build": "node scripts/build.mjs",
     "pwa:staging": "node scripts/build.mjs",

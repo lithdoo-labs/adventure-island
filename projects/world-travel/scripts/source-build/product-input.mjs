@@ -8,7 +8,7 @@ import {createNpcVisualAllocator} from '../../systems/adventure-map/npc/npc-visu
 import {buildNpcProjection} from '../../systems/adventure-map/npc/npc-projection.mjs';
 import {buildNpcRenderNodes} from '../../systems/adventure-map/npc/npc-render-tree.mjs';
 
-function initialDisplay(plan) {
+export function initialDisplay(plan) {
   const sceneEpoch = 1;
   const scene = createNpcVisualAllocator().createScene(sceneEpoch);
   const visible = plan.placements.filter(p => !p.hidden).map(p => p.placementId);

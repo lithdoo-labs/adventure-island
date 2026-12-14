@@ -5,7 +5,19 @@ import {movementIntentFromHeldForState} from '../../../../src/simulation/movemen
 import {createScenePresentationGate, sceneEventFromOwnerPublication} from '../../../../src/presentation/components/ms-viewport/src/scene-presentation-gate.mjs';
 import {SCENE_PRESENTATION_CHANNEL} from '../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs';
 import {wrapSceneWithViewportFrame, logicalViewportFromScreen, logicalViewportFromResolutionEvent, VIEWPORT_RESOLUTION_CHANNEL} from '../../../../src/presentation/components/ms-viewport/src/viewport-frame.mjs';
+import {DEFAULT_VIEWPORT_RANGE, resolveViewportFrame} from '../../../../src/presentation/components/ms-viewport/src/layout.mjs';
+import {entrance, prepareTravel} from './travel.mjs';
 import {createMapHost} from './runtime.mjs';
+
+// Keep short arenas inside their source VR even on large displays.
+function sceneLayout(field, screen) {
+  const {left, right, top, bottom} = field.root.data.bounds.sourceBounds;
+  const range = {...DEFAULT_VIEWPORT_RANGE, maxWidth: Math.min(DEFAULT_VIEWPORT_RANGE.maxWidth, right - left),
+    maxHeight: Math.min(DEFAULT_VIEWPORT_RANGE.maxHeight, bottom - top)};
+  const size = resolveViewportFrame(screen.width, screen.height, range);
+  return {attrs: {'max-width': String(range.maxWidth), 'max-height': String(range.maxHeight)},
+    viewport: size && {width: size.width, height: size.height}};
+}
 
 export default defineSubsystem(scope => ({
   async frame(frame) {
@@ -21,8 +33,40 @@ export default defineSubsystem(scope => ({
     const project = ticks => host.publish({ticks, held, jumpPressed: jump, viewport}, nodes => {
       if (nodes.length) domain.update({nodes});
     });
+    let field, travelling = false;
+    async function travel(portal) {
+      travelling = true;
+      jump = false;
+      let next;
+      try {
+        next = await prepareTravel(scope.content, field, portal, host.state.movement.facing, frame.signal);
+        if (stopped || frame.signal.aborted || !gate.ready) return;
+        const binding = gate.prepare(next.field.root.key, next.field.sceneEpoch);
+        const layout = sceneLayout(next.field, scope.viewport.current);
+        const size = layout.viewport ?? viewport;
+        next.host.publish({viewport: size}, (_, root) => {
+          const wrapped = wrapSceneWithViewportFrame(root, binding);
+          domain.replace({zIndex: 0, roots: [{...wrapped, attrs: layout.attrs}]});
+        });
+        gate.commit(binding);
+        const previous = host;
+        viewport = size;
+        field = next.field;
+        host = next.host;
+        previous.close();
+      } catch (error) {
+        // Keep the published scene playable. A fresh Up press retries preparation.
+        if (!stopped && !frame.signal.aborted) console.warn('Boss Battle portal failed', error);
+      } finally {
+        if (next && next.host !== host) next.host.close();
+        travelling = false;
+        accumulator = 0;
+        jump = false;
+        last = performance.now();
+      }
+    }
     try {
-      const field = (await scope.content.record('adventure', 'struct.BossBattleField', 'bootstrap', {signal: frame.signal})).value;
+      field = (await scope.content.record('adventure', 'struct.BossBattleField', 'bootstrap', {signal: frame.signal})).value;
       host = createMapHost(field);
       gate.commit(gate.prepare(field.root.key, field.sceneEpoch));
       subscription = await scope.events.subscribe([SCENE_PRESENTATION_CHANNEL, VIEWPORT_RESOLUTION_CHANNEL], event => guarded(() => {
@@ -40,16 +84,20 @@ export default defineSubsystem(scope => ({
           if (movementIntentFromHeldForState(next).jump && !movementIntentFromHeldForState(held).jump) jump = true;
           held = [...next];
         },
-        // There is deliberately no skill or portal command dispatcher in this project.
+        onEvent(event) {
+          if (stopped || travelling || !gate.ready) return;
+          const portal = entrance(field, host.state.movement, event);
+          if (portal) void travel(portal);
+        },
       });
       unsubscribe = scope.viewport.subscribe(() => guarded(() => {
-        const next = logicalViewportFromScreen(scope.viewport.current);
+        const next = sceneLayout(field, scope.viewport.current).viewport;
         if (next) { viewport = next; project(0); }
       }));
       last = performance.now();
       timer = setInterval(() => guarded(() => {
         const now = performance.now(), elapsed = Math.max(0, now - last); last = now;
-        if (!gate.ready) { accumulator = 0; jump = false; return; }
+        if (travelling || !gate.ready) { accumulator = 0; jump = false; return; }
         const drain = planSchedulerDrain(elapsed, accumulator);
         if (drain.ticksToRun) { project(drain.ticksToRun); jump = false; }
         accumulator = drain.nextAccumulatorMs;

@@ -1,0 +1,93 @@
+"""Isolated Boss Battle scene inputs. Only the resting state of each altar is admitted."""
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+PRODUCT = Path(__file__).resolve().parents[1]
+WZ = PRODUCT.parents[1] / "source-assets/cms079"
+sys.path.insert(0, str(PRODUCT.parent / "world-travel/scripts/wz_fsdb"))
+import convert_cms as cms
+from extract_avatar import extract_avatar
+import import_adventure_field as field
+from audit_helios import require, rows, verify_inputs
+from build_helios_slice import export_life, save
+from canvas_scale import decode_scaled_canvas
+
+
+def resting_reactor(archive, dest, mid, placement):
+    tid = placement["id"]
+    state = dict(archive.root.walk_images())[tid + ".img"].parse().get("0")
+    frames = []
+    for frame in state.children():
+        if not frame.name.isdecimal():
+            continue
+        require(int(frame.name) == len(frames), "unordered reactor")
+        node, status = cms.resolve_uol(frame)
+        require(status == "ok" and isinstance(node, cms.WzCanvasProperty), tid)
+        key = f"reactor.{tid}.0.{frame.name}"
+        path = dest / "[resource]Map" / (key + ".png")
+        with decode_scaled_canvas(node, cms.decode_canvas, region=cms.REGION) as image:
+            image.save(path, format="PNG")
+            delay = node.get("delay")
+            frames.append(dict(key=key, width=image.width, height=image.height,
+                               origin=node.get("origin").value, delay=delay.value if delay else None,
+                               sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+    require(len(frames) == {"2111001": 1, "2201004": 7}[tid], "unexpected idle clip")
+    return dict(formatVersion=1, templateId=tid, frames=frames,
+                states=[dict(frame=0, transitions=[])], placements=[dict(index=0, mapId=mid, **placement)])
+
+
+def extract(out):
+    routes = json.loads((PRODUCT / "content/routes.json").read_text(encoding="utf8"))
+    ids = [route["mapId"] for route in routes]
+    require(set(ids) == {"200090010", "280030000", "220080001", "230040420"}, "unexpected map set")
+    hashes = verify_inputs(WZ)
+    dest = out / "content/[FSDB]adventure"
+    dest.mkdir(parents=True)
+    maps = cms.open_package(WZ, "Map.wz")
+    reactors = cms.open_package(WZ, "Reactor.wz")
+    try:
+        images = dict(maps.root.walk_images())
+        store = cms.Store(out / "cms/[FSDB]cms", roundtrip=False)
+        cms.convert_map_package(store, maps, "phase1", set(ids))
+        cms.emit_metadata(store)
+        require(not store.errors and not store.collisions, "CMS map conversion failed")
+        field.SOURCE, field.DEST = out / "cms/[FSDB]cms", dest
+        field.import_maps(ids)
+        export_life(out, WZ, dest, images, [int(mid) for mid in ids])
+        audit = {}
+        for route in routes:
+            mid = route["mapId"]
+            root = images[f"Map/Map2/{mid}.img"].parse()
+            portals = rows(root.get("portal"))
+            door, = [p for p in portals if p["pn"] == route["portal"]]
+            require(door["pt"] in (1, 2), "unexpected exit type")
+            # Display a normal portal at each selected exit in this private projection only.
+            path = dest / "[group]map.Portal" / f"map.{mid}.jsonl"
+            data = field.load_jsonl(path)
+            exit_row, = [row for row in data if row["pn"] == door["pn"]]
+            exit_row["pt"] = 2
+            field.dump_jsonl(path, data)
+            placements = rows(root.get("reactor"))
+            idle = None
+            if placements:
+                placement, = placements
+                idle = resting_reactor(reactors, dest, mid, placement)
+            audit[mid] = dict(exit=door, reactor=idle, life=rows(root.get("life")),
+                              shipObj=bool(root.get("shipObj")))
+        save(out / "source.json", dict(hashes=hashes, maps=audit))
+    finally:
+        maps.close()
+        reactors.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--parser-root", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    cms.load_dependencies(args.parser_root)
+    extract(args.out)
+    extract_avatar(WZ, args.out)

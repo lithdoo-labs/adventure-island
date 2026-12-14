@@ -12,7 +12,7 @@
 - `src/presentation/` 包含七个组件、浏览器脚本、共享资源服务、渲染准备和地图投影。组件直接从 `src/presentation/components/` 加载，两个产品仍按各自的清单顺序打包浏览器脚本。
 - `src/content/` 将[浏览器可用的地图数据与校验](src/content/index.mjs)和 [Node 文件读取与摘要计算](src/content/node.mjs)分开。地图解析和排序位于 `src/content/map/`，由[离线装配入口](src/presentation/projection/map-adapter/build.node.mjs)连接布局和投影。旧地图适配器保留转导出。
 - `projects/world-travel/` 保留游戏入口、内容和规则。[地图子系统](projects/world-travel/systems/adventure-map/)按宿主、传送、地图、角色、战斗、NPC、表现与离线处理分组。旧文件位置见 [M6 路径对照](docs/architecture/m6-world-travel.md)。
-- `projects/boss-battle/`：第二个产品宿主，按[构建报告](docs/architecture/m5-content-plan.md)接收已准入的安装包和自由市场 NPC 初始数据。
+- `projects/boss-battle/`：[Boss Battle](projects/boss-battle/README.md) 从自由市场一层四扇门往返飞船甲板、扎昆祭台、时间塔本源和皮亚奴斯洞穴。
 - `frameworks/loom-realm/` 是两款产品使用的固定版本子模块。首次检出请先执行 `git submodule update --init --recursive`。
 - [工程目录与验证](docs/architecture/m7-engineering.md)列出工具、测试和 Android 壳的迁移路径。
 - [设计决策](docs/decisions/)、[内容样例](examples/)和[验收证据](docs/acceptance/evidence/)分别维护。历史设计与证据原件仍在 `lrss-msc/`。
@@ -30,7 +30,7 @@ npm run build
 npm run dev -- --port 4174
 ```
 
-打开 `http://127.0.0.1:4174/` 后进入 `/pwa/world-travel/`，从自由市场开始。刷新与启动反馈见 [启动修复记录](lrss-msc/PWA-STARTUP-20261212.md)。`/play`、`/lrss` 返回 410，防止误用旧试验。World Travel 从 WZ 重新生成并核验内容，Boss Battle 读取已准入的构建报告。
+打开 `http://127.0.0.1:4174/` 后进入 `/pwa/world-travel/`，从自由市场开始。刷新与启动反馈见 [启动修复记录](lrss-msc/PWA-STARTUP-20261212.md)。`/play`、`/lrss` 返回 410，防止误用旧试验。World Travel 从 WZ 重新生成并核验内容，Boss Battle 读取已准入的自由市场输入，并从同一套 WZ 独立提取四张地图。
 
 ## 验证
 

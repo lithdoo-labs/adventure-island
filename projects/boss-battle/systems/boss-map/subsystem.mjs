@@ -7,6 +7,7 @@ import {SCENE_PRESENTATION_CHANNEL} from '../../../../src/presentation/component
 import {wrapSceneWithViewportFrame, logicalViewportFromScreen, logicalViewportFromResolutionEvent, VIEWPORT_RESOLUTION_CHANNEL} from '../../../../src/presentation/components/ms-viewport/src/viewport-frame.mjs';
 import {DEFAULT_VIEWPORT_RANGE, resolveViewportFrame} from '../../../../src/presentation/components/ms-viewport/src/layout.mjs';
 import {entrance, prepareTravel} from './travel.mjs';
+import {sceneAudio} from './audio.mjs';
 import {createMapHost} from './runtime.mjs';
 
 // Keep short arenas inside their source VR even on large displays.
@@ -20,9 +21,8 @@ function sceneLayout(field, screen) {
 }
 
 function sceneRoots(field, viewport) {
-  const roots = [];
+  const roots = [sceneAudio(field)];
   const suffix = ':e' + field.sceneEpoch;
-  if (field.music) roots.push({key: 'bgm' + suffix, tag: 'ms-field-music', attrs: {}, data: field.music, children: []});
   if (field.boss) {
     const resources = [...field.boss.glyphs, ...field.boss.incomingGlyphs].map(({width, height, resource}) => ({width, height, resource}));
     roots.push({key: 'numbers' + suffix, tag: 'ms-skill-resources', attrs: {}, data: {resources}, children: []});
@@ -44,7 +44,7 @@ export default defineSubsystem(scope => ({
     const presses = [];
     const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport}, nodes => {
       if (nodes.length) domain.update({nodes});
-    });
+    }, sound => domain.emit(sound));
     let field, travelling = false;
     async function travel(portal) {
       travelling = true;

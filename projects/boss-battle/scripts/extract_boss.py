@@ -64,11 +64,6 @@ def extract(parser, out):
                         attack[track] = clip(spec.get(track), name + "/" + track, dest)
                 attacks[name] = attack
         codec = cms.Codec(None, ["Sound"])
-        for book, track in (("Bgm00", "FloralLife"), ("Bgm04", "ArabPirate")):
-            song = sound_images[book + ".img"].parse().get(track)
-            data = codec.sound_bytes(song)
-            require(codec.sound_ext(data) == "mp3" and len(data) == song.value, track)
-            (out / (track + ".mp3")).write_bytes(data)
         for child in sounds.children():
             source, status = cms.resolve_uol(child)
             require(status == "ok", child.name)

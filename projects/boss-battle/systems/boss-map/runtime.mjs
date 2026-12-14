@@ -1,3 +1,4 @@
+import {skillSound, attackSounds, damageSounds, incomingSound} from './audio.mjs';
 import {enterIncoming, playerContact, receive, projectIncoming} from './boss/incoming.mjs';
 import {prepareAvatarVisual} from '../../../../src/presentation/projection/contact/body-visual-plan.mjs';
 import {projectContactFeedbackAttrs} from '../../../../src/presentation/projection/contact/contact-feedback-projection.mjs';
@@ -110,14 +111,17 @@ export function createMapHost(field, arrival, priorIncoming) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
     let {movement, action, elapsedMs, skills, boss, incoming} = current;
-    const requests = [];
+    const requests = [], sounds = [];
     const intent = movementIntentFromHeldForState(held);
     for (let i = 0; i < ticks; i++) {
       const previous = movement;
       if (set && i === 0) {
         for (const button of presses) {
           const id = set.buttons[button];
-          if (registry.has(id)) skills = admitSkill(skills, registry.get(id), movement, skillLimit(field, id));
+          if (!registry.has(id)) continue;
+          const next = admitSkill(skills, registry.get(id), movement, skillLimit(field, id));
+          if (next.serial !== skills.serial && set.sounds) sounds.push(skillSound(field, next));
+          skills = next;
         }
       }
       const casting = skills?.activeCast;
@@ -133,15 +137,28 @@ export function createMapHost(field, arrival, priorIncoming) {
         const age = casting?.elapsedMs ?? (pose === action ? elapsedMs : 0);
         const {bodyAttrs} = appearance(incoming, movement, casting, pose, age);
         player = playerContact(incoming, previous, movement, bodyAttrs, visual);
-        if (boss) boss = stepBoss(boss, field, bossActions, movement, player);
+        if (boss) {
+          boss = stepBoss(boss, field, bossActions, movement, player);
+          if (field.boss.sounds) attackSounds(sounds, before, boss, movement);
+        }
       }
       const pending = requests.length;
       if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests,
         boss ? receivers(boss, field.boss) : combat);
-      if (boss && requests.length > pending) settle(boss, requests[pending], field);
+      if (boss && requests.length > pending) {
+        settle(boss, requests[pending], field);
+        if (field.boss.sounds) damageSounds(sounds, boss, requests[pending], movement);
+      }
       // Match World Travel's simultaneous-hit order. A defeated mob cannot
       // deal contact or ordinary damage on its killing tick.
-      if (incoming) ({incoming, movement} = receive(incoming, before, boss, field, player, movement));
+      if (incoming) {
+        const result = receive(incoming, before, boss, field, player, movement);
+        if (field.boss?.sounds && result.outcome) {
+          const sound = incomingSound(field, boss, result.outcome, movement);
+          if (sound) sounds.push(sound);
+        }
+        ({incoming, movement} = result);
+      }
       if (skills?.rush) {
         const next = stepRush(movement, skills.rush, 20, field.footholdCollisionPlan.segments);
         movement = next.movement;
@@ -201,15 +218,16 @@ export function createMapHost(field, arrival, priorIncoming) {
       const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
       return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
     });
-    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, boss, incoming, requests}, nodes};
+    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, boss, incoming, requests}, nodes, sounds};
   }
   return {
     get state() { return current; },
-    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat}, publish) {
+    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat}, publish, emit) {
       const candidate = stage(ticks, held, jumpPressed, viewport, presses, combat);
       publish(candidate.nodes, candidate.next.root);
       handler.movement = candidate.next.movement;
       current = candidate.next;
+      if (emit) for (const sound of candidate.sounds) emit(sound);
       return current;
     },
     close() { closed = true; handler.close(); },

@@ -87,12 +87,27 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
         Object.assign(button, {pressed: false, touched: false, value: 0});
       }, key);
     };
+    const music = async track => {
+      await page.waitForFunction(key => {
+        const player = document.querySelector('ms-audio[group=bgm]');
+        return player?.dataset.track === key && player.dataset.state === 'playing' && player.music.currentTime > 0 &&
+          player.mixer.audio.state === 'running';
+      }, track, {timeout: 5000});
+      assert.equal(await page.locator('ms-audio-mixer').count(), 1);
+      assert.equal(await page.locator('ms-audio[group=bgm]').count(), 1);
+    };
+    await music('Bgm00/FloralLife');
     const cast = async (key, action) => {
+      const sounds = page.locator('ms-audio[group=skill]');
+      const count = Number(await sounds.getAttribute('data-plays'));
       await press(key);
       await page.waitForFunction(name => document.querySelector('ms-avatar')?.getAttribute('action') === name &&
         document.querySelector('ms-effect[visible=true][data-render-state=ready]'), action, {timeout: 4000});
       await page.waitForTimeout({swingP1: 490, burster2: 750, alert3: 530, rush: 150}[action]);
       await page.screenshot({path: resolve(output, action + '.png')});
+      assert.equal(await sounds.getAttribute('data-last-clip'),
+        {swingP1: '1311003', burster2: '1311001', alert3: '1311006', rush: '1321003'}[action]);
+      assert.equal(Number(await sounds.getAttribute('data-plays')), count + 1);
       await page.waitForFunction(() => ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action'))
         && ![...document.querySelectorAll('ms-effect[visible=true]')].some(n => n._data?.clip?.frames[0].resource.namespace === 'resource.Skill'), null, {timeout: 5000});
     };
@@ -148,10 +163,10 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       }
       assert.equal(boss.skills, 0);
       assert.equal(boss.mobs, 0);
+      await music({'200090010': 'Bgm04/ArabPirate', '280030000': 'Bgm06/WelcomeToTheHell',
+        '220080001': 'Bgm07/WhereverYouAre', '230040420': 'Bgm12/AquaCave'}[id]);
       if (id === '200090010') {
-        await page.waitForFunction(() => document.querySelector('ms-field-music')?.dataset.state === 'playing',
-          null, {timeout: 3500});
-        assert.equal(await page.locator('ms-field-music').getAttribute('data-track'), 'Bgm04/ArabPirate');
+        assert.equal(await page.locator('ms-audio[group=mob]').count(), 2);
         await page.waitForFunction(() => [...document.querySelectorAll('ms-effect')].some(n =>
           n._data.clip.frames[0].resource.key === 'ship/ossyria/97' && n.getAttribute('opacity') === '255'));
         assert.equal((await snapshot('enemy ship')).mobs, 0);
@@ -190,6 +205,8 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
             .map(n => Number(n._data.glyphs.map(g => g.resource.key.at(-1)).join(''))));
         assert.equal(damage.length, 2);
         assert.ok(damage.every(amount => amount >= 2000 && amount <= 4000));
+        await page.waitForFunction(() => [...document.querySelectorAll('ms-audio[group=mob]')]
+          .every(n => n.dataset.lastClip === 'Damage' && Number(n.dataset.plays) >= 2), null, {timeout: 2000});
         await page.screenshot({path: resolve(output, 'invasion-hit.png')});
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
         if (process.env.BB_FULL_FIGHT === '1') {
@@ -200,6 +217,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
             await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
           }
           assert.equal(await visible.count(), 0);
+          assert.deepEqual(await page.locator('ms-audio[group=mob]').evaluateAll(nodes => nodes.map(n => n.dataset.lastClip)), ['Die', 'Die']);
           await page.screenshot({path: resolve(output, 'deck-cleared.png')});
         }
       } else if (id === '280030000') await cast('KeyV', 'alert3');
@@ -233,7 +251,8 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       assert.equal(back.y, 4);
       assert.equal(back.mobs, 0);
       assert.equal(await page.locator('ms-mob,ms-damage-number').count(), 0);
-      assert.equal(await page.locator('ms-field-music').getAttribute('data-track'), 'Bgm00/FloralLife');
+      await music('Bgm00/FloralLife');
+      assert.equal(await page.locator('ms-audio[group=mob],ms-audio[group=character]').count(), 0);
       assert.equal(back.npcs.length, 11);
       assert.equal(back.diagnostics.preparation.retained, snapshots[0].diagnostics.preparation.retained);
       assert.equal(back.diagnostics.presentation.binding.sceneEpoch, boss.diagnostics.presentation.binding.sceneEpoch + 1);

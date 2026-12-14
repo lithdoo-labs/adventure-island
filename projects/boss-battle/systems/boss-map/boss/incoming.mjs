@@ -67,7 +67,7 @@ export function receive(state, previous, boss, field, player, movement) {
       }
     }
   }
-  return {incoming: result.state, movement: applyContactOutcomeToMovement(movement, outcome)};
+  return {outcome, incoming: result.state, movement: applyContactOutcomeToMovement(movement, outcome)};
 }
 
 export function projectIncoming(state, previous, plan, add) {

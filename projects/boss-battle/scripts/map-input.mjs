@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {adoptContent, adoptField, projectRoot, sourceRoot} from './content.mjs';
+import {adoptContent, adoptField, projectRoot, sourceRoot, sha256} from './content.mjs';
 import {extractBoss} from './boss-input.mjs';
 import {addShipBoss} from './boss-plan.mjs';
 import {stageParser} from './parser.mjs';
@@ -10,7 +10,7 @@ import {readProductInput} from './product-input.mjs';
 import {pathToFileURL} from 'node:url';
 import {buildMaps} from './maps.mjs';
 import {extractSkills, verifySkills} from './skill-input.mjs';
-import {buildSkillContent} from './skill-content.mjs';
+import {buildSkillContent, resourceEntry} from './skill-content.mjs';
 import {compileSkills, addSkills} from './skill-plan.mjs';
 
 // Reuse the parser view created by the complete source build. Only load pinned files.
@@ -42,9 +42,18 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
     assert.ok(ship && source.maps[ship.mapId], 'missing ship map');
     assert.deepEqual(source.maps[ship.mapId].life, []);
     const arena = await addShipBoss(ship, mapMonsters[0], boss, source.maps[ship.mapId].shipObj, gameRoot, playerDamage);
-    fields[0].music = arena.hubMusic;
     resources.push(...arena.resources);
-    for (const field of fields) addSkills(field, compiled);
+    const songs = new Map();
+    for (const field of fields) {
+      const key = source.music[field.mapId];
+      if (!songs.has(key)) {
+        const bytes = await readFile(resolve(gameRoot, field.mapId + '.mp3'));
+        resources.push(resourceEntry('resource.Sound', key, 'audio/mpeg', bytes));
+        songs.set(key, {namespace: 'resource.Sound', key, contentVersion: 'sha256:' + sha256(bytes)});
+      }
+      field.music = songs.get(key);
+      addSkills(field, compiled);
+    }
     const content = await adoptContent(fields, {payload, gameRoot, resources});
     const maps = fields.map(f => ({mapId: f.mapId, portals: f.portals, sourceSha256: f.sourceSha256,
       npcs: f.npcOrderKeys.length, bosses: f.boss ? f.boss.slots.map(() => f.boss.templateId) : [], footholds: f.footholdCollisionPlan.segments.length,

@@ -42,11 +42,29 @@ Boss Battle 对所有手柄交换 LB 与 LT（按钮 4 和 6）、RB 与 RT（�
 | N | V | 龙咆哮 | 周身范围攻击 |
 | E | X | 突进 | 甲板可用。地面施放，命中后前移，空放只显示动作与特效 |
 
-[运行规则与参考范围](research/skills/BB2.3-REFERENCE-RUNTIME.md)列出原始资源和参考实现的区别。甲板已接入怪物受击和逐段伤害数字。当前仅播放背景音乐。[技能验收记录](research/skills/BB2.6-ACCEPTANCE.md)列出五张地图上的按键检查和独立目标测试。
+[运行规则与参考范围](research/skills/BB2.3-REFERENCE-RUNTIME.md)列出原始资源和参考实现的区别。甲板已接入怪物受击和逐段伤害数字。[技能验收记录](research/skills/BB2.6-ACCEPTANCE.md)列出五张地图上的按键检查和独立目标测试。
+
+## 音频
+
+[MSC 音频组件](../../src/presentation/components/ms-audio/README.md)共享混音器。切换场景会替换地图的背景音乐、技能和怪物播放器。掌机 Chrome 如限制自动播放，触摸画面一次即可重试。受阻期间未播放的攻击不会在解锁时集中响起。
+
+| 场景 | 曲目 |
+|---|---|
+| 自由市场 | Bgm00/FloralLife |
+| 蝙蝠魔船入侵 | Bgm04/ArabPirate |
+| 扎昆 | Bgm06/WelcomeToTheHell |
+| 闹钟 | Bgm07/WhereverYouAre |
+| 鱼王 | Bgm12/AquaCave |
+
+构建读取 CMS079 Map.wz 的 info/bgm。甲板原始航行曲为 UponTheSky，本产品入场即触发[敌船事件](research/bosses/BB3-INVASION.md)，使用事件音乐。音频时机按以下 OpenMS 固定版本核对，尚未证明与 079 客户端逐帧一致。
+
+- [技能施放](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/skills/skill-system.js#L389-L396)成功后播放一次 Use。四个技能均无独立 Hit 资源。
+- [怪物声音](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/audio/audiovisual-system.js#L497-L543)随攻击动作开始播放 Attack1 或 Attack2。角色受到对应攻击的正伤害时播放 CharDam1 或 CharDam2，碰撞和 MISS 不触发。
+- 按[本地多段命中](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/online/local-hits.js#L302-L328)每个目标一次。按[结算](https://github.com/tensorfish/openms/blob/07994de02756356e3e025e3aca9e79433898d2c8/client/src/online/ui.js#L1136-L1147)区分 Damage 和 Die。距离衰减与音量曲线见 [audio.mjs](systems/boss-map/audio.mjs)。
 
 ## BB2 技能研究
 
-[技能证据与未决行为](research/skills/BB2.0-SKILL-RESEARCH.md)记录 LT 无双枪、RT 枪连击、N 龙咆哮、E 突进的来源。S 保持原有跳跃。以下命令复用下文的固定解析器。独立资源包位于 `.work/skill-assets.json`，包含原始元数据、图像、音效及分轨特效，正式安装包只保留实际使用的角色和施放图像。
+[技能证据与未决行为](research/skills/BB2.0-SKILL-RESEARCH.md)记录 LT 无双枪、RT 枪连击、N 龙咆哮、E 突进的来源。S 保持原有跳跃。以下命令复用下文的固定解析器。独立资源包位于 `.work/skill-assets.json`，包含原始元数据、图像、音效及分轨特效，正式安装包保留角色和施放图像以及四个技能的 Use 音效。
 
 ```powershell
 npm run audit:skills --workspace boss-battle

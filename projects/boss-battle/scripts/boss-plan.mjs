@@ -39,8 +39,12 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
     resources.push(resourceEntry(namespace, key, mime, bytes));
     return {namespace, key, contentVersion: 'sha256:' + sha256(bytes)};
   }
-  const hubMusic = await include('resource.Sound', 'Bgm00/FloralLife', resolve(root, 'FloralLife.mp3'), 'audio/mpeg');
-  field.music = await include('resource.Sound', 'Bgm04/ArabPirate', resolve(root, 'ArabPirate.mp3'), 'audio/mpeg');
+  const sounds = {};
+  for (const [name, metadata] of Object.entries(source.audio)) {
+    const ref = await include('resource.Sound', 'mob/' + templateId + '/' + name, resolve(root, name + '.mp3'), 'audio/mpeg');
+    assert.equal(ref.contentVersion, 'sha256:' + metadata.sha256);
+    sounds[name] = ref;
+  }
   const sprite = await include('resource.Effect', 'ship/ossyria/97', resolve(root, 'enemy.png'));
   const shipKey = 'invasion:enemy';
   const enemy = effect(shipKey, [{width: ship.width, height: ship.height, origin: ship.origin,
@@ -113,8 +117,8 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
   const numbers = Array.from({length: 6}, (_, i) => addNumber('damage:' + i, glyphs));
   // Protection outlasts the number, so one independent incoming slot is sufficient.
   const incomingKey = addNumber('damage:player', incomingGlyphs);
-  field.boss = {incomingGlyphs, incomingKey, templateId, slots, info: source.info, geometry, attacks, ship, shipKey, spawnMs,
+  field.boss = {sounds, incomingGlyphs, incomingKey, templateId, slots, info: source.info, geometry, attacks, ship, shipKey, spawnMs,
     x, y: Math.round(floor.y), damage, glyphs, numbers, flySpeed, flyForce};
   field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, source.archives, ship, sprite, damage]));
-  return {resources, hubMusic};
+  return {resources};
 }

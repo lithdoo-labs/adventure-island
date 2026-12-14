@@ -10,7 +10,7 @@
 - `combat/offline-field.js` 的 skillCastError、blocksMovement 和 `physics/simulation.js` 的 scheduleJump 给出动作占用、攀爬和主动输入边界。施放阶段调用共享 movementIntentDuringSkillBody，重力和地形模拟继续。`skills/skill-world-controller.js` 的 attackAdmission 要求突进在地面，`skills/skill-system.js` 中的移动技能限制位为 2，五图中飞船甲板命中。BB3 的[甲板例外](../bosses/BB3-INVASION.md)只为突进放开该限制。未将 062 含义未明的字段用于禁止其他三个技能在空中施放。
 - `skills/skill-action-rules.js` 优先取等级动作，再取首个源动作，无双枪由此使用 swingP1。保留 swingP2 资源，不分配猜测的随机概率。
 - `client/tools/avatar-data.js` 的 appendBodyPoses 将负延迟标为 preAction。`combat/weapon-usage.js` 的 weaponActionDuration 和 weaponActionRelease 提供速度及释放点参考。装备速度 7，每帧按绝对时长乘 17/16 截断；重定向动作按原始负帧时间比例计算释放点，直接动作按末帧之前的原始时间比例计算。技能事件带精确时刻，宿主在跨越该时刻的 20ms 步内提交。突进重定向没有负帧，因此首次推进即可判定。
-- `skills/skill-resources.js` 中 Use 跟随施放者。BB2 叠放 WZ 中的 effect 与 effectN，每轨保留延迟占位，残影按武器类型、动作和帧号寻址。`z=-1` 轨位于人物后，其他 Use 轨按前景绘制。a0、a1 驱动透明度。独立资源包保留音频及缩放字段，正式客户端当前没有播放音效或插值 z0、z1。原版多轨叠放与精确时序待复核。
+- `skills/skill-resources.js` 中 Use 跟随施放者。BB2 叠放 WZ 中的 effect 与 effectN，每轨保留延迟占位，残影按武器类型、动作和帧号寻址。`z=-1` 轨位于人物后，其他 Use 轨按前景绘制。a0、a1 驱动透明度。独立资源包保留音频及缩放字段。正式客户端在成功施放时播放一次 [Use 音效](../../README.md#音频)，尚未插值 z0、z1。原版多轨叠放与精确时序待复核。
 
 | 技能 | 身体结束 ms | 释放 ms | 最晚施放特效结束 ms | 每目标请求段数 |
 |---|---:|---:|---:|---:|

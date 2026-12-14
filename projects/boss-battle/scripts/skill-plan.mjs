@@ -7,7 +7,7 @@ export function compileSkills(assets, rank) {
   const {clips, evidence} = assets;
   const avatar = structuredClone(assets.avatar);
   const speed = Math.max(2, Math.min(10, evidence.weapon.attackSpeed));
-  const set = {buttons: {}, definitions: {}, tracks: []};
+  const set = {sounds: assets.sounds, buttons: {}, definitions: {}, tracks: []};
   const effects = [];
   for (const [id, {button, data}] of Object.entries(evidence.skills)) {
     const level = data.level[rank];

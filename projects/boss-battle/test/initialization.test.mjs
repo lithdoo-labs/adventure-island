@@ -3,6 +3,7 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {projectRoot, sourceRoot} from '../scripts/content.mjs';
+import {incomingSound, combatVolume, sceneAudio} from '../systems/boss-map/audio.mjs';
 import {receive} from '../systems/boss-map/boss/incoming.mjs';
 import {buildArrivalMovementState} from '../../../src/simulation/map/portal.mjs';
 import {createIncomingHitState} from '../../../src/simulation/contact/incoming-hit-state.mjs';
@@ -33,7 +34,7 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   assert.equal(mob.length, 57);
   assert.ok(mob.every(entry => entry.key.startsWith('mob/8150000/')));
   assert.ok(payload.content.some(e => e.namespace === 'resource.Skill'));
-  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-mob', 'ms-npc', 'ms-skill-visual', 'ms-field']);
+  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-mob', 'ms-npc', 'ms-skill-visual', 'ms-field', 'ms-audio']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
   assert.equal(report.mapMonsters, 2);
   assert.deepEqual(report.maps.map(m => m.bosses), [[], ['8150000','8150000'], [], [], []]);
@@ -48,8 +49,21 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));
   assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/')));
   const songs = payload.content.filter(r => r.namespace === 'resource.Sound');
-  assert.deepEqual(songs.map(r => [r.key, Buffer.byteLength(r.body, 'base64')]),
-    [['Bgm00/FloralLife', 1376392], ['Bgm04/ArabPirate', 2842123]]);
+  assert.equal(songs.length, 15);
+  assert.deepEqual(songs.filter(r => r.key.startsWith('Bgm')).map(r => [r.key, Buffer.byteLength(r.body, 'base64')]),
+    [['Bgm00/FloralLife', 1376392], ['Bgm04/ArabPirate', 2842123], ['Bgm06/WelcomeToTheHell', 1788866],
+      ['Bgm07/WhereverYouAre', 1875592], ['Bgm12/AquaCave', 1199543]]);
+  const refs = new Set();
+  for (const entry of payload.content.filter(e => e.namespace === 'struct.BossBattleField')) {
+    const scene = JSON.parse(Buffer.from(entry.body, 'base64'));
+    for (const ref of [scene.music, ...Object.values(scene.skillSet.sounds), ...Object.values(scene.boss?.sounds ?? {})]) {
+      const audio = songs.find(r => r.key === ref.key);
+      assert.equal(audio.mime, 'audio/mpeg');
+      assert.equal(ref.contentVersion, 'sha256:' + sha256(Buffer.from(audio.body, 'base64')));
+      refs.add(ref.key);
+    }
+  }
+  assert.equal(refs.size, songs.length);
   const audioBytes = songs.reduce((sum, song) => sum + Buffer.byteLength(song.body, 'base64'), 0);
   assert.ok(report.conservativeInstallationBytes - audioBytes < 24 * 1024 * 1024);
   for (const size of [192, 512]) {
@@ -338,6 +352,10 @@ test('ordinary hits win over simultaneous contact and only positive outcomes att
     assert.equal(outcome.sourceKind, 'ordinary');
     assert.equal(outcome.sourceInstanceId, mobs[1].key);
     assert.equal(outcome.amount, amount);
+    const cue = incomingSound(ship, {mobs, time: 720}, result.outcome, movement);
+    assert.equal(cue?.data.clip, amount ? 'CharDam2' : undefined);
+    assert.equal(incomingSound(ship, {mobs}, {...outcome, sourceKind: 'contact'}, movement), undefined);
+    if (amount) assert.equal(incomingSound(ship, {mobs, time: 720}, {...outcome, action: 'attack1'}, movement).data.clip, 'CharDam1');
     if (amount) assert.deepEqual(mobs[1].hit, {worldX, worldY: worldY - 32.5, name: 'attack2', facing: 'left', at: 720});
     else assert.equal(mobs[1].hit, undefined);
   }
@@ -378,12 +396,17 @@ test('ship flight uses the original frame clock and rolls back a failed publicat
 
 test('two live receivers take independent damage, counterattack, die and stay dead until re-entry', async () => {
   const {field: ship, host} = await prepareTravel(content, field, field.portals[0], 'right', signal);
-  const seen = new Set();
+  const seen = new Set(), cues = [];
+  const keys = new Set(sceneAudio(ship).children.map(n => n.key));
+  const emit = cue => {
+    assert.ok(keys.has(cue.targetKey));
+    cues.push(cue.data);
+  };
   const advance = (ticks, presses = []) => {
     const strikes = [];
     while (ticks > 0) {
       const step = Math.min(8, ticks);
-      const {boss, requests} = host.publish({ticks: step, viewport, presses}, () => {});
+      const {boss, requests} = host.publish({ticks: step, viewport, presses}, () => {}, emit);
       presses = [];
       strikes.push(...requests);
       for (const m of boss.mobs) {
@@ -402,9 +425,11 @@ test('two live receivers take independent damage, counterattack, die and stay de
     advance(31, ['rightTrigger']);
     const active = host.state;
     const reject = () => { throw Error('rollback'); };
-    assert.throws(() => host.publish({ticks: 1, viewport}, reject), /rollback/);
+    assert.throws(() => host.publish({ticks: 1, viewport}, reject, emit), /rollback/);
+    assert.deepEqual(cues.map(c => c.clip), ['1311001']);
     assert.equal(host.state, active);
     const [strike] = advance(1);
+    assert.deepEqual(cues.map(c => c.clip), ['1311001', 'Damage', 'Damage']);
     assert.equal(strike.targets.length, 2);
     for (const target of strike.targets) {
       assert.equal(target.damage.length, 3);
@@ -425,6 +450,9 @@ test('two live receivers take independent damage, counterattack, die and stay de
     }
     assert.ok(seen.has('die1'));
     advance(600);
+    for (const clip of ['Attack1', 'Attack2']) assert.ok(cues.some(c => c.clip === clip));
+    assert.equal(cues.filter(c => c.clip === 'Die').length, 2);
+    assert.equal(new Set(cues.map(c => c.eventId)).size, cues.length);
     assert.ok(host.state.boss.mobs.every(m => !m.hp && m.retired));
     assert.ok(host.state.root.children.filter(n => n.children[0]?.tag === 'ms-mob').every(n => n.attrs.visible === 'false'));
     assert.equal(advance(80, ['north'])[0].targets.length, 0);
@@ -483,11 +511,14 @@ test('level 30 attacks commit a single request on the reference clock with no HP
   ];
   for (const [button, action, id, atMs, percent, cap, lines] of casts) {
     const host = createMapHost(field);
-    const send = (ticks, presses = []) => host.publish({viewport, ticks, presses}, () => {});
+    const cues = [];
+    const emit = cue => cues.push(cue.data.clip);
+    const send = (ticks, presses = []) => host.publish({viewport, ticks, presses}, () => {}, emit);
     const before = host.state;
     assert.throws(() => host.publish({viewport, ticks: 1, presses: [button]}, () => {
       throw Error('denied');
-    }), /denied/);
+    }, emit), /denied/);
+    assert.deepEqual(cues, []);
     assert.equal(host.state, before);
     assert.equal(send(0, [button]).action, 'stand2');
     const requests = [];
@@ -504,6 +535,7 @@ test('level 30 attacks commit a single request on the reference clock with no HP
         requests.push(...result.requests);
         assert.ok(validateFieldTree(result.root).ok);
       }
+      assert.deepEqual(cues, Array(round).fill(String(id)));
       assert.equal(requests.length, round);
       const hit = requests.at(-1);
       assert.deepEqual([hit.id, hit.serial, hit.atMs - sourceTime, hit.damagePercent, hit.maxTargets, hit.lines],
@@ -595,4 +627,10 @@ test('Rush uses original 30ms phases, stops at unsupported ground and cannot cro
   const slope = {...base, y1: -31.5, y2: 48.5};
   assert.ok(Math.abs(stepRush(state, rush, 30, [slope]).movement.worldY - 7.1) < 1e-6);
   host.close();
+});
+
+test('mob sounds use the reference distance scalar without stereo panning', () => {
+  const origin = {worldX: 0, worldY: 0};
+  const volume = worldX => combatVolume({worldX, worldY: 0}, origin);
+  assert.deepEqual([volume(100), volume(499), volume(-499), volume(1200)], [1, 0.8, 0.8, 0.4]);
 });

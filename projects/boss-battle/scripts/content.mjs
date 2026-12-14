@@ -79,6 +79,6 @@ export async function adoptContent(fields, {payload: baseline, gameRoot, resourc
       included.add(id);
     }
   }
-  for (const entry of resources.filter(r => r.namespace === 'resource.Sound' && r.key.startsWith('Bgm'))) content.push(entry);
+  for (const entry of resources.filter(r => r.namespace === 'resource.Sound')) content.push(entry);
   return content;
 }

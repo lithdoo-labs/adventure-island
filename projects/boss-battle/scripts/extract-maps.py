@@ -1,5 +1,6 @@
 """Isolated Boss Battle scene inputs. Only the resting state of each altar is admitted."""
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import sys
@@ -13,6 +14,7 @@ import import_adventure_field as field
 from audit_helios import require, rows, verify_inputs
 from build_helios_slice import export_life, save
 from canvas_scale import decode_scaled_canvas
+from extract_skills import fixed_source
 
 
 def resting_reactor(archive, dest, mid, placement):
@@ -85,7 +87,25 @@ def extract(out):
                 idle = resting_reactor(reactors, dest, mid, placement)
             audit[mid] = dict(exit=door, reactor=idle, life=rows(root.get("life")),
                               shipObj=enemy_ship(images, root, out) if mid == "200090010" else None)
-        save(out / "source.json", dict(hashes=hashes, maps=audit))
+        music = {}
+        with ExitStack() as stack:
+            sounds = fixed_source(stack, "Sound", hashes)
+            codec = cms.Codec(None, ["Sound"])
+            for mid in ["910000000", *ids]:
+                root = images[f"Map/Map{mid[0]}/{mid}.img"].parse()
+                key = root.get("info").get("bgm").value
+                # The ship encounter starts immediately. Boats.js overrides the sailing BGM.
+                if mid == "200090010":
+                    require(key == "Bgm04/UponTheSky", "unexpected sailing BGM")
+                    key = "Bgm04/ArabPirate"
+                book, track = key.split("/")
+                song, status = cms.resolve_uol(sounds[book + ".img"].parse().get(track))
+                require(status == "ok", key)
+                data = codec.sound_bytes(song)
+                require(codec.sound_ext(data) == "mp3" and len(data) == song.value, key)
+                (out / (mid + ".mp3")).write_bytes(data)
+                music[mid] = key
+        save(out / "source.json", dict(hashes=hashes, maps=audit, music=music))
     finally:
         maps.close()
         reactors.close()

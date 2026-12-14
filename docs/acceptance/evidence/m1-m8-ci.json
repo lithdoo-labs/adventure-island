@@ -1,0 +1,491 @@
+{
+  "run": {
+    "id": 49133941400,
+    "name": "WZ dual-product delivery",
+    "head_branch": "refactor/m8-cleanup",
+    "head_sha": "851bfd04be0a6bcbc087f60ea8753a834eaae21f",
+    "path": ".github/workflows/pwa-ci.yml",
+    "run_number": 140,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-13T16:25:33Z",
+    "updated_at": "2026-12-13T17:45:59Z",
+    "html_url": "https://github.com/lithdoo-labs/lrss-msc/actions/runs/49133941400"
+  },
+  "head_tree": "1fded64de49709611ae2d8a5220cc4ca7cb87786",
+  "checked_out_commit": "732286737fc39f88e7d15cf2d22df47f761b1692",
+  "checked_out_tree": "1fded64de49709611ae2d8a5220cc4ca7cb87786",
+  "checked_out_parents": [
+    "21f1687ecdbace30149654c46ad051c195f19e93",
+    "851bfd04be0a6bcbc087f60ea8753a834eaae21f"
+  ],
+  "head_tree_equals_checked_out_tree": true,
+  "suites": [
+    {
+      "step": 16,
+      "name": "Python content",
+      "tests": 20,
+      "pass": 20,
+      "fail": 0
+    },
+    {
+      "step": 16,
+      "name": "Migration",
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 16,
+      "name": "Boss initialization / Pages assembly / source proof",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 17,
+      "name": "Public v1 delivery contracts",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 17,
+      "name": "Independent logical host",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 18,
+      "name": "Presentation with real actor fixtures",
+      "tests": 252,
+      "pass": 252,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 19,
+      "name": "Reviewed original runtime",
+      "tests": 544,
+      "pass": 543,
+      "fail": 0,
+      "skipped": 1,
+      "skip": "DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions",
+      "reason": "requires the isolated handoff installation package"
+    },
+    {
+      "step": 20,
+      "name": "WZ source-built regression",
+      "tests": 681,
+      "pass": 681,
+      "fail": 0,
+      "skipped": 0,
+      "dr07_test_number": 596
+    },
+    {
+      "step": 21,
+      "name": "Source-built historical skill / NPC / hub milestones",
+      "tests": 90,
+      "pass": 90,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 22,
+      "name": "Boss PWA / dual-product coexistence",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 22,
+      "name": "Chromium aqua link budgets",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "step": 22,
+      "name": "World Travel hub / bounded soak",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "soak_cycles": 6,
+      "soak_qualification": false
+    }
+  ],
+  "source_urls": {
+    "run": "https://github.com/lithdoo-labs/lrss-msc/actions/runs/49133941400",
+    "jobs_api": "https://api.github.com/repos/lithdoo-labs/lrss-msc/actions/runs/49133941400/jobs",
+    "artifacts_api": "https://api.github.com/repos/lithdoo-labs/lrss-msc/actions/runs/49133941400/artifacts",
+    "products_log_api": "https://api.github.com/repos/lithdoo-labs/lrss-msc/actions/jobs/151143261908/logs",
+    "android_log_api": "https://api.github.com/repos/lithdoo-labs/lrss-msc/actions/jobs/151143262158/logs",
+    "workflow": "https://github.com/lithdoo-labs/lrss-msc/blob/851bfd04be0a6bcbc087f60ea8753a834eaae21f/.github/workflows/pwa-ci.yml",
+    "checked_out_commit": "https://github.com/lithdoo-labs/lrss-msc/commit/732286737fc39f88e7d15cf2d22df47f761b1692"
+  },
+  "limits": [
+    "CI uses a pull_request merge commit. Head and checked-out commit have identical Git tree IDs.",
+    "Runtime skipped DR-07 once. The same test ran and passed as test 596 in the later source-built suite.",
+    "Suite counts overlap and must not be added as distinct coverage.",
+    "Android evidence covers two assembleDebug commands. Release signing and signed-apks upload were skipped.",
+    "release-candidate was skipped. This run does not prove assembled signed Pages release, public deployment, or Android device execution.",
+    "Soak is bounded to 6 cycles with qualification=false.",
+    "Artifact metadata and logged upload success were checked. ZIP bytes and member contents were not downloaded or independently hashed.",
+    "Artifact retention is 7 days. Product evidence upload logged 22 files, but individual archive members were not inspected."
+  ],
+  "schema_version": 1,
+  "jobs": [
+    {
+      "id": 151143261908,
+      "name": "products",
+      "conclusion": "success",
+      "head_sha": "851bfd04be0a6bcbc087f60ea8753a834eaae21f",
+      "html_url": "https://github.com/lithdoo-labs/lrss-msc/actions/runs/49133941400/job/151143261908",
+      "started_at": "2026-12-13T16:25:37Z",
+      "completed_at": "2026-12-13T17:45:58Z"
+    },
+    {
+      "id": 151143262158,
+      "name": "android",
+      "conclusion": "success",
+      "head_sha": "851bfd04be0a6bcbc087f60ea8753a834eaae21f",
+      "html_url": "https://github.com/lithdoo-labs/lrss-msc/actions/runs/49133941400/job/151143262158",
+      "started_at": "2026-12-13T16:25:37Z",
+      "completed_at": "2026-12-13T16:27:06Z"
+    },
+    {
+      "id": 151170440560,
+      "name": "release-candidate",
+      "conclusion": "skipped",
+      "head_sha": "851bfd04be0a6bcbc087f60ea8753a834eaae21f",
+      "html_url": "https://github.com/lithdoo-labs/lrss-msc/actions/runs/49133941400/job/151170440560",
+      "started_at": "2026-12-13T17:45:59Z",
+      "completed_at": "2026-12-13T17:45:59Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16687952500,
+      "name": "qualified-products",
+      "size_in_bytes": 132945082,
+      "digest": "sha256:f86b016197806680aa7c7e70d1da452c9a2137b3071110c79d31b28f2c825db3",
+      "created_at": "2026-12-13T17:45:51Z",
+      "expires_at": "2026-12-20T17:45:47Z",
+      "expired": false
+    },
+    {
+      "id": 16687689807,
+      "name": "product-evidence",
+      "size_in_bytes": 9828711,
+      "digest": "sha256:9e4750600c9072f0b40aac9b58075bb9fdc59c234f38c1e77a3a86a34584df9d",
+      "created_at": "2026-12-13T17:45:54Z",
+      "expires_at": "2026-12-20T17:45:52Z",
+      "expired": false
+    }
+  ],
+  "log_evidence": {
+    "products": [
+      {
+        "line": 850,
+        "text": "2026-12-13T16:31:03.1865054Z [source-build] source-view-from-wz {\"identical\":true,\"files\":6916,\"regenerated\":6452,\"fromCommit\":41} (0s)"
+      },
+      {
+        "line": 857,
+        "text": "2026-12-13T16:35:44.8134427Z [source-build] product {\"stagingDir\":\"/home/runner/work/lrss-msc/lrss-msc/projects/world-travel/dist/staging/adventure-island\",\"pathBase\":\"world-travel-root\",\"payloadPath\":\"dist/adventure-island-installation-bundle.json\",\"payloadSha256\":\"8e504f29ee5d9c73a2ef3ef06d9e72c99de7f52073d54963bf7f64e57f25dc0d\",\"freeMarket\":{\"formatVersion\":1,\"path\":\"dist/free-market-input.json\",\"sha256\":\"60fcc6e9bf2d34335c286aad89e47c197920cfaa68c8c70ae00887cc3053179c\",\"fieldSha256\":\"23c5b13b56d4e1cc9c13bff35f18cfa5768046e6f72512e10fb3a17cf64637c3\"},\"deterministic\":true,\"bundleId\":\"loomrealm-pwa-sha256-587bb963d6bfddec6e7429645d5e0c2d4e552c490a84e91957af5728236389d2\",\"content\":6257,\"installation\":{\"bundleId\":\"loomrealm-pwa-sha256-587bb963d6bfddec6e7429645d5e0c2d4e552c490a84e91957af5728236389d2\",\"sha256\":\"10e568636bc4824f468e13071bfdcb6372675ebfdd75bcfead5bbb21264c8236\",\"fileBytes\":267259392,\"initialMapId\":\"910000000\",\"classicArtifacts\":8,\"workerSha256\":\"050784f139275c0c779a34d48a6cb90d92897da14dede9c6598257b3d4a6baa9\",\"contentCount\":6257,\"executableCount\":2,\"conservativeInstallationBytes\":199930981},\"flow\":{\"regeneratedMaps\":2,\"legacyFlow1\":100},\"costs\":{\"maps\":123,\"pairs\":7626,\"peakSceneRgba\":134919500,\"peakNpcRgba\":49390276}} (0s)"
+      },
+      {
+        "line": 865,
+        "text": "2026-12-13T16:35:55.1578527Z {\"version\":1,\"repository\":\"lithdoo-labs/lrss-msc\",\"gameCommit\":\"732286737fc39f88e7d15cf2d22df47f761b1692\",\"frameworkCommit\":\"26856377f72d6fd6725e630294ef42616318a2c3\",\"gameSha256\":\"31923db5087d642fdbd8dea2b2b97a457b1f2b6e7e09234d323c42f75835dab8\",\"launchSha256\":\"1c15f2230490bd60b2e558340e7f25e3616a2fc43104a2490532c610c9f07c8c\",\"presentationSha256\":\"e8978287c3e93fbb6cf4564e9a1f4a14543fe920315648121615e40f4d497699\",\"bundleId\":\"loomrealm-pwa-sha256-587bb963d6bfddec6e7429645d5e0c2d4e552c490a84e91957af5728236389d2\",\"contentRecords\":6257,\"executableCount\":2,\"fsdbRoot\":\"content/[FSDB]adventure\"}"
+      },
+      {
+        "line": 886,
+        "text": "2026-12-13T16:35:57.4298559Z {\"mapIds\":[\"910000000\"],\"npcCount\":11,\"contentCount\":333,\"executableCount\":2,\"conservativeInstallationBytes\":10146117,\"outputDir\":\"/home/runner/work/lrss-msc/lrss-msc/projects/boss-battle/dist/staging/boss-battle\"}"
+      },
+      {
+        "line": 1419,
+        "text": "2026-12-13T16:36:35.6677616Z ℹ tests 91"
+      },
+      {
+        "line": 1421,
+        "text": "2026-12-13T16:36:35.6678224Z ℹ pass 91"
+      },
+      {
+        "line": 1422,
+        "text": "2026-12-13T16:36:35.6678475Z ℹ fail 0"
+      },
+      {
+        "line": 1424,
+        "text": "2026-12-13T16:36:35.6678954Z ℹ skipped 0"
+      },
+      {
+        "line": 1438,
+        "text": "2026-12-13T16:36:40.2904397Z ℹ tests 7"
+      },
+      {
+        "line": 1440,
+        "text": "2026-12-13T16:36:40.2913312Z ℹ pass 7"
+      },
+      {
+        "line": 1441,
+        "text": "2026-12-13T16:36:40.2913724Z ℹ fail 0"
+      },
+      {
+        "line": 1443,
+        "text": "2026-12-13T16:36:40.2914399Z ℹ skipped 0"
+      },
+      {
+        "line": 1469,
+        "text": "2026-12-13T16:36:42.2228153Z ℹ tests 8"
+      },
+      {
+        "line": 1471,
+        "text": "2026-12-13T16:36:42.2229206Z ℹ pass 8"
+      },
+      {
+        "line": 1472,
+        "text": "2026-12-13T16:36:42.2229625Z ℹ fail 0"
+      },
+      {
+        "line": 1474,
+        "text": "2026-12-13T16:36:42.2230541Z ℹ skipped 0"
+      },
+      {
+        "line": 1519,
+        "text": "2026-12-13T16:37:32.5337309Z # tests 6"
+      },
+      {
+        "line": 1521,
+        "text": "2026-12-13T16:37:32.5338291Z # pass 6"
+      },
+      {
+        "line": 1522,
+        "text": "2026-12-13T16:37:32.5338760Z # fail 0"
+      },
+      {
+        "line": 1524,
+        "text": "2026-12-13T16:37:32.5339963Z # skipped 0"
+      },
+      {
+        "line": 1535,
+        "text": "2026-12-13T16:37:35.1312020Z {\"mapId\":\"200010000\",\"ticks\":160,\"admission\":[[\"west\",true],[\"east\",true]],\"traceSha256\":\"46ae843600193d2f326b9186645392c27328d1a75fb23289cf6cfaea79a36aba\",\"output\":\"/home/runner/work/lrss-msc/lrss-msc/.work/lrss-mainchain/host-run.json\"}"
+      },
+      {
+        "line": 1540,
+        "text": "2026-12-13T16:37:38.2649013Z {\"mapId\":\"200010000\",\"ticks\":160,\"admission\":[[\"west\",true],[\"east\",true]],\"traceSha256\":\"a85638ab09b6636d4876897d5fc7cd4b47ae883f8f0916e6fa55bb04af00c733\",\"output\":\"/home/runner/work/lrss-msc/lrss-msc/.work/lrss-transfer/host-roundtrip.json\"}"
+      },
+      {
+        "line": 1545,
+        "text": "2026-12-13T16:37:40.3490064Z {\"mapId\":\"222000001\",\"ticks\":160,\"admission\":[],\"traceSha256\":\"25d99a18817ce655b2a6c11cd8dac40609c26a91d3cef0703aad697757eaec22\",\"output\":\"/home/runner/work/lrss-msc/lrss-msc/.work/lrss-portal-logical/host-portals.json\"}"
+      },
+      {
+        "line": 1546,
+        "text": "2026-12-13T16:37:40.4085811Z lrss-mainchain/host-run.json 160 ticks 46ae843600193d2f326b9186645392c27328d1a75fb23289cf6cfaea79a36aba"
+      },
+      {
+        "line": 1547,
+        "text": "2026-12-13T16:37:40.4096470Z lrss-transfer/host-roundtrip.json 160 ticks a85638ab09b6636d4876897d5fc7cd4b47ae883f8f0916e6fa55bb04af00c733"
+      },
+      {
+        "line": 1548,
+        "text": "2026-12-13T16:37:40.4104028Z lrss-portal-logical/host-portals.json 160 ticks 25d99a18817ce655b2a6c11cd8dac40609c26a91d3cef0703aad697757eaec22"
+      },
+      {
+        "line": 1840,
+        "text": "2026-12-13T16:38:25.8654951Z ℹ tests 252"
+      },
+      {
+        "line": 1842,
+        "text": "2026-12-13T16:38:25.8655411Z ℹ pass 252"
+      },
+      {
+        "line": 1843,
+        "text": "2026-12-13T16:38:25.8655927Z ℹ fail 0"
+      },
+      {
+        "line": 1845,
+        "text": "2026-12-13T16:38:25.8656389Z ℹ skipped 0"
+      },
+      {
+        "line": 4908,
+        "text": "2026-12-13T16:41:37.8663046Z ok 506 - DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions # SKIP requires the isolated handoff installation package"
+      },
+      {
+        "line": 5150,
+        "text": "2026-12-13T16:42:38.0952497Z # tests 544"
+      },
+      {
+        "line": 5152,
+        "text": "2026-12-13T16:42:38.0953284Z # pass 543"
+      },
+      {
+        "line": 5153,
+        "text": "2026-12-13T16:42:38.0953648Z # fail 0"
+      },
+      {
+        "line": 5155,
+        "text": "2026-12-13T16:42:38.0954384Z # skipped 1"
+      },
+      {
+        "line": 8754,
+        "text": "2026-12-13T16:49:38.4610893Z ok 596 - DR-07 isolated packaged worker waits for target readiness and rolls back both portal directions"
+      },
+      {
+        "line": 9278,
+        "text": "2026-12-13T17:34:32.0593619Z # tests 681"
+      },
+      {
+        "line": 9280,
+        "text": "2026-12-13T17:34:32.0594036Z # pass 681"
+      },
+      {
+        "line": 9281,
+        "text": "2026-12-13T17:34:32.0594245Z # fail 0"
+      },
+      {
+        "line": 9283,
+        "text": "2026-12-13T17:34:32.0594673Z # skipped 0"
+      },
+      {
+        "line": 9841,
+        "text": "2026-12-13T17:39:49.8244960Z # tests 90"
+      },
+      {
+        "line": 9843,
+        "text": "2026-12-13T17:39:49.8252726Z # pass 90"
+      },
+      {
+        "line": 9844,
+        "text": "2026-12-13T17:39:49.8253110Z # fail 0"
+      },
+      {
+        "line": 9846,
+        "text": "2026-12-13T17:39:49.8253870Z # skipped 0"
+      },
+      {
+        "line": 9881,
+        "text": "2026-12-13T17:42:37.0540645Z {\"status\":\"passed\",\"scope\":\"Same accepted 123-map Content; frozen pre-extraction original worker and MSC artifacts versus current worker and MSC artifacts. Real keyboard, clocks and resources; no runtime relocation hook.\",\"originalBundle\":\"loomrealm-pwa-sha256-594d07bab9ca5bcaf5a4f5661726c704c25ad757a4a2e87ff1e27d1a14d908ce\",\"currentBundle\":\"loomrealm-pwa-sha256-587bb963d6bfddec6e7429645d5e0c2d4e552c490a84e91957af5728236389d2\",\"unchangedContentEntries\":6249,\"steps\":[{\"name\":\"fresh install starts in Free Market with eleven ready NPCs and its TV\",\"status\":\"passed\",\"map\":\"910000000\",\"npcs\":[\"9310082\",\"9030000\",\"9030100\",\"9310074\",\"9310071\",\"9310070\",\"9310073\",\"9310072\",\"9250025\",\"9310059\",\"9310022\"]},{\"name\":\"天空之城 real keyboard round trip\",\"status\":\"passed\",\"city\":\"200000000\",\"back\":\"910000000\"},{\"name\":\"雪域集市 real keyboard round trip\",\"status\":\"passed\",\"city\":\"211000100\",\"back\":\"910000000\"},{\"name\":\"水下世界 real keyboard round trip\",\"status\":\"passed\",\"city\":\"230000000\",\"back\":\"910000000\"},{\"name\":\"Retry recovers resource rejection on the actual hub\",\"status\":\"passed\",\"map\":\"910000000\",\"npcs\":[\"9310082\",\"9030000\",\"9030100\",\"9310074\",\"9310071\",\"9310070\",\"9310073\",\"9310072\",\"9250025\",\"9310059\",\"9310022\"]},{\"name\":\"removed left exit has no portal or door artwork and Up cannot leave the hub\",\"status\":\"passed\",\"map\":\"910000000\",\"npcs\":[\"9310082\",\"9030000\",\"9030100\",\"9310074\",\"9310071\",\"9310070\",\"9310073\",\"9310072\",\"9250025\",\"9310059\",\"9310022\"]},{\"name\":\"held direction resumes after the original C, X and V skill commands\",\"status\":\"passed\"}],\"browser\":\"153.0.8010.12\"}"
+      },
+      {
+        "line": 9884,
+        "text": "2026-12-13T17:43:38.3022820Z ℹ tests 2"
+      },
+      {
+        "line": 9886,
+        "text": "2026-12-13T17:43:38.3024412Z ℹ pass 2"
+      },
+      {
+        "line": 9887,
+        "text": "2026-12-13T17:43:38.3024821Z ℹ fail 0"
+      },
+      {
+        "line": 9889,
+        "text": "2026-12-13T17:43:38.3025774Z ℹ skipped 0"
+      },
+      {
+        "line": 9902,
+        "text": "2026-12-13T17:43:41.7059511Z ℹ tests 1"
+      },
+      {
+        "line": 9904,
+        "text": "2026-12-13T17:43:41.7060406Z ℹ pass 1"
+      },
+      {
+        "line": 9905,
+        "text": "2026-12-13T17:43:41.7060784Z ℹ fail 0"
+      },
+      {
+        "line": 9907,
+        "text": "2026-12-13T17:43:41.7061795Z ℹ skipped 0"
+      },
+      {
+        "line": 9923,
+        "text": "2026-12-13T17:45:29.1896018Z # M7.8 release soak cycles=6 qualification=false; heap 7675.6; lag 8.0ms"
+      },
+      {
+        "line": 9925,
+        "text": "2026-12-13T17:45:29.2095753Z # tests 2"
+      },
+      {
+        "line": 9927,
+        "text": "2026-12-13T17:45:29.2098352Z # pass 2"
+      },
+      {
+        "line": 9928,
+        "text": "2026-12-13T17:45:29.2098883Z # fail 0"
+      },
+      {
+        "line": 9930,
+        "text": "2026-12-13T17:45:29.2099669Z # skipped 0"
+      },
+      {
+        "line": 9954,
+        "text": "2026-12-13T17:45:38.5769610Z {\"installation\":{\"bundleId\":\"loomrealm-pwa-sha256-587bb963d6bfddec6e7429645d5e0c2d4e552c490a84e91957af5728236389d2\",\"sha256\":\"10e568636bc4824f468e13071bfdcb6372675ebfdd75bcfead5bbb21264c8236\",\"fileBytes\":267259392,\"initialMapId\":\"910000000\",\"classicArtifacts\":8,\"workerSha256\":\"050784f139275c0c779a34d48a6cb90d92897da14dede9c6598257b3d4a6baa9\",\"contentCount\":6257,\"executableCount\":2,\"conservativeInstallationBytes\":199930981},\"flow\":{\"regeneratedMaps\":2,\"legacyFlow1\":100},\"costs\":{\"maps\":123,\"pairs\":7626,\"peakSceneRgba\":134919500,\"peakNpcRgba\":49390276}}"
+      },
+      {
+        "line": 10014,
+        "text": "2026-12-13T17:45:52.1401481Z Artifact qualified-products.zip successfully finalized. Artifact ID 16687952500"
+      },
+      {
+        "line": 10015,
+        "text": "2026-12-13T17:45:52.1402931Z Artifact qualified-products has been successfully uploaded! Final size is 132945082 bytes. Artifact ID is 16687952500"
+      },
+      {
+        "line": 10022,
+        "text": ".work/lrss-mainchain/host-run.json"
+      },
+      {
+        "line": 10023,
+        "text": ".work/lrss-transfer/host-roundtrip.json"
+      },
+      {
+        "line": 10024,
+        "text": ".work/lrss-portal-logical/host-portals.json"
+      },
+      {
+        "line": 10061,
+        "text": "2026-12-13T17:45:54.4844930Z Artifact product-evidence.zip successfully finalized. Artifact ID 16687689807"
+      },
+      {
+        "line": 10062,
+        "text": "2026-12-13T17:45:54.4846837Z Artifact product-evidence has been successfully uploaded! Final size is 9828711 bytes. Artifact ID is 16687689807"
+      }
+    ],
+    "android": [
+      {
+        "line": 339,
+        "text": "2026-12-13T16:26:02.6055850Z gradle :app:assembleDebug -Pproduct=world-travel --no-daemon"
+      },
+      {
+        "line": 340,
+        "text": "2026-12-13T16:26:02.6056394Z gradle :app:assembleDebug -Pproduct=boss-battle --no-daemon"
+      },
+      {
+        "line": 398,
+        "text": "2026-12-13T16:26:45.1824122Z BUILD SUCCESSFUL in 42s"
+      },
+      {
+        "line": 445,
+        "text": "2026-12-13T16:27:03.7409264Z BUILD SUCCESSFUL in 18s"
+      }
+    ]
+  },
+  "additional_checks": [
+    {
+      "step": 16,
+      "name": "TypeScript public entrypoint contracts",
+      "command": "npm run test:entrypoints:types",
+      "result": "passed",
+      "counted_in_node_tests": false
+    }
+  ]
+}

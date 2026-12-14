@@ -1,6 +1,6 @@
 # LRSS-MSC 核心架构与目录迁移方案
 
-**状态**　分阶段实施中。Simulation、Presentation 和 Content 已迁入 `src/`，World Travel 已按领域整理。各批次的实际范围和检查结果见[迁移进度](migration-progress.md)。
+**状态**　M3–M8 目录迁移及最终 PR 验收已完成，结果见[最终验收记录](../acceptance/m1-m8-acceptance.md)。M2 的 Presentation 公共入口仍待实现，其他候选子路径见[当前进度](migration-progress.md)。下文保留原设计目标与职责边界。
 
 **基线**　[main · c7efe956](https://github.com/lithdoo-labs/lrss-msc/commit/c7efe956ce2ce79f679a2162754052126eebd600)（2026-12-13）
 
@@ -8,7 +8,7 @@
 
 **LRSS-MSC** 是 **LoomRealm Subsystem MapleStory Core** 的完整简称。仓库名与 npm 包名统一使用 `lrss-msc`。内部模块按职责命名，开发者可以从路径判断代码处理的是世界状态、视觉表现、内容数据，还是 LoomRealm 接入。
 
-基线代码使用 `lrss/`、`msc/` 等历史路径。下文把现有路径和提议路径分开列出。文中的源码链接固定在基线提交，便于目录变更后继续核对原实现。当前可用命令以根 [package.json](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/package.json) 与 [PWA CI](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/.github/workflows/pwa-ci.yml) 为准。
+基线代码使用 `lrss/`、`msc/` 等历史路径。下文把现有路径和提议路径分开列出。文中的源码链接固定在基线提交，便于目录变更后继续核对原实现。当前可用命令以根 [package.json](../../package.json) 与 [PWA CI](../../.github/workflows/pwa-ci.yml) 为准。
 
 ## 阅读导航
 
@@ -208,15 +208,15 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 
 ### 保留一个包名
 
-根包当前是 private 包；M3.7 后 `.` 与 `./simulation` 的运行入口和类型入口均指向 `src/simulation/`。[类型用例](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/tests/delivery/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
+根包当前是 private 包；M3.7 后 `.` 与 `./simulation` 的运行入口和类型入口均指向 `src/simulation/`。[类型用例](../../tests/delivery/delivery-types.mts) 已经按 `lrss-msc` 导入。迁移期间保留 [v1 公开合同](https://github.com/lithdoo-labs/lrss-msc/blob/c7efe956ce2ce79f679a2162754052126eebd600/lrss/PUBLIC-CONTRACT.md) 的现有名称和语义。根入口可以通过显式转导出逐步指向新实现。
 
 | 拟议入口 | 主要使用者与能力 |
 | --- | --- |
 | `lrss-msc` | 保持现有 v1 导出。新应用优先使用 `createHost`、定义、注册表和数据查询。 |
 | `lrss-msc/simulation` | 可信适配器使用的 Handler、TickDriver、MapLifecycle、运动内核等。 |
 | `lrss-msc/presentation` | 浏览器可用的相机、投影和场景准备能力。组件注册按需加载。 |
-| `lrss-msc/content` | 后续候选入口；M2 不发布，待 M5 定义可复用内容模型与纯校验合同。 |
-| `lrss-msc/content/node` | 后续候选入口；M2 不发布，待 M5 明确 Node-only FSDB reader 合同。 |
+| `lrss-msc/content` | 已有浏览器可用的内部入口；公共子路径仍待明确公共合同、类型及兼容范围。 |
+| `lrss-msc/content/node` | 已有 Node 专用内部入口；公共子路径仍待明确公共合同、类型及运行环境隔离。 |
 | `lrss-msc/loom-realm` | 后续候选入口；M2 不发布，待 LoomRealm adapter 从产品装配中提取。 |
 
 目前仅 `lrss-msc/simulation` 启用，并提供匹配的 `import` 和 `types`。其他子路径不得创建空壳占位；待其职责、消费者、运行环境和合同明确后再加入 exports。根入口不聚合会注册 DOM 元素或读取文件系统的模块。应用调用方只通过公开查询与候选提交操作状态，适配器的授权、运行时对象和内部写入能力不作为应用参数。
@@ -226,7 +226,7 @@ Boss Battle 保留 `systems/boss-map/` 下的运行时与装配入口。它只�
 ```js
 import { createHost } from 'lrss-msc'
 import { Handler, TickDriver } from 'lrss-msc/simulation'
-// Presentation/Content 子路径将在其合同获批后启用。
+// Presentation/Content 子路径将在公共合同、类型与运行环境验证完成后启用。
 ```
 
 根包的自引用测试只覆盖根包作用域。两个产品各有自己的 `package.json`。先使用相对路径指向稳定入口，再分别验证产品 workspace、Node、浏览器打包和隔离源码目录下的模块解析。根据验证结果配置实际的包依赖或构建解析方式，最后再迁移产品的裸包导入。
@@ -279,7 +279,7 @@ M7 已将 World Travel 的[游戏与里程碑清单](../../projects/world-travel
 
 ## 验证与回滚
 
-以下为后续实施各批次的验收方法。本提案仅记录验证要求，未宣称迁移后的测试已经通过。
+以下保留各批次的验收方法。已执行的命令、提交、产物与未覆盖范围见[最终验收记录](../acceptance/m1-m8-acceptance.md)。
 
 ### 依赖与构建环境
 

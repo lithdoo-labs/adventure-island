@@ -7,7 +7,7 @@
 1. [迁移消费者](https://github.com/lithdoo-labs/lrss-msc/commit/26c1c2a6959de1aa27db3039388d64ae3fc215d2)。产品宿主、工作线程、内容编译器、测试、CI 和交付工具直接使用规范路径。保留旧模块供对照，记录 M6 所有 30 个内部转发模块和 v1 公开入口的符号集合。
 2. 清理前在 [a906ee4a](https://github.com/lithdoo-labs/lrss-msc/commit/a906ee4aa81a824b558d7eb260db839a2ee42f6c) 上执行[双产品干净检出](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49132420927)。核验子模块、两层 npm 安装、WZ 重建、内容准入、123 图、两个产品、类型、独立宿主、Chromium 安装与共存。该阶段的临时工作流仅用于保留旧路径时的检查。
 3. 对候选树做静态导入、动态导入、URL、模板路径、测试发现、npm、脚本和工作流搜索。清理时检查每个待移除入口的目标。七份浏览器脚本的原始 Git blob 与 M6 一致。World Travel 的工作线程与 Boss Battle 的工作线程没有跨产品相对导入。旧路径字符串只允许出现在固定 Git 版本读取、原始证据、历史资料、classic 源标签及防回归断言等非运行时位置。
-4. 最终以 [#91 检查](https://github.com/lithdoo-labs/lrss-msc/pull/91/checks)为准。完整 [PWA CI](../../.github/workflows/pwa-ci.yml)在最终目录下再次冷构建，运行冻结夹具、WZ 全量回归、11 项历史夹具、浏览器对照、预算校验和两款 Android Debug 壳构建。没有在 PR 中签名或部署。
+4. 最终提交 `851bfd04` 的[完整工作流](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49133941400)已通过，见[完整验收记录](../acceptance/m1-m8-acceptance.md)。实际检出的 PR 合并提交 `73228673` 与 M8 head 的 Git tree 相同。完整 [PWA CI](../../.github/workflows/pwa-ci.yml)在最终目录下再次冷构建，运行冻结夹具、WZ 全量回归、11 项历史夹具、浏览器对照、预算校验和两款 Android Debug 壳构建。没有在 PR 中签名或部署。
 
 ## 路径去向
 

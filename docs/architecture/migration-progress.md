@@ -1,23 +1,27 @@
 # LRSS-MSC 目录迁移进度
 
-**当前分支**　`refactor/m8-cleanup`
+**集成分支**　`integrate/m1-m8-acceptance`
 
-**代码基线：** `main@c7efe956ce2ce79f679a2162754052126eebd600`  
-**当前阶段**　[M8 兼容清理](m8-cleanup.md)。清理前的双产品干净检出已通过。清理后以 [PR #91 最新提交的检查](https://github.com/lithdoo-labs/lrss-msc/pull/91/checks)为准。
-**总原则：** 先审计、再建立稳定入口、再按责任域迁移；不把目录移动与行为重构合并。
+**代码基线**　`main@c7efe956ce2ce79f679a2162754052126eebd600`
+
+**已验收代码**　`refactor/m8-cleanup@851bfd04be0a6bcbc087f60ea8753a834eaae21f`。M3–M8 的最终布局已通过 [WZ 双产品、Chromium 与 Android Debug 验收](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49133941400)。本集成分支补回文档分支的历史预审，并记录最终证据。
+
+[最终验收记录](../acceptance/m1-m8-acceptance.md)列出实际检出提交、Git tree、测试统计、跳过项补验和产物摘要。[集成说明](../acceptance/m1-m8-integration.md)说明分支冲突与主线发布影响。M2 的 Presentation 公共入口仍未交付，Content 与 LoomRealm 公共子路径继续保留为后续候选。
 
 ## 阶段状态
 
-| 阶段 | 目标 | 状态 | 允许修改范围 | 完成门槛 |
-|---|---|---|---|---|
-| M1 基线审计 | 记录仓库结构、依赖边界、公开合同和迁移不变项 | **完成** | 仅架构文档 | 基线 SHA、关键入口、构建/测试约束、兼容合同和依赖风险有记录 |
-| M2 稳定入口 | 新增已验证的 Simulation 子路径；Presentation/Content 在 ABI 未批准前不公开空壳入口 | **部分完成** | 仅入口、exports、类型和边界测试；不移动实现 | Simulation 新旧入口同一实现；类型与产品自引用解析正确；Presentation/Content 有正式合同后另行启用 |
-| M3 Simulation | 将 LRSS 实现按领域迁入 `src/simulation/` | **代码迁移完成（M3.1–M3.7）；L1 通过，L2 待阶段验收** | 已完成领域迁移、兼容转导出、source-view 与入口测试 | 各批次 L1 已通过；阶段 L2 尚待执行 |
-| M4 Presentation | 将正式组件迁入 `src/presentation/` | **M4.1–M4.6 完成，[L1](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691518) 与 [L2](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49114691514) 通过** | 按组件批次迁移，逐项更新 builder、test glob、source-view | 标签、逻辑键、classic artifacts、双产品回归保持 |
-| M5 Content | 拆分内容模型、Node FSDB reader、验证及共享构建产物 | **M5.0–M5.5 已实施，[M5.6 双产品 CI 通过](https://github.com/lithdoo-labs/lrss-msc/actions/runs/49123194879)** | content/tools/build contracts | Browser/Node 边界通过；Boss Battle 不再导入 World Travel 私有 NPC runtime 实现 |
-| M6 World Travel | 以 Portal 试点后按领域整理产品内部 120 个直属模块 | **M6.0–M6.7 已实施，92 项定向检查通过，完整回归由 M8 覆盖** | 产品源码、脚本和测试引用 | 无绘制宿主、Portal/地图/战斗/NPC/浏览器行为不变 |
-| M7 工程目录 | 整理 tools/tests/docs/delivery，最后迁 LoomRealm Submodule | [已迁移](m7-engineering.md)，M8 清理前干净检出已通过 | 工程路径、CI、Submodule path | 干净检出构建；gitlink SHA 不变；发布链路和测试集合不变 |
-| M8 兼容清理 | 移除无消费者的旧内部路径和命令别名 | [清理与保留项](m8-cleanup.md)，合并前复核最终 CI | 旧路径/别名清理 | 全消费者搜索、双产品 CI、公开 v1 API 兼容 |
+| 阶段 | 已交付内容 | 当前结论 |
+| --- | --- | --- |
+| M1 基线审计 | 基线、依赖边界、兼容合同和迁移计划 | 已记录，当前结论以本表为准 |
+| M2 稳定入口 | 根包及 Simulation 的运行时、类型、对象身份与边界测试 | 部分完成。Presentation 公共入口尚未实现，其他候选子路径也未发布 |
+| M3 Simulation | Movement、Actor、Contracts、Map、Skills、Orchestration 迁入 `src/simulation/` | 代码迁移完成。原独立分支 L1 通过，最终布局的运行时、宿主与双产品回归在 M8 通过 |
+| M4 Presentation | 七个组件及共享资源、绘制与投影职责迁入 `src/presentation/` | 已完成目录迁移，原 M4 和最终 M8 的组件及浏览器验收通过 |
+| M5 Content | 浏览器内容模型、Node 读取、地图装配和跨产品构建输入 | 内部入口与构建隔离完成，M5 及最终 M8 双产品 CI 通过 |
+| M6 World Travel | Portal、Map、Avatar、Combat、NPC、Presentation 和离线装配按领域分组 | 已完成，M8 的真实数据、逻辑宿主、原版差分和 Chromium 回归通过 |
+| M7 工程目录 | tools、tests、docs、examples、Android 壳和 LoomRealm 子模块位置 | 已完成，清理前干净检出与最终两款 Android Debug 构建通过 |
+| M8 兼容清理 | 41 个旧路径、旧命令及隔离视图兼容副本清理 | 已完成，最终快速检查和完整 PR CI 通过。仍使用的公开入口与地图兼容层保留 |
+
+本表记录集成代码的验收范围。M3 独立分支未新增一次单独的 L2 运行，M8 的通过结果对应其最终集成布局。签名发布、正式部署、Android 真机和长时 soak 均不包含在此次 PR 验收中。
 
 ## 批次执行模板
 
@@ -46,12 +50,22 @@
 
 ## M2 决策与当前状态
 
-- 已启用 `lrss-msc/simulation`，运行时与类型均转发到现有 `lrss/` 实现，不复制代码。
-- 根 `lrss-msc` 导出保持不变，现有产品 import 不迁移。
-- `lrss-msc/presentation` 暂不启用：MSC README 明确当前组件为候选实现/NOT APPROVED/不是冻结 ABI，且组件内部模块不是一致的稳定组件入口。先完成 M4 的组件合同与入口盘点，再公开子路径。
-- `lrss-msc/content` 与 `lrss-msc/content/node` 暂不启用：目前没有独立于产品构建流程的完整、稳定、纯浏览器内容模型 API；FSDB reader 也不应被误暴露为 browser-safe。M5 已建立内部入口。公开子路径仍需单独审核。
-- `lrss-msc/loom-realm` 暂不启用：框架适配尚未从产品装配中提取，避免把产品内部路径伪装成稳定公共 API。
-- 不创建空模块或虚假类型声明来满足目录形状；未启用的子路径应当解析失败，而不是返回没有能力的空对象。
+根包 `lrss-msc` 与 `lrss-msc/simulation` 均使用 `src/simulation/index.mjs` 和 `src/simulation/index.d.ts`，历史 `lrss/index.mjs` 与 `lrss/index.d.ts` 转发到同一实现。产品仍使用经过验证的相对导入，产品工作区尚未声明核心包依赖，不能把根包的自引用测试当作产品裸包解析验收。
+
+| 候选子路径 | 实际状态 | 继续实施的内容 |
+| --- | --- | --- |
+| `lrss-msc/presentation` | 原 M2 计划中的表现入口尚未实现 | 选定真实导出、定义类型与副作用边界，验证浏览器依赖闭包、两个产品工作区和隔离源码目录的解析 |
+| `lrss-msc/content` | 已有浏览器可用的内部 `src/content/index.mjs`，未加入 package exports | 明确公共数据合同、类型与兼容范围后公开 |
+| `lrss-msc/content/node` | 已有 Node 专用 `src/content/node.mjs`，未加入 package exports | 为读取和摘要能力定义公共类型，并验证 Node 与浏览器入口隔离 |
+| `lrss-msc/loom-realm` | 共享适配层尚未从产品装配中提取 | 有实际共用行为时提取并验证，保留产品规则归属 |
+
+暂缓公开上述子路径是实施中的范围选择。后续仍需完成相应的合同设计、消费者解析与运行环境测试。目录迁移和真实产品验收的通过，不会自动扩大公开 API。
+
+## 历史批次记录的阅读方式
+
+以下 M3–M6 记录保留当时的路径、阶段状态和命令，以便复核历史提交。其中的旧入口和“待验证”描述不代表最终集成状态。当前命令见根 `package.json`，当前状态见上表，M7、M8 的最终执行结果见[验收记录](../acceptance/m1-m8-acceptance.md)。
+
+[补回的 M4 预审](m4-presentation-plan.md)来自文档分支 `245b41fd` 的两个后续提交，其组件盘点保留，最终进度使用本表。
 
 ## M3.1 Movement 迁移记录
 
@@ -141,4 +155,4 @@
 - 未执行任何源码目录迁移；
 - 未运行本轮完整产品 CI。
 
-以上事项必须在对应实施阶段前完成或纳入该阶段的验收证据。
+M8 已执行源码图和路径消费者复核、源码迁移及完整产品 CI。公开子路径仍按本文件 M2 表列明，原始审计清单保留供追溯。

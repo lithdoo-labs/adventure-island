@@ -5,6 +5,8 @@
   "type": "module",
   "description": "Free Market hub and four connected Boss Battle arenas.",
   "scripts": {
+    "audit:boss": "node scripts/boss-input.mjs",
+    "test:boss": "npm run audit:boss && node --test test/boss-content.test.mjs",
     "audit:skills": "node scripts/skill-input.mjs",
     "build:skills": "node scripts/skill-content.mjs",
     "test:skills": "npm run build:skills && node --test test/skill-content.test.mjs",

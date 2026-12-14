@@ -5,9 +5,9 @@ import {fileURLToPath} from 'node:url';
 import {auditPublishedSceneResources} from '../scripts/pwa/scene-resource-budget.mjs';
 import {buildAdventureIslandInstallationBundle} from '../scripts/pwa/build-installation-bundle.mjs';
 import {accountSceneCanvases} from '../scripts/pwa/scene-canvas-accounting.mjs';
-import {batchCanvasTiles,chooseBackCanvas} from '../../../msc/components/ms-field/src/elements.mjs';
-import {RenderResourceService} from '../../../msc/components/ms-field/src/render-resource-service.mjs';
-import {validateEffectData} from '../../../msc/components/ms-skill-visual/src/validate.mjs';
+import {batchCanvasTiles,chooseBackCanvas} from '../../../src/presentation/components/ms-field/src/elements.mjs';
+import {RenderResourceService} from '../../../src/presentation/components/ms-field/src/render-resource-service.mjs';
+import {validateEffectData} from '../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 
 const canonical=JSON.parse(await readFile(new URL('../dist/staging/adventure-island/installation-bundle.json',import.meta.url)));
 const audit=await auditPublishedSceneResources(canonical.content);

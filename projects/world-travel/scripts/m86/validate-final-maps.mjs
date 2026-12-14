@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {decode,fieldNs,mapNs,sha} from './cost-candidate.mjs';
-import {prepareSkillField,prepareSkillMap,loadSkillPlayer} from '../../systems/adventure-map/mob-skill-content.mjs';
-import {createMapSession,MAP_SESSION_DEFAULT_CONFIG} from '../../systems/adventure-map/map-session.mjs';
-import {applySceneEpochToRenderRoot} from '../../systems/adventure-map/portal-scene-epoch.mjs';
+import {prepareSkillField,prepareSkillMap,loadSkillPlayer} from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
+import {createMapSession,MAP_SESSION_DEFAULT_CONFIG} from '../../systems/adventure-map/map/map-session.mjs';
+import {applySceneEpochToRenderRoot} from '../../systems/adventure-map/presentation/field/portal-scene-epoch.mjs';
 
 const dir=process.argv[2];
 const bytes=await readFile(join(dir,'staging/installation-bundle.json'));

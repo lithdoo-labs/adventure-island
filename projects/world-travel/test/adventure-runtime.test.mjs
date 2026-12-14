@@ -1,9 +1,9 @@
-import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar-locomotion.mjs";
+import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar/avatar-locomotion.mjs";
 import {contactContent,attackContentRecord} from "./contact-content-harness.mjs";
-import {createContactRandom,drawContactAmount} from '../systems/adventure-map/contact-random.mjs';
-import {validateFieldTree} from '../../../msc/components/ms-field/src/validate.mjs';
-import {applyProjectionPatches} from '../systems/adventure-map/render-node-patches.mjs';
-import {seekClipPresentation} from '../../../msc/components/ms-avatar/src/presentation-timing.mjs';
+import {createContactRandom,drawContactAmount} from '../systems/adventure-map/combat/contact/contact-random.mjs';
+import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
+import {applyProjectionPatches} from '../systems/adventure-map/presentation/render-node-patches.mjs';
+import {seekClipPresentation} from '../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 // Runtime contract tests for the Base → Adventure Map vertical slice
 // (issue #62, T1–T3 of docs/implementation/
 // 2026-11-06-base-adventure-map-actor-slice-draft.md §5).
@@ -36,11 +36,11 @@ import mapSubsystem from "../systems/adventure-map/subsystem.mjs";
 import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
-} from "../systems/adventure-map/field-plan-model.mjs";
-import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/field-scene-runtime.mjs";
+} from "../systems/adventure-map/map/field-plan-model.mjs";
+import { FIELD_SCENE_ROOT_KEY } from "../systems/adventure-map/presentation/field/field-scene-runtime.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
 import { sourceGameRoot } from "../scripts/source-build/test-support.mjs";
-import { fieldPlanContentKey,fieldPlanRecordKeyForMap } from "../systems/adventure-map/field-plan-keys.mjs";
+import { fieldPlanContentKey,fieldPlanRecordKeyForMap } from "../systems/adventure-map/map/field-plan-keys.mjs";
 import { fileURLToPath } from "node:url";
 
 const repoRootPath = fileURLToPath(new URL("../", import.meta.url));
@@ -1170,7 +1170,7 @@ test("T3: a Viewport projection failure uses its own stable code", async () => {
 
 async function mobTravelPlans() {
   const { buildCanonicalAdventureMapSimulationPlanContent } = await import("../scripts/pwa/read-adventure-map-simulation-plan.mjs");
-  const { createMovementStateForMap } = await import("../../../lrss/movement/movement-step.mjs");
+  const { createMovementStateForMap } = await import("../../../src/simulation/movement/movement-step.mjs");
   const ids = ["222010000", "222010001"], plans = [];
   for (let i = 0; i < ids.length; i++) {
     const { plan: mobPlan } = await buildCanonicalAdventureMapSimulationPlanContent({ mapId: ids[i] });
@@ -1322,7 +1322,7 @@ test('water pt3 runtime: failed preparation does not loop or roll back movement;
 });
 
 test('pt3 same-map runtime commits once and suppresses reciprocal arrival overlap', async t => {
-  const {createMovementStateForMap}=await import('../../../lrss/movement/movement-step.mjs');
+  const {createMovementStateForMap}=await import('../../../src/simulation/movement/movement-step.mjs');
   const player=createMovementStateForMap({...canonicalFieldPlan.fieldState.player,
     mapEnvironment:canonicalFieldPlan.mapEnvironment,segments:canonicalFieldPlan.footholdCollisionPlan.segments});
   const entry={sourceOrder:0,name:'auto',type:3,x:player.worldX,y:player.worldY+10,
@@ -1687,7 +1687,7 @@ async function startReviewedSkillField(t,field,record,baseline,...targetFields) 
 test('M8.6 formal 126/1 uses a real V hit, projects skill1 and slows held Controls movement', {
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
 },async t=>{
-  const {prepareSkillMap,prepareSkillField,loadSkillPlayer}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap,prepareSkillField,loadSkillPlayer}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const {record,baseline}=await reviewedSkillRecords();
   const mapId='222010100',raw=record('struct.AdventureMapSimulationPlan','map.'+mapId);
   const mob5=await prepareSkillMap(raw);
@@ -1778,7 +1778,7 @@ const reviewedCandidate = {
 };
 
 async function combinationField(record,mapId,nextMap,{templateId,climb,arrival}) {
-  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
   const field=structuredClone((await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId,mobPlan})).plan);
   let x,y;
@@ -2011,7 +2011,7 @@ for (const [templateId,arrival,family] of [
 
 test('M8.6 formal combination banishment carries slow into the authored destination',reviewedCandidate,async t=>{
   const {record,baseline}=await reviewedSkillRecords();
-  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const targetMap='211000000';
   const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+targetMap));
   const target=(await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId:targetMap,mobPlan})).plan;
@@ -2042,7 +2042,7 @@ test('M8.6 formal combination banishment carries slow into the authored destinat
 test('M8.6 formal combination stun holds an attached rope and resumes held climb on expiry',reviewedCandidate,async t=>{
   const {record,baseline}=await reviewedSkillRecords();
   const mapId='200020000';
-  const {prepareSkillMap}=await import('../systems/adventure-map/mob-skill-content.mjs');
+  const {prepareSkillMap}=await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const mobPlan=await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
   const field=structuredClone((await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId,mobPlan})).plan);
   const spawn=mobPlan.placements.find(p=>p.templateId==='3000001');
@@ -2076,7 +2076,7 @@ test('M8.6 formal combination stun holds an attached rope and resumes held climb
 });
 
 async function startStunCast(t, seed, portalAtRelease=false) {
-  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { prepareSkillMap } = await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const { record, baseline } = await reviewedSkillRecords();
   const mapId = '200020000';
   const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
@@ -2186,7 +2186,7 @@ test('M8.6 formal 123/1 retries atomically and gates input and portals until exp
 });
 
 async function startSealCast(t, seed, { testExit=false, rejectStart=false }={}) {
-  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { prepareSkillMap } = await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const { record, baseline } = await reviewedSkillRecords();
   const mapId = '200030000';
   const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
@@ -2357,7 +2357,7 @@ test('M8.6 formal 120/1 permits Portal travel and retains seal through return', 
 });
 
 async function startControlField(t, mapId, record, baseline, playerStart, destination) {
-  const { prepareSkillMap } = await import('../systems/adventure-map/mob-skill-content.mjs');
+  const { prepareSkillMap } = await import('../systems/adventure-map/combat/mob/mob-skill-content.mjs');
   const mobPlan = await prepareSkillMap(record('struct.AdventureMapSimulationPlan','map.'+mapId));
   const field = structuredClone((await buildCanonicalAdventureFieldPlanContent({...sourceGameRoot(),mapId,mobPlan})).plan);
   Object.assign(field.fieldState.player, playerStart, {facing:'right'});

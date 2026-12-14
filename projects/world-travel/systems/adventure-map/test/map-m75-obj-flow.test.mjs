@@ -2,24 +2,24 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/ms-field/test/canonical-budgets.mjs";
-import { RESOURCE_READ_CONCURRENCY } from "../../../../../msc/components/ms-field/src/resource-read-pool.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { summarizeProjectionCanvasBudget } from "../../../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
+import { RESOURCE_READ_CONCURRENCY } from "../../../../../src/presentation/components/ms-field/src/resource-read-pool.mjs";
 import {
   assertM7ExtraMapFieldPlanPublishable,
   M7_230030200_KNOWN_PRESENTATION_GAPS,
-} from "../map-m7-publishability.mjs";
+} from "../validation/map-m7-publishability.mjs";
 import {
   M7_5_MEASURED_WATER_MAP_BUDGETS,
   M7_5_OBJ_FLOW_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
   M7_7_MEASURED_WATER_MAP_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../portal-budgets.mjs";
+} from "../validation/portal-budgets.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
-import { projectObjFlowCameraUpdates } from "../obj-flow-view-projection.mjs";
-import { UNSUPPORTED } from "../../../../../msc/components/ms-map-adapter/src/status.mjs";
+import { projectObjFlowCameraUpdates } from "../presentation/field/obj-flow-view-projection.mjs";
+import { UNSUPPORTED } from "../../../../../src/content/map/status.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

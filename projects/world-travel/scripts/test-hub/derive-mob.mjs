@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {buildCanonicalAdventureMapSimulationPlanContent} from '../pwa/read-adventure-map-simulation-plan.mjs';
-import {projectionHash} from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import {projectionHash} from '../../../../src/content/identity/hash.mjs';
 const bytes=await readFile('.work/m87-dr07/final-v2/staging/installation-bundle.json');
 assert.equal(createHash('sha256').update(bytes).digest('hex'),'0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3');
 const base=JSON.parse(bytes),old=base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>JSON.parse(Buffer.from(e.body,'base64'))).find(f=>f.mapId==='222000000').mobPlan;

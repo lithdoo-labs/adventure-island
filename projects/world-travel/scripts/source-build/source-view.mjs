@@ -20,11 +20,13 @@
  */
 
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { lstat, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { collectSharedSources, compareCodePoints, listFiles } from "./shared-sources.mjs";
 import { CONTENT_SCRIPT_SOURCE_BINDINGS } from "../pwa/build-installation-bundle.mjs";
-import { lfBytes, repositoryBytes, reviewedBytes, sha256Hex, treeStamp } from "./reviewed.mjs";
+import { repositoryBytes, reviewedBytes, sha256Hex, treeStamp } from "./reviewed.mjs";
 
+export { compareCodePoints };
 export const FORMAL_IDENTITY_PATH = "design/references/FORMAL-FSDB-FILE-IDENTITY.json";
 export const REVIEWED_PINS_PATH = "scripts/source-build/reviewed-pins.json";
 export const FORMAL_CONTENT = "content/[FSDB]adventure";
@@ -32,14 +34,8 @@ export const isProductionContent = path => !path.startsWith("content/test-hub/ba
 export const CONTENT_SCOPE = ["content/[FSDB]adventure", "content/test-hub"];
 const ROOT_DOCUMENTS = ["game.json", "launch.pwa.json", "presentation.json", "package.json"];
 const SOURCE_TREES = ["systems", "subsystems", "libs", "scripts/wz_fsdb", "scripts/test-hub"];
-const SKIPPED_SEGMENTS = new Set(["test", "tests", "node_modules", "__pycache__", ".tmp-fsdb"]);
 const STAMP_FILE = ".source-view.json";
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
-/** UTF-8 byte order; equals Python's code-point order for these ASCII paths. */
-export function compareCodePoints(a, b) {
-  return Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
-}
 
 /** sha256 over `path`, NUL and the 32 raw digest bytes of every file, paths in code-point order. */
 export function treeIdentity(fileSha256) {
@@ -52,28 +48,6 @@ export function treeIdentity(fileSha256) {
 
 /** True for PNG bytes; every other content file is UTF-8 text. */
 export const isPng = (bytes) => bytes.length >= 8 && bytes.subarray(0, 8).equals(PNG);
-
-async function walk(root, directory, files) {
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (SKIPPED_SEGMENTS.has(entry.name) || entry.name.startsWith(".git")) continue;
-    const path = join(directory, entry.name);
-    const facts = await lstat(path);
-    if (facts.isSymbolicLink()) throw new TypeError(`source view refuses symlinks: ${relative(root, path)}`);
-    if (facts.isDirectory()) await walk(root, path, files);
-    else if (entry.isFile()) {
-      const rel = relative(root, path).split(sep).join("/");
-      const leaf = rel.split("/").at(-1);
-      if (rel.split("/").some((segment) => SKIPPED_SEGMENTS.has(segment)) || leaf.startsWith(".git")) continue;
-      files.push(rel);
-    }
-  }
-}
-
-async function listFiles(repoRoot, directory) {
-  const files = [];
-  await walk(repoRoot, join(repoRoot, directory), files);
-  return files.sort(compareCodePoints);
-}
 
 async function readInput(repoRoot, path) {
   const facts = await lstat(join(repoRoot, path));
@@ -197,20 +171,14 @@ export async function planSourceView(repoRoot, { content } = {}) {
   for (const directory of SOURCE_TREES) {
     for (const path of await listFiles(repoRoot, directory)) await put(path);
   }
-  for (const shared of ["msc", "lrss"]) {
-    const sharedRoot = resolve(repoRoot, "../..", shared);
-    for (const name of await listFiles(sharedRoot, ".")) {
-      const path = `../../${shared}/${name.replace(/^\.\//u, "")}`;
-      files.set(path, repositoryBytes(await readFile(join(sharedRoot, name)), path));
-    }
-  }
+  await collectSharedSources(repoRoot, files);
   for (const path of ROOT_DOCUMENTS) await put(path);
   await put("research/scripts/audit_m87_npc.py");
   const references = (await listFiles(repoRoot, "design/references")).filter((path) =>
     /\/M8[^/]*\.json$/u.test(path) || pinned.has(path) || path === FORMAL_IDENTITY_PATH);
   for (const path of references) await put(path);
   for (const artifact of new Set(Object.values(CONTENT_SCRIPT_SOURCE_BINDINGS))) {
-    if (artifact.startsWith("loom-realm/")) await put(artifact);
+    if (artifact.startsWith("../../frameworks/loom-realm/")) await put(artifact);
   }
   for (const path of pinned.keys()) if (!files.has(path)) await put(path);
 

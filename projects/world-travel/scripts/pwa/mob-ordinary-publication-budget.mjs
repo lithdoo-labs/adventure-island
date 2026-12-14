@@ -1,17 +1,17 @@
 /** M8.5 data, active shared-cache and sparse-rank envelopes. No runtime admission shortcuts. */
-import {validateMobData} from '../../../../msc/components/ms-mob/src/validate.mjs';
-import {validateEffectData} from '../../../../msc/components/ms-skill-visual/src/validate.mjs';
-import {validateSkillResources,skillResourceKey,SKILL_PRELOAD_LIMITS} from '../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
-import {SKILL_VISUAL_LIMITS} from '../../../../msc/components/ms-skill-visual/src/limits.mjs';
-import {FIELD_INPUT_LIMITS} from '../../../../msc/components/ms-field/src/limits.mjs';
-import {validateFieldTree} from '../../../../msc/components/ms-field/src/validate.mjs';
-import {ordinaryBodyAppearance} from '../../systems/adventure-map/mob-ordinary-attack-plan.mjs';
-import {planWorldRanks} from '../../systems/adventure-map/world-rank-plan.mjs';
-import {attachedEffectOrderKey,damageNumberWorldOrderKey} from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
-import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
-import {layoutDamageNumber} from '../../systems/adventure-map/damage-number-projection.mjs';
+import {validateMobData} from '../../../../src/presentation/components/ms-mob/src/validate.mjs';
+import {validateEffectData} from '../../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
+import {validateSkillResources,skillResourceKey,SKILL_PRELOAD_LIMITS} from '../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
+import {SKILL_VISUAL_LIMITS} from '../../../../src/presentation/components/ms-skill-visual/src/limits.mjs';
+import {FIELD_INPUT_LIMITS} from '../../../../src/presentation/components/ms-field/src/limits.mjs';
+import {validateFieldTree} from '../../../../src/presentation/components/ms-field/src/validate.mjs';
+import {ordinaryBodyAppearance} from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
+import {planWorldRanks} from '../../systems/adventure-map/presentation/field/world-rank-plan.mjs';
+import {attachedEffectOrderKey,damageNumberWorldOrderKey} from '../../../../src/content/map/world-order.mjs';
+import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/presentation/combat/skill-presentation.mjs';
+import {layoutDamageNumber} from '../../systems/adventure-map/presentation/combat/damage-number-projection.mjs';
 import {auditAttackFeedbackSlots} from './attack-feedback-budget.mjs';
-import {CONTACT_NUMBER_MS,CONTACT_PROTECTION_MS} from '../../systems/adventure-map/contact-state.mjs';
+import {CONTACT_NUMBER_MS,CONTACT_PROTECTION_MS} from '../../systems/adventure-map/combat/contact/contact-state.mjs';
 
 const max=values=>Math.max(0,...values),bytes=value=>Buffer.byteLength(JSON.stringify(value));
 const peakPixels=clip=>max(clip.frames.map(f=>f.width*f.height));

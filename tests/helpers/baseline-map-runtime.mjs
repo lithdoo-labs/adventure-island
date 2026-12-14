@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { resolve, relative } from 'node:path';
+import { resolve, relative, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
@@ -18,13 +18,26 @@ export async function loadBaselineMapRuntime({ outputDirectory = evidenceDirecto
     `export * from './${entry}${name}.mjs';`).join('\n'), resolveDir: root },
     bundle: true, platform: 'node', format: 'esm', outfile: output,
     plugins: [{ name: 'immutable-git-reference', setup(builder) {
+      // Resolve the historical graph before esbuild checks the current checkout.
+      // The pinned commit below owns both the names and bytes of these modules.
+      builder.onResolve({ filter: /^\.{1,2}\/.*\.mjs$/ }, ({ path, resolveDir }) => {
+        const file = resolve(resolveDir, path);
+        if (relative(root, file).replaceAll('\\', '/').startsWith(entry)) return { path: file };
+        // Historical records import the original Simulation and Presentation trees.
+        if (/^(?:lrss|msc)\//.test(relative(root, file).replaceAll('\\', '/'))) return { path: file };
+      });
       builder.onLoad({ filter: /\.mjs$/ }, ({ path }) => {
         const sourcePath = relative(root, path).replaceAll('\\', '/');
         if (sourcePath.startsWith('../')) throw new Error('reference escaped repository');
-        const contents = execFileSync('git', ['show', `${baselineCommit}:${sourcePath}`],
+        const baselinePath = sourcePath.startsWith('src/presentation/components/')
+          ? sourcePath.replace('src/presentation/components/', 'msc/components/')
+          : sourcePath.startsWith('src/presentation/projection/map-adapter/')
+            ? sourcePath.replace('src/presentation/projection/map-adapter/', 'msc/components/ms-map-adapter/src/')
+            : sourcePath;
+        const contents = execFileSync('git', ['show', `${baselineCommit}:${baselinePath}`],
           { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
         inputs.push({ path: sourcePath, sha256: createHash('sha256').update(contents).digest('hex') });
-        return { contents, loader: 'js' };
+        return { contents, loader: 'js', resolveDir: resolve(root, dirname(baselinePath)) };
       });
     } }],
   });

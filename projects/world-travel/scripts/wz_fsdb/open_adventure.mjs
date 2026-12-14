@@ -1,5 +1,5 @@
 import path from "node:path";
-import { openFsdb, listFsdbEntries } from "../../loom-realm/packages/fsdb/dist/index.js";
+import { openFsdb, listFsdbEntries } from "../../../../frameworks/loom-realm/packages/fsdb/dist/index.js";
 
 function containerDatabase(fsdbDirectory) {
   const base = path.basename(fsdbDirectory);

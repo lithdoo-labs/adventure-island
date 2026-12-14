@@ -3,9 +3,9 @@ import test from 'node:test';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { buildCanonicalAdventureAvatarContent } from '../scripts/pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../msc/components/ms-avatar/src/plan-projection.mjs';
-import { startFieldServer } from '../../../msc/components/ms-field/test/harness.mjs';
-const { chromium } = createRequire(new URL('../loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
+import { projectAvatarFromPlan } from '../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
+import { startFieldServer } from '../../../src/presentation/components/ms-field/test/harness.mjs';
+const { chromium } = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
 async function screenPixels(page, points) {
   const png = await page.screenshot({ omitBackground: true });
@@ -25,7 +25,7 @@ test('DR-05 WebProjector: real hit/default, warm alert, RGB/alpha tint, handoff 
   const browser = await chromium.launch({ headless: true }); t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 });
   const errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(server.origin);
-  for (const name of ['ms-field','ms-skill-visual','ms-viewport']) await page.addScriptTag({ content: await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`, import.meta.url), 'utf8') });
+  for (const name of ['ms-field','ms-skill-visual','ms-viewport']) await page.addScriptTag({ content: await readFile(new URL(`../../../src/presentation/components/${name}/browser/${name}.browser.js`, import.meta.url), 'utf8') });
   await page.evaluate(async ({ avatar, resources }) => {
     document.documentElement.style.background = document.body.style.background = 'transparent';
     const { WebProjector } = await import('/packages/renderer/dist/internal/web-projector.js');

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCanonicalAdventureAvatarContent } from '../../../scripts/pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
-import { validateWorldItemAttrs, validateWorldAttrs, validateAvatarAttrs, validateWorldItemTree } from '../../../../../msc/components/ms-field/src/validate.mjs';
-import { collectRenderResources } from '../../../../../msc/components/ms-field/src/render-preparation.mjs';
-import { projectContactFeedbackAttrs } from '../contact-feedback-projection.mjs';
-import { stepContactTick } from '../contact-state.mjs';
+import { projectAvatarFromPlan } from '../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
+import { validateWorldItemAttrs, validateWorldAttrs, validateAvatarAttrs, validateWorldItemTree } from '../../../../../src/presentation/components/ms-field/src/validate.mjs';
+import { collectRenderResources } from '../../../../../src/presentation/components/ms-field/src/render-preparation.mjs';
+import { projectContactFeedbackAttrs } from '../presentation/combat/contact-feedback-projection.mjs';
+import { stepContactTick } from '../combat/contact/contact-state.mjs';
 import { stateWith, inputFor } from './contact-state-fixture.mjs';
 const built = await buildCanonicalAdventureAvatarContent();
 const avatar = projectAvatarFromPlan(built.plan, { expressionPlans: built.feedbackPlans });

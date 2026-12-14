@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
 import {
   assertM7ExtraMapFieldPlanPublishable,
   M7_230030200_KNOWN_PRESENTATION_GAPS,
   M7_230030200_SWIM_FACT,
-} from "../map-m7-publishability.mjs";
-import { UNSUPPORTED } from "../../../../../msc/components/ms-map-adapter/src/status.mjs";
+} from "../validation/map-m7-publishability.mjs";
+import { UNSUPPORTED } from "../../../../../src/content/map/status.mjs";
 import {
   assertM7WaterMapResourceBoundary,
   collectMapResourceRefsFromFieldTree,

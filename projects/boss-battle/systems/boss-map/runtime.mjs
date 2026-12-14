@@ -1,11 +1,11 @@
-import {Handler} from '../../../../lrss/handler.mjs';
-import {movementIntentFromHeldForState} from '../../../../lrss/movement/movement-intent.mjs';
-import {cameraForViewport, stepCameraFollow} from '../../../../msc/components/ms-field/src/camera.mjs';
-import {projectBackCameraUpdates} from '../../../../msc/components/ms-field/src/back-view-projection.mjs';
-import {projectObjFlowCameraUpdates} from '../../../../msc/components/ms-field/src/obj-flow-view-projection.mjs';
-import {projectViewportRelayoutUpdates} from '../../../../msc/components/ms-field/src/viewport-view-projection.mjs';
-import {compareWorldOrder, playerWorldOrderKey} from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
-import {presentationTimingAttrs} from '../../../../msc/components/ms-avatar/src/presentation-attrs.mjs';
+import {Handler} from '../../../../src/simulation/orchestration/handler.mjs';
+import {movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
+import {cameraForViewport, stepCameraFollow} from '../../../../src/presentation/components/ms-field/src/camera.mjs';
+import {projectBackCameraUpdates} from '../../../../src/presentation/components/ms-field/src/back-view-projection.mjs';
+import {projectObjFlowCameraUpdates} from '../../../../src/presentation/components/ms-field/src/obj-flow-view-projection.mjs';
+import {projectViewportRelayoutUpdates} from '../../../../src/presentation/components/ms-field/src/viewport-view-projection.mjs';
+import {compareWorldOrder, playerWorldOrderKey} from '../../../../src/content/map/world-order.mjs';
+import {presentationTimingAttrs} from '../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs';
 
 const actions = {stand: 'stand1', walk: 'walk1', jump: 'jump', swim: 'fly', climb: 'rope', prone: 'prone', sit: 'sit'};
 export const actionFor = movement => movement.mode === 'climb' && movement.ropeContact?.l === 1 ? 'ladder' : actions[movement.locomotion] ?? 'stand1';

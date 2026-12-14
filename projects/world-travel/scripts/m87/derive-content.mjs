@@ -1,11 +1,11 @@
 /** Offline deterministic compiler. All source bytes are passed in; no filesystem fallback. */
-import { canonicalJson, projectionHash as hash, sha256Hex as sha } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
-import { validateNpcMapPlan, npcClipBounds, npcWorldOrderKey, npcResourceId } from '../../systems/adventure-map/npc-plan.mjs';
-import { validateFieldPlan } from '../../systems/adventure-map/field-plan-model.mjs';
-import { compareWorldOrder, staticWorldOrderKey, playerWorldOrderKey } from '../../../../msc/components/ms-map-adapter/src/world-order.mjs';
-import { planWorldRanks } from '../../systems/adventure-map/world-rank-plan.mjs';
-import { validateNpcFieldPlan } from '../../systems/adventure-map/npc-field-plan.mjs';
-import { prepareSkillMap } from '../../systems/adventure-map/mob-skill-content.mjs';
+import { canonicalJson, projectionHash as hash, sha256Hex as sha } from '../../../../src/content/identity/hash.mjs';
+import { validateNpcMapPlan, npcClipBounds, npcWorldOrderKey, npcResourceId } from '../../systems/adventure-map/npc/npc-plan.mjs';
+import { validateFieldPlan } from '../../systems/adventure-map/map/field-plan-model.mjs';
+import { compareWorldOrder, staticWorldOrderKey, playerWorldOrderKey } from '../../../../src/content/map/world-order.mjs';
+import { planWorldRanks } from '../../systems/adventure-map/presentation/field/world-rank-plan.mjs';
+import { validateNpcFieldPlan } from '../../systems/adventure-map/npc/npc-field-plan.mjs';
+import { prepareSkillMap } from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 
 export const PINS=Object.freeze({baseline:'2eb372957727aea5b4cc03cc61c2d14cafb5d772bea157ca472dbe8b7e374567',
   stage:'9db0946506a43b91d0ce41fe84381a8a652295989b9e5720fb3059e980aeb055',

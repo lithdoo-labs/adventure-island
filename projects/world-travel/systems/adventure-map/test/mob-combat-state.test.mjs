@@ -4,22 +4,22 @@ import { buildCanonicalMobOrdinaryAttackContent } from '../../../scripts/pwa/rea
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../../../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';
-import { projectionHash } from '../../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { projectionHash } from '../../../../../src/content/identity/hash.mjs';
 import { planInput } from './mob-plan-fixture.mjs';
-import { buildMapSimulationPlan } from '../map-simulation-plan-build.mjs';
-import { validateMapSimulationPlan, M85_MOB_POLICY } from '../map-simulation-plan.mjs';
-import { M85_PLAYER_ATTACK_POLICY } from '../player-attack-policy.mjs';
-import { MOB_ORDINARY_POLICY } from '../mob-ordinary-attack-policy.mjs';
-import { ordinaryBodyAppearance } from '../mob-ordinary-attack-plan.mjs';
+import { buildMapSimulationPlan } from '../content-build/map-simulation-plan-build.mjs';
+import { validateMapSimulationPlan, M85_MOB_POLICY } from '../map/map-simulation-plan.mjs';
+import { M85_PLAYER_ATTACK_POLICY } from '../combat/player/player-attack-policy.mjs';
+import { MOB_ORDINARY_POLICY } from '../combat/mob/mob-ordinary-attack-policy.mjs';
+import { ordinaryBodyAppearance } from '../combat/mob/mob-ordinary-attack-plan.mjs';
 import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, copyMapRuntimeSnapshot, restoreSnapshot,
-  validateMapRuntime, prepareMapRuntimeDeparture, mobPosition, mobFacing, mobActionFrame } from '../map-runtime-state.mjs';
-import { createMapAttackState, stepMapAttackTick } from '../map-attack-runtime.mjs';
-import { beginPlayerAttack, finishPlayerAttack } from '../player-attack-state.mjs';
-import { createAttackRandomSequence } from '../player-attack-random.mjs';
+  validateMapRuntime, prepareMapRuntimeDeparture, mobPosition, mobFacing, mobActionFrame } from '../map/map-runtime-state.mjs';
+import { createMapAttackState, stepMapAttackTick } from '../combat/map-attack-runtime.mjs';
+import { beginPlayerAttack, finishPlayerAttack } from '../combat/player/player-attack-state.mjs';
+import { createAttackRandomSequence } from '../combat/player/player-attack-random.mjs';
 import { applyMobCombatReaction, beginMobOrdinaryOccupancy, decideMobCombat, disengageMobCombat,
-  finishMobOrdinaryOccupancy, mobOrdinaryGeometryReaches } from '../mob-combat-state.mjs';
-import { stepMobSimulation, stepMobCombatTick, stepMobCombatTicks } from '../mob-simulation.mjs';
-import { createMapStateCache, planTransition, peek, MAP_STATE_CACHE_DEVELOPMENT_CONFIG } from '../map-state-cache.mjs';
+  finishMobOrdinaryOccupancy, mobOrdinaryGeometryReaches } from '../combat/mob/mob-combat-state.mjs';
+import { stepMobSimulation, stepMobCombatTick, stepMobCombatTicks } from '../combat/mob/mob-simulation.mjs';
+import { createMapStateCache, planTransition, peek, MAP_STATE_CACHE_DEVELOPMENT_CONFIG } from '../map/map-state-cache.mjs';
 
 const ordinary = await buildCanonicalMobOrdinaryAttackContent();
 const playerContent = assertPublishedPlayerAttackContent((await buildCanonicalAdventureSkillContent({ playerAttackFormat: 2 })).entries, { formatVersion: 2 });
@@ -326,7 +326,7 @@ test('inactive v4 cache retains frozen timers, complete dead populations, TTL/LR
 });
 
 test('all 122 actual maps initialize, tick and round-trip complete v4 snapshots without changing compatibility/content',async()=>{
-  const ids=(await import('../mob-ordinary-attack-adoption.mjs')).M85_MAP_IDS;let total=0;
+  const ids=(await import('../content-build/mob-ordinary-attack-adoption.mjs')).M85_MAP_IDS;let total=0;
   for(const mapId of ids){
     const built=await buildCanonicalAdventureMapSimulationPlanContent({mapId,formatVersion:4,ordinaryContent:ordinary});
     const r=createMapRuntime(built.plan,createMapInstanceAllocator(),{combatContext:ctx()});

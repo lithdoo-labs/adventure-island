@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { buildCanonicalAdventureAvatarContent } from '../pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../../msc/components/ms-avatar/src/plan-projection.mjs';
-import { collectRenderResources } from '../../../../msc/components/ms-field/src/render-preparation.mjs';
+import { projectAvatarFromPlan } from '../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
+import { collectRenderResources } from '../../../../src/presentation/components/ms-field/src/render-preparation.mjs';
 const root = new URL('../../', import.meta.url);
 const json = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
 const bundle = await json('dist/staging/adventure-island/installation-bundle.json');
@@ -27,16 +27,16 @@ assert.equal(maps.length,122);
 const built=await buildCanonicalAdventureAvatarContent();
 const projected=projectAvatarFromPlan(built.plan,{expressionPlans:built.feedbackPlans});
 const files=[
-  '../../msc/components/ms-avatar/src/plan-projection.mjs','../../msc/components/ms-avatar/src/ms-avatar.mjs','../../msc/components/ms-avatar/browser/ms-avatar.browser.js',
-  '../../msc/components/ms-field/src/avatar-field-projection.mjs','../../msc/components/ms-field/src/player-node.mjs','../../msc/components/ms-field/src/field-project.mjs',
-  '../../msc/components/ms-field/src/validate.mjs','../../msc/components/ms-field/src/elements.mjs','../../msc/components/ms-field/browser/ms-field.browser.js',
-  'systems/adventure-map/field-static-projection.mjs','systems/adventure-map/contact-feedback-projection.mjs',
+  '../../src/presentation/components/ms-avatar/src/plan-projection.mjs','../../src/presentation/components/ms-avatar/src/ms-avatar.mjs','../../src/presentation/components/ms-avatar/browser/ms-avatar.browser.js',
+  '../../src/presentation/components/ms-field/src/avatar-field-projection.mjs','../../src/presentation/components/ms-field/src/player-node.mjs','../../src/presentation/components/ms-field/src/field-project.mjs',
+  '../../src/presentation/components/ms-field/src/validate.mjs','../../src/presentation/components/ms-field/src/elements.mjs','../../src/presentation/components/ms-field/browser/ms-field.browser.js',
+  'systems/adventure-map/content-build/field-static-projection.mjs','systems/adventure-map/presentation/combat/contact-feedback-projection.mjs',
   'systems/adventure-map/test/contact-feedback-projection.test.mjs','test/m83-feedback-browser.e2e.test.mjs',
   'test/m83-feedback-pwa.e2e.test.mjs','scripts/research/record_m83_feedback.mjs'];
 const fingerprints=await Promise.all(files.map(async path=>({path,sha256:createHash('sha256').update(await readFile(new URL(path,root))).digest('hex')})));
 const unitFiles=['systems/adventure-map/test/contact-feedback-projection.test.mjs','systems/adventure-map/test/contact-state.test.mjs',
-  '../../msc/components/ms-avatar/test/plan-projection.test.mjs','../../msc/components/ms-avatar/test/composition.test.mjs','../../msc/components/ms-avatar/test/validate.test.mjs',
-  '../../msc/components/ms-field/test/validate.test.mjs','../../msc/components/ms-field/test/render-preparation.test.mjs'];
+  '../../src/presentation/components/ms-avatar/test/plan-projection.test.mjs','../../src/presentation/components/ms-avatar/test/composition.test.mjs','../../src/presentation/components/ms-avatar/test/validate.test.mjs',
+  '../../src/presentation/components/ms-field/test/validate.test.mjs','../../src/presentation/components/ms-field/test/render-preparation.test.mjs'];
 const report={schema:'m83-dr05-validation-v1',clientDate:'2026-12-04',generatedAt:new Date().toISOString(),
   scope:'DR-05 projection/components and published catalogs; contact business entry remains disabled',
   environment:{node:process.version,platform:process.platform},

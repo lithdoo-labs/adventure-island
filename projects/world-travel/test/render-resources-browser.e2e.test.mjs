@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { startFieldServer } from "../../../msc/components/ms-field/test/harness.mjs";
+import { startFieldServer } from "../../../src/presentation/components/ms-field/test/harness.mjs";
 
-const { chromium } = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
+const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 
 test("real projector keeps the scene covered through independent preloading and first paint; warm return, cancellation and retry", { timeout: 60_000 }, async (t) => {
   const server = await startFieldServer({ index: new Map(), scriptBytes: new Uint8Array() });
@@ -15,7 +15,7 @@ test("real projector keeps the scene covered through independent preloading and 
   const errors = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(server.origin);
   for (const name of ["ms-viewport", "ms-field", "ms-avatar", "ms-skill-visual"]) {
-    await page.addScriptTag({ content: await readFile(new URL(`../../../msc/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
+    await page.addScriptTag({ content: await readFile(new URL(`../../../src/presentation/components/${name}/browser/${name}.browser.js`, import.meta.url), "utf8") });
   }
   await page.evaluate(async () => {
     const { WebProjector } = await import("/packages/renderer/dist/internal/web-projector.js");

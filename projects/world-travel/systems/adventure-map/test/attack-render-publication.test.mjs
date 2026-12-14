@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { content } from "../../../test/m84-feedback-fixture.mjs";
-import { createMapSession } from "../map-session.mjs";
-import { createAttackRenderPublisher } from "../attack-feedback-projection.mjs";
-import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, clearAttackFeedback } from "../attack-feedback.mjs";
-import { createAttackRandomSequence } from "../player-attack-random.mjs";
-import { beginPlayerAttack } from "../player-attack-state.mjs";
-import { mobPosition, captureSnapshot } from "../map-runtime-state.mjs";
+import { createMapSession } from "../map/map-session.mjs";
+import { createAttackRenderPublisher } from "../presentation/combat/attack-feedback-projection.mjs";
+import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, clearAttackFeedback } from "../combat/player/attack-feedback.mjs";
+import { createAttackRandomSequence } from "../combat/player/player-attack-random.mjs";
+import { beginPlayerAttack } from "../combat/player/player-attack-state.mjs";
+import { mobPosition, captureSnapshot } from "../map/map-runtime-state.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 

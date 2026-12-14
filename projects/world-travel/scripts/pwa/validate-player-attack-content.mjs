@@ -1,8 +1,8 @@
 /** Re-derive from FINAL publication bytes; no trust in a reader's cached plan. */
-import { contentVersionOf, projectionHash } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { contentVersionOf, projectionHash } from "../../../../src/content/identity/hash.mjs";
 import { derivePlayerAttackContent, validatePlayerAttackContentPlan,
-  PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY, M85_PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/player-attack-content-plan.mjs";
-import { requireMob } from "../../systems/adventure-map/mob-contract.mjs";
+  PLAYER_ATTACK_PLAN_NAMESPACE, PLAYER_ATTACK_PLAN_KEY, M85_PLAYER_ATTACK_PLAN_KEY } from "../../systems/adventure-map/combat/player/player-attack-content-plan.mjs";
+import { requireMob } from "../../systems/adventure-map/combat/mob/mob-contract.mjs";
 
 export function assertPublishedPlayerAttackContent(entries, { formatVersion = 1 } = {}) {
   const byKey = new Map(entries.map(e => [`${e.kind}\0${e.namespace}\0${e.key}`, e]));

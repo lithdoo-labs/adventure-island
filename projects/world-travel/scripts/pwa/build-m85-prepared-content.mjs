@@ -2,13 +2,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
-import { contentVersionOf, projectionHash } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
-import { requireMob } from '../../systems/adventure-map/mob-contract.mjs';
+import { contentVersionOf, projectionHash } from '../../../../src/content/identity/hash.mjs';
+import { requireMob } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
 import { buildCanonicalMobOrdinaryAttackContent, assertPublishedMobOrdinaryAttackContent } from './read-mob-ordinary-attack-content.mjs';
 import { buildCanonicalAdventureMapSimulationPlanContent, MAP_SIMULATION_PLAN_NAMESPACE } from './read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureSkillContent } from './read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from './validate-player-attack-content.mjs';
-import { M85_MAP_IDS } from '../../systems/adventure-map/mob-ordinary-attack-adoption.mjs';
+import { M85_MAP_IDS } from '../../systems/adventure-map/content-build/mob-ordinary-attack-adoption.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
 const identity = e => `${e.kind}\0${e.namespace}\0${e.key}`;

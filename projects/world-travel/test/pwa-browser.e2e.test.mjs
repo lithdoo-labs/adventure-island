@@ -23,15 +23,15 @@ import {
 } from "../scripts/pwa/build-installation-bundle.mjs";
 import { buildCanonicalSyntheticAvatarContent } from "../scripts/pwa/synthetic-avatar-content.mjs";
 import { FIXTURE_LOGICAL_MODULE, composeAvatarFixturePayload } from "./pwa-avatar-fixture.mjs";
-import { COLORS, FRAME_MARKERS } from "../../../msc/components/cms-actor/test/synthetic-fsdb.mjs";
+import { COLORS, FRAME_MARKERS } from "../../../src/presentation/components/cms-actor/test/synthetic-fsdb.mjs";
 import {
   M6_PORTAL_BUDGETS,
   M7_6_VIEWPORT_BUDGETS,
   M7_7_MEASURED_WATER_MAP_BUDGETS,
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../systems/adventure-map/portal-budgets.mjs";
-import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../msc/components/ms-viewport/src/layout.mjs";
+} from "../systems/adventure-map/validation/portal-budgets.mjs";
+import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../src/presentation/components/ms-viewport/src/layout.mjs";
 
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
@@ -40,7 +40,7 @@ const CANONICAL_CONTENT_COUNT = canonicalAdventure.entries.length + Object.keys(
 const FIXTURE_CONTENT_COUNT = buildCanonicalSyntheticAvatarContent().entries.length + 1;
 
 // Resolve Playwright from the exact pinned framework workspace installed by CI.
-const requireFromFramework = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url));
+const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
 
 // ---------------------------------------------------------------------------
@@ -130,7 +130,7 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.equal(evidence.cmsActorRegistered, "function", "the canonical cms-actor classic script must register cms-actor");
     assert.equal(evidence.controlsInputRegistered, "function", "the pinned Controls classic script must register game-controls-input");
     assert.equal(evidence.controlled, true, JSON.stringify({ diagnostics, evidence }));
-    assert.match(evidence.controllerScript, /\/pwa\/adventure-island\/service-worker\.js$/);
+    assert.match(evidence.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
     assert.equal(evidence.generation.appId, "adventure-island");
     assert.equal(evidence.generation.basePath, "/pwa/world-travel/");
     assert.deepEqual(evidence.executableModules, ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
@@ -1316,24 +1316,24 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
 // cache release. Never a bare customElements.get check.
 // ---------------------------------------------------------------------------
 
-const GENERIC_BUILDER = fileURLToPath(new URL("loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot));
+const GENERIC_BUILDER = fileURLToPath(new URL("../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs", repoRoot));
 
 /** Explicit, honest skip reasons when the environment lacks a prerequisite. */
 async function actorE2eSkipReason() {
   const required = [
     GENERIC_BUILDER,
-    fileURLToPath(new URL("loom-realm/apps/pwa/scripts/build-identity.mjs", repoRoot)),
-    fileURLToPath(new URL("loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs", repoRoot)),
-    fileURLToPath(new URL("loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot)),
+    fileURLToPath(new URL("../../frameworks/loom-realm/apps/pwa/scripts/build-identity.mjs", repoRoot)),
+    fileURLToPath(new URL("../../frameworks/loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs", repoRoot)),
+    fileURLToPath(new URL("../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot)),
   ];
   for (const file of required) {
-    try { await access(file); } catch { return `pinned LoomRealm generic PWA builder artifacts are missing (${path.relative(repoRootPath, file)}); run the framework build inside loom-realm/ first`; }
+    try { await access(file); } catch { return `pinned LoomRealm generic PWA builder artifacts are missing (${path.relative(repoRootPath, file)}); run the framework build inside frameworks/loom-realm/ first`; }
   }
   try {
     requireFromFramework.resolve("esbuild");
   } catch {
     try {
-      createRequire(new URL("../loom-realm/package.json", import.meta.url)).resolve("esbuild");
+      createRequire(new URL("../../../frameworks/loom-realm/package.json", import.meta.url)).resolve("esbuild");
     } catch {
       return "esbuild is not installed inside the pinned loom-realm checkout (the generic builder bundles its runtime scripts with it)";
     }
@@ -1482,7 +1482,7 @@ test("the canonical synthetic Content projects a paper-doll actor in the real PW
   assert.deepEqual(evidence.executableModules, [FIXTURE_LOGICAL_MODULE]);
   assert.equal(evidence.contentCount, FIXTURE_CONTENT_COUNT);
   assert.equal(evidence.controlled, true, "the Service Worker must control the fixture page");
-  assert.match(evidence.controllerScript, /\/pwa\/adventure-island\/service-worker\.js$/);
+  assert.match(evidence.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
   assert.equal(evidence.cmsActorRegistered, "function", "the canonical cms-actor IIFE must be bootstrapped from the Service Worker Content route");
 
   // 5. The worker consumed the published records through the real Content API.

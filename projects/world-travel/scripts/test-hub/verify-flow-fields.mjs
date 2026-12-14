@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {refreshFlowField,FLOW_FIELD_COUNTS} from './refresh-flow-fields.mjs';
 import {connectHubField,BASELINE_SHA} from './build.mjs';
-import {collectRenderResources} from '../../../../msc/components/ms-field/src/render-preparation.mjs';
+import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
 /**
  * `base` is the accepted M87 package the hub was composed on: the frozen

@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture,first,context,engage,player,rect,sourceInput,preparedInput,incoming,setAge,movement,reviewed } from './mob-ordinary-runtime-fixture.mjs';
-import { stepMobOrdinaryAttacks, ordinaryRelativeSegmentIntersection, prepareMobIncomingTick } from '../mob-ordinary-attack-runtime.mjs';
-import { mobOrdinaryGeometryReaches,beginMobOrdinaryOccupancy,applyMobCombatReaction,disengageMobCombat } from '../mob-combat-state.mjs';
-import { stepMobSimulation } from '../mob-simulation.mjs';
-import { validateMapRuntime,mobPosition,captureSnapshot } from '../map-runtime-state.mjs';
-import { createContactRandomSequence } from '../contact-random.mjs';
-import { createIncomingHitState,stepIncomingHitTick,incomingMobSources } from '../incoming-hit-state.mjs';
-import { createMapAttackState,stepMapAttackTick } from '../map-attack-runtime.mjs';
-import { beginPlayerAttack } from '../player-attack-state.mjs';
+import { stepMobOrdinaryAttacks, ordinaryRelativeSegmentIntersection, prepareMobIncomingTick } from '../combat/mob/mob-ordinary-attack-runtime.mjs';
+import { mobOrdinaryGeometryReaches,beginMobOrdinaryOccupancy,applyMobCombatReaction,disengageMobCombat } from '../combat/mob/mob-combat-state.mjs';
+import { stepMobSimulation } from '../combat/mob/mob-simulation.mjs';
+import { validateMapRuntime,mobPosition,captureSnapshot } from '../map/map-runtime-state.mjs';
+import { createContactRandomSequence } from '../combat/contact/contact-random.mjs';
+import { createIncomingHitState,stepIncomingHitTick,incomingMobSources } from '../combat/contact/incoming-hit-state.mjs';
+import { createMapAttackState,stepMapAttackTick } from '../combat/map-attack-runtime.mjs';
+import { beginPlayerAttack } from '../combat/player/player-attack-state.mjs';
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';
 

@@ -1,10 +1,10 @@
 import {defineSubsystem, cancelled, failed} from '@loomrealm/subsystem';
 import {createControlsConsumer} from '@loomrealm-game/common-controls/subsystem';
-import {planSchedulerDrain} from '../../../../lrss/movement/simulation-scheduler.mjs';
-import {movementIntentFromHeldForState} from '../../../../lrss/movement/movement-intent.mjs';
-import {createScenePresentationGate, sceneEventFromOwnerPublication} from '../../../../msc/components/ms-viewport/src/scene-presentation-gate.mjs';
-import {SCENE_PRESENTATION_CHANNEL} from '../../../../msc/components/ms-viewport/src/scene-presentation-contract.mjs';
-import {wrapSceneWithViewportFrame, logicalViewportFromScreen, logicalViewportFromResolutionEvent, VIEWPORT_RESOLUTION_CHANNEL} from '../../../../msc/components/ms-viewport/src/viewport-frame.mjs';
+import {planSchedulerDrain} from '../../../../src/simulation/movement/simulation-scheduler.mjs';
+import {movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
+import {createScenePresentationGate, sceneEventFromOwnerPublication} from '../../../../src/presentation/components/ms-viewport/src/scene-presentation-gate.mjs';
+import {SCENE_PRESENTATION_CHANNEL} from '../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs';
+import {wrapSceneWithViewportFrame, logicalViewportFromScreen, logicalViewportFromResolutionEvent, VIEWPORT_RESOLUTION_CHANNEL} from '../../../../src/presentation/components/ms-viewport/src/viewport-frame.mjs';
 import {createMapHost} from './runtime.mjs';
 
 export default defineSubsystem(scope => ({

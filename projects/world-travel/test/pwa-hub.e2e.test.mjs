@@ -9,7 +9,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import test from "node:test";
 
-const requireFromFramework = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url));
+const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
 const routes = JSON.parse(await readFile(new URL("../content/test-hub/routes.json", import.meta.url), "utf8"));
 

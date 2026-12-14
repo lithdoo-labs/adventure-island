@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile}from'node:fs/promises';
 import {createHash}from'node:crypto';
 import {fileURLToPath}from'node:url';
-import {validatePwaBundlePayload}from'../loom-realm/apps/pwa/scripts/build-bundle.mjs';
-import {pwaBundleId}from'../loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs';
+import {validatePwaBundlePayload}from'../../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
+import {pwaBundleId}from'../../../frameworks/loom-realm/apps/pwa/scripts/pwa-bundle-id.mjs';
 import {buildAdventureIslandInstallationBundle}from'../scripts/pwa/build-installation-bundle.mjs';
 import {assertNoRawArchiveEntries}from'../scripts/pwa/build-staging.mjs';
 import {auditPublishedSceneResources}from'../scripts/pwa/scene-resource-budget.mjs';
 import {accountSceneCanvases}from'../scripts/pwa/scene-canvas-accounting.mjs';
 import {auditM85RenderBudgets,ordinaryMapEnvelope}from'../scripts/pwa/mob-ordinary-publication-budget.mjs';
 import {assertPublishedMobOrdinaryAttackContent}from'../scripts/pwa/read-mob-ordinary-attack-content.mjs';
-import {RenderResourceService}from'../../../msc/components/ms-field/src/render-resource-service.mjs';
+import {RenderResourceService}from'../../../src/presentation/components/ms-field/src/render-resource-service.mjs';
 
 const directory=new URL('../dist/m85-dr07/',import.meta.url),read=async name=>JSON.parse(await readFile(new URL(name,directory),'utf8'));
 const installedBytes=await readFile(new URL('installation-bundle.json',directory)),installed=validatePwaBundlePayload(JSON.parse(installedBytes));

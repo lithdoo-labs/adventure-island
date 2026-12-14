@@ -16,22 +16,22 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const soakTest = path.join(repoRoot, "test", "pwa-release-soak.e2e.test.mjs");
-const runE2e = path.join(repoRoot, "loom-realm", "apps", "pwa", "scripts", "run-e2e.mjs");
+const runE2e = path.join(repoRoot, "../../frameworks/loom-realm", "apps", "pwa", "scripts", "run-e2e.mjs");
 const productStaging = path.join(repoRoot, "dist", "staging", "adventure-island");
 const frameworkStaging = path.join(
   repoRoot,
-  "loom-realm",
+  "../../frameworks/loom-realm",
   "apps",
   "pwa",
   "dist",
   "staging",
   "pwa",
-  "adventure-island",
+  "world-travel",
 );
 
 const env = { ...process.env };
 if (!env.LOOMREALM_PWA_BASE_PATH) {
-  env.LOOMREALM_PWA_BASE_PATH = "/pwa/adventure-island/";
+  env.LOOMREALM_PWA_BASE_PATH = "/pwa/world-travel/";
 }
 if (!env.ADVENTURE_RELEASE_SOAK_MS && !env.ADVENTURE_RELEASE_SOAK_CYCLES) {
   env.ADVENTURE_RELEASE_SOAK_CYCLES = String(6);

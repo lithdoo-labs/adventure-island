@@ -135,12 +135,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:projects/world-travel/loom-realm)"
-          actual="$(git -C projects/world-travel/loom-realm rev-parse HEAD)"
+          expected="$(git rev-parse HEAD:frameworks/loom-realm)"
+          actual="$(git -C frameworks/loom-realm rev-parse HEAD)"
           test "$expected" = "$actual"
-          test -f projects/world-travel/loom-realm/apps/pwa/scripts/build-bundle.mjs
-          test -f projects/world-travel/loom-realm/packages/game-package/package.json
-          test -f projects/world-travel/loom-realm/packages/game-launcher-hostra/package.json
+          test -f frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs
+          test -f frameworks/loom-realm/packages/game-package/package.json
+          test -f frameworks/loom-realm/packages/game-launcher-hostra/package.json
           echo "LoomRealm submodule at pinned commit: $actual"
       - uses: actions/download-artifact@v4
         with:

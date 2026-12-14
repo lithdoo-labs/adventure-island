@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {canonical,setup} from './mob-pwa-shared.mjs';
 import {buildContactFixtureExecutable,findContactFixtureWorker} from './m83-contact-fixture-build.mjs';
 import {contactContent} from './contact-content-harness.mjs';
-import {loadSkillPresentationPlan} from '../systems/adventure-map/skill-presentation.mjs';
+import {loadSkillPresentationPlan} from '../systems/adventure-map/presentation/combat/skill-presentation.mjs';
 
 test('DR-10 real C smoke overlaps a live contact number in a content-derived window',{timeout:90000},async t=>{
   const evidence={status:'running',canonicalBundleId:canonical.bundleId};

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyContactOutcomeToMovement, mergeContactImpulse } from '../contact-impulse.mjs';
-import { createContactSession } from '../contact-state.mjs';
-import { movementIntentFromHeld } from '../../../../../lrss/movement/movement-intent.mjs';
+import { applyContactOutcomeToMovement, mergeContactImpulse } from '../combat/contact/contact-impulse.mjs';
+import { createContactSession } from '../combat/contact/contact-state.mjs';
+import { movementIntentFromHeld } from '../../../../../src/simulation/movement/movement-intent.mjs';
 import { inputFor, stateWith } from './contact-state-fixture.mjs';
 import { movement, outcome, step, ground, empty, idle } from './contact-impulse-fixture.mjs';
 

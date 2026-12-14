@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
 import test from 'node:test';
-import { openFsdb, listFsdbEntries, openFsdbObject } from '../loom-realm/packages/fsdb/dist/index.js';
+import { openFsdb, listFsdbEntries, openFsdbObject } from '../../../frameworks/loom-realm/packages/fsdb/dist/index.js';
 import { sourceGameRoot } from '../scripts/source-build/test-support.mjs';
 
 const stage = process.env.M86_SKILL_STAGE;

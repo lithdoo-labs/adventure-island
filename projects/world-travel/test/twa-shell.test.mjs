@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { INSTALL_BASE_PATH, INSTALL_THEME_COLOR } from "../scripts/pwa/install-shell.mjs";
 import { decodePng } from "../scripts/pwa/install-shell.mjs";
-import { TWA_ICON_DENSITIES, writeTwaIcons } from "../scripts/pwa/write-twa-icons.mjs";
+import { TWA_ICON_DENSITIES, TWA_RES_DIR, writeTwaIcons } from "../../../tools/pwa/write-twa-icons.mjs";
 import {
   ASSETLINKS_HIDDEN_PATH,
   ASSETLINKS_PATH,
@@ -18,9 +19,28 @@ import {
   TWA_PUBLIC_PATH,
 } from "../scripts/pwa/ensure-twa-route.mjs";
 
-const manifest = await readFile(new URL("../android/twa/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
-const strings = await readFile(new URL("../android/twa/app/src/main/res/values/strings.xml", import.meta.url), "utf8");
-const colors = await readFile(new URL("../android/twa/app/src/main/res/values/colors.xml", import.meta.url), "utf8");
+const shell = new URL("../../../delivery/android/twa/", import.meta.url);
+const [manifest, strings, colors] = await Promise.all([
+  "app/src/main/AndroidManifest.xml",
+  "app/src/main/res/values/strings.xml",
+  "app/src/main/res/values/colors.xml",
+].map(path => readFile(new URL(path, shell), "utf8")));
+
+test("the shared Android shell uses both delivery products and the launcher artwork directory", async () => {
+  assert.equal(resolve(TWA_RES_DIR), resolve(fileURLToPath(shell), "app/src/main/res"));
+  const gradle = await readFile(new URL("app/build.gradle", shell), "utf8");
+  const reference = gradle.match(/rootProject\.file\("([^"]+)"\)/);
+  assert.ok(reference, "Gradle must read the shared delivery manifest");
+  const productsUrl = new URL(reference[1], shell);
+  assert.equal(productsUrl.href, new URL("../../../delivery/products.json", import.meta.url).href);
+  const { products } = JSON.parse(await readFile(productsUrl, "utf8"));
+  const packages = Object.fromEntries(products.map(p => [p.id, p.packageId]));
+  assert.equal(packages["world-travel"], "ltd.lithd.adventureisland");
+  assert.equal(packages["boss-battle"], "ltd.lithd.bossbattle");
+  assert.equal(products.find(p => p.id === "world-travel").basePath, INSTALL_BASE_PATH);
+  assert.match(gradle, /applicationId product\.packageId/);
+  assert.match(gradle, /launchUrl: delivery\.origin \+ product\.basePath/);
+});
 
 test("the TWA shell opens the live Adventure Island site in sticky immersive landscape", () => {
   assert.match(manifest, /package android:name="com.android.chrome"/);

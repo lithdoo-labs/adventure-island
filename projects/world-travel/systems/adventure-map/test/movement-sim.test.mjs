@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { avatarSortKey, objSortKey } from "../../../../../msc/components/ms-map-adapter/src/depth.mjs";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { buildFootholdCollisionPlan } from "../foothold-collision-plan-build.mjs";
-import { buildArrivalMovementState } from "../portal-arrival.mjs";
-import {BUSINESS_TICK_MS,createMovementState,findLandingSegment,stepMovement,applyExternalImpulse,UNCONTACTED_LAYER} from "../../../../../lrss/movement/movement-sim.mjs";
-import {applyMovementToFieldState} from "../movement-field-projection.mjs";
-import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
-import { hashFieldState as stateHash } from "../field-state-hash.mjs";
-import { createStaticFieldState } from "../../../../../msc/components/ms-field/src/field-state.mjs";
-import { applyCameraToFieldState } from "../camera-state.mjs";
+import { avatarSortKey, objSortKey } from "../../../../../src/content/map/depth.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { buildFootholdCollisionPlan } from "../content-build/foothold-collision-plan-build.mjs";
+import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
+import {BUSINESS_TICK_MS,createMovementState,findLandingSegment,stepMovement,applyExternalImpulse,UNCONTACTED_LAYER} from "../../../../../src/simulation/movement/movement-sim.mjs";
+import {applyMovementToFieldState} from "../avatar/movement-field-projection.mjs";
+import { movementIntentFromHeld } from "../../../../../src/simulation/movement/movement-intent.mjs";
+import { hashFieldState as stateHash } from "../validation/field-state-hash.mjs";
+import { createStaticFieldState } from "../../../../../src/presentation/components/ms-field/src/field-state.mjs";
+import { applyCameraToFieldState } from "../presentation/field/camera-state.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const movementConfig = Object.freeze({

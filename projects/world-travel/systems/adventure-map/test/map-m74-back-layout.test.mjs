@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { UNSUPPORTED } from "../../../../../msc/components/ms-map-adapter/src/status.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { UNSUPPORTED } from "../../../../../src/content/map/status.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/ms-field/test/canonical-budgets.mjs";
-import { M7_PORTAL_BUDGETS } from "../portal-budgets.mjs";
-import { projectBackCameraUpdates } from "../back-view-projection.mjs";
+import { summarizeProjectionCanvasBudget } from "../../../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
+import { M7_PORTAL_BUDGETS } from "../validation/portal-budgets.mjs";
+import { projectBackCameraUpdates } from "../presentation/field/back-view-projection.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { validateBackData } from "../../ms-field/src/validate.mjs";
+import { validateBackData } from "../../../../src/presentation/components/ms-field/src/validate.mjs";
 import { buildMapProjection } from "../src/index.mjs";
 import { RESOURCE_MISSING } from "../src/status.mjs";
 import { resetSyntheticFsdb, writeSyntheticMap } from "./fixtures/synthetic-fsdb.mjs";

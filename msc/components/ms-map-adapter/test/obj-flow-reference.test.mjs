@@ -1,10 +1,10 @@
-import {worldTravelRoot} from "../../../test/world-travel-fixture.mjs";
+import {worldTravelRoot} from "../../../../tests/helpers/world-travel-fixture.mjs";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildMapProjection} from '../src/index.mjs';
 import {layoutObjFlowView} from '../src/obj-flow.mjs';
 import {OBJ_FLOW_POLICY,objRepeatBounds,objFlowMotion,objFlowCopies} from '../src/obj-flow-geometry.mjs';
-import {validateMapObjectData} from '../../ms-field/src/validate.mjs';
+import {validateMapObjectData} from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import {referenceMotionOffset} from '../src/back-layout.mjs';
 
 function layout(flow,cx=0,cy=0,rx=10,ry=-20){return layoutObjFlowView({bounds:{x:-13,y:-17},placement:{flow,cx,cy,rx,ry,

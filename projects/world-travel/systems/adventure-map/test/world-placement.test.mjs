@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { withLiveWorldPlacement } from "../avatar-locomotion.mjs";
+import { withLiveWorldPlacement } from "../avatar/avatar-locomotion.mjs";
 
 test("a body swap publishes the live feet, not the snapshot from the last scene build", () => {
   const snapshot = {

@@ -26,11 +26,11 @@ export async function buildContactFixtureExecutable(payload, settings={}) {
   const baseline=(await build(options)).outputFiles[0].text;
   assert.equal(sha(baseline),entry.contentVersion,'fixture must start from exact staged executable sources');
   const patched=await build({...options,plugins:[{name:'m83-test-only-contact-observation',setup(plugin){
-    plugin.onLoad({filter:/[\\/]systems[\\/]adventure-map[\\/](contact-runtime|subsystem)\.mjs$/},async args=>{
+    plugin.onLoad({filter:/[\\/]systems[\\/]adventure-map[\\/](combat[\\/]contact[\\/]contact-runtime|subsystem)\.mjs$/},async args=>{
       let contents=await readFile(args.path,'utf8');
       if(args.path.endsWith('contact-runtime.mjs')) {
         contents=replaceOnce(contents,"import { createContactRandom }", "import { createContactRandomSequence, createContactRandom }");
-        contents=`import {createWorkerContactFixture} from '../../test/m83-contact-worker-fixture.mjs';\nconst fixture=createWorkerContactFixture(${JSON.stringify(config)});\n`+contents;
+        contents=`import {createWorkerContactFixture} from '../../../../test/m83-contact-worker-fixture.mjs';\nconst fixture=createWorkerContactFixture(${JSON.stringify(config)});\n`+contents;
         contents=replaceOnce(contents,'  if (!resultRandom || !jitterRandom) {',
           "  resultRandom ??= createContactRandomSequence({id:'fixture:result',words:fixture.config.resultWords});\n  jitterRandom ??= createContactRandom({id:'fixture:jitter',seed:fixture.config.jitterSeed});\n  if (!resultRandom || !jitterRandom) {");
         contents=replaceOnce(contents,'      const result = stepContactTick(base,',

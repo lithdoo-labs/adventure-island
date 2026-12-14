@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {setup,ready} from './mob-pwa-shared.mjs';
-import {playerInPortalTriggerBox} from '../systems/adventure-map/portal-trigger.mjs';
+import {playerInPortalTriggerBox} from '../systems/adventure-map/portal/logic/portal-trigger.mjs';
 const diagnosticOnly=process.env.DR07_DIAGNOSTIC_ONLY==='1';
 const dir=process.env.DR07_EVIDENCE_DIR??(diagnosticOnly?'dist/m84-dr07-attempt03-diagnostic':'dist/m84-dr07-attempt03-followup'),startedAt=process.env.DR07_STARTED_AT??'2026-12-05T16:02:17Z';
 await fs.mkdir(dir);

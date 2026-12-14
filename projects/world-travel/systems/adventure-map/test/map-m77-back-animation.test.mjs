@@ -2,21 +2,21 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { SUPPORTED_BACK_LAYOUT_TYPES } from "../../../../../msc/components/ms-map-adapter/src/back-layout.mjs";
-import { UNSUPPORTED } from "../../../../../msc/components/ms-map-adapter/src/status.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { SUPPORTED_BACK_LAYOUT_TYPES } from "../../../../../src/presentation/projection/map-adapter/back-layout.mjs";
+import { UNSUPPORTED } from "../../../../../src/content/map/status.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
-import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/ms-field/test/canonical-budgets.mjs";
+import { summarizeProjectionCanvasBudget } from "../../../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
 import {
   M7_230030200_KNOWN_PRESENTATION_GAPS,
   assertM7ExtraMapFieldPlanPublishable,
-} from "../map-m7-publishability.mjs";
+} from "../validation/map-m7-publishability.mjs";
 import {
   M7_PORTAL_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
   M7_7_MEASURED_WATER_MAP_BUDGETS,
-} from "../portal-budgets.mjs";
+} from "../validation/portal-budgets.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const THIRTEEN_MAP_IDS = Object.freeze([

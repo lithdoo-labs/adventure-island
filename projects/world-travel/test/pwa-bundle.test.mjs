@@ -67,7 +67,7 @@ import {
   FIELD_PLAN_KEY,
   FIELD_PLAN_NAMESPACE,
   validateFieldPlan,
-} from "../systems/adventure-map/field-plan-model.mjs";
+} from "../systems/adventure-map/map/field-plan-model.mjs";
 import {
   assertExactMapResourceRefSets,
   collectMapResourceRefsFromFieldTree,
@@ -75,12 +75,12 @@ import {
 import {
   measureAvatarPlanDataBytes,
   validateAvatarPlan,
-} from "../../../msc/components/cms-actor/src/avatar-model.mjs";
+} from "../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
 
 const repoRoot = new URL("../", import.meta.url);
 const repoRootPath = fileURLToPath(repoRoot);
 const scriptPath = fileURLToPath(new URL("../scripts/pwa/build-installation-bundle.mjs", import.meta.url));
-const loomRealmRoot = new URL("loom-realm/", repoRoot);
+const loomRealmRoot = new URL("../../frameworks/loom-realm/", repoRoot);
 
 const EXPECTED_GAME_ENTRY = Object.freeze({
   formatVersion: 1,
@@ -144,9 +144,9 @@ const EXECUTABLE_ABSOLUTE_SOURCES = Object.freeze({
   "subsystems/adventure-map.mjs": fileURLToPath(new URL("../systems/adventure-map/subsystem.mjs", import.meta.url)),
 });
 
-/** The Controls artifact's repo-relative path segments (frozen binding value). */
-const CONTROLS_RELATIVE_SEGMENTS = Object.freeze(
-  CONTENT_SCRIPT_SOURCE_BINDINGS[`resource\0resource.Presentation\0${CONTROLS_SCRIPT_KEY}`].split("/"),
+/** Fixtures keep shared inputs inside the temporary root. */
+const FIXTURE_CONTROLS_SEGMENTS = Object.freeze(
+  CONTENT_SCRIPT_SOURCE_BINDINGS[`resource\0resource.Presentation\0${CONTROLS_SCRIPT_KEY}`].replace(/^\.\.\/\.\.\//u, "").split("/"),
 );
 
 // A fully isolated "project root" that mimics a fresh checkout of this
@@ -168,50 +168,50 @@ async function makeIsolatedGameRoot() {
   }
   await mkdir(path.join(isolatedRoot, "components", "ms-viewport", "browser"), { recursive: true });
   await copyFile(
-    path.join(repoRootPath, "../../msc/components", "ms-viewport", "browser", "ms-viewport.browser.js"),
+    path.join(repoRootPath, "../../src/presentation/components", "ms-viewport", "browser", "ms-viewport.browser.js"),
     path.join(isolatedRoot, "components", "ms-viewport", "browser", "ms-viewport.browser.js"),
   );
   await mkdir(path.join(isolatedRoot, "components", "ms-field", "browser"), { recursive: true });
   await copyFile(
-    path.join(repoRootPath, "../../msc/components", "ms-field", "browser", "ms-field.browser.js"),
+    path.join(repoRootPath, "../../src/presentation/components", "ms-field", "browser", "ms-field.browser.js"),
     path.join(isolatedRoot, "components", "ms-field", "browser", "ms-field.browser.js"),
   );
   await mkdir(path.join(isolatedRoot, "components", "ms-avatar", "browser"), { recursive: true });
   await copyFile(
-    path.join(repoRootPath, "../../msc/components", "ms-avatar", "browser", "ms-avatar.browser.js"),
+    path.join(repoRootPath, "../../src/presentation/components", "ms-avatar", "browser", "ms-avatar.browser.js"),
     path.join(isolatedRoot, "components", "ms-avatar", "browser", "ms-avatar.browser.js"),
   );
   await mkdir(path.join(isolatedRoot, "components", "ms-skill-visual", "browser"), { recursive: true });
   await copyFile(
-    path.join(repoRootPath, "../../msc/components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
+    path.join(repoRootPath, "../../src/presentation/components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
     path.join(isolatedRoot, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
   );
   await mkdir(path.join(isolatedRoot, "components", "cms-actor", "browser"), { recursive: true });
   await mkdir(path.join(isolatedRoot, "components", "ms-mob", "browser"), { recursive: true });
   await mkdir(path.join(isolatedRoot, "components", "ms-npc", "browser"), { recursive: true });
-  await copyFile(path.join(repoRootPath,'../../msc/components','ms-npc','browser','ms-npc.browser.js'),path.join(isolatedRoot,'components','ms-npc','browser','ms-npc.browser.js'));
+  await copyFile(path.join(repoRootPath,'../../src/presentation/components','ms-npc','browser','ms-npc.browser.js'),path.join(isolatedRoot,'components','ms-npc','browser','ms-npc.browser.js'));
   await copyFile(
-    path.join(repoRootPath, "../../msc/components", "ms-mob", "browser", "ms-mob.browser.js"),
+    path.join(repoRootPath, "../../src/presentation/components", "ms-mob", "browser", "ms-mob.browser.js"),
     path.join(isolatedRoot, "components", "ms-mob", "browser", "ms-mob.browser.js"),
   );
   await copyFile(
-    path.join(repoRootPath, "../../msc/components", "cms-actor", "browser", "cms-actor.browser.js"),
+    path.join(repoRootPath, "../../src/presentation/components", "cms-actor", "browser", "cms-actor.browser.js"),
     path.join(isolatedRoot, "components", "cms-actor", "browser", "cms-actor.browser.js"),
   );
   const controlsSource = path.join(
-    repoRootPath, "loom-realm", "game-libs", "game-common-controls", "dist", "browser", "device-input.browser.js",
+    repoRootPath, "../../frameworks/loom-realm", "game-libs", "game-common-controls", "dist", "browser", "device-input.browser.js",
   );
-  await mkdir(path.dirname(path.join(isolatedRoot, ...CONTROLS_RELATIVE_SEGMENTS)), { recursive: true });
+  await mkdir(path.dirname(path.join(isolatedRoot, ...FIXTURE_CONTROLS_SEGMENTS)), { recursive: true });
   await copyFile(
     controlsSource,
-    path.join(isolatedRoot, ...CONTROLS_RELATIVE_SEGMENTS),
+    path.join(isolatedRoot, ...FIXTURE_CONTROLS_SEGMENTS),
   );
   await copyPwaContentInputs(repoRootPath, isolatedRoot, canonicalAdventure.sources);
   const build = (outputFile, options = {}) => buildAdventureIslandInstallationBundle({
     gameRoot: isolatedRoot,
     outputFile,
     verifyGitlink: false,
-    contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../msc/','')])),
+    contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','').replace('../../frameworks/','frameworks/')])),
     ...options,
     executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
   });
@@ -363,9 +363,7 @@ test("the CLI builds a byte-deterministic installation-bundle v1 payload", async
     assert.equal(summary.executableCount, 2);
     assert.equal(summary.contentCount, expectedContentIdentities().length);
     assert.deepEqual(summary.executableModules, ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
-    let gitlink;
-    try { gitlink = execFileSync("git", ["-C", repoRootPath, "rev-parse", "HEAD:./loom-realm"], { encoding: "utf8" }).trim(); }
-    catch { gitlink = execFileSync("git", ["-C", repoRootPath, "rev-parse", "HEAD:loom-realm"], { encoding: "utf8" }).trim(); }
+    const gitlink = execFileSync("git", ["-C", repoRootPath, "rev-parse", "HEAD:frameworks/loom-realm"], { encoding: "utf8" }).trim();
     assert.match(gitlink, /^[0-9a-f]{40}$/u);
     assert.equal(summary.frameworkSha, gitlink);
 
@@ -458,15 +456,15 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
     const run = runCli(["--output", path.join(temp, "bundle.json")]);
     assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
     const payload = JSON.parse(await readText(path.join(temp, "bundle.json")));
-    const fieldScriptBytes = await readFile(fileURLToPath(new URL("../../msc/components/ms-field/browser/ms-field.browser.js", repoRoot)));
-    const viewportScriptBytes = await readFile(fileURLToPath(new URL("../../msc/components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)));
-    const avatarScriptBytes = await readFile(fileURLToPath(new URL("../../msc/components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)));
-    const mobScriptBytes = await readFile(fileURLToPath(new URL("../../msc/components/ms-mob/browser/ms-mob.browser.js", repoRoot)));
-    const npcScriptBytes = await readFile(fileURLToPath(new URL("../../msc/components/ms-npc/browser/ms-npc.browser.js", repoRoot)));
-    const skillScriptBytes = await readFile(fileURLToPath(new URL("../../msc/components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)));
-    const actorScriptBytes = await readFile(fileURLToPath(new URL("../../msc/components/cms-actor/browser/cms-actor.browser.js", repoRoot)));
+    const fieldScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-field/browser/ms-field.browser.js", repoRoot)));
+    const viewportScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)));
+    const avatarScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)));
+    const mobScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-mob/browser/ms-mob.browser.js", repoRoot)));
+    const npcScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-npc/browser/ms-npc.browser.js", repoRoot)));
+    const skillScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-skill-visual/browser/ms-skill-visual.browser.js", repoRoot)));
+    const actorScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/cms-actor/browser/cms-actor.browser.js", repoRoot)));
     const controlsScriptBytes = await readFile(fileURLToPath(
-      new URL("loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot),
+      new URL("../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot),
     ));
 
     for (const entry of payload.content) {
@@ -849,7 +847,7 @@ test("non-sanctioned Content script sources are rejected — never the ESM sourc
           executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
           contentScriptSources: {
             ...CONTENT_SCRIPT_SOURCE_BINDINGS,
-            [actorIdentity]: `../../msc/components/cms-actor/${esmSource}`,
+            [actorIdentity]: `../../src/presentation/components/cms-actor/${esmSource}`,
           },
         }),
         /classic script|module syntax/,
@@ -859,8 +857,8 @@ test("non-sanctioned Content script sources are rejected — never the ESM sourc
     // The Controls binding must not publish the framework's ESM/TS sources
     // (or any scanning of its source tree) instead of the built IIFE.
     for (const badControls of [
-      "loom-realm/game-libs/game-common-controls/src/subsystem.ts",
-      "loom-realm/game-libs/game-common-controls/dist/subsystem.js",
+      "../../frameworks/loom-realm/game-libs/game-common-controls/src/subsystem.ts",
+      "../../frameworks/loom-realm/game-libs/game-common-controls/dist/subsystem.js",
     ]) {
       await assert.rejects(
         buildAdventureIslandInstallationBundle({
@@ -882,7 +880,7 @@ test("non-sanctioned Content script sources are rejected — never the ESM sourc
         outputFile: path.join(temp, "out-kind.json"),
         verifyGitlink: false,
         executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
-        contentScriptSources: { [`record\0resource.Presentation\0x`]: "../../msc/components/cms-actor/browser/cms-actor.browser.js" },
+        contentScriptSources: { [`record\0resource.Presentation\0x`]: "../../src/presentation/components/cms-actor/browser/cms-actor.browser.js" },
       }),
       /must publish resource entries/,
     );
@@ -1107,7 +1105,7 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
       const output = path.join(temp, "fixture-bundle.json");
       const runBuild = () => buildAdventureIslandInstallationBundle({
         gameRoot: fixture,
-        contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../msc/','')])),
+        contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','').replace('../../frameworks/','frameworks/')])),
         outputFile: output,
         verifyGitlink: false,
         executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
@@ -1134,40 +1132,40 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
       });
       await mkdir(path.join(fixture, "components", "ms-viewport", "browser"), { recursive: true });
       await copyFile(
-        path.join(repoRootPath, "../../msc/components", "ms-viewport", "browser", "ms-viewport.browser.js"),
+        path.join(repoRootPath, "../../src/presentation/components", "ms-viewport", "browser", "ms-viewport.browser.js"),
         path.join(fixture, "components", "ms-viewport", "browser", "ms-viewport.browser.js"),
       );
       await mkdir(path.join(fixture, "components", "ms-field", "browser"), { recursive: true });
       await copyFile(
-        path.join(repoRootPath, "../../msc/components", "ms-field", "browser", "ms-field.browser.js"),
+        path.join(repoRootPath, "../../src/presentation/components", "ms-field", "browser", "ms-field.browser.js"),
         path.join(fixture, "components", "ms-field", "browser", "ms-field.browser.js"),
       );
       await mkdir(path.join(fixture, "components", "ms-avatar", "browser"), { recursive: true });
       await copyFile(
-        path.join(repoRootPath, "../../msc/components", "ms-avatar", "browser", "ms-avatar.browser.js"),
+        path.join(repoRootPath, "../../src/presentation/components", "ms-avatar", "browser", "ms-avatar.browser.js"),
         path.join(fixture, "components", "ms-avatar", "browser", "ms-avatar.browser.js"),
       );
       await mkdir(path.join(fixture, "components", "ms-skill-visual", "browser"), { recursive: true });
       await copyFile(
-        path.join(repoRootPath, "../../msc/components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
+        path.join(repoRootPath, "../../src/presentation/components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
         path.join(fixture, "components", "ms-skill-visual", "browser", "ms-skill-visual.browser.js"),
       );
       await mkdir(path.join(fixture, "components", "cms-actor", "browser"), { recursive: true });
       await mkdir(path.join(fixture, "components", "ms-mob", "browser"), { recursive: true });
       await mkdir(path.join(fixture, "components", "ms-npc", "browser"), { recursive: true });
-      await copyFile(path.join(repoRootPath,'../../msc/components','ms-npc','browser','ms-npc.browser.js'),path.join(fixture,'components','ms-npc','browser','ms-npc.browser.js'));
+      await copyFile(path.join(repoRootPath,'../../src/presentation/components','ms-npc','browser','ms-npc.browser.js'),path.join(fixture,'components','ms-npc','browser','ms-npc.browser.js'));
       await copyFile(
-        path.join(repoRootPath, "../../msc/components", "ms-mob", "browser", "ms-mob.browser.js"),
+        path.join(repoRootPath, "../../src/presentation/components", "ms-mob", "browser", "ms-mob.browser.js"),
         path.join(fixture, "components", "ms-mob", "browser", "ms-mob.browser.js"),
       );
       await copyFile(
-        path.join(repoRootPath, "../../msc/components", "cms-actor", "browser", "cms-actor.browser.js"),
+        path.join(repoRootPath, "../../src/presentation/components", "cms-actor", "browser", "cms-actor.browser.js"),
         path.join(fixture, "components", "cms-actor", "browser", "cms-actor.browser.js"),
       );
-      await mkdir(path.dirname(path.join(fixture, ...CONTROLS_RELATIVE_SEGMENTS)), { recursive: true });
+      await mkdir(path.dirname(path.join(fixture, ...FIXTURE_CONTROLS_SEGMENTS)), { recursive: true });
       await copyFile(
-        path.join(repoRootPath, ...CONTROLS_RELATIVE_SEGMENTS),
-        path.join(fixture, ...CONTROLS_RELATIVE_SEGMENTS),
+        path.join(repoRootPath, "../..", ...FIXTURE_CONTROLS_SEGMENTS),
+        path.join(fixture, ...FIXTURE_CONTROLS_SEGMENTS),
       );
       await copyPwaContentInputs(repoRootPath, fixture, canonicalAdventure.sources);
 
@@ -1400,7 +1398,7 @@ test("the artifact carries no research material or sensitive markers", async () 
     for (const input of whitelisted) {
       assert.match(
         input,
-        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|\.\.\/\.\.\/msc\/components\/(ms-field|ms-avatar|ms-viewport|ms-skill-visual|ms-mob|ms-npc|cms-actor)\/browser\/|loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
+        /^(game\.json|launch\.pwa\.json|presentation\.json|systems\/|\.\.\/\.\.\/src\/presentation\/components\/(ms-field|ms-avatar|ms-viewport|ms-skill-visual|ms-mob|ms-npc|cms-actor)\/browser\/|\.\.\/\.\.\/frameworks\/loom-realm\/game-libs\/game-common-controls\/dist\/browser\/)/u,
         `input whitelist entry must stay canonical: ${input}`,
       );
     }
@@ -1484,7 +1482,7 @@ async function tryImportLoomRealmPackage(packagePath) {
 }
 
 const pwaLauncher = await tryImportLoomRealmPackage("packages/game-launcher-pwa/dist/index.js");
-const UNBUILT_NOTE = "loom-realm packages are not built; run `npm install && npm run build:packages` inside loom-realm/ to enable deep validation";
+const UNBUILT_NOTE = "loom-realm packages are not built; run `npm install && npm run build:packages` inside frameworks/loom-realm/ to enable deep validation";
 
 test("the pinned buildPwaExecutableIndexV1 accepts the payload executable graph", {
   skip: !pwaLauncher && UNBUILT_NOTE,

@@ -3,10 +3,10 @@ import test from 'node:test';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {buildMapProjection} from '../../../msc/components/ms-map-adapter/src/index.mjs';
-import {layoutObjFlowView} from '../../../msc/components/ms-map-adapter/src/obj-flow.mjs';
-import {projectViewportRelayoutUpdates} from '../systems/adventure-map/viewport-view-projection.mjs';
-import {startFieldServer,preparePresentation,openFieldPage,launchChromium,waitFor,SCRIPT_PATH,INSTALLATION_ID,BEARER} from '../../../msc/components/ms-field/test/harness.mjs';
+import {buildMapProjection} from '../../../src/presentation/projection/map-adapter/build.node.mjs';
+import {layoutObjFlowView} from '../../../src/presentation/projection/map-adapter/obj-flow.mjs';
+import {projectViewportRelayoutUpdates} from '../systems/adventure-map/presentation/field/viewport-view-projection.mjs';
+import {startFieldServer,preparePresentation,openFieldPage,launchChromium,waitFor,SCRIPT_PATH,INSTALLATION_ID,BEARER} from '../../../src/presentation/components/ms-field/test/harness.mjs';
 
 test('synthetic flow=3 retains both-axis phase, depth, decoded frames and retires cleanly',{timeout:60000},async t=>{
  const p=await buildMapProjection({gameRoot:process.cwd(),mapId:'230010001',viewport:{width:800,height:600}});
@@ -16,11 +16,11 @@ test('synthetic flow=3 retains both-axis phase, depth, decoded frames and retire
   anchorOffsetX:old.anchorOffsetX,anchorOffsetY:old.anchorOffsetY,viewport:{width:800,height:600},cameraX:-600,cameraY:400});
  n.data.layout=l.layout;n.attrs['world-x']=String(l.worldX);n.attrs['world-y']=String(l.worldY);
  const tree={...p.projection.root,attrs:{'camera-x':'-600','camera-y':'400',visible:'true'},children:[n]};
- const index=new Map(),scriptBytes=await readFile('../../msc/components/ms-field/browser/ms-field.browser.js');
+ const index=new Map(),scriptBytes=await readFile('../../src/presentation/components/ms-field/browser/ms-field.browser.js');
  for(const f of n.data.frames){const r=f.image.resource;index.set(r.namespace+'\0'+r.key,{bytes:await readFile('content/[FSDB]adventure/[resource]Map/'+r.key+'.png'),mime:'image/png',contentVersion:r.contentVersion});}
  index.set('resource.Presentation\0ms-field/ms-field.browser.js',{bytes:scriptBytes,mime:'text/javascript',contentVersion:'sha256:'+createHash('sha256').update(scriptBytes).digest('hex')});
  const server=await startFieldServer({index,scriptBytes});t.after(()=>server.close());
- const prepared=await preparePresentation({origin:server.origin,index,configPath:resolve('../../msc/components/ms-field/presentation.json'),scriptPath:SCRIPT_PATH});
+ const prepared=await preparePresentation({origin:server.origin,index,configPath:resolve('../../src/presentation/components/ms-field/presentation.json'),scriptPath:SCRIPT_PATH});
  const chromium=await launchChromium();t.after(()=>chromium.close());const page=await openFieldPage(t,{chromium,origin:server.origin,prepared,installationId:INSTALLATION_ID,bearer:BEARER,viewport:{width:800,height:600}});
  await page.evaluate(tree=>__open(tree),tree);await waitFor(page,()=>document.querySelector('ms-map-object')?.diagnostics().state==='ready','flow3 ready');
  const before=await page.evaluate(()=>{window.flow3=document.querySelector('ms-map-object');return {reads:flow3.diagnostics().resourceReads,start:flow3._presentationStart,elapsed:flow3._flowElapsedMs};});

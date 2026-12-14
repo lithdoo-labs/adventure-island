@@ -25,7 +25,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const repoRoot = new URL("../", import.meta.url);
-const loomRealmRoot = new URL("loom-realm/", repoRoot);
+const loomRealmRoot = new URL("../../frameworks/loom-realm/", repoRoot);
 
 const EXPECTED_PRESENTATION = Object.freeze({
   formatVersion: 1,
@@ -135,7 +135,7 @@ test("the root presentation manifest registers Controls, ms-avatar, ms-field, an
   // convention (`resource.<namespace>`, renderer-host.ts), to real classic
   // artifacts — regular files that are NOT ES modules.
   const controlsArtifact = await readFile(
-    new URL("loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot),
+    new URL("../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js", repoRoot),
     "utf8",
   ).catch(() => null);
   if (controlsArtifact !== null) {
@@ -146,18 +146,18 @@ test("the root presentation manifest registers Controls, ms-avatar, ms-field, an
   // absent locally — CI builds it before pwa:bundle and the bundle builder
   // fails closed when it is missing.
 
-  const viewportArtifact = await readText(new URL("../../msc/components/ms-viewport/browser/ms-viewport.browser.js", repoRoot));
-  assert.ok(viewportArtifact.length > 0, "../../msc/components/ms-viewport/browser/ms-viewport.browser.js must exist");
+  const viewportArtifact = await readText(new URL("../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js", repoRoot));
+  assert.ok(viewportArtifact.length > 0, "../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js must exist");
   assert.doesNotMatch(viewportArtifact, /(^|\n)\s*(import|export)\s*[({"'\s]/u, "the ms-viewport published entry must be a classic script, not an ES module");
   assert.match(viewportArtifact, /ms-viewport-frame/u, "the published entry must register the viewport frame");
 
-  const fieldArtifact = await readText(new URL("../../msc/components/ms-field/browser/ms-field.browser.js", repoRoot));
-  assert.ok(fieldArtifact.length > 0, "../../msc/components/ms-field/browser/ms-field.browser.js must exist");
+  const fieldArtifact = await readText(new URL("../../src/presentation/components/ms-field/browser/ms-field.browser.js", repoRoot));
+  assert.ok(fieldArtifact.length > 0, "../../src/presentation/components/ms-field/browser/ms-field.browser.js must exist");
   assert.doesNotMatch(fieldArtifact, /(^|\n)\s*(import|export)\s*[({"'\s]/u, "the ms-field published entry must be a classic script, not an ES module");
   assert.match(fieldArtifact, /ms-scene-view/u, "the published entry must register the Field scene element");
 
-  const actorArtifact = await readText(new URL("../../msc/components/cms-actor/browser/cms-actor.browser.js", repoRoot));
-  assert.ok(actorArtifact.length > 0, "../../msc/components/cms-actor/browser/cms-actor.browser.js must exist");
+  const actorArtifact = await readText(new URL("../../src/presentation/components/cms-actor/browser/cms-actor.browser.js", repoRoot));
+  assert.ok(actorArtifact.length > 0, "../../src/presentation/components/cms-actor/browser/cms-actor.browser.js must exist");
   assert.doesNotMatch(actorArtifact, /(^|\n)\s*(import|export)\s*[({"'\s]/u, "the cms-actor published entry must be a classic script, not an ES module");
   assert.match(actorArtifact, /cms-actor/u, "the published entry must register the cms-actor element");
 });
@@ -224,7 +224,7 @@ async function tryImportLoomRealmPackage(packagePath) {
 const rendererConfig = await tryImportLoomRealmPackage("packages/renderer/dist/internal/web-presentation-config.js");
 
 test("the built LoomRealm renderer validator accepts the root presentation manifest", {
-  skip: !rendererConfig && "loom-realm packages are not built; run `npm install && npm run build:packages` inside loom-realm/ to enable deep validation",
+  skip: !rendererConfig && "loom-realm packages are not built; run `npm install && npm run build:packages` inside frameworks/loom-realm/ to enable deep validation",
 }, async () => {
   const presentation = JSON.parse(await readText(new URL("presentation.json", repoRoot)));
   assert.deepEqual(

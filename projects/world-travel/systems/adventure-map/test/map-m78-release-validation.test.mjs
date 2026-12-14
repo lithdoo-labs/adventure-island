@@ -2,20 +2,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { summarizeProjectionCanvasBudget } from "../../../../../msc/components/ms-field/test/canonical-budgets.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { summarizeProjectionCanvasBudget } from "../../../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
 import {
   PUBLISHED_FIELD_PLAN_MAP_IDS,
   buildCanonicalAdventureFieldPlanContent,
 } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 import { buildCanonicalAdventurePwaContent } from "../../../scripts/pwa/build-installation-bundle.mjs";
-import { FIELD_PLAN_NAMESPACE } from "../field-plan-model.mjs";
+import { FIELD_PLAN_NAMESPACE } from "../map/field-plan-model.mjs";
 import { collectMapResourceRefsFromFieldTree } from "../../../scripts/pwa/collect-field-plan-map-resources.mjs";
-import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../../../msc/components/ms-viewport/src/layout.mjs";
-import { resolveTravelTarget } from "../portal-target-resolve.mjs";
-import { planCrossMapPortalCommit } from "../portal-transaction.mjs";
-import { buildArrivalMovementState } from "../portal-arrival.mjs";
-import { assertPublishedExtraMapFieldPlanPublishable } from "../map-m7-publishability.mjs";
+import { DEFAULT_VIEWPORT_RANGE, resolveViewportFrame } from "../../../../../src/presentation/components/ms-viewport/src/layout.mjs";
+import { resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
+import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
+import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
+import { assertPublishedExtraMapFieldPlanPublishable } from "../validation/map-m7-publishability.mjs";
 import {
   M7_6_VIEWPORT_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
@@ -23,7 +23,7 @@ import {
   M7_8_MEASURED_RELEASE_BUDGETS,
   M7_8_RELEASE_VALIDATION_BUDGETS,
   M7_PORTAL_BUDGETS,
-} from "../portal-budgets.mjs";
+} from "../validation/portal-budgets.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 1000, height: 700 });

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { layoutBackView } from "../../../../../msc/components/ms-map-adapter/src/back-layout.mjs";
-import { projectBackCameraUpdates } from "../back-view-projection.mjs";
-import { applyProjectionPatches } from "../render-node-patches.mjs";
-import { projectViewportRelayoutUpdates } from "../viewport-view-projection.mjs";
+import { layoutBackView } from "../../../../../src/presentation/projection/map-adapter/back-layout.mjs";
+import { projectBackCameraUpdates } from "../presentation/field/back-view-projection.mjs";
+import { applyProjectionPatches } from "../presentation/render-node-patches.mjs";
+import { projectViewportRelayoutUpdates } from "../presentation/field/viewport-view-projection.mjs";
 
 test("a height-only resize stores the new viewport extent and does not emit a second back update", () => {
   const camera = Object.freeze({ cameraX: -100, cameraY: -200 });

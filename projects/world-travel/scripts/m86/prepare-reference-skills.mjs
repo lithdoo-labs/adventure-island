@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { assertM86IsolatedContent, need } from './derive-isolated-content.mjs';
 import { REFERENCE_STAMP, referenceLevels, createReferenceEncounter, createSkillSessionOwner, stepReferenceEncounter } from './reference-skills.mjs';
-import { sha256Hex } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { sha256Hex } from '../../../../src/content/identity/hash.mjs';
 import { verifyCompleteSkills, prepareCompleteMapImages } from './derive-complete-skills.mjs';
 import { createSkillRenderProjection } from './skill-render.mjs';
 

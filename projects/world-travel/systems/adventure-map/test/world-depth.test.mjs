@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { staticWorldOrderKey as staticKey, mobWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey, compareWorldOrder } from "../../../../../msc/components/ms-map-adapter/src/world-order.mjs";
-import { planPaintUnits, DEFAULT_BUDGET } from "../../../../../msc/components/ms-map-adapter/src/batch-planner.mjs";
-import { planWorldRanks, worldRankPatches, stableChildren, applyWorldRankPlan } from "../world-rank-plan.mjs";
-import { validateWorldDepthPlan, reachableMobOrderKeys, mobDynamicOrderKeys, playerDynamicOrderKey, bindStaticDepthUnits } from "../world-depth-plan.mjs";
+import { staticWorldOrderKey as staticKey, mobWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey, compareWorldOrder } from "../../../../../src/content/map/world-order.mjs";
+import { planPaintUnits, DEFAULT_BUDGET } from "../../../../../src/presentation/projection/map-adapter/batch-planner.mjs";
+import { planWorldRanks, worldRankPatches, stableChildren, applyWorldRankPlan } from "../presentation/field/world-rank-plan.mjs";
+import { validateWorldDepthPlan, reachableMobOrderKeys, mobDynamicOrderKeys, playerDynamicOrderKey, bindStaticDepthUnits } from "../presentation/field/world-depth-plan.mjs";
 import { fixturePlan } from "./mob-plan-fixture.mjs";
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../map-runtime-state.mjs";
-import { createMobVisualAllocator } from "../mob-visual-identity.mjs";
-import { buildMobProjection } from "../mob-render-projection.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot } from "../map/map-runtime-state.mjs";
+import { createMobVisualAllocator } from "../presentation/field/mob-visual-identity.mjs";
+import { buildMobProjection } from "../presentation/field/mob-render-projection.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMob } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { buildCanonicalAdventureFieldPlanContent as buildField, PUBLISHED_FIELD_PLAN_MAP_IDS } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { validateFieldPlan } from "../field-plan-model.mjs";
-import { validateFieldTree } from "../../../../../msc/components/ms-field/src/validate.mjs";
+import { validateFieldPlan } from "../map/field-plan-model.mjs";
+import { validateFieldTree } from "../../../../../src/presentation/components/ms-field/src/validate.mjs";
 
 const placement = { placementId: "placement:15", sourceOrder: 15, depthAnchor: { layer: 0, platform: 0 } };
 const mobKey = mobWorldOrderKey(placement);
@@ -98,7 +98,7 @@ test("Mob free depth is spawn-fixed; ground support and player controller/rope d
 });
 
 test("122 paired FieldPlans preserve validation, all authored Portal arrival depths and multi-actor ranks", { timeout: 600000 }, async (t) => {
-  const { buildArrivalMovementState } = await import("../portal-arrival.mjs");
+  const { buildArrivalMovementState } = await import("../portal/logic/portal-arrival.mjs");
   const business = createMapInstanceAllocator(), visuals = createMobVisualAllocator(); let population = 0;
   for (const mapId of PUBLISHED_FIELD_PLAN_MAP_IDS) {
     const { plan: mobPlan } = await buildMob({ mapId }), { plan } = await buildField({ mapId, mobPlan });

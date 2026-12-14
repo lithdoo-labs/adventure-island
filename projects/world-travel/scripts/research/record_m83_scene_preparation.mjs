@@ -11,16 +11,16 @@ assert.equal(browser.warmExtraReads,0);assert.equal(browser.warmExtraEvents,0);a
 assert.equal(browser.rebuilt.connection,1);assert.ok(browser.replacement.connection>browser.same.connection);
 assert.equal(pwa.returned.registry.active,1);assert.equal(pwa.returned.binding.sceneEpoch,2);
 const script=bundle.content.find(e=>e.key==='ms-viewport/ms-viewport.browser.js');assert.ok(script);
-assert.equal(sha(Buffer.from(script.body,'base64')),sha(await readFile(new URL('../../msc/components/ms-viewport/browser/ms-viewport.browser.js',root))));
+assert.equal(sha(Buffer.from(script.body,'base64')),sha(await readFile(new URL('../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js',root))));
 const maps=bundle.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>JSON.parse(Buffer.from(e.body,'base64')).mapId);assert.equal(maps.length,122);
-const tests=['../../msc/components/ms-viewport/test/scene-preparation.test.mjs','systems/adventure-map/test/scene-presentation.test.mjs',
-  '../../msc/components/ms-viewport/test/layout.test.mjs','systems/adventure-map/test/portal-cross-map-commit.test.mjs',
+const tests=['../../src/presentation/components/ms-viewport/test/scene-preparation.test.mjs','systems/adventure-map/test/scene-presentation.test.mjs',
+  '../../src/presentation/components/ms-viewport/test/layout.test.mjs','systems/adventure-map/test/portal-cross-map-commit.test.mjs',
   'test/m83-scene-browser.e2e.test.mjs','test/m83-number-browser.e2e.test.mjs','test/m83-feedback-browser.e2e.test.mjs','test/render-resources-browser.e2e.test.mjs'];
-const files=['../../msc/components/ms-viewport/src/scene-presentation-contract.mjs','../../msc/components/ms-viewport/src/scene-presentation-session.mjs',
-  '../../msc/components/ms-viewport/src/scene-preparation.mjs','../../msc/components/ms-viewport/src/element.mjs','../../msc/components/ms-viewport/scripts/build.mjs',
-  '../../msc/components/ms-viewport/browser/ms-viewport.browser.js','systems/adventure-map/scene-presentation-gate.mjs',
-  'systems/adventure-map/viewport-frame.mjs','systems/adventure-map/portal-cross-map-commit.mjs','systems/adventure-map/subsystem.mjs',
-  '../../msc/components/ms-viewport/test/scene-preparation.test.mjs','systems/adventure-map/test/scene-presentation.test.mjs',
+const files=['../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs','../../src/presentation/components/ms-viewport/src/scene-presentation-session.mjs',
+  '../../src/presentation/components/ms-viewport/src/scene-preparation.mjs','../../src/presentation/components/ms-viewport/src/element.mjs','../../src/presentation/components/ms-viewport/scripts/build.mjs',
+  '../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js','systems/adventure-map/presentation/scene-presentation-gate.mjs',
+  'systems/adventure-map/presentation/field/viewport-frame.mjs','systems/adventure-map/portal/host/portal-cross-map-commit.mjs','systems/adventure-map/subsystem.mjs',
+  '../../src/presentation/components/ms-viewport/test/scene-preparation.test.mjs','systems/adventure-map/test/scene-presentation.test.mjs',
   'test/m83-scene-browser.e2e.test.mjs','test/m83-scene-pwa.e2e.test.mjs','scripts/research/record_m83_scene_preparation.mjs'];
 const report={schema:'m83-dr07-validation-v1',clientDate:'2026-12-04',generatedAt:new Date().toISOString(),
   scope:'Trusted owner-only scene preparation, handshake and runtime binding publication; live contact still disabled',

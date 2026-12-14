@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { inventoryStamp, classifyM86Snapshot, NAMES, recordEntry } from '../scripts/m86/derive-isolated-content.mjs';
 import { verifyCompleteSkills, prepareCompleteMapImages } from '../scripts/m86/derive-complete-skills.mjs';
 import { createReferenceEncounter, stepReferenceEncounter, referenceScene } from '../scripts/m86/reference-skills.mjs';
-import { M85_PLAYER_ATTACK_POLICY } from '../systems/adventure-map/player-attack-policy.mjs';
+import { M85_PLAYER_ATTACK_POLICY } from '../systems/adventure-map/combat/player/player-attack-policy.mjs';
 
 const path = process.env.M86_COMPLETE_CANDIDATE;
 const real = { skip: !path && 'set M86_COMPLETE_CANDIDATE to a serialized full candidate' };
@@ -138,7 +138,7 @@ test('source tampering, an old header, or a forged map even with new hashes cann
 
 test('isolated verifier reads only compiler code and candidate, and publication remains denied', real, async () => {
   const cli = resolve('scripts/m86/build-complete-skills.mjs'), abs = resolve(path);
-  const options = ['--permission', ...['scripts', 'systems', '../../msc', '../../lrss', '../../node_modules', 'node_modules', abs].map(p => '--allow-fs-read=' + resolve(p)), cli];
+  const options = ['--permission', ...['scripts', 'systems', '../../msc', '../../src/simulation', '../../src/content', '../../src/presentation', '../../node_modules', 'node_modules', abs].map(p => '--allow-fs-read=' + resolve(p)), cli];
   const run = promisify(execFile);
   const { stdout } = await run(process.execPath, [...options, '--verify', abs], { timeout: 120000 });
   assert.equal(JSON.parse(stdout).contentStamp, checked.contentStamp);

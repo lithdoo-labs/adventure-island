@@ -1,8 +1,10 @@
 # LRSS 逻辑运行接口
 
+> 目录迁移说明：自 M3.7 起，唯一实现和正式 v1 入口位于 `src/simulation/`。本目录 `lrss/` 仅保留公开入口 `index.mjs` 和 `index.d.ts` 的兼容转导出、`PUBLIC-CONTRACT.md` 与本说明文档；不要在这里新增第二份运行时代码。根包 `lrss-msc` 与子路径 `lrss-msc/simulation` 均解析到 `src/simulation/index.mjs`，类型均解析到 `src/simulation/index.d.ts`。
+
 公共合同、版本和宿主运行说明见 [PUBLIC-CONTRACT.md](PUBLIC-CONTRACT.md)，类型入口为 `index.d.ts`，完整交付验收见 [DELIVERY-ACCEPTANCE.md](../lrss-msc/DELIVERY-ACCEPTANCE.md)。统一验收命令为 `npm run test:delivery`。
 
-`index.mjs` 是根包导出。`Handler` 持有 Avatar 的权威移动状态、原 MapSession 驱动和战斗驱动；候选只在原宿主提交成功的边界安装。`movement/` 从原游戏搬迁地面、水域、绳梯、输入与固定步调度算法，没有新写移动规则。
+`index.mjs` 与根包导出的对象相同。`Handler` 持有 Avatar 的权威移动状态、原 MapSession 驱动和战斗驱动；候选只在原宿主提交成功的边界安装。`src/simulation/movement/` 从原游戏搬迁地面、水域、绳梯、输入与固定步调度算法，没有新写移动规则。
 
 `projects/world-travel/systems/adventure-map/subsystem.mjs` 使用本 Handler。原地图内容准入、随机伤害、CR-01、技能、NPC、地图缓存和绘制发布继续由游戏适配代码执行；不在 LRSS 内定义 HP、固定伤害、三秒复活或替代怪物。
 
@@ -29,10 +31,10 @@
 执行 `npm run test:migration` 比较冻结的原运动实现与新实现的逐步状态并检查无产品依赖的协调能力；执行 `npm run test:runtime` 运行原游戏回归，包含固定提交 `84d6b873cb6504afe65f15163bbeb595d68fb889` 的地图/战斗差分，需要该提交的 Git 历史（CI 已使用完整历史）。原实现快照不更新。被否决的替代实现只保留在 `archive/rejected-lrss-pilot/`。
 
 
-根 `action-state.mjs` 与 `skill-execution.mjs` 供原产品和独立无渲染宿主共同推进动作、节点与结果准备。World Travel 保留 Body/Action 规则及 DR-02 resolver；表现通过兼容适配接回同一逻辑，不增加第二份时钟。`npm run lrss:host` 运行独立最小宿主，`npm run test:host` 对照固定原实现。主链范围见 [主链验收](../lrss-msc/MAINCHAIN-20261212.md)。
+根 `action-state.mjs` 与 `skill-execution.mjs` 供原产品和独立无渲染宿主共同推进动作、节点与结果准备。World Travel 保留 Body/Action 规则及 DR-02 resolver；表现通过兼容适配接回同一逻辑，不增加第二份时钟。`npm run simulation:host` 运行独立最小宿主，`npm run test:host` 对照固定原实现。主链范围见 [主链验收](../lrss-msc/MAINCHAIN-20261212.md)。
 
-独立宿主进一步复用现有 MapLifecycle 与产品缓存策略，使用 Handler residency/准备代次和原 Portal planner 协调异步加载、取消及同步交接。`npm run lrss:host:roundtrip` 运行原地图往返；源结算、目标控制携带、缓存恢复和旧授权失效均有固定原实现对照，见 [跨图宿主验收](../lrss-msc/TRANSFER-HOST-20261212.md)。
+独立宿主进一步复用现有 MapLifecycle 与产品缓存策略，使用 Handler residency/准备代次和原 Portal planner 协调异步加载、取消及同步交接。`npm run simulation:host:roundtrip` 运行原地图往返；源结算、目标控制携带、缓存恢复和旧授权失效均有固定原实现对照，见 [跨图宿主验收](../lrss-msc/TRANSFER-HOST-20261212.md)。
 
-原逻辑到达与 Camera/Render 投影分离，用产品 `logicalMapInput` 提供不含 Render 树的宿主地图输入。`preparePortalTicks` 发布后开放原自动触发决策，`portalOnUp` 使用原 Up 准入，`preparePortal` 保留同图同步/跨图异步准备与显式同步发布。`npm run lrss:host:portals` 演示原 anchor 场景自动离图及 Up 返回。产品规则仍在 World Travel；公开定义与双 Registry 经产品准入适配，NPC/资源由 MapLifecycle companion 与原产品发布端口协调。历史 Portal 范围及证据见 [逻辑 Portal 验收](../lrss-msc/PORTAL-LOGIC-20261212.md)。
+原逻辑到达与 Camera/Render 投影分离，用产品 `logicalMapInput` 提供不含 Render 树的宿主地图输入。`preparePortalTicks` 发布后开放原自动触发决策，`portalOnUp` 使用原 Up 准入，`preparePortal` 保留同图同步/跨图异步准备与显式同步发布。`npm run simulation:host:portals` 演示原 anchor 场景自动离图及 Up 返回。产品规则仍在 World Travel；公开定义与双 Registry 经产品准入适配，NPC/资源由 MapLifecycle companion 与原产品发布端口协调。历史 Portal 范围及证据见 [逻辑 Portal 验收](../lrss-msc/PORTAL-LOGIC-20261212.md)。
 
 `definitions.mjs` 提供独立 Map/MobTemplate/Body/Action/用途几何数据；两个 Skill Registry 分别验证各自领域。MobTemplate 绑定记录精确技能 revision 和 Action，运行中的定义不受后续登记影响。`business-result.mjs` 提供事实、结果与私有业务候选；不引入 HP 账本或外部补偿事务。

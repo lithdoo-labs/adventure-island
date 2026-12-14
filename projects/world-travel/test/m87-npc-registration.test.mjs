@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile,lstat } from 'node:fs/promises';
 import { NPC_SCRIPT_KEY,NPC_SCRIPT_PATH,CONTENT_SCRIPT_SOURCE_BINDINGS } from '../scripts/pwa/build-installation-bundle.mjs';
-import { NPC_RENDER_CATALOG } from '../../../msc/components/ms-npc/src/permissions.mjs';
+import { NPC_RENDER_CATALOG } from '../../../src/presentation/components/ms-npc/src/permissions.mjs';
 test('canonical presentation declares one NPC classic artifact with exact builder binding before Field',async()=>{
   const presentation=JSON.parse(await readFile('presentation.json','utf8')),keys=presentation.scripts.map(r=>r.key);
   assert.equal(keys.length,8);assert.equal(keys.filter(k=>k===NPC_SCRIPT_KEY).length,1);

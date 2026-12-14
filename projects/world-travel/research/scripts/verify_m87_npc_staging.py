@@ -103,9 +103,9 @@ def main():
     protected = {p: digest(REPO / p) for p in preflight["protected"]}
     require(protected == preflight["protected"], "protected historical source/design/M86 package changed")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
-    submodule = subprocess.check_output(["git", "-C", "loom-realm", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+    submodule = subprocess.check_output(["git", "-C", "../../frameworks/loom-realm", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     require(head == preflight["head"] and submodule == preflight["submoduleHead"], "checkout identity changed")
-    require(not subprocess.check_output(["git", "-C", "loom-realm", "status", "--porcelain"], cwd=REPO, text=True),
+    require(not subprocess.check_output(["git", "-C", "../../frameworks/loom-realm", "status", "--porcelain"], cwd=REPO, text=True),
             "LoomRealm working tree changed")
     source_roots = []
     require(args.first_source_root.resolve() != args.second_source_root.resolve(), "expected independent source directories")

@@ -1,5 +1,5 @@
 /** Only bundled into an explicitly modified test executable. Never a production import. */
-import { contactPairIntersection, shrinkMobContactRect, sweptContactRect } from '../systems/adventure-map/contact-geometry.mjs';
+import { contactPairIntersection, shrinkMobContactRect, sweptContactRect } from '../systems/adventure-map/combat/contact/contact-geometry.mjs';
 
 const copy = value => structuredClone(value);
 const cast = p => p.activeCast && ({serial:p.activeCast.serial,skillId:p.activeCast.skillId,

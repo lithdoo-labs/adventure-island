@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { prepareReferenceSkills } from '../scripts/m86/prepare-reference-skills.mjs';
 import { createSkillSessionOwner, referenceScene } from '../scripts/m86/reference-skills.mjs';
 import { restoreSkillDeparture } from '../scripts/m86/skill-departure.mjs';
-import { projectionHash } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { projectionHash } from '../../../src/content/identity/hash.mjs';
 
 const path = process.env.M86_COMPLETE_CANDIDATE, real = { skip: !path && 'requires a verified complete DR-02 candidate' };
 const maps = path && (await prepareReferenceSkills(path)).maps;

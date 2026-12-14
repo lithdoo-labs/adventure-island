@@ -1,0 +1,78 @@
+name: Presentation and Content fast checks
+on:
+  pull_request:
+    branches: [refactor/m3-simulation, refactor/m4-presentation, refactor/m7-engineering]
+    paths:
+      - ".gitmodules"
+      - "frameworks/loom-realm"
+      - "msc/**"
+      - "src/presentation/**"
+      - "src/content/**"
+      - "tests/**"
+      - "projects/world-travel/**"
+      - "projects/boss-battle/**"
+      - "tools/**"
+      - "examples/**"
+      - "package-lock.json"
+      - "package.json"
+      - ".github/workflows/presentation-fast.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: presentation-fast-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  presentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install root dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install pinned LoomRealm toolchain
+        run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
+      - name: Build required LoomRealm runtime packages for baseline migration tests
+        working-directory: projects/world-travel
+        run: |
+          npm run build --prefix ../../frameworks/loom-realm -w @loomrealm/fsdb -w @loomrealm/foundation -w @loomrealm/wire -w @loomrealm/shared-state -w @loomrealm/session-events -w @loomrealm/game-package -w @loomrealm/platform-ports -w @loomrealm/runtime-control -w @loomrealm/renderer-control -w @loomrealm/data -w @loomrealm/subsystem -w @loomrealm/renderer -w @loomrealm/main -w @loomrealm-game/common-controls
+      - name: Build relocated independent presentation components
+        run: |
+          node src/presentation/components/cms-actor/scripts/build.mjs --check
+          node src/presentation/components/ms-mob/scripts/build.mjs --check
+          node src/presentation/components/ms-npc/scripts/build.mjs --check
+          node src/presentation/components/ms-avatar/scripts/build.mjs --check
+          node src/presentation/components/ms-skill-visual/scripts/build.mjs --check
+          node src/presentation/components/ms-viewport/scripts/build.mjs --check
+          node src/presentation/components/ms-field/scripts/build.mjs --check
+      - name: Run relocated component unit tests
+        run: |
+          node --test src/presentation/components/cms-actor/test/adventure-adapter.test.mjs src/presentation/components/cms-actor/test/adventure-clock.test.mjs src/presentation/components/cms-actor/test/avatar-model.test.mjs src/presentation/components/cms-actor/test/real-look-adapter.test.mjs
+          node --test src/presentation/components/ms-mob/test/validate.test.mjs
+          node --test src/presentation/components/ms-npc/test/contracts.test.mjs
+          node --test src/presentation/components/ms-avatar/test/paint-coordinator.test.mjs src/presentation/components/ms-avatar/test/presentation-timing.test.mjs src/presentation/components/ms-avatar/test/validate.test.mjs
+          node --test src/presentation/components/ms-skill-visual/test/skill-resource-cache.test.mjs src/presentation/components/ms-skill-visual/test/validate.test.mjs
+          node --test src/presentation/components/ms-viewport/test/layout.test.mjs src/presentation/components/ms-viewport/test/scene-preparation.test.mjs
+          node --test src/presentation/components/ms-field/test/camera.test.mjs src/presentation/components/ms-field/test/field-project.test.mjs src/presentation/components/ms-field/test/render-preparation.test.mjs src/presentation/components/ms-field/test/render-resource-service.test.mjs src/presentation/components/ms-field/test/resource-read-pool.test.mjs src/presentation/components/ms-field/test/validate.test.mjs
+      - name: Run the complete map adapter suite
+        run: node --test --test-concurrency=2 msc/components/ms-map-adapter/test/*.test.mjs
+      - name: Verify root MSC builder paths and migration contracts
+        run: |
+          npm run check:components
+          npm run test:migration
+          node --test --test-name-pattern="the root shims and the raw sources" projects/world-travel/test/game-entry.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify locked Avatar sources and reproducible exports
+        run: |
+          python -m pip install -r tools/content/requirements-content.txt
+          python -X utf8 -m unittest discover -s tests/content -p test_player_content_export.py -v

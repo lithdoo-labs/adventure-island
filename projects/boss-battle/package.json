@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@loomrealm-game/common-controls": "0.1.0-beta.1",
-    "@loomrealm/subsystem": "file:../world-travel/loom-realm/packages/subsystem"
+    "@loomrealm/subsystem": "file:../../frameworks/loom-realm/packages/subsystem"
   },
   "devDependencies": {
     "esbuild": "0.25.9"

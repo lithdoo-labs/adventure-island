@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   M7_8_RELEASE_VALIDATION_BUDGETS,
-} from "../systems/adventure-map/portal-budgets.mjs";
+} from "../systems/adventure-map/validation/portal-budgets.mjs";
 import {
   assertReleaseSoakBudgets,
   buildSoakCycleSizes,
@@ -10,7 +10,7 @@ import {
   parseReleaseSoakConfig,
   runViewportResizeSoakCycle,
 } from "./release-soak-shared.mjs";
-import { launchChromium } from "../../../msc/components/cms-actor/test/harness.mjs";
+import { launchChromium } from "../../../src/presentation/components/cms-actor/test/harness.mjs";
 
 const soakConfig = parseReleaseSoakConfig();
 const testTimeout = soakConfig.qualification

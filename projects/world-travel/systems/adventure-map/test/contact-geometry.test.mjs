@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contactPairIntersection, contactRectsIntersect, resetContactMotion, shrinkMobContactRect,
-  sweptContactRect, validateContactShape } from '../contact-geometry.mjs';
+  sweptContactRect, validateContactShape } from '../combat/contact/contact-geometry.mjs';
 import { rect, shape, point, motion } from './contact-state-fixture.mjs';
 
 test('current local frame is mirrored once at both endpoints, retaining fractional motion', () => {

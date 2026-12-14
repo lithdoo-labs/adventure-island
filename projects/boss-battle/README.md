@@ -10,7 +10,9 @@ MSC 的第二个独立产品宿主。当前批次仅初始化场景，尚未加�
 
 ## 本地运行
 
-在仓库根目录执行：
+先在 World Travel 完成一次完整的 [WZ 源码构建](../../docs/architecture/m5-content-plan.md)。构建报告默认位于 `projects/world-travel/.work/source-build/out/source-build.json`。报告中的两个路径均相对于 `projects/world-travel/`，分别指向安装包和 `dist/free-market-input.json`。只构建 payload 或使用旧报告时缺少必需输入，请重新执行完整构建。
+
+随后在仓库根目录执行以下命令。
 
 ```powershell
 npm run build --workspace boss-battle
@@ -29,7 +31,7 @@ npm run dev --workspace boss-battle
 
 相机 Back/ObjFlow 更新、视口重排、数字属性格式化、Viewport 包装及场景准备握手已归入 MSC。World Travel 保留兼容导出并继续使用相同实现。项目自己的地图选择、NPC 环境动画驱动、控制准入和帧生命周期留在本项目。
 
-构建期仍从 World Travel **只读采用**已准入的自由市场、角色/NPC 资源和固定框架；源地图 SHA-256、资源 SHA-256、PNG 尺寸及原安装预算均校验。不会刷新原快照，也不会复制 123 张地图到本产品。人物图集保持原字节，动作表与 sprite 索引只保留基础动作；图集内原有的其他像素不会重新打包。
+构建期按报告校验来源、版本、确定性、视图摘要、安装包与自由市场输入的 SHA-256，并复查地图、11 个 NPC 的初始显示及顺序。资源 SHA-256、PNG 尺寸、固定框架和原安装预算仍单独校验。对 World Travel 私有 NPC 实现的引用仅用于根目录的跨产品回归对照。不会刷新原快照，也不会复制 123 张地图到本产品。人物图集保持原字节，动作表与 sprite 索引只保留基础动作；图集内原有的其他像素不会重新打包。
 
 目前使用 MSC 既有的 Adventure 内容命名空间和 NPC 准入目录。这验证了第二个宿主无需接入 World Travel 战斗系统即可组合 MSC；不代表任意新 NPC、任意命名空间或新战斗规则已经完成泛化。未来增加 Boss 时需要独立的产品规则及验收。
 

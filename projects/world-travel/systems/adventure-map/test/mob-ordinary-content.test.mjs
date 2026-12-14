@@ -5,14 +5,14 @@ import { buildM85PreparedContent, serializeM85PreparedContent, assertPublishedM8
 import { compileMobOrdinaryEntries, assertPublishedMobOrdinaryAttackContent } from '../../../scripts/pwa/read-mob-ordinary-attack-content.mjs';
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../../../scripts/pwa/read-adventure-map-simulation-plan.mjs';
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';
-import { validateMobOrdinaryAttackPlan, loadMobOrdinaryAttackPlan } from '../mob-ordinary-attack-plan.mjs';
-import { assertMobOrdinaryAttackPlanHash } from '../mob-ordinary-attack-plan-build.mjs';
-import { validateMapSimulationPlan, assertSnapshotPlanCompatibility } from '../map-simulation-plan.mjs';
-import { assertMapSimulationPlanHash } from '../map-simulation-plan-build.mjs';
-import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY } from '../player-attack-policy.mjs';
-import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../player-attack-content-plan.mjs';
-import { createMapRuntime, restoreSnapshot, mobActionFrame, mobOpacity } from '../map-runtime-state.mjs';
-import { validateMobAppearance, validateMobData, collectMobRenderResources } from '../../../../../msc/components/ms-mob/src/validate.mjs';
+import { validateMobOrdinaryAttackPlan, loadMobOrdinaryAttackPlan } from '../combat/mob/mob-ordinary-attack-plan.mjs';
+import { assertMobOrdinaryAttackPlanHash } from '../content-build/mob-ordinary-attack-plan-build.mjs';
+import { validateMapSimulationPlan, assertSnapshotPlanCompatibility } from '../map/map-simulation-plan.mjs';
+import { assertMapSimulationPlanHash } from '../content-build/map-simulation-plan-build.mjs';
+import { PLAYER_ATTACK_POLICY, M85_PLAYER_ATTACK_POLICY } from '../combat/player/player-attack-policy.mjs';
+import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../combat/player/player-attack-content-plan.mjs';
+import { createMapRuntime, restoreSnapshot, mobActionFrame, mobOpacity } from '../map/map-runtime-state.mjs';
+import { validateMobAppearance, validateMobData, collectMobRenderResources } from '../../../../../src/presentation/components/ms-mob/src/validate.mjs';
 
 const built = await buildM85PreparedContent();
 const prepared = serializeM85PreparedContent(built);

@@ -1,0 +1,65 @@
+name: Simulation fast checks
+on:
+  push:
+    branches: [refactor/m3-simulation]
+  pull_request:
+    branches: [main, docs/core-architecture-and-layout]
+    paths:
+      - ".gitmodules"
+      - "frameworks/loom-realm"
+      - "lrss/**"
+      - "src/simulation/**"
+      - "tests/architecture/entrypoints.test.mjs"
+      - "tests/integration/migration.test.mjs"
+      - "tests/architecture/lrss-boundaries.test.mjs"
+      - "projects/world-travel/scripts/source-build/source-view.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/simulation-fast.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: simulation-fast-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install root dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install pinned LoomRealm toolchain
+        run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
+      - name: Build framework packages required by the migration bundle fixture
+        working-directory: projects/world-travel
+        run: |
+          npm run build --prefix ../../frameworks/loom-realm \
+            -w @loomrealm/fsdb \
+            -w @loomrealm/foundation \
+            -w @loomrealm/wire \
+            -w @loomrealm/shared-state \
+            -w @loomrealm/session-events \
+            -w @loomrealm/game-package \
+            -w @loomrealm/platform-ports \
+            -w @loomrealm/runtime-control \
+            -w @loomrealm/renderer-control \
+            -w @loomrealm/data \
+            -w @loomrealm/subsystem \
+            -w @loomrealm/renderer \
+            -w @loomrealm/main \
+            -w @loomrealm-game/common-controls \
+            -w @loomrealm/game-launcher-pwa
+      - name: LRSS movement, migration and boundary regression
+        run: npm run test:migration
+      - name: Public and simulation subpath TypeScript contract
+        run: npm run test:entrypoints:types

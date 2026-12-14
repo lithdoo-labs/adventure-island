@@ -74,7 +74,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          test "$(git rev-parse HEAD:projects/world-travel/loom-realm)" = "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"
+          test "$(git rev-parse HEAD:frameworks/loom-realm)" = "069ae58ec8ce11bbbc15a10ad9919d8c0d395d59"
           # The labs runner reuses its git directory, so origin/main can point at an
           # old diverged commit. The leading + updates only that local tracking ref.
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
@@ -89,7 +89,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/projects/world-travel/dist/twa/adventure-island.apk" \
             "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/twa/adventure-island.apk"
           mkdir -p "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known"
-          cp "$GITHUB_WORKSPACE/projects/world-travel/android/twa/assetlinks.json" \
+          cp "$GITHUB_WORKSPACE/delivery/android/twa/assetlinks.json" \
             "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known/assetlinks.json"
           test -s "$GITHUB_WORKSPACE/projects/world-travel/dist/staging/adventure-island/.well-known/assetlinks.json"
           test -S /var/run/docker.sock

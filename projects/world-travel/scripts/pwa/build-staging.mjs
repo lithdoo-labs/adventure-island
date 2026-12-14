@@ -40,7 +40,7 @@ import { existsSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { buildAdventureIslandInstallationBundle } from "./build-installation-bundle.mjs";
+import { assertRepositoryFrameworkPin, buildAdventureIslandInstallationBundle } from "./build-installation-bundle.mjs";
 import { INSTALL_BASE_PATH, assertInstallShell, writeInstallShell } from "./install-shell.mjs";
 import { assertInstallationBudget } from './assert-installation-budget.mjs';
 
@@ -96,10 +96,6 @@ export function assertPublishableBundleContent(bundle) {
   }
 }
 
-function git(directory, ...args) {
-  return execFileSync("git", ["-C", directory, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-}
-
 function insideDirectory(base, candidate) {
   const relativePath = relative(base, candidate);
   return relativePath !== "" && !relativePath.startsWith("..") && !isAbsolute(relativePath);
@@ -116,43 +112,6 @@ async function pathFacts(target) {
 // ---------------------------------------------------------------------------
 // Preconditions (all verified before any write)
 // ---------------------------------------------------------------------------
-
-/** The repository Gitlink is the only trusted pin; the checkout must match. */
-function assertFrameworkPin(game, framework) {
-  let gitlink;
-  try {
-    try {
-      gitlink = git(game, "rev-parse", "HEAD:./loom-realm");
-    } catch {
-      // HEAD retains the old path until the directory migration is committed.
-      gitlink = git(game, "rev-parse", "HEAD:loom-realm");
-    }
-  } catch {
-    throw new Error("the repository does not record a loom-realm Gitlink at HEAD:loom-realm — the Gitlink is the only trusted framework pin");
-  }
-  if (!/^[a-f0-9]{40}$/u.test(gitlink)) {
-    throw new Error(`the loom-realm Gitlink "${gitlink}" is not a valid commit SHA`);
-  }
-  let checkedOut;
-  // A submodule checkout owns a `.git` entry (a directory for plain repos,
-  // a "gitdir:" pointer file for standard submodule layouts). Without one,
-  // git resolves to a PARENT repository — that is not the submodule.
-  if (!existsSync(join(framework, ".git"))) {
-    throw new Error(`the loom-realm submodule is not checked out at ${framework} — run \`git submodule update --init\` first`);
-  }
-  try {
-    checkedOut = git(framework, "rev-parse", "HEAD");
-  } catch {
-    throw new Error(`the loom-realm submodule is not checked out at ${framework} — run \`git submodule update --init\` first`);
-  }
-  if (checkedOut !== gitlink) {
-    throw new Error(
-      `checked-out LoomRealm ${checkedOut} does not match the pinned repository Gitlink ${gitlink}; `
-        + "the Gitlink is the only trusted pin — update it via a maintainer PR and check the submodule out exactly",
-    );
-  }
-  return checkedOut;
-}
 
 async function assertGenericBuilderPresent(framework, builderScript) {
   const facts = await pathFacts(builderScript);
@@ -188,7 +147,7 @@ async function assertFrameworkBuildArtifacts(framework) {
   if (!esbuildLocations.some((location) => existsSync(join(location, "package.json")))) {
     throw new Error(
       "esbuild is not installed inside the pinned loom-realm checkout (the generic builder bundles its runtime scripts with it) "
-        + "— run `npm install` inside loom-realm/ first",
+        + "— run `npm install` inside frameworks/loom-realm/ first",
     );
   }
 }
@@ -207,7 +166,7 @@ async function assertSafeStagingDirectory(game, stagingDir) {
     throw new Error(`internal error: the staging directory must live under <repo>/dist/ (fail closed): ${stagingDir}`);
   }
   const relativeToRepo = relative(game, stagingDir).replaceAll("\\", "/");
-  for (const forbidden of ["research/", "glm-work/", "task/", "loom-realm/", ".github/", "apps/", "systems/"]) {
+  for (const forbidden of ["research/", "glm-work/", "task/", "frameworks/", ".github/", "apps/", "systems/"]) {
     if (relativeToRepo === forbidden.slice(0, -1) || relativeToRepo.startsWith(forbidden)) {
       throw new Error(`refusing to stage into a protected tree: ${stagingDir}`);
     }
@@ -316,7 +275,7 @@ export async function buildAdventureIslandPwaStaging({
   stagingDir: isolatedStagingDir,
 } = {}) {
   const game = resolveGameRoot(gameRoot);
-  const framework = frameworkRoot === undefined ? join(game, "loom-realm") : resolveGameRoot(frameworkRoot);
+  const framework = frameworkRoot === undefined ? join(game, "../../frameworks/loom-realm") : resolveGameRoot(frameworkRoot);
   const payloadPath = payloadOutputFile === undefined
     ? join(game, "dist", "adventure-island-installation-bundle.json")
     : resolveGameRoot(payloadOutputFile);
@@ -326,7 +285,7 @@ export async function buildAdventureIslandPwaStaging({
   const builder = builderScript === undefined ? join(framework, GENERIC_BUILDER) : resolveGameRoot(builderScript);
 
   // Preconditions — all fail closed before anything is written or deleted.
-  const frameworkSha = assertFrameworkPin(game, framework);
+  const frameworkSha = assertRepositoryFrameworkPin(game, framework);
   await assertGenericBuilderPresent(framework, builder);
   await assertFrameworkBuildArtifacts(framework);
   await assertSafeStagingDirectory(game, stagingDir);

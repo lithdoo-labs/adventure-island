@@ -3,15 +3,15 @@ import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { createMovementState, stepMovement } from "../../../../../lrss/movement/movement-sim.mjs";
+import { createMovementState, stepMovement } from "../../../../../src/simulation/movement/movement-sim.mjs";
 import {
   CLIMB_DELTA_PER_TICK,
   stepClimbMovement,
   stepLandMovementWithRope,
   verticalAxisFromIntent,
-} from "../../../../../lrss/movement/movement-rope.mjs";
-import { movementIntentFromHeld } from "../../../../../lrss/movement/movement-intent.mjs";
-import { hashFieldState, canonicalFieldState } from "../field-state-hash.mjs";
+} from "../../../../../src/simulation/movement/movement-rope.mjs";
+import { movementIntentFromHeld } from "../../../../../src/simulation/movement/movement-intent.mjs";
+import { hashFieldState, canonicalFieldState } from "../validation/field-state-hash.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

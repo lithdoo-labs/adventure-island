@@ -6,12 +6,12 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 const run=promisify(execFile),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const checks=[],tests=[];
-for(const script of ['../../msc/components/ms-npc/scripts/permissions.mjs','../../msc/components/ms-npc/scripts/build.mjs','../../msc/components/ms-field/scripts/build.mjs','../../msc/components/ms-viewport/scripts/build.mjs']){
+for(const script of ['../../src/presentation/components/ms-npc/scripts/permissions.mjs','../../src/presentation/components/ms-npc/scripts/build.mjs','../../src/presentation/components/ms-field/scripts/build.mjs','../../src/presentation/components/ms-viewport/scripts/build.mjs']){
   const {stdout}=await run(process.execPath,[script,'--check']);checks.push({command:['node',script,'--check'],stdout});
 }
 for(const [files,passed] of [
-  [['../../msc/components/ms-npc/test/contracts.test.mjs'],9],
-  [['test/m87-npc-registration.test.mjs','test/presentation.test.mjs','../../msc/components/ms-field/test/validate.test.mjs','../../msc/components/ms-field/test/render-preparation.test.mjs'],10],
+  [['../../src/presentation/components/ms-npc/test/contracts.test.mjs'],9],
+  [['test/m87-npc-registration.test.mjs','test/presentation.test.mjs','../../src/presentation/components/ms-field/test/validate.test.mjs','../../src/presentation/components/ms-field/test/render-preparation.test.mjs'],10],
   [['test/m87-npc-browser.e2e.test.mjs'],7],
 ]){
   const command=['--test','--test-reporter=tap','--test-concurrency=1',...files];
@@ -28,11 +28,11 @@ const formalFiles=await fileHashes(resolve('content/[FSDB]adventure')),formal={f
 if(JSON.stringify(formal)!==JSON.stringify(proof01.officialContentBeforeAndAfter))throw Error('formal FSDB changed');
 for(const [path,expected] of Object.entries(proof01.protectedBeforeAndAfter))if(sha(await readFile(path))!==expected)throw Error('protected source/history changed '+path);
 if((await run('git',['rev-parse','HEAD'])).stdout.trim()!==proof01.head)throw Error('HEAD changed');
-if((await run('git',['-C','loom-realm','rev-parse','HEAD'])).stdout.trim()!==proof01.submoduleHead||(await run('git',['-C','loom-realm','status','--porcelain'])).stdout.trim())throw Error('LoomRealm changed');
-const sources=[...Object.keys(await fileHashes(resolve('../../msc/components/ms-npc'))).map(p=>'../../msc/components/ms-npc'+p),
-  '../../msc/components/ms-field/src/validate.mjs','../../msc/components/ms-field/src/limits.mjs','../../msc/components/ms-field/scripts/build.mjs','../../msc/components/ms-field/browser/ms-field.browser.js',
-  '../../msc/components/ms-viewport/src/element.mjs','../../msc/components/ms-viewport/src/scene-preparation.mjs','../../msc/components/ms-viewport/scripts/build.mjs','../../msc/components/ms-viewport/browser/ms-viewport.browser.js',
-  'presentation.json','scripts/pwa/build-installation-bundle.mjs','systems/adventure-map/npc-render-tree.mjs','test/m87-npc-browser.e2e.test.mjs',
+if((await run('git',['-C','../../frameworks/loom-realm','rev-parse','HEAD'])).stdout.trim()!==proof01.submoduleHead||(await run('git',['-C','../../frameworks/loom-realm','status','--porcelain'])).stdout.trim())throw Error('LoomRealm changed');
+const sources=[...Object.keys(await fileHashes(resolve('../../src/presentation/components/ms-npc'))).map(p=>'../../src/presentation/components/ms-npc'+p),
+  '../../src/presentation/components/ms-field/src/validate.mjs','../../src/presentation/components/ms-field/src/limits.mjs','../../src/presentation/components/ms-field/scripts/build.mjs','../../src/presentation/components/ms-field/browser/ms-field.browser.js',
+  '../../src/presentation/components/ms-viewport/src/element.mjs','../../src/presentation/components/ms-viewport/src/scene-preparation.mjs','../../src/presentation/components/ms-viewport/scripts/build.mjs','../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js',
+  'presentation.json','scripts/pwa/build-installation-bundle.mjs','systems/adventure-map/npc/npc-render-tree.mjs','test/m87-npc-browser.e2e.test.mjs',
   'test/m87-npc-registration.test.mjs','test/m87-isolated-content.test.mjs','test/presentation.test.mjs','test/pwa-bundle.test.mjs','test/pwa-staging.test.mjs','scripts/m87/record-dr04-dr05.mjs'];
 const sourceHashes=Object.fromEntries(await Promise.all(sources.map(async p=>[p,sha(await readFile(p))])));
 const evidence=await fileHashes(resolve('.work/m87-dr04'));

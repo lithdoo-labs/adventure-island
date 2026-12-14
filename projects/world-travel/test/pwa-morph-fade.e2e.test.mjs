@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
 
-const requireFromFramework = createRequire(new URL("../loom-realm/apps/pwa/package.json", import.meta.url));
+const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
 
 test("PWA transformation smoke follows movement, plays all seven frames and leaves the body fade independent", { timeout: 90_000 }, async () => {

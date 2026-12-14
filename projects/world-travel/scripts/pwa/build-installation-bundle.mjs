@@ -60,7 +60,7 @@ import { assertPublishedPlayerAttackContent } from "./validate-player-attack-con
 import { auditPublishedSceneResources } from "./scene-resource-budget.mjs";
 import { accountSceneCanvases } from "./scene-canvas-accounting.mjs";
 import { buildM85PreparedContent, assertPublishedM85PreparedContent } from './build-m85-prepared-content.mjs';
-import { ADVENTURE_DATABASE_PATH } from "../../systems/adventure-map/content-database.mjs";
+import { ADVENTURE_DATABASE_PATH } from "../../systems/adventure-map/map/content-database.mjs";
 import { assertInstallationBudget } from './assert-installation-budget.mjs';
 
 import {
@@ -77,17 +77,17 @@ import {
   buildAllCanonicalAdventureFieldPlans,
   buildCanonicalAdventureFieldPlanContent,
 } from "./read-adventure-field-plan.mjs";
-import { validateFieldPlan } from "../../systems/adventure-map/field-plan-model.mjs";
-import { validateDamageGlyphRows } from "../../systems/adventure-map/damage-glyph-plan.mjs";
+import { validateFieldPlan } from "../../systems/adventure-map/map/field-plan-model.mjs";
+import { validateDamageGlyphRows } from "../../systems/adventure-map/presentation/combat/damage-glyph-plan.mjs";
 import {
   measureAvatarPlanDataBytes,
   validateAvatarPlan,
-} from "../../../../msc/components/cms-actor/src/avatar-model.mjs";
+} from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 /**
- * The repository Gitlink (`HEAD:loom-realm`) is the ONLY trusted pin for the
+ * The repository Gitlink (`HEAD:frameworks/loom-realm`) is the ONLY trusted pin for the
  * LoomRealm submodule: the actually checked-out framework HEAD must equal it
  * exactly. No checkout SHA is ever accepted on its own, and no SHA is
  * hardcoded here — when a maintainer updates the Gitlink through a PR, this
@@ -118,32 +118,32 @@ const INPUT_PATHS = Object.freeze({
 /** Logical Content key of the pinned common-controls classic IIFE. */
 export const CONTROLS_SCRIPT_KEY = "controls/device-input.browser.js";
 /** Physical artifact (built inside the fixed gitlink), relative to the game root. */
-export const CONTROLS_SCRIPT_PATH = "loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js";
+export const CONTROLS_SCRIPT_PATH = "../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js";
 /** Logical Content key of the fullscreen viewport frame. */
 export const VIEWPORT_SCRIPT_KEY = "ms-viewport/ms-viewport.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const VIEWPORT_SCRIPT_PATH = "../../msc/components/ms-viewport/browser/ms-viewport.browser.js";
+export const VIEWPORT_SCRIPT_PATH = "../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js";
 /** Logical Content key of the ms-field classic IIFE (M3 Field scene). */
 export const FIELD_SCRIPT_KEY = "ms-field/ms-field.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const FIELD_SCRIPT_PATH = "../../msc/components/ms-field/browser/ms-field.browser.js";
+export const FIELD_SCRIPT_PATH = "../../src/presentation/components/ms-field/browser/ms-field.browser.js";
 /** Logical Content key of the ms-avatar classic IIFE (M4 Field avatar host). */
 export const AVATAR_SCRIPT_KEY = "ms-avatar/ms-avatar.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const AVATAR_SCRIPT_PATH = "../../msc/components/ms-avatar/browser/ms-avatar.browser.js";
+export const AVATAR_SCRIPT_PATH = "../../src/presentation/components/ms-avatar/browser/ms-avatar.browser.js";
 /** Logical Content key of the skill visual classic IIFE. */
 export const MOB_SCRIPT_KEY = "ms-mob/ms-mob.browser.js";
-export const MOB_SCRIPT_PATH = "../../msc/components/ms-mob/browser/ms-mob.browser.js";
+export const MOB_SCRIPT_PATH = "../../src/presentation/components/ms-mob/browser/ms-mob.browser.js";
 export const NPC_SCRIPT_KEY = 'ms-npc/ms-npc.browser.js';
-export const NPC_SCRIPT_PATH = '../../msc/components/ms-npc/browser/ms-npc.browser.js';
+export const NPC_SCRIPT_PATH = '../../src/presentation/components/ms-npc/browser/ms-npc.browser.js';
 
 export const SKILL_VISUAL_SCRIPT_KEY = "ms-skill-visual/ms-skill-visual.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const SKILL_VISUAL_SCRIPT_PATH = "../../msc/components/ms-skill-visual/browser/ms-skill-visual.browser.js";
+export const SKILL_VISUAL_SCRIPT_PATH = "../../src/presentation/components/ms-skill-visual/browser/ms-skill-visual.browser.js";
 /** Logical Content key of the cms-actor classic IIFE (legacy compatibility slice). */
 export const ACTOR_SCRIPT_KEY = "cms-actor/cms-actor.browser.js";
 /** Physical artifact (generated), relative to the game root. */
-export const ACTOR_SCRIPT_PATH = "../../msc/components/cms-actor/browser/cms-actor.browser.js";
+export const ACTOR_SCRIPT_PATH = "../../src/presentation/components/cms-actor/browser/cms-actor.browser.js";
 
 /**
  * The frozen Content-script whitelist: Content identity (kind\0namespace\0key)
@@ -176,7 +176,7 @@ const OUTPUT_DENYLIST = Object.freeze([
   /^glm-work(\/|$)/u,
   /^task(\/|$)/u,
   /^(\.raw|\.work)(\/|$)/u,
-  /^loom-realm(\/|$)/u,
+  /^(?:\.\.\/\.\.\/)?frameworks(\/|$)/u,
   /^(\.github|scripts|tests|apps|systems|test|docs)(\/|$)/u,
 ]);
 
@@ -819,7 +819,7 @@ async function assertChainStillTrusted(anchorReal, segments, destination) {
  * filesystem entries it did not create — a destination that is (or becomes) a
  * symlink, and symlinked parents that redirect the write out of the allowed
  * roots (<repo>/dist/ or the system temp directory) into protected trees
- * (research/**, glm-work/**, task/**, loom-realm/**, .github/**, …) or onto
+ * (research/**, glm-work/**, task/**, frameworks/**, .github/**, …) or onto
  * Git-tracked files. Rejections must happen BEFORE any filesystem mutation:
  *
  *   1. Lexical gate (zero fs access): inside <repo>/dist/ or the system temp
@@ -922,11 +922,11 @@ async function writeBundleSafely(destination, gameRoot, data) {
     throw new Error(`refusing to write outside the system temp directory (symlinked parent redirects the write): ${destination}`);
   }
   const resolvedTree = relative(gameReal, resolved);
+  const normalized = resolvedTree.replaceAll("\\", "/");
+  if (OUTPUT_DENYLIST.some((pattern) => pattern.test(normalized))) {
+    throw new Error(`refusing to write into a protected tree (resolved): ${destination}`);
+  }
   if (!resolvedTree.startsWith("..") && !isAbsolute(resolvedTree)) {
-    const normalized = resolvedTree.replaceAll("\\", "/");
-    if (OUTPUT_DENYLIST.some((pattern) => pattern.test(normalized))) {
-      throw new Error(`refusing to write into a protected tree (resolved): ${destination}`);
-    }
     if (gitTracked(gameRoot, resolved)) {
       throw new Error(`refusing to overwrite a Git-tracked file (resolved): ${destination}`);
     }
@@ -985,14 +985,9 @@ export async function bundleExecutableSource(game, entryPoint, label) {
 function assertFrameworkPin(game, framework) {
   let gitlink;
   try {
-    try {
-      gitlink = git(game, "rev-parse", "HEAD:./loom-realm");
-    } catch {
-      // HEAD retains the old path until the directory migration is committed.
-      gitlink = git(game, "rev-parse", "HEAD:loom-realm");
-    }
+    gitlink = git(game, "rev-parse", "HEAD:frameworks/loom-realm");
   } catch {
-    throw new Error("the repository does not record a loom-realm Gitlink at HEAD:loom-realm — the Gitlink is the only trusted framework pin");
+    throw new Error("the repository does not record a loom-realm Gitlink at HEAD:frameworks/loom-realm — the Gitlink is the only trusted framework pin");
   }
   if (!/^[a-f0-9]{40}$/u.test(gitlink)) {
     throw new Error(`the loom-realm Gitlink "${gitlink}" is not a valid commit SHA`);
@@ -1023,7 +1018,7 @@ function assertFrameworkPin(game, framework) {
  * from-source pipeline, which builds from an isolated source view and verifies
  * the pin against the repository itself.
  */
-export function assertRepositoryFrameworkPin(repoRoot, frameworkRoot = join(repoRoot, "loom-realm")) {
+export function assertRepositoryFrameworkPin(repoRoot, frameworkRoot = join(repoRoot, "../../frameworks/loom-realm")) {
   return assertFrameworkPin(resolve(repoRoot), resolve(frameworkRoot));
 }
 
@@ -1052,7 +1047,7 @@ export async function buildAdventureIslandInstallationBundle({
     throw new TypeError("outputFile is required");
   }
   const frameworkSha = verifyGitlink
-    ? assertFrameworkPin(game, frameworkRoot === undefined ? join(game, "loom-realm") : resolve(frameworkRoot))
+    ? assertFrameworkPin(game, frameworkRoot === undefined ? join(game, "../../frameworks/loom-realm") : resolve(frameworkRoot))
     : null;
   const gameSha = verifyGitlink ? git(game, "rev-parse", "HEAD") : null;
 

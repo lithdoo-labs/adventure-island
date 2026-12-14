@@ -13,10 +13,10 @@ const gmsCommit=execFileSync('git',['-C',gmsRoot,'rev-parse','HEAD'],{encoding:'
 const gmsFiles={};for(const name of ['FUN_005a08cb.c','FUN_005a1a4d.c','FUN_005a3a5d.c','FUN_005a4e8c.c']){
  const path='src/c/gmsv62/'+name;assert.equal(execFileSync('git',['-C',gmsRoot,'diff','HEAD','--',path],{encoding:'utf8'}),'');gmsFiles[path]=sha(await readFile(gmsRoot+'/'+path));
 }
-const sources={};for(const path of ['../../msc/components/ms-map-adapter/src/obj-flow-geometry.mjs','../../msc/components/ms-map-adapter/src/obj-flow.mjs',
- '../../msc/components/ms-map-adapter/src/resolve.mjs','../../msc/components/ms-map-adapter/src/project.mjs','../../msc/components/ms-map-adapter/src/back-layout.mjs',
- '../../msc/components/ms-field/src/validate.mjs','../../msc/components/ms-field/src/elements.mjs','../../msc/components/ms-field/browser/ms-field.browser.js',
- 'systems/adventure-map/viewport-view-projection.mjs','systems/adventure-map/map-m7-publishability.mjs',
+const sources={};for(const path of ['../../src/presentation/projection/map-adapter/obj-flow-geometry.mjs','../../src/presentation/projection/map-adapter/obj-flow.mjs',
+ '../../src/presentation/projection/map-adapter/resolve.mjs','../../src/presentation/projection/map-adapter/project.mjs','../../src/presentation/projection/map-adapter/back-layout.mjs',
+ '../../src/presentation/components/ms-field/src/validate.mjs','../../src/presentation/components/ms-field/src/elements.mjs','../../src/presentation/components/ms-field/browser/ms-field.browser.js',
+ 'systems/adventure-map/presentation/field/viewport-view-projection.mjs','systems/adventure-map/validation/map-m7-publishability.mjs',
  'scripts/test-hub/refresh-flow-fields.mjs','scripts/test-hub/build.mjs','scripts/test-hub/verify-flow-fields.mjs'])sources[path]=sha(await readFile(path));
 const checks={};for(const [name,path]of Object.entries({referenceAndPixels:'.work/flow-reference-final.log',fieldAndMapRegression:'.work/flow-regression-final.log',
  pwaJoint:'.work/flow-joint-pwa-final.log',postClockCorrectionBrowser:'.work/flow-browser-final.log',hub:'.work/flow-hub-final.log'})){
@@ -31,7 +31,7 @@ const screenshots={};for(const [source,name]of [['.work/issue66/native-start-cur
  await copyFile(source,dir+'/'+name);screenshots[name]=sha(await readFile(source));
 }
 const report={date:'2026-12-11',baseCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),testedWorkingTree:true,
- framework:execFileSync('git',['-C','loom-realm','rev-parse','HEAD'],{encoding:'utf8'}).trim(),
+ framework:execFileSync('git',['-C','../../frameworks/loom-realm','rev-parse','HEAD'],{encoding:'utf8'}).trim(),
  adoption:{approved:'fixed GMS062 Obj and OpenMS Back reference adoption',cms079PixelEquivalenceVerified:false,npcInteraction:false},
  references:{openms:reference.reference,gms062:{commit:gmsCommit,files:gmsFiles}},sources,installation,
  content:{legacyFlow1:flow.legacyFlow1,unchangedStaticMaps:flow.unchangedStaticMaps,restoredFlow2:flow.maps.reduce((n,m)=>n+m.objects.length,0),addedPngs:flow.addedPngs.length,addedPngBytes:flow.addedPngBytes},

@@ -11,7 +11,7 @@ const staging=resolve(process.env.GAME_STAGING_DIR??'dist/staging/adventure-isla
 const bytes=await readFile(join(staging,'installation-bundle.json')),payload=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
 const route=JSON.parse(await readFile('content/test-hub/routes.json')),errors=[];
 const server=createGameServer(staging);
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));page.setDefaultTimeout(15000);
 const report={schemaVersion:1,bundleId:payload.bundleId,sha256:sha(bytes),browser:browser.version(),steps:[],fixture:'none; unmodified staging scripts, Content, executable and clock'};
 const ready=(timeout=60000)=>page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state==='ready',null,{timeout});

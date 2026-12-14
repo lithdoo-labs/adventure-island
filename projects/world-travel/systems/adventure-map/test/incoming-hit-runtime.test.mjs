@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture,first,context,engage,setAge } from './mob-ordinary-runtime-fixture.mjs';
-import { createIncomingHitRuntime,contactMobPositions,prepareContactVisuals,contactBodySelection } from '../contact-runtime.mjs';
-import { createContactRandom,createContactRandomSequence } from '../contact-random.mjs';
+import { createIncomingHitRuntime,contactMobPositions,prepareContactVisuals,contactBodySelection } from '../combat/contact/contact-runtime.mjs';
+import { createContactRandom,createContactRandomSequence } from '../combat/contact/contact-random.mjs';
 import { buildCanonicalAdventureAvatarContent } from '../../../scripts/pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
+import { projectAvatarFromPlan } from '../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 import { contactContent } from '../../../test/contact-content-harness.mjs';
-import { loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph } from '../skill-presentation.mjs';
-import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
-import { beginMobOrdinaryOccupancy } from '../mob-combat-state.mjs';
-import { stepMobSimulation } from '../mob-simulation.mjs';
+import { loadSkillPresentationPlan,createPresentationState,applyAdmission,admitSkill,advancePresentation,tickMorph } from '../presentation/combat/skill-presentation.mjs';
+import { createMovementState } from '../../../../../src/simulation/movement/movement-sim.mjs';
+import { beginMobOrdinaryOccupancy } from '../combat/mob/mob-combat-state.mjs';
+import { stepMobSimulation } from '../combat/mob/mob-simulation.mjs';
 
 const built=await buildCanonicalAdventureAvatarContent(),avatar=projectAvatarFromPlan(built.plan,{expressionPlans:built.feedbackPlans});
 const skillPlan=await loadSkillPresentationPlan(contactContent,null,{includeDamageGlyphs:true}),visuals=prepareContactVisuals(avatar,skillPlan);

@@ -4,9 +4,9 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {createMovementStateForMap,stepMovementForMap} from '../../../../lrss/movement/movement-step.mjs';
-import {mergeContactImpulse} from '../../systems/adventure-map/contact-impulse.mjs';
-import {movementIntentFromHeld} from '../../../../lrss/movement/movement-intent.mjs';
+import {createMovementStateForMap,stepMovementForMap} from '../../../../src/simulation/movement/movement-step.mjs';
+import {mergeContactImpulse} from '../../systems/adventure-map/combat/contact/contact-impulse.mjs';
+import {movementIntentFromHeld} from '../../../../src/simulation/movement/movement-intent.mjs';
 const root=new URL('../../',import.meta.url),ref=resolve(process.argv[2]);
 const pin=execFileSync('git',['-C',ref,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
 if(pin!=='07994de02756356e3e025e3aca9e79433898d2c8')throw new Error('unexpected reference pin');
@@ -52,8 +52,8 @@ for(const spec of cases) {
   results.push({case:spec,impulse,current:metrics(ownTrace),reference:metrics(refTrace),ownTrace,refTrace});
 }
 const directory=new URL('dist/m83-evidence/',root);await mkdir(directory,{recursive:true});
-const sourcePaths=['systems/adventure-map/contact-impulse.mjs','systems/adventure-map/movement-dynamics.mjs',
-  'systems/adventure-map/movement-sim.mjs','systems/adventure-map/movement-water.mjs','scripts/research/audit_m83_knockback.mjs'];
+const sourcePaths=['systems/adventure-map/combat/contact/contact-impulse.mjs','../../src/simulation/movement/movement-dynamics.mjs',
+  '../../src/simulation/movement/movement-sim.mjs','../../src/simulation/movement/movement-water.mjs','scripts/research/audit_m83_knockback.mjs'];
 const referencePaths=['client/src/physics/simulation.js','client/src/physics/dynamics.js','client/src/physics/contacts.js','client/src/physics/settings.js'];
 const fingerprints=await Promise.all([...sourcePaths.map(path=>({source:'project',path,url:new URL(path,root)})),
   ...referencePaths.map(path=>({source:'OpenMS',path,url:pathToFileURL(resolve(ref,path))}))].map(async ({url,...entry})=>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateFieldPlan } from "../field-plan-model.mjs";
-import { validateMapEnvironment } from "../../../../../lrss/movement/map-environment.mjs";
+import { validateFieldPlan } from "../map/field-plan-model.mjs";
+import { validateMapEnvironment } from "../../../../../src/simulation/movement/map-environment.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 
 const stamp = "sha256:0000000000000000000000000000000000000000000000000000000000000000";

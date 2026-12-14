@@ -34,8 +34,8 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildAdventureAvatarPlan } from "../../../../msc/components/cms-actor/src/adventure-adapter.mjs";
-import { measureAvatarPlanDataBytes, validateAvatarPlan } from "../../../../msc/components/cms-actor/src/avatar-model.mjs";
+import { buildAdventureAvatarPlan } from "../../../../src/presentation/components/cms-actor/src/adventure-adapter.mjs";
+import { measureAvatarPlanDataBytes, validateAvatarPlan } from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 

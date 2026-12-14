@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal-logical-index.mjs";
-import { fieldPlanContentKey } from "../field-plan-keys.mjs";
-import { PORTAL_LOGICAL_INDEX_MAX } from "../portal-constants.mjs";
+import { buildPortalLogicalIndex, validatePortalLogicalIndex } from "../portal/logic/portal-logical-index.mjs";
+import { fieldPlanContentKey } from "../map/field-plan-keys.mjs";
+import { PORTAL_LOGICAL_INDEX_MAX } from "../portal/logic/portal-constants.mjs";
 
 test("buildPortalLogicalIndex throws when rows exceed cap", () => {
   const rows = Array.from({ length: PORTAL_LOGICAL_INDEX_MAX + 1 }, (_, i) => ({

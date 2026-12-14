@@ -7,20 +7,20 @@ import {
   buildAllCanonicalAdventureFieldPlans,
   buildCanonicalAdventureFieldPlanContent,
 } from "../scripts/pwa/read-adventure-field-plan.mjs";
-import { fieldPlanContentKey } from "../systems/adventure-map/field-plan-keys.mjs";
-import { FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/field-plan-model.mjs";
+import { fieldPlanContentKey } from "../systems/adventure-map/map/field-plan-keys.mjs";
+import { FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/map/field-plan-model.mjs";
 import { buildCanonicalAdventurePwaContent } from "../scripts/pwa/build-installation-bundle.mjs";
-import { prepareCrossMapPortalCommit } from "../systems/adventure-map/portal-runtime-bridge.mjs";
-import { bootstrapPortalState } from "../systems/adventure-map/portal-runtime-bridge.mjs";
-import { createMovementState } from "../../../lrss/movement/movement-sim.mjs";
-import { idlePortalTravelAfterFailedPrepare } from "../systems/adventure-map/portal-runtime-bridge.mjs";
+import { prepareCrossMapPortalCommit } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";
+import { bootstrapPortalState } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";
+import { createMovementState } from "../../../src/simulation/movement/movement-sim.mjs";
+import { idlePortalTravelAfterFailedPrepare } from "../systems/adventure-map/portal/host/portal-runtime-bridge.mjs";
 import {
   M6_PORTAL_BUDGETS,
   M7_PORTAL_BUDGETS,
   M7_5_OBJ_FLOW_BUDGETS,
   M7_7_BACK_ANIM_BUDGETS,
-} from "../systems/adventure-map/portal-budgets.mjs";
-import { summarizeProjectionCanvasBudget } from "../../../msc/components/ms-field/test/canonical-budgets.mjs";
+} from "../systems/adventure-map/validation/portal-budgets.mjs";
+import { summarizeProjectionCanvasBudget } from "../../../src/presentation/components/ms-field/test/canonical-budgets.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 

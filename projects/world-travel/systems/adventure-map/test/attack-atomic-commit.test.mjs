@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { feedbackWorld, start, until } from '../../../test/m84-feedback-fixture.mjs';
-import { stepMobSimulation } from '../mob-simulation.mjs';
-import { captureSnapshot } from '../map-runtime-state.mjs';
-import { stepMapAttackTick, prepareMapAttackCancellation } from '../map-attack-runtime.mjs';
-import { advanceAttackFeedback, commitAttackFeedback } from '../attack-feedback.mjs';
+import { stepMobSimulation } from '../combat/mob/mob-simulation.mjs';
+import { captureSnapshot } from '../map/map-runtime-state.mjs';
+import { stepMapAttackTick, prepareMapAttackCancellation } from '../combat/map-attack-runtime.mjs';
+import { advanceAttackFeedback, commitAttackFeedback } from '../combat/player/attack-feedback.mjs';
 
 test('feedback failure rolls back the entire six-target node, including RNG and shared sequence; retry never replays it', () => {
   const w=feedbackWorld([1,101,200,1,100,200],6);start(w,'5121005');until(w,260);

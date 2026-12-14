@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { buildMapProjection } from "../../../../../msc/components/ms-map-adapter/src/index.mjs";
-import { assertFootholdCollisionPlanHash, buildFootholdCollisionPlan } from "../foothold-collision-plan-build.mjs";
+import { buildMapProjection } from "../../../../../src/presentation/projection/map-adapter/build.node.mjs";
+import { assertFootholdCollisionPlanHash, buildFootholdCollisionPlan } from "../content-build/foothold-collision-plan-build.mjs";
 import {
   FOOTHOLD_COLLISION_PLAN_MAX_SEGMENTS,
   footholdYAtX,
   validateFootholdCollisionPlan,
-} from "../../../../../lrss/movement/foothold-collision-plan.mjs";
+} from "../../../../../src/simulation/movement/foothold-collision-plan.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

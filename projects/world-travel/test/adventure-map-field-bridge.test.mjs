@@ -5,14 +5,14 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { validateFieldTree } from "../../../msc/components/ms-field/src/validate.mjs";
+import { validateFieldTree } from "../../../src/presentation/components/ms-field/src/validate.mjs";
 import { buildCanonicalAdventureFieldPlanContent } from "../scripts/pwa/read-adventure-field-plan.mjs";
-import { projectAdventureMapFieldScene } from "../systems/adventure-map/field-static-projection.mjs";
+import { projectAdventureMapFieldScene } from "../systems/adventure-map/content-build/field-static-projection.mjs";
 import {
   FIELD_SCENE_ROOT_KEY,
   projectAdventureMapFieldSceneFromPlan,
-} from "../systems/adventure-map/field-scene-runtime.mjs";
-import { FIELD_PLAN_KEY, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/field-plan-model.mjs";
+} from "../systems/adventure-map/presentation/field/field-scene-runtime.mjs";
+import { FIELD_PLAN_KEY, FIELD_PLAN_NAMESPACE } from "../systems/adventure-map/map/field-plan-model.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 

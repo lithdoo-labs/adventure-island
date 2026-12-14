@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { validateMorphData, validateEffectData } from "../../../msc/components/ms-skill-visual/src/validate.mjs";
+import { validateMorphData, validateEffectData } from "../../../src/presentation/components/ms-skill-visual/src/validate.mjs";
 import { buildCanonicalAdventureSkillContent } from "../scripts/pwa/read-adventure-skill-content.mjs";
-import { buildSkillPresentationPlan, skillResourcesRenderNode } from "../systems/adventure-map/skill-presentation.mjs";
-import { validateSkillResources } from "../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs";
+import { buildSkillPresentationPlan, skillResourcesRenderNode } from "../systems/adventure-map/presentation/combat/skill-presentation.mjs";
+import { validateSkillResources } from "../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs";
 
 test("the published skill closure includes the transform smoke and exactly the selected skill pictures", async () => {
   const built = await buildCanonicalAdventureSkillContent();

@@ -41,7 +41,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = new URL("../", import.meta.url);
 const appsPwaRoot = new URL("apps/pwa/", repoRoot);
 const appsHostraRoot = new URL("apps/hostra/", repoRoot);
-const loomRealmRoot = new URL("loom-realm/", repoRoot);
+const loomRealmRoot = new URL("../../frameworks/loom-realm/", repoRoot);
 
 const MODULE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const ENCODER = new TextEncoder();
@@ -107,7 +107,7 @@ function assertLogicalModuleShape(module, label) {
   }
 }
 
-/** Mirrors parseGameEntryV1 (loom-realm/packages/game-package/src/validate.ts). */
+/** Mirrors parseGameEntryV1 (frameworks/loom-realm/packages/game-package/src/validate.ts). */
 function validateGameEntryStructural(text, label) {
   let value;
   try {
@@ -212,7 +212,7 @@ function validateLaunchManifestStructural(text, label) {
   return value;
 }
 
-/** Mirrors joinBindings (loom-realm/packages/game-launcher-hostra/src/launch-plan.ts). */
+/** Mirrors joinBindings (frameworks/loom-realm/packages/game-launcher-hostra/src/launch-plan.ts). */
 function assertJoinedBindings(game, manifest, label) {
   const gameKeys = new Set(game.subsystems.map(({ key }) => key));
   const manifestKeys = new Set(manifest.subsystems.map(({ key }) => key));
@@ -512,58 +512,58 @@ test("the root shims and the raw sources must never be published as PWA executab
     [
       "systems/adventure-map/subsystem.mjs",
       [
-        "../../../../lrss/index.mjs",
-        "../../../../lrss/movement/foothold-collision-plan.mjs",
-        "../../../../lrss/movement/movement-intent.mjs",
-        "../../../../lrss/movement/movement-sim.mjs",
-        "../../../../lrss/movement/rope-collision-plan.mjs",
-        "../../../../lrss/movement/simulation-scheduler.mjs",
-        "../../../../msc/components/ms-avatar/src/body-presentation.mjs",
-        "../../../../msc/components/ms-map-adapter/src/viewport-envelope.mjs",
-        "../../../../msc/components/ms-viewport/src/scene-presentation-contract.mjs",
-        "./actor-tick.mjs",
-        "./attack-feedback-projection.mjs",
-        "./avatar-execution-writes.mjs",
-        "./avatar-skill-admission.mjs",
-        "./body-carrier.mjs",
-        "./avatar-locomotion.mjs",
-        "./back-view-projection.mjs",
-        "./camera-state.mjs",
-        "./contact-runtime.mjs",
-        "./content-database.mjs",
-        "./damage-number-projection.mjs",
-        "./field-plan-model.mjs",
-        "./field-scene-runtime.mjs",
-        "./map-combat-runtime.mjs",
-        "./map-session.mjs",
-        "./mob-ordinary-attack-plan.mjs",
-        "./mob-ordinary-feedback-projection.mjs",
-        "./mob-skill-content.mjs",
-        "./mob-skill-feedback.mjs",
-        "./movement-config.mjs",
-        "./movement-field-projection.mjs",
-        "./movement-render-projection.mjs",
-        "./obj-flow-view-projection.mjs",
-        "./player-attack-content-plan.mjs",
-        "./player-attack-runtime.mjs",
-        "./portal-automatic.mjs",
-        "./portal-controls.mjs",
-        "./portal-cross-map-commit.mjs",
-        "./portal-execution-writes.mjs",
-        "./portal-handoff.mjs",
-        "./portal-runtime-bridge.mjs",
-        "./portal-preparation.mjs",
-        "./portal-trigger.mjs",
-        "./prepare-field-content.mjs",
-        "./render-node-patches.mjs",
-        "./render-attribute.mjs",
-        "./scene-presentation-gate.mjs",
-        "./skill-handoff-config.mjs",
-        "./skill-presentation.mjs",
-        "./viewport-frame.mjs",
-        "./viewport-view-projection.mjs",
-        "./world-depth-plan.mjs",
-        "./world-rank-plan.mjs",
+        "../../../../src/simulation/index.mjs",
+        "../../../../src/simulation/movement/foothold-collision-plan.mjs",
+        "../../../../src/simulation/movement/movement-intent.mjs",
+        "../../../../src/simulation/movement/movement-sim.mjs",
+        "../../../../src/simulation/movement/rope-collision-plan.mjs",
+        "../../../../src/simulation/movement/simulation-scheduler.mjs",
+        "../../../../src/presentation/components/ms-avatar/src/body-presentation.mjs",
+        "../../../../src/presentation/projection/map-adapter/viewport-envelope.mjs",
+        "../../../../src/presentation/components/ms-viewport/src/scene-presentation-contract.mjs",
+        "./avatar/actor-tick.mjs",
+        "./presentation/combat/attack-feedback-projection.mjs",
+        "./avatar/avatar-execution-writes.mjs",
+        "./avatar/avatar-skill-admission.mjs",
+        "./avatar/body-carrier.mjs",
+        "./avatar/avatar-locomotion.mjs",
+        "./presentation/field/back-view-projection.mjs",
+        "./presentation/field/camera-state.mjs",
+        "./combat/contact/contact-runtime.mjs",
+        "./map/content-database.mjs",
+        "./presentation/combat/damage-number-projection.mjs",
+        "./map/field-plan-model.mjs",
+        "./presentation/field/field-scene-runtime.mjs",
+        "./combat/map-combat-runtime.mjs",
+        "./map/map-session.mjs",
+        "./combat/mob/mob-ordinary-attack-plan.mjs",
+        "./presentation/combat/mob-ordinary-feedback-projection.mjs",
+        "./combat/mob/mob-skill-content.mjs",
+        "./presentation/combat/mob-skill-feedback.mjs",
+        "./avatar/movement-config.mjs",
+        "./avatar/movement-field-projection.mjs",
+        "./presentation/field/movement-render-projection.mjs",
+        "./presentation/field/obj-flow-view-projection.mjs",
+        "./combat/player/player-attack-content-plan.mjs",
+        "./combat/player/player-attack-runtime.mjs",
+        "./portal/logic/portal-automatic.mjs",
+        "./portal/host/portal-controls.mjs",
+        "./portal/host/portal-cross-map-commit.mjs",
+        "./portal/logic/portal-execution-writes.mjs",
+        "./portal/host/portal-handoff.mjs",
+        "./portal/host/portal-runtime-bridge.mjs",
+        "./portal/host/portal-preparation.mjs",
+        "./portal/logic/portal-trigger.mjs",
+        "./map/prepare-field-content.mjs",
+        "./presentation/render-node-patches.mjs",
+        "./presentation/render-attribute.mjs",
+        "./presentation/scene-presentation-gate.mjs",
+        "./avatar/skill-handoff-config.mjs",
+        "./presentation/combat/skill-presentation.mjs",
+        "./presentation/field/viewport-frame.mjs",
+        "./presentation/field/viewport-view-projection.mjs",
+        "./presentation/field/world-depth-plan.mjs",
+        "./presentation/field/world-rank-plan.mjs",
         "@loomrealm-game/common-controls/subsystem",
         "@loomrealm/subsystem",
       ],
@@ -608,7 +608,7 @@ const hostraManifestModule = await tryImportLoomRealmPackage("packages/game-laun
 
 const deepValidationAvailable = Boolean(gamePackage && pwaLauncher && hostraLauncher && hostraManifestModule);
 
-const UNBUILT_NOTE = "loom-realm packages are not built; run `npm install && npm run build:packages` inside loom-realm/ to enable deep validation";
+const UNBUILT_NOTE = "loom-realm packages are not built; run `npm install && npm run build:packages` inside frameworks/loom-realm/ to enable deep validation";
 
 test("built LoomRealm APIs validate the root Game Entry and both launch compositions", { skip: !deepValidationAvailable && UNBUILT_NOTE }, async () => {
   const game = gamePackage.parseGameEntryV1(await readText(new URL("game.json", repoRoot)));

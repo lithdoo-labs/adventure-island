@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import test from 'node:test';
-import { openFsdb, listFsdbEntries, openFsdbObject } from '../loom-realm/packages/fsdb/dist/index.js';
+import { openFsdb, listFsdbEntries, openFsdbObject } from '../../../frameworks/loom-realm/packages/fsdb/dist/index.js';
 
 test('ordinary source groups, metadata and all canonical PNGs round-trip through FSDB', async () => {
   const root = resolve('content');

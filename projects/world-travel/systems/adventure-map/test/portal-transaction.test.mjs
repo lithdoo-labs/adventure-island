@@ -3,12 +3,12 @@ import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { buildPortalLogicalIndex } from "../portal-logical-index.mjs";
-import { selectPortalTriggerCandidate } from "../portal-trigger.mjs";
-import { resolveTargetPortalByName, resolveTravelTarget } from "../portal-target-resolve.mjs";
-import { planCrossMapPortalCommit, planSameMapPortalCommit } from "../portal-transaction.mjs";
-import { applySceneEpochToRenderRoot } from "../portal-scene-epoch.mjs";
-import { buildArrivalMovementState } from "../portal-arrival.mjs";
+import { buildPortalLogicalIndex } from "../portal/logic/portal-logical-index.mjs";
+import { selectPortalTriggerCandidate } from "../portal/logic/portal-trigger.mjs";
+import { resolveTargetPortalByName, resolveTravelTarget } from "../portal/logic/portal-target-resolve.mjs";
+import { planCrossMapPortalCommit, planSameMapPortalCommit } from "../portal/host/portal-transaction.mjs";
+import { applySceneEpochToRenderRoot } from "../presentation/field/portal-scene-epoch.mjs";
+import { buildArrivalMovementState } from "../portal/logic/portal-arrival.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 800, height: 600 });

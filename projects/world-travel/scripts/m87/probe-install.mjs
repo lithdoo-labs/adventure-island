@@ -5,7 +5,7 @@ import { readFile,readdir,writeFile } from 'node:fs/promises';
 import { join,resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-const {chromium}=createRequire(resolve('loom-realm/apps/pwa/package.json'))('playwright');
+const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright');
 const directory=resolve(process.argv[2]??'.work/m87-dr07/final-v1'),staging=join(directory,'staging'),installation=JSON.parse(await readFile(join(directory,'installation.json')));
 const bytes=await readFile(join(staging,'installation-bundle.json')),sha=b=>createHash('sha256').update(b).digest('hex');assert.equal(sha(bytes),installation.sha256);
 const payload=JSON.parse(bytes),files=new Set(await readdir(staging)),prefix='/pwa/adventure-island/';

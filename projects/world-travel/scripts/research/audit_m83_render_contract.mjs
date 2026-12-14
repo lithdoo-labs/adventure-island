@@ -4,9 +4,9 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { buildCanonicalAdventureAvatarContent } from "../pwa/read-adventure-fsdb.mjs";
-import { projectAvatarFromPlan } from "../../../../msc/components/ms-avatar/src/plan-projection.mjs";
-import { validateAvatarAttrs, validateWorldAttrs } from "../../../../msc/components/ms-field/src/validate.mjs";
-import { MsAvatar } from "../../../../msc/components/ms-avatar/src/ms-avatar.mjs";
+import { projectAvatarFromPlan } from "../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs";
+import { validateAvatarAttrs, validateWorldAttrs } from "../../../../src/presentation/components/ms-field/src/validate.mjs";
+import { MsAvatar } from "../../../../src/presentation/components/ms-avatar/src/ms-avatar.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const built = await buildCanonicalAdventureAvatarContent({ gameRoot: root });
@@ -25,17 +25,17 @@ MsAvatar.prototype.attributeChangedCallback.call(host, "expression", "default", 
 const files = [
   "scripts/research/audit_m83_render_contract.mjs",
   "scripts/pwa/read-adventure-fsdb.mjs",
-  "../../msc/components/ms-avatar/src/ms-avatar.mjs",
-  "../../msc/components/ms-avatar/src/avatar-render-data.mjs",
-  "../../msc/components/ms-avatar/src/plan-projection.mjs",
-  "../../msc/components/ms-field/src/validate.mjs",
-  "../../msc/components/ms-field/src/elements.mjs",
-  "../../msc/components/ms-skill-visual/src/validate.mjs",
-  "../../msc/components/ms-skill-visual/src/ms-skill-visual.mjs",
-  "../../msc/components/ms-viewport/src/scene-preparation.mjs",
-  "../../msc/components/ms-viewport/src/element.mjs",
+  "../../src/presentation/components/ms-avatar/src/ms-avatar.mjs",
+  "../../src/presentation/components/ms-avatar/src/avatar-render-data.mjs",
+  "../../src/presentation/components/ms-avatar/src/plan-projection.mjs",
+  "../../src/presentation/components/ms-field/src/validate.mjs",
+  "../../src/presentation/components/ms-field/src/elements.mjs",
+  "../../src/presentation/components/ms-skill-visual/src/validate.mjs",
+  "../../src/presentation/components/ms-skill-visual/src/ms-skill-visual.mjs",
+  "../../src/presentation/components/ms-viewport/src/scene-preparation.mjs",
+  "../../src/presentation/components/ms-viewport/src/element.mjs",
   "systems/adventure-map/subsystem.mjs",
-  "systems/adventure-map/viewport-frame.mjs",
+  "systems/adventure-map/presentation/field/viewport-frame.mjs",
 ];
 const hashes = await Promise.all(files.map(async (path) => ({
   path,

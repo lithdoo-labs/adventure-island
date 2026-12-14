@@ -1,0 +1,341 @@
+import { collectRenderResources, renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
+import { acquireSprite } from "./handoff-cache.mjs";
+import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
+import { publishBodyReady, publishEffectState } from "../../ms-avatar/src/body-presentation.mjs";
+import { validateEffectAttrs, validateEffectData, validateMorphAttrs, validateMorphData } from "./validate.mjs";
+
+const HTMLElementBase = globalThis.HTMLElement ?? class {};
+
+function placement(frame, facing, sourceFacing) {
+  const mirror = facing !== sourceFacing;
+  const originX = frame.origin[0];
+  const originY = frame.origin[1];
+  const left = mirror ? -(frame.width - originX) : -originX;
+  return { left, top: -originY, width: frame.width, height: frame.height, mirror };
+}
+
+class SkillSprite extends HTMLElementBase {
+  constructor(kind) {
+    super();
+    this._kind = kind;
+    this._context = null;
+    this._data = null;
+    this._connected = false;
+    this._coordinator = createPaintCoordinator();
+    this._resources = null;
+    this._owner = null;
+    this._leaseToken = null;
+    this._leaseHost = null;
+    this._hasPaint = false;
+    if (typeof this.attachShadow === "function") {
+      const shadow = this.attachShadow({ mode: "open" });
+      const style = document.createElement("style");
+      this._style = style;
+      style.textContent = ":host{display:block;position:absolute;width:0;height:0;overflow:visible;pointer-events:none}canvas{position:absolute;image-rendering:pixelated}";
+      this._canvas = document.createElement("canvas");
+      this._stage = document.createElement("canvas");
+      shadow.append(style, this._canvas);
+    }
+  }
+
+  getRenderPreparation() {
+    return { state: this.getAttribute("data-render-state"), resources: collectRenderResources(this._data),
+      error: this.getAttribute("data-render-error") ?? this.getAttribute("data-resource-error") };
+  }
+
+  cancelRenderPreparation({ suspend = false, token } = {}) {
+    if (suspend) this._renderSuspension = token;
+    this._coordinator.invalidate();
+    this._resources?.close(); this._resources = null; this._owner = null;
+    this._effectPreparation = null;
+  }
+
+  retryRenderPreparation() {
+    this.cancelRenderPreparation(); this._renderSuspension = null;
+    this.removeAttribute('data-render-error'); this.removeAttribute('data-resource-error');
+    this.setAttribute("data-render-state", "loading"); this._retainResources(); this._schedule();
+  }
+
+  connectedCallback() {
+    this._connected = true;
+    try { this._retainResources(); } catch (error) { this._invalidData(error); return; }
+    this._syncOpacity();
+    this._placeHost();
+    this._schedule();
+  }
+
+  disconnectedCallback() {
+    this._connected = false;
+    this._coordinator.invalidate();
+    if (this._kind === "morph" && this._leaseToken !== null) {
+      const snapshot = this._hasPaint ? { canvas: this._canvas, facing: this.getAttribute("facing") } : null;
+      const host = this._leaseHost ?? this.parentElement;
+      host?.releaseBodyVisualLease?.(this._leaseToken, snapshot);
+      this._leaseToken = null;
+      this._leaseHost = null;
+    }
+    this._resources?.close();
+    this._resources = null;
+    this._owner = null;
+    this._hasPaint = false;
+    this._effectPreparation = null;
+    if (this._kind === "effect") {
+      for (const canvas of [this._canvas, this._stage]) if (canvas) canvas.width = canvas.height = 0;
+    }
+  }
+
+  receiveRenderContext(context) {
+    if (this._context && this._context !== context) return;
+    this._context = context;
+    try { this._retainResources(); } catch (error) { this._invalidData(error); return; }
+    this._schedule();
+  }
+
+  receiveRenderData(data) {
+    try {
+      this._data = this._kind === "morph" ? validateMorphData(data) : validateEffectData(data);
+      this._retainResources();
+      this.removeAttribute("data-render-error");
+      this._schedule();
+    } catch (error) {
+      this._invalidData(error);
+    }
+  }
+
+  _invalidData(error) {
+    this._coordinator.invalidate();
+    this._data = null;
+    this._resources?.close();
+    this._resources = null;
+    this._owner = null;
+    this.setAttribute("data-render-state", "invalid");
+    this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
+  }
+
+  _retainResources() {
+    if (renderPreparationSuspended(this)) return;
+    if (!this._connected || !this._context || !this._data) return;
+    this._resources = acquireSprite(this._context.resources, this._resources, this._data.presentation?.sceneEpoch);
+    this._resources.retain(this._kind === "morph"
+      ? Object.values(this._data.actions).flatMap((action) => action.frames)
+      : this._data.clip.frames);
+    this._owner = this._resources.owner;
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
+    if (name === "opacity") {
+      this._syncOpacity();
+      if (this._kind === 'effect' && this._data) { this._coordinator.invalidate(); this._schedule(); }
+      return;
+    }
+    if (name === "elapsed-ms") {
+      this.setAttribute("data-elapsed-ms", newValue ?? "");
+      return;
+    }
+    if (name === "world-x" || name === "world-y" || name === "stack-rank" || name === "visible") {
+      this._placeHost();
+      return;
+    }
+    this._coordinator.invalidate();
+    this._schedule();
+  }
+
+  diagnostics() {
+    return Object.freeze({
+      state: this.getAttribute("data-render-state"),
+      paintRequests: this._coordinator.requests,
+      cache: this._resources?.diagnostics() ?? null,
+    });
+  }
+
+  _placeHost() {
+    if (!this._canvas || this._kind !== "effect") return;
+    const visible = this.getAttribute("visible") !== "false";
+    const display = visible ? "block" : "none";
+    if (this._canvas.style.display !== display) this._canvas.style.display = display;
+    // Keep layout in the shadow stylesheet: Render owns the host attribute set.
+    const rule = Array.from(this._style?.sheet?.cssRules ?? []).find((item) => item.selectorText === ":host");
+    if (!rule) return;
+    for (const [attribute, property, suffix] of [["world-x", "left", "px"], ["world-y", "top", "px"], ["stack-rank", "z-index", ""]]) {
+      const value = Number(this.getAttribute(attribute));
+      const cssValue = `${value}${suffix}`;
+      if (Number.isFinite(value) && rule.style.getPropertyValue(property) !== cssValue) rule.style.setProperty(property, cssValue);
+    }
+  }
+
+  _prepareEffect() {
+    if (this._kind !== "effect" || !this._data?.presentation) return Promise.resolve();
+    if (this._effectPreparation?.data === this._data) return this._effectPreparation.promise;
+    const resources = this._resources;
+    const entries = [];
+    const promise = (async () => {
+      try {
+        for (const frame of this._data.clip.frames) entries.push(resources.acquire(frame));
+        await Promise.all(entries.map((entry) => entry.promise));
+      } finally {
+        for (const entry of entries) resources.unpin(entry);
+      }
+    })();
+    this._effectPreparation = { data: this._data, promise };
+    return promise;
+  }
+
+  _syncOpacity() {
+    if (!this._canvas) return;
+    const raw = this.getAttribute("opacity");
+    const value = raw === null || raw.trim() === "" ? 255 : Number(raw);
+    const opacity = Number.isFinite(value) ? Math.min(255, Math.max(0, value)) : 255;
+    this._canvas.style.opacity = String(opacity / 255);
+  }
+
+  _schedule() {
+    if (renderPreparationSuspended(this)) return;
+    if (!this._connected) return;
+    this._coordinator.request((epoch) => this._paint(epoch));
+  }
+
+  _selection() {
+    if (!this._data) return null;
+    if (this._kind === "morph") {
+      const attrs = validateMorphAttrs({
+        action: this.getAttribute("action"),
+        facing: this.getAttribute("facing"),
+        "frame-index": this.getAttribute("frame-index"),
+        "elapsed-ms": this.getAttribute("elapsed-ms"),
+        opacity: this.getAttribute("opacity") ?? "255",
+      }, this._data);
+      const action = this._data.actions[attrs.action];
+      return { frame: action.frames[attrs.frameIndex], facing: attrs.facing, sourceFacing: action.sourceFacing, action: attrs.action };
+    }
+    const attrs = validateEffectAttrs({
+      "world-x": this.getAttribute("world-x"),
+      "world-y": this.getAttribute("world-y"),
+      "stack-rank": this.getAttribute("stack-rank"),
+      visible: this.getAttribute("visible"),
+      facing: this.getAttribute("facing"),
+      "frame-index": this.getAttribute("frame-index"),
+      "elapsed-ms": this.getAttribute("elapsed-ms"),
+      opacity: this.getAttribute("opacity") ?? "255",
+    }, this._data);
+    return { frame: this._data.clip.frames[attrs.frameIndex], facing: attrs.facing, sourceFacing: this._data.clip.sourceFacing };
+  }
+
+  _paint(epoch) {
+    if (renderPreparationSuspended(this)) return;
+    let selection;
+    try {
+      selection = this._selection();
+    } catch (error) {
+      if (!this._coordinator.matches(epoch)) return;
+      this.setAttribute("data-render-state", this._hasPaint ? "stale" : "error");
+      this.setAttribute("data-render-error", error instanceof Error ? error.message : "invalid");
+      return;
+    }
+    if (!selection || !this._resources) {
+      this.setAttribute("data-render-state", "loading");
+      return;
+    }
+    if (this._kind === "morph") this._ensureLease();
+    const resources = this._resources;
+    const commit = (bitmap) => {
+      if (!this._coordinator.matches(epoch) || !this._connected) return;
+      this._draw(selection, bitmap);
+      this._hasPaint = true;
+      this.setAttribute("data-render-state", "ready");
+      if (this._kind === "morph") publishBodyReady(this, this._data?.presentation);
+      else publishEffectState(this, this._data?.presentation);
+      this.removeAttribute("data-render-error");
+      if (this._kind === "morph" && this._leaseToken !== null) {
+        this.parentElement?.commitBodyVisualLease?.(this._leaseToken);
+      }
+    };
+    const fail = (error) => {
+      if (!this._coordinator.matches(epoch) || !this._connected) return;
+      this.setAttribute("data-render-state", this._hasPaint ? "stale" : "error");
+      this.setAttribute("data-render-error", error instanceof Error ? error.message : "resource");
+      if (this._kind === "effect") publishEffectState(this, this._data?.presentation, true);
+      if (this._kind === "morph" && this._leaseToken !== null) {
+        this.parentElement?.failBodyVisualLease?.(this._leaseToken);
+      }
+    };
+    let entry;
+    let released = false;
+    const release = () => { if (entry && !released) { released = true; resources.unpin(entry); } };
+    try {
+      entry = resources.acquire(selection.frame);
+      const effectReady = this._kind !== "effect" || !this._data.presentation
+        || this._data.clip.frames.every((frame) => this._owner.cache.get(this._owner.resourceKey(frame.resource))?.bitmap);
+      // A prepared frame is immediately paintable; do not mark a cache hit as loading.
+      if (entry.bitmap && effectReady) {
+        try { commit(entry.bitmap); } finally { release(); }
+        return;
+      }
+      this.setAttribute("data-render-state", "loading");
+      Promise.all([entry.promise, this._prepareEffect()]).then(([bitmap]) => commit(bitmap))
+        .catch(fail).finally(release);
+    } catch (error) { release(); fail(error); }
+  }
+
+  _draw(selection, bitmap) {
+    const box = placement(selection.frame, selection.facing, selection.sourceFacing);
+    const stage = this._stage;
+    stage.width = box.width;
+    stage.height = box.height;
+    const staging = stage.getContext("2d");
+    staging.imageSmoothingEnabled = false;
+    staging.clearRect(0, 0, box.width, box.height);
+    if (box.mirror) {
+      staging.translate(box.width, 0);
+      staging.scale(-1, 1);
+    }
+    staging.drawImage(bitmap, 0, 0);
+    const canvas = this._canvas;
+    canvas.width = box.width;
+    canvas.height = box.height;
+    canvas.style.left = `${box.left}px`;
+    canvas.style.top = `${box.top}px`;
+    canvas.style.width = `${box.width}px`;
+    canvas.style.height = `${box.height}px`;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    context.clearRect(0, 0, box.width, box.height);
+    context.drawImage(stage, 0, 0);
+  }
+
+  _ensureLease() {
+    const presentation = this._data?.presentation;
+    if (!presentation || this._leaseToken !== null) return;
+    const host = this.parentElement;
+    const token = host?.acquireBodyVisualLease?.(this, presentation);
+    if (typeof token === "number") {
+      this._leaseToken = token;
+      this._leaseHost = host;
+    }
+  }
+}
+
+export class MsMorph extends SkillSprite {
+  static get observedAttributes() {
+    return ["action", "facing", "frame-index", "elapsed-ms", "opacity"];
+  }
+
+  constructor() {
+    super("morph");
+  }
+}
+
+export class MsEffect extends SkillSprite {
+  static get observedAttributes() {
+    return ["world-x", "world-y", "stack-rank", "visible", "facing", "frame-index", "elapsed-ms", "opacity"];
+  }
+
+  constructor() {
+    super("effect");
+  }
+}
+
+if (globalThis.customElements) {
+  if (!customElements.get("ms-morph")) customElements.define("ms-morph", MsMorph);
+  if (!customElements.get("ms-effect")) customElements.define("ms-effect", MsEffect);
+}

@@ -1,13 +1,13 @@
 /** Final-byte image closure and shared-client budget checks. No WZ reads or renderer. */
 import {createHash} from 'node:crypto';
-import {collectRenderResources} from '../../../../msc/components/ms-field/src/render-preparation.mjs';
-import {RENDER_RESOURCE_DEFAULTS} from '../../../../msc/components/ms-field/src/render-resource-service.mjs';
-import {loadSkillPresentationPlan,skillResourcesRenderNode} from '../../systems/adventure-map/skill-presentation.mjs';
-import {validateSkillResources,SKILL_PRELOAD_LIMITS} from '../../../../msc/components/ms-skill-visual/src/skill-resource-cache.mjs';
+import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
+import {RENDER_RESOURCE_DEFAULTS} from '../../../../src/presentation/resources/render-resource-service.mjs';
+import {loadSkillPresentationPlan,skillResourcesRenderNode} from '../../systems/adventure-map/presentation/combat/skill-presentation.mjs';
+import {validateSkillResources,SKILL_PRELOAD_LIMITS} from '../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
 import {assertPublishedPlayerAttackContent} from './validate-player-attack-content.mjs';
-import {withAttackResources} from '../../systems/adventure-map/attack-feedback-projection.mjs';
-import {validateMobData,collectMobRenderResources} from '../../../../msc/components/ms-mob/src/validate.mjs';
-import {MOB_RENDER_LIMITS} from '../../../../msc/components/ms-mob/src/limits.mjs';
+import {withAttackResources} from '../../systems/adventure-map/presentation/combat/attack-feedback-projection.mjs';
+import {validateMobData,collectMobRenderResources} from '../../../../src/presentation/components/ms-mob/src/validate.mjs';
+import {MOB_RENDER_LIMITS} from '../../../../src/presentation/components/ms-mob/src/limits.mjs';
 import {auditM85RenderBudgets} from './mob-ordinary-publication-budget.mjs';
 
 const identity=r=>`${r.namespace}\0${r.key}\0${r.contentVersion}`;

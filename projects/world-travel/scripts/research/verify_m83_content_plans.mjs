@@ -4,9 +4,9 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { buildCanonicalAdventureMapSimulationPlanContent } from '../pwa/read-adventure-map-simulation-plan.mjs';
 import { buildCanonicalAdventureFieldPlanContent, PUBLISHED_FIELD_PLAN_MAP_IDS } from '../pwa/read-adventure-field-plan.mjs';
-import { validateFieldPlan } from '../../systems/adventure-map/field-plan-model.mjs';
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from '../../systems/adventure-map/map-runtime-state.mjs';
-import { selectMobContactFrame } from '../../systems/adventure-map/contact-frame-selection.mjs';
+import { validateFieldPlan } from '../../systems/adventure-map/map/field-plan-model.mjs';
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from '../../systems/adventure-map/map/map-runtime-state.mjs';
+import { selectMobContactFrame } from '../../systems/adventure-map/combat/contact/contact-frame-selection.mjs';
 import { buildCanonicalAdventureAvatarContent } from '../pwa/read-adventure-fsdb.mjs';
 
 const root = new URL('../../', import.meta.url), fsdb = new URL('content/[FSDB]adventure/', root);

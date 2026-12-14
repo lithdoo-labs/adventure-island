@@ -1,5 +1,5 @@
-import { createContactRandom, createContactRandomSequence } from '../contact-random.mjs';
-import { createContactState } from '../contact-state.mjs';
+import { createContactRandom, createContactRandomSequence } from '../combat/contact/contact-random.mjs';
+import { createContactState } from '../combat/contact/contact-state.mjs';
 
 export const rect = (left = -22, top = -65, right = 22, bottom = 0) => ({ left, top, right, bottom });
 export const shape = (mainRect = rect(), contactRects = [], facing = 'left') => ({ mainRect, contactRects, facing });

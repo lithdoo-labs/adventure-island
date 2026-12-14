@@ -37,9 +37,10 @@ import { buildTestHubPayload } from "../test-hub/build.mjs";
 import { auditHubCosts, readReviewedEnvelopes } from "../test-hub/audit-costs.mjs";
 import { FLOW_FIELD_COUNTS } from "../test-hub/refresh-flow-fields.mjs";
 import { verifyInstalledHub } from "../test-hub/verify.mjs";
-import { collectRenderResources } from "../../../../msc/components/ms-field/src/render-preparation.mjs";
-import { OBJ_FLOW_POLICY } from "../../../../msc/components/ms-map-adapter/src/obj-flow-geometry.mjs";
+import { collectRenderResources } from "../../../../src/presentation/rendering/render-preparation.mjs";
+import { OBJ_FLOW_POLICY } from "../../../../src/presentation/projection/map-adapter/obj-flow-geometry.mjs";
 import { admitContent, admittedStamp } from "./admit.mjs";
+import { exportProductInput } from "./product-input.mjs";
 import { ensureParserView } from "./parser-view.mjs";
 import { ensureSourceView, loadReviewedPins } from "./source-view.mjs";
 
@@ -279,7 +280,7 @@ async function main() {
       const parsed = JSON.parse(bytes.toString("utf8"));
       return { cached: true, content: parsed.content.length, executables: parsed.executables.map((e) => e.logicalModule) };
     }
-    const built = await buildAdventureIslandInstallationBundle({ gameRoot: seed.directory, frameworkRoot: join(ROOT, "loom-realm"),
+    const built = await buildAdventureIslandInstallationBundle({ gameRoot: seed.directory, frameworkRoot: join(ROOT, "../../frameworks/loom-realm"),
       verifyGitlink: false, outputFile: join(seed.directory, "dist/m85-base.json") });
     await rename(built.outputFile, m85Path);
     if (!options.noCache) {
@@ -334,7 +335,7 @@ async function main() {
     const bytes = await readFile(outputFile);
     await step("hub-payload", async () => ({ outputFile, content: JSON.parse(bytes.toString("utf8")).content.length, sha256: sha(bytes) }));
   } else {
-    const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "loom-realm"),
+    const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "../../frameworks/loom-realm"),
       runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile }) });
     const payloadPath = staging.payloadOutputFile;
     const installed = await readFile(join(staging.stagingDir, "installation-bundle.json"));
@@ -350,7 +351,8 @@ async function main() {
       skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
     await writeJson(join(out, "hub-costs.json"), costs);
     await writeJson(join(out, "flow-fields.json"), verified.flow);
-    await step("product", async () => ({ stagingDir: staging.stagingDir, payloadSha256: first, deterministic: true, bundleId: staging.bundleId,
+    const input = await exportProductInput({ productRoot: ROOT, gameRoot: seed.directory, payloadPath, payloadSha256: first, viewStamp: seed.stamp });
+    await step("product", async () => ({ stagingDir: staging.stagingDir, ...input, deterministic: true, bundleId: staging.bundleId,
       content: staging.contentCount, installation: verified.report,
       flow: { regeneratedMaps: verified.flow.maps.length, legacyFlow1: verified.flow.legacyFlow1 },
       costs: { maps: costs.maps.length, pairs: costs.pairs.length, peakSceneRgba: costs.peakScene.scene.rgba, peakNpcRgba: costs.peakNpc.npc.rgba } }));

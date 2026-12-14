@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildMobProjection, prepareMobSceneBase } from "../mob-render-projection.mjs";
-import { createMobVisualAllocator } from "../mob-visual-identity.mjs";
-import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map-runtime-state.mjs";
+import { buildMobProjection, prepareMobSceneBase } from "../presentation/field/mob-render-projection.mjs";
+import { createMobVisualAllocator } from "../presentation/field/mob-visual-identity.mjs";
+import { createMapRuntime, createMapInstanceAllocator, captureSnapshot, restoreSnapshot } from "../map/map-runtime-state.mjs";
 import { fixturePlan, planInput } from "./mob-plan-fixture.mjs";
-import { buildMapSimulationPlan } from "../map-simulation-plan-build.mjs";
-import { validateFieldTree } from "../../../../../msc/components/ms-field/src/validate.mjs";
-import { MOB_RENDER_LIMITS } from "../../../../../msc/components/ms-mob/src/limits.mjs";
-import { applySceneEpochToRenderRoot } from "../portal-scene-epoch.mjs";
+import { buildMapSimulationPlan } from "../content-build/map-simulation-plan-build.mjs";
+import { validateFieldTree } from "../../../../../src/presentation/components/ms-field/src/validate.mjs";
+import { MOB_RENDER_LIMITS } from "../../../../../src/presentation/components/ms-mob/src/limits.mjs";
+import { applySceneEpochToRenderRoot } from "../presentation/field/portal-scene-epoch.mjs";
 import { buildCanonicalAdventureMapSimulationPlanContent as buildContent } from "../../../scripts/pwa/read-adventure-map-simulation-plan.mjs";
 import { PUBLISHED_FIELD_PLAN_MAP_IDS, buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
 

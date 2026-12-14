@@ -1,16 +1,16 @@
-import {businessResult} from '../../../../lrss/business-result.mjs';
-import {immutableData} from '../../../../lrss/definitions.mjs';
-import {createHost} from '../../../../lrss/host.mjs';
-import {mapDefinitions,playerDefinitions,playerBodies} from './logical-definitions.mjs';
-import {createWorldTravelLogicalHost} from './logical-host.mjs';
-import {logicalMapInput} from './logical-map-input.mjs';
-import {createMapRuntime,createMapInstanceAllocator} from './map-runtime-state.mjs';
-import {validateMapSimulationPlan} from './map-simulation-plan.mjs';
-import {validatePlayerAttackContentPlan} from './player-attack-content-plan.mjs';
-import {createMovementStateForMap} from '../../../../lrss/movement/movement-step.mjs';
-import {resolvePortalDestination} from './portal-target-resolve.mjs';
-import {deriveSkillSeed} from './mob-skill-random.mjs';
-import {scaledMovementConfig} from './avatar-body-action.mjs';
+import {businessResult} from '../../../../src/simulation/contracts/business-result.mjs';
+import {immutableData} from '../../../../src/simulation/contracts/definitions.mjs';
+import {createHost} from '../../../../src/simulation/orchestration/host.mjs';
+import {mapDefinitions,playerDefinitions,playerBodies} from './hosts/logical-definitions.mjs';
+import {createWorldTravelLogicalHost} from './hosts/logical-host.mjs';
+import {logicalMapInput} from './hosts/logical-map-input.mjs';
+import {createMapRuntime,createMapInstanceAllocator} from './map/map-runtime-state.mjs';
+import {validateMapSimulationPlan} from './map/map-simulation-plan.mjs';
+import {validatePlayerAttackContentPlan} from './combat/player/player-attack-content-plan.mjs';
+import {createMovementStateForMap} from '../../../../src/simulation/movement/movement-step.mjs';
+import {resolvePortalDestination} from './portal/logic/portal-target-resolve.mjs';
+import {deriveSkillSeed} from './combat/mob/mob-skill-random.mjs';
+import {scaledMovementConfig} from './avatar/avatar-body-action.mjs';
 const sources=new WeakMap();
 
 /** Only reviewed product content can acquire a World Travel binding. Pure definitions contain no Plan or resources. */

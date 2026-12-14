@@ -19,7 +19,7 @@ const tests=[];for(const [path,passed,skipped,note] of [
  const bytes=await readFile(path),text=bytes.toString();assert.match(text,new RegExp('# pass '+passed+'\r?\n'));assert.match(text,/# fail 0\r?\n/);
  assert.match(text,new RegExp('# skipped '+skipped+'\r?\n'));tests.push({path,sha256:sha(bytes),passed,failed:0,skipped,note});
 }
-assert.equal(git('-C','loom-realm','rev-parse','HEAD'),'069ae58ec8ce11bbbc15a10ad9919d8c0d395d59');assert.equal(git('-C','loom-realm','status','--porcelain'),'');
+assert.equal(git('-C','../../frameworks/loom-realm','rev-parse','HEAD'),'069ae58ec8ce11bbbc15a10ad9919d8c0d395d59');assert.equal(git('-C','../../frameworks/loom-realm','status','--porcelain'),'');
 assert.equal(git('diff','--relative','--name-only','--','design/references/M8.7*'),'','historical M87 records changed');
 const prior={};for(const name of ['M8.7-FINAL-ACCEPTANCE.json','M8.7-DR07-PUBLICATION-COSTS-VERIFICATION.json']){
  const path='design/references/'+name;prior[path]=sha(await readFile(path));}

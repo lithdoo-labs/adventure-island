@@ -3,9 +3,9 @@ import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCanonicalAdventureFieldPlanContent } from "../../../scripts/pwa/read-adventure-field-plan.mjs";
-import { planCrossMapPortalCommit } from "../portal-transaction.mjs";
-import { createMovementState } from "../../../../../lrss/movement/movement-sim.mjs";
-import { projectPlayerDepthUpdate } from "../movement-render-projection.mjs";
+import { planCrossMapPortalCommit } from "../portal/host/portal-transaction.mjs";
+import { createMovementState } from "../../../../../src/simulation/movement/movement-sim.mjs";
+import { projectPlayerDepthUpdate } from "../presentation/field/movement-render-projection.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const viewport = Object.freeze({ width: 800, height: 600 });

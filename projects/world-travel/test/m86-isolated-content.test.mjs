@@ -5,15 +5,15 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { contentVersionOf, sha256Hex } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { contentVersionOf, sha256Hex } from '../../../src/content/identity/hash.mjs';
 import { assertM86IsolatedContent, classifyM86Snapshot, inventoryStamp, inspectInputs,
   NAMES, ORDINARY_MAP_METADATA, assertStamp, stamped, mapResourceQualification } from '../scripts/m86/derive-isolated-content.mjs';
-import { MOB_ORDINARY_POLICY } from '../systems/adventure-map/mob-ordinary-attack-policy.mjs';
-import { validateMapSimulationPlan } from '../systems/adventure-map/map-simulation-plan.mjs';
-import { createMapRuntime } from '../systems/adventure-map/map-runtime-state.mjs';
-import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../systems/adventure-map/player-attack-content-plan.mjs';
-import { validateMobContact } from '../systems/adventure-map/contact-plan.mjs';
-import { validateMobAttack } from '../systems/adventure-map/mob-attack-plan.mjs';
+import { MOB_ORDINARY_POLICY } from '../systems/adventure-map/combat/mob/mob-ordinary-attack-policy.mjs';
+import { validateMapSimulationPlan } from '../systems/adventure-map/map/map-simulation-plan.mjs';
+import { createMapRuntime } from '../systems/adventure-map/map/map-runtime-state.mjs';
+import { validatePlayerAttackContentPlan, loadPlayerAttackContentPlan } from '../systems/adventure-map/combat/player/player-attack-content-plan.mjs';
+import { validateMobContact } from '../systems/adventure-map/combat/contact/contact-plan.mjs';
+import { validateMobAttack } from '../systems/adventure-map/combat/mob/mob-attack-plan.mjs';
 
 const run = promisify(execFile), path = process.env.M86_DR02_CANDIDATE;
 const real = { skip: !path && 'set M86_DR02_CANDIDATE to a verified isolated candidate' };
@@ -184,7 +184,7 @@ test('source and Content entry order do not change the derived bytes', real, asy
 test('serialized candidate rebuilds when Node forbids reads of FSDB, WZ and design reports', real, async () => {
   const module = pathToFileURL(resolve('scripts/m86/derive-isolated-content.mjs')).href;
   const script = `import {readFile} from 'node:fs/promises';import {assertM86IsolatedContent} from ${JSON.stringify(module)};const c=JSON.parse(await readFile(${JSON.stringify(resolve(path))},'utf8'));const r=await assertM86IsolatedContent(c);console.log(JSON.stringify({maps:r.maps.length,stamp:r.contentStamp}));`;
-  const permissions = ['scripts', 'systems', '../../msc', '../../lrss', '../../node_modules', 'node_modules'].flatMap(p => [`--allow-fs-read=${resolve(p)}`]);
+  const permissions = ['scripts', 'systems', '../../msc', '../../src/simulation', '../../src/content', '../../src/presentation', '../../node_modules', 'node_modules'].flatMap(p => [`--allow-fs-read=${resolve(p)}`]);
   const result = await run(process.execPath, ['--permission', ...permissions, `--allow-fs-read=${resolve(path)}`, '--input-type=module', '-e', script],
     { cwd: resolve('.'), timeout: 60000, maxBuffer: 1024 * 1024 });
   assert.deepEqual(JSON.parse(result.stdout), { maps: 122, stamp: checked.contentStamp });

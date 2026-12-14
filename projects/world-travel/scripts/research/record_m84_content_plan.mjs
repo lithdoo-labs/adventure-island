@@ -3,9 +3,9 @@ import { buildCanonicalAdventureMapSimulationPlanContent } from "../pwa/read-adv
 import { PUBLISHED_FIELD_PLAN_MAP_IDS } from "../pwa/read-adventure-field-plan.mjs";
 import { buildCanonicalAdventureSkillContent } from "../pwa/read-adventure-skill-content.mjs";
 import { assertPublishedPlayerAttackContent } from "../pwa/validate-player-attack-content.mjs";
-import { assertMapSimulationPlanHash } from "../../systems/adventure-map/map-simulation-plan-build.mjs";
-import { validateMobData } from "../../../../msc/components/ms-mob/src/validate.mjs";
-import { contentVersionOf } from "../../../../msc/components/ms-map-adapter/src/hash.mjs";
+import { assertMapSimulationPlanHash } from "../../systems/adventure-map/content-build/map-simulation-plan-build.mjs";
+import { validateMobData } from "../../../../src/presentation/components/ms-mob/src/validate.mjs";
+import { contentVersionOf } from "../../../../src/content/identity/hash.mjs";
 
 const maps = [], templates = new Map();
 for (const mapId of PUBLISHED_FIELD_PLAN_MAP_IDS) {

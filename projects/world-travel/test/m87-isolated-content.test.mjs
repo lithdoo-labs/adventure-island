@@ -5,9 +5,9 @@ import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { resolve } from 'node:path';
 import { verifyNpcContent,deriveNpcContent,materializeNpcContent,identity,decode,splitNpcStaticBatch } from '../scripts/m87/derive-content.mjs';
-import { prepareNpcFieldPlan } from '../systems/adventure-map/npc-field-plan.mjs';
-import { prepareNpcMapPlan } from '../systems/adventure-map/npc-plan.mjs';
-import { projectionHash,sha256Hex,canonicalJson } from '../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { prepareNpcFieldPlan } from '../systems/adventure-map/npc/npc-field-plan.mjs';
+import { prepareNpcMapPlan } from '../systems/adventure-map/npc/npc-plan.mjs';
+import { projectionHash,sha256Hex,canonicalJson } from '../../../src/content/identity/hash.mjs';
 import { sourceBaseline,sourceCliArguments,sourceCliPermissions,sourceFixturePaths,sourceRoute } from '../scripts/source-build/test-support.mjs';
 
 const path=process.env.M87_DR02_CANDIDATE;
@@ -112,7 +112,10 @@ run('source file order does not affect compiled runtime content or compatibility
 });
 
 run('serialized archive verifies with filesystem permission restricted to compiler modules and the candidate',async()=>{
-  const run=promisify(execFile),allow=['scripts/m87','systems/adventure-map','../../msc/components/ms-map-adapter/src','../../msc/components/ms-field/src','../../msc/components/ms-mob/src','../../msc/components/ms-avatar/src','../../msc/components/ms-npc/src',resolve(path),...sourceFixturePaths()];
+  const run=promisify(execFile),allow=['scripts/m87','systems/adventure-map','../../msc/components/ms-map-adapter/src',
+    '../../src/simulation','../../src/content','../../src/presentation/projection/map-adapter',
+    ...['ms-field','ms-mob','ms-avatar','ms-npc'].map(name=>'../../src/presentation/components/'+name+'/src'),
+    resolve(path),...sourceFixturePaths()];
   const {stdout}=await run(process.execPath,['--max-old-space-size=4096','--permission',...allow.map(p=>'--allow-fs-read='+resolve(p)),...sourceCliPermissions(),
     'scripts/m87/build-content.mjs','--verify',resolve(path),...sourceCliArguments()],{cwd:process.cwd(),timeout:300000,maxBuffer:1024*1024});
   const proof=JSON.parse(stdout);assert.equal(proof.maps,122);assert.equal(proof.entries,894);assert.equal(proof.contentStamp,derived.contentStamp);

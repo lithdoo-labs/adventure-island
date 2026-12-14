@@ -1,11 +1,11 @@
 /** Offline M86-DR-02 compiler. No filesystem, runtime loader, state machine or publication entry. */
-import { contentVersionOf, projectionHash, canonicalJson, sha256Hex } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { contentVersionOf, projectionHash, canonicalJson, sha256Hex } from '../../../../src/content/identity/hash.mjs';
 import { assertPublishedM85PreparedContent } from '../pwa/build-m85-prepared-content.mjs';
-import { M85_PLAYER_ATTACK_POLICY } from '../../systems/adventure-map/player-attack-policy.mjs';
-import { MOB_ORDINARY_POLICY } from '../../systems/adventure-map/mob-ordinary-attack-policy.mjs';
-import { deriveContactFrame, validateMobContact } from '../../systems/adventure-map/contact-plan.mjs';
-import { validateMobAttack } from '../../systems/adventure-map/mob-attack-plan.mjs';
-import { freezeDeep } from '../../systems/adventure-map/mob-contract.mjs';
+import { M85_PLAYER_ATTACK_POLICY } from '../../systems/adventure-map/combat/player/player-attack-policy.mjs';
+import { MOB_ORDINARY_POLICY } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-policy.mjs';
+import { deriveContactFrame, validateMobContact } from '../../systems/adventure-map/combat/contact/contact-plan.mjs';
+import { validateMobAttack } from '../../systems/adventure-map/combat/mob/mob-attack-plan.mjs';
+import { freezeDeep } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
 
 export const PINS = Object.freeze({
   audit: 'ddf99d00a5f859c4b4d6e922f9d0cafcf33ad5f0281d44e30cbfb2e751c2556a',

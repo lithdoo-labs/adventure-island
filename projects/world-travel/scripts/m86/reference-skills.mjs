@@ -2,13 +2,13 @@
 import { createHash, randomUUID } from 'node:crypto';
 import facts from '../../design/references/M8.6-BLOCKED-SOURCE-REPAIRS.json' with { type: 'json' };
 import baseline from '../../design/references/M8.6-ADOPTION-REGISTRY.json' with { type: 'json' };
-import { freezeDeep, requireMob } from '../../systems/adventure-map/mob-contract.mjs';
+import { freezeDeep, requireMob } from '../../systems/adventure-map/combat/mob/mob-contract.mjs';
 import { CONTACT_TICK_MS as TICK, createContactState, resetContactContext,
-  setContactAdmission } from '../../systems/adventure-map/contact-state.mjs';
-import { createContactRandom } from '../../systems/adventure-map/contact-random.mjs';
-import { findLandingSegment } from '../../../../lrss/movement/movement-sim.mjs';
-import { buildArrivalMovementState } from '../../systems/adventure-map/portal-arrival.mjs';
-import { mobOrdinaryGeometryReaches } from '../../systems/adventure-map/mob-combat-state.mjs';
+  setContactAdmission } from '../../systems/adventure-map/combat/contact/contact-state.mjs';
+import { createContactRandom } from '../../systems/adventure-map/combat/contact/contact-random.mjs';
+import { findLandingSegment } from '../../../../src/simulation/movement/movement-sim.mjs';
+import { buildArrivalMovementState } from '../../systems/adventure-map/portal/logic/portal-arrival.mjs';
+import { mobOrdinaryGeometryReaches } from '../../systems/adventure-map/combat/mob/mob-combat-state.mjs';
 import { switchSkillRoom } from './skill-departure.mjs';
 import { advanceControlledMovement, requirePreparedMotion, settleSkillIncoming } from './skill-effects.mjs';
 

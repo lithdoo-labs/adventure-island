@@ -1,6 +1,6 @@
-import { avatarExecutionWrites } from '../avatar-execution-writes.mjs';
-import { Handler } from '../../../../../lrss/handler.mjs';
-import { avatarCombatQueries } from '../avatar-combat-queries.mjs';
+import { avatarExecutionWrites } from '../avatar/avatar-execution-writes.mjs';
+import { Handler } from '../../../../../src/simulation/orchestration/handler.mjs';
+import { avatarCombatQueries } from '../avatar/avatar-combat-queries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCanonicalMobOrdinaryAttackContent } from '../../../scripts/pwa/read-mob-ordinary-attack-content.mjs';
@@ -9,18 +9,18 @@ import { buildCanonicalAdventureFieldPlanContent } from '../../../scripts/pwa/re
 import { buildCanonicalAdventureSkillContent } from '../../../scripts/pwa/read-adventure-skill-content.mjs';
 import { assertPublishedPlayerAttackContent } from '../../../scripts/pwa/validate-player-attack-content.mjs';
 import { buildCanonicalAdventureAvatarContent } from '../../../scripts/pwa/read-adventure-fsdb.mjs';
-import { projectAvatarFromPlan } from '../../../../../msc/components/ms-avatar/src/plan-projection.mjs';
+import { projectAvatarFromPlan } from '../../../../../src/presentation/components/ms-avatar/src/plan-projection.mjs';
 import { contactContent } from '../../../test/contact-content-harness.mjs';
-import { loadSkillPresentationPlan,createPresentationState,advancePresentation,admitSkill,applyAdmission } from '../skill-presentation.mjs';
-import { createMapSession } from '../map-session.mjs';
-import { createMapCombatRuntime,nextCombatContext } from '../map-combat-runtime.mjs';
-import { createContactRandomSequence,createContactRandom } from '../contact-random.mjs';
-import { createAttackRandomSequence } from '../player-attack-random.mjs';
-import { prepareContactVisuals } from '../contact-runtime.mjs';
-import { mobPosition,mobActionDuration,captureSnapshot,validateMapRuntime } from '../map-runtime-state.mjs';
-import { createMovementState } from '../../../../../lrss/movement/movement-sim.mjs';
-import { applySceneEpochToRenderRoot } from '../portal-scene-epoch.mjs';
-import { beginMobOrdinaryOccupancy } from '../mob-combat-state.mjs';
+import { loadSkillPresentationPlan,createPresentationState,advancePresentation,admitSkill,applyAdmission } from '../presentation/combat/skill-presentation.mjs';
+import { createMapSession } from '../map/map-session.mjs';
+import { createMapCombatRuntime,nextCombatContext } from '../combat/map-combat-runtime.mjs';
+import { createContactRandomSequence,createContactRandom } from '../combat/contact/contact-random.mjs';
+import { createAttackRandomSequence } from '../combat/player/player-attack-random.mjs';
+import { prepareContactVisuals } from '../combat/contact/contact-runtime.mjs';
+import { mobPosition,mobActionDuration,captureSnapshot,validateMapRuntime } from '../map/map-runtime-state.mjs';
+import { createMovementState } from '../../../../../src/simulation/movement/movement-sim.mjs';
+import { applySceneEpochToRenderRoot } from '../presentation/field/portal-scene-epoch.mjs';
+import { beginMobOrdinaryOccupancy } from '../combat/mob/mob-combat-state.mjs';
 
 const ordinary=await buildCanonicalMobOrdinaryAttackContent();
 const plans=await Promise.all(['200010000','200030000','222010401','230030100'].map(async mapId=>{
@@ -185,7 +185,7 @@ test('Portal rejection preserves pursuit; accepted context change clears old int
 });
 
 test('formal simultaneous ordinary/contact geometry selects one incoming and preserves exact 75-tick protection',async()=>{
-  const {buildContactTickInput,contactMobPositions}=await import('../contact-runtime.mjs');const {contactPairIntersection}=await import('../contact-geometry.mjs');
+  const {buildContactTickInput,contactMobPositions}=await import('../combat/contact/contact-runtime.mjs');const {contactPairIntersection}=await import('../combat/contact/contact-geometry.mjs');
   const plan=plans[3];const w=setup({plan});engage(w);const id=w.mob.instanceId,def=w.runtime.plan.templates.find(t=>t.templateId===w.mob.templateId).ordinaryAttacks[0],p=mobPosition(w.runtime.plan,w.mob);
   w.movement=createMovementState({worldX:p.worldX+5,worldY:p.worldY,facing:'left',segments:w.runtime.plan.footholdCollisionPlan.segments});
   const near=w.movement;w.movement=createMovementState({worldX:p.worldX+80,worldY:p.worldY,facing:'left',segments:w.runtime.plan.footholdCollisionPlan.segments});tick(w);w.movement=near;const active=w.runtime.mobs.find(m=>m.instanceId===id);assert.ok(active.ordinaryAttack);active.ordinaryAttack.ageMs=def.releaseAgeMs-20;active.actionElapsedMs=Math.min(def.releaseAgeMs-20,def.bodyDurationMs-1);
@@ -254,11 +254,11 @@ test('M8.6 slow cast cancellation preserves cooldown on departure and terminal h
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
 },async ()=>{
   const {readFile}=await import('node:fs/promises');
-  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
-  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
-  const {applyMobCombatReaction}=await import('../mob-combat-state.mjs');
-  const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
-  const {stepMobSimulation}=await import('../mob-simulation.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../combat/mob/mob-skill-content.mjs');
+  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map/map-runtime-state.mjs');
+  const {applyMobCombatReaction}=await import('../combat/mob/mob-combat-state.mjs');
+  const {stepMobOrdinaryAttacks}=await import('../combat/mob/mob-ordinary-attack-runtime.mjs');
+  const {stepMobSimulation}=await import('../combat/mob/mob-simulation.mjs');
   const candidate=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
   const entry=candidate.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan'&&e.key==='map.222010100');
   const plan=await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
@@ -289,10 +289,10 @@ test('M8.6 water support releases recheck dispel range and restore only active i
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
 },async ()=>{
   const {readFile}=await import('node:fs/promises');
-  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
-  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
-  const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
-  const {stepMobSimulation}=await import('../mob-simulation.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../combat/mob/mob-skill-content.mjs');
+  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map/map-runtime-state.mjs');
+  const {stepMobOrdinaryAttacks}=await import('../combat/mob/mob-ordinary-attack-runtime.mjs');
+  const {stepMobSimulation}=await import('../combat/mob/mob-simulation.mjs');
   const archive=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
   const entry=archive.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan' && e.key==='map.230040400');
   const plan=await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
@@ -330,10 +330,10 @@ test('M8.6 v5 skill probability commits once and resumes from a validated depart
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires verified DR-02 complete candidate',
 }, async () => {
   const { readFile } = await import('node:fs/promises');
-  const { prepareSkillMap } = await import('../mob-skill-content.mjs');
-  const { createMapRuntime, createMapInstanceAllocator, restoreSnapshot } = await import('../map-runtime-state.mjs');
-  const { prepareMapBusinessCandidate } = await import('../map-attack-runtime.mjs');
-  const { deriveSkillSeed, rollSkillProbability } = await import('../mob-skill-random.mjs');
+  const { prepareSkillMap } = await import('../combat/mob/mob-skill-content.mjs');
+  const { createMapRuntime, createMapInstanceAllocator, restoreSnapshot } = await import('../map/map-runtime-state.mjs');
+  const { prepareMapBusinessCandidate } = await import('../combat/map-attack-runtime.mjs');
+  const { deriveSkillSeed, rollSkillProbability } = await import('../combat/mob/mob-skill-random.mjs');
   const archive = JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
   const entry = archive.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan' && e.key==='map.200020000');
   const plan = await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
@@ -372,11 +372,11 @@ test('M8.6 remaining boss snapshot restores summons and rotation without replayi
   skip: !process.env.M86_COMPLETE_CANDIDATE && 'requires complete candidate',
 },async ()=>{
   const {readFile}=await import('node:fs/promises');
-  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
-  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map-runtime-state.mjs');
-  const {stepMobOrdinaryAttacks}=await import('../mob-ordinary-attack-runtime.mjs');
-  const {stepMobSimulation}=await import('../mob-simulation.mjs');
-  const {projectCasterEffects}=await import('../mob-skill-feedback.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../combat/mob/mob-skill-content.mjs');
+  const {createMapRuntime,createMapInstanceAllocator,restoreSnapshot}=await import('../map/map-runtime-state.mjs');
+  const {stepMobOrdinaryAttacks}=await import('../combat/mob/mob-ordinary-attack-runtime.mjs');
+  const {stepMobSimulation}=await import('../combat/mob/mob-simulation.mjs');
+  const {projectCasterEffects}=await import('../presentation/combat/mob-skill-feedback.mjs');
   const archive=JSON.parse(await readFile(process.env.M86_COMPLETE_CANDIDATE,'utf8'));
   const entry=archive.entries.find(e=>e.namespace==='struct.AdventureMapSimulationPlan' && e.key==='map.211040101');
   const plan=await prepareSkillMap(JSON.parse(Buffer.from(entry.body,'base64')));
@@ -475,7 +475,7 @@ test('fixed baseline v5 controls: committed slow/stun/seal state, rejected batch
   const {createHash}=await import('node:crypto');
   const {resolve}=await import('node:path');
   const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
-  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../combat/mob/mob-skill-content.mjs');
   const outputDirectory=resolve(root,'.work/lrss-combat-state');
   const reference=await loadBaselineMapRuntime({outputDirectory,extraModules:['mob-skill-content']});
   const bytes=await readFile(resolve(root,'tests/fixtures/original-runtime-records.json.gz'));
@@ -537,7 +537,7 @@ test('fixed baseline execution boundaries: private expiry, dispel continuation a
   const {createHash}=await import('node:crypto');
   const {resolve}=await import('node:path');
   const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
-  const {prepareSkillMap,loadSkillPlayer}=await import('../mob-skill-content.mjs');
+  const {prepareSkillMap,loadSkillPlayer}=await import('../combat/mob/mob-skill-content.mjs');
   const outputDirectory=resolve(root,'.work/lrss-execution');
   const reference=await loadBaselineMapRuntime({outputDirectory,extraModules:['skill-presentation','mob-skill-content']});
   const current={createMapSession,createMapCombatRuntime,createContactRandomSequence,createContactRandom,prepareSkillMap,loadSkillPlayer};
@@ -624,12 +624,12 @@ test('fixed baseline execution boundaries: private expiry, dispel continuation a
 
 
 test('independent logical host matches pinned body, movement, sustained execution, cancellation and business state',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
-  const {createBodyActionState}=await import('../avatar-body-action.mjs');
-  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
-  const {applyMovementToFieldState}=await import('../movement-field-projection.mjs');
-  const {projectAvatarLocomotionAttrs}=await import('../avatar-locomotion.mjs');
-  const {movementIntentDuringSkillBody}=await import('../../../../../lrss/movement/movement-intent.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
+  const {createBodyActionState}=await import('../avatar/avatar-body-action.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map/map-runtime-state.mjs');
+  const {applyMovementToFieldState}=await import('../avatar/movement-field-projection.mjs');
+  const {projectAvatarLocomotionAttrs}=await import('../avatar/avatar-locomotion.mjs');
+  const {movementIntentDuringSkillBody}=await import('../../../../../src/simulation/movement/movement-intent.mjs');
   const {readFile,writeFile}=await import('node:fs/promises');
   const {gunzipSync}=await import('node:zlib');
   const {createHash}=await import('node:crypto');
@@ -662,7 +662,7 @@ test('independent logical host matches pinned body, movement, sustained executio
     // Explicit original boundary fixtures, supplied before host construction.
     let hostPlan=plan,hostContent=contentPlan;
     if(scenario==='dispel'){
-      const current=await import('../mob-skill-content.mjs');
+      const current=await import('../combat/mob/mob-skill-content.mjs');
       hostPlan=JSON.parse(Buffer.from(records.m87.entries.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map230040400').body,'base64'));
       hostPlan.mobPlan=await current.prepareSkillMap(hostPlan.mobPlan);
       hostContent=await current.loadSkillPlayer(skillContent,undefined,hostPlan.mobPlan);
@@ -736,7 +736,7 @@ test('independent logical host matches pinned body, movement, sustained executio
     assert.throws(()=>host.admit({button:'west'}),/closed/);w.owner.close();w.session.close(3160);
     rows.push({scenario,ticks:150,rejections,sawPositive,sawDispel,traceSha256:digest.digest('hex')});
   }
-  const bundled=await build({entryPoints:[resolve(root,'projects/world-travel/systems/adventure-map/logical-host.mjs')],bundle:true,write:false,metafile:true,platform:'node',format:'esm'});
+  const bundled=await build({entryPoints:[resolve(root,'projects/world-travel/systems/adventure-map/hosts/logical-host.mjs')],bundle:true,write:false,metafile:true,platform:'node',format:'esm'});
   const inputs=Object.keys(bundled.metafile.inputs);
   assert.ok(!inputs.some(path=>/subsystem|map-session\.mjs|loom-realm|rejected-lrss-pilot/.test(path)));
   await writeFile(resolve(outputDirectory,'host-comparison.json'),JSON.stringify({status:'passed',baselineCommit,rows,dependencyInputs:inputs,
@@ -745,11 +745,11 @@ test('independent logical host matches pinned body, movement, sustained executio
 
 
 test('independent logical transfer: pinned original Portal routes, source settlement, cache restore, expiry and stale publication',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
-  const {createBodyActionState}=await import('../avatar-body-action.mjs');
-  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
-  const {applyMovementToFieldState}=await import('../movement-field-projection.mjs');
-  const {projectAvatarLocomotionAttrs}=await import('../avatar-locomotion.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
+  const {createBodyActionState}=await import('../avatar/avatar-body-action.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map/map-runtime-state.mjs');
+  const {applyMovementToFieldState}=await import('../avatar/movement-field-projection.mjs');
+  const {projectAvatarLocomotionAttrs}=await import('../avatar/avatar-locomotion.mjs');
   const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
   const {writeFile}=await import('node:fs/promises');const {resolve}=await import('node:path');const {createHash}=await import('node:crypto');
   const outputDirectory=resolve(root,'.work/lrss-transfer');
@@ -861,9 +861,9 @@ test('independent logical transfer: pinned original Portal routes, source settle
 
 
 test('independent logical transfer preparation keeps latest source, rejects late loads and releases cancellation scopes',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
-  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
-  const {planCrossMapPortalCommit}=await import('../portal-transaction.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map/map-runtime-state.mjs');
+  const {planCrossMapPortalCommit}=await import('../portal/host/portal-transaction.mjs');
   const {writeFile,mkdir}=await import('node:fs/promises');const {resolve}=await import('node:path');
   const {root}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
   const {plan:mobPlan}=await buildCanonicalAdventureMapSimulationPlanContent({mapId:'200000000',formatVersion:4,ordinaryContent:ordinary});
@@ -937,9 +937,9 @@ test('independent logical transfer preparation keeps latest source, rejects late
 
 
 test('independent logical transfer v5 preserves adopted control carry, banish arrival effect and seed rejection',async()=>{
-  const {createWorldTravelLogicalHost}=await import('../logical-host.mjs');
-  const {createMapRuntime,createMapInstanceAllocator}=await import('../map-runtime-state.mjs');
-  const current=await import('../mob-skill-content.mjs');
+  const {createWorldTravelLogicalHost}=await import('../hosts/logical-host.mjs');
+  const {createMapRuntime,createMapInstanceAllocator}=await import('../map/map-runtime-state.mjs');
+  const current=await import('../combat/mob/mob-skill-content.mjs');
   const {readFile,writeFile}=await import('node:fs/promises');const {gunzipSync}=await import('node:zlib');const {resolve}=await import('node:path');
   const {loadBaselineMapRuntime,root,baselineCommit}=await import('../../../../../tests/helpers/baseline-map-runtime.mjs');
   const outputDirectory=resolve(root,'.work/lrss-transfer-v5');
@@ -1005,7 +1005,7 @@ test('independent logical transfer v5 preserves adopted control carry, banish ar
 test('delivery public host: original input acquires targets and executes adopted controls and banishment without AI writes',async()=>{
   const {defineWorldTravel,createWorldTravelHost}=await import('../public-host.mjs');
   const {readFile,writeFile,mkdir}=await import('node:fs/promises'),{gunzipSync}=await import('node:zlib');
-  const current=await import('../mob-skill-content.mjs');
+  const current=await import('../combat/mob/mob-skill-content.mjs');
   const records=JSON.parse(gunzipSync(await readFile(new URL('../../../../../tests/fixtures/original-runtime-records.json.gz',import.meta.url))));
   const port={record:async(_d,n,k)=>({value:JSON.parse(Buffer.from(records.m86.entries.find(e=>e.namespace===n&&e.key===k).body,'base64'))})};
   const rows=[];

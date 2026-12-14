@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
 import {installIndexHtml} from '../scripts/pwa/install-shell.mjs';
 
-const {chromium} = createRequire(new URL('../loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
+const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
 test('startup shell covers pending bootstrap, readiness, failure and same-origin retry', async t => {
   const server = createServer((req, res) => {

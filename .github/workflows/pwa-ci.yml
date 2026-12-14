@@ -1,7 +1,7 @@
 name: WZ dual-product delivery
 on:
   pull_request:
-    branches: [main]
+    branches: [main, refactor/m3-simulation, refactor/m4-presentation, refactor/m7-engineering]
   push:
     branches: [main, codex/wz-pages-delivery]
   workflow_dispatch:
@@ -14,8 +14,12 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   products:
+    if: >-
+      (github.base_ref != 'refactor/m3-simulation' || github.head_ref == 'refactor/m4-presentation') &&
+      (github.base_ref != 'refactor/m4-presentation' || github.head_ref == 'refactor/m5-content') &&
+      (github.base_ref != 'refactor/m7-engineering' || github.head_ref == 'refactor/m8-cleanup')
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: ${{ github.head_ref == 'refactor/m8-cleanup' && 120 || 90 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,12 +60,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD:./loom-realm)"
-          actual="$(git -C loom-realm rev-parse HEAD)"
+          expected="$(git rev-parse HEAD:frameworks/loom-realm)"
+          actual="$(git -C ../../frameworks/loom-realm rev-parse HEAD)"
           test "$actual" = "$expected"
-          test -f loom-realm/apps/pwa/scripts/build-bundle.mjs
-          test -f loom-realm/apps/pwa/scripts/run-e2e.mjs
-          test -f loom-realm/packages/game-launcher-hostra/package.json
+          test -f ../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs
+          test -f ../../frameworks/loom-realm/apps/pwa/scripts/run-e2e.mjs
+          test -f ../../frameworks/loom-realm/packages/game-launcher-hostra/package.json
 
       - name: Install locked Python dependencies, zlib-ng 2.3.3 and pinned wz-python parser
         working-directory: projects/world-travel
@@ -112,14 +116,14 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Install pinned framework toolchain
-        run: npm ci --prefix projects/world-travel/loom-realm --no-audit --no-fund
+        run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
 
       - name: Build pinned LoomRealm packages, Controls, PWA runtime and Hostra
         working-directory: projects/world-travel
         shell: bash
         run: |
           set -euo pipefail
-          npm run build --prefix loom-realm \
+          npm run build --prefix ../../frameworks/loom-realm \
             -w @loomrealm/fsdb \
             -w @loomrealm/foundation \
             -w @loomrealm/wire \
@@ -135,12 +139,12 @@ jobs:
             -w @loomrealm/main \
             -w @loomrealm-game/common-controls \
             -w @loomrealm/game-launcher-pwa
-          (cd loom-realm/apps/pwa && npx tsc -p tsconfig.json)
-          npm run build --prefix loom-realm --workspace @loomrealm/game-launcher-hostra
-          test -s loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
+          (cd ../../frameworks/loom-realm/apps/pwa && npx tsc -p tsconfig.json)
+          npm run build --prefix ../../frameworks/loom-realm --workspace @loomrealm/game-launcher-hostra
+          test -s ../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
 
       - name: Build shared MSC
-        run: npm run build:msc
+        run: npm run build:components
 
       - name: Regenerate from WZ source, admit, build 123-map hub staging, verify and audit budgets
         working-directory: projects/world-travel
@@ -159,27 +163,49 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-          node projects/world-travel/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
-      - name: Shared structure, generated components and product regression
+          node frameworks/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Shared structure, build inputs and public contracts
+        id: contracts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          npm run check:msc
+          npm run check:components
           npm run test:content
           npm run test:migration
-          export CMS_ACTOR_REAL_FSDB="$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")"
-          npm run test:msc
+          npm run test:entrypoints:types
+          node --test projects/boss-battle/test/initialization.test.mjs tests/delivery/pages-assembly.test.mjs tests/delivery/source-test-proof.test.mjs
+          echo "actor_fsdb=$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")" >> "$GITHUB_OUTPUT"
+      - name: Public v1 and logical host regression
+        run: |
+          node --test tests/delivery/delivery-contracts.test.mjs
+          npm run test:host
+          npm run test:host:traces
+      - name: Full presentation suite with real actor fixtures
+        env:
+          CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm run test:presentation
+      - name: Runtime regression
+        env:
+          CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
           npm run test:runtime
-          node --test projects/boss-battle/test/initialization.test.mjs tests/pages-assembly.test.mjs tests/source-test-proof.test.mjs
-          node --max-old-space-size=4096 scripts/test-source.mjs
+      - name: Source-built regression with WZ fixtures
+        env:
+          CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --max-old-space-size=4096 tools/testing/test-source.mjs
       - name: Source-built historical skill, NPC and hub fixtures with zero skips
-        run: node scripts/test-source.mjs --milestones
+        run: node tools/testing/test-source.mjs --milestones
       - name: Real Chromium, original implementation comparison and dual-product isolation
         run: |
-          node scripts/compare-original-game.mjs
-          node --test projects/boss-battle/test/browser.test.mjs tests/pages-coexistence.test.mjs
+          node tools/verification/compare-original-game.mjs
+          node --test projects/boss-battle/test/browser.test.mjs tests/delivery/pages-coexistence.test.mjs
           npm run test:release-chromium
-          node scripts/test-pwa.mjs
+          node tools/testing/test-pwa.mjs
       - name: Reverify the exact staging artifacts
         run: |
           npm run pwa:verify
@@ -200,14 +226,22 @@ jobs:
           include-hidden-files: true
           path: |
             .work/pages/
+            .work/lrss-mainchain/host-run.json
+            .work/lrss-transfer/host-roundtrip.json
+            .work/lrss-portal-logical/host-portals.json
             .work/original-new-comparison/comparison.json
             projects/world-travel/.work/source-build/out/source-build.json
+            projects/world-travel/dist/free-market-input.json
+            projects/boss-battle/dist/build-report.json
             projects/world-travel/.work/source-build/out/hub-costs.json
             projects/world-travel/.work/source-build/out/flow-fields.json
             projects/boss-battle/.work/browser/
           retention-days: 7
 
   android:
+    if: >-
+      github.base_ref != 'refactor/m3-simulation' && github.base_ref != 'refactor/m4-presentation' &&
+      (github.base_ref != 'refactor/m7-engineering' || github.head_ref == 'refactor/m8-cleanup')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -229,10 +263,10 @@ jobs:
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -n 1)"
           "$manager" 'platforms;android-36' 'build-tools;36.0.0'
-          node projects/world-travel/scripts/pwa/write-twa-icons.mjs
+          node tools/pwa/write-twa-icons.mjs
       - name: Build two debug shells on untrusted PRs
         if: github.event_name == 'pull_request'
-        working-directory: projects/world-travel/android/twa
+        working-directory: delivery/android/twa
         run: |
           gradle :app:assembleDebug -Pproduct=world-travel --no-daemon
           gradle :app:assembleDebug -Pproduct=boss-battle --no-daemon
@@ -254,8 +288,8 @@ jobs:
           test "$TWA_VERSION_CODE" -lt 2100000000
           mkdir -p dist/twa
           for product in world-travel boss-battle; do
-            gradle -p projects/world-travel/android/twa :app:assembleRelease -Pproduct="$product" --no-daemon
-            cp "projects/world-travel/android/twa/app/build/$product/outputs/apk/release/app-release.apk" "dist/twa/$product.apk"
+            gradle -p delivery/android/twa :app:assembleRelease -Pproduct="$product" --no-daemon
+            cp "delivery/android/twa/app/build/$product/outputs/apk/release/app-release.apk" "dist/twa/$product.apk"
           done
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
@@ -293,7 +327,7 @@ jobs:
           manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -n 1)"
           "$manager" 'build-tools;36.0.0'
           tar -xzf dist/qualified-products.tgz
-          node scripts/pages/assemble.mjs
+          node tools/pages/assemble.mjs
           tar -czf dist/pages-site.tgz -C dist/pages .
           cd dist
           sha256sum pages-site.tgz > pages-site.tgz.sha256

@@ -7,7 +7,7 @@ import { join,resolve } from 'node:path';
 
 /** Exercise the generated window entry and installer on a fresh loopback origin. */
 export async function probeLocalInstall(directory,bundleId) {
-  const {chromium}=createRequire(resolve('loom-realm/apps/pwa/package.json'))('playwright');
+  const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright');
   const files=new Set(await readdir(directory)), prefix='/pwa/adventure-island/';
   for(const name of ['window.js','session-worker.js','service-worker.js','installation-bundle.json'])assert.ok(files.has(name),'missing '+name);
   const server=createServer((req,res)=>{

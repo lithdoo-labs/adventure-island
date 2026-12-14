@@ -4,8 +4,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createContactRandom, createContactRandomSequence } from '../../systems/adventure-map/contact-random.mjs';
-import { createContactState, stepContactTick, contactFeedback } from '../../systems/adventure-map/contact-state.mjs';
+import { createContactRandom, createContactRandomSequence } from '../../systems/adventure-map/combat/contact/contact-random.mjs';
+import { createContactState, stepContactTick, contactFeedback } from '../../systems/adventure-map/combat/contact/contact-state.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const tests = ['contact-geometry', 'contact-random', 'contact-state', 'contact-content',
@@ -43,8 +43,14 @@ for (const amount of [0, 1, 200]) {
   traces.push({ amount, accepted, milestones });
 }
 const files = [...tests, 'systems/adventure-map/test/contact-state-fixture.mjs',
-  ...['contact-state', 'contact-random', 'contact-geometry', 'contact-plan', 'contact-frame-selection',
-    'mob-contract', 'skill-presentation', 'simulation-scheduler'].map(n => `systems/adventure-map/${n}.mjs`),
+  'systems/adventure-map/combat/contact/contact-state.mjs',
+  'systems/adventure-map/combat/contact/contact-random.mjs',
+  'systems/adventure-map/combat/contact/contact-geometry.mjs',
+  'systems/adventure-map/combat/contact/contact-plan.mjs',
+  'systems/adventure-map/combat/contact/contact-frame-selection.mjs',
+  'systems/adventure-map/combat/mob/mob-contract.mjs',
+  'systems/adventure-map/presentation/combat/skill-presentation.mjs',
+  '../../src/simulation/movement/simulation-scheduler.mjs',
   'scripts/research/verify_m83_contact_state.mjs'];
 const fingerprints = await Promise.all(files.map(async path => ({ path,
   sha256: createHash('sha256').update(await readFile(new URL(`../../${path}`, import.meta.url))).digest('hex') })));

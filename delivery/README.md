@@ -16,24 +16,26 @@ World Travel 在独立源目录生成内容并逐项比对已审核内容；人�
 构建前需要根目录和固定 LoomRealm 的 npm 依赖、框架/MSC 构建，以及锁定的 Python/解析器环境。完整环境安装顺序见 `.github/workflows/pwa-ci.yml`，不要以平台默认 Pillow/zlib 代替其字节一致性配置。
 
 ```sh
-npm run build:msc
+npm run build:components
 node projects/world-travel/scripts/source-build/build.mjs --no-cache --parser-checkout /absolute/path/to/wz-python
 node projects/boss-battle/scripts/build.mjs
 npm run pwa:verify
 npm run test:source
-node scripts/test-source.mjs --milestones
-node scripts/compare-original-game.mjs
+node tools/testing/test-source.mjs --milestones
+node tools/verification/compare-original-game.mjs
 npm run test:products
-node scripts/test-pwa.mjs
+node tools/testing/test-pwa.mjs
 ```
 
 来源与验收记录输出到 World Travel 的 `.work/source-build/out/source-build.json`、Boss Battle 的 `dist/build-report.json` 和根目录 `.work/pages/`。真实 Avatar 测试夹具从 WZ 生成，不进入发布包。冻结原实现仅用于差分测试。
 
 ## CI 与发布
 
+两个产品共用 [Android 工程](android/twa/app/build.gradle)。从仓库根目录执行 `node tools/pwa/write-twa-icons.mjs` 生成启动图标，随后在 `delivery/android/twa/` 下运行 `gradle :app:assembleDebug -Pproduct=world-travel` 或 `gradle :app:assembleDebug -Pproduct=boss-battle`。包名和启动路径来自 [产品清单](products.json)。
+
 PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构建。受信集成分支和 main 额外使用现有签名身份构建两个 release APK；World Travel 保持原包名，Boss Battle 使用独立包名。versionCode 为 `1000000000 + github.run_number`。
 
-`scripts/pages/assemble.mjs` 在 Android SDK 36 工具下检查实际 APK 签名、包名、版本及启动 URL，再按白名单装配完整站点。`release.json` 记录 source SHA、WZ 清单摘要、框架 SHA、两产品 bundleId、APK 身份及每个发布文件的大小和 SHA-256。站点不得超过原定 1 GB 限制。
+`tools/pages/assemble.mjs` 在 Android SDK 36 工具下检查实际 APK 签名、包名、版本及启动 URL，再按白名单装配完整站点。`release.json` 记录 source SHA、WZ 清单摘要、框架 SHA、两产品 bundleId、APK 身份及每个发布文件的大小和 SHA-256。站点不得超过原定 1 GB 限制。
 
 main 成功后生成 `pages-<完整 main SHA>` prerelease，包含 `pages-site.tgz` 与校验文件。站点仓库的发布器只接受 main 历史中具有成功发布 CI 的对应 SHA，验证整个产物后原子部署两应用。它使用本站点的 GitHub token，不持有源仓库写令牌或 APK 签名密钥。站点工作流每 15 分钟检查一次；手动立即发布：
 

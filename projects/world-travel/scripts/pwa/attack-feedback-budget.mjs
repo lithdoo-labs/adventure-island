@@ -1,6 +1,6 @@
 /** Bounds from the adopted nodes and actual scaled body/reuse clips. No gameplay execution. */
-import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/skill-presentation.mjs';
-import {validatePlayerAttackContentPlan} from '../../systems/adventure-map/player-attack-content-plan.mjs';
+import {ATTACK_PRESENTATIONS,attackClipAtSpeed,PRESENTATION_ATTACK_SPEED} from '../../systems/adventure-map/presentation/combat/skill-presentation.mjs';
+import {validatePlayerAttackContentPlan} from '../../systems/adventure-map/combat/player/player-attack-content-plan.mjs';
 
 export function auditAttackFeedbackSlots(skillPlan,input) {
   const attack=validatePlayerAttackContentPlan(input),tick=t=>Math.ceil(t/20)*20;

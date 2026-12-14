@@ -6,13 +6,13 @@
   "workspaces": [
     "projects/world-travel",
     "projects/boss-battle",
-    "projects/world-travel/loom-realm/packages/*",
-    "projects/world-travel/loom-realm/game-libs/*"
+    "frameworks/loom-realm/packages/*",
+    "frameworks/loom-realm/game-libs/*"
   ],
   "scripts": {
     "test:background": "npm run test:background --workspace adventure-island --",
     "test:background-pwa": "npm run test:background-pwa --workspace adventure-island --",
-    "test": "npm run test:content && npm run test:migration && npm run test:msc && npm run test:game",
+    "test": "npm run test:content && npm run test:migration && npm run test:presentation && npm run test:game",
     "pwa:bundle": "npm run pwa:bundle --workspace adventure-island --",
     "pwa:staging": "npm run pwa:staging --workspace adventure-island --",
     "pwa:staging:legacy": "npm run pwa:staging:legacy --workspace adventure-island --",
@@ -33,42 +33,47 @@
     "release:soak": "npm run release:soak --workspace adventure-island --",
     "test:entry": "npm run test:entry --workspace adventure-island --",
     "build:framework": "npm run build:framework --workspace adventure-island --",
-    "content:export:morph": "python -X utf8 scripts/export-morph-content.py",
-    "content:export": "python -X utf8 scripts/export-map-content.py",
-    "test:content": "python -X utf8 -m unittest discover -s tests -v",
-    "content:export:player": "python -X utf8 scripts/export-player-content.py",
-    "test:runtime": "node scripts/verify-original-runtime.mjs",
-    "test:lrss": "npm run test:migration && npm run test:runtime",
-    "lrss:client:build": "npm run build",
-    "lrss:client:serve": "npm run dev --",
-    "test:lrss:browser": "npm run test:lrss:browser --workspace adventure-island",
-    "build": "npm run build:msc && npm run pwa:staging && node projects/boss-battle/scripts/build.mjs",
+    "content:export:morph": "python -X utf8 tools/content/export-morph-content.py",
+    "content:export": "python -X utf8 tools/content/export-map-content.py",
+    "test:content": "python -X utf8 -m unittest discover -s tests/content -v",
+    "content:export:player": "python -X utf8 tools/content/export-player-content.py",
+    "test:runtime": "node tools/verification/verify-original-runtime.mjs",
+    "test:client:browser": "npm run test:client:browser --workspace adventure-island",
+    "build": "npm run build:components && npm run pwa:staging && node projects/boss-battle/scripts/build.mjs",
     "dev": "npm run dev --workspace adventure-island --",
     "pwa:staging:classic": "npm run pwa:staging:classic --workspace adventure-island --",
-    "test:combat": "node scripts/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/contact-runtime.test.mjs",
-    "build:msc": "node scripts/build-msc.mjs",
-    "check:msc": "node scripts/build-msc.mjs --check",
-    "test:msc": "node --test --test-concurrency=2 msc/components/*/test/*.test.mjs",
-    "test:migration": "node --test tests/migration.test.mjs tests/lrss-boundaries.test.mjs tests/portal-preparation.test.mjs tests/portal-handoff.test.mjs tests/avatar-skill-admission.test.mjs tests/portal-cancellation.test.mjs tests/visual-allocation.test.mjs",
-    "test:game": "node scripts/verify-original-runtime.mjs --game-suite",
-    "test:comparison": "node scripts/compare-original-game.mjs",
-    "lrss:host": "node projects/world-travel/scripts/lrss/run-logical-host.mjs",
-    "lrss:host:roundtrip": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 200010000 --roundtrip",
-    "lrss:host:portals": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 222000001 --portal-scenario",
-    "test:host": "node scripts/verify-original-runtime.mjs --test-name-pattern=\"independent logical\" systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/portal-logical-host.test.mjs",
-    "test:delivery": "node scripts/verify-delivery.mjs",
-    "test:source": "node --max-old-space-size=4096 scripts/test-source.mjs",
-    "test:products": "node --test projects/boss-battle/test/initialization.test.mjs projects/boss-battle/test/browser.test.mjs tests/pages-coexistence.test.mjs",
-    "pages:assemble": "node scripts/pages/assemble.mjs"
+    "test:combat": "node tools/verification/verify-original-runtime.mjs systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/incoming-hit-runtime.test.mjs systems/adventure-map/test/contact-runtime.test.mjs",
+    "test:migration": "node --test tests/architecture/engineering-layout.test.mjs tests/architecture/entrypoints.test.mjs tests/content/content-compat.test.mjs tests/content/content-model.test.mjs tests/content/content-node.test.mjs tests/content/content-browser.test.mjs tests/architecture/world-travel-layout.test.mjs tests/integration/product-build-input.test.mjs tests/architecture/presentation-layout.test.mjs tests/architecture/presentation-resources.test.mjs tests/integration/migration.test.mjs tests/architecture/lrss-boundaries.test.mjs tests/regression/portal-preparation.test.mjs tests/regression/portal-handoff.test.mjs tests/regression/avatar-skill-admission.test.mjs tests/regression/portal-cancellation.test.mjs tests/regression/visual-allocation.test.mjs",
+    "test:game": "node tools/verification/verify-original-runtime.mjs --game-suite",
+    "test:comparison": "node tools/verification/compare-original-game.mjs",
+    "test:host:traces": "npm run simulation:host && npm run simulation:host:roundtrip && npm run simulation:host:portals && node tools/verification/verify-host-traces.mjs",
+    "test:host": "node tools/verification/verify-original-runtime.mjs --test-name-pattern=\"independent logical\" systems/adventure-map/test/map-combat-runtime.test.mjs systems/adventure-map/test/portal-logical-host.test.mjs",
+    "test:delivery": "node tools/verification/verify-delivery.mjs",
+    "test:source": "node --max-old-space-size=4096 tools/testing/test-source.mjs",
+    "test:products": "node --test projects/boss-battle/test/initialization.test.mjs projects/boss-battle/test/browser.test.mjs tests/delivery/pages-coexistence.test.mjs",
+    "pages:assemble": "node tools/pages/assemble.mjs",
+    "test:entrypoints": "node --test tests/architecture/entrypoints.test.mjs",
+    "test:entrypoints:types": "node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck false --target ES2022 --module NodeNext --moduleResolution NodeNext tests/delivery/delivery-types.mts",
+    "build:components": "node tools/components/build.mjs",
+    "check:components": "node tools/components/build.mjs --check",
+    "test:presentation": "node --test --test-concurrency=2 msc/components/ms-map-adapter/test/*.test.mjs src/presentation/components/*/test/*.test.mjs",
+    "test:simulation": "npm run test:migration && npm run test:runtime",
+    "simulation:host": "node projects/world-travel/scripts/lrss/run-logical-host.mjs",
+    "simulation:host:roundtrip": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 200010000 --roundtrip",
+    "simulation:host:portals": "node projects/world-travel/scripts/lrss/run-logical-host.mjs 222000001 --portal-scenario"
   },
   "engines": {
     "node": ">=20"
   },
   "exports": {
     ".": {
-      "types": "./lrss/index.d.ts",
-      "import": "./lrss/index.mjs"
+      "types": "./src/simulation/index.d.ts",
+      "import": "./src/simulation/index.mjs"
+    },
+    "./simulation": {
+      "types": "./src/simulation/index.d.ts",
+      "import": "./src/simulation/index.mjs"
     }
   },
-  "types": "./lrss/index.d.ts"
+  "types": "./src/simulation/index.d.ts"
 }

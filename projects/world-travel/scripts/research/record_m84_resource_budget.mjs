@@ -17,15 +17,15 @@ assert.deepEqual(canvas.scenarios[0].rejectedMaps,[]);
 const log=await read('.work/m84-dr06-tests.log');
 const counts=Object.fromEntries(['tests','pass','fail','skipped'].map(k=>[k,Number(log.toString('utf8').match(new RegExp(`ℹ ${k} (\\d+)`))?.[1])]));
 assert.equal(counts.tests,47);assert.equal(counts.pass,47);assert.equal(counts.fail,0);assert.equal(counts.skipped,0);
-const tests=['test/m84-resource-budget.test.mjs','../../msc/components/ms-field/test/render-resource-service.test.mjs',
-  '../../msc/components/ms-field/test/resource-read-pool.test.mjs','../../msc/components/ms-field/test/render-preparation.test.mjs',
-  '../../msc/components/ms-field/test/batch-canvas-tiles.test.mjs','../../msc/components/ms-field/test/validate.test.mjs',
-  '../../msc/components/ms-skill-visual/test/skill-resource-cache.test.mjs','../../msc/components/ms-skill-visual/test/validate.test.mjs',
-  '../../msc/components/ms-mob/test/validate.test.mjs'];
+const tests=['test/m84-resource-budget.test.mjs','../../src/presentation/components/ms-field/test/render-resource-service.test.mjs',
+  '../../src/presentation/components/ms-field/test/resource-read-pool.test.mjs','../../src/presentation/components/ms-field/test/render-preparation.test.mjs',
+  '../../src/presentation/components/ms-field/test/batch-canvas-tiles.test.mjs','../../src/presentation/components/ms-field/test/validate.test.mjs',
+  '../../src/presentation/components/ms-skill-visual/test/skill-resource-cache.test.mjs','../../src/presentation/components/ms-skill-visual/test/validate.test.mjs',
+  '../../src/presentation/components/ms-mob/test/validate.test.mjs'];
 const classic=['ms-avatar','ms-field','ms-mob','ms-skill-visual','ms-viewport'];
 const files=['scripts/pwa/scene-resource-budget.mjs','scripts/pwa/scene-canvas-accounting.mjs','scripts/pwa/attack-feedback-budget.mjs',
   'scripts/pwa/build-installation-bundle.mjs','scripts/pwa/validate-player-attack-content.mjs',
-  'scripts/research/record_m84_resource_budget.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/attack-feedback.mjs',
+  'scripts/research/record_m84_resource_budget.mjs','systems/adventure-map/subsystem.mjs','systems/adventure-map/combat/player/attack-feedback.mjs',
   ...tests,...classic.map(n=>`components/${n}/browser/${n}.browser.js`)];
 const maxBy=(rows,field)=>rows.reduce((a,b)=>a[field]>b[field]?a:b);
 const mobMaps=resource.maps.map(m=>({mapId:m.mapId,...(m.byNamespace['resource.Mob']??{images:0,decodedBytes:0,rawBytes:0})}));

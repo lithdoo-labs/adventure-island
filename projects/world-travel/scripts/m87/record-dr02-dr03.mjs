@@ -4,7 +4,7 @@ import { resolve,join,relative } from 'node:path';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { build } from 'esbuild';
-import { sha256Hex as sha,canonicalJson } from '../../../../msc/components/ms-map-adapter/src/hash.mjs';
+import { sha256Hex as sha,canonicalJson } from '../../../../src/content/identity/hash.mjs';
 import { verifyNpcContent,decode,materializeNpcContent,identity } from './derive-content.mjs';
 
 const root=resolve('.'),run=promisify(execFile),candidatePath=resolve(process.argv[2]??'.work/m87-dr02/candidate.json');
@@ -26,8 +26,8 @@ const formal={files:Object.keys(formalFiles).length,sha256:sha(Buffer.from(JSON.
 need(canonicalJson(formal)===canonicalJson(proof01.officialContentBeforeAndAfter),'formal FSDB changed');
 for(const [path,expected] of Object.entries(proof01.protectedBeforeAndAfter))need(sha(await readFile(path))===expected,'protected history changed: '+path);
 need((await run('git',['rev-parse','HEAD'])).stdout.trim()===proof01.head,'HEAD changed');
-need((await run('git',['-C','loom-realm','rev-parse','HEAD'])).stdout.trim()===proof01.submoduleHead,'submodule changed');
-need((await run('git',['-C','loom-realm','status','--porcelain'])).stdout.trim()==='','submodule dirty');
+need((await run('git',['-C','../../frameworks/loom-realm','rev-parse','HEAD'])).stdout.trim()===proof01.submoduleHead,'submodule changed');
+need((await run('git',['-C','../../frameworks/loom-realm','status','--porcelain'])).stdout.trim()==='','submodule dirty');
 const planPath=resolve('.work/m87-dr02/plans.json');
 await mkdir(resolve('.work/m87-dr03'),{recursive:true});
 const plansBytes=Buffer.from(JSON.stringify(derived.plans));await writeFile(planPath,plansBytes);
@@ -40,12 +40,12 @@ for(const [file,expected] of [['test/m87-isolated-content.test.mjs',8],['systems
   tests.push({file,command:['node',...args],passed:expected,failed:0,skipped:0,stdout,stderr});
 }
 // The pure browser modules must bundle without a Node shim, DOM helper, or file access.
-const browser=await build({entryPoints:['systems/adventure-map/npc-runtime-state.mjs','systems/adventure-map/npc-projection.mjs'],
+const browser=await build({entryPoints:['systems/adventure-map/npc/npc-runtime-state.mjs','systems/adventure-map/npc/npc-projection.mjs'],
   bundle:true,platform:'browser',format:'esm',write:false,outdir:'.work/m87-dr03/browser-modules',metafile:true});
 const forbidden=['node:','scripts/','node_modules/'];
 need(!Object.keys(browser.metafile.inputs).some(path=>forbidden.some(p=>path.includes(p))),'unexpected browser module dependency');
-const modules=['systems/adventure-map/npc-plan.mjs','systems/adventure-map/npc-field-plan.mjs','systems/adventure-map/npc-runtime-state.mjs',
-  'systems/adventure-map/npc-projection.mjs','systems/adventure-map/npc-visual-identity.mjs',
+const modules=['systems/adventure-map/npc/npc-plan.mjs','systems/adventure-map/npc/npc-field-plan.mjs','systems/adventure-map/npc/npc-runtime-state.mjs',
+  'systems/adventure-map/npc/npc-projection.mjs','systems/adventure-map/npc/npc-visual-identity.mjs',
   'scripts/m87/build-content.mjs','scripts/m87/derive-content.mjs','scripts/m87/record-dr02-dr03.mjs',
   'test/m87-isolated-content.test.mjs','systems/adventure-map/test/npc-display.test.mjs'];
 const toolHashes=Object.fromEntries(await Promise.all(modules.map(async p=>[p,sha(await readFile(p))])));

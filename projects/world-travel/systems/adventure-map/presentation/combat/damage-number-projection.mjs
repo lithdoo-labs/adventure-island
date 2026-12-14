@@ -1,26 +1,13 @@
-import { validateDamageNumberData, validateDamageNumberAttrs } from '../../../../../../src/presentation/components/ms-skill-visual/src/damage-number-contract.mjs';
+import { layoutDamageGlyphs } from '../../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
+import { validateDamageNumberAttrs } from '../../../../../../src/presentation/components/ms-skill-visual/src/damage-number-contract.mjs';
 import { damageNumberWorldOrderKey } from '../../../../../../src/content/map/world-order.mjs';
 import { freezeDeep } from '../../combat/mob/mob-contract.mjs';
 import { mobDecimalAttr } from '../field/mob-render-projection.mjs';
 
 export function layoutDamageNumber(outcome, glyphPlan) {
-  const { kind, amount, jitter } = outcome;
-  if (!(kind === 'miss' && amount === 0 || kind === 'damage' && Number.isInteger(amount) && amount >= 1 && amount <= 200)) throw new TypeError('invalid damage amount');
-  const symbols = kind === 'miss' ? ['Miss'] : [...String(amount)];
-  if (!Array.isArray(jitter) || jitter.length !== (kind === 'miss' ? 0 : symbols.length) || jitter.some(n => n !== 0 && n !== 1)) throw new TypeError('invalid frozen jitter');
-  let right = 0, overlap = 0;
-  const glyphs = symbols.map((symbol,i) => {
-    const variant = kind === 'miss' || i > 0 ? 0 : 1;
-    const source = glyphPlan.find(g => g.variant === variant && g.symbol === symbol);
-    if (!source) throw new TypeError('missing damage glyph');
-    const {width,height,resource} = source, left = right-overlap;
-    right = left+width; overlap = Math.trunc((width-source.originX)*3/5);
-    return {left,top: kind === 'miss' ? -height : 57-(i%2 === 0 ? 4 : 1)-jitter[i]-height-47,width,height,resource};
-  });
-  for (const g of glyphs) g.left -= Math.trunc(right/2);
-  const left = Math.min(...glyphs.map(g=>g.left)), top = Math.min(...glyphs.map(g=>g.top));
-  return freezeDeep(validateDamageNumberData({ presentation:{sceneEpoch:outcome.sceneEpoch,eventId:outcome.eventId},
-    bounds:{left,top,width:Math.max(...glyphs.map(g=>g.left+g.width))-left,height:Math.max(...glyphs.map(g=>g.top+g.height))-top},glyphs }));
+  // World Travel retains its own damage range independently of MSC display capacity.
+  if (outcome.amount > 200) throw new TypeError('invalid damage amount');
+  return freezeDeep(layoutDamageGlyphs(outcome, glyphPlan));
 }
 /** Projection cache preserves each event's frozen layout; no lifetime clock here. */
 export function createDamageNumberProjection(glyphPlan) {

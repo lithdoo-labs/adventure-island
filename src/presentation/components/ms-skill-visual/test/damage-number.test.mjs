@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import test from 'node:test';
+import { worldTravelRoot } from '../../../../../tests/helpers/world-travel-fixture.mjs';
+import { launchChromium } from '../../cms-actor/test/harness.mjs';
+import { validateFieldTree } from '../../ms-field/src/validate.mjs';
+import { validateDamageNumberData } from '../src/damage-number-contract.mjs';
+import { layoutDamageGlyphs } from '../src/damage-number-layout.mjs';
+
+const archive = join(worldTravelRoot, 'content/[FSDB]adventure');
+const images = {};
+async function loadDigits(name) {
+  const rows = await readFile(join(archive, '[group]effect.DamageGlyph', name + '.jsonl'), 'utf8');
+  return Promise.all(rows.trim().split(/\r?\n/).map(async line => {
+    const row = JSON.parse(line), key = row.resource;
+    const bytes = await readFile(join(archive, '[resource]Effect', key + '.png'));
+    images[key] = bytes.toString('base64');
+    const contentVersion = 'sha256:' + createHash('sha256').update(bytes).digest('hex');
+    return { ...row, resource: { namespace: 'resource.Effect', key, contentVersion } };
+  }));
+}
+const families = await Promise.all(['outgoing.red', 'incoming.violet'].map(loadDigits));
+const attrs = { 'world-x': '200', 'world-y': '100', 'stack-rank': '1', visible: 'true', 'elapsed-ms': '0' };
+const layout = (amount, plan) => layoutDamageGlyphs({
+  sceneEpoch: 1, eventId: 'hit', kind: amount === 0 ? 'miss' : 'damage', amount,
+  jitter: amount === 0 ? [] : Array.from(String(amount), (_, i) => i % 2),
+}, plan);
+
+test('both damage families fit one to six digits in a single field node and keep MISS separate', () => {
+  for (const plan of families) {
+    for (const amount of [1, 10, 999, 2000, 4000, 12345, 100000, 123456, 999999]) {
+      const data = layout(amount, plan);
+      assert.equal(data.glyphs.map(g => g.resource.key.at(-1)).join(''), String(amount));
+      assert.equal(data.bounds.left, -Math.trunc(data.bounds.width / 2));
+      const child = { key: 'number', tag: 'ms-damage-number', attrs, data, children: [] };
+      const tree = { key: 'scene', tag: 'ms-scene-view', data: { mapId: '1', pixelSnap: 'round' },
+        attrs: { 'camera-x': '0', 'camera-y': '0', visible: 'true' }, children: [child] };
+      assert.equal(validateFieldTree(tree).ok, true);
+    }
+    const six = layout(999999, plan);
+    assert.equal(six.bounds.width, 145);
+    for (const n of [1000000, -1, 2.5, NaN]) assert.throws(() => layout(n, plan), /amount/);
+    assert.throws(() => validateDamageNumberData({ ...six, glyphs: [...six.glyphs, six.glyphs[0]] }), /count/);
+    assert.throws(() => validateDamageNumberData({ ...six, bounds: { ...six.bounds, width: 146 } }), /integer/);
+    const miss = layout(0, plan);
+    assert.throws(() => validateDamageNumberData({ ...miss, glyphs: [...miss.glyphs, ...miss.glyphs] }), /MISS/);
+  }
+});
+
+test('Chromium paints six complete digits with repeated PNGs in red and violet', async t => {
+  const browser = await launchChromium();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.addScriptTag({ content: await readFile(new URL('../browser/ms-skill-visual.browser.js', import.meta.url), 'utf8') });
+  const resources = families.flat().map(({ width, height, resource }) => ({ width, height, resource }));
+  const data = families.map(plan => layout(999999, plan));
+  await page.evaluate(({ images, resources }) => {
+    const manifest = document.createElement('ms-skill-resources');
+    window.renderContext = { resources: { async resource(db, ns, key, contentVersion) {
+      return { bytes: Uint8Array.from(atob(images[key]), c => c.charCodeAt(0)), mime: 'image/png', contentVersion };
+    } } };
+    manifest.receiveRenderContext(window.renderContext);
+    manifest.receiveRenderData({ resources });
+    document.body.append(manifest);
+  }, { images, resources });
+  await page.waitForFunction(() => document.querySelector('ms-skill-resources').getAttribute('data-resource-state') !== 'loading');
+  assert.equal(await page.locator('ms-skill-resources').getAttribute('data-resource-state'), 'ready');
+  for (const row of data) {
+    const result = await page.evaluate(({ row, attrs }) => {
+      const node = document.createElement('ms-damage-number');
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      node.receiveRenderContext(window.renderContext);
+      node.receiveRenderData(row);
+      document.body.append(node);
+      const canvas = node.shadowRoot.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      // Sample each digit away from the overlap, including the portion past the old 128px limit.
+      const painted = [16, 40, 62, 84, 106, 130].map(x =>
+        ctx.getImageData(x, 0, 5, canvas.height).data.some((v, i) => i % 4 === 3 && v > 0));
+      const result = { width: canvas.width, visible: !canvas.hidden, painted };
+      node.remove();
+      return result;
+    }, { row, attrs });
+    assert.deepEqual(result, { width: 145, visible: true, painted: Array(6).fill(true) });
+  }
+});

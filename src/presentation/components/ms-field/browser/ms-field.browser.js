@@ -3160,6 +3160,9 @@ function damageExact(value, keys) {
 function damageInteger(n, min, max) {
   if (!Number.isSafeInteger(n) || n < min || n > max) throw new TypeError('invalid damage number integer');
 }
+const MAX_DAMAGE_DIGITS = 6;
+// Both CMS079 families use at most 26 + 4 * 22 + 31 px with the original overlap.
+const MAX_DAMAGE_LINE_WIDTH = 145;
 const DAMAGE_NUMBER_ATTRS = Object.freeze(['world-x','world-y','stack-rank','visible','elapsed-ms']);
 function damageGlyphFamily(resource) {
   const match = resource?.namespace === 'resource.Effect' && typeof resource.key === 'string'
@@ -3186,18 +3189,19 @@ function validateDamageNumberData(data) {
   damageInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER);
   if (typeof data.presentation.eventId !== 'string' || !data.presentation.eventId || data.presentation.eventId.length > 256
     || /[\u0000-\u001f\u007f]/.test(data.presentation.eventId)) throw new TypeError('invalid damage number identity');
-  const box = (b, keys) => {
+  const box = (b, keys, maxWidth) => {
     damageExact(b, keys);
     damageInteger(b.left,-1000000,1000000); damageInteger(b.top,-1000000,1000000);
-    damageInteger(b.width,1,128); damageInteger(b.height,1,64);
+    damageInteger(b.width,1,maxWidth); damageInteger(b.height,1,64);
   };
-  box(data.bounds,['left','top','width','height']);
-  if (!Array.isArray(data.glyphs) || data.glyphs.length < 1 || data.glyphs.length > 3) throw new TypeError('invalid damage number glyph count');
+  if (!Array.isArray(data.glyphs) || data.glyphs.length < 1 || data.glyphs.length > MAX_DAMAGE_DIGITS) throw new TypeError('invalid damage number glyph count');
+  box(data.bounds,['left','top','width','height'], data.glyphs.length > 3 ? MAX_DAMAGE_LINE_WIDTH : 128);
   let family = null;
   for (const g of data.glyphs) {
-    box(g,['left','top','width','height','resource']);
+    box(g,['left','top','width','height','resource'],128);
     damageExact(g.resource,['namespace','key','contentVersion']);
     const currentFamily = damageGlyphFamily(g.resource);
+    if (data.glyphs.length > 1 && g.resource.key.endsWith('/Miss')) throw new TypeError('MISS must stand alone');
     if (family !== null && family !== currentFamily) throw new TypeError('mixed damage glyph families');
     family = currentFamily;
     if (typeof g.resource.contentVersion !== 'string'

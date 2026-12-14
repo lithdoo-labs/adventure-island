@@ -21,6 +21,15 @@
 
 [角色提取脚本](scripts/extract_avatar.py)核验 CMS079 的 `Base.wz` 和 `Character.wz`，按装备槽位和图层顺序生成角色资源。武器决定站立和行走动作，当前为 `stand2` 和 `walk2`。另保留跳跃、飞行、攀绳、爬梯、趴下、坐下的动作资源。实际可用动作受地图和操作方式限制。构建报告的 `initialAvatar` 记录部件与动作，当前装备仅影响外观和动作。
 
+## BB2 技能研究
+
+[技能证据与未决行为](research/skills/BB2.0-SKILL-RESEARCH.md)记录 LT 无双枪、RT 枪连击、N 龙咆哮、E 突进的来源。S 保持原有跳跃。以下命令复用下文的固定解析器。独立资源包位于 `.work/skill-assets.json`，包含原始元数据、图像、音效及分轨特效，不进入 BB1 的正式安装包。
+
+```powershell
+npm run audit:skills --workspace boss-battle
+npm run test:skills --workspace boss-battle
+```
+
 ## 运行与验证
 
 先初始化并构建仓库固定的 LoomRealm 子模块，按照[源码构建说明](../../docs/architecture/m5-content-plan.md)在 World Travel 完成一次完整构建。保留默认的 `.work/source-build/out/source-build.json`、同级工作目录下的 `parser/`、报告指向的安装包与自由市场输入。使用相同的 Python、Pillow 和 PNG 压缩环境。仅生成 payload 的报告缺少自由市场输入。

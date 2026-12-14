@@ -2,7 +2,8 @@
  * generation and abort linkage; source checks, resources and publication stay here.
  */
 import { skillHandoff } from '../../avatar/skill-handoff-config.mjs';
-import {tripStillValid,stationPatch} from '../../transport/helios-elevator.mjs';
+import {stationPatch} from '../../presentation/field/helios-door.mjs';
+import {tripStillValid} from '../../transport/helios-elevator.mjs';
 import {applyProjectionPatches} from '../../presentation/render-node-patches.mjs';
 import { planCrossMapPortalCommit } from './portal-transaction.mjs';
 import { contentErrorCode as portalContentErrorCode, idlePortalTravelAfterFailedPrepare, prepareCrossMapPortalCommit } from './portal-runtime-bridge.mjs';
@@ -77,14 +78,15 @@ export function createPortalPreparation(host, failureCode) {
             if(sourceContext&&['playerSessionToken','sceneEpoch','contextRevision'].some(key=>host.combat?.context?.[key]!==sourceContext[key]))return;
             host.onWallClock();
             if (host.fatalCode !== null) return;
-            if (!tripStillValid(ticket.sourcePortal,host.transportMs)) {
+            if (ticket.sourcePortal?.elevator && !tripStillValid(ticket.sourcePortal,host.transportMs)) {
               host.fieldState = idlePortalTravelAfterFailedPrepare(host.fieldState,'HELIOS_DEPARTED',host.transportMs);
               return;
             }
             let commit = planCrossMapPortalCommit({ sourcePlan: host.activePlan, targetPlan: ticket.targetPlan,
               fieldState: host.fieldState, movementState: host.movement, sourcePortal: ticket.sourcePortal, targetPortal: ticket.targetPortal,
               viewport: host.viewport(), travelToken, nextSceneEpoch: handoffEpoch ?? (host.maps ? host.maps.nextEpoch() : host.sceneEpoch + 1) });
-            const door = stationPatch(ticket.targetPlan.portalLogicalIndex,commit.renderRoot.children,host.transportMs);
+            const index = ticket.targetPlan.portalLogicalIndex;
+            const door = index?.elevator && stationPatch(index,commit.renderRoot.children,host.transportMs);
             if (door) commit={...commit,renderRoot:{...commit.renderRoot,
               children:applyProjectionPatches(commit.renderRoot.children,[door])}};
             host.applyCrossMapPortalCommit(commit, skillSeed, cross.banish, preparedResources);

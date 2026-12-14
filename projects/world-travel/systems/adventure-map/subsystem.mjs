@@ -12,7 +12,8 @@ import { SCENE_PRESENTATION_CHANNEL } from "../../../../src/presentation/compone
 import { createMapSession, MAP_SESSION_DEFAULT_CONFIG } from "./map/map-session.mjs";
 import { skillHandoff } from "./avatar/skill-handoff-config.mjs";
 import { createPortalPreparation } from "./portal/host/portal-preparation.mjs";
-import { passengerTransfer, stationPatch } from "./transport/helios-elevator.mjs";
+import { stationPatch } from "./presentation/field/helios-door.mjs";
+import { passengerTransfer } from "./transport/helios-elevator.mjs";
 import { preparePortalHandoff } from "./portal/host/portal-handoff.mjs";
 import { stableChildren } from "./presentation/field/world-rank-plan.mjs";
 import { loadPlayerAttackContentPlan } from "./combat/player/player-attack-content-plan.mjs";

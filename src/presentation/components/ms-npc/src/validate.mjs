@@ -1,5 +1,5 @@
 /** Closed component contract: exact reviewed content, not a resource-path pattern. */
-import { NPC_RENDER_CATALOG } from './permissions.mjs';
+import { NPC_RENDER_CATALOG } from './render-catalog.mjs';
 export class NpcRenderInputError extends TypeError {constructor(message){super(message);this.code='INPUT_INVALID';}}
 const npcCheckedData=new WeakSet(),npcCollectedResources=new WeakMap();
 function npcAssert(ok,message){if(!ok)throw new NpcRenderInputError(message);}

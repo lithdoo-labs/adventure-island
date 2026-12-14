@@ -267,7 +267,7 @@ function projectMapObject(plan, projectionContext) {
       ...(plan.kind === "ms-reactor" ? {frameIndex: d.presentation.frameIndex} : {}),
       frames,
       layout: laidOut.layout,
-      source: d.flowPlacement,
+      ...(plan.kind === "ms-reactor" ? {} : {source: d.flowPlacement}),
       provenance: Object.freeze({
         mapId: d.mapId,
         group: d.sourceGroup,

@@ -31,7 +31,7 @@ const sources = [
   path.join(componentRoot, "..", "ms-skill-visual", "src", "validate.mjs"),
   path.join(componentRoot, "..", "ms-skill-visual", "src", "damage-number-contract.mjs"),
   path.join(componentRoot, "..", "ms-mob", "src", "validate.mjs"),
-  path.join(componentRoot, "..", "ms-npc", "src", "permissions.mjs"),
+  path.join(componentRoot, "..", "ms-npc", "src", "render-catalog.mjs"),
   path.join(componentRoot, "..", "ms-npc", "src", "validate.mjs"),
   path.join(componentRoot, "..", "..", "..", "..", "src", "presentation", "projection", "map-adapter", "obj-flow-geometry.mjs"),
   path.join(componentRoot, "src", "validate.mjs"),
@@ -55,8 +55,11 @@ function stripModuleSyntax(source) {
     .replace(/^export\s+(?=(const|function|class|async)\b)/gm, "");
 }
 
+import {NPC_RENDER_CATALOG} from '../../ms-npc/src/render-catalog.mjs';
+import {catalogSource} from '../../ms-npc/scripts/catalog-source.mjs';
+
 function bundle() {
-  const body = sources.map((file) => stripModuleSyntax(readFileSync(file, "utf8"))).join("\n\n")
+  const body = sources.map((file) => stripModuleSyntax(path.basename(file)==="render-catalog.mjs" ? catalogSource(NPC_RENDER_CATALOG) : readFileSync(file, "utf8"))).join("\n\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   const script = `${HEADER}\n(function () {\n"use strict";\n${body}\n})();\n`;

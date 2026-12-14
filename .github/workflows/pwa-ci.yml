@@ -31,14 +31,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .git/lfs/objects
-          key: cms079-wz-lfs-11-${{ hashFiles('source-assets/cms079/manifest.json') }}
+          key: cms079-wz-lfs-12-${{ hashFiles('source-assets/cms079/manifest.json') }}
 
       - name: Fetch the 11 required CMS079 WZ archives from Git LFS
         shell: bash
         run: |
           set -euo pipefail
-          git lfs pull --include="source-assets/cms079/Base.wz,source-assets/cms079/Character.wz,source-assets/cms079/Effect.wz,source-assets/cms079/Map.wz,source-assets/cms079/Mob.wz,source-assets/cms079/Morph.wz,source-assets/cms079/Npc.wz,source-assets/cms079/Quest.wz,source-assets/cms079/Skill.wz,source-assets/cms079/String.wz,source-assets/cms079/UI.wz"
-          for name in Base.wz Character.wz Effect.wz Map.wz Mob.wz Morph.wz Npc.wz Quest.wz Skill.wz String.wz UI.wz; do
+          git lfs pull --include="source-assets/cms079/Base.wz,source-assets/cms079/Character.wz,source-assets/cms079/Effect.wz,source-assets/cms079/Map.wz,source-assets/cms079/Mob.wz,source-assets/cms079/Morph.wz,source-assets/cms079/Npc.wz,source-assets/cms079/Quest.wz,source-assets/cms079/Reactor.wz,source-assets/cms079/Skill.wz,source-assets/cms079/String.wz,source-assets/cms079/UI.wz"
+          for name in Base.wz Character.wz Effect.wz Map.wz Mob.wz Morph.wz Npc.wz Quest.wz Reactor.wz Skill.wz String.wz UI.wz; do
             size="$(stat -c%s "source-assets/cms079/$name")"
             test "$size" -gt 1024
           done
@@ -146,7 +146,7 @@ jobs:
       - name: Build shared MSC
         run: npm run build:components
 
-      - name: Regenerate from WZ source, admit, build 123-map hub staging, verify and audit budgets
+      - name: Regenerate from WZ source, admit, build 131-map hub staging, verify and audit budgets
         working-directory: projects/world-travel
         shell: bash
         run: |
@@ -156,6 +156,7 @@ jobs:
           node scripts/source-build/test-env.mjs --check
           npm run pwa:verify
           node scripts/pwa/verify-staging.mjs
+          node scripts/pwa/verify-helios-trip.mjs --installed
 
       - name: Build Boss Battle from the same admitted source payload
         run: node projects/boss-battle/scripts/build.mjs

@@ -1,4 +1,4 @@
-import { NPC_RENDER_CATALOG } from './permissions.mjs';
+import { NPC_RENDER_CATALOG } from './render-catalog.mjs';
 import { declareNpcTarget,reserveNpcTasks,releaseNpcTasks } from './admission.mjs';
 import { getNpcFontContext } from './fonts.mjs';
 import { paintNpcPrepared } from './paint.mjs';

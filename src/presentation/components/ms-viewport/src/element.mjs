@@ -3,7 +3,7 @@ import { ScenePresentationSession, sceneConnectionDiagnostics } from "./scene-pr
 import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
 import { ScenePreparation } from "./scene-preparation.mjs";
 import { closeNpcFontContext } from '../../ms-npc/src/fonts.mjs';
-import { NPC_RENDER_CATALOG } from '../../ms-npc/src/permissions.mjs';
+import { NPC_RENDER_CATALOG } from '../../ms-npc/src/render-catalog.mjs';
 import { prepareNpcTargetFrame } from '../../ms-npc/src/target-preparation.mjs';
 import {
   resolveViewportFrame,

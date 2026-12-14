@@ -128,7 +128,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
       bootstrapBody: fieldPlans.find((entry) => entry.key === "bootstrap")?.body ?? null,
     };
   });
-  assert.equal(bundle.fieldPlanCount, 124, "expected 123 maps plus bootstrap alias");
+  assert.equal(bundle.fieldPlanCount, 132, "expected 131 maps plus bootstrap alias");
   assert.ok(bundle.bootstrapBody, "missing bootstrap FieldPlan entry");
   const bootstrap = JSON.parse(Buffer.from(bundle.bootstrapBody, "base64").toString("utf8"));
   assert.equal(bootstrap.mapId, "910000000");

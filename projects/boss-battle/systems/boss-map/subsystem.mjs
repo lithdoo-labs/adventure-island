@@ -24,7 +24,7 @@ function sceneRoots(field, viewport) {
   const suffix = ':e' + field.sceneEpoch;
   if (field.music) roots.push({key: 'bgm' + suffix, tag: 'ms-field-music', attrs: {}, data: field.music, children: []});
   if (field.boss) {
-    const resources = field.boss.glyphs.map(({width, height, resource}) => ({width, height, resource}));
+    const resources = [...field.boss.glyphs, ...field.boss.incomingGlyphs].map(({width, height, resource}) => ({width, height, resource}));
     roots.push({key: 'numbers' + suffix, tag: 'ms-skill-resources', attrs: {}, data: {resources}, children: []});
   }
   return [...roots, viewport];
@@ -52,7 +52,7 @@ export default defineSubsystem(scope => ({
       jump = false;
       let next;
       try {
-        next = await prepareTravel(scope.content, field, portal, host.state.movement.facing, frame.signal);
+        next = await prepareTravel(scope.content, field, portal, host.state.movement.facing, frame.signal, host.state.incoming);
         if (stopped || frame.signal.aborted || !gate.ready) return;
         const binding = gate.prepare(next.field.root.key, next.field.sceneEpoch);
         const layout = sceneLayout(next.field, scope.viewport.current);

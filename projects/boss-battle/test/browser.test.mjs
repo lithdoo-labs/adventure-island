@@ -78,7 +78,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
         document.querySelector('ms-effect[visible=true][data-render-state=ready]'), action, {timeout: 4000});
       await page.waitForTimeout({swingP1: 490, burster2: 750, alert3: 530, rush: 150}[action]);
       await page.screenshot({path: resolve(output, action + '.png')});
-      await page.waitForFunction(() => document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2'
+      await page.waitForFunction(() => ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action'))
         && ![...document.querySelectorAll('ms-effect[visible=true]')].some(n => n._data?.clip?.frames[0].resource.namespace === 'resource.Skill'), null, {timeout: 5000});
     };
     await cast('ShiftLeft', 'swingP1');
@@ -104,7 +104,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
     const settled = mapId => page.waitForFunction(id =>
       document.querySelector('ms-scene-view')?._data?.mapId === id &&
       document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state === 'ready' &&
-      document.querySelector('ms-avatar')?.getAttribute('action') === 'stand2', mapId, {timeout: 12000});
+      ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action')), mapId, {timeout: 12000});
     for (const [x, id, npcCount, floorY] of [[520, '200090010', 0, 166], [673, '280030000', 1, -213],
       [827, '220080001', 1, -386], [1025, '230040420', 0, 18]]) {
       await page.keyboard.down('ArrowRight');
@@ -155,25 +155,31 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       await page.keyboard.up('ArrowUp');
       if (id === '200090010') {
         await page.keyboard.press('KeyX');
-        await page.waitForTimeout(160);
-        assert.equal((await snapshot('restricted ship')).action, 'stand2');
-        await cast('ControlLeft', 'burster2');
-        await page.waitForFunction(() => !document.querySelector('ms-damage-number[visible=true]'));
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'rush');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'rush');
+        await page.keyboard.press('ControlLeft');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'burster2');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'burster2');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('expression') === 'hit'
+          && [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
+            .some(n => n._data.glyphs[0].resource.key.startsWith('basic/NoViolet')), null, {timeout: 12000});
+        await page.screenshot({path: resolve(output, 'player-hit.png')});
         await page.keyboard.press('KeyV');
-        await page.waitForFunction(() => document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]').length >= 2,
-          null, {timeout: 5000});
+        await page.waitForFunction(() => [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
+          .filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed')).length === 2, null, {timeout: 5000});
         const damage = await page.locator('ms-damage-number[visible=true]').evaluateAll(nodes =>
-          nodes.map(n => Number(n._data.glyphs.map(g => g.resource.key.at(-1)).join(''))));
+          nodes.filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed'))
+            .map(n => Number(n._data.glyphs.map(g => g.resource.key.at(-1)).join(''))));
         assert.equal(damage.length, 2);
         assert.ok(damage.every(amount => amount >= 2000 && amount <= 4000));
         await page.screenshot({path: resolve(output, 'invasion-hit.png')});
-        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'stand2');
+        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
         if (process.env.BB_FULL_FIGHT === '1') {
           const visible = page.locator('ms-world-item[visible=true] > ms-mob');
           for (let cast = 0; cast < 55 && await visible.count(); cast++) {
             await page.keyboard.press('KeyV');
             await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'alert3');
-            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'stand2');
+            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
           }
           assert.equal(await visible.count(), 0);
           await page.screenshot({path: resolve(output, 'deck-cleared.png')});
@@ -181,7 +187,26 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       } else if (id === '280030000') await cast('KeyV', 'alert3');
       else if (id === '220080001') await cast('KeyX', 'rush');
       else await cast('ShiftLeft', 'swingP1');
-      await page.keyboard.press('ArrowUp');
+      if (id === '200090010') {
+        // Rush and incoming impulses both move the avatar away from the exit.
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const {x: from} = await snapshot('exit approach');
+          const key = from < -2 ? 'ArrowRight' : 'ArrowLeft';
+          if (Math.abs(from + 2) > 13) {
+            await page.keyboard.down(key);
+            try {
+              await page.waitForFunction(right => {
+                const x = Number(document.querySelector('ms-avatar').parentElement.getAttribute('world-x'));
+                return right ? x >= -14 : x <= 10;
+              }, key === 'ArrowRight', {timeout: 8000});
+            } finally { await page.keyboard.up(key); }
+          }
+          await page.waitForTimeout(230);
+          await page.keyboard.press('ArrowUp');
+          await page.waitForTimeout(500);
+          if ((await snapshot('exit')).map === '910000000') break;
+        }
+      } else await page.keyboard.press('ArrowUp');
       await settled('910000000');
       await ready();
       const back = await snapshot('return ' + id);

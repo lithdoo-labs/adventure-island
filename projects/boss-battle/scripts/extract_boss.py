@@ -58,6 +58,9 @@ def extract(parser, out):
                 attack["range"] = properties(spec.get("range"))
                 for track in ("hit", "ball", "effect"):
                     if spec.get(track):
+                        if track == "hit":
+                            require(not any(spec.get(track).get(key) for key in ("attach", "attachfacing")),
+                                    "ship hit feedback expects an unattached clip")
                         attack[track] = clip(spec.get(track), name + "/" + track, dest)
                 attacks[name] = attack
         codec = cms.Codec(None, ["Sound"])

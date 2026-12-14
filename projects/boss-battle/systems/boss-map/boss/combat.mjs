@@ -1,3 +1,4 @@
+import {ordinaryPlayerWorldRect, ordinaryPointInside, ordinaryRelativeSegmentIntersection} from '../../../../../src/simulation/contact/contact-geometry.mjs';
 import {seekClipPresentation} from '../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 import {layoutDamageGlyphs} from '../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
 import {fly, roll} from './motion.mjs';
@@ -12,11 +13,9 @@ function box(actor, {lt, rb}) {
     top: y + lt[1], bottom: y + rb[1]};
 }
 
-function contact(state, mob, name) {
-  if (state.time < state.protectedUntil) return;
-  state.protectedUntil = state.time + 1500;
-  state.hits++;
-  if (name) mob.hit = {name, at: state.time};
+function impact(m, action, attack, intersection, castSerial = m.castSerial) {
+  m.impact = {action, sourceType: attack.type, castSerial, intersection,
+    sourcePoint: {worldX: m.worldX, worldY: m.worldY}};
 }
 
 function setAction(mob, action) {
@@ -33,31 +32,39 @@ function readyFor(attack, m, player) {
   return Math.hypot(x - m.worldX, y - m.worldY) <= attack.range.r;
 }
 
-function release(state, m, attack, player) {
+function release(m, attack, player) {
   if (attack.type === 0) {
-    if (readyFor(attack, m, player)) contact(state, m, m.action);
+    if (readyFor(attack, m, player)) impact(m, m.action, attack, {kind: 'ordinary-rectangle'});
     return;
   }
   const [sx, sy] = attack.range.sp;
   const x = m.worldX + (m.facing === 'left' ? sx : -sx), y = m.worldY + sy;
   const dx = (player.left + player.right) / 2 - x, dy = (player.top + player.bottom) / 2 - y;
   const distance = Math.hypot(dx, dy) || 1;
-  m.ball = {x, y, dx: dx / distance, dy: dy / distance, facing: m.facing, age: 0};
+  const point = {worldX: x, worldY: y};
+  if (ordinaryPointInside(point, player)) {
+    impact(m, m.action, attack, {kind: 'ordinary-projectile-birth', enter: 0, exit: 0, point});
+    return;
+  }
+  if (!distance) return;
+  m.ball = {x, y, castSerial: m.castSerial, dx: dx / distance, dy: dy / distance, facing: m.facing, age: 0};
 }
 
-function stepBall(state, m, attack, player) {
+function stepBall(m, attack, player) {
   if (!m.ball) return;
   const ball = {...m.ball, age: m.ball.age + 20};
   const step = (attack.bulletSpeed ?? 240) * 0.02;
   ball.x += ball.dx * step;
   ball.y += ball.dy * step;
-  if (ball.x >= player.left && ball.x <= player.right && ball.y >= player.top && ball.y <= player.bottom) {
-    contact(state, m, 'attack1');
+  const intersection = ordinaryRelativeSegmentIntersection({worldX: m.ball.x, worldY: m.ball.y},
+    {worldX: ball.x, worldY: ball.y}, player);
+  if (intersection) {
+    impact(m, 'attack1', attack, intersection, ball.castSerial);
     m.ball = null;
   } else m.ball = step * ball.age / 20 >= attack.range.r ? null : ball;
 }
 
-export function stepMonster(state, m, field, actions, movement) {
+export function stepMonster(state, m, field, actions, movement, target) {
   if (m.retired) return;
   const {info, attacks, geometry} = field.boss;
   const before = m.elapsedMs;
@@ -67,24 +74,25 @@ export function stepMonster(state, m, field, actions, movement) {
     m.frameIndex = seekClipPresentation(actions.die1, m.elapsedMs).frameIndex;
     return;
   }
-  const prone = movement.locomotion === 'prone';
-  const player = box(movement, prone ? {lt: [-46, -31], rb: [0, 0]} : {lt: [-22, -65], rb: [22, 0]});
+  const player = ordinaryPlayerWorldRect(target);
   if ((state.time - field.boss.spawnMs) % 5000 === 0) {
     m.hp = Math.min(info.maxHP, m.hp + info.hpRecovery);
     m.mp = Math.min(info.maxMP, m.mp + info.mpRecovery);
   }
-  stepBall(state, m, attacks.attack1, player);
+  stepBall(m, attacks.attack1, target);
   const attack = attacks[m.action];
-  if (attack && before < attack.attackAfter && m.elapsedMs >= attack.attackAfter) release(state, m, attack, player);
+  if (attack && before < attack.attackAfter && m.elapsedMs >= attack.attackAfter) release(m, attack, player);
   if (m.action !== 'fly' && m.elapsedMs >= duration(actions[m.action])) setAction(m, 'fly');
   if (m.action === 'fly') {
     fly(m, state, field, movement);
-    if (state.time >= m.readyAt) {
+    if (!m.ball && !m.impact && state.time >= m.readyAt) {
       for (let i = 0; i < attackNames.length; i++) {
         const index = (m.nextAttack + i) % attackNames.length;
         const name = attackNames[index], candidate = attacks[name];
         if (m.mp < candidate.conMP || !readyFor(candidate, m, player)) continue;
         m.facing = movement.worldX < m.worldX ? 'left' : 'right';
+        m.castFacing = m.facing;
+        m.castSerial++;
         setAction(m, name);
         m.nextAttack = (index + 1) % attackNames.length;
         m.readyAt = state.time + 2400;
@@ -97,7 +105,6 @@ export function stepMonster(state, m, field, actions, movement) {
   const frame = geometry[m.action][m.frameIndex];
   m.previousBody = m.body;
   m.body = box(m, frame);
-  if (info.bodyAttack && [frame, ...(frame.rect ?? [])].some(r => overlaps(box(m, r), player))) contact(state, m);
 }
 
 export function receivers(state, plan) {
@@ -128,7 +135,7 @@ export function settle(state, request, field) {
     stacks.push(stack);
     if (!m.hp) {
       setAction(m, 'die1');
-      m.ball = m.hit = null;
+      m.ball = null;
     } else if (result.damage.some(amount => amount >= plan.info.pushed)) setAction(m, 'hit1');
   }
   // Preserve each target's position, separating only overlapping digit columns.

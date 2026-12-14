@@ -33,12 +33,12 @@ export function bindScene(field, epoch) {
   return {...field, root, sceneEpoch: epoch, staticUnits: field.staticUnits.map(rename),
     npcOrderKeys: field.npcOrderKeys.map(rename),
     ...(field.boss && {boss: {...field.boss, shipKey: keys.get(field.boss.shipKey),
-      numbers: field.boss.numbers.map(key => keys.get(key)),
+      numbers: field.boss.numbers.map(key => keys.get(key)), incomingKey: keys.get(field.boss.incomingKey),
       slots: field.boss.slots.map(slot => ({...rename(slot), bodyKey: keys.get(slot.bodyKey),
         effects: Object.fromEntries(Object.entries(slot.effects).map(([id, key]) => [id, keys.get(key)]))}))}})};
 }
 
-export async function prepareTravel(content, source, portal, facing, signal) {
+export async function prepareTravel(content, source, portal, facing, signal, priorIncoming) {
   const key = portal.targetMap === '910000000' ? 'bootstrap' : 'map' + portal.targetMap;
   const {value: target} = await content.record('adventure', 'struct.BossBattleField', key, {signal});
   const exits = target.portals.filter(p => p.name === portal.targetName &&
@@ -55,5 +55,5 @@ export async function prepareTravel(content, source, portal, facing, signal) {
   signal.throwIfAborted();
   const field = bindScene(target, source.sceneEpoch + 1);
   const movement = buildArrivalMovementState(exits[0], field.footholdCollisionPlan, {mapEnvironment: field.mapEnvironment, facing});
-  return {field, host: createMapHost(field, movement)};
+  return {field, host: createMapHost(field, movement, priorIncoming)};
 }

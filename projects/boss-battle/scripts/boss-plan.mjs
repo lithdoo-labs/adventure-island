@@ -48,15 +48,19 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
   enemy.attrs.opacity = '0';
   field.root.children.push(enemy);
   const input = resolve(sourceRoot, 'content/[FSDB]adventure');
-  const rows = (await readFile(resolve(input, '[group]effect.DamageGlyph/outgoing.red.jsonl'), 'utf8'))
-    .trim().split(/\r?\n/).map(JSON.parse);
-  const versions = new Map();
-  for (const row of rows) {
-    assert.match(row.resource, /^basic\/NoRed[01]\/([0-9]|Miss)$/);
-    const ref = await include('resource.Effect', row.resource, resolve(input, '[resource]Effect', row.resource + '.png'));
-    versions.set(row.resource, ref.contentVersion);
+  async function damageCatalog(file, family) {
+    const rows = (await readFile(resolve(input, '[group]effect.DamageGlyph', file + '.jsonl'), 'utf8'))
+      .trim().split(/\r?\n/).map(JSON.parse);
+    const versions = new Map();
+    for (const row of rows) {
+      assert.match(row.resource, /^basic\/No(Red|Violet)[01]\/([0-9]|Miss)$/);
+      const ref = await include('resource.Effect', row.resource, resolve(input, '[resource]Effect', row.resource + '.png'));
+      versions.set(row.resource, ref.contentVersion);
+    }
+    return buildDamageGlyphPlan(rows, key => versions.get(key), family);
   }
-  const glyphs = buildDamageGlyphPlan(rows, key => versions.get(key), 'NoRed');
+  const glyphs = await damageCatalog('outgoing.red', 'NoRed');
+  const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');
   const {flySpeed, flyForce} = JSON.parse(await readFile(resolve(input, '[struct]physics.Default/physics.default.json')));
   const actions = {}, geometry = {}, auxiliaryResources = [], attacks = {};
   for (const [name, frames] of Object.entries(source.actions)) {
@@ -100,15 +104,16 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
         attrs: {action: 'fly', facing: 'left', 'frame-index': '0', 'elapsed-ms': '0'},
         data: {presentation, mirroring: 'directional', actions, auxiliaryResources}}]});
   }
-  const numbers = [];
-  for (let i = 0; i < 6; i++) {
-    const key = 'damage:' + i;
-    numbers.push(key);
+  function addNumber(key, catalog) {
     field.root.children.push({key, tag: 'ms-damage-number', children: [],
       attrs: {'world-x': '0', 'world-y': '0', 'elapsed-ms': '0', visible: 'false'},
-      data: layoutDamageGlyphs({kind: 'miss', amount: 0, jitter: [], sceneEpoch: field.sceneEpoch, eventId: key}, glyphs)});
+      data: layoutDamageGlyphs({kind: 'miss', amount: 0, jitter: [], sceneEpoch: field.sceneEpoch, eventId: key}, catalog)});
+    return key;
   }
-  field.boss = {templateId, slots, info: source.info, geometry, attacks, ship, shipKey, spawnMs,
+  const numbers = Array.from({length: 6}, (_, i) => addNumber('damage:' + i, glyphs));
+  // Protection outlasts the number, so one independent incoming slot is sufficient.
+  const incomingKey = addNumber('damage:player', incomingGlyphs);
+  field.boss = {incomingGlyphs, incomingKey, templateId, slots, info: source.info, geometry, attacks, ship, shipKey, spawnMs,
     x, y: Math.round(floor.y), damage, glyphs, numbers, flySpeed, flyForce};
   field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, source.archives, ship, sprite, damage]));
   return {resources, hubMusic};

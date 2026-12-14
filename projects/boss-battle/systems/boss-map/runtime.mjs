@@ -1,3 +1,7 @@
+import {enterIncoming, playerContact, receive, projectIncoming} from './boss/incoming.mjs';
+import {prepareAvatarVisual} from '../../../../src/presentation/projection/contact/body-visual-plan.mjs';
+import {projectContactFeedbackAttrs} from '../../../../src/presentation/projection/contact/contact-feedback-projection.mjs';
+import {deckDropLimit, skillLimit} from './deck.mjs';
 import {receivers, settle} from './boss/combat.mjs';
 import {createBoss, stepBoss, projectBoss} from './boss/boss-runtime.mjs';
 import {stepRush} from './skill/rush-motion.mjs';
@@ -70,12 +74,13 @@ export function worldRanks(field, movement) {
     let next = Math.max(...Object.values(ranks).map(Number));
     for (const slot of field.boss.slots) for (const key of Object.values(slot.effects)) ranks[key] = String(++next);
     for (const key of field.boss.numbers) ranks[key] = String(++next);
+    ranks[field.boss.incomingKey] = String(++next);
   }
   return ranks;
 }
 
 /** A publication failure leaves logical movement, animation and camera at the last commit. */
-export function createMapHost(field, arrival) {
+export function createMapHost(field, arrival, priorIncoming) {
   const set = field.skillSet;
   const registry = set && skillRegistry(set);
   const tracks = set && field.root.children.filter(node => node.tag === 'ms-effect' && node.key.startsWith('use:'));
@@ -84,19 +89,27 @@ export function createMapHost(field, arrival) {
     mapEnvironment: field.mapEnvironment, segments: field.footholdCollisionPlan.segments});
   const avatar = field.root.children.find(n => n.key === field.player.nodeKey).children[0];
   const clips = new Map(avatar.children.map(n => [n.attrs.name, n.data.clip]));
+  const contact = enterIncoming(field, priorIncoming);
+  const visual = contact && prepareAvatarVisual(avatar);
+  function appearance(incoming, movement, cast, action, elapsedMs) {
+    const bodyAttrs = {action, facing: cast?.facing ?? movement.facing, ...presentationTimingAttrs(clips.get(action), elapsedMs)};
+    if (!incoming) return {bodyAttrs};
+    return projectContactFeedbackAttrs(incoming, {bodyKind: 'avatar', locomotion: movement.locomotion,
+      skillActive: !!cast, bodyAttrs, actionClips: {alert: clips.get('alert')}});
+  }
   const bossNodes = new Map();
   if (field.boss) for (const node of field.root.children) {
     bossNodes.set(node.key, node);
     if (node.children[0]?.tag === 'ms-mob') bossNodes.set(node.children[0].key, node.children[0]);
   }
   const bossActions = field.boss && bossNodes.get(field.boss.slots[0].bodyKey).data.actions;
-  let current = {boss: createBoss(field), skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
+  let current = {incoming: contact, boss: createBoss(field), skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
   function stage(ticks, held, jumpPressed, viewport, presses, combat) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
-    let {movement, action, elapsedMs, skills, boss} = current;
+    let {movement, action, elapsedMs, skills, boss, incoming} = current;
     const requests = [];
     const intent = movementIntentFromHeldForState(held);
     for (let i = 0; i < ticks; i++) {
@@ -104,19 +117,31 @@ export function createMapHost(field, arrival) {
       if (set && i === 0) {
         for (const button of presses) {
           const id = set.buttons[button];
-          if (registry.has(id)) skills = admitSkill(skills, registry.get(id), movement, field.mapEnvironment.fieldLimit);
+          if (registry.has(id)) skills = admitSkill(skills, registry.get(id), movement, skillLimit(field, id));
         }
       }
       const casting = skills?.activeCast;
       const stepIntent = casting ? movementIntentDuringSkillBody(intent, casting.facing) : intent;
+      const dropPressed = !casting && i === 0 && jumpPressed && intent.down;
       movement = handler.stepMovement(movement, stepIntent, field.footholdCollisionPlan, field.ropeCollisionPlan,
         field.movementConfig, field.mapEnvironment, {jumpPressed: !casting && i === 0 && jumpPressed && !intent.down,
-          jumpHeld: stepIntent.jump, dropPressed: !casting && i === 0 && jumpPressed && intent.down, fieldLimit: field.mapEnvironment.fieldLimit ?? 0});
-      if (boss) boss = stepBoss(boss, field, bossActions, movement);
+          jumpHeld: stepIntent.jump, dropPressed, fieldLimit: dropPressed ? deckDropLimit(field, movement) : field.mapEnvironment.fieldLimit ?? 0});
+      const before = boss;
+      let player;
+      if (incoming) {
+        const pose = casting?.skill.action ?? actionFor(movement, field.locomotionActions);
+        const age = casting?.elapsedMs ?? (pose === action ? elapsedMs : 0);
+        const {bodyAttrs} = appearance(incoming, movement, casting, pose, age);
+        player = playerContact(incoming, previous, movement, bodyAttrs, visual);
+        if (boss) boss = stepBoss(boss, field, bossActions, movement, player);
+      }
       const pending = requests.length;
       if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests,
         boss ? receivers(boss, field.boss) : combat);
       if (boss && requests.length > pending) settle(boss, requests[pending], field);
+      // Match World Travel's simultaneous-hit order. A defeated mob cannot
+      // deal contact or ordinary damage on its killing tick.
+      if (incoming) ({incoming, movement} = receive(incoming, before, boss, field, player, movement));
       if (skills?.rush) {
         const next = stepRush(movement, skills.rush, 20, field.footholdCollisionPlan.segments);
         movement = next.movement;
@@ -145,10 +170,12 @@ export function createMapHost(field, arrival) {
     const ranks = worldRanks(field, movement);
     for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
     add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
-    if (boss) projectBoss(boss, field, bossNodes, add, movement, current.boss);
+    if (boss) projectBoss(boss, field, bossNodes, add, current.boss);
     if (skills) projectTracks(set.tracks, tracks, skills, movement, add);
-    add({key: avatar.key, attrs: {set: {action, facing: skills?.activeCast?.facing ?? movement.facing,
-      ...presentationTimingAttrs(clips.get(action), elapsedMs)}}});
+    const appearanceAttrs = appearance(incoming, movement, skills?.activeCast, action, elapsedMs);
+    if (appearanceAttrs.hostAttrs) add({key: field.player.nodeKey, attrs: {set: appearanceAttrs.hostAttrs}});
+    add({key: avatar.key, attrs: {set: appearanceAttrs.bodyAttrs}});
+    if (boss) projectIncoming(incoming, current.incoming, field.boss, add);
     for (const host of root.children) {
       if (host.tag === 'ms-reactor' && host.data.frames.length > 1) {
         const duration = host.data.frames.reduce((sum, f) => sum + f.delay, 0);
@@ -174,7 +201,7 @@ export function createMapHost(field, arrival) {
       const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
       return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
     });
-    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, boss, requests}, nodes};
+    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, boss, incoming, requests}, nodes};
   }
   return {
     get state() { return current; },

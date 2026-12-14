@@ -52,8 +52,10 @@ test('every PNG decodes to the pinned pixels and all source clips and audio reso
 });
 
 test('all requested actions retain their signed source delays and resolve equipment layers', () => {
-  assert.equal(avatar.children.length, 14);
+  assert.equal(avatar.children.length, 15);
   assert.ok(avatar.data.expressions.default);
+  assert.ok(avatar.data.expressions.hit);
+  assert.ok(avatar.children.some(n => n.attrs.name === 'alert'));
   assert.equal(Object.keys(avatar.data.sprites.pages).length, 12);
   for (const name of evidence.actions) {
     const {frames} = avatar.children.find(child => child.attrs.name === name).data.clip;

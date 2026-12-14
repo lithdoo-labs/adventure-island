@@ -4,13 +4,13 @@ import {stepMonster} from './combat.mjs';
 
 export function createBoss(field) {
   if (!field.boss) return null;
-  const state = {time: 0, seed: Math.floor(Math.random() * 4294967296), mobs: [], numbers: [], protectedUntil: 0, hits: 0};
+  const state = {time: 0, seed: Math.floor(Math.random() * 4294967296), mobs: [], numbers: [], hits: 0};
   state.ship = approachShip(field.boss, state);
   return state;
 }
 
 // Stage all state, including random draws, before the host publishes any changes.
-export function stepBoss(previous, field, actions, player) {
+export function stepBoss(previous, field, actions, player, target) {
   const state = {...previous, time: previous.time + 20, numbers: previous.numbers.slice(),
     mobs: previous.mobs.map(m => ({...m}))};
   state.numbers.forEach((row, index) => {
@@ -21,11 +21,11 @@ export function stepBoss(previous, field, actions, player) {
   if (previous.time < spawnMs && state.time >= spawnMs) {
     state.mobs = slots.map(({key}) => ({key, worldX: x, worldY: y, vx: 0, vy: 0, hp: info.maxHP, mp: info.maxMP,
       facing: 'left', action: 'fly', elapsedMs: 0, frameIndex: 0, readyAt: state.time + 2400, nextAttack: 0,
-      body: null}));
+      castSerial: 0, body: null}));
     const {lt, rb} = field.boss.geometry.fly[0];
     for (const m of state.mobs) m.body = {left: x + lt[0], right: x + rb[0], top: y + lt[1], bottom: y + rb[1]};
   } else {
-    for (const m of state.mobs) stepMonster(state, m, field, actions, player);
+    for (const m of state.mobs) stepMonster(state, m, field, actions, player, target);
   }
   return state;
 }
@@ -34,12 +34,10 @@ function position(x, y) {
   return {'world-x': String(Math.round(x)), 'world-y': String(Math.round(y))};
 }
 
-export function projectBoss(state, field, nodes, add, movement, previous) {
+export function projectBoss(state, field, nodes, add, previous) {
   const {slots, shipKey, numbers} = field.boss;
   const attrs = (key, set) => add({key, attrs: {set}});
   attrs(shipKey, {...position(state.ship.x, state.ship.y), visible: 'true', opacity: String(state.ship.opacity)});
-  const hurt = state.time < state.protectedUntil && Math.floor((state.protectedUntil - state.time) / 100) % 2 === 0;
-  attrs(field.player.nodeKey, {'body-tint': hurt ? '#ff8888' : '#ffffff'});
   slots.forEach(({key, bodyKey, effects}, index) => {
     const m = state.mobs[index];
     if (!m || m.retired) {
@@ -64,10 +62,10 @@ export function projectBoss(state, field, nodes, add, movement, previous) {
         attrs(effectKey, {visible: 'false'});
         continue;
       }
-      const target = kind === 'hit' ? movement : m;
+      const target = kind === 'hit' ? m.hit : m;
       const pos = kind === 'ball' ? position(m.ball.x, m.ball.y) : position(target.worldX, target.worldY);
       const frame = seekClipPresentation(effect, age).frameIndex;
-      attrs(effectKey, {...pos, visible: 'true', facing: kind === 'ball' ? m.ball.facing : m.facing,
+      attrs(effectKey, {...pos, visible: 'true', facing: kind === 'ball' ? m.ball.facing : target.facing,
         'frame-index': String(frame), 'elapsed-ms': String(age)});
     }
   });

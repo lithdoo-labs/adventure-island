@@ -50,10 +50,10 @@ export async function buildSkillContent(root, evidence, player = {nodeKey: 'play
   const {keys, parts, hashes} = JSON.parse(await readFile(resolve(root, 'avatar.json')));
   assert.equal(parts.weapon, evidence.weaponId);
   assert.equal(parts.body, evidence.body);
-  const {plan, entries} = await buildCanonicalAdventureAvatarContent({
-    gameRoot: root, parts: keys, additionalActions: evidence.actions, includeContactFeedback: false,
+  const {plan, entries, feedbackPlans} = await buildCanonicalAdventureAvatarContent({
+    gameRoot: root, parts: keys, additionalActions: evidence.actions, includeContactFeedback: true,
   });
-  const avatar = buildPlayerAvatarSubtree(player, plan);
+  const avatar = buildPlayerAvatarSubtree(player, plan, feedbackPlans);
   for (const {kind, namespace, key, mime, bytes} of entries) {
     if (kind === 'resource') resources.push(resourceEntry(namespace, key, mime, bytes));
   }

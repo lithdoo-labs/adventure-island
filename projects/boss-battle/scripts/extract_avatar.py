@@ -56,11 +56,11 @@ def extract_avatar(wz, out, additional_actions=()):
 
     weapon = looks["weapon"][2]["info"]
     require(all(weapon.get(name) in (1, 2) for name in ("stand", "walk")), "unsupported weapon stance")
-    movement = {"info", f"stand{weapon['stand']}", f"walk{weapon['walk']}", "jump", "fly", "rope", "ladder", "prone", "sit"}
+    movement = {"info", f"stand{weapon['stand']}", f"walk{weapon['walk']}", "jump", "fly", "rope", "ladder", "prone", "sit", "alert"}
     movement.update(additional_actions)
     keys = []
     for kind, (branch, stem, data) in looks.items():
-        actions = {"info", "default"} if kind == "face" else movement
+        actions = {"info", "default", "hit"} if kind == "face" else movement
         avatar.convert_one(dest, stem, {k: v for k, v in data.items() if k in actions}, branch, kind, order)
         keys.append(f"avatar.{branch}.{kind}.{stem}")
     avatar.write_order(dest, order, avatar.load_json(avatar.SOURCE / "[struct]SMap/smap.json"))

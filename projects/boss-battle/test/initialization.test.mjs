@@ -3,6 +3,10 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {projectRoot, sourceRoot} from '../scripts/content.mjs';
+import {receive} from '../systems/boss-map/boss/incoming.mjs';
+import {buildArrivalMovementState} from '../../../src/simulation/map/portal.mjs';
+import {createIncomingHitState} from '../../../src/simulation/contact/incoming-hit-state.mjs';
+import {createContactRandomSequence} from '../../../src/simulation/contact/contact-random.mjs';
 import {startRush, stepRush} from '../systems/boss-map/skill/rush-motion.mjs';
 import {entrance, prepareTravel} from '../systems/boss-map/travel.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
@@ -132,7 +136,8 @@ test('all five scenes use the selected CMS079 parts, equipment and locomotion', 
   const avatar = avatarOf(field);
   assert.equal(avatar.attrs.action, 'stand2');
   assert.deepEqual(avatar.children.map(n => n.attrs.name), ['stand2', 'walk2', 'jump', 'fly', 'rope', 'ladder', 'prone', 'sit',
-    'alert3', 'burster1', 'burster2', 'rush', 'swingP1', 'swingP2']);
+    'alert', 'alert3', 'burster1', 'burster2', 'rush', 'swingP1', 'swingP2']);
+  assert.ok(avatar.data.expressions.hit);
   for (const clip of avatar.children.slice(0, 2)) {
     for (const frame of clip.data.clip.frames) {
       const slots = new Set(frame.layers.map(l => l.id.split(':')[0]));
@@ -200,6 +205,141 @@ test('only the four reviewed pairs travel, repeated visits keep the correct floo
       }
       current = dest;
     } finally { host.close(); }
+  }
+});
+
+test('deck drops reach lower platforms but never enter the enclosed hold', () => {
+  const ship = records.get('map200090010');
+  const {footholdCollisionPlan, mapEnvironment} = ship;
+  assert.equal(mapEnvironment.fieldLimit, 0x6207a);
+  for (const [x, y, floor, landing] of [[-2, 46, 16, 18], [162, 114, 12, 9],
+    [249, 69, 14, 9], [-2, 166, 18, null], [50, 166, 18, null]]) {
+    const arrival = buildArrivalMovementState({x, y}, footholdCollisionPlan, {mapEnvironment, facing: 'right'});
+    const host = createMapHost(ship, arrival);
+    const advance = (args = {}) => host.publish({viewport, ticks: 1, ...args}, () => {}).movement;
+    try {
+      for (let i = 0; i < 35; i++) advance();
+      assert.equal(host.state.movement.contact.footholdId, floor);
+      const down = advance({held: ['down', 'south'], jumpPressed: true});
+      assert.equal(down.ignoredFootholdId, landing ? floor : null);
+      for (let i = 0; i < 60; i++) assert.ok(advance().worldY <= 166);
+      assert.equal(host.state.movement.contact.footholdId, landing ?? floor);
+      assert.equal(advance({held: ['south'], jumpPressed: true}).mode, 'jump');
+      assert.equal(mapEnvironment.fieldLimit, 0x6207a);
+    } finally { host.close(); }
+  }
+});
+
+test('ship admits grounded Rush, moving only after a real hit and never pushing the bosses', async () => {
+  const {host} = await prepareTravel(content, field, field.portals[0], 'right', signal);
+  const step = (ticks, presses = []) => host.publish({ticks, presses, viewport}, () => {});
+  try {
+    for (let n = 0; n < 5; n++) step(8);
+    const start = host.state.movement.worldX;
+    const empty = step(1, ['east']);
+    assert.equal(empty.action, 'rush');
+    assert.deepEqual(empty.requests[0].targets, []);
+    assert.equal(empty.skills.rush, null);
+    for (let i = 0; i < 28; i++) step(8);
+    assert.equal(host.state.movement.worldX, start);
+    const hit = step(1, ['east']);
+    assert.equal(hit.requests[0].targets.length, 2);
+    assert.ok(hit.requests[0].targets.every(t => t.hit && !t.pushX));
+    assert.equal(hit.skills.rushReadyMs, hit.requests[0].atMs + 1770);
+    assert.equal(step(1).movement.worldX, start + 31);
+  } finally { host.close(); }
+});
+
+test('incoming feedback uses the shared protection, impulse, frozen violet anchor and MISS rules', async () => {
+  const ship = records.get('map200090010');
+  const arrival = buildArrivalMovementState(ship.portals[0], ship.footholdCollisionPlan,
+    {mapEnvironment: ship.mapEnvironment, facing: 'right'});
+  for (const amount of [123, 0]) {
+    const prior = createIncomingHitState({context: {playerId: field.player.nodeKey,
+      playerSessionToken: 'boss-battle-player', sceneEpoch: 0, contextRevision: 0},
+      resultRandom: createContactRandomSequence({id: 'result', words: [amount, 130]}),
+      jitterRandom: createContactRandomSequence({id: 'jitter', words: [1, 0, 1, 0, 1, 0]})});
+    const host = createMapHost(ship, arrival, prior);
+    const step = (args = {}, publish = () => {}) => host.publish({viewport, ticks: 1, ...args}, publish);
+    const body = state => state.root.children.find(n => n.key === ship.player.nodeKey);
+    const number = state => state.root.children.find(n => n.key === ship.boss.incomingKey);
+    try {
+      for (let tick = 0; tick < 500; tick++) {
+        const before = host.state;
+        let denied = false;
+        try {
+          step({}, (_, root) => {
+            if (number({root}).attrs.visible === 'true') { denied = true; throw Error('reject hit'); }
+          });
+        } catch (e) { if (!denied) throw e; }
+        if (!denied) continue;
+        assert.equal(host.state, before);
+        assert.equal(before.incoming.resultRandom.cursor, 0);
+        break;
+      }
+      const hit = step(), node = number(hit), player = body(hit);
+      assert.equal(hit.incoming.protectionRemainingMs, 1480);
+      assert.equal(hit.incoming.numbers[0].outcome.amount, amount);
+      assert.equal(hit.incoming.resultRandom.cursor, 1);
+      assert.equal(hit.incoming.jitterRandom.cursor, amount ? 3 : 0);
+      assert.equal(hit.incoming.alertRemainingMs, amount ? 4980 : 0);
+      assert.equal(player.children[0].attrs.expression, amount ? 'hit' : 'default');
+      assert.equal(player.attrs['body-tint'], amount ? '#808080' : '#ffffff');
+      assert.equal(hit.movement.velocityY, amount ? -270 : 0);
+      assert.equal(Math.abs(hit.movement.velocityX), amount ? 270 : 0);
+      assert.equal(node.attrs.visible, 'true');
+      assert.ok(node.data.glyphs.every(g => g.resource.key.startsWith('basic/NoViolet')));
+      if (!amount) assert.equal(node.data.glyphs[0].resource.key, 'basic/NoViolet0/Miss');
+      for (let n = 0; n < 48; n++) {
+        const next = step();
+        assert.equal(number(next).attrs['world-x'], node.attrs['world-x']);
+        assert.equal(number(next).attrs['world-y'], node.attrs['world-y']);
+        assert.equal(next.incoming.resultRandom.cursor, 1);
+      }
+      const settled = step();
+      assert.equal(number(settled).attrs.visible, 'false');
+      assert.equal(body(settled).children[0].attrs.action, amount ? 'alert' : 'stand2');
+      for (let i = 0; i < 25; i++) step();
+      assert.equal(host.state.incoming.protectionRemainingMs, 0);
+      assert.equal(body(host.state).children[0].attrs.expression, 'default');
+      assert.equal(body(host.state).attrs['body-tint'], '#ffffff');
+      const back = await prepareTravel(content, ship, ship.portals[0], 'left', signal, host.state.incoming);
+      try {
+        assert.equal(back.host.state.incoming.numbers.length, 0);
+        assert.equal(back.host.state.incoming.alertRemainingMs, amount ? 3500 : 0);
+        for (let i = 0; i < 22; i++) back.host.publish({viewport, ticks: 8}, () => {});
+        assert.equal(body(back.host.state).children[0].attrs.action, 'stand2');
+      } finally { back.host.close(); }
+    } finally { host.close(); }
+  }
+});
+
+test('ordinary hits win over simultaneous contact and only positive outcomes attach an effect', () => {
+  const ship = records.get('map200090010');
+  const movement = buildArrivalMovementState(ship.portals[0], ship.footholdCollisionPlan,
+    {mapEnvironment: ship.mapEnvironment, facing: 'right'});
+  const {worldX, worldY} = movement, current = {worldX, worldY};
+  const player = {targetId: ship.player.nodeKey, frame: {facing: 'right', contactRects: [],
+    mainRect: {left: -22, top: -65, right: 22, bottom: 0}},
+    motion: {previous: current, current, discontinuous: false}, numberAnchor: {worldX, worldY: worldY - 70}};
+  for (const amount of [0, 55]) {
+    const state = createIncomingHitState({context: {playerId: ship.player.nodeKey, playerSessionToken: 'test',
+      sceneEpoch: ship.sceneEpoch, contextRevision: 1}, admission: 'ready',
+      resultRandom: createContactRandomSequence({id: 'result', words: [amount]}),
+      jitterRandom: createContactRandomSequence({id: 'jitter', words: [1, 0]})});
+    const mobs = ship.boss.slots.map(({key}) => ({...current, key, hp: 100000,
+      action: 'fly', frameIndex: 0, facing: 'left', castSerial: 0}));
+    const previous = structuredClone({mobs});
+    Object.assign(mobs[1], {action: 'attack2', castFacing: 'left', castSerial: 1,
+      impact: {sourcePoint: current, action: 'attack2', castSerial: 1, sourceType: 0,
+        intersection: {kind: 'ordinary-rectangle'}}});
+    const result = receive(state, previous, {mobs, time: 720, hits: 0}, ship, player, movement);
+    const [{outcome}] = result.incoming.numbers;
+    assert.equal(outcome.sourceKind, 'ordinary');
+    assert.equal(outcome.sourceInstanceId, mobs[1].key);
+    assert.equal(outcome.amount, amount);
+    if (amount) assert.deepEqual(mobs[1].hit, {worldX, worldY: worldY - 32.5, name: 'attack2', facing: 'left', at: 720});
+    else assert.equal(mobs[1].hit, undefined);
   }
 });
 

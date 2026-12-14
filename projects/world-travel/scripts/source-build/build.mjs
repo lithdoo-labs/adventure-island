@@ -268,8 +268,8 @@ async function main() {
   await step("helios", async () => {
     await run(PYTHON, ["-B", "-X", "utf8", join(ROOT, "scripts/wz_fsdb/build_helios_slice.py"),
       "--parser-root", parser.directory, "--wz-root", options.wzRoot, "--game-root", seed.directory,
-      "--out", heliosRoot], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
-    return { maps: (await readFile(join(heliosRoot, "east.txt"), "utf8")).trim().split(/\s+/u) };
+      "--out", heliosRoot, "--west"], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
+    return { maps: (await readFile(join(heliosRoot, "corridor.txt"), "utf8")).trim().split(/\s+/u) };
   });
 
   await step("real-actor-fixture", async () => {

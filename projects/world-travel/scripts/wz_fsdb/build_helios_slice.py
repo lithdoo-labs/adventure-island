@@ -1,4 +1,4 @@
-"""Build the M9 east corridor or a non-publishable western preview in a fresh FSDB."""
+"""Build the Helios and Eos Tower corridors in a fresh FSDB."""
 import argparse
 import hashlib
 import io
@@ -92,8 +92,35 @@ def export_life(root, wz_dir, dest, maps, corridor):
         strings.close()
 
 
+def export_attack(root, dest):
+    """The sole ordinary attack in the 14 western monster templates."""
+    info = root.get("attack1/info")
+    properties = {c.name: mob.property_value(c) for c in info.children() if c.name not in ("ball", "hit")}
+    require(properties == dict(range=dict(sp=[-25, -28], r=290), type=2, conMP=1,
+                               attackAfter=1080, magic=1), "unexpected 3230103 attack properties")
+    clips = {}
+    for name, delays in (("ball", [100, 100, 100]), ("hit", [130, 200])):
+        items = list(info.get(name).children())
+        require([f.name for f in items] == list(map(str, range(len(delays)))), name)
+        frames = []
+        for canvas, delay in zip(items, delays):
+            key = f"mob/3230103/attack1/{name}/{canvas.name}"
+            require(isinstance(canvas, cms.WzCanvasProperty), key)
+            props = {c.name: mob.property_value(c) for c in canvas.children()}
+            require(props["delay"] == delay and len(props["origin"]) == 2, key)
+            path = dest / "[resource]Mob" / (key + ".png")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with cms.decode_canvas(canvas, region=cms.REGION) as image:
+                image.save(path, format="PNG", compress_level=1)
+            frames.append(dict(frame=canvas.name, width=canvas.width, height=canvas.height,
+                               resource=key, properties=props))
+        clips[name] = frames
+    save(dest / "[group]mob.Attack/mob.3230103.jsonl",
+         dict(properties=properties, clips=clips, sourceSha256=mob.EXPECTED_MOB_SHA256))
+
+
 def export_west_mobs(wz_dir, dest, ids, names):
-    """Stage only the basic movement plan. Do not alter M8's pinned combat import."""
+    """Stage west actors independently of the pinned M8 combat import."""
     require(mob.digest(wz_dir / "Mob.wz") == mob.EXPECTED_MOB_SHA256, "unreviewed Mob.wz")
     archive = cms.open_package(wz_dir, "Mob.wz")
     try:
@@ -105,6 +132,11 @@ def export_west_mobs(wz_dir, dest, ids, names):
             name = names.get(f"{tid}/name").value
             require(name and "link" not in info, f"unknown western template {tid}")
             actions = [item for item in root.children() if item.name != "info"]
+            require("skill" not in info and not any(a.name.startswith("skill") for a in actions), tid)
+            require([a.name for a in actions if a.name.startswith("attack")] ==
+                    (["attack1"] if tid == "3230103" else []), tid)
+            if tid == "3230103":
+                export_attack(root, dest)
             frames = []
             for action in actions:
                 numbered = [f for f in action.children() if f.name.isdecimal()]
@@ -151,7 +183,7 @@ def build(out, fields, wz_root=WZ, game=GAME, west=False):
             cms.convert_map_package(store, wz, "phase1", ids)
             cms.emit_metadata(store)
             require(not store.errors and not store.collisions, "CMS map conversion failed")
-        ids_file = out / ("preview.txt" if west else "east.txt")
+        ids_file = out / ("corridor.txt" if west else "east.txt")
         ids_file.write_text("".join(f"{mid}\n" for mid in corridor), encoding="utf8", newline="\n")
         field.DEST = dest
         sys.argv = ["import_adventure_field", "--source", str(fields), "--maps-file", str(ids_file), "--keep-existing"]
@@ -165,12 +197,13 @@ if __name__ == "__main__":
     parser.add_argument("--parser-root", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--converted-maps", type=Path, help="Reuse a local Map.wz conversion during development")
-    parser.add_argument("--west-preview", action="store_true", help="Include west geometry and separately staged raw monster data")
+    parser.add_argument("--west", "--west-preview", action="store_true", help="Include the complete western corridor")
     parser.add_argument("--wz-root", type=Path, default=WZ)
     parser.add_argument("--game-root", type=Path, default=GAME)
     args = parser.parse_args()
     cms.load_dependencies(args.parser_root)
-    build(args.out, args.converted_maps, args.wz_root, args.game_root, args.west_preview)
-    if args.west_preview:
+    build(args.out, args.converted_maps, args.wz_root, args.game_root, args.west)
+    if args.west:
+        (args.out / "east.txt").write_text("".join(f"{mid}\n" for mid in EAST), encoding="utf8", newline="\n")
         ids = args.out / "west.txt"
         ids.write_text("".join(f"{mid}\n" for mid in WEST), encoding="utf8", newline="\n")

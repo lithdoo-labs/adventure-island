@@ -19,9 +19,9 @@ function attrs(data,patch={}) {return {'visual-state':JSON.stringify({sequence:0
 function host(data=dataFor()) {return {key:'npc:e1:v1:host',tag:'ms-world-item',attrs:{'world-x':'0','world-y':'0','stack-rank':'2',visible:'true'},
   data:{actorVisualId:'npc:e1:v1',anchor:'origin',presentation:data.presentation},children:[{key:data.presentation.bodyKey,tag:'ms-npc',attrs:attrs(data),data,children:[]}]};}
 
-test('all reviewed M87, Free Market and east corridor templates validate; source-only/default/hidden are not render permissions',()=>{
+test('all reviewed M87, Free Market and both tower corridors validate; source-only/default/hidden are not render permissions',()=>{
   for(const tid of Object.keys(catalog.templates)){const d=dataFor(tid);validateNpcData(d);validateNpcAttrs(attrs(d),d);assert.ok(collectNpcResources(d).length<=256);}
-  assert.equal(Object.keys(catalog.templates).length,152);assert.equal(catalog.templates['2012023'],undefined);
+  assert.equal(Object.keys(catalog.templates).length,182);assert.equal(catalog.templates['2012023'],undefined);
   assert.ok(Object.isFrozen(catalog));assert.ok(Object.isFrozen(catalog.templates['2071000'].bodyClip.frames));
 });
 test('closed NPC data rejects invented key/version/origin/duration, unknown fields, missing name, changed policy or template',()=>{

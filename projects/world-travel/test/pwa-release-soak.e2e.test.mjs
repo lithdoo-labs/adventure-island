@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { waitForPwaInstallation } from "./pwa-installation.mjs";
 import {
   M7_8_RELEASE_VALIDATION_BUDGETS,
 } from "../systems/adventure-map/validation/portal-budgets.mjs";
@@ -24,6 +25,7 @@ test("M7.8 bounded release soak on canonical PWA", { timeout: testTimeout }, asy
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
     await page.goto(url, { waitUntil: "domcontentloaded" });
+    await waitForPwaInstallation(page, t);
     await page.waitForFunction(() => {
       const state = document.documentElement.dataset.loomrealmProduct;
       return state === "ready" || state === "failed";

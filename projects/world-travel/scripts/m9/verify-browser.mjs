@@ -8,8 +8,25 @@ import { createGameServer } from '../test-hub/serve.mjs';
 const { chromium } = createRequire(
   new URL('../../../../frameworks/loom-realm/package.json', import.meta.url),
 )('playwright');
-const city = process.argv.includes('--city');
-const name = city ? 'm9-city-test' : 'm9-elevator-test';
+// Each test starts on an authored foothold by the source portal. The worker,
+// destination maps, service worker, keyboard handling and clock are unmodified.
+const routes = {
+  city: ['220000500', -2004, 102, 3, 0, '220000000', 35],
+  village: ['220000000', -3498, 102, 3, 0, '220000300', 3],
+  tower: ['220000400', -3288, -258, 3, 0, '221024400', 3],
+  combat: ['221021100', 166, 4874, 3, 57, '221021200', 0],
+  headquarters: ['221000400', -392, 818, 3, 0, '221000000', 17],
+};
+const mode = process.argv[2]?.slice(2) ?? 'elevator';
+assert.ok(mode === 'elevator' || Object.hasOwn(routes, mode));
+const [startId, worldX, worldY, layer, zM, targetId, npcCount] = routes[mode] ?? [
+  '222020100',
+  -139,
+  290,
+  3,
+  24,
+];
+const name = 'm9-' + mode + '-test';
 const stagingDir = resolve('dist/staging', name);
 const payloadOutputFile = resolve('dist', name + '.json');
 await buildAdventureIslandPwaStaging({
@@ -18,15 +35,8 @@ await buildAdventureIslandPwaStaging({
   runPayloadBuilder: async ({ outputFile }) => {
     const payload = JSON.parse(await readFile('dist/adventure-island-installation-bundle.json'));
     const fields = payload.content.filter((e) => e.namespace === 'struct.AdventureFieldPlan');
-    const start = JSON.parse(
-      Buffer.from(fields.find((e) => e.key === (city ? 'map220000500' : 'map222020100')).body, 'base64'),
-    );
-    Object.assign(
-      start.fieldState.player,
-      city
-        ? { worldX: -2004, worldY: 102, layer: 3, zM: 0 }
-        : { worldX: -139, worldY: 290, layer: 3, zM: 24 },
-    );
+    const start = JSON.parse(Buffer.from(fields.find((e) => e.key === 'map' + startId).body, 'base64'));
+    Object.assign(start.fieldState.player, { worldX, worldY, layer, zM });
     fields.find((e) => e.key === 'bootstrap').body = Buffer.from(JSON.stringify(start)).toString('base64');
     await writeFile(outputFile, JSON.stringify(payload));
     return { outputFile };
@@ -53,7 +63,8 @@ try {
         frame: door?._data?.frameIndex,
         state: document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state,
         product: document.documentElement.dataset.loomrealmProduct,
-        error: document.documentElement.dataset.loomrealmPresentationError ?? window.__loomrealmPwa?.failure,
+        error:
+          document.documentElement.dataset.loomrealmPresentationError ?? window.__loomrealmPwa?.failure,
         preparation: document.querySelector('ms-viewport-frame')?.diagnostics?.().preparation?.error,
       };
     });
@@ -78,13 +89,14 @@ try {
   const up = () => page.keyboard.press('ArrowUp', { delay: 100 });
   const open = () =>
     page.waitForFunction(() => document.querySelector('ms-reactor')?._data?.frameIndex === 0);
-  if (city) {
-    await wait('220000500');
+  if (targetId) {
+    await wait(startId);
     await up();
-    await wait('220000000');
-    assert.equal(await page.locator('ms-npc').count(), 35);
+    await wait(targetId);
+    assert.equal(await page.locator('ms-npc').count(), npcCount);
+    if (mode === 'combat' || mode === 'tower') assert.ok((await page.locator('ms-mob').count()) > 0);
     await up();
-    await wait('220000500');
+    await wait(startId);
   } else {
     await wait('222020100');
     await open();

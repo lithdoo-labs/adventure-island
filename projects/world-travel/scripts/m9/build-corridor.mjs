@@ -1,9 +1,10 @@
-/** Assemble the source-derived east corridor, preserving floor 2's reviewed actors. */
+/** Assemble the source-derived Helios and Eos corridors, preserving floor 2's reviewed actors. */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readReactorTemplate } from '../../../../src/content/map/reactor.mjs';
 import { validateFieldTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
+import { westernMobs } from './derive-western-mobs.mjs';
 import { easternMobs } from './derive-eastern-mobs.mjs';
 import { projectionHash as hash } from '../../../../src/content/identity/hash.mjs';
 import { buildCanonicalAdventureFieldPlanContent } from '../pwa/read-adventure-field-plan.mjs';
@@ -114,12 +115,13 @@ export function buildNpc(field, source, reference, oldTemplates, policy = 'm9-ea
   return npc;
 }
 
-export async function buildEast(gameRoot, fields) {
+export async function buildCorridor(gameRoot, fields) {
   const read = async (file) => JSON.parse(await readFile(join(gameRoot, file)));
   const dir = 'content/[FSDB]adventure/';
   const heliosTemplate = readReactorTemplate(await read(dir + '[struct]map.Reactor/reactor.2208004.json'));
   const actors = await read('npc.json');
-  const mobs = await easternMobs(gameRoot, fields);
+  const { maps: west, catalog } = await westernMobs(gameRoot, fields);
+  const mobs = new Map([...(await easternMobs(gameRoot, fields)), ...west]);
   const publishedMapIds = [...new Set([...fields.map((f) => f.mapId), ...mobs.keys()])];
   const prior = fields.find((f) => f.mapId === '222020100');
   const reference = fields.find((f) => f.mapId === '222000000').npcPlan;
@@ -138,7 +140,15 @@ export async function buildEast(gameRoot, fields) {
       heliosTemplate,
       publishedMapIds,
     });
-    const npc = previous?.npcPlan ?? buildNpc(plan, { mapId, ...actors[mapId] }, reference, oldTemplates);
+    const npc =
+      previous?.npcPlan ??
+      buildNpc(
+        plan,
+        { mapId, ...actors[mapId] },
+        reference,
+        oldTemplates,
+        west.has(mapId) ? 'm9-west-v1' : 'm9-east-v1',
+      );
     const field = upgradeNpcField(plan, npc).field;
     assert.ok(validateFieldTree(field.root).ok, mapId);
     if (previous) {
@@ -147,5 +157,5 @@ export async function buildEast(gameRoot, fields) {
     }
     added.push(field);
   }
-  return added;
+  return { fields: added, catalog };
 }

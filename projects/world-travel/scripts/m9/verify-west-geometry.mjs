@@ -1,7 +1,7 @@
-/** Check the isolated western map, NPC and basic monster projections before combat admission. */
+/** Check western geometry, NPC placements and basic monster projections independently of combat. */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { buildNpc } from './build-east.mjs';
+import { buildNpc } from './build-corridor.mjs';
 import { readReviewedBaseline } from '../test-hub/reviewed-baseline.mjs';
 import { buildCanonicalAdventureMapSimulationPlanContent as buildMobs } from '../pwa/read-adventure-map-simulation-plan.mjs';
 import assert from 'node:assert/strict';
@@ -98,7 +98,7 @@ for (const mapId of publishedMapIds) {
     assert.deepEqual(mob.excludedPlacements, []);
     for (const t of mob.templates) monsters.add(t.templateId);
     placements += mob.placements.length;
-    const npc = buildNpc(plan, { mapId, ...actors[mapId] }, reference, known, 'm9-west-preview');
+    const npc = buildNpc(plan, { mapId, ...actors[mapId] }, reference, known, 'm9-west-v1');
     residents += npc.placements.length;
   }
   if (mapId === '221022200') await checkWalls(plan.footholdCollisionPlan.segments);

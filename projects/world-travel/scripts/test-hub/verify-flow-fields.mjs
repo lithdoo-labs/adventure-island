@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {buildEast} from '../m9/build-east.mjs';
+import {buildCorridor} from '../m9/build-corridor.mjs';
 import {refreshFlowField,FLOW_FIELD_COUNTS} from './refresh-flow-fields.mjs';
 import {connectHubField,BASELINE_SHA} from './build.mjs';
 import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
@@ -19,9 +19,10 @@ export async function verifyFlowFields(payload,{base,gameRoot=process.cwd(),heli
   const root=resolve(gameRoot),old=new Map(base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const fields=new Map(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const route=JSON.parse(await readFile(resolve(root,'content/test-hub/routes.json'),'utf8')),ids=new Set(fields.keys()),maps=[];let legacyFlow1=0;
-  const east=heliosRoot ? await buildEast(heliosRoot,[...old.values(),fields.get('910000000')]) : [];
-  assert.equal(fields.size,heliosRoot?131:123);
-  for(const expected of east)assert.deepEqual(fields.get(expected.mapId),connectHubField(expected,route,ids),'stale Helios field '+expected.mapId);
+  const {fields:corridor,catalog}=heliosRoot ? await buildCorridor(heliosRoot,[...old.values(),fields.get('910000000')]) : {fields:[]};
+  if(heliosRoot)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m9.west-combat')),catalog);
+  assert.equal(fields.size,heliosRoot?180:123);
+  for(const expected of corridor)assert.deepEqual(fields.get(expected.mapId),connectHubField(expected,route,ids),'stale Helios field '+expected.mapId);
   for(const [id,previous]of old){
    const current=fields.get(id);assert.deepEqual(current.mobPlan,previous.mobPlan);assert.deepEqual(current.npcPlan,previous.npcPlan);
    if(Object.hasOwn(FLOW_FIELD_COUNTS,id)){
@@ -39,7 +40,7 @@ export async function verifyFlowFields(payload,{base,gameRoot=process.cwd(),heli
   assert.equal(legacyFlow1,100);
   const oldResources=new Set(base.content.filter(e=>e.kind==='resource').map(e=>e.namespace+'/'+e.key));
   for(const d of collectRenderResources(fields.get('910000000')))oldResources.add(d.resource.namespace+'/'+d.resource.key);
-  for(const field of east)for(const d of collectRenderResources(field))oldResources.add(d.resource.namespace+'/'+d.resource.key);
+  for(const field of corridor)for(const d of collectRenderResources(field))oldResources.add(d.resource.namespace+'/'+d.resource.key);
   const nonFlowMapResources=new Set();
   const flowKeys=new Set();
   for(const [id,field]of fields){

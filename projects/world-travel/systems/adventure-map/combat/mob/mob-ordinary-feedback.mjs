@@ -4,8 +4,7 @@ import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
 import { freezeDeep, number, record, requireMob } from './mob-contract.mjs';
 import { validateMapRuntime, mobPosition } from '../../map/map-runtime-state.mjs';
 import { sameMobTargetContext } from './mob-combat-state.mjs';
-import { ordinaryPlayerWorldRect } from './mob-ordinary-attack-runtime.mjs';
-import { validateContactMotion, validateContactShape, validateContactPoint } from '../contact/contact-geometry.mjs';
+import { playerCenter, validateContactPoint } from '../contact/contact-geometry.mjs';
 import { mobWorldOrderKey, compareWorldOrder, validateWorldOrderKey } from '../../../../../../src/content/map/world-order.mjs';
 import { reachableMobOrderKeys } from '../../presentation/field/world-depth-plan.mjs';
 
@@ -24,12 +23,6 @@ function check(state, runtime) {
   requireMob(hasOrdinaryCombat(runtime.plan) && runtime.plan.compatibilityStamp === state.plan.compatibilityStamp
     && runtime.instanceGeneration === state.mapGeneration && sameMobTargetContext(runtime.combatContext, state.context), 'foreign ordinary feedback context');
 }
-function playerCenter(player, previous = null) {
-  validateContactShape(player.frame); validateContactMotion(player.motion);
-  const r = ordinaryPlayerWorldRect(player);
-  return r ? { worldX: (r.left + r.right) / 2, worldY: (r.top + r.bottom) / 2 } : previous;
-}
-
 /** Narrow owner selector; captured ball depth must be one of this source's admitted depths. */
 export function effectOwnerOrderKey(runtime, owner, playerOrderKey) {
   if (owner === undefined || owner?.kind === 'player') {

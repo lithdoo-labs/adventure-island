@@ -294,7 +294,7 @@ export async function buildCanonicalAdventureAvatarContent({
   const feedbackPlans = {};
   if (includeContactFeedback) {
     if (!validated.actions.alert) throw new TypeError("canonical avatar requires alert source action");
-    const hit = await buildAdventureAvatarPlan(content, { parts: [...parts], expression: "hit", action: "alert" });
+    const hit = await buildAdventureAvatarPlan(content, { parts: [...parts], expression: "hit", action: "alert", additionalActions });
     if (hit.expression?.name !== "hit") throw new TypeError("canonical avatar requires hit expression, without fallback");
     feedbackPlans.hit = hit;
     if (measureAvatarPlanDataBytes(hit) > AVATAR_PLAN_DATA_BYTE_LIMIT) throw new TypeError("hit AvatarPlan exceeds data cap");

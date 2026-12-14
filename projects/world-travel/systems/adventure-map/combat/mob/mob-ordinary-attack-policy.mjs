@@ -1,3 +1,4 @@
+import {INCOMING_RULES_VERSION} from '../../../../../../src/simulation/contact/target-context.mjs';
 /** M8.5 PRODUCT-DECISION; CMS079 source facts do not establish these gameplay mappings. */
 import { freezeDeep } from "./mob-contract.mjs";
 export const MOB_ORDINARY_POLICY = freezeDeep({
@@ -34,7 +35,7 @@ export const MOB_ORDINARY_POLICY = freezeDeep({
   "playerAttackPolicyId": "m85-player-attack-v3",
   "playerAttackContentFormat": 2,
   "playerAttackGameplay": "CR-01 unchanged; only snapshot/marker/tick-order metadata revised",
-  "incomingPolicyId": "m85-incoming-v1",
+  "incomingPolicyId": INCOMING_RULES_VERSION,
   "targetContext": "logical player id + private Frame-session token + sceneEpoch + successful-Portal revision",
   "bodyExitMinAfterReleaseMs": 20,
   "delayOverrideUnknownPathPolicy": "reject-publication",

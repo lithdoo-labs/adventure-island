@@ -218,7 +218,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
   if (sourceBounds === undefined || sourceBounds === null) {
     throw new TypeError("map projection did not yield sourceBounds for the bootstrap FieldPlan");
   }
-  const footholdCollisionPlan = buildFootholdCollisionPlan(projection.map.scene.footholds);
+  const footholdCollisionPlan = buildFootholdCollisionPlan(projection.map.scene.footholds, resolvedForEnv);
   const ropeGroup = projection.map.facts.groups.rope;
   const ropeGroupStatus = projection.map.scene.groupStatus.rope;
   const ropeGroupFileKey = `map.${resolvedForEnv}.jsonl`;

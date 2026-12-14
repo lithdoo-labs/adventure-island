@@ -103,7 +103,7 @@ export async function buildCanonicalAdventureMapSimulationPlanContent({ gameRoot
   }
   const plan = buildMapSimulationPlan({ mapId, worldBounds: bounds.sourceBounds, boundsSource: bounds.source,
     mapEnvironment: { swim: map.info.swim ?? 0, contentVersion: contentVersionOf(mapBytes) },
-    footholdCollisionPlan: buildFootholdCollisionPlan(footholds), explicitDepthAnchor,
+    footholdCollisionPlan: buildFootholdCollisionPlan(footholds, mapId), explicitDepthAnchor,
     motionConfig: deriveMobMotionConfig(physics, contentVersionOf(physicsBytes)), placements, templateSources,
     placementSourceVersion: placementBytes === null ? projectionHash({ status: "source-absent" }) : contentVersionOf(placementBytes),
     formatVersion, ...(ordinary ? { ordinaryPlan: ordinary.plan } : {}) });

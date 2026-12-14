@@ -15,7 +15,7 @@ import {
 } from '../../systems/adventure-map/npc/npc-plan.mjs';
 import { upgradeNpcField } from '../m87/derive-content.mjs';
 
-function buildNpc(field, source, reference, oldTemplates) {
+export function buildNpc(field, source, reference, oldTemplates, policy = 'm9-east-v1') {
   const clip = (frames) => ({
     frames,
     durationMs: frames.reduce((s, f) => s + f.delayMs, 0),
@@ -96,7 +96,7 @@ function buildNpc(field, source, reference, oldTemplates) {
     policyId: reference.policyId,
     policyStamp: reference.policyStamp,
     sourceStamp: hash(source),
-    adoptionStamp: hash({ source, policy: 'm9-east-v1' }),
+    adoptionStamp: hash({ source, policy }),
     displayConfigStamp: reference.displayConfigStamp,
     source: {
       mapVersion: field.mapEnvironment.source.contentVersion,

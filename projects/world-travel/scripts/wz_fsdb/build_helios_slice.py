@@ -1,15 +1,16 @@
-"""Build the reviewed M9 east corridor in a fresh, isolated FSDB."""
+"""Build the M9 east corridor or a non-publishable western preview in a fresh FSDB."""
 import argparse
 import hashlib
 import io
 import json
 import shutil
 import sys
+import import_mob_content as mob
 from pathlib import Path
 
 import convert_cms as cms
 import import_adventure_field as field
-from audit_helios import EAST, GAME, WZ, require, rows
+from audit_helios import EAST, WEST, GAME, WZ, require, rows
 from import_helios_reactor import export
 from canvas_scale import decode_scaled_canvas
 
@@ -19,7 +20,7 @@ def save(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf8", newline="\n")
 
 
-def export_life(root, wz_dir, dest, maps):
+def export_life(root, wz_dir, dest, maps, corridor):
     archives = json.loads((wz_dir / "manifest.json").read_text(encoding="utf8"))["archives"]
     for entry in archives:
         if entry["path"] in ("Npc.wz", "String.wz"):
@@ -31,7 +32,9 @@ def export_life(root, wz_dir, dest, maps):
         images = dict(npcs.root.walk_images())
         names = dict(strings.root.walk_images())["Npc.img"].parse()
         actors = {}
-        for mid in EAST:
+        west_ids = set()
+        west_count = 0
+        for mid in corridor:
             life = maps[f"Map/Map2/{mid}.img"].parse().get("life")
             mobs, people = [], []
             for i, (source, row) in enumerate(zip(life.children() if life else [], rows(life))):
@@ -40,7 +43,11 @@ def export_life(root, wz_dir, dest, maps):
                 else:
                     require(row["type"] == "n", "unexpected life type")
                     people.append(dict(sourceOrder=i, sourceIndex=source.name, fields=row))
-            if mobs:
+            if mid in WEST and mobs:
+                west_ids.update(m["id"] for m in mobs)
+                west_count += len(mobs)
+                mob.write_rows(dest / "[group]mob.Placement" / f"map.{mid}.jsonl", mobs)
+            if mobs and mid in EAST:
                 require(all(m["id"] == "3210208" for m in mobs), "unreviewed east monster")
                 (dest / "[group]mob.Placement" / f"map.{mid}.jsonl").write_text(
                     "".join(json.dumps(m, separators=(",", ":")) + "\n" for m in mobs), encoding="utf8", newline="\n")
@@ -77,27 +84,75 @@ def export_life(root, wz_dir, dest, maps):
                 templates.append(dict(templateId=tid, name=nameset, info=info, stand=frames))
             actors[str(mid)] = dict(placements=people, templates=templates)
         save(root / "npc.json", actors)
+        if west_ids:
+            require(west_count == 771 and len(west_ids) == 14, "unexpected western placements")
+            export_west_mobs(wz_dir, dest, west_ids, dict(strings.root.walk_images())["Mob.img"].parse())
     finally:
         npcs.close()
         strings.close()
 
 
-def build(out, fields, wz_root=WZ, game=GAME):
+def export_west_mobs(wz_dir, dest, ids, names):
+    """Stage only the basic movement plan. Do not alter M8's pinned combat import."""
+    require(mob.digest(wz_dir / "Mob.wz") == mob.EXPECTED_MOB_SHA256, "unreviewed Mob.wz")
+    archive = cms.open_package(wz_dir, "Mob.wz")
+    try:
+        images = dict(archive.root.walk_images())
+        total = 0
+        for tid in sorted(ids):
+            root = images[tid + ".img"].parse()
+            info = mob.property_value(root.get("info"))
+            name = names.get(f"{tid}/name").value
+            require(name and "link" not in info, f"unknown western template {tid}")
+            actions = [item for item in root.children() if item.name != "info"]
+            frames = []
+            for action in actions:
+                numbered = [f for f in action.children() if f.name.isdecimal()]
+                for frame in sorted(numbered, key=lambda f: int(f.name)):
+                    canvas, status = cms.resolve_uol(frame)
+                    key = f"mob/{tid}/{action.name}/{frame.name}"
+                    require(status == "ok" and isinstance(canvas, cms.WzCanvasProperty), key)
+                    props = {c.name: mob.property_value(c) for c in canvas.children()}
+                    lt, rb = props.get("lt"), props.get("rb")
+                    rect = lt and rb and lt[0] < rb[0] and lt[1] < rb[1]
+                    require(len(props["origin"]) == 2 and (rect or action.name in ("regen", "die1")), key)
+                    target = dest / "[resource]Mob" / (key + ".png")
+                    require(not target.exists(), f"duplicate sprite {key}")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with cms.decode_canvas(canvas, region=cms.REGION) as image:
+                        require(image.size == (canvas.width, canvas.height), key)
+                        image.save(target, format="PNG", compress_level=1)
+                    frames.append(dict(action=action.name, frame=frame.name, width=canvas.width,
+                                       height=canvas.height, resource=key, properties=props,
+                                       bodyRectStatus="source" if rect else "source-absent"))
+            total += len(frames)
+            mob.write_rows(dest / "[group]mob.ActionFrame" / f"mob.{tid}.jsonl", frames)
+            mob.write_json(dest / "[struct]mob.Mob" / f"mob.{tid}.json",
+                           dict(mobId=tid, name=name, artworkId=tid, linkChain=[tid], info=info,
+                                actions=[a.name for a in actions], missingGameplayBodyRects=0,
+                                gameplayBodyRectStatus="source-complete"))
+        require(total == 345, "unexpected western animation count")
+    finally:
+        archive.close()
+
+
+def build(out, fields, wz_root=WZ, game=GAME, west=False):
     dest = out / "content/[FSDB]adventure"
     shutil.copytree(game / "content/[FSDB]adventure", dest)
     export(wz_root, dest)
     wz = cms.open_package(wz_root, "Map.wz")
     try:
-        ids = {str(mid) for mid in EAST}
-        export_life(out, wz_root, dest, dict(wz.root.walk_images()))
+        corridor = EAST + WEST if west else EAST
+        ids = {str(mid) for mid in corridor}
+        export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor)
         if fields is None:
             fields = out / "cms/[FSDB]cms"
             store = cms.Store(fields, roundtrip=False)
             cms.convert_map_package(store, wz, "phase1", ids)
             cms.emit_metadata(store)
             require(not store.errors and not store.collisions, "CMS map conversion failed")
-        ids_file = out / "east.txt"
-        ids_file.write_text("".join(f"{mid}\n" for mid in EAST), encoding="utf8", newline="\n")
+        ids_file = out / ("preview.txt" if west else "east.txt")
+        ids_file.write_text("".join(f"{mid}\n" for mid in corridor), encoding="utf8", newline="\n")
         field.DEST = dest
         sys.argv = ["import_adventure_field", "--source", str(fields), "--maps-file", str(ids_file), "--keep-existing"]
         field.main()
@@ -110,8 +165,12 @@ if __name__ == "__main__":
     parser.add_argument("--parser-root", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--converted-maps", type=Path, help="Reuse a local Map.wz conversion during development")
+    parser.add_argument("--west-preview", action="store_true", help="Include west geometry and separately staged raw monster data")
     parser.add_argument("--wz-root", type=Path, default=WZ)
     parser.add_argument("--game-root", type=Path, default=GAME)
     args = parser.parse_args()
     cms.load_dependencies(args.parser_root)
-    build(args.out, args.converted_maps, args.wz_root, args.game_root)
+    build(args.out, args.converted_maps, args.wz_root, args.game_root, args.west_preview)
+    if args.west_preview:
+        ids = args.out / "west.txt"
+        ids.write_text("".join(f"{mid}\n" for mid in WEST), encoding="utf8", newline="\n")

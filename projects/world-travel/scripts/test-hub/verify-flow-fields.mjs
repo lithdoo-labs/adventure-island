@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {buildCorridor} from '../m9/build-corridor.mjs';
 import {refreshFlowField,FLOW_FIELD_COUNTS} from './refresh-flow-fields.mjs';
 import {connectHubField,BASELINE_SHA} from './build.mjs';
 import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
@@ -13,18 +14,22 @@ const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(B
  * assembled in the same run. `gameRoot` is where the routes and the flow-map
  * source are read from.
  */
-export async function verifyFlowFields(payload,{base,gameRoot=process.cwd()}={}){
+export async function verifyFlowFields(payload,{base,gameRoot=process.cwd(),heliosRoot}={}){
   if(base===undefined){const bytes=await readFile('.work/m87-dr07/final-v2/staging/installation-bundle.json');assert.equal(sha(bytes),BASELINE_SHA);base=JSON.parse(bytes);}
   const root=resolve(gameRoot),old=new Map(base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const fields=new Map(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const route=JSON.parse(await readFile(resolve(root,'content/test-hub/routes.json'),'utf8')),ids=new Set(fields.keys()),maps=[];let legacyFlow1=0;
+  const {fields:corridor,catalog}=heliosRoot ? await buildCorridor(heliosRoot,[...old.values(),fields.get('910000000')]) : {fields:[]};
+  if(heliosRoot)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m9.west-combat')),catalog);
+  assert.equal(fields.size,heliosRoot?180:123);
+  for(const expected of corridor)assert.deepEqual(fields.get(expected.mapId),connectHubField(expected,route,ids),'stale Helios field '+expected.mapId);
   for(const [id,previous]of old){
    const current=fields.get(id);assert.deepEqual(current.mobPlan,previous.mobPlan);assert.deepEqual(current.npcPlan,previous.npcPlan);
    if(Object.hasOwn(FLOW_FIELD_COUNTS,id)){
     assert.deepEqual(current,connectHubField(await refreshFlowField(previous,{gameRoot:root}),route,ids),'stale generated flow field '+id);
     const nodes=current.root.children.filter(n=>n.data?.source?.policy==='obj-flow-reference-v1');assert.equal(nodes.length,FLOW_FIELD_COUNTS[id]);
     maps.push({mapId:id,previousFieldHash:previous.hash,fieldHash:current.hash,objects:nodes.map(n=>({key:n.key,source:n.data.source,layout:n.data.layout,frames:n.data.frames.map(f=>f.frame)}))});
-   }else assert.deepEqual(current.root,previous.root,'unrelated static map changed '+id);
+   }else if(!(heliosRoot && id==='222020100'))assert.deepEqual(current.root,previous.root,'unrelated static map changed '+id);
    for(const node of previous.root.children.filter(n=>n.data?.source?.flow===1)){
     const actual=current.root.children.find(n=>n.key===node.key);assert.ok(actual);
     // Restored paint units consume ranks; all legacy content/anchors/order keys
@@ -35,6 +40,7 @@ export async function verifyFlowFields(payload,{base,gameRoot=process.cwd()}={})
   assert.equal(legacyFlow1,100);
   const oldResources=new Set(base.content.filter(e=>e.kind==='resource').map(e=>e.namespace+'/'+e.key));
   for(const d of collectRenderResources(fields.get('910000000')))oldResources.add(d.resource.namespace+'/'+d.resource.key);
+  for(const field of corridor)for(const d of collectRenderResources(field))oldResources.add(d.resource.namespace+'/'+d.resource.key);
   const nonFlowMapResources=new Set();
   const flowKeys=new Set();
   for(const [id,field]of fields){
@@ -50,6 +56,6 @@ export async function verifyFlowFields(payload,{base,gameRoot=process.cwd()}={})
   assert.ok(added.every(e=>flowOnlyKeys.has(e.namespace+'/'+e.key)),'unexpected added resource.Map entries');
   assert.equal(flowPngs.length,12);const addedBytes=flowPngs.reduce((n,e)=>n+Buffer.from(e.body,'base64').length,0);assert.equal(addedBytes,38397);
   assert.ok(flowPngs.every(e=>/^obj\/acc5\/aquaRoad\/fish\/[03]\/[0-5]$/u.test(e.key)));
-  return {policy:'obj-flow-reference-v1',base:base.bundleId??'source-built M87 package',legacyFlow1,unchangedStaticMaps:old.size-2,maps,
+  return {policy:'obj-flow-reference-v1',base:base.bundleId??'source-built M87 package',legacyFlow1,unchangedStaticMaps:old.size-(heliosRoot?3:2),maps,
    addedPngs:flowPngs.map(e=>({key:e.key,sha256:sha(Buffer.from(e.body,'base64'))})),addedPngBytes:addedBytes};
 }

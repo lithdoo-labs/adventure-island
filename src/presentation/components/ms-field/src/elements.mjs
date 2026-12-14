@@ -11,6 +11,7 @@ import {
   validateBatchAttrs,
   validateBatchData,
   validateMapObjectData,
+  validateReactorData,
   validatePortalVisualData,
   validateSceneAttrs,
   validateSceneData,
@@ -870,7 +871,7 @@ function mapObjectFrameIndex(frames, elapsedMs) {
 
 function mapObjectFramesToDecode(validated) {
   const frames = validated?.frames ?? [];
-  if (validated?.layout || mapObjectCycleDurationMs(frames) > 0) return frames;
+  if (validated?.mode === "reactor" || validated?.layout || mapObjectCycleDurationMs(frames) > 0) return frames;
   return frames.slice(0, 1);
 }
 
@@ -1696,6 +1697,8 @@ class MsStandalonePaintUnit extends SpikeElement {
 }
 
 class MsMapObject extends SpikeElement {
+  _validateFrames() { return validateMapObjectData(this._data); }
+
   static get observedAttributes() {
     return ["world-x", "world-y", "stack-rank", "visible"];
   }
@@ -1811,14 +1814,20 @@ class MsMapObject extends SpikeElement {
     const attrs = validateWorldAttrs(declared.value);
     if (!attrs.ok) return this._failInput(attrs);
     if (this._data === undefined) return;
-    const data = validateMapObjectData(this._data);
+    const data = this._validateFrames();
     if (!data.ok) return this._failInput(data);
     const validated = data.value;
     const contentSignature = mapObjectContentSignature(validated);
     const layoutSignature = mapObjectLayoutSignature(validated);
-    const box = this._hostBox(attrs.value, validated, this._displayFrame);
+    const selected = validated.frameIndex ?? this._displayFrame;
+    const box = this._hostBox(attrs.value, validated, selected);
     const hasLastGood = this._hasLastGoodPaint();
     if (hasLastGood && contentSignature === this._paintedSignature && this._state === "ready") {
+      if (selected !== this._displayFrame) {
+        this._displayFrame = selected;
+        this._fitUnlaidFrameCanvas(validated.frames[selected]);
+        this._redrawFrame();
+      }
       if (layoutSignature !== this._layoutSignature) {
         this._relayoutViewportSurface(attrs.value.visible, box, validated);
         this._contentSignature = contentSignature;
@@ -2018,14 +2027,15 @@ class MsMapObject extends SpikeElement {
       if (!declared.ok) return this._failInput(declared);
       const attrs = validateWorldAttrs(declared.value);
       if (!attrs.ok) return this._failInput(attrs);
-      const latest = validateMapObjectData(this._data);
+      const latest = this._validateFrames();
       if (!latest.ok) return this._failInput(latest);
       if (mapObjectContentSignature(latest.value) !== signature) return;
       validated = latest.value;
       visible = attrs.value.visible;
-      box = this._hostBox(attrs.value, validated, 0);
+      const initialFrame = validated.frameIndex ?? 0;
+      box = this._hostBox(attrs.value, validated, initialFrame);
       const layout = validated.layout;
-      const frame = validated.frames[0];
+      const frame = validated.frames[initialFrame];
       const canvasW = layout?.canvasWidth ?? frame.image.source.w;
       const canvasH = layout?.canvasHeight ?? frame.image.source.h;
       const deviceW = Math.round(canvasW * ratio);
@@ -2044,7 +2054,7 @@ class MsMapObject extends SpikeElement {
       this._frameBitmaps = bitmaps;
       adopted = true;
       this._validated = validated;
-      this._displayFrame = 0;
+      this._displayFrame = initialFrame;
       this._presentationStart = performance.now();
       this._flowElapsedMs = 0;
       this._box = box;
@@ -2730,6 +2740,11 @@ export class MsWorldItem extends SpikeElement {
   }
 }
 
+class MsReactor extends MsMapObject {
+  _validateFrames() { return validateReactorData(this._data); }
+  _syncAnimLoop() {} // The game publishes the selected frame, including the final still.
+}
+
 function defineFieldElements() {
   if (typeof customElements === "undefined") return;
   const entries = [
@@ -2737,6 +2752,7 @@ function defineFieldElements() {
     ["ms-map-back", MsMapBack],
     ["ms-map-batch", MsMapBatch],
     ["ms-map-object", MsMapObject],
+    ["ms-reactor", MsReactor],
     ["ms-portal-visual", MsPortalVisual],
     ["ms-world-item", MsWorldItem],
   ];

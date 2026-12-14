@@ -15,7 +15,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(B
  * M87 package the hub was composed on (the frozen reviewed package by default,
  * or the package the from-source pipeline assembled in the same run).
  */
-export async function verifyInstalledHub({stagingDir='dist/staging/adventure-island',gameRoot=process.cwd(),base}={}){
+export async function verifyInstalledHub({stagingDir='dist/staging/adventure-island',gameRoot=process.cwd(),heliosRoot,base}={}){
   const root=resolve(gameRoot),installed=join(stagingDir,'installation-bundle.json'),bytes=await readFile(installed),payload=JSON.parse(bytes);
   for(const [id,file] of Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS)){
     const [,ns,key]=id.split('\0'),e=payload.content.find(e=>e.namespace===ns&&e.key===key);assert.equal(e.body,(await readFile(resolve(root,file))).toString('base64'),'stale classic '+file);
@@ -24,10 +24,10 @@ export async function verifyInstalledHub({stagingDir='dist/staging/adventure-isl
   assert.equal(executable.source,await bundleExecutableSource(root,resolve(root,'systems/adventure-map/subsystem.mjs'),executable.logicalModule),'stale production executable');
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap')).mapId,'910000000');
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map222000000')).mapId,'222000000');
-  await assertInstallShell(stagingDir);
+  await assertInstallShell(stagingDir,payload);
   const report={bundleId:payload.bundleId,sha256:sha(bytes),fileBytes:bytes.length,initialMapId:'910000000',classicArtifacts:Object.keys(CONTENT_SCRIPT_SOURCE_BINDINGS).length,
     workerSha256:sha(executable.source),...assertInstallationBudget(payload)};
-  const flow=await verifyFlowFields(payload,{base,gameRoot:root});
+  const flow=await verifyFlowFields(payload,{heliosRoot,base,gameRoot:root});
   return {report,flow};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import test from "node:test";
+import { waitForPwaInstallation } from "./pwa-installation.mjs";
 
 const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
@@ -117,6 +118,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
 
   const response = await page.goto(url, { waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, `index.html response: ${response?.status()}`);
+  await waitForPwaInstallation(page, t);
   await ready();
 
   const bundle = await page.evaluate(async () => {
@@ -128,7 +130,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
       bootstrapBody: fieldPlans.find((entry) => entry.key === "bootstrap")?.body ?? null,
     };
   });
-  assert.equal(bundle.fieldPlanCount, 124, "expected 123 maps plus bootstrap alias");
+  assert.equal(bundle.fieldPlanCount, 181, "expected 180 maps plus bootstrap alias");
   assert.ok(bundle.bootstrapBody, "missing bootstrap FieldPlan entry");
   const bootstrap = JSON.parse(Buffer.from(bundle.bootstrapBody, "base64").toString("utf8"));
   assert.equal(bootstrap.mapId, "910000000");

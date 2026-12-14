@@ -1,5 +1,6 @@
-/** All 123 maps / 7626 pairs from the final serialized hub installation. */
+/** All map pairs from the final serialized hub installation. */
 import assert from 'node:assert/strict';
+import {westMapStamps} from '../../systems/adventure-map/combat/mob/west-map-stamps.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -18,26 +19,47 @@ export const M86_BUDGET_SHA256='b87e38fe8681031c5e520b8f982c8720d9cdf16012070091
  * reads them from the committed M8.6 report after the source-built package
  * reproduced its scene closures.
  */
-export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,m86Map}){
+export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,m86Map,helios=false}){
+  const equivalent = new Map([['910000000','222000000']]);
+  if(helios){
+    for(const id of ['222020110','222020111','222020210','222020211','220000500','220000000'])equivalent.set(id,'222000000');
+    for(const id of ['222020200','222020300'])equivalent.set(id,'222020100');
+  }
+  const west = helios ? Object.keys(westMapStamps) : [];
+  const sourceId = id => west.includes(id) ? '222020100' : equivalent.get(id) ?? id;
   const images=new Map(payload.content.filter(e=>e.mime==='image/png').map(e=>{const b=Buffer.from(e.body,'base64');return [id(e),{width:b.readUInt32BE(16),height:b.readUInt32BE(20),raw:b.length,version:'sha256:'+sha(b)}];}));
   const player=new Set(payload.content.filter(e=>e.mime==='image/png'&&['resource.Skill','resource.Effect'].includes(e.namespace)).map(id));
   for(const e of payload.content.filter(e=>e.namespace==='struct.AdventureAvatarPlan'))for(const d of collectRenderResources(decode(e)))player.add(id(d.resource));
-  const fields=new Map(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));assert.equal(fields.size,123);
+  const fields=new Map(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));assert.equal(fields.size,helios?180:123);
+  // Every western template has zero MobSkill actions. Prove the full skill preload
+  // matches the existing Retz envelope before reusing its skill-only pair costs.
+  const skills=m=>m.preparedImages.filter(r=>r.namespace==='resource.MobSkill').sort((a,b)=>id(a).localeCompare(id(b)));
+  for(const mapId of west){
+    const m=fields.get(mapId).mobPlan,base=fields.get(sourceId(mapId)).mobPlan;
+    assert.equal(m.compatibilityStamp,westMapStamps[mapId]);
+    assert.ok(m.templates.every(t=>!t.skillBindings.length&&!t.skillResources.length));
+    assert.deepEqual(skills(m),skills(base));
+    for(const k of ['skillPreparationResources','playerStatusResources','ordinaryPolicy','attackPolicy'])assert.deepEqual(m[k],base[k]);
+  }
+  for(const [mapId,reference] of equivalent){
+    for(const key of ['templates','preparedImages','skillPreparationResources','playerStatusResources','attackPolicy','skillContentStamp','ordinaryPolicy'])
+      assert.deepEqual(fields.get(mapId).mobPlan[key],fields.get(reference).mobPlan[key],mapId+' combat envelope '+key);
+  }
   const measure=set=>{let rgba=0,raw=0;for(const key of set){const i=images.get(key);assert.ok(i,key);rgba+=i.width*i.height*4;raw+=i.raw;}return {images:set.size,rgba,raw};};
   const maps=[];for(const f of fields.values()){
     const whole=new Set(player),npc=new Set(f.npcPlan.resourceManifest.map(id));
     for(const r of [...collectRenderResources(f).map(d=>d.resource),...f.mobPlan.preparedImages]){assert.equal(images.get(id(r))?.version,r.contentVersion,id(r));whole.add(id(r));}
-    const n=measure(npc),w=measure(whole),prior=m86Map(f.mapId==='910000000'?'222000000':f.mapId);assert.ok(prior);
+    const n=measure(npc),w=measure(whole),prior=m86Map(sourceId(f.mapId));assert.ok(prior);
     assert.ok(n.images<=384&&n.rgba<=48*1024*1024);
     assert.ok(prior.manifest.images<=256&&prior.manifest.rgba<=32*1024*1024);assert.ok(prior.activeSkill.images<=256&&prior.activeSkill.rgba<=32*1024*1024);
     assert.ok(w.rgba<=256*1024*1024&&w.raw<=64*1024*1024);maps.push({mapId:f.mapId,whole,npc,scene:w,npcCost:n,skillManifest:prior.manifest,activeSkill:prior.activeSkill});
   }
   const pairs=[];let peak=null,peakNpc=null;for(let i=0;i<maps.length;i++)for(let j=i;j<maps.length;j++){
     const a=maps[i],b=maps[j],scene=measure(new Set([...a.whole,...b.whole])),npc=measure(new Set([...a.npc,...b.npc]));
-    const key=[a.mapId,b.mapId].map(id=>id==='910000000'?'222000000':id).sort().join('/'),skill=skillEnvelope(key);assert.ok(skill,key);
+    const key=[a.mapId,b.mapId].map(sourceId).sort().join('/'),skill=skillEnvelope(key);assert.ok(skill,key);
     assert.ok(scene.rgba<=256*1024*1024&&scene.raw<=64*1024*1024);assert.ok(npc.images<=512&&npc.rgba<=64*1024*1024);assert.ok(skill.images<=320&&skill.rgba<=32*1024*1024);
     const row={a:a.mapId,b:b.mapId,scene,npc,skill:{images:skill.images,rgba:skill.rgba,sourcePair:key}};pairs.push(row);if(!peak||scene.rgba>peak.scene.rgba)peak=row;if(!peakNpc||npc.rgba>peakNpc.npc.rgba)peakNpc=row;
-  }assert.equal(pairs.length,7626);
+  }assert.equal(pairs.length,helios?16290:7626);
   return {bundleId:payload.bundleId,sha256:fileSha256,fileBytes,installationBudget:assertInstallationBudget(payload),maps:maps.map(({whole,npc,skill,...r})=>r),pairs,
     peakScene:peak,peakNpc,issues:[],skillAccounting:'Skill envelopes are the reviewed M8.6 pair values, inherited only after the source-built package reproduced every M8.6 scene closure; the empty Free Market has the identical combat/resource envelope as empty 222000000. Scene and NPC costs are reconstructed from the final PNGs.',
     canvas:'Existing M87 per-Canvas gates retained; the static 2493x340 Back is losslessly split into 1247x340 + 1246x340; exact reconstruction tested. Higher-DPR refusals retained.'};

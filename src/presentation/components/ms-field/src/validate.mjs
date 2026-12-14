@@ -635,6 +635,18 @@ export function validatePortalVisualData(data) {
   });
 }
 
+/** Reactor frames are sampled by simulation. Never accept local motion or a looping clock. */
+export function validateReactorData(data) {
+  if (data?.mode !== "reactor" || data.layout != null || data.source != null ||
+      !Number.isSafeInteger(data.frameIndex) || data.frameIndex < 0 ||
+      !Array.isArray(data.frames) || data.frameIndex >= data.frames.length) {
+    return invalid("INPUT_INVALID", "data.frameIndex", "invalid reactor frame selection");
+  }
+  const base = validateMapObjectData({ ...data, mode: "local-animation" });
+  if (!base.ok) return base;
+  return valid({ ...base.value, mode: "reactor", frameIndex: data.frameIndex });
+}
+
 export function validateMapObjectData(data) {
   if (!plainObject(data) || typeof data.placementId !== "string" || data.mode !== "local-animation" || !Array.isArray(data.frames)) {
     return invalid("INPUT_INVALID", "data", "map object data must contain placementId, mode, frames");
@@ -1040,10 +1052,10 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
     }
     return valid(null);
   }
-  if (child.tag === "ms-map-object") {
+  if (child.tag === "ms-map-object" || child.tag === "ms-reactor") {
     const attrs = validateWorldAttrs(child.attrs);
     if (!attrs.ok) return attrs;
-    const data = validateMapObjectData(child.data);
+    const data = child.tag === "ms-reactor" ? validateReactorData(child.data) : validateMapObjectData(child.data);
     if (!data.ok) return data;
     if (child.children.length !== 0) return invalid("INPUT_INVALID", "children", "standalone paint unit children must be empty");
     if (ranks.has(attrs.value.stackRank)) return invalid("DEPTH_PLAN_INVALID", "attrs.stack-rank", "stack-rank must be unique");

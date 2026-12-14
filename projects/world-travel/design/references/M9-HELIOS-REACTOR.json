@@ -1,0 +1,151 @@
+{
+  "formatVersion": 1,
+  "templateId": "2208004",
+  "frames": [
+    {
+      "path": "0/0",
+      "key": "reactor.2208004.0.0",
+      "width": 197,
+      "height": 89,
+      "origin": [
+        125,
+        85
+      ],
+      "z": -2,
+      "delay": null,
+      "sha256": "ed3606cc77986690e28c6f5662c90b42ae3b294d1c79797e123b139649dfad1a"
+    },
+    {
+      "path": "0/hit/0",
+      "key": "reactor.2208004.0.hit.0",
+      "width": 197,
+      "height": 89,
+      "origin": [
+        125,
+        85
+      ],
+      "z": -2,
+      "delay": 100,
+      "sha256": "ed3606cc77986690e28c6f5662c90b42ae3b294d1c79797e123b139649dfad1a"
+    },
+    {
+      "path": "0/hit/1",
+      "key": "reactor.2208004.0.hit.1",
+      "width": 197,
+      "height": 89,
+      "origin": [
+        125,
+        85
+      ],
+      "z": -2,
+      "delay": 100,
+      "sha256": "016aaa60905cda1f1913a899e287566e11c367a893e5dfd781c5463e52711c43"
+    },
+    {
+      "path": "0/hit/2",
+      "key": "reactor.2208004.0.hit.2",
+      "width": 197,
+      "height": 89,
+      "origin": [
+        125,
+        85
+      ],
+      "z": -2,
+      "delay": 100,
+      "sha256": "6685663e61e4e24d76f3bf9d14131d5cd027ba9cc6f2e130526b65ea7815be12"
+    },
+    {
+      "path": "0/hit/3",
+      "key": "reactor.2208004.0.hit.3",
+      "width": 197,
+      "height": 89,
+      "origin": [
+        125,
+        85
+      ],
+      "z": -2,
+      "delay": 100,
+      "sha256": "3f250db072f382b9d2f58e09e404ecf50444d77114eee55d614559ebc791c3f3"
+    },
+    {
+      "path": "0/hit/4",
+      "key": "reactor.2208004.0.hit.4",
+      "width": 197,
+      "height": 89,
+      "origin": [
+        125,
+        85
+      ],
+      "z": -2,
+      "delay": 100,
+      "sha256": "9cff7a3186a3e0109ad369befe756686e1cc7783db9aa5baf7ff13056e337a3c"
+    },
+    {
+      "path": "1/0",
+      "key": "reactor.2208004.1.0",
+      "width": 197,
+      "height": 89,
+      "origin": [
+        125,
+        85
+      ],
+      "z": -2,
+      "delay": 120,
+      "sha256": "21afc5f1cacd1f3d081074fc63d3776d333b89410b39e491363e460277f340ef"
+    }
+  ],
+  "states": [
+    {
+      "frame": 0,
+      "transitions": [
+        {
+          "to": 1,
+          "frames": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 6,
+      "transitions": [
+        {
+          "to": 0,
+          "frames": [
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "mapId": "222020100",
+      "index": 0,
+      "id": "2208004",
+      "x": -156,
+      "y": 286,
+      "reactorTime": 0,
+      "f": 0,
+      "name": "elevator"
+    },
+    {
+      "mapId": "222020200",
+      "index": 0,
+      "id": "2208004",
+      "x": -153,
+      "y": 1961,
+      "reactorTime": 0,
+      "f": 0,
+      "name": "elevator"
+    }
+  ]
+}

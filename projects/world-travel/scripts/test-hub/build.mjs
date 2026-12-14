@@ -1,3 +1,5 @@
+import {verifyCorridorPermissions} from '../m9/render-permissions.mjs';
+import {buildCorridor} from '../m9/build-corridor.mjs';
 import {readReviewedBaseline} from './reviewed-baseline.mjs';
 /** Current playable PWA: accepted M87 content plus the source-backed Free Market test hub. */
 import assert from 'node:assert/strict';
@@ -36,7 +38,7 @@ export function connectHubField(field,route,publishedMapIds){
  * where the content, the classic scripts and the production subsystem are read
  * from; the from-source pipeline passes its isolated source view.
  */
-export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd()}={}){
+export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot}={}){
   base??=await frozenBase();
   const root=resolve(gameRoot),read=path=>readFile(resolve(root,path));
   const admission=JSON.parse(await read('content/test-hub/admission.json'));
@@ -49,15 +51,38 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
   const free=JSON.parse(await read('content/test-hub/free-market-field.json'));fields.push(free);
   const ids=new Set(fields.map(f=>f.mapId));assert.equal(ids.size,123);
   const put=e=>content.set(e.namespace+'/'+e.key,e);
+  const corridorIds = new Set();
+  if(heliosRoot){
+    const {fields:corridor,catalog}=await buildCorridor(heliosRoot,fields);
+    put(record('struct.AdventureMobSkillPlan','m9.west-combat',catalog));
+    await verifyCorridorPermissions(corridor);
+    for(const field of corridor){
+      const id=field.mapId;
+      corridorIds.add(id);
+      if(id==='222020100'){
+        fields[fields.findIndex(f=>f.mapId===id)]=field;
+        continue;
+      }
+      assert.ok(!ids.has(id));
+      fields.push(field);
+      ids.add(id);
+      put(record('struct.AdventureNpcMapPlan','map'+id,field.npcPlan));
+      put(record('struct.AdventureMapSimulationPlan','map.'+id,field.mobPlan));
+      const path='content/[FSDB]adventure/[struct]map.Map/map.'+id+'.json';
+      put(record('struct.map.Map','map.'+id,JSON.parse(await readFile(resolve(heliosRoot,path)))));
+    }
+    assert.equal(ids.size,180);
+  }
   for(const field of fields){const connected=connectHubField(field,route,ids);put(record('struct.AdventureFieldPlan','map'+field.mapId,connected));
    if(field.mapId===route.initialMapId)put(record('struct.AdventureFieldPlan','bootstrap',connected));}
   put(record('struct.AdventureNpcMapPlan','map'+free.mapId,free.npcPlan));
   put(record('struct.AdventureMapSimulationPlan','map.'+free.mapId,free.mobPlan));
   put(record('struct.map.Map','map.'+free.mapId,JSON.parse(await read('content/[FSDB]adventure/[struct]map.Map/map.'+free.mapId+'.json'))));
-  for(const field of fields)for(const d of collectRenderResources(field)){
+  for(const field of fields)for(const d of [...collectRenderResources(field),
+    ...field.mobPlan.preparedImages.map(({width,height,...resource})=>({resource,width,height}))]){
    const r=d.resource,key=r.namespace+'/'+r.key;if(content.has(key)){assert.equal('sha256:'+sha(Buffer.from(content.get(key).body,'base64')),r.contentVersion,key);continue;}
-   assert.ok(['resource.Map','resource.Npc'].includes(r.namespace),'unknown extra resource '+key);
-   const png=await read('content/[FSDB]adventure/[resource]'+r.namespace.slice('resource.'.length)+'/'+r.key+'.png');
+   assert.ok(['resource.Map','resource.Npc','resource.Mob'].includes(r.namespace),'unknown extra resource '+key);
+   const png=await readFile(resolve(corridorIds.has(field.mapId)?heliosRoot:root,'content/[FSDB]adventure/[resource]'+r.namespace.slice('resource.'.length)+'/'+r.key+'.png'));
    assert.equal('sha256:'+sha(png),r.contentVersion,key);assert.equal(png.readUInt32BE(16),d.width);assert.equal(png.readUInt32BE(20),d.height);
    put({databasePath:'adventure',kind:'resource',namespace:r.namespace,key:r.key,mime:'image/png',encoding:'base64',body:png.toString('base64')});
   }

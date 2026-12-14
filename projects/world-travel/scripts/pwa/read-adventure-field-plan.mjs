@@ -22,6 +22,7 @@ import {
   validateMovementConfig,
 } from "../../systems/adventure-map/avatar/movement-config.mjs";
 import { buildPortalLogicalIndex } from "../../systems/adventure-map/portal/logic/portal-logical-index.mjs";
+import { bindHeliosStation } from "../../systems/adventure-map/content-build/helios-binding.mjs";
 import {
   MAP_ENVIRONMENT_NAMESPACE,
   mapEnvironmentRecordKey,
@@ -186,11 +187,15 @@ export async function buildCanonicalAdventureFieldPlanContent({
   mapId,
   mobPlan,
   fieldState,
+  heliosTemplate,
+  publishedMapIds = PUBLISHED_FIELD_PLAN_MAP_IDS,
 } = {}) {
   const physics = await readMovementConfig(gameRoot);
   const resolvedForEnv = mapId ?? FIELD_MAP_222000000;
   const mapEnvironmentBundle = await readMapEnvironment(gameRoot, resolvedForEnv);
+  const {reactors,elevator} = heliosTemplate ? bindHeliosStation(heliosTemplate,resolvedForEnv) : {};
   const projection = await projectAdventureMapFieldScene({
+    reactors,
     gameRoot: repoRoot,
     viewport,
     mapId,
@@ -213,7 +218,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
   if (sourceBounds === undefined || sourceBounds === null) {
     throw new TypeError("map projection did not yield sourceBounds for the bootstrap FieldPlan");
   }
-  const footholdCollisionPlan = buildFootholdCollisionPlan(projection.map.scene.footholds);
+  const footholdCollisionPlan = buildFootholdCollisionPlan(projection.map.scene.footholds, resolvedForEnv);
   const ropeGroup = projection.map.facts.groups.rope;
   const ropeGroupStatus = projection.map.scene.groupStatus.rope;
   const ropeGroupFileKey = `map.${resolvedForEnv}.jsonl`;
@@ -227,18 +232,20 @@ export async function buildCanonicalAdventureFieldPlanContent({
     }),
   );
   const resolvedMapId = projection.fieldState.mapId;
-  const publishedTargets = new Set(PUBLISHED_FIELD_PLAN_MAP_IDS);
+  const publishedTargets = new Set(publishedMapIds);
   const portalLogicalIndex = buildPortalLogicalIndex(
     resolvedMapId,
     projection.map.scene.portals,
     publishedTargets,
+    elevator,
   );
   const worldDepthPlan = mobPlan ? buildWorldDepthPlan({ mobPlan, mapProjection: projection.map,
     extraPlayerPoints: [{ layer: projection.fieldState.player.layer, zM: projection.fieldState.player.zM },
       { layer: 0, zM: 0 }, { layer: UNCONTACTED_LAYER, zM: 0 }] }) : null;
   const plan = validateFieldPlan(Object.freeze({
     mapId: resolvedMapId,
-    hash: mobPlan ? projectionHash({ fieldHash: projection.hash, mobPlan, worldDepthPlan }) : projection.hash,
+    hash: heliosTemplate ? projectionHash({fieldHash:projection.hash, portalLogicalIndex, mobPlan:mobPlan ?? null, worldDepthPlan})
+      : mobPlan ? projectionHash({ fieldHash: projection.hash, mobPlan, worldDepthPlan }) : projection.hash,
     mapProjectionHash: projection.map.projection.hash,
     sourceBounds,
     effectiveBounds,

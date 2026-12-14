@@ -1,4 +1,5 @@
 import {combatBusiness} from '../combat/map-combat-phases.mjs';
+import {passengerTransfer,tripStillValid} from '../transport/helios-elevator.mjs';
 import {prepareActorTicks} from '../avatar/actor-tick.mjs';
 import {planCrossMapPortalArrival} from '../portal/logic/portal-logical-transaction.mjs';
 import {createLogicalMapSession} from './logical-map-lifecycle.mjs';
@@ -38,12 +39,12 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
   handler.maps=session;handler.prepareArrival(map,movement).install();
   let combat=createMapCombatRuntime(session,runtime,{contentPlan,resultRandom,jitterRandom,eventSequence,atMs:body.elapsedMs,controls});
   handler.combat=combat;
-  let portalGate=createAutomaticPortalGate(),revision=0;
+  let portalGate=createAutomaticPortalGate(),revision=0,transportMs=0;
   const decisions=new WeakMap();
   const remember=decision=>{if(decision?.type!=='none'&&decision)decisions.set(decision,revision);return decision;};
   const clearTravel=(token,code)=>{
     if(!handler.closed&&field.portalTravel?.phase==='preparing'&&field.portalTravel.activeToken===token){
-      field=idlePortalTravelAfterFailedPrepare(field,code);revision++;
+      field=idlePortalTravelAfterFailedPrepare(field,code,transportMs);revision++;
     }
   };
   const open=()=>{if(handler.closed)throw new TypeError('logical host closed');};
@@ -75,6 +76,7 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
     prepareTicks(count,{intent={},jumpPressed=false,ready=true,travelPending=field.portalTravel?.phase==='preparing',portals=false}={}) {
       open();const stamp=revision;let portalDecision=null,published=false;const business=[];
       const gate=portalGate.fork();
+      let clock=transportMs;
       const {ticket,body:next,field:nextField,movement:nextMovement}=prepareActorTicks({
         handler,combat,count,body,field,movement:handler.movement,jump:jumpPressed,intent,contactView,
         ready,ordinaryPrepared:ready,travelPending:()=>travelPending,avatar,skillPlan,visuals,
@@ -90,9 +92,11 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
             activeMotionScale,portalEntries:fieldPlan.portalLogicalIndex?.entries,fieldLimit:fieldPlan.mapEnvironment?.fieldLimit??0}),
         afterTick(result,{body:next,field:nextField,movement:nextMovement,stunned}){
           business.push(combatBusiness(result));
+          clock+=20;
           if(portals){
             const candidate=gate.poll(fieldPlan.portalLogicalIndex,nextField.player,
-              stunned||!ready||next.activeCast!=null||nextField.portalTravel?.phase==='preparing');
+              stunned||!ready||next.activeCast!=null||nextField.portalTravel?.phase==='preparing')
+              ?? (ready && passengerTransfer(nextField,clock));
             if(candidate){const decision=evaluatePortalCandidate({activePlan:fieldPlan,portalIndex:fieldPlan.portalLogicalIndex,
               fieldState:nextField,movementState:nextMovement,candidate});if(decision.type!=='none')portalDecision=decision;}
             if(!portalDecision&&result.banish){const binding=result.banish,decision=evaluatePortalCandidate({activePlan:fieldPlan,fieldState:nextField,
@@ -106,6 +110,7 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
         current(stamp);
         const result=ticket.publish(callback);
         field=nextField;handler.movement=nextMovement;body=next;handler.actor.install(body);
+        transportMs=clock;
         revision++;if(portals)portalGate=gate;published=true;remember(portalDecision);
         return result;
       };
@@ -117,7 +122,7 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
     portalOnUp(upEdge=true){
       open();if(!upEdge||combat.stun||body.activeCast)return Object.freeze({type:'none'});
       return remember(evaluatePortalOnUpEdge({activePlan:fieldPlan,portalIndex:fieldPlan.portalLogicalIndex,
-        fieldState:field,movementState:handler.movement}));
+        fieldState:field,movementState:handler.movement,transportMs}));
     },
     /** Same-map preparation is synchronous. Cross-map preparation awaits the
      * caller's admitted content port; publication is always explicit/synchronous.
@@ -141,7 +146,12 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
         if(!target.ok)throw Object.assign(new Error(target.code),{code:target.code});
         return {...prepared,sourcePortal:decision.sourcePortal,targetPortal:target.portal,travelToken:token,banish:decision.banish};
       },options).then(ticket=>Object.freeze({cacheResult:ticket.cacheResult,
-        publish(callback){try{return ticket.publish(callback);}catch(error){clear();throw error;}},
+        publish(callback){
+          if (!tripStillValid(decision.sourcePortal,transportMs)) {
+            ticket.cancel();clear('HELIOS_DEPARTED');throw new Error('HELIOS_DEPARTED');
+          }
+          try{return ticket.publish(callback);}catch(error){clear();throw error;}
+        },
         cancel(){ticket.cancel();clear();},
       }),error=>{clear(error.code);throw error;});
     },

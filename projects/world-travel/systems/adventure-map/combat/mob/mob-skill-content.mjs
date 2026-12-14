@@ -1,11 +1,21 @@
 /** Verify the reviewed skill maps before allocating their population or using player v3. */
 import { canonicalJson } from '../../../../../../src/content/identity/canonical-json.mjs';
 import { freezeDeep, requireMob } from './mob-contract.mjs';
+import { westMapStamps, westCatalogStamp } from './west-map-stamps.mjs';
 import { FREE_MARKET_MOB_STAMP } from '../../test-hub-admission.mjs';
 
 // Exact map digests from the reviewed complete v5 candidate.
 const mapStamps = new Map([
+  ...Object.entries(westMapStamps),
   ['910000000', FREE_MARKET_MOB_STAMP],
+  ['222020110', 'sha256:ad7a61fe005c18334166db8ef98559a90fe9148ea2410f3282291c77d8ff7846'],
+  ['222020111', 'sha256:a744b4bfe138e2103ae448bcc7a66d857bc829de12dfcad54931220fb933443d'],
+  ['222020210', 'sha256:d8d321556aec85e1c971c24a52f4532c23042d9f6fb9ee01327afd551fbe0cf1'],
+  ['222020211', 'sha256:9a198a703de41b334f421b4ba87344bdbee87d18885a42802924f8a7282ad7bc'],
+  ['222020200', 'sha256:391387359d1b8e6bb7c386d0078fd3c4774b2c7d821616e11b05c66308aad6ed'],
+  ['222020300', 'sha256:d7f5b164a7192a980e398194d53847ed9187c80832ce1f2a9e7802ba323aac2f'],
+  ['220000500', 'sha256:6f2bb2a6aea3ea081dea4b4766419492c951718c66f185228559fd17cdc48574'],
+  ['220000000', 'sha256:906c6fd3cb373fb189485c211772214db15770d1a48920e425f6f816316d1dc1'],
   ['200000000', 'sha256:7aa1df470ea80c19c27267cd0e774db25bdb8f9bc8cb378831e502518ba90055'],
   ['200000001', 'sha256:c6b7e41b4c10a5d2ff6971e21f9c39a379471e328e76638f390f7f30ed14d359'],
   ['200000002', 'sha256:94d754d9a0456063ccef5be5ca8f87df2f22c46f0723e35165cbaf93f342e55b'],
@@ -160,12 +170,23 @@ export async function prepareSkillField(field, content, signal) {
   if (field?.mobPlan?.formatVersion !== 5) return field;
   const mobPlan = await prepareSkillMap(field.mobPlan);
   requireMob(field.movementConfig?.source?.contentVersion === mobPlan.motionConfig.physicsVersion, 'v5 physics source mismatch');
-  const { value } = await content.record('adventure', 'struct.AdventureMobSkillPlan', 'm86.mob-skill.v2', { signal });
+  const western = Object.hasOwn(westMapStamps, mobPlan.mapId);
+  const key = western ? 'm9.west-combat' : 'm86.mob-skill.v2';
+  const { value } = await content.record('adventure', 'struct.AdventureMobSkillPlan', key, { signal });
   const skill = await verifiedRecord(value, mobPlan.skillContentStamp);
+  if (western) {
+    requireMob(skill.compatibilityStamp === westCatalogStamp &&
+      skill.ordinaryContentStamp === mobPlan.ordinaryContentStamp, 'foreign western combat catalog');
+  }
   for (const template of mobPlan.templates) {
     const source = skill.templates.find(row => row.templateId === template.templateId);
     requireMob(source && canonicalJson(source.bindings) === canonicalJson(template.skillBindings),
       'map bindings differ from skill content');
+    if (western) {
+      requireMob(source.contentStamp === template.contentStamp &&
+        canonicalJson(source.ordinaryAttacks) === canonicalJson(template.ordinaryAttacks),
+        'western attack differs from catalog');
+    }
   }
   return { ...field, mobPlan };
 }

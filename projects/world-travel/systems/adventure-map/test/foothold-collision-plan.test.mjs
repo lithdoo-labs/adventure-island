@@ -23,6 +23,16 @@ test("canonical 222000000 foothold plan is bounded and hash-stable", async () =>
   assert.equal(footholdYAtX(plan.segments.find((s) => s.id === 163), -92), 243);
 });
 
+test("only the reviewed tower geometry can use compacted wall chains", () => {
+  const rows = Array.from({length:798}, (_, i) => ({
+    id:i + 1, layer:4, platform:0, x1:265, x2:265, y1:i, y2:i+1,
+    prev:i, next:i===797 ? 0 : i+2,
+  }));
+  assert.throws(() => buildFootholdCollisionPlan(rows), /exceeds cap/);
+  assert.throws(() => buildFootholdCollisionPlan(rows, "221022300"), /exceeds cap/);
+  assert.throws(() => buildFootholdCollisionPlan(rows, "221022200"), /Unreviewed toy tower/);
+});
+
 test("vertical footholds never become one-pixel-wide ground", () => {
   assert.equal(footholdYAtX({ x1: 10, y1: 0, x2: 10, y2: 100 }, 10), null);
 });

@@ -28,6 +28,7 @@ function isBatchable(drawable) {
 }
 
 function unitKind(drawable) {
+  if (drawable.sourceKind === "reactor") return "ms-reactor";
   if (drawable.sourceKind === "back") return "ms-map-back";
   if (drawable.sourceKind === "portal-visual") return "ms-portal-visual";
   if (drawable.sourceKind === "obj" && drawable.updateClass === "local-animation") {

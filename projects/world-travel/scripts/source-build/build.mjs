@@ -92,10 +92,10 @@ async function verifyOnly(options) {
   const payload = JSON.parse(await readFile(join(options.out, "m87-package.json"), "utf8"));
   const view = await ensureSourceView({ repoRoot: ROOT, parent: resolve(options.cache, "..") });
   const stagingDir = join(ROOT, "dist/staging/adventure-island");
-  const verified = await verifyInstalledHub({ stagingDir, gameRoot: view.directory, base: payload });
+  const verified = await verifyInstalledHub({ stagingDir, gameRoot: view.directory, base: payload, heliosRoot: join(options.out, "helios") });
   const envelopes = await readReviewedEnvelopes(M86_BUDGET);
   const installed = await readFile(join(stagingDir, "installation-bundle.json"));
-  const costs = await auditHubCosts({ payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
+  const costs = await auditHubCosts({ helios: true, payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
     skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
   console.log(JSON.stringify({ installation: verified.report, flow: { regeneratedMaps: verified.flow.maps.length, legacyFlow1: verified.flow.legacyFlow1 },
     costs: { maps: costs.maps.length, pairs: costs.pairs.length, peakSceneRgba: costs.peakScene.scene.rgba, peakNpcRgba: costs.peakNpc.npc.rgba } }));
@@ -264,6 +264,14 @@ async function main() {
   await step("stages", async () => ({ cached: stages.cached, skillFiles: stageReport.skillFiles, npcFiles: stageReport.npcFiles,
     skillContentIdentity: stageReport.skill.contentIdentity, npcCounts: stageReport.npc.counts }));
 
+  const heliosRoot = join(out, "helios");
+  await step("helios", async () => {
+    await run(PYTHON, ["-B", "-X", "utf8", join(ROOT, "scripts/wz_fsdb/build_helios_slice.py"),
+      "--parser-root", parser.directory, "--wz-root", options.wzRoot, "--game-root", seed.directory,
+      "--out", heliosRoot, "--west"], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
+    return { maps: (await readFile(join(heliosRoot, "corridor.txt"), "utf8")).trim().split(/\s+/u) };
+  });
+
   await step("real-actor-fixture", async () => {
     const {stdout} = await run(PYTHON, ["-X", "utf8", join(ROOT, "scripts/source-build/real-actor.py"),
       "--wz-root", options.wzRoot, "--parser-root", parser.directory, "--tools", seed.directory,
@@ -331,23 +339,23 @@ async function main() {
 
   if (options.payloadOnly) {
     const outputFile = join(ROOT, "dist/adventure-island-installation-bundle.json");
-    await buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile });
+    await buildTestHubPayload({ heliosRoot, base: m87.payload, gameRoot: seed.directory, outputFile });
     const bytes = await readFile(outputFile);
     await step("hub-payload", async () => ({ outputFile, content: JSON.parse(bytes.toString("utf8")).content.length, sha256: sha(bytes) }));
   } else {
     const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "../../frameworks/loom-realm"),
-      runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile }) });
+      runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ heliosRoot, base: m87.payload, gameRoot: seed.directory, outputFile }) });
     const payloadPath = staging.payloadOutputFile;
     const installed = await readFile(join(staging.stagingDir, "installation-bundle.json"));
     // Composing the hub payload again from the same package must reproduce the published bytes.
     const again = join(out, "hub-payload-again.json");
-    await buildTestHubPayload({ base: m87.payload, gameRoot: seed.directory, outputFile: again });
+    await buildTestHubPayload({ heliosRoot, base: m87.payload, gameRoot: seed.directory, outputFile: again });
     const first = sha(await readFile(payloadPath)), second = sha(await readFile(again));
     await rm(again);
     if (first !== second) throw new Error("the hub payload is not deterministic");
-    const verified = await verifyInstalledHub({ stagingDir: staging.stagingDir, gameRoot: seed.directory, base: m87.payload });
+    const verified = await verifyInstalledHub({ heliosRoot, stagingDir: staging.stagingDir, gameRoot: seed.directory, base: m87.payload });
     const envelopes = await readReviewedEnvelopes(M86_BUDGET);
-    const costs = await auditHubCosts({ payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
+    const costs = await auditHubCosts({ helios: true, payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
       skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
     await writeJson(join(out, "hub-costs.json"), costs);
     await writeJson(join(out, "flow-fields.json"), verified.flow);

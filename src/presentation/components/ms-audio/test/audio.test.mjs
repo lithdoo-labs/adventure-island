@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {MsAudioMixer} from '../src/ms-audio-mixer.mjs';
+import {MsAudio} from '../src/ms-audio.mjs';
+
+const ref = key => ({namespace: 'resource.Sound', key, contentVersion: 'sha256:' + 'a'.repeat(64)});
+const entry = {bytes: new Uint8Array([1]), mime: 'audio/mpeg', contentVersion: ref('use').contentVersion};
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const play = (player, eventId) => player.receiveRenderEvent({name: 'play', data: {clip: 'use', eventId}});
+
+function fixture(t, read = async () => entry) {
+  const reports = [], starts = [];
+  const doc = Object.assign(new EventTarget(), {defaultView: new EventTarget(), hidden: false});
+  const node = () => ({connect() {}, disconnect() {}, gain: {}});
+  globalThis.AudioContext = class extends EventTarget {
+    state = 'running';
+    currentTime = 0;
+    decodes = 0;
+    createGain = node;
+    createWaveShaper = node;
+    createMediaElementSource = node;
+    async decodeAudioData() { this.decodes++; return {duration: 1}; }
+    async resume() { this.state = 'running'; }
+    async suspend() { this.state = 'suspended'; }
+    async close() { this.state = 'closed'; }
+    createBufferSource() {
+      return {...node(), start(_, offset) { starts.push(offset); }, stop() { this.stopped = true; }};
+    }
+  };
+  globalThis.Audio = class {
+    paused = true;
+    async play() {
+      if (!doc.activated) throw new DOMException('gesture required', 'NotAllowedError');
+      this.paused = false;
+    }
+    pause() { this.paused = true; }
+    removeAttribute(key) { delete this[key]; }
+    load() {}
+  };
+  const context = {resources: {resource: read}, emitCustomEvent: (name, data) => reports.push({name, data})};
+  const props = () => ({isConnected: true, ownerDocument: doc, dataset: {}});
+  const mixer = Object.assign(new MsAudioMixer(), props(), {children: []});
+  mixer.receiveRenderContext(context);
+  mixer.connectedCallback();
+  const player = (data = {clips: {use: ref('use')}}) => {
+    const p = Object.assign(new MsAudio(), props(), {parentElement: mixer,
+      getAttribute: key => ({group: 'fx', loop: 'true'})[key]});
+    mixer.children.push(p);
+    p.receiveRenderContext(context);
+    p.receiveRenderData(data);
+    return p;
+  };
+  const remove = p => { p.isConnected = false; p.disconnectedCallback(); };
+  t.after(async () => {
+    mixer.children.forEach(remove);
+    remove(mixer);
+    await flush();
+    delete globalThis.Audio;
+    delete globalThis.AudioContext;
+  });
+  return {reports, doc, mixer, player, starts, remove};
+}
+
+test('two players share decoded PCM, mix independently, cap voices and release the last lease', async t => {
+  const {mixer, player, starts, remove} = fixture(t);
+  const a = player({clips: {use: ref('first')}, maxVoices: 1}), b = player();
+  mixer.receiveRenderData({volume: 0.9, groups: {fx: 0.65}});
+  assert.equal(mixer.master.gain.value, 0.9);
+  const curve = mixer.output.curve;
+  assert.equal(curve[2048 + 256], 0.5);
+  assert.equal(curve[2048 - 256], -0.5);
+  assert.ok(curve[2048 + 890] > 0.8 && curve[2048 + 890] < 1);
+  assert.ok(curve.every((v, i) => Math.abs(v) <= 1 && (!i || curve[i - 1] <= v)));
+  assert.equal(mixer.group('fx').gain.value, 0.65);
+  play(a, '1'); play(a, '1'); play(b, '1');
+  await flush();
+  assert.equal(mixer.audio.decodes, 1);
+  assert.deepEqual(starts, [0, 0]);
+  const first = a.voices.get('1').source;
+  play(a, '2');
+  await flush();
+  assert.equal(first.stopped, true);
+  assert.equal(b.voices.size, 1);
+  b.receiveRenderEvent({name: 'stop', data: {eventId: '1'}});
+  assert.equal(b.voices.size, 0);
+  remove(a);
+  await flush();
+  assert.equal(mixer.buffers.size, 1);
+  remove(b);
+  await flush();
+  assert.equal(mixer.buffers.size, 0);
+});
+
+test('pause resumes the same sample offset and backgrounding never queues combat effects', async t => {
+  const {doc, mixer, player, starts, reports} = fixture(t);
+  const p = player();
+  await flush();
+  mixer.audio.state = 'suspended';
+  play(p, 'blocked');
+  assert.equal(reports[0].name, 'audio.blocked');
+  play(p, 'blocked');
+  play(p, 'accepted');
+  await flush();
+  mixer.audio.currentTime = 0.3;
+  p.receiveRenderEvent({name: 'pause'});
+  p.receiveRenderEvent({name: 'resume'});
+  doc.hidden = true;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  play(p, 'hidden');
+  doc.hidden = false;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  await flush();
+  assert.deepEqual(starts, [0, 0.3]);
+  assert.equal(p.voices.size, 0);
+  play(p, 'another');
+  p.receiveRenderEvent({name: 'stopAll'});
+  await flush();
+  assert.deepEqual(starts, [0, 0.3]);
+});
+
+test('music retries on a gesture, survives reordering and retires on scene change', async t => {
+  const {player, remove, doc} = fixture(t);
+  const p = player({track: ref('music')});
+  await flush();
+  assert.equal(p.dataset.state, 'blocked');
+  doc.activated = true;
+  doc.defaultView.dispatchEvent(new Event('pointerup'));
+  await flush();
+  const audio = p.music;
+  assert.ok(audio.loop && !audio.paused);
+  remove(p);
+  p.isConnected = true;
+  p.connectedCallback();
+  p.receiveRenderData({track: ref('music')});
+  await flush();
+  assert.equal(p.music, audio);
+  remove(p);
+  await flush();
+  assert.ok(audio.paused && !audio.src);
+});
+
+test('departed players drop pending loads and failed resource reads stay local', async t => {
+  let resolve;
+  const pending = new Promise(done => { resolve = done; });
+  const {player, starts, remove, reports} = fixture(t, (_, __, key) =>
+    key === 'invalid' ? {...entry, mime: 'image/png'} : pending);
+  const a = player(), b = player({track: ref('track')});
+  play(a, '1');
+  remove(a); remove(b);
+  await flush();
+  resolve(entry);
+  await flush();
+  assert.deepEqual(starts, []);
+  assert.equal(b.music, null);
+  const invalid = player({track: ref('invalid')});
+  await flush();
+  assert.equal(invalid.dataset.state, 'error');
+  assert.equal(reports.length, 1);
+});

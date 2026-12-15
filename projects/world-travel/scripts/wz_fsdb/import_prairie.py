@@ -52,6 +52,26 @@ def attacks(root, tid, dest):
     return dict(properties=props, clips=clips, meta=meta)
 
 
+def export_body(root, tid, dest, info, names):
+    actions = [n.name for n in root.children() if n.name != "info"]
+    frames = []
+    for action in actions:
+        for f in root.get(action).children():
+            if not f.name.isdecimal():
+                continue
+            row = canvas(f, dest, "Mob", f"mob/{tid}/{action}/{f.name}")
+            p = row["properties"]
+            rect = "lt" in p and "rb" in p
+            require(rect or action in ("die1", "regen"), row["resource"])
+            frames.append(dict(action=action, **row, bodyRectStatus="source" if rect else "source-absent"))
+    mob.write_rows(dest / "[group]mob.ActionFrame" / f"mob.{tid}.jsonl", frames)
+    mob.write_json(dest / "[struct]mob.Mob" / f"mob.{tid}.json",
+                   dict(mobId=tid, name=names.get(tid + "/name").value, artworkId=tid, linkChain=[tid],
+                        info=info, actions=actions, missingGameplayBodyRects=0,
+                        gameplayBodyRectStatus="source-complete"))
+    return actions
+
+
 def export_prairie(directory, dest, ids, names, maps, extra):
     require(ids == {"4130103", "4230109", "4230110", "4230116", "4230117", "4230118",
                     "4230119", "4230120", "4230121", "4240000", "5120100"}, "prairie template set")
@@ -69,22 +89,7 @@ def export_prairie(directory, dest, ids, names, maps, extra):
             root = images[tid + ".img"].parse()
             info = mob.property_value(root.get("info"))
             require("link" not in info and ("skill" in info) == (tid == "4240000"), tid)
-            actions = [n.name for n in root.children() if n.name != "info"]
-            frames = []
-            for action in actions:
-                for f in root.get(action).children():
-                    if not f.name.isdecimal():
-                        continue
-                    row = canvas(f, dest, "Mob", f"mob/{tid}/{action}/{f.name}")
-                    p = row["properties"]
-                    rect = "lt" in p and "rb" in p
-                    require(rect or action in ("die1", "regen"), row["resource"])
-                    frames.append(dict(action=action, **row, bodyRectStatus="source" if rect else "source-absent"))
-            mob.write_rows(dest / "[group]mob.ActionFrame" / f"mob.{tid}.jsonl", frames)
-            mob.write_json(dest / "[struct]mob.Mob" / f"mob.{tid}.json",
-                           dict(mobId=tid, name=names.get(tid + "/name").value, artworkId=tid, linkChain=[tid],
-                                info=info, actions=actions, missingGameplayBodyRects=0,
-                                gameplayBodyRectStatus="source-complete"))
+            actions = export_body(root, tid, dest, info, names)
             if "attack1" in actions:
                 data["attacks"][tid] = attacks(root, tid, dest)
     finally:

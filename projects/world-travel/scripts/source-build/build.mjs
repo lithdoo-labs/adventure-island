@@ -11,7 +11,7 @@
  * source view. The build also emits the fixtures the env-gated tests need.
  *
  *   node --max-old-space-size=6144 scripts/source-build/build.mjs
- *     [--m10 0|1|2] [--out DIR] [--cache DIR] [--wz-root DIR] [--parser-checkout DIR] [--payload-only]
+ *     [--m10 0|1|2|3] [--out DIR] [--cache DIR] [--wz-root DIR] [--parser-checkout DIR] [--payload-only]
  */
 
 import { execFile } from "node:child_process";
@@ -78,7 +78,7 @@ function parseArguments(argv) {
     m10: 0, payloadOnly: false, verify: false, noCache: false };
   for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index];
-    if (name === "--m10" && ["0","1","2"].includes(argv[index+1])) options.m10 = Number(argv[++index]);
+    if (name === "--m10" && ["0","1","2","3"].includes(argv[index+1])) options.m10 = Number(argv[++index]);
     else if (name === "--payload-only") options.payloadOnly = true;
     else if (name === "--verify") options.verify = true;
     else if (name === "--no-cache") options.noCache = true;

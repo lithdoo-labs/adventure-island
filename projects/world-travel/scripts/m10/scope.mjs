@@ -20,7 +20,7 @@ function special(id) {
 }
 
 export function ordinaryMaps(stage = 0) {
-  assert.ok([0,1,2].includes(stage), 'Only M10.0 through M10.2 are admitted');
+  assert.ok([0,1,2,3].includes(stage), 'Only M10.0 through M10.3 are admitted');
   return Object.values(batches).slice(0,stage).flat();
 }
 
@@ -28,7 +28,7 @@ export function ordinaryMaps(stage = 0) {
 // reviewed delta, even when no build flags are available to the test runner.
 export function installedStage(fieldKeys) {
   const keys = new Set(fieldKeys);
-  const stage = batches[2].some(id => keys.has('map'+id)) ? 2 : batches[1].some(id => keys.has('map'+id)) ? 1 : 0;
+  const stage = [3,2,1].find(i => batches[i].some(id => keys.has('map'+id))) ?? 0;
   const extra = ordinaryMaps(stage);
   assert.ok(keys.has('bootstrap'));
   assert.equal(keys.size, fieldKeys.length);
@@ -71,5 +71,5 @@ export function checkScope(fields, stage) {
       }
     }
   }
-  assert.deepEqual([cross,same,npc,reactors,mobs,automatic], [[0,0,0,0,0,0],[48,3,28,9,0,0],[90,35,43,36,464,5]][stage]);
+  assert.deepEqual([cross,same,npc,reactors,mobs,automatic], [[0,0,0,0,0,0],[48,3,28,9,0,0],[90,35,43,36,464,5],[144,36,49,79,1185,5]][stage]);
 }

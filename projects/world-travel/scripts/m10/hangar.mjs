@@ -8,7 +8,7 @@ export function hangarDrawables(template, segments) {
   return staticDrawables(template, segments, '221000200');
 }
 
-export function staticDrawables(template, segments, mapId) {
+export function staticDrawables(template, segments, mapId, offset = 0) {
   assert.equal(template.graph.length, 1);
   assert.deepEqual(template.graph[0].transitions, []);
   return template.instances.map((placement, sourceOrder) => {
@@ -18,7 +18,7 @@ export function staticDrawables(template, segments, mapId) {
       .sort((a,b) => distance(a)-distance(b))[0];
     assert.ok(ground && distance(ground) <= 4, placement.key+' missing source floor');
     return reactorDrawable(template, placement, {
-      state: 0, sourceOrder, sortKey: avatarSortKey(ground.layer, ground.platform)-1,
+      state: 0, sourceOrder: offset+sourceOrder, sortKey: avatarSortKey(ground.layer, ground.platform)-1,
     });
   });
 }

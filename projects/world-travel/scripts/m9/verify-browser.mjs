@@ -12,6 +12,13 @@ const { chromium } = createRequire(
 // Each test starts on an authored foothold by the source portal. The worker,
 // destination maps, service worker, keyboard handling and clock are unmodified.
 const routes = {
+  terrace: ['220000000', -96, 29, 2, 6, '220010500', 0],
+  clouds: ['220010000', -817, 132, 4, 0, '220010001', 0],
+  sky: ['220010500', 978, 132, 4, 0, '220010600', 0],
+  factory: ['220010500', 129, 26, 4, 0, '220020300', 1],
+  machines: ['220020300', -149, 95, 1, 9, '220030200', 1],
+  knight: ['220010000', -937, -108, 4, 16],
+  sealed: ['220030200', 135, 14, 3, 15],
   meadow: ['221040000', -2313, 806, 3, 0],
   native: ['221040200', -1395, 866, 3, 0, '221040201', 0],
   summon: ['221040301', -4390, 416, 0, 5],
@@ -48,7 +55,8 @@ const [startId, worldX, worldY, layer, zM, targetId, npcCount, landingY] = route
   3,
   24,
 ];
-const name = 'm9-' + mode + '-test';
+const name = ['terrace','clouds','sky','factory','machines','knight','sealed'].includes(mode)
+  ? 'm10-factory-test' : 'm9-' + mode + '-test';
 const stagingDir = resolve('dist/staging', name);
 const payloadOutputFile = resolve('dist', name + '.json');
 await buildAdventureIslandPwaStaging({
@@ -127,9 +135,48 @@ try {
     console.log(await sample());
   };
   const up = () => page.keyboard.press('ArrowUp', { delay: 100 });
+  // If contact pushed the character out of a gate, approach it again via
+  // keyboard input. Do not reset the scene or suppress ordinary attacks.
+  async function enterGate(id,x,y) {
+    const deadline=Date.now()+20000;
+    while(Date.now()<deadline) {
+      const s=await sample();
+      if(s.map!==id) return;
+      const dx=x-Number(s.x);
+      if(Math.abs(dx)<=16 && Math.abs(y-Number(s.y))<=45) {
+        await up();
+        await page.waitForTimeout(500);
+        continue;
+      }
+      await page.keyboard.press(dx>0?'ArrowRight':'ArrowLeft',{delay:Math.min(250,Math.max(60,Math.abs(dx)*4))});
+      await page.waitForTimeout(100);
+    }
+    throw Error('Could not re-enter gate '+id+' '+JSON.stringify(await sample()));
+  }
   const open = () =>
     page.waitForFunction(() => document.querySelector('ms-reactor')?._data?.frameIndex === 0);
-  if (mode === 'meadow') {
+  if (mode === 'knight') {
+    await wait(startId);
+    await page.keyboard.press('KeyC');
+    const icon = () => page.evaluate(() => [...document.querySelectorAll('ms-effect')].some(el =>
+      el._data?.presentation?.effectKey?.startsWith('m10:selfBuff:')));
+    assert.ok(!(await icon()));
+    for (let i=0;i<5 && !(await icon());i++) {
+      await page.keyboard.press('ControlLeft',{delay:60});
+      await page.waitForTimeout(1500);
+    }
+    assert.ok(await icon(), 'missing knight status after hit');
+    await page.waitForTimeout(1000);
+    assert.ok(await icon(), 'status must outlast the action');
+    console.log('knight self buff passed');
+  } else if (mode === 'sealed') {
+    await wait(startId);
+    await up();
+    await page.waitForTimeout(1200);
+    await wait(startId);
+    assert.equal(await page.locator('ms-reactor').count(),4);
+    console.log('time tunnel remains closed');
+  } else if (mode === 'meadow') {
     await wait(startId);
     const land = y => page.waitForFunction(target =>
       document.querySelector('ms-avatar')?.parentElement?.getAttribute('world-y')===String(target),y);
@@ -197,7 +244,8 @@ try {
       await page.waitForFunction(() => document.querySelector('ms-audio[group=bgm]')?.music?.currentTime > 0);
       music = await page.evaluateHandle(() => document.querySelector('ms-audio[group=bgm]').music);
     }
-    await up();
+    if (mode==='clouds' || mode==='sky') await enterGate(startId,worldX,worldY);
+    else await up();
     await wait(targetId);
     if (music) assert.ok(await page.evaluate(original =>
       document.querySelector('ms-audio[group=bgm]')?.music === original && !original.paused, music));
@@ -206,11 +254,16 @@ try {
       assert.equal(await page.locator('ms-reactor').count(), 9);
       await page.waitForFunction(y => Number(document.querySelector('ms-avatar')?.parentElement?.getAttribute('world-y')) === y, landingY);
     }
+    if (mode === 'factory' || mode === 'machines') {
+      assert.equal(await page.locator('ms-reactor').count(),4);
+      assert.equal(await page.locator('ms-mob').count(),mode === 'factory' ? 28 : 35);
+    }
     if (mode === 'native') assert.equal(await page.locator('ms-mob').count(),21);
     if (mode === 'bunker' || mode === 'base')
       assert.equal(await page.locator('ms-reactor').count(),mode === 'base' ? 1 : 8);
     if (['combat','tower','commander','hidden'].includes(mode)) assert.ok((await page.locator('ms-mob').count()) > 0);
-    await up();
+    if(mode==='sky') await enterGate(targetId,-977,132);
+    else await up();
     await wait(startId);
     if (music) assert.ok(await page.evaluate(original =>
       document.querySelector('ms-audio[group=bgm]')?.music === original && !original.paused, music));

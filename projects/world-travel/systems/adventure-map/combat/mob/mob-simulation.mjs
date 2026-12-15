@@ -101,6 +101,7 @@ function stepV4(runtime, intents) {
     if(mob.skill)mob.skill.cooldownMs=Math.max(0,mob.skill.cooldownMs-20);
     if (mob.skill?.mist && (mob.skill.mist.remainingMs-=20)<=0) delete mob.skill.mist;
     if (mob.skill?.extraCooldowns) mob.skill.extraCooldowns=mob.skill.extraCooldowns.map(ms=>Math.max(0,ms-20));
+    if (mob.skill?.selfBuffMs) mob.skill.selfBuffMs -= 20;
     if (mob.skill?.immunityMs) mob.skill.immunityMs -= 20;
     mob.ai.aggroRemainingMs = Math.max(0, mob.ai.aggroRemainingMs - 20);
     mob.ai.cooldownRemainingMs = Math.max(0, mob.ai.cooldownRemainingMs - 20);

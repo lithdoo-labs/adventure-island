@@ -3,6 +3,7 @@ import {ordinaryMaps} from '../m10/scope.mjs';
 import {verifyFormSkills} from './verify-form-skills.mjs';
 import {decodeEntry as decode} from './field-codec.mjs';
 import assert from 'node:assert/strict';
+import {factoryMapStamps} from '../../systems/adventure-map/combat/mob/factory-map-stamps.mjs';
 import {prairieMapStamps} from '../../systems/adventure-map/combat/mob/prairie-map-stamps.mjs';
 import {westMapStamps} from '../../systems/adventure-map/combat/mob/west-map-stamps.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -27,15 +28,16 @@ export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,
   const equivalent = new Map([['910000000','222000000']]);
   if (m10) assert.ok(helios);
   const added = ordinaryMaps(m10);
-  const prairie = new Map();
-  const prairieIds = m10===2 ? Object.keys(prairieMapStamps) : [];
+  const regionalSkills = new Map();
+  const regionStamps = {...(m10>=2 && prairieMapStamps), ...(m10>=3 && factoryMapStamps)};
+  const regionIds = Object.keys(regionStamps);
   for (const id of ordinaryMaps(Math.min(m10,1))) equivalent.set(id, '222000000');
   if(helios){
     for(const id of ['222020110','222020111','222020210','222020211','220000500','220000000'])equivalent.set(id,'222000000');
     for(const id of ['222020200','222020300'])equivalent.set(id,'222020100');
   }
   const west = helios ? Object.keys(westMapStamps) : [];
-  const sourceId = id => west.includes(id) || prairieIds.includes(id) ? '222020100' : equivalent.get(id) ?? id;
+  const sourceId = id => west.includes(id) || regionIds.includes(id) ? '222020100' : equivalent.get(id) ?? id;
   const images=new Map(payload.content.filter(e=>e.mime==='image/png').map(e=>{const b=Buffer.from(e.body,'base64');return [id(e),{width:b.readUInt32BE(16),height:b.readUInt32BE(20),raw:b.length,version:'sha256:'+sha(b)}];}));
   const player=new Set(payload.content.filter(e=>e.mime==='image/png'&&['resource.Skill','resource.Effect'].includes(e.namespace)).map(id));
   for(const e of payload.content.filter(e=>e.namespace==='struct.AdventureAvatarPlan'))for(const d of collectRenderResources(decode(e)))player.add(id(d.resource));
@@ -52,9 +54,9 @@ export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,
   }
   // Retz supplies the shared status preload. Add the union of all regional
   // attack, cast and summon frames, including guards without native placements.
-  for(const mapId of prairieIds){
+  for(const mapId of regionIds){
     const m=fields.get(mapId).mobPlan,base=fields.get(sourceId(mapId)).mobPlan;
-    assert.equal(m.compatibilityStamp,prairieMapStamps[mapId]);
+    assert.equal(m.compatibilityStamp,regionStamps[mapId]);
     for(const k of ['skillPreparationResources','playerStatusResources','ordinaryPolicy','attackPolicy'])assert.deepEqual(m[k],base[k]);
     const resources=new Set(m.templates.flatMap(t=>[
       ...t.auxiliaryResources, ...t.skillResources,
@@ -62,7 +64,7 @@ export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,
     ]).map(id));
     const prepared=new Set(m.preparedImages.map(id));
     for(const key of resources) assert.ok(prepared.has(key),key);
-    prairie.set(mapId,resources);
+    regionalSkills.set(mapId,resources);
   }
   for(const [mapId,reference] of equivalent){
     for(const key of ['templates','preparedImages','skillPreparationResources','playerStatusResources','attackPolicy','skillContentStamp','ordinaryPolicy'])
@@ -92,7 +94,7 @@ export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,
     return result;
   }
   function withPrairie(cost,...mapIds) {
-    const extra=measure(new Set(mapIds.flatMap(k=>[...prairie.get(k)??[]])));
+    const extra=measure(new Set(mapIds.flatMap(k=>[...regionalSkills.get(k)??[]])));
     const result={...replacePlayer(cost)};
     for(const k of ['images','raw','rgba','declarations']) if(k in result)result[k]+=extra[k==='declarations'?'images':k];
     return result;

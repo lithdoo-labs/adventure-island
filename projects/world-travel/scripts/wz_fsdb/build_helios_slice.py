@@ -20,7 +20,7 @@ def save(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf8", newline="\n")
 
 
-def export_life(root, wz_dir, dest, maps, corridor, *, towns=(), prairie=()):
+def export_life(root, wz_dir, dest, maps, corridor, *, towns=(), prairie=(), factory=()):
     archives = json.loads((wz_dir / "manifest.json").read_text(encoding="utf8"))["archives"]
     for entry in archives:
         if entry["path"] in ("Npc.wz", "String.wz"):
@@ -32,6 +32,8 @@ def export_life(root, wz_dir, dest, maps, corridor, *, towns=(), prairie=()):
         images = dict(npcs.root.walk_images())
         names = dict(strings.root.walk_images())["Npc.img"].parse()
         actors = {}
+        factory_ids = set()
+        factory_count = 0
         prairie_ids = set()
         prairie_count = 0
         west_ids = set()
@@ -45,7 +47,11 @@ def export_life(root, wz_dir, dest, maps, corridor, *, towns=(), prairie=()):
                 else:
                     require(row["type"] == "n", "unexpected life type")
                     people.append(dict(sourceOrder=i, sourceIndex=source.name, fields=row))
-            if mid in prairie and mobs:
+            if mid in factory and mobs:
+                factory_ids.update(m["id"] for m in mobs)
+                factory_count += len(mobs)
+                mob.write_rows(dest / "[group]mob.Placement" / f"map.{mid}.jsonl", mobs)
+            elif mid in prairie and mobs:
                 prairie_ids.update(m["id"] for m in mobs)
                 prairie_count += len(mobs)
                 mob.write_rows(dest / "[group]mob.Placement" / f"map.{mid}.jsonl", mobs)
@@ -95,6 +101,10 @@ def export_life(root, wz_dir, dest, maps, corridor, *, towns=(), prairie=()):
         if west_ids:
             require(west_count == 771 and len(west_ids) == 14, "unexpected western placements")
             export_west_mobs(wz_dir, dest, west_ids, dict(strings.root.walk_images())["Mob.img"].parse())
+        if factory:
+            from import_factory import export_factory
+            require(factory_count == 721, "unexpected M10.3 monster count")
+            export_factory(wz_dir, dest, factory_ids, dict(strings.root.walk_images())["Mob.img"].parse(), maps, factory)
         if prairie:
             from import_prairie import export_prairie
             require(prairie_count == 464, "unexpected M10.2 monster count")
@@ -209,6 +219,7 @@ def build(out, fields, wz_root=WZ, game=GAME, west=False, m10=0):
     wz = cms.open_package(wz_root, "Map.wz")
     try:
         corridor = EAST + WEST if west else EAST
+        factory = []
         towns = []
         prairie = []
         if m10:
@@ -219,12 +230,16 @@ def build(out, fields, wz_root=WZ, game=GAME, west=False, m10=0):
             require(len(towns) == len(set(towns)) == 21, "M10.1 map count")
             corridor = [*corridor, *towns]
             export_hangar(wz_root, dest, dict(wz.root.walk_images()))
-            if m10 == 2:
+            if m10 >= 2:
                 prairie = list(map(int, batches["2"]))
                 require(len(prairie) == len(set(prairie)) == 21, "M10.2 map count")
                 corridor.extend(prairie)
+            if m10 >= 3:
+                factory = list(map(int, batches["3"]))
+                require(len(factory) == len(set(factory)) == 25, "M10.3 map count")
+                corridor.extend(factory)
         ids = {str(mid) for mid in corridor}
-        export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor, towns=towns, prairie=prairie)
+        export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor, towns=towns, prairie=prairie, factory=factory)
         if fields is None:
             fields = out / "cms/[FSDB]cms"
             store = cms.Store(fields, roundtrip=False)
@@ -248,7 +263,7 @@ if __name__ == "__main__":
     parser.add_argument("--west", "--west-preview", action="store_true", help="Include the complete western corridor")
     parser.add_argument("--wz-root", type=Path, default=WZ)
     parser.add_argument("--game-root", type=Path, default=GAME)
-    parser.add_argument("--m10", type=int, choices=(0, 1, 2), default=0)
+    parser.add_argument("--m10", type=int, choices=(0, 1, 2, 3), default=0)
     args = parser.parse_args()
     cms.load_dependencies(args.parser_root)
     build(args.out, args.converted_maps, args.wz_root, args.game_root, args.west, args.m10)

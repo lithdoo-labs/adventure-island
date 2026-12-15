@@ -524,6 +524,69 @@
     maxIdLength: 256
   });
 
+  // msc/components/ms-mob/src/factory-skill.mjs
+  var factoryBodies = [
+    [
+      "3230305/skill1",
+      [
+        [
+          "mob/3230305/skill1/0",
+          "sha256:915bb48244d69a70c9409fb3cd8ad3a2962537fb90836235f3909af1a7bd2e03",
+          95,
+          125
+        ],
+        [
+          "mob/3230305/skill1/1",
+          "sha256:fdef1456cc383f45829ae97ded9296ff6107f95b0342de470522566b3fbaa273",
+          96,
+          123
+        ],
+        [
+          "mob/3230305/skill1/2",
+          "sha256:87d7595844856eb0c575c95f7ad1233fa7e4af2dcd78c92f8aeed57a4ba25ac2",
+          97,
+          121
+        ],
+        [
+          "mob/3230305/skill1/3",
+          "sha256:0b9c5b7e70103b5636bfae0eb66d42cdf652f7a0ab8ca44a3c17942785b16021",
+          96,
+          123
+        ],
+        [
+          "mob/3230305/skill1/4",
+          "sha256:915bb48244d69a70c9409fb3cd8ad3a2962537fb90836235f3909af1a7bd2e03",
+          95,
+          125
+        ],
+        [
+          "mob/3230305/skill1/5",
+          "sha256:fdef1456cc383f45829ae97ded9296ff6107f95b0342de470522566b3fbaa273",
+          96,
+          123
+        ],
+        [
+          "mob/3230305/skill1/6",
+          "sha256:87d7595844856eb0c575c95f7ad1233fa7e4af2dcd78c92f8aeed57a4ba25ac2",
+          97,
+          121
+        ],
+        [
+          "mob/3230305/skill1/7",
+          "sha256:0b9c5b7e70103b5636bfae0eb66d42cdf652f7a0ab8ca44a3c17942785b16021",
+          96,
+          123
+        ],
+        [
+          "mob/3230305/skill1/8",
+          "sha256:915bb48244d69a70c9409fb3cd8ad3a2962537fb90836235f3909af1a7bd2e03",
+          95,
+          125
+        ]
+      ]
+    ]
+  ];
+
   // msc/components/ms-mob/src/prairie-skill.mjs
   var prairieBodies = [
     [
@@ -571,6 +634,7 @@
 
   // msc/components/ms-mob/src/skill-body-permissions.mjs
   var skillBodies = new Map([
+    ...factoryBodies,
     ...prairieBodies,
     ["3000001/skill1", [["mob/3000001/skill1/0", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/1", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/2", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/3", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/4", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/5", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/6", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/7", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/8", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60]]],
     ["3000002/skill1", [["mob/3000001/skill1/0", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/1", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/2", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/3", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/4", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/5", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/6", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60], ["mob/3000001/skill1/7", "sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4", 52, 54], ["mob/3000001/skill1/8", "sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7", 49, 60]]],

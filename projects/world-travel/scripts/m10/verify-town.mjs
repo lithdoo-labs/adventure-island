@@ -22,7 +22,8 @@ const fields = new Map(records.filter(e => e.key !== 'bootstrap').map(e => {
 }));
 checkScope([...fields.values()],stage);
 const installed = new Set(ordinaryMaps(stage));
-const prairie = new Set(ordinaryMaps(stage).slice(21));
+const regional = new Set(ordinaryMaps(stage).slice(21));
+const added = new Set(ordinaryMaps(stage).slice(ordinaryMaps(stage-1).length));
 const tick = (f,state,input={}) => stepMovementForMap(state,input,f.footholdCollisionPlan,
   f.ropeCollisionPlan,f.movementConfig,f.mapEnvironment);
 const at = (f,x,y) => createMovementStateForMap({worldX:x,worldY:y,
@@ -74,7 +75,7 @@ for (const [id,f] of fields) {
         fieldState:f.fieldState, movementState:{}, sourcePortal:p, viewport:{width:1000,height:700},
         travelToken:doors.length+1, sceneEpoch:0, deferCommit:true, bootstrapMapId:'910000000',
       };
-      if (prairie.has(to) && !failures.has(to)) {
+      if (regional.has(to) && !failures.has(to)) {
         const before=structuredClone(f.fieldState);
         const controller=new AbortController();
         const cancel=await prepareCrossMapPortalCommit({...request,signal:controller.signal,
@@ -86,7 +87,7 @@ for (const [id,f] of fields) {
         assert.equal(cancel.code,'PORTAL_PREPARE_CANCELLED');
         const corrupt=await prepareCrossMapPortalCommit({...request,scope:{record:async (...args)=>{
           const response=await content.record(...args);
-          if(args[2]==='m10.prairie-combat') response.value.templates[0].contentStamp='foreign';
+          if(['m10.prairie-combat','m10.factory-combat'].includes(args[2])) response.value.templates[0].contentStamp='foreign';
           return response;
         }}});
         assert.equal(corrupt.code,'PORTAL_TARGET_PLAN_INVALID');
@@ -114,18 +115,18 @@ for (const [id,f] of fields) {
   }
 }
 assert.deepEqual(arrivals.sort(),[['in01','out00',-3342],['in02','out01',-1361],['in03','out02',643]]);
-assert.deepEqual(failures,prairie);
-assert.equal(doors.length,stage===2?125:51);
+assert.deepEqual(failures,regional);
+assert.equal(doors.length,[0,51,125,180][stage]);
 const probes = await readFile(new URL('../../design/references/M10-PORTAL-PROBES.csv',import.meta.url),'utf8');
 const expected = probes.trim().split(/\r?\n/u).slice(1).map(row => row.split(','))
-  .filter(cols => installed.has(cols[0]) || installed.has(cols[6]))
+  .filter(cols => fields.has(cols[0]) && fields.has(cols[6]) && (installed.has(cols[0]) || installed.has(cols[6])))
   .map(cols => [cols[0],cols[2],cols[6],cols[8]]);
-assert.equal(expected.length,stage===2?90:48);
-if(stage===2) {
+assert.equal(expected.length,[0,48,90,144][stage]);
+if(stage>=2) {
   const paths=await readFile(new URL('../../design/references/M10-PLAYTEST-ROUTES.csv',import.meta.url),'utf8');
-  const routeDoors = paths.split(/\r?\n/u).filter(row=>row.startsWith('M10.2,')).map(row=>row.split(','));
+  const routeDoors = paths.split(/\r?\n/u).filter(row=>row.startsWith('M10.'+stage+',')).map(row=>row.split(','));
   assert.deepEqual(routeDoors.map(c=>[c[3],c[5],c[9],c[11]]).sort(),
-    doors.filter(([a,,b])=>a!==b && (prairie.has(a)||prairie.has(b))).sort());
+    doors.filter(([a,,b])=>a!==b && (added.has(a)||added.has(b))).sort());
   const ropes=fields.get('221040000').ropeCollisionPlan.segments;
   assert.deepEqual(ropes.map(s=>s.id),[1,3,4,5,6,7,8,9,10,11]);
   assert.equal(ropes.find(s=>s.id===10).x,-2313);
@@ -160,8 +161,7 @@ for (const [start,input,end] of [[88,{up:true},-53],[-53,{down:true},88]]) {
 if (process.argv[3]) {
   const baseline = JSON.parse(await readFile(process.argv[3]));
   const old = baseline.content.filter(e => e.namespace === 'struct.AdventureFieldPlan' && e.key !== 'bootstrap');
-  assert.equal(old.length,stage===2?201:180);
-  const added=stage===2?prairie:installed;
+  assert.equal(old.length,180+ordinaryMaps(stage-1).length);
   // Earlier stage captures can predate the two Free Market links.
   const marketLinks = [
     ['910000000','in04','220000000','market00'],
@@ -188,7 +188,7 @@ if (process.argv[3]) {
     });
     assert.deepEqual(current.portalLogicalIndex.entries,entries,'unexpected door change '+before.mapId);
   }
-  assert.deepEqual(changed,stage===2?{221000000:1,221020700:1}:{'220000000':7,'220000300':7,'221000000':2,'221024400':1,'222020300':1});
+  assert.deepEqual(changed,stage===3?{220000000:1}:stage===2?{221000000:1,221020700:1}:{'220000000':7,'220000300':7,'221000000':2,'221024400':1,'222020300':1});
   console.log('Verified previous stage comparison',changed);
 }
 console.log(JSON.stringify({bundleId:payload.bundleId, maps:fields.size, doors:doors.length, faultRetries:failures.size, arrivals, ladder:'passed'}));

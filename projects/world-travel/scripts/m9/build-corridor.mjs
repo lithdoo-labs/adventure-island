@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { readReactorTemplate } from '../../../../src/content/map/reactor.mjs';
 import { validateFieldTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import { ordinaryMaps } from '../m10/scope.mjs';
+import { factoryMobs } from '../m10/factory-mobs.mjs';
 import { prairieMobs } from '../m10/prairie-mobs.mjs';
 import { hangarDrawables, staticDrawables } from '../m10/hangar.mjs';
 import { westernMobs } from './derive-western-mobs.mjs';
@@ -126,8 +127,9 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
   const heliosTemplate = readReactorTemplate(await read(dir + '[struct]map.Reactor/reactor.2208004.json'));
   const actors = await read('npc.json');
   const { maps: west, catalog } = await westernMobs(gameRoot, fields);
-  const prairie = m10 === 2 ? await prairieMobs(gameRoot, fields) : {maps:new Map(), reactors:{}};
-  const mobs = new Map([...(await easternMobs(gameRoot, fields, extra)), ...west, ...prairie.maps]);
+  const prairie = m10 >= 2 ? await prairieMobs(gameRoot, fields) : {maps:new Map(), reactors:{}};
+  const factory = m10 >= 3 ? await factoryMobs(gameRoot, fields) : {maps:new Map(), reactors:{}};
+  const mobs = new Map([...(await easternMobs(gameRoot, fields, extra)), ...west, ...prairie.maps, ...factory.maps]);
   const publishedMapIds = [...new Set([...fields.map((f) => f.mapId), ...mobs.keys()])];
   const prior = fields.find((f) => f.mapId === '222020100');
   const reference = fields.find((f) => f.mapId === '222000000').npcPlan;
@@ -146,6 +148,8 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
       staticReactors: mapId === '221000200'
         ? hangarDrawables(readReactorTemplate(await read(dir + '[struct]map.Reactor/reactor.2212004.json')),
           mobPlan.footholdCollisionPlan.segments)
+        : factory.reactors[mapId] ? factory.reactors[mapId].flatMap((record, index) =>
+          staticDrawables(readReactorTemplate(record), mobPlan.footholdCollisionPlan.segments, mapId, index))
         : prairie.reactors[mapId] ? staticDrawables(readReactorTemplate(prairie.reactors[mapId]),
           mobPlan.footholdCollisionPlan.segments, mapId) : undefined,
       heliosTemplate,
@@ -158,7 +162,7 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
         { mapId, ...actors[mapId] },
         reference,
         oldTemplates,
-        prairie.maps.has(mapId) ? 'm10-prairie-v1' : extra.includes(mapId) ? 'm10-town-v1' : west.has(mapId) ? 'm9-west-v1' : 'm9-east-v1',
+        factory.maps.has(mapId) ? 'm10-factory-v1' : prairie.maps.has(mapId) ? 'm10-prairie-v1' : extra.includes(mapId) ? 'm10-town-v1' : west.has(mapId) ? 'm9-west-v1' : 'm9-east-v1',
       );
     const field = upgradeNpcField(plan, npc).field;
     assert.ok(validateFieldTree(field.root).ok, mapId);
@@ -168,5 +172,5 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
     }
     added.push(field);
   }
-  return { fields: added, catalog, prairieCatalog: prairie.catalog };
+  return { fields: added, catalog, prairieCatalog: prairie.catalog, factoryCatalog: factory.catalog };
 }

@@ -9,7 +9,17 @@ import {groundColumns,drawGroundAreas,groundAreaStep,intersectsGroundAreas} from
 import {assertInstallationBudget} from '../scripts/pwa/assert-installation-budget.mjs';
 
 import {summonTemplates} from '../systems/adventure-map/combat/mob/summon-templates.mjs';
+import {verifyInstalledFactory} from '../scripts/m10/verify-factory.mjs';
+import {factoryMapStamps} from '../systems/adventure-map/combat/mob/factory-map-stamps.mjs';
 import {prairieMapStamps} from '../systems/adventure-map/combat/mob/prairie-map-stamps.mjs';
+
+test('M10.3 installed factory machinery, self-only casts, expiry and return',async t=>{
+  if (!process.env.TEST_HUB_BUNDLE) return t.skip('requires installed hub');
+  const payload=JSON.parse(await readFile(process.env.TEST_HUB_BUNDLE));
+  const keys=payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>e.key);
+  if (keys.length===124 || installedStage(keys)<3) return t.skip('requires factory batch');
+  await verifyInstalledFactory(payload);
+});
 
 test('M10.2 preserves duplicate summon slots and rejects ambiguous numeric keys',()=>{
   const read = sourceFields=>summonTemplates({family:'summon',sourceFields:{limit:3,...sourceFields}});
@@ -29,7 +39,7 @@ test('M10.2 excludes only the exact reversed rung, leaving adjacent climbable ge
   assert.throws(()=>build({...reversed,x:-2313}),/y1/);
 });
 
-test('M10.1 exactly matches the reviewed 21 ordinary town maps and preserves stage zero',async () => {
+test('M10.1–3 match each reviewed map batch and preserve stage zero',async () => {
   const reference = await readFile(new URL('../design/references/M10-ORDINARY-MAPS.csv',import.meta.url),'utf8');
   const town = reference.split(/\r?\n/u).filter(r => r.startsWith('1,')).map(r => r.split(',')[1]);
   assert.equal(town.length,21);
@@ -40,7 +50,11 @@ test('M10.1 exactly matches the reviewed 21 ordinary town maps and preserves sta
   assert.equal(prairie.length,21);
   assert.deepEqual(ordinaryMaps(2),[...town,...prairie]);
   assert.deepEqual(Object.keys(prairieMapStamps),prairie.toSorted());
-  assert.throws(() => ordinaryMaps(3));
+  const factory=reference.split(/\r?\n/u).filter(r=>r.startsWith('3,')).map(r=>r.split(',')[1]);
+  assert.equal(factory.length,25);
+  assert.deepEqual(ordinaryMaps(3),[...town,...prairie,...factory]);
+  assert.deepEqual(Object.keys(factoryMapStamps),factory.toSorted());
+  assert.throws(() => ordinaryMaps(4));
   const route = JSON.parse(await readFile(new URL('../design/references/M9-HELIOS-ROUTE.json',import.meta.url)));
   const legacy = await readFile(new URL('../scripts/wz_fsdb/village-walk-map-ids.txt',import.meta.url),'utf8');
   const base = ['bootstrap','map910000000',...[...legacy.trim().split(/\s+/u),...route.east,...route.west].map(id => 'map'+id)];
@@ -49,6 +63,11 @@ test('M10.1 exactly matches the reviewed 21 ordinary town maps and preserves sta
   assert.equal(installedStage(keys),1);
   const expanded=[...keys,...prairie.map(id=>'map'+id)];
   assert.equal(installedStage(expanded),2);
+  const full=[...expanded,...factory.map(id=>'map'+id)];
+  assert.equal(installedStage(full),3);
+  assert.throws(()=>installedStage(full.slice(0,-1)));
+  assert.throws(()=>installedStage(full.with(-1,'map220040000')));
+  assert.throws(()=>installedStage(full.with(-1,'map922000020')));
   assert.throws(()=>installedStage(expanded.slice(0,-1)));
   assert.throws(()=>installedStage(expanded.with(-1,'map221023401')));
   assert.throws(() => installedStage(keys.slice(0,-1)));

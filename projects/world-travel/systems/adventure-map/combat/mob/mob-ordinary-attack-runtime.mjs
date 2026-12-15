@@ -78,6 +78,8 @@ export function stepMobOrdinaryAttacks(runtime,input) {
             }
           }
         }
+        // CMS079 100/1 is visual only. Never route it to player hits or immunity.
+        else if (binding.family==='selfBuff') mob.skill.selfBuffMs=binding.sourceFields.time*1000;
         else if (binding.family==='summon') spawnSkillMobs(runtime,mob,binding);
         else if (binding.family==='mist') {
           if (rollSkillProbability(runtime,binding.probabilityPercent)) mob.skill.mist=createMist(runtime,binding,cast.bindingIndex ?? 0,cast,source);

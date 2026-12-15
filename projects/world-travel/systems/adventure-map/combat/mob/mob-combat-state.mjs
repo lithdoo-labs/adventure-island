@@ -105,6 +105,7 @@ export function applyMobCombatReaction(plan, mob, reaction, count, context) {
   if (mob.motion.kind === 'free') mob.motion.velocityX = mob.motion.velocityY = 0;
   if (reaction.terminal) {
     if(mob.skill)mob.skill.cast=null;
+    if (mob.skill?.selfBuffMs) mob.skill.selfBuffMs=0;
     if (mob.skill?.immunityMs) mob.skill.immunityMs=0;
     if (mob.skill?.mist) delete mob.skill.mist;
     c.life = 'dying'; c.pose = 'die'; c.reactionRemainingMs = 0; c.reactionFacing = terminalFacing;
@@ -146,8 +147,10 @@ export function validateMobCombatState(plan, mob, template, placement, { snapsho
   if (plan.formatVersion===5) {
     const binding=admittedSkillBinding(template,mob.skill.cast?.bindingIndex);
     const bindings=template.skillBindings;
+    const hasSelfBuff = bindings.length===1 && binding.family==='selfBuff';
     const hasImmunityClock = bindings.some(isImmunity) && Object.hasOwn(mob.skill,'immunityMs');
-    record(mob.skill,['cooldownMs','nextSerial','ordinaryFirst','cast',...(hasImmunityClock ? ['immunityMs'] : [])],
+    record(mob.skill,['cooldownMs','nextSerial','ordinaryFirst','cast',...(hasImmunityClock ? ['immunityMs'] : []),
+      ...(hasSelfBuff && Object.hasOwn(mob.skill,'selfBuffMs') ? ['selfBuffMs'] : [])],
       [...(bindings.length>1 ? ['cursor','extraCooldowns',...(bindings.some(isImmunity) ? ['immunityIndex','immunitySerial'] : [])] : []), ...(bindings.some(b=>b.family==='mist') && !snapshot ? ['mist'] : [])]);
     requireMob((mob.skill.cursor!==undefined)===(mob.skill.extraCooldowns!==undefined),'incomplete skill rotation');
     if (mob.skill.immunityIndex!==undefined) {
@@ -159,6 +162,12 @@ export function validateMobCombatState(plan, mob, template, placement, { snapsho
       number(mob.skill.cursor,0,bindings.length-1,true);
       requireMob(mob.skill.extraCooldowns?.length===bindings.length-1,'invalid skill cooldowns');
       mob.skill.extraCooldowns.forEach((ms,i)=>tickValue(ms,bindings[i+1].cooldownMs));
+    }
+    if (hasSelfBuff && Object.hasOwn(mob.skill,'selfBuffMs')) {
+      tickValue(mob.skill.selfBuffMs, c.life === 'alive' ? binding.sourceFields.time*1000 : 0);
+      requireMob(!mob.skill.selfBuffMs || (mob.skill.nextSerial>1 &&
+        mob.skill.cooldownMs-mob.skill.selfBuffMs===binding.cooldownMs-binding.releaseAgeMs-binding.sourceFields.time*1000),
+        'self buff requires a released cast');
     }
     if (hasImmunityClock) {
       tickValue(mob.skill.immunityMs, c.life === 'alive' ? admittedSkillBinding(template,mob.skill.immunityIndex).sourceFields.time * 1000 : 0);
@@ -244,7 +253,7 @@ export function validateMobCombatState(plan, mob, template, placement, { snapsho
 
 /** Admission reach only. DR-04 reuses this geometry when it implements release/settlement. */
 export function mobSkillGeometryReaches(binding,source,facing,playerRect) {
-  if (isImmunity(binding) || binding.family==='summon') return true; // Self-targeted on an existing positive aggro lease.
+  if (isImmunity(binding) || binding.family==='selfBuff' || binding.family==='summon') return true; // Self-targeted on an existing positive aggro lease.
   const {lt,rb}=binding.geometry ?? binding.sourceFields;
   const local={left:lt[0],top:lt[1],right:rb[0],bottom:rb[1]};
   return playerRect!==null && contactRectsIntersect(contactWorldRect(local,facing,source),playerRect);

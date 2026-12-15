@@ -67,7 +67,7 @@ export function projectCasterEffects(runtime) {
   const { sceneEpoch } = runtime.combatContext;
   for (const mob of runtime.mobs) {
     const cast = mob.skill?.cast;
-    if (!cast && !mob.skill?.immunityMs && !mob.skill?.mist && !mob.summon) continue;
+    if (!cast && !mob.skill?.selfBuffMs && !mob.skill?.immunityMs && !mob.skill?.mist && !mob.summon) continue;
     const template = runtime.plan.templates.find(t => t.templateId === mob.templateId);
     const binding = admittedSkillBinding(template,cast?.bindingIndex);
     const { worldX, worldY } = mobPosition(runtime.plan, mob);
@@ -90,6 +90,12 @@ export function projectCasterEffects(runtime) {
         effects.push({node:effectNode(key,sceneEpoch,prepared,(b.sourceFields.time*1000-area.remainingMs)%prepared.timeline.durationMs,'left',tile.x,area.box.bottom),
           effect:{key,relation:'after',orderSerial:area.serial,componentIndex:10+i,owner:{kind:'mob',instanceId:mob.instanceId}}});
       }
+    }
+    if (mob.skill.selfBuffMs) {
+      const serial = mob.skill.nextSerial - 1;
+      const key = ['m10:selfBuff', sceneEpoch, mob.instanceId, serial].join(':');
+      effects.push({node:effectNode(key,sceneEpoch,preparedClip(binding.clips.mob,'hold'),0,'left',worldX,worldY),
+        effect:{key,relation:'after',orderSerial:serial,componentIndex:4,owner:{kind:'mob',instanceId:mob.instanceId}}});
     }
     if (mob.skill.immunityMs) {
       const serial = mob.skill.immunitySerial ?? mob.skill.nextSerial - 1;

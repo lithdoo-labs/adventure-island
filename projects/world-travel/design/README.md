@@ -1,3 +1,5 @@
+> **2026-12-16 M10.3 本地候选。** 使用 `--m10 3` 构建 247 图。见[露台、工厂与 R31 验证](roadmap/M10-FACTORY-IMPLEMENTATION.md)。
+
 > **2026-12-16 M10.2 本地候选。** 使用 `--m10 2` 构建 222 图。见[草原、隐藏的塔和召唤系统验证](roadmap/M10-PRAIRIE-IMPLEMENTATION.md)。
 
 > **2026-12-16 M10.1 本地候选。** 默认保留 180 图，使用 `--m10 1` 构建首批 201 图。见[实现、运行方式与验收边界](roadmap/M10-TOWN-IMPLEMENTATION.md)。

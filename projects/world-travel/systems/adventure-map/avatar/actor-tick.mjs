@@ -27,12 +27,12 @@ export function prepareActorTicks({handler,combat,count,body,field,movement,jump
         bodyChanged:previousBodyKey!==body.activeBody.key,morphExpired:expired};
       return {...args,avatarQueries:handler.prepareAvatarQueries(handler.currentMap,avatarCombatQueries(args))};
     });
-  },result=>{
+  },(result,runtime)=>{
     const before=projectAvatarLocomotionAttrs(field).action;
     movement=result.movement;field=applyMovementToFieldState(field,movement);
     if(result.dispelMorph){body=structuredClone(body);use(body,write=>write.write('dispel',field));}
     if(!body.activeCast&&before!==projectAvatarLocomotionAttrs(field).action)body={...body,locomotionElapsedMs:0};
-    return afterTick?.(result,{body,field,movement,stunned});
+    return afterTick?.(result,{body,field,movement,stunned,runtime});
   });
   return {ticket,body,field,movement,jump};
 }

@@ -1,3 +1,5 @@
+import {compressFields} from './field-codec.mjs';
+import {registerAudio, verifyAudio} from './audio-content.mjs';
 import {verifyCorridorPermissions} from '../m9/render-permissions.mjs';
 import {buildCorridor} from '../m9/build-corridor.mjs';
 import {readReviewedBaseline} from './reviewed-baseline.mjs';
@@ -38,7 +40,7 @@ export function connectHubField(field,route,publishedMapIds){
  * where the content, the classic scripts and the production subsystem are read
  * from; the from-source pipeline passes its isolated source view.
  */
-export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot}={}){
+export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot,audio,compress=Boolean(audio),reportDir}={}){
   base??=await frozenBase();
   const root=resolve(gameRoot),read=path=>readFile(resolve(root,path));
   const admission=JSON.parse(await read('content/test-hub/admission.json'));
@@ -97,6 +99,23 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
   for(const l of route.links){const a=decode(content.get('struct.AdventureFieldPlan/bootstrap')).portalLogicalIndex.entries.find(p=>p.name===l.hubPortal);
    const b=decode(content.get('struct.AdventureFieldPlan/map'+l.mapId)).portalLogicalIndex.entries.find(p=>p.name===l.portal);
    assert.ok(a.enabled&&b.enabled);assert.equal(a.targetName,b.name);assert.equal(b.targetName,a.name);}
+  if (audio) {
+    assert.ok(compress, 'Full hub audio requires compressed fields');
+    for (const entry of await audio(fields)) {
+      assert.ok(!content.has(entry.namespace+'/'+entry.key), 'Duplicate audio entry '+entry.key);
+      put(entry);
+    }
+    registerAudio(payload.presentation);
+    payload.content = [...content.values()].sort((a,b)=>a.namespace<b.namespace?-1:a.namespace>b.namespace?1:a.key<b.key?-1:a.key>b.key?1:0);
+  }
+  if (compress) {
+    const stats = compressFields(payload.content, Boolean(audio));
+    if (reportDir) await writeFile(resolve(reportDir,'field-codec-audit.json'),JSON.stringify(stats,null,2));
+  }
+  if (audio) {
+    const stats = await verifyAudio(payload, root);
+    if (reportDir) await writeFile(resolve(reportDir,'audio-budget.json'),JSON.stringify(stats,null,2));
+  }
   assertPublishableBundleContent(payload);const budget=assertInstallationBudget(payload);
   const output=resolve(outputFile),allowed=[resolve(productRoot,'dist'),resolve(productRoot,'.work')];assert.ok(allowed.some(p=>output.startsWith(p+'\\')||output.startsWith(p+'/')),'output must stay in dist or .work');
   await mkdir(dirname(output),{recursive:true});await writeFile(output,JSON.stringify(payload));

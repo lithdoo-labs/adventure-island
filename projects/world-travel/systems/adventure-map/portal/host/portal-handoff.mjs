@@ -51,7 +51,8 @@ export function preparePortalHandoff(host, commit, skillSeed, banish, preparedRe
     const nextAttack = nextCombat?.attack??(mapCandidate&&createPlayerAttackRuntime(mapCandidate.next.runtime,
       { contentPlan: attackContent, sceneEpoch: commit.sceneEpoch, eventSequence }));
     const targetRoot = mapCandidate?.renderRoot ?? retargetedRoot;
-    const applied = { ...commit, renderRoot: targetRoot,
+    const sound = host.prepareAudio?.(commit.activePlan, commit.sceneEpoch);
+    const applied = { ...commit, renderRoot: targetRoot, sound,
       ...(host.transition && {transition: host.transition.data}) };
     const next = authorityAfterCrossMapReplace(applied);
     const renderRoot = next.renderRoot;
@@ -77,7 +78,7 @@ export function preparePortalHandoff(host, commit, skillSeed, banish, preparedRe
     const changeResources = commit.activePlan.mobPlan?.formatVersion===5 &&
       JSON.stringify(skillImages(commit.activePlan))!==JSON.stringify(skillImages(activePlan));
     const nextResources = preparedResources ?? (changeResources ? prepareResourceDomain(commit.activePlan) : null);
-    const installation={next,nextCombat,nextContactVisuals,nextAttack,nextSceneBinding,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival};
+    const installation={next,sound,nextCombat,nextContactVisuals,nextAttack,nextSceneBinding,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival};
     return prepareHandoff({
       assertCurrent() {
         try { authority.assertBinding(map);arrival.assertCurrent(); }

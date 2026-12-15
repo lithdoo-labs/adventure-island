@@ -6,6 +6,23 @@ export function level(value) {
 export async function soundBytes(resources, ref) {
   if (ref?.namespace !== 'resource.Sound' || !ref.key || !/^sha256:[0-9a-f]{64}$/.test(ref.contentVersion))
     throw new TypeError('Invalid sound reference');
+  // Some installers cannot validate a large base64 object in one pass. Concatenate
+  // the original bytes before decoding, without introducing MP3 frame boundaries.
+  if (ref.parts !== undefined) {
+    if (!Array.isArray(ref.parts) || !ref.parts.length || ref.parts.some(part => !part || part.parts !== undefined))
+      throw new TypeError('Invalid audio parts');
+    const parts = await Promise.all(ref.parts.map(part => soundBytes(resources, part)));
+    const bytes = new Uint8Array(parts.reduce((n, part) => n + part.byteLength, 0));
+    let offset = 0;
+    for (const part of parts) {
+      bytes.set(new Uint8Array(part), offset);
+      offset += part.byteLength;
+    }
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if ('sha256:' + Array.from(digest, n => n.toString(16).padStart(2, '0')).join('') !== ref.contentVersion)
+      throw new Error('Audio parts checksum mismatch');
+    return bytes;
+  }
   const entry = await resources.resource(ref.databasePath ?? 'adventure', ref.namespace, ref.key, ref.contentVersion);
   if (entry.contentVersion !== ref.contentVersion || entry.mime !== 'audio/mpeg') throw Error('Invalid sound resource');
   return entry.bytes;

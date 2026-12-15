@@ -2,6 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import {decodeEntry, compressFields} from '../test-hub/field-codec.mjs';
 import assert from 'node:assert/strict';
 import { buildAdventureIslandPwaStaging } from '../pwa/build-staging.mjs';
 import { createGameServer } from '../test-hub/serve.mjs';
@@ -11,6 +12,8 @@ const { chromium } = createRequire(
 // Each test starts on an authored foothold by the source portal. The worker,
 // destination maps, service worker, keyboard handling and clock are unmodified.
 const routes = {
+  'audio-combat': ['200010000', -650, -337, 3, 20],
+  audio: ['200000001', 308, 187, 2, 1, '200000000', 30],
   city: ['220000500', -2004, 102, 3, 0, '220000000', 35],
   village: ['220000000', -3498, 102, 3, 0, '220000300', 3],
   tower: ['220000400', -3288, -258, 3, 0, '221024400', 3],
@@ -33,11 +36,14 @@ await buildAdventureIslandPwaStaging({
   stagingDir,
   payloadOutputFile,
   runPayloadBuilder: async ({ outputFile }) => {
-    const payload = JSON.parse(await readFile('dist/adventure-island-installation-bundle.json'));
+    const payload = JSON.parse(await readFile(process.env.GAME_PAYLOAD ?? 'dist/adventure-island-installation-bundle.json'));
     const fields = payload.content.filter((e) => e.namespace === 'struct.AdventureFieldPlan');
-    const start = JSON.parse(Buffer.from(fields.find((e) => e.key === 'map' + startId).body, 'base64'));
+    const start = decodeEntry(fields.find((e) => e.key === 'map' + startId));
     Object.assign(start.fieldState.player, { worldX, worldY, layer, zM });
-    fields.find((e) => e.key === 'bootstrap').body = Buffer.from(JSON.stringify(start)).toString('base64');
+    const boot = fields.find((e) => e.key === 'bootstrap');
+    const {audio, format} = JSON.parse(Buffer.from(boot.body, 'base64'));
+    boot.body = Buffer.from(JSON.stringify(start)).toString('base64');
+    if (format) compressFields([boot], audio);
     await writeFile(outputFile, JSON.stringify(payload));
     return { outputFile };
   },
@@ -90,14 +96,41 @@ try {
   const up = () => page.keyboard.press('ArrowUp', { delay: 100 });
   const open = () =>
     page.waitForFunction(() => document.querySelector('ms-reactor')?._data?.frameIndex === 0);
-  if (targetId) {
+  if (mode === 'audio-combat') {
     await wait(startId);
+    await page.keyboard.press('Shift');
+    await page.waitForFunction(() => document.querySelector('ms-audio[group=mob]')?.dataset.state === 'ready');
+    await page.keyboard.press('KeyC', {delay: 60});
+    await page.waitForFunction(() => document.querySelector('ms-audio[group=skill]')?.dataset.lastClip === '5121003');
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press(i % 2 ? 'KeyV' : 'KeyX', {delay: 70});
+      await page.waitForTimeout(800);
+      if (await page.evaluate(() => Array.from(document.querySelector('ms-audio[group=mob]').seen)
+        .some(key => key.includes(':Damage:')))) break;
+    }
+    const played = await page.evaluate(() => Array.from(document.querySelectorAll('ms-audio[data-plays]'),
+      el => ({group:el.getAttribute('group'), plays:el.dataset.plays, last:el.dataset.lastClip, ids:[...el.seen]})));
+    console.log(played);
+    assert.ok(played.find(p => p.group === 'mob')?.ids.some(key => key.includes(':Damage:')));
+    assert.ok(played.find(p => p.group === 'skill')?.plays > 1);
+  } else if (targetId) {
+    await wait(startId);
+    let music;
+    if (mode === 'audio') {
+      await page.keyboard.press('Shift');
+      await page.waitForFunction(() => document.querySelector('ms-audio[group=bgm]')?.music?.currentTime > 0);
+      music = await page.evaluateHandle(() => document.querySelector('ms-audio[group=bgm]').music);
+    }
     await up();
     await wait(targetId);
+    if (music) assert.ok(await page.evaluate(original =>
+      document.querySelector('ms-audio[group=bgm]')?.music === original && !original.paused, music));
     assert.equal(await page.locator('ms-npc').count(), npcCount);
     if (mode === 'combat' || mode === 'tower') assert.ok((await page.locator('ms-mob').count()) > 0);
     await up();
     await wait(startId);
+    if (music) assert.ok(await page.evaluate(original =>
+      document.querySelector('ms-audio[group=bgm]')?.music === original && !original.paused, music));
   } else {
     await wait('222020100');
     await open();

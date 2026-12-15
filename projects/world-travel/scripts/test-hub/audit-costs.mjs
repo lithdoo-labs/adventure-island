@@ -1,4 +1,5 @@
 /** All map pairs from the final serialized hub installation. */
+import {decodeEntry as decode} from './field-codec.mjs';
 import assert from 'node:assert/strict';
 import {westMapStamps} from '../../systems/adventure-map/combat/mob/west-map-stamps.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -7,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
 import {assertInstallationBudget} from '../pwa/assert-installation-budget.mjs';
-const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(Buffer.from(e.body,'base64')),id=e=>e.namespace+'/'+e.key;
+const sha=b=>createHash('sha256').update(b).digest('hex'),id=e=>e.namespace+'/'+e.key;
 /** Identity of the reviewed M8.6 budget report (design/references/M8.6-DR07-FINAL.json). */
 export const M86_BUDGET_SHA256='b87e38fe8681031c5e520b8f982c8720d9cdf16012070091a8e29974bfa7ab38';
 /**

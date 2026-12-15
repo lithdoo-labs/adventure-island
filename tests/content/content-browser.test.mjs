@@ -63,11 +63,13 @@ test('World Travel hosts share gameplay while scene publication stays on the wor
   for (const path of logical) {
     assert.doesNotMatch(path, /^projects\/boss-battle\/|\/loom-realm\/|@loomrealm/);
     assert.ok(!path.startsWith(base + 'portal/host/'), path);
+    assert.ok(!path.startsWith(base + 'presentation/audio/') && !path.includes('/ms-audio/'), path);
     assert.notEqual(path, base + 'map/map-session.mjs');
     assert.notEqual(path, base + 'subsystem.mjs');
   }
   for (const path of decision) {
     assert.ok(path.startsWith(base + 'portal/logic/') || /^src\/simulation\/movement\//.test(path)
+      || path === base + 'avatar/movement-field-projection.mjs'
       || path === 'src/simulation/map/portal.mjs'
       || path === base + 'transport/helios-elevator.mjs' || path === 'src/simulation/map/reactor.mjs', path);
   }

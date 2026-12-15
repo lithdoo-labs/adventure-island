@@ -27,7 +27,7 @@ function run(reference,{legacy=false,fail}={}){
   const lrss={combat:legacy?null:contact,maps:{active:{runtime:{id:'source-map'}}},
     withAvatarWrites:(providers,work)=>handler.withAvatarWrites(providers,work),
     get movement(){return movement;},set movement(value){hit('movement',value);movement=value;}};
-  const deps={transition:{data:null},lrss,contactRuntime:contact,nextCombatContext:c=>({...c,contextRevision:1}),sceneGate:{binding:{epoch:1}},portalIndex:{mapId:'source'},
+  const deps={sound:undefined,sceneRoots:(tree,binding)=>[{tree,binding}],transition:{data:null},lrss,contactRuntime:contact,nextCombatContext:c=>({...c,contextRevision:1}),sceneGate:{binding:{epoch:1}},portalIndex:{mapId:'source'},
     cancelPlayerAttackRuntime:(owner,options)=>{hit('cancel',owner,options);return {feedback:{id:'cancelled'},ticket:{runtime:{id:'cancel-draft'},
       assertCurrent(){hit('assert-cancel');},commit(){hit('install-cancel');}}};},
     stagePresentation(field,incoming,camera,feedback,runtime,ordinary,options){hit('stage',field,incoming,camera,feedback,runtime,ordinary??null,options??null);

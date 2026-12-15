@@ -1,4 +1,6 @@
 /** Verify the installed hub bytes against the current executable and classic artifacts. */
+import {verifyAudio} from './audio-content.mjs';
+import {decodeEntry as decode} from './field-codec.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -8,7 +10,7 @@ import {CONTENT_SCRIPT_SOURCE_BINDINGS,bundleExecutableSource} from '../pwa/buil
 import {assertInstallShell} from '../pwa/install-shell.mjs';
 import {assertInstallationBudget} from '../pwa/assert-installation-budget.mjs';
 import {verifyFlowFields} from './verify-flow-fields.mjs';
-const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
+const sha=b=>createHash('sha256').update(b).digest('hex');
 /**
  * `stagingDir` is the installed product, `gameRoot` is where the classic
  * artifacts and the production subsystem are bundled from, and `base` is the
@@ -25,7 +27,8 @@ export async function verifyInstalledHub({stagingDir='dist/staging/adventure-isl
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap')).mapId,'910000000');
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map222000000')).mapId,'222000000');
   await assertInstallShell(stagingDir,payload);
-  const report={bundleId:payload.bundleId,sha256:sha(bytes),fileBytes:bytes.length,initialMapId:'910000000',classicArtifacts:Object.keys(CONTENT_SCRIPT_SOURCE_BINDINGS).length,
+  const audio = await verifyAudio(payload, root);
+  const report={audio,bundleId:payload.bundleId,sha256:sha(bytes),fileBytes:bytes.length,initialMapId:'910000000',classicArtifacts:payload.presentation.scripts.length,
     workerSha256:sha(executable.source),...assertInstallationBudget(payload)};
   const flow=await verifyFlowFields(payload,{heliosRoot,base,gameRoot:root});
   return {report,flow};

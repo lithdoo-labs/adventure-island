@@ -33,6 +33,7 @@ import { buildHandoffOverlay } from "../m86/build-handoff-overlay.mjs";
 import { measurementPayload } from "../m86/cost-candidate.mjs";
 import { collectStageFiles } from "../m87/build-content.mjs";
 import { deriveNpcContent, materializeNpcContent, serializeNpcContent } from "../m87/derive-content.mjs";
+import { audioBuilder } from '../test-hub/audio-content.mjs';
 import { buildTestHubPayload } from "../test-hub/build.mjs";
 import { auditHubCosts, readReviewedEnvelopes } from "../test-hub/audit-costs.mjs";
 import { FLOW_FIELD_COUNTS } from "../test-hub/refresh-flow-fields.mjs";
@@ -337,19 +338,23 @@ async function main() {
   await step("m87-package", async () => ({ content: m87.payload.content.length, executables: m87.payload.executables.map((e) => e.logicalModule),
     budget: m87.budget, npcCosts: await auditNpcCosts(m87.payload, await readReviewedEnvelopes(M86_BUDGET)) }));
 
+  const audio = audioBuilder({gameRoot: seed.directory, wzRoot: options.wzRoot, parser: parser.directory, out,
+    mode: process.env.WORLD_TRAVEL_AUDIO ?? 'full'});
+  const hubOptions = {heliosRoot, base: m87.payload, gameRoot: seed.directory, audio, reportDir: out,
+    compress: Boolean(audio) || process.env.WORLD_TRAVEL_COMPRESS === '1'};
   if (options.payloadOnly) {
     const outputFile = join(ROOT, "dist/adventure-island-installation-bundle.json");
-    await buildTestHubPayload({ heliosRoot, base: m87.payload, gameRoot: seed.directory, outputFile });
+    await buildTestHubPayload({ ...hubOptions, outputFile });
     const bytes = await readFile(outputFile);
     await step("hub-payload", async () => ({ outputFile, content: JSON.parse(bytes.toString("utf8")).content.length, sha256: sha(bytes) }));
   } else {
     const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "../../frameworks/loom-realm"),
-      runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ heliosRoot, base: m87.payload, gameRoot: seed.directory, outputFile }) });
+      runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ ...hubOptions, outputFile }) });
     const payloadPath = staging.payloadOutputFile;
     const installed = await readFile(join(staging.stagingDir, "installation-bundle.json"));
     // Composing the hub payload again from the same package must reproduce the published bytes.
     const again = join(out, "hub-payload-again.json");
-    await buildTestHubPayload({ heliosRoot, base: m87.payload, gameRoot: seed.directory, outputFile: again });
+    await buildTestHubPayload({ ...hubOptions, outputFile: again });
     const first = sha(await readFile(payloadPath)), second = sha(await readFile(again));
     await rm(again);
     if (first !== second) throw new Error("the hub payload is not deterministic");

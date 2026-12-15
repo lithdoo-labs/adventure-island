@@ -16,6 +16,12 @@ const root = {
 domain.emit({targetKey: 'player:e1', name: 'play', data: {clip: 'use', eventId: 'cast:1', volume: 1}});
 ```
 
+## Worker 侧装配
+
+`src/scene-audio.mjs` 的 `audioMixer`、`trackPlayer` 和 `clipPlayer` 只创建节点。用 `src/audio-event.mjs` 的 `playCue` 创建事件，业务提交后投递。两款产品共用 `src/spatial-gain.mjs` 的距离衰减。播放器身份和音频触发时机由产品决定。
+
+长曲目可在 track 引用中提供有序的 `parts` 数组。每一段都是独立的普通声音引用，须按原曲字节顺序切分。播放器拼回整曲并验证外层 contentVersion 后才交给媒体元素。各段不能独立解码或再次分段。
+
 ## 播放约定
 
 - 资源引用包含 `namespace`（`resource.Sound`）、`key`、`contentVersion`（SHA-256）和可选的 `databasePath`（默认 adventure）。输入格式为 MP3。

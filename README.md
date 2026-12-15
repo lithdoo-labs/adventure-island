@@ -4,6 +4,8 @@
 
 [核心架构与目录迁移方案](docs/architecture/core-layout.md) 说明统一命名、模块边界、路径对照、迁移顺序及验证方法。[迁移进度](docs/architecture/migration-progress.md) 记录各批次的实现和验证。根包与 `lrss-msc/simulation` 共用 `src/simulation/`，Presentation 与 Content 子路径尚未发布。
 
+[World Travel 音乐与音效改造计划](docs/architecture/world-travel-audio-plan.md) 说明与 Boss Battle 共享 MSC 音频组件的方式、离线安装预算、换图与战斗音效的提交时机及验收步骤。
+
 ## 当前结构
 
 2026-12-12 已恢复原 PWA 默认入口，撤销自编 HP/伤害/复活的双图客户端。当前完整交付状态见 [DELIVERY-ACCEPTANCE.md](lrss-msc/DELIVERY-ACCEPTANCE.md)，公开合同见 [LRSS v1](lrss/PUBLIC-CONTRACT.md)。早期修复与验证见 [修复记录](lrss-msc/REPAIR-20261212.md)，原问题见 [核查记录](lrss-msc/AUDIT-20261212.md)。

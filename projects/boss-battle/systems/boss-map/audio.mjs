@@ -1,37 +1,27 @@
+import {audioMixer, trackPlayer, clipPlayer} from '../../../../src/presentation/components/ms-audio/src/scene-audio.mjs';
+import {playCue} from '../../../../src/presentation/components/ms-audio/src/audio-event.mjs';
+import {combatGain} from '../../../../src/presentation/components/ms-audio/src/spatial-gain.mjs';
+export {combatVolume} from '../../../../src/presentation/components/ms-audio/src/spatial-gain.mjs';
+
 // Render state restores only sustained music. Cues are published after a successful tick commit.
 const skillKey = field => 'audio:skill:e' + field.sceneEpoch;
 const hitKey = field => 'audio:player:e' + field.sceneEpoch;
 const mobKey = mob => 'audio:' + mob.key;
-const player = (key, group, data, attrs = {}) => ({key, tag: 'ms-audio', attrs: {group, ...attrs}, data, children: []});
 
 export function sceneAudio(field) {
   const children = [];
-  if (field.music) children.push(player('audio:bgm:e' + field.sceneEpoch, 'bgm', {track: field.music}, {loop: 'true'}));
-  if (field.skillSet?.sounds) children.push(player(skillKey(field), 'skill', {clips: field.skillSet.sounds}));
+  if (field.music) children.push(trackPlayer({key: 'audio:bgm:e' + field.sceneEpoch, track: field.music}));
+  if (field.skillSet?.sounds) children.push(clipPlayer({key: skillKey(field), group: 'skill', clips: field.skillSet.sounds}));
   if (field.boss?.sounds) {
     const {CharDam1, CharDam2, ...clips} = field.boss.sounds;
-    children.push(player(hitKey(field), 'character', {clips: {CharDam1, CharDam2}}));
-    for (const slot of field.boss.slots) children.push(player(mobKey(slot), 'mob', {clips}));
+    children.push(clipPlayer({key: hitKey(field), group: 'character', clips: {CharDam1, CharDam2}}));
+    for (const slot of field.boss.slots) children.push(clipPlayer({key: mobKey(slot), group: 'mob', clips}));
   }
-  return {key: 'audio:mixer', tag: 'ms-audio-mixer', attrs: {}, data: {volume: 1}, children};
-}
-
-// OpenMS 07994de combatSoundVolume (009894f3). Scalar gain, no stereo pan.
-export function combatVolume(source, listener) {
-  const dx = source.worldX - listener.worldX, dy = source.worldY - listener.worldY;
-  const distance = Math.sqrt(dx * dx + dy * dy + 0.001);
-  return (distance < 250 ? 100 : distance > 1000 ? 40 : Math.trunc(120 - distance * 0.08)) / 100;
-}
-
-// Original Sound_DX8 attenuation at full volume. User/group gains remain independent.
-function combatGain(source, listener) {
-  const volume = Math.trunc(128 * combatVolume(source, listener));
-  const centibels = 625 - Math.trunc(1280000 / (15 * volume + 128));
-  return 10 ** (centibels / 2000);
+  return audioMixer({children});
 }
 
 function play(targetKey, clip, serial, volume = 1) {
-  return {targetKey, name: 'play', data: {clip, volume, eventId: targetKey + ':' + clip + ':' + serial}};
+  return playCue({targetKey, clip, volume, eventId: targetKey + ':' + clip + ':' + serial});
 }
 
 export function skillSound(field, skills) {

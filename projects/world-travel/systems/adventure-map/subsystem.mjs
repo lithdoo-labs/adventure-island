@@ -1,3 +1,8 @@
+import {prepareAudio, readAudioPlan, sceneRoots, emitSounds} from './presentation/audio/scene-audio.mjs';
+import {collectSounds} from './presentation/audio/combat-audio.mjs';
+import {combatBusiness} from './combat/map-combat-phases.mjs';
+import {attackBusiness} from './combat/player/player-attack-runtime.mjs';
+import {unpackField} from './map/field-record.mjs';
 import {prepareActorTicks} from './avatar/actor-tick.mjs';
 import {installBodyCarrier} from './avatar/body-carrier.mjs';
 import {decimalAttr} from './presentation/render-attribute.mjs';
@@ -82,7 +87,6 @@ import {
   logicalViewportFromResolutionEvent,
   logicalViewportFromScreen,
   VIEWPORT_RESOLUTION_CHANNEL,
-  wrapSceneWithViewportFrame,
 } from "./presentation/field/viewport-frame.mjs";
 import { movementIntentDuringSkillBody, movementIntentFromHeld } from "../../../../src/simulation/movement/movement-intent.mjs";
 import {
@@ -262,7 +266,9 @@ export default defineSubsystem((scope) => ({
     const abortWait = createAbortWait(frame.signal);
 
     try {
-      const portalBootstrap = bootstrapPortalState(await prepareAdventureField(bootstrap.value,scope.content,frame.signal));
+      const audioPlan = bootstrap.value?.audio ? await readAudioPlan(scope.content, frame.signal) : null;
+      if (frame.signal.aborted) return cancelled();
+      const portalBootstrap = bootstrapPortalState(await prepareAdventureField(await unpackField(bootstrap.value, frame.signal),scope.content,frame.signal));
       activePlan = portalBootstrap.activePlan;
       portalIndex = portalBootstrap.portalIndex;
       sceneEpoch = portalBootstrap.sceneEpoch;
@@ -384,9 +390,10 @@ export default defineSubsystem((scope) => ({
       // Publish preparation before its consuming scene, including a fully warm cache.
       const initialArrival = lrss.prepareArrival(initialMapCandidate?.next.map ?? null, lrss.movement);
       initialArrival.assertCurrent();
+      let sound = prepareAudio(audioPlan, activePlan, sceneEpoch);
       domain = scope.createRenderDomain({
         zIndex: 0,
-        roots: [wrapSceneWithViewportFrame(renderRoot, sceneGate.binding, transition.data)],
+        roots: sceneRoots(renderRoot, sceneGate.binding, transition.data, sound),
       });
 
       if (initialMapCandidate) lrss.maps.publish(initialMapCandidate, () => {});
@@ -583,7 +590,7 @@ export default defineSubsystem((scope) => ({
         const staged = stagePresentation();
         if(staged.structural) {
           flushProjectionBatch();
-          domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding,transition.data)]});
+          domain.replace({zIndex:0,roots:sceneRoots(staged.root,sceneGate.binding,transition.data,sound)});
         } else updateProjection(staged.patches);
         staged.commit();
       };
@@ -603,6 +610,7 @@ export default defineSubsystem((scope) => ({
 
       let retryingCombatPublication = false;
       const runCombatTicks = (count) => {
+        const cues = [];
         let portalDecision=null;
         const gate=automaticPortalGate.fork();
         let clock=transportMs;
@@ -611,7 +619,10 @@ export default defineSubsystem((scope) => ({
           stepMovement:stepAvatarMovement,writes:body=>avatarExecutionWrites(body,skillPlan),ready:sceneGate.ready,
           ordinaryPrepared:sceneGate.ready&&ordinaryPlan!==null,travelPending:field=>field.portalTravel?.phase==='preparing',
           avatar:avatarTemplate,skillPlan,visuals:contactVisuals,
-          afterTick(result,{body,field,movement,stunned}){
+          afterTick(result,{body,field,movement,stunned,runtime}){
+            if (sound) collectSounds(cues, sound, runtime, field.player, {
+              outgoing: combatBusiness(result)?.outgoing, incoming: result.outcome, starts: result.source.starts, skills: true,
+            });
             clock+=BUSINESS_TICK_MS;
             portalDecision=automaticPortalDecision(gate,field,movement,body,stunned);
             const transfer=!portalDecision && sceneGate.ready && passengerTransfer(field,clock);
@@ -632,7 +643,7 @@ export default defineSubsystem((scope) => ({
           {clock,playerPresentation:nextPresentation,prepareMobRender:ticket.prepareRender,relayout,slow:ticket.slow,stun:ticket.stun,seal:ticket.seal,playerEffects:ticket.playerEffects});
         const sceneAttrs=diffAttrs(staged.root.attrs,{'camera-x':cameraX,'camera-y':cameraY},['camera-x','camera-y']);
         if(Object.keys(sceneAttrs).length)staged.patches.push({key:sceneRootKey,attrs:{set:sceneAttrs}});
-        const replacement=staged.structural && {zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding,transition.data)]};
+        const replacement=staged.structural && {zIndex:0,roots:sceneRoots(staged.root,sceneGate.binding,transition.data,sound)};
         let rejected=false;
         try {
           ticket.publish(()=>{
@@ -660,6 +671,7 @@ export default defineSubsystem((scope) => ({
         const world=projectPlayerWorldAttrs(nextField.player);
         projectedWorldX=world['world-x'];projectedWorldY=world['world-y'];
         if(relayout){projectedViewportWidth=logicalViewport.width;projectedViewportHeight=logicalViewport.height;}
+        emitSounds(domain, cues);
         if(portalDecision){
           if(portalDecision.type==='same-map'){
             simAccumulatorMs+=(count-ticket.executed)*BUSINESS_TICK_MS;
@@ -671,6 +683,7 @@ export default defineSubsystem((scope) => ({
 
       const runSimulationTicks = (count) => {
         if(lrss.combat){runCombatTicks(count);return;}
+        const cues = [];
         let poseAction = avatarAction;
         for (let index = 0; index < count; index += 1) {
           const sequenceActive = presentation.activeCast != null;
@@ -691,6 +704,7 @@ export default defineSubsystem((scope) => ({
           }
           if (attackOwner) {
             const attack = stepPlayerAttackRuntime(lrss.maps, attackOwner, { presentation, player: fieldState.player, eventSequence });
+            if (sound) collectSounds(cues, sound, lrss.maps.active.runtime, fieldState.player, {outgoing: attackBusiness(attack)});
             if (attack.error && !attackOwner.state.error) {
               try { globalThis.console?.error?.('[adventure-map] attack settlement error', attack.error); }
               catch { /* Diagnostics cannot change an already settled business transaction. */ }
@@ -725,6 +739,7 @@ export default defineSubsystem((scope) => ({
           projectHiddenPortals();
           publishPresentation();
           flushProjectionBatch();
+          emitSounds(domain, cues);
         } finally {
           projectionBatch = null;
         }
@@ -762,12 +777,12 @@ export default defineSubsystem((scope) => ({
           combat?ticket.ordinary:undefined,combat?{playerEffects:[]}:undefined);
         if(combat){
           try{combat.publishTransition(ticket,()=>{
-            applyCrossMapPortalRenderReplace({renderRoot:staged.root},domain,sceneGate.binding);staged.commit();
+            applyCrossMapPortalRenderReplace({renderRoot:staged.root,sound},domain,sceneGate.binding);staged.commit();
           });}catch(error){if(error instanceof PortalRenderPublicationError)return;throw error;}
           attackOwner=combat.attack;eventSequence=combat.eventSequence;
         }else{
           nextAttack?.ticket.assertCurrent();
-          contactRuntime.publishTransition(ticket,()=>domain.replace({zIndex:0,roots:[wrapSceneWithViewportFrame(staged.root,sceneGate.binding,transition.data)]}));
+          contactRuntime.publishTransition(ticket,()=>domain.replace({zIndex:0,roots:sceneRoots(staged.root,sceneGate.binding,transition.data,sound)}));
           staged.commit();
           nextAttack?.ticket.commit();
           attackOwner=nextAttack;
@@ -808,6 +823,7 @@ export default defineSubsystem((scope) => ({
           lrss, activePlan, ordinaryPlan, contactRuntime, presentation, skillPlan,
           attackOwner, attackContent, eventSequence, heldButtons, viewportSize, sceneGate,
           skillImages, prepareResourceDomain, domain, decimalAttr, transition,
+          prepareAudio: (plan, epoch) => prepareAudio(audioPlan, plan, epoch),
           installResources(nextResources) {
             skillResourceDomain.close();
             skillResourceDomain = nextResources;
@@ -819,7 +835,8 @@ export default defineSubsystem((scope) => ({
             sceneGate.commit(nextSceneBinding);
 
           },
-          installPresentation({next,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival}) {
+          installPresentation({next,sound:nextSound,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival}) {
+            sound = nextSound;
             activePlan = next.activePlan;
             projection = next.projection;
             footholdCollisionPlan = next.footholdCollisionPlan;
@@ -953,6 +970,9 @@ export default defineSubsystem((scope) => ({
 
       const skillAdmissionHost={
         onWallClock,publishPresentation,transition,
+        skillAccepted(skillId, serial) {
+          if (sound) emitSounds(domain, [sound.cue('skill', 'player', skillId, serial)]);
+        },
         get closed(){return closed;},get fatalCode(){return fatalCode;},
         get presentation(){return presentation;},get skillPlan(){return skillPlan;},
         get fieldState(){return fieldState;},get activePlan(){return activePlan;},

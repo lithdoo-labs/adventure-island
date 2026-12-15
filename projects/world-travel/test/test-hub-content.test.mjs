@@ -1,3 +1,4 @@
+import {unpackField} from '../systems/adventure-map/map/field-record.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -83,7 +84,7 @@ test('the actual target reader reaches the published village record when Free Ma
 },async()=>{
  const payload=await json(process.env.TEST_HUB_BUNDLE),byId=new Map(payload.content.map(e=>[e.namespace+'/'+e.key,e])),reads=[];
  const value=(ns,key)=>{const e=byId.get(ns+'/'+key);assert.ok(e,ns+'/'+key);return JSON.parse(Buffer.from(e.body,'base64'));};
- const hub=value('struct.AdventureFieldPlan','bootstrap');assert.equal(hub.mapId,'910000000');assert.equal(value('struct.AdventureFieldPlan','map222000000').mapId,'222000000');
+ const hub=await unpackField(value('struct.AdventureFieldPlan','bootstrap'));assert.equal(hub.mapId,'910000000');assert.equal(value('struct.AdventureFieldPlan','map222000000').mapId,'222000000');
  const content={record:async(_,ns,key)=>{reads.push([ns,key]);return {value:value(ns,key)};}};
  const result=await prepareCrossMapPortalCommit({scope:{content},signal:new AbortController().signal,sourcePlan:hub,
   fieldState:hub.fieldState,movementState:{},sourcePortal:{...hub.portalLogicalIndex.entries.find(p=>p.name==='in01'),enabled:true,targetMap:222000000,targetName:'in00'},

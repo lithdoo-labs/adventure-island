@@ -1,4 +1,5 @@
 /** Exercise real FSDB plans and portal commits, with no wall-clock waits. */
+import {decodeEntry} from '../test-hub/field-codec.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -39,7 +40,7 @@ if (installed) {
     record: async (_, ns, key) => {
       const entry = content.find((e) => e.namespace === ns && e.key === key);
       assert.ok(entry, ns + '/' + key);
-      return { value: JSON.parse(Buffer.from(entry.body, 'base64')) };
+      return { value: decodeEntry(entry) };
     },
   };
   for (const id of [

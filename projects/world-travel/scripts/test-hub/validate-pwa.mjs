@@ -1,4 +1,5 @@
 /** Unmodified shipped worker, actual install, actual Controls: three hub round trips. */
+import {decodeEntry} from './field-codec.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
@@ -12,9 +13,29 @@ const bytes=await readFile(join(staging,'installation-bundle.json')),payload=JSO
 const route=JSON.parse(await readFile('content/test-hub/routes.json')),errors=[];
 const server=createGameServer(staging);
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
-const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));page.setDefaultTimeout(15000);
+const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});const musicUrls=new Set();
+page.on('requestfailed',r=>{
+ if(musicUrls.has(r.url()) && r.failure()?.errorText==='net::ERR_ABORTED')return;
+ errors.push(r.url()+': '+r.failure()?.errorText);
+});page.setDefaultTimeout(15000);
 const report={schemaVersion:1,bundleId:payload.bundleId,sha256:sha(bytes),browser:browser.version(),steps:[],fixture:'none; unmodified staging scripts, Content, executable and clock'};
-const ready=(timeout=60000)=>page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state==='ready' && document.querySelector('ms-viewport-frame').diagnostics().transition.phase === 'idle',null,{timeout});
+const audioEntry=payload.content.find(e=>e.namespace==='struct.AdventureAudioPlan');
+const audio=audioEntry && decodeEntry(audioEntry);
+async function checkMusic(mapId) {
+ if(!audio)return;
+ const track=audio.resources[audio.maps[mapId]].key;
+ await page.waitForFunction(key=>{
+  const el=document.querySelector('ms-audio[group=bgm]');
+  return el?.dataset.track===key && el.music?.currentTime>0 && el.dataset.state==='playing' && el.mixer.audio.state==='running';
+ },track);
+ assert.equal(await page.locator('ms-audio-mixer').count(),1);
+ assert.equal(await page.locator('ms-audio[group=bgm]').count(),1);
+ musicUrls.add(await page.locator('ms-audio[group=bgm]').evaluate(el=>el.music.src));
+}
+const ready=(timeout=60000)=>page.waitForFunction(frozen=>{
+ const state=document.querySelector('ms-viewport-frame')?.diagnostics();
+ return state?.presentation?.state==='ready' && (state.transition?.phase==='idle' || (frozen && !state.transition));
+},process.env.GAME_FROZEN_PRESENTATION==='1',{timeout});
 const snapshot=()=>page.evaluate(()=>{const f=document.querySelector('ms-viewport-frame'),b=document.querySelector('ms-avatar,ms-morph'),h=b?.parentElement;
  return {map:document.querySelector('ms-scene-view')?._data.mapId,x:Number(h?.getAttribute('world-x')),y:Number(h?.getAttribute('world-y')),
   action:b?.getAttribute('action'),npcs:[...document.querySelectorAll('ms-npc')].map(n=>({id:n._data.templateId,ready:n.getAttribute('data-render-state'),state:n._state,name:n._data.namePlan})),
@@ -27,15 +48,18 @@ try{
  const origin='http://127.0.0.1:'+server.address().port;
  const response=await page.goto(origin+'/');assert.equal(response.status(),200);assert.equal(new URL(page.url()).pathname,prefix);await ready(180000);
  await step('fresh install starts in Free Market with eleven ready NPCs and its TV',async()=>{
+  if(audio){await page.keyboard.press('Shift');await checkMusic('910000000');}
   const s=await snapshot();assert.equal(s.map,'910000000');assert.equal(s.npcs.length,11);assert.ok(s.npcs.every(n=>n.ready==='ready'));assert.ok(s.npcs.some(n=>n.id==='9250025'));
   assert.ok(await page.evaluate(id=>navigator.serviceWorker.controller&&Object.keys(localStorage).some(k=>k.endsWith(id)),payload.bundleId));
   await page.screenshot({path:join(out,'startup.png')});return s;
  });
  for(const link of route.links)await step(link.label+' real keyboard round trip',async()=>{
-  const entry=JSON.parse(Buffer.from(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap').body,'base64')).portalLogicalIndex.entries.find(p=>p.name===link.hubPortal);
+  const entry=decodeEntry(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap')).portalLogicalIndex.entries.find(p=>p.name===link.hubPortal);
   await moveX(entry.x);await page.keyboard.press('ArrowUp',{delay:30});await page.waitForFunction(id=>document.querySelector('ms-scene-view')?._data.mapId===id,link.mapId);await ready();
+  await checkMusic(link.mapId);
   const city=await snapshot();assert.equal(city.map,link.mapId);await page.screenshot({path:join(out,link.mapId+'.png')});
   await page.keyboard.press('ArrowUp',{delay:30});await page.waitForFunction(()=>document.querySelector('ms-scene-view')?._data.mapId==='910000000');await ready();
+  await checkMusic('910000000');
   const back=await snapshot();assert.ok(Math.abs(back.x-entry.x)<=5);await page.screenshot({path:join(out,'return-'+link.hubPortal+'.png')});return {city,back};
  });
  await step('Retry recovers resource rejection on the actual hub',async()=>{const limit=await page.evaluate(()=>{const f=document.querySelector('ms-viewport-frame'),s=f.getRenderResourceService(),limit=s.config.maxDecodedBytes;s.configure({maxDecodedBytes:1});f._preparation.schedule();return limit;});
@@ -49,7 +73,14 @@ try{
   const samples=[];await page.keyboard.down('ArrowRight');
   try{
    for(const key of ['KeyC','KeyX','KeyV']){
+    const skill={KeyC:'5121003',KeyX:'5121004',KeyV:'5121005'}[key];
+    const player=page.locator('ms-audio[group=skill]');
+    const count=audio?.skills[skill] ? Number(await player.getAttribute('data-plays')) : null;
     await page.keyboard.press(key,{delay:30});
+    if(count!==null){
+      await page.waitForFunction(id=>document.querySelector('ms-audio[group=skill]')?.dataset.lastClip===id,skill);
+      assert.equal(Number(await player.getAttribute('data-plays')),count+1);
+    }
     await page.waitForTimeout(250);
     await page.waitForFunction(()=>!['demolition','snatch'].includes(document.querySelector('ms-avatar,ms-morph')?.getAttribute('action')),null,{timeout:10000});
     const before=await snapshot();

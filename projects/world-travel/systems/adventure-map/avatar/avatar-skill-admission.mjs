@@ -47,6 +47,8 @@ export function createAvatarSkillAdmission(host) {
       if (previousBodyKey !== presentation.activeBody.key) writes.write('bodyChanged');
       writes.write('publish');
     });
+    if (attacking || presentation.activeBody.kind === 'morph')
+      host.skillAccepted?.(admission.skillId, attacking ? presentation.activeCast.serial : presentation.bodySerial);
     return true;
   };
 }

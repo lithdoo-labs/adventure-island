@@ -1,3 +1,4 @@
+import {unpackField} from '../../map/field-record.mjs';
 import {evaluatePortalOnUpEdge as evaluateUp,evaluatePortalCandidate as evaluateCandidate} from '../logic/portal-decision.mjs';
 import { prepareAdventureField as prepareSkillField } from '../../map/prepare-field-content.mjs';
 import { ContentReadError } from "@loomrealm/subsystem";
@@ -61,6 +62,14 @@ export async function prepareCrossMapPortalCommit({
       fieldPlanRecordKeyForMap(targetMapId, bootstrapMapId),
       { signal },
     );
+    if (record.value?.format !== undefined) {
+      try {
+        record = {...record, value: await unpackField(record.value, signal)};
+      } catch (error) {
+        if (signal.aborted) throw error;
+        return Object.freeze({ok:false,kind:'rejected',code:'PORTAL_TARGET_PLAN_INVALID',travelToken});
+      }
+    }
     if(record.value?.mobPlan?.formatVersion===5){
       const value=await prepareSkillField(record.value,content,signal);
       record={...record,value};

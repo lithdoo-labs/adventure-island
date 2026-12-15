@@ -1,4 +1,5 @@
 /** Source/content regression: verify the shipped roots, not only executable freshness. */
+import {decodeEntry as decode} from './field-codec.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -7,7 +8,7 @@ import {buildCorridor} from '../m9/build-corridor.mjs';
 import {refreshFlowField,FLOW_FIELD_COUNTS} from './refresh-flow-fields.mjs';
 import {connectHubField,BASELINE_SHA} from './build.mjs';
 import {collectRenderResources} from '../../../../src/presentation/rendering/render-preparation.mjs';
-const sha=b=>createHash('sha256').update(b).digest('hex'),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
+const sha=b=>createHash('sha256').update(b).digest('hex');
 /**
  * `base` is the accepted M87 package the hub was composed on: the frozen
  * reviewed package by default, or the package the from-source pipeline

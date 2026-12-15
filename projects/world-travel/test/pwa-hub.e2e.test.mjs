@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import test from "node:test";
+import {unpackField} from "../systems/adventure-map/map/field-record.mjs";
 import { waitForPwaInstallation } from "./pwa-installation.mjs";
 
 const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
@@ -35,7 +36,12 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     pageErrors.push(error.stack ?? error.message);
     diagnostics.push(`pageerror:${error.stack ?? error.message}`);
   });
-  page.on("requestfailed", (request) => diagnostics.push(`requestfailed:${request.url()}:${request.failure()?.errorText}`));
+  const musicUrls = new Set();
+  page.on("requestfailed", (request) => {
+    // Revoking the previous song may cancel a pending Chromium media range read.
+    if (request.failure()?.errorText === "net::ERR_ABORTED" && musicUrls.has(request.url())) return;
+    diagnostics.push(`requestfailed:${request.url()}:${request.failure()?.errorText}`);
+  });
   page.on("response", (response) => {
     if (response.status() >= 400) diagnostics.push(`http:${response.status()}:${response.url()}`);
   });
@@ -45,9 +51,11 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
       await page.waitForFunction(
         ({ allowError }) => {
           const frame = document.querySelector("ms-viewport-frame");
-          const state = frame?.diagnostics?.().presentation?.state;
+          const diagnostics = frame?.diagnostics?.();
+          const state = diagnostics?.presentation?.state;
           const product = document.documentElement.dataset.loomrealmProduct;
-          if (state === "ready") return true;
+          // Rendering can finish while the portal fade still blocks the return key.
+          if (state === "ready" && diagnostics.transition?.phase === "idle") return true;
           if (!allowError && (state === "error" || product === "failed")) return true;
           return false;
         },
@@ -132,7 +140,18 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   });
   assert.equal(bundle.fieldPlanCount, 181, "expected 180 maps plus bootstrap alias");
   assert.ok(bundle.bootstrapBody, "missing bootstrap FieldPlan entry");
-  const bootstrap = JSON.parse(Buffer.from(bundle.bootstrapBody, "base64").toString("utf8"));
+  const record = JSON.parse(Buffer.from(bundle.bootstrapBody, "base64").toString("utf8"));
+  const bootstrap = await unpackField(record);
+  const music = async (track) => {
+    if (!record.audio) return;
+    await page.waitForFunction(key => {
+      const el = document.querySelector("ms-audio[group=bgm]");
+      return el?.dataset.track === key && el.music?.currentTime > 0 && el.dataset.state === "playing"
+        && el.mixer.audio.state === "running";
+    }, track);
+    assert.equal(await page.locator("ms-audio-mixer").count(), 1);
+    musicUrls.add(await page.locator("ms-audio[group=bgm]").evaluate(el => el.music.src));
+  };
   assert.equal(bootstrap.mapId, "910000000");
 
   const startup = await snapshot();
@@ -155,6 +174,9 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   });
   assert.ok(await page.evaluate((id) => Object.keys(localStorage).some((key) => key.endsWith(id)), bundle.bundleId));
 
+  await page.keyboard.press("Shift");
+  await music("Bgm00/FloralLife");
+  const songs = {"200000000": "Bgm04/Shinin'Harbor", "211000100": "Bgm03/SnowyVillage", "230000000": "Bgm11/Aquarium"};
   for (const link of routes.links) {
     const entry = bootstrap.portalLogicalIndex.entries.find((portal) => portal.name === link.hubPortal);
     assert.ok(entry, `missing hub portal ${link.hubPortal}`);
@@ -162,11 +184,13 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     await page.keyboard.press("ArrowUp", { delay: 30 });
     await page.waitForFunction((id) => document.querySelector("ms-scene-view")?._data?.mapId === id, link.mapId, { timeout: 45_000 });
     await ready();
+    await music(songs[link.mapId]);
     const city = await snapshot();
     assert.equal(city.map, link.mapId, `expected arrival at ${link.label} (${link.mapId})`);
     await page.keyboard.press("ArrowUp", { delay: 30 });
     await page.waitForFunction(() => document.querySelector("ms-scene-view")?._data?.mapId === "910000000", null, { timeout: 45_000 });
     await ready();
+    await music("Bgm00/FloralLife");
     const back = await snapshot();
     assert.equal(back.map, "910000000");
     assert.ok(Math.abs(back.x - entry.x) <= 6, `return from ${link.label} landed at ${back.x}, expected near ${entry.x}`);

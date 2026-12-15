@@ -1,8 +1,18 @@
 # World Travel（原 Adventure Island 游戏目录）
 
-下一阶段见 [M9 赫丽奥斯塔电梯与路线扩展计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)，涵盖动态站门、双向乘梯、玩具城和地球防御本部。当前版本仍为 123 图。
+正式 source-build 包含 180 张地图、16 首离线 BGM 和 165 个短音效。历史 classic 路线保留 123 图。路线与音频分别见 [M9 计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)和[音频改造记录](../../docs/architecture/world-travel-audio-plan.md)。
 
-原游戏现在是默认入口：从仓库根执行 `npm run build`、`npm run dev`，打开 `http://127.0.0.1:4173/`。初始自由市场、11 个 NPC、123 图内容与原规则保留；没有增加 HP、固定伤害、替代怪物或自动复活玩法。
+### 音频构建与检查
+
+根目录的 `npm run build` 会先构建共享组件和 Travel，再生成 Battle。需要固定版 WZ 解析器和 `source-assets/cms079` 归档。源构建根据最终地图与模板自动生成音乐及音效清单。浏览器限制自动播放时，可按键或触摸激活。换图时同曲续播，另一首曲目从头开始播放。
+
+- 默认 `WORLD_TRAVEL_AUDIO=full`。设置为 `music` 仅打包 BGM，`off` 关闭声音并恢复明文地图。关闭声音后仍可用 `WORLD_TRAVEL_COMPRESS=1` 单独验证压缩。每次改变设置均需重新构建。
+- 在本产品目录运行 `node --test test/audio-assets.e2e.test.mjs` 检查 full 包的所有声音与 PCM 成本。运行 `node scripts/m9/verify-browser.mjs --audio` 验证同曲往返，`--audio-combat` 验证实际受击音效。两个独立起点测试的产物位于 dist，正式 staging 不受影响。
+- `.work/source-build/out/` 中的 `audio-coverage.json` 列出每个资源和静音原因，`audio-budget.json` 与 `field-codec-audit.json` 记录包体成本。
+
+### 运行入口
+
+原游戏现在是默认入口：从仓库根执行 `npm run build`、`npm run dev`，打开 `http://127.0.0.1:4173/`。初始自由市场、11 个 NPC 和原规则保留；没有增加 HP、固定伤害、替代怪物或自动复活玩法。
 
 组件源码、测试与 classic 产物位于 `src/presentation/components/`。原主循环接入 `src/simulation/` 的 Handler，复用原地面、水域和绳梯算法。新旧代码共用原内容的对照脚本为根目录 `tools/verification/compare-original-game.mjs`。详见 [修复与验证记录](../../lrss-msc/REPAIR-20261212.md) 和 [组件归属](../../msc/README.md)。
 

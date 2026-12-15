@@ -1,7 +1,7 @@
 /**
  * Cross-map render replace must succeed before any authority variables commit.
  */
-import { wrapSceneWithViewportFrame } from "../../presentation/field/viewport-frame.mjs";
+import {sceneRoots} from '../../presentation/audio/scene-audio.mjs';
 
 /** A rejected external tree publication leaves both map authorities unchanged. */
 export class PortalRenderPublicationError extends Error {
@@ -16,7 +16,7 @@ export function applyCrossMapPortalRenderReplace(commit, domain, presentation) {
   if (commit === null || typeof commit !== "object" || !commit.renderRoot) {
     throw new TypeError("cross-map commit must carry renderRoot");
   }
-  try{domain.replace({ zIndex: 0, roots: [wrapSceneWithViewportFrame(commit.renderRoot, presentation, commit.transition)] });}
+  try{domain.replace({ zIndex: 0, roots: sceneRoots(commit.renderRoot, presentation, commit.transition, commit.sound) });}
   catch(cause){throw new PortalRenderPublicationError(cause);}
 }
 

@@ -12,6 +12,22 @@ const { chromium } = createRequire(
 // Each test starts on an authored foothold by the source portal. The worker,
 // destination maps, service worker, keyboard handling and clock are unmodified.
 const routes = {
+  meadow: ['221040000', -2313, 806, 3, 0],
+  native: ['221040200', -1395, 866, 3, 0, '221040201', 0],
+  summon: ['221040301', -4390, 416, 0, 5],
+  prairie: ['221000000', -629, 158, 5, 0, '221030000', 1],
+  bunker: ['221030300', 2119, 506, 1, 26, '221030301', 0],
+  commander: ['221040200', -2366, 806, 3, 0, '221040300', 0],
+  entrance: ['221040400', -3630, -184, 2, 9, '221040401', 0],
+  base: ['221040401', -4205, 96, 1, 34, '221040402', 0],
+  hidden: ['221020700', -1, 1432, 4, 14, '221020701', 0],
+  shop: ['220000000', 1466, -677, 0, 85, '220000001', 2],
+  home: ['220000300', -2269, 102, 5, 0, '220000301', 1],
+  hangar1: ['221000100', 90, 188, 3, 0, '221000200', 6, -3342],
+  hangar2: ['221000100', 2, 188, 3, 0, '221000200', 6, -1361],
+  hangar3: ['221000100', 160, 188, 3, 0, '221000200', 6, 643],
+  floor101: ['221024400', 168, 5, 4, 33, '221024500', 1],
+  control: ['222020300', 172, -84, 4, 26, '222020400', 1],
   // Stationary 4230105 at (-690,-265). A patrolling target can leave melee
   // range before the first attack, especially during a cold audio decode.
   'normal-combat': ['200030000', -750, -265, 3, 15],
@@ -25,7 +41,7 @@ const routes = {
 };
 const mode = process.argv[2]?.slice(2) ?? 'elevator';
 assert.ok(mode === 'elevator' || Object.hasOwn(routes, mode));
-const [startId, worldX, worldY, layer, zM, targetId, npcCount] = routes[mode] ?? [
+const [startId, worldX, worldY, layer, zM, targetId, npcCount, landingY] = routes[mode] ?? [
   '222020100',
   -139,
   290,
@@ -91,7 +107,8 @@ try {
       for (let attempt=0; ; attempt++) {
         const status = await page.waitForFunction(id => {
           const diagnostics = document.querySelector('ms-viewport-frame')?.diagnostics?.();
-          if (diagnostics?.preparation?.state === 'error') return 'error';
+          if (document.documentElement.dataset.loomrealmProduct === 'failed' ||
+            diagnostics?.preparation?.state === 'error') return 'error';
           return document.querySelector('ms-scene-view')?._data?.mapId === id &&
             diagnostics?.presentation?.state === 'ready' && diagnostics.transition.phase === 'idle' && 'ready';
         }, map, { timeout: booting ? Number(process.env.GAME_INSTALL_TIMEOUT_MS ?? 120000) : 65000 });
@@ -112,7 +129,33 @@ try {
   const up = () => page.keyboard.press('ArrowUp', { delay: 100 });
   const open = () =>
     page.waitForFunction(() => document.querySelector('ms-reactor')?._data?.frameIndex === 0);
-  if (mode === 'normal-combat') {
+  if (mode === 'meadow') {
+    await wait(startId);
+    const land = y => page.waitForFunction(target =>
+      document.querySelector('ms-avatar')?.parentElement?.getAttribute('world-y')===String(target),y);
+    await page.keyboard.down('ArrowUp');
+    await page.keyboard.press('KeyZ',{delay:60});
+    await land(446);
+    await page.keyboard.up('ArrowUp');
+    await page.keyboard.down('ArrowDown');
+    await land(806);
+    await page.keyboard.up('ArrowDown');
+    console.log('meadow ladder 10 both ways passed');
+  } else if (mode === 'summon') {
+    await wait(startId);
+    assert.equal(await page.locator('ms-mob').count(),9);
+    await page.keyboard.press('KeyC');
+    const birth=page.waitForFunction(()=>[...document.querySelectorAll('ms-effect')].some(el=>
+      el._data?.presentation?.effectKey?.startsWith('m86:summon:')),null,{timeout:20000});
+    await page.keyboard.press('ControlLeft',{delay:60});
+    await birth;
+    const count=await page.locator('ms-mob').count();
+    assert.ok(count>9 && count<=11);
+    await page.waitForFunction(()=>![...document.querySelectorAll('ms-effect')].some(el=>
+      el._data?.presentation?.effectKey?.startsWith('m86:summon:')));
+    assert.equal(await page.locator('ms-mob').count(),count);
+    console.log('commander summon and birth effect passed',count);
+  } else if (mode === 'normal-combat') {
     await wait(startId);
     await page.keyboard.press('KeyC');
     await page.waitForFunction(() => document.querySelector('ms-audio[group=skill]')?.dataset.state === 'ready');
@@ -159,7 +202,14 @@ try {
     if (music) assert.ok(await page.evaluate(original =>
       document.querySelector('ms-audio[group=bgm]')?.music === original && !original.paused, music));
     assert.equal(await page.locator('ms-npc').count(), npcCount);
-    if (mode === 'combat' || mode === 'tower') assert.ok((await page.locator('ms-mob').count()) > 0);
+    if (targetId === '221000200') {
+      assert.equal(await page.locator('ms-reactor').count(), 9);
+      await page.waitForFunction(y => Number(document.querySelector('ms-avatar')?.parentElement?.getAttribute('world-y')) === y, landingY);
+    }
+    if (mode === 'native') assert.equal(await page.locator('ms-mob').count(),21);
+    if (mode === 'bunker' || mode === 'base')
+      assert.equal(await page.locator('ms-reactor').count(),mode === 'base' ? 1 : 8);
+    if (['combat','tower','commander','hidden'].includes(mode)) assert.ok((await page.locator('ms-mob').count()) > 0);
     await up();
     await wait(startId);
     if (music) assert.ok(await page.evaluate(original =>

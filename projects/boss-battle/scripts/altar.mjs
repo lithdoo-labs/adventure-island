@@ -1,3 +1,4 @@
+import {groundColumns} from '../../../src/simulation/contact/ground-areas.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -82,18 +83,8 @@ export function configureAltarAttacks(templates, {radiusMode, areaMode}, segment
         attack.radiusMode = radiusMode;
       } else {
         assert.equal(attack.type, 3);
-        const {start, areaCount, attackCount, lt, rb} = attack.range;
-        const width = rb[0] - lt[0];
-        attack.ground = [];
-        for (let i = 0; i < areaCount; i++) {
-          const worldX = x + width * (start + i + 0.5);
-          // GMS062 005cbb7c/00861498: sample before filtering. Preserve unsupported columns.
-          const floors = segments.filter(s => s.x1 < s.x2 && s.x1 <= worldX && worldX <= s.x2)
-            .map(s => s.y1 + Math.trunc((s.y2 - s.y1) * (worldX - s.x1) / (s.x2 - s.x1)))
-            .filter(floor => Math.abs(floor - y) <= 100)
-            .sort((a, b) => Math.abs(a - y) - Math.abs(b - y));
-          attack.ground.push(floors.length ? {worldX, worldY: floors[0]} : null);
-        }
+        const {attackCount} = attack.range;
+        attack.ground = groundColumns(segments, x, y, attack.range);
         assert.ok(attack.ground.filter(Boolean).length >= attackCount, 'not enough supported altar columns');
       }
     }

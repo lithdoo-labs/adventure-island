@@ -1,3 +1,4 @@
+import {drawGroundAreas, groundAreaStep, intersectsGroundAreas} from '../../../../../src/simulation/contact/ground-areas.mjs';
 import {availableSpells, queueSpell, spawnBatch, walkSummon} from './spells.mjs';
 import {ailmentPolicy, missesInDarkness} from '../../../../../src/simulation/actor/ailments.mjs';
 import {ordinaryPlayerWorldRect, ordinaryPointInside, ordinaryRelativeSegmentIntersection} from '../../../../../src/simulation/contact/contact-geometry.mjs';
@@ -49,10 +50,9 @@ function setAction(mob, action) {
 // Draw once per cast. Keep this stream independent from damage and digit jitter.
 function selectAreas(state, attack) {
   const rng = {seed: state.areaSeed ?? state.seed};
-  const pool = attack.ground.slice();
-  const areas = Array.from({length: attack.range.attackCount}, () => pool.splice(roll(rng, pool.length), 1)[0]);
+  const areas = drawGroundAreas(attack.ground, attack.range.attackCount, n => roll(rng, n));
   state.areaSeed = rng.seed;
-  return areas.filter(Boolean);
+  return areas;
 }
 
 function readyFor(attack, m, player) {
@@ -88,7 +88,7 @@ function readyFor(attack, m, player) {
 function release(m, attack, player) {
   if (attack.type === 3) {
     // Even when the player straddles two columns, the cast produces only one candidate.
-    if (m.zone.areas.some(area => overlaps(box({...area, facing: m.facing}, attack.range), player))) {
+    if (intersectsGroundAreas(m.zone.areas, attack.range, m.facing, player)) {
       impact(m, m.zone.name, attack, {kind: 'ordinary-rectangle'}, m.zone.serial);
     }
     return;
@@ -155,8 +155,9 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
   if (m.zone) {
     const age = state.time - m.zone.at;
     const area = attacks[m.zone.name];
-    if (age - 20 < area.attackAfter && age >= area.attackAfter) release(m, area, player);
-    if (age >= Math.max(area.attackAfter, area.warningMs)) delete m.zone;
+    const step = groundAreaStep(age, 20, area.attackAfter, area.warningMs);
+    if (step.release) release(m, area, player);
+    if (step.finished) delete m.zone;
   }
   const attack = attacks[m.action];
   if (attack && attack.type !== 3 && (before < attack.attackAfter || before === 0) &&

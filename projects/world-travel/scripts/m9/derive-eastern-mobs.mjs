@@ -19,10 +19,10 @@ const geometryKeys = [
   'placementSourceVersion',
 ];
 
-export async function easternMobs(gameRoot, fields) {
+export async function easternMobs(gameRoot, fields, emptyMaps = []) {
   const maps = new Map();
   const ids = (await readFile(join(gameRoot, 'east.txt'), 'utf8')).trim().split(/\s+/u);
-  for (const mapId of ids) {
+  for (const mapId of [...ids, ...emptyMaps]) {
     const { plan } = await buildCanonicalAdventureMapSimulationPlanContent({ gameRoot, mapId });
     const ref = fields.find(
       (f) => f.mapId === (plan.placements.length ? '222020100' : '222000000'),

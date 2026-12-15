@@ -1,3 +1,9 @@
+> **2026-12-16 M10.2 本地候选。** 使用 `--m10 2` 构建 222 图。见[草原、隐藏的塔和召唤系统验证](roadmap/M10-PRAIRIE-IMPLEMENTATION.md)。
+
+> **2026-12-16 M10.1 本地候选。** 默认保留 180 图，使用 `--m10 1` 构建首批 201 图。见[实现、运行方式与验收边界](roadmap/M10-TOWN-IMPLEMENTATION.md)。
+
+> **2026-12-15 M10 普通地图扩展设计稿。** 现有 180 图，计划分四批补齐 91 张普通地图。详见[设计与交付计划](roadmap/M10-DESIGN-AND-DELIVERY.md)、[三源复核](roadmap/M10-ORDINARY-MAPS-ANALYSIS.md)和[实机路线表](references/M10-PLAYTEST-ROUTES.csv)。下方保留历史记录。
+
 > **2026-12-12 WZ 源构建与 CI 已接通。** 经所有者授权，CMS079 原始 WZ 通过 Git LFS 存放在 `source-assets/cms079/`；`scripts/source-build/build.mjs` 从 WZ 重新生成并准入当前 123 图自由市场测试枢纽，不依赖冻结 `.work/` 包，并自动产出零跳过测试夹具。详见[WZ 源构建与 CI 管线](./architecture/WZ-SOURCE-CI-BUILD.md)。
 
 > **2026-12-11 自由市场测试枢纽已实现。** 当前包从910000000启动，最下排前三门与天空之城/雪域集市/水下世界双向联通，原入口移除；123图/7,626组合及真实键盘往返通过。见[实施与验证](./architecture/FREE-MARKET-TEST-HUB.md)。M8.7历史记录保持原身份，NPC交互仍排除。

@@ -1,4 +1,4 @@
-/** Unmodified shipped worker, actual install, actual Controls: three hub round trips. */
+/** Unmodified shipped worker, actual install, actual Controls: all installed hub round trips. */
 import {decodeEntry} from './field-codec.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -11,6 +11,9 @@ import {createGameServer} from './serve.mjs';
 const staging=resolve(process.env.GAME_STAGING_DIR??'dist/staging/adventure-island'),out=process.env.GAME_BROWSER_OUTPUT??'.work/test-hub/pwa',prefix='/pwa/world-travel/';await mkdir(out,{recursive:true});
 const bytes=await readFile(join(staging,'installation-bundle.json')),payload=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
 const route=JSON.parse(await readFile('content/test-hub/routes.json')),errors=[];
+const installed=new Set(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>e.key));
+if(installed.size===124)route.links=route.links.filter(link=>installed.has('map'+link.mapId));
+assert.equal(route.links.length,installed.size===124?3:5);
 const server=createGameServer(staging);
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});const musicUrls=new Set();

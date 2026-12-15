@@ -19,6 +19,7 @@ import {
   validateOrdinaryAttack,
 } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-plan.mjs';
 import { MOB_ORDINARY_POLICY as policy } from '../../systems/adventure-map/combat/mob/mob-ordinary-attack-policy.mjs';
+import { summonTemplates } from '../../systems/adventure-map/combat/mob/summon-templates.mjs';
 import { readReviewedBaseline } from '../test-hub/reviewed-baseline.mjs';
 
 const route = JSON.parse(
@@ -32,10 +33,10 @@ const images = (rows) =>
     (a, b) => a.namespace.localeCompare(b.namespace) || a.key.localeCompare(b.key),
   );
 
-async function deriveAttack(read, rows) {
-  const source = JSON.parse(await read('[group]mob.Attack/mob.3230103.jsonl'));
+async function deriveAttack(read, rows, tid = '3230103', prairieSource) {
+  const source = prairieSource ?? JSON.parse(await read('[group]mob.Attack/mob.3230103.jsonl'));
   const { properties: p } = source;
-  assert.deepEqual(p, {
+  if (!prairieSource) assert.deepEqual(p, {
     type: 2,
     range: { sp: [-25, -28], r: 290 },
     conMP: 1,
@@ -46,7 +47,7 @@ async function deriveAttack(read, rows) {
     const frames = await Promise.all(
       sourceRows.map(async (row) => {
         const path =
-          'Mob.wz/3230103.img/attack1/' + (kind === 'body' ? '' : 'info/' + kind + '/') + row.frame;
+          'Mob.wz/'+tid+'.img/attack1/' + (kind === 'body' ? '' : 'info/' + kind + '/') + row.frame;
         const { delay, origin, a0, a1 } = row.properties;
         const png = await read('[resource]Mob/' + row.resource + '.png');
         assert.equal(png.readUInt32BE(16), row.width);
@@ -54,10 +55,10 @@ async function deriveAttack(read, rows) {
         return {
           sourceFrame: row.frame,
           source: path,
-          resolvedSource: kind === 'body' ? null : path,
-          sourceDelay: delay,
-          delayBasis: 'source',
-          durationMs: delay,
+          resolvedSource: kind === 'body' ? null : path.slice(0, path.lastIndexOf('/')+1) + row.resource.split('/').at(-1),
+          sourceDelay: delay ?? null,
+          delayBasis: delay == null ? 'PRODUCT-DECISION' : 'source',
+          durationMs: delay ?? policy.missingDelayOverrideMs,
           width: row.width,
           height: row.height,
           origin,
@@ -70,7 +71,7 @@ async function deriveAttack(read, rows) {
       sourceFacing: 'left',
       playback: { mode: kind === 'body' ? 'once' : kind === 'ball' ? 'loop' : 'hold' },
       durationMs: frames.reduce((n, f) => n + f.durationMs, 0),
-      properties: {},
+      properties: source.meta?.[kind]?.attach === 1 ? {attach:1} : {},
       frames,
     };
   }
@@ -78,8 +79,9 @@ async function deriveAttack(read, rows) {
     'body',
     rows.filter((f) => f.action === 'attack1'),
   );
-  const clips = { ball: await clip('ball', source.clips.ball), hit: await clip('hit', source.clips.hit) };
-  assert.deepEqual(
+  const clips = {};
+  for (const kind of ['ball','hit','effect']) if (source.clips[kind]) clips[kind] = await clip(kind, source.clips[kind]);
+  if (!prairieSource) assert.deepEqual(
     [body.frames.length, body.durationMs, clips.ball.durationMs, clips.hit.durationMs],
     [10, 1400, 300, 330],
   );
@@ -88,14 +90,14 @@ async function deriveAttack(read, rows) {
   return {
     action: 'attack1',
     sourceType: p.type,
-    geometry: { kind: 'circle-admission', sp: p.range.sp, radius: p.range.r },
+    geometry: p.type === 0 ? {kind:'rectangle', lt:p.range.lt, rb:p.range.rb} : { kind: 'circle-admission', sp: p.range.sp, radius: p.range.r },
     attackAfterMs: p.attackAfter,
     releaseAgeMs,
     bodyDurationMs: body.durationMs,
     bodyExitAgeMs: Math.max(ordinaryTickCeil(body.durationMs), releaseAgeMs + policy.tickMs),
-    effectStartAgeMs: null,
+    effectStartAgeMs: clips.effect ? ordinaryTickCeil(p.effectAfter ?? 0) : null,
     recoveryMs: policy.recoveryAfterBodyMs,
-    projectile: {
+    projectile: p.type !== 2 ? null : {
       speed,
       maxDistance: p.range.r,
       maxAge: ordinaryTickCeil((p.range.r / speed) * 1000),
@@ -108,7 +110,7 @@ async function deriveAttack(read, rows) {
   };
 }
 
-async function compileTemplate(read, base) {
+async function compileTemplate(read, base, prairie, summonBinding) {
   const tid = base.templateId;
   const source = JSON.parse(await read('[struct]mob.Mob/mob.' + tid + '.json'));
   const rows = (await read('[group]mob.ActionFrame/mob.' + tid + '.jsonl'))
@@ -116,11 +118,13 @@ async function compileTemplate(read, base) {
     .trim()
     .split(/\r?\n/u)
     .map(JSON.parse);
-  assert.equal(source.info.skill, undefined);
-  assert.deepEqual(
-    source.actions.filter((a) => /^(attack|skill)/u.test(a)),
-    tid === '3230103' ? ['attack1'] : [],
-  );
+  if (!prairie) {
+    assert.equal(source.info.skill, undefined);
+    assert.deepEqual(
+      source.actions.filter((a) => /^(attack|skill)/u.test(a)),
+      tid === '3230103' ? ['attack1'] : [],
+    );
+  }
   const t = {
     ...structuredClone(base),
     artworkId: source.artworkId,
@@ -129,12 +133,19 @@ async function compileTemplate(read, base) {
     skillBindings: [],
     skillResources: [],
   };
-  if (tid === '3230103') {
-    const attack = await deriveAttack(read, rows);
+  if (tid === '3230103' || prairie?.attacks[tid]) {
+    const attack = await deriveAttack(read, rows, tid, prairie?.attacks[tid]);
     validateOrdinaryAttack(attack, t);
     t.ordinaryAttacks.push(attack);
     t.actions.attack1 = ordinaryBodyAppearance(attack.body);
     t.auxiliaryResources = images(Object.values(attack.clips).flatMap((c) => c.frames.map(descriptor)));
+    if (summonBinding) {
+      assert.deepEqual(source.info.skill, {'0':{skill:200,action:1,level:27,effectAfter:0}});
+      const b = await summonBinding(rows);
+      t.skillBindings = [b];
+      t.actions[b.action] = ordinaryBodyAppearance(b.clips.body);
+      t.skillResources = b.clips.externalSummon.frames.map(descriptor);
+    }
     t.contact = deriveMobContact(source, rows, t.actions);
     t.attack = deriveMobAttack(source, rows, t.actions);
   }
@@ -145,15 +156,19 @@ async function compileTemplate(read, base) {
 }
 
 export async function westernMobs(gameRoot, fields) {
-  const read = (path) => readFile(join(gameRoot, 'content/[FSDB]adventure', path));
   const manifest = (await readFile(join(gameRoot, 'west.txt'), 'utf8')).trim().split(/\s+/u);
   assert.deepEqual(manifest, westIds);
+  return compileRegion(gameRoot, fields, westIds, {placements:771, templates:14, dependencies:0});
+}
+
+export async function compileRegion(gameRoot, fields, ids, expected, prairie, makeBinding) {
+  const read = (path) => readFile(join(gameRoot, 'content/[FSDB]adventure', path));
   const reference = fields.find((f) => f.mapId === '222020100').mobPlan;
   assert.deepEqual(reference.skillPreparationResources, reference.playerStatusResources);
   const maps = new Map(),
     templates = new Map();
   let count = 0;
-  for (const mapId of westIds) {
+  for (const mapId of ids) {
     const { plan } = await build({ gameRoot, mapId });
     assert.deepEqual(plan.excludedPlacements, []);
     count += plan.placements.length;
@@ -174,13 +189,31 @@ export async function westernMobs(gameRoot, fields) {
     delete next.compatibilityStamp;
     next.templates = [];
     for (const t of plan.templates) {
-      if (!templates.has(t.templateId)) templates.set(t.templateId, await compileTemplate(read, t));
+      if (!templates.has(t.templateId)) templates.set(t.templateId, await compileTemplate(read, t, prairie, t.templateId === '4240000' ? makeBinding : undefined));
       next.templates.push(templates.get(t.templateId));
     }
+    maps.set(mapId, next);
+  }
+  assert.equal(count, expected.placements);
+  assert.equal(templates.size, expected.templates);
+  // Resolve children after all native templates have been compiled. A caster
+  // can be listed before the first map with a native child of the same type.
+  let dependencies = 0;
+  for (const [mapId,next] of maps) {
+    const required = next.templates.flatMap(t=>t.skillBindings
+      .filter(b=>b.family==='summon').flatMap(summonTemplates));
+    for (const id of new Set(required)) {
+      if (next.templates.some(t=>t.templateId===id)) continue;
+      assert.equal(templates.get(id)?.motionKind,'ground','missing ground summon template '+id);
+      next.templates.push(templates.get(id));
+      dependencies++;
+    }
+    if (required.length) next.templates.sort((a,b)=>a.templateId.localeCompare(b.templateId));
     next.preparedImages = images([
       ...next.skillPreparationResources,
       ...next.templates.flatMap((t) => [
         ...t.auxiliaryResources,
+        ...t.skillResources,
         ...Object.values(t.actions).flatMap((a) => a.frames.map(descriptor)),
       ]),
     ]);
@@ -189,10 +222,8 @@ export async function westernMobs(gameRoot, fields) {
         next.preparedImages.reduce((sum, f) => sum + 4 * f.width * f.height, 0) <= 16 * 1024 * 1024,
       mapId,
     );
-    maps.set(mapId, next);
   }
-  assert.equal(templates.size, 14);
-  assert.equal(count, 771);
+  assert.equal(dependencies, expected.dependencies);
   const catalog = stamped({
     formatVersion: 1,
     baseSkillStamp: reference.skillContentStamp,

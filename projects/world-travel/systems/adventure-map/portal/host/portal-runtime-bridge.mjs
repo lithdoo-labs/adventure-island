@@ -1,3 +1,4 @@
+import {MobContractError} from '../../combat/mob/mob-contract.mjs';
 import {unpackField} from '../../map/field-record.mjs';
 import {evaluatePortalOnUpEdge as evaluateUp,evaluatePortalCandidate as evaluateCandidate} from '../logic/portal-decision.mjs';
 import { prepareAdventureField as prepareSkillField } from '../../map/prepare-field-content.mjs';
@@ -78,7 +79,7 @@ export async function prepareCrossMapPortalCommit({
     if (signal.aborted || contentErrorCode(cause) === "CONTENT_CANCELLED") {
       return Object.freeze({ ok: false, code: "PORTAL_PREPARE_CANCELLED" });
     }
-    if (cause?.name==="MobContractError") return Object.freeze({ok:false,kind:"rejected",code:"PORTAL_TARGET_PLAN_INVALID",travelToken});
+    if (cause instanceof MobContractError || cause?.name==="MobContractError") return Object.freeze({ok:false,kind:"rejected",code:"PORTAL_TARGET_PLAN_INVALID",travelToken});
     if (contentErrorCode(cause)) return Object.freeze({ ok: false, kind: "rejected", code: contentErrorCode(cause), travelToken });
     throw cause;
   }

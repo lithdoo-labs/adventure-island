@@ -2,6 +2,7 @@ import {installAvatar} from './initial-avatar.mjs';
 import {compressFields} from './field-codec.mjs';
 import {registerAudio, verifyAudio} from './audio-content.mjs';
 import {verifyCorridorPermissions} from '../m9/render-permissions.mjs';
+import {checkScope} from '../m10/scope.mjs';
 import {buildCorridor} from '../m9/build-corridor.mjs';
 import {readReviewedBaseline} from './reviewed-baseline.mjs';
 /** Current playable PWA: accepted M87 content plus the source-backed Free Market test hub. */
@@ -26,7 +27,8 @@ const record=(namespace,key,value)=>({databasePath:'adventure',kind:'record',nam
 async function frozenBase(){ return readReviewedBaseline(); }
 export function connectHubField(field,route,publishedMapIds){
   const entries=field.portalLogicalIndex.entries.map(p=>{
-    const link=route.links.find(l=>field.mapId===route.initialMapId?l.hubPortal===p.name:l.mapId===field.mapId&&l.portal===p.name);
+    const link=route.links.find(l=>publishedMapIds.has(l.mapId) &&
+      (field.mapId===route.initialMapId ? l.hubPortal===p.name : l.mapId===field.mapId && l.portal===p.name));
     const next=link?{...p,targetMap:Number(field.mapId===route.initialMapId?link.mapId:route.initialMapId),targetName:field.mapId===route.initialMapId?link.portal:link.hubPortal}:p;
     return field.mapId===route.initialMapId?{...next,enabled:next.type!==0&&next.targetName!==''&&publishedMapIds.has(String(next.targetMap))}:link?{...next,enabled:true}:next;
   });
@@ -41,7 +43,7 @@ export function connectHubField(field,route,publishedMapIds){
  * where the content, the classic scripts and the production subsystem are read
  * from; the from-source pipeline passes its isolated source view.
  */
-export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot,avatar,formSkills,audio,compress=Boolean(audio),reportDir}={}){
+export async function buildTestHubPayload({m10=0,outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot,avatar,formSkills,audio,compress=Boolean(audio),reportDir}={}){
   base??=await frozenBase();
   const root=resolve(gameRoot),read=path=>readFile(resolve(root,path));
   const admission=JSON.parse(await read('content/test-hub/admission.json'));
@@ -56,9 +58,10 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
   const put=e=>content.set(e.namespace+'/'+e.key,e);
   const corridorIds = new Set();
   if(heliosRoot){
-    const {fields:corridor,catalog}=await buildCorridor(heliosRoot,fields);
+    const {fields:corridor,catalog,prairieCatalog}=await buildCorridor(heliosRoot,fields,m10);
     put(record('struct.AdventureMobSkillPlan','m9.west-combat',catalog));
-    await verifyCorridorPermissions(corridor);
+    if(m10===2) put(record('struct.AdventureMobSkillPlan','m10.prairie-combat',prairieCatalog));
+    await verifyCorridorPermissions(corridor,m10);
     for(const field of corridor){
       const id=field.mapId;
       corridorIds.add(id);
@@ -74,7 +77,7 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
       const path='content/[FSDB]adventure/[struct]map.Map/map.'+id+'.json';
       put(record('struct.map.Map','map.'+id,JSON.parse(await readFile(resolve(heliosRoot,path)))));
     }
-    assert.equal(ids.size,180);
+    checkScope(fields,m10);
   }
   if (avatar) installAvatar(content, avatar);
   const skillStamp = formSkills?.(content,record);
@@ -90,7 +93,7 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
   for(const field of fields)for(const d of [...collectRenderResources(field),
     ...field.mobPlan.preparedImages.map(({width,height,...resource})=>({resource,width,height}))]){
    const r=d.resource,key=r.namespace+'/'+r.key;if(content.has(key)){assert.equal('sha256:'+sha(Buffer.from(content.get(key).body,'base64')),r.contentVersion,key);continue;}
-   assert.ok(['resource.Map','resource.Npc','resource.Mob'].includes(r.namespace),'unknown extra resource '+key);
+   assert.ok(['resource.Map','resource.Npc','resource.Mob','resource.MobSkill'].includes(r.namespace),'unknown extra resource '+key);
    const png=await readFile(resolve(corridorIds.has(field.mapId)?heliosRoot:root,'content/[FSDB]adventure/[resource]'+r.namespace.slice('resource.'.length)+'/'+r.key+'.png'));
    assert.equal('sha256:'+sha(png),r.contentVersion,key);assert.equal(png.readUInt32BE(16),d.width);assert.equal(png.readUInt32BE(20),d.height);
    put({databasePath:'adventure',kind:'resource',namespace:r.namespace,key:r.key,mime:'image/png',encoding:'base64',body:png.toString('base64')});
@@ -103,9 +106,19 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
    content:[...content.values()].sort((a,b)=>a.namespace<b.namespace?-1:a.namespace>b.namespace?1:a.key<b.key?-1:a.key>b.key?1:0)};
   const reader={record:async(_,ns,key)=>{const e=content.get(ns+'/'+key);assert.ok(e,'missing Content '+ns+'/'+key);return {value:decode(e)};}};
   for(const id of ids){const f=await prepareAdventureField(decode(content.get('struct.AdventureFieldPlan/map'+id)),reader);validateFieldPlan(f);}
-  for(const l of route.links){const a=decode(content.get('struct.AdventureFieldPlan/bootstrap')).portalLogicalIndex.entries.find(p=>p.name===l.hubPortal);
-   const b=decode(content.get('struct.AdventureFieldPlan/map'+l.mapId)).portalLogicalIndex.entries.find(p=>p.name===l.portal);
-   assert.ok(a.enabled&&b.enabled);assert.equal(a.targetName,b.name);assert.equal(b.targetName,a.name);}
+  const hub=decode(content.get('struct.AdventureFieldPlan/bootstrap'));
+  for(const link of route.links){
+    const a=hub.portalLogicalIndex.entries.find(p=>p.name===link.hubPortal);
+    // The historical 123-map hub predates the tower corridor and both cities.
+    if(!heliosRoot && !ids.has(link.mapId)){
+      assert.ok(['220000000','221000000'].includes(link.mapId) && a.enabled===false);
+      continue;
+    }
+    const city=decode(content.get('struct.AdventureFieldPlan/map'+link.mapId));
+    const b=city.portalLogicalIndex.entries.find(p=>p.name===link.portal);
+    assert.deepEqual([a.enabled,a.targetMap,a.targetName],[true,Number(link.mapId),link.portal]);
+    assert.deepEqual([b.enabled,b.targetMap,b.targetName],[true,Number(route.initialMapId),link.hubPortal]);
+  }
   if (audio) {
     assert.ok(compress, 'Full hub audio requires compressed fields');
     for (const entry of await audio(fields)) {

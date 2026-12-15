@@ -8,7 +8,9 @@ import {createGameServer} from './serve.mjs';
 
 const root=resolve(import.meta.dirname,'../../../..');
 const current=resolve(root,'projects/world-travel/dist/staging/adventure-island');
-const previous=resolve(root,'.work/original-new-comparison/original-staging');
+const previous=process.env.GAME_PREVIOUS_STAGING
+  ? resolve(process.env.GAME_PREVIOUS_STAGING)
+  : resolve(root,'.work/original-new-comparison/original-staging');
 const out=resolve(root,'.work/pwa-refresh/startup-browser');
 await mkdir(out,{recursive:true});
 const before=JSON.parse(await readFile(resolve(previous,'installation-launch.json'),'utf8'));

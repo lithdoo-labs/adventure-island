@@ -46,7 +46,17 @@ export function buildRopeCollisionPlan(mapId, ropes, groupStatus, source) {
   if (ropes.length > ROPE_COLLISION_PLAN_MAX_SEGMENTS) {
     throw new RangeError(`rope segment count ${ropes.length} exceeds cap ${ROPE_COLLISION_PLAN_MAX_SEGMENTS}`);
   }
-  const segments = Object.freeze(ropes.map((row) => finiteRopeSegment({
+  // The source hash includes the reversed rung. Only omit the exact unusable
+  // source entry from the grab index, retaining every other id and order.
+  const usable = ropes.filter(row => {
+    if (row.l !== 1 || row.uf !== 0) return true;
+    if (mapId === "222020400" && row.sourceOrder === 0 && row.id === 1 &&
+        row.x === 218 && row.y1 === -23 && row.y2 === -55 && row.page === 5) return false;
+    if (mapId === "221040000" && row.sourceOrder === 1 && row.id === 2 &&
+        row.x === -2312 && row.y1 === 763 && row.y2 === 761 && row.page === 6) return false;
+    return true;
+  });
+  const segments = Object.freeze(usable.map((row) => finiteRopeSegment({
     stableId: row.stableId,
     sourceOrder: Number(row.sourceOrder),
     x: Number(row.x),

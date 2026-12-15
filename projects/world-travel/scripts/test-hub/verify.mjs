@@ -17,7 +17,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
  * M87 package the hub was composed on (the frozen reviewed package by default,
  * or the package the from-source pipeline assembled in the same run).
  */
-export async function verifyInstalledHub({stagingDir='dist/staging/adventure-island',gameRoot=process.cwd(),heliosRoot,base}={}){
+export async function verifyInstalledHub({m10=0,stagingDir='dist/staging/adventure-island',gameRoot=process.cwd(),heliosRoot,base}={}){
   const root=resolve(gameRoot),installed=join(stagingDir,'installation-bundle.json'),bytes=await readFile(installed),payload=JSON.parse(bytes);
   for(const [id,file] of Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS)){
     const [,ns,key]=id.split('\0'),e=payload.content.find(e=>e.namespace===ns&&e.key===key);assert.equal(e.body,(await readFile(resolve(root,file))).toString('base64'),'stale classic '+file);
@@ -30,7 +30,7 @@ export async function verifyInstalledHub({stagingDir='dist/staging/adventure-isl
   const audio = await verifyAudio(payload, root);
   const report={audio,bundleId:payload.bundleId,sha256:sha(bytes),fileBytes:bytes.length,initialMapId:'910000000',classicArtifacts:payload.presentation.scripts.length,
     workerSha256:sha(executable.source),...assertInstallationBudget(payload)};
-  const flow=await verifyFlowFields(payload,{heliosRoot,base,gameRoot:root});
+  const flow=await verifyFlowFields(payload,{m10,heliosRoot,base,gameRoot:root});
   return {report,flow};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

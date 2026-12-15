@@ -20,7 +20,7 @@ def save(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf8", newline="\n")
 
 
-def export_life(root, wz_dir, dest, maps, corridor, prairie):
+def export_life(root, wz_dir, dest, maps, corridor, *, towns=(), prairie=()):
     archives = json.loads((wz_dir / "manifest.json").read_text(encoding="utf8"))["archives"]
     for entry in archives:
         if entry["path"] in ("Npc.wz", "String.wz"):
@@ -49,7 +49,7 @@ def export_life(root, wz_dir, dest, maps, corridor, prairie):
                 prairie_ids.update(m["id"] for m in mobs)
                 prairie_count += len(mobs)
                 mob.write_rows(dest / "[group]mob.Placement" / f"map.{mid}.jsonl", mobs)
-            elif mid not in EAST and mid not in WEST:
+            elif mid in towns:
                 require(not mobs, f"unexpected M10.1 monster in {mid}")
             if mid in WEST and mobs:
                 west_ids.update(m["id"] for m in mobs)
@@ -209,20 +209,22 @@ def build(out, fields, wz_root=WZ, game=GAME, west=False, m10=0):
     wz = cms.open_package(wz_root, "Map.wz")
     try:
         corridor = EAST + WEST if west else EAST
+        towns = []
         prairie = []
         if m10:
             require(west, "M10 requires both M9 corridors")
             manifest = Path(__file__).resolve().parents[1] / "m10/maps.json"
-            extra = json.loads(manifest.read_text(encoding="utf8"))["1"]
-            require(len(extra) == len(set(extra)) == 21, "M10.1 map count")
-            corridor = [*corridor, *map(int, extra)]
+            batches = json.loads(manifest.read_text(encoding="utf8"))
+            towns = list(map(int, batches["1"]))
+            require(len(towns) == len(set(towns)) == 21, "M10.1 map count")
+            corridor = [*corridor, *towns]
             export_hangar(wz_root, dest, dict(wz.root.walk_images()))
             if m10 == 2:
-                prairie = list(map(int, json.loads(manifest.read_text(encoding="utf8"))["2"]))
+                prairie = list(map(int, batches["2"]))
                 require(len(prairie) == len(set(prairie)) == 21, "M10.2 map count")
                 corridor.extend(prairie)
         ids = {str(mid) for mid in corridor}
-        export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor, prairie)
+        export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor, towns=towns, prairie=prairie)
         if fields is None:
             fields = out / "cms/[FSDB]cms"
             store = cms.Store(fields, roundtrip=False)

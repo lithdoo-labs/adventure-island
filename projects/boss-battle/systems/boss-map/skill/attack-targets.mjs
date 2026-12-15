@@ -6,17 +6,34 @@ function overlaps(rect, target) {
     rect.top < Math.max(a.bottom, b.bottom) && rect.bottom > Math.min(a.top, b.top);
 }
 
+function closestHit(request, boxes) {
+  const {rect, originX, originY} = request;
+  let nearest;
+  for (const b of boxes) {
+    if (rect.left >= b.right || rect.right <= b.left || rect.top >= b.bottom || rect.bottom <= b.top) continue;
+    const distance = Math.max(0, b.left - originX, originX - b.right);
+    const vertical = Math.max(0, b.top - originY, originY - b.bottom);
+    if (!nearest || distance < nearest.distance || (distance === nearest.distance && vertical < nearest.vertical)) {
+      nearest = {distance, vertical};
+    }
+  }
+  return nearest;
+}
+
 export function resolveTargets(request, receivers, evaluate) {
   const seen = new Set();
   const selected = [];
   for (const target of receivers) {
     if (!target.active || !target.alive || target.invincible || target.fault || seen.has(target.key)) continue;
     if (target.allowedSkills?.length && !target.allowedSkills.includes(request.id)) continue;
-    if (!overlaps(request.rect, target)) continue;
+    const hit = target.hitBoxes ? closestHit(request, target.hitBoxes)
+      : overlaps(request.rect, target) && {distance: Math.abs(target.worldX - request.originX), vertical: 0};
+    if (!hit) continue;
     seen.add(target.key);
-    selected.push({target, distance: Math.abs(target.worldX - request.originX)});
+    selected.push({target, ...hit});
   }
-  selected.sort((a, b) => a.distance - b.distance);
+  // Stable sort keeps authored slot order when both distances tie.
+  selected.sort((a, b) => a.distance - b.distance || a.vertical - b.vertical);
   return selected.slice(0, request.maxTargets).map(({target, distance}) => {
     const damage = Array.from({length: request.lines}, (_, line) => evaluate(request, target, line));
     if (!damage.every(value => Number.isSafeInteger(value) && value >= 0)) throw new TypeError('Invalid damage line');

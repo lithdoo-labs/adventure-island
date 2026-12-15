@@ -14,10 +14,10 @@ export const altarParts = [...Array.from({length: 8}, (_, i) => String(8800003 +
     const placementId = 'boss:' + templateId + ':' + index;
     const ordinary = mobWorldOrderKey({placementId, sourceOrder: index, depthAnchor: anchor});
     const primary = DEPTH_BASE + 29985 + Math.floor(index / 2) + 10 * (anchor.layer * 3000 - anchor.platform);
-    return {templateId, orderKey: {...ordinary, primary}};
+    return {templateId, part: templateId === '8800000' ? 'core' : 'arm', orderKey: {...ordinary, primary}};
   });
 
-export async function addAltarPreview(field, placement, parser, root) {
+export async function addAltarArms(field, placement, parser, root, damage, resources) {
   assert.equal(field.mapId, '280030000');
   const floor = field.footholdCollisionPlan.segments.find(s => s.id === placement.foothold);
   assert.deepEqual([floor?.layer, floor?.platform], [anchor.layer, anchor.platform]);
@@ -28,8 +28,18 @@ export async function addAltarPreview(field, placement, parser, root) {
     '-B', '-X', 'utf8', resolve(projectRoot, 'scripts/extract_altar.py'), '--parser-root', parser, '--out', root,
   ], {encoding: 'utf8'}));
   assert.deepEqual(templates.map(t => t.templateId), altarParts.map(p => p.templateId));
-  const inputs = templates.map(source => ({source, root, idle: 'stand'}));
-  await addEncounter(field, {kind: placement.kind}, inputs, altarParts.map(part => ({...part, x, y})));
+  const {hpDivisor} = placement;
+  assert.ok(Number.isSafeInteger(hpDivisor) && hpDivisor > 0);
+  const inputs = templates.map((source, i) => {
+    const displayOnly = altarParts[i].part === 'core';
+    const info = {...source.info};
+    if (!displayOnly) {
+      for (const key of ['maxHP', 'hpRecovery', 'pushed']) info[key] = Math.ceil(info[key] / hpDivisor);
+    }
+    return {source: {...source, info}, root: resolve(root, 'altar'), idle: 'stand', displayOnly};
+  });
+  await addEncounter(field, {kind: placement.kind, hpDivisor}, inputs,
+    altarParts.map(part => ({...part, x, y})), damage, resources);
   field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, archives, altarParts, templates]));
   return archives;
 }

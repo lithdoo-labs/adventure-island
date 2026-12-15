@@ -20,17 +20,6 @@ export function stepBoss(previous, field, nodes, player, target) {
   });
   const {event, slots, templates} = field.boss;
   const active = encounterFor(event).advance(event, state);
-  if (active && !field.boss.damage) {
-    // This roster is visual only. Do not create combat state or enroll contact sources.
-    state.mobs = slots.map(({key, bodyKey, templateId, x, y}) => {
-      const action = templates[templateId].idle;
-      const clip = nodes.get(bodyKey).data.actions[action];
-      const elapsedMs = previous.time;
-      const {frameIndex} = seekClipPresentation(clip, elapsedMs);
-      return {key, templateId, worldX: x, worldY: y, facing: 'left', action, elapsedMs, frameIndex};
-    });
-    return state;
-  }
   // Dead slots stay in place until the scene closes. Never recycle a retired slot on the next tick.
   if (active && !state.mobs.length) {
     state.mobs = slots.map(slot => createMonster(slot, templates[slot.templateId], state.time));

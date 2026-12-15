@@ -56,16 +56,19 @@ function resourceLoader(resources) {
   };
 }
 
-async function compileTemplate({source, root, idle}, include, preview) {
+async function compileTemplate({source, root, idle, displayOnly}, include, soundBank) {
   const {templateId} = source;
   assert.ok(['stand', 'fly'].includes(idle) && source.actions[idle], 'missing idle action');
-  if (preview) {
+  if (displayOnly) {
     assert.deepEqual(Object.keys(source.actions), ['stand']);
     assert.deepEqual(source.attacks, {});
   } else assert.ok(source.actions.die1, 'missing death action');
   const sounds = {};
   for (const [name, metadata] of Object.entries(source.audio)) {
-    const ref = await include('resource.Sound', 'mob/' + templateId + '/' + name, resolve(root, name + '.mp3'), 'audio/mpeg');
+    const identity = name + ':' + metadata.sha256;
+    const ref = soundBank.get(identity) ?? await include('resource.Sound',
+      'mob/' + templateId + '/' + name, resolve(root, name + '.mp3'), 'audio/mpeg');
+    soundBank.set(identity, ref);
     assert.equal(ref.contentVersion, 'sha256:' + metadata.sha256);
     sounds[name] = ref;
   }
@@ -91,14 +94,13 @@ async function compileTemplate({source, root, idle}, include, preview) {
   for (const [name, attack] of Object.entries(attacks)) {
     assert.ok(actions[name] && (attack.type === 0 || attack.type === 2), 'unsupported ordinary attack ' + name);
   }
-  return {definition: {idle, sounds, info: source.info, geometry, attacks}, actions, auxiliaryResources};
+  return {definition: {idle, ...(displayOnly && {displayOnly}), sounds, info: source.info, geometry, attacks}, actions, auxiliaryResources};
 }
 
 // One compiled template can back many stable slots. Effects belong to each slot. Damage numbers share a scene-wide pool.
 export async function addEncounter(field, event, inputs, spawns, damage, resources = []) {
   assert.ok(!field.boss && spawns.length, 'expected a single populated encounter');
-  const preview = event.kind === 'altar-preview';
-  if (!preview) assert.ok(Number.isSafeInteger(damage.min) && Number.isSafeInteger(damage.max) &&
+  assert.ok(Number.isSafeInteger(damage.min) && Number.isSafeInteger(damage.max) &&
     damage.min > 0 && damage.max >= damage.min && damage.max <= 999999);
   const include = resourceLoader(resources);
   const input = resolve(sourceRoot, 'content/[FSDB]adventure');
@@ -113,16 +115,16 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
     }
     return buildDamageGlyphPlan(rows, key => versions.get(key), family);
   }
-  const templates = {}, art = new Map();
+  const templates = {}, art = new Map(), soundBank = new Map();
   for (const entry of inputs) {
     const id = entry.source.templateId;
     assert.ok(/^\d+$/.test(id) && !art.has(id), 'invalid or duplicate monster template');
-    const {definition, ...display} = await compileTemplate(entry, include, preview);
+    const {definition, ...display} = await compileTemplate(entry, include, soundBank);
     templates[id] = definition;
     art.set(id, display);
   }
   const slots = [];
-  for (const [index, {templateId, x, y, depthAnchor}] of spawns.entries()) {
+  for (const [index, {templateId, x, y, depthAnchor, part}] of spawns.entries()) {
     assert.ok(art.has(templateId), 'unknown monster template ' + templateId);
     const {idle, attacks} = templates[templateId];
     const {actions, auxiliaryResources} = art.get(templateId);
@@ -140,17 +142,13 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
           ({...frame, durationMs: delay ?? 100})), kind === 'ball'));
       }
     }
-    slots.push({key, bodyKey, orderKey, effects, templateId, x, y});
+    slots.push({key, bodyKey, orderKey, effects, templateId, x, y, ...(part && {part})});
     field.root.children.push({key, tag: 'ms-world-item',
       attrs: {'world-x': String(x), 'world-y': String(y), visible: 'false'},
       data: {actorVisualId: key, anchor: 'origin', presentation},
       children: [{key: bodyKey, tag: 'ms-mob', children: [],
         attrs: {action: idle, facing: 'left', 'frame-index': '0', 'elapsed-ms': '0'},
         data: {presentation, mirroring: idle === 'fly' ? 'directional' : 'fixed', actions, auxiliaryResources}}]});
-  }
-  if (preview) {
-    field.boss = {event, templates, slots, numbers: []};
-    return {resources};
   }
   const glyphs = await damageCatalog('outgoing.red', 'NoRed');
   const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');

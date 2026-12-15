@@ -8,7 +8,8 @@ import {createGameServer, prefix} from '../scripts/serve.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
-test('PWA install, controls, resize, refresh and four reciprocal portal trips with four player skills', {timeout: process.env.BB_FULL_FIGHT === '1' ? 240000 : 180000}, async () => {
+const fullFight = process.env.BB_FULL_FIGHT === '1';
+test('PWA install, skills, four portal trips, ship invasion and altar arms', {timeout: fullFight ? 420000 : 210000}, async () => {
   const game = createGameServer(), serve = game.listeners('request')[0];
   const server = createServer((req, res) => {
     if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Prior product</title>');
@@ -17,8 +18,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch(), page = await browser.newPage({viewport: {width: 1000, height: 700}});
-  const errors = [], snapshots = [], output = resolve(projectRoot, '.work/browser');
-  await mkdir(output, {recursive: true});
+  const errors = [], snapshots = [], output = resolve(projectRoot, process.env.BB_BROWSER_OUTPUT || '.work/browser');
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error' || message.text().includes('Boss Battle portal failed')) errors.push(message.text()); });
   const snapshot = label => page.evaluate(label => {
@@ -40,6 +40,7 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready';
   }, null, {timeout: 60000});
   try {
+    await mkdir(output, {recursive: true});
     // Reproduce an existing root-scoped worker without clearing registrations or storage.
     const origin = `http://127.0.0.1:${server.address().port}`;
     await page.goto(origin + '/legacy.html');
@@ -138,7 +139,22 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       document.querySelector('ms-scene-view')?._data?.mapId === id &&
       document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state === 'ready' &&
       document.querySelector('ms-viewport-frame').diagnostics().transition.phase === 'idle' &&
-      ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action')), mapId, {timeout: 12000});
+      ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action')), mapId, {timeout: mapId === '280030000' ? 30000 : 12000});
+    // Recovery from a contact hit can interrupt the next key press in a long fight.
+    // Count only confirmed casts, and require an actual pose before the release checks.
+    async function castInFight(id, key, action) {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await settled(id);
+        await page.keyboard.press(key, {delay: 45});
+        try {
+          await page.waitForFunction(pose => document.querySelector('ms-avatar').getAttribute('action') === pose,
+            action, {timeout: 1000});
+          return;
+        } catch (error) {
+          if (error.name !== 'TimeoutError' || attempt === 3) throw error;
+        }
+      }
+    }
     for (const [x, id, npcCount, floorY] of [[520, '200090010', 0, 166], [673, '280030000', 1, -213],
       [827, '220080001', 1, -386], [1025, '230040420', 0, 18]]) {
       await page.keyboard.down('ArrowRight');
@@ -184,7 +200,8 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
         assert.deepEqual(parts.sort((a, b) => a.rank - b.rank).map(p => p.id),
           ['8800003', '8800004', '8800005', '8800006', '8800007', '8800008', '8800009', '8800010', '8800000']);
         for (const part of parts) assert.deepEqual(part.pose, ['-10', '-216', 'stand', 'left', 'fixed']);
-        assert.equal(await page.locator('ms-damage-number, ms-audio[group=mob]').count(), 0);
+        assert.equal(await page.locator('ms-damage-number').count(), 8);
+        assert.equal(await page.locator('ms-audio[group=mob]').count(), 8);
       }
       await music({'200090010': 'Bgm04/ArabPirate', '280030000': 'Bgm06/WelcomeToTheHell',
         '220080001': 'Bgm07/WhereverYouAre', '230040420': 'Bgm12/AquaCave'}[id]);
@@ -210,28 +227,14 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       await page.screenshot({path: resolve(output, id + '.png')});
       await page.keyboard.up('ArrowUp');
       if (id === '200090010') {
-        // A ship hit can knock the avatar airborne between the screenshot and the press.
-        // Rush is grounded-only. Retry only if no cast started, and still require the real pose.
-        for (let attempt = 0; attempt < 4; attempt++) {
-          await settled(id);
-          await page.keyboard.press('KeyX');
-          try {
-            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'rush',
-              null, {timeout: 900});
-            break;
-          } catch (error) {
-            if (error.name !== 'TimeoutError' || attempt === 3) throw error;
-          }
-        }
-        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'rush');
-        await page.keyboard.press('ControlLeft');
-        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'burster2');
+        await castInFight(id, 'KeyX', 'rush');
+        await castInFight(id, 'ControlLeft', 'burster2');
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'burster2');
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('expression') === 'hit'
           && [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
             .some(n => n._data.glyphs[0].resource.key.startsWith('basic/NoViolet')), null, {timeout: 12000});
         await page.screenshot({path: resolve(output, 'player-hit.png')});
-        await page.keyboard.press('KeyV');
+        await castInFight(id, 'KeyV', 'alert3');
         await page.waitForFunction(() => [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
           .filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed')).length === 2, null, {timeout: 5000});
         const damage = await page.locator('ms-damage-number[visible=true]').evaluateAll(nodes =>
@@ -243,11 +246,10 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
           .every(n => n.dataset.lastClip === 'Damage' && Number(n.dataset.plays) >= 2), null, {timeout: 2000});
         await page.screenshot({path: resolve(output, 'invasion-hit.png')});
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
-        if (process.env.BB_FULL_FIGHT === '1') {
+        if (fullFight) {
           const visible = page.locator('ms-world-item[visible=true] > ms-mob');
           for (let cast = 0; cast < 55 && await visible.count(); cast++) {
-            await page.keyboard.press('KeyV');
-            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'alert3');
+            await castInFight(id, 'KeyV', 'alert3');
             await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
           }
           assert.equal(await visible.count(), 0);
@@ -255,8 +257,67 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
           await page.screenshot({path: resolve(output, 'deck-cleared.png')});
         }
       } else if (id === '280030000') {
-        await cast('KeyV', 'alert3');
-        assert.equal(await page.locator('ms-world-item[visible=true] > ms-mob[action=stand]').count(), 9);
+        await castInFight(id, 'KeyV', 'alert3');
+        await page.waitForFunction(() => document.querySelectorAll('ms-mob[action=hit1]').length >= 4 &&
+          document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]').length >= 4,
+          null, {timeout: 5000});
+        await page.screenshot({path: resolve(output, 'altar-hit.png')});
+        const voices = page.locator('ms-audio[group=mob]');
+        assert.equal(await voices.evaluateAll(ns => ns.filter(n => n.dataset.lastClip === 'Damage').length), 4);
+        await settled(id);
+        if (fullFight) {
+          const visible = page.locator('ms-world-item[visible=true] > ms-mob');
+          // Use actual movement from st00. Re-center if contact knocked the player out of range.
+          async function walkTo(x) {
+            const from = await page.locator('ms-avatar').evaluate(n => Number(n.parentElement.getAttribute('world-x')));
+            if (Math.abs(from - x) < 12) return;
+            const right = from < x, key = right ? 'ArrowRight' : 'ArrowLeft';
+            await page.keyboard.down(key);
+            try {
+              const reached = ({x, right}) => {
+                const worldX = Number(document.querySelector('ms-avatar').parentElement.getAttribute('world-x'));
+                return right ? worldX >= x - 13 : worldX <= x + 13;
+              };
+              if (x === -10) {
+                // Step up onto foothold 167. Knockback can interrupt the first jump.
+                await page.waitForFunction(reached, {x: right ? -120 : 120, right}, {timeout: 15000});
+                for (let i = 0; i < 12; i++) {
+                  if (await page.evaluate(reached, {x, right})) break;
+                  await page.keyboard.press('KeyZ');
+                  try {
+                    await page.waitForFunction(reached, {x, right}, {timeout: 650});
+                    break;
+                  } catch (error) {
+                    if (error.name !== 'TimeoutError' || i === 11) throw error;
+                  }
+                }
+              } else await page.waitForFunction(reached, {x, right}, {timeout: 12000});
+            } finally { await page.keyboard.up(key); }
+            await settled(id);
+          }
+          await walkTo(-10);
+          for (let cast = 0; cast < 40; cast++) {
+            if (await page.locator('ms-world-item[visible=true] > ms-mob:not([action=die1])').count() === 1) break;
+            const x = await page.locator('ms-avatar').evaluate(n => Number(n.parentElement.getAttribute('world-x')));
+            if (Math.abs(x + 10) > 100) await walkTo(-10);
+            await castInFight(id, 'KeyV', 'alert3');
+            if (cast === 0) {
+              await page.waitForFunction(() => document.querySelectorAll('ms-mob[action=hit1]').length === 8,
+                null, {timeout: 4000});
+              await page.screenshot({path: resolve(output, 'altar-eight.png')});
+            }
+            await settled(id);
+            if (await page.locator('ms-mob[action=die1]').count()) {
+              await page.screenshot({path: resolve(output, 'altar-dying.png')});
+            }
+          }
+          await page.waitForFunction(() => document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length === 1,
+            null, {timeout: 5000});
+          assert.equal(await visible.evaluate(n => n._data.actions.stand.frames[0].resource.key.split('/')[1]), '8800000');
+          assert.deepEqual(await voices.evaluateAll(ns => ns.map(n => n.dataset.lastClip)), Array(8).fill('Die'));
+          await page.screenshot({path: resolve(output, 'altar-arms-cleared.png')});
+          await walkTo(-399);
+        }
       } else if (id === '220080001') await cast('KeyX', 'rush');
       else await cast('ShiftLeft', 'swingP1');
       if (id === '200090010') {
@@ -323,8 +384,12 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
     }
     assert.deepEqual(errors, []);
   } finally {
-    snapshots.push(await snapshot('final diagnostics').catch(error => ({error: String(error)})));
-    await writeFile(resolve(output, 'acceptance.json'), JSON.stringify({browser: browser.version(), errors, snapshots}, null, 2));
-    await browser.close(); await new Promise(resolve => server.close(resolve));
+    try {
+      snapshots.push(await snapshot('final diagnostics').catch(error => ({error: String(error)})));
+      await writeFile(resolve(output, 'acceptance.json'), JSON.stringify({browser: browser.version(), errors, snapshots}, null, 2));
+    } finally {
+      await browser.close();
+      await new Promise(resolve => server.close(resolve));
+    }
   }
 });

@@ -10,8 +10,16 @@ const controllers = {
     },
     backdrop(state) { return state.ship; },
   },
-  'altar-preview': {
+  'altar-arms': {
+    enter(event, state) { state.phase = 'arms'; },
     advance() { return true; },
+    afterDamage(state) {
+      // The full request settles before the last arm can end this stage.
+      if (state.phase === 'arms' && !state.mobs.some(m => m.part === 'arm' && m.hp > 0)) {
+        state.phase = 'arms-cleared';
+        state.clearedAt = state.time;
+      }
+    },
   },
   formation: {
     advance() { return true; },

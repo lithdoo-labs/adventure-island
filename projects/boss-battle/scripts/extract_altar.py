@@ -1,13 +1,31 @@
-"""Build only the nine reviewed stand clips from the pinned CMS079 Mob archive."""
+"""Build the arm encounter from the pinned CMS079 Mob and Sound archives."""
 import argparse
 import json
 from contextlib import ExitStack
 from pathlib import Path
 
 from extract_boss import clip
-from extract_skills import PRODUCT, cms, fixed_source, load, require
+from extract_skills import PRODUCT, cms, digest, fixed_source, load, require
 
 STUDY = PRODUCT / "research/bosses/zakum"
+
+
+def checked_clip(source, reviewed, tid, action, dest, artwork):
+    frames = clip(source.get(action), action, dest, tid)
+    expected = reviewed[action]
+    require(len(frames) == len(expected), tid)
+    for i, frame in enumerate(frames):
+        row = expected[str(i)]
+        canvas = row["canvas"]
+        identity = (frame["width"], frame["height"], frame["rgba"])
+        require(identity == (canvas["w"], canvas["h"], canvas["rgba"]), frame["key"])
+        for name in ("origin", "delay", "lt", "rb", "head", "a0", "a1"):
+            require(json.loads(json.dumps(frame.get(name))) == row.get(name), frame["key"] + "/" + name)
+        rects = list(row.get("rect", {}).values())
+        require(json.loads(json.dumps(frame.get("rect", []))) == rects, frame["key"] + "/rect")
+        # Preserve each logical frame even when it reuses an earlier image.
+        frame["key"], frame["sha256"] = artwork.setdefault(identity, (frame["key"], frame["sha256"]))
+    return frames
 
 
 def extract(parser, out):
@@ -15,26 +33,40 @@ def extract(parser, out):
     archives, templates = {}, []
     with ExitStack() as stack:
         images = fixed_source(stack, "Mob", archives)
-        require(archives["Mob.wz"] == load(STUDY / "archives.json")["Mob.wz"], "BB4.0 archive")
+        sounds = fixed_source(stack, "Sound", archives)["Mob.img"].parse()
+        codec = cms.Codec(None, ["Sound"])
+        pins = load(STUDY / "archives.json")
+        require(all(pins[k] == v for k, v in archives.items()), "BB4.0 archive")
+        audio_dir = out / "altar"
+        audio_dir.mkdir(exist_ok=True)
+        shared = {}
         dest = out / "content/[FSDB]adventure/[resource]Mob"
         for number in [*range(8800003, 8800011), 8800000]:
             tid = str(number)
             source = images[tid + ".img"].parse()
-            reviewed = load(STUDY / (tid + ".json"))["mob"]
+            study = load(STUDY / (tid + ".json"))
+            reviewed = study["mob"]
             require(source.get("info").get("noFlip").value == 1, tid)
-            frames = clip(source.get("stand"), "stand", dest, tid)
-            require(len(frames) == len(reviewed["stand"]) == 8, tid)
-            artwork = {}
-            for i, frame in enumerate(frames):
-                row = reviewed["stand"][str(i)]
-                canvas = row["canvas"]
-                identity = (frame["width"], frame["height"], frame["rgba"])
-                require(identity == (canvas["w"], canvas["h"], canvas["rgba"]), frame["key"])
-                for name in ("origin", "delay"):
-                    require(json.loads(json.dumps(frame[name])) == row[name], frame["key"])
-                # Preserve the logical frame even when it reuses an earlier image.
-                frame["key"], frame["sha256"] = artwork.setdefault(identity, (frame["key"], frame["sha256"]))
-            templates.append(dict(templateId=tid, actions={"stand": frames}, info={}, attacks={}, audio={}))
+            core = tid == "8800000"
+            artwork, info, audio = {}, {}, {}
+            names = ["stand"] if core else ["stand", "hit1", "die1"]
+            actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork) for name in names}
+            if not core:
+                for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "pushed"):
+                    info[key] = source.get("info").get(key).value
+                    require(info[key] == reviewed["info"][key], tid + "/" + key)
+                for name in ("Damage", "Die"):
+                    node, status = cms.resolve_uol(sounds.get(tid).get(name))
+                    require(status == "ok", tid + "/" + name)
+                    data = codec.sound_bytes(node)
+                    sha = digest(data)
+                    require(codec.sound_ext(data) == "mp3" and sha == study["sounds"][name]["sha256"], name)
+                    if name not in shared:
+                        (audio_dir / (name + ".mp3")).write_bytes(data)
+                        shared[name] = sha
+                    require(shared[name] == sha, "arm sounds must match " + name)
+                    audio[name] = dict(sha256=sha)
+            templates.append(dict(templateId=tid, actions=actions, info=info, attacks={}, audio=audio))
     return dict(archives=archives, templates=templates)
 
 

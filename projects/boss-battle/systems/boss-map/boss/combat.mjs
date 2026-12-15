@@ -1,6 +1,7 @@
 import {ordinaryPlayerWorldRect, ordinaryPointInside, ordinaryRelativeSegmentIntersection} from '../../../../../src/simulation/contact/contact-geometry.mjs';
 import {seekClipPresentation} from '../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 import {layoutDamageGlyphs} from '../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
+import {encounterFor} from './encounter.mjs';
 import {fly, roll} from './motion.mjs';
 
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
@@ -15,9 +16,12 @@ function box(actor, {lt, rb}) {
 export function createMonster(slot, template, time) {
   const {key, templateId, x, y} = slot;
   const {info, idle, geometry} = template;
-  const mob = {key, templateId, worldX: x, worldY: y, vx: 0, vy: 0, hp: info.maxHP, mp: info.maxMP,
+  const mob = {key, templateId, part: slot.part, worldX: x, worldY: y, vx: 0, vy: 0,
     facing: 'left', action: idle, elapsedMs: 0, frameIndex: 0, spawnedAt: time,
     readyAt: time + 2400, nextAttack: 0, castSerial: 0};
+  if (template.displayOnly) return mob;
+  mob.hp = info.maxHP;
+  mob.mp = info.maxMP;
   mob.body = box(mob, geometry[idle][0]);
   return mob;
 }
@@ -75,9 +79,13 @@ function stepBall(m, attack, player) {
 
 export function stepMonster(state, m, field, actions, movement, target) {
   if (m.retired) return;
-  const {info, attacks, geometry, idle} = field.boss.templates[m.templateId];
+  const {info, attacks, geometry, idle, displayOnly} = field.boss.templates[m.templateId];
   const before = m.elapsedMs;
   m.elapsedMs += 20;
+  if (displayOnly) {
+    m.frameIndex = seekClipPresentation(actions[idle], m.elapsedMs).frameIndex;
+    return;
+  }
   if (!m.hp) {
     if (m.elapsedMs >= duration(actions.die1)) { m.retired = true; return; }
     m.frameIndex = seekClipPresentation(actions.die1, m.elapsedMs).frameIndex;
@@ -120,7 +128,15 @@ export function stepMonster(state, m, field, actions, movement, target) {
 
 export function receivers(state, plan) {
   const {min, max} = plan.damage;
-  return {receivers: state.mobs.filter(m => m.hp > 0).map(m => ({...m, active: true, alive: true, boss: true})),
+  return {receivers: state.mobs.filter(m => m.hp > 0).map(m => {
+    const target = {...m, active: true, alive: true, boss: true};
+    if (m.part === 'arm') {
+      // Each arm is stationary. Test its current main and extra rectangles separately.
+      const frame = plan.templates[m.templateId].geometry[m.action][m.frameIndex];
+      target.hitBoxes = [frame, ...(frame.rect ?? [])].map(rect => box(m, rect));
+    }
+    return target;
+  }),
     evaluate: () => min + roll(state, max - min + 1)};
 }
 
@@ -148,8 +164,10 @@ export function settle(state, request, field) {
       m.ball = null;
     } else if (result.damage.some(amount => amount >= template.info.pushed && template.geometry.hit1)) setAction(m, 'hit1');
   }
+  encounterFor(plan.event).afterDamage?.(state);
   displayDamage(state, plan, stacks);
   // Preserve each target's position, separating only overlapping digit columns.
+  if (stacks.length > 2) separateStacks(stacks);
   if (stacks.length === 2) {
     const [left, right] = stacks.sort((a, b) => a[0].x - b[0].x);
     const half = stack => Math.ceil(Math.max(...stack.map(n => n.data.bounds.width)) / 2);
@@ -158,6 +176,22 @@ export function settle(state, request, field) {
       for (const n of left) n.x -= overlap / 2;
       for (const n of right) n.x += overlap / 2;
     }
+  }
+}
+
+// Keep closely spaced part labels near their heads without moving an entire side of the boss.
+function separateStacks(stacks) {
+  const placed = [];
+  for (const stack of stacks) {
+    const x = stack[0].x;
+    const half = Math.ceil(Math.max(...stack.map(n => n.data.bounds.width)) / 2);
+    const top = stack.at(-1).y - 40, bottom = stack[0].y + 10;
+    const neighbors = placed.filter(p => top < p.bottom && bottom > p.top);
+    const choices = [x, ...neighbors.flatMap(p => [p.left - half - 4, p.right + half + 4])];
+    const center = choices.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))
+      .find(c => neighbors.every(p => c + half + 4 <= p.left || c - half - 4 >= p.right));
+    for (const row of stack) row.x = center;
+    placed.push({left: center - half, right: center + half, top, bottom});
   }
 }
 

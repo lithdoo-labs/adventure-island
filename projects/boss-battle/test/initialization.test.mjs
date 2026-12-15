@@ -1,5 +1,5 @@
 import {ailmentPolicy, applyAilment, stepAilments, ailmentIntent, missesInDarkness} from '../../../src/simulation/actor/ailments.mjs';
-import {queueSpell, finishSpells, availableSpells} from '../systems/boss-map/boss/spells.mjs';
+import {queueSpell, finishSpells, availableSpells, spawnBatch} from '../systems/boss-map/boss/spells.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
@@ -149,7 +149,7 @@ test('ambient NPC body and TV timing match original for 24 seconds', () => {
   }
 });
 
-test('held buttons without a press edge cannot cast repeatedly', () => {
+test('held buttons inherited without a press in this scene do not start casting', () => {
   const idle = createMapHost(field), keys = createMapHost(field);
   try {
     for (let i = 0; i < 30; i++) {
@@ -158,6 +158,31 @@ test('held buttons without a press edge cannot cast repeatedly', () => {
       assert.deepEqual(keys.state, idle.state);
     }
   } finally { idle.close(); keys.close(); }
+});
+
+test('held skills repeat only after admission, once per body even across batched ticks and retries', () => {
+  for (const [button, duration, release] of [['leftTrigger', 860, 477], ['rightTrigger', 1120, 636],
+    ['north', 1600, 1062], ['east', 640, 0]]) {
+    const host = createMapHost(field), requests = [], sounds = [];
+    const run = (ticks, presses = [], held = [button]) => {
+      const s = host.publish({viewport, ticks, presses, held}, () => {}, cue => sounds.push(cue.data.clip));
+      requests.push(...s.requests);
+      return s;
+    };
+    try {
+      run(1, [button]);
+      for (let left = duration / 20 - 2; left > 0; left -= 8) run(Math.min(8, left));
+      assert.equal(host.state.skills.serial, 1);
+      const prior = host.state;
+      assert.throws(() => host.publish({viewport, ticks: 3, held: [button]}, () => { throw Error('retry'); }), /retry/);
+      assert.equal(host.state, prior);
+      assert.equal(run(3).skills.serial, 2);
+      for (let i = 0; i < 12; i++) run(8, [], []);
+      assert.deepEqual(requests.map(r => r.atMs), [release, duration + release]);
+      assert.deepEqual(sounds, Array(2).fill(field.skillSet.buttons[button]));
+      assert.equal(host.state.skills.activeCast, null);
+    } finally { host.close(); }
+  }
 });
 
 const records = new Map(payload.content.filter(e => e.kind === 'record').map(e =>
@@ -1373,6 +1398,18 @@ test('Crusher selects three nearest unique receivers and requests three lines pe
   host.close();
 });
 
+test('holding Rush respects the positive-hit guard until the first eligible tick', () => {
+  const host = createMapHost(field);
+  const combat = {receivers: [dummy('boss', 80, {boss: true})], evaluate: () => 1};
+  const step = (ticks, presses = []) =>
+    host.publish({viewport, ticks, presses, held: ['east'], combat}, () => {});
+  try {
+    assert.equal(step(1, ['east']).skills.rushReadyMs, 1770);
+    for (let i = 0; i < 11; i++) assert.equal(step(8).skills.serial, 1);
+    assert.equal(step(1).requests[0].atMs, 1780);
+  } finally { host.close(); }
+});
+
 test('Rush travels once after positive damage, preserves the guard, and never pushes a boss', () => {
   for (const damage of [0, 1]) {
     const host = createMapHost(field);
@@ -1589,6 +1626,22 @@ test('five WZ ailments render together, block skills, and require a fresh west e
   } finally {host.close();}
 });
 
+test('a held skill waits through seal and stun without treating a held west button as a new cleanse', () => {
+  const altar = ordinaryAltar(), host = armHost(altar);
+  const held = ['west', 'rightTrigger'];
+  const send = (ticks, presses = []) => host.publish({ticks, presses, held, viewport}, () => {});
+  try {
+    const s = send(1).boss;
+    s.ailments = [['seal', '120/3', 120], ['stun', '123/3', 200]].map(([kind, binding, duration]) =>
+      ({...applyAilment([], kind, s.time, duration, 40)[0], binding}));
+    send(1, held);
+    const blocked = send(8);
+    assert.equal(blocked.skills.serial, 0);
+    assert.deepEqual(blocked.boss.ailments.map(a => a.kind), ['stun']);
+    assert.equal(send(1).skills.serial, 1);
+  } finally { host.close(); }
+});
+
 test('darkness rolls per line, displays outgoing MISS, and immunity blocks physical damage without hit reactions', () => {
   const altar = ordinaryAltar(), host = armHost(altar);
   try {
@@ -1692,6 +1745,68 @@ test('a real core hit applies its own seal level and mixed summon waves survive 
     }
     assert.ok(host.state.boss.mobs[8].castSerial > 10);
     assert.ok(host.state.boss.mobs.some(m => m.part === 'summon' && m.castSerial > 0));
+  } finally { host.close(); }
+});
+
+test('arm status icons follow each recipient after travel, survive caster death and clear on expiry', () => {
+  const altar = ordinaryAltar(bindScene(records.get('map280030000'), 9));
+  const host = armHost(altar), plan = altar.boss;
+  const tick = () => host.publish({ticks: 1, viewport}, () => {});
+  const icons = () => host.state.root.children.filter(n => /^altar:spell:11[0-3]\/3:mob:/.test(n.key) &&
+    n.attrs.visible === 'true');
+  try {
+    const s = tick().boss, caster = s.mobs[5];
+    for (const id of [110, 111, 112, 113, 110]) {
+      queueSpell(s, plan, caster, {key: id + '/3', after: 0});
+      finishSpells(s, altar, caster);
+    }
+    const live = tick();
+    assert.equal(icons().length, 32);
+    assert.ok(validateFieldTree(live.root).ok);
+    for (const [index, m] of live.boss.mobs.slice(0, 8).entries()) {
+      const row = icons().filter(n => n.key.endsWith(':mob:' + index + ':e9'));
+      const [x, y] = plan.templates[m.templateId].geometry[m.action][m.frameIndex].head;
+      assert.deepEqual(row.map(n => Number(n.attrs['world-x'])).sort((a,b) => a-b),
+        [-36, -12, 12, 36].map(dx => m.worldX + x + dx));
+      assert.ok(row.every(n => Number(n.attrs['world-y']) === m.worldY + y));
+    }
+    settle(live.boss, {serial: 1, targets: [{key: caster.key, damage: [caster.hp], hit: true}]}, altar);
+    const after = tick();
+    assert.equal(icons().length, 28);
+    assert.ok(icons().every(n => !n.key.endsWith(':mob:5:e9')));
+    after.boss.time = s.time + 30000;
+    tick();
+    assert.equal(icons().length, 0);
+  } finally { host.close(); }
+});
+
+test('ground summons turn toward the player and keep separate mirrored head anchors for one shared buff', () => {
+  const altar = ordinaryAltar();
+  const host = armHost(altar, -80), plan = altar.boss;
+  const tick = () => host.publish({ticks: 1, viewport}, () => {});
+  try {
+    const {boss: s, movement} = tick();
+    spawnBatch(s, altar, ['6130104', '6130104'], s.mobs[8]);
+    const mobs = s.mobs.filter(m => m.part === 'summon' && m.hp);
+    for (const [i, m] of mobs.entries()) m.worldX = movement.worldX + (i ? 100 : -100);
+    queueSpell(s, plan, mobs[0], {key: '110/1', after: 0});
+    finishSpells(s, altar, movement);
+    for (let step = 0; step < 3; step++) {
+      const {root, boss} = tick();
+      for (const [i, original] of mobs.entries()) {
+        const slot = plan.slots.findIndex(slot => slot.key === original.key);
+        const m = boss.mobs[slot];
+        const body = root.children.find(n => n.key === m.key).children[0];
+        assert.equal(body.data.mirroring, 'directional');
+        assert.equal(body.attrs.action, 'move');
+        assert.equal(body.attrs.facing, i ? 'left' : 'right');
+        const [x,y] = plan.templates[m.templateId].geometry.move[m.frameIndex].head;
+        const icon = root.children.find(n => n.key === plan.tracks['110/1:mob:' + slot]);
+        assert.equal(icon.attrs.visible, 'true');
+        assert.equal(Number(icon.attrs['world-x']), Math.round(m.worldX + (i ? x : -x)));
+        assert.equal(Number(icon.attrs['world-y']), m.worldY + y);
+      }
+    }
   } finally { host.close(); }
 });
 

@@ -119,6 +119,23 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
     await cast('ControlLeft', 'burster2');
     await cast('KeyV', 'alert3');
     await cast('KeyX', 'rush');
+    // Hold a single physical input across a whole action, without OS repeat events.
+    const skillAudio = page.locator('ms-audio[group=skill]');
+    for (const input of ['ControlLeft', 4]) {
+      const count = Number(await skillAudio.getAttribute('data-plays'));
+      const hold = down => typeof input === 'string' ? page.keyboard[down ? 'down' : 'up'](input)
+        : page.evaluate(({input, down}) => {
+          Object.assign(navigator.getGamepads()[0].buttons[input], {pressed: down, touched: down, value: Number(down)});
+        }, {input, down});
+      await hold(true);
+      try {
+        await page.waitForFunction(n => Number(document.querySelector('ms-audio[group=skill]').dataset.plays) >= n,
+          count + 2, {timeout: 5000});
+      } finally { await hold(false); }
+      await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'stand2');
+      await page.waitForTimeout(100);
+      assert.equal(Number(await skillAudio.getAttribute('data-plays')), count + 2);
+    }
     for (const key of [6, 7, 'KeyQ', 'KeyE', 'KeyC', 'KeyA', 'KeyS', 'KeyD']) {
       await press(key); await page.waitForTimeout(100);
       assert.equal((await snapshot(key)).action, 'stand2', 'unexpected action for ' + key);

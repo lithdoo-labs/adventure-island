@@ -35,13 +35,23 @@ function compileSpells(field, levels) {
     const tracksForSkill = {};
     for (const [kind, frames] of Object.entries(visuals)) {
       const tag = binding + ':' + kind;
-      const key = 'altar:spell:' + tag;
       const clip = frames.map(f => ({width: f.width, height: f.height, origin: f.origin, durationMs: f.delay ?? 100,
         resource: {namespace: 'resource.Effect', key: f.key, contentVersion: 'sha256:' + f.sha256}}));
       const loop = kind === 'affected' || kind === 'mob' || kind.startsWith('tile');
-      tracks[tag] = key;
       tracksForSkill[kind] = {tag, duration: clip.reduce((n, f) => n + f.durationMs, 0)};
-      field.root.children.push(effect(key, clip, loop));
+      const register = name => {
+        const key = 'altar:spell:' + name;
+        tracks[name] = key;
+        field.root.children.push(effect(key, clip, loop));
+      };
+      if (kind === 'mob' && id >= 110 && id <= 113) {
+        // Arms retire before the summons appear. Only reserve recipients in the caster's phase.
+        const arms = altarParts.some(p => p.part === 'arm' && field.boss.templates[p.templateId].info.skills
+          .some(s => s.skill === id && s.level === level));
+        field.boss.slots.forEach((slot, index) => {
+          if ((slot.part === 'arm') === arms) register(tag + ':' + index);
+        });
+      } else register(tag);
     }
     spells[binding] = {...rule, id, level, tracks: tracksForSkill};
   }

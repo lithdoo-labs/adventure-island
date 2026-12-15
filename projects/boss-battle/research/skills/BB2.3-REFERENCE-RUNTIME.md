@@ -6,7 +6,7 @@
 
 动作、装备、分轨效果、范围及倍率来自 [CMS079-WZ](evidence.json)。下列行为采用固定 [OpenMS 07994de](https://github.com/tensorfish/openms/tree/07994de02756356e3e025e3aca9e79433898d2c8/client/src) 中可核对的逻辑。原始 079 行为仍保留[研究总表](BB2.0-SKILL-RESEARCH.md)的证据等级。下文的时刻供回归测试使用。
 
-- `input/key-bindings.js` 的 activateCode 和 releaseCode 区分按下和松开。使用 LoomRealm 逻辑按钮的非重复 down 事件。held 列表只用作移动输入，按住不会逐 tick 重发技能。按键在模拟推进时消费，视口调整不消费。切图换场清除技能输入。
+- `input/key-bindings.js` 的 activateCode 和 releaseCode 区分按下和松开。BB2 原先只消费一次非重复 down。BB4 按产品要求支持四个技能长按连发。当前地图的新按下启动连发，继续按住时按模拟步检查动作占用、异常状态和技能准入，松开或换场结束。视口调整不消费按键，W 解除仍需新按下。该策略不依赖系统键盘重复事件，CMS079 的精确重复间隔仍待验证。
 - `combat/offline-field.js` 的 skillCastError、blocksMovement 和 `physics/simulation.js` 的 scheduleJump 给出动作占用、攀爬和主动输入边界。施放阶段调用共享 movementIntentDuringSkillBody，重力和地形模拟继续。`skills/skill-world-controller.js` 的 attackAdmission 要求突进在地面，`skills/skill-system.js` 中的移动技能限制位为 2，五图中飞船甲板命中。BB3 的[甲板例外](../bosses/BB3-INVASION.md)只为突进放开该限制。未将 062 含义未明的字段用于禁止其他三个技能在空中施放。
 - `skills/skill-action-rules.js` 优先取等级动作，再取首个源动作，无双枪由此使用 swingP1。保留 swingP2 资源，不分配猜测的随机概率。
 - `client/tools/avatar-data.js` 的 appendBodyPoses 将负延迟标为 preAction。`combat/weapon-usage.js` 的 weaponActionDuration 和 weaponActionRelease 提供速度及释放点参考。装备速度 7，每帧按绝对时长乘 17/16 截断；重定向动作按原始负帧时间比例计算释放点，直接动作按末帧之前的原始时间比例计算。技能事件带精确时刻，宿主在跨越该时刻的 20ms 步内提交。突进重定向没有负帧，因此首次推进即可判定。

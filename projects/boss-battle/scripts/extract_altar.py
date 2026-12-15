@@ -134,7 +134,7 @@ def extract(parser, out):
                         frame["delay"] = 100  # BB fallback for the 15 missing delays on each arm 5 skill.
                 actions[name] = frames
             attacks = ordinary_attacks(source, reviewed, tid, dest, artwork, actions, warnings)
-            for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "mpRecovery", "pushed"):
+            for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "mpRecovery", "pushed", "noFlip"):
                 if key not in reviewed["info"]:
                     continue
                 info[key] = source.get("info").get(key).value

@@ -120,27 +120,37 @@ export function createMapHost(field, arrival, priorIncoming) {
     if (node.children[0]?.tag === 'ms-mob') bossNodes.set(node.children[0].key, node.children[0]);
   }
   let current = {incoming: contact, boss: createBoss(field), skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
-    follow: null, root: field.root, viewport: null};
+    repeatButton: null, follow: null, root: field.root, viewport: null};
   let closed = false;
   function stage(ticks, held, jumpPressed, viewport, presses, combat, readyAction) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
-    let {movement, action, elapsedMs, skills, boss, incoming} = current;
+    let {movement, action, elapsedMs, skills, boss, incoming, repeatButton} = current;
     const requests = [], sounds = [];
     const rawIntent = movementIntentFromHeldForState(held);
+    // Only a fresh skill press in this map can start repeating. Never inherit a held key on entry.
+    if (set && ticks) {
+      if (!held.includes(repeatButton)) repeatButton = null;
+      for (const button of presses) {
+        if (set.buttons[button] && held.includes(button)) repeatButton = button;
+      }
+    }
     for (let i = 0; i < ticks; i++) {
       const previous = movement;
       if (boss?.ailments) boss = {...boss, ailments: stepAilments(boss.ailments, boss.time + 20,
         i === 0 && presses.includes('west'))};
       const policy = ailmentPolicy(boss?.ailments ?? [], (boss?.time ?? 0) + 20);
       const intent = ailmentIntent(policy, rawIntent);
-      if (set && i === 0 && policy.canCast) {
-        for (const button of presses) {
+      if (set && policy.canCast && !skills.activeCast) {
+        const buttons = i === 0 ? presses : [];
+        for (const button of repeatButton ? [...buttons, repeatButton] : buttons) {
           const id = set.buttons[button];
           if (!registry.has(id)) continue;
           const next = admitSkill(skills, registry.get(id), movement, skillLimit(field, id));
-          if (next.serial !== skills.serial && set.sounds) sounds.push(skillSound(field, next));
+          if (next === skills) continue;
+          if (set.sounds) sounds.push(skillSound(field, next));
           skills = next;
+          break;
         }
       }
       const casting = skills?.activeCast;
@@ -247,7 +257,7 @@ export function createMapHost(field, arrival, priorIncoming) {
       const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
       return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
     });
-    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, boss, incoming, requests}, nodes, sounds};
+    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, repeatButton, boss, incoming, requests}, nodes, sounds};
   }
   return {
     get state() { return current; },

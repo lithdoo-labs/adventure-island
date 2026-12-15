@@ -147,7 +147,8 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
   const slots = [], onDemand = {};
   for (const [index, {templateId, x, y, depthAnchor, part}] of spawns.entries()) {
     assert.ok(art.has(templateId), 'unknown monster template ' + templateId);
-    const {idle, attacks} = templates[templateId];
+    const {idle, attacks, info} = templates[templateId];
+    const directional = event.kind === 'altar' ? !info.noFlip : idle === 'fly';
     const {actions, auxiliaryResources, warnings, poses} = art.get(templateId);
     const deferred = event.kind === 'altar' && part === 'core';
     const key = 'boss:' + templateId + ':' + index, bodyKey = key + ':body';
@@ -198,7 +199,7 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
       data: {actorVisualId: key, anchor: 'origin', presentation},
       children: [{key: bodyKey, tag: 'ms-mob', children: [],
         attrs: {action: idle, facing: 'left', 'frame-index': '0', 'elapsed-ms': '0'},
-        data: {presentation, mirroring: idle === 'fly' ? 'directional' : 'fixed', actions, auxiliaryResources: deferred ? [] : auxiliaryResources}}]});
+        data: {presentation, mirroring: directional ? 'directional' : 'fixed', actions, auxiliaryResources: deferred ? [] : auxiliaryResources}}]});
   }
   const glyphs = await damageCatalog('outgoing.red', 'NoRed');
   const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');

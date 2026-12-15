@@ -102,10 +102,10 @@ export function finishSpells(state, field, player) {
           const scale = t.part === 'summon' ? 1 : plan.event.hpDivisor;
           t.hp = Math.min(info.maxHP, t.hp + Math.ceil((rule.x + roll(state, rule.y + 1)) / scale));
         } else {
-          t.buffs = {...t.buffs, [rule.id]: {value: rule.x, until}};
+          t.buffs = {...t.buffs, [rule.id]: {binding: key, value: rule.x, until}};
         }
       }
-      show('mob', until - now);
+      if (rule.id === 114) show('mob', until - now);
     }
   }
   if (state.mist?.until > now) {
@@ -160,6 +160,20 @@ export function walkSummon(m, field, player) {
 export function projectSpells(state, plan, nodes, add, movement) {
   if (!plan.tracks) return;
   const active = new Map(state.visuals?.map(v => [v.tag, v]));
+  state.mobs.forEach((m, index) => {
+    if (!m.buffs || !m.hp || m.hidden || m.retired) return;
+    const template = plan.templates[m.templateId];
+    const frame = template.geometry[m.action][m.frameIndex];
+    const [hx, hy] = frame.head ?? template.geometry[template.idle][0].head;
+    const x = m.worldX + (m.facing === 'left' ? hx : -hx);
+    const y = m.worldY + hy;
+    // WZ mob icons are single frames. Keep their own origins and center the row on the recipient.
+    const buffs = Object.values(m.buffs);
+    buffs.forEach(({binding}, column) => {
+      const tag = plan.spells[binding].tracks.mob.tag + ':' + index;
+      active.set(tag, {at: state.time, x: x + (column - (buffs.length - 1) / 2) * 24, y});
+    });
+  });
   for (const row of state.ailments) {
     const tag = plan.spells[row.binding].tracks.affected.tag;
     active.set(tag, {at: row.since, x: movement.worldX, y: movement.worldY - 65});

@@ -9,7 +9,7 @@ import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
 const fullFight = process.env.BB_FULL_FIGHT === '1';
-test('PWA install, skills, four portal trips, ship invasion and altar arms', {timeout: fullFight ? 420000 : 210000}, async () => {
+test('PWA install, skills, four portal trips, ship invasion and all altar stages', {timeout: fullFight ? 720000 : 210000}, async () => {
   const game = createGameServer(), serve = game.listeners('request')[0];
   const server = createServer((req, res) => {
     if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Prior product</title>');
@@ -184,14 +184,14 @@ test('PWA install, skills, four portal trips, ship invasion and altar arms', {ti
       assert.equal(boss.mobs, id === '280030000' ? 9 : 0);
       if (id === '280030000') {
         await page.waitForFunction(() => {
-          const parts = [...document.querySelectorAll('ms-mob')];
+          const parts = [...document.querySelectorAll('ms-world-item[visible=true] > ms-mob')];
           return parts.length === 9 && parts.every(n => {
             const canvas = n.shadowRoot?.querySelector('canvas');
             return n.getAttribute('data-render-state') === 'ready' && n.diagnostics().paints >= 3 &&
               canvas?.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v > 0);
           });
         }, null, {timeout: 5000});
-        const parts = await page.locator('ms-mob').evaluateAll(nodes => nodes.map(n => {
+        const parts = await page.locator('ms-world-item[visible=true] > ms-mob').evaluateAll(nodes => nodes.map(n => {
           const world = n.parentElement;
           return {id: n._data.actions.stand.frames[0].resource.key.split('/')[1],
             pose: [world.getAttribute('world-x'), world.getAttribute('world-y'), n.getAttribute('action'),
@@ -201,7 +201,9 @@ test('PWA install, skills, four portal trips, ship invasion and altar arms', {ti
           ['8800003', '8800004', '8800005', '8800006', '8800007', '8800008', '8800009', '8800010', '8800000']);
         for (const part of parts) assert.deepEqual(part.pose, ['-10', '-216', 'stand', 'left', 'fixed']);
         assert.equal(await page.locator('ms-damage-number').count(), 8);
-        assert.equal(await page.locator('ms-audio[group=mob]').count(), 8);
+        assert.equal(await page.locator('ms-audio[group=mob]').count(), 11);
+        assert.equal(await page.locator('bb-altar-status').getAttribute('data-phase'), 'arms');
+        assert.equal(await page.locator('bb-altar-status output').textContent(), '8 / 8');
       }
       await music({'200090010': 'Bgm04/ArabPirate', '280030000': 'Bgm06/WelcomeToTheHell',
         '220080001': 'Bgm07/WhereverYouAre', '230040420': 'Bgm12/AquaCave'}[id]);
@@ -314,8 +316,48 @@ test('PWA install, skills, four portal trips, ship invasion and altar arms', {ti
           await page.waitForFunction(() => document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length === 1,
             null, {timeout: 5000});
           assert.equal(await visible.evaluate(n => n._data.actions.stand.frames[0].resource.key.split('/')[1]), '8800000');
-          assert.deepEqual(await voices.evaluateAll(ns => ns.map(n => n.dataset.lastClip)), Array(8).fill('Die'));
-          await page.screenshot({path: resolve(output, 'altar-arms-cleared.png')});
+          assert.deepEqual(await voices.evaluateAll(ns => ns.slice(0, 8).map(n => n.dataset.lastClip)), Array(8).fill('Die'));
+          const status = page.locator('bb-altar-status');
+          const hp = () => status.locator('[role=progressbar]').evaluate(n =>
+            [Number(n.getAttribute('aria-valuenow')), Number(n.getAttribute('aria-valuemax'))]);
+          // Move beyond contact range on the side where the last knockback landed. Face the core.
+          const left = (await snapshot('after arm clear')).x < -10;
+          await walkTo(left ? -280 : 255);
+          const key = left ? 'ArrowRight' : 'ArrowLeft';
+          await page.keyboard.down(key);
+          try {
+            await page.waitForFunction(face => document.querySelector('ms-avatar').getAttribute('facing') === face,
+              left ? 'right' : 'left', {timeout: 4000});
+          } finally { await page.keyboard.up(key); }
+          await settled(id);
+          const maxima = [132000, 176000, 220000];
+          for (const [index, maximum] of maxima.entries()) {
+            const stage = String(index + 1);
+            assert.equal(await status.getAttribute('data-stage'), stage);
+            assert.equal(await status.getAttribute('data-phase'), 'core');
+            assert.deepEqual(await hp(), [maximum, maximum]);
+            assert.equal(await visible.count(), 1);
+            assert.equal(await visible.evaluate(n => n._data.actions.stand.frames[0].resource.key.split('/')[1]), String(8800000 + index));
+            await page.screenshot({path: resolve(output, 'altar-core-' + stage + '.png')});
+            for (let cast = 0; cast < 42; cast++) {
+              const [before] = await hp();
+              await castInFight(id, 'ControlLeft', 'burster2');
+              await settled(id);
+              const [after] = await hp();
+              assert.ok(after < before, 'three-line attack missed during stage ' + stage);
+              if (!cast) await page.screenshot({path: resolve(output, 'altar-damage-' + stage + '.png')});
+              if (!after) break;
+            }
+            assert.equal(await status.getAttribute('data-phase'), 'core-dying');
+            await page.waitForFunction(() => document.querySelector('bb-altar-status').dataset.phase !== 'core-dying',
+              null, {timeout: 6000});
+          }
+          assert.equal(await status.getAttribute('data-phase'), 'victory');
+          assert.equal(await visible.count(), 0);
+          assert.equal(await status.locator('strong').textContent(), '挑战成功');
+          assert.deepEqual(await voices.evaluateAll(ns => ns.map(n => n.dataset.lastClip)), Array(11).fill('Die'));
+          await page.screenshot({path: resolve(output, 'altar-victory.png')});
+          snapshots.push(await snapshot('altar victory'));
           await walkTo(-399);
         }
       } else if (id === '220080001') await cast('KeyX', 'rush');
@@ -347,7 +389,7 @@ test('PWA install, skills, four portal trips, ship invasion and altar arms', {ti
       assert.equal(back.x, x);
       assert.equal(back.y, 4);
       assert.equal(back.mobs, 0);
-      assert.equal(await page.locator('ms-mob,ms-damage-number').count(), 0);
+      assert.equal(await page.locator('ms-mob,ms-damage-number,bb-altar-status').count(), 0);
       await music('Bgm00/FloralLife');
       assert.equal(await page.locator('ms-audio[group=mob],ms-audio[group=character]').count(), 0);
       assert.equal(back.npcs.length, 11);
@@ -371,6 +413,7 @@ test('PWA install, skills, four portal trips, ship invasion and altar arms', {ti
         const revisit = await snapshot('altar revisit');
         snapshots.push({...revisit, entryMs: revisitMs});
         assert.equal(revisit.mobs, 9);
+        assert.equal(await page.locator('bb-altar-status output').textContent(), '8 / 8');
         assert.equal(revisit.diagnostics.preparation.retained, boss.diagnostics.preparation.retained);
         assert.equal(revisit.diagnostics.presentation.binding.sceneEpoch, back.diagnostics.presentation.binding.sceneEpoch + 1);
         await page.keyboard.press('ArrowUp');

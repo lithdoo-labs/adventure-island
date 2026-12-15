@@ -10,15 +10,37 @@ const controllers = {
     },
     backdrop(state) { return state.ship; },
   },
-  'altar-arms': {
-    enter(event, state) { state.phase = 'arms'; },
+  altar: {
+    enter(event, state) { state.phase = 'arms'; state.stage = 0; },
     advance() { return true; },
     afterDamage(state) {
-      // The full request settles before the last arm can end this stage.
+      // Finish the complete multi-target request before changing eligibility.
       if (state.phase === 'arms' && !state.mobs.some(m => m.part === 'arm' && m.hp > 0)) {
         state.phase = 'arms-cleared';
         state.clearedAt = state.time;
+      } else if (state.phase === 'core' && !state.mobs.some(m => m.part === 'core' && m.hp > 0)) {
+        state.phase = 'core-dying';
       }
+    },
+    afterStep(plan, state) {
+      if (state.phase === 'core-dying') {
+        const oldId = plan.event.cores[state.stage - 1];
+        if (!state.mobs.find(m => m.templateId === oldId).retired) return;
+        if (!plan.templates[oldId].info.revive) {
+          state.phase = 'victory';
+          state.victoryAt = state.time;
+          return;
+        }
+      } else if (state.phase !== 'arms-cleared') return;
+
+      // Unlock the visible first body in place. Later stages have their own scene keys.
+      const id = plan.event.cores[state.stage];
+      const core = state.mobs.find(m => m.templateId === id);
+      const {maxHP, maxMP} = plan.templates[id].info;
+      Object.assign(core, {locked: false, hidden: false, hp: maxHP, mp: maxMP,
+        spawnedAt: state.time, readyAt: state.time + 2400});
+      state.stage++;
+      state.phase = 'core';
     },
   },
   formation: {

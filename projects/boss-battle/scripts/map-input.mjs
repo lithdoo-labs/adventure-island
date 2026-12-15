@@ -4,7 +4,7 @@ import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {adoptContent, adoptField, projectRoot, sourceRoot, sha256} from './content.mjs';
 import {extractBoss} from './boss-input.mjs';
-import {addAltarArms} from './altar.mjs';
+import {addAltar} from './altar.mjs';
 import {addShipBoss} from './boss-plan.mjs';
 import {stageParser} from './parser.mjs';
 import {readProductInput} from './product-input.mjs';
@@ -16,7 +16,7 @@ import {compileSkills, addSkills} from './skill-plan.mjs';
 
 // Reuse the parser view created by the complete source build. Only load pinned files.
 export async function buildMapContent(hub, original, payload, writeCatalog = false) {
-  const work = resolve(projectRoot, '.work');
+  const work = resolve(projectRoot, process.env.BB_BUILD_TEMP || '.work');
   await mkdir(work, {recursive: true});
   const gameRoot = await mkdtemp(resolve(work, 'maps-'));
   try {
@@ -42,9 +42,9 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
       const arena = fields.find(f => f.mapId === placement.mapId);
       assert.ok(arena && source.maps[arena.mapId] && !arena.boss, 'missing or duplicate encounter map');
       const map = source.maps[arena.mapId];
-      if (placement.kind === 'altar-arms') {
+      if (placement.kind === 'altar') {
         assert.equal(String(map.reactor?.templateId), '2111001');
-        Object.assign(archives, await addAltarArms(arena, placement, parserRoot, gameRoot, playerDamage, resources));
+        Object.assign(archives, await addAltar(arena, placement, parserRoot, gameRoot, playerDamage, resources));
         continue;
       }
       assert.equal(placement.kind, 'ship-invasion', 'unregistered encounter');

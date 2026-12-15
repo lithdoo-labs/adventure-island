@@ -56,13 +56,10 @@ function resourceLoader(resources) {
   };
 }
 
-async function compileTemplate({source, root, idle, displayOnly}, include, soundBank) {
+async function compileTemplate({source, root, idle}, include, soundBank) {
   const {templateId} = source;
   assert.ok(['stand', 'fly'].includes(idle) && source.actions[idle], 'missing idle action');
-  if (displayOnly) {
-    assert.deepEqual(Object.keys(source.actions), ['stand']);
-    assert.deepEqual(source.attacks, {});
-  } else assert.ok(source.actions.die1, 'missing death action');
+  assert.ok(source.actions.die1, 'missing death action');
   const sounds = {};
   for (const [name, metadata] of Object.entries(source.audio)) {
     const identity = name + ':' + metadata.sha256;
@@ -94,7 +91,9 @@ async function compileTemplate({source, root, idle, displayOnly}, include, sound
   for (const [name, attack] of Object.entries(attacks)) {
     assert.ok(actions[name] && (attack.type === 0 || attack.type === 2), 'unsupported ordinary attack ' + name);
   }
-  return {definition: {idle, ...(displayOnly && {displayOnly}), sounds, info: source.info, geometry, attacks}, actions, auxiliaryResources};
+  const end = source.actions.die1.at(-1);
+  const fadeDeath = end.a0 === 255 && end.a1 === 0;
+  return {definition: {idle, sounds, info: source.info, geometry, attacks, fadeDeath}, actions, auxiliaryResources};
 }
 
 // One compiled template can back many stable slots. Effects belong to each slot. Damage numbers share a scene-wide pool.

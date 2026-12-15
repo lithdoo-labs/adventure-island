@@ -227,7 +227,7 @@ export function createMapHost(field, arrival, priorIncoming) {
     get state() { return current; },
     publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat}, publish, emit) {
       const candidate = stage(ticks, held, jumpPressed, viewport, presses, combat);
-      publish(candidate.nodes, candidate.next.root);
+      publish(candidate.nodes, candidate.next.root, candidate.next.boss);
       handler.movement = candidate.next.movement;
       current = candidate.next;
       if (emit) for (const sound of candidate.sounds) emit(sound);

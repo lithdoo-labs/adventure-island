@@ -13,15 +13,19 @@ function box(actor, {lt, rb}) {
     top: y + lt[1], bottom: y + rb[1]};
 }
 
-export function createMonster(slot, template, time) {
+export function createMonster(slot, template, time, event) {
   const {key, templateId, x, y} = slot;
   const {info, idle, geometry} = template;
   const mob = {key, templateId, part: slot.part, worldX: x, worldY: y, vx: 0, vy: 0,
     facing: 'left', action: idle, elapsedMs: 0, frameIndex: 0, spawnedAt: time,
     readyAt: time + 2400, nextAttack: 0, castSerial: 0};
-  if (template.displayOnly) return mob;
-  mob.hp = info.maxHP;
-  mob.mp = info.maxMP;
+  if (slot.part === 'core') {
+    mob.locked = true;
+    mob.hidden = templateId !== event.cores[0];
+  } else {
+    mob.hp = info.maxHP;
+    mob.mp = info.maxMP;
+  }
   mob.body = box(mob, geometry[idle][0]);
   return mob;
 }
@@ -78,11 +82,11 @@ function stepBall(m, attack, player) {
 }
 
 export function stepMonster(state, m, field, actions, movement, target) {
-  if (m.retired) return;
-  const {info, attacks, geometry, idle, displayOnly} = field.boss.templates[m.templateId];
+  if (m.retired || m.hidden) return;
+  const {info, attacks, geometry, idle} = field.boss.templates[m.templateId];
   const before = m.elapsedMs;
   m.elapsedMs += 20;
-  if (displayOnly) {
+  if (m.locked) {
     m.frameIndex = seekClipPresentation(actions[idle], m.elapsedMs).frameIndex;
     return;
   }
@@ -130,8 +134,8 @@ export function receivers(state, plan) {
   const {min, max} = plan.damage;
   return {receivers: state.mobs.filter(m => m.hp > 0).map(m => {
     const target = {...m, active: true, alive: true, boss: true};
-    if (m.part === 'arm') {
-      // Each arm is stationary. Test its current main and extra rectangles separately.
+    if (m.part === 'arm' || m.part === 'core') {
+      // Each altar part is stationary. Test its current main and extra rectangles separately.
       const frame = plan.templates[m.templateId].geometry[m.action][m.frameIndex];
       target.hitBoxes = [frame, ...(frame.rect ?? [])].map(rect => box(m, rect));
     }

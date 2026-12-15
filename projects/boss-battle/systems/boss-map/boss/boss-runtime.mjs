@@ -19,16 +19,18 @@ export function stepBoss(previous, field, nodes, player, target) {
     else if (row && state.time - row.at >= 1000) state.numbers[index] = null;
   });
   const {event, slots, templates} = field.boss;
-  const active = encounterFor(event).advance(event, state);
+  const controller = encounterFor(event);
+  const active = controller.advance(event, state);
   // Dead slots stay in place until the scene closes. Never recycle a retired slot on the next tick.
   if (active && !state.mobs.length) {
-    state.mobs = slots.map(slot => createMonster(slot, templates[slot.templateId], state.time));
+    state.mobs = slots.map(slot => createMonster(slot, templates[slot.templateId], state.time, event));
   } else {
     for (const [index, mob] of state.mobs.entries()) {
       const actions = nodes.get(slots[index].bodyKey).data.actions;
       stepMonster(state, mob, field, actions, player, target);
     }
   }
+  controller.afterStep?.(field.boss, state);
   return state;
 }
 
@@ -43,7 +45,7 @@ export function projectBoss(state, field, nodes, add, previous) {
   if (backdrop) attrs(event.backdropKey, {...position(backdrop.x, backdrop.y), visible: 'true', opacity: String(backdrop.opacity)});
   slots.forEach(({key, bodyKey, effects}, index) => {
     const m = state.mobs[index];
-    if (!m || m.retired) {
+    if (!m || m.hidden || m.retired) {
       attrs(key, {visible: 'false'});
       for (const id of Object.values(effects)) attrs(id, {visible: 'false'});
       return;
@@ -51,7 +53,8 @@ export function projectBoss(state, field, nodes, add, previous) {
     attrs(key, {...position(m.worldX, m.worldY), visible: 'true'});
     const clip = nodes.get(bodyKey).data.actions[m.action];
     const last = clip.frames.at(-1).durationMs;
-    const fading = m.action === 'die1' && m.frameIndex === clip.frames.length - 1;
+    const fading = m.action === 'die1' && m.frameIndex === clip.frames.length - 1 &&
+      field.boss.templates[m.templateId].fadeDeath;
     const opacity = fading ? Math.round(255 * (1 - seekClipPresentation(clip, m.elapsedMs).elapsedWithinFrame / last)) : 255;
     attrs(bodyKey, {action: m.action, facing: m.facing, opacity: String(opacity),
       'frame-index': String(m.frameIndex), 'elapsed-ms': String(m.elapsedMs)});

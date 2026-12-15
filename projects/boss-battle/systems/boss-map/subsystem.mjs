@@ -9,6 +9,7 @@ import {wrapSceneWithViewportFrame, logicalViewportFromScreen, logicalViewportFr
 import {DEFAULT_VIEWPORT_RANGE, resolveViewportFrame} from '../../../../src/presentation/components/ms-viewport/src/layout.mjs';
 import {entrance, prepareTravel} from './travel.mjs';
 import {sceneAudio} from './audio.mjs';
+import {altarStatus} from './boss/status.mjs';
 import {createMapHost} from './runtime.mjs';
 
 // Keep short arenas inside their source VR even on large displays.
@@ -21,14 +22,19 @@ function sceneLayout(field, screen) {
     viewport: size && {width: size.width, height: size.height}};
 }
 
-function sceneRoots(field, viewport) {
+const hudKey = field => 'altar-status:e' + field.sceneEpoch;
+
+function sceneRoots(field, viewport, boss) {
   const roots = [sceneAudio(field)];
   const suffix = ':e' + field.sceneEpoch;
   if (field.boss?.glyphs) {
     const resources = [...field.boss.glyphs, ...field.boss.incomingGlyphs].map(({width, height, resource}) => ({width, height, resource}));
     roots.push({key: 'numbers' + suffix, tag: 'ms-skill-resources', attrs: {}, data: {resources}, children: []});
   }
-  return [...roots, viewport];
+  roots.push(viewport);
+  const data = altarStatus(field.boss, boss);
+  if (data) roots.push({key: hudKey(field), tag: 'bb-altar-status', attrs: {}, data, children: []});
+  return roots;
 }
 
 export default defineSubsystem(scope => ({
@@ -43,7 +49,11 @@ export default defineSubsystem(scope => ({
     fatal.catch(() => {});
     const guarded = work => { if (!stopped) try { work(); } catch (error) { stopped = true; rejectFatal(error); } };
     const presses = [];
-    const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport}, nodes => {
+    const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport}, (nodes, root, boss) => {
+      const status = altarStatus(field.boss, boss);
+      if (status && JSON.stringify(status) !== JSON.stringify(altarStatus(field.boss, host.state.boss))) {
+        nodes.push({key: hudKey(field), data: {set: status}});
+      }
       if (nodes.length) domain.update({nodes});
     }, sound => domain.emit(sound));
     let field;
@@ -63,9 +73,9 @@ export default defineSubsystem(scope => ({
         const binding = gate.prepare(next.field.root.key, next.field.sceneEpoch);
         const layout = sceneLayout(next.field, scope.viewport.current);
         const size = layout.viewport ?? viewport;
-        next.host.publish({viewport: size}, (_, root) => {
+        next.host.publish({viewport: size}, (_, root, boss) => {
           const wrapped = wrapSceneWithViewportFrame(root, binding, transition.data);
-          domain.replace({zIndex: 0, roots: sceneRoots(next.field, {...wrapped, attrs: layout.attrs})});
+          domain.replace({zIndex: 0, roots: sceneRoots(next.field, {...wrapped, attrs: layout.attrs}, boss)});
         });
         gate.commit(binding);
         const previous = host;

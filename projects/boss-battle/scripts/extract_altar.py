@@ -1,4 +1,4 @@
-"""Build the arm encounter from the pinned CMS079 Mob and Sound archives."""
+"""Build the arms and three core stages from the pinned CMS079 Mob and Sound archives."""
 import argparse
 import json
 from contextlib import ExitStack
@@ -39,33 +39,35 @@ def extract(parser, out):
         require(all(pins[k] == v for k, v in archives.items()), "BB4.0 archive")
         audio_dir = out / "altar"
         audio_dir.mkdir(exist_ok=True)
-        shared = {}
         dest = out / "content/[FSDB]adventure/[resource]Mob"
-        for number in [*range(8800003, 8800011), 8800000]:
+        for number in [*range(8800003, 8800011), *range(8800000, 8800003)]:
             tid = str(number)
             source = images[tid + ".img"].parse()
             study = load(STUDY / (tid + ".json"))
             reviewed = study["mob"]
             require(source.get("info").get("noFlip").value == 1, tid)
-            core = tid == "8800000"
             artwork, info, audio = {}, {}, {}
-            names = ["stand"] if core else ["stand", "hit1", "die1"]
-            actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork) for name in names}
-            if not core:
-                for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "pushed"):
-                    info[key] = source.get("info").get(key).value
-                    require(info[key] == reviewed["info"][key], tid + "/" + key)
-                for name in ("Damage", "Die"):
-                    node, status = cms.resolve_uol(sounds.get(tid).get(name))
-                    require(status == "ok", tid + "/" + name)
-                    data = codec.sound_bytes(node)
-                    sha = digest(data)
-                    require(codec.sound_ext(data) == "mp3" and sha == study["sounds"][name]["sha256"], name)
-                    if name not in shared:
-                        (audio_dir / (name + ".mp3")).write_bytes(data)
-                        shared[name] = sha
-                    require(shared[name] == sha, "arm sounds must match " + name)
-                    audio[name] = dict(sha256=sha)
+            actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork)
+                       for name in ("stand", "hit1", "die1")}
+            for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "pushed"):
+                info[key] = source.get("info").get(key).value
+                require(info[key] == reviewed["info"][key], tid + "/" + key)
+            revive = source.get("info").get("revive")
+            successors = [c.value for c in revive.children()] if revive else []
+            require(successors == list(reviewed["info"].get("revive", {}).values()), tid + "/revive")
+            if successors:
+                require(len(successors) == 1, tid + "/revive")
+                info["revive"] = str(successors[0])
+            folder = audio_dir / tid
+            folder.mkdir(exist_ok=True)
+            for name in ("Damage", "Die"):
+                node, status = cms.resolve_uol(sounds.get(tid).get(name))
+                require(status == "ok", tid + "/" + name)
+                data = codec.sound_bytes(node)
+                sha = digest(data)
+                require(codec.sound_ext(data) == "mp3" and sha == study["sounds"][name]["sha256"], name)
+                (folder / (name + ".mp3")).write_bytes(data)
+                audio[name] = dict(sha256=sha)
             templates.append(dict(templateId=tid, actions=actions, info=info, attacks={}, audio=audio))
     return dict(archives=archives, templates=templates)
 

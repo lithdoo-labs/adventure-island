@@ -41,6 +41,11 @@
       "databasePath": "adventure",
       "namespace": "Presentation",
       "key": "ms-audio/ms-audio.browser.js"
+    },
+    {
+      "databasePath": "adventure",
+      "namespace": "Presentation",
+      "key": "boss-hud/boss-hud.browser.js"
     }
   ]
 }

@@ -48,7 +48,7 @@ export async function buildMaps(gameRoot, hub, original, writeCatalog = false) {
       reactors.push(reactorDrawable(t, t.instances[0], {sortKey: avatarSortKey(5, 0) - 1, sourceOrder: 0, state: 0}));
     }
     const {mapEnvironment} = await readMapEnvironment(gameRoot, mapId);
-    const altar = config.mapMonsters.some(m => m.mapId === mapId && m.kind === 'altar-arms');
+    const altar = config.mapMonsters.some(m => m.mapId === mapId && m.kind === 'altar');
     const projection = await buildFieldProjection({mapId, gameRoot, reactors, viewport: {width: 1000, height: 700},
       player: {worldX: exit.x, worldY: exit.y - 10},
       worldInsertionKeys: [...(altar ? altarParts.map(p => p.orderKey) : []),

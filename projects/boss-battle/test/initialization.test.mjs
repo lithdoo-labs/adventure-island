@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {projectRoot, sourceRoot} from '../scripts/content.mjs';
 import {incomingSound, combatVolume, sceneAudio} from '../systems/boss-map/audio.mjs';
+import {stepBoss} from '../systems/boss-map/boss/boss-runtime.mjs';
+import {altarStatus} from '../systems/boss-map/boss/status.mjs';
 import {resolveTargets} from '../systems/boss-map/skill/attack-targets.mjs';
 import {receivers, settle} from '../systems/boss-map/boss/combat.mjs';
 import {receive} from '../systems/boss-map/boss/incoming.mjs';
@@ -26,7 +28,7 @@ const bootstrap = payload.content.find(e => e.namespace === 'struct.BossBattleFi
 const field = JSON.parse(Buffer.from(bootstrap.body, 'base64'));
 const original = JSON.parse(await readFile(resolve(sourceRoot, 'content/test-hub/free-market-field.json')));
 const viewport = {width: 1000, height: 700};
-const altarIds = ['8800003', '8800004', '8800005', '8800006', '8800007', '8800008', '8800009', '8800010', '8800000'];
+const altarIds = ['8800003', '8800004', '8800005', '8800006', '8800007', '8800008', '8800009', '8800010', '8800000', '8800001', '8800002'];
 
 test('original hub physics and four level 30 skills on five maps with a dual ship invasion', async () => {
   for (const key of ['footholdCollisionPlan', 'ropeCollisionPlan', 'movementConfig', 'mapEnvironment']) assert.deepEqual(field[key], original[key]);
@@ -37,12 +39,12 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   const mob = payload.content.filter(e => e.namespace === 'resource.Mob');
   assert.equal(mob.filter(e => e.key.startsWith('mob/8150000/')).length, 57);
   const altar = mob.filter(e => !e.key.startsWith('mob/8150000/'));
-  assert.equal(altar.length, 217);
+  assert.equal(altar.length, 273);
   assert.ok(altar.every(e => altarIds.includes(e.key.split('/')[1]) && ['stand', 'hit1', 'die1'].includes(e.key.split('/')[2])));
   assert.ok(payload.content.some(e => e.namespace === 'resource.Skill'));
-  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-mob', 'ms-npc', 'ms-skill-visual', 'ms-field', 'ms-audio']);
+  assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-mob', 'ms-npc', 'ms-skill-visual', 'ms-field', 'ms-audio', 'boss-hud']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
-  assert.equal(report.mapMonsters, 11);
+  assert.equal(report.mapMonsters, 13);
   assert.deepEqual(report.maps.map(m => m.bosses), [[], ['8150000','8150000'], altarIds, [], []]);
   assert.equal(report.playerSkills, 4);
   assert.deepEqual(report.skillLevels, {1311001: 30, 1311003: 30, 1311006: 30, 1321003: 30});
@@ -55,7 +57,7 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));
   assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/')));
   const songs = payload.content.filter(r => r.namespace === 'resource.Sound');
-  assert.equal(songs.length, 17);
+  assert.equal(songs.length, 19);
   assert.deepEqual(songs.filter(r => r.key.startsWith('Bgm')).map(r => [r.key, Buffer.byteLength(r.body, 'base64')]),
     [['Bgm00/FloralLife', 1376392], ['Bgm04/ArabPirate', 2842123], ['Bgm06/WelcomeToTheHell', 1788866],
       ['Bgm07/WhereverYouAre', 1875592], ['Bgm12/AquaCave', 1199543]]);
@@ -72,9 +74,9 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   assert.equal(refs.size, songs.length);
   const audioBytes = songs.reduce((sum, song) => sum + Buffer.byteLength(song.body, 'base64'), 0);
   const altarBytes = altar.reduce((sum, entry) => sum + Buffer.byteLength(entry.body, 'base64'), 0);
-  assert.ok(altarBytes < 3.8 * 1024 * 1024);
+  assert.ok(altarBytes < 6.8 * 1024 * 1024);
   assert.ok(report.conservativeInstallationBytes - audioBytes - altarBytes < 24 * 1024 * 1024);
-  assert.ok(report.conservativeInstallationBytes - audioBytes < 28 * 1024 * 1024);
+  assert.ok(report.conservativeInstallationBytes - audioBytes < 31 * 1024 * 1024);
   for (const size of [192, 512]) {
     const icon = decodePng(await readFile(resolve(projectRoot, `dist/staging/boss-battle/icons/icon-${size}.png`)));
     assert.equal(icon.width, size); assert.equal(icon.height, size);
@@ -487,21 +489,24 @@ test('ship preparation verifies attack artwork even while the boss is idle', asy
   await assert.rejects(prepareTravel(bad, field, field.portals[0], 'left', signal), /Changed scene resource mob/);
 });
 
-test('altar keeps five depth bands, 51 idle images, eight reactions and eight deaths', async () => {
+test('altar keeps five depth bands, three distinct cores and reviewed arm clips', async () => {
   const altar = records.get('map280030000');
   const {slots, numbers, event} = altar.boss;
-  assert.deepEqual(event, {kind: 'altar-arms', hpDivisor: 500});
+  assert.deepEqual(event, {kind: 'altar', hpDivisor: 500, cores: altarIds.slice(8)});
   const templates = slots.map(slot => altar.boss.templates[slot.templateId]);
   assert.deepEqual(templates.slice(0, 8).map(t => t.info.maxHP), [66000, 66000, 44000, 44000, 55000, 60000, 50600, 50600]);
   assert.deepEqual(templates.slice(0, 8).map(t => t.info.hpRecovery), [40, 40, 40, 40, 40, 40, 60, 60]);
-  assert.equal(templates[8].displayOnly, true);
-  assert.equal(sceneAudio(altar).children.filter(n => n.attrs.group === 'mob').length, 8);
+  assert.deepEqual(templates.slice(8).map(t => t.info.maxHP), [132000, 176000, 220000]);
+  assert.deepEqual(templates.slice(8).map(t => t.info.hpRecovery), [10, 20, 40]);
+  assert.deepEqual(templates.slice(8).map(t => t.info.revive), ['8800001', '8800002', undefined]);
+  assert.deepEqual(templates.slice(8).map(t => t.fadeDeath), [false, false, true]);
+  assert.equal(sceneAudio(altar).children.filter(n => n.attrs.group === 'mob').length, 11);
   assert.deepEqual(slots.map(s => s.templateId), altarIds);
   assert.equal(numbers.length, 7);
   const images = new Map();
   for (const [index, slot] of slots.entries()) {
     assert.deepEqual([slot.x, slot.y], [-10, -216]);
-    assert.equal(slot.orderKey.primary, -1073741824 + 150000 + 29985 + Math.floor(index / 2));
+    assert.equal(slot.orderKey.primary, -1073741824 + 150000 + 29985 + Math.min(4, Math.floor(index / 2)));
     const node = altar.root.children.find(n => n.key === slot.key).children[0];
     assert.equal(node.data.mirroring, 'fixed');
     if (slot.part === 'arm') {
@@ -509,7 +514,11 @@ test('altar keeps five depth bands, 51 idle images, eight reactions and eight de
       assert.equal(hit1.frames[0].durationMs, 600);
       assert.equal(die1.frames.length, 20);
       assert.equal(die1.frames.reduce((sum, frame) => sum + frame.durationMs, 0), 2390);
-    } else assert.deepEqual(Object.keys(node.data.actions), ['stand']);
+    } else {
+      const {hit1, die1} = node.data.actions;
+      assert.equal(hit1.frames[0].durationMs, 600);
+      assert.equal(die1.frames.reduce((sum, f) => sum + f.durationMs, 0), index === 10 ? 2220 : 1200);
+    }
     const {frames, playback} = node.data.actions.stand;
     assert.equal(playback.mode, 'loop');
     assert.equal(frames.length, 8);
@@ -522,7 +531,7 @@ test('altar keeps five depth bands, 51 idle images, eight reactions and eight de
       assert.ok(ref.key.startsWith('mob/' + slot.templateId + '/stand/'));
       assert.equal(ref.contentVersion, resources.get('resource.Mob/' + ref.key).contentVersion);
       if (images.has(ref.key)) assert.equal(images.get(ref.key).rgba, canvas.rgba);
-      images.set(ref.key, canvas);
+      if (index <= 8) images.set(ref.key, canvas);
     }
   }
   assert.equal(images.size, 51);
@@ -551,12 +560,15 @@ test('altar load retry and idle rollback preserve eight eligible arms and a prot
   try {
     const advance = (ticks, presses = []) => host.publish({viewport, ticks, presses}, () => {});
     const initial = advance(1);
-    assert.equal(initial.boss.mobs.length, 9);
+    assert.equal(initial.boss.mobs.length, 11);
+    assert.equal(initial.boss.mobs.filter(m => !m.hidden).length, 9);
+    assert.deepEqual(altarStatus(records.get('map280030000').boss, initial.boss),
+      {phase: 'arms', stage: 0, count: 8, total: 8});
     assert.ok(initial.boss.mobs.every(m => m.frameIndex === 0));
     assert.throws(() => host.publish({viewport, ticks: 5}, () => { throw Error('retry'); }), /retry/);
     assert.equal(host.state, initial);
-    assert.deepEqual(advance(5).boss.mobs.map(m => m.frameIndex), [0, 0, 0, 0, 0, 0, 0, 0, 1]);
-    assert.ok(advance(2).boss.mobs.every(m => m.frameIndex === 1));
+    assert.deepEqual(advance(5).boss.mobs.filter(m => !m.hidden).map(m => m.frameIndex), [0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    assert.ok(advance(2).boss.mobs.every(m => m.hidden ? m.frameIndex === 0 : m.frameIndex === 1));
     const requests = [];
     for (let i = 0; i < 15; i++) requests.push(...advance(8, i === 1 ? ['north'] : []).requests);
     assert.equal(requests.length, 1);
@@ -633,9 +645,9 @@ test('live arms deal contact damage until the lethal tick, and only living arms 
   } finally { host.close(); }
 });
 
-test('one Roar can remove eight arms atomically, fade them once, and leave only the unselectable core', () => {
+test('one Roar removes eight arms atomically and unlocks the same core on the next tick', () => {
   const altar = structuredClone(records.get('map280030000'));
-  for (const t of Object.values(altar.boss.templates)) if (!t.displayOnly) t.info.maxHP = 1;
+  for (const id of altarIds.slice(0, 8)) altar.boss.templates[id].info.maxHP = 1;
   const host = createMapHost(altar, buildArrivalMovementState({x: 0, y: -231}, altar.footholdCollisionPlan,
     {mapEnvironment: altar.mapEnvironment, facing: 'right'}));
   const cues = [];
@@ -667,17 +679,132 @@ test('one Roar can remove eight arms atomically, fade them once, and leave only 
     assert.equal(cues.filter(e => e.data.clip === 'Die').length, 8);
     assert.equal(boss.numbers.filter(Boolean).length, 7);
     assert.equal(boss.numbers.filter(row => row.next).length, 1);
-    const fading = advance(115);
+    const unlocked = advance(1).boss;
+    assert.equal(unlocked.phase, 'core');
+    assert.equal(unlocked.mobs[8].key, boss.mobs[8].key);
+    assert.equal(unlocked.mobs[8].hp, 132000);
+    assert.deepEqual(receivers(unlocked, altar.boss).receivers.map(m => m.key), [boss.mobs[8].key]);
+    const fading = advance(114);
     const dying = fading.root.children.filter(n => n.children[0]?.attrs.action === 'die1');
     assert.equal(dying.length, 8);
     assert.ok(dying.every(n => Number(n.children[0].attrs.opacity) < 255 && Number(n.children[0].attrs.opacity) > 0));
     assert.equal(advance(5).boss.mobs.filter(m => m.retired).length, 8);
     const again = advance(54, ['north']);
-    assert.deepEqual(again.requests[0].targets, []);
+    assert.deepEqual(again.requests[0].targets.map(t => t.key), [boss.mobs[8].key]);
     assert.equal(again.boss.clearedAt, boss.time);
-    assert.equal(again.boss.hits, boss.hits);
+    assert.ok(again.boss.mobs[8].hp < 132000);
+    assert.ok(again.boss.hits > boss.hits);
     assert.equal(cues.filter(e => e.data.clip === 'Die').length, 8);
     assert.ok(validateFieldTree(again.root).ok);
+  } finally { host.close(); }
+});
+
+test('the first core heals on its own five-second clock and the bar reflects the net damage', () => {
+  const altar = records.get('map280030000');
+  const plan = altar.boss;
+  const nodes = new Map(altar.root.children.flatMap(n => n.children.map(c => [c.key, c])));
+  const host = createMapHost(altar, buildArrivalMovementState(altar.portals[0], altar.footholdCollisionPlan,
+    {mapEnvironment: altar.mapEnvironment, facing: 'right'}));
+  try {
+    const player = {frame: {mainRect: {left: -10, right: 10, top: -50, bottom: 0}, facing: 'right'},
+      motion: {current: {worldX: -399, worldY: -213}}};
+    let state = structuredClone(host.publish({ticks: 8, viewport}, () => {}).boss);
+    const tick = () => { state = stepBoss(state, altar, nodes, host.state.movement, player); };
+    settle(state, {serial: 1, targets: receivers(state, plan).receivers.map(m =>
+      ({key: m.key, hit: true, damage: [70000]}))}, altar);
+    tick();
+    const [core] = receivers(state, plan).receivers;
+    settle(state, {serial: 2, targets: [{key: core.key, hit: true, damage: [3882, 2804, 3312]}]}, altar);
+    assert.equal(altarStatus(plan, state).hp, 122002);
+    for (let i = 0; i < 249; i++) tick();
+    assert.equal(altarStatus(plan, state).hp, 122002);
+    tick();
+    assert.equal(altarStatus(plan, state).hp, 122012);
+  } finally { host.close(); }
+});
+
+test('three health bars switch only after retirement and victory commits once, including retries', async () => {
+  const altar = structuredClone(records.get('map280030000'));
+  const plan = altar.boss;
+  for (const id of altarIds.slice(0, 8)) plan.templates[id].info.maxHP = 1;
+  const hp = [6000, 8000, 10000];
+  for (const [i, id] of plan.event.cores.entries()) plan.templates[id].info.maxHP = hp[i];
+  plan.damage = {min: 4000, max: 4000};
+  const host = createMapHost(altar, buildArrivalMovementState({x: -220, y: -211}, altar.footholdCollisionPlan,
+    {mapEnvironment: altar.mapEnvironment, facing: 'right'}));
+  const cues = [];
+  function publish(ticks, presses = [], fail = false) {
+    return host.publish({viewport, ticks, presses}, (_, root, candidate) => {
+      assert.ok(validateFieldTree(root).ok);
+      if (fail) throw Error('retry ' + candidate.phase);
+    }, e => cues.push(e));
+  }
+  function advance(ticks, presses = []) {
+    while (ticks > 0) {
+      const batch = Math.min(ticks, 8);
+      publish(batch, presses);
+      ticks -= batch;
+      presses = [];
+    }
+    return host.state.boss;
+  }
+  function rejected(phase) {
+    const current = host.state, before = structuredClone(current.boss), count = cues.length;
+    assert.throws(() => publish(1, [], true), new RegExp('retry ' + phase));
+    assert.equal(host.state, current);
+    assert.deepEqual(current.boss, before);
+    assert.equal(cues.length, count);
+  }
+  try {
+    advance(25);
+    assert.equal(advance(54, ['north']).phase, 'arms-cleared');
+    rejected('core');
+    advance(30);
+    for (let i = 0; i < 3; i++) {
+      const current = host.state.boss;
+      assert.deepEqual(altarStatus(plan, current), {phase: 'core', stage: i + 1, hp: hp[i], maxHP: hp[i]});
+      const active = receivers(current, plan).receivers;
+      assert.deepEqual(active.map(m => m.templateId), [plan.event.cores[i]]);
+      assert.ok(current.mobs.filter(m => m.part === 'core' && !m.retired && !m.hidden).length === 1);
+      advance(31, ['rightTrigger']);
+      rejected('core-dying');
+      const {boss, requests} = publish(1);
+      assert.equal(requests[0].targets.length, 1);
+      assert.deepEqual(requests[0].targets[0].damage, [4000, 4000, 4000]);
+      assert.equal(altarStatus(plan, boss).hp, 0);
+      assert.equal(receivers(boss, plan).receivers.length, 0);
+      const hits = boss.hits;
+      const fading = advance(i === 2 ? 110 : 59);
+      assert.equal(fading.phase, 'core-dying');
+      assert.equal(fading.hits, hits);
+      const body = host.state.root.children.find(n => n.key === active[0].key).children[0];
+      if (i === 2) assert.ok(Number(body.attrs.opacity) < 255);
+      else assert.equal(body.attrs.opacity, '255');
+      rejected(i === 2 ? 'victory' : 'core');
+      const next = advance(1);
+      assert.equal(next.phase, i === 2 ? 'victory' : 'core');
+      assert.ok(next.mobs.find(m => m.key === active[0].key).retired);
+    }
+    const victory = altarStatus(plan, host.state.boss);
+    assert.equal(victory.phase, 'victory');
+    assert.equal(victory.stage, 3);
+    const clearTime = host.state.boss.victoryAt;
+    const after = advance(54, ['north']);
+    assert.deepEqual(host.state.requests[0].targets, []);
+    assert.ok(after.mobs.every(m => m.retired));
+    assert.equal(after.victoryAt, clearTime);
+    assert.deepEqual(altarStatus(plan, after), victory);
+    assert.equal(cues.filter(e => e.data.clip === 'Die').length, 11);
+    const back = await prepareTravel(content, altar, altar.portals[0], 'left', signal, host.state.incoming);
+    try {
+      const again = await prepareTravel(content, back.field, back.field.portals[1], 'left', signal, back.host.state.incoming);
+      try {
+        const restarted = again.host.publish({viewport, ticks: 1}, () => {}).boss;
+        assert.equal(restarted.phase, 'arms');
+        assert.equal(restarted.victoryAt, undefined);
+        assert.equal(receivers(restarted, again.field.boss).receivers.length, 8);
+      } finally { again.host.close(); }
+    } finally { back.host.close(); }
   } finally { host.close(); }
 });
 

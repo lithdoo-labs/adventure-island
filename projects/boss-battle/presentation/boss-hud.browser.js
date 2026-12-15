@@ -3,30 +3,34 @@
   const template = document.createElement('template');
   template.innerHTML = `
     <style>
-      :host{display:block;position:fixed;z-index:6;inset:0;pointer-events:none;user-select:none;
-        color:#fff3cd;font:700 14px/1.2 "Microsoft YaHei",system-ui,sans-serif;text-shadow:0 1px 2px #100500}
-      section{box-sizing:border-box;position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));
-        transform:translateX(-50%);width:min(440px,91vw);padding:7px 16px 9px;border-radius:5px;
+      :host{display:block;position:fixed;z-index:6;pointer-events:none;user-select:none;
+        inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+        color:#fff3cd;font:700 clamp(14px,1.6vmin,24px)/1.2 "Microsoft YaHei",system-ui,sans-serif;text-shadow:0 1px 2px #100500}
+      section{box-sizing:border-box;position:absolute;left:50%;top:clamp(6px,1.45vh,24px);
+        transform:translateX(-50%);width:min(31.5em,100% - 28px);padding:.5em 1.14em .64em;border-radius:5px;
         border:1px solid #f1b256;box-shadow:0 0 0 2px #35180b,0 3px 10px #150000b0,inset 0 0 0 2px #613115;
         background:linear-gradient(#442322f5,#1b1117f5)}
       section::before,section::after{content:"";position:absolute;top:calc(50% - 5px);width:8px;height:8px;
         background:#ffcb65;border:2px solid #71320c;transform:rotate(45deg);box-shadow:0 0 0 1px #ffda7d}
       section::before{left:-6px}section::after{right:-6px}
-      header{display:flex;align-items:baseline;gap:10px;margin-bottom:5px}
-      b{letter-spacing:2px;font-size:16px}small{font-size:12px;color:#ffce79;font-weight:600}
-      output{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
-      .track{height:10px;background:#180d12;border:1px solid #9d6939;border-radius:3px;overflow:hidden;position:relative}
+      header{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px .7em;margin-bottom:.35em}
+      b{letter-spacing:2px;font-size:1.14em}small{font-size:.86em;color:#ffce79;font-weight:600}
+      output{margin-left:auto;font-variant-numeric:tabular-nums;font-size:.93em;white-space:nowrap}
+      .track{height:.72em;background:#180d12;border:1px solid #9d6939;border-radius:3px;overflow:hidden;position:relative}
       i{display:block;height:100%;background:linear-gradient(#fff3a0,#ffab23 33%,#ed6615 68%,#ae3609)}
       .arms .track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,
         transparent 0 calc(12.5% - 2px),#341919 calc(12.5% - 2px) 12.5%)}
       .stage1 i{background:linear-gradient(#fff694,#ffb015 35%,#e76b06)}
       .stage2 i{background:linear-gradient(#ffd498,#ff6845 35%,#dd3116)}
       .stage3 i{background:linear-gradient(#ffb9ae,#f64355 35%,#b51431)}
-      .won{top:34%;text-align:center;width:min(340px,88vw);padding:19px 12px}
-      .won strong{display:block;color:#ffd379;font-size:26px;letter-spacing:4px;margin:7px auto 10px}
-      .won span{font-weight:500;font-size:13px}
+      .won{top:34%;text-align:center;width:min(24.3em,100% - 28px);padding:1.35em .85em}
+      .won strong{display:block;color:#ffd379;font-size:1.86em;letter-spacing:4px;margin:7px auto 10px}
+      .won span{font-weight:500;font-size:.93em}
       [hidden]{display:none}
-      @media(max-width:420px){header{gap:6px}output,small{font-size:11px}b{font-size:14px}}
+      @media(max-width:420px),(max-height:420px){
+        :host{font-size:13px}section{padding:4px 9px 5px}header{column-gap:6px;margin-bottom:3px}
+        .track{height:6px}.won{top:50%;transform:translate(-50%,-50%);padding:10px}
+      }
     </style>
     <section>
       <div class="combat">
@@ -42,7 +46,7 @@
       super();
       this.attachShadow({mode: 'open'}).append(template.content.cloneNode(true));
     }
-    receiveRenderData(data) {
+    receiveRenderData({status: data}) {
       const {phase, stage, hp, maxHP, count, total, elapsed} = data;
       const el = selector => this.shadowRoot.querySelector(selector);
       this.dataset.phase = phase;

@@ -9,7 +9,7 @@ import {wrapSceneWithViewportFrame, logicalViewportFromScreen, logicalViewportFr
 import {DEFAULT_VIEWPORT_RANGE, resolveViewportFrame} from '../../../../src/presentation/components/ms-viewport/src/layout.mjs';
 import {entrance, prepareTravel} from './travel.mjs';
 import {sceneAudio} from './audio.mjs';
-import {altarStatus} from './boss/status.mjs';
+import {bossHudRoot, bossHudPatch} from '../../presentation/boss-hud.mjs';
 import {createMapHost} from './runtime.mjs';
 
 // Keep short arenas inside their source VR even on large displays.
@@ -22,8 +22,6 @@ function sceneLayout(field, screen) {
     viewport: size && {width: size.width, height: size.height}};
 }
 
-const hudKey = field => 'altar-status:e' + field.sceneEpoch;
-
 function sceneRoots(field, viewport, boss) {
   const roots = [sceneAudio(field)];
   const suffix = ':e' + field.sceneEpoch;
@@ -32,8 +30,8 @@ function sceneRoots(field, viewport, boss) {
     roots.push({key: 'numbers' + suffix, tag: 'ms-skill-resources', attrs: {}, data: {resources}, children: []});
   }
   roots.push(viewport);
-  const data = altarStatus(field.boss, boss);
-  if (data) roots.push({key: hudKey(field), tag: 'bb-altar-status', attrs: {}, data, children: []});
+  const hud = bossHudRoot(field, boss);
+  if (hud) roots.push(hud);
   return roots;
 }
 
@@ -50,10 +48,8 @@ export default defineSubsystem(scope => ({
     const guarded = work => { if (!stopped) try { work(); } catch (error) { stopped = true; rejectFatal(error); } };
     const presses = [];
     const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport}, (nodes, root, boss) => {
-      const status = altarStatus(field.boss, boss);
-      if (status && JSON.stringify(status) !== JSON.stringify(altarStatus(field.boss, host.state.boss))) {
-        nodes.push({key: hudKey(field), data: {set: status}});
-      }
+      const hud = bossHudPatch(field, host.state.boss, boss);
+      if (hud) nodes.push(hud);
       if (nodes.length) domain.update({nodes});
     }, sound => domain.emit(sound));
     let field;

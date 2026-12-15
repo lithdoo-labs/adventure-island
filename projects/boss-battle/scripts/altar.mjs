@@ -17,6 +17,14 @@ export const altarParts = [...Array.from({length: 8}, (_, i) => String(8800003 +
     return {templateId, part: index < 8 ? 'arm' : 'core', orderKey: {...ordinary, primary}};
   });
 
+// HP and passive healing share a scale. A hit reacts to one damage line, never the HP scale.
+export function altarBalance({hpDivisor, hitThreshold}, damage) {
+  const pushed = hitThreshold === 'minDamage' ? damage.min : hitThreshold;
+  assert.ok(Number.isSafeInteger(hpDivisor) && hpDivisor > 0, 'invalid altar hpDivisor');
+  assert.ok(Number.isSafeInteger(pushed) && pushed > 0, 'invalid altar hitThreshold');
+  return {hpDivisor, pushed};
+}
+
 export async function addAltar(field, placement, parser, root, damage, resources) {
   assert.equal(field.mapId, '280030000');
   const floor = field.footholdCollisionPlan.segments.find(s => s.id === placement.foothold);
@@ -28,17 +36,16 @@ export async function addAltar(field, placement, parser, root, damage, resources
     '-B', '-X', 'utf8', resolve(projectRoot, 'scripts/extract_altar.py'), '--parser-root', parser, '--out', root,
   ], {encoding: 'utf8'}));
   assert.deepEqual(templates.map(t => t.templateId), altarParts.map(p => p.templateId));
-  const {hpDivisor} = placement;
-  assert.ok(Number.isSafeInteger(hpDivisor) && hpDivisor > 0);
+  const {hpDivisor, pushed} = altarBalance(placement, damage);
   const cores = templates.filter((_, i) => altarParts[i].part === 'core');
   for (const [i, core] of cores.entries()) assert.equal(core.info.revive, cores[i + 1]?.templateId);
   const inputs = templates.map(source => {
-    const info = {...source.info};
-    for (const key of ['maxHP', 'hpRecovery', 'pushed']) info[key] = Math.ceil(info[key] / hpDivisor);
+    const info = {...source.info, pushed};
+    for (const key of ['maxHP', 'hpRecovery']) info[key] = Math.ceil(info[key] / hpDivisor);
     return {source: {...source, info}, root: resolve(root, 'altar', source.templateId), idle: 'stand'};
   });
   await addEncounter(field, {kind: placement.kind, hpDivisor, cores: cores.map(c => c.templateId)},
     inputs, altarParts.map(part => ({...part, x, y})), damage, resources);
-  field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, archives, altarParts, templates]));
+  field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, damage, archives, altarParts, templates]));
   return archives;
 }

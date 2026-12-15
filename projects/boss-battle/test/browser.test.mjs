@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createServer} from 'node:http';
 import {createGameServer, prefix} from '../scripts/serve.mjs';
+import {stats, project, threshold} from './altar-config.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
@@ -260,9 +261,10 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         }
       } else if (id === '280030000') {
         await castInFight(id, 'KeyV', 'alert3');
-        await page.waitForFunction(() => document.querySelectorAll('ms-mob[action=hit1]').length >= 4 &&
+        const alwaysReact = threshold <= project.playerDamage.min;
+        await page.waitForFunction(react => (!react || document.querySelectorAll('ms-mob[action=hit1]').length >= 4) &&
           document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]').length >= 4,
-          null, {timeout: 5000});
+          alwaysReact, {timeout: 5000});
         await page.screenshot({path: resolve(output, 'altar-hit.png')});
         const voices = page.locator('ms-audio[group=mob]');
         assert.equal(await voices.evaluateAll(ns => ns.filter(n => n.dataset.lastClip === 'Damage').length), 4);
@@ -298,14 +300,15 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
             await settled(id);
           }
           await walkTo(-10);
-          for (let cast = 0; cast < 40; cast++) {
+          for (let cast = 0; cast < Math.ceil(Math.max(...stats.slice(0, 8).map(t => t.hp)) / project.playerDamage.min) + 7; cast++) {
             if (await page.locator('ms-world-item[visible=true] > ms-mob:not([action=die1])').count() === 1) break;
             const x = await page.locator('ms-avatar').evaluate(n => Number(n.parentElement.getAttribute('world-x')));
             if (Math.abs(x + 10) > 100) await walkTo(-10);
             await castInFight(id, 'KeyV', 'alert3');
             if (cast === 0) {
-              await page.waitForFunction(() => document.querySelectorAll('ms-mob[action=hit1]').length === 8,
-                null, {timeout: 4000});
+              await page.waitForFunction(react => react ? document.querySelectorAll('ms-mob[action=hit1]').length === 8
+                : [...document.querySelectorAll('ms-audio[group=mob]')].filter(n => n.dataset.lastClip === 'Damage').length === 8,
+                alwaysReact, {timeout: 4000});
               await page.screenshot({path: resolve(output, 'altar-eight.png')});
             }
             await settled(id);
@@ -330,7 +333,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
               left ? 'right' : 'left', {timeout: 4000});
           } finally { await page.keyboard.up(key); }
           await settled(id);
-          const maxima = [132000, 176000, 220000];
+          const maxima = stats.slice(8).map(t => t.hp);
           for (const [index, maximum] of maxima.entries()) {
             const stage = String(index + 1);
             assert.equal(await status.getAttribute('data-stage'), stage);
@@ -339,7 +342,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
             assert.equal(await visible.count(), 1);
             assert.equal(await visible.evaluate(n => n._data.actions.stand.frames[0].resource.key.split('/')[1]), String(8800000 + index));
             await page.screenshot({path: resolve(output, 'altar-core-' + stage + '.png')});
-            for (let cast = 0; cast < 42; cast++) {
+            for (let cast = 0; cast < Math.ceil(maximum / (3 * project.playerDamage.min)) + 5; cast++) {
               const [before] = await hp();
               await castInFight(id, 'ControlLeft', 'burster2');
               await settled(id);

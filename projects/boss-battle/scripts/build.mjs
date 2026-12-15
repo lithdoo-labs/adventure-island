@@ -7,6 +7,7 @@ import {build} from 'esbuild';
 import {projectRoot, sourceRoot, adoptField, sha256} from './content.mjs';
 import {buildPwaBundle} from '../../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import {assertInstallationBudget} from '../../world-travel/scripts/pwa/assert-installation-budget.mjs';
+import {installationSize} from './installation-size.mjs';
 import {writeShell} from './shell.mjs';
 import {buildMapContent} from './map-input.mjs';
 import {readProductInput} from './product-input.mjs';
@@ -66,6 +67,10 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
     launchManifestText: await readFile(resolve(projectRoot, 'launch.pwa.json'), 'utf8'), presentation, executables,
     content: content.sort((a, b) => (a.namespace + '/' + a.key).localeCompare(b.namespace + '/' + b.key, 'en'))};
   const budget = assertInstallationBudget(payload);
+  const {temporaryBudget} = JSON.parse(await readFile(resolve(projectRoot, 'content/project.json')));
+  const size = installationSize(content, budget.conservativeInstallationBytes, maps, temporaryBudget);
+  if (size.overWarning) console.warn('Boss Battle non-audio content ' +
+    (size.nonAudioBytes / 1024 ** 2).toFixed(2) + ' MiB exceeds temporary target ' + size.temporaryWarningMiB + ' MiB');
   const dist = resolve(projectRoot, 'dist'), outputDir = resolve(dist, 'staging/boss-battle');
   const inside = relative(dist, outputDir);
   assert.ok(inside && !inside.startsWith('..') && !isAbsolute(inside), 'builder cleanup must stay inside boss-battle/dist');
@@ -78,8 +83,8 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
     npcCount: maps.reduce((n, map) => n + map.npcs, 0),
     sourceSha256: field.sourceSha256, source: {archives, route: source.route, payloadSha256: source.steps.product.payloadSha256,
       freeMarket: source.steps.product.freeMarket, viewStamp: source.steps['source-view'].stamp},
-    runtimeInputs: [...inputs].sort(), ...budget, product};
+    runtimeInputs: [...inputs].sort(), ...budget, installationSize: size, product};
   await writeFile(resolve(dist, 'build-report.json'), JSON.stringify(report, null, 2));
-  return {mapIds: report.mapIds, npcCount: report.npcCount, ...budget, outputDir};
+  return {mapIds: report.mapIds, npcCount: report.npcCount, ...budget, installationSize: size, outputDir};
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) console.log(JSON.stringify(await buildProject()));

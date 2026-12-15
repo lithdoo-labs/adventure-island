@@ -15,7 +15,7 @@
     "dev": "node scripts/serve.mjs",
     "test": "node --test test/initialization.test.mjs",
     "test:skills:browser": "node --test test/skill-browser.test.mjs",
-    "test:browser": "node --test test/browser.test.mjs test/hud.browser.test.mjs"
+    "test:browser": "node --test test/browser.test.mjs test/hud.browser.test.mjs test/core-preload.browser.test.mjs"
   },
   "dependencies": {
     "@loomrealm-game/common-controls": "0.1.0-beta.2",

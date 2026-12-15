@@ -31,7 +31,7 @@ def checked_clip(source, reviewed, tid, action, dest, artwork):
     return frames
 
 
-def arm_attacks(source, reviewed, tid, dest, artwork, actions):
+def rectangular_attacks(source, reviewed, tid, dest, artwork, actions):
     attacks = {}
     mirror = load(STUDY / "8800009.json")["mob"]["attack1"] if tid == "8800010" else None
     for name, action in reviewed.items():
@@ -52,6 +52,9 @@ def arm_attacks(source, reviewed, tid, dest, artwork, actions):
         attack["range"] = properties(spec.get("range"))
         require(all(json.loads(json.dumps(v)) == evidence[k] for k, v in attack.items()), tid + "/" + name)
         require(attack["type"] == 0 and attack["attackAfter"] > 0, tid + "/" + name)
+        if tid in ("8800000", "8800001", "8800002"):
+            attack["effect"] = checked_clip(spec, evidence, tid, name + "/effect", dest, {})
+            require(all(f.get("delay", 0) > 0 for f in attack["effect"]), name + "/effect")
         attack["hit"] = checked_clip(spec, evidence, tid, name + "/hit", dest, {})
         require(all(f.get("delay", 0) > 0 for f in attack["hit"]), name + "/hit")
         attach = spec.get("hit").get("attach")
@@ -83,7 +86,7 @@ def extract(parser, out):
             artwork, info, audio = {}, {}, {}
             actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork)
                        for name in ("stand", "hit1", "die1")}
-            attacks = arm_attacks(source, reviewed, tid, dest, artwork, actions) if number >= 8800003 else {}
+            attacks = rectangular_attacks(source, reviewed, tid, dest, artwork, actions)
             for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "mpRecovery", "pushed"):
                 info[key] = source.get("info").get(key).value
                 require(info[key] == reviewed["info"][key], tid + "/" + key)

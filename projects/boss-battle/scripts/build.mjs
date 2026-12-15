@@ -42,11 +42,14 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   const {content, mapIds, maps, initialAvatar, skillLevels, archives} = await buildMapContent(field, fieldInput.original, sourcePayload);
   const presentation = JSON.parse(await readFile(resolve(projectRoot, 'presentation.json')));
   for (const ref of presentation.scripts) {
-    const script = ref.key.startsWith('controls/')
-      ? await buildControls(framework)
-      : ref.key === 'boss-hud/boss-hud.browser.js'
-        ? await readFile(resolve(projectRoot, 'presentation/boss-hud.browser.js'))
-        : await readFile(resolve(root, 'src/presentation/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]));
+    let script;
+    if (ref.key.startsWith('controls/')) script = await buildControls(framework);
+    else if (ref.key === 'boss-hud/boss-hud.browser.js') script = await readFile(resolve(projectRoot, 'presentation/boss-hud.browser.js'));
+    else if (ref.key === 'core-preload/core-preload.browser.js') {
+      const result = await build({absWorkingDir: projectRoot, entryPoints: ['presentation/core-preload.browser.mjs'],
+        bundle: true, format: 'iife', platform: 'browser', target: 'chrome140', write: false});
+      script = Buffer.from(result.outputFiles[0].contents);
+    } else script = await readFile(resolve(root, 'src/presentation/components', ref.key.split('/')[0], 'browser', ref.key.split('/')[1]));
     content.push({databasePath: ref.databasePath, kind: 'resource', namespace: 'resource.Presentation', key: ref.key,
       mime: 'text/javascript; charset=utf-8', encoding: 'base64', body: script.toString('base64')});
   }

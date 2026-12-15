@@ -1,4 +1,5 @@
 import {seekClipPresentation} from '../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
+import {coreAction} from './core-action.mjs';
 import {encounterFor} from './encounter.mjs';
 import {createMonster, stepMonster} from './combat.mjs';
 
@@ -11,7 +12,7 @@ export function createBoss(field) {
 }
 
 // Stage all state, including random draws, before the host publishes any changes.
-export function stepBoss(previous, field, nodes, player, target) {
+export function stepBoss(previous, field, nodes, player, target, readyAction = null) {
   const state = {...previous, time: previous.time + 20, numbers: previous.numbers.slice(),
     mobs: previous.mobs.map(m => ({...m}))};
   state.numbers.forEach((row, index) => {
@@ -33,7 +34,9 @@ export function stepBoss(previous, field, nodes, player, target) {
       const actions = nodes.get(slots[index].bodyKey).data.actions;
       const serial = mob.castSerial;
       const arm = event.kind === 'altar' && mob.part === 'arm';
-      stepMonster(state, mob, field, actions, player, target, !arm || state.time >= (state.armReadyAt ?? 0));
+      const request = coreAction(field.boss, mob);
+      const canCast = request ? !request.casting && request.token === readyAction : !arm || state.time >= (state.armReadyAt ?? 0);
+      stepMonster(state, mob, field, actions, player, target, canCast, request?.name);
       if (arm && mob.castSerial !== serial) {
         state.nextArmIndex = index + 1;
         state.armReadyAt = state.time + event.armCastIntervalMs;
@@ -61,7 +64,14 @@ export function projectBoss(state, field, nodes, add, previous) {
       return;
     }
     attrs(key, {...position(m.worldX, m.worldY), visible: 'true'});
-    const clip = nodes.get(bodyKey).data.actions[m.action];
+    const base = nodes.get(bodyKey).data.actions;
+    const deferred = field.boss.onDemand?.[m.templateId];
+    const active = deferred?.[m.action];
+    const prior = deferred?.[previous.mobs[index]?.action];
+    if (active !== prior) {
+      add({key: bodyKey, data: {set: {actions: active ? {[m.action]: active.body} : base}}});
+    }
+    const clip = active?.body ?? base[m.action];
     const last = clip.frames.at(-1).durationMs;
     const fading = m.action === 'die1' && m.frameIndex === clip.frames.length - 1 &&
       field.boss.templates[m.templateId].fadeDeath;
@@ -70,11 +80,17 @@ export function projectBoss(state, field, nodes, add, previous) {
       'frame-index': String(m.frameIndex), 'elapsed-ms': String(m.elapsedMs)});
     for (const [id, effectKey] of Object.entries(effects)) {
       const [action, kind] = id.split(':');
-      const effect = nodes.get(effectKey).data.clip;
+      const original = nodes.get(effectKey).data.clip;
+      const dynamic = kind === 'effect' && deferred?.[action];
+      const effect = dynamic && active === dynamic ? active.effect : original;
+      if (dynamic && (active === dynamic) !== (prior === dynamic)) {
+        add({key: effectKey, data: {set: {clip: effect}}});
+        attrs(effectKey, {'frame-index': '0', 'elapsed-ms': '0'});
+      }
       const age = kind === 'ball' ? (m.ball?.action === action ? m.ball.age : null) : kind === 'hit'
         ? m.hit?.name === action ? state.time - m.hit.at : null
-        : m.action === action ? m.elapsedMs : null;
-      if (age == null || kind !== 'ball' && age >= effect.frames.reduce((sum, f) => sum + f.durationMs, 0)) {
+        : m.action === action ? m.elapsedMs - (dynamic ? field.boss.templates[m.templateId].attacks[action].effectAfter : 0) : null;
+      if (age == null || age < 0 || kind !== 'ball' && age >= effect.frames.reduce((sum, f) => sum + f.durationMs, 0)) {
         attrs(effectKey, {visible: 'false'});
         continue;
       }

@@ -327,21 +327,23 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           }
           await page.waitForFunction(() => document.querySelectorAll('ms-world-item[visible=true] > ms-mob').length === 1,
             null, {timeout: 5000});
-          assert.equal(await visible.evaluate(n => n._data.actions.stand.frames[0].resource.key.split('/')[1]), '8800000');
+          assert.equal(await visible.evaluate(n => Object.values(n._data.actions)[0].frames[0].resource.key.split('/')[1]), '8800000');
           assert.deepEqual(await voices.evaluateAll(ns => ns.slice(0, 8).map(n => n.dataset.lastClip)), Array(8).fill('Die'));
           const status = page.locator('bb-altar-status');
           const hp = () => status.locator('[role=progressbar]').evaluate(n =>
             [Number(n.getAttribute('aria-valuenow')), Number(n.getAttribute('aria-valuemax'))]);
           // Move beyond contact range on the side where the last knockback landed. Face the core.
-          const left = (await snapshot('after arm clear')).x < -10;
-          await walkTo(left ? -280 : 255);
-          const key = left ? 'ArrowRight' : 'ArrowLeft';
-          await page.keyboard.down(key);
-          try {
-            await page.waitForFunction(face => document.querySelector('ms-avatar').getAttribute('facing') === face,
-              left ? 'right' : 'left', {timeout: 4000});
-          } finally { await page.keyboard.up(key); }
-          await settled(id);
+          async function faceCore() {
+            const left = (await snapshot('position near core')).x < -10;
+            await walkTo(left ? -280 : 255);
+            const key = left ? 'ArrowRight' : 'ArrowLeft';
+            await page.keyboard.down(key);
+            try {
+              await page.waitForFunction(face => document.querySelector('ms-avatar').getAttribute('facing') === face,
+                left ? 'right' : 'left', {timeout: 4000});
+            } finally { await page.keyboard.up(key); }
+            await settled(id);
+          }
           const maxima = stats.slice(8).map(t => t.hp);
           for (const [index, maximum] of maxima.entries()) {
             const stage = String(index + 1);
@@ -349,14 +351,31 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
             assert.equal(await status.getAttribute('data-phase'), 'core');
             assert.deepEqual(await hp(), [maximum, maximum]);
             assert.equal(await visible.count(), 1);
-            assert.equal(await visible.evaluate(n => n._data.actions.stand.frames[0].resource.key.split('/')[1]), String(8800000 + index));
+            assert.equal(await visible.evaluate(n => Object.values(n._data.actions)[0].frames[0].resource.key.split('/')[1]), String(8800000 + index));
             await page.screenshot({path: resolve(output, 'altar-core-' + stage + '.png')});
+            for (const name of ['attack1', 'attack2']) {
+              await page.waitForFunction(({name, template}) =>
+                document.querySelector('ms-world-item[visible=true] > ms-mob[action=' + name + '][data-render-state=ready]') &&
+                [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')].some(n =>
+                  Number(n.getAttribute('elapsed-ms')) >= 420 && n._data.clip.frames.length > 1 &&
+                  n._data.clip.frames[0].resource.key.startsWith('mob/' + template + '/' + name + '/effect/')),
+                {name, template: String(8800000 + index)}, {timeout: 18000});
+              assert.equal(await page.locator('bb-core-preload').getAttribute('data-state'), 'ready');
+              await page.screenshot({path: resolve(output, 'altar-core-' + stage + '-' + name + '.png')});
+            }
+            await page.waitForFunction(() => document.querySelector('ms-mob[action=attack2]')?.getAttribute('elapsed-ms') >= 1120);
+            await settled(id);
+            await faceCore();
             for (let cast = 0; cast < Math.ceil(maximum / (3 * project.playerDamage.min)) + 5; cast++) {
               const [before] = await hp();
               await castInFight(id, 'ControlLeft', 'burster2');
               await settled(id);
               const [after] = await hp();
-              assert.ok(after < before, 'three-line attack missed during stage ' + stage);
+              if (after >= before) {
+                // Knockback from a core spell can push the player outside spear reach.
+                await faceCore();
+                continue;
+              }
               if (!cast) await page.screenshot({path: resolve(output, 'altar-damage-' + stage + '.png')});
               if (!after) break;
             }

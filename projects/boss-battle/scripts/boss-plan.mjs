@@ -4,6 +4,8 @@ import {footholdYAtX} from '../../../src/simulation/movement/foothold-collision-
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {sourceRoot, sha256} from './content.mjs';
+import {validateMobData} from '../../../src/presentation/components/ms-mob/src/validate.mjs';
+import {validateEffectData} from '../../../src/presentation/components/ms-skill-visual/src/validate.mjs';
 import {resourceEntry} from './skill-content.mjs';
 import {layoutDamageGlyphs} from '../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
 import {buildDamageGlyphPlan} from '../../world-travel/systems/adventure-map/presentation/combat/damage-glyph-plan.mjs';
@@ -124,11 +126,12 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
     templates[id] = definition;
     art.set(id, display);
   }
-  const slots = [];
+  const slots = [], onDemand = {};
   for (const [index, {templateId, x, y, depthAnchor, part}] of spawns.entries()) {
     assert.ok(art.has(templateId), 'unknown monster template ' + templateId);
     const {idle, attacks} = templates[templateId];
     const {actions, auxiliaryResources} = art.get(templateId);
+    const deferred = event.kind === 'altar' && part === 'core';
     const key = 'boss:' + templateId + ':' + index, bodyKey = key + ':body';
     const orderKey = spawns[index].orderKey ?? mobWorldOrderKey({placementId: key, sourceOrder: index, depthAnchor});
     const presentation = {sceneEpoch: field.sceneEpoch, bodyKey};
@@ -139,8 +142,19 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
         const id = name + ':' + kind;
         effects[id] = key + ':' + id;
         // M8.5 fallback for the two type-2 tracks with no delay. Preserve raw metadata above.
-        field.root.children.push(effect(effects[id], attack[kind].map(({delay, ...frame}) =>
-          ({...frame, durationMs: delay ?? 100})), kind === 'ball'));
+        const node = effect(effects[id], attack[kind].map(({delay, ...frame}) =>
+          ({...frame, durationMs: delay ?? 100})), kind === 'ball');
+        if (deferred && kind === 'effect') {
+          // The entry scene needs only a valid hidden frame. Larger tracks are admitted one at a time.
+          const body = actions[name];
+          validateMobData({presentation, mirroring: 'fixed', actions: {[name]: body}, auxiliaryResources: []});
+          validateEffectData(node.data);
+          (onDemand[templateId] ??= {})[name] = {body, effect: node.data.clip};
+          delete actions[name];
+          delete attack[kind];
+          node.data.clip = {...node.data.clip, frames: node.data.clip.frames.slice(0, 1)};
+        }
+        field.root.children.push(node);
       }
     }
     slots.push({key, bodyKey, orderKey, effects, templateId, x, y, ...(part && {part})});
@@ -149,7 +163,7 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
       data: {actorVisualId: key, anchor: 'origin', presentation},
       children: [{key: bodyKey, tag: 'ms-mob', children: [],
         attrs: {action: idle, facing: 'left', 'frame-index': '0', 'elapsed-ms': '0'},
-        data: {presentation, mirroring: idle === 'fly' ? 'directional' : 'fixed', actions, auxiliaryResources}}]});
+        data: {presentation, mirroring: idle === 'fly' ? 'directional' : 'fixed', actions, auxiliaryResources: deferred ? [] : auxiliaryResources}}]});
   }
   const glyphs = await damageCatalog('outgoing.red', 'NoRed');
   const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');
@@ -166,5 +180,6 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
   // Protection outlasts the number, so one independent incoming slot is sufficient.
   const incomingKey = addNumber('damage:player', incomingGlyphs);
   field.boss = {event, flySpeed, flyForce, templates, slots, damage, glyphs, numbers, linesPerSlot, incomingGlyphs, incomingKey};
+  if (Object.keys(onDemand).length) field.boss.onDemand = onDemand;
   return {resources};
 }

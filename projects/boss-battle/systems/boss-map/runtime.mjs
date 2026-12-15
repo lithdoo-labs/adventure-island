@@ -110,7 +110,7 @@ export function createMapHost(field, arrival, priorIncoming) {
   let current = {incoming: contact, boss: createBoss(field), skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
-  function stage(ticks, held, jumpPressed, viewport, presses, combat) {
+  function stage(ticks, held, jumpPressed, viewport, presses, combat, readyAction) {
     if (closed) throw new Error('map host closed');
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
     let {movement, action, elapsedMs, skills, boss, incoming} = current;
@@ -142,7 +142,7 @@ export function createMapHost(field, arrival, priorIncoming) {
         player = playerContact(incoming, previous, movement, bodyAttrs, visual);
       }
       if (boss) {
-        boss = stepBoss(boss, field, bossNodes, movement, player);
+        boss = stepBoss(boss, field, bossNodes, movement, player, readyAction);
         if (fighting) attackSounds(sounds, before, boss, movement, field.boss);
       }
       const pending = requests.length;
@@ -225,8 +225,8 @@ export function createMapHost(field, arrival, priorIncoming) {
   }
   return {
     get state() { return current; },
-    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat}, publish, emit) {
-      const candidate = stage(ticks, held, jumpPressed, viewport, presses, combat);
+    publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat, readyAction}, publish, emit) {
+      const candidate = stage(ticks, held, jumpPressed, viewport, presses, combat, readyAction);
       publish(candidate.nodes, candidate.next.root, candidate.next.boss);
       handler.movement = candidate.next.movement;
       current = candidate.next;

@@ -81,9 +81,10 @@ function stepBall(m, attack, player) {
   } else m.ball = step * ball.age / 20 >= attack.range.r ? null : ball;
 }
 
-export function stepMonster(state, m, field, actions, movement, target, canCast = true) {
+export function stepMonster(state, m, field, actions, movement, target, canCast = true, preparedName) {
   if (m.retired || m.hidden) return;
   const {info, attacks, geometry, idle} = field.boss.templates[m.templateId];
+  const clip = () => actions[m.action] ?? field.boss.onDemand[m.templateId][m.action].body;
   const before = m.elapsedMs;
   m.elapsedMs += 20;
   if (m.locked) {
@@ -103,7 +104,7 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
   if (m.ball) stepBall(m, attacks[m.ball.action], target);
   const attack = attacks[m.action];
   if (attack && (before < attack.attackAfter || before === 0) && m.elapsedMs >= attack.attackAfter) release(m, attack, player);
-  if (m.action !== idle && m.elapsedMs >= duration(actions[m.action]) &&
+  if (m.action !== idle && m.elapsedMs >= duration(clip()) &&
       (!attack || m.elapsedMs >= attack.attackAfter)) setAction(m, idle);
   if (m.action === idle) {
     if (idle === 'fly') fly(m, state, field, movement, info);
@@ -112,19 +113,20 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
       for (let i = 0; i < attackNames.length; i++) {
         const index = (m.nextAttack + i) % attackNames.length;
         const name = attackNames[index], candidate = attacks[name];
+        if (preparedName && preparedName !== name) continue;
         if (m.mp < (candidate.conMP ?? 0) || !readyFor(candidate, m, player)) continue;
         if (idle === 'fly') m.facing = movement.worldX < m.worldX ? 'left' : 'right';
         m.castFacing = m.facing;
         m.castSerial++;
         setAction(m, name);
         m.nextAttack = (index + 1) % attackNames.length;
-        m.readyAt = state.time + (field.boss.event.armCastIntervalMs ?? 2400);
+        m.readyAt = state.time + (m.part === 'arm' ? field.boss.event.armCastIntervalMs : 2400);
         m.mp -= candidate.conMP ?? 0;
         break;
       }
     }
   }
-  m.frameIndex = seekClipPresentation(actions[m.action], m.elapsedMs).frameIndex;
+  m.frameIndex = seekClipPresentation(clip(), m.elapsedMs).frameIndex;
   const frame = geometry[m.action][m.frameIndex];
   m.previousBody = m.body;
   m.body = box(m, frame);
@@ -166,7 +168,7 @@ export function settle(state, request, field) {
     if (!m.hp) {
       setAction(m, 'die1');
       m.ball = null;
-      if (m.part === 'arm') {
+      if (m.part === 'arm' || m.part === 'core') {
         m.impact = null;
         m.hit = null;
       }

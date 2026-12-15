@@ -47,7 +47,9 @@ export async function prepareTravel(content, source, portal, facing, signal, pri
   const exits = target.portals.filter(p => p.name === portal.targetName &&
     p.targetMap === source.mapId && p.targetName === portal.name);
   if (target.mapId !== portal.targetMap || exits.length !== 1) throw new Error('Missing reciprocal portal');
-  const resources = collectRenderResources(target);
+  // Deferred clips are bundled offline but read and decoded only before their own cast.
+  const resources = collectRenderResources(target.boss?.onDemand
+    ? {...target, boss: {...target.boss, onDemand: null}} : target);
   for (let i = 0; i < resources.length; i += 8) {
     signal.throwIfAborted();
     await Promise.all(resources.slice(i, i + 8).map(async ({resource: r}) => {

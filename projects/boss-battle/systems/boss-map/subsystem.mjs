@@ -9,6 +9,7 @@ import {wrapSceneWithViewportFrame, logicalViewportFromScreen, logicalViewportFr
 import {DEFAULT_VIEWPORT_RANGE, resolveViewportFrame} from '../../../../src/presentation/components/ms-viewport/src/layout.mjs';
 import {entrance, prepareTravel} from './travel.mjs';
 import {sceneAudio} from './audio.mjs';
+import {preloadRoot, preloadPatch, matchesPreload, PRELOAD_CHANNEL} from '../../presentation/core-preload.mjs';
 import {bossHudRoot, bossHudPatch} from '../../presentation/boss-hud.mjs';
 import {createMapHost} from './runtime.mjs';
 
@@ -29,6 +30,8 @@ function sceneRoots(field, viewport, boss) {
     const resources = [...field.boss.glyphs, ...field.boss.incomingGlyphs].map(({width, height, resource}) => ({width, height, resource}));
     roots.push({key: 'numbers' + suffix, tag: 'ms-skill-resources', attrs: {}, data: {resources}, children: []});
   }
+  const preload = preloadRoot(field);
+  if (preload) roots.push(preload);
   roots.push(viewport);
   const hud = bossHudRoot(field, boss);
   if (hud) roots.push(hud);
@@ -47,9 +50,12 @@ export default defineSubsystem(scope => ({
     fatal.catch(() => {});
     const guarded = work => { if (!stopped) try { work(); } catch (error) { stopped = true; rejectFatal(error); } };
     const presses = [];
-    const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport}, (nodes, root, boss) => {
+    let readyAction = null;
+    const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport, readyAction}, (nodes, root, boss) => {
       const hud = bossHudPatch(field, host.state.boss, boss);
       if (hud) nodes.push(hud);
+      const preload = preloadPatch(field, host.state.boss, boss);
+      if (preload) nodes.push(preload);
       if (nodes.length) domain.update({nodes});
     }, sound => domain.emit(sound));
     let field;
@@ -76,6 +82,7 @@ export default defineSubsystem(scope => ({
         gate.commit(binding);
         const previous = host;
         viewport = size;
+        readyAction = null;
         field = next.field;
         host = next.host;
         previous.close();
@@ -91,8 +98,14 @@ export default defineSubsystem(scope => ({
       field = (await scope.content.record('adventure', 'struct.BossBattleField', 'bootstrap', {signal: frame.signal})).value;
       host = createMapHost(field);
       gate.commit(gate.prepare(field.root.key, field.sceneEpoch));
-      subscription = await scope.events.subscribe([SCENE_PRESENTATION_CHANNEL, VIEWPORT_RESOLUTION_CHANNEL], event => guarded(() => {
-        if (event.channel === SCENE_PRESENTATION_CHANNEL) {
+      subscription = await scope.events.subscribe([SCENE_PRESENTATION_CHANNEL, VIEWPORT_RESOLUTION_CHANNEL, PRELOAD_CHANNEL], event => guarded(() => {
+        if (event.channel === PRELOAD_CHANNEL) {
+          const message = sceneEventFromOwnerPublication(event, 'boss-map');
+          if (matchesPreload(message, field, host.state.boss, gate.diagnostics().domainId)) {
+            readyAction = message.data.ready === true ? message.data.token : null;
+            if (!readyAction) console.warn('Boss Battle skipped unavailable attack', message.data.token);
+          }
+        } else if (event.channel === SCENE_PRESENTATION_CHANNEL) {
           gate.receive(sceneEventFromOwnerPublication(event, 'boss-map'), binding => domain.update({nodes: [{key: 'viewport:frame', data: {set: {presentation: binding}}}]}));
           transition.sync();
         } else {

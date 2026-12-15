@@ -42,8 +42,11 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   const mob = payload.content.filter(e => e.namespace === 'resource.Mob');
   assert.equal(mob.filter(e => e.key.startsWith('mob/8150000/')).length, 57);
   const altar = mob.filter(e => !e.key.startsWith('mob/8150000/'));
-  assert.equal(altar.length, 273);
-  assert.ok(altar.every(e => altarIds.includes(e.key.split('/')[1]) && ['stand', 'hit1', 'die1'].includes(e.key.split('/')[2])));
+  const attacks = altar.filter(e => e.key.split('/')[2].startsWith('attack'));
+  assert.equal(altar.length - attacks.length, 273);
+  assert.equal(attacks.length, 148);
+  assert.ok(altar.every(e => altarIds.includes(e.key.split('/')[1]) &&
+    ['stand', 'hit1', 'die1', 'attack1', 'attack2'].includes(e.key.split('/')[2])));
   assert.ok(payload.content.some(e => e.namespace === 'resource.Skill'));
   assert.deepEqual(payload.presentation.scripts.map(r => r.key.split('/')[0]), ['controls', 'ms-viewport', 'ms-avatar', 'ms-mob', 'ms-npc', 'ms-skill-visual', 'ms-field', 'ms-audio', 'boss-hud']);
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
@@ -60,7 +63,7 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   assert.ok(report.runtimeInputs.some(n => n.startsWith('src/simulation/')));
   assert.ok(report.runtimeInputs.every(n => !n.startsWith('projects/world-travel/')));
   const songs = payload.content.filter(r => r.namespace === 'resource.Sound');
-  assert.equal(songs.length, 19);
+  assert.equal(songs.length, 28);
   assert.deepEqual(songs.filter(r => r.key.startsWith('Bgm')).map(r => [r.key, Buffer.byteLength(r.body, 'base64')]),
     [['Bgm00/FloralLife', 1376392], ['Bgm04/ArabPirate', 2842123], ['Bgm06/WelcomeToTheHell', 1788866],
       ['Bgm07/WhereverYouAre', 1875592], ['Bgm12/AquaCave', 1199543]]);
@@ -543,7 +546,7 @@ test('HUD adapter publishes detached snapshots only for the altar and only when 
 test('altar keeps five depth bands, three distinct cores and reviewed arm clips', async () => {
   const altar = records.get('map280030000');
   const {slots, numbers, event} = altar.boss;
-  assert.deepEqual(event, {kind: 'altar', hpDivisor: altarConfig.hpDivisor, cores: altarIds.slice(8)});
+  assert.deepEqual(event, {kind: 'altar', hpDivisor: altarConfig.hpDivisor, armCastIntervalMs: altarConfig.armCastIntervalMs, cores: altarIds.slice(8)});
   const templates = slots.map(slot => altar.boss.templates[slot.templateId]);
   assert.deepEqual(templates.map(t => ({hp: t.info.maxHP, heal: t.info.hpRecovery})), stats);
   assert.ok(templates.every(t => t.info.pushed === threshold));
@@ -619,7 +622,7 @@ test('altar load retry and idle rollback preserve eight eligible arms and a prot
     assert.deepEqual(advance(5).boss.mobs.filter(m => !m.hidden).map(m => m.frameIndex), [0, 0, 0, 0, 0, 0, 0, 0, 1]);
     assert.ok(advance(2).boss.mobs.every(m => m.hidden ? m.frameIndex === 0 : m.frameIndex === 1));
     const requests = [];
-    for (let i = 0; i < 15; i++) requests.push(...advance(8, i === 1 ? ['north'] : []).requests);
+    for (let i = 0; i < 13; i++) requests.push(...advance(8, i === 1 ? ['north'] : []).requests);
     assert.equal(requests.length, 1);
     assert.deepEqual(requests[0].targets.map(t => t.key.split(':')[1]).sort(), ['8800003','8800005','8800007','8800009']);
     assert.equal(host.state.boss.mobs[8].hp, undefined);
@@ -661,8 +664,145 @@ test('arm hit boxes use the current frame, nearest intersecting region and one r
   } finally { host.close(); }
 });
 
+function armHost(altar, x = -399) {
+  return createMapHost(altar, buildArrivalMovementState({x, y: -211}, altar.footholdCollisionPlan,
+    {mapEnvironment: altar.mapEnvironment, facing: 'right'}));
+}
+
+test('eight rectangular arm attacks use reviewed frames, MP and release times in fixed slot order', () => {
+  const altar = structuredClone(records.get('map280030000'));
+  const plan = altar.boss;
+  plan.event.armCastIntervalMs = 2400;
+  const nodes = new Map(altar.root.children.flatMap(n => n.children.map(c => [c.key, c])));
+  const host = armHost(altar);
+  try {
+    const player = {frame: {mainRect: {left: -10, right: 10, top: -50, bottom: 0}, facing: 'right'},
+      motion: {current: {worldX: -10, worldY: -230}}};
+    let state = structuredClone(host.publish({ticks: 1, viewport}, () => {}).boss);
+    const advance = () => state = stepBoss(state, altar, nodes, host.state.movement, player);
+    assert.deepEqual(plan.slots.map(s => Object.keys(plan.templates[s.templateId].attacks)),
+      [['attack1','attack2'], ['attack1','attack2'], ['attack1'], ['attack2'], [], [], ['attack1'], ['attack1'], [], [], []]);
+    const data = i => nodes.get(plan.slots[i].bodyKey).data.actions;
+    assert.equal(data(2).attack1.frames.length, 45);
+    assert.equal(data(2).attack1.frames.reduce((ms, f) => ms + f.durationMs, 0), 4710);
+    assert.deepEqual(data(7).attack1.frames.map(f => f.durationMs), data(6).attack1.frames.map(f => f.durationMs));
+    const launches = [], impacts = [];
+    const expected = [[0, 1, 1160], [1, 1, 1160], [2, 1, 1840], [3, 2, 700],
+      [6, 1, 1660], [7, 1, 800], [0, 2, 2020], [1, 2, 1160]];
+    while (state.time < 2420 + expected.length * plan.event.armCastIntervalMs - 20) {
+      const prev = state;
+      advance();
+      for (const [j, mob] of state.mobs.entries()) {
+        if (mob.castSerial > prev.mobs[j].castSerial) {
+          const attack = plan.templates[mob.templateId].attacks[mob.action];
+          assert.equal(mob.mp, prev.mobs[j].mp - (attack.conMP ?? 0));
+          assert.equal(mob.facing, 'left');
+          launches.push(state.time);
+        }
+        if (mob.impact) {
+          assert.equal(mob.impact.sourceType, 0);
+          assert.equal(mob.impact.castSerial, mob.castSerial);
+          impacts.push([j, Number(mob.impact.action.at(-1)), mob.elapsedMs]);
+          mob.impact = null;
+        }
+      }
+    }
+    assert.deepEqual(launches, expected.map((_, i) => 2420 + i * plan.event.armCastIntervalMs));
+    assert.deepEqual(impacts, expected);
+  } finally { host.close(); }
+});
+
+test('arm wind-up rolls back, releases once, rechecks the target and cancels on interruption or death', () => {
+  const altar = bindScene(structuredClone(records.get('map280030000')), 42);
+  altar.boss.templates['8800003'].info.pushed = 3000;
+  const host = armHost(altar);
+  const cues = [];
+  const send = (ticks, reject = false) => host.publish({ticks, viewport}, () => {
+    if (reject) throw Error('rejected');
+  }, cue => cues.push(cue.data.clip));
+  try {
+    for (let i = 0; i < 15; i++) send(8);
+    const before = host.state;
+    assert.throws(() => send(1, true), /rejected/);
+    assert.equal(host.state, before);
+    assert.deepEqual(cues, []);
+    assert.equal(send(1).boss.mobs[0].action, 'attack1');
+    assert.deepEqual(cues, ['Attack1']);
+    for (let i = 0; i < 7; i++) send(8);
+    const pending = send(1);
+    assert.equal(pending.boss.mobs[0].elapsedMs, 1140);
+    assert.equal(pending.boss.hits, 0);
+    assert.throws(() => send(1, true), /rejected/);
+    assert.equal(host.state, pending);
+    assert.deepEqual(cues, ['Attack1']);
+    const released = send(1);
+    const result = released.incoming.numbers[0].outcome;
+    assert.equal(result.sourceKind, 'ordinary');
+    assert.equal(result.sourceInstanceId, altar.boss.slots[0].key);
+    assert.equal(result.action, 'attack1');
+    assert.ok(validateFieldTree(released.root).ok);
+    if (result.kind === 'damage') {
+      const key = altar.boss.slots[0].effects['attack1:hit'];
+      assert.equal(released.root.children.find(n => n.key === key).attrs.visible, 'true');
+    }
+    assert.equal(send(8).boss.hits, 1);
+    assert.equal(cues.filter(c => c === 'Attack1').length, 1);
+    const nodes = new Map(altar.root.children.flatMap(n => n.children.map(c => [c.key, c])));
+    const tick = (boss, worldX) => stepBoss(boss, altar, nodes, pending.movement,
+      {frame: {mainRect: {left: -10, right: 10, top: -50, bottom: 0}, facing: 'left'},
+        motion: {current: {worldX, worldY: -230}}});
+    assert.ok(!tick(pending.boss, 1200).mobs[0].impact);
+    const hit = (boss, amount) => settle(boss, {serial: 1, targets: [{key: boss.mobs[0].key, hit: true, damage: [amount]}]}, altar);
+    const interrupted = structuredClone(pending.boss);
+    hit(interrupted, 3000);
+    assert.equal(interrupted.mobs[0].action, 'hit1');
+    assert.ok(!tick(interrupted, -399).mobs[0].impact);
+    const killed = tick(pending.boss, -399);
+    assert.ok(killed.mobs[0].impact);
+    hit(killed, killed.mobs[0].hp);
+    assert.equal(killed.mobs[0].action, 'die1');
+    assert.equal(killed.mobs[0].impact, null);
+  } finally { host.close(); }
+});
+
+test('arm 4 hit follows knockback while an ordinary unattached hit stays at the impact point', () => {
+  for (const index of [0, 3]) {
+    const altar = structuredClone(records.get('map280030000'));
+    const slot = altar.boss.slots[index];
+    const action = index === 3 ? 'attack2' : 'attack1';
+    for (const [id, template] of Object.entries(altar.boss.templates)) {
+      template.info.bodyAttack = 0;
+      if (id !== slot.templateId) template.attacks = {};
+    }
+    const prior = createIncomingHitState({context: {playerId: altar.player.nodeKey,
+      playerSessionToken: 'boss-battle-player', sceneEpoch: 0, contextRevision: 0},
+      resultRandom: createContactRandomSequence({id: 'result', words: [55]}),
+      jitterRandom: createContactRandomSequence({id: 'jitter', words: [1, 0]})});
+    const host = createMapHost(altar, buildArrivalMovementState({x: -175, y: -211}, altar.footholdCollisionPlan,
+      {mapEnvironment: altar.mapEnvironment, facing: 'right'}), prior);
+    const send = ticks => host.publish({ticks, viewport}, () => {});
+    const effect = state => state.root.children.find(n => n.key === slot.effects[action + ':hit']).attrs;
+    try {
+      let ticks = 121 + (index === 3 ? 35 : 58);
+      while (ticks > 8) { send(8); ticks -= 8; }
+      const first = send(ticks);
+      assert.equal(first.incoming.numbers[0].outcome.action, action);
+      assert.equal(effect(first).visible, 'true');
+      const initialX = effect(first)['world-x'];
+      const moved = send(8);
+      assert.notEqual(moved.movement.worldX, first.movement.worldX);
+      assert.equal(effect(moved)['world-x'] !== initialX, index === 3);
+      assert.equal(effect(first)['world-x'], initialX);
+      for (let i = 0; i < 4; i++) send(8);
+      assert.equal(effect(host.state).visible, 'false');
+    } finally { host.close(); }
+  }
+});
+
 test('live arms deal contact damage until the lethal tick, and only living arms regenerate', () => {
   const altar = structuredClone(records.get('map280030000'));
+  // Isolate contact and passive recovery from the separate ordinary cast tests.
+  for (const template of Object.values(altar.boss.templates)) template.attacks = {};
   const create = x => createMapHost(altar, buildArrivalMovementState({x, y: -211}, altar.footholdCollisionPlan,
     {mapEnvironment: altar.mapEnvironment, facing: 'right'}));
   const touched = create(-174);
@@ -1020,7 +1160,7 @@ test('mob sounds use the reference distance scalar without stereo panning', () =
 // Synthetic templates isolate the engine contract without adding another production encounter.
 function emptyTestArena() {
   const arena = structuredClone(records.get('map280030000'));
-  const ids = new Set([...arena.boss.slots.map(s => s.key), ...arena.boss.numbers, arena.boss.incomingKey]);
+  const ids = new Set([...arena.boss.slots.flatMap(s => [s.key, ...Object.values(s.effects)]), ...arena.boss.numbers, arena.boss.incomingKey]);
   arena.root.children = arena.root.children.filter(n => !ids.has(n.key));
   delete arena.boss;
   return arena;

@@ -25,9 +25,19 @@ export function stepBoss(previous, field, nodes, player, target) {
   if (active && !state.mobs.length) {
     state.mobs = slots.map(slot => createMonster(slot, templates[slot.templateId], state.time, event));
   } else {
-    for (const [index, mob] of state.mobs.entries()) {
+    // Rotate only the opportunity to start an arm attack. Incoming priority stays in slot order.
+    const start = state.nextArmIndex ?? 0;
+    for (let offset = 0; offset < state.mobs.length; offset++) {
+      const index = (start + offset) % state.mobs.length;
+      const mob = state.mobs[index];
       const actions = nodes.get(slots[index].bodyKey).data.actions;
-      stepMonster(state, mob, field, actions, player, target);
+      const serial = mob.castSerial;
+      const arm = event.kind === 'altar' && mob.part === 'arm';
+      stepMonster(state, mob, field, actions, player, target, !arm || state.time >= (state.armReadyAt ?? 0));
+      if (arm && mob.castSerial !== serial) {
+        state.nextArmIndex = index + 1;
+        state.armReadyAt = state.time + event.armCastIntervalMs;
+      }
     }
   }
   controller.afterStep?.(field.boss, state);

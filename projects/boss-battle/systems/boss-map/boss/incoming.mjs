@@ -46,6 +46,10 @@ export function receive(state, previous, boss, field, player, movement) {
     const prior = previous.mobs[sourceOrder];
     candidates.push({...identity, instanceId: mob.key, sceneEpoch, active: true, frame,
       motion: {previous: point(prior ?? mob), current: point(mob), discontinuous: !prior}});
+    // Only authored attach tracks follow the player. Replace the candidate value for rollback.
+    if (mob.hit && template.attacks[mob.hit.name]?.attach) {
+      mob.hit = {...mob.hit, ...playerCenter(player, mob.hit)};
+    }
     if (mob.impact) {
       ordinaryCandidates.push({...identity, ...mob.impact, kind: 'ordinary', tick, geometryRevision, sceneEpoch,
         contextRevision: context.contextRevision, targetSessionToken: context.playerSessionToken,
@@ -59,8 +63,7 @@ export function receive(state, previous, boss, field, player, movement) {
   if (outcome) {
     boss.hits++;
     if (outcome.kind === 'damage') {
-      // The two reviewed hit clips have no attach/attachfacing flags. Freeze
-      // the player's center and cast direction, even if the source dies.
+      // Unattached hit clips retain the initial player center and cast direction.
       for (const mob of boss.mobs) mob.hit = null;
       if (outcome.sourceKind === 'ordinary') {
         const source = boss.mobs.find(m => m.key === outcome.sourceInstanceId);

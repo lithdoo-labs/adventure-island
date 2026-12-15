@@ -82,7 +82,9 @@ async function compileTemplate({source, root, idle}, include, soundBank) {
       if (!attack[kind]) continue;
       attacks[name][kind] = attack[kind].map(f => {
         const {resource, width, height} = image(f);
-        auxiliaryResources.push({...resource, width, height});
+        if (!auxiliaryResources.some(r => r.key === resource.key)) {
+          auxiliaryResources.push({...resource, width, height});
+        }
         return {resource, width, height, origin: f.origin, delay: f.delay};
       });
     }

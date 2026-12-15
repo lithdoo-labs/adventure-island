@@ -271,6 +271,15 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         await settled(id);
         if (fullFight) {
           const visible = page.locator('ms-world-item[visible=true] > ms-mob');
+          await page.waitForFunction(() => document.querySelector('ms-mob[action=attack1][data-render-state=ready]') &&
+            [...document.querySelectorAll('ms-audio[group=mob]')].some(n => n.dataset.lastClip === 'Attack1'), null, {timeout: 6000});
+          await page.screenshot({path: resolve(output, 'altar-windup.png')});
+          await page.waitForFunction(() => [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')]
+            .some(n => n._data.clip.frames[0].resource.key.includes('/attack1/hit/')) &&
+            [...document.querySelectorAll('ms-audio[group=character]')].some(n => n.dataset.lastClip === 'CharDam1'),
+            null, {timeout: 12000});
+          await page.screenshot({path: resolve(output, 'altar-incoming.png')});
+          await settled(id);
           // Use actual movement from st00. Re-center if contact knocked the player out of range.
           async function walkTo(x) {
             const from = await page.locator('ms-avatar').evaluate(n => Number(n.parentElement.getAttribute('world-x')));
@@ -419,6 +428,8 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         assert.equal(await page.locator('bb-altar-status output').textContent(), '8 / 8');
         assert.equal(revisit.diagnostics.preparation.retained, boss.diagnostics.preparation.retained);
         assert.equal(revisit.diagnostics.presentation.binding.sceneEpoch, back.diagnostics.presentation.binding.sceneEpoch + 1);
+        // Leave during the new wind-up. No pending arm hit can follow the player into the market.
+        await page.waitForFunction(() => document.querySelector('ms-mob[action=attack1]'), null, {timeout: 5000});
         await page.keyboard.press('ArrowUp');
         await settled('910000000');
         await ready();

@@ -11,12 +11,13 @@ TEMPLATE = "8150000"
 ACTIONS = {"fly": 4, "stand": 4, "attack1": 8, "attack2": 5, "hit1": 1, "die1": 10}
 
 
-def clip(parent, key, dest, template=TEMPLATE):
+def clip(parent, key, dest, template=TEMPLATE, *, indices=None):
     frames = []
     for child in parent.children():
         if not child.name.isdecimal():
             continue
-        require(int(child.name) == len(frames), key)
+        expected = len(frames) if indices is None else indices[len(frames)]
+        require(int(child.name) == expected, f"{template}/{key}/{child.name} expected {expected}")
         node, status = cms.resolve_uol(child)
         require(status == "ok" and isinstance(node, cms.WzCanvasProperty), key)
         path = f"mob/{template}/{key}/{child.name}"

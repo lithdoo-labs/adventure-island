@@ -37,6 +37,8 @@ export async function addAltar(field, placement, parser, root, damage, resources
   ], {encoding: 'utf8'}));
   assert.deepEqual(templates.map(t => t.templateId), altarParts.map(p => p.templateId));
   const {hpDivisor, pushed} = altarBalance(placement, damage);
+  const {armCastIntervalMs} = placement;
+  assert.ok(Number.isSafeInteger(armCastIntervalMs) && armCastIntervalMs > 0, 'invalid altar armCastIntervalMs');
   const cores = templates.filter((_, i) => altarParts[i].part === 'core');
   for (const [i, core] of cores.entries()) assert.equal(core.info.revive, cores[i + 1]?.templateId);
   const inputs = templates.map(source => {
@@ -44,7 +46,7 @@ export async function addAltar(field, placement, parser, root, damage, resources
     for (const key of ['maxHP', 'hpRecovery']) info[key] = Math.ceil(info[key] / hpDivisor);
     return {source: {...source, info}, root: resolve(root, 'altar', source.templateId), idle: 'stand'};
   });
-  await addEncounter(field, {kind: placement.kind, hpDivisor, cores: cores.map(c => c.templateId)},
+  await addEncounter(field, {kind: placement.kind, hpDivisor, armCastIntervalMs, cores: cores.map(c => c.templateId)},
     inputs, altarParts.map(part => ({...part, x, y})), damage, resources);
   field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, damage, archives, altarParts, templates]));
   return archives;

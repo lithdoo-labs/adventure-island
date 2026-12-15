@@ -81,7 +81,7 @@ function stepBall(m, attack, player) {
   } else m.ball = step * ball.age / 20 >= attack.range.r ? null : ball;
 }
 
-export function stepMonster(state, m, field, actions, movement, target) {
+export function stepMonster(state, m, field, actions, movement, target, canCast = true) {
   if (m.retired || m.hidden) return;
   const {info, attacks, geometry, idle} = field.boss.templates[m.templateId];
   const before = m.elapsedMs;
@@ -107,7 +107,7 @@ export function stepMonster(state, m, field, actions, movement, target) {
       (!attack || m.elapsedMs >= attack.attackAfter)) setAction(m, idle);
   if (m.action === idle) {
     if (idle === 'fly') fly(m, state, field, movement, info);
-    if (!m.ball && !m.impact && state.time >= m.readyAt) {
+    if (canCast && !m.ball && !m.impact && state.time >= m.readyAt) {
       const attackNames = Object.keys(attacks);
       for (let i = 0; i < attackNames.length; i++) {
         const index = (m.nextAttack + i) % attackNames.length;
@@ -118,7 +118,7 @@ export function stepMonster(state, m, field, actions, movement, target) {
         m.castSerial++;
         setAction(m, name);
         m.nextAttack = (index + 1) % attackNames.length;
-        m.readyAt = state.time + 2400;
+        m.readyAt = state.time + (field.boss.event.armCastIntervalMs ?? 2400);
         m.mp -= candidate.conMP ?? 0;
         break;
       }
@@ -166,6 +166,10 @@ export function settle(state, request, field) {
     if (!m.hp) {
       setAction(m, 'die1');
       m.ball = null;
+      if (m.part === 'arm') {
+        m.impact = null;
+        m.hit = null;
+      }
     } else if (result.damage.some(amount => amount >= template.info.pushed && template.geometry.hit1)) setAction(m, 'hit1');
   }
   encounterFor(plan.event).afterDamage?.(state);

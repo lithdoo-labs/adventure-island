@@ -5,16 +5,19 @@ from contextlib import ExitStack
 from pathlib import Path
 
 from extract_boss import clip
-from extract_skills import PRODUCT, cms, digest, fixed_source, load, require
+from extract_skills import PRODUCT, cms, digest, fixed_source, load, properties, require
 
 STUDY = PRODUCT / "research/bosses/zakum"
 
 
 def checked_clip(source, reviewed, tid, action, dest, artwork):
-    frames = clip(source.get(action), action, dest, tid)
-    expected = reviewed[action]
-    require(len(frames) == len(expected), tid)
-    for i, frame in enumerate(frames):
+    name = action.split("/")[-1]
+    expected = reviewed[name]
+    # Arm 3 attack1 skips 6 and 20. Keep original resource keys and play only recorded frames.
+    indices = sorted(int(k) for k in expected if k.isdecimal())
+    frames = clip(source.get(name), action, dest, tid, indices=indices)
+    require(len(frames) == len(indices), tid + "/" + action)
+    for i, frame in zip(indices, frames):
         row = expected[str(i)]
         canvas = row["canvas"]
         identity = (frame["width"], frame["height"], frame["rgba"])
@@ -26,6 +29,37 @@ def checked_clip(source, reviewed, tid, action, dest, artwork):
         # Preserve each logical frame even when it reuses an earlier image.
         frame["key"], frame["sha256"] = artwork.setdefault(identity, (frame["key"], frame["sha256"]))
     return frames
+
+
+def arm_attacks(source, reviewed, tid, dest, artwork, actions):
+    attacks = {}
+    mirror = load(STUDY / "8800009.json")["mob"]["attack1"] if tid == "8800010" else None
+    for name, action in reviewed.items():
+        if not name.startswith("attack") or action["info"]["type"] != 0:
+            continue
+        frames = checked_clip(source, reviewed, tid, name, dest, artwork)
+        for i, frame in enumerate(frames):
+            if "delay" not in frame:
+                # BB4.0 hypothesis only. Arm 8 omits 15 delays in the mirrored attack.
+                require(tid == "8800010" and name == "attack1" and 8 <= i <= 22, frame["key"])
+                frame["delay"] = mirror[str(i)]["delay"]
+            require(frame["delay"] > 0 and all(k in frame for k in ("lt", "rb", "head")), frame["key"])
+        actions[name] = frames
+        spec = source.get(name).get("info")
+        evidence = action["info"]
+        # Preserve flags, but only the authored type-0 rectangle participates in damage.
+        attack = {k: spec.get(k).value for k, v in evidence.items() if not isinstance(v, dict)}
+        attack["range"] = properties(spec.get("range"))
+        require(all(json.loads(json.dumps(v)) == evidence[k] for k, v in attack.items()), tid + "/" + name)
+        require(attack["type"] == 0 and attack["attackAfter"] > 0, tid + "/" + name)
+        attack["hit"] = checked_clip(spec, evidence, tid, name + "/hit", dest, {})
+        require(all(f.get("delay", 0) > 0 for f in attack["hit"]), name + "/hit")
+        attach = spec.get("hit").get("attach")
+        require((attach.value if attach else None) == evidence["hit"].get("attach"), name + "/attach")
+        if attach:
+            attack["attach"] = attach.value
+        attacks[name] = attack
+    return attacks
 
 
 def extract(parser, out):
@@ -49,7 +83,8 @@ def extract(parser, out):
             artwork, info, audio = {}, {}, {}
             actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork)
                        for name in ("stand", "hit1", "die1")}
-            for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "pushed"):
+            attacks = arm_attacks(source, reviewed, tid, dest, artwork, actions) if number >= 8800003 else {}
+            for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "mpRecovery", "pushed"):
                 info[key] = source.get("info").get(key).value
                 require(info[key] == reviewed["info"][key], tid + "/" + key)
             revive = source.get("info").get("revive")
@@ -60,7 +95,10 @@ def extract(parser, out):
                 info["revive"] = str(successors[0])
             folder = audio_dir / tid
             folder.mkdir(exist_ok=True)
-            for name in ("Damage", "Die"):
+            clips = ["Damage", "Die"]
+            for attack in attacks:
+                clips.extend(["Attack" + attack[6:], "CharDam" + attack[6:]])
+            for name in clips:
                 node, status = cms.resolve_uol(sounds.get(tid).get(name))
                 require(status == "ok", tid + "/" + name)
                 data = codec.sound_bytes(node)
@@ -68,7 +106,7 @@ def extract(parser, out):
                 require(codec.sound_ext(data) == "mp3" and sha == study["sounds"][name]["sha256"], name)
                 (folder / (name + ".mp3")).write_bytes(data)
                 audio[name] = dict(sha256=sha)
-            templates.append(dict(templateId=tid, actions=actions, info=info, attacks={}, audio=audio))
+            templates.append(dict(templateId=tid, actions=actions, info=info, attacks=attacks, audio=audio))
     return dict(archives=archives, templates=templates)
 
 

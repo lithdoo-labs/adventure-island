@@ -59,7 +59,8 @@ export async function adoptContent(fields, {payload: baseline, gameRoot, resourc
       assert.ok(['resource.Avatar', 'resource.Skill', 'resource.Map', 'resource.Mob', 'resource.Effect', 'resource.Npc', 'resource.NpcUi'].includes(r.namespace), r.namespace);
       const id = r.namespace + '/' + r.key;
       let entry = byKey.get(id);
-      if (!entry && field !== fields[0] && ['resource.Map', 'resource.Mob', 'resource.Npc'].includes(r.namespace)) {
+      const warning = r.namespace === 'resource.Effect' && /^mob\/\d+\/attack\d+\/areaWarning\/\d+$/.test(r.key);
+      if (!entry && field !== fields[0] && (warning || ['resource.Map', 'resource.Mob', 'resource.Npc'].includes(r.namespace))) {
         assert.ok(/^[a-zA-Z0-9_.\/-]+$/u.test(r.key) && !r.key.includes('..') && !r.key.startsWith('/'));
         const bytes = await readFile(resolve(gameRoot, 'content/[FSDB]adventure/[resource]' + r.namespace.slice(9), r.key + '.png'));
         entry = {databasePath: 'adventure', kind: 'resource', namespace: r.namespace, key: r.key,

@@ -8,7 +8,7 @@ export function installationSize(content, totalBytes, maps, {nonAudioWarningMiB}
   for (const entry of content) {
     const bytes = Buffer.byteLength(entry.body, 'base64');
     if (entry.namespace === 'resource.Sound') audioBytes += bytes;
-    if (entry.namespace === 'resource.Mob') {
+    if (entry.namespace === 'resource.Mob' || (entry.namespace === 'resource.Effect' && entry.key.startsWith('mob/'))) {
       const id = entry.key.split('/')[1];
       images.set(id, (images.get(id) ?? 0) + bytes);
     }

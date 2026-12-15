@@ -31,27 +31,32 @@ def checked_clip(source, reviewed, tid, action, dest, artwork):
     return frames
 
 
-def rectangular_attacks(source, reviewed, tid, dest, artwork, actions):
+def ordinary_attacks(source, reviewed, tid, dest, artwork, actions, warnings):
     attacks = {}
-    mirror = load(STUDY / "8800009.json")["mob"]["attack1"] if tid == "8800010" else None
+    mirror = load(STUDY / "8800009.json")["mob"] if tid == "8800010" else None
     for name, action in reviewed.items():
-        if not name.startswith("attack") or action["info"]["type"] != 0:
+        if not name.startswith("attack"):
             continue
         frames = checked_clip(source, reviewed, tid, name, dest, artwork)
         for i, frame in enumerate(frames):
             if "delay" not in frame:
                 # BB4.0 hypothesis only. Arm 8 omits 15 delays in the mirrored attack.
-                require(tid == "8800010" and name == "attack1" and 8 <= i <= 22, frame["key"])
-                frame["delay"] = mirror[str(i)]["delay"]
+                missing = (name == "attack1" and 8 <= i <= 22) or (name == "attack2" and i <= 14)
+                require(tid == "8800010" and missing, frame["key"])
+                frame["delay"] = mirror[name][str(i)]["delay"]
             require(frame["delay"] > 0 and all(k in frame for k in ("lt", "rb", "head")), frame["key"])
         actions[name] = frames
         spec = source.get(name).get("info")
         evidence = action["info"]
-        # Preserve flags, but only the authored type-0 rectangle participates in damage.
         attack = {k: spec.get(k).value for k, v in evidence.items() if not isinstance(v, dict)}
         attack["range"] = properties(spec.get("range"))
         require(all(json.loads(json.dumps(v)) == evidence[k] for k, v in attack.items()), tid + "/" + name)
-        require(attack["type"] == 0 and attack["attackAfter"] > 0, tid + "/" + name)
+        require(attack["type"] in (0, 1, 3) and attack["attackAfter"] > 0, tid + "/" + name)
+        if attack["type"] == 3:
+            # These are standalone field effects. Share matching decoded images across core stages.
+            folder = dest.with_name("[resource]Effect")
+            attack["areaWarning"] = checked_clip(spec, evidence, tid, name + "/areaWarning", folder, warnings)
+            require(all(f.get("delay", 0) > 0 for f in attack["areaWarning"]), name + "/areaWarning")
         if tid in ("8800000", "8800001", "8800002"):
             attack["effect"] = checked_clip(spec, evidence, tid, name + "/effect", dest, {})
             require(all(f.get("delay", 0) > 0 for f in attack["effect"]), name + "/effect")
@@ -67,7 +72,7 @@ def rectangular_attacks(source, reviewed, tid, dest, artwork, actions):
 
 def extract(parser, out):
     cms.load_dependencies(parser)
-    archives, templates = {}, []
+    archives, templates, warnings = {}, [], {}
     with ExitStack() as stack:
         images = fixed_source(stack, "Mob", archives)
         sounds = fixed_source(stack, "Sound", archives)["Mob.img"].parse()
@@ -86,7 +91,7 @@ def extract(parser, out):
             artwork, info, audio = {}, {}, {}
             actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork)
                        for name in ("stand", "hit1", "die1")}
-            attacks = rectangular_attacks(source, reviewed, tid, dest, artwork, actions)
+            attacks = ordinary_attacks(source, reviewed, tid, dest, artwork, actions, warnings)
             for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "mpRecovery", "pushed"):
                 info[key] = source.get("info").get(key).value
                 require(info[key] == reviewed["info"][key], tid + "/" + key)

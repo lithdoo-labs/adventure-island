@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createServer} from 'node:http';
 import {createGameServer, prefix} from '../scripts/serve.mjs';
-import {stats, project, threshold} from './altar-config.mjs';
+import {areaEnabled, stats, project, threshold} from './altar-config.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
@@ -353,7 +353,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
             assert.equal(await visible.count(), 1);
             assert.equal(await visible.evaluate(n => Object.values(n._data.actions)[0].frames[0].resource.key.split('/')[1]), String(8800000 + index));
             await page.screenshot({path: resolve(output, 'altar-core-' + stage + '.png')});
-            for (const name of ['attack1', 'attack2']) {
+            for (const name of areaEnabled ? ['attack1', 'attack2', 'attack3'] : ['attack1', 'attack2']) {
               await page.waitForFunction(({name, template}) =>
                 document.querySelector('ms-world-item[visible=true] > ms-mob[action=' + name + '][data-render-state=ready]') &&
                 [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')].some(n =>
@@ -363,7 +363,21 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
               assert.equal(await page.locator('bb-core-preload').getAttribute('data-state'), 'ready');
               await page.screenshot({path: resolve(output, 'altar-core-' + stage + '-' + name + '.png')});
             }
-            await page.waitForFunction(() => document.querySelector('ms-mob[action=attack2]')?.getAttribute('elapsed-ms') >= 1120);
+            if (areaEnabled) {
+              // Body clocks in stages 2/3 stop before release. Read the independent warning clock.
+              const warnings = age => page.waitForFunction(ms => {
+                // The blank opening frame is shared with arm 4 after image deduplication.
+                const active = [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')]
+                  .filter(n => Number(n.getAttribute('elapsed-ms')) >= ms &&
+                    n._data.clip.frames[Number(n.getAttribute('frame-index'))].resource.key.includes('/attack3/areaWarning/'));
+                return active.length === 6 && new Set(active.map(n => n.getAttribute('world-x'))).size === 6;
+              }, age, {timeout: 12000});
+              await warnings(2080);
+              await page.screenshot({path: resolve(output, 'altar-zones-' + stage + '.png')});
+              await warnings(2560);
+            } else {
+              await page.waitForFunction(() => document.querySelector('ms-mob[action=attack2]')?.getAttribute('elapsed-ms') >= 1120);
+            }
             await settled(id);
             await faceCore();
             for (let cast = 0; cast < Math.ceil(maximum / (3 * project.playerDamage.min)) + 5; cast++) {

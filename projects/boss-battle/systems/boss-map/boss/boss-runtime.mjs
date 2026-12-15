@@ -1,7 +1,7 @@
 import {seekClipPresentation} from '../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 import {coreAction} from './core-action.mjs';
 import {encounterFor} from './encounter.mjs';
-import {createMonster, stepMonster} from './combat.mjs';
+import {bodyElapsed, createMonster, stepMonster} from './combat.mjs';
 
 export function createBoss(field) {
   if (!field.boss) return null;
@@ -77,9 +77,9 @@ export function projectBoss(state, field, nodes, add, previous) {
       field.boss.templates[m.templateId].fadeDeath;
     const opacity = fading ? Math.round(255 * (1 - seekClipPresentation(clip, m.elapsedMs).elapsedWithinFrame / last)) : 255;
     attrs(bodyKey, {action: m.action, facing: m.facing, opacity: String(opacity),
-      'frame-index': String(m.frameIndex), 'elapsed-ms': String(m.elapsedMs)});
+      'frame-index': String(m.frameIndex), 'elapsed-ms': String(bodyElapsed(m, clip))});
     for (const [id, effectKey] of Object.entries(effects)) {
-      const [action, kind] = id.split(':');
+      const [action, kind, column] = id.split(':');
       const original = nodes.get(effectKey).data.clip;
       const dynamic = kind === 'effect' && deferred?.[action];
       const effect = dynamic && active === dynamic ? active.effect : original;
@@ -94,10 +94,10 @@ export function projectBoss(state, field, nodes, add, previous) {
         attrs(effectKey, {visible: 'false'});
         continue;
       }
-      const target = kind === 'hit' ? m.hit : m;
+      const target = kind === 'hit' ? m.hit : kind === 'warning' ? m.areas[column] : m;
       const pos = kind === 'ball' ? position(m.ball.x, m.ball.y) : position(target.worldX, target.worldY);
       const frame = seekClipPresentation(effect, age).frameIndex;
-      attrs(effectKey, {...pos, visible: 'true', facing: kind === 'ball' ? m.ball.facing : target.facing,
+      attrs(effectKey, {...pos, visible: 'true', facing: kind === 'ball' ? m.ball.facing : target.facing ?? m.facing,
         'frame-index': String(frame), 'elapsed-ms': String(age)});
     }
   });

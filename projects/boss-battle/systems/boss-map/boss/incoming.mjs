@@ -51,7 +51,9 @@ export function receive(state, previous, boss, field, player, movement) {
       mob.hit = {...mob.hit, ...playerCenter(player, mob.hit)};
     }
     if (mob.impact) {
-      ordinaryCandidates.push({...identity, ...mob.impact, kind: 'ordinary', tick, geometryRevision, sceneEpoch,
+      // MSC accepts a single rectangle contact (0) for the resolved BB zone overlap (3).
+      const contact = mob.impact.sourceType === 3 ? {...mob.impact, sourceType: 0} : mob.impact;
+      ordinaryCandidates.push({...identity, ...contact, kind: 'ordinary', tick, geometryRevision, sceneEpoch,
         contextRevision: context.contextRevision, targetSessionToken: context.playerSessionToken,
         sourceInstanceId: mob.key, numberAnchor: player.numberAnchor});
       mob.impact = null;

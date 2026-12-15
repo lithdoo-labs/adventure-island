@@ -71,7 +71,7 @@ async function compileTemplate({source, root, idle}, include, soundBank) {
     assert.equal(ref.contentVersion, 'sha256:' + metadata.sha256);
     sounds[name] = ref;
   }
-  const actions = {}, geometry = {}, auxiliaryResources = [], attacks = {};
+  const actions = {}, geometry = {}, auxiliaryResources = [], attacks = {}, warnings = {};
   for (const [name, frames] of Object.entries(source.actions)) {
     const mode = ['fly', 'stand'].includes(name) ? 'loop' : 'once';
     actions[name] = {sourceFacing: 'left', playback: {mode},
@@ -79,7 +79,16 @@ async function compileTemplate({source, root, idle}, include, soundBank) {
     geometry[name] = frames.map(({lt, rb, rect, head}) => ({lt, rb, rect, head}));
   }
   for (const [name, attack] of Object.entries(source.attacks)) {
-    attacks[name] = {...attack};
+    const {areaWarning, ...definition} = attack;
+    attacks[name] = definition;
+    if (attack.type === 3) {
+      assert.ok(areaWarning?.length && attack.ground?.length >= attack.range.attackCount, 'missing area data');
+      definition.warningMs = areaWarning.reduce((ms, frame) => ms + frame.delay, 0);
+      warnings[name] = areaWarning.map(f => ({
+        width: f.width, height: f.height, origin: f.origin, durationMs: f.delay,
+        resource: {namespace: 'resource.Effect', key: f.key, contentVersion: 'sha256:' + f.sha256},
+      }));
+    }
     for (const kind of ['ball', 'effect', 'hit']) {
       if (!attack[kind]) continue;
       attacks[name][kind] = attack[kind].map(f => {
@@ -93,11 +102,11 @@ async function compileTemplate({source, root, idle}, include, soundBank) {
   }
   // Keep graphics on the display node. Simulation looks up the matching template by id.
   for (const [name, attack] of Object.entries(attacks)) {
-    assert.ok(actions[name] && (attack.type === 0 || attack.type === 2), 'unsupported ordinary attack ' + name);
+    assert.ok(actions[name] && [0, 1, 2, 3].includes(attack.type), 'unsupported ordinary attack ' + name);
   }
   const end = source.actions.die1.at(-1);
   const fadeDeath = end.a0 === 255 && end.a1 === 0;
-  return {definition: {idle, sounds, info: source.info, geometry, attacks, fadeDeath}, actions, auxiliaryResources};
+  return {definition: {idle, sounds, info: source.info, geometry, attacks, fadeDeath}, actions, auxiliaryResources, warnings};
 }
 
 // One compiled template can back many stable slots. Effects belong to each slot. Damage numbers share a scene-wide pool.
@@ -130,13 +139,21 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
   for (const [index, {templateId, x, y, depthAnchor, part}] of spawns.entries()) {
     assert.ok(art.has(templateId), 'unknown monster template ' + templateId);
     const {idle, attacks} = templates[templateId];
-    const {actions, auxiliaryResources} = art.get(templateId);
+    const {actions, auxiliaryResources, warnings} = art.get(templateId);
     const deferred = event.kind === 'altar' && part === 'core';
     const key = 'boss:' + templateId + ':' + index, bodyKey = key + ':body';
     const orderKey = spawns[index].orderKey ?? mobWorldOrderKey({placementId: key, sourceOrder: index, depthAnchor});
     const presentation = {sceneEpoch: field.sceneEpoch, bodyKey};
     const effects = {};
     for (const [name, attack] of Object.entries(attacks)) {
+      if (warnings[name]) {
+        // The six tracks use the same immutable frames, with one position per selected zone.
+        for (let i = 0; i < attack.range.attackCount; i++) {
+          const id = name + ':warning:' + i;
+          effects[id] = key + ':' + id;
+          field.root.children.push(effect(effects[id], warnings[name]));
+        }
+      }
       for (const kind of ['ball', 'effect', 'hit']) {
         if (!attack[kind]) continue;
         const id = name + ':' + kind;

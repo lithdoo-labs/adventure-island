@@ -36,13 +36,33 @@ function impact(m, action, attack, intersection, castSerial = m.castSerial) {
 }
 
 function setAction(mob, action) {
+  delete mob.areas;
   mob.action = action;
   mob.elapsedMs = 0;
   mob.frameIndex = 0;
   mob.vx = mob.vy = 0;
 }
 
+// Draw once per cast. Keep this stream independent from damage and digit jitter.
+function selectAreas(state, attack) {
+  const rng = {seed: state.areaSeed ?? state.seed};
+  const pool = attack.ground.slice();
+  const areas = Array.from({length: attack.range.attackCount}, () => pool.splice(roll(rng, pool.length), 1)[0]);
+  state.areaSeed = rng.seed;
+  return areas;
+}
+
 function readyFor(attack, m, player) {
+  if (attack.type === 3) return true;
+  if (attack.type === 1) {
+    const {sp, r} = attack.range;
+    const cx = m.worldX + sp[0], cy = m.worldY + sp[1];
+    // Fixed-facing altar arms. Positive opens left, negative opens right in the trial mode.
+    if (attack.radiusMode === 'directional' && (r > 0 ? player.left >= cx : player.right <= cx)) return false;
+    const dx = Math.max(player.left - cx, 0, cx - player.right);
+    const dy = Math.max(player.top - cy, 0, cy - player.bottom);
+    return Math.hypot(dx, dy) < Math.abs(r);
+  }
   if (attack.type === 0) return overlaps(box(m, attack.range), player);
   const x = Math.max(player.left, Math.min(m.worldX, player.right));
   const y = Math.max(player.top, Math.min(m.worldY, player.bottom));
@@ -50,8 +70,17 @@ function readyFor(attack, m, player) {
 }
 
 function release(m, attack, player) {
-  if (attack.type === 0) {
-    if (readyFor(attack, m, player)) impact(m, m.action, attack, {kind: 'ordinary-rectangle'});
+  if (attack.type === 3) {
+    // Even when the player straddles two columns, the cast produces only one candidate.
+    if (m.areas.some(area => overlaps(box({...area, facing: m.facing}, attack.range), player))) {
+      impact(m, m.action, attack, {kind: 'ordinary-rectangle'});
+    }
+    return;
+  }
+  if (attack.type === 0 || attack.type === 1) {
+    if (readyFor(attack, m, player)) {
+      impact(m, m.action, attack, {kind: attack.type === 0 ? 'ordinary-rectangle' : 'ordinary-circle'});
+    }
     return;
   }
   const [sx, sy] = attack.range.sp;
@@ -105,7 +134,7 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
   const attack = attacks[m.action];
   if (attack && (before < attack.attackAfter || before === 0) && m.elapsedMs >= attack.attackAfter) release(m, attack, player);
   if (m.action !== idle && m.elapsedMs >= duration(clip()) &&
-      (!attack || m.elapsedMs >= attack.attackAfter)) setAction(m, idle);
+      (!attack || m.elapsedMs >= Math.max(attack.attackAfter, attack.warningMs ?? 0))) setAction(m, idle);
   if (m.action === idle) {
     if (idle === 'fly') fly(m, state, field, movement, info);
     if (canCast && !m.ball && !m.impact && state.time >= m.readyAt) {
@@ -119,6 +148,7 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
         m.castFacing = m.facing;
         m.castSerial++;
         setAction(m, name);
+        if (candidate.type === 3) m.areas = selectAreas(state, candidate);
         m.nextAttack = (index + 1) % attackNames.length;
         m.readyAt = state.time + (m.part === 'arm' ? field.boss.event.armCastIntervalMs : 2400);
         m.mp -= candidate.conMP ?? 0;
@@ -126,10 +156,15 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
       }
     }
   }
-  m.frameIndex = seekClipPresentation(clip(), m.elapsedMs).frameIndex;
+  // Later cores finish their body clip before the strike. Keep the logical clock running.
+  m.frameIndex = seekClipPresentation(clip(), bodyElapsed(m, clip())).frameIndex;
   const frame = geometry[m.action][m.frameIndex];
   m.previousBody = m.body;
   m.body = box(m, frame);
+}
+
+export function bodyElapsed(m, clip) {
+  return m.areas ? Math.min(m.elapsedMs, duration(clip) - 1) : m.elapsedMs;
 }
 
 export function receivers(state, plan) {

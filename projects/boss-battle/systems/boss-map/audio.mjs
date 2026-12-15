@@ -5,17 +5,21 @@ export {combatVolume} from '../../../../src/presentation/components/ms-audio/src
 
 // Render state restores only sustained music. Cues are published after a successful tick commit.
 const skillKey = field => 'audio:skill:e' + field.sceneEpoch;
-const hitKey = field => 'audio:player:e' + field.sceneEpoch;
+const hitKey = slot => 'audio:player:' + slot.key;
 const mobKey = mob => 'audio:' + mob.key;
 
 export function sceneAudio(field) {
   const children = [];
   if (field.music) children.push(trackPlayer({key: 'audio:bgm:e' + field.sceneEpoch, track: field.music}));
   if (field.skillSet?.sounds) children.push(clipPlayer({key: skillKey(field), group: 'skill', clips: field.skillSet.sounds}));
-  if (field.boss?.sounds) {
-    const {CharDam1, CharDam2, ...clips} = field.boss.sounds;
-    children.push(clipPlayer({key: hitKey(field), group: 'character', clips: {CharDam1, CharDam2}}));
-    for (const slot of field.boss.slots) children.push(clipPlayer({key: mobKey(slot), group: 'mob', clips}));
+  for (const slot of field.boss?.slots ?? []) {
+    const clips = {}, hits = {};
+    for (const [name, ref] of Object.entries(field.boss.templates[slot.templateId].sounds)) {
+      const bank = name.startsWith('CharDam') ? hits : clips;
+      bank[name] = ref;
+    }
+    if (Object.keys(hits).length) children.push(clipPlayer({key: hitKey(slot), group: 'character', clips: hits}));
+    if (Object.keys(clips).length) children.push(clipPlayer({key: mobKey(slot), group: 'mob', clips}));
   }
   return audioMixer({children});
 }
@@ -28,27 +32,34 @@ export function skillSound(field, skills) {
   return play(skillKey(field), skills.activeCast.skill.id, skills.serial);
 }
 
-export function attackSounds(events, before, boss, listener) {
+export function attackSounds(events, before, boss, listener, plan) {
   for (const [i, mob] of boss.mobs.entries()) {
-    if (mob.castSerial > (before.mobs[i]?.castSerial ?? 0)) {
-      events.push(play(mobKey(mob), mob.action === 'attack1' ? 'Attack1' : 'Attack2',
-        mob.castSerial, combatGain(mob, listener)));
+    if (mob.castSerial <= (before.mobs[i]?.castSerial ?? 0)) continue;
+    const clip = mob.action.replace(/^attack/, 'Attack');
+    if (plan.templates[mob.templateId].sounds[clip]) {
+      events.push(play(mobKey(mob), clip, mob.castSerial, combatGain(mob, listener)));
     }
   }
 }
 
-export function damageSounds(events, boss, request, listener) {
+export function damageSounds(events, boss, request, listener, plan) {
   // One cue per target, independent of the number of displayed lines or the knockback threshold.
   for (const target of request.targets) {
     if (!target.hit || !target.damage.some(n => n > 0)) continue;
     const mob = boss.mobs.find(m => m.key === target.key);
-    if (mob) events.push(play(mobKey(mob), mob.hp ? 'Damage' : 'Die', request.serial, combatGain(mob, listener)));
+    if (!mob) continue;
+    const clip = mob.hp ? 'Damage' : 'Die';
+    if (plan.templates[mob.templateId].sounds[clip]) {
+      events.push(play(mobKey(mob), clip, request.serial, combatGain(mob, listener)));
+    }
   }
 }
 
 export function incomingSound(field, boss, outcome, listener) {
   if (outcome?.kind !== 'damage' || outcome.sourceKind !== 'ordinary' || !(outcome.amount > 0)) return;
-  const clip = {attack1: 'CharDam1', attack2: 'CharDam2'}[outcome.action];
   const mob = boss.mobs.find(m => m.key === outcome.sourceInstanceId);
-  if (clip && mob) return play(hitKey(field), clip, outcome.eventId, combatGain(mob, listener));
+  const clip = outcome.action.replace(/^attack/, 'CharDam');
+  if (mob && field.boss.templates[mob.templateId].sounds[clip]) {
+    return play(hitKey(mob), clip, outcome.eventId, combatGain(mob, listener));
+  }
 }

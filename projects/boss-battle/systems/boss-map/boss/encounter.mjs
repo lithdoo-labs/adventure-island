@@ -1,0 +1,45 @@
+import {roll} from './motion.mjs';
+
+// Controllers own scene events only. The roster, hit ordering and projection stay in boss-runtime.
+const controllers = {
+  'ship-invasion': {
+    enter(event, state) { state.ship = approachShip(event, state); },
+    advance(event, state) {
+      state.ship = approachShip(event, state);
+      return state.time >= event.spawnMs;
+    },
+    backdrop(state) { return state.ship; },
+  },
+  formation: {
+    advance() { return true; },
+  },
+};
+
+export function encounterFor(event) {
+  if (!Object.hasOwn(controllers, event.kind)) throw new Error('unknown encounter: ' + event.kind);
+  return controllers[event.kind];
+}
+
+function approachShip(plan, state) {
+  const {x, y, f, tMove} = plan.ship;
+  const duration = tMove * 1000;
+  if (state.time <= duration) {
+    const k = state.time / duration;
+    return {x: x + (f ? -100 : 100) * (1 - k), y: y - 100 * (1 - k), opacity: Math.round(255 * k)};
+  }
+  // GMS062 004FDFC8: bias the direction at the 50/100px bands, don't clamp the step.
+  let path = state.drift;
+  if (!path || state.time >= path.end) {
+    const step = (at, center, band) => {
+      const distance = 20 + roll(state, 30);
+      const direction = roll(state, 2) ? 1 : -1;
+      return distance * (at <= center - band ? 1 : at >= center + band ? -1 : direction);
+    };
+    const fromX = path ? path.fromX + path.dx : x, fromY = path ? path.fromY + path.dy : y;
+    const start = path?.end ?? duration;
+    path = state.drift = {fromX, fromY, dx: step(fromX, x, 50), dy: step(fromY, y, 100),
+      start, end: start + (10 + roll(state, 10)) * 100};
+  }
+  const k = (state.time - path.start) / (path.end - path.start);
+  return {x: path.fromX + path.dx * k, y: path.fromY + path.dy * k, opacity: 255};
+}

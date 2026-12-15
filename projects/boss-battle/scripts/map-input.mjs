@@ -36,13 +36,18 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
     const initialField = {...hub, root: {...hub.root, children}, locomotionActions};
     const {fields, source} = await buildMaps(gameRoot, initialField, original, writeCatalog);
     if (writeCatalog) return;
-    assert.equal(mapMonsters.length, 1);
-    const boss = await extractBoss(parserRoot, gameRoot);
-    const ship = fields.find(f => f.mapId === mapMonsters[0].mapId);
-    assert.ok(ship && source.maps[ship.mapId], 'missing ship map');
-    assert.deepEqual(source.maps[ship.mapId].life, []);
-    const arena = await addShipBoss(ship, mapMonsters[0], boss, source.maps[ship.mapId].shipObj, gameRoot, playerDamage);
-    resources.push(...arena.resources);
+    const archives = {...source.hashes, ...hashes, ...evidence.archives};
+    for (const placement of mapMonsters) {
+      const arena = fields.find(f => f.mapId === placement.mapId);
+      assert.ok(arena && source.maps[arena.mapId] && !arena.boss, 'missing or duplicate encounter map');
+      const map = source.maps[arena.mapId];
+      assert.equal(placement.kind, 'ship-invasion', 'unregistered encounter');
+      assert.deepEqual(map.life, []);
+      const boss = await extractBoss(parserRoot, gameRoot);
+      const compiledArena = await addShipBoss(arena, placement, boss, map.shipObj, gameRoot, playerDamage);
+      resources.push(...compiledArena.resources);
+      Object.assign(archives, boss.archives);
+    }
     const songs = new Map();
     for (const field of fields) {
       const key = source.music[field.mapId];
@@ -56,11 +61,11 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
     }
     const content = await adoptContent(fields, {payload, gameRoot, resources});
     const maps = fields.map(f => ({mapId: f.mapId, portals: f.portals, sourceSha256: f.sourceSha256,
-      npcs: f.npcOrderKeys.length, bosses: f.boss ? f.boss.slots.map(() => f.boss.templateId) : [], footholds: f.footholdCollisionPlan.segments.length,
+      npcs: f.npcOrderKeys.length, bosses: f.boss ? f.boss.slots.map(slot => slot.templateId) : [], footholds: f.footholdCollisionPlan.segments.length,
       rawExit: source.maps[f.mapId]?.exit, reactor: source.maps[f.mapId]?.reactor?.templateId}));
     return {content, mapIds: fields.map(f => f.mapId), maps, initialAvatar: {parts, actions},
       skillLevels: Object.fromEntries(Object.keys(evidence.skills).map(id => [id, playerSkillLevel])),
-      archives: {...source.hashes, ...hashes, ...evidence.archives, ...boss.archives}};
+      archives};
   } finally {
     await rm(gameRoot, {recursive: true, force: true, maxRetries: 4});
   }

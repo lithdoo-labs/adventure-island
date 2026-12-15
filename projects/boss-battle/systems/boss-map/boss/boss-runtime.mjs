@@ -1,31 +1,33 @@
 import {seekClipPresentation} from '../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
-import {approachShip} from './motion.mjs';
-import {stepMonster} from './combat.mjs';
+import {encounterFor} from './encounter.mjs';
+import {createMonster, stepMonster} from './combat.mjs';
 
 export function createBoss(field) {
   if (!field.boss) return null;
   const state = {time: 0, seed: Math.floor(Math.random() * 4294967296), mobs: [], numbers: [], hits: 0};
-  state.ship = approachShip(field.boss, state);
+  const {event} = field.boss;
+  encounterFor(event).enter?.(event, state);
   return state;
 }
 
 // Stage all state, including random draws, before the host publishes any changes.
-export function stepBoss(previous, field, actions, player, target) {
+export function stepBoss(previous, field, nodes, player, target) {
   const state = {...previous, time: previous.time + 20, numbers: previous.numbers.slice(),
     mobs: previous.mobs.map(m => ({...m}))};
   state.numbers.forEach((row, index) => {
-    if (row && state.time - row.at >= 1000) state.numbers[index] = null;
+    if (row?.next && state.time >= row.next.at) state.numbers[index] = row.next;
+    else if (row && state.time - row.at >= 1000) state.numbers[index] = null;
   });
-  state.ship = approachShip(field.boss, state);
-  const {slots, info, x, y, spawnMs} = field.boss;
-  if (previous.time < spawnMs && state.time >= spawnMs) {
-    state.mobs = slots.map(({key}) => ({key, worldX: x, worldY: y, vx: 0, vy: 0, hp: info.maxHP, mp: info.maxMP,
-      facing: 'left', action: 'fly', elapsedMs: 0, frameIndex: 0, readyAt: state.time + 2400, nextAttack: 0,
-      castSerial: 0, body: null}));
-    const {lt, rb} = field.boss.geometry.fly[0];
-    for (const m of state.mobs) m.body = {left: x + lt[0], right: x + rb[0], top: y + lt[1], bottom: y + rb[1]};
+  const {event, slots, templates} = field.boss;
+  const active = encounterFor(event).advance(event, state);
+  // Dead slots stay in place until the scene closes. Never recycle a retired slot on the next tick.
+  if (active && !state.mobs.length) {
+    state.mobs = slots.map(slot => createMonster(slot, templates[slot.templateId], state.time));
   } else {
-    for (const m of state.mobs) stepMonster(state, m, field, actions, player, target);
+    for (const [index, mob] of state.mobs.entries()) {
+      const actions = nodes.get(slots[index].bodyKey).data.actions;
+      stepMonster(state, mob, field, actions, player, target);
+    }
   }
   return state;
 }
@@ -35,9 +37,10 @@ function position(x, y) {
 }
 
 export function projectBoss(state, field, nodes, add, previous) {
-  const {slots, shipKey, numbers} = field.boss;
+  const {slots, event, numbers} = field.boss;
   const attrs = (key, set) => add({key, attrs: {set}});
-  attrs(shipKey, {...position(state.ship.x, state.ship.y), visible: 'true', opacity: String(state.ship.opacity)});
+  const backdrop = encounterFor(event).backdrop?.(state);
+  if (backdrop) attrs(event.backdropKey, {...position(backdrop.x, backdrop.y), visible: 'true', opacity: String(backdrop.opacity)});
   slots.forEach(({key, bodyKey, effects}, index) => {
     const m = state.mobs[index];
     if (!m || m.retired) {
@@ -55,7 +58,7 @@ export function projectBoss(state, field, nodes, add, previous) {
     for (const [id, effectKey] of Object.entries(effects)) {
       const [action, kind] = id.split(':');
       const effect = nodes.get(effectKey).data.clip;
-      const age = kind === 'ball' ? m.ball?.age : kind === 'hit'
+      const age = kind === 'ball' ? (m.ball?.action === action ? m.ball.age : null) : kind === 'hit'
         ? m.hit?.name === action ? state.time - m.hit.at : null
         : m.action === action ? m.elapsedMs : null;
       if (age == null || kind !== 'ball' && age >= effect.frames.reduce((sum, f) => sum + f.durationMs, 0)) {

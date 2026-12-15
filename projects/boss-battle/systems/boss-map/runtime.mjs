@@ -66,12 +66,15 @@ export function worldRanks(field, movement) {
   if (field.skillSet) placeTracks(ranks, field.player.nodeKey, field.skillSet.tracks,
     field.root.children.filter(node => node.tag === 'ms-effect' && node.key.startsWith('use:')));
   if (field.boss) {
-    // The invasion ship sails in front of the sky but behind the deck.
-    const firstBatch = field.root.children.find(node => node.tag === 'ms-map-batch');
-    const before = Math.min(Number(ranks[firstBatch.key]), Number(ranks[field.player.nodeKey]),
-      ...field.boss.slots.map(slot => Number(ranks[slot.key])));
-    for (const key of Object.keys(ranks)) if (Number(ranks[key]) >= before) ranks[key] = String(Number(ranks[key]) + 1);
-    ranks[field.boss.shipKey] = String(before);
+    const {backdropKey} = field.boss.event;
+    if (backdropKey) {
+      // The encounter backdrop sits in front of the sky but behind the deck.
+      const firstBatch = field.root.children.find(node => node.tag === 'ms-map-batch');
+      const before = Math.min(Number(ranks[firstBatch.key]), Number(ranks[field.player.nodeKey]),
+        ...field.boss.slots.map(slot => Number(ranks[slot.key])));
+      for (const key of Object.keys(ranks)) if (Number(ranks[key]) >= before) ranks[key] = String(Number(ranks[key]) + 1);
+      ranks[backdropKey] = String(before);
+    }
     let next = Math.max(...Object.values(ranks).map(Number));
     for (const slot of field.boss.slots) for (const key of Object.values(slot.effects)) ranks[key] = String(++next);
     for (const key of field.boss.numbers) ranks[key] = String(++next);
@@ -103,7 +106,6 @@ export function createMapHost(field, arrival, priorIncoming) {
     bossNodes.set(node.key, node);
     if (node.children[0]?.tag === 'ms-mob') bossNodes.set(node.children[0].key, node.children[0]);
   }
-  const bossActions = field.boss && bossNodes.get(field.boss.slots[0].bodyKey).data.actions;
   let current = {incoming: contact, boss: createBoss(field), skills: set && initialSkills(), movement: handler.movement, action: actionFor(handler.movement, field.locomotionActions), elapsedMs: 0,
     follow: null, root: field.root, viewport: null};
   let closed = false;
@@ -138,8 +140,8 @@ export function createMapHost(field, arrival, priorIncoming) {
         const {bodyAttrs} = appearance(incoming, movement, casting, pose, age);
         player = playerContact(incoming, previous, movement, bodyAttrs, visual);
         if (boss) {
-          boss = stepBoss(boss, field, bossActions, movement, player);
-          if (field.boss.sounds) attackSounds(sounds, before, boss, movement);
+          boss = stepBoss(boss, field, bossNodes, movement, player);
+          attackSounds(sounds, before, boss, movement, field.boss);
         }
       }
       const pending = requests.length;
@@ -147,13 +149,13 @@ export function createMapHost(field, arrival, priorIncoming) {
         boss ? receivers(boss, field.boss) : combat);
       if (boss && requests.length > pending) {
         settle(boss, requests[pending], field);
-        if (field.boss.sounds) damageSounds(sounds, boss, requests[pending], movement);
+        damageSounds(sounds, boss, requests[pending], movement, field.boss);
       }
       // Match World Travel's simultaneous-hit order. A defeated mob cannot
       // deal contact or ordinary damage on its killing tick.
       if (incoming) {
         const result = receive(incoming, before, boss, field, player, movement);
-        if (field.boss?.sounds && result.outcome) {
+        if (boss && result.outcome) {
           const sound = incomingSound(field, boss, result.outcome, movement);
           if (sound) sounds.push(sound);
         }

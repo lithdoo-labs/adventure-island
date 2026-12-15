@@ -26,46 +26,46 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
   assert.equal(templateId, source.templateId);
   assert.equal(count, 2);
   assert.ok(spawnMs > ship.tMove * 1000);
-  assert.ok(Number.isSafeInteger(damage.min) && Number.isSafeInteger(damage.max) &&
-    damage.min > 0 && damage.max >= damage.min && damage.max <= 999999);
   // Boats.js uses spawnMonsterOnGroundBelow. Resolve the authored point on the actual 079 deck.
   const [floor] = field.footholdCollisionPlan.segments.filter(s => s.x1 < s.x2)
     .map(segment => ({segment, y: footholdYAtX(segment, x)}))
     .filter(f => f.y !== null && f.y >= y - 1).sort((a, b) => a.y - b.y);
   assert.ok(floor, 'no deck below invasion point');
   const resources = [];
-  async function include(namespace, key, path, mime = 'image/png') {
+  const include = resourceLoader(resources);
+  const sprite = await include('resource.Effect', 'ship/ossyria/97', resolve(root, 'enemy.png'));
+  const backdropKey = 'invasion:enemy';
+  const enemy = effect(backdropKey, [{width: ship.width, height: ship.height, origin: ship.origin,
+    durationMs: ship.tMove * 1000, resource: sprite}]);
+  enemy.attrs.opacity = '0';
+  field.root.children.push(enemy);
+  const spawns = Array.from({length: count}, () => ({
+    templateId, x, y: Math.round(floor.y), depthAnchor: floor.segment,
+  }));
+  await addEncounter(field, {kind: 'ship-invasion', spawnMs, ship, backdropKey},
+    [{source, root, idle: 'fly'}], spawns, damage, resources);
+  field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, source.archives, ship, sprite, damage]));
+  return {resources};
+}
+
+function resourceLoader(resources) {
+  return async function include(namespace, key, path, mime = 'image/png') {
     const bytes = await readFile(path);
     resources.push(resourceEntry(namespace, key, mime, bytes));
     return {namespace, key, contentVersion: 'sha256:' + sha256(bytes)};
-  }
+  };
+}
+
+async function compileTemplate({source, root, idle}, include) {
+  const {templateId} = source;
+  assert.ok(['stand', 'fly'].includes(idle) && source.actions[idle], 'missing idle action');
+  assert.ok(source.actions.die1, 'missing death action');
   const sounds = {};
   for (const [name, metadata] of Object.entries(source.audio)) {
     const ref = await include('resource.Sound', 'mob/' + templateId + '/' + name, resolve(root, name + '.mp3'), 'audio/mpeg');
     assert.equal(ref.contentVersion, 'sha256:' + metadata.sha256);
     sounds[name] = ref;
   }
-  const sprite = await include('resource.Effect', 'ship/ossyria/97', resolve(root, 'enemy.png'));
-  const shipKey = 'invasion:enemy';
-  const enemy = effect(shipKey, [{width: ship.width, height: ship.height, origin: ship.origin,
-    durationMs: ship.tMove * 1000, resource: sprite}]);
-  enemy.attrs.opacity = '0';
-  field.root.children.push(enemy);
-  const input = resolve(sourceRoot, 'content/[FSDB]adventure');
-  async function damageCatalog(file, family) {
-    const rows = (await readFile(resolve(input, '[group]effect.DamageGlyph', file + '.jsonl'), 'utf8'))
-      .trim().split(/\r?\n/).map(JSON.parse);
-    const versions = new Map();
-    for (const row of rows) {
-      assert.match(row.resource, /^basic\/No(Red|Violet)[01]\/([0-9]|Miss)$/);
-      const ref = await include('resource.Effect', row.resource, resolve(input, '[resource]Effect', row.resource + '.png'));
-      versions.set(row.resource, ref.contentVersion);
-    }
-    return buildDamageGlyphPlan(rows, key => versions.get(key), family);
-  }
-  const glyphs = await damageCatalog('outgoing.red', 'NoRed');
-  const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');
-  const {flySpeed, flyForce} = JSON.parse(await readFile(resolve(input, '[struct]physics.Default/physics.default.json')));
   const actions = {}, geometry = {}, auxiliaryResources = [], attacks = {};
   for (const [name, frames] of Object.entries(source.actions)) {
     const mode = ['fly', 'stand'].includes(name) ? 'loop' : 'once';
@@ -84,10 +84,49 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
       });
     }
   }
+  // Keep graphics on the display node. Simulation looks up the matching template by id.
+  for (const [name, attack] of Object.entries(attacks)) {
+    assert.ok(actions[name] && (attack.type === 0 || attack.type === 2), 'unsupported ordinary attack ' + name);
+  }
+  return {definition: {idle, sounds, info: source.info, geometry, attacks}, actions, auxiliaryResources};
+}
+
+// One compiled template can back many stable slots. Effects belong to each slot. Damage numbers share a scene-wide pool.
+export async function addEncounter(field, event, inputs, spawns, damage, resources = []) {
+  assert.ok(!field.boss && spawns.length, 'expected a single populated encounter');
+  assert.ok(Number.isSafeInteger(damage.min) && Number.isSafeInteger(damage.max) &&
+    damage.min > 0 && damage.max >= damage.min && damage.max <= 999999);
+  const include = resourceLoader(resources);
+  const input = resolve(sourceRoot, 'content/[FSDB]adventure');
+  async function damageCatalog(file, family) {
+    const rows = (await readFile(resolve(input, '[group]effect.DamageGlyph', file + '.jsonl'), 'utf8'))
+      .trim().split(/\r?\n/).map(JSON.parse);
+    const versions = new Map();
+    for (const row of rows) {
+      assert.match(row.resource, /^basic\/No(Red|Violet)[01]\/([0-9]|Miss)$/);
+      const ref = await include('resource.Effect', row.resource, resolve(input, '[resource]Effect', row.resource + '.png'));
+      versions.set(row.resource, ref.contentVersion);
+    }
+    return buildDamageGlyphPlan(rows, key => versions.get(key), family);
+  }
+  const glyphs = await damageCatalog('outgoing.red', 'NoRed');
+  const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');
+  const {flySpeed, flyForce} = JSON.parse(await readFile(resolve(input, '[struct]physics.Default/physics.default.json')));
+  const templates = {}, art = new Map();
+  for (const entry of inputs) {
+    const id = entry.source.templateId;
+    assert.ok(/^\d+$/.test(id) && !art.has(id), 'invalid or duplicate monster template');
+    const {definition, ...display} = await compileTemplate(entry, include);
+    templates[id] = definition;
+    art.set(id, display);
+  }
   const slots = [];
-  for (let index = 0; index < count; index++) {
+  for (const [index, {templateId, x, y, depthAnchor}] of spawns.entries()) {
+    assert.ok(art.has(templateId), 'unknown monster template ' + templateId);
+    const {idle, attacks} = templates[templateId];
+    const {actions, auxiliaryResources} = art.get(templateId);
     const key = 'boss:' + templateId + ':' + index, bodyKey = key + ':body';
-    const orderKey = mobWorldOrderKey({placementId: key, sourceOrder: index, depthAnchor: floor.segment});
+    const orderKey = mobWorldOrderKey({placementId: key, sourceOrder: index, depthAnchor});
     const presentation = {sceneEpoch: field.sceneEpoch, bodyKey};
     const effects = {};
     for (const [name, attack] of Object.entries(attacks)) {
@@ -100,13 +139,13 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
           ({...frame, durationMs: delay ?? 100})), kind === 'ball'));
       }
     }
-    slots.push({key, bodyKey, orderKey, effects});
+    slots.push({key, bodyKey, orderKey, effects, templateId, x, y});
     field.root.children.push({key, tag: 'ms-world-item',
-      attrs: {'world-x': String(x), 'world-y': String(Math.round(floor.y)), visible: 'false'},
+      attrs: {'world-x': String(x), 'world-y': String(y), visible: 'false'},
       data: {actorVisualId: key, anchor: 'origin', presentation},
       children: [{key: bodyKey, tag: 'ms-mob', children: [],
-        attrs: {action: 'fly', facing: 'left', 'frame-index': '0', 'elapsed-ms': '0'},
-        data: {presentation, mirroring: 'directional', actions, auxiliaryResources}}]});
+        attrs: {action: idle, facing: 'left', 'frame-index': '0', 'elapsed-ms': '0'},
+        data: {presentation, mirroring: idle === 'fly' ? 'directional' : 'fixed', actions, auxiliaryResources}}]});
   }
   function addNumber(key, catalog) {
     field.root.children.push({key, tag: 'ms-damage-number', children: [],
@@ -114,11 +153,11 @@ export async function addShipBoss(field, placement, source, ship, root, damage) 
       data: layoutDamageGlyphs({kind: 'miss', amount: 0, jitter: [], sceneEpoch: field.sceneEpoch, eventId: key}, catalog)});
     return key;
   }
-  const numbers = Array.from({length: 6}, (_, i) => addNumber('damage:' + i, glyphs));
+  const linesPerSlot = 3;
+  // ms-field admits eight number nodes in total. Leave one for the player.
+  const numbers = Array.from({length: Math.min(7, slots.length * linesPerSlot)}, (_, i) => addNumber('damage:' + i, glyphs));
   // Protection outlasts the number, so one independent incoming slot is sufficient.
   const incomingKey = addNumber('damage:player', incomingGlyphs);
-  field.boss = {sounds, incomingGlyphs, incomingKey, templateId, slots, info: source.info, geometry, attacks, ship, shipKey, spawnMs,
-    x, y: Math.round(floor.y), damage, glyphs, numbers, flySpeed, flyForce};
-  field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, source.archives, ship, sprite, damage]));
+  field.boss = {event, flySpeed, flyForce, templates, slots, damage, glyphs, numbers, linesPerSlot, incomingGlyphs, incomingKey};
   return {resources};
 }

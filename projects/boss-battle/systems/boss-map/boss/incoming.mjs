@@ -38,8 +38,9 @@ export function receive(state, previous, boss, field, player, movement) {
     if (!mob.hp) continue;
     const identity = {sourcePlacementId: mob.key, sourceOrder};
     sources.push({...identity, instanceId: mob.key, alive: true, issuedSerial: mob.castSerial, target: context});
-    const data = field.boss.geometry[mob.action][mob.frameIndex];
-    const frame = {eligible: !!field.boss.info.bodyAttack, facing: mob.facing,
+    const template = field.boss.templates[mob.templateId];
+    const data = template.geometry[mob.action][mob.frameIndex];
+    const frame = {eligible: !!template.info.bodyAttack, facing: mob.facing,
       mainRect: contactRectFromPoints(data.lt, data.rb),
       contactRects: (data.rect ?? []).map(({lt, rb}, index) => ({index, ...contactRectFromPoints(lt, rb)}))};
     const prior = previous.mobs[sourceOrder];

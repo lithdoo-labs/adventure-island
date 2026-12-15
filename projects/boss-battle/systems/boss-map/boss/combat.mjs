@@ -3,7 +3,6 @@ import {seekClipPresentation} from '../../../../../src/presentation/components/m
 import {layoutDamageGlyphs} from '../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
 import {fly, roll} from './motion.mjs';
 
-const attackNames = ['attack1', 'attack2'];
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 const duration = clip => clip.frames.reduce((sum, frame) => sum + frame.durationMs, 0);
 
@@ -11,6 +10,16 @@ function box(actor, {lt, rb}) {
   const {worldX: x, worldY: y, facing} = actor;
   return {left: x + (facing === 'left' ? lt[0] : -rb[0]), right: x + (facing === 'left' ? rb[0] : -lt[0]),
     top: y + lt[1], bottom: y + rb[1]};
+}
+
+export function createMonster(slot, template, time) {
+  const {key, templateId, x, y} = slot;
+  const {info, idle, geometry} = template;
+  const mob = {key, templateId, worldX: x, worldY: y, vx: 0, vy: 0, hp: info.maxHP, mp: info.maxMP,
+    facing: 'left', action: idle, elapsedMs: 0, frameIndex: 0, spawnedAt: time,
+    readyAt: time + 2400, nextAttack: 0, castSerial: 0};
+  mob.body = box(mob, geometry[idle][0]);
+  return mob;
 }
 
 function impact(m, action, attack, intersection, castSerial = m.castSerial) {
@@ -47,7 +56,7 @@ function release(m, attack, player) {
     return;
   }
   if (!distance) return;
-  m.ball = {x, y, castSerial: m.castSerial, dx: dx / distance, dy: dy / distance, facing: m.facing, age: 0};
+  m.ball = {x, y, action: m.action, castSerial: m.castSerial, dx: dx / distance, dy: dy / distance, facing: m.facing, age: 0};
 }
 
 function stepBall(m, attack, player) {
@@ -59,14 +68,14 @@ function stepBall(m, attack, player) {
   const intersection = ordinaryRelativeSegmentIntersection({worldX: m.ball.x, worldY: m.ball.y},
     {worldX: ball.x, worldY: ball.y}, player);
   if (intersection) {
-    impact(m, 'attack1', attack, intersection, ball.castSerial);
+    impact(m, ball.action, attack, intersection, ball.castSerial);
     m.ball = null;
   } else m.ball = step * ball.age / 20 >= attack.range.r ? null : ball;
 }
 
 export function stepMonster(state, m, field, actions, movement, target) {
   if (m.retired) return;
-  const {info, attacks, geometry} = field.boss;
+  const {info, attacks, geometry, idle} = field.boss.templates[m.templateId];
   const before = m.elapsedMs;
   m.elapsedMs += 20;
   if (!m.hp) {
@@ -75,28 +84,30 @@ export function stepMonster(state, m, field, actions, movement, target) {
     return;
   }
   const player = ordinaryPlayerWorldRect(target);
-  if ((state.time - field.boss.spawnMs) % 5000 === 0) {
-    m.hp = Math.min(info.maxHP, m.hp + info.hpRecovery);
-    m.mp = Math.min(info.maxMP, m.mp + info.mpRecovery);
+  if ((state.time - m.spawnedAt) % 5000 === 0) {
+    m.hp = Math.min(info.maxHP, m.hp + (info.hpRecovery ?? 0));
+    m.mp = Math.min(info.maxMP, m.mp + (info.mpRecovery ?? 0));
   }
-  stepBall(m, attacks.attack1, target);
+  if (m.ball) stepBall(m, attacks[m.ball.action], target);
   const attack = attacks[m.action];
-  if (attack && before < attack.attackAfter && m.elapsedMs >= attack.attackAfter) release(m, attack, player);
-  if (m.action !== 'fly' && m.elapsedMs >= duration(actions[m.action])) setAction(m, 'fly');
-  if (m.action === 'fly') {
-    fly(m, state, field, movement);
+  if (attack && (before < attack.attackAfter || before === 0) && m.elapsedMs >= attack.attackAfter) release(m, attack, player);
+  if (m.action !== idle && m.elapsedMs >= duration(actions[m.action]) &&
+      (!attack || m.elapsedMs >= attack.attackAfter)) setAction(m, idle);
+  if (m.action === idle) {
+    if (idle === 'fly') fly(m, state, field, movement, info);
     if (!m.ball && !m.impact && state.time >= m.readyAt) {
+      const attackNames = Object.keys(attacks);
       for (let i = 0; i < attackNames.length; i++) {
         const index = (m.nextAttack + i) % attackNames.length;
         const name = attackNames[index], candidate = attacks[name];
-        if (m.mp < candidate.conMP || !readyFor(candidate, m, player)) continue;
-        m.facing = movement.worldX < m.worldX ? 'left' : 'right';
+        if (m.mp < (candidate.conMP ?? 0) || !readyFor(candidate, m, player)) continue;
+        if (idle === 'fly') m.facing = movement.worldX < m.worldX ? 'left' : 'right';
         m.castFacing = m.facing;
         m.castSerial++;
         setAction(m, name);
         m.nextAttack = (index + 1) % attackNames.length;
         m.readyAt = state.time + 2400;
-        m.mp -= candidate.conMP;
+        m.mp -= candidate.conMP ?? 0;
         break;
       }
     }
@@ -120,24 +131,24 @@ export function settle(state, request, field) {
     const index = state.mobs.findIndex(m => m.key === result.key);
     const m = state.mobs[index];
     if (!m?.hp || !result.hit) continue;
-    const head = plan.geometry[m.action][m.frameIndex].head;
+    const template = plan.templates[m.templateId];
+    const head = template.geometry[m.action][m.frameIndex].head;
     const x = m.worldX + (m.facing === 'left' ? head[0] : -head[0]), y = m.worldY + head[1];
     const stack = [];
     result.damage.forEach((amount, line) => {
-      const slot = index * 3 + line;
       const jitter = Array.from(String(amount), () => roll(state, 2));
       const data = layoutDamageGlyphs({kind: 'damage', amount, jitter, sceneEpoch: field.sceneEpoch,
-        eventId: plan.numbers[slot] + ':' + request.serial}, plan.glyphs);
-      state.numbers[slot] = {x, y: y - 40 * line, at: state.time, data};
-      stack.push(state.numbers[slot]);
+        eventId: m.key + ':' + request.serial + ':' + line}, plan.glyphs);
+      stack.push({x, y: y - 40 * line, at: state.time, data});
       m.hp = Math.max(0, m.hp - amount);
     });
     stacks.push(stack);
     if (!m.hp) {
       setAction(m, 'die1');
       m.ball = null;
-    } else if (result.damage.some(amount => amount >= plan.info.pushed)) setAction(m, 'hit1');
+    } else if (result.damage.some(amount => amount >= template.info.pushed && template.geometry.hit1)) setAction(m, 'hit1');
   }
+  displayDamage(state, plan, stacks);
   // Preserve each target's position, separating only overlapping digit columns.
   if (stacks.length === 2) {
     const [left, right] = stacks.sort((a, b) => a[0].x - b[0].x);
@@ -146,6 +157,30 @@ export function settle(state, request, field) {
     if (overlap > 0) {
       for (const n of left) n.x -= overlap / 2;
       for (const n of right) n.x += overlap / 2;
+    }
+  }
+}
+
+// Only presentation is staggered. All damage lines have already settled in the same tick.
+// Keep each target's lines together, including the third target of a three-line attack.
+function displayDamage(state, plan, stacks) {
+  if (!stacks.length) return;
+  const lines = stacks[0].length;
+  const capacity = Math.floor(plan.numbers.length / lines);
+  if (!capacity) throw new RangeError('skill exceeds available damage lanes');
+  const waves = Math.ceil(stacks.length / capacity);
+  const interval = Math.ceil(1000 / waves / 20) * 20;
+  const free = plan.numbers.map((_, i) => i).sort((a, b) =>
+    (state.numbers[a]?.at ?? -Infinity) - (state.numbers[b]?.at ?? -Infinity));
+  const tails = [];
+  for (const [i, stack] of stacks.entries()) {
+    const wave = Math.floor(i / capacity);
+    for (const [line, row] of stack.entries()) {
+      const lane = free[(i % capacity) * lines + line];
+      row.at += wave * interval;
+      if (wave) tails[lane].next = row;
+      else state.numbers[lane] = row;
+      tails[lane] = row;
     }
   }
 }

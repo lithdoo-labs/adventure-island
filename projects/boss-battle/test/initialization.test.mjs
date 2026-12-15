@@ -9,7 +9,8 @@ import {buildArrivalMovementState} from '../../../src/simulation/map/portal.mjs'
 import {createIncomingHitState} from '../../../src/simulation/contact/incoming-hit-state.mjs';
 import {createContactRandomSequence} from '../../../src/simulation/contact/contact-random.mjs';
 import {startRush, stepRush} from '../systems/boss-map/skill/rush-motion.mjs';
-import {entrance, prepareTravel} from '../systems/boss-map/travel.mjs';
+import {addEncounter} from '../scripts/boss-plan.mjs';
+import {bindScene, entrance, prepareTravel} from '../systems/boss-map/travel.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
 import {sha256} from '../scripts/content.mjs';
 import {createMapHost, ambientNpcState, worldRanks} from '../systems/boss-map/runtime.mjs';
@@ -56,7 +57,7 @@ test('original hub physics and four level 30 skills on five maps with a dual shi
   const refs = new Set();
   for (const entry of payload.content.filter(e => e.namespace === 'struct.BossBattleField')) {
     const scene = JSON.parse(Buffer.from(entry.body, 'base64'));
-    for (const ref of [scene.music, ...Object.values(scene.skillSet.sounds), ...Object.values(scene.boss?.sounds ?? {})]) {
+    for (const ref of [scene.music, ...Object.values(scene.skillSet.sounds), ...Object.values(scene.boss?.templates ?? {}).flatMap(t => Object.values(t.sounds))]) {
       const audio = songs.find(r => r.key === ref.key);
       assert.equal(audio.mime, 'audio/mpeg');
       assert.equal(ref.contentVersion, 'sha256:' + sha256(Buffer.from(audio.body, 'base64')));
@@ -342,7 +343,7 @@ test('ordinary hits win over simultaneous contact and only positive outcomes att
       sceneEpoch: ship.sceneEpoch, contextRevision: 1}, admission: 'ready',
       resultRandom: createContactRandomSequence({id: 'result', words: [amount]}),
       jitterRandom: createContactRandomSequence({id: 'jitter', words: [1, 0]})});
-    const mobs = ship.boss.slots.map(({key}) => ({...current, key, hp: 100000,
+    const mobs = ship.boss.slots.map(({key, templateId}) => ({...current, key, templateId, hp: 100000,
       action: 'fly', frameIndex: 0, facing: 'left', castSerial: 0}));
     const previous = structuredClone({mobs});
     Object.assign(mobs[1], {action: 'attack2', castFacing: 'left', castSerial: 1,
@@ -369,7 +370,7 @@ test('ship flight uses the original frame clock and rolls back a failed publicat
     assert.equal(body().tag, 'ms-mob');
     assert.equal(body().data.auxiliaryResources.length, 25);
     assert.deepEqual(Object.keys(body().data.actions), ['fly','stand','attack1','attack2','hit1','die1']);
-    assert.deepEqual(ship.boss.geometry.fly[0].lt, [-70, -140]);
+    assert.deepEqual(ship.boss.templates['8150000'].geometry.fly[0].lt, [-70, -140]);
     const before = host.state;
     assert.throws(() => host.publish({viewport, ticks: 8}, () => { throw Error('denied'); }), /denied/);
     assert.equal(host.state, before);
@@ -422,7 +423,7 @@ test('two live receivers take independent damage, counterattack, die and stay de
     advance(250);
     const original = host.state.boss;
     advance(30);
-    assert.ok(host.state.boss.mobs.every(m => m.worldX < ship.boss.x));
+    assert.ok(host.state.boss.mobs.every(m => m.worldX < ship.boss.slots[0].x));
     advance(31, ['rightTrigger']);
     const active = host.state;
     const reject = () => { throw Error('rollback'); };
@@ -634,4 +635,112 @@ test('mob sounds use the reference distance scalar without stereo panning', () =
   const origin = {worldX: 0, worldY: 0};
   const volume = worldX => combatVolume({worldX, worldY: 0}, origin);
   assert.deepEqual([volume(100), volume(499), volume(-499), volume(1200)], [1, 0.8, 0.8, 0.4]);
+});
+
+// Synthetic templates isolate the engine contract without adding another production encounter.
+function fixedMonster(templateId, maxHP, width, delay, attacks = {}) {
+  const frame = (action, i = 0) => ({key: 'mob/' + templateId + '/' + action + '/' + i,
+    sha256: 'a'.repeat(64), width, height: 40, origin: [0, 40], lt: [0, -40], rb: [width, 0], head: [0, -40], delay});
+  const actions = {stand: [frame('stand'), frame('stand', 1)], die1: [frame('die1')]};
+  for (const name of Object.keys(attacks)) actions[name] = [frame(name)];
+  return {idle: 'stand', source: {templateId, actions, attacks, audio: {}, info: {maxHP, maxMP: 10, bodyAttack: 0}}};
+}
+
+test('a mixed formation keeps independent clips, damage, attacks and slot identities across retries', async () => {
+  const arena = structuredClone(records.get('map280030000'));
+  const damage = {min: 2500, max: 2500};
+  const passive = fixedMonster('9900001', 1, 12, 80);
+  const caster = fixedMonster('9900002', 9000, 27, 40, {
+    attack3: {type: 0, conMP: 3, attackAfter: 120, range: {lt: [-500, -400], rb: [500, 400]}},
+  });
+  const slots = [passive, caster, passive].map(({source}, i) => ({
+    templateId: source.templateId, x: -300 + 50 * i, y: -213, depthAnchor: {layer: 5, platform: 0},
+  }));
+  await addEncounter(arena, {kind: 'formation'}, [passive, caster], slots, damage);
+  // Only the caster has an attack cue. Reuse a known sound as the fixture.
+  arena.boss.templates['9900002'].sounds.Attack3 = arena.skillSet.sounds['1311006'];
+  const bound = bindScene(arena, 42);
+  const plan = bound.boss;
+  assert.equal(plan.numbers.length, 7);
+  assert.equal(Object.keys(plan.templates).length, 2);
+  assert.equal(new Set(plan.slots.map(s => s.key)).size, 3);
+  assert.ok(plan.slots.every(s => s.key.endsWith(':e42')));
+  const movement = buildArrivalMovementState(bound.portals[0], bound.footholdCollisionPlan,
+    {mapEnvironment: bound.mapEnvironment, facing: 'right'});
+  const host = createMapHost(bound, movement);
+  const cues = [];
+  function advance(ticks, presses = []) {
+    while (ticks) {
+      const step = Math.min(8, ticks);
+      host.publish({ticks: step, viewport, presses}, () => {}, cue => cues.push(cue));
+      presses = [];
+      ticks -= step;
+    }
+    return host.state.boss;
+  }
+  try {
+    const start = advance(3);
+    assert.equal(start.ship, undefined);
+    assert.deepEqual(start.mobs.map(m => [m.action, m.frameIndex, m.hp, m.body.right]), [
+      ['stand', 0, 1, -288], ['stand', 1, 9000, -223], ['stand', 0, 1, -188],
+    ]);
+    assert.ok(validateFieldTree(host.state.root).ok);
+    advance(53, ['north']);
+    const snapshot = structuredClone(host.state.boss);
+    assert.throws(() => host.publish({ticks: 1, viewport}, () => { throw new Error('retry'); }), /retry/);
+    assert.deepEqual(host.state.boss, snapshot);
+    const struck = advance(1);
+    assert.deepEqual(struck.mobs.map(m => m.hp), [0, 6500, 0]);
+    assert.deepEqual(struck.numbers.map(n => n && n.x).filter(Number.isFinite), [-300, -250, -200]);
+    const cast = advance(64);
+    assert.deepEqual(cast.mobs.map(m => !!m.retired), [true, false, true]);
+    assert.equal(cast.mobs[1].action, 'attack3');
+    assert.equal(cast.mobs[1].mp, 7);
+    assert.equal(advance(5).hits, 0);
+    assert.equal(advance(1).hits, 1);
+    assert.equal(advance(8).hits, 1);
+    assert.deepEqual(host.state.boss.mobs.map(m => m.key), plan.slots.map(s => s.key));
+    assert.deepEqual(cues.map(cue => cue.data.clip), ['1311006', 'Attack3']);
+    const [player] = sceneAudio(bound).children.filter(n => n.attrs.group === 'mob');
+    assert.equal(cues[1].targetKey, player.key);
+    assert.equal(player.key, 'audio:' + plan.slots[1].key);
+    assert.ok(validateFieldTree(host.state.root).ok);
+  } finally { host.close(); }
+});
+
+test('nine fixed slots settle in one tick and reuse at most seven outgoing number nodes', async () => {
+  const arena = structuredClone(records.get('map280030000'));
+  const template = fixedMonster('9900003', 12000, 10, 80);
+  const slots = Array.from({length: 9}, (_, i) => ({templateId: template.source.templateId,
+    x: -355 + i * 12, y: -213, depthAnchor: {layer: 5, platform: 0}}));
+  await addEncounter(arena, {kind: 'formation'}, [template], slots, {min: 2000, max: 2000});
+  for (const [button, tick, count, lines] of [['north', 54, 9, 1], ['rightTrigger', 32, 3, 3]]) {
+    const entry = buildArrivalMovementState(arena.portals[0], arena.footholdCollisionPlan,
+      {mapEnvironment: arena.mapEnvironment, facing: 'right'});
+    const host = createMapHost(arena, entry);
+    function advance(total, presses = []) {
+      while (total > 0) {
+        const ticks = Math.min(8, total);
+        host.publish({ticks, presses, viewport}, () => {});
+        total -= ticks;
+        presses = [];
+      }
+      return host.state.boss;
+    }
+    try {
+      const struck = advance(tick, [button]);
+      assert.deepEqual(struck.mobs.map(m => m.hp), slots.map((_, i) => i < count ? 12000 - 2000 * lines : 12000));
+      assert.equal(struck.numbers.length, lines === 1 ? 7 : 6);
+      const displayed = new Set(struck.numbers.map(r => r.data.presentation.eventId));
+      const before = advance(24);
+      assert.throws(() => host.publish({ticks: 1, viewport}, () => { throw Error('retry'); }), /retry/);
+      assert.equal(host.state.boss, before);
+      const after = advance(1);
+      for (const row of after.numbers) displayed.add(row.data.presentation.eventId);
+      assert.equal(displayed.size, 9);
+      assert.deepEqual(after.mobs.map(m => m.hp), struck.mobs.map(m => m.hp));
+      assert.ok(validateFieldTree(host.state.root).ok);
+      assert.ok(advance(50).numbers.every(row => row === null));
+    } finally { host.close(); }
+  }
 });

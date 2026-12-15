@@ -32,7 +32,10 @@ export function bindScene(field, epoch) {
   const rename = row => ({...row, key: keys.get(row.key)});
   return {...field, root, sceneEpoch: epoch, staticUnits: field.staticUnits.map(rename),
     npcOrderKeys: field.npcOrderKeys.map(rename),
-    ...(field.boss && {boss: {...field.boss, shipKey: keys.get(field.boss.shipKey),
+    ...(field.boss && {boss: {...field.boss,
+      event: field.boss.event.backdropKey
+        ? {...field.boss.event, backdropKey: keys.get(field.boss.event.backdropKey)}
+        : field.boss.event,
       numbers: field.boss.numbers.map(key => keys.get(key)), incomingKey: keys.get(field.boss.incomingKey),
       slots: field.boss.slots.map(slot => ({...rename(slot), bodyKey: keys.get(slot.bodyKey),
         effects: Object.fromEntries(Object.entries(slot.effects).map(([id, key]) => [id, keys.get(key)]))}))}})};

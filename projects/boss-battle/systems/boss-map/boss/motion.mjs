@@ -4,36 +4,12 @@ export function roll(state, count) {
   return Math.floor(state.seed * count / 4294967296);
 }
 
-export function approachShip(plan, state) {
-  const {x, y, f, tMove} = plan.ship;
-  const duration = tMove * 1000;
-  if (state.time <= duration) {
-    const k = state.time / duration;
-    return {x: x + (f ? -100 : 100) * (1 - k), y: y - 100 * (1 - k), opacity: Math.round(255 * k)};
-  }
-  // GMS062 004FDFC8: bias the direction at the 50/100px bands, don't clamp the step.
-  let path = state.drift;
-  if (!path || state.time >= path.end) {
-    const step = (at, center, band) => {
-      const distance = 20 + roll(state, 30);
-      const direction = roll(state, 2) ? 1 : -1;
-      return distance * (at <= center - band ? 1 : at >= center + band ? -1 : direction);
-    };
-    const fromX = path ? path.fromX + path.dx : x, fromY = path ? path.fromY + path.dy : y;
-    const start = path?.end ?? duration;
-    path = state.drift = {fromX, fromY, dx: step(fromX, x, 50), dy: step(fromY, y, 100),
-      start, end: start + (10 + roll(state, 10)) * 100};
-  }
-  const k = (state.time - path.start) / (path.end - path.start);
-  return {x: path.fromX + path.dx * k, y: path.fromY + path.dy * k, opacity: 255};
-}
-
 const bound = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const approach = (v, goal, change) => v + bound(goal - v, -change, change);
 
 // OpenMS free-flight target offsets, intent bands and midpoint integration, sampled every 20ms.
-export function fly(m, state, field, player) {
-  const {flyForce, flySpeed, info} = field.boss;
+export function fly(m, state, field, player, info) {
+  const {flyForce, flySpeed} = field.boss;
   const {left, right, top, bottom} = field.root.data.bounds.sourceBounds;
   if (!m.goal || Math.abs(m.goal.x - m.worldX) < 11 && Math.abs(m.goal.y - m.worldY) < 11 ||
       Math.abs(player.worldX - m.goal.x) > 150 || Math.abs(player.worldY - m.goal.y) > 150) {

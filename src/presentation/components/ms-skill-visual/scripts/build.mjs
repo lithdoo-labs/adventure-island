@@ -20,6 +20,7 @@ const sources = [
   path.join(componentRoot, "src", "mob-skill-permissions.mjs"),
   path.join(componentRoot, "src", "validate.mjs"),
   path.join(componentRoot, "src", "damage-number-contract.mjs"),
+  path.join(componentRoot, "src", "skill-preload-policy.mjs"),
   path.join(componentRoot, "src", "skill-resource-cache.mjs"),
   path.join(componentRoot, "src", "handoff-cache.mjs"),
   path.join(componentRoot, "src", "ms-skill-resources.mjs"),
@@ -36,8 +37,15 @@ function stripModuleSyntax(source) {
     .replace(/^export\s+(?=(const|function|class|async)\b)/gm, "");
 }
 
-function bundle() {
-  const body = sources.map((file) => stripModuleSyntax(readFileSync(file, "utf8"))).join("\n\n")
+// A product may bind a measured scene policy at build time. Runtime data cannot change it.
+export function bundle({maxBytes, maxResources} = {}) {
+  const body = sources.map(file => {
+    if (file.endsWith('skill-preload-policy.mjs') && maxBytes !== undefined) {
+      if (![maxBytes, maxResources].every(n => Number.isSafeInteger(n) && n > 0)) throw new TypeError('invalid skill budget');
+      return 'const SKILL_PRELOAD_LIMITS = Object.freeze(' + JSON.stringify({maxBytes, maxResources, concurrency: 2}) + ');';
+    }
+    return stripModuleSyntax(readFileSync(file, "utf8"));
+  }).join("\n\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   const script = `${HEADER}\n(function () {\n"use strict";\n${body}\n})();\n`;
@@ -45,21 +53,23 @@ function bundle() {
   return script;
 }
 
-const check = process.argv.includes("--check");
-const generated = bundle();
-if (check) {
-  const current = readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n");
-  if (current !== generated) {
-    console.error("browser/ms-skill-visual.browser.js is out of date");
-    process.exit(1);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const check = process.argv.includes("--check");
+  const generated = bundle();
+  if (check) {
+    const current = readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n");
+    if (current !== generated) {
+      console.error("browser/ms-skill-visual.browser.js is out of date");
+      process.exit(1);
+    }
+  } else {
+    mkdirSync(path.dirname(outputPath), { recursive: true });
+    writeFileSync(outputPath, generated);
+    const syntax = spawnSync(process.execPath, ["--check", outputPath], { encoding: "utf8" });
+    if (syntax.status !== 0) {
+      console.error(syntax.stderr);
+      process.exit(syntax.status ?? 1);
+    }
+    console.log(`wrote ${path.relative(componentRoot, outputPath)}`);
   }
-} else {
-  mkdirSync(path.dirname(outputPath), { recursive: true });
-  writeFileSync(outputPath, generated);
-  const syntax = spawnSync(process.execPath, ["--check", outputPath], { encoding: "utf8" });
-  if (syntax.status !== 0) {
-    console.error(syntax.stderr);
-    process.exit(syntax.status ?? 1);
-  }
-  console.log(`wrote ${path.relative(componentRoot, outputPath)}`);
 }

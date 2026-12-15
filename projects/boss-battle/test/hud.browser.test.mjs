@@ -17,7 +17,7 @@ test('standalone HUD fits portrait, landscape and desktop screens without captur
       [640, 480], [1000, 700], [1280, 720], [1920, 1080], [3840, 2160]]) {
       await page.setViewportSize({width, height});
       for (const status of [
-        {phase: 'arms', stage: 0, count: 5, total: 8},
+        {phase: 'arms', stage: 0, cleanse: true, count: 5, total: 8},
         {phase: 'core', stage: 3, hp: 110000000, maxHP: 110000000},
         {phase: 'core-dying', stage: 3, hp: 0, maxHP: 220000},
         {phase: 'victory', stage: 3, elapsed: 184},
@@ -26,6 +26,11 @@ test('standalone HUD fits portrait, landscape and desktop screens without captur
           host.receiveRenderData({status});
           const panel = host.shadowRoot.querySelector('section');
           const box = panel.getBoundingClientRect();
+          const hint = panel.querySelector('.cleanse');
+          const rect = hint.getBoundingClientRect();
+          if (hint.hidden === !!status.cleanse || hint.textContent !== '按 W 键解除异常' ||
+              (status.cleanse && (rect.top < box.bottom || rect.bottom > innerHeight || rect.left < 0 || rect.right > innerWidth)))
+            throw Error('invalid cleanse prompt');
           const items = [...panel.querySelectorAll('b,small,output,.track,strong,span')]
             .map(el => el.getBoundingClientRect()).filter(r => r.width > 0);
           return {

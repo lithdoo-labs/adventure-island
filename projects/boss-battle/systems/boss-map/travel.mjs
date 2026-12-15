@@ -36,6 +36,8 @@ export function bindScene(field, epoch) {
       event: field.boss.event.backdropKey
         ? {...field.boss.event, backdropKey: keys.get(field.boss.event.backdropKey)}
         : field.boss.event,
+      ...(field.boss.tracks && {tracks: Object.fromEntries(Object.entries(field.boss.tracks)
+        .map(([id, key]) => [id, keys.get(key)]))}),
       numbers: field.boss.numbers.map(key => keys.get(key)), incomingKey: keys.get(field.boss.incomingKey),
       slots: field.boss.slots.map(slot => ({...rename(slot), bodyKey: keys.get(slot.bodyKey),
         effects: Object.fromEntries(Object.entries(slot.effects).map(([id, key]) => [id, keys.get(key)]))}))}})};

@@ -1,3 +1,5 @@
+import {availableSpells, queueSpell, spawnBatch, walkSummon} from './spells.mjs';
+import {ailmentPolicy, missesInDarkness} from '../../../../../src/simulation/actor/ailments.mjs';
 import {ordinaryPlayerWorldRect, ordinaryPointInside, ordinaryRelativeSegmentIntersection} from '../../../../../src/simulation/contact/contact-geometry.mjs';
 import {seekClipPresentation} from '../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 import {layoutDamageGlyphs} from '../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
@@ -18,8 +20,9 @@ export function createMonster(slot, template, time, event) {
   const {info, idle, geometry} = template;
   const mob = {key, templateId, part: slot.part, worldX: x, worldY: y, vx: 0, vy: 0,
     facing: 'left', action: idle, elapsedMs: 0, frameIndex: 0, spawnedAt: time,
-    readyAt: time + 2400, nextAttack: 0, castSerial: 0};
-  if (slot.part === 'core') {
+    readyAt: time + (event.attackIntervalMs ?? 2400), nextAttack: 0, castSerial: 0};
+  if (slot.part === 'summon') mob.hidden = true;
+  else if (slot.part === 'core') {
     mob.locked = true;
     mob.hidden = templateId !== event.cores[0];
   } else {
@@ -36,7 +39,7 @@ function impact(m, action, attack, intersection, castSerial = m.castSerial) {
 }
 
 function setAction(mob, action) {
-  delete mob.areas;
+  if (action === 'die1') { delete mob.zone; delete mob.pendingSpell; delete mob.planned; }
   mob.action = action;
   mob.elapsedMs = 0;
   mob.frameIndex = 0;
@@ -49,19 +52,32 @@ function selectAreas(state, attack) {
   const pool = attack.ground.slice();
   const areas = Array.from({length: attack.range.attackCount}, () => pool.splice(roll(rng, pool.length), 1)[0]);
   state.areaSeed = rng.seed;
-  return areas;
+  return areas.filter(Boolean);
 }
 
 function readyFor(attack, m, player) {
-  if (attack.type === 3) return true;
+  if (attack.type === 3) {
+    const {lt, rb, start, areaCount} = attack.range;
+    const width = rb[0] - lt[0];
+    return overlaps({left: m.worldX + start * width, right: m.worldX + (start + areaCount) * width,
+      top: m.worldY + lt[1], bottom: m.worldY + rb[1]}, player);
+  }
   if (attack.type === 1) {
     const {sp, r} = attack.range;
-    const cx = m.worldX + sp[0], cy = m.worldY + sp[1];
-    // Fixed-facing altar arms. Positive opens left, negative opens right in the trial mode.
-    if (attack.radiusMode === 'directional' && (r > 0 ? player.left >= cx : player.right <= cx)) return false;
+    const face = m.facing === 'left' ? 1 : -1;
+    const cx = m.worldX + face * sp[0], cy = m.worldY + sp[1];
     const dx = Math.max(player.left - cx, 0, cx - player.right);
     const dy = Math.max(player.top - cy, 0, cy - player.bottom);
-    return Math.hypot(dx, dy) < Math.abs(r);
+    if (attack.radiusMode === 'absolute') return Math.hypot(dx, dy) < Math.abs(r);
+    // GMS062 005cbe9b: signed 20px horizontal strips widen by distance / 4.
+    const direction = -face * Math.sign(r);
+    for (let d = 0; d < Math.abs(r); d += 20) {
+      const a = cx + direction * d, b = cx + direction * Math.min(d + 20, Math.abs(r));
+      const h = Math.trunc(d / 4);
+      if (overlaps({left: Math.min(a,b), right: Math.max(a,b), top: cy - h, bottom: cy + h + 1}, player))
+        return Math.hypot(dx, dy) <= Math.abs(r) + 10;
+    }
+    return false;
   }
   if (attack.type === 0) return overlaps(box(m, attack.range), player);
   const x = Math.max(player.left, Math.min(m.worldX, player.right));
@@ -72,13 +88,13 @@ function readyFor(attack, m, player) {
 function release(m, attack, player) {
   if (attack.type === 3) {
     // Even when the player straddles two columns, the cast produces only one candidate.
-    if (m.areas.some(area => overlaps(box({...area, facing: m.facing}, attack.range), player))) {
-      impact(m, m.action, attack, {kind: 'ordinary-rectangle'});
+    if (m.zone.areas.some(area => overlaps(box({...area, facing: m.facing}, attack.range), player))) {
+      impact(m, m.zone.name, attack, {kind: 'ordinary-rectangle'}, m.zone.serial);
     }
     return;
   }
   if (attack.type === 0 || attack.type === 1) {
-    if (readyFor(attack, m, player)) {
+    if (attack.type === 1 || readyFor(attack, m, player)) {
       impact(m, m.action, attack, {kind: attack.type === 0 ? 'ordinary-rectangle' : 'ordinary-circle'});
     }
     return;
@@ -113,7 +129,8 @@ function stepBall(m, attack, player) {
 export function stepMonster(state, m, field, actions, movement, target, canCast = true, preparedName) {
   if (m.retired || m.hidden) return;
   const {info, attacks, geometry, idle} = field.boss.templates[m.templateId];
-  const clip = () => actions[m.action] ?? field.boss.onDemand[m.templateId][m.action].body;
+  const clip = () => actions[m.action] ?? field.boss.templates[m.templateId].poseTiming?.[m.action] ??
+    field.boss.onDemand[m.templateId][m.action].body;
   const before = m.elapsedMs;
   m.elapsedMs += 20;
   if (m.locked) {
@@ -121,7 +138,11 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
     return;
   }
   if (!m.hp) {
-    if (m.elapsedMs >= duration(actions.die1)) { m.retired = true; return; }
+    if (m.elapsedMs >= duration(actions.die1)) {
+      m.retired = true;
+      if (info.children) spawnBatch(state, field, info.children, m);
+      return;
+    }
     m.frameIndex = seekClipPresentation(actions.die1, m.elapsedMs).frameIndex;
     return;
   }
@@ -131,45 +152,96 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
     m.mp = Math.min(info.maxMP, m.mp + (info.mpRecovery ?? 0));
   }
   if (m.ball) stepBall(m, attacks[m.ball.action], target);
+  if (m.zone) {
+    const age = state.time - m.zone.at;
+    const area = attacks[m.zone.name];
+    if (age - 20 < area.attackAfter && age >= area.attackAfter) release(m, area, player);
+    if (age >= Math.max(area.attackAfter, area.warningMs)) delete m.zone;
+  }
   const attack = attacks[m.action];
-  if (attack && (before < attack.attackAfter || before === 0) && m.elapsedMs >= attack.attackAfter) release(m, attack, player);
+  if (attack && attack.type !== 3 && (before < attack.attackAfter || before === 0) &&
+      m.elapsedMs >= attack.attackAfter) release(m, attack, player);
   if (m.action !== idle && m.elapsedMs >= duration(clip()) &&
-      (!attack || m.elapsedMs >= Math.max(attack.attackAfter, attack.warningMs ?? 0))) setAction(m, idle);
-  if (m.action === idle) {
+      (!attack || attack.type === 3 || m.elapsedMs >= attack.attackAfter)) setAction(m, idle);
+  if (m.action === idle || m.action === 'move') {
     if (idle === 'fly') fly(m, state, field, movement, info);
-    if (canCast && !m.ball && !m.impact && state.time >= m.readyAt) {
-      const attackNames = Object.keys(attacks);
-      for (let i = 0; i < attackNames.length; i++) {
-        const index = (m.nextAttack + i) % attackNames.length;
-        const name = attackNames[index], candidate = attacks[name];
-        if (preparedName && preparedName !== name) continue;
-        if (m.mp < (candidate.conMP ?? 0) || !readyFor(candidate, m, player)) continue;
-        if (idle === 'fly') m.facing = movement.worldX < m.worldX ? 'left' : 'right';
-        m.castFacing = m.facing;
-        m.castSerial++;
-        setAction(m, name);
-        if (candidate.type === 3) m.areas = selectAreas(state, candidate);
-        m.nextAttack = (index + 1) % attackNames.length;
-        m.readyAt = state.time + (m.part === 'arm' ? field.boss.event.armCastIntervalMs : 2400);
-        m.mp -= candidate.conMP ?? 0;
-        break;
-      }
+    if (m.part === 'summon' && idle === 'stand') {
+      const old = m.worldX;
+      walkSummon(m, field, movement);
+      const moving = old === m.worldX ? idle : 'move';
+      if (m.action !== moving) setAction(m, moving);
+    }
+    if (canCast && !m.ball && !m.impact && !m.pendingSpell && state.time >= m.readyAt) {
+      startAction(state, m, field, player, movement, preparedName);
     }
   }
-  // Later cores finish their body clip before the strike. Keep the logical clock running.
   m.frameIndex = seekClipPresentation(clip(), bodyElapsed(m, clip())).frameIndex;
   const frame = geometry[m.action][m.frameIndex];
   m.previousBody = m.body;
-  m.body = box(m, frame);
+  m.body = frame.lt ? box(m, frame) : null;
+}
+
+function startAction(state, m, field, player, movement, preparedName) {
+  const plan = field.boss;
+  const {attacks, idle} = plan.templates[m.templateId];
+  if (idle === 'fly') m.facing = movement.worldX < m.worldX ? 'left' : 'right';
+  const names = Object.keys(attacks);
+  const eligible = names.filter(name => {
+    const a = attacks[name];
+    if (a.type === 3 && (m.zone || state.time < (m.lastZone ?? -Infinity) + 2500)) return false;
+    return m.mp >= (a.conMP ?? 0) && readyFor(a, m, player);
+  });
+  let choice;
+  if (!m.part) {
+    // Preserve the ship encounter's authored local rotation.
+    for (let i = 0; i < names.length; i++) {
+      const name = names[(m.nextAttack + i) % names.length];
+      if (eligible.includes(name)) { choice = {name}; break; }
+    }
+  } else {
+    const choices = [...eligible.map(name => ({name})), ...availableSpells(state, plan, m, movement)];
+    if (m.planned) {
+      choice = choices.find(c => c.name === m.planned && c.key === m.plannedKey);
+      if (!choice) { delete m.planned; delete m.plannedKey; return; }
+    } else if (choices.length) {
+      choice = choices[roll(state, choices.length)];
+    }
+    if (choice && m.part === 'core' && plan.onDemand?.[m.templateId] && preparedName !== choice.name) {
+      m.planned = choice.name;
+      m.plannedKey = choice.key;
+      return;
+    }
+  }
+  if (!choice) return;
+  const {name} = choice;
+  const candidate = attacks[name];
+  const areas = candidate?.type === 3 ? selectAreas(state, candidate) : null;
+  delete m.planned;
+  delete m.plannedKey;
+  if (areas && !areas.length) return;
+  m.castFacing = m.facing;
+  m.castSerial++;
+  setAction(m, name);
+  if (areas) {
+    m.zone = {name, areas, serial: m.castSerial, at: state.time};
+    m.lastZone = state.time;
+  }
+  if (choice.key) queueSpell(state, plan, m, choice);
+  else {
+    m.nextAttack = (names.indexOf(name) + 1) % names.length;
+    m.mp -= candidate.conMP ?? 0;
+  }
+  m.readyAt = state.time + (plan.event.attackIntervalMs ?? 2400);
 }
 
 export function bodyElapsed(m, clip) {
-  return m.areas ? Math.min(m.elapsedMs, duration(clip) - 1) : m.elapsedMs;
+  return clip.playback.mode === 'once' ? Math.min(m.elapsedMs, duration(clip) - 1) : m.elapsedMs;
 }
 
 export function receivers(state, plan) {
   const {min, max} = plan.damage;
-  return {receivers: state.mobs.filter(m => m.hp > 0).map(m => {
+  const policy = ailmentPolicy(state.ailments ?? [], state.time);
+  return {receivers: state.mobs.filter(m => m.hp > 0 && m.body).map(m => {
     const target = {...m, active: true, alive: true, boss: true};
     if (m.part === 'arm' || m.part === 'core') {
       // Each altar part is stationary. Test its current main and extra rectangles separately.
@@ -178,7 +250,11 @@ export function receivers(state, plan) {
     }
     return target;
   }),
-    evaluate: () => min + roll(state, max - min + 1)};
+    evaluate: (request, target) => {
+      if (target.immunity?.until > state.time && target.immunity.id === (request.magic ? 141 : 140)) return 0;
+      if (missesInDarkness(policy, n => roll(state, n), 75)) return 0;
+      return min + roll(state, max - min + 1);
+    }};
 }
 
 export function settle(state, request, field) {
@@ -187,14 +263,14 @@ export function settle(state, request, field) {
   for (const result of request.targets) {
     const index = state.mobs.findIndex(m => m.key === result.key);
     const m = state.mobs[index];
-    if (!m?.hp || !result.hit) continue;
+    if (!m?.hp || !result.damage.length || (!result.hit && !m.part)) continue;
     const template = plan.templates[m.templateId];
     const head = template.geometry[m.action][m.frameIndex].head;
     const x = m.worldX + (m.facing === 'left' ? head[0] : -head[0]), y = m.worldY + head[1];
     const stack = [];
     result.damage.forEach((amount, line) => {
-      const jitter = Array.from(String(amount), () => roll(state, 2));
-      const data = layoutDamageGlyphs({kind: 'damage', amount, jitter, sceneEpoch: field.sceneEpoch,
+      const jitter = amount ? Array.from(String(amount), () => roll(state, 2)) : [];
+      const data = layoutDamageGlyphs({kind: amount ? 'damage' : 'miss', amount, jitter, sceneEpoch: field.sceneEpoch,
         eventId: m.key + ':' + request.serial + ':' + line}, plan.glyphs);
       stack.push({x, y: y - 40 * line, at: state.time, data});
       m.hp = Math.max(0, m.hp - amount);
@@ -203,11 +279,11 @@ export function settle(state, request, field) {
     if (!m.hp) {
       setAction(m, 'die1');
       m.ball = null;
-      if (m.part === 'arm' || m.part === 'core') {
+      if (m.part) {
         m.impact = null;
         m.hit = null;
       }
-    } else if (result.damage.some(amount => amount >= template.info.pushed && template.geometry.hit1)) setAction(m, 'hit1');
+    } else if ((!m.part || !/^(attack|skill)/.test(m.action)) && result.damage.some(amount => amount >= template.info.pushed && template.geometry.hit1)) setAction(m, 'hit1');
   }
   encounterFor(plan.event).afterDamage?.(state);
   displayDamage(state, plan, stacks);

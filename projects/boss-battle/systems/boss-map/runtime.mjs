@@ -1,3 +1,5 @@
+import {finishSpells, inflict, projectSpells} from './boss/spells.mjs';
+import {ailmentIntent, ailmentPolicy, stepAilments} from '../../../../src/simulation/actor/ailments.mjs';
 import {skillSound, attackSounds, damageSounds, incomingSound} from './audio.mjs';
 import {enterIncoming, playerContact, receive, projectIncoming} from './boss/incoming.mjs';
 import {prepareAvatarVisual} from '../../../../src/presentation/projection/contact/body-visual-plan.mjs';
@@ -77,8 +79,18 @@ export function worldRanks(field, movement) {
     }
     let next = Math.max(...Object.values(ranks).map(Number));
     for (const slot of field.boss.slots) for (const key of Object.values(slot.effects)) ranks[key] = String(++next);
+    for (const key of Object.values(field.boss.tracks ?? {})) ranks[key] = String(++next);
     for (const key of field.boss.numbers) ranks[key] = String(++next);
     if (field.boss.incomingKey) ranks[field.boss.incomingKey] = String(++next);
+  }
+  if (field.boss?.tracks) {
+    for (const key of Object.keys(ranks)) ranks[key] = String(Number(ranks[key]) * 8);
+    for (const slot of field.boss.slots) {
+      let offset = 0;
+      for (const [id, key] of Object.entries(slot.effects)) {
+        if (id.endsWith(':pose')) ranks[key] = String(Number(ranks[slot.key]) + ++offset);
+      }
+    }
   }
   return ranks;
 }
@@ -115,10 +127,14 @@ export function createMapHost(field, arrival, priorIncoming) {
     if (!Number.isInteger(ticks) || ticks < 0 || ticks > 8) throw new TypeError('invalid tick drain');
     let {movement, action, elapsedMs, skills, boss, incoming} = current;
     const requests = [], sounds = [];
-    const intent = movementIntentFromHeldForState(held);
+    const rawIntent = movementIntentFromHeldForState(held);
     for (let i = 0; i < ticks; i++) {
       const previous = movement;
-      if (set && i === 0) {
+      if (boss?.ailments) boss = {...boss, ailments: stepAilments(boss.ailments, boss.time + 20,
+        i === 0 && presses.includes('west'))};
+      const policy = ailmentPolicy(boss?.ailments ?? [], (boss?.time ?? 0) + 20);
+      const intent = ailmentIntent(policy, rawIntent);
+      if (set && i === 0 && policy.canCast) {
         for (const button of presses) {
           const id = set.buttons[button];
           if (!registry.has(id)) continue;
@@ -129,9 +145,9 @@ export function createMapHost(field, arrival, priorIncoming) {
       }
       const casting = skills?.activeCast;
       const stepIntent = casting ? movementIntentDuringSkillBody(intent, casting.facing) : intent;
-      const dropPressed = !casting && i === 0 && jumpPressed && intent.down;
+      const dropPressed = policy.canJump && !casting && i === 0 && jumpPressed && intent.down;
       movement = handler.stepMovement(movement, stepIntent, field.footholdCollisionPlan, field.ropeCollisionPlan,
-        field.movementConfig, field.mapEnvironment, {jumpPressed: !casting && i === 0 && jumpPressed && !intent.down,
+        field.movementConfig, field.mapEnvironment, {jumpPressed: policy.canJump && !casting && i === 0 && jumpPressed && !intent.down,
           jumpHeld: stepIntent.jump, dropPressed, fieldLimit: dropPressed ? deckDropLimit(field, movement) : field.mapEnvironment.fieldLimit ?? 0});
       const before = boss;
       let player;
@@ -156,6 +172,15 @@ export function createMapHost(field, arrival, priorIncoming) {
       // deal contact or ordinary damage on its killing tick.
       if (incoming) {
         const result = receive(incoming, before, fighting ? boss : null, field, player, movement);
+        if (boss?.ailments) {
+          finishSpells(boss, field, movement);
+          const outcome = result.outcome;
+          if (outcome?.kind === 'damage' && outcome.amount > 0 && outcome.sourceKind === 'ordinary') {
+            const caster = boss.mobs.find(m => m.key === outcome.sourceInstanceId);
+            const attack = field.boss.templates[caster.templateId].attacks[outcome.action];
+            if (attack?.disease) inflict(boss, field.boss, attack.disease + '/' + attack.level);
+          }
+        }
         if (boss && result.outcome) {
           const sound = incomingSound(field, boss, result.outcome, movement);
           if (sound) sounds.push(sound);
@@ -190,6 +215,7 @@ export function createMapHost(field, arrival, priorIncoming) {
     const ranks = worldRanks(field, movement);
     for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
     add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
+    if (boss) projectSpells(boss, field.boss, bossNodes, add, movement);
     if (boss) projectBoss(boss, field, bossNodes, add, current.boss);
     if (skills) projectTracks(set.tracks, tracks, skills, movement, add);
     const appearanceAttrs = appearance(incoming, movement, skills?.activeCast, action, elapsedMs);

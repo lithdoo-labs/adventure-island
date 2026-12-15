@@ -34,8 +34,10 @@ export function skillSound(field, skills) {
 
 export function attackSounds(events, before, boss, listener, plan) {
   for (const [i, mob] of boss.mobs.entries()) {
+    if (!before.mobs.length && !mob.hidden && plan.templates[mob.templateId].sounds.Regen)
+      events.push(play(mobKey(mob), 'Regen', boss.time));
     if (mob.castSerial <= (before.mobs[i]?.castSerial ?? 0)) continue;
-    const clip = mob.action.replace(/^attack/, 'Attack');
+    const clip = mob.action.replace(/^attack/, 'Attack').replace(/^skill/, 'Skill');
     if (plan.templates[mob.templateId].sounds[clip]) {
       events.push(play(mobKey(mob), clip, mob.castSerial, combatGain(mob, listener)));
     }

@@ -40,12 +40,12 @@ export function receive(state, previous, boss, field, player, movement) {
     sources.push({...identity, instanceId: mob.key, alive: true, issuedSerial: mob.castSerial, target: context});
     const template = field.boss.templates[mob.templateId];
     const data = template.geometry[mob.action][mob.frameIndex];
-    const frame = {eligible: !!template.info.bodyAttack, facing: mob.facing,
-      mainRect: contactRectFromPoints(data.lt, data.rb),
+    const frame = {eligible: !!template.info.bodyAttack && !!data.lt, facing: mob.facing,
+      mainRect: data.lt ? contactRectFromPoints(data.lt, data.rb) : null,
       contactRects: (data.rect ?? []).map(({lt, rb}, index) => ({index, ...contactRectFromPoints(lt, rb)}))};
     const prior = previous.mobs[sourceOrder];
     candidates.push({...identity, instanceId: mob.key, sceneEpoch, active: true, frame,
-      motion: {previous: point(prior ?? mob), current: point(mob), discontinuous: !prior}});
+      motion: {previous: point(prior?.hp ? prior : mob), current: point(mob), discontinuous: !prior?.hp}});
     // Only authored attach tracks follow the player. Replace the candidate value for rollback.
     if (mob.hit && template.attacks[mob.hit.name]?.attach) {
       mob.hit = {...mob.hit, ...playerCenter(player, mob.hit)};

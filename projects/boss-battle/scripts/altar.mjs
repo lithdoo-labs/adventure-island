@@ -4,7 +4,9 @@ import {resolve} from 'node:path';
 import {DEPTH_BASE} from '../../../src/content/map/depth.mjs';
 import {mobWorldOrderKey} from '../../../src/content/map/world-order.mjs';
 import {footholdYAtX} from '../../../src/simulation/movement/foothold-collision-plan.mjs';
-import {addEncounter} from './boss-plan.mjs';
+import {readFile} from 'node:fs/promises';
+import {resourceEntry} from './skill-content.mjs';
+import {addEncounter, effect} from './boss-plan.mjs';
 import {projectRoot, sha256} from './content.mjs';
 
 // Same order for static batch splitting and live ranking. See BB4.0 GEOMETRY.md.
@@ -16,6 +18,35 @@ export const altarParts = [...Array.from({length: 8}, (_, i) => String(8800003 +
     const primary = DEPTH_BASE + 29985 + Math.min(4, Math.floor(index / 2)) + 10 * (anchor.layer * 3000 - anchor.platform);
     return {templateId, part: index < 8 ? 'arm' : 'core', orderKey: {...ordinary, primary}};
   });
+
+// One full WZ batch per family plus two child slots for each possible Paats king.
+const summons = ['6130104','6230101','6300003','6400003','6400004','6300004'];
+export const summonParts = summons.flatMap(templateId =>
+  Array.from({length: templateId === '6300004' ? 10 : 5}, (_, i) => {
+    const sourceOrder = 11 + summons.indexOf(templateId) * 5 + i;
+    const placementId = 'boss:' + templateId + ':' + sourceOrder;
+    return {templateId, part: 'summon', orderKey: mobWorldOrderKey({placementId, sourceOrder, depthAnchor: anchor})};
+  }));
+
+function compileSpells(field, levels) {
+  const spells = {}, tracks = {};
+  for (const [binding, {visuals, ...rule}] of Object.entries(levels)) {
+    const [id, level] = binding.split('/').map(Number);
+    const tracksForSkill = {};
+    for (const [kind, frames] of Object.entries(visuals)) {
+      const tag = binding + ':' + kind;
+      const key = 'altar:spell:' + tag;
+      const clip = frames.map(f => ({width: f.width, height: f.height, origin: f.origin, durationMs: f.delay ?? 100,
+        resource: {namespace: 'resource.Effect', key: f.key, contentVersion: 'sha256:' + f.sha256}}));
+      const loop = kind === 'affected' || kind === 'mob' || kind.startsWith('tile');
+      tracks[tag] = key;
+      tracksForSkill[kind] = {tag, duration: clip.reduce((n, f) => n + f.durationMs, 0)};
+      field.root.children.push(effect(key, clip, loop));
+    }
+    spells[binding] = {...rule, id, level, tracks: tracksForSkill};
+  }
+  return {spells, tracks};
+}
 
 // HP and passive healing share a scale. A hit reacts to one damage line, never the HP scale.
 export function altarBalance({hpDivisor, hitThreshold}, damage) {
@@ -46,13 +77,14 @@ export function configureAltarAttacks(templates, {radiusMode, areaMode}, segment
         attack.ground = [];
         for (let i = 0; i < areaCount; i++) {
           const worldX = x + width * (start + i + 0.5);
-          const floors = segments.filter(s => s.layer === anchor.layer && s.platform === anchor.platform &&
-              s.x1 <= worldX && worldX < s.x2)
-            .map(s => footholdYAtX(s, worldX)).filter(Number.isFinite)
+          // GMS062 005cbb7c/00861498: sample before filtering. Preserve unsupported columns.
+          const floors = segments.filter(s => s.x1 < s.x2 && s.x1 <= worldX && worldX <= s.x2)
+            .map(s => s.y1 + Math.trunc((s.y2 - s.y1) * (worldX - s.x1) / (s.x2 - s.x1)))
+            .filter(floor => Math.abs(floor - y) <= 100)
             .sort((a, b) => Math.abs(a - y) - Math.abs(b - y));
-          if (floors.length) attack.ground.push({worldX, worldY: Math.round(floors[0])});
+          attack.ground.push(floors.length ? {worldX, worldY: floors[0]} : null);
         }
-        assert.ok(attack.ground.length >= attackCount, 'not enough supported altar columns');
+        assert.ok(attack.ground.filter(Boolean).length >= attackCount, 'not enough supported altar columns');
       }
     }
   }
@@ -65,13 +97,18 @@ export async function addAltar(field, placement, parser, root, damage, resources
   const x = placement.x, ground = footholdYAtX(floor, x);
   assert.ok(Number.isFinite(ground));
   const y = Math.round(ground) - 1;
-  const {archives, templates} = JSON.parse(execFileSync(process.env.PYTHON ?? 'python', [
+  const {archives, templates, levels} = JSON.parse(execFileSync(process.env.PYTHON ?? 'python', [
     '-B', '-X', 'utf8', resolve(projectRoot, 'scripts/extract_altar.py'), '--parser-root', parser, '--out', root,
-  ], {encoding: 'utf8'}));
-  assert.deepEqual(templates.map(t => t.templateId), altarParts.map(p => p.templateId));
+  ], {encoding: 'utf8', maxBuffer: 8 * 1024 ** 2}));
+  assert.deepEqual(templates.map(t => t.templateId), [...altarParts.map(p => p.templateId), ...summons]);
+  const minions = templates.splice(altarParts.length);
+  const song = await readFile(resolve(root, 'altar/FinalFight.mp3'));
+  const music = {namespace: 'resource.Sound', key: 'Bgm06/FinalFight', contentVersion: 'sha256:' + sha256(song)};
+  resources.push(resourceEntry(music.namespace, music.key, 'audio/mpeg', song));
   const {hpDivisor, pushed} = altarBalance(placement, damage);
-  const {armCastIntervalMs} = placement;
-  assert.ok(Number.isSafeInteger(armCastIntervalMs) && armCastIntervalMs > 0, 'invalid altar armCastIntervalMs');
+  const {spawnMs, cleanseDelayMs, attackIntervalMs} = placement;
+  for (const ms of [spawnMs, cleanseDelayMs, attackIntervalMs]) assert.ok(Number.isSafeInteger(ms) && ms >= 0);
+  assert.ok(attackIntervalMs > 0);
   const cores = templates.filter((_, i) => altarParts[i].part === 'core');
   for (const [i, core] of cores.entries()) assert.equal(core.info.revive, cores[i + 1]?.templateId);
   configureAltarAttacks(templates, placement.experimental, field.footholdCollisionPlan.segments, x, y);
@@ -80,8 +117,11 @@ export async function addAltar(field, placement, parser, root, damage, resources
     for (const key of ['maxHP', 'hpRecovery']) info[key] = Math.ceil(info[key] / hpDivisor);
     return {source: {...source, info}, root: resolve(root, 'altar', source.templateId), idle: 'stand'};
   });
-  await addEncounter(field, {kind: placement.kind, hpDivisor, armCastIntervalMs, cores: cores.map(c => c.templateId)},
-    inputs, altarParts.map(part => ({...part, x, y})), damage, resources);
-  field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, damage, archives, altarParts, templates]));
+  for (const source of minions) inputs.push({source, root: resolve(root, 'altar', source.templateId),
+    idle: source.actions.fly ? 'fly' : 'stand'});
+  await addEncounter(field, {kind: placement.kind, music, hpDivisor, spawnMs, cleanseDelayMs, attackIntervalMs, cores: cores.map(c => c.templateId)},
+    inputs, [...altarParts, ...summonParts].map(part => ({...part, x, y})), damage, resources);
+  Object.assign(field.boss, compileSpells(field, levels));
+  field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, damage, archives, altarParts, templates, minions, levels]));
   return archives;
 }

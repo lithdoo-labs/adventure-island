@@ -26,6 +26,7 @@
       .won{top:34%;text-align:center;width:min(24.3em,100% - 28px);padding:1.35em .85em}
       .won strong{display:block;color:#ffd379;font-size:1.86em;letter-spacing:4px;margin:7px auto 10px}
       .won span{font-weight:500;font-size:.93em}
+      .cleanse{position:absolute;top:calc(100% + .55em);left:0;width:100%;text-align:center;color:#fff6bd;text-shadow:0 1px 3px #000,0 0 5px #000}
       [hidden]{display:none}
       @media(max-width:420px),(max-height:420px){
         :host{font-size:13px}section{padding:4px 9px 5px}header{column-gap:6px;margin-bottom:3px}
@@ -37,6 +38,7 @@
         <header><b>扎昆</b><small></small><output></output></header>
         <div class="track" role="progressbar" aria-valuemin="0"><i></i></div>
       </div>
+      <div class="cleanse" role="status" hidden>按 W 键解除异常</div>
       <div class="result" hidden role="status">
         <small>扎 昆 的 祭 台</small><strong>挑战成功</strong><span></span>
       </div>
@@ -51,6 +53,9 @@
       const el = selector => this.shadowRoot.querySelector(selector);
       this.dataset.phase = phase;
       this.dataset.stage = String(stage);
+      el('section').hidden = phase === 'waiting';
+      el('.cleanse').hidden = !data.cleanse;
+      if (phase === 'waiting') return;
       const won = phase === 'victory';
       el('section').className = won ? 'won' : stage ? 'stage' + stage : 'arms';
       el('.combat').hidden = won;

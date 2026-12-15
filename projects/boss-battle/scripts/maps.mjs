@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {projectRoot, sha256} from './content.mjs';
-import {altarParts} from './altar.mjs';
+import {altarParts, summonParts} from './altar.mjs';
 import {worldRanks} from '../systems/boss-map/runtime.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
 import {buildFieldProjection} from '../../../src/presentation/components/ms-field/src/field-project.mjs';
@@ -51,7 +51,7 @@ export async function buildMaps(gameRoot, hub, original, writeCatalog = false) {
     const altar = config.mapMonsters.some(m => m.mapId === mapId && m.kind === 'altar');
     const projection = await buildFieldProjection({mapId, gameRoot, reactors, viewport: {width: 1000, height: 700},
       player: {worldX: exit.x, worldY: exit.y - 10},
-      worldInsertionKeys: [...(altar ? altarParts.map(p => p.orderKey) : []),
+      worldInsertionKeys: [...(altar ? [...altarParts, ...summonParts].map(p => p.orderKey) : []),
         playerWorldOrderKey({layer: UNCONTACTED_LAYER, zM: 0, controllerFlag: false})]});
     const {map, fieldState: {player}} = projection;
     assert.ok(map.closure.ok, 'incomplete map ' + mapId);

@@ -3,7 +3,8 @@ export function coreAction(plan, mob) {
   const clips = plan.onDemand?.[mob.templateId];
   if (!clips || !mob.hp) return null;
   const casting = Object.hasOwn(clips, mob.action);
-  const name = casting ? mob.action : Object.keys(clips)[mob.nextAttack];
+  const name = casting ? mob.action : mob.planned;
+  if (!name) return null;
   return {name, casting, token: mob.key + ':' + name + ':' + (mob.castSerial + (casting ? 0 : 1))};
 }
 

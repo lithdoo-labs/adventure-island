@@ -12,6 +12,6 @@ export function bossHudPatch(field, before, after) {
   const status = altarStatus(field.boss, after);
   if (!status) return null;
   const previous = altarStatus(field.boss, before);
-  if (Object.keys(status).every(name => status[name] === previous[name])) return null;
+  if (Object.keys(status).length === Object.keys(previous).length && Object.keys(status).every(name => status[name] === previous[name])) return null;
   return {key: key(field), data: {set: {status}}};
 }

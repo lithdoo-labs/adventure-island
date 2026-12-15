@@ -22,25 +22,16 @@ export function stepBoss(previous, field, nodes, player, target, readyAction = n
   const {event, slots, templates} = field.boss;
   const controller = encounterFor(event);
   const active = controller.advance(event, state);
-  // Dead slots stay in place until the scene closes. Never recycle a retired slot on the next tick.
+  // Allocate the roster once. Only an explicit summon or split can reuse a retired slot.
   if (active && !state.mobs.length) {
     state.mobs = slots.map(slot => createMonster(slot, templates[slot.templateId], state.time, event));
   } else {
-    // Rotate only the opportunity to start an arm attack. Incoming priority stays in slot order.
-    const start = state.nextArmIndex ?? 0;
-    for (let offset = 0; offset < state.mobs.length; offset++) {
-      const index = (start + offset) % state.mobs.length;
-      const mob = state.mobs[index];
+    for (const [index, mob] of state.mobs.entries()) {
+      if (mob.hidden || mob.retired || state.phase === 'victory') continue;
       const actions = nodes.get(slots[index].bodyKey).data.actions;
-      const serial = mob.castSerial;
-      const arm = event.kind === 'altar' && mob.part === 'arm';
       const request = coreAction(field.boss, mob);
-      const canCast = request ? !request.casting && request.token === readyAction : !arm || state.time >= (state.armReadyAt ?? 0);
+      const canCast = !request || (!request.casting && request.token === readyAction);
       stepMonster(state, mob, field, actions, player, target, canCast, request?.name);
-      if (arm && mob.castSerial !== serial) {
-        state.nextArmIndex = index + 1;
-        state.armReadyAt = state.time + event.armCastIntervalMs;
-      }
     }
   }
   controller.afterStep?.(field.boss, state);
@@ -63,38 +54,43 @@ export function projectBoss(state, field, nodes, add, previous) {
       for (const id of Object.values(effects)) attrs(id, {visible: 'false'});
       return;
     }
-    attrs(key, {...position(m.worldX, m.worldY), visible: 'true'});
+    const posing = m.action.startsWith('skill');
+    attrs(key, {...position(m.worldX, m.worldY), visible: String(!posing)});
     const base = nodes.get(bodyKey).data.actions;
     const deferred = field.boss.onDemand?.[m.templateId];
     const active = deferred?.[m.action];
     const prior = deferred?.[previous.mobs[index]?.action];
-    if (active !== prior) {
+    if (!posing && active !== prior) {
       add({key: bodyKey, data: {set: {actions: active ? {[m.action]: active.body} : base}}});
     }
-    const clip = active?.body ?? base[m.action];
-    const last = clip.frames.at(-1).durationMs;
-    const fading = m.action === 'die1' && m.frameIndex === clip.frames.length - 1 &&
-      field.boss.templates[m.templateId].fadeDeath;
-    const opacity = fading ? Math.round(255 * (1 - seekClipPresentation(clip, m.elapsedMs).elapsedWithinFrame / last)) : 255;
-    attrs(bodyKey, {action: m.action, facing: m.facing, opacity: String(opacity),
-      'frame-index': String(m.frameIndex), 'elapsed-ms': String(bodyElapsed(m, clip))});
+    if (!posing) {
+      const clip = active?.body ?? base[m.action];
+      const last = clip.frames.at(-1).durationMs;
+      const fading = m.action === 'die1' && m.frameIndex === clip.frames.length - 1 &&
+        field.boss.templates[m.templateId].fadeDeath;
+      const opacity = fading ? Math.round(255 * (1 - seekClipPresentation(clip, m.elapsedMs).elapsedWithinFrame / last)) : 255;
+      attrs(bodyKey, {action: m.action, facing: m.facing, opacity: String(opacity),
+        'frame-index': String(m.frameIndex), 'elapsed-ms': String(bodyElapsed(m, clip))});
+    }
     for (const [id, effectKey] of Object.entries(effects)) {
       const [action, kind, column] = id.split(':');
       const original = nodes.get(effectKey).data.clip;
-      const dynamic = kind === 'effect' && deferred?.[action];
-      const effect = dynamic && active === dynamic ? active.effect : original;
+      const dynamic = (kind === 'effect' || kind === 'pose') && deferred?.[action];
+      const effect = dynamic && active === dynamic ? (kind === 'pose' ? active.body : active.effect) : original;
       if (dynamic && (active === dynamic) !== (prior === dynamic)) {
         add({key: effectKey, data: {set: {clip: effect}}});
         attrs(effectKey, {'frame-index': '0', 'elapsed-ms': '0'});
       }
-      const age = kind === 'ball' ? (m.ball?.action === action ? m.ball.age : null) : kind === 'hit'
+      const age = kind === 'warning' ? (m.zone?.name === action ? state.time - m.zone.at : null)
+        : kind === 'ball' ? (m.ball?.action === action ? m.ball.age : null) : kind === 'hit'
         ? m.hit?.name === action ? state.time - m.hit.at : null
-        : m.action === action ? m.elapsedMs - (dynamic ? field.boss.templates[m.templateId].attacks[action].effectAfter : 0) : null;
+        : m.action === action ? m.elapsedMs - (kind === 'effect' ? field.boss.templates[m.templateId].attacks[action].effectAfter ?? 0 : 0) : null;
       if (age == null || age < 0 || kind !== 'ball' && age >= effect.frames.reduce((sum, f) => sum + f.durationMs, 0)) {
         attrs(effectKey, {visible: 'false'});
         continue;
       }
-      const target = kind === 'hit' ? m.hit : kind === 'warning' ? m.areas[column] : m;
+      const target = kind === 'hit' ? m.hit : kind === 'warning' ? m.zone?.areas[column] : m;
+      if (!target) { attrs(effectKey, {visible: 'false'}); continue; }
       const pos = kind === 'ball' ? position(m.ball.x, m.ball.y) : position(target.worldX, target.worldY);
       const frame = seekClipPresentation(effect, age).frameIndex;
       attrs(effectKey, {...pos, visible: 'true', facing: kind === 'ball' ? m.ball.facing : target.facing ?? m.facing,

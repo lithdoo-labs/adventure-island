@@ -11,8 +11,11 @@ const controllers = {
     backdrop(state) { return state.ship; },
   },
   altar: {
-    enter(event, state) { state.phase = 'arms'; state.stage = 0; },
-    advance() { return true; },
+    enter(event, state) { state.phase = 'waiting'; state.stage = 0; state.ailments = []; },
+    advance(event, state) {
+      if (state.phase === 'waiting' && state.time >= event.spawnMs) state.phase = 'arms';
+      return state.phase !== 'waiting';
+    },
     afterDamage(state) {
       // Finish the complete multi-target request before changing eligibility.
       if (state.phase === 'arms' && !state.mobs.some(m => m.part === 'arm' && m.hp > 0)) {
@@ -28,6 +31,13 @@ const controllers = {
         if (!state.mobs.find(m => m.templateId === oldId).retired) return;
         if (!plan.templates[oldId].info.revive) {
           state.phase = 'victory';
+          state.ailments = [];
+          state.visuals = [];
+          delete state.mist;
+          for (const mob of state.mobs) if (mob.part === 'summon') {
+            mob.hidden = true;
+            mob.hp = 0;
+          }
           state.victoryAt = state.time;
           return;
         }
@@ -38,7 +48,7 @@ const controllers = {
       const core = state.mobs.find(m => m.templateId === id);
       const {maxHP, maxMP} = plan.templates[id].info;
       Object.assign(core, {locked: false, hidden: false, hp: maxHP, mp: maxMP,
-        spawnedAt: state.time, readyAt: state.time + 2400});
+        spawnedAt: state.time, readyAt: state.time + plan.event.attackIntervalMs, planned: 'attack1'});
       state.stage++;
       state.phase = 'core';
     },

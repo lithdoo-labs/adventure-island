@@ -5,9 +5,8 @@ import { damageGlyphFamily } from "./damage-number-contract.mjs";
 import { isMobOrdinaryAuxResource } from "./validate.mjs";
 import { permittedMobSkillImage } from "./mob-skill-permissions.mjs";
 
-// Retained manifests reserve their full decoded size before any reads begin.
-// Unlike a per-effect LRU, completing one effect cannot evict the next cast.
-export const SKILL_PRELOAD_LIMITS = Object.freeze({ maxResources: 256, maxBytes: 32 * 1024 * 1024, concurrency: 2 });
+import { SKILL_PRELOAD_LIMITS } from "./skill-preload-policy.mjs";
+export { SKILL_PRELOAD_LIMITS };
 const skillResourceCaches = new WeakMap();
 
 export function skillImage(frame) {

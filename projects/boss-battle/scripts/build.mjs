@@ -1,3 +1,6 @@
+import {bundle as skillBrowser} from '../../../src/presentation/components/ms-skill-visual/scripts/build.mjs';
+import {SKILL_PRELOAD_LIMITS} from '../../../src/presentation/components/ms-skill-visual/src/skill-preload-policy.mjs';
+import {collectRenderResources} from '../../../src/presentation/rendering/render-preparation.mjs';
 import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {resolve, relative, isAbsolute} from 'node:path';
@@ -32,6 +35,23 @@ async function buildControls(framework) {
   return Buffer.from(result.outputFiles[0].contents);
 }
 
+// Scope the effect cache to this product's largest scene, including glyphs and the
+// two clips that can coexist during an action change. The shared decoded pool still applies.
+export function skillBudget(content) {
+  let {maxBytes,maxResources} = SKILL_PRELOAD_LIMITS;
+  for (const e of content.filter(e => e.namespace === 'struct.BossBattleField')) {
+    const f = JSON.parse(Buffer.from(e.body, 'base64'));
+    const resident = collectRenderResources([f.root.children.filter(n => n.tag === 'ms-effect'),
+      f.boss?.glyphs, f.boss?.incomingGlyphs]);
+    const deferred = Object.values(f.boss?.onDemand ?? {}).flatMap(actions => Object.values(actions)
+      .map(a => collectRenderResources(a.effect ?? a.body)));
+    const bytes = frames => frames.reduce((n,v) => n + 4*v.width*v.height, 0);
+    maxResources = Math.max(maxResources,resident.length + 2*Math.max(0,...deferred.map(fs => fs.length)));
+    maxBytes = Math.max(maxBytes,bytes(resident) + 2*Math.max(0,...deferred.map(bytes)));
+  }
+  return {maxBytes,maxResources};
+}
+
 export async function buildProject({sourceReport = resolve(sourceRoot, ".work/source-build/out/source-build.json")} = {}) {
   const root = resolve(projectRoot, '../..'), framework = resolve(root, 'frameworks/loom-realm');
   const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim();
@@ -40,10 +60,12 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   const {source, payload: sourcePayload, fieldInput} = await readProductInput({sourceRoot, sourceReport});
   const field = await adoptField(fieldInput);
   const {content, mapIds, maps, initialAvatar, skillLevels, archives} = await buildMapContent(field, fieldInput.original, sourcePayload);
+  const skillCache = skillBudget(content);
   const presentation = JSON.parse(await readFile(resolve(projectRoot, 'presentation.json')));
   for (const ref of presentation.scripts) {
     let script;
     if (ref.key.startsWith('controls/')) script = await buildControls(framework);
+    else if (ref.key.startsWith('ms-skill-visual/')) script = Buffer.from(skillBrowser(skillCache));
     else if (ref.key === 'boss-hud/boss-hud.browser.js') script = await readFile(resolve(projectRoot, 'presentation/boss-hud.browser.js'));
     else if (ref.key === 'core-preload/core-preload.browser.js') {
       const result = await build({absWorkingDir: projectRoot, entryPoints: ['presentation/core-preload.browser.mjs'],
@@ -82,7 +104,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   await writeFile(bundlePath, JSON.stringify(payload));
   const product = await buildPwaBundle({bundlePath, outputDir, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
   await writeShell(outputDir);
-  const report = {mapIds, maps, initialAvatar, skillLevels, playerSkills: Object.keys(skillLevels).length, mapMonsters: maps.reduce((n, m) => n + m.bosses.length, 0),
+  const report = {mapIds, maps, skillCache, initialAvatar, skillLevels, playerSkills: Object.keys(skillLevels).length, mapMonsters: maps.reduce((n, m) => n + m.bosses.length, 0),
     npcCount: maps.reduce((n, map) => n + map.npcs, 0),
     sourceSha256: field.sourceSha256, source: {archives, route: source.route, payloadSha256: source.steps.product.payloadSha256,
       freeMarket: source.steps.product.freeMarket, viewStamp: source.steps['source-view'].stamp},

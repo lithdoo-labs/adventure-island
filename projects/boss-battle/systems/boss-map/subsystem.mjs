@@ -54,6 +54,9 @@ export default defineSubsystem(scope => ({
     const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport, readyAction}, (nodes, root, boss) => {
       const hud = bossHudPatch(field, host.state.boss, boss);
       if (hud) nodes.push(hud);
+      if (host.state.boss?.phase === 'waiting' && boss.phase !== 'waiting') {
+        nodes.push({key: 'audio:bgm:e' + field.sceneEpoch, data: {set: {track: field.boss.event.music}}});
+      }
       const preload = preloadPatch(field, host.state.boss, boss);
       if (preload) nodes.push(preload);
       if (nodes.length) domain.update({nodes});
@@ -122,7 +125,8 @@ export default defineSubsystem(scope => ({
         },
         onEvent(event) {
           if (stopped || !transition.playable) return;
-          if (event.action === 'down' && !event.repeat && field.skillSet?.buttons[event.button]) {
+          if (event.action === 'down' && !event.repeat && (field.skillSet?.buttons[event.button] ||
+              (field.boss?.event.kind === 'altar' && event.button === 'west'))) {
             presses.push(event.button);
           }
           const portal = entrance(field, host.state.movement, event);

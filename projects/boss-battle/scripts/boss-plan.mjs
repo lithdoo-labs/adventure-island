@@ -15,7 +15,7 @@ function image(frame) {
   return {width, height, resource: {namespace: 'resource.Mob', key, contentVersion: 'sha256:' + hash}};
 }
 
-function effect(key, frames, loop = false) {
+export function effect(key, frames, loop = false) {
   return {key, tag: 'ms-effect', children: [], attrs: {
     'world-x': '0', 'world-y': '0', 'frame-index': '0', 'elapsed-ms': '0', facing: 'left', opacity: '255', visible: 'false'
   }, data: {clip: {sourceFacing: 'left', playback: {mode: loop ? 'loop' : 'hold'}, frames}}};
@@ -73,7 +73,7 @@ async function compileTemplate({source, root, idle}, include, soundBank) {
   }
   const actions = {}, geometry = {}, auxiliaryResources = [], attacks = {}, warnings = {};
   for (const [name, frames] of Object.entries(source.actions)) {
-    const mode = ['fly', 'stand'].includes(name) ? 'loop' : 'once';
+    const mode = ['move', 'fly', 'stand'].includes(name) ? 'loop' : 'once';
     actions[name] = {sourceFacing: 'left', playback: {mode},
       frames: frames.map(f => ({...image(f), origin: f.origin, durationMs: f.delay}))};
     geometry[name] = frames.map(({lt, rb, rect, head}) => ({lt, rb, rect, head}));
@@ -104,9 +104,18 @@ async function compileTemplate({source, root, idle}, include, soundBank) {
   for (const [name, attack] of Object.entries(attacks)) {
     assert.ok(actions[name] && [0, 1, 2, 3].includes(attack.type), 'unsupported ordinary attack ' + name);
   }
+  const poses = {};
+  for (const key of Object.keys(actions)) {
+    if (!key.startsWith('skill')) continue;
+    const frames = actions[key].frames.map(f => ({...f, resource: {...f.resource, namespace: 'resource.Effect'}}));
+    poses[key] = {...actions[key], playback: {mode: 'hold'}, frames};
+    delete actions[key];
+  }
+  const poseTiming = Object.fromEntries(Object.entries(poses).map(([name, pose]) =>
+    [name, {playback: pose.playback, frames: pose.frames.map(({durationMs}) => ({durationMs}))}]));
   const end = source.actions.die1.at(-1);
   const fadeDeath = end.a0 === 255 && end.a1 === 0;
-  return {definition: {idle, sounds, info: source.info, geometry, attacks, fadeDeath}, actions, auxiliaryResources, warnings};
+  return {definition: {idle, sounds, info: source.info, geometry, attacks, poseTiming, fadeDeath}, poses, actions, auxiliaryResources, warnings};
 }
 
 // One compiled template can back many stable slots. Effects belong to each slot. Damage numbers share a scene-wide pool.
@@ -139,12 +148,21 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
   for (const [index, {templateId, x, y, depthAnchor, part}] of spawns.entries()) {
     assert.ok(art.has(templateId), 'unknown monster template ' + templateId);
     const {idle, attacks} = templates[templateId];
-    const {actions, auxiliaryResources, warnings} = art.get(templateId);
+    const {actions, auxiliaryResources, warnings, poses} = art.get(templateId);
     const deferred = event.kind === 'altar' && part === 'core';
     const key = 'boss:' + templateId + ':' + index, bodyKey = key + ':body';
     const orderKey = spawns[index].orderKey ?? mobWorldOrderKey({placementId: key, sourceOrder: index, depthAnchor});
     const presentation = {sceneEpoch: field.sceneEpoch, bodyKey};
     const effects = {};
+    // A skill pose replaces the ordinary actor at its own depth. Keep large core poses
+    // on the same single-cast lease as the attack clips, outside the resident Mob atlas.
+    for (const [name, pose] of Object.entries(poses)) {
+      const id = name + ':pose';
+      effects[id] = key + ':' + id;
+      validateEffectData({clip: pose});
+      if (deferred) (onDemand[templateId] ??= {})[name] = {body: pose};
+      field.root.children.push(effect(effects[id], deferred ? pose.frames.slice(0, 1) : pose.frames));
+    }
     for (const [name, attack] of Object.entries(attacks)) {
       if (warnings[name]) {
         // The six tracks use the same immutable frames, with one position per selected zone.

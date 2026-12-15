@@ -23,7 +23,7 @@
   "temporaryBudget": {"nonAudioWarningMiB": 31},
   "mapMonsters": [
     {"kind": "ship-invasion", "mapId": "200090010", "templateId": "8150000", "x": 339, "y": 148, "count": 2, "spawnMs": 5000},
-    {"kind": "altar", "mapId": "280030000", "foothold": 70, "x": -10, "hpDivisor": 500, "hitThreshold": "minDamage", "armCastIntervalMs": 2400,
+    {"kind": "altar", "mapId": "280030000", "foothold": 70, "x": -10, "hpDivisor": 500, "hitThreshold": "minDamage", "spawnMs": 2000, "cleanseDelayMs": 1000, "attackIntervalMs": 2400,
       "experimental": {"radiusMode": "directional", "areaMode": "ground"}}
   ]
 }

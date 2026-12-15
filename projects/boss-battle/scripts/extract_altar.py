@@ -44,7 +44,7 @@ def ordinary_attacks(source, reviewed, tid, dest, artwork, actions, warnings):
                 missing = (name == "attack1" and 8 <= i <= 22) or (name == "attack2" and i <= 14)
                 require(tid == "8800010" and missing, frame["key"])
                 frame["delay"] = mirror[name][str(i)]["delay"]
-            require(frame["delay"] > 0 and all(k in frame for k in ("lt", "rb", "head")), frame["key"])
+            require(frame["delay"] > 0 and (tid == "6300004" or all(k in frame for k in ("lt", "rb", "head"))), frame["key"])
         actions[name] = frames
         spec = source.get(name).get("info")
         evidence = action["info"]
@@ -57,7 +57,7 @@ def ordinary_attacks(source, reviewed, tid, dest, artwork, actions, warnings):
             folder = dest.with_name("[resource]Effect")
             attack["areaWarning"] = checked_clip(spec, evidence, tid, name + "/areaWarning", folder, warnings)
             require(all(f.get("delay", 0) > 0 for f in attack["areaWarning"]), name + "/areaWarning")
-        if tid in ("8800000", "8800001", "8800002"):
+        if tid in ("8800000", "8800001", "8800002", "6300003", "6400003"):
             attack["effect"] = checked_clip(spec, evidence, tid, name + "/effect", dest, {})
             require(all(f.get("delay", 0) > 0 for f in attack["effect"]), name + "/effect")
         attack["hit"] = checked_clip(spec, evidence, tid, name + "/hit", dest, {})
@@ -75,38 +75,91 @@ def extract(parser, out):
     archives, templates, warnings = {}, [], {}
     with ExitStack() as stack:
         images = fixed_source(stack, "Mob", archives)
-        sounds = fixed_source(stack, "Sound", archives)["Mob.img"].parse()
+        sound_images = fixed_source(stack, "Sound", archives)
+        sounds = sound_images["Mob.img"].parse()
+        skill_root = fixed_source(stack, "Skill", archives)["MobSkill.img"].parse()
+        catalog = load(STUDY / "skills.json")
+        levels = {}
         codec = cms.Codec(None, ["Sound"])
         pins = load(STUDY / "archives.json")
         require(all(pins[k] == v for k, v in archives.items()), "BB4.0 archive")
         audio_dir = out / "altar"
         audio_dir.mkdir(exist_ok=True)
         dest = out / "content/[FSDB]adventure/[resource]Mob"
-        for number in [*range(8800003, 8800011), *range(8800000, 8800003)]:
+        music = codec.sound_bytes(sound_images["Bgm06.img"].parse().get("FinalFight"))
+        (audio_dir / "FinalFight.mp3").write_bytes(music)
+        for binding, data in catalog["levels"].items():
+            skill, level = binding.split("/")
+            raw = skill_root.get(skill).get("level").get(level)
+            entry = {k: v for k, v in data.items() if not isinstance(v, dict)}
+            entry["visuals"] = {}
+            for track in ("affected", "effect", "mob0", "mob", "tile"):
+                if track not in data:
+                    continue
+                folder = dest.with_name("[resource]Effect")
+                parent = raw.get(track)
+                variants = list(data[track]) if track == "tile" else [None]
+                for variant in variants:
+                    name = track if variant is None else track + variant
+                    node = parent if variant is None else parent.get(variant)
+                    node, status = cms.resolve_uol(node)
+                    require(status == "ok", binding + name)
+                    rows = clip(node, name, folder, skill + "00" + level)
+                    expected = data[track] if variant is None else data[track][variant]
+                    for i, row in enumerate(rows):
+                        ref = expected[str(i)]
+                        require(row["rgba"] == ref["canvas"]["rgba"], binding + name)
+                        identity = (row["width"], row["height"], row["rgba"])
+                        row["key"], row["sha256"] = warnings.setdefault(identity, (row["key"], row["sha256"]))
+                    entry["visuals"][name] = rows
+            levels[binding] = entry
+        for number in [*range(8800003, 8800011), *range(8800000, 8800003), *catalog["summons"]]:
             tid = str(number)
             source = images[tid + ".img"].parse()
-            study = load(STUDY / (tid + ".json"))
+            summon = tid in catalog["summons"]
+            study = catalog["summons"][tid] if summon else load(STUDY / (tid + ".json"))
             reviewed = study["mob"]
-            require(source.get("info").get("noFlip").value == 1, tid)
+            require(summon or source.get("info").get("noFlip").value == 1, tid)
             artwork, info, audio = {}, {}, {}
             actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork)
-                       for name in ("stand", "hit1", "die1")}
+                       for name in ("stand", "fly", "move", "hit1", "die1") if name in reviewed}
+            info["skills"] = list(reviewed["info"].get("skill", {}).values())
+            for name in reviewed:
+                if not name.startswith("skill"):
+                    continue
+                frames = checked_clip(source, reviewed, tid, name, dest.with_name("[resource]Effect"), warnings)
+                for frame in frames:
+                    if "delay" not in frame:
+                        require(tid == "8800007", frame["key"])
+                        frame["delay"] = 100  # BB fallback for the 15 missing delays on each arm 5 skill.
+                actions[name] = frames
             attacks = ordinary_attacks(source, reviewed, tid, dest, artwork, actions, warnings)
             for key in ("maxHP", "maxMP", "bodyAttack", "hpRecovery", "mpRecovery", "pushed"):
+                if key not in reviewed["info"]:
+                    continue
                 info[key] = source.get("info").get(key).value
                 require(info[key] == reviewed["info"][key], tid + "/" + key)
             revive = source.get("info").get("revive")
             successors = [c.value for c in revive.children()] if revive else []
             require(successors == list(reviewed["info"].get("revive", {}).values()), tid + "/revive")
             if successors:
-                require(len(successors) == 1, tid + "/revive")
-                info["revive"] = str(successors[0])
+                if summon:
+                    info["children"] = [str(k) for k in successors]
+                else:
+                    require(len(successors) == 1, tid + "/revive")
+                    info["revive"] = str(successors[0])
+            for key in ("flySpeed", "speed", "boss"):
+                if key in reviewed["info"]:
+                    info[key] = reviewed["info"][key]
             folder = audio_dir / tid
             folder.mkdir(exist_ok=True)
             clips = ["Damage", "Die"]
             for attack in attacks:
                 clips.extend(["Attack" + attack[6:], "CharDam" + attack[6:]])
+            clips.extend(k for k in study["sounds"] if k.startswith("Skill") or k == "Regen")
             for name in clips:
+                if name not in study["sounds"]:
+                    continue
                 node, status = cms.resolve_uol(sounds.get(tid).get(name))
                 require(status == "ok", tid + "/" + name)
                 data = codec.sound_bytes(node)
@@ -115,7 +168,7 @@ def extract(parser, out):
                 (folder / (name + ".mp3")).write_bytes(data)
                 audio[name] = dict(sha256=sha)
             templates.append(dict(templateId=tid, actions=actions, info=info, attacks=attacks, audio=audio))
-    return dict(archives=archives, templates=templates)
+    return dict(archives=archives, templates=templates, levels=levels)
 
 
 if __name__ == "__main__":

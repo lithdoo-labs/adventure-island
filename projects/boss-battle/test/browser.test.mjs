@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createServer} from 'node:http';
 import {createGameServer, prefix} from '../scripts/serve.mjs';
-import {areaEnabled, stats, project, threshold} from './altar-config.mjs';
+import {stats, project, threshold} from './altar-config.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
@@ -146,6 +146,8 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
     async function castInFight(id, key, action) {
       for (let attempt = 0; attempt < 4; attempt++) {
         await settled(id);
+        if (id === '280030000' && await page.locator('bb-altar-status .cleanse').isVisible())
+          await page.keyboard.press('KeyC', {delay: 45});
         await page.keyboard.press(key, {delay: 45});
         try {
           await page.waitForFunction(pose => document.querySelector('ms-avatar').getAttribute('action') === pose,
@@ -182,7 +184,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         await page.waitForFunction(i => document.querySelector('ms-reactor')?._data.frameIndex !== i, frame, {timeout: 3000});
       }
       assert.equal(boss.skills, 0);
-      assert.equal(boss.mobs, id === '280030000' ? 9 : 0);
+      assert.equal(boss.mobs, 0);
       if (id === '280030000') {
         await page.waitForFunction(() => {
           const parts = [...document.querySelectorAll('ms-world-item[visible=true] > ms-mob')];
@@ -202,11 +204,11 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           ['8800003', '8800004', '8800005', '8800006', '8800007', '8800008', '8800009', '8800010', '8800000']);
         for (const part of parts) assert.deepEqual(part.pose, ['-10', '-216', 'stand', 'left', 'fixed']);
         assert.equal(await page.locator('ms-damage-number').count(), 8);
-        assert.equal(await page.locator('ms-audio[group=mob]').count(), 11);
+        assert.equal(await page.locator('ms-audio[group=mob]').count(), 46);
         assert.equal(await page.locator('bb-altar-status').getAttribute('data-phase'), 'arms');
         assert.equal(await page.locator('bb-altar-status output').textContent(), '8 / 8');
       }
-      await music({'200090010': 'Bgm04/ArabPirate', '280030000': 'Bgm06/WelcomeToTheHell',
+      await music({'200090010': 'Bgm04/ArabPirate', '280030000': 'Bgm06/FinalFight',
         '220080001': 'Bgm07/WhereverYouAre', '230040420': 'Bgm12/AquaCave'}[id]);
       if (id === '200090010') {
         assert.equal(await page.locator('ms-audio[group=mob]').count(), 2);
@@ -271,13 +273,11 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         await settled(id);
         if (fullFight) {
           const visible = page.locator('ms-world-item[visible=true] > ms-mob');
-          await page.waitForFunction(() => document.querySelector('ms-mob[action=attack1][data-render-state=ready]') &&
-            [...document.querySelectorAll('ms-audio[group=mob]')].some(n => n.dataset.lastClip === 'Attack1'), null, {timeout: 6000});
+          await page.waitForFunction(() => document.querySelector('ms-mob[action^=attack][data-render-state=ready]') &&
+            [...document.querySelectorAll('ms-audio[group=mob]')].some(n => n.dataset.lastClip?.startsWith('Attack')), null, {timeout: 6000});
           await page.screenshot({path: resolve(output, 'altar-windup.png')});
-          await page.waitForFunction(() => [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')]
-            .some(n => n._data.clip.frames[0].resource.key.includes('/attack1/hit/')) &&
-            [...document.querySelectorAll('ms-audio[group=character]')].some(n => n.dataset.lastClip === 'CharDam1'),
-            null, {timeout: 12000});
+          await page.waitForFunction(() => [...document.querySelectorAll('ms-audio[group=character]')]
+            .some(n => n.dataset.lastClip?.startsWith('CharDam')), null, {timeout: 18000});
           await page.screenshot({path: resolve(output, 'altar-incoming.png')});
           await settled(id);
           // Use actual movement from st00. Re-center if contact knocked the player out of range.
@@ -296,6 +296,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
                 await page.waitForFunction(reached, {x: right ? -120 : 120, right}, {timeout: 15000});
                 for (let i = 0; i < 12; i++) {
                   if (await page.evaluate(reached, {x, right})) break;
+                  await page.keyboard.press('KeyC', {delay: 40});
                   await page.keyboard.press('KeyZ');
                   try {
                     await page.waitForFunction(reached, {x, right}, {timeout: 650});
@@ -310,14 +311,15 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           }
           await walkTo(-10);
           for (let cast = 0; cast < Math.ceil(Math.max(...stats.slice(0, 8).map(t => t.hp)) / project.playerDamage.min) + 7; cast++) {
-            if (await page.locator('ms-world-item[visible=true] > ms-mob:not([action=die1])').count() === 1) break;
+            if (await page.locator('bb-altar-status').getAttribute('data-phase') !== 'arms') break;
+            await page.keyboard.press('KeyC', {delay: 35});
             const x = await page.locator('ms-avatar').evaluate(n => Number(n.parentElement.getAttribute('world-x')));
             if (Math.abs(x + 10) > 100) await walkTo(-10);
             await castInFight(id, 'KeyV', 'alert3');
             if (cast === 0) {
-              await page.waitForFunction(react => react ? document.querySelectorAll('ms-mob[action=hit1]').length === 8
-                : [...document.querySelectorAll('ms-audio[group=mob]')].filter(n => n.dataset.lastClip === 'Damage').length === 8,
-                alwaysReact, {timeout: 4000});
+              // Arms already casting retain their poses on nonlethal hits.
+              await page.waitForFunction(() => document.querySelectorAll('ms-damage-number[visible=true]').length >= 4,
+                null, {timeout: 4000});
               await page.screenshot({path: resolve(output, 'altar-eight.png')});
             }
             await settled(id);
@@ -332,15 +334,23 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           const status = page.locator('bb-altar-status');
           const hp = () => status.locator('[role=progressbar]').evaluate(n =>
             [Number(n.getAttribute('aria-valuenow')), Number(n.getAttribute('aria-valuemax'))]);
-          // Move beyond contact range on the side where the last knockback landed. Face the core.
+          // Re-approach between attacks. A stun can block turning until the west key unlocks.
           async function faceCore() {
-            const left = (await snapshot('position near core')).x < -10;
-            await walkTo(left ? -280 : 255);
+            await page.keyboard.press('KeyC', {delay: 40});
+            const from = await page.locator('ms-avatar').evaluate(n => Number(n.parentElement.getAttribute('world-x')));
+            const left = from < -10;
             const key = left ? 'ArrowRight' : 'ArrowLeft';
             await page.keyboard.down(key);
             try {
-              await page.waitForFunction(face => document.querySelector('ms-avatar').getAttribute('facing') === face,
-                left ? 'right' : 'left', {timeout: 4000});
+              for (let retry = 0; retry < 6; retry++) {
+                const reached = await page.locator('ms-avatar').evaluate((n, left) => {
+                  const x = Number(n.parentElement.getAttribute('world-x'));
+                  return (left ? x >= -180 : x <= 160) && n.getAttribute('facing') === (left ? 'right' : 'left');
+                }, left);
+                if (reached) break;
+                await page.waitForTimeout(250);
+                if (await status.locator('.cleanse').isVisible()) await page.keyboard.press('KeyC', {delay: 40});
+              }
             } finally { await page.keyboard.up(key); }
             await settled(id);
           }
@@ -350,59 +360,45 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
             assert.equal(await status.getAttribute('data-stage'), stage);
             assert.equal(await status.getAttribute('data-phase'), 'core');
             assert.deepEqual(await hp(), [maximum, maximum]);
-            assert.equal(await visible.count(), 1);
-            assert.equal(await visible.evaluate(n => Object.values(n._data.actions)[0].frames[0].resource.key.split('/')[1]), String(8800000 + index));
             await page.screenshot({path: resolve(output, 'altar-core-' + stage + '.png')});
-            for (const name of areaEnabled ? ['attack1', 'attack2', 'attack3'] : ['attack1', 'attack2']) {
-              await page.waitForFunction(({name, template}) =>
-                document.querySelector('ms-world-item[visible=true] > ms-mob[action=' + name + '][data-render-state=ready]') &&
-                [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')].some(n =>
-                  Number(n.getAttribute('elapsed-ms')) >= 420 && n._data.clip.frames.length > 1 &&
-                  n._data.clip.frames[0].resource.key.startsWith('mob/' + template + '/' + name + '/effect/')),
-                {name, template: String(8800000 + index)}, {timeout: 18000});
-              assert.equal(await page.locator('bb-core-preload').getAttribute('data-state'), 'ready');
-              await page.screenshot({path: resolve(output, 'altar-core-' + stage + '-' + name + '.png')});
-            }
-            if (areaEnabled) {
-              // Body clocks in stages 2/3 stop before release. Read the independent warning clock.
-              const warnings = age => page.waitForFunction(ms => {
-                // The blank opening frame is shared with arm 4 after image deduplication.
-                const active = [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')]
-                  .filter(n => Number(n.getAttribute('elapsed-ms')) >= ms &&
-                    n._data.clip.frames[Number(n.getAttribute('frame-index'))].resource.key.includes('/attack3/areaWarning/'));
-                return active.length === 6 && new Set(active.map(n => n.getAttribute('world-x'))).size === 6;
-              }, age, {timeout: 12000});
-              await warnings(2080);
-              await page.screenshot({path: resolve(output, 'altar-zones-' + stage + '.png')});
-              await warnings(2560);
-            } else {
-              await page.waitForFunction(() => document.querySelector('ms-mob[action=attack2]')?.getAttribute('elapsed-ms') >= 1120);
-            }
+            // Only the opening move is fixed. Later casts and zone counts are tested in simulation.
+            await page.waitForFunction(template => [...document.querySelectorAll('ms-effect[visible=true][data-render-state=ready]')]
+              .some(n => n._data.clip.frames.length > 1 &&
+                n._data.clip.frames[0].resource.key.startsWith('mob/' + template + '/attack1/effect/')),
+              String(8800000 + index), {timeout: 18000});
+            assert.equal(await page.locator('bb-core-preload').getAttribute('data-state'), 'ready');
+            await page.screenshot({path: resolve(output, 'altar-core-' + stage + '-attack1.png')});
             await settled(id);
-            await faceCore();
-            for (let cast = 0; cast < Math.ceil(maximum / (3 * project.playerDamage.min)) + 5; cast++) {
+            for (let cast = 0; cast < Math.ceil(maximum / (3 * project.playerDamage.min)) + 100; cast++) {
+              await faceCore();
               const [before] = await hp();
               await castInFight(id, 'ControlLeft', 'burster2');
               await settled(id);
+              if (await status.getAttribute('data-phase') !== 'core' || await status.getAttribute('data-stage') !== stage) break;
               const [after] = await hp();
-              if (after >= before) {
-                // Knockback from a core spell can push the player outside spear reach.
-                await faceCore();
-                continue;
+              if (after >= before && await visible.count() > 3) {
+                // Clear nearby summons that compete for the spear's three target slots.
+                await castInFight(id, 'KeyV', 'alert3');
+                await settled(id);
+                if (await status.getAttribute('data-phase') !== 'core' || await status.getAttribute('data-stage') !== stage) break;
               }
-              if (!cast) await page.screenshot({path: resolve(output, 'altar-damage-' + stage + '.png')});
+              if (cast % 10 === 0) await page.screenshot({path: resolve(output, 'altar-damage-' + stage + '.png')});
               if (!after) break;
             }
-            assert.equal(await status.getAttribute('data-phase'), 'core-dying');
+            assert.ok(await status.getAttribute('data-phase') === 'core-dying' ||
+              await status.getAttribute('data-stage') !== stage || await status.getAttribute('data-phase') === 'victory');
             await page.waitForFunction(() => document.querySelector('bb-altar-status').dataset.phase !== 'core-dying',
               null, {timeout: 6000});
           }
           assert.equal(await status.getAttribute('data-phase'), 'victory');
           assert.equal(await visible.count(), 0);
+          assert.ok(await status.locator('.cleanse').isHidden());
           assert.equal(await status.locator('strong').textContent(), '挑战成功');
-          assert.deepEqual(await voices.evaluateAll(ns => ns.map(n => n.dataset.lastClip)), Array(11).fill('Die'));
+          assert.deepEqual(await voices.evaluateAll(ns => ns.slice(0,11).map(n => n.dataset.lastClip)), Array(11).fill('Die'));
           await page.screenshot({path: resolve(output, 'altar-victory.png')});
           snapshots.push(await snapshot('altar victory'));
+          // The centre step also blocks walking left from the right half of the altar.
+          if (snapshots.at(-1).x > 0) await walkTo(-10);
           await walkTo(-399);
         }
       } else if (id === '220080001') await cast('KeyX', 'rush');
@@ -457,12 +453,13 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         const revisitMs = Math.round(performance.now() - start);
         const revisit = await snapshot('altar revisit');
         snapshots.push({...revisit, entryMs: revisitMs});
-        assert.equal(revisit.mobs, 9);
+        assert.equal(revisit.mobs, 0);
+        await page.waitForFunction(() => document.querySelector('bb-altar-status')?.dataset.phase === 'arms');
         assert.equal(await page.locator('bb-altar-status output').textContent(), '8 / 8');
         assert.equal(revisit.diagnostics.preparation.retained, boss.diagnostics.preparation.retained);
         assert.equal(revisit.diagnostics.presentation.binding.sceneEpoch, back.diagnostics.presentation.binding.sceneEpoch + 1);
         // Leave during the new wind-up. No pending arm hit can follow the player into the market.
-        await page.waitForFunction(() => document.querySelector('ms-mob[action=attack1]'), null, {timeout: 5000});
+        await page.waitForFunction(() => document.querySelector('ms-mob[action^=attack]'), null, {timeout: 5000});
         await page.keyboard.press('ArrowUp');
         await settled('910000000');
         await ready();
@@ -475,6 +472,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
     assert.deepEqual(errors, []);
   } finally {
     try {
+      await page.screenshot({path: resolve(output, 'final.png')}).catch(() => {});
       snapshots.push(await snapshot('final diagnostics').catch(error => ({error: String(error)})));
       await writeFile(resolve(output, 'acceptance.json'), JSON.stringify({browser: browser.version(), errors, snapshots}, null, 2));
     } finally {

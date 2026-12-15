@@ -1183,6 +1183,7 @@ function damageNumberMotion(age) {
 // Retained manifests reserve their full decoded size before any reads begin.
 // Unlike a per-effect LRU, completing one effect cannot evict the next cast.
 const SKILL_PRELOAD_LIMITS = Object.freeze({ maxResources: 256, maxBytes: 32 * 1024 * 1024, concurrency: 2 });
+
 const skillResourceCaches = new WeakMap();
 
 function skillImage(frame) {

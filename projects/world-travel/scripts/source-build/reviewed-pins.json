@@ -28,7 +28,7 @@
       "provenance": "Free Market test-hub admission: content/test-hub/admission.json sourceSha256"
     },
     "content/test-hub/routes.json": {
-      "sha256": "c9800c646a4547a40d7a20f30ae2d7d2595b2766981d6729b2306f2590ebd21c",
+      "sha256": "b506fd497dbd9953e5aac4532c65bb3d0d4ac389121fec458ca20e93258d2f3c",
       "reviewedEol": "as-committed",
       "provenance": "Free Market test-hub admission: content/test-hub/admission.json routesSha256"
     },

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {checkScope} from '../m10/scope.mjs';
 import {buildCorridor} from '../m9/build-corridor.mjs';
 import {refreshFlowField,FLOW_FIELD_COUNTS} from './refresh-flow-fields.mjs';
 import {connectHubField,BASELINE_SHA} from './build.mjs';
@@ -16,14 +17,16 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
  * assembled in the same run. `gameRoot` is where the routes and the flow-map
  * source are read from.
  */
-export async function verifyFlowFields(payload,{base,gameRoot=process.cwd(),heliosRoot}={}){
+export async function verifyFlowFields(payload,{m10=0,base,gameRoot=process.cwd(),heliosRoot}={}){
   if(base===undefined){const bytes=await readFile('.work/m87-dr07/final-v2/staging/installation-bundle.json');assert.equal(sha(bytes),BASELINE_SHA);base=JSON.parse(bytes);}
   const root=resolve(gameRoot),old=new Map(base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const fields=new Map(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const route=JSON.parse(await readFile(resolve(root,'content/test-hub/routes.json'),'utf8')),ids=new Set(fields.keys()),maps=[];let legacyFlow1=0;
-  const {fields:corridor,catalog}=heliosRoot ? await buildCorridor(heliosRoot,[...old.values(),fields.get('910000000')]) : {fields:[]};
+  const {fields:corridor,catalog,prairieCatalog}=heliosRoot ? await buildCorridor(heliosRoot,[...old.values(),fields.get('910000000')],m10) : {fields:[]};
+  if(m10===2)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m10.prairie-combat')),prairieCatalog);
   if(heliosRoot)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m9.west-combat')),catalog);
-  assert.equal(fields.size,heliosRoot?180:123);
+  if (heliosRoot) checkScope([...fields.values()],m10);
+  else assert.equal(fields.size,123);
   const avatar = heliosRoot ? await installedAvatar(payload, root) : null;
   const expectedField = field => {
     const linked = connectHubField(field,route,ids);

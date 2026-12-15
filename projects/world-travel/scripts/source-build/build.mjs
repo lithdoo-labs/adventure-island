@@ -11,7 +11,7 @@
  * source view. The build also emits the fixtures the env-gated tests need.
  *
  *   node --max-old-space-size=6144 scripts/source-build/build.mjs
- *     [--out DIR] [--cache DIR] [--wz-root DIR] [--parser-checkout DIR] [--payload-only]
+ *     [--m10 0|1|2] [--out DIR] [--cache DIR] [--wz-root DIR] [--parser-checkout DIR] [--payload-only]
  */
 
 import { execFile } from "node:child_process";
@@ -75,10 +75,11 @@ const run = promisify(execFile);
 function parseArguments(argv) {
   const options = { out: join(ROOT, ".work/source-build/out"), cache: join(ROOT, ".work/source-build/cache"),
     wzRoot: resolve(ROOT, "../../source-assets/cms079"), parserCheckout: process.env.WZ_PYTHON_CHECKOUT,
-    payloadOnly: false, verify: false, noCache: false };
+    m10: 0, payloadOnly: false, verify: false, noCache: false };
   for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index];
-    if (name === "--payload-only") options.payloadOnly = true;
+    if (name === "--m10" && ["0","1","2"].includes(argv[index+1])) options.m10 = Number(argv[++index]);
+    else if (name === "--payload-only") options.payloadOnly = true;
     else if (name === "--verify") options.verify = true;
     else if (name === "--no-cache") options.noCache = true;
     else if (OPTIONS[name] !== undefined && argv[index + 1] !== undefined) options[OPTIONS[name]] = resolve(argv[++index]);
@@ -95,10 +96,10 @@ async function verifyOnly(options) {
   const payload = JSON.parse(await readFile(join(options.out, "m87-package.json"), "utf8"));
   const view = await ensureSourceView({ repoRoot: ROOT, parent: resolve(options.cache, "..") });
   const stagingDir = join(ROOT, "dist/staging/adventure-island");
-  const verified = await verifyInstalledHub({ stagingDir, gameRoot: view.directory, base: payload, heliosRoot: join(options.out, "helios") });
+  const verified = await verifyInstalledHub({ m10:options.m10, stagingDir, gameRoot: view.directory, base: payload, heliosRoot: join(options.out, "helios") });
   const envelopes = await readReviewedEnvelopes(M86_BUDGET);
   const installed = await readFile(join(stagingDir, "installation-bundle.json"));
-  const costs = await auditHubCosts({ helios: true, payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
+  const costs = await auditHubCosts({ helios: true, m10:options.m10, payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
     skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
   console.log(JSON.stringify({ installation: verified.report, flow: { regeneratedMaps: verified.flow.maps.length, legacyFlow1: verified.flow.legacyFlow1 },
     costs: { maps: costs.maps.length, pairs: costs.pairs.length, peakSceneRgba: costs.peakScene.scene.rgba, peakNpcRgba: costs.peakNpc.npc.rgba } }));
@@ -271,8 +272,8 @@ async function main() {
   await step("helios", async () => {
     await run(PYTHON, ["-B", "-X", "utf8", join(ROOT, "scripts/wz_fsdb/build_helios_slice.py"),
       "--parser-root", parser.directory, "--wz-root", options.wzRoot, "--game-root", seed.directory,
-      "--out", heliosRoot, "--west"], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
-    return { maps: (await readFile(join(heliosRoot, "corridor.txt"), "utf8")).trim().split(/\s+/u) };
+      "--out", heliosRoot, "--west", "--m10", String(options.m10)], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
+    return { m10: options.m10, maps: (await readFile(join(heliosRoot, "corridor.txt"), "utf8")).trim().split(/\s+/u) };
   });
 
   await step("real-actor-fixture", async () => {
@@ -345,7 +346,7 @@ async function main() {
   const avatar = await buildInitialAvatar({gameRoot: seed.directory, parser: parser.directory, wzRoot: options.wzRoot, out});
   await step("initial-avatar", async () => avatar.selection);
   const formSkills = await buildFormSkills({gameRoot:seed.directory, parser:parser.directory, wzRoot:options.wzRoot, out});
-  const hubOptions = {avatar, formSkills, heliosRoot, base: m87.payload, gameRoot: seed.directory, audio, reportDir: out,
+  const hubOptions = {m10: options.m10, avatar, formSkills, heliosRoot, base: m87.payload, gameRoot: seed.directory, audio, reportDir: out,
     compress: true};
   if (options.payloadOnly) {
     const outputFile = join(ROOT, "dist/adventure-island-installation-bundle.json");
@@ -363,9 +364,9 @@ async function main() {
     const first = sha(await readFile(payloadPath)), second = sha(await readFile(again));
     await rm(again);
     if (first !== second) throw new Error("the hub payload is not deterministic");
-    const verified = await verifyInstalledHub({ heliosRoot, stagingDir: staging.stagingDir, gameRoot: seed.directory, base: m87.payload });
+    const verified = await verifyInstalledHub({ m10:options.m10, heliosRoot, stagingDir: staging.stagingDir, gameRoot: seed.directory, base: m87.payload });
     const envelopes = await readReviewedEnvelopes(M86_BUDGET);
-    const costs = await auditHubCosts({ helios: true, payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
+    const costs = await auditHubCosts({ helios: true, m10:options.m10, payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
       skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
     await writeJson(join(out, "hub-costs.json"), costs);
     await writeJson(join(out, "flow-fields.json"), verified.flow);

@@ -1,4 +1,5 @@
 /** Pure DR-02 compiler for the 14 adopted levels. Every data input comes from the archive. */
+import { summonTemplates } from '../../systems/adventure-map/combat/mob/summon-templates.mjs';
 import { canonicalJson, projectionHash, sha256Hex } from '../../../../src/content/identity/hash.mjs';
 import { deriveContactFrame, validateMobContact } from '../../systems/adventure-map/combat/contact/contact-plan.mjs';
 import { validateMobAttack } from '../../systems/adventure-map/combat/mob/mob-attack-plan.mjs';
@@ -196,7 +197,9 @@ export async function deriveCompleteSkills(inputs) {
     for (const t of m.templates) {
       installBindings(t, byId.get(t.templateId));
       checkBudget(imageUnion(sourceImages(t)), t.templateId);
-      if (t.skillBindings.some(b => b.family === 'summon')) need(m.templates.some(t => t.templateId === '5100000'), 'missing summon template');
+      for (const binding of t.skillBindings.filter(b => b.family === 'summon')) {
+        for (const id of summonTemplates(binding)) need(m.templates.some(t => t.templateId === id), 'missing summon template '+id);
+      }
     }
     const prepared = imageUnion(m.skillPreparationResources.concat(m.templates.flatMap(t => sourceImages(t))));
     const authored = imageUnion(m.skillPreparationResources.concat(m.templates.flatMap(t => sourceImages(t, true))));

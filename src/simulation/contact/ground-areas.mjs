@@ -1,0 +1,51 @@
+/** Preserve holes in the WZ grid until the no-replacement draw is complete.
+ * Ground candidates are sampled at the caster's foot, in world coordinates.
+ * The default orientation matches the original fixed altar convention. */
+export function groundColumns(segments, x, y, {start, areaCount, lt, rb}, direction = 1) {
+  const width = rb[0] - lt[0];
+  if (!(width > 0) || !Number.isSafeInteger(areaCount) || areaCount < 1 ||
+      ![1, -1].includes(direction)) throw new RangeError('invalid ground attack grid');
+  return Array.from({length: areaCount}, (_, i) => {
+    const worldX = x + direction * width * (start + i + 0.5);
+    let nearest = null, distance = Infinity;
+    for (const s of segments) {
+      if (s.x1 >= s.x2 || s.x1 > worldX || s.x2 < worldX) continue;
+      const height = s.y1 + Math.trunc((s.y2 - s.y1) * (worldX - s.x1) / (s.x2 - s.x1));
+      const delta = Math.abs(height - y);
+      if (delta <= 100 && delta < distance) {
+        nearest = {worldX, worldY: height};
+        distance = delta;
+      }
+    }
+    return nearest;
+  });
+}
+
+export function drawGroundAreas(columns, count, nextIndex) {
+  if (!Number.isSafeInteger(count) || count < 1 || count > columns.length) throw new RangeError('invalid area count');
+  const pool = columns.slice(), chosen = [];
+  for (let i = 0; i < count; i++) {
+    const index = nextIndex(pool.length);
+    if (!Number.isSafeInteger(index) || index < 0 || index >= pool.length) throw new RangeError('invalid area draw');
+    const [column] = pool.splice(index, 1);
+    if (column) chosen.push(column);
+  }
+  return chosen;
+}
+
+// A warning may outlive the hit, or disappear before the impact. Release on
+// the first crossed simulation boundary only, independently of the body clip.
+export function groundAreaStep(age, stepMs, attackAfter, warningMs) {
+  return {
+    release: age - stepMs < attackAfter && age >= attackAfter,
+    finished: age >= Math.max(attackAfter, warningMs),
+  };
+}
+
+export function intersectsGroundAreas(areas, {lt, rb}, facing, player) {
+  const left = facing === 'left' ? lt[0] : -rb[0];
+  const right = facing === 'left' ? rb[0] : -lt[0];
+  return areas.some(({worldX, worldY}) =>
+    worldX + left < player.right && worldX + right > player.left &&
+    worldY + lt[1] < player.bottom && worldY + rb[1] > player.top);
+}

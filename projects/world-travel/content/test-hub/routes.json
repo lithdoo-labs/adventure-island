@@ -6,7 +6,9 @@
   "links": [
     {"hubPortal": "in01", "mapId": "200000000", "portal": "market00", "label": "天空之城"},
     {"hubPortal": "in02", "mapId": "211000100", "portal": "market00", "label": "雪域集市"},
-    {"hubPortal": "in03", "mapId": "230000000", "portal": "market01", "label": "水下世界"}
+    {"hubPortal": "in03", "mapId": "230000000", "portal": "market01", "label": "水下世界"},
+    {"hubPortal": "in04", "mapId": "220000000", "portal": "market00", "label": "玩具城"},
+    {"hubPortal": "in05", "mapId": "221000000", "portal": "market00", "label": "地球防御本部"}
   ],
   "spawn": {"portal": "in01", "offsetX": -65, "offsetY": -10}
 }

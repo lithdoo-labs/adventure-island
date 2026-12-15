@@ -20,7 +20,7 @@ def save(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf8", newline="\n")
 
 
-def export_life(root, wz_dir, dest, maps, corridor):
+def export_life(root, wz_dir, dest, maps, corridor, prairie):
     archives = json.loads((wz_dir / "manifest.json").read_text(encoding="utf8"))["archives"]
     for entry in archives:
         if entry["path"] in ("Npc.wz", "String.wz"):
@@ -32,6 +32,8 @@ def export_life(root, wz_dir, dest, maps, corridor):
         images = dict(npcs.root.walk_images())
         names = dict(strings.root.walk_images())["Npc.img"].parse()
         actors = {}
+        prairie_ids = set()
+        prairie_count = 0
         west_ids = set()
         west_count = 0
         for mid in corridor:
@@ -43,6 +45,12 @@ def export_life(root, wz_dir, dest, maps, corridor):
                 else:
                     require(row["type"] == "n", "unexpected life type")
                     people.append(dict(sourceOrder=i, sourceIndex=source.name, fields=row))
+            if mid in prairie and mobs:
+                prairie_ids.update(m["id"] for m in mobs)
+                prairie_count += len(mobs)
+                mob.write_rows(dest / "[group]mob.Placement" / f"map.{mid}.jsonl", mobs)
+            elif mid not in EAST and mid not in WEST:
+                require(not mobs, f"unexpected M10.1 monster in {mid}")
             if mid in WEST and mobs:
                 west_ids.update(m["id"] for m in mobs)
                 west_count += len(mobs)
@@ -87,6 +95,10 @@ def export_life(root, wz_dir, dest, maps, corridor):
         if west_ids:
             require(west_count == 771 and len(west_ids) == 14, "unexpected western placements")
             export_west_mobs(wz_dir, dest, west_ids, dict(strings.root.walk_images())["Mob.img"].parse())
+        if prairie:
+            from import_prairie import export_prairie
+            require(prairie_count == 464, "unexpected M10.2 monster count")
+            export_prairie(wz_dir, dest, prairie_ids, dict(strings.root.walk_images())["Mob.img"].parse(), maps, prairie)
     finally:
         npcs.close()
         strings.close()
@@ -168,15 +180,49 @@ def export_west_mobs(wz_dir, dest, ids, names):
         archive.close()
 
 
-def build(out, fields, wz_root=WZ, game=GAME, west=False):
+def export_hangar(wz_root, dest, maps):
+    """Initial state only. No hit transitions, timers, drops or portal scripts."""
+    placements = rows(maps["Map/Map2/221000200.img"].parse().get("reactor"))
+    require(len(placements) == 9 and all(p["id"] == "2212004" for p in placements), "hangar reactors")
+    archive = cms.open_package(wz_root, "Reactor.wz")
+    try:
+        root = dict(archive.root.walk_images())["2212004.img"].parse()
+        node, status = cms.resolve_uol(root.get("0/0"))
+        require(status == "ok" and isinstance(node, cms.WzCanvasProperty), "hangar initial state")
+        key = "reactor.2212004.0.0"
+        png = dest / "[resource]Map" / (key + ".png")
+        with decode_scaled_canvas(node, cms.decode_canvas, region=cms.REGION) as image:
+            image.save(png, format="PNG")
+            sprite = dict(path="0/0", key=key, width=image.width, height=image.height,
+                          origin=node.get("origin").value, sha256=hashlib.sha256(png.read_bytes()).hexdigest())
+        save(dest / "[struct]map.Reactor/reactor.2212004.json",
+             dict(formatVersion=1, templateId="2212004", frames=[sprite], states=[dict(frame=0, transitions=[])],
+                  placements=[dict(mapId="221000200", index=i, **p) for i, p in enumerate(placements)]))
+    finally:
+        archive.close()
+
+
+def build(out, fields, wz_root=WZ, game=GAME, west=False, m10=0):
     dest = out / "content/[FSDB]adventure"
     shutil.copytree(game / "content/[FSDB]adventure", dest)
     export(wz_root, dest)
     wz = cms.open_package(wz_root, "Map.wz")
     try:
         corridor = EAST + WEST if west else EAST
+        prairie = []
+        if m10:
+            require(west, "M10 requires both M9 corridors")
+            manifest = Path(__file__).resolve().parents[1] / "m10/maps.json"
+            extra = json.loads(manifest.read_text(encoding="utf8"))["1"]
+            require(len(extra) == len(set(extra)) == 21, "M10.1 map count")
+            corridor = [*corridor, *map(int, extra)]
+            export_hangar(wz_root, dest, dict(wz.root.walk_images()))
+            if m10 == 2:
+                prairie = list(map(int, json.loads(manifest.read_text(encoding="utf8"))["2"]))
+                require(len(prairie) == len(set(prairie)) == 21, "M10.2 map count")
+                corridor.extend(prairie)
         ids = {str(mid) for mid in corridor}
-        export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor)
+        export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor, prairie)
         if fields is None:
             fields = out / "cms/[FSDB]cms"
             store = cms.Store(fields, roundtrip=False)
@@ -200,9 +246,10 @@ if __name__ == "__main__":
     parser.add_argument("--west", "--west-preview", action="store_true", help="Include the complete western corridor")
     parser.add_argument("--wz-root", type=Path, default=WZ)
     parser.add_argument("--game-root", type=Path, default=GAME)
+    parser.add_argument("--m10", type=int, choices=(0, 1, 2), default=0)
     args = parser.parse_args()
     cms.load_dependencies(args.parser_root)
-    build(args.out, args.converted_maps, args.wz_root, args.game_root, args.west)
+    build(args.out, args.converted_maps, args.wz_root, args.game_root, args.west, args.m10)
     if args.west:
         (args.out / "east.txt").write_text("".join(f"{mid}\n" for mid in EAST), encoding="utf8", newline="\n")
         ids = args.out / "west.txt"

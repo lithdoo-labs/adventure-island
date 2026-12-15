@@ -19,9 +19,11 @@ for (const map of maps.values()) for (const template of map.templates) {
 if (!bodies.size || !effects.size) throw Error('missing complete render permissions');
 async function emit(path, name, records, check) {
   const rows = [...records.keys()].sort().map(k => '  [' + JSON.stringify(k) + ', ' + JSON.stringify(records.get(k)) + ']');
-  const source = '// Generated from verified M8.6 bindings by scripts/m86/render-permissions.mjs.\n'
-    + 'const ' + name + ' = new Map([\n' + rows.join(',\n') + '\n]);\n\n' + check + '\n';
-  const destination = new URL('../../components/' + path, import.meta.url);
+  const extension = name === 'skillBodies' ? 'prairieBodies' : 'prairieEffects';
+  const source = "import { " + extension + " } from './prairie-skill.mjs';\n"
+    + '// Generated from verified M8.6 bindings by scripts/m86/render-permissions.mjs.\n'
+    + 'const ' + name + ' = new Map([\n  ...' + extension + ',\n' + rows.join(',\n') + '\n]);\n\n' + check + '\n';
+  const destination = new URL('../../../../src/presentation/components/' + path, import.meta.url);
   if (process.argv.includes('--check')) {
     if ((await readFile(destination,'utf8')).replace(/\r\n/gu,'\n') !== source) throw Error('stale skill permissions: ' + path);
   } else await writeFile(destination,source);

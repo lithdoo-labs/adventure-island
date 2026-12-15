@@ -34,7 +34,7 @@ def extract(selection, parser, root, out):
         row = dict(path=path, key=key)
         coverage.append(row)
         if node is None:
-            if path.split('/')[1] in NO_BANK or path == 'Mob/8220001/Skill2':
+            if path.split('/')[1] in NO_BANK or path in ('Mob/8220001/Skill2', 'Mob/4130103/CharDam1', 'Mob/4240000/Skill1'):
                 row['silent'] = 'absent'
                 return
             raise ValueError('Missing sound ' + path)

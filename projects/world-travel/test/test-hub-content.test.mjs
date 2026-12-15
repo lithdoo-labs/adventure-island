@@ -31,16 +31,25 @@ test('bootstrap ownership follows the initial map; legacy packages keep their or
  assert.equal(fieldPlanRecordKeyForMap('200000000','910000000'),'map200000000');
  assert.throws(()=>fieldPlanRecordKeyForMap('222000000','invalid'));
 });
-test('three exact links are reciprocal; the Aquarium market00 route is preserved',()=>{
+test('five exact links are reciprocal; the Aquarium market00 route is preserved',()=>{
  const hub=connectHubField(field,route,ids);
+ assert.deepEqual(route.links.map(l=>[l.hubPortal,l.mapId,l.portal]),[
+  ['in01','200000000','market00'],['in02','211000100','market00'],['in03','230000000','market01'],
+  ['in04','220000000','market00'],['in05','221000000','market00'],
+ ]);
+ assert.deepEqual(hub.portalLogicalIndex.entries.filter(p=>p.enabled && p.name.startsWith('in')).map(p=>p.name),
+   ['in01','in02','in03','in04','in05']);
  for(const link of route.links){const source={mapId:link.mapId,hash:'sha256:source',portalLogicalIndex:{mapId:link.mapId,formatVersion:1,entries:[
   {name:link.portal,type:7,x:0,y:0,targetMap:999999999,targetName:'',enabled:false},
   {name:'unrelated',type:1,x:4,y:4,targetMap:230000002,targetName:'out01',enabled:true}]}};
   const city=connectHubField(source,route,ids),a=hub.portalLogicalIndex.entries.find(p=>p.name===link.hubPortal),b=city.portalLogicalIndex.entries[0];
+  assert.ok(a.enabled && b.enabled);
   assert.equal(a.targetMap,Number(link.mapId));assert.equal(a.targetName,link.portal);assert.equal(b.targetMap,910000000);assert.equal(b.targetName,link.hubPortal);
   assert.deepEqual(city.portalLogicalIndex.entries[1],source.portalLogicalIndex.entries[1]);
  }
- assert.ok(hub.portalLogicalIndex.entries.filter(p=>/^in(?:0[4-9]|[12][0-9])$/u.test(p.name)).every(p=>!p.enabled));
+ const legacy=connectHubField(field,route,new Set([route.initialMapId,...route.links.slice(0,3).map(l=>l.mapId)]));
+ for(const name of ['in04','in05'])assert.deepEqual(legacy.portalLogicalIndex.entries.find(p=>p.name===name),
+   field.portalLogicalIndex.entries.find(p=>p.name===name));
 });
 test('new field retains eleven source NPCs, fieldLimit, ropes and accepted v5 combat while out00 is absent',async()=>{
  const prepared={...field,mobPlan:await prepareSkillMap(field.mobPlan),npcPlan:await prepareNpcMapPlan(field.npcPlan)};validateFieldPlan(prepared);
@@ -106,4 +115,38 @@ test('the actual target reader reaches the published village record when Free Ma
  }
  assert.ok(reads.some(([ns,key])=>ns==='struct.AdventureFieldPlan'&&key==='map222000000'));
  assert.ok(!reads.some(([ns,key])=>ns==='struct.AdventureFieldPlan'&&key==='bootstrap'));
+});
+
+test('installed market gates resolve both ways through bootstrap and the city records',{
+ skip:!process.env.TEST_HUB_BUNDLE&&'set TEST_HUB_BUNDLE to the built hub installation'
+},async()=>{
+ const payload=await json(process.env.TEST_HUB_BUNDLE);
+ const records=new Map(payload.content.map(e=>[e.namespace+'/'+e.key,e]));
+ const content={record:async(_,ns,key)=>{
+  const e=records.get(ns+'/'+key);
+  assert.ok(e,ns+'/'+key);
+  return {value:JSON.parse(Buffer.from(e.body,'base64'))};
+ }};
+ const field=async key=>unpackField((await content.record(null,'struct.AdventureFieldPlan',key)).value);
+ const hub=await field('bootstrap');
+ assert.deepEqual(hub,await field('map910000000'));
+ const links=payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').length===124?route.links.slice(0,3):route.links;
+ let token=0;
+ for(const link of links){
+  const city=await field('map'+link.mapId);
+  if(city.mapId==='230000000'){
+   const other=city.portalLogicalIndex.entries.find(p=>p.name==='market00');
+   assert.deepEqual([other.enabled,other.targetMap,other.targetName],[true,230000002,'out01']);
+  }
+  for(const [f,name,to,dest] of [[hub,link.hubPortal,city,link.portal],[city,link.portal,hub,link.hubPortal]]){
+   const p=f.portalLogicalIndex.entries.find(p=>p.name===name);
+   assert.deepEqual([p.enabled,p.type,p.targetMap,p.targetName],[true,f===hub?1:f.mapId==='200000000'?8:7,Number(to.mapId),dest]);
+   const prepared=await prepareCrossMapPortalCommit({scope:{content},signal:new AbortController().signal,
+     sourcePlan:f,sourcePortal:p,fieldState:f.fieldState,movementState:{},viewport:{width:1000,height:700},
+     travelToken:++token,sceneEpoch:0,deferCommit:true,bootstrapMapId:hub.mapId});
+   assert.ok(prepared.ok,f.mapId+' '+name+' '+prepared.code);
+   assert.equal(prepared.ticket.targetPlan.mapId,to.mapId);
+   assert.equal(prepared.ticket.targetPortal.name,dest);
+  }
+ }
 });

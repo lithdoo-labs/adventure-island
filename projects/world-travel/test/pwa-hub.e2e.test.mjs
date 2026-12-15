@@ -9,13 +9,14 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import test from "node:test";
 import {unpackField} from "../systems/adventure-map/map/field-record.mjs";
+import { installedStage } from "../scripts/m10/scope.mjs";
 import { waitForPwaInstallation } from "./pwa-installation.mjs";
 
 const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
 const routes = JSON.parse(await readFile(new URL("../content/test-hub/routes.json", import.meta.url), "utf8"));
 
-test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, and completes all 3 city round trips", { timeout: 300_000 }, async (t) => {
+test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, and completes all 5 city round trips", { timeout: 300_000 }, async (t) => {
   const url = process.env.LOOMREALM_PWA_URL;
   assert.ok(url?.endsWith("/pwa/world-travel/"), "LOOMREALM_PWA_URL staging scope is required");
 
@@ -134,11 +135,11 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     const fieldPlans = data.content.filter((entry) => entry.namespace === "struct.AdventureFieldPlan");
     return {
       bundleId: data.bundleId,
-      fieldPlanCount: fieldPlans.length,
+      fieldKeys: fieldPlans.map(entry => entry.key),
       bootstrapBody: fieldPlans.find((entry) => entry.key === "bootstrap")?.body ?? null,
     };
   });
-  assert.equal(bundle.fieldPlanCount, 181, "expected 180 maps plus bootstrap alias");
+  installedStage(bundle.fieldKeys);
   assert.ok(bundle.bootstrapBody, "missing bootstrap FieldPlan entry");
   const record = JSON.parse(Buffer.from(bundle.bootstrapBody, "base64").toString("utf8"));
   const bootstrap = await unpackField(record);
@@ -176,7 +177,8 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
 
   await page.keyboard.press("Shift");
   await music("Bgm00/FloralLife");
-  const songs = {"200000000": "Bgm04/Shinin'Harbor", "211000100": "Bgm03/SnowyVillage", "230000000": "Bgm11/Aquarium"};
+  const songs = {"200000000": "Bgm04/Shinin'Harbor", "211000100": "Bgm03/SnowyVillage", "230000000": "Bgm11/Aquarium",
+    "220000000": "Bgm06/FantasticThinking", "221000000": "Bgm08/LetsMarch"};
   for (const link of routes.links) {
     const entry = bootstrap.portalLogicalIndex.entries.find((portal) => portal.name === link.hubPortal);
     assert.ok(entry, `missing hub portal ${link.hubPortal}`);

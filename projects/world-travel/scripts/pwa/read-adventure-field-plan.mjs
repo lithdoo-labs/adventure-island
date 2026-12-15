@@ -188,6 +188,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
   mobPlan,
   fieldState,
   heliosTemplate,
+  staticReactors,
   publishedMapIds = PUBLISHED_FIELD_PLAN_MAP_IDS,
 } = {}) {
   const physics = await readMovementConfig(gameRoot);
@@ -195,7 +196,7 @@ export async function buildCanonicalAdventureFieldPlanContent({
   const mapEnvironmentBundle = await readMapEnvironment(gameRoot, resolvedForEnv);
   const {reactors,elevator} = heliosTemplate ? bindHeliosStation(heliosTemplate,resolvedForEnv) : {};
   const projection = await projectAdventureMapFieldScene({
-    reactors,
+    reactors: staticReactors ?? reactors,
     gameRoot: repoRoot,
     viewport,
     mapId,

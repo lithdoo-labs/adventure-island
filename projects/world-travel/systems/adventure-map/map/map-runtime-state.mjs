@@ -1,3 +1,4 @@
+import {summonTemplates} from '../combat/mob/summon-templates.mjs';
 import {mapDefinitions} from '../hosts/logical-definitions.mjs';
 import { actionDuration as mobActionDuration } from "../../../../../src/simulation/execution/action-state.mjs";
 import { mobPlacement } from "../combat/mob/mob-placement.mjs";
@@ -69,10 +70,14 @@ function checkSnapshot(plan, snapshot, { active = false } = {}) {
     const parent=snapshot.mobs.find(x=>x.instanceId===owner);
     const binding=plan.templates.find(t=>t.templateId===parent?.templateId)?.skillBindings?.find(b=>b.family==='summon');
     requireMob(plan.formatVersion===5 && binding && !parent.summon && parent.combat.life==='alive','invalid summon owner');
-    number(slot,0,1,true);number(serial,1,parent.skill.nextSerial-1,true);if (bornMs!==null) number(bornMs,0,snapshot.simulationTimeMs,true);
-    requireMob(p.placementId===parent.placementId+':summon:'+serial+':'+slot && p.templateId===String(binding.sourceFields[slot])
+    const targets=summonTemplates(binding);
+    number(slot,0,targets.length-1,true);number(serial,1,parent.skill.nextSerial-1,true);if (bornMs!==null) number(bornMs,0,snapshot.simulationTimeMs,true);
+    requireMob(p.placementId===parent.placementId+':summon:'+serial+':'+slot && p.templateId===targets[slot] && plan.templates.some(t=>t.templateId===p.templateId)
       && p.routeId===parent.motion.routeId && p.kind==='ground','invalid summoned placement');
     const support=plan.footholdCollisionPlan.segments.find(s=>s.id===p.supportId);
+    const route=plan.routes.find(r=>r.routeId===p.routeId);
+    requireMob(route?.segments.some(s=>s.supportId===p.supportId && p.worldX>=s.left && p.worldX<=s.right),
+      'invalid summon route');
     requireMob(support && support.layer===p.depthAnchor.layer && support.platform===p.depthAnchor.platform
       && p.supportId===p.depthAnchor.footholdId && p.worldX>=support.x1 && p.worldX<=support.x2,'invalid summon support');
     number(p.sourceOrder,900000,900079,true);
@@ -176,12 +181,17 @@ export function spawnSkillMobs(runtime,parent,binding) {
   if (!hit || !route?.segments.some(s=>s.supportId===hit.footholdId && position.worldX>=s.left && position.worldX<=s.right)) return;
   const support=plan.footholdCollisionPlan.segments.find(s=>s.id===hit.footholdId);
   const live=runtime.mobs.filter(m=>m.combat.life==='alive');
-  const available=Math.min(2,80-live.length,binding.sourceFields.limit-runtime.mobs.filter(m=>m.summon?.owner===parent.instanceId).length);
+  const targets=summonTemplates(binding);
+  requireMob(targets.every(id=>plan.templates.some(t=>t.templateId===id && t.motionKind==='ground')),
+    'missing ground summon template');
+  const available=Math.min(targets.length,80-live.length,binding.sourceFields.limit-runtime.mobs.filter(m=>m.summon?.owner===parent.instanceId).length);
   const serial=parent.skill.cast.serial, orders=new Set(runtime.mobs.map(m=>m.summon?.placement.sourceOrder));
+  if (runtime.mobs.some(m=>m.summon?.owner===parent.instanceId && m.summon.serial===serial)) return;
   for (let slot=0;slot<available;slot++) {
     let sourceOrder=900000;while(orders.has(sourceOrder)) sourceOrder++;
+    if (sourceOrder>900079) break;
     orders.add(sourceOrder);
-    const placement={placementId:parent.placementId+':summon:'+serial+':'+slot,templateId:String(binding.sourceFields[slot]),
+    const placement={placementId:parent.placementId+':summon:'+serial+':'+slot,templateId:targets[slot],
       sourceOrder,kind:'ground',worldX:position.worldX,worldY:hit.surfaceY,facing:parent.skill.cast.facing,
       routeId:route.routeId,supportId:support.id,depthAnchor:{source:'authored',layer:support.layer,platform:support.platform,footholdId:support.id}};
     const child=createPlacedMob(plan,runtime.instanceGeneration,placement);

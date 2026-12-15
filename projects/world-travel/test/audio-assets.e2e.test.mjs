@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
+import {installedStage} from '../scripts/m10/scope.mjs';
 import {verifyAudio} from '../scripts/test-hub/audio-content.mjs';
 import {decodeEntry} from '../scripts/test-hub/field-codec.mjs';
 import {prepareAudio} from '../systems/adventure-map/presentation/audio/scene-audio.mjs';
@@ -13,8 +14,9 @@ test('all installed audio decodes in Chromium and every scene uses only its own 
   const path = process.env.GAME_PAYLOAD ?? new URL('../dist/staging/adventure-island/installation-bundle.json', import.meta.url);
   const payload = JSON.parse(await readFile(path));
   const stats = await verifyAudio(payload, fileURLToPath(new URL('../', import.meta.url)));
-  assert.equal(stats.maps, 180);
-  assert.equal(stats.tracks, 16);
+  const stage = installedStage(payload.content.filter(e => e.namespace === 'struct.AdventureFieldPlan').map(e => e.key));
+  assert.equal(stats.maps, [180,201,222][stage]);
+  assert.equal(stats.tracks, [16,17,19][stage]);
   assert.ok(stats.clips > 0);
   const catalog = decodeEntry(payload.content.find(e => e.namespace === 'struct.AdventureAudioPlan'));
   if (payload.content.some(e => e.namespace === 'struct.AdventurePlayerSkillPlan')) {

@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readReactorTemplate } from '../../../../src/content/map/reactor.mjs';
 import { validateFieldTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
+import { ordinaryMaps } from '../m10/scope.mjs';
+import { prairieMobs } from '../m10/prairie-mobs.mjs';
+import { hangarDrawables, staticDrawables } from '../m10/hangar.mjs';
 import { westernMobs } from './derive-western-mobs.mjs';
 import { easternMobs } from './derive-eastern-mobs.mjs';
 import { projectionHash as hash } from '../../../../src/content/identity/hash.mjs';
@@ -23,7 +26,8 @@ export function buildNpc(field, source, reference, oldTemplates, policy = 'm9-ea
     bounds: npcClipBounds(frames),
   });
 
-  const templates = source.templates.map((t) => {
+  const visible = new Set(source.placements.filter(p=>p.fields.hide!==1).map(p=>p.fields.id));
+  const templates = source.templates.filter(t=>visible.has(t.templateId)).map((t) => {
     if (oldTemplates.has(t.templateId)) return oldTemplates.get(t.templateId);
     const frames = t.stand.map(({ rgbaSha256, ...f }) => ({
       ...f,
@@ -115,13 +119,15 @@ export function buildNpc(field, source, reference, oldTemplates, policy = 'm9-ea
   return npc;
 }
 
-export async function buildCorridor(gameRoot, fields) {
+export async function buildCorridor(gameRoot, fields, m10 = 0) {
+  const extra = ordinaryMaps(Math.min(1, m10));
   const read = async (file) => JSON.parse(await readFile(join(gameRoot, file)));
   const dir = 'content/[FSDB]adventure/';
   const heliosTemplate = readReactorTemplate(await read(dir + '[struct]map.Reactor/reactor.2208004.json'));
   const actors = await read('npc.json');
   const { maps: west, catalog } = await westernMobs(gameRoot, fields);
-  const mobs = new Map([...(await easternMobs(gameRoot, fields)), ...west]);
+  const prairie = m10 === 2 ? await prairieMobs(gameRoot, fields) : {maps:new Map(), reactors:{}};
+  const mobs = new Map([...(await easternMobs(gameRoot, fields, extra)), ...west, ...prairie.maps]);
   const publishedMapIds = [...new Set([...fields.map((f) => f.mapId), ...mobs.keys()])];
   const prior = fields.find((f) => f.mapId === '222020100');
   const reference = fields.find((f) => f.mapId === '222000000').npcPlan;
@@ -137,6 +143,11 @@ export async function buildCorridor(gameRoot, fields) {
       viewport: { width: 1000, height: 700 },
       fieldState: previous?.fieldState,
       mobPlan,
+      staticReactors: mapId === '221000200'
+        ? hangarDrawables(readReactorTemplate(await read(dir + '[struct]map.Reactor/reactor.2212004.json')),
+          mobPlan.footholdCollisionPlan.segments)
+        : prairie.reactors[mapId] ? staticDrawables(readReactorTemplate(prairie.reactors[mapId]),
+          mobPlan.footholdCollisionPlan.segments, mapId) : undefined,
       heliosTemplate,
       publishedMapIds,
     });
@@ -147,7 +158,7 @@ export async function buildCorridor(gameRoot, fields) {
         { mapId, ...actors[mapId] },
         reference,
         oldTemplates,
-        west.has(mapId) ? 'm9-west-v1' : 'm9-east-v1',
+        prairie.maps.has(mapId) ? 'm10-prairie-v1' : extra.includes(mapId) ? 'm10-town-v1' : west.has(mapId) ? 'm9-west-v1' : 'm9-east-v1',
       );
     const field = upgradeNpcField(plan, npc).field;
     assert.ok(validateFieldTree(field.root).ok, mapId);
@@ -157,5 +168,5 @@ export async function buildCorridor(gameRoot, fields) {
     }
     added.push(field);
   }
-  return { fields: added, catalog };
+  return { fields: added, catalog, prairieCatalog: prairie.catalog };
 }

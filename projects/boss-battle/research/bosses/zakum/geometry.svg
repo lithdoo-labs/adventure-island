@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 740" width="1270" height="740">
+<title>扎昆待机首帧几何推演</title>
+<rect width="1270" height="740" fill="#101c30"/>
+<g font-family="Microsoft YaHei, sans-serif" fill="#ebf2fc">
+<text x="28" y="40" font-size="24" font-weight="bold">祭台与八臂 · 共同锚点假设</text>
+<text x="1240" y="39" text-anchor="end" font-size="16">CMS079　280030000　｜　stand / 0</text>
+<g transform="translate(590 762)">
+<path d="M-570 -600H660" stroke="#30425a"/><text x="-565" y="-605" fill="#90a3be">-600</text>
+<path d="M-570 -500H660" stroke="#30425a"/><text x="-565" y="-505" fill="#90a3be">-500</text>
+<path d="M-570 -400H660" stroke="#30425a"/><text x="-565" y="-405" fill="#90a3be">-400</text>
+<path d="M-570 -300H660" stroke="#30425a"/><text x="-565" y="-305" fill="#90a3be">-300</text>
+<path d="M-570 -200H660" stroke="#30425a"/><text x="-565" y="-184" fill="#90a3be">-200</text>
+<path d="M-570 -100H660" stroke="#30425a"/><text x="-565" y="-105" fill="#90a3be">-100</text>
+<path d="M360 -210L368 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M368 -213L379 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M379 -213L389 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M389 -217L398 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M398 -217L407 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M407 -213L417 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M417 -215L423 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M423 -213L428 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M428 -213L433 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M433 -215L440 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M440 -215L450 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-540 -210L-533 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-533 -214L-520 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-520 -215L-505 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-505 -215L-500 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-500 -217L-489 -218" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-489 -218L-475 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-475 -213L-464 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-464 -213L-459 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-459 -214L-450 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M450 -210L459 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M459 -214L467 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M467 -215L472 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M472 -213L486 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M486 -212L493 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M493 -216L508 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M508 -216L516 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M516 -212L523 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M523 -212L529 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M529 -215L535 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M535 -214L540 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-450 -210L-440 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-440 -212L-432 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-432 -210L-425 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-425 -213L-400 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-400 -213L-393 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-393 -215L-381 -211" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-381 -211L-366 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-366 -213L-360 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-570 -210L-540 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M270 -210L277 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M277 -214L290 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M290 -215L305 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M305 -215L310 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M310 -217L321 -218" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M321 -218L335 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M335 -213L346 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M346 -213L351 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M351 -214L360 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M90 -210L100 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M100 -212L108 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M108 -210L115 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M115 -213L140 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M140 -213L147 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M147 -215L159 -211" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M159 -211L174 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M174 -213L180 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-90 -210L-81 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-81 -214L-73 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-73 -215L-68 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-68 -213L-54 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-54 -212L-47 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-47 -216L-32 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-32 -216L-24 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-24 -212L-17 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-17 -212L-11 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-11 -215L-5 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-5 -214L0 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M180 -210L188 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M188 -213L199 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M199 -213L209 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M209 -217L218 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M218 -217L227 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M227 -213L237 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M237 -215L243 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M243 -213L248 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M248 -213L253 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M253 -215L260 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M260 -215L270 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-180 -210L-171 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-171 -214L-163 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-163 -215L-158 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-158 -213L-144 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-144 -212L-137 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-137 -216L-122 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-122 -216L-114 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-114 -212L-107 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-107 -212L-101 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-101 -215L-95 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-95 -214L-90 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M0 -210L7 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M7 -214L20 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M20 -215L35 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M35 -215L40 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M40 -217L51 -218" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M51 -218L65 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M65 -213L76 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M76 -213L81 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M81 -214L90 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-270 -210L-261 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-261 -214L-253 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-253 -215L-248 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-248 -213L-234 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-234 -212L-227 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-227 -216L-212 -216" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-212 -216L-204 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-204 -212L-197 -212" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-197 -212L-191 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-191 -215L-185 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-185 -214L-180 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-360 -210L-353 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-353 -214L-340 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-340 -215L-325 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-325 -215L-320 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-320 -217L-309 -218" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-309 -218L-295 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-295 -213L-284 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-284 -213L-279 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-279 -214L-270 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M540 -210L547 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M547 -214L560 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M560 -215L575 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M575 -215L580 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M580 -217L591 -218" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M591 -218L605 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M605 -213L616 -213" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M616 -213L621 -214" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M621 -214L630 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M630 -210L660 -210" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M411 -266L513 -266" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M513 -266L517 -265" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M517 -265L553 -265" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M292 -327L499 -327" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M499 -327L504 -329" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M504 -329L519 -326" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M519 -326L530 -316" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M530 -316L538 -314" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-521 -422L-314 -422" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-314 -422L-309 -424" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-309 -424L-294 -421" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-294 -421L-283 -411" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-283 -411L-275 -409" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-444 -556L-342 -556" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-342 -556L-338 -555" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-338 -555L-302 -555" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M343 -530L550 -530" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M550 -530L555 -532" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M555 -532L570 -529" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M570 -529L581 -519" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M581 -519L589 -517" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-416 -488L-314 -488" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-314 -488L-310 -487" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-310 -487L-274 -487" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M422 -391L524 -391" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M524 -391L528 -390" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M528 -390L564 -390" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-201 -226L-121 -226" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-121 -226L-113 -215" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-113 -215L-82 -219" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-82 -219L-81 -229" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M-81 -229L0 -231" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M0 -231L22 -227" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M22 -227L24 -219" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M24 -219L100 -217" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M100 -217L106 -225" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M106 -225L191 -225" stroke="#ccd9ed" stroke-width="3"/>
+<path d="M400 -528V-367" stroke="#ccd9ed" stroke-width="3" stroke-dasharray="3 4"/>
+<path d="M-447 -420V-223" stroke="#ccd9ed" stroke-width="3" stroke-dasharray="3 4"/>
+<rect x="-154" y="-616" width="96" height="134" fill="#64e1cd" fill-opacity=".10" stroke="#64e1cd" stroke-width="2" />
+<rect x="-142" y="-483" width="139" height="75" fill="#64e1cd" fill-opacity=".10" stroke="#64e1cd" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="-116" cy="-565" r="4" fill="#64e1cd"/>
+<text x="-107" y="-571" font-size="17" fill="#64e1cd" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 1</text>
+<rect x="85" y="-625" width="91" height="153" fill="#91bbff" fill-opacity=".10" stroke="#91bbff" stroke-width="2" />
+<rect x="27" y="-473" width="128" height="56" fill="#91bbff" fill-opacity=".10" stroke="#91bbff" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="146" cy="-565" r="4" fill="#91bbff"/>
+<text x="155" y="-571" font-size="17" fill="#91bbff" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 2</text>
+<rect x="-239" y="-530" width="132" height="104" fill="#64e1cd" fill-opacity=".10" stroke="#64e1cd" stroke-width="2" />
+<rect x="-203" y="-427" width="188" height="59" fill="#64e1cd" fill-opacity=".10" stroke="#64e1cd" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="-201" cy="-477" r="4" fill="#64e1cd"/>
+<text x="-192" y="-483" font-size="17" fill="#64e1cd" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 3</text>
+<rect x="142" y="-552" width="124" height="124" fill="#91bbff" fill-opacity=".10" stroke="#91bbff" stroke-width="2" />
+<rect x="36" y="-429" width="184" height="57" fill="#91bbff" fill-opacity=".10" stroke="#91bbff" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="220" cy="-485" r="4" fill="#91bbff"/>
+<text x="229" y="-499" font-size="17" fill="#91bbff" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 4</text>
+<rect x="-267" y="-410" width="247" height="107" fill="#64e1cd" fill-opacity=".10" stroke="#64e1cd" stroke-width="2" />
+<circle cx="-231" cy="-359" r="4" fill="#64e1cd"/>
+<text x="-222" y="-365" font-size="17" fill="#64e1cd" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 5</text>
+<rect x="159" y="-504" width="139" height="128" fill="#91bbff" fill-opacity=".10" stroke="#91bbff" stroke-width="2" />
+<rect x="38" y="-403" width="203" height="85" fill="#91bbff" fill-opacity=".10" stroke="#91bbff" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="240" cy="-423" r="4" fill="#91bbff"/>
+<text x="249" y="-437" font-size="17" fill="#91bbff" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 6</text>
+<rect x="-271" y="-296" width="165" height="82" fill="#64e1cd" fill-opacity=".10" stroke="#64e1cd" stroke-width="2" />
+<rect x="-107" y="-355" width="80" height="107" fill="#64e1cd" fill-opacity=".10" stroke="#64e1cd" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="-229" cy="-251" r="4" fill="#64e1cd"/>
+<text x="-220" y="-257" font-size="17" fill="#64e1cd" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 7</text>
+<rect x="48" y="-362" width="256" height="116" fill="#91bbff" fill-opacity=".10" stroke="#91bbff" stroke-width="2" />
+<circle cx="252" cy="-299" r="4" fill="#91bbff"/>
+<text x="261" y="-305" font-size="17" fill="#91bbff" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">臂 8</text>
+<rect x="-185" y="-281" width="355" height="65" fill="#ffba69" fill-opacity=".10" stroke="#ffba69" stroke-width="2" />
+<rect x="-95" y="-596" width="209" height="316" fill="#ffba69" fill-opacity=".10" stroke="#ffba69" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="-22" cy="-511" r="4" fill="#ffba69"/>
+<text x="-13" y="-517" font-size="17" fill="#ffba69" stroke="#101c30" stroke-width="3" paint-order="stroke" font-weight="bold">本体</text>
+<rect x="-193" y="-234" width="384" height="18" fill="#fb7c8c" fill-opacity=".35" stroke="#fb7c8c"/>
+<path d="M-10 -246V-192M-24 -216H4" stroke="white" stroke-width="2"/>
+<text x="-10" y="-166" text-anchor="middle">候选锚点 (−10, −216)</text>
+<text x="-399" y="-184" text-anchor="middle">st00</text>
+</g><text x="30" y="710" font-size="17">实线框为主框　　虚线框为附框　　圆点为 head　　红带为献祭区域　　白线为正向落脚面与绳索</text></g></svg>

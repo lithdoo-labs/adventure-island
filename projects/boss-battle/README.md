@@ -19,6 +19,10 @@
 
 [入侵依据与验证步骤](research/bosses/BB3-INVASION.md)列出了版本差异、项目规则和未开放内容。
 
+## 2 号门的扎昆研究
+
+[BB4.0 普通扎昆研究](research/bosses/zakum/BB4.0-RESEARCH.md)整理了 CMS079 的八臂、三阶段本体、技能和召唤物，结合 OpenMS 与 GMS062 核对祭台事件、部位排序和战斗时序。附[命中范围推演](research/bosses/zakum/GEOMETRY.md)和[资源预算](research/bosses/zakum/RESOURCE-BUDGET.md)。当前可运行版本仍只开放祭台地图。
+
 ## 初始角色
 
 五张地图共用[初始角色配置](content/initial-avatar.json)。头部、身体、发型、脸型分别为 `12000`、`2000`、`38330`、`21001`。

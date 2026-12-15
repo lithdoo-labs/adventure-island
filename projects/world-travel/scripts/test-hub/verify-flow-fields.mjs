@@ -1,4 +1,5 @@
 /** Source/content regression: verify the shipped roots, not only executable freshness. */
+import {installedAvatar} from './initial-avatar.mjs';
 import {decodeEntry as decode} from './field-codec.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -23,14 +24,24 @@ export async function verifyFlowFields(payload,{base,gameRoot=process.cwd(),heli
   const {fields:corridor,catalog}=heliosRoot ? await buildCorridor(heliosRoot,[...old.values(),fields.get('910000000')]) : {fields:[]};
   if(heliosRoot)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m9.west-combat')),catalog);
   assert.equal(fields.size,heliosRoot?180:123);
-  for(const expected of corridor)assert.deepEqual(fields.get(expected.mapId),connectHubField(expected,route,ids),'stale Helios field '+expected.mapId);
+  const avatar = heliosRoot ? await installedAvatar(payload, root) : null;
+  const expectedField = field => {
+    const linked = connectHubField(field,route,ids);
+    return avatar ? avatar.dress(linked) : linked;
+  };
+  if (avatar) {
+    const hub = expectedField(JSON.parse(await readFile(resolve(root,'content/test-hub/free-market-field.json'))));
+    assert.deepEqual(fields.get(hub.mapId), hub);
+    assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap')), hub);
+  }
+  for(const expected of corridor)assert.deepEqual(fields.get(expected.mapId),expectedField(expected),'stale Helios field '+expected.mapId);
   for(const [id,previous]of old){
    const current=fields.get(id);assert.deepEqual(current.mobPlan,previous.mobPlan);assert.deepEqual(current.npcPlan,previous.npcPlan);
    if(Object.hasOwn(FLOW_FIELD_COUNTS,id)){
-    assert.deepEqual(current,connectHubField(await refreshFlowField(previous,{gameRoot:root}),route,ids),'stale generated flow field '+id);
+    assert.deepEqual(current,expectedField(await refreshFlowField(previous,{gameRoot:root})),'stale generated flow field '+id);
     const nodes=current.root.children.filter(n=>n.data?.source?.policy==='obj-flow-reference-v1');assert.equal(nodes.length,FLOW_FIELD_COUNTS[id]);
     maps.push({mapId:id,previousFieldHash:previous.hash,fieldHash:current.hash,objects:nodes.map(n=>({key:n.key,source:n.data.source,layout:n.data.layout,frames:n.data.frames.map(f=>f.frame)}))});
-   }else if(!(heliosRoot && id==='222020100'))assert.deepEqual(current.root,previous.root,'unrelated static map changed '+id);
+   }else if(!(heliosRoot && id==='222020100'))assert.deepEqual(current.root,expectedField(previous).root,'unrelated static map changed '+id);
    for(const node of previous.root.children.filter(n=>n.data?.source?.flow===1)){
     const actual=current.root.children.find(n=>n.key===node.key);assert.ok(actual);
     // Restored paint units consume ranks; all legacy content/anchors/order keys

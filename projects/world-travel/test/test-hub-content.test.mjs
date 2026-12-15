@@ -90,6 +90,20 @@ test('the actual target reader reaches the published village record when Free Ma
   fieldState:hub.fieldState,movementState:{},sourcePortal:{...hub.portalLogicalIndex.entries.find(p=>p.name==='in01'),enabled:true,targetMap:222000000,targetName:'in00'},
   viewport:{width:1000,height:700},travelToken:1,sceneEpoch:0,deferCommit:true,bootstrapMapId:'910000000'});
  assert.equal(result.ok,true);assert.equal(result.ticket.targetPlan.mapId,'222000000');
+ const look=value('struct.AdventureInitialAvatar','default');
+ assert.deepEqual(look.parts,await json('content/initial-avatar.json'));
+ assert.deepEqual(look.transparent,{weapon:1702190});
+ const expected=new Set(Object.entries(look.parts).filter(([slot])=>!(slot in look.transparent))
+   .map(([slot,id])=>slot+'/'+String(id).padStart(8,'0')));
+ for(const plan of [hub,result.ticket.targetPlan]){
+   const host=plan.root.children.find(n=>n.key===plan.fieldState.player.nodeKey);
+   const avatar=host.children.find(n=>n.tag==='ms-avatar');
+   const pages=Object.values(avatar.data.sprites.pages);
+   assert.deepEqual(new Set(pages.map(p=>p.resource.key.split('/').slice(1,3).join('/'))),expected);
+   for(const page of pages)assert.ok(byId.has('resource.Avatar/'+page.resource.key));
+   assert.ok(avatar.data.expressions.default && avatar.data.expressions.hit);
+   assert.ok(avatar.children.some(n=>n.attrs.name==='dragonstrike'));
+ }
  assert.ok(reads.some(([ns,key])=>ns==='struct.AdventureFieldPlan'&&key==='map222000000'));
  assert.ok(!reads.some(([ns,key])=>ns==='struct.AdventureFieldPlan'&&key==='bootstrap'));
 });

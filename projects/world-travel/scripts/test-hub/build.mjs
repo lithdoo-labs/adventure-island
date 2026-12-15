@@ -1,3 +1,4 @@
+import {installAvatar} from './initial-avatar.mjs';
 import {compressFields} from './field-codec.mjs';
 import {registerAudio, verifyAudio} from './audio-content.mjs';
 import {verifyCorridorPermissions} from '../m9/render-permissions.mjs';
@@ -40,7 +41,7 @@ export function connectHubField(field,route,publishedMapIds){
  * where the content, the classic scripts and the production subsystem are read
  * from; the from-source pipeline passes its isolated source view.
  */
-export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot,audio,compress=Boolean(audio),reportDir}={}){
+export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot,avatar,audio,compress=Boolean(audio),reportDir}={}){
   base??=await frozenBase();
   const root=resolve(gameRoot),read=path=>readFile(resolve(root,path));
   const admission=JSON.parse(await read('content/test-hub/admission.json'));
@@ -75,7 +76,12 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
     }
     assert.equal(ids.size,180);
   }
-  for(const field of fields){const connected=connectHubField(field,route,ids);put(record('struct.AdventureFieldPlan','map'+field.mapId,connected));
+  if (avatar) installAvatar(content, avatar);
+  for (const [i, field] of fields.entries()) {
+   const linked = connectHubField(field,route,ids);
+   const connected = avatar ? avatar.dress(linked) : linked;
+   fields[i] = connected;
+   put(record('struct.AdventureFieldPlan','map'+field.mapId,connected));
    if(field.mapId===route.initialMapId)put(record('struct.AdventureFieldPlan','bootstrap',connected));}
   put(record('struct.AdventureNpcMapPlan','map'+free.mapId,free.npcPlan));
   put(record('struct.AdventureMapSimulationPlan','map.'+free.mapId,free.mobPlan));

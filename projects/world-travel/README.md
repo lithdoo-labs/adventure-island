@@ -2,6 +2,10 @@
 
 正式 source-build 包含 180 张地图、16 首离线 BGM 和 165 个短音效。历史 classic 路线保留 123 图。路线与音频分别见 [M9 计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)和[音频改造记录](../../docs/architecture/world-travel-audio-plan.md)。
 
+### 默认角色
+
+正式构建从 [initial-avatar.json](content/initial-avatar.json) 读取 World Travel 的角色和装备，在所有地图使用同一套外观。修改后需重新构建。连身衣占用上下装，透明指节 `1702190` 无可见图层。披风为粉红郊游包 `1102073`，手套为爱心手套 `1082162`。构建报告的 `steps.initial-avatar` 列出已生成和透明的部件。
+
 ### 音频构建与检查
 
 根目录的 `npm run build` 会先构建共享组件和 Travel，再生成 Battle。需要固定版 WZ 解析器和 `source-assets/cms079` 归档。源构建根据最终地图与模板自动生成音乐及音效清单。浏览器限制自动播放时，可按键或触摸激活。换图时同曲续播，另一首曲目从头开始播放。

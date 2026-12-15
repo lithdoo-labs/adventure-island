@@ -33,6 +33,7 @@ import { buildHandoffOverlay } from "../m86/build-handoff-overlay.mjs";
 import { measurementPayload } from "../m86/cost-candidate.mjs";
 import { collectStageFiles } from "../m87/build-content.mjs";
 import { deriveNpcContent, materializeNpcContent, serializeNpcContent } from "../m87/derive-content.mjs";
+import { buildInitialAvatar } from '../test-hub/initial-avatar.mjs';
 import { audioBuilder } from '../test-hub/audio-content.mjs';
 import { buildTestHubPayload } from "../test-hub/build.mjs";
 import { auditHubCosts, readReviewedEnvelopes } from "../test-hub/audit-costs.mjs";
@@ -340,7 +341,9 @@ async function main() {
 
   const audio = audioBuilder({gameRoot: seed.directory, wzRoot: options.wzRoot, parser: parser.directory, out,
     mode: process.env.WORLD_TRAVEL_AUDIO ?? 'full'});
-  const hubOptions = {heliosRoot, base: m87.payload, gameRoot: seed.directory, audio, reportDir: out,
+  const avatar = await buildInitialAvatar({gameRoot: seed.directory, parser: parser.directory, wzRoot: options.wzRoot, out});
+  await step("initial-avatar", async () => avatar.selection);
+  const hubOptions = {avatar, heliosRoot, base: m87.payload, gameRoot: seed.directory, audio, reportDir: out,
     compress: Boolean(audio) || process.env.WORLD_TRAVEL_COMPRESS === '1'};
   if (options.payloadOnly) {
     const outputFile = join(ROOT, "dist/adventure-island-installation-bundle.json");

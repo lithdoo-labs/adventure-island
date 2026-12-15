@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {resolve} from 'node:path';
+import {DEPTH_BASE} from '../../../src/content/map/depth.mjs';
+import {mobWorldOrderKey} from '../../../src/content/map/world-order.mjs';
+import {footholdYAtX} from '../../../src/simulation/movement/foothold-collision-plan.mjs';
+import {addEncounter} from './boss-plan.mjs';
+import {projectRoot, sha256} from './content.mjs';
+
+// Same order for static batch splitting and live ranking. See BB4.0 GEOMETRY.md.
+const anchor = {layer: 5, platform: 0};
+export const altarParts = [...Array.from({length: 8}, (_, i) => String(8800003 + i)), '8800000']
+  .map((templateId, index) => {
+    const placementId = 'boss:' + templateId + ':' + index;
+    const ordinary = mobWorldOrderKey({placementId, sourceOrder: index, depthAnchor: anchor});
+    const primary = DEPTH_BASE + 29985 + Math.floor(index / 2) + 10 * (anchor.layer * 3000 - anchor.platform);
+    return {templateId, orderKey: {...ordinary, primary}};
+  });
+
+export async function addAltarPreview(field, placement, parser, root) {
+  assert.equal(field.mapId, '280030000');
+  const floor = field.footholdCollisionPlan.segments.find(s => s.id === placement.foothold);
+  assert.deepEqual([floor?.layer, floor?.platform], [anchor.layer, anchor.platform]);
+  const x = placement.x, ground = footholdYAtX(floor, x);
+  assert.ok(Number.isFinite(ground));
+  const y = Math.round(ground) - 1;
+  const {archives, templates} = JSON.parse(execFileSync(process.env.PYTHON ?? 'python', [
+    '-B', '-X', 'utf8', resolve(projectRoot, 'scripts/extract_altar.py'), '--parser-root', parser, '--out', root,
+  ], {encoding: 'utf8'}));
+  assert.deepEqual(templates.map(t => t.templateId), altarParts.map(p => p.templateId));
+  const inputs = templates.map(source => ({source, root, idle: 'stand'}));
+  await addEncounter(field, {kind: placement.kind}, inputs, altarParts.map(part => ({...part, x, y})));
+  field.sourceSha256 = sha256(JSON.stringify([field.sourceSha256, placement, archives, altarParts, templates]));
+  return archives;
+}

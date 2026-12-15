@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {projectRoot, sha256} from './content.mjs';
+import {altarParts} from './altar.mjs';
 import {worldRanks} from '../systems/boss-map/runtime.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
 import {buildFieldProjection} from '../../../src/presentation/components/ms-field/src/field-project.mjs';
@@ -47,9 +48,11 @@ export async function buildMaps(gameRoot, hub, original, writeCatalog = false) {
       reactors.push(reactorDrawable(t, t.instances[0], {sortKey: avatarSortKey(5, 0) - 1, sourceOrder: 0, state: 0}));
     }
     const {mapEnvironment} = await readMapEnvironment(gameRoot, mapId);
+    const preview = config.mapMonsters.some(m => m.mapId === mapId && m.kind === 'altar-preview');
     const projection = await buildFieldProjection({mapId, gameRoot, reactors, viewport: {width: 1000, height: 700},
       player: {worldX: exit.x, worldY: exit.y - 10},
-      worldInsertionKeys: [playerWorldOrderKey({layer: UNCONTACTED_LAYER, zM: 0, controllerFlag: false})]});
+      worldInsertionKeys: [...(preview ? altarParts.map(p => p.orderKey) : []),
+        playerWorldOrderKey({layer: UNCONTACTED_LAYER, zM: 0, controllerFlag: false})]});
     const {map, fieldState: {player}} = projection;
     assert.ok(map.closure.ok, 'incomplete map ' + mapId);
     assert.equal(mapEnvironment.swim, 0);

@@ -24,7 +24,7 @@ function sceneLayout(field, screen) {
 function sceneRoots(field, viewport) {
   const roots = [sceneAudio(field)];
   const suffix = ':e' + field.sceneEpoch;
-  if (field.boss) {
+  if (field.boss?.glyphs) {
     const resources = [...field.boss.glyphs, ...field.boss.incomingGlyphs].map(({width, height, resource}) => ({width, height, resource}));
     roots.push({key: 'numbers' + suffix, tag: 'ms-skill-resources', attrs: {}, data: {resources}, children: []});
   }

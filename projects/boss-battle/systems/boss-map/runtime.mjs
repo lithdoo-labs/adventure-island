@@ -78,7 +78,7 @@ export function worldRanks(field, movement) {
     let next = Math.max(...Object.values(ranks).map(Number));
     for (const slot of field.boss.slots) for (const key of Object.values(slot.effects)) ranks[key] = String(++next);
     for (const key of field.boss.numbers) ranks[key] = String(++next);
-    ranks[field.boss.incomingKey] = String(++next);
+    if (field.boss.incomingKey) ranks[field.boss.incomingKey] = String(++next);
   }
   return ranks;
 }
@@ -101,6 +101,7 @@ export function createMapHost(field, arrival, priorIncoming) {
     return projectContactFeedbackAttrs(incoming, {bodyKind: 'avatar', locomotion: movement.locomotion,
       skillActive: !!cast, bodyAttrs, actionClips: {alert: clips.get('alert')}});
   }
+  const fighting = Boolean(field.boss?.damage);
   const bossNodes = new Map();
   if (field.boss) for (const node of field.root.children) {
     bossNodes.set(node.key, node);
@@ -139,22 +140,22 @@ export function createMapHost(field, arrival, priorIncoming) {
         const age = casting?.elapsedMs ?? (pose === action ? elapsedMs : 0);
         const {bodyAttrs} = appearance(incoming, movement, casting, pose, age);
         player = playerContact(incoming, previous, movement, bodyAttrs, visual);
-        if (boss) {
-          boss = stepBoss(boss, field, bossNodes, movement, player);
-          attackSounds(sounds, before, boss, movement, field.boss);
-        }
+      }
+      if (boss) {
+        boss = stepBoss(boss, field, bossNodes, movement, player);
+        if (fighting) attackSounds(sounds, before, boss, movement, field.boss);
       }
       const pending = requests.length;
       if (skills) skills = stepSkills(skills, previous, field.sceneEpoch, 20, requests,
-        boss ? receivers(boss, field.boss) : combat);
-      if (boss && requests.length > pending) {
+        fighting ? receivers(boss, field.boss) : combat);
+      if (fighting && requests.length > pending) {
         settle(boss, requests[pending], field);
         damageSounds(sounds, boss, requests[pending], movement, field.boss);
       }
       // Match World Travel's simultaneous-hit order. A defeated mob cannot
       // deal contact or ordinary damage on its killing tick.
       if (incoming) {
-        const result = receive(incoming, before, boss, field, player, movement);
+        const result = receive(incoming, before, fighting ? boss : null, field, player, movement);
         if (boss && result.outcome) {
           const sound = incomingSound(field, boss, result.outcome, movement);
           if (sound) sounds.push(sound);
@@ -194,7 +195,7 @@ export function createMapHost(field, arrival, priorIncoming) {
     const appearanceAttrs = appearance(incoming, movement, skills?.activeCast, action, elapsedMs);
     if (appearanceAttrs.hostAttrs) add({key: field.player.nodeKey, attrs: {set: appearanceAttrs.hostAttrs}});
     add({key: avatar.key, attrs: {set: appearanceAttrs.bodyAttrs}});
-    if (boss) projectIncoming(incoming, current.incoming, field.boss, add);
+    if (fighting) projectIncoming(incoming, current.incoming, field.boss, add);
     for (const host of root.children) {
       if (host.tag === 'ms-reactor' && host.data.frames.length > 1) {
         const duration = host.data.frames.reduce((sum, f) => sum + f.delay, 0);

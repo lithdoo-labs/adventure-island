@@ -10,6 +10,9 @@ const controllers = {
     },
     backdrop(state) { return state.ship; },
   },
+  'altar-preview': {
+    advance() { return true; },
+  },
   formation: {
     advance() { return true; },
   },

@@ -56,10 +56,13 @@ function resourceLoader(resources) {
   };
 }
 
-async function compileTemplate({source, root, idle}, include) {
+async function compileTemplate({source, root, idle}, include, preview) {
   const {templateId} = source;
   assert.ok(['stand', 'fly'].includes(idle) && source.actions[idle], 'missing idle action');
-  assert.ok(source.actions.die1, 'missing death action');
+  if (preview) {
+    assert.deepEqual(Object.keys(source.actions), ['stand']);
+    assert.deepEqual(source.attacks, {});
+  } else assert.ok(source.actions.die1, 'missing death action');
   const sounds = {};
   for (const [name, metadata] of Object.entries(source.audio)) {
     const ref = await include('resource.Sound', 'mob/' + templateId + '/' + name, resolve(root, name + '.mp3'), 'audio/mpeg');
@@ -94,7 +97,8 @@ async function compileTemplate({source, root, idle}, include) {
 // One compiled template can back many stable slots. Effects belong to each slot. Damage numbers share a scene-wide pool.
 export async function addEncounter(field, event, inputs, spawns, damage, resources = []) {
   assert.ok(!field.boss && spawns.length, 'expected a single populated encounter');
-  assert.ok(Number.isSafeInteger(damage.min) && Number.isSafeInteger(damage.max) &&
+  const preview = event.kind === 'altar-preview';
+  if (!preview) assert.ok(Number.isSafeInteger(damage.min) && Number.isSafeInteger(damage.max) &&
     damage.min > 0 && damage.max >= damage.min && damage.max <= 999999);
   const include = resourceLoader(resources);
   const input = resolve(sourceRoot, 'content/[FSDB]adventure');
@@ -109,14 +113,11 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
     }
     return buildDamageGlyphPlan(rows, key => versions.get(key), family);
   }
-  const glyphs = await damageCatalog('outgoing.red', 'NoRed');
-  const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');
-  const {flySpeed, flyForce} = JSON.parse(await readFile(resolve(input, '[struct]physics.Default/physics.default.json')));
   const templates = {}, art = new Map();
   for (const entry of inputs) {
     const id = entry.source.templateId;
     assert.ok(/^\d+$/.test(id) && !art.has(id), 'invalid or duplicate monster template');
-    const {definition, ...display} = await compileTemplate(entry, include);
+    const {definition, ...display} = await compileTemplate(entry, include, preview);
     templates[id] = definition;
     art.set(id, display);
   }
@@ -126,7 +127,7 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
     const {idle, attacks} = templates[templateId];
     const {actions, auxiliaryResources} = art.get(templateId);
     const key = 'boss:' + templateId + ':' + index, bodyKey = key + ':body';
-    const orderKey = mobWorldOrderKey({placementId: key, sourceOrder: index, depthAnchor});
+    const orderKey = spawns[index].orderKey ?? mobWorldOrderKey({placementId: key, sourceOrder: index, depthAnchor});
     const presentation = {sceneEpoch: field.sceneEpoch, bodyKey};
     const effects = {};
     for (const [name, attack] of Object.entries(attacks)) {
@@ -147,6 +148,13 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
         attrs: {action: idle, facing: 'left', 'frame-index': '0', 'elapsed-ms': '0'},
         data: {presentation, mirroring: idle === 'fly' ? 'directional' : 'fixed', actions, auxiliaryResources}}]});
   }
+  if (preview) {
+    field.boss = {event, templates, slots, numbers: []};
+    return {resources};
+  }
+  const glyphs = await damageCatalog('outgoing.red', 'NoRed');
+  const incomingGlyphs = await damageCatalog('incoming.violet', 'NoViolet');
+  const {flySpeed, flyForce} = JSON.parse(await readFile(resolve(input, '[struct]physics.Default/physics.default.json')));
   function addNumber(key, catalog) {
     field.root.children.push({key, tag: 'ms-damage-number', children: [],
       attrs: {'world-x': '0', 'world-y': '0', 'elapsed-ms': '0', visible: 'false'},

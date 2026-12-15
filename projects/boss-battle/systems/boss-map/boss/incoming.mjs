@@ -11,7 +11,7 @@ const ordinary = buildPlayerContactPlan([], {}).ordinary;
 const point = ({worldX, worldY}) => ({worldX, worldY});
 
 export function enterIncoming(field, previous) {
-  if (!previous && !field.boss) return null;
+  if (!previous && !field.boss?.damage) return null;
   const context = {playerId: field.player.nodeKey, playerSessionToken: 'boss-battle-player',
     sceneEpoch: field.sceneEpoch, contextRevision: field.sceneEpoch};
   if (!previous) return createIncomingHitState({context, admission: 'ready', ...contactRandomDefaults()});

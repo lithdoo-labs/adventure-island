@@ -4,6 +4,7 @@ import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {adoptContent, adoptField, projectRoot, sourceRoot, sha256} from './content.mjs';
 import {extractBoss} from './boss-input.mjs';
+import {addAltarPreview} from './altar.mjs';
 import {addShipBoss} from './boss-plan.mjs';
 import {stageParser} from './parser.mjs';
 import {readProductInput} from './product-input.mjs';
@@ -41,6 +42,11 @@ export async function buildMapContent(hub, original, payload, writeCatalog = fal
       const arena = fields.find(f => f.mapId === placement.mapId);
       assert.ok(arena && source.maps[arena.mapId] && !arena.boss, 'missing or duplicate encounter map');
       const map = source.maps[arena.mapId];
+      if (placement.kind === 'altar-preview') {
+        assert.equal(String(map.reactor?.templateId), '2111001');
+        Object.assign(archives, await addAltarPreview(arena, placement, parserRoot, gameRoot));
+        continue;
+      }
       assert.equal(placement.kind, 'ship-invasion', 'unregistered encounter');
       assert.deepEqual(map.life, []);
       const boss = await extractBoss(parserRoot, gameRoot);

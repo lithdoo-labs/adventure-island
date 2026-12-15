@@ -8,7 +8,7 @@ import {createGameServer, prefix} from '../scripts/serve.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 
-test('PWA install, controls, resize, refresh and four reciprocal portal trips with four player skills', {timeout: 180000}, async () => {
+test('PWA install, controls, resize, refresh and four reciprocal portal trips with four player skills', {timeout: process.env.BB_FULL_FIGHT === '1' ? 240000 : 180000}, async () => {
   const game = createGameServer(), serve = game.listeners('request')[0];
   const server = createServer((req, res) => {
     if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Prior product</title>');
@@ -148,11 +148,13 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       const approach = await snapshot('approach ' + id);
       snapshots.push(approach);
       assert.ok(Math.abs(approach.x - x) <= 20, JSON.stringify([id, approach.x]));
+      const started = performance.now();
       await page.keyboard.down('ArrowUp');
       await settled(id);
+      const entryMs = Math.round(performance.now() - started);
       await page.waitForTimeout(350);
       const boss = await snapshot('arrive ' + id);
-      snapshots.push(boss);
+      snapshots.push({...boss, entryMs});
       assert.equal(boss.map, id);
       assert.ok(Math.abs(boss.y - floorY) < 2);
       assert.equal(boss.npcs.length, npcCount);
@@ -163,7 +165,27 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
         await page.waitForFunction(i => document.querySelector('ms-reactor')?._data.frameIndex !== i, frame, {timeout: 3000});
       }
       assert.equal(boss.skills, 0);
-      assert.equal(boss.mobs, 0);
+      assert.equal(boss.mobs, id === '280030000' ? 9 : 0);
+      if (id === '280030000') {
+        await page.waitForFunction(() => {
+          const parts = [...document.querySelectorAll('ms-mob')];
+          return parts.length === 9 && parts.every(n => {
+            const canvas = n.shadowRoot?.querySelector('canvas');
+            return n.getAttribute('data-render-state') === 'ready' && n.diagnostics().paints >= 3 &&
+              canvas?.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v > 0);
+          });
+        }, null, {timeout: 5000});
+        const parts = await page.locator('ms-mob').evaluateAll(nodes => nodes.map(n => {
+          const world = n.parentElement;
+          return {id: n._data.actions.stand.frames[0].resource.key.split('/')[1],
+            pose: [world.getAttribute('world-x'), world.getAttribute('world-y'), n.getAttribute('action'),
+              n.getAttribute('facing'), n._data.mirroring], rank: Number(world.getAttribute('stack-rank'))};
+        }));
+        assert.deepEqual(parts.sort((a, b) => a.rank - b.rank).map(p => p.id),
+          ['8800003', '8800004', '8800005', '8800006', '8800007', '8800008', '8800009', '8800010', '8800000']);
+        for (const part of parts) assert.deepEqual(part.pose, ['-10', '-216', 'stand', 'left', 'fixed']);
+        assert.equal(await page.locator('ms-damage-number, ms-audio[group=mob]').count(), 0);
+      }
       await music({'200090010': 'Bgm04/ArabPirate', '280030000': 'Bgm06/WelcomeToTheHell',
         '220080001': 'Bgm07/WhereverYouAre', '230040420': 'Bgm12/AquaCave'}[id]);
       if (id === '200090010') {
@@ -188,8 +210,19 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
       await page.screenshot({path: resolve(output, id + '.png')});
       await page.keyboard.up('ArrowUp');
       if (id === '200090010') {
-        await page.keyboard.press('KeyX');
-        await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'rush');
+        // A ship hit can knock the avatar airborne between the screenshot and the press.
+        // Rush is grounded-only. Retry only if no cast started, and still require the real pose.
+        for (let attempt = 0; attempt < 4; attempt++) {
+          await settled(id);
+          await page.keyboard.press('KeyX');
+          try {
+            await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'rush',
+              null, {timeout: 900});
+            break;
+          } catch (error) {
+            if (error.name !== 'TimeoutError' || attempt === 3) throw error;
+          }
+        }
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'rush');
         await page.keyboard.press('ControlLeft');
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') === 'burster2');
@@ -221,8 +254,10 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
           assert.deepEqual(await page.locator('ms-audio[group=mob]').evaluateAll(nodes => nodes.map(n => n.dataset.lastClip)), ['Die', 'Die']);
           await page.screenshot({path: resolve(output, 'deck-cleared.png')});
         }
-      } else if (id === '280030000') await cast('KeyV', 'alert3');
-      else if (id === '220080001') await cast('KeyX', 'rush');
+      } else if (id === '280030000') {
+        await cast('KeyV', 'alert3');
+        assert.equal(await page.locator('ms-world-item[visible=true] > ms-mob[action=stand]').count(), 9);
+      } else if (id === '220080001') await cast('KeyX', 'rush');
       else await cast('ShiftLeft', 'swingP1');
       if (id === '200090010') {
         // Rush and incoming impulses both move the avatar away from the exit.
@@ -266,6 +301,23 @@ test('PWA install, controls, resize, refresh and four reciprocal portal trips wi
         await page.keyboard.press('ArrowUp');
         await settled('910000000');
         await ready();
+        assert.equal(await page.locator('ms-mob').count(), 0);
+      } else if (id === '280030000') {
+        const start = performance.now();
+        await page.keyboard.press('ArrowUp');
+        await settled(id);
+        const revisitMs = Math.round(performance.now() - start);
+        const revisit = await snapshot('altar revisit');
+        snapshots.push({...revisit, entryMs: revisitMs});
+        assert.equal(revisit.mobs, 9);
+        assert.equal(revisit.diagnostics.preparation.retained, boss.diagnostics.preparation.retained);
+        assert.equal(revisit.diagnostics.presentation.binding.sceneEpoch, back.diagnostics.presentation.binding.sceneEpoch + 1);
+        await page.keyboard.press('ArrowUp');
+        await settled('910000000');
+        await ready();
+        const returned = await snapshot('return from second altar visit');
+        snapshots.push(returned);
+        assert.equal(returned.diagnostics.preparation.retained, back.diagnostics.preparation.retained);
         assert.equal(await page.locator('ms-mob').count(), 0);
       }
     }

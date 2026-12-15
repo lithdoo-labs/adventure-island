@@ -21,6 +21,29 @@ page.on('requestfailed',r=>{
 const report={schemaVersion:1,bundleId:payload.bundleId,sha256:sha(bytes),browser:browser.version(),steps:[],fixture:'none; unmodified staging scripts, Content, executable and clock'};
 const audioEntry=payload.content.find(e=>e.namespace==='struct.AdventureAudioPlan');
 const audio=audioEntry && decodeEntry(audioEntry);
+const forms = process.env.GAME_FROZEN_PRESENTATION !== '1' && payload.content.some(e=>e.namespace==='struct.AdventurePlayerSkillPlan');
+async function expectBody(id) {
+ const node=page.locator(id ? 'ms-morph' : 'ms-avatar');
+ await node.waitFor({state:'attached'});
+ await page.waitForFunction(tag=>document.querySelector(tag)?.getAttribute('data-render-state')==='ready',id?'ms-morph':'ms-avatar');
+ if(id) assert.equal(await node.evaluate(el=>el._data.actions.stand.frames[0].resource.key),'travel/'+id);
+}
+async function padPress(index) {
+ await page.evaluate(async i=>{
+  const button=navigator.getGamepads()[0].buttons[i];
+  const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  Object.assign(button,{pressed:true,touched:true,value:1});
+  await tick();
+  Object.assign(button,{pressed:false,touched:false,value:0});
+  await tick();
+ },index);
+}
+async function attack(key,action) {
+ if(typeof key==='number') await padPress(key);
+ else await page.keyboard.press(key,{delay:35});
+ await page.waitForFunction(a=>document.querySelector('ms-avatar,ms-morph')?.getAttribute('action')===a,action);
+ await page.waitForFunction(a=>document.querySelector('ms-avatar,ms-morph')?.getAttribute('action')!==a,action);
+}
 async function checkMusic(mapId) {
  if(!audio)return;
  const track=audio.resources[audio.maps[mapId]].key;
@@ -48,18 +71,49 @@ try{
  const origin='http://127.0.0.1:'+server.address().port;
  const response=await page.goto(origin+'/');assert.equal(response.status(),200);assert.equal(new URL(page.url()).pathname,prefix);await ready(180000);
  await step('fresh install starts in Free Market with eleven ready NPCs and its TV',async()=>{
-  if(audio){await page.keyboard.press('Shift');await checkMusic('910000000');}
+  if(audio){await page.keyboard.press('KeyC');await checkMusic('910000000');}
   const s=await snapshot();assert.equal(s.map,'910000000');assert.equal(s.npcs.length,11);assert.ok(s.npcs.every(n=>n.ready==='ready'));assert.ok(s.npcs.some(n=>n.id==='9250025'));
   assert.ok(await page.evaluate(id=>navigator.serviceWorker.controller&&Object.keys(localStorage).some(k=>k.endsWith(id)),payload.bundleId));
   await page.screenshot({path:join(out,'startup.png')});return s;
  });
+ if(forms) {
+  await page.evaluate(()=>{
+   const pad={connected:true,id:'Travel test',mapping:'standard',index:0,axes:[0,0,0,0],
+    buttons:Array.from({length:17},()=>({pressed:false,touched:false,value:0}))};
+   Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+  });
+  await page.waitForTimeout(250);
+  try {
+   await attack(0,'jump');
+   await attack(6,'somersault');
+   await attack(7,'straight');
+   await padPress(1);await expectBody('1100');
+   await padPress(3);await expectBody('1100');
+   await attack(6,'shockwave');
+   await attack(7,'fist');
+   console.log('standard gamepad jump, normal attacks, transform, blocked switch and transformed attacks passed');
+  } finally {await page.evaluate(()=>{delete navigator.getGamepads;});}
+ }
  for(const link of route.links)await step(link.label+' real keyboard round trip',async()=>{
   const entry=decodeEntry(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap')).portalLogicalIndex.entries.find(p=>p.name===link.hubPortal);
   await moveX(entry.x);await page.keyboard.press('ArrowUp',{delay:30});await page.waitForFunction(id=>document.querySelector('ms-scene-view')?._data.mapId===id,link.mapId);await ready();
   await checkMusic(link.mapId);
+  if(forms) await expectBody(link===route.links[0]?'1100':'1101');
   const city=await snapshot();assert.equal(city.map,link.mapId);await page.screenshot({path:join(out,link.mapId+'.png')});
   await page.keyboard.press('ArrowUp',{delay:30});await page.waitForFunction(()=>document.querySelector('ms-scene-view')?._data.mapId==='910000000');await ready();
   await checkMusic('910000000');
+  if(forms) {
+   await expectBody(link===route.links[0]?'1100':'1101');
+   if(link===route.links[0]){
+    await attack('ShiftLeft','shockwave');
+    await page.keyboard.press('KeyX',{delay:40});await expectBody(null);
+    await page.keyboard.press('KeyV',{delay:40});await expectBody('1101');
+    await page.keyboard.press('KeyX',{delay:40});await expectBody('1101');
+   }
+   if(link===route.links.at(-1)){
+    await page.keyboard.press('KeyV',{delay:40});await expectBody(null);
+   }
+  }
   const back=await snapshot();assert.ok(Math.abs(back.x-entry.x)<=5);await page.screenshot({path:join(out,'return-'+link.hubPortal+'.png')});return {city,back};
  });
  await step('Retry recovers resource rejection on the actual hub',async()=>{const limit=await page.evaluate(()=>{const f=document.querySelector('ms-viewport-frame'),s=f.getRenderResourceService(),limit=s.config.maxDecodedBytes;s.configure({maxDecodedBytes:1});f._preparation.schedule();return limit;});
@@ -69,11 +123,12 @@ try{
   await moveX(-950);await page.keyboard.press('ArrowUp',{delay:30});await page.waitForTimeout(300);const s=await snapshot();assert.equal(s.map,'910000000');
   await page.screenshot({path:join(out,'removed-exit.png')});return s;
  });
- await step('held direction resumes after the original C, X and V skill commands',async()=>{
+ await step('held direction resumes after super transform and both trigger skills',async()=>{
   const samples=[];await page.keyboard.down('ArrowRight');
   try{
-   for(const key of ['KeyC','KeyX','KeyV']){
-    const skill={KeyC:'5121003',KeyX:'5121004',KeyV:'5121005'}[key];
+   const keys=forms?['KeyV','ControlLeft','ShiftLeft']:['KeyC','KeyX','KeyV'];
+   for(const [index,key] of keys.entries()){
+    const skill=['5121003','5121004','5121005'][index];
     const player=page.locator('ms-audio[group=skill]');
     const count=audio?.skills[skill] ? Number(await player.getAttribute('data-plays')) : null;
     await page.keyboard.press(key,{delay:30});

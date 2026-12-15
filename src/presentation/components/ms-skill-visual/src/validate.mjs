@@ -34,7 +34,7 @@ function skillResourceRef(visualFrame, label, effect = false) {
 
 function frame(value, label, effect = false) {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
-  const allowed = new Set(["durationMs", "width", "height", "origin", "resource"]);
+  const allowed = new Set(["durationMs", "width", "height", "origin", "resource", "pageWidth", "pageHeight", "sourceX", "sourceY"]);
   for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${label}.${key} is not allowed`);
   integer(value.durationMs, `${label}.durationMs`, 0, SKILL_VISUAL_LIMITS.maxDurationMs);
   integer(value.width, `${label}.width`, 1, SKILL_VISUAL_LIMITS.maxDimension);
@@ -43,6 +43,13 @@ function frame(value, label, effect = false) {
   if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
   integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
   integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
+  if (["pageWidth", "pageHeight", "sourceX", "sourceY"].some(key => key in value)) {
+    if (value.resource?.namespace !== "resource.Skill") fail("unsupported sprite sheet");
+    integer(value.pageWidth, "pageWidth", value.width, SKILL_VISUAL_LIMITS.maxDimension);
+    integer(value.pageHeight, "pageHeight", value.height, SKILL_VISUAL_LIMITS.maxDimension);
+    integer(value.sourceX, "sourceX", 0, value.pageWidth - value.width);
+    integer(value.sourceY, "sourceY", 0, value.pageHeight - value.height);
+  }
   skillResourceRef(value, `${label}.resource`, effect);
 }
 

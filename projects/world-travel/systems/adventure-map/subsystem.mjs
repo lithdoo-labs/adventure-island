@@ -1,3 +1,6 @@
+import {loadFormPlan} from './presentation/combat/form-plan.mjs';
+import {withFormAttacks} from './combat/player/player-attack-content-plan.mjs';
+import {activeForm} from './avatar/form-skills.mjs';
 import {prepareAudio, readAudioPlan, sceneRoots, emitSounds} from './presentation/audio/scene-audio.mjs';
 import {collectSounds} from './presentation/audio/combat-audio.mjs';
 import {combatBusiness} from './combat/map-combat-phases.mjs';
@@ -341,6 +344,9 @@ export default defineSubsystem((scope) => ({
           throw error;
         }
       }
+      if (bootstrap.value?.skillStamp) {
+        skillPlan = await loadFormPlan(scope.content ?? scope,frame.signal,bootstrap.value.skillStamp,avatarTemplate,skillPlan);
+      }
       const avatarAttrs = projectAvatarLocomotionAttrs(fieldState);
       avatarFacing = avatarAttrs.facing;
       avatarAction = avatarAttrs.action;
@@ -352,6 +358,7 @@ export default defineSubsystem((scope) => ({
       if (initialMapCandidate) {
         const playerFormat=activePlan.mobPlan.ordinaryPolicy?.playerAttackContentFormat ?? 1;
         attackContent = await loadPlayerAttackContentPlan(scope.content ?? scope, frame.signal, playerFormat,activePlan.mobPlan);
+        attackContent = withFormAttacks(attackContent,skillPlan);
         if(hasOrdinaryCombat(activePlan.mobPlan)){
           ordinaryPlan=await loadMobOrdinaryAttackPlan(scope.content??scope,frame.signal);
           if(ordinaryPlan.compatibilityStamp!==activePlan.mobPlan.ordinaryContentStamp)throw new TypeError('foreign ordinary content stamp');
@@ -513,7 +520,7 @@ export default defineSubsystem((scope) => ({
         const restored = rekeyAvatarNode(avatarTemplate,playerPresentation.activeBody.key);
         const sourceBody = currentBody.key===playerPresentation.activeBody.key ? currentBody : phase.bodyKind==='morph'
           ? morphRenderNode({key:playerPresentation.activeBody.key,action:phase.action,facing:bodyAttrs.facing,
-            timing:phase.timing,actions:skillPlan.morph.actions,sceneEpoch,opacity:phase.opacity})
+            timing:phase.timing,actions:activeForm(skillPlan,playerPresentation.activeBody).actions,sceneEpoch,opacity:phase.opacity})
           : {...restored,data:{...restored.data,presentation:{sceneEpoch,bodyKey:restored.key}}};
         const body = {...sourceBody,attrs:{...sourceBody.attrs,...bodyAttrs}};
         const placed = withLiveWorldPlacement(worldItem,nextField.player);
@@ -525,7 +532,7 @@ export default defineSubsystem((scope) => ({
           presentation:effect.presentation ?? {sceneEpoch,effectKey:effect.key},visible:effect.visible ?? true}));
         const skillEffects = projectCasterEffects(attackRuntime);
         for (const slot of [seal, stun, slow, ...playerEffects]) if (slot) skillEffects.push(
-          projectControlFeedback(slot,attackRuntime.combatContext,body.key,contactVisuals[phase.bodyKind],bodyAttrs,nextField.player));
+          projectControlFeedback(slot,attackRuntime.combatContext,body.key,contactVisuals[playerPresentation.activeBody.morphId] ?? contactVisuals[phase.bodyKind],bodyAttrs,nextField.player));
         effects.push(...skillEffects.map(entry => entry.node));
         const statics = activeRenderChildren.filter(child=>child.key!==PLAYER_WORLD_ITEM_KEY
           && child.tag!=='ms-effect' && child.tag!=='ms-damage-number');
@@ -835,7 +842,7 @@ export default defineSubsystem((scope) => ({
             sceneGate.commit(nextSceneBinding);
 
           },
-          installPresentation({next,sound:nextSound,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival}) {
+          installPresentation({next,targetAvatar,sound:nextSound,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival}) {
             sound = nextSound;
             activePlan = next.activePlan;
             projection = next.projection;
@@ -873,7 +880,7 @@ export default defineSubsystem((scope) => ({
             avatarProjectedFrame = avatarAttrs["frame-index"];
             avatarElapsedMs = 0;
             presentation = installBodyCarrier(lrss,nextPresentation);
-            avatarTemplate = nextAvatarNode ?? avatarTemplate;
+            avatarTemplate = targetAvatar ?? nextAvatarNode ?? avatarTemplate;
             simAccumulatorMs = 0;
             movementIntent = nextMovementIntent;
           },
@@ -997,6 +1004,8 @@ export default defineSubsystem((scope) => ({
         },
         onEvent(event) {
           applySafely(() => {
+            if (skillPlan?.forms && (event.button === 'east' || event.button === 'north')
+              && heldButtons.includes('east') && heldButtons.includes('north')) return;
             if (!transition.playable || admitAvatarSkill(event)) return;
             if (presentation.activeCast) return;
             const upEdge = controlsUpEdgeFromEvent(event);

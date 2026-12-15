@@ -69,7 +69,7 @@ export function resolveAttackNode(context,map,input,state,cast,nextCast,nextAtMs
         castSerial: cast.castSerial, nodeIndex: cast.nextNodeIndex, targetInstanceId: view.mob.instanceId, skillId: cast.skillId,
         kind: amount === 0 ? "miss" : "damage", amount, committedAtMs: nextAtMs,
         numberAnchor: { worldX: (view.bounds.left + view.bounds.right) / 2,
-          worldY: view.bounds.top - 15 - (cast.skillId === "5121004" ? 15 * cast.nextNodeIndex : 0) },
+          worldY: view.bounds.top - 15 - (context.content.policy.skills[cast.skillId].nodeTimesMs.length > 1 ? 15 * cast.nextNodeIndex : 0) },
         jitter: attackNumberJitter(eventId, amount) }));
       if (amount !== 0) {
         nextCast.targetSummaries = nextCast.targetSummaries.filter(s => s.targetInstanceId !== view.mob.instanceId);

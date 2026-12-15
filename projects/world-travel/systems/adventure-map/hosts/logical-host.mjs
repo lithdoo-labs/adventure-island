@@ -5,7 +5,8 @@ import {planCrossMapPortalArrival} from '../portal/logic/portal-logical-transact
 import {createLogicalMapSession} from './logical-map-lifecycle.mjs';
 import {prepareHandoff} from '../../../../../src/simulation/orchestration/handoff.mjs';
 import {carryPortalControls} from '../portal/logic/portal-control-carry.mjs';
-import {AVATAR_BODY_KEY} from '../avatar/avatar-body-action.mjs';
+import {resolveSkillCommand,canUseFormCommand} from '../avatar/form-skills.mjs';
+import {AVATAR_BODY_KEY,prepareBodyArrival} from '../avatar/avatar-body-action.mjs';
 /** Independent World Travel host with synchronous publication. No AdventureSubsystem, MapSession,
  * Render domain, paint readiness, wall clock or background loop. Callers supply
  * already admitted original content and a runtime; policy remains in this project.
@@ -62,9 +63,12 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
       incoming:combat.state,ordinary:combat.ordinary,eventSequence:combat.eventSequence,
       slow:combat.slow,stun:combat.stun,seal:combat.seal,playerEffects:combat.playerEffects}));},
     admit(request,{ready=true,travelPending=field.portalTravel?.phase==='preparing'}={}) {
-      open();const attacking=request.button!=='west';
-      if((combat.stun||combat.seal)&&(attacking||body.activeBody.kind!=='morph'))return false;
-      if(attacking&&(!ready||travelPending||combat.attack.state.error||combat.attack.dispelledCast))return false;
+      open();
+      const command = skillPlan.forms && resolveSkillCommand(skillPlan,body.activeBody,request.button);
+      if (skillPlan.forms && !canUseFormCommand(command,{ready,travelPending,combat,attack:combat.attack})) return false;
+      const attacking = command ? command.kind === 'attack' : request.button!=='west';
+      if(!command&&(combat.stun||combat.seal)&&(attacking||body.activeBody.kind!=='morph'))return false;
+      if(!command&&attacking&&(!ready||travelPending||combat.attack.state.error||combat.attack.dispelledCast))return false;
       const admission=admitSkill(body,{...request,...bodyContext(field),plan:skillPlan,fieldLimit:fieldPlan.mapEnvironment?.fieldLimit??0});
       if(!admission.accepted)return false;
       const old=body.activeBody.key;
@@ -192,6 +196,7 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
           incomingState:departure.state,eventSequence:sourceCombat.eventSequence,controls:carried});
         const nextBody=createBodyActionState(commit.sceneEpoch);
         nextBody.activeBody.key=body.activeBody.key===targetAvatar.key?targetAvatar.key:`${AVATAR_BODY_KEY}:e${commit.sceneEpoch}:b1`;
+        if (skillPlan.forms) prepareBodyArrival(body,nextBody);
         const arrival=handler.prepareArrival(candidate.next.map,commit.movementState);
         let publish;
         const handoff=prepareHandoff({

@@ -4,6 +4,23 @@
   function level(value) {
     return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
   }
+  var readPools = /* @__PURE__ */ new WeakMap();
+  async function readSound(resources, ref) {
+    let pool = readPools.get(resources);
+    if (!pool) {
+      pool = { active: 0, waiting: [] };
+      readPools.set(resources, pool);
+    }
+    if (pool.active < 4) pool.active++;
+    else await new Promise((resolve) => pool.waiting.push(resolve));
+    try {
+      return await resources.resource(ref.databasePath ?? "adventure", ref.namespace, ref.key, ref.contentVersion);
+    } finally {
+      const next = pool.waiting.shift();
+      if (next) next();
+      else pool.active--;
+    }
+  }
   async function soundBytes(resources, ref) {
     if (ref?.namespace !== "resource.Sound" || !ref.key || !/^sha256:[0-9a-f]{64}$/.test(ref.contentVersion))
       throw new TypeError("Invalid sound reference");
@@ -22,7 +39,7 @@
         throw new Error("Audio parts checksum mismatch");
       return bytes;
     }
-    const entry = await resources.resource(ref.databasePath ?? "adventure", ref.namespace, ref.key, ref.contentVersion);
+    const entry = await readSound(resources, ref);
     if (entry.contentVersion !== ref.contentVersion || entry.mime !== "audio/mpeg") throw Error("Invalid sound resource");
     return entry.bytes;
   }

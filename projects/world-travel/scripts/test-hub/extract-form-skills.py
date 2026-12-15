@@ -1,0 +1,109 @@
+"""Compile only the Travel form frames and the four additional attack clips."""
+import json
+import sys
+from contextlib import ExitStack
+from hashlib import file_digest, sha256
+from pathlib import Path
+
+from PIL import Image
+
+parser, root, out = map(Path, sys.argv[1:])
+sys.path.insert(0, str(parser))
+from wzpy import WzCanvasProperty, WzFile, WzUolProperty
+from wzpy.canvas import decode_canvas
+
+config = json.loads((Path(__file__).resolve().parents[2] / 'content/skills.json').read_text())
+hashes = {a['path']: a['sha256'] for a in json.loads((root / 'manifest.json').read_text())['archives']}
+locomotion = ['stand', 'walk', 'jump', 'prone', 'fly', 'sit', 'ladder', 'rope']
+
+
+def archive(stack, name):
+    with (root / name).open('rb') as stream:
+        if file_digest(stream, 'sha256').hexdigest() != hashes[name]:
+            raise ValueError('Unexpected archive ' + name)
+    package = WzFile.open(str(root / name), region='EMS')
+    stack.callback(package.close)
+    return dict(package.root.walk_images())
+
+
+def resolve(node):
+    seen = set()
+    while isinstance(node, WzUolProperty):
+        if id(node) in seen:
+            raise ValueError('Cyclic frame reference')
+        seen.add(id(node))
+        node = node.parent.get(node.value)
+    return node
+
+
+def frames(branch, images):
+    rows = []
+    for node in branch.children():
+        if not node.name.isdigit():
+            continue
+        canvas = resolve(node)
+        if not isinstance(canvas, WzCanvasProperty):
+            raise ValueError('Expected a frame in ' + branch.name)
+        props = {c.name: c.value for c in canvas.children() if c.name in ('origin', 'delay', 'lt', 'rb')}
+        image = decode_canvas(canvas, region='EMS').convert('RGBA')
+        identity = (image.size, sha256(image.tobytes()).digest())
+        frame = dict(width=image.width, height=image.height, origin=props['origin'], durationMs=props['delay'])
+        images.setdefault(identity, (image, []))[1].append(frame)
+        rows.append(dict(frame=node.name, properties=props, visual=frame))
+    if not rows:
+        raise ValueError('Empty clip ' + branch.name)
+    return sorted(rows, key=lambda row: int(row['frame']))
+
+
+def pack(name, images):
+    # Exact, unscaled RGBA frames. Share repeated pixels without sharing origins or hit boxes.
+    shelves = []
+    width = height = 0
+    for image, refs in sorted(images.values(), key=lambda item: -item[0].height):
+        shelf = next((r for r in shelves if r[0] + image.width <= 1024), None)
+        if shelf is None:
+            shelf = [0, height]
+            shelves.append(shelf)
+            height += image.height
+        for ref in refs:
+            ref.update(sourceX=shelf[0], sourceY=shelf[1])
+        shelf[0] += image.width
+        width = max(width, shelf[0])
+    page = Image.new('RGBA', (width, height))
+    for image, refs in images.values():
+        page.paste(image, (refs[0]['sourceX'], refs[0]['sourceY']))
+    path = out / (name + '.png')
+    page.save(path)
+    resource = dict(namespace='resource.Skill', key='travel/' + name,
+                    contentVersion='sha256:' + sha256(path.read_bytes()).hexdigest())
+    for _, refs in images.values():
+        for ref in refs:
+            ref.update(pageWidth=width, pageHeight=height, resource=resource)
+
+
+with ExitStack() as stack:
+    skills = archive(stack, 'Skill.wz')
+    morphs = archive(stack, 'Morph.wz')
+    levels, bodies, effects, images = {}, {}, {}, {}
+    for skill, level in config['levels'].items():
+        node = skills[skill[:3]+'.img'].parse().get('skill/' + skill)
+        props = {c.name: c.value for c in node.get('level/' + str(level)).children()}
+        if node.get('action'):
+            props['action'] = node.get('action/0').value
+        levels[skill] = props
+        if 'morph' in props or skill in ('5121004', '5121005'):
+            continue
+        # The base branches play once per cast/target. Numbered variants are alternative art.
+        effects[skill] = {key: [r['visual'] for r in frames(node.get(path), images)]
+                          for key, path in [('use', 'effect'), ('hit', 'hit/0')]}
+    pack('attacks', images)
+    for form in config['forms'].values():
+        if 'morphId' not in form:
+            continue
+        mid = form['morphId']
+        morph = morphs[mid + '.img'].parse()
+        actions = locomotion + [levels[i]['action'] for i in form['bindings'].values() if i in effects or i in ('5121004', '5121005')]
+        images = {}
+        bodies[mid] = {action: frames(morph.get(action), images) for action in sorted(actions)}
+        pack(mid, images)
+    (out / 'skills.json').write_text(json.dumps(dict(config=config, levels=levels, bodies=bodies, effects=effects)))

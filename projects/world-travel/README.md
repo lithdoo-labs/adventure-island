@@ -1,6 +1,18 @@
 # World Travel（原 Adventure Island 游戏目录）
 
-正式 source-build 包含 180 张地图、16 首离线 BGM 和 165 个短音效。历史 classic 路线保留 123 图。路线与音频分别见 [M9 计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)和[音频改造记录](../../docs/architecture/world-travel-audio-plan.md)。
+正式 source-build 包含 180 张地图、16 首离线 BGM 和 175 个短音效。历史 classic 路线保留 123 图。路线与音频分别见 [M9 计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)和[音频改造记录](../../docs/architecture/world-travel-audio-plan.md)。
+
+### 操作与变形
+
+正式包从 [skills.json](content/skills.json) 读取三种形态的技能，修改后需要重新构建。South（键盘 Z）固定跳跃，West（C）预留。标准手柄使用物理扳机键。
+
+| 当前形态 | East / X | North / V | LT / 左 Shift | RT / 左 Ctrl |
+|---|---|---|---|---|
+| 普通 | 超人变形 | 超级变身 | 半月踢 | 百裂拳 |
+| 超人变形 | 取消 | 无效 | 碎石乱击 | 光速拳 |
+| 超级变身 | 无效 | 取消 | 索命 | 金手指 |
+
+变形使用女版 1100 和 1101。再次按原键解除，回到普通角色后才能进入另一种形态。换图保留剩余变形时间和技能冷却，清除旧地图的攻击与目标。时间到或被驱散时恢复原装。旧里程碑内容没有形态配置，回放保留旧按键。
 
 ### 默认角色
 

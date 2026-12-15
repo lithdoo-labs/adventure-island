@@ -41,7 +41,7 @@ export function connectHubField(field,route,publishedMapIds){
  * where the content, the classic scripts and the production subsystem are read
  * from; the from-source pipeline passes its isolated source view.
  */
-export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot,avatar,audio,compress=Boolean(audio),reportDir}={}){
+export async function buildTestHubPayload({outputFile='dist/adventure-island-installation-bundle.json',base,gameRoot=process.cwd(),heliosRoot,avatar,formSkills,audio,compress=Boolean(audio),reportDir}={}){
   base??=await frozenBase();
   const root=resolve(gameRoot),read=path=>readFile(resolve(root,path));
   const admission=JSON.parse(await read('content/test-hub/admission.json'));
@@ -77,6 +77,7 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
     assert.equal(ids.size,180);
   }
   if (avatar) installAvatar(content, avatar);
+  const skillStamp = formSkills?.(content,record);
   for (const [i, field] of fields.entries()) {
    const linked = connectHubField(field,route,ids);
    const connected = avatar ? avatar.dress(linked) : linked;
@@ -115,7 +116,7 @@ export async function buildTestHubPayload({outputFile='dist/adventure-island-ins
     payload.content = [...content.values()].sort((a,b)=>a.namespace<b.namespace?-1:a.namespace>b.namespace?1:a.key<b.key?-1:a.key>b.key?1:0);
   }
   if (compress) {
-    const stats = compressFields(payload.content, Boolean(audio));
+    const stats = compressFields(payload.content, Boolean(audio),skillStamp);
     if (reportDir) await writeFile(resolve(reportDir,'field-codec-audit.json'),JSON.stringify(stats,null,2));
   }
   if (audio) {

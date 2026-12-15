@@ -14,7 +14,13 @@ export function collectSounds(cues, sound, runtime, listener, {outgoing, incomin
       if (cue) cues.push(cue);
     }
     const deaths = outgoing?.settlements?.filter(s => s.lethal) ?? [];
+    const played = new Set();
     for (const hit of outgoing?.outcomes ?? []) {
+      if (hit.kind === 'damage' && hit.amount > 0 && !played.has(hit.skillId)) {
+        played.add(hit.skillId);
+        const cue = sound.cue('skill', 'player', 'hit' + hit.skillId, hit.eventId);
+        if (cue) cues.push(cue);
+      }
       if (hit.kind === 'damage' && hit.amount > 0 && !deaths.some(s => s.eventId === hit.eventId))
         add(hit.targetInstanceId, 'Damage', hit.eventId);
     }

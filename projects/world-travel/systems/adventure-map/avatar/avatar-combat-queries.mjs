@@ -9,7 +9,7 @@ export function avatarCombatQueries(args) {
       const { presentation, fieldState } = args;
       return Object.freeze({
         presentation: Object.freeze({sceneEpoch:presentation.sceneEpoch,elapsedMs:presentation.elapsedMs,
-          activeBody:Object.freeze({kind:presentation.activeBody.kind}),morphRemainingMs:presentation.morphRemainingMs}),
+          activeBody:Object.freeze({...presentation.activeBody}),morphRemainingMs:presentation.morphRemainingMs}),
         player:Object.freeze({worldX:fieldState.player.worldX,worldY:fieldState.player.worldY}),
       });
     },

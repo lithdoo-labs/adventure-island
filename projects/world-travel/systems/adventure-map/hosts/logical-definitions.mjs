@@ -1,13 +1,14 @@
 /** Adapts already admitted World Travel content. Source Plans stay private to the product. */
 import {defineAction,defineBody,defineMap,defineMobTemplate} from '../../../../../src/simulation/contracts/definitions.mjs';
 import {PlayerSkillRegistry,MobSkillRegistry} from '../../../../../src/simulation/skills/skill-registry.mjs';
+import {FORM_ATTACKS} from '../avatar/form-skills.mjs';
 import {ATTACK_PRESENTATIONS} from '../avatar/avatar-body-action.mjs';
 const maps=new WeakMap(),players=new WeakMap(),bindings=new WeakMap();
 export function playerDefinitions(content) {
   let registry=players.get(content);if(registry)return registry;
   registry=new PlayerSkillRegistry({capabilities:['attack']});
   for(const [id,policy] of Object.entries(content.policy.skills))registry.register({version:1,id,
-    revision:content.compatibilityStamp,action:'morph/'+ATTACK_PRESENTATIONS[id].action,requires:['attack'],
+    revision:content.compatibilityStamp,action:(content.skills[id].body ?? 'morph')+'/'+(FORM_ATTACKS[id] ?? ATTACK_PRESENTATIONS[id]).action,requires:['attack'],
     nodes:policy.nodeTimesMs.map(atMs=>({atMs,operation:'attack'}))});
   players.set(content,registry);return registry;
 }
@@ -54,8 +55,14 @@ export function playerBodies(skillPlan,avatar,revision){
     actions.push(defineAction({version:1,id:'avatar/'+name,revision,playback:clip.playback.mode,
       frames:clip.frames.map(f=>({durationMs:f.durationMs,geometry:[{purpose:'main-body',rect:name==='prone'?skillPlan.contact.ordinary.prone:skillPlan.contact.ordinary.standing}]}))}));
   }
-  for(const [name,clip] of Object.entries(skillPlan.morph.actions))actions.push(defineAction({version:1,id:'morph/'+name,revision,
-    playback:clip.playback.mode,frames:clip.frames.map((f,i)=>({durationMs:f.durationMs,geometry:geometry(skillPlan.contact.morph[name][i])}))}));
-  const bodies=['avatar','morph'].map(id=>defineBody({version:1,id,revision,actions:actions.filter(a=>a.id.startsWith(id+'/')).map(a=>a.id)}));
+  const forms = skillPlan.forms ? Object.values(skillPlan.forms).filter(f=>f.morphId) : [{...skillPlan.morph,contact:skillPlan.contact}];
+  const bodyIds = ['avatar'];
+  for (const form of forms) {
+    const prefix = form.morphId ? 'morph/'+form.morphId : 'morph';
+    bodyIds.push(prefix);
+    for(const [name,clip] of Object.entries(form.actions))actions.push(defineAction({version:1,id:prefix+'/'+name,revision,
+    playback:clip.playback.mode,frames:clip.frames.map((f,i)=>({durationMs:f.durationMs,geometry:geometry(form.contact.morph[name][i])}))}));
+  }
+  const bodies=bodyIds.map(id=>defineBody({version:1,id,revision,actions:actions.filter(a=>a.id.startsWith(id+'/')).map(a=>a.id)}));
   return Object.freeze({actions:Object.freeze(actions),bodies:Object.freeze(bodies)});
 }

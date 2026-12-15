@@ -17,6 +17,8 @@ export { SKILL_BY_BUTTON, ATTACK_PRESENTATIONS, PRESENTATION_ATTACK_SPEED, MORPH
   AVATAR_BODY_KEY, MORPH_BODY_KEY, MORPH_BODY_FADE_MS, TRANSFORM_EFFECT_NAMES,
   movementCoefficient, scaledMovementConfig, attackClipAtSpeed, displayedBodyAction,
   locomotionActionName, morphStatsFromLevelRows, allocateBodyKey, admitSkill } from '../../avatar/avatar-body-action.mjs';
+import {activeForm} from '../../avatar/form-skills.mjs';
+import {skillImage} from '../../../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs';
 const SOURCE_FACING = "left";
 export function createPresentationState(sceneEpoch=0) {
   return {...createBodyActionState(sceneEpoch),effectSerial:0,bodyOpacity:255,
@@ -126,7 +128,7 @@ export function presentationPhase(state, { locomotion, ropeLadder = false, avata
   const elapsed = skillBody ? state.activeCast.elapsedMs : state.locomotionElapsedMs;
   const clip = skillBody
     ? skillBody.clip
-    : (state.activeBody.kind === "morph" ? plan?.morph?.actions?.[action] : avatarClip);
+    : (state.activeBody.kind === "morph" ? activeForm(plan,state.activeBody)?.actions?.[action] : avatarClip);
   const timing = clip ? presentationTimingAttrs(clip, elapsed) : { "frame-index": "0", "elapsed-ms": String(elapsed) };
   const sought = clip ? seekClipPresentation(clip, elapsed) : { frameIndex: 0 };
   const effects = state.effects.map((effect) => ({
@@ -217,7 +219,7 @@ export function crossMapBodyRoot(root, liveBodyKey, nextSceneEpoch) {
   if (index < 0) return root;
   const world = root.children[index];
   const body = world.children?.[0] ?? null;
-  if (!body || body.key === liveBodyKey) return root;
+  if (!body || body.tag === "ms-morph" || body.key === liveBodyKey) return root;
   const key = `${AVATAR_BODY_KEY}:e${nextSceneEpoch}:b1`;
   const nextBody = rekeyAvatarNode(body, key);
   const bodyBinding = presentationBinding(body.data, key, nextSceneEpoch);
@@ -307,12 +309,14 @@ export function buildSkillPresentationPlan({ morphFrames, effectFrames, contentV
 export function skillResourcesRenderNode(plan) {
   const resources = new Map();
   // Current locomotion first, then attack bodies/Use effects and the remaining poses.
-  const actions = plan.morph.actions;
+  const actions = plan.forms?.super.actions ?? plan.morph.actions;
   const clips = [actions.stand, actions.walk, actions.jump,
     ...Object.values(plan.transformEffects).map((effect) => effect.clip),
     actions.snatch, actions.demolition,
-    ...Object.values(plan.effects).map((effect) => effect.clip), ...Object.values(actions)];
-  for (const clip of clips) for (const { resource, width, height } of clip?.frames ?? []) {
+    ...Object.values(plan.effects).map((effect) => effect.clip), ...Object.values(actions),
+    ...Object.values(plan.forms?.transform.actions ?? {})];
+  for (const clip of clips) for (const frame of clip?.frames ?? []) {
+    const {resource,width,height} = skillImage(frame);
     const key = `${resource.namespace}\0${resource.key}\0${resource.contentVersion}`;
     if (!resources.has(key)) resources.set(key, { resource, width, height });
   }

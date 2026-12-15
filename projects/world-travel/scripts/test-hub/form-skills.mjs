@@ -1,0 +1,31 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {canonicalJson} from '../../../../src/content/identity/canonical-json.mjs';
+import {validateFormConfig, FORM_NAMESPACE, FORM_KEY} from '../../systems/adventure-map/avatar/form-skills.mjs';
+
+export async function buildFormSkills({gameRoot,parser,wzRoot,out}) {
+  validateFormConfig(JSON.parse(await readFile(join(gameRoot,'content/skills.json'))));
+  const dir = await mkdtemp(join(out,'travel-skills-'));
+  try {
+    await promisify(execFile)(process.env.PYTHON ?? 'python',['-B','-X','utf8',
+      join(gameRoot,'scripts/test-hub/extract-form-skills.py'),parser,wzRoot,dir]);
+    const data = JSON.parse(await readFile(join(dir,'skills.json')));
+    const pages = await Promise.all(['1100','1101','attacks'].map(async name => ({
+      databasePath:'adventure',kind:'resource',namespace:'resource.Skill',key:'travel/'+name,
+      mime:'image/png',encoding:'base64',body:(await readFile(join(dir,name+'.png'))).toString('base64')
+    })));
+    return (content,record) => {
+      const base = content.get('struct.AdventurePlayerAttackPlan/m86.player-attack');
+      const baseStamp = JSON.parse(Buffer.from(base.body,'base64')).compatibilityStamp;
+      const plan = {...data,baseStamp};
+      const digest = 'sha256:'+createHash('sha256').update(canonicalJson(plan)).digest('hex');
+      for (const e of [...pages,record(FORM_NAMESPACE,FORM_KEY,plan)]) content.set(e.namespace+'/'+e.key,e);
+      return digest;
+    };
+  } finally {
+    await rm(dir,{recursive:true,force:true});
+  }
+}

@@ -289,7 +289,9 @@ class SkillSprite extends HTMLElementBase {
       staging.translate(box.width, 0);
       staging.scale(-1, 1);
     }
-    staging.drawImage(bitmap, 0, 0);
+    const {sourceX, sourceY, width, height} = selection.frame;
+    if (sourceX === undefined) staging.drawImage(bitmap, 0, 0);
+    else staging.drawImage(bitmap, sourceX, sourceY, width, height, 0, 0, width, height);
     const canvas = this._canvas;
     canvas.width = box.width;
     canvas.height = box.height;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SkillResourceCache, validateSkillResources, SKILL_PRELOAD_LIMITS } from "../src/skill-resource-cache.mjs";
+import { validateEffectData } from '../src/validate.mjs';
 import { DecodedResourceOwner } from "../../ms-avatar/src/decoded-resource-owner.mjs";
 
 const version = "sha256:" + "a".repeat(64);
@@ -18,6 +19,28 @@ function fixture(overrides = {}) {
   });
   return { cache, images };
 }
+
+test('atlas slices share one decoded page, account at page size and cannot sample out of bounds',async()=>{
+  const {cache,images} = fixture();
+  const first={...resource('page',1,1),pageWidth:2,pageHeight:3,sourceX:0,sourceY:0,origin:[0,0],durationMs:50};
+  const second={...first,sourceX:1,sourceY:1,height:2};
+  const validate = frame=>validateEffectData({clip:{sourceFacing:'left',playback:{mode:'hold'},frames:[frame]}});
+  validate(first); validate(second);
+  assert.throws(()=>validate({...second,sourceY:2}));
+  assert.throws(()=>validate({...first,sourceX:-1}));
+  assert.throws(()=>validate({...first,pageWidth:undefined}));
+  const lease=cache.createLease();
+  lease.retain([first,second]);
+  await lease.prepare();
+  for(const frame of [first,second]){
+    const entry=lease.acquire(frame);
+    assert.equal(await entry.promise,images[0]);
+    lease.unpin(entry);
+  }
+  assert.equal(cache.owner.stats().bytes,24);
+  assert.equal(images.length,1);
+  lease.close();
+});
 
 test("prepare more than 64 resources once; repeated bodies/effects reuse decoded images until the final owner leaves", async () => {
   const { cache, images } = fixture();

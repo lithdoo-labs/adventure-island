@@ -1,4 +1,5 @@
 /** All map pairs from the final serialized hub installation. */
+import {verifyFormSkills} from './verify-form-skills.mjs';
 import {decodeEntry as decode} from './field-codec.mjs';
 import assert from 'node:assert/strict';
 import {westMapStamps} from '../../systems/adventure-map/combat/mob/west-map-stamps.mjs';
@@ -47,22 +48,45 @@ export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,
       assert.deepEqual(fields.get(mapId).mobPlan[key],fields.get(reference).mobPlan[key],mapId+' combat envelope '+key);
   }
   const measure=set=>{let rgba=0,raw=0;for(const key of set){const i=images.get(key);assert.ok(i,key);rgba+=i.width*i.height*4;raw+=i.raw;}return {images:set.size,rgba,raw};};
+  // The reviewed monster envelopes include the same player manifest exactly once.
+  // Replace that component for each individual scene and overlap, including all three forms.
+  const manifests = await verifyFormSkills(payload);
+  function playerCost(frames) {
+    for (const {resource,width,height} of frames) {
+      const png=images.get(id(resource));
+      assert.equal(png.version,resource.contentVersion);
+      assert.equal(png.width,width);
+      assert.equal(png.height,height);
+    }
+    return measure(new Set(frames.map(f=>id(f.resource))));
+  }
+  const previous = manifests && playerCost(manifests.previous), current = manifests && playerCost(manifests.current);
+  function replacePlayer(cost) {
+    if (!current) return cost;
+    const result={...cost};
+    for (const k of ['images','raw','rgba','declarations']) if (k in cost) {
+      const field=k==='declarations'?'images':k;
+      result[k]+=current[field]-previous[field];
+    }
+    return result;
+  }
   const maps=[];for(const f of fields.values()){
     const whole=new Set(player),npc=new Set(f.npcPlan.resourceManifest.map(id));
     for(const r of [...collectRenderResources(f).map(d=>d.resource),...f.mobPlan.preparedImages]){assert.equal(images.get(id(r))?.version,r.contentVersion,id(r));whole.add(id(r));}
-    const n=measure(npc),w=measure(whole),prior=m86Map(sourceId(f.mapId));assert.ok(prior);
+    const n=measure(npc),w=measure(whole),baseline=m86Map(sourceId(f.mapId));assert.ok(baseline);
+    const prior={manifest:replacePlayer(baseline.manifest),activeSkill:replacePlayer(baseline.activeSkill)};
     assert.ok(n.images<=384&&n.rgba<=48*1024*1024);
     assert.ok(prior.manifest.images<=256&&prior.manifest.rgba<=32*1024*1024);assert.ok(prior.activeSkill.images<=256&&prior.activeSkill.rgba<=32*1024*1024);
     assert.ok(w.rgba<=256*1024*1024&&w.raw<=64*1024*1024);maps.push({mapId:f.mapId,whole,npc,scene:w,npcCost:n,skillManifest:prior.manifest,activeSkill:prior.activeSkill});
   }
   const pairs=[];let peak=null,peakNpc=null;for(let i=0;i<maps.length;i++)for(let j=i;j<maps.length;j++){
     const a=maps[i],b=maps[j],scene=measure(new Set([...a.whole,...b.whole])),npc=measure(new Set([...a.npc,...b.npc]));
-    const key=[a.mapId,b.mapId].map(sourceId).sort().join('/'),skill=skillEnvelope(key);assert.ok(skill,key);
+    const key=[a.mapId,b.mapId].map(sourceId).sort().join('/'),skill=replacePlayer(skillEnvelope(key));assert.ok(skill,key);
     assert.ok(scene.rgba<=256*1024*1024&&scene.raw<=64*1024*1024);assert.ok(npc.images<=512&&npc.rgba<=64*1024*1024);assert.ok(skill.images<=320&&skill.rgba<=32*1024*1024);
     const row={a:a.mapId,b:b.mapId,scene,npc,skill:{images:skill.images,rgba:skill.rgba,sourcePair:key}};pairs.push(row);if(!peak||scene.rgba>peak.scene.rgba)peak=row;if(!peakNpc||npc.rgba>peakNpc.npc.rgba)peakNpc=row;
   }assert.equal(pairs.length,helios?16290:7626);
   return {bundleId:payload.bundleId,sha256:fileSha256,fileBytes,installationBudget:assertInstallationBudget(payload),maps:maps.map(({whole,npc,skill,...r})=>r),pairs,
-    peakScene:peak,peakNpc,issues:[],skillAccounting:'Skill envelopes are the reviewed M8.6 pair values, inherited only after the source-built package reproduced every M8.6 scene closure; the empty Free Market has the identical combat/resource envelope as empty 222000000. Scene and NPC costs are reconstructed from the final PNGs.',
+    peakScene:peak,peakNpc,issues:[],playerSkillCost:current,skillAccounting:current?'Replaced the M86 player manifest with all Travel forms in each audited monster envelope.':'Skill envelopes are the reviewed M8.6 pair values, inherited only after the source-built package reproduced every M8.6 scene closure; the empty Free Market has the identical combat/resource envelope as empty 222000000. Scene and NPC costs are reconstructed from the final PNGs.',
     canvas:'Existing M87 per-Canvas gates retained; the static 2493x340 Back is losslessly split into 1247x340 + 1246x340; exact reconstruction tested. Higher-DPR refusals retained.'};
 }
 /** Read the reviewed envelopes from the committed M8.6 budget report. */

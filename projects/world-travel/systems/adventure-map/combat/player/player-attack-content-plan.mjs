@@ -10,7 +10,26 @@ import { buildDamageGlyphPlan, validateDamageGlyphRows } from "../../presentatio
 export const PLAYER_ATTACK_PLAN_NAMESPACE = "struct.AdventurePlayerAttackPlan";
 export const PLAYER_ATTACK_PLAN_KEY = "m84.player-attack";
 export const M85_PLAYER_ATTACK_PLAN_KEY = "m85.player-attack";
+import {isFormPlan} from '../../presentation/combat/form-plan.mjs';
+import {FORM_ATTACKS} from '../../avatar/form-skills.mjs';
+
 const validated = new WeakSet();
+export function withFormAttacks(base,plan) {
+  if (!plan.forms) return base;
+  requireMob(isReviewedSkillPlayer(base) && isFormPlan(plan) && base.compatibilityStamp === plan.baseStamp,
+    'unverified player skill extension');
+  const skills = {}, policies = {};
+  for (const [id,attack] of Object.entries(plan.attacks)) {
+    const {range,maxTargets} = attack;
+    policies[id] = {range,maxTargets,nodeTimesMs:FORM_ATTACKS[id].nodes};
+    if (base.skills[id]) assertAdoptedValue(policies[id],base.policy.skills[id]);
+    skills[id] = {...base.skills[id],...attack};
+  }
+  const extended = freezeDeep({...base,skills,basePolicy:base.policy,compatibilityStamp:plan.stamp,
+    policy:{...base.policy,skills:policies}});
+  validated.add(extended);
+  return extended;
+}
 
 export async function loadPlayerAttackContentPlan(content, signal, formatVersion = 1, map) {
   if(formatVersion===3)return loadSkillPlayer(content,signal,map);

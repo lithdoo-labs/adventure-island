@@ -4,14 +4,14 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {join, resolve} from 'node:path';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
-import {SKILL_BY_BUTTON} from '../../systems/adventure-map/avatar/avatar-body-action.mjs';
+
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const component = '../../src/presentation/components/ms-audio/browser/ms-audio.browser.js';
 const scriptKey = 'ms-audio/ms-audio.browser.js';
 const catalogNamespace = 'struct.AdventureAudioPlan';
 
-function select(fields, mode) {
+function select(fields, mode, skills) {
   const templates = new Map();
   for (const field of fields) for (const t of field.mobPlan.templates) {
     const names = templates.get(t.templateId) ?? new Set(['Damage', 'Die']);
@@ -26,7 +26,7 @@ function select(fields, mode) {
     }
     templates.set(t.templateId, names);
   }
-  return {mode, maps: fields.map(f => f.mapId).sort(), skills: Object.values(SKILL_BY_BUTTON).sort(),
+  return {mode, maps: fields.map(f => f.mapId).sort(), skills,
     mobs: Object.fromEntries([...templates].map(([id, keys]) => [id, [...keys].sort()]))};
 }
 
@@ -36,7 +36,8 @@ export function audioBuilder({gameRoot, wzRoot, parser, out, mode = 'full'}) {
   if (mode === 'off') return null;
   let cached;
   return async fields => {
-    const input = JSON.stringify(select(fields, mode));
+    const input = JSON.stringify(select(fields, mode,
+      Object.keys(JSON.parse(await readFile(join(gameRoot, 'content/skills.json'))).levels).sort()));
     if (cached) {
       assert.equal(input, cached.input);
       return cached.entries;

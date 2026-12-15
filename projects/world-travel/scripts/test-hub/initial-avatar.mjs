@@ -18,7 +18,7 @@ export async function buildInitialAvatar({gameRoot, parser, wzRoot, out}) {
     await promisify(execFile)(process.env.PYTHON ?? 'python', ['-B', '-X', 'utf8',
       join(gameRoot, 'scripts/test-hub/extract-avatar.py'), parser, wzRoot, dir]);
     const selection = JSON.parse(await readFile(join(dir, 'avatar.json')));
-    const {entries, plan, feedbackPlans} = await buildCanonicalAdventureAvatarContent({gameRoot:dir, parts:selection.keys});
+    const {entries, plan, feedbackPlans} = await buildCanonicalAdventureAvatarContent({gameRoot:dir, parts:selection.keys, additionalActions:['somersault','straight']});
     const records = entries.map(({kind, namespace, key, mime, bytes}) => ({
       databasePath:'adventure', kind, namespace, key, mime, encoding:'base64', body:bytes.toString('base64'),
     }));

@@ -17,7 +17,7 @@ export function decodeEntry(entry) {
   return verifyField(value, bytes, sha(bytes));
 }
 
-export function compressFields(content, audioEnabled) {
+export function compressFields(content, audioEnabled, skillStamp) {
   const report = {records: 0, originalBytes: 0, storedBytes: 0};
   for (const entry of content) {
     if (entry.namespace !== 'struct.AdventureFieldPlan') continue;
@@ -26,6 +26,7 @@ export function compressFields(content, audioEnabled) {
     assert.ok(field.root && (entry.key === 'bootstrap' || entry.key === 'map' + field.mapId));
     const record = {format: FIELD_ENCODING, mapId: field.mapId, bytes: bytes.length,
       sha256: sha(bytes), body: gzipSync(bytes, {level: 6}).toString('base64')};
+    if (skillStamp && entry.key === 'bootstrap') record.skillStamp = skillStamp;
     if (audioEnabled && entry.key === 'bootstrap') record.audio = true;
     assert.ok(inflate(record).equals(bytes), 'Field compression round trip failed ' + entry.key);
     const stored = Buffer.from(JSON.stringify(record));

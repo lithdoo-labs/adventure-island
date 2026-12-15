@@ -10,6 +10,10 @@ import { permittedMobSkillImage } from "./mob-skill-permissions.mjs";
 export const SKILL_PRELOAD_LIMITS = Object.freeze({ maxResources: 256, maxBytes: 32 * 1024 * 1024, concurrency: 2 });
 const skillResourceCaches = new WeakMap();
 
+export function skillImage(frame) {
+  return {resource: frame.resource, width: frame.pageWidth ?? frame.width, height: frame.pageHeight ?? frame.height};
+}
+
 export function skillResourceKey(frame) {
   const r = frame.resource;
   return `${r.namespace}\0${r.key}\0${r.contentVersion}`;
@@ -88,7 +92,7 @@ export class SkillResourceCache {
       manifest, frames: new Map(), closed: false, generation: 0,
       retain(frames) {
         if (this.closed) throw new Error("skill resource lease closed");
-        const next = validateSkillResources({ resources: frames.map(({ resource, width, height }) => ({ resource, width, height })) });
+        const next = validateSkillResources({ resources: frames.map(skillImage) });
         const retained = cache._retained(this, next);
         this.frames = next;
         this.generation += 1;
@@ -110,7 +114,7 @@ export class SkillResourceCache {
       acquire(frame, priority = true) {
         if (this.closed || !this.frames.has(skillResourceKey(frame))) throw new Error("skill resource is not retained");
         cache.priorities.set(skillResourceKey(frame), priority);
-        try { return cache.owner.acquire(frame); }
+        try { return cache.owner.acquire(skillImage(frame)); }
         finally { cache.priorities.delete(skillResourceKey(frame)); }
       },
       unpin(entry) { cache.owner.unpin(entry); },

@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "forms": {
+    "normal": {
+      "bindings": {
+        "east": "5111005",
+        "north": "5121003",
+        "leftTrigger": "5001002",
+        "rightTrigger": "5001001"
+      }
+    },
+    "transform": {
+      "enterSkill": "5111005",
+      "morphId": "1100",
+      "bindings": {
+        "east": "cancel",
+        "north": null,
+        "leftTrigger": "5111006",
+        "rightTrigger": "5121007"
+      }
+    },
+    "super": {
+      "enterSkill": "5121003",
+      "morphId": "1101",
+      "bindings": {
+        "east": null,
+        "north": "cancel",
+        "leftTrigger": "5121005",
+        "rightTrigger": "5121004"
+      }
+    }
+  },
+  "levels": {
+    "5001002": 20, "5001001": 20,
+    "5111005": 20, "5111006": 30, "5121007": 30,
+    "5121003": 1, "5121005": 30, "5121004": 30
+  }
+}

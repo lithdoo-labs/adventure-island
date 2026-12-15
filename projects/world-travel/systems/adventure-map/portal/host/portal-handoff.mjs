@@ -1,3 +1,6 @@
+import { prepareBodyArrival } from '../../avatar/avatar-body-action.mjs';
+import { activeForm } from '../../avatar/form-skills.mjs';
+import { morphRenderNode } from '../../presentation/combat/skill-presentation.mjs';
 import { carryPortalControls } from '../logic/portal-control-carry.mjs';
 import { portalExecutionWrites } from '../logic/portal-execution-writes.mjs';
 /** World Travel final cross-map plan; all product policy remains here. */
@@ -35,15 +38,24 @@ export function preparePortalHandoff(host, commit, skillSeed, banish, preparedRe
     const nextContactVisuals=prepareContactVisuals(targetAvatar,skillPlan);
     const targetPresentation=createPresentationState(commit.sceneEpoch);
     targetPresentation.activeBody={kind:'avatar',morphId:null,key:targetAvatar.key};
+    if (skillPlan.forms) prepareBodyArrival(presentation,targetPresentation);
     const targetFeedback=contactBodySelection(contactTicket.state,targetPresentation,commit.fieldState,targetAvatar,skillPlan);
+    const arrivalBody = targetPresentation.activeBody;
+    if (arrivalBody.kind === 'morph') {
+      const {phase,bodyAttrs} = targetFeedback;
+      const body = morphRenderNode({key:arrivalBody.key,action:phase.action,facing:bodyAttrs.facing,
+        timing:phase.timing,actions:activeForm(skillPlan,arrivalBody).actions,sceneEpoch:commit.sceneEpoch});
+      retargetedRoot = {...retargetedRoot,children:retargetedRoot.children.map(node => node.key !== PLAYER_WORLD_ITEM_KEY
+        ? node : {...node,data:{...node.data,presentation:body.data.presentation},children:[body]})};
+    }
     retargetedRoot={...retargetedRoot,children:applyProjectionPatches(retargetedRoot.children,[
       {key:PLAYER_WORLD_ITEM_KEY,attrs:{set:targetFeedback.hostAttrs}},
-      {key:targetAvatar.key,attrs:{set:targetFeedback.bodyAttrs}},
+      {key:arrivalBody.key,attrs:{set:targetFeedback.bodyAttrs}},
     ])};
     const sourceAttack = !lrss.combat&&attackOwner ? writes.write('cancel'):null;
     const carried = carryPortalControls(contactTicket.controls,banish);
     const carriedEffects = [carried?.seal,carried?.stun,carried?.slow,...(carried?.arrivalEffects ?? [])].filter(Boolean).map(slot =>
-      projectControlFeedback(slot,nextContext,targetAvatar.key,nextContactVisuals.avatar,targetFeedback.bodyAttrs,commit.fieldState.player));
+      projectControlFeedback(slot,nextContext,arrivalBody.key,nextContactVisuals[arrivalBody.morphId] ?? nextContactVisuals.avatar,targetFeedback.bodyAttrs,commit.fieldState.player));
     const mapCandidate = lrss.maps?.prepare(commit.activePlan, retargetedRoot, commit.fieldState.player, commit.sceneEpoch, performance.now(),
       lrss.combat?contactTicket.runtime:sourceAttack?.ticket.runtime,nextContext,skillSeed,carriedEffects);
     const nextCombat= lrss.combat&&mapCandidate ? createMapCombatRuntime(lrss.maps,mapCandidate.next.runtime,
@@ -67,8 +79,8 @@ export function preparePortalHandoff(host, commit, skillSeed, banish, preparedRe
     const avatarAttrs = projectAvatarLocomotionAttrs(next.fieldState);
     const nextMovementIntent = movementIntentAfterPortal(heldButtons, false);
 
-    const nextPresentation = createPresentationState(next.sceneEpoch);
-    nextPresentation.activeBody = { kind: "avatar", morphId: null, key: nextAvatarNode?.key ?? PLAYER_AVATAR_KEY };
+    const nextPresentation = skillPlan.forms ? targetPresentation : createPresentationState(next.sceneEpoch);
+    if (!skillPlan.forms) nextPresentation.activeBody = { kind: "avatar", morphId: null, key: nextAvatarNode?.key ?? PLAYER_AVATAR_KEY };
     const nextHiddenPortals = new Map(renderRoot.children.filter((child) => child?.data?.phase === "sequence")
       .map((child) => [child.key, child.attrs?.visible ?? "false"]));
     const committedViewport = viewportSize();
@@ -78,7 +90,7 @@ export function preparePortalHandoff(host, commit, skillSeed, banish, preparedRe
     const changeResources = commit.activePlan.mobPlan?.formatVersion===5 &&
       JSON.stringify(skillImages(commit.activePlan))!==JSON.stringify(skillImages(activePlan));
     const nextResources = preparedResources ?? (changeResources ? prepareResourceDomain(commit.activePlan) : null);
-    const installation={next,sound,nextCombat,nextContactVisuals,nextAttack,nextSceneBinding,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival};
+    const installation={...(skillPlan.forms && {targetAvatar}),next,sound,nextCombat,nextContactVisuals,nextAttack,nextSceneBinding,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival};
     return prepareHandoff({
       assertCurrent() {
         try { authority.assertBinding(map);arrival.assertCurrent(); }

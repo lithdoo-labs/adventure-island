@@ -1,11 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {MsAudioMixer} from '../src/ms-audio-mixer.mjs';
+import {MsAudioMixer, soundBytes} from '../src/ms-audio-mixer.mjs';
 import {MsAudio} from '../src/ms-audio.mjs';
 
 const ref = key => ({namespace: 'resource.Sound', key, contentVersion: 'sha256:' + 'a'.repeat(64)});
 const entry = {bytes: new Uint8Array([1]), mime: 'audio/mpeg', contentVersion: ref('use').contentVersion};
 const flush = () => new Promise(resolve => setImmediate(resolve));
+test('scene audio shares four read slots and a rejected read cannot stall the queue', async () => {
+  let active = 0, peak = 0;
+  const client = {async resource(_db, _ns, key) {
+    peak = Math.max(peak, ++active);
+    await flush();
+    active--;
+    if (key === '0') throw new Error('unavailable');
+    return entry;
+  }};
+  const requests = Array.from({length: 40}, (_, i) => soundBytes(client, ref(String(i))));
+  const results = await Promise.allSettled(requests);
+  assert.equal(peak, 4);
+  assert.equal(results[0].status, 'rejected');
+  assert.equal(results.filter(r => r.status === 'fulfilled').length, 39);
+  assert.equal(active, 0);
+});
 const play = (player, eventId) => player.receiveRenderEvent({name: 'play', data: {clip: 'use', eventId}});
 
 function fixture(t, read = async () => entry) {

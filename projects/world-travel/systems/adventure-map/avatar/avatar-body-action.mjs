@@ -2,6 +2,8 @@
  * Identity strings, skill IDs, timers and adoption rules remain product policy.
  */
 import { advanceActionState } from '../../../../../src/simulation/execution/action-state.mjs';
+import {activeForm,resolveSkillCommand,FORM_ATTACKS} from './form-skills.mjs';
+// Frozen M8 fixtures have no form plan.
 export const SKILL_BY_BUTTON = Object.freeze({
   west: "5121003",
   east: "5121004",
@@ -88,6 +90,22 @@ export function createBodyActionState(sceneEpoch = 0) {
     elapsedMs:0,activeCast:null,reuseDeadlineBySkill:{},revision:0};
 }
 
+// Transfer at final departure, never at the beginning of an asynchronous fetch.
+// The destination combat simulation starts at zero and owns a fresh cast sequence.
+export function prepareBodyArrival(previous, next) {
+  for (const [id,deadline] of Object.entries(previous.reuseDeadlineBySkill)) {
+    const remaining = deadline - previous.elapsedMs;
+    if (remaining > 0) next.reuseDeadlineBySkill[id] = next.elapsedMs + remaining;
+  }
+  if (previous.activeBody.kind === 'morph' && previous.morphRemainingMs > 0) {
+    next.activeBody = {kind:'morph',morphId:previous.activeBody.morphId,key:allocateBodyKey(next,'morph')};
+    next.morphRemainingMs = previous.morphRemainingMs;
+    next.morphJumpBonus = previous.morphJumpBonus;
+    next.morphSpeedBonus = previous.morphSpeedBonus;
+  }
+  return next;
+}
+
 export function morphStatsFromLevelRows(rows) {
   const first = (rows ?? []).find((row) => Number(row.level) === 1) ?? rows?.[0];
   const properties = first?.properties ?? {};
@@ -151,37 +169,58 @@ function reject(code) {
  */
 export function admitSkill(state, request) {
   if (request.repeat === true) return reject("repeat");
-  const skillId = SKILL_BY_BUTTON[request.button];
+  const command = request.plan?.forms && resolveSkillCommand(request.plan,state.activeBody,request.button);
+  if (command?.kind === 'blocked') return reject('wrong-form');
+  const skillId = request.plan?.forms ? command?.skillId : SKILL_BY_BUTTON[request.button];
   if (!skillId) return reject("unbound");
   if (!request.plan) return reject("missing-plan");
   const climbing = request.locomotion === "climb";
   if (state.activeCast) return reject("busy");
+  if (command && command.kind !== 'attack') {
+    if (climbing) return reject('climb');
+    return Object.freeze({accepted:true,...command});
+  }
   if (skillId === "5121003") {
     if (climbing) return reject("climb");
     return Object.freeze({ accepted: true, skillId });
   }
-  if (state.activeBody.kind !== "morph" || state.activeBody.morphId !== "1001") return reject("requires-super-transform");
+  if (!command && (state.activeBody.kind !== "morph" || state.activeBody.morphId !== "1001")) return reject("requires-super-transform");
   if (climbing) return reject("climb");
   // PRODUCT-DECISION: conservative ground-only presentation admission.
   if (!["stand", "walk", "prone"].includes(request.locomotion)) return reject("ground-only");
   if (skillId === "5121005" && (request.fieldLimit & 2)) return reject("field-limit");
-  const spec = ATTACK_PRESENTATIONS[skillId];
-  const clip = request.plan.morph?.actions?.[spec.action];
-  if (request.plan.morph?.id !== "1001" || !(clipDuration(clip) > 0)
+  const spec = (command ? FORM_ATTACKS : ATTACK_PRESENTATIONS)[skillId];
+  const clip = activeForm(request.plan,state.activeBody)?.actions?.[spec.action];
+  if ((!command && request.plan.morph?.id !== "1001") || !(clipDuration(clip) > 0)
     || !(request.plan.effects?.[skillId]?.durationMs > 0)) return reject("missing-plan");
   if ((state.reuseDeadlineBySkill[skillId] ?? 0) > state.elapsedMs) return reject("reuse");
-  return Object.freeze({ accepted: true, skillId, facing: request.facing === "right" ? "right" : "left",
+  return Object.freeze({ accepted: true, ...(command && {kind:'attack'}), skillId, facing: request.facing === "right" ? "right" : "left",
     attackSpeed: PRESENTATION_ATTACK_SPEED });
 }
 
 export function applyAdmission(state, admission, plan, context = {}, changed, started) {
   if (!admission.accepted) return state;
+  if (plan?.forms && admission.kind === 'cancel') {
+    if (activeForm(plan,state.activeBody)?.enterSkill === admission.skillId) endMorph(state,{...context,plan},changed);
+    return state;
+  }
+  if (plan?.forms && admission.kind === 'enter') {
+    if (state.activeBody.kind !== 'avatar') return state;
+    const {stats,morphId} = admission.target;
+    state.morphSpeedBonus = stats.speed;
+    state.morphJumpBonus = stats.jump;
+    state.morphRemainingMs = stats.timeMs;
+    setBodyAction(state,'morph',morphId,{...context,plan},changed);
+    return state;
+  }
   if (admission.skillId !== "5121003") {
-    const spec = ATTACK_PRESENTATIONS[admission.skillId];
+    const spec = (plan.forms ? FORM_ATTACKS : ATTACK_PRESENTATIONS)[admission.skillId];
     if (!spec) throw new TypeError("unknown admitted attack");
-    const clip = attackClipAtSpeed(plan.morph.actions[spec.action], admission.attackSpeed);
+    const source = activeForm(plan,state.activeBody).actions[spec.action];
+    const clip = plan.forms ? source : attackClipAtSpeed(source, admission.attackSpeed);
     const durationMs = clipDuration(clip);
     state.activeCast = {
+      ...(plan.forms && {bodyKey:state.activeBody.key}),
       serial: ++state.castSerial, skillId: admission.skillId, sceneEpoch: state.sceneEpoch,
       facing: admission.facing, attackSpeed: admission.attackSpeed,
       startedAtMs: state.elapsedMs, elapsedMs: 0,

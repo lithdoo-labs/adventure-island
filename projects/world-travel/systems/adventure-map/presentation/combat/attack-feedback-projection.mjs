@@ -10,7 +10,7 @@ import { mobDecimalAttr } from "../field/mob-render-projection.mjs";
 import { applyProjectionPatches } from "../render-node-patches.mjs";
 import { applyWorldRankPlan } from "../field/world-rank-plan.mjs";
 import { validateFieldTree } from "../../../../../../src/presentation/components/ms-field/src/validate.mjs";
-import { validateSkillResources } from "../../../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs";
+import { validateSkillResources, skillImage } from "../../../../../../src/presentation/components/ms-skill-visual/src/skill-resource-cache.mjs";
 import { freezeDeep, requireMob } from "../../combat/mob/mob-contract.mjs";
 import { attackFeedbackReactionActive } from "../../combat/player/attack-feedback.mjs";
 import { playerDynamicOrderKey } from "../field/world-depth-plan.mjs";
@@ -21,7 +21,7 @@ export function withAttackResources(manifest, inputContent, skillResources=[]) {
   requireMob(manifest.tag === "ms-skill-resources", "expected existing shared skill manifest");
   const all = [...manifest.data.resources, ...Object.values(content.skills).flatMap(s => Object.values(s.effects).flatMap(e => e.clip.frames)), ...content.glyphs,
     ...skillResources.map(({width,height,...resource})=>({width,height,resource}))];
-  const resources = [...validateSkillResources({ resources: all.map(({ width, height, resource }) => ({ width, height, resource })) }).values()];
+  const resources = [...validateSkillResources({ resources: all.map(skillImage) }).values()];
   return freezeDeep(structuredClone({ ...manifest, data: { resources } }));
 }
 

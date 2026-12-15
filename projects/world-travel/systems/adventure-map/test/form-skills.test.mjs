@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {FORM_ATTACKS,validateFormConfig,resolveSkillCommand,canUseFormCommand} from '../avatar/form-skills.mjs';
+import {createBodyActionState,prepareBodyArrival,advanceBodyAction,admitSkill,applyAdmission,tickMorph,endMorph} from '../avatar/avatar-body-action.mjs';
+import {createPresentationState,presentationPhase} from '../presentation/combat/skill-presentation.mjs';
+
+const config = JSON.parse(await readFile(new URL('../../../content/skills.json',import.meta.url)));
+function fixture() {
+  const {forms} = validateFormConfig(structuredClone(config));
+  const effects = {};
+  const clip = {playback:{mode:'hold'},frames:[{durationMs:600}]};
+  for (const form of Object.values(forms)) {
+    form.stats = {timeMs:120000,speed:40,jump:20};
+    form.actions = {stand:clip};
+  }
+  for (const [id,spec] of Object.entries(FORM_ATTACKS)) {
+    forms[spec.form].actions[spec.action] = clip;
+    effects[id] = {durationMs:500,clip};
+  }
+  const plan = {forms,effects};
+  function press(state,button,options={}) {
+    const admission = admitSkill(state,{button,plan,locomotion:'stand',...options});
+    applyAdmission(state,admission,plan,{locomotion:'stand'});
+    return admission;
+  }
+  return {plan,press};
+}
+
+test('Travel validates four configurable slots, rejects invalid bodies and reserves South',()=>{
+  for (const mutate of [
+    c=>{c.forms.normal.bindings.south='5001002';},
+    c=>{c.forms.transform.bindings.north='5121003';},
+    c=>{c.forms.super.morphId='1001';},
+    c=>{c.forms.normal.bindings.rightTrigger='5121004';},
+    c=>{c.levels['5001002']=21;},
+  ]) {
+    const c=structuredClone(config);
+    mutate(c);
+    assert.throws(()=>validateFormConfig(c));
+  }
+  const swapped=structuredClone(config);
+  Object.assign(swapped.forms.normal.bindings,{leftTrigger:'5001001',rightTrigger:'5001002'});
+  assert.equal(resolveSkillCommand(validateFormConfig(swapped),{kind:'avatar'},'leftTrigger').skillId,'5001001');
+});
+
+test('all three forms resolve triggers, consume forbidden swaps and only cancel on the original button',()=>{
+  for (const [key,other,id,left,right] of [
+    [null,null,null,'5001002','5001001'],
+    ['east','north','1100','5111006','5121007'],
+    ['north','east','1101','5121005','5121004'],
+  ]) {
+    for (const [button,expected] of [['leftTrigger',left],['rightTrigger',right]]) {
+      const {press}=fixture(), state=createBodyActionState();
+      if (key) {
+        assert.equal(press(state,key).kind,'enter');
+        const before=structuredClone(state);
+        assert.equal(press(state,other).accepted,false);
+        assert.deepEqual(state,before);
+      }
+      assert.equal(state.activeBody.morphId,id);
+      for (const b of ['south','west']) assert.equal(press(state,b).accepted,false);
+      assert.equal(press(state,button,{repeat:true}).accepted,false);
+      assert.equal(press(state,button).skillId,expected);
+      assert.equal(state.activeCast.body.action,FORM_ATTACKS[expected].action);
+      assert.equal(state.activeCast.bodyKey,state.activeBody.key);
+      if (key) {
+        assert.equal(press(state,key).code,'busy');
+        advanceBodyAction(state,{deltaMs:600});
+        assert.equal(press(state,key).kind,'cancel');
+        assert.equal(state.activeBody.kind,'avatar');
+        assert.equal(press(state,other).kind,'enter');
+      }
+    }
+  }
+});
+
+test('cross-map arrivals preserve remaining simulation time and cooldown, never a previous cast',()=>{
+  for (const key of ['east','north']) {
+    const {press,plan}=fixture(), old=createPresentationState(2);
+    press(old,key);
+    tickMorph(old,49000,{plan});
+    advanceBodyAction(old,{deltaMs:49000});
+    const {skillId}=press(old,'leftTrigger');
+    const copy=structuredClone(old);
+    const next=prepareBodyArrival(old,createPresentationState(3));
+    assert.deepEqual(old,copy);
+    assert.equal(next.activeBody.morphId,old.activeBody.morphId);
+    assert.notEqual(next.activeBody.key,old.activeBody.key);
+    assert.equal(next.morphRemainingMs,71000);
+    assert.equal(next.morphJumpBonus,20);
+    assert.equal(next.elapsedMs,0);
+    assert.equal(next.reuseDeadlineBySkill[skillId],old.reuseDeadlineBySkill[skillId]-49000);
+    assert.equal(next.activeCast,null);
+    assert.equal(next.bodyFade,null);
+    assert.equal(next.transformEffect,null);
+    assert.equal(presentationPhase(next,{locomotion:'stand',plan}).bodyKind,'morph');
+    assert.equal(press(next,'leftTrigger').code,'reuse');
+    assert.equal(press(next,'rightTrigger').accepted,true);
+    tickMorph(next,71000,{plan});
+    assert.equal(next.activeBody.kind,'avatar');
+    assert.equal(next.activeCast,null);
+    endMorph(old,{plan});
+    assert.equal(prepareBodyArrival(old,createBodyActionState(4)).activeBody.kind,'avatar');
+  }
+});
+
+test('travel gates respect controls, cancellation and number capacity across fast combos',()=>{
+  const input = {ready:true,combat:{stun:true}};
+  assert.equal(canUseFormCommand({kind:'enter'},input),false);
+  assert.equal(canUseFormCommand({kind:'cancel'},input),true);
+  assert.equal(canUseFormCommand({kind:'cancel'},{...input,travelPending:true}),false);
+  const skill = {maxTargets:6,nodeTimesMs:[360]};
+  const attack = {state:{},feedback:{numbers:Array(6).fill({ageMs:300}),contentPlan:{policy:{skills:{5001002:skill}}}}};
+  const command = {kind:'attack',skillId:'5001002'};
+  assert.equal(canUseFormCommand(command,{ready:true,attack}),false);
+  attack.feedback.numbers = Array(6).fill({ageMs:650});
+  assert.equal(canUseFormCommand(command,{ready:true,attack}),true);
+});

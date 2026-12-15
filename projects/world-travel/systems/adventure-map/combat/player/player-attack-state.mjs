@@ -50,7 +50,7 @@ export function createPlayerAttackState({ map, contentPlan, sceneEpoch, atMs = 0
   const context = { map, content: validatePlayerAttackContentPlan(contentPlan), mapPlan: map.plan,
     definitions: new Map(Object.keys(contentPlan.skills).map(id=>[id,playerDefinitions(contentPlan).get(id)])),
     placements: new Map(map.plan.placements.map(p => [p.placementId, p])), templates: new Map(map.plan.templates.map(t => [t.templateId, t])) };
-  assertAdoptedValue(context.content.policy, map.plan.attackPolicy);
+  assertAdoptedValue(context.content.basePolicy ?? context.content.policy, map.plan.attackPolicy);
   return ownState({ sceneEpoch, mapGeneration: map.instanceGeneration, atMs, mapRevision: map.revision,
     eventSequenceFloor: eventSequence, lastCastSerial, cast: null, error: null }, context);
 }

@@ -12,6 +12,9 @@ const { chromium } = createRequire(
 // Each test starts on an authored foothold by the source portal. The worker,
 // destination maps, service worker, keyboard handling and clock are unmodified.
 const routes = {
+  // Stationary 4230105 at (-690,-265). A patrolling target can leave melee
+  // range before the first attack, especially during a cold audio decode.
+  'normal-combat': ['200030000', -750, -265, 3, 15],
   'audio-combat': ['200010000', -650, -337, 3, 20],
   audio: ['200000001', 308, 187, 2, 1, '200000000', 30],
   city: ['220000500', -2004, 102, 3, 0, '220000000', 35],
@@ -41,9 +44,9 @@ await buildAdventureIslandPwaStaging({
     const start = decodeEntry(fields.find((e) => e.key === 'map' + startId));
     Object.assign(start.fieldState.player, { worldX, worldY, layer, zM });
     const boot = fields.find((e) => e.key === 'bootstrap');
-    const {audio, format} = JSON.parse(Buffer.from(boot.body, 'base64'));
+    const {audio, format, skillStamp} = JSON.parse(Buffer.from(boot.body, 'base64'));
     boot.body = Buffer.from(JSON.stringify(start)).toString('base64');
-    if (format) compressFields([boot], audio);
+    if (format) compressFields([boot], audio, skillStamp);
     await writeFile(outputFile, JSON.stringify(payload));
     return { outputFile };
   },
@@ -54,6 +57,13 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   const errors = [];
+  let busy = false;
+  page.on('response', r => {
+    if (r.status() === 429) {
+      busy = true;
+      console.warn('Content busy:', new URL(r.url()).pathname);
+    }
+  });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error') console.error(m.text().slice(0, 500));
@@ -78,14 +88,20 @@ try {
   let booting = true;
   const wait = async (map) => {
     try {
-      await page.waitForFunction(
-        (id) =>
-          document.querySelector('ms-scene-view')?._data?.mapId === id &&
-          document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready' &&
-          document.querySelector('ms-viewport-frame').diagnostics().transition.phase === 'idle',
-        map,
-        { timeout: booting ? 120000 : 65000 },
-      );
+      for (let attempt=0; ; attempt++) {
+        const status = await page.waitForFunction(id => {
+          const diagnostics = document.querySelector('ms-viewport-frame')?.diagnostics?.();
+          if (diagnostics?.preparation?.state === 'error') return 'error';
+          return document.querySelector('ms-scene-view')?._data?.mapId === id &&
+            diagnostics?.presentation?.state === 'ready' && diagnostics.transition.phase === 'idle' && 'ready';
+        }, map, { timeout: booting ? Number(process.env.GAME_INSTALL_TIMEOUT_MS ?? 120000) : 65000 });
+        if (await status.jsonValue() === 'ready') break;
+        if (!busy || attempt > 0) throw new Error('map preparation failed');
+        busy = false;
+        await page.waitForTimeout(1000);
+        await page.getByRole('button',{name:'Retry',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('ms-viewport-frame')?.diagnostics?.().preparation?.state !== 'error');
+      }
     } catch (err) {
       console.log(await sample(), errors);
       throw err;
@@ -96,14 +112,30 @@ try {
   const up = () => page.keyboard.press('ArrowUp', { delay: 100 });
   const open = () =>
     page.waitForFunction(() => document.querySelector('ms-reactor')?._data?.frameIndex === 0);
-  if (mode === 'audio-combat') {
+  if (mode === 'normal-combat') {
     await wait(startId);
-    await page.keyboard.press('Shift');
+    await page.keyboard.press('KeyC');
+    await page.waitForFunction(() => document.querySelector('ms-audio[group=skill]')?.dataset.state === 'ready');
+    for (const [key,skill] of [['ShiftLeft','5001002'],['ControlLeft','5001001']]) {
+      const hit = () => page.evaluate(id => [...document.querySelector('ms-audio[group=skill]').seen]
+        .some(event => event.includes(':hit'+id+':')),skill);
+      for (let i = 0; i < 3 && !await hit(); i++) {
+        await page.keyboard.press(key,{delay: 50});
+        await page.waitForTimeout(1100);
+      }
+      console.log(await sample(),await page.locator('ms-audio[group=skill]').evaluate(el=>[...el.seen]));
+      assert.ok(await hit(), skill+' must commit damage on a live mob');
+    }
+    assert.equal(await page.locator('ms-avatar').count(), 1);
+    console.log('ordinary avatar damage and Hit playback passed');
+  } else if (mode === 'audio-combat') {
+    await wait(startId);
+    await page.keyboard.press('KeyC');
     await page.waitForFunction(() => document.querySelector('ms-audio[group=mob]')?.dataset.state === 'ready');
-    await page.keyboard.press('KeyC', {delay: 60});
+    await page.keyboard.press('KeyV', {delay: 60});
     await page.waitForFunction(() => document.querySelector('ms-audio[group=skill]')?.dataset.lastClip === '5121003');
     for (let i = 0; i < 8; i++) {
-      await page.keyboard.press(i % 2 ? 'KeyV' : 'KeyX', {delay: 70});
+      await page.keyboard.press(i % 2 ? 'ShiftLeft' : 'ControlLeft', {delay: 70});
       await page.waitForTimeout(800);
       if (await page.evaluate(() => Array.from(document.querySelector('ms-audio[group=mob]').seen)
         .some(key => key.includes(':Damage:')))) break;
@@ -113,11 +145,12 @@ try {
     console.log(played);
     assert.ok(played.find(p => p.group === 'mob')?.ids.some(key => key.includes(':Damage:')));
     assert.ok(played.find(p => p.group === 'skill')?.plays > 1);
+    assert.ok(played.find(p => p.group === 'skill')?.ids.some(id => /:hit512100[45]:/.test(id)));
   } else if (targetId) {
     await wait(startId);
     let music;
     if (mode === 'audio') {
-      await page.keyboard.press('Shift');
+      await page.keyboard.press('KeyC');
       await page.waitForFunction(() => document.querySelector('ms-audio[group=bgm]')?.music?.currentTime > 0);
       music = await page.evaluateHandle(() => document.querySelector('ms-audio[group=bgm]').music);
     }

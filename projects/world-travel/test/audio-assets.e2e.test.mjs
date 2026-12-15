@@ -17,6 +17,14 @@ test('all installed audio decodes in Chromium and every scene uses only its own 
   assert.equal(stats.tracks, 16);
   assert.ok(stats.clips > 0);
   const catalog = decodeEntry(payload.content.find(e => e.namespace === 'struct.AdventureAudioPlan'));
+  if (payload.content.some(e => e.namespace === 'struct.AdventurePlayerSkillPlan')) {
+    const {config} = decodeEntry(payload.content.find(e => e.namespace === 'struct.AdventurePlayerSkillPlan'));
+    const enters = new Set(Object.values(config.forms).map(form => form.enterSkill));
+    for (const id of Object.keys(config.levels)) {
+      assert.ok(catalog.resources[catalog.skills[id]], id+' Use');
+      if (!enters.has(id)) assert.ok(catalog.resources[catalog.skills['hit'+id]], id+' Hit');
+    }
+  }
   const sounds = new Map(payload.content.filter(e => e.namespace === 'resource.Sound').map(e => [e.key, e.body]));
   const browser = await chromium.launch();
   t.after(() => browser.close());

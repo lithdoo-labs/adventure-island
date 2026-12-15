@@ -1,3 +1,4 @@
+import {activeForm} from '../../avatar/form-skills.mjs';
 import { mobPlacement } from "../mob/mob-placement.mjs";
 /** Uses the existing business presentation selectors, before advancing a tick. */
 import { mobActionFrame, mobFacing } from "../../map/map-runtime-state.mjs";
@@ -19,7 +20,7 @@ export function selectMobContactFrame(plan, mob) {
 export function selectPlayerContactFrame(state, { facing, ...context }) {
   oneOf(facing, ["left", "right"]);
   const phase = presentationPhase(state, context);
-  const plan = context.plan?.contact;
+  const plan = activeForm(context.plan,state.activeBody)?.contact ?? context.plan?.contact;
   requireMob(plan, "missing player contact plan");
   const frame = phase.bodyKind === "morph" ? plan.morph[phase.action]?.[phase.frameIndex] : {
     sourceFrame: null, bodyRectStatus: "product-fixed",

@@ -13,7 +13,7 @@ export function createPlayerAttackRuntime(runtime, options) {
 export function admitPlayerAttack(owner, activeCast, admission) {
   const result = beginPlayerAttack(owner.state, activeCast, admission);
   if (!result.accepted) throw new Error(`admitted presentation has no attack: ${result.reason}`);
-  return { ...owner, state: result.state };
+  return { ...owner, state: result.state, ...(activeCast.bodyKey && {bodyKey:activeCast.bodyKey}) };
 }
 
 /** A candidate only. Install it after successful Portal publication, or at a Morph boundary. */
@@ -27,7 +27,8 @@ export function cancelPlayerAttackRuntime(owner, { numbers = false, runtime = nu
 export function stepPlayerAttackRuntime(session, owner, { presentation, player, eventSequence, atMs = presentation.elapsedMs + 20, morphExpired }) {
   const runtime = session.active.runtime;
   const expired = morphExpired ?? (presentation.activeBody.kind === "morph" && presentation.morphRemainingMs <= 20);
-  const cancelled = !owner.dispelledCast && (expired || presentation.activeBody.kind !== "morph");
+  const changed = owner.bodyKey ? owner.bodyKey !== presentation.activeBody.key : presentation.activeBody.kind !== 'morph';
+  const cancelled = !owner.dispelledCast && (expired || changed);
   let feedback = advanceAttackFeedback(owner.feedback, runtime, atMs);
   if (cancelled) feedback = clearAttackFeedback(feedback);
   const result = session.settleAttack(owner.state, { sceneEpoch: presentation.sceneEpoch,
@@ -35,7 +36,7 @@ export function stepPlayerAttackRuntime(session, owner, { presentation, player, 
     cancel: cancelled ? "morph-expired" : null, eventSequence, numberSlots: attackFeedbackSlots(feedback) },
   (draft, outcome) => commitAttackFeedback(feedback, draft, outcome));
   if (result.kind === "stale") throw new Error("formal attack tick is stale");
-  const stepped={ owner: { state: result.state, feedback: result.feedback ?? feedback,
+  const stepped={ owner: { ...(owner.bodyKey && {bodyKey:owner.bodyKey}), state: result.state, feedback: result.feedback ?? feedback,
     ...(owner.dispelledCast && result.state.cast && { dispelledCast: true }) },
     eventSequence: result.eventSequence, error: result.state.error };
   const advanced=owner.state.cast && (!result.state.cast || result.state.cast.nextNodeIndex!==owner.state.cast.nextNodeIndex);

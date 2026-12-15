@@ -32,7 +32,7 @@ export const REVIEWED_PINS_PATH = "scripts/source-build/reviewed-pins.json";
 export const FORMAL_CONTENT = "content/[FSDB]adventure";
 export const isProductionContent = path => !path.startsWith("content/test-hub/baseline/");
 export const CONTENT_SCOPE = ["content/[FSDB]adventure", "content/test-hub"];
-const ROOT_DOCUMENTS = ["content/initial-avatar.json", "game.json", "launch.pwa.json", "presentation.json", "package.json"];
+const ROOT_DOCUMENTS = ["content/initial-avatar.json", "content/skills.json", "game.json", "launch.pwa.json", "presentation.json", "package.json"];
 const SOURCE_TREES = ["systems", "subsystems", "libs", "scripts/wz_fsdb", "scripts/test-hub"];
 const STAMP_FILE = ".source-view.json";
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

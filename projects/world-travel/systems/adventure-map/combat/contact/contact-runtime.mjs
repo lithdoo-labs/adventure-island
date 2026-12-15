@@ -24,9 +24,12 @@ export function contactMobPositions(runtime) {
 export function prepareContactVisuals(avatar, skillPlan) {
   if (!skillPlan?.contact || !skillPlan.damageGlyphs?.length) throw new TypeError('contact requires prepared player and damage plans');
   const avatarVisual = prepareAvatarVisual(avatar);
-  const morph = morphRenderNode({key:'contact:visual:morph',action:'stand',facing:'left',
-    timing:{'frame-index':'0','elapsed-ms':'0'},actions:skillPlan.morph.actions,sceneEpoch:0});
-  return {avatar:avatarVisual,morph:buildBodyVisualPlan(morph)};
+  const prepareMorph = actions => buildBodyVisualPlan(morphRenderNode({key:'contact:visual:morph',action:'stand',facing:'left',
+    timing:{'frame-index':'0','elapsed-ms':'0'},actions,sceneEpoch:0}));
+  if (!skillPlan.forms) return {avatar:avatarVisual,morph:prepareMorph(skillPlan.morph.actions)};
+  const visuals = {avatar:avatarVisual};
+  for (const form of Object.values(skillPlan.forms)) if (form.morphId) visuals[form.morphId] = prepareMorph(form.actions);
+  return visuals;
 }
 
 export function contactBodySelection(state, presentation, fieldState, avatar, plan) {
@@ -46,7 +49,7 @@ export function contactBodySelection(state, presentation, fieldState, avatar, pl
 export function selectAvatarContactInput({state,previousPlayer,movement,presentation,fieldState,avatar,skillPlan,visuals}) {
   const selection=contactBodySelection(state,presentation,fieldState,avatar,skillPlan),attrs=selection.bodyAttrs;
   const frame=selectPlayerContactFrame(presentation,{...selection.context,facing:attrs.facing});
-  const numberAnchor=bodyNumberAnchor(visuals[selection.phase.bodyKind],{action:attrs.action,frameIndex:Number(attrs['frame-index']),
+  const numberAnchor=bodyNumberAnchor(visuals[presentation.activeBody.morphId] ?? visuals[selection.phase.bodyKind],{action:attrs.action,frameIndex:Number(attrs['frame-index']),
     expression:attrs.expression??'default',...point(movement)});
   return {targetId:state.targetId,frame,numberAnchor,motion:{previous:point(previousPlayer),current:point(movement),discontinuous:false}};
 }

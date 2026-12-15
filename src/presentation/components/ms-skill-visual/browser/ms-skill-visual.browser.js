@@ -1012,7 +1012,7 @@ function skillResourceRef(visualFrame, label, effect = false) {
 
 function frame(value, label, effect = false) {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} must be an object`);
-  const allowed = new Set(["durationMs", "width", "height", "origin", "resource"]);
+  const allowed = new Set(["durationMs", "width", "height", "origin", "resource", "pageWidth", "pageHeight", "sourceX", "sourceY"]);
   for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${label}.${key} is not allowed`);
   integer(value.durationMs, `${label}.durationMs`, 0, SKILL_VISUAL_LIMITS.maxDurationMs);
   integer(value.width, `${label}.width`, 1, SKILL_VISUAL_LIMITS.maxDimension);
@@ -1021,6 +1021,13 @@ function frame(value, label, effect = false) {
   if (!Array.isArray(value.origin) || value.origin.length !== 2) fail(`${label}.origin must be a pair`);
   integer(value.origin[0], `${label}.origin.x`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
   integer(value.origin[1], `${label}.origin.y`, -SKILL_VISUAL_LIMITS.maxCoordinate, SKILL_VISUAL_LIMITS.maxCoordinate);
+  if (["pageWidth", "pageHeight", "sourceX", "sourceY"].some(key => key in value)) {
+    if (value.resource?.namespace !== "resource.Skill") fail("unsupported sprite sheet");
+    integer(value.pageWidth, "pageWidth", value.width, SKILL_VISUAL_LIMITS.maxDimension);
+    integer(value.pageHeight, "pageHeight", value.height, SKILL_VISUAL_LIMITS.maxDimension);
+    integer(value.sourceX, "sourceX", 0, value.pageWidth - value.width);
+    integer(value.sourceY, "sourceY", 0, value.pageHeight - value.height);
+  }
   skillResourceRef(value, `${label}.resource`, effect);
 }
 
@@ -1178,6 +1185,10 @@ function damageNumberMotion(age) {
 const SKILL_PRELOAD_LIMITS = Object.freeze({ maxResources: 256, maxBytes: 32 * 1024 * 1024, concurrency: 2 });
 const skillResourceCaches = new WeakMap();
 
+function skillImage(frame) {
+  return {resource: frame.resource, width: frame.pageWidth ?? frame.width, height: frame.pageHeight ?? frame.height};
+}
+
 function skillResourceKey(frame) {
   const r = frame.resource;
   return `${r.namespace}\0${r.key}\0${r.contentVersion}`;
@@ -1256,7 +1267,7 @@ class SkillResourceCache {
       manifest, frames: new Map(), closed: false, generation: 0,
       retain(frames) {
         if (this.closed) throw new Error("skill resource lease closed");
-        const next = validateSkillResources({ resources: frames.map(({ resource, width, height }) => ({ resource, width, height })) });
+        const next = validateSkillResources({ resources: frames.map(skillImage) });
         const retained = cache._retained(this, next);
         this.frames = next;
         this.generation += 1;
@@ -1278,7 +1289,7 @@ class SkillResourceCache {
       acquire(frame, priority = true) {
         if (this.closed || !this.frames.has(skillResourceKey(frame))) throw new Error("skill resource is not retained");
         cache.priorities.set(skillResourceKey(frame), priority);
-        try { return cache.owner.acquire(frame); }
+        try { return cache.owner.acquire(skillImage(frame)); }
         finally { cache.priorities.delete(skillResourceKey(frame)); }
       },
       unpin(entry) { cache.owner.unpin(entry); },
@@ -1796,7 +1807,9 @@ class SkillSprite extends HTMLElementBase {
       staging.translate(box.width, 0);
       staging.scale(-1, 1);
     }
-    staging.drawImage(bitmap, 0, 0);
+    const {sourceX, sourceY, width, height} = selection.frame;
+    if (sourceX === undefined) staging.drawImage(bitmap, 0, 0);
+    else staging.drawImage(bitmap, sourceX, sourceY, width, height, 0, 0, width, height);
     const canvas = this._canvas;
     canvas.width = box.width;
     canvas.height = box.height;

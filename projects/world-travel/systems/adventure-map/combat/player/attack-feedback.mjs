@@ -83,6 +83,7 @@ export function commitAttackFeedback(state, runtime, { outcomes, reactions, sett
       const point = anchor(runtime, mob, "hit", null); requireMob(point, "missing initial hit anchor");
       hits.push({ ...base, key, anchor: point });
     }
+    if (!skill.effects.mob) continue;
     const point = anchor(runtime, mob, "mob", null); requireMob(point, "missing initial marker anchor");
     const markerKey = markers.find(e => e.targetInstanceId === targetInstanceId)?.key
       ?? `attack:e${state.sceneEpoch}:${targetInstanceId}:mob:${outcome.eventId}`;

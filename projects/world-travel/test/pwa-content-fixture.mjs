@@ -1,4 +1,5 @@
-import { copyFile, cp, mkdir, readdir } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 /** The map inventory and map FSDB tables are build inputs alongside the published closure. */
@@ -13,5 +14,28 @@ export async function copyPwaContentInputs(sourceRoot, fixtureRoot, contentSourc
     const dest = join(fixtureRoot, file);
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(join(sourceRoot, file), dest);
+  }
+}
+
+// Windows may allow junctions but deny ordinary symlinks. Both are real
+// reparse points reported by lstat as links. Keep file links where supported.
+export async function probePwaLinks() {
+  const dir = await mkdtemp(join(tmpdir(), "adventure-pwa-link-probe-"));
+  try {
+    const target = join(dir, "missing");
+    const link = join(dir, "link");
+    try {
+      await symlink(target, link, "file");
+      return { ok: true, directoryType: "dir", outputType: "file" };
+    } catch (error) {
+      if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+      await symlink(target, link, "junction");
+      return { ok: true, directoryType: "junction", outputType: "junction" };
+    }
+  } catch (error) {
+    if (!["EPERM", "ENOSYS", "EACCES", "ENOTSUP"].includes(error.code)) throw error;
+    return { ok: false, reason: `filesystem links unavailable (${error.code})` };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 }

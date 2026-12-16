@@ -30,7 +30,8 @@ import { access, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { copyPwaContentInputs } from "./pwa-content-fixture.mjs";
+import { probePwaLinks } from "./pwa-content-fixture.mjs";
+import { verifyStaging } from "../scripts/pwa/verify-staging.mjs";
 import { fileURLToPath } from "node:url";
 
 import { STAGING_APP_ID, STAGING_BASE_PATH, buildAdventureIslandPwaStaging } from "../scripts/pwa/build-staging.mjs";
@@ -78,8 +79,7 @@ async function makeTempDir(prefix = "adventure-staging-") {
 }
 
 // Isolated "project root" fixture: canonical documents, both subsystem
-// sources, both classic browser artifacts, the read-only adventure FSDB
-// closure, a protected research/ tree with a sentinel, and a REAL gitlink
+// sources, browser artifacts, a protected research/ tree and a real gitlink
 // (git update-index --cacheinfo 160000) pointing at the embedded framework
 // repository — exactly the pin contract of a real checkout.
 async function makeStagingFixture() {
@@ -137,7 +137,7 @@ async function makeStagingFixture() {
     path.join(repoRootPath, "../..", ...controlsSegments),
     path.join(game, ...controlsSegments),
   );
-  await copyPwaContentInputs(repoRootPath, game, canonicalAdventure.sources);
+
 
   const framework = path.join(game, "frameworks/loom-realm");
   await mkdir(path.join(framework, "apps", "pwa"), { recursive: true });
@@ -149,7 +149,7 @@ async function makeStagingFixture() {
 
   runGit(game, "init", "-q");
   runGit(game, "update-index", "--add", "--cacheinfo", `160000,${frameworkSha},frameworks/loom-realm`);
-  runGit(game, "add", "game.json", "launch.pwa.json", "presentation.json", "systems", "content");
+  runGit(game, "add", "game.json", "launch.pwa.json", "presentation.json", "systems");
   runGit(game, "commit", "-q", "-m", "fixture game");
   return { game, framework, frameworkSha };
 }
@@ -161,6 +161,7 @@ function fixturePayloadBuilder({ gameRoot, frameworkRoot, outputFile }) {
     frameworkRoot,
     outputFile,
     executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
+    adventureContent: () => canonicalAdventure,
     contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','').replace('../../frameworks/','frameworks/')])),
   });
 }
@@ -232,17 +233,7 @@ async function snapshotTree(root) {
   return entries.sort();
 }
 
-const symlinkSupport = await (async () => {
-  const dir = await makeTempDir("adventure-staging-symlink-probe-");
-  try {
-    await symlink(path.join(dir, "target.txt"), path.join(dir, "link"));
-    return { ok: true };
-  } catch (cause) {
-    return { ok: false, reason: `symlink creation unavailable on this platform (${cause.code ?? cause.message}); symlink staging tests skipped` };
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-})();
+const symlinkSupport = await probePwaLinks();
 
 // ---------------------------------------------------------------------------
 // Fail-closed behavior on the currently pinned LoomRealm
@@ -437,7 +428,7 @@ test("staging refuses a symlinked staging target or ancestor without deleting an
     try {
       await installStubBuilder(fixture.framework);
       await mkdir(path.join(fixture.game, "dist", "staging"), { recursive: true });
-      await symlink(path.join(fixture.game, "research"), path.join(fixture.game, "dist", "staging", STAGING_APP_ID));
+      await symlink(path.join(fixture.game, "research"), path.join(fixture.game, "dist", "staging", STAGING_APP_ID), symlinkSupport.directoryType);
       const before = await snapshotTree(fixture.game);
       await assert.rejects(
         () => buildAdventureIslandPwaStaging({ gameRoot: fixture.game, frameworkRoot: fixture.framework, runPayloadBuilder: fixturePayloadBuilder }),
@@ -460,7 +451,7 @@ test("staging refuses a symlinked staging target or ancestor without deleting an
     try {
       await installStubBuilder(fixture.framework);
       await mkdir(path.join(fixture.game, "dist"), { recursive: true });
-      await symlink(path.join(fixture.game, "research"), path.join(fixture.game, "dist", "staging"));
+      await symlink(path.join(fixture.game, "research"), path.join(fixture.game, "dist", "staging"), symlinkSupport.directoryType);
       const before = await snapshotTree(fixture.game);
       await assert.rejects(
         () => buildAdventureIslandPwaStaging({ gameRoot: fixture.game, frameworkRoot: fixture.framework, runPayloadBuilder: fixturePayloadBuilder }),
@@ -549,6 +540,13 @@ test("real generic-builder integration produces a verifiable staging directory",
   });
   assert.equal(result.appId, STAGING_APP_ID);
   assert.equal(result.basePath, STAGING_BASE_PATH);
+  const expectedSha = runGit(repoRootPath, "rev-parse", "HEAD");
+  const options = { stagingDir: result.stagingDir, expectedSha };
+  const provenance = await verifyStaging(options);
+  assert.equal(provenance.bundleId, result.bundleId);
+  assert.equal(provenance.contentRecords, CANONICAL_CONTENT_COUNT);
+  assert.equal(provenance.executableCount, result.executableCount);
+  assert.deepEqual(await verifyStaging({ ...options, writeProvenance: false }), provenance);
   const generation = JSON.parse(await readText(path.join(result.stagingDir, "generation.json")));
   assert.equal(generation.appId, STAGING_APP_ID);
   assert.equal(generation.basePath, STAGING_BASE_PATH);

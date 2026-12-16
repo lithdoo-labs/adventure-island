@@ -13,9 +13,8 @@
 //   - manifest/subsystem keys round-trip; the executable set is exactly the
 //     two SELF-CONTAINED esbuild bundles (base + adventure-map), unique,
 //     dependency-free, and content-hashed correctly;
-//   - the Content whitelist is exact: the three classic presentation scripts
-//     (pinned Controls IIFE + cms-actor IIFE) plus the read-only single-
-//     character FSDB closure and the derived bootstrap AvatarPlan record —
+//   - the Content whitelist includes the eight classic presentation scripts,
+//     the read-only FSDB closure and derived plans. For all published entries,
 //     every identity, MIME and canonical base64 body is pinned, and the
 //     published FSDB bytes equal the repository library files;
 //   - T4 round-trip: the plan and every referenced PNG are re-decoded from
@@ -36,9 +35,9 @@ import { createHash } from "node:crypto";
 import { copyFile, lstat, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 import { assertPublishableBundleContent } from "../scripts/pwa/build-staging.mjs";
-import { copyPwaContentInputs } from "./pwa-content-fixture.mjs";
+import { copyPwaContentInputs, probePwaLinks } from "./pwa-content-fixture.mjs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -109,7 +108,7 @@ const EXPECTED_PRESENTATION = Object.freeze({
   ]),
 });
 
-/** The canonical Content closure, computed once (read-only FSDB + plans + 3 scripts). */
+/** The canonical Content closure, computed once (read-only FSDB + plans). */
 const canonicalAdventure = await buildCanonicalAdventurePwaContent();
 
 /** The exact canonical Content identity set, sorted. */
@@ -151,10 +150,9 @@ const FIXTURE_CONTROLS_SEGMENTS = Object.freeze(
 
 // A fully isolated "project root" that mimics a fresh checkout of this
 // repository: the three canonical documents, the two subsystem sources, the
-// three classic browser artifacts (ms-field + cms-actor + pinned Controls), the read-only
-// adventure FSDB closure, and a protected research/ tree with a sentinel.
+// classic browser artifacts, and a protected research/ tree with a sentinel.
 // Nothing here ever touches the real repository's research/.
-async function makeIsolatedGameRoot() {
+async function makeIsolatedGameRoot({ copyContent = false } = {}) {
   const isolatedRoot = await mkdtemp(path.join(tmpdir(), "adventure-isolated-root-"));
   await mkdir(path.join(isolatedRoot, "research"), { recursive: true });
   await writeFile(path.join(isolatedRoot, "research", "keep.txt"), "sentinel-content\n", "utf8");
@@ -206,9 +204,12 @@ async function makeIsolatedGameRoot() {
     controlsSource,
     path.join(isolatedRoot, ...FIXTURE_CONTROLS_SEGMENTS),
   );
-  await copyPwaContentInputs(repoRootPath, isolatedRoot, canonicalAdventure.sources);
+  // Only FSDB mutation cases need a private copy. Output tests use the same
+  // canonical bytes with a fresh manifest, script set and output tree.
+  if (copyContent) await copyPwaContentInputs(repoRootPath, isolatedRoot, canonicalAdventure.sources);
   const build = (outputFile, options = {}) => buildAdventureIslandInstallationBundle({
     gameRoot: isolatedRoot,
+    ...(!copyContent && { adventureContent: () => canonicalAdventure }),
     outputFile,
     verifyGitlink: false,
     contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','').replace('../../frameworks/','frameworks/')])),
@@ -218,20 +219,8 @@ async function makeIsolatedGameRoot() {
   return { root: isolatedRoot, build };
 }
 
-// Symlink tests run wherever the platform allows symlink creation; if it does
-// not (e.g. unprivileged Windows), they skip with an explicit reason instead
-// of masking the Linux CI result.
-const symlinkSupport = await (async () => {
-  const dir = await makeTempDir("adventure-symlink-probe-");
-  try {
-    await symlink(path.join(dir, "target.txt"), path.join(dir, "link"));
-    return { ok: true };
-  } catch (cause) {
-    return { ok: false, reason: `symlink creation unavailable on this platform (${cause.code ?? cause.message}); symlink rejection tests skipped` };
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-})();
+// Use ordinary symlinks where available and Windows junctions otherwise.
+const symlinkSupport = await probePwaLinks();
 
 // Full recursive snapshot of a directory tree ("d"/"f"/"l" + relative path),
 // so tests can prove that a rejected build leaves ZERO filesystem traces —
@@ -353,44 +342,56 @@ test("handoff attributes are data and cannot hide an executable module edge", ()
   }
 });
 
-test("the CLI builds a byte-deterministic installation-bundle v1 payload", async () => {
+// The schema, graph, resource and provenance checks inspect the same real
+// CLI artifact. Parse it afresh for each check, including filtered test runs.
+async function buildCliArtifact() {
   const temp = await makeTempDir();
-  try {
-    const first = runCli(["--output", path.join(temp, "a", "bundle.json")]);
-    assert.equal(first.status, 0, `CLI must succeed (stderr: ${first.stderr})`);
-    assert.match(first.stdout, /Prepared Adventure Island installation-bundle v1 from canonical root sources/);
-    const summary = JSON.parse(first.stdout.split("\n")[1]);
-    assert.equal(summary.executableCount, 2);
-    assert.equal(summary.contentCount, expectedContentIdentities().length);
-    assert.deepEqual(summary.executableModules, ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
-    const gitlink = execFileSync("git", ["-C", repoRootPath, "rev-parse", "HEAD:frameworks/loom-realm"], { encoding: "utf8" }).trim();
-    assert.match(gitlink, /^[0-9a-f]{40}$/u);
-    assert.equal(summary.frameworkSha, gitlink);
+  cliDirectory = temp;
+  const file = path.join(temp, "a", "bundle.json");
+  const first = runCli(["--output", file]);
+  assert.equal(first.status, 0, `CLI must succeed (stderr: ${first.stderr})`);
+  return { temp, file, first };
+}
+let cliArtifact, cliDirectory;
+after(async () => {
+  if (cliDirectory) await rm(cliDirectory, { recursive: true, force: true });
+});
+function publishedArtifact() {
+  return cliArtifact ??= buildCliArtifact();
+}
+function withPublishedText(check) {
+  return async () => check(await readText((await publishedArtifact()).file));
+}
 
-    const firstText = await readText(path.join(temp, "a", "bundle.json"));
-    // Compact JSON with exactly one trailing newline — the same serialization
-    // the upstream generic builder writes for its artifacts.
-    assert.equal(firstText, `${JSON.stringify(JSON.parse(firstText))}\n`, "artifact must be canonical compact JSON + newline");
+test("the CLI builds a byte-deterministic installation-bundle v1 payload", async () => {
+  const { temp, file, first } = await publishedArtifact();
+  assert.match(first.stdout, /Prepared Adventure Island installation-bundle v1 from canonical root sources/);
+  const summary = JSON.parse(first.stdout.split("\n")[1]);
+  assert.equal(summary.executableCount, 2);
+  assert.equal(summary.contentCount, expectedContentIdentities().length);
+  assert.deepEqual(summary.executableModules, ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
+  const gitlink = execFileSync("git", ["-C", repoRootPath, "rev-parse", "HEAD:frameworks/loom-realm"], { encoding: "utf8" }).trim();
+  assert.match(gitlink, /^[0-9a-f]{40}$/u);
+  assert.equal(summary.frameworkSha, gitlink);
 
-    // Re-running to a new path, and over its own previous artifact, yields
-    // byte-identical output.
-    const second = runCli(["--output", path.join(temp, "b", "bundle.json")]);
-    assert.equal(second.status, 0, `second CLI run must succeed (stderr: ${second.stderr})`);
-    assert.equal(await readText(path.join(temp, "b", "bundle.json")), firstText);
-    const third = runCli(["--output", path.join(temp, "a", "bundle.json")]);
-    assert.equal(third.status, 0, `re-running over the previous artifact must succeed (stderr: ${third.stderr})`);
-    assert.equal(await readText(path.join(temp, "a", "bundle.json")), firstText);
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
+  const firstText = await readText(file);
+  // Compact JSON with exactly one trailing newline — the same serialization
+  // the upstream generic builder writes for its artifacts.
+  assert.equal(firstText, `${JSON.stringify(JSON.parse(firstText))}\n`, "artifact must be canonical compact JSON + newline");
+
+  // Re-running to a new path, and over its own previous artifact, yields
+  // byte-identical output.
+  const second = runCli(["--output", path.join(temp, "b", "bundle.json")]);
+  assert.equal(second.status, 0, `second CLI run must succeed (stderr: ${second.stderr})`);
+  assert.equal(await readText(path.join(temp, "b", "bundle.json")), firstText);
+  const third = runCli(["--output", path.join(temp, "a", "bundle.json")]);
+  assert.equal(third.status, 0, `re-running over the previous artifact must succeed (stderr: ${third.stderr})`);
+  assert.equal(await readText(path.join(temp, "a", "bundle.json")), firstText);
+  await rm(path.join(temp, "b"), { recursive: true, force: true });
 });
 
-test("the payload schema and provenance are exact", async () => {
-  const temp = await makeTempDir();
-  try {
-    const run = runCli(["--output", path.join(temp, "bundle.json")]);
-    assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
-    const payload = JSON.parse(await readText(path.join(temp, "bundle.json")));
+test("the payload schema and provenance are exact", withPublishedText(async (text) => {
+    const payload = JSON.parse(text);
 
     assert.deepEqual(
       Object.keys(payload),
@@ -445,17 +446,10 @@ test("the payload schema and provenance are exact", async () => {
       expectedContentIdentities(),
       "the Content whitelist must be exact (identity and order)",
     );
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}));
 
-test("the Content whitelist is exact: the three classic scripts plus the read-only FSDB closure and derived plans", async () => {
-  const temp = await makeTempDir();
-  try {
-    const run = runCli(["--output", path.join(temp, "bundle.json")]);
-    assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
-    const payload = JSON.parse(await readText(path.join(temp, "bundle.json")));
+test("the Content whitelist is exact: the eight classic scripts plus the read-only FSDB closure and derived plans", withPublishedText(async (text) => {
+    const payload = JSON.parse(text);
     const fieldScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-field/browser/ms-field.browser.js", repoRoot)));
     const viewportScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-viewport/browser/ms-viewport.browser.js", repoRoot)));
     const avatarScriptBytes = await readFile(fileURLToPath(new URL("../../src/presentation/components/ms-avatar/browser/ms-avatar.browser.js", repoRoot)));
@@ -529,17 +523,10 @@ test("the Content whitelist is exact: the three classic scripts plus the read-on
       assert.ok(observed.equals(bytes), `published bytes for ${namespace}/${key} must equal the repository FSDB file`);
       assert.equal(payload.content.find((entry) => entry.namespace === namespace && entry.key === key).mime, mime);
     }
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}));
 
-test("T4: the plan and every referenced PNG round-trip from the FINAL published bundle", async () => {
-  const temp = await makeTempDir();
-  try {
-    const run = runCli(["--output", path.join(temp, "bundle.json")]);
-    assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
-    const payload = JSON.parse(await readText(path.join(temp, "bundle.json")));
+test("T4: the plan and every referenced PNG round-trip from the FINAL published bundle", withPublishedText(async (text) => {
+    const payload = JSON.parse(text);
 
     // Identity uniqueness across the whole published set.
     const identities = payload.content.map((entry) => [entry.kind, entry.namespace, entry.key].join("\0"));
@@ -665,17 +652,10 @@ test("T4: the plan and every referenced PNG round-trip from the FINAL published 
     // unrelated equipment or library images ship.
     const referencedKeys = new Set(planLayers.map((layer) => layer.resource.key));
     assert.deepEqual([...publishedResources.keys()].sort(), [...referencedKeys].sort(), "only the referenced atlas pages are published");
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}));
 
-test("manifest and subsystem keys round-trip through the payload", async () => {
-  const temp = await makeTempDir();
-  try {
-    const run = runCli(["--output", path.join(temp, "bundle.json")]);
-    assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
-    const payload = JSON.parse(await readText(path.join(temp, "bundle.json")));
+test("manifest and subsystem keys round-trip through the payload", withPublishedText(async (text) => {
+    const payload = JSON.parse(text);
     const game = JSON.parse(payload.gameEntryText);
     const manifest = JSON.parse(payload.launchManifestText);
     const gameKeys = new Set(game.subsystems.map(({ key }) => key));
@@ -685,17 +665,10 @@ test("manifest and subsystem keys round-trip through the payload", async () => {
     assert.deepEqual(manifestKeys, gameKeys, "manifest keys must equal Game Entry keys");
     assert.deepEqual(executableModules, boundModules, "exactly one executable per bound logical module");
     assert.equal(new Set(payload.executables.map((entry) => entry.logicalModule + "\0" + entry.contentVersion)).size, payload.executables.length);
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}));
 
-test("the upstream generic bundle validator (vendored from loom-realm 9364819) accepts the payload", async () => {
-  const temp = await makeTempDir();
-  try {
-    const run = runCli(["--output", path.join(temp, "bundle.json")]);
-    assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
-    const payload = JSON.parse(await readText(path.join(temp, "bundle.json")));
+test("the upstream generic bundle validator (vendored from loom-realm 9364819) accepts the payload", withPublishedText(async (text) => {
+    const payload = JSON.parse(text);
     assert.equal(validatePwaBundlePayload(payload), payload);
 
     // Calibrate the vendored copy against representative invalid documents so
@@ -733,10 +706,7 @@ test("the upstream generic bundle validator (vendored from loom-realm 9364819) a
     for (const [label, document] of invalid) {
       assert.throws(() => validatePwaBundlePayload(document), TypeError, `vendored validator must reject: ${label}`);
     }
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}));
 
 test("non-sanctioned executable sources are rejected — never the shims, never the raw sources", async () => {
   const temp = await makeTempDir();
@@ -759,6 +729,7 @@ test("non-sanctioned executable sources are rejected — never the shims, never 
       buildAdventureIslandInstallationBundle({
         outputFile: path.join(temp, "out-1.json"),
         verifyGitlink: false,
+        adventureContent: () => canonicalAdventure,
         executableSources: { ...EXECUTABLE_ABSOLUTE_SOURCES, "subsystems/base.mjs": "subsystems/base.mjs" },
       }),
       /sanctioned systems\/\* implementation/,
@@ -768,6 +739,7 @@ test("non-sanctioned executable sources are rejected — never the shims, never 
       buildAdventureIslandInstallationBundle({
         outputFile: path.join(temp, "out-2.json"),
         verifyGitlink: false,
+        adventureContent: () => canonicalAdventure,
         executableSources: { ...EXECUTABLE_ABSOLUTE_SOURCES, "subsystems/base.mjs": "apps/pwa/subsystems/smoke.mjs" },
       }),
       /sanctioned systems\/\* implementation/,
@@ -777,6 +749,7 @@ test("non-sanctioned executable sources are rejected — never the shims, never 
       buildAdventureIslandInstallationBundle({
         outputFile: path.join(temp, "out-3.json"),
         verifyGitlink: false,
+        adventureContent: () => canonicalAdventure,
         executableSources: { "subsystems/adventure-map.mjs": EXECUTABLE_ABSOLUTE_SOURCES["subsystems/adventure-map.mjs"] },
       }),
       /no sanctioned executable source/,
@@ -821,6 +794,7 @@ test("non-sanctioned executable sources are rejected — never the shims, never 
     const summary = await buildAdventureIslandInstallationBundle({
       outputFile: bundlePath,
       verifyGitlink: false,
+      adventureContent: () => canonicalAdventure,
       executableSources: EXECUTABLE_ABSOLUTE_SOURCES,
     });
     assert.equal(summary.executableCount, 2);
@@ -892,7 +866,7 @@ test("non-sanctioned Content script sources are rejected — never the ESM sourc
 
 test("adventure FSDB preflight rejects duplicate action frames and symlinked directory roots", async () => {
   // Change only a temporary copy of the already-used FSDB closure.
-  const fixture = await makeIsolatedGameRoot();
+  const fixture = await makeIsolatedGameRoot({ copyContent: true });
   try {
     const groupFile = path.join(
       fixture.root, ADVENTURE_FSDB_RELATIVE_PATH,
@@ -925,13 +899,13 @@ test("adventure FSDB preflight rejects duplicate action frames and symlinked dir
       const game = await makeTempDir("adventure-fsdb-root-symlink-");
       try {
         if (linkTarget === "content") {
-          await symlink(path.join(repoRootPath, "content"), path.join(game, "content"), "dir");
+          await symlink(path.join(repoRootPath, "content"), path.join(game, "content"), symlinkSupport.directoryType);
         } else {
           await mkdir(path.join(game, "content"));
           await symlink(
             path.join(repoRootPath, ADVENTURE_FSDB_RELATIVE_PATH),
             path.join(game, ADVENTURE_FSDB_RELATIVE_PATH),
-            "dir",
+            symlinkSupport.directoryType,
           );
         }
         await assert.rejects(
@@ -1105,6 +1079,7 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
       const output = path.join(temp, "fixture-bundle.json");
       const runBuild = () => buildAdventureIslandInstallationBundle({
         gameRoot: fixture,
+        adventureContent: () => canonicalAdventure,
         contentScriptSources: Object.fromEntries(Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS).map(([id,p])=>[id,p.replace('../../src/presentation/','').replace('../../frameworks/','frameworks/')])),
         outputFile: output,
         verifyGitlink: false,
@@ -1122,9 +1097,7 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
 
       await assert.rejects(runBuild(), /ENOENT/, "missing canonical inputs must be rejected");
 
-      // The read-only inputs that never change across cases: both classic
-      // script artifacts and the adventure FSDB closure. The docs are
-      // (re)written per case below.
+      // Keep the browser artifacts and FSDB bytes fixed while changing the documents.
       await writeFixture({
         "game.json": game,
         "launch.pwa.json": manifest,
@@ -1167,7 +1140,7 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
         path.join(repoRootPath, "../..", ...FIXTURE_CONTROLS_SEGMENTS),
         path.join(fixture, ...FIXTURE_CONTROLS_SEGMENTS),
       );
-      await copyPwaContentInputs(repoRootPath, fixture, canonicalAdventure.sources);
+
 
       await rejectFixture(
         { "game.json": JSON.stringify({ formatVersion: 1, initial: { subsystem: "base", input: null }, subsystems: [{ key: "base" }, { key: "adventure-map" }, { key: "ghost" }] }) },
@@ -1213,12 +1186,14 @@ test("illegal CLI usage and failing inputs are rejected without writing output",
   }
 });
 
-test("output path safety: a project root without dist/ supports both dist and temp targets", async () => {
+test("output path safety: a project root without dist/ supports both dist and temp targets", async (t) => {
+  const outputRoot = await makeTempDir();
+  t.after(() => rm(outputRoot, { recursive: true, force: true }));
   // Regression (P0): a fresh checkout has no dist/ — a temp-directory target
   // must not require dist/ to exist, and a dist target must create it.
   const isolated = await makeIsolatedGameRoot();
   try {
-    const tempTarget = path.join(await makeTempDir(), "bundle.json");
+    const tempTarget = path.join(outputRoot, "bundle.json");
     const tempSummary = await isolated.build(tempTarget);
     assert.equal(JSON.parse(await readText(tempSummary.outputFile)).executables.length, 2);
 
@@ -1234,7 +1209,7 @@ test("output path safety: a project root without dist/ supports both dist and te
     const deepDist = path.join(isolated.root, "dist", "a", "b", "bundle.json");
     await isolated.build(deepDist);
     assert.equal(JSON.parse(await readText(deepDist)).formatVersion, 1);
-    const deepTemp = path.join(await makeTempDir(), "x", "y", "bundle.json");
+    const deepTemp = path.join(outputRoot, "x", "y", "bundle.json");
     await isolated.build(deepTemp);
     assert.equal(JSON.parse(await readText(deepTemp)).formatVersion, 1);
   } finally {
@@ -1252,13 +1227,15 @@ test("output path safety: a symlink destination (including dangling) is rejected
     const sentinelBefore = await readFile(sentinel, "utf8");
 
     const target = path.join(isolated.root, "dist", "bundle.json");
-    await symlink("../research/keep.txt", target);
+    const junction = symlinkSupport.outputType === "junction";
+    await symlink(junction ? path.dirname(sentinel) : sentinel, target, symlinkSupport.outputType);
+    assert.equal(await readFile(junction ? path.join(target, "keep.txt") : target, "utf8"), sentinelBefore);
     await assert.rejects(() => isolated.build(target), /symlink destination|refusing/);
     assert.equal(await readFile(sentinel, "utf8"), sentinelBefore, "the sentinel behind the symlink must not be touched");
     assert.equal((await lstat(target)).isSymbolicLink(), true, "the rejected symlink must be left in place");
 
     const dangling = path.join(isolated.root, "dist", "dangling.json");
-    await symlink("../research/does-not-exist.txt", dangling);
+    await symlink(path.join(isolated.root, "research", "does-not-exist.txt"), dangling, symlinkSupport.outputType);
     await assert.rejects(() => isolated.build(dangling), /symlink destination|refusing/);
     await assert.rejects(readFile(path.join(isolated.root, "research", "does-not-exist.txt")), /ENOENT/);
     assert.equal(await readFile(sentinel, "utf8"), sentinelBefore);
@@ -1278,7 +1255,7 @@ test("output path safety: parent-directory symlinks are rejected before any dire
     const isolated = await makeIsolatedGameRoot();
     try {
       await mkdir(path.join(isolated.root, "dist"), { recursive: true });
-      await symlink("../research", path.join(isolated.root, "dist", "evil"));
+      await symlink(path.join(isolated.root, "research"), path.join(isolated.root, "dist", "evil"), symlinkSupport.directoryType);
       const before = await snapshotTree(isolated.root);
       const target = path.join(isolated.root, "dist", "evil", "newchild", "bundle.json");
       await assert.rejects(() => isolated.build(target), /refusing|protected|symlink/);
@@ -1294,7 +1271,7 @@ test("output path safety: parent-directory symlinks are rejected before any dire
     const isolated = await makeIsolatedGameRoot();
     try {
       await mkdir(path.join(isolated.root, "dist"), { recursive: true });
-      await symlink("../research", path.join(isolated.root, "dist", "evil"));
+      await symlink(path.join(isolated.root, "research"), path.join(isolated.root, "dist", "evil"), symlinkSupport.directoryType);
       const before = await snapshotTree(isolated.root);
       const target = path.join(isolated.root, "dist", "evil", "bundle.json");
       await assert.rejects(() => isolated.build(target), /refusing|protected|symlink/);
@@ -1310,7 +1287,7 @@ test("output path safety: parent-directory symlinks are rejected before any dire
   {
     const isolated = await makeIsolatedGameRoot();
     try {
-      await symlink("../research", path.join(isolated.root, "dist"));
+      await symlink(path.join(isolated.root, "research"), path.join(isolated.root, "dist"), symlinkSupport.directoryType);
       const before = await snapshotTree(isolated.root);
       await assert.rejects(
         () => isolated.build(path.join(isolated.root, "dist", "bundle.json")),
@@ -1329,7 +1306,7 @@ test("output path safety: parent-directory symlinks are rejected before any dire
     const isolated = await makeIsolatedGameRoot();
     const tmpBase = await makeTempDir();
     try {
-      await symlink(path.join(isolated.root, "research"), path.join(tmpBase, "link"));
+      await symlink(path.join(isolated.root, "research"), path.join(tmpBase, "link"), symlinkSupport.directoryType);
       const beforeIsolated = await snapshotTree(isolated.root);
       const beforeTmp = await snapshotTree(tmpBase);
       const target = path.join(tmpBase, "link", "newchild", "bundle.json");
@@ -1371,12 +1348,7 @@ test("bundle screening distinguishes source labels from archive entries and raw 
   assert.throws(() => assertPublishableBundleContent({...bundle, content:[{kind:"resource", key:"icon.png", body:"UEtHMQ=="}]}), /archive/);
 });
 
-test("the artifact carries no research material or sensitive markers", async () => {
-  const temp = await makeTempDir();
-  try {
-    const run = runCli(["--output", path.join(temp, "bundle.json")]);
-    assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
-    const text = await readText(path.join(temp, "bundle.json"));
+test("the artifact carries no research material or sensitive markers", withPublishedText(async (text) => {
     assertPublishableBundleContent(JSON.parse(text));
     const forbidden = [
       fileURLToPath(repoRoot),
@@ -1417,10 +1389,7 @@ test("the artifact carries no research material or sensitive markers", async () 
     );
     assert.ok(planEntry !== undefined, "the derived plan record must be part of the closure");
     assert.ok(Buffer.isBuffer(planEntry.bytes), "the derived plan record must be generated bytes");
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}));
 
 test("the framework pin rejects mismatches and unchecked-out submodules", async () => {
   const temp = await makeTempDir();
@@ -1486,12 +1455,8 @@ const UNBUILT_NOTE = "loom-realm packages are not built; run `npm install && npm
 
 test("the pinned buildPwaExecutableIndexV1 accepts the payload executable graph", {
   skip: !pwaLauncher && UNBUILT_NOTE,
-}, async () => {
-  const temp = await makeTempDir();
-  try {
-    const run = runCli(["--output", path.join(temp, "bundle.json")]);
-    assert.equal(run.status, 0, `CLI must succeed (stderr: ${run.stderr})`);
-    const payload = JSON.parse(await readText(path.join(temp, "bundle.json")));
+}, withPublishedText(async (text) => {
+    const payload = JSON.parse(text);
 
     const graph = await pwaLauncher.buildPwaExecutableIndexV1(
       payload.executables.map(({ logicalModule, source, contentVersion }) => ({ logicalModule, source, contentVersion })),
@@ -1513,7 +1478,4 @@ test("the pinned buildPwaExecutableIndexV1 accepts the payload executable graph"
       },
       "the root shim must never satisfy the executable graph",
     );
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}));

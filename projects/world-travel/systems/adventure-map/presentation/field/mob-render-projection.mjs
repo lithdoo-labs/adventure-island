@@ -57,7 +57,7 @@ export function buildMobProjection({ plan: inputPlan, snapshot: inputSnapshot, r
     const position = mobPosition(plan, mob), timing = mobActionFrame(plan, mob);
     const facing = mobFacing(plan, mob);
     const body = { key: binding.bodyKey, tag: "ms-mob",
-      attrs: { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob)) },
+      attrs: { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob, timing)) },
       data: { presentation, mirroring: template.mirroring, actions: mobAppearance(template).actions,
         ...(template.skillBindings?.length ? {skillTemplate:template.templateId} : {}),
         ...(hasOrdinaryCombat(plan) ? { auxiliaryResources: template.auxiliaryResources } : {}) }, children: [] };

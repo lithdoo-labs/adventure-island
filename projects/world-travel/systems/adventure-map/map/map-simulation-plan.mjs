@@ -202,10 +202,51 @@ export function mobSpeed(plan, template, medium = resolveMobMedium(plan.mapEnvir
   return base * template.speedPercent / 100;
 }
 
+// Only admitted, immutable plans may retain derived data. A working copy
+// used by the importer must observe changes to its terrain immediately.
+const indices = new WeakMap();
+function lookup(records, key) {
+  const byId = new Map(records.map(record => [record[key], record]));
+  return Object.freeze({get: id => byId.get(id)});
+}
+
+export function mapLookups(plan) {
+  let index = indices.get(plan);
+  if (index) return index;
+  index = Object.freeze({
+    routes: lookup(plan.routes, 'routeId'),
+    templates: lookup(plan.templates, 'templateId'),
+    supports: lookup(plan.footholdCollisionPlan.segments, 'id'),
+  });
+  if (validated.has(plan) || isReviewedSkillMap(plan)) indices.set(plan, index);
+  return index;
+}
+
+// One position per route, shared by contact, AI, attack and presentation.
+// Only the immutable terrain and distance determine the result. Rejected
+// drafts can evict an entry but cannot change the committed position.
+const positions = new WeakMap();
 export function groundPosition(plan, route, distancePx) {
   number(distancePx, 0, route.lengthPx);
-  const part = route.segments.find((s) => distancePx <= s.startDistancePx + s.right - s.left);
+  const index = indices.get(plan);
+  const cacheable = index && index.routes.get(route.routeId) === route;
+  const prior = cacheable && positions.get(route);
+  if (prior && prior.plan === plan && prior.distance === distancePx) return prior.position;
+
+  // The segment on the left owns the exact seam, just as in the linear scan.
+  const parts = route.segments;
+  let lo = 0, hi = parts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    const part = parts[mid];
+    if (distancePx <= part.startDistancePx + part.right - part.left) hi = mid;
+    else lo = mid + 1;
+  }
+  const part = parts[lo];
   const worldX = part.left + distancePx - part.startDistancePx;
-  const support = plan.footholdCollisionPlan.segments.find((s) => s.id === part.supportId);
-  return { worldX, worldY: footholdYAtX(support, worldX), supportId: support.id };
+  const support = index ? index.supports.get(part.supportId)
+    : plan.footholdCollisionPlan.segments.find(s => s.id === part.supportId);
+  const position = {worldX, worldY: footholdYAtX(support, worldX), supportId: support.id};
+  if (cacheable) positions.set(route, {plan, distance: distancePx, position: Object.freeze(position)});
+  return position;
 }

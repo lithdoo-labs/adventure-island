@@ -14,9 +14,9 @@ import { rollSkillProbability } from './mob/mob-skill-random.mjs';
 import { resetIncomingHitContext } from './contact/incoming-hit-state.mjs';
 import { buildMapContactTickInput, contactMobPositions } from './contact/contact-runtime.mjs';
 import { stepMapAttackTick } from './map-attack-runtime.mjs';
-import { stepMobSimulation } from './mob/mob-simulation.mjs';
+import { advanceCombatMotion } from './mob/mob-simulation.mjs';
 import { sameMobTargetContext } from './mob/mob-combat-state.mjs';
-import { prepareMobIncomingTick } from './mob/mob-ordinary-attack-runtime.mjs';
+import { advanceMobIncomingDraft } from './mob/mob-ordinary-attack-runtime.mjs';
 import { stepMobOrdinaryFeedback } from './mob/mob-ordinary-feedback.mjs';
 
 // Releases are already ordered by placement. A live slot ignores every same-family application.
@@ -75,12 +75,17 @@ export function advanceControls(prior, releases, runtime) {
 const driveCombatTick = createPhaseDriver({
   begin(draft, prior, {args,avatar,execution}) {
     const baseIncoming=args.bodyChanged ? resetIncomingHitContext(prior.state,{kind:'body'}) : prior.state;
+    // A catch-up step must not mutate the prior frame exposed to afterTick.
+    if (Object.isFrozen(draft.mobs)) {
+      draft.mobs = structuredClone(draft.mobs);
+      draft.combatContext = {...draft.combatContext};
+    }
     const previousMobs=contactMobPositions(draft);
     return {draft,prior,args,avatar,execution,baseIncoming,previousMobs};
   },
   phases: [
     function movement({draft,prior}) {
-      stepMobSimulation(draft,20,{combatIntents:prior.pursuitIntents.filter(i=>sameMobTargetContext(i.target,draft.combatContext))});
+      advanceCombatMotion(draft, prior.pursuitIntents.filter(i=>sameMobTargetContext(i.target,draft.combatContext)));
     },
     function outgoing(frame) {
       const {args,avatar}=frame;
@@ -90,10 +95,9 @@ const driveCombatTick = createPhaseDriver({
     function incoming(frame) {
       const {draft,args,avatar,baseIncoming,previousMobs,outgoing}=frame;
       const legacy=frame.legacy=buildMapContactTickInput({state:baseIncoming,runtime:draft,previousMobs,player:avatar.read('contact',baseIncoming)});
-      const source=frame.source=prepareMobIncomingTick(draft,baseIncoming,{context:draft.combatContext,tick:legacy.tick,geometryRevision:legacy.geometryRevision,
+      frame.source=advanceMobIncomingDraft(draft,baseIncoming,{context:draft.combatContext,tick:legacy.tick,geometryRevision:legacy.geometryRevision,
         player:legacy.player,candidates:legacy.candidates,ready:args.ready,ordinaryPrepared:args.ordinaryPrepared,
         travelPending:args.travelPending??false,movement:avatar.read('movement'),eventSequence:outgoing.eventSequence});
-      source.commitSources();
     },
     function controls(frame) {
       const {draft,prior,source}=frame;

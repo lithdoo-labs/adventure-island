@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 import { assertInstallShell } from "./install-shell.mjs";
 
-const FRAMEWORK_PIN = "13f357b397504b9b321d83d52211defcb4aab0b2";
+const FRAMEWORK_PIN = "0b7d896e3c89cacc8e0d065a773696812639e80c";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 function sha256(data) {

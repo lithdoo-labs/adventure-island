@@ -2673,6 +2673,19 @@ export class MsWorldItem extends SpikeElement {
   }
   static get optionalAttributes() { return ["body-tint"]; }
 
+  getRenderPreparation() {
+    const catalog = this._data?.avatarCatalog;
+    if (!catalog) return super.getRenderPreparation();
+    // Keep the normal body warm while morphed. As in ms-avatar, sprite
+    // extents describe occupied pixels, not the padded PNG dimensions.
+    if (catalog !== this._preparedCatalog) {
+      this._catalogResources = collectRenderResources(catalog.data).map(declared =>
+        ({ ...declared, exactSize: false, minSize: true }));
+      this._preparedCatalog = catalog;
+    }
+    return { state: this._state, resources: this._catalogResources, error: this._detail };
+  }
+
   _installShadow() {
     const shadow = this.attachShadow({ mode: "open" });
     this._style = document.createElement("style");

@@ -1128,7 +1128,18 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
       }
       return valid(null);
     }
-    const avatar = body;
+    let avatar = body;
+    if (body.data.fromHost === true) {
+      const catalog = child.data.avatarCatalog;
+      if (!catalog?.data || !catalog.actions || !hostBinding ||
+          !sameKeys(body.data, ["fromHost", "presentation"]) ||
+          body.children.some(n => !sameKeys(n.data, ["fromHost"]) || n.data.fromHost !== true ||
+            !Object.hasOwn(catalog.actions, n.attrs.name))) {
+        return invalid("INPUT_INVALID", "data.avatarCatalog", "missing avatar template");
+      }
+      avatar = {...body, data: {...catalog.data, presentation: bodyBinding},
+        children: body.children.map(n => ({...n, data: catalog.actions[n.attrs.name]}))};
+    }
     const avatarAttrs = validateAvatarAttrs(avatar.attrs);
     if (!avatarAttrs.ok) return avatarAttrs;
     const avatarData = validateAvatarData(avatar.data);

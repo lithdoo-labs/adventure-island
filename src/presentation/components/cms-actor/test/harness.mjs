@@ -89,8 +89,8 @@ export function startContentServer({ index, scriptBytes, scriptPath, installatio
         response.end(await readFsdbNamesModule());
         return;
       }
-      if (url.pathname.startsWith("/packages/renderer/dist/internal/") && url.pathname.endsWith(".js")) {
-        const leaf = path.basename(url.pathname);
+      if (/^\/packages\/renderer\/dist\/internal\/(?:shared\/)?[\w-]+\.js$/.test(url.pathname)) {
+        const leaf = url.pathname.slice("/packages/renderer/dist/internal/".length);
         try {
           response.setHeader("content-type", "text/javascript");
           response.end(await readFile(path.join(rendererDistInternal, leaf)));

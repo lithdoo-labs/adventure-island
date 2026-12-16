@@ -2,7 +2,7 @@ import {mobDefinition} from '../../hosts/logical-definitions.mjs';
 import { actionDuration } from "../../../../../../src/simulation/execution/action-state.mjs";
 import { mobPlacement } from "./mob-placement.mjs";
 import { admittedSkillBinding, hasOrdinaryCombat } from "./mob-skill-content.mjs";
-import { mobSpeed, resolveMobMedium } from "../../map/map-simulation-plan.mjs";
+import { mapLookups, mobSpeed, resolveMobMedium } from "../../map/map-simulation-plan.mjs";
 import { mobActionDuration, validateMapRuntime } from "../../map/map-runtime-state.mjs";
 import { number, oneOf, record, requireMob, list, uniqueBy } from './mob-contract.mjs';
 import { combatMobPosition, sameMobTargetContext, validateMobTargetContext, decideMobCombat, validateMobCombatDecisionInput, finishMobOrdinaryOccupancy } from './mob-combat-state.mjs';
@@ -72,13 +72,6 @@ function stepReaction(plan, mob, template, idx, deltaMs) {
   c.reactionFacing = null; c.recoil = null; mob.actionElapsedMs = 0;
 }
 
-const indexes = new WeakMap();
-function index(plan) {
-  let value = indexes.get(plan);
-  if (!value) { value = {
-    templates: new Map(plan.templates.map((t) => [t.templateId, t])), routes: new Map(plan.routes.map((r) => [r.routeId, r])) }; indexes.set(plan, value); }
-  return value;
-}
 function random(motion) {
   let x = motion.rngState; x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
   motion.rngState = x >>> 0; return motion.rngState / 0x100000000;
@@ -113,8 +106,10 @@ function freePatrol(m, bounds, speed, config, dt, deltaMs) {
   integrateFree(m, bounds, m.goalX, m.goalY, speed, config, dt);
   m.goalRemainingMs = Math.max(0, m.goalRemainingMs - deltaMs);
 }
-function stepV4(runtime, intents) {
-  validateMapRuntime(runtime); const plan = runtime.plan, idx = index(plan), config = plan.motionConfig[resolveMobMedium(plan.mapEnvironment)];
+// The formal driver supplies a fork of an admitted runtime or the prior
+// sealed tick. Standalone simulation validates its caller's mutable data.
+export function advanceCombatMotion(runtime, intents) {
+  const plan = runtime.plan, idx = mapLookups(plan), config = plan.motionConfig[resolveMobMedium(plan.mapEnvironment)];
   requireMob(runtime.simulationTimeMs <= Number.MAX_SAFE_INTEGER - 20, 'combat simulation clock exhausted');
   list(intents, 128); const byId = uniqueBy(intents, 'instanceId');
   for (const intent of intents) {
@@ -188,8 +183,8 @@ function stepV4(runtime, intents) {
 /** One authoritative 20ms step; inactive snapshots are never passed here. */
 export function stepMobSimulation(runtime, deltaMs = 20, { combatIntents = [] } = {}) {
   if (deltaMs !== 20) throw new TypeError("Mob simulation requires a 20ms business tick");
-  if (hasOrdinaryCombat(runtime.plan)) { stepV4(runtime, combatIntents); return; }
-  const plan = runtime.plan, idx = index(plan), dt = deltaMs / 1000;
+  if (hasOrdinaryCombat(runtime.plan)) { validateMapRuntime(runtime); advanceCombatMotion(runtime, combatIntents); return; }
+  const plan = runtime.plan, idx = mapLookups(plan), dt = deltaMs / 1000;
   const config = plan.motionConfig[resolveMobMedium(plan.mapEnvironment)];
   for (const mob of runtime.mobs) {
     if (mob.combat.life === "retired") continue;

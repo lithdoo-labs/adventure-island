@@ -1,3 +1,4 @@
+import {publishSceneChanges} from '../../../../src/presentation/projection/scene-projection.mjs';
 import {defineSubsystem, cancelled, failed} from '@loomrealm/subsystem';
 import {createControlsConsumer} from '@loomrealm-game/common-controls/subsystem';
 import {planSchedulerDrain} from '../../../../src/simulation/movement/simulation-scheduler.mjs';
@@ -51,7 +52,7 @@ export default defineSubsystem(scope => ({
     const guarded = work => { if (!stopped) try { work(); } catch (error) { stopped = true; rejectFatal(error); } };
     const presses = [];
     let readyAction = null;
-    const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport, readyAction}, (nodes, root, boss) => {
+    const project = ticks => host.publish({ticks, held, presses, jumpPressed: jump, viewport, readyAction}, (nodes, root, boss, edits) => {
       const hud = bossHudPatch(field, host.state.boss, boss);
       if (hud) nodes.push(hud);
       if (host.state.boss?.phase === 'waiting' && boss.phase !== 'waiting') {
@@ -59,7 +60,7 @@ export default defineSubsystem(scope => ({
       }
       const preload = preloadPatch(field, host.state.boss, boss);
       if (preload) nodes.push(preload);
-      if (nodes.length) domain.update({nodes});
+      publishSceneChanges(domain, {nodes, edits});
     }, sound => domain.emit(sound));
     let field;
     const transition = createMapTransition(gate, patch => domain.update(patch), () => {

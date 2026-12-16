@@ -5,7 +5,7 @@ import { mobPlacement } from "./mob-placement.mjs";
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
 import { number, oneOf, record, requireMob, id, freezeDeep } from './mob-contract.mjs';
 import { MOB_ORDINARY_POLICY as policy } from './mob-ordinary-attack-policy.mjs';
-import { groundPosition, mobSpeed } from '../../map/map-simulation-plan.mjs';
+import { groundPosition, mapLookups, mobSpeed } from '../../map/map-simulation-plan.mjs';
 import { validateContactRect } from '../contact/contact-plan.mjs';
 import { contactRectsIntersect, shrinkMobContactRect } from '../contact/contact-geometry.mjs';
 
@@ -19,7 +19,7 @@ export const createMobAiState = () => ({ target: null, aggroRemainingMs: 0, bloc
 export function combatMobPosition(plan, mob) {
   const p = mobPlacement(plan,mob);
   requireMob(p, 'unknown combat placement');
-  if (mob.motion.kind === 'ground') return groundPosition(plan, plan.routes.find(r => r.routeId === mob.motion.routeId), mob.motion.distancePx);
+  if (mob.motion.kind === 'ground') return groundPosition(plan, mapLookups(plan).routes.get(mob.motion.routeId), mob.motion.distancePx);
   return mob.motion.kind === 'free' ? { worldX: mob.motion.worldX, worldY: mob.motion.worldY }
     : { worldX: p.worldX + mob.motion.offsetX, worldY: p.worldY };
 }
@@ -311,7 +311,7 @@ function contactReach(template, placement, mob, source, playerWorldRect) {
 function pursuit(plan, mob, placement, player) {
   const m = mob.motion, template = plan.templates.find(t => t.templateId === mob.templateId);
   if (m.kind === 'ground') {
-    const route = plan.routes.find(r => r.routeId === m.routeId);
+    const route = mapLookups(plan).routes.get(m.routeId);
     const x = Math.max(route.segments[0].left, Math.min(route.segments.at(-1).right, player.worldX));
     const part = route.segments.find(part => x >= part.left && x <= part.right);
     const goalDistancePx = part.startDistancePx + x - part.left;

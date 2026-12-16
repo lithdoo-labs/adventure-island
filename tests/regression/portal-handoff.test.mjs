@@ -1,3 +1,5 @@
+import {createSceneProjection} from '../../src/presentation/projection/scene-projection.mjs';
+import {createFieldView} from '../../src/presentation/projection/field-view.mjs';
 import {Actor} from '../../src/simulation/actor/actor.mjs';
 import {installBodyCarrier} from '../../projects/world-travel/systems/adventure-map/avatar/body-carrier.mjs';
 import test from 'node:test';
@@ -30,8 +32,8 @@ function run(reference,options={}) {
   const events=[],note=(name,...args)=>events.push([name,...plain(args)]);
   const hit=name=>{note(name);if(options.fail===name)throw Error(name);};
   const movement={worldX:1,worldY:2,velocityX:0,velocityY:0};
-  const scene={key:'field:new',children:[{key:'player',attrs:{'stack-rank':'1'},children:[{key:'avatar:new'}]},
-    {key:'portal',attrs:{'stack-rank':'2',visible:'false'},data:{phase:'sequence'}}]};
+  const scene={key:'field:new',children:[{key:'player',data:{},attrs:{'stack-rank':'1'},children:[{key:'avatar:new',children:[]}]},
+    {key:'portal',children:[],attrs:{'stack-rank':'2',visible:'false'},data:{phase:'sequence'}}]};
   const target={mapId:'target',mobPlan:{formatVersion:5,ordinaryContentStamp:'ordinary'},footholdCollisionPlan:{id:'foothold'},
     ropeCollisionPlan:{id:'rope'},movementConfig:{id:'movement'},portalLogicalIndex:{id:'portals'}};
   const field={player:{worldX:9,worldY:8,layer:3,zM:4,controllerFlag:true}};
@@ -47,9 +49,9 @@ function run(reference,options={}) {
     automaticPortalGate:{arrive:(...args)=>note('gate-arrive',...args)},
     attackOwner:{id:'old-attack'},contactVisuals:{id:'old-visuals'},avatarTemplate:{key:'old-avatar'}};
   const assigned=['projection','footholdCollisionPlan','ropeCollisionPlan','movementConfig','portalIndex','sceneRootKey',
-    'activeRenderChildren','hiddenPortalShown','projectedViewportWidth','projectedViewportHeight','currentRanks','currentRankCapacity',
-    'projectedLayer','projectedPlatform','projectedControllerFlag','avatarNode','cameraX','cameraY','projectedWorldX','projectedWorldY',
-    'avatarFacing','avatarAction','avatarProjectedElapsed','avatarProjectedFrame','avatarElapsedMs','simAccumulatorMs','movementIntent'];
+    // The scene projection now owns child, rank and previous-attribute caches.
+    'projectedViewportWidth','projectedViewportHeight','currentRankCapacity',
+    'avatarNode','cameraX','cameraY','avatarAction','simAccumulatorMs','movementIntent'];
   assigned.forEach(key=>state[key]=null);
   const contact={id:'source-combat',context:{sceneEpoch:1,contextRevision:0},
     prepareTransition(input){hit('combat-prepare');return {state:{id:'incoming'},runtime:{id:'source-draft'},
@@ -90,13 +92,18 @@ function run(reference,options={}) {
     applyCrossMapPortalRenderReplace:(...args)=>{hit('render');note('render-input',...args);},domain:{id:'domain'},
   };
   deps.portalExecutionWrites=runInNewContext(executionCode+'\nportalExecutionWrites',deps);
-  const sandbox={...deps,transition:null,audioPlan:null,prepareAudio:()=>undefined};
+  const sandbox={...deps,createSceneProjection,createFieldView,transition:null,audioPlan:null,prepareAudio:()=>undefined};
   for(const key of Object.keys(state))Object.defineProperty(sandbox,key,{get:()=>state[key],set:value=>{note('set:'+key,value);state[key]=value;},enumerable:true});
   if(!reference)sandbox.preparePortalHandoff=runInNewContext(moduleCode+'\npreparePortalHandoff',deps);
   const apply=runInNewContext(extract(reference?original:current)+'\napplyCrossMapPortalCommit',sandbox);
   let error=null;
   try{apply(commit,{seed:3},options.banish?{clips:{affected:{frames:[{durationMs:40},{durationMs:80}]}}}:undefined,
     options.external?resource('external-resource'):undefined);}catch(e){error={name:e.name,message:e.message};}
+  if (!reference && !error) {
+    assert.equal(sandbox.scene.get('player').children[0].key, 'avatar:new');
+    assert.equal(sandbox.scene.root.key, scene.key);
+    assert.equal(typeof sandbox.viewUpdates, 'function');
+  }
   return plain({events,error,state,movement:ownedMovement,active,combat});
 }
 

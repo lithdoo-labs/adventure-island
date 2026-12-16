@@ -1,11 +1,12 @@
 /** Product presentation companion: bindings, ranks and independently restored NPC state. */
+import { mapLookups } from '../../map/map-simulation-plan.mjs';
 import { mobPlacement } from '../../combat/mob/mob-placement.mjs';
 import { hasOrdinaryCombat } from '../../combat/mob/mob-skill-content.mjs';
 import { captureSnapshot, mobPosition, activeMobs } from '../../map/map-runtime-state.mjs';
 import { createMobVisualAllocator } from './mob-visual-identity.mjs';
 import { buildMobProjection } from './mob-render-projection.mjs';
 import { bindStaticDepthUnits, playerDynamicOrderKey } from './world-depth-plan.mjs';
-import { mobWorldOrderKey, attachedEffectOrderKey } from '../../../../../../src/content/map/world-order.mjs';
+import { compareWorldOrder, mobWorldOrderKey, attachedEffectOrderKey } from '../../../../../../src/content/map/world-order.mjs';
 import { planWorldRanks, applyWorldRankPlan } from './world-rank-plan.mjs';
 import { validateFieldTree } from '../../../../../../src/presentation/components/ms-field/src/validate.mjs';
 import { effectOwnerOrderKey } from '../../combat/mob/mob-ordinary-feedback.mjs';
@@ -24,8 +25,18 @@ export function mapSessionDynamicKeys(active, player, effects, numbers = []) {
     effectOwnerOrderKey(active.runtime, e.owner, owner),
     { relation: e.relation, castSerial: e.orderSerial, componentIndex: e.componentIndex ?? 0 }) })), ...numbers];
 }
+// A plan is owned by the committed session. Cache immutable ordering inputs
+// with the plan so a failed tick cannot install a new rank baseline.
+const rankInputs = new WeakMap();
 export function ranksFor(active, player, effects = [], numbers = []) {
-  return planWorldRanks({ staticUnits: active.staticUnits, dynamics: mapSessionDynamicKeys(active, player, effects, numbers), previous: active.ranks });
+  const dynamics = mapSessionDynamicKeys(active, player, effects, numbers);
+  const previous = rankInputs.get(active.ranks);
+  if (previous?.staticUnits === active.staticUnits && previous.dynamics.length === dynamics.length &&
+      dynamics.every(({key, orderKey}, i) => key === previous.dynamics[i].key &&
+        compareWorldOrder(orderKey, previous.dynamics[i].orderKey) === 0)) return active.ranks;
+  const plan = planWorldRanks({ staticUnits: active.staticUnits, dynamics, previous: active.ranks });
+  rankInputs.set(plan, {staticUnits: active.staticUnits, dynamics});
+  return plan;
 }
 export function createMapPresentationSession() {
   const visuals=createMobVisualAllocator(),npcVisuals=createNpcVisualAllocator();
@@ -56,7 +67,7 @@ export function createMapPresentationSession() {
       const depth = fieldPlan.worldDepthPlan;
       const staticUnits = bindStaticDepthUnits(depth, Object.fromEntries(depth.staticUnits.map((u) => [u.planKey, sceneEpoch ? `${u.planKey}:e${sceneEpoch}` : u.planKey])));
       const next = { map: selection.map, runtime, scene, bindings: reservation.bindings, retiredBindings: [], depth, staticUnits, ranks: null, attrs: new Map(),
-        supports: new Map(plan.footholdCollisionPlan.segments.map((s) => [s.id, s])) };
+        supports: mapLookups(plan).supports };
       next.npc=prepareNpcSession(fieldPlan.npcPlan,fieldPlan.npcPlan?npcVisuals.createScene(sceneEpoch):null,null,selection.hit.kind==='hit'?selection.hit.entry:null,
         selection.sameMap&&current?.npc?.plan.compatibilityStamp===fieldPlan.npcPlan?.compatibilityStamp?current.npc:null);
       const entryEffects = [...carriedEffects, ...projectCasterEffects(runtime)];

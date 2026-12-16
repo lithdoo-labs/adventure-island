@@ -1,3 +1,8 @@
+import {groundPosition, mapLookups, validateMapSimulationPlan} from '../map/map-simulation-plan.mjs';
+import {combatMobPosition} from '../combat/mob/mob-combat-state.mjs';
+import {freezeDeep} from '../combat/mob/mob-contract.mjs';
+import {footholdYAtX} from '../../../../../src/simulation/movement/foothold-collision-plan.mjs';
+import {deferMobPose, mobViewBounds} from '../../../../../src/presentation/projection/mob-visibility.mjs';
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createMapSession } from "../map/map-session.mjs";
@@ -231,4 +236,123 @@ test('Handler currentMap exposes committed fixed Slots without duplicating popul
   assert.equal(h.currentMap.slots.find(slot=>slot.id===mob.placementId).occupantId,null);
   assert.equal(s.active.runtime.mobs.find(m=>m.instanceId===mob.instanceId).combat.life,'retired');
   h.close(400);assert.equal(h.currentMap,null);
+});
+
+test('immutable map lookups preserve route seams and share only identical terrain positions', () => {
+  let routes = 0, seams = 0;
+  for (const field of plans) {
+    const plan = validateMapSimulationPlan(field.mobPlan);
+    const index = mapLookups(plan);
+    assert.equal(index, mapLookups(plan));
+    assert.notEqual(index, mapLookups(validateMapSimulationPlan(structuredClone(plan))));
+    for (const route of plan.routes) {
+      routes++;
+      assert.equal(index.routes.get(route.routeId), route);
+      for (const part of route.segments) {
+        if (part.startDistancePx) seams++;
+        for (const distance of [part.startDistancePx, part.startDistancePx + (part.right - part.left) / 2, route.lengthPx]) {
+          const selected = route.segments.find(s => distance <= s.startDistancePx + s.right - s.left);
+          const support = plan.footholdCollisionPlan.segments.find(s => s.id === selected.supportId);
+          const x = selected.left + distance - selected.startDistancePx;
+          const point = groundPosition(plan, route, distance);
+          assert.deepEqual(point, {worldX: x, worldY: footholdYAtX(support, x), supportId: support.id});
+          assert.equal(point, groundPosition(plan, route, distance));
+          assert.ok(Object.isFrozen(point));
+        }
+      }
+    }
+  }
+  assert.ok(routes && seams);
+});
+
+test('simulation keeps advancing offscreen and the next visible publication restores the exact pose on retry', () => {
+  const session = createMapSession({maxInactiveMaps: 1, inactiveTtlMs: 1000});
+  const field = plans.find(p => p.mobPlan.routes.length);
+  arrive(session, field, 0);
+  const player = field.fieldState.player;
+  const {runtime, bindings} = session.active;
+  const mob = runtime.mobs.find(m => m.motion.kind === 'ground' && m.action === 'move');
+  const {hostKey, bodyKey} = bindings[mob.instanceId];
+  const start = mobPosition(runtime.plan, mob);
+  assert.equal(start, combatMobPosition(runtime.plan, mob));
+  const far = mobViewBounds({cameraX: 100000, cameraY: 100000}, {width: 640, height: 347});
+  const pose = ticket => ticket.nodes.filter(n => n.key === hostKey || n.key === bodyKey);
+  for (let i = 0; i < 10; i++) {
+    session.tick();
+    const deferred = session.prepareRender(player, [], [], runtime, far);
+    assert.deepEqual(pose(deferred), []);
+    deferred.commit();
+  }
+  const now = mobPosition(runtime.plan, mob);
+  assert.notDeepEqual(now, start);
+  const view = mobViewBounds({cameraX: now.worldX, cameraY: now.worldY}, {width: 640, height: 347});
+  const pending = session.prepareRender(player, [], [], runtime, view);
+  const expected = pose(session.prepareRender(player));
+  assert.equal(expected.length, 2);
+  const body = expected.find(n => n.key === bodyKey).attrs.set;
+  const action = mapLookups(runtime.plan).templates.get(mob.templateId).actions[mob.action];
+  assert.equal(Number(body['elapsed-ms']), mob.actionElapsedMs);
+  body['elapsed-ms'] = String(action.frames.slice(0, Number(body['frame-index']))
+    .reduce((time, frame) => time + frame.durationMs, 0));
+  assert.deepEqual(pose(pending), expected);
+  const retry = session.prepareRender(player, [], [], runtime, view);
+  assert.deepEqual(pose(retry), expected);
+  retry.commit();
+  assert.throws(() => pending.commit(), /stale/);
+  assert.deepEqual(pose(session.prepareRender(player, [], [], runtime, view)), []);
+  reaction(mob, 'hit', 0);
+  assert.equal(pose(session.prepareRender(player, [], [], runtime, far))
+    .find(n => n.key === bodyKey).attrs.set.action, 'hit1');
+  session.close(200);
+});
+
+test('a camera jump clears stale poses and accounts for mirrored sprites extending into view', () => {
+  const view = {left: 0, top: 0, right: 640, bottom: 347};
+  const template = {actions: {stand: {frames: [{width: 120, height: 40, origin: [10, 30]}], playback: {mode: 'loop'}}}};
+  const defer = (last, x) => deferMobPose(view, template, 'stand', {worldX: x, worldY: 100},
+    {'world-x': String(last), 'world-y': '100'}, {action: 'stand'});
+  assert.equal(defer(-500, -400), true);
+  assert.equal(defer(-500, -100), false);
+  assert.equal(defer(640, 2000), false);
+});
+
+test('deep freezing walks shallow frozen input and reuses already traversed subtrees', () => {
+  let reads = 0;
+  const child = {value: 1};
+  const shared = Object.freeze({get child() { reads++; return child; }});
+  freezeDeep({shared});
+  assert.ok(Object.isFrozen(child));
+  freezeDeep({shared, next: [shared]});
+  assert.equal(reads, 1);
+});
+
+test('view samples loop clocks deterministically across repeated frames and deferred publication', () => {
+  const session = createMapSession({maxInactiveMaps: 1, inactiveTtlMs: 1000});
+  const field = plans.find(p => p.mobPlan.routes.length);
+  arrive(session, field, 0);
+  const {runtime, bindings} = session.active, player = field.fieldState.player;
+  const mob = runtime.mobs.find(m => m.action === 'move');
+  const {bodyKey} = bindings[mob.instanceId];
+  const pos = mobPosition(runtime.plan, mob);
+  const view = mobViewBounds({cameraX: pos.worldX, cameraY: pos.worldY}, {width: 640, height: 347});
+  const render = bounds => session.prepareRender(player, [], [], runtime, bounds);
+  const update = ticket => ticket.nodes.find(n => n.key === bodyKey);
+  session.tick();
+  const first = render(view);
+  assert.equal(update(first), undefined);
+  first.commit();
+  const far = mobViewBounds({cameraX: 100000, cameraY: 100000}, {width: 640, height: 347});
+  render(far).commit();
+  assert.equal(update(render(view)), undefined);
+  const action = mapLookups(runtime.plan).templates.get(mob.templateId).actions.move;
+  const start = action.frames[0].durationMs;
+  mob.actionElapsedMs = start + 1;
+  const retry = render(view);
+  assert.equal(update(retry).attrs.set['elapsed-ms'], String(start));
+  mob.actionElapsedMs = start + 2;
+  assert.deepEqual(update(render(view)), update(retry));
+  retry.commit();
+  assert.equal(update(render(view)), undefined);
+  assert.equal(update(render(null)).attrs.set['elapsed-ms'], String(start + 2));
+  session.close(20);
 });

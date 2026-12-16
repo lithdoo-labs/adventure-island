@@ -1,3 +1,4 @@
+import { mapLookups } from '../../map/map-simulation-plan.mjs';
 import { mobPlacement } from "./mob-placement.mjs";
 import { hasOrdinaryCombat } from "./mob-skill-content.mjs";
 /** DR-05 bounded ordinary presentation state. Explicit 20ms business input; no Render/ready clock. */
@@ -36,14 +37,14 @@ export function effectOwnerOrderKey(runtime, owner, playerOrderKey) {
   const mob = mobById(runtime, owner.instanceId); requireMob(mob?.combat.life === 'alive', 'retired effect source');
   const placement = mobPlacement(runtime.plan,mob);
   const anchor = mob.motion.kind === 'ground'
-    ? runtime.plan.footholdCollisionPlan.segments.find(s => s.id === mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
+    ? mapLookups(runtime.plan).supports.get(mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
   const key = owner.depthKey ?? mobWorldOrderKey(placement, anchor);
   validateWorldOrderKey(key);
   if (mob.summon) {
     if (owner.depthKey) {
-      const route=runtime.plan.routes.find(r=>r.routeId===placement.routeId);
+      const route=mapLookups(runtime.plan).routes.get(placement.routeId);
       requireMob(route.segments.some(part=>compareWorldOrder(key,mobWorldOrderKey(placement,
-        runtime.plan.footholdCollisionPlan.segments.find(s=>s.id===part.supportId)))===0),'unreachable summon depth');
+        mapLookups(runtime.plan).supports.get(part.supportId)))===0),'unreachable summon depth');
     }
     return key;
   }

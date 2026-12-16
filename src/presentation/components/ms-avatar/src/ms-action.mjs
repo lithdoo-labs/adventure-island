@@ -22,6 +22,12 @@ export class MsAction extends (globalThis.HTMLElement ?? class {}) {
   }
 
   receiveRenderData(data) {
+    // Catalog references are resolved together by the avatar after the
+    // renderer has delivered the parent host. Never retain an earlier clip.
+    if (data?.fromHost === true) {
+      this._publishSnapshot({status: "pending", name: this._name, localRevision: ++this._revision});
+      return;
+    }
     const name = this.getAttribute("name");
     try {
       if (!data?.clip) throw new TypeError("clip is required");
@@ -48,6 +54,10 @@ export class MsAction extends (globalThis.HTMLElement ?? class {}) {
     }
     const parent = this.parentElement;
     if (parent && typeof parent._actionChildUpdated === "function") parent._actionChildUpdated(this);
+  }
+
+  installCatalogClip(clip) {
+    this._publishSnapshot({status: "valid", name: this._name, localRevision: ++this._revision, clip});
   }
 
   getClipSnapshot() {

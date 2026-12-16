@@ -6,8 +6,12 @@ export function requireMob(condition, message) {
 export function record(value, keys, optional = []) {
   requireMob(value !== null && typeof value === "object"
     && [Object.prototype, null].includes(Object.getPrototypeOf(value)), "expected plain record");
-  requireMob(keys.every((key) => Object.hasOwn(value, key)), `missing field: ${keys.join(",")}`);
-  requireMob(Object.keys(value).every((key) => keys.includes(key) || optional.includes(key)), "unknown field");
+  for (const key of keys) {
+    if (!Object.hasOwn(value, key)) throw new MobContractError(`missing field: ${keys.join(",")}`);
+  }
+  for (const key of Object.keys(value)) {
+    if (!keys.includes(key) && !optional.includes(key)) throw new MobContractError("unknown field");
+  }
   return value;
 }
 export function number(value, low = 0, high = Number.MAX_SAFE_INTEGER, integer = false) {
@@ -25,7 +29,7 @@ export function stamp(value) {
   return value;
 }
 export function oneOf(value, allowed) {
-  requireMob(allowed.includes(value), `expected one of ${allowed.join(",")}`);
+  if (!allowed.includes(value)) throw new MobContractError(`expected one of ${allowed.join(",")}`);
   return value;
 }
 export function list(value, max) {
@@ -46,15 +50,19 @@ export function uniqueBy(values, key) {
   const result = new Map();
   for (const value of values) {
     requireMob(value !== null && typeof value === "object" && Object.hasOwn(value, key), `missing ${key}`);
-    requireMob(!result.has(value[key]), `duplicate ${key}`);
+    if (result.has(value[key])) throw new MobContractError(`duplicate ${key}`);
     result.set(value[key], value);
   }
   return result;
 }
+// Only remember graphs we have walked to completion. A caller may have
+// shallow-frozen a record that still contains mutable children.
+const deeplyFrozen = new WeakSet();
 export function freezeDeep(value) {
-  if (value && typeof value === "object") {
+  if (value && typeof value === "object" && !deeplyFrozen.has(value)) {
     for (const child of Object.values(value)) freezeDeep(child);
     Object.freeze(value);
+    deeplyFrozen.add(value);
   }
   return value;
 }

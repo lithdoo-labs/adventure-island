@@ -1,3 +1,5 @@
+import {createFieldView} from '../../../../src/presentation/projection/field-view.mjs';
+import {createSceneProjection} from '../../../../src/presentation/projection/scene-projection.mjs';
 import {repeatAttack} from '../../../../src/simulation/skills/skill-timing.mjs';
 import {finishSpells, inflict, projectSpells} from './boss/spells.mjs';
 import {ailmentIntent, ailmentPolicy, stepAilments} from '../../../../src/simulation/actor/ailments.mjs';
@@ -14,9 +16,6 @@ import {placeTracks, projectTracks} from './skill/skill-presentation.mjs';
 import {Handler} from '../../../../src/simulation/orchestration/handler.mjs';
 import {movementIntentDuringSkillBody, movementIntentFromHeldForState} from '../../../../src/simulation/movement/movement-intent.mjs';
 import {cameraForViewport, stepCameraFollow} from '../../../../src/presentation/components/ms-field/src/camera.mjs';
-import {projectBackCameraUpdates} from '../../../../src/presentation/components/ms-field/src/back-view-projection.mjs';
-import {projectObjFlowCameraUpdates} from '../../../../src/presentation/components/ms-field/src/obj-flow-view-projection.mjs';
-import {projectViewportRelayoutUpdates} from '../../../../src/presentation/components/ms-field/src/viewport-view-projection.mjs';
 import {compareWorldOrder, playerWorldOrderKey} from '../../../../src/content/map/world-order.mjs';
 import {presentationTimingAttrs} from '../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs';
 
@@ -98,6 +97,8 @@ export function worldRanks(field, movement) {
 
 /** A publication failure leaves logical movement, animation and camera at the last commit. */
 export function createMapHost(field, arrival, priorIncoming) {
+  const scene = createSceneProjection(field.root);
+  const viewUpdates = createFieldView(scene);
   const set = field.skillSet;
   const registry = set && skillRegistry(set);
   const tracks = set && field.root.children.filter(node => node.tag === 'ms-effect' && node.key.startsWith('use:'));
@@ -215,16 +216,13 @@ export function createMapHost(field, arrival, priorIncoming) {
     }
     const follow = stepCameraFollow(current.follow, movement, movement.simulationTimeMs);
     const camera = cameraForViewport({worldX: follow.x, worldY: follow.y}, viewport, field.root.data.bounds);
-    const root = {...current.root, attrs: {...current.root.attrs, 'camera-x': String(camera.cameraX), 'camera-y': String(camera.cameraY)}};
-    const patches = new Map(), add = patch => {
-      const previous = patches.get(patch.key) ?? {key: patch.key};
-      patches.set(patch.key, {...previous,
-        ...(patch.attrs ? {attrs: {set: {...previous.attrs?.set, ...patch.attrs.set}}} : {}),
-        ...(patch.data ? {data: {set: {...previous.data?.set, ...patch.data.set}}} : {})});
-    };
-    add({key: root.key, attrs: {set: root.attrs}});
-    const ranks = worldRanks(field, movement);
-    for (const [key, rank] of Object.entries(ranks)) add({key, attrs: {set: {'stack-rank': rank}}});
+    const root = scene.root;
+    const updates = [], add = patch => updates.push(patch);
+    add({key: root.key, attrs: {set: {'camera-x': String(camera.cameraX), 'camera-y': String(camera.cameraY)}}});
+    // Static units, slots and track order stay fixed for the lifetime of this host.
+    if (!current.viewport || movement.layer !== current.movement.layer || movement.platform !== current.movement.platform) {
+      for (const [key, rank] of Object.entries(worldRanks(field, movement))) add({key, attrs: {set: {'stack-rank': rank}}});
+    }
     add({key: field.player.nodeKey, attrs: {set: {'world-x': String(movement.worldX), 'world-y': String(movement.worldY)}}});
     if (boss) projectSpells(boss, field.boss, bossNodes, add, movement);
     if (boss) projectBoss(boss, field, bossNodes, add, current.boss);
@@ -244,27 +242,17 @@ export function createMapHost(field, arrival, priorIncoming) {
       const npc = host.children?.find(n => n.tag === 'ms-npc');
       if (npc) add({key: npc.key, attrs: {set: {'visual-state': JSON.stringify(ambientNpcState(npc.data, movement.simulationTimeMs, movement.tickIndex))}}});
     }
-    for (const patch of [...projectBackCameraUpdates(root.children, camera), ...projectObjFlowCameraUpdates(root.children, camera),
-      ...projectViewportRelayoutUpdates(root.children, viewport, camera)]) add(patch);
-    function project(node) {
-      const patch = patches.get(node.key);
-      return {...node, ...(patch?.attrs ? {attrs: {...node.attrs, ...patch.attrs.set}} : {}),
-        ...(patch?.data ? {data: {...node.data, ...patch.data.set}} : {}), children: node.children.map(project)};
-    }
-    // Remove unchanged scalar patches, while retaining relayout data when the viewport changes.
-    const before = new Map();
-    const index = n => { before.set(n.key, n); n.children.forEach(index); }; index(current.root);
-    const nodes = [...patches.values()].flatMap(p => {
-      const attrs = Object.fromEntries(Object.entries(p.attrs?.set ?? {}).filter(([k, v]) => before.get(p.key)?.attrs?.[k] !== v));
-      return Object.keys(attrs).length || p.data ? [{key: p.key, ...(Object.keys(attrs).length ? {attrs: {set: attrs}} : {}), ...(p.data ? {data: p.data} : {})}] : [];
-    });
-    return {next: {movement, action, elapsedMs, follow, root: project(root), viewport, skills, repeatButton, boss, incoming, requests}, nodes, sounds};
+    const resized = current.viewport?.width !== viewport.width || current.viewport?.height !== viewport.height;
+    updates.push(...viewUpdates(camera, viewport, resized));
+    const batch = scene.prepare({updates});
+    return {next: {movement, action, elapsedMs, follow, root: batch.root, viewport, skills, repeatButton, boss, incoming, requests}, batch, sounds};
   }
   return {
     get state() { return current; },
     publish({ticks = 0, held = [], jumpPressed = false, viewport, presses = [], combat, readyAction}, publish, emit) {
       const candidate = stage(ticks, held, jumpPressed, viewport, presses, combat, readyAction);
-      publish(candidate.nodes, candidate.next.root, candidate.next.boss);
+      publish(candidate.batch.nodes, candidate.next.root, candidate.next.boss, candidate.batch.edits);
+      candidate.batch.commit();
       handler.movement = candidate.next.movement;
       current = candidate.next;
       if (emit) for (const sound of candidate.sounds) emit(sound);

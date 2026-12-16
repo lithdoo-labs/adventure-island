@@ -1,9 +1,11 @@
+import {bindAvatarCatalog} from '../../../src/presentation/projection/avatar-catalog.mjs';
+import {MsWorldItem} from '../../../src/presentation/components/ms-field/src/elements.mjs';
 import {createSessionEventHarness, openContactGate} from './scene-presentation-harness.mjs';
 import {PLAYER_WORLD_ITEM_KEY} from "../systems/adventure-map/avatar/avatar-locomotion.mjs";
 import {contactContent,attackContentRecord} from "./contact-content-harness.mjs";
 import {createContactRandom,drawContactAmount} from '../systems/adventure-map/combat/contact/contact-random.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
-import {applyProjectionPatches} from '../systems/adventure-map/presentation/render-node-patches.mjs';
+import {replayRenderOps} from './render-replay.mjs';
 import {seekClipPresentation} from '../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 // Runtime contract tests for the Base → Adventure Map vertical slice
 // (issue #62, T1–T3 of docs/implementation/
@@ -106,9 +108,7 @@ function controlledBusinessClock(t) {
 }
 
 function currentField(h) {
-  let roots=h.domain().initialState.roots;
-  for(const publication of h.domain().publications) roots=publication.state?.roots ?? applyProjectionPatches(roots,publication.update.nodes ?? []);
-  return roots[0].children[0];
+  return h.domain().state.roots[0].children[0];
 }
 const outgoingNumbers = root => root.children.filter(n=>n.tag==='ms-damage-number' && n.data.glyphs[0].resource.key.includes('NoRed'));
 const incomingNumbers = root => root.children.filter(n=>n.tag==='ms-damage-number' && n.data.glyphs[0].resource.key.includes('NoViolet'));
@@ -330,17 +330,28 @@ function createDomainHarness({ failOnAttr = null, failReplace = false } = {}) {
     const keys=nodes=>new Set(nodes.flatMap(n=>[n.key,...keys(n.children ?? [])]));
     let liveKeys=keys(state.roots);const consumed=new Set();
     const domain = {
-      initialState: state,
+      initialState: state, state, patches: [],
+      patch(patch) {
+        assert.equal(domain.closed, false);
+        const next = replayRenderOps(domain.state, patch.ops);
+        const nextKeys = keys(next.roots);
+        for (const key of nextKeys) assert.ok(liveKeys.has(key) || !consumed.has(key), 'consumed key ' + key);
+        for (const key of liveKeys) if (!nextKeys.has(key)) consumed.add(key);
+        liveKeys = nextKeys;
+        domain.state = next;
+        domain.patches.push(patch);
+        domain.publications.push({patch});
+      },
       updates: [],
       replacements: [],
       publications: [],
       closed: false,
       update(update) {
         if (domain.closed) throw new Error("update after close");
-        const set = update.nodes?.[0]?.attrs?.set ?? {};
-        if (failOnAttr !== null && Object.hasOwn(set, failOnAttr)) {
+        if (failOnAttr !== null && update.nodes?.some(n => Object.hasOwn(n.attrs?.set ?? {}, failOnAttr))) {
           throw new Error(`projection failed while setting ${failOnAttr}`);
         }
+        domain.state = replayRenderOps(domain.state, update.nodes ?? []);
         domain.updates.push(update);
         domain.publications.push({ update });
       },
@@ -351,6 +362,7 @@ function createDomainHarness({ failOnAttr = null, failReplace = false } = {}) {
         for(const key of nextKeys)assert.ok(liveKeys.has(key)||!consumed.has(key),`consumed Render key reintroduced: ${key}`);
         for(const key of liveKeys)if(!nextKeys.has(key))consumed.add(key);
         liveKeys=nextKeys;
+        domain.state = state;
         domain.replacements.push(state);
         domain.publications.push({ state });
       },
@@ -718,12 +730,11 @@ test('M8.3 live handshake admits one real contact; loading freezes the published
   t.mock.method(globalThis.crypto,'getRandomValues',array=>{array[0]=seed;array[1]=7;return array;});
   const plan=await stationaryContactPlan(),h=startMapFrame({content:createContentHarness({fieldPlan:plan,targetFieldPlan:plan})});
   t.after(()=>h.frame.abort());await waitFor(()=>h.domain(),'contact scene');
-  const replace=h.domain().replace;
-  h.domain().replace=tree=>{const result=validateFieldTree(tree.roots[0].children[0]);assert.equal(result.ok,true,JSON.stringify(result));replace(tree);};
-  await waitForBusinessTicks();assert.equal(h.domain().replacements.length,0,'no trusted ready, no hit');
+  await waitForBusinessTicks();assert.equal(h.domain().patches.length,0,'no trusted ready, no hit');
   const closeGate=openContactGate(h);
-  await waitFor(()=>h.domain().replacements.some(r=>r.roots[0].children[0].children.some(n=>n.tag==='ms-damage-number')),'real contact');
-  const hit=h.domain().replacements.at(-1).roots[0].children[0];
+  await waitFor(()=>incomingNumbers(currentField(h)).length,'real contact');
+  const hit=currentField(h);
+  assert.equal(validateFieldTree(hit).ok,true);
   const number=hit.children.find(n=>n.tag==='ms-damage-number');
   assert.equal(number.data.glyphs.length,3);assert.ok(Number(number.attrs['elapsed-ms'])>=20);
   const hurtBody=hit.children.find(n=>n.key===PLAYER_WORLD_ITEM_KEY).children[0];
@@ -734,8 +745,11 @@ test('M8.3 live handshake admits one real contact; loading freezes the published
   await waitForBusinessTicks();
   assert.deepEqual(currentField(h),paused,'loading pauses movement and the number clock');
   closeGate.ready();
-  await waitFor(()=>h.domain().replacements.at(-1).roots[0].children[0].children.every(n=>n.tag!=='ms-damage-number'),'number retirement after ready',2000);
-  assert.equal(h.domain().replacements.filter(r=>r.roots[0].children[0].children.some(n=>n.tag==='ms-damage-number')).length,1);
+  await waitFor(()=>!incomingNumbers(currentField(h)).length,'number retirement after ready',2000);
+  assert.equal(h.domain().replacements.length,0);
+  const ops=h.domain().patches.flatMap(p=>p.ops);
+  assert.equal(ops.filter(op=>op.op==='insert'&&op.node.key===number.key).length,1);
+  assert.equal(ops.filter(op=>op.op==='remove'&&op.key===number.key).length,1);
   const numberPatches=h.domain().updates.flatMap(u=>u.nodes).filter(n=>n.key===number.key);
   assert.ok(numberPatches.some(n=>Number(n.attrs.set['elapsed-ms'])>20));
   assert.ok(numberPatches.every(n=>!('world-x' in n.attrs.set)&&!('world-y' in n.attrs.set)));
@@ -750,17 +764,17 @@ test('M8.3 same-map publication clears numbers only on success and carries remai
   for(const fail of [false,true]) {
     const h=startMapFrame({content:createContentHarness({fieldPlan:plan,targetFieldPlan:plan})});t.after(()=>h.frame.abort());
     await waitFor(()=>h.domain(),'contact scene');const closeGate=openContactGate(h);
-    await waitFor(()=>h.domain().replacements.length,'contact');closeGate();
-    const hit=h.domain().replacements.at(-1),number=hit.roots[0].children[0].children.find(n=>n.tag==='ms-damage-number');assert.ok(number);
+    await waitFor(()=>incomingNumbers(currentField(h)).length,'contact');closeGate();
+    const hit=currentField(h),number=incomingNumbers(hit)[0];assert.ok(number);
     pressDirection(h,'up',['up']);
-    assert.equal(h.domain().replacements.at(-1),hit,'loading blocks same-map travel');
+    assert.equal(currentField(h),hit,'loading blocks same-map travel');
     closeGate.ready();
     if(fail)h.domain().replace=()=>{throw Error('same-map publication failed');};
     pressDirection(h,'up',['up']);
     if(fail) {
       await waitFor(()=>h.domain().closed,'failed same-map publication');
       const result=await h.outcome;assert.equal(result.type,'failed');assert.match(result.error.message,/same-map publication failed/);
-      assert.equal(h.domain().replacements.at(-1),hit);
+      assert.equal(currentField(h),hit);
     } else {
       const arrived=h.domain().replacements.at(-1).roots[0].children[0];
       assert.ok(arrived.children.every(n=>n.tag!=='ms-damage-number'));
@@ -792,6 +806,28 @@ test("a missing viewport sample still opens the map scene", async (t) => {
   assert.equal(camera?.attrs?.set?.["camera-y"], "-107");
 });
 
+test('a scene snapshot owns one normal avatar template and accepts padded atlas pages', async t => {
+  const harness = startMapFrame();
+  t.after(() => harness.frame.abort());
+  await waitFor(() => harness.domains.length === 2, 'avatar snapshot');
+  const initial = harness.domain().initialState.roots[0].children[0];
+  const host = initial.children.find(n => n.key === PLAYER_WORLD_ITEM_KEY);
+  const body = host.children[0];
+  const presentation = {sceneEpoch: 0, bodyKey: body.key};
+  const avatar = {...body, data: {...body.data, presentation}};
+  const bound = {...host, data: {...host.data, presentation}, children: [avatar]};
+  const root = bindAvatarCatalog({...initial, children: initial.children.map(n => n === host ? bound : n)}, host.key, avatar);
+  const snapshot = JSON.parse(JSON.stringify(root));
+  const player = snapshot.children.find(n => n.key === host.key);
+  assert.deepEqual(validateFieldTree(snapshot).ok, true);
+  assert.deepEqual(player.children[0].data, {fromHost: true, presentation});
+  for (const child of player.children[0].children) assert.deepEqual(child.data, {fromHost: true});
+  const {resources} = MsWorldItem.prototype.getRenderPreparation.call({_data: player.data});
+  assert.ok(resources.length > 0 && resources.every(r => r.minSize && !r.exactSize));
+  delete player.data.avatarCatalog;
+  assert.equal(validateFieldTree(snapshot).ok, false);
+});
+
 test("skill preparation is published before the first cast and stays outside moving scene replacements", async (t) => {
   const content = createContentHarness();
   Object.assign(content,contactContent);
@@ -803,7 +839,8 @@ test("skill preparation is published before the first cast and stays outside mov
   assert.ok(preparation.initialState.roots[0].data.resources.length > 64);
   openContactGate(harness);
   pressDirection(harness, "west", []);
-  assert.ok(harness.domain().replacements.length > 0, "C changes the scene body");
+  assert.equal(harness.domain().replacements.length, 0);
+  assert.ok(harness.domain().patches.some(p => p.ops.some(op => op.node?.tag === 'ms-morph')), "C changes the scene body");
   assert.equal(preparation.replacements.length, 0);
   assert.equal(preparation.updates.length, 0);
   harness.frame.abort(); await harness.outcome;
@@ -1254,7 +1291,10 @@ test("M8.2: published bootstrap portal to the original shaft stays active", asyn
 });
 
 test("M8.2: live Subsystem patrols current Mob population and restores A-B-A with fresh render keys", async (t) => {
+  const {createMapInstanceAllocator, createMapRuntime, mobPosition} = await import('../systems/adventure-map/map/map-runtime-state.mjs');
+  const {stepMobSimulation} = await import('../systems/adventure-map/combat/mob/mob-simulation.mjs');
   const [a, b] = await mobTravelPlans(); let releaseTarget;
+  const clock = controlledBusinessClock(t);
   const content = { ...contactContent, record: async (_db, _ns, key) => {
     if (attackContentRecord(_ns,key)) return attackContentRecord(_ns,key);
     if (key === FIELD_PLAN_KEY || key === fieldPlanContentKey(a.mapId)) return { value: a };
@@ -1266,25 +1306,38 @@ test("M8.2: live Subsystem patrols current Mob population and restores A-B-A wit
   openContactGate(h);
   const first = h.domain().initialState.roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
   assert.equal(first.length, a.mobPlan.placements.length);
-  await waitForBusinessTicks(); pressDirection(h, "up"); await waitFor(() => releaseTarget, "deferred Mob target");
-  await waitForBusinessTicks();
+  clock.advance(60); pressDirection(h, "up"); clock.advance(COVER_MS); await waitFor(() => releaseTarget, "deferred Mob target");
+  clock.advance(100);
   assert.equal(h.domain().replacements.length, 0);
   assert.ok(h.domain().updates.flatMap((u) => u.nodes).some((n) => n.key === first[0].key));
+  // Only nearby hosts receive patrol frames. Replay the source clock to
+  // check every restored mob, including those without a departure patch.
+  const reference = createMapRuntime(a.mobPlan, createMapInstanceAllocator());
+  // In this fixture the first visible patrol moves on every 20ms wake.
+  // Loop timestamps now describe sprite frames, not elapsed simulation time.
+  const steps = h.domain().publications.filter(({patch, update}) =>
+    (patch?.ops ?? update?.nodes ?? []).some(n => n.key === first[0].key && n.attrs?.set?.['world-x'] !== undefined));
+  const elapsed = steps.length * 20;
+  assert.ok(elapsed >= 60 && elapsed <= 60 + COVER_MS);
+  for (let time = 0; time < elapsed; time += 20) stepMobSimulation(reference);
+  const sourceKeys = new Set(first.map(n => n.key));
   releaseTarget(); await waitFor(() => h.domain().replacements.length === 1, "Mob cross-map commit");
-  const departure = Object.fromEntries(first.map((n) => [n.key, { ...n.attrs }]));
-  for (const n of h.domain().updates.flatMap((u) => u.nodes)) if (departure[n.key]) Object.assign(departure[n.key], n.attrs?.set);
   openContactGate(h);
   const readsBeforeReturn = h.domain().updates.length;
-  await waitForBusinessTicks(); pressDirection(h, "up", []); pressDirection(h, "up", ["up"]);
+  clock.advance(60); pressDirection(h, "up", []); pressDirection(h, "up", ["up"]); clock.advance(COVER_MS);
   await waitFor(() => h.domain().replacements.length === 2, "Mob cached return");
   const returned = h.domain().replacements[1].roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
   assert.equal(returned.length, first.length);
+  // Bindings are allocated in population order, then sorted by paint depth.
+  const serial = node => Number(/:v(\d+):host$/.exec(node.key)[1]);
+  returned.sort((a, b) => serial(a) - serial(b));
   for (let i = 0; i < first.length; i++) {
-    assert.notEqual(returned[i].key, first[i].key);
-    assert.equal(returned[i].attrs["world-x"], departure[first[i].key]["world-x"]);
-    assert.equal(returned[i].attrs["world-y"], departure[first[i].key]["world-y"]);
+    assert.ok(!sourceKeys.has(returned[i].key));
+    const point = mobPosition(reference.plan, reference.mobs[i]);
+    assert.equal(Number(returned[i].attrs["world-x"]), point.worldX);
+    assert.equal(Number(returned[i].attrs["world-y"]), point.worldY);
   }
-  assert.ok(h.domain().updates.slice(readsBeforeReturn).flatMap((u) => u.nodes).every((n) => !departure[n.key]));
+  assert.ok(h.domain().updates.slice(readsBeforeReturn).flatMap((u) => u.nodes).every((n) => !sourceKeys.has(n.key)));
   assert.ok(h.domain().updates.flatMap((u) => u.nodes).filter((n) => n.key.startsWith("mob:")).every((n) => !n.data));
   h.frame.abort(); assert.deepEqual(await h.outcome, { type: "cancelled" });
 });
@@ -1322,12 +1375,14 @@ test("M8.2: a skill body replacement preserves the latest Mob pose and animation
   await waitFor(() => h.domains.length === 2, "Mob and skill scene");
   openContactGate(h);
   const mobs = h.domain().initialState.roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
-  clock.advance(100);
+  // Sample past the first loop frame; an unchanged frame carries no age patch.
+  clock.advance(400);
   pressDirection(h, "west", []);
-  assert.ok(h.domain().replacements.length, "skill swaps the player body");
+  assert.equal(h.domain().replacements.length, 0);
+  assert.ok(h.domain().patches.some(p => p.ops.some(op => op.node?.tag === 'ms-morph')), "skill swaps the player body");
   const latest = new Map(mobs.flatMap((n) => [n, n.children[0]]).map((n) => [n.key, { ...n.attrs }]));
   for (const n of h.domain().updates.flatMap((u) => u.nodes)) if (latest.has(n.key)) Object.assign(latest.get(n.key), n.attrs?.set);
-  const replaced = h.domain().replacements.at(-1).roots[0].children[0].children.filter((n) => n.children?.[0]?.tag === "ms-mob");
+  const replaced = currentField(h).children.filter((n) => n.children?.[0]?.tag === "ms-mob");
   assert.equal(replaced.length, mobs.length);
   assert.ok(mobs.some((n) => latest.get(n.children[0].key)["elapsed-ms"] !== n.children[0].attrs["elapsed-ms"]), "phase has advanced before replacement");
   for (const n of replaced.flatMap((n) => [n, n.children[0]])) {
@@ -1614,17 +1669,17 @@ test('M8.5 formal scheduler drain of eight ticks equals eight 20ms wakeups durin
   assert.deepEqual(results[0],results[1]);
 });
 
-for(const method of ['update','replace']){
+for(const method of ['update','patch']){
   test('M8.6 formal Controls retry a rejected '+method+' without advancing actors or feedback twice',async t=>{
     const fixture=await m85FormalFixture(),clock=controlledBusinessClock(t);
     const h=startMapFrame({content:fixture.content});t.after(()=>h.frame.abort());
     await waitFor(()=>h.domain(),'M86 scheduler initialized');openContactGate(h);
     pressDirection(h,'west',[]);pressDirection(h,'north',[]);
     const domain=h.domain(),publish=domain[method];
-    // For replace, wait for the real V result so a rejected event also exercises the glyph cache.
+    // For patch, wait for the real V result so a rejected event also exercises the glyph cache.
     let rejected=null,accepted=null;
     domain[method]=value=>{
-      if(!rejected && (method==='update'||outgoingNumbers(value.roots[0].children[0]).length)){
+      if(!rejected && (method==='update'||outgoingNumbers(replayRenderOps(domain.state,value.ops).roots[0].children[0]).length)){
         rejected=value;throw Error('controlled render rejection');
       }
       if(rejected&&!accepted)accepted=value;
@@ -1642,7 +1697,7 @@ for(const method of ['update','replace']){
     assert.equal(domain.closed,false);
     assert.equal(domain.publications.length,count+1);
     assert.deepEqual(accepted,rejected,'retry publishes identical poses, event identities, ranks and ages');
-    if(method==='replace')assert.ok(outgoingNumbers(currentField(h)).length);
+    if(method==='patch')assert.ok(outgoingNumbers(currentField(h)).length);
     h.frame.abort();await h.outcome;assert.equal(clock.timers,0);
   });
 }
@@ -1815,10 +1870,10 @@ test('M8.6 formal 126/1 uses a real V hit, projects skill1 and slows held Contro
   assert.ok(source,'skill1 started from the committed aggro');
   assert.equal(source.children[0].attrs['elapsed-ms'],'0');
   assert.equal(status(game),undefined);
-  const domain=game.domain(),original=domain.replace;
+  const domain=game.domain(),original=domain.patch;
   let rejected=null;
-  domain.replace=value=>{
-    if(!rejected && value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:slow:'))){
+  domain.patch=value=>{
+    if(!rejected && value.ops.some(op=>op.node?.key.startsWith('m86:slow:'))){
       rejected=value;throw Error('reject slow release');
     }
     return original(value);
@@ -1827,10 +1882,10 @@ test('M8.6 formal 126/1 uses a real V hit, projects skill1 and slows held Contro
   assert.ok(rejected);
   assert.equal(status(game),undefined,'rejected release retains previous body and slot');
   assert.equal(casting().children[0].attrs['elapsed-ms'],'0');
-  domain.replace=original;
+  domain.patch=original;
   clock.advance(4,4);
   assert.equal(casting().children[0].attrs['elapsed-ms'],'20');
-  assert.deepEqual(domain.replacements.at(-1),rejected,'identical release on retry');
+  assert.deepEqual(domain.patches.at(-1),rejected,'identical release on retry');
   const birth=status(game);
   assert.equal(birth.attrs['elapsed-ms'],'0');
   assert.equal(birth.data.clip.frames[0].resource.key,'mobSkill/126/1/affected/0');
@@ -1936,10 +1991,10 @@ test('M8.6 formal combination carries slow and seal into cached stun, rolls back
   assert.equal(age('slow'),slowAtDeparture);
   assert.equal(age('seal'),0);
   clock.advance(20);
-  const domain=h.domain(),replace=domain.replace;
+  const domain=h.domain(),replace=domain.patch;
   let rejected;
-  domain.replace=value=>{
-    if(value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:stun:'))){
+  domain.patch=value=>{
+    if(value.ops.some(op=>op.node?.key.startsWith('m86:stun:'))){
       rejected=value;throw Error('reject combined stun release');
     }
     return replace(value);
@@ -1949,9 +2004,9 @@ test('M8.6 formal combination carries slow and seal into cached stun, rolls back
   assert.equal(slot('stun'),undefined);
   assert.equal(age('seal'),20);
   assert.equal(age('slow'),slowAtDeparture+20);
-  domain.replace=replace;
+  domain.patch=replace;
   clock.advance(4,4);
-  assert.deepEqual(domain.replacements.at(-1),rejected);
+  assert.deepEqual(domain.patches.at(-1),rejected);
   const actors=['seal','stun','slow'].map(slot);
   assert.equal(new Set(actors.map(n=>n.key)).size,3);
   assert.deepEqual(actors.map(n=>Number(n.attrs['world-x'])-x()),[-16,0,16]);
@@ -2225,10 +2280,10 @@ test('M8.6 formal 123/1 failed probability leaves motion and automatic travel av
 
 test('M8.6 formal 123/1 retries atomically and gates input and portals until expiry', reviewedCandidate, async t=>{
   const { h, gate, clock, player, stun, pos, x, y, arrivalX } = await startStunCast(t,1);
-  const domain=h.domain(), replace=domain.replace;
+  const domain=h.domain(), replace=domain.patch;
   let rejected;
-  domain.replace=payload=>{
-    if(payload.roots[0].children[0].children.some(n=>n.key.startsWith('m86:stun:'))){
+  domain.patch=payload=>{
+    if(payload.ops.some(op=>op.node?.key.startsWith('m86:stun:'))){
       rejected=payload;
       throw Error('reject first stun release');
     }
@@ -2238,9 +2293,9 @@ test('M8.6 formal 123/1 retries atomically and gates input and portals until exp
   assert.ok(rejected);
   assert.equal(stun(),undefined);
   assert.equal(pos('y'),y,'rejected release also rolls back the jump');
-  domain.replace=replace;
+  domain.patch=replace;
   clock.advance(4,4);
-  assert.deepEqual(domain.replacements.at(-1),rejected,'retry commits the same roll and physics');
+  assert.deepEqual(domain.patches.at(-1),rejected,'retry commits the same roll and physics');
   assert.ok(pos('y')<y,'accepted jump takes effect on the release tick');
   assert.equal(stun()?.data.clip.frames[0].resource.key,'mobSkill/123/1/affected/0');
   assert.equal(Number(stun().attrs['world-x']),pos('x'));
@@ -2303,10 +2358,10 @@ async function startSealCast(t, seed, { testExit=false, rejectStart=false }={}) 
   clock.advance(280);
   assert.ok(outgoingNumbers(currentField(h)).length,'V establishes aggro');
   gate();clock.advance(760,80);gate.ready();
-  const domain=h.domain(), replace=domain.replace;
+  const domain=h.domain(), replace=domain.patch;
   let rejected;
-  if (rejectStart) domain.replace=value=>{
-    if (value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:caster:'))) {
+  if (rejectStart) domain.patch=value=>{
+    if (value.ops.some(op=>op.node?.key.startsWith('m86:caster:'))) {
       rejected=value;
       throw Error('reject seal start');
     }
@@ -2317,9 +2372,9 @@ async function startSealCast(t, seed, { testExit=false, rejectStart=false }={}) 
     assert.ok(rejected);
     assert.equal(caster(),undefined);
     assert.equal(find(n=>n.children?.[0]?.attrs.action==='skill1'),undefined);
-    domain.replace=replace;
+    domain.patch=replace;
     clock.advance(4,4);
-    assert.deepEqual(domain.replacements.at(-1),rejected,'identical caster key, poses and ranks on retry');
+    assert.deepEqual(domain.patches.at(-1),rejected,'identical caster key, poses and ranks on retry');
   }
   const source = find(n=>n.children?.[0]?.attrs.action==='skill1');
   assert.ok(source,'3000002 starts its skill body');
@@ -2667,10 +2722,10 @@ test('M8.6 formal 127/3 retries the body swap and preserves an admitted V',revie
   const {clock,effect,player,h}=await startWaterSupportCast(t,'8150100',1400);
   pressDirection(h,'north',[]);
   assert.equal(player().children[0].attrs.action,'snatch');
-  const domain=h.domain(), replace=domain.replace;
+  const domain=h.domain(), replace=domain.patch;
   let rejected;
-  domain.replace=value=>{
-    if (value.roots[0].children[0].children.some(n=>n.key.startsWith('m86:dispel:'))) {
+  domain.patch=value=>{
+    if (value.ops.some(op=>op.node?.key.startsWith('m86:dispel:'))) {
       rejected=value;
       throw Error('reject dispel publication');
     }
@@ -2679,8 +2734,8 @@ test('M8.6 formal 127/3 retries the body swap and preserves an admitted V',revie
   clock.advance(20);assert.ok(rejected);
   assert.equal(player().children[0].tag,'ms-morph');
   assert.equal(effect('dispel'),undefined);
-  domain.replace=replace;clock.advance(4,4);
-  assert.deepEqual(domain.replacements.at(-1),rejected);
+  domain.patch=replace;clock.advance(4,4);
+  assert.deepEqual(domain.patches.at(-1),rejected);
   assert.equal(player().children[0].tag,'ms-avatar');
   clock.advance(260,20);
   assert.ok(outgoingNumbers(currentField(h)).some(n=>n.attrs['elapsed-ms']==='0'),'accepted V settles after the swap');

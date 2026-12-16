@@ -1,3 +1,7 @@
+import {mobViewBounds} from '../../../../src/presentation/projection/mob-visibility.mjs';
+import {bindAvatarCatalog, avatarReference} from '../../../../src/presentation/projection/avatar-catalog.mjs';
+import {createFieldView} from '../../../../src/presentation/projection/field-view.mjs';
+import {createSceneProjection, publishSceneChanges} from '../../../../src/presentation/projection/scene-projection.mjs';
 import {loadFormPlan} from './presentation/combat/form-plan.mjs';
 import {withFormAttacks} from './combat/player/player-attack-content-plan.mjs';
 import {repeatAttack} from '../../../../src/simulation/skills/skill-timing.mjs';
@@ -61,11 +65,9 @@ import {
   evaluatePortalCandidate,
 } from "./portal/host/portal-runtime-bridge.mjs";
 import {
-  findAvatarActionClip,
   PLAYER_AVATAR_KEY,
   PLAYER_WORLD_ITEM_KEY,
   projectAvatarLocomotionAttrs,
-  projectPlayerWorldAttrs,
   withLiveWorldPlacement,
 } from "./avatar/avatar-locomotion.mjs";
 import {
@@ -82,10 +84,6 @@ import {
   scaledMovementConfig,
 } from "./presentation/combat/skill-presentation.mjs";
 import { BODY_READY_CHANNEL, BODY_READY_EVENT, EFFECT_READY_CHANNEL, EFFECT_READY_EVENT, EFFECT_FAILED_EVENT } from "../../../../src/presentation/components/ms-avatar/src/body-presentation.mjs";
-import { projectBackCameraUpdates } from "./presentation/field/back-view-projection.mjs";
-import { projectObjFlowCameraUpdates } from "./presentation/field/obj-flow-view-projection.mjs";
-import { applyProjectionPatches } from "./presentation/render-node-patches.mjs";
-import { projectViewportRelayoutUpdates } from "./presentation/field/viewport-view-projection.mjs";
 import { assertViewportRelayoutEnvelope } from "../../../../src/presentation/projection/map-adapter/viewport-envelope.mjs";
 import {
   logicalViewportFromResolutionEvent,
@@ -112,7 +110,6 @@ import { validateMovementConfig } from "./avatar/movement-config.mjs";
 import {
   playerStackRankPlan,
   projectInitialMovementRoot,
-  projectPlayerDepthUpdate,
 } from "./presentation/field/movement-render-projection.mjs";
 import { applyCameraToFieldState } from "./presentation/field/camera-state.mjs";
 
@@ -226,7 +223,7 @@ export default defineSubsystem((scope) => ({
     let heldButtons = [];
     let repeatButton = null;
     let repeatBody = null;
-    let activeRenderChildren = null;
+    let scene;
     let projection = null;
     let fieldState = null;
     let footholdCollisionPlan = null;
@@ -234,16 +231,9 @@ export default defineSubsystem((scope) => ({
     let movementConfig = null;
     let cameraX = null;
     let cameraY = null;
-    let projectedWorldX = null;
-    let projectedWorldY = null;
     let movementIntent = movementIntentFromHeld([]);
     let jumpLatch = false;
       let avatarAction = null;
-      let avatarFacing = null;
-      let avatarElapsedMs = 0;
-      let avatarProjectedElapsed = "0";
-      let avatarProjectedFrame = "0";
-      let avatarProjectedOpacity = "255";
       let presentation = installBodyCarrier(lrss,createPresentationState(0));
       let skillPlan = null;
       let avatarTemplate = null;
@@ -257,13 +247,8 @@ export default defineSubsystem((scope) => ({
       jumpLatch = false;
       movementIntent = movementIntentFromHeldForState(heldButtons);
     });
-    let currentRanks = null;
     let currentRankCapacity = 4;
-    let projectedControllerFlag = false;
-    let projectedLayer = null;
-    let projectedPlatform = null;
       let schedulerDiscardedTicks = 0;
-      let hiddenPortalShown = new Map();
     let projectedViewportWidth = null;
     let projectedViewportHeight = null;
     let logicalViewport = logicalViewportFromScreen(scope.viewport.current);
@@ -315,8 +300,6 @@ export default defineSubsystem((scope) => ({
         projectedViewportWidth = logicalViewport.width;
         projectedViewportHeight = logicalViewport.height;
       }
-      projectedWorldX = decimalAttr(fieldState.player.worldX);
-      projectedWorldY = decimalAttr(fieldState.player.worldY);
 
       let renderRoot = projectInitialMovementRoot(projection.root, fieldState, cam0);
       let initialMapCandidate = null;
@@ -327,11 +310,7 @@ export default defineSubsystem((scope) => ({
           hasOrdinaryCombat(activePlan.mobPlan) ? {playerId:PLAYER_WORLD_ITEM_KEY,playerSessionToken,sceneEpoch,contextRevision:0}:undefined, skillSeed);
         renderRoot = initialMapCandidate.renderRoot;
       }
-      activeRenderChildren = renderRoot.children;
-      currentRanks = new Map(renderRoot.children.map((child) => [child.key, child.attrs["stack-rank"]]));
-      projectedLayer = fieldState.player.layer;
-      projectedPlatform = fieldState.player.zM;
-      projectedControllerFlag = Boolean(fieldState.player.controllerFlag);
+
 
       avatarNode = renderRoot.children
         .find((child) => child.key === ADVENTURE_PLAYER_NODE_KEY)
@@ -351,12 +330,12 @@ export default defineSubsystem((scope) => ({
         skillPlan = await loadFormPlan(scope.content ?? scope,frame.signal,bootstrap.value.skillStamp,avatarTemplate,skillPlan);
       }
       const avatarAttrs = projectAvatarLocomotionAttrs(fieldState);
-      avatarFacing = avatarAttrs.facing;
       avatarAction = avatarAttrs.action;
-      avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
-      avatarProjectedFrame = avatarAttrs["frame-index"];
       contactRuntime = createContactRuntime({sceneEpoch});
       contactVisuals = prepareContactVisuals(avatarTemplate,skillPlan);
+      if (skillPlan?.forms) renderRoot = bindAvatarCatalog(renderRoot, PLAYER_WORLD_ITEM_KEY, avatarTemplate);
+      scene = createSceneProjection(renderRoot);
+      let viewUpdates = createFieldView(scene);
       numberProjection = createDamageNumberProjection(skillPlan.damageGlyphs);
       if (initialMapCandidate) {
         const playerFormat=activePlan.mobPlan.ordinaryPolicy?.playerAttackContentFormat ?? 1;
@@ -410,103 +389,16 @@ export default defineSubsystem((scope) => ({
       initialArrival.install();
       if(lrss.maps?.active.npc)npcFrameOwners.set(frame,lrss.maps);
 
-      // A moving body, its effects and the camera describe one presentation
-      // sample. Submit their attribute changes together so they cannot queue
-      // separate full-scene projections ahead of resource/decode completions.
-      let projectionBatch = null;
-      const flushProjectionBatch = () => {
-        if (!projectionBatch?.length) return;
-        const byKey = new Map();
-        for (const node of projectionBatch) {
-          const previous = byKey.get(node.key);
-          byKey.set(node.key, { key: node.key, attrs: { set: { ...previous?.attrs?.set, ...node.attrs?.set } },
-            ...(previous?.data || node.data ? { data: { set: { ...previous?.data?.set, ...node.data?.set } } } : {}) });
-        }
-        projectionBatch.length = 0;
-        domain.update({ nodes: [...byKey.values()] });
-      };
-      const updateProjection = (nodes) => {
-        if (projectionBatch) projectionBatch.push(...nodes);
-        else domain.update({ nodes });
-      };
-
-      const diffAttrs = (next, current, keys) => {
-        const changed = {};
-        for (const key of keys) {
-          if (next[key] === undefined) continue;
-          if (next[key] !== current[key]) changed[key] = next[key];
-        }
-        return changed;
-      };
-
-      const adoptLogicalViewport = (size) => {
-        if (size === null) return;
-        if (logicalViewport !== null
-          && size.width === logicalViewport.width
-          && size.height === logicalViewport.height) return;
-        logicalViewport = size;
-        projectCamera();
-      };
-
-      const projectCamera = () => {
-        const size = logicalViewport;
-        if (size === null || typeof size !== "object") return;
-        const { width, height } = size;
-        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+      const adoptLogicalViewport = size => {
+        if (!size || (size.width === logicalViewport?.width && size.height === logicalViewport?.height)) return;
         assertViewportRelayoutEnvelope(size);
-        const viewportChanged = width !== projectedViewportWidth || height !== projectedViewportHeight;
-        const cameraProjection = applyCameraToFieldState(fieldState, size, activePlan);
-        fieldState = cameraProjection.fieldState;
-        const cam = cameraProjection.camera;
-        const nextX = decimalAttr(cam.cameraX);
-        const nextY = decimalAttr(cam.cameraY);
-        const nodes = [];
-        const sceneChanged = diffAttrs({ "camera-x": nextX, "camera-y": nextY }, { "camera-x": cameraX, "camera-y": cameraY }, ["camera-x", "camera-y"]);
-        if (Object.keys(sceneChanged).length > 0) {
-          nodes.push({ key: sceneRootKey, attrs: { set: sceneChanged } });
-          cameraX = nextX;
-          cameraY = nextY;
-        }
-        let relayoutChildren = activeRenderChildren;
-        if (viewportChanged) {
-          const relayoutNodes = projectViewportRelayoutUpdates(activeRenderChildren, size, cam);
-          for (const node of relayoutNodes) nodes.push(node);
-          if (relayoutNodes.length > 0) {
-            relayoutChildren = applyProjectionPatches(activeRenderChildren, relayoutNodes);
-          }
-          projectedViewportWidth = width;
-          projectedViewportHeight = height;
-        }
-        const backNodes = projectBackCameraUpdates(relayoutChildren, cam);
-        for (const node of backNodes) nodes.push(node);
-        const objFlowNodes = projectObjFlowCameraUpdates(relayoutChildren, cam);
-        for (const node of objFlowNodes) nodes.push(node);
-        const attrOnlyPatches = [...backNodes, ...objFlowNodes];
-        if (attrOnlyPatches.length > 0) {
-          activeRenderChildren = applyProjectionPatches(relayoutChildren, attrOnlyPatches);
-        } else if (relayoutChildren !== activeRenderChildren) {
-          activeRenderChildren = relayoutChildren;
-        }
-        if (nodes.length === 0) return;
-        updateProjection(nodes);
+        logicalViewport = size;
+        publishPresentation();
       };
 
-      const projectWorldPosition = () => {
-        const next = projectPlayerWorldAttrs(fieldState.player);
-        const worldItem = activeRenderChildren.find((child) => child.key === PLAYER_WORLD_ITEM_KEY);
-        if (worldItem
-          && (worldItem.attrs["world-x"] !== next["world-x"] || worldItem.attrs["world-y"] !== next["world-y"])) {
-          activeRenderChildren = applyProjectionPatches(activeRenderChildren, [{
-            key: PLAYER_WORLD_ITEM_KEY,
-            attrs: { set: next },
-          }]);
-        }
-        const changed = diffAttrs(next, { "world-x": projectedWorldX, "world-y": projectedWorldY }, ["world-x", "world-y"]);
-        if (Object.keys(changed).length === 0) return;
-        updateProjection([{ key: PLAYER_WORLD_ITEM_KEY, attrs: { set: changed } }]);
-        projectedWorldX = next["world-x"];
-        projectedWorldY = next["world-y"];
-      };
+      let committedRanks, slots;
+      const rankedNode = (node, rank) => node.attrs['stack-rank'] === rank ? node :
+        {...node, attrs:{...node.attrs, 'stack-rank':rank}};
 
       // Build a complete candidate without installing render caches or player authority.
       const stagePresentation = (nextField = fieldState, contactState = contactRuntime.state, camera = {cameraX:Number(cameraX),cameraY:Number(cameraY)}, outgoing = attackOwner?.feedback, attackRuntime = lrss.maps?.active.runtime, ordinaryFeedback = lrss.combat?.ordinary,
@@ -518,17 +410,21 @@ export default defineSubsystem((scope) => ({
         const ordinaryTicket = ordinaryFeedback && ordinaryProjection.prepare(ordinaryFeedback,attackRuntime,playerDynamicOrderKey(nextField.player,lrss.maps.active.depth));
         const numbers = numberTicket.output, attack = attackTicket?.output ?? {nodes:[],dynamics:[]};
         const ordinary = ordinaryTicket?.output ?? {nodes:[],effects:[]};
-        const worldItem = activeRenderChildren.find(child=>child.key===PLAYER_WORLD_ITEM_KEY);
+        const activeRenderChildren = scene.root.children;
+        const worldItem = scene.get(PLAYER_WORLD_ITEM_KEY);
         const currentBody = worldItem.children[0];
-        const restored = rekeyAvatarNode(avatarTemplate,playerPresentation.activeBody.key);
         const sourceBody = currentBody.key===playerPresentation.activeBody.key ? currentBody : phase.bodyKind==='morph'
           ? morphRenderNode({key:playerPresentation.activeBody.key,action:phase.action,facing:bodyAttrs.facing,
             timing:phase.timing,actions:activeForm(skillPlan,playerPresentation.activeBody).actions,sceneEpoch,opacity:phase.opacity})
-          : {...restored,data:{...restored.data,presentation:{sceneEpoch,bodyKey:restored.key}}};
-        const body = {...sourceBody,attrs:{...sourceBody.attrs,...bodyAttrs}};
+          : {...rekeyAvatarNode(avatarTemplate,playerPresentation.activeBody.key),
+            data:{...avatarTemplate.data,presentation:{sceneEpoch,bodyKey:playerPresentation.activeBody.key}}};
+        const bound = worldItem.data.avatarCatalog && sourceBody !== currentBody && sourceBody.tag === 'ms-avatar'
+          ? avatarReference(sourceBody) : sourceBody;
+        const body = {...bound,attrs:{...bound.attrs,...bodyAttrs}};
         const placed = withLiveWorldPlacement(worldItem,nextField.player);
         const player = {...placed,attrs:{...placed.attrs,...hostAttrs},
-          data:{...placed.data,presentation:{sceneEpoch,bodyKey:body.key}},children:[body]};
+          data:placed.data.presentation?.bodyKey === body.key ? placed.data :
+            {...placed.data,presentation:{sceneEpoch,bodyKey:body.key}},children:[body]};
         const effects = phase.effects.map(effect=>effectRenderNode({key:effect.key,
           worldX:effect.origin?.worldX ?? nextField.player.worldX,
           worldY:effect.origin?.worldY ?? nextField.player.worldY,rank:'1',
@@ -538,76 +434,68 @@ export default defineSubsystem((scope) => ({
         for (const slot of [seal, stun, slow, ...playerEffects]) if (slot) skillEffects.push(
           projectControlFeedback(slot,attackRuntime.combatContext,body.key,contactVisuals[playerPresentation.activeBody.morphId] ?? contactVisuals[phase.bodyKind],bodyAttrs,nextField.player));
         effects.push(...skillEffects.map(entry => entry.node));
-        const statics = activeRenderChildren.filter(child=>child.key!==PLAYER_WORLD_ITEM_KEY
-          && child.tag!=='ms-effect' && child.tag!=='ms-damage-number');
-        let assembled = [...statics,player,...effects,...numbers.nodes,...attack.nodes,...ordinary.nodes];
-        const renderCandidate = prepareMobRender?.(nextField.player,[...phase.effects,...ordinary.effects,...skillEffects.map(entry => entry.effect)],[...numbers.dynamics,...attack.dynamics],attackRuntime);
-        if (renderCandidate) assembled=applyProjectionPatches([...assembled,...(renderCandidate.births ?? [])],renderCandidate.nodes);
-        const ranked = renderCandidate ? Object.entries(renderCandidate.ranks.ranks).map(([key,rank])=>({key,rank}))
-          : playerStackRankPlan(assembled,nextField.player,phase.effects,currentRankCapacity,numbers.dynamics);
-        const byKey = new Map(assembled.map(child=>[child.key,child]));
-        const rankedChildren = new Map(ranked.map(({key,rank})=>{
-          const child=byKey.get(key);if(!child)throw new Error(`missing live rank node ${key}`);
-          return [key,{...child,attrs:{...child.attrs,'stack-rank':rank}}];
-        }));
-        const oldKeys = new Set(activeRenderChildren.map(child=>child.key));
-        let children = stableChildren(activeRenderChildren,rankedChildren,assembled.filter(child=>!oldKeys.has(child.key)).map(child=>child.key));
-        const layoutPatches=relayout ? projectViewportRelayoutUpdates(children,logicalViewport,camera) : [];
-        children=applyProjectionPatches(children,layoutPatches);
-        const cameraPatches = [...projectBackCameraUpdates(children,camera),...projectObjFlowCameraUpdates(children,camera)];
+        const transient = [player,...effects,...numbers.nodes,...attack.nodes,...ordinary.nodes];
+        const renderCandidate = prepareMobRender?.(nextField.player,[...phase.effects,...ordinary.effects,...skillEffects.map(entry => entry.effect)],[...numbers.dynamics,...attack.dynamics],attackRuntime,mobViewBounds(camera, logicalViewport));
+        let children, capacity;
+        if (renderCandidate && renderCandidate.ranks === committedRanks) {
+          // Same membership and depth. Update only live body/effect slots.
+          children = activeRenderChildren.slice();
+          for (const node of transient) {
+            const slot = slots.get(node.key);
+            if (slot === undefined) throw new Error('missing dynamic render slot ' + node.key);
+            children[slot] = rankedNode(node, committedRanks.ranks[node.key]);
+          }
+        } else {
+          const statics = activeRenderChildren.filter(child=>child.key!==PLAYER_WORLD_ITEM_KEY
+            && child.tag!=='ms-effect' && child.tag!=='ms-damage-number');
+          const assembled = [...statics,...transient,...(renderCandidate?.births ?? [])];
+          const ranked = renderCandidate ? Object.entries(renderCandidate.ranks.ranks).map(([key,rank])=>({key,rank}))
+            : playerStackRankPlan(assembled,nextField.player,phase.effects,currentRankCapacity,numbers.dynamics);
+          capacity = renderCandidate?.ranks.capacity ?? ranked.capacity;
+          const byKey = new Map(assembled.map(child=>[child.key,child]));
+          const rankedChildren = new Map(ranked.map(({key,rank})=>{
+            const child=byKey.get(key);if(!child)throw new Error(`missing live rank node ${key}`);
+            return [key, rankedNode(child, rank)];
+          }));
+          children = stableChildren(activeRenderChildren,rankedChildren,assembled.filter(child=>!scene.get(child.key)).map(child=>child.key));
+        }
+        const cameraPatches = viewUpdates(camera, logicalViewport, relayout);
         for (const entry of portalIndex?.entries ?? []) if(entry.type===10 || entry.type===11) {
           const key=`portal:map${portalIndex.mapId}:${entry.sourceOrder}:visual${sceneEpoch ? `:e${sceneEpoch}` : ''}`;
-          cameraPatches.push({key,attrs:{set:{visible:playerInPortalRevealBox(nextField.player,entry) ? 'true':'false'}}});
+          if (scene.get(key)) cameraPatches.push({key,attrs:{set:{visible:playerInPortalRevealBox(nextField.player,entry) ? 'true':'false'}}});
         }
-        children=applyProjectionPatches(children,cameraPatches);
         const door=stationPatch(portalIndex,children,clock);
-        if(door) children=applyProjectionPatches(children,[door]);
-        const structural = currentBody.key!==body.key || children.length!==activeRenderChildren.length
-          || children.some(child=>!oldKeys.has(child.key))
-          || [...attack.nodes,...ordinary.nodes].some(child=>activeRenderChildren.find(old=>old.key===child.key)?.data!==child.data);
-        const patches=[];
-        const previous=new Map();
-        const index=nodes=>{for(const node of nodes){previous.set(node.key,node);index(node.children ?? []);}};
-        index(activeRenderChildren);
-        const diff=nodes=>{for(const node of nodes){const old=previous.get(node.key);if(old===node)continue;
-          if(old){const set=diffAttrs(node.attrs,old.attrs,Object.keys(node.attrs));if(Object.keys(set).length)patches.push({key:node.key,attrs:{set}});}
-          diff(node.children ?? []);
-        }};
-        if(!structural){
-          diff(children);
-          if(door) patches.push(door);
-          for(const {key,data} of layoutPatches)if(data){
-            const patch=patches.find(node=>node.key===key);
-            if(patch)patch.data=data;
-            else patches.push({key,data});
-          }
-        }
-        const root={...projection.root,key:sceneRootKey,
-          data:{...projection.root.data,...(lrss.maps?.active.npc?{npcSource:{planStamp:lrss.maps.active.npc.plan.compatibilityStamp,sceneEpoch}}:{})},
-          attrs:{...projection.root.attrs,'camera-x':decimalAttr(camera.cameraX),'camera-y':decimalAttr(camera.cameraY)},children};
-        return {root,patches,structural,commit() {
+        const updates = [
+          ...(renderCandidate?.nodes ?? []), ...cameraPatches,
+          {key:sceneRootKey, attrs:{set:{'camera-x':decimalAttr(camera.cameraX),'camera-y':decimalAttr(camera.cameraY)}}},
+        ];
+        if (door) updates.push(door);
+        const batch = scene.prepare({children, updates});
+        return {root:batch.root, publish:() => publishSceneChanges(domain,batch), commit() {
           renderCandidate?.commit?.();numberTicket.commit();attackTicket?.commit();ordinaryTicket?.commit();
-          activeRenderChildren=children;avatarNode=body;
-          currentRanks=new Map(ranked.map(({key,rank})=>[key,rank]));
-          currentRankCapacity=renderCandidate?.ranks.capacity ?? ranked.capacity;
-          avatarAction=bodyAttrs.action;avatarFacing=bodyAttrs.facing;
-          avatarProjectedFrame=bodyAttrs['frame-index'];avatarProjectedElapsed=bodyAttrs['elapsed-ms'];
-          avatarProjectedOpacity=bodyAttrs.opacity;
-          rebindHiddenPortals(children);
+          batch.commit();
+          if (capacity !== undefined) {
+            currentRankCapacity = capacity;
+            committedRanks = renderCandidate?.ranks;
+            slots = new Map(children.map((node, i) => [node.key, i]));
+          }
+          avatarAction=bodyAttrs.action;
         }};
       };
 
       const publishPresentation = () => {
-        const staged = stagePresentation();
-        if(staged.structural) {
-          flushProjectionBatch();
-          domain.replace({zIndex:0,roots:sceneRoots(staged.root,sceneGate.binding,transition.data,sound)});
-        } else updateProjection(staged.patches);
+        const view = logicalViewport ? applyCameraToFieldState(fieldState,logicalViewport,activePlan)
+          : {fieldState,camera:{cameraX:Number(cameraX),cameraY:Number(cameraY)}};
+        const relayout = logicalViewport && (logicalViewport.width !== projectedViewportWidth ||
+          logicalViewport.height !== projectedViewportHeight);
+        const staged = stagePresentation(view.fieldState, contactRuntime.state, view.camera,
+          undefined, undefined, undefined, {relayout});
+        staged.publish();
         staged.commit();
-      };
-
-      const syncAvatarOnActionChange = () => {
-        publishPresentation();
+        fieldState = view.fieldState;
+        cameraX = staged.root.attrs['camera-x'];
+        cameraY = staged.root.attrs['camera-y'];
+        if (relayout) { projectedViewportWidth = logicalViewport.width; projectedViewportHeight = logicalViewport.height; }
       };
 
       const stepAvatarMovement=(state,intent,body,jumpPressed,activeMotionScale)=>lrss.stepMovement(
@@ -652,15 +540,11 @@ export default defineSubsystem((scope) => ({
         const relayout=logicalViewport && (logicalViewport.width!==projectedViewportWidth || logicalViewport.height!==projectedViewportHeight);
         const staged=stagePresentation(nextField,ticket.state,view.camera,ticket.attack.feedback,ticket.runtime,ticket.ordinary,
           {clock,playerPresentation:nextPresentation,prepareMobRender:ticket.prepareRender,relayout,slow:ticket.slow,stun:ticket.stun,seal:ticket.seal,playerEffects:ticket.playerEffects});
-        const sceneAttrs=diffAttrs(staged.root.attrs,{'camera-x':cameraX,'camera-y':cameraY},['camera-x','camera-y']);
-        if(Object.keys(sceneAttrs).length)staged.patches.push({key:sceneRootKey,attrs:{set:sceneAttrs}});
-        const replacement=staged.structural && {zIndex:0,roots:sceneRoots(staged.root,sceneGate.binding,transition.data,sound)};
         let rejected=false;
         try {
           ticket.publish(()=>{
             try {
-              if(replacement)domain.replace(replacement);
-              else if(staged.patches.length)domain.update({nodes:staged.patches});
+              staged.publish();
             } catch(error){rejected=true;throw error;}
           });
         } catch(error){
@@ -679,8 +563,6 @@ export default defineSubsystem((scope) => ({
         fieldState=nextField;lrss.movement=nextMovement;presentation=installBodyCarrier(lrss,nextPresentation);jumpLatch=jump;
         attackOwner=lrss.combat.attack;eventSequence=lrss.combat.eventSequence;automaticPortalGate=gate;
         cameraX=staged.root.attrs['camera-x'];cameraY=staged.root.attrs['camera-y'];
-        const world=projectPlayerWorldAttrs(nextField.player);
-        projectedWorldX=world['world-x'];projectedWorldY=world['world-y'];
         if(relayout){projectedViewportWidth=logicalViewport.width;projectedViewportHeight=logicalViewport.height;}
         emitSounds(domain, cues);
         if(portalDecision){
@@ -757,17 +639,8 @@ export default defineSubsystem((scope) => ({
             break;
           }
         }
-        projectionBatch = [];
-        try {
-          projectWorldPosition();
-          projectCamera();
-          projectHiddenPortals();
-          publishPresentation();
-          flushProjectionBatch();
-          emitSounds(domain, cues);
-        } finally {
-          projectionBatch = null;
-        }
+        publishPresentation();
+        emitSounds(domain, cues);
       };
 
       const drainSimulation = (elapsedMs) => {
@@ -820,32 +693,7 @@ export default defineSubsystem((scope) => ({
         if(combat)ordinaryProjection.clear();
         automaticPortalGate.arrive(portalIndex,fieldState.player);
         cameraX=decimalAttr(commit.camera.cameraX);cameraY=decimalAttr(commit.camera.cameraY);
-        projectedWorldX=decimalAttr(fieldState.player.worldX);projectedWorldY=decimalAttr(fieldState.player.worldY);
       });
-
-      const rebindHiddenPortals = (children) => {
-        hiddenPortalShown = new Map();
-        for (const child of children ?? []) {
-          if (child?.data?.phase === "sequence") {
-            hiddenPortalShown.set(child.key, child.attrs?.visible ?? "false");
-          }
-        }
-      };
-
-      const projectHiddenPortals = () => {
-        if (!portalIndex?.entries || !fieldState?.player) return;
-        const nodes = [];
-        for (const entry of portalIndex.entries) {
-          if (entry.type !== 10 && entry.type !== 11) continue;
-          const key = `portal:map${portalIndex.mapId}:${entry.sourceOrder}:visual${sceneEpoch ? `:e${sceneEpoch}` : ""}`;
-          if (!hiddenPortalShown.has(key)) continue;
-          const visible = playerInPortalRevealBox(fieldState.player, entry) ? "true" : "false";
-          if (hiddenPortalShown.get(key) === visible) continue;
-          hiddenPortalShown.set(key, visible);
-          nodes.push({ key, attrs: { set: { visible } } });
-        }
-        if (nodes.length > 0) updateProjection(nodes);
-      };
 
       const applyCrossMapPortalCommit = (commit, skillSeed, banish, preparedResources) => {
         const handoff = preparePortalHandoff({
@@ -864,7 +712,7 @@ export default defineSubsystem((scope) => ({
             sceneGate.commit(nextSceneBinding);
 
           },
-          installPresentation({next,targetAvatar,sound:nextSound,nextRanks,nextAvatarNode,nextCameraX,nextCameraY,nextWorldX,nextWorldY,avatarAttrs,nextMovementIntent,nextPresentation,nextHiddenPortals,committedViewport,arrival}) {
+          installPresentation({next,targetAvatar,sound:nextSound,nextAvatarNode,nextCameraX,nextCameraY,avatarAttrs,nextMovementIntent,nextPresentation,committedViewport,arrival}) {
             sound = nextSound;
             activePlan = next.activePlan;
             projection = next.projection;
@@ -877,8 +725,9 @@ export default defineSubsystem((scope) => ({
             automaticPortalGate.arrive(portalIndex, fieldState.player);
             sceneEpoch = next.sceneEpoch;
             sceneRootKey = next.sceneRootKey;
-            activeRenderChildren = next.activeRenderChildren;
-            hiddenPortalShown = nextHiddenPortals;
+            committedRanks = slots = undefined;
+            scene = createSceneProjection(next.renderRoot);
+            viewUpdates = createFieldView(scene);
             if (committedViewport && typeof committedViewport === "object") {
               projectedViewportWidth = committedViewport.width;
               projectedViewportHeight = committedViewport.height;
@@ -886,21 +735,11 @@ export default defineSubsystem((scope) => ({
               projectedViewportWidth = null;
               projectedViewportHeight = null;
             }
-            currentRanks = nextRanks;
             currentRankCapacity = lrss.maps?.active.ranks.capacity ?? 4;
-            projectedLayer = fieldState.player.layer;
-            projectedPlatform = fieldState.player.zM;
-            projectedControllerFlag = Boolean(fieldState.player.controllerFlag);
             avatarNode = nextAvatarNode;
             cameraX = nextCameraX;
             cameraY = nextCameraY;
-            projectedWorldX = nextWorldX;
-            projectedWorldY = nextWorldY;
-            avatarFacing = avatarAttrs.facing;
             avatarAction = avatarAttrs.action;
-            avatarProjectedElapsed = avatarAttrs["elapsed-ms"];
-            avatarProjectedFrame = avatarAttrs["frame-index"];
-            avatarElapsedMs = 0;
             presentation = installBodyCarrier(lrss,nextPresentation);
             avatarTemplate = targetAvatar ?? nextAvatarNode ?? avatarTemplate;
             simAccumulatorMs = 0;
@@ -1065,11 +904,7 @@ export default defineSubsystem((scope) => ({
         },
       });
 
-      syncAvatarOnActionChange();
-      projectWorldPosition();
-      projectCamera();
-      rebindHiddenPortals(renderRoot.children);
-      projectHiddenPortals();
+      publishPresentation();
 
       await Promise.race([abortWait.promise, fatalPromise]);
       if (frame.signal.aborted) return cancelled();

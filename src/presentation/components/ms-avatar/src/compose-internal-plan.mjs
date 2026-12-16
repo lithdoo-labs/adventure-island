@@ -52,17 +52,31 @@ function playbackToLoop(playback) {
   return playback?.mode === "loop";
 }
 
+// LoomRealm owns the immutable catalog. A new body may reuse paint layers
+// for exactly the same atlas and clip, but never expression or clock state.
+const catalogActions = new WeakMap();
+export function composeCatalogPaintPlan(data, clips) {
+  let cache = catalogActions.get(data);
+  if (!cache) catalogActions.set(data, cache = new WeakMap());
+  return composeInternalPaintPlan(data, clips, cache);
+}
+
 /**
  * @param {object} parentData validated ms-avatar data
  * @param {Record<string, object>} clips action name → validated clip
  */
-export function composeInternalPaintPlan(parentData, clips) {
+export function composeInternalPaintPlan(parentData, clips, cache) {
   const actions = {};
   for (const [name, clip] of Object.entries(clips)) {
-    actions[name] = {
-      loop: playbackToLoop(clip.playback),
-      frames: clip.frames.map((frame) => clipFrameToPaintFrame(frame, parentData.sprites)),
-    };
+    let action = cache?.get(clip);
+    if (!action) {
+      action = {
+        loop: playbackToLoop(clip.playback),
+        frames: clip.frames.map((frame) => clipFrameToPaintFrame(frame, parentData.sprites)),
+      };
+      cache?.set(clip, action);
+    }
+    actions[name] = action;
   }
   let expression = null;
   for (const [name, expressionDef] of Object.entries(parentData.expressions ?? {})) {

@@ -114,6 +114,12 @@ test('movement and depth match original Free Market rules; denied publication co
   const host = createMapHost(field);
   try {
     host.publish({viewport}, () => {});
+    const committed = host.state.root;
+    host.publish({viewport}, (nodes, root, _boss, edits) => {
+      assert.deepEqual(edits, []);
+      assert.deepEqual(nodes, []);
+      assert.equal(root, committed, 'a zero-tick frame reuses the whole tree');
+    });
     let reference = createMovementStateForMap({...field.player, platform: field.player.zM,
       mapEnvironment: field.mapEnvironment, segments: field.footholdCollisionPlan.segments});
     for (let tick = 0; tick < 350; tick++) {
@@ -132,6 +138,9 @@ test('movement and depth match original Free Market rules; denied publication co
       assert.deepEqual(host.state.movement, reference, `tick ${tick}`);
       const ranks = worldRanks(field, reference), originalRanks = freeMarketRanks(field, reference);
       const ordered = table => Object.keys(originalRanks).sort((a, b) => table[a] - table[b]);
+      for (const node of host.state.root.children) {
+        if (Object.hasOwn(ranks, node.key)) assert.equal(node.attrs['stack-rank'], ranks[node.key], node.key);
+      }
       assert.deepEqual(ordered(ranks), ordered(originalRanks));
       assert.equal(new Set(Object.values(ranks)).size, Object.keys(ranks).length);
     }

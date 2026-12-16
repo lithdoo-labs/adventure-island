@@ -1,13 +1,34 @@
 /** Intern repeated immutable resource records; preserve every catalog value and key order. */
-export function catalogSource(catalog) {
+export function catalogSource(catalog, {compact = false} = {}) {
+  // In the large base catalog, emit common immutable records through shared
+  // constructors. Match the entire ordered shape, preserving variant fields.
+  const factories = new Map();
+  function record(value, fields) {
+    if (!compact) return null;
+    const names = fields.split(',');
+    const keys = Object.keys(value);
+    if (keys.length !== names.length || keys.some((key, i) => key !== names[i])) return null;
+    if (!factories.has(fields)) factories.set(fields, 'npcRecord' + factories.size);
+    return factories.get(fields) + '(' + Object.values(value).map(encode).join(',') + ')';
+  }
   const records=[],indices=new Map();
   const encode=value=>{
     if(Array.isArray(value))return '['+value.map(encode).join(',')+']';
     if(value && typeof value==='object'){
       if(typeof value.namespace==='string' && typeof value.key==='string' && typeof value.contentVersion==='string'){
         const text=JSON.stringify(value);let index=indices.get(text);
-        if(index===undefined){index=records.length;indices.set(text,index);records.push(text);}
+        if (index === undefined) {
+          index = records.length;
+          indices.set(text, index);
+          const fields = Object.hasOwn(value, 'width')
+            ? 'namespace,key,contentVersion,width,height' : 'namespace,key,contentVersion';
+          records.push(record(value, fields) ?? text);
+        }
         return `resources[${index}]`;
+      }
+      if (value.resource) {
+        const frame = record(value, 'resource,width,height,origin,sourcePath,resolvedPath,sourceDelay,delayProvenance,delayMs');
+        if (frame) return frame;
       }
       return '{'+Object.entries(value).map(([key,child])=>JSON.stringify(key)+':'+encode(child)).join(',')+'}';
     }
@@ -16,5 +37,6 @@ export function catalogSource(catalog) {
   const body=encode(catalog);
   return '/* Generated from verified DR02 plans; edit scripts/permissions.mjs. */\n'
     +'function npcFreezeCatalog(v){if(v&&typeof v==="object"&&!Object.isFrozen(v)){Object.values(v).forEach(npcFreezeCatalog);Object.freeze(v);}return v;}\n'
+    +Array.from(factories, ([fields,name]) => `function ${name}(${fields}){return {${fields}};}\n`).join('')
     +`const resources=[${records.join(',')}];\nexport const NPC_RENDER_CATALOG = npcFreezeCatalog(${body});\n`;
 }

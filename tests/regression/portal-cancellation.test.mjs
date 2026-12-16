@@ -10,7 +10,7 @@ import {root,baselineCommit} from '../helpers/baseline-map-runtime.mjs';
 const path='projects/world-travel/systems/adventure-map/subsystem.mjs';
 const original=execFileSync('git',['show',`${baselineCommit}:${path}`],{cwd:root,encoding:'utf8'});
 const current=await readFile(resolve(root,path),'utf8');
-const extract=s=>s.slice(s.indexOf('      const applySameMapPortalCommit ='),s.indexOf('      const rebindHiddenPortals'));
+const extract=s=>s.slice(s.indexOf('      const applySameMapPortalCommit ='),s.indexOf(s.includes('      const rebindHiddenPortals') ? '      const rebindHiddenPortals' : '      const applyCrossMapPortalCommit ='));
 const source=await readFile(resolve(root,'projects/world-travel/systems/adventure-map/portal/logic/portal-execution-writes.mjs'),'utf8');
 const moduleCode=source.replace(/^import .*;\r?\n/gm,'').replace('export function','function');
 const plain=value=>JSON.parse(JSON.stringify(value));
@@ -18,8 +18,8 @@ class PublicationError extends Error {}
 function run(reference,{legacy=false,fail}={}){
   const events=[],hit=(name,...args)=>{events.push([name,...plain(args)]);if(name===fail)throw name==='render'?new PublicationError('render'):Error(name);};
   const state={fieldState:{player:{worldX:1,worldY:2}},attackOwner:{id:'source'},eventSequence:0,
-    cameraX:'0',cameraY:'0',projectedWorldX:'1',projectedWorldY:'2'};
-  const ticket={state:{id:'incoming'},runtime:{id:'private'},attack:{feedback:{id:'feedback'}},ordinary:{id:'ordinary'}};
+    cameraX:'0',cameraY:'0'};
+  const ticket={playerEffects:[],state:{id:'incoming'},runtime:{id:'private'},attack:{feedback:{id:'feedback'}},ordinary:{id:'ordinary'}};
   const contact={context:{sceneEpoch:1},attack:{id:'next'},eventSequence:4,
     prepareTransition:input=>{hit('prepare',input);return ticket;},
     publishTransition(value,publish){hit('publish',value);publish();hit('source-install');}};

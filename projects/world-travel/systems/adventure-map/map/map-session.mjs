@@ -1,4 +1,6 @@
 /** World Travel host adapter: logical lifecycle and presentation companion commit together. */
+import {deferMobPose} from '../../../../../src/presentation/projection/mob-visibility.mjs';
+import {mapLookups} from './map-simulation-plan.mjs';
 import { createMapLifecycle } from './map-lifecycle-policy.mjs';
 import { createMapPresentationSession, ranksFor } from '../presentation/field/map-session-presentation.mjs';
 export { mapSessionDynamicKeys } from '../presentation/field/map-session-presentation.mjs';
@@ -17,19 +19,38 @@ export function createMapSession(config) {
   const instances = createMapInstanceAllocator(), presentation = createMapPresentationSession();
   const lifecycle = createMapLifecycle(config, instances, presentation);
   let sessionSkillSeed;
-  function prepareRender(player, effects = [], numbers = [], runtime = lifecycle.presentation.runtime, retired = lifecycle.presentation.retiredBindings, bindings=lifecycle.presentation.bindings,npcState=lifecycle.presentation.npc?.state) {
+  function prepareRender(player, effects = [], numbers = [], runtime = lifecycle.presentation.runtime, view, retired = lifecycle.presentation.retiredBindings, bindings=lifecycle.presentation.bindings,npcState=lifecycle.presentation.npc?.state) {
     const owner = lifecycle.presentation, stamp = lifecycle.revision, baseRanks = owner.ranks, baseAttrs = owner.attrs, attrsCache = new Map(owner.attrs);
-    const nodes = [], plan = runtime.plan;
+    const nodes = [], plan = runtime.plan, {templates} = mapLookups(plan);
     function changed(key, attrs) {
-      const previous = attrsCache.get(key) ?? {}, set = Object.fromEntries(Object.entries(attrs).filter(([k, v]) => previous[k] !== v));
-      if (Object.keys(set).length) nodes.push({ key, attrs: { set } });
-      attrsCache.set(key, { ...previous, ...attrs });
+      const previous = attrsCache.get(key);
+      let set;
+      for (const name in attrs) {
+        if (previous?.[name] !== attrs[name]) (set ??= {})[name] = attrs[name];
+      }
+      if (!set) return;
+      nodes.push({key, attrs: {set}});
+      attrsCache.set(key, {...previous, ...set});
     }
     for (const mob of activeMobs(runtime)) {
-      const binding = bindings[mob.instanceId], position = mobPosition(plan, mob), timing = mobActionFrame(plan, mob);
+      const binding = bindings[mob.instanceId], position = mobPosition(plan, mob);
+      const template = templates.get(mob.templateId), previous = baseAttrs.get(binding.bodyKey);
+      if (view && deferMobPose(view, template, mob.action, position, baseAttrs.get(binding.hostKey), previous)) continue;
+      const timing = mobActionFrame(plan, mob);
       changed(binding.hostKey, { "world-x": mobDecimalAttr(position.worldX), "world-y": mobDecimalAttr(position.worldY) });
-      const facing = mobFacing(plan, mob);
-      changed(binding.bodyKey, { action: mob.action, facing, "frame-index": String(timing.frameIndex), "elapsed-ms": mobDecimalAttr(timing.elapsedMs), opacity: String(mobOpacity(plan, mob)) });
+      const facing = mobFacing(plan, mob), frame = String(timing.frameIndex);
+      const opacity = String(mobOpacity(plan, mob, timing));
+      // A loop is sampled by frame. Publish the frame start so a batched
+      // drain and individual ticks yield the same pose. Opacity still uses
+      // exact logical time, and one-shot actions require the full clock.
+      const action = template.actions[mob.action];
+      let elapsed = timing.elapsedMs;
+      if (view && action.playback.mode === 'loop') {
+        elapsed = 0;
+        for (let i = 0; i < timing.frameIndex; i++) elapsed += action.frames[i].durationMs;
+      }
+      changed(binding.bodyKey, {action: mob.action, facing, 'frame-index': frame,
+        'elapsed-ms': mobDecimalAttr(elapsed), opacity});
     }
     const npcSequence=owner.npc?owner.npc.sequence+1:null;
     if(owner.npc)for(const patch of npcSessionAttributes(owner.npc,npcState,npcSequence))changed(patch.key,patch.attrs);
@@ -40,7 +61,7 @@ export function createMapSession(config) {
       const tree=buildMobProjection({plan,runtime,sceneEpoch:owner.scene.sceneEpoch,bindings,ranks:byId});
       births=tree.nodes.filter(n=>!baseAttrs.has(n.key));
     }
-    nodes.push(...worldRankPatches(owner.ranks.ranks, ranks));
+    if (ranks !== owner.ranks) nodes.push(...worldRankPatches(owner.ranks.ranks, ranks));
     const removeKeys = Object.freeze(retired.map(b => b.hostKey));
     for (const b of retired) { attrsCache.delete(b.hostKey); attrsCache.delete(b.bodyKey); }
     function assertCurrent() {
@@ -112,8 +133,8 @@ export function createMapSession(config) {
         lifecycle.invalidate();
       };
       return {runtime:ticket.runtime,result:ticket.result,assertCurrent,publish,commit:()=>publish(()=>{}),
-        prepareRender(player,effects,numbers){
-          assertCurrent();render=prepareRender(player,effects,numbers,ticket.runtime,retiredBindings,reservation?.bindings ?? owner.bindings,npcState);
+        prepareRender(player,effects,numbers,_runtime,view){
+          assertCurrent();render=prepareRender(player,effects,numbers,ticket.runtime,view,retiredBindings,reservation?.bindings ?? owner.bindings,npcState);
           return {nodes:render.nodes,births:render.births,ranks:render.ranks,removeKeys:render.removeKeys};
         }};
     },

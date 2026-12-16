@@ -105,9 +105,9 @@ function startPageServer({ scriptBytes, targetOrigin, installationId }) {
         response.end(await readFile(path.join(loomRoot, "packages", "fsdb", "dist", "names.js")));
         return;
       }
-      if (url.pathname.startsWith("/packages/renderer/dist/internal/") && url.pathname.endsWith(".js")) {
+      if (/^\/packages\/renderer\/dist\/internal\/(?:shared\/)?[\w-]+\.js$/.test(url.pathname)) {
         response.setHeader("content-type", "text/javascript");
-        response.end(await readFile(path.join(rendererDist, path.basename(url.pathname))));
+        response.end(await readFile(path.join(rendererDist, url.pathname.slice("/packages/renderer/dist/internal/".length))));
         return;
       }
       if (url.pathname === "/presentation/cms-actor/cms-actor.browser.js") {

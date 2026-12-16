@@ -1,3 +1,4 @@
+import {bindAvatarCatalog} from '../../../../../../src/presentation/projection/avatar-catalog.mjs';
 import { prepareBodyArrival } from '../../avatar/avatar-body-action.mjs';
 import { activeForm } from '../../avatar/form-skills.mjs';
 import { morphRenderNode } from '../../presentation/combat/skill-presentation.mjs';
@@ -62,7 +63,8 @@ export function preparePortalHandoff(host, commit, skillSeed, banish, preparedRe
       {contentPlan:attackContent,incomingState:contactTicket.state,eventSequence,controls:carried}):null;
     const nextAttack = nextCombat?.attack??(mapCandidate&&createPlayerAttackRuntime(mapCandidate.next.runtime,
       { contentPlan: attackContent, sceneEpoch: commit.sceneEpoch, eventSequence }));
-    const targetRoot = mapCandidate?.renderRoot ?? retargetedRoot;
+    const projected = mapCandidate?.renderRoot ?? retargetedRoot;
+    const targetRoot = skillPlan.forms ? bindAvatarCatalog(projected, PLAYER_WORLD_ITEM_KEY, targetAvatar) : projected;
     const sound = host.prepareAudio?.(commit.activePlan, commit.sceneEpoch);
     const applied = { ...commit, renderRoot: targetRoot, sound,
       ...(host.transition && {transition: host.transition.data}) };

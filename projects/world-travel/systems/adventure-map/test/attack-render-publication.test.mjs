@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { content } from "../../../test/m84-feedback-fixture.mjs";
 import { createMapSession } from "../map/map-session.mjs";
-import { createAttackRenderPublisher } from "../presentation/combat/attack-feedback-projection.mjs";
+import { createAttackRenderPublisher, createAttackFeedbackProjection } from "../presentation/combat/attack-feedback-projection.mjs";
 import { createAttackFeedback, advanceAttackFeedback, commitAttackFeedback, clearAttackFeedback } from "../combat/player/attack-feedback.mjs";
 import { createAttackRandomSequence } from "../combat/player/player-attack-random.mjs";
 import { beginPlayerAttack } from "../combat/player/player-attack-state.mjs";
@@ -75,4 +75,28 @@ test("stale render candidate is rejected BEFORE external publication and project
   attrs.publish((root, update) => { assert.equal(update.structural, false); w.root = root; });
   w.feedback = clearAttackFeedback(w.feedback, { numbers: true }); w.publisher.clear();
   publish(w); assert.ok(!w.root.children.some(n => ["ms-effect", "ms-damage-number"].includes(n.tag)));
+});
+
+test('a monster casting on the same serial as a player hit keeps all attached layers on retry', () => {
+  const w = setup();
+  until(w, 540);
+  const {runtime, bindings} = w.session.active;
+  const hit = w.feedback.hits[0];
+  const attack = createAttackFeedbackProjection(content).project(w.feedback, runtime);
+  const effects = ['effect', 'ball', 'hit', 'caster', 'buff'].map((key, componentIndex) => ({
+    key, componentIndex, orderSerial: hit.castSerial, relation: 'after',
+    owner: {kind: 'mob', instanceId: hit.targetInstanceId},
+  }));
+  const prepare = () => w.session.prepareRender(plan.fieldState.player, effects, attack.dynamics);
+  const pending = prepare(), retry = prepare();
+  assert.deepEqual(pending.ranks.orderedKeys, retry.ranks.orderedKeys);
+  const host = bindings[hit.targetInstanceId].hostKey;
+  const ranks = retry.ranks.ranks;
+  for (const {key} of effects) {
+    assert.ok(Number(ranks[host]) < Number(ranks[key]));
+    assert.ok(Number(ranks[key]) < Number(ranks[hit.key]));
+  }
+  retry.commit();
+  assert.throws(() => pending.commit(), /stale/);
+  w.session.close(540);
 });

@@ -1086,3 +1086,25 @@ test('visual statuses survive teleport and failed travel, then clear on scene co
   assert.deepEqual(w.owner.playerEffects,[]);
   w.session.close(100);
 });
+
+test('sealed combat populations are isolated across catch-up steps and never authorize changed headers or mutable copies', () => {
+  const w = setup(), frames = [];
+  engage(w);
+  const pending = w.owner.prepareTicks(2, () => args(w), (_, frame) => { frames.push(frame); });
+  const [first, last] = frames;
+  assert.equal(first.simulationTimeMs, 20);
+  assert.equal(last.simulationTimeMs, 40);
+  assert.notEqual(first.mobs, last.mobs);
+  assert.equal(pending.runtime.mobs, last.mobs);
+  assert.ok(Object.isFrozen(first.mobs[0].ai) && Object.isFrozen(last.combatContext));
+  validateMapRuntime(last);
+  assert.throws(() => validateMapRuntime({...last, instanceGeneration: last.instanceGeneration + 1}), /identity/);
+  assert.throws(() => validateMapRuntime({...last, combatContext: nextCombatContext(last.combatContext)}), /target context/);
+  assert.throws(() => validateMapRuntime({...last, attackRngState: {}}));
+  pending.commit();
+  validateMapRuntime(w.runtime);
+  w.runtime.mobs[0].ai.cooldownRemainingMs = -1;
+  assert.throws(() => w.owner.prepareTick(args(w)));
+  w.owner.close();
+  w.session.close(0);
+});

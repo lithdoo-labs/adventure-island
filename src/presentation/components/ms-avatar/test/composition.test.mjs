@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { layoutFrame, occludedLayers } from "../../cms-actor/src/avatar-model.mjs";
-import { composeInternalPaintPlan, shouldMirrorAvatar } from "../src/compose-internal-plan.mjs";
+import { composeCatalogPaintPlan, composeInternalPaintPlan, shouldMirrorAvatar } from "../src/compose-internal-plan.mjs";
 import { validateAvatarRenderData, validateMsActionData } from "../src/avatar-render-data.mjs";
 import { stagePaintRatio } from "../src/ms-avatar.mjs";
 
@@ -40,6 +40,17 @@ const clipData = validateMsActionData({
     }],
   },
 }, zOrder, parent.sprites.items);
+
+test("catalog bodies reuse only matching atlas and clip layers, with independent expression state", () => {
+  const clips = { walk1: clipData.clip };
+  const first = composeCatalogPaintPlan(parent, clips);
+  const next = composeCatalogPaintPlan(parent, clips);
+  assert.equal(first.actions.walk1, next.actions.walk1);
+  assert.notEqual(first.expression, next.expression);
+  assert.notEqual(first.actions.walk1, composeCatalogPaintPlan(structuredClone(parent), clips).actions.walk1);
+  assert.notEqual(first.actions.walk1, composeCatalogPaintPlan(parent, structuredClone(clips)).actions.walk1);
+  assert.deepEqual(next, composeInternalPaintPlan(parent, clips));
+});
 
 test("normalized paper-doll data preserves anchor placement and back-to-front z order", () => {
   const plan = composeInternalPaintPlan(parent, { walk1: clipData.clip });

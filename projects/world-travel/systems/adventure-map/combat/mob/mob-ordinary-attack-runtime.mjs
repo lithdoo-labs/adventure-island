@@ -7,7 +7,7 @@ import { ordinaryPlayerWorldRect, ordinaryRelativeSegmentIntersection, ordinaryP
   validateContactMotion, validateContactShape, validateContactPoint } from '../contact/contact-geometry.mjs';
 import { beginMobOrdinaryOccupancy, combatMobPosition, disengageMobCombat, decideMobCombat,
   finishMobOrdinaryOccupancy, finishMobSkill, sameMobTargetContext, validateMobTargetContext, mobOrdinaryGeometryReaches, mobSkillGeometryReaches } from './mob-combat-state.mjs';
-import { validateMapRuntime, spawnSkillMobs } from '../../map/map-runtime-state.mjs';
+import { validateMapRuntime, sealCombatFrame, spawnSkillMobs } from '../../map/map-runtime-state.mjs';
 import { incomingHitContext, incomingMobSources, stepIncomingHitTick, synchronizeIncomingHitSequence, setIncomingHitAdmission } from '../contact/incoming-hit-state.mjs';
 import { applyContactOutcomeToMovement } from '../contact/contact-impulse.mjs';
 import { selectMobContactFrame } from '../contact/contact-frame-selection.mjs';
@@ -36,12 +36,17 @@ function validateOrdinaryInput(runtime, input) {
   requireMob(input.player.targetId === input.context.playerId, 'foreign ordinary target');
   validateContactShape(input.player.frame); validateContactMotion(input.player.motion);
   if (input.player.numberAnchor !== null) validateContactPoint(input.player.numberAnchor);
-  requireMob(hasOrdinaryCombat(runtime.plan),'ordinary attacks require a combat-enabled map'); validateMapRuntime(runtime);
+  requireMob(hasOrdinaryCombat(runtime.plan),'ordinary attacks require a combat-enabled map');
 }
 const phaseClocks = new WeakMap();
 
 /** Phases 3/4 only, on the owner's PRIVATE draft after motion and committed player attacks. */
 export function stepMobOrdinaryAttacks(runtime,input) {
+  validateMapRuntime(runtime);
+  return advanceOrdinaryAttacks(runtime,input);
+}
+
+function advanceOrdinaryAttacks(runtime,input) {
   validateOrdinaryInput(runtime,input);
   requireMob(phaseClocks.get(runtime) !== runtime.simulationTimeMs, 'ordinary phase already executed for this tick');
   const worldRect = ordinaryPlayerWorldRect(input.player), candidates = [], starts = [], sourceEffects = [], retiredProjectiles = [], skillReleases = [];
@@ -194,18 +199,31 @@ export function stepMobOrdinaryAttacks(runtime,input) {
 
 /** Atomic after-motion candidate. Nothing here integrates physics or advances player/outgoing clocks. */
 export function prepareMobIncomingTick(runtime,state,input) {
-  record(input,['context','tick','geometryRevision','player','candidates','ready','ordinaryPrepared','travelPending','movement','eventSequence']);
-  list(input.candidates,128);
-  requireMob(sameMobTargetContext(incomingHitContext(state),input.context),'stale incoming owner context');
   validateMapRuntime(runtime);
-  const baseState=setIncomingHitAdmission(synchronizeIncomingHitSequence(state,input.eventSequence),input.ready?'ready':'loading');
   const base={skillRandom:runtime.skillRandom,mobs:JSON.stringify(runtime.mobs),random:JSON.stringify(runtime.attackRngState),context:{...runtime.combatContext},
     player:JSON.stringify(input.player),movement:JSON.stringify(input.movement),
     time:runtime.simulationTimeMs,plan:runtime.plan,generation:runtime.instanceGeneration};
   const draft={...runtime,mobs:structuredClone(runtime.mobs),combatContext:runtime.combatContext?{...runtime.combatContext}:null};
+  const source = advanceMobIncomingDraft(draft,state,input);
+  let consumed=false;
+  const assertCurrent=()=>requireMob(!consumed && runtime.plan===base.plan && runtime.instanceGeneration===base.generation
+    && runtime.skillRandom===base.skillRandom && runtime.simulationTimeMs===base.time && sameMobTargetContext(runtime.combatContext,base.context)
+    && JSON.stringify(input.player)===base.player && JSON.stringify(input.movement)===base.movement
+    && JSON.stringify(runtime.mobs)===base.mobs && JSON.stringify(runtime.attackRngState)===base.random,'stale ordinary/incoming source candidate');
+  return Object.freeze({...source,assertCurrent,
+    commitSources(){assertCurrent();if (draft.skillRandom) runtime.skillRandom=draft.skillRandom;runtime.mobs=structuredClone(draft.mobs);runtime.combatContext={...draft.combatContext};consumed=true;}});
+}
+
+// The formal tick owns an isolated map draft already. No nested transaction,
+// fingerprint or copy-back is needed. A failure discards the outer draft.
+export function advanceMobIncomingDraft(draft,state,input) {
+  record(input,['context','tick','geometryRevision','player','candidates','ready','ordinaryPrepared','travelPending','movement','eventSequence']);
+  list(input.candidates,128);
+  requireMob(sameMobTargetContext(incomingHitContext(state),input.context),'stale incoming owner context');
+  const baseState=setIncomingHitAdmission(synchronizeIncomingHitSequence(state,input.eventSequence),input.ready?'ready':'loading');
   const ai=decideMobCombat(draft,{context:input.context,player:{...input.player.motion.current,facing:input.player.frame.facing,
     mainRect:input.player.frame.mainRect},protectionActive:baseState.protectionRemainingMs>0});
-  const ordinary=stepMobOrdinaryAttacks(draft,{context:input.context,tick:input.tick,geometryRevision:input.geometryRevision,
+  const ordinary=advanceOrdinaryAttacks(draft,{context:input.context,tick:input.tick,geometryRevision:input.geometryRevision,
     player:input.player,ready:input.ready,ordinaryPrepared:input.ordinaryPrepared,travelPending:input.travelPending});
   const contacts=input.candidates.map(c=>{
     const mob=draft.mobs.find(m=>m.instanceId===c.instanceId);if(!mob)return c;
@@ -236,13 +254,5 @@ export function prepareMobIncomingTick(runtime,state,input) {
       if(mob.skill.cast.ageMs===mobDefinition(binding).bodyExitAgeMs)finishMobSkill(draft.plan,mob);
     }
   }
-  validateMapRuntime(draft);
-  for (const mob of draft.mobs) freezeDeep(mob);Object.freeze(draft.mobs);Object.freeze(draft.combatContext);Object.freeze(draft);
-  let consumed=false;
-  const assertCurrent=()=>requireMob(!consumed && runtime.plan===base.plan && runtime.instanceGeneration===base.generation
-    && runtime.skillRandom===base.skillRandom && runtime.simulationTimeMs===base.time && sameMobTargetContext(runtime.combatContext,base.context)
-    && JSON.stringify(input.player)===base.player && JSON.stringify(input.movement)===base.movement
-    && JSON.stringify(runtime.mobs)===base.mobs && JSON.stringify(runtime.attackRngState)===base.random,'stale ordinary/incoming source candidate');
-  return Object.freeze({...result,runtime:draft,movement,ordinary,ai,mistHit:result.outcome?.sourceKind==='mob-mist' ? entry.binding : null,assertCurrent,
-    commitSources(){assertCurrent();if (draft.skillRandom) runtime.skillRandom=draft.skillRandom;runtime.mobs=structuredClone(draft.mobs);runtime.combatContext={...draft.combatContext};consumed=true;}});
+  return Object.freeze({...result,runtime:sealCombatFrame(draft),movement,ordinary,ai,mistHit:result.outcome?.sourceKind==='mob-mist' ? entry.binding : null});
 }

@@ -7,7 +7,7 @@ import { findLandingSegment } from '../../../../../src/simulation/movement/movem
 import { createSkillRandom, validateSkillRandom } from "../combat/mob/mob-skill-random.mjs";
 /** Current-map state and pause/resume snapshots; no clocks, resources or simulation scheduler. */
 import { MobContractError, contains, freezeDeep, id, list, number, oneOf, record, requireMob, uniqueBy } from "../combat/mob/mob-contract.mjs";
-import { groundPosition, mobSpeed, resolveMobMedium, validateMapSimulationPlan, assertSnapshotPlanCompatibility } from "./map-simulation-plan.mjs";
+import { groundPosition, mapLookups, mobSpeed, resolveMobMedium, validateMapSimulationPlan, assertSnapshotPlanCompatibility } from "./map-simulation-plan.mjs";
 import { createAttackRandom, restoreAttackRandom } from "../combat/player/player-attack-random.mjs";
 import { createMobAiState, validateMobTargetContext, validateMobCombatState, combatMobFacing,
   leaveMobOrdinaryOccupancy, finishMobSkill, disengageMobCombat } from '../combat/mob/mob-combat-state.mjs';
@@ -15,7 +15,7 @@ import { createMobAiState, validateMobTargetContext, validateMobCombatState, com
 export { actionDuration as mobActionDuration } from "../../../../../src/simulation/execution/action-state.mjs";
 export const activeMobs = runtime => runtime.mobs.filter(m => m.combat.life !== "retired");
 export function mobFacing(plan, mob) {
-  const template = plan.templates.find(t => t.templateId === mob.templateId);
+  const template = mapLookups(plan).templates.get(mob.templateId);
   if (hasOrdinaryCombat(plan)) return combatMobFacing(template, mobPlacement(plan,mob), mob);
   if (template.mirroring === "fixed") return "left";
   return mob.combat.reactionFacing ?? (mob.motion.kind === "free" ? mob.motion.facing
@@ -46,6 +46,22 @@ function checkCombat(mob, template, placement) {
   }
 }
 
+// Private tick output can be read by feedback, projection and publication.
+// Only the sealed population is reusable. Header fields (including both RNGs)
+// and mutable or restored populations always pass their own checks.
+const checkedPopulations = new WeakMap();
+export function sealCombatFrame(draft) {
+  const frame = {...draft};
+  validateMapRuntime(frame);
+  freezeDeep(frame.mobs);
+  freezeDeep(frame.combatContext);
+  checkedPopulations.set(frame.mobs, {
+    plan: frame.plan, generation: frame.instanceGeneration,
+    context: frame.combatContext, time: frame.simulationTimeMs,
+  });
+  return Object.freeze(frame);
+}
+
 function checkSnapshot(plan, snapshot, { active = false } = {}) {
   const combat = hasOrdinaryCombat(plan);
   record(snapshot, ["formatVersion", "mapId", "compatibilityStamp", "instanceGeneration", "simulationTimeMs", "attackRngState", "mobs",
@@ -59,6 +75,9 @@ function checkSnapshot(plan, snapshot, { active = false } = {}) {
   }
   number(snapshot.instanceGeneration, 1, Number.MAX_SAFE_INTEGER, true); number(snapshot.simulationTimeMs);
   restoreAttackRandom(snapshot.attackRngState);
+  const checked = active && checkedPopulations.get(snapshot.mobs);
+  if (checked && checked.plan === plan && checked.generation === snapshot.instanceGeneration &&
+      checked.context === snapshot.combatContext && checked.time === snapshot.simulationTimeMs) return;
   list(snapshot.mobs,128);
   const summons=snapshot.mobs.filter(m=>m?.summon);
   const slots=new Set(), ownerCounts=new Map();
@@ -75,7 +94,7 @@ function checkSnapshot(plan, snapshot, { active = false } = {}) {
     requireMob(p.placementId===parent.placementId+':summon:'+serial+':'+slot && p.templateId===targets[slot] && plan.templates.some(t=>t.templateId===p.templateId)
       && p.routeId===parent.motion.routeId && p.kind==='ground','invalid summoned placement');
     const support=plan.footholdCollisionPlan.segments.find(s=>s.id===p.supportId);
-    const route=plan.routes.find(r=>r.routeId===p.routeId);
+    const route=mapLookups(plan).routes.get(p.routeId);
     requireMob(route?.segments.some(s=>s.supportId===p.supportId && p.worldX>=s.left && p.worldX<=s.right),
       'invalid summon route');
     requireMob(support && support.layer===p.depthAnchor.layer && support.platform===p.depthAnchor.platform
@@ -89,8 +108,7 @@ function checkSnapshot(plan, snapshot, { active = false } = {}) {
   list(snapshot.mobs, plan.placements.length+summons.length);
   requireMob(snapshot.mobs.length === plan.placements.length+summons.length, "snapshot must contain the complete admitted population");
   uniqueBy(snapshot.mobs, "instanceId"); const mobs = uniqueBy(snapshot.mobs, "placementId");
-  const templates = new Map(plan.templates.map((t) => [t.templateId, t]));
-  const routes = new Map(plan.routes.map((r) => [r.routeId, r]));
+  const {templates, routes} = mapLookups(plan);
   for (const p of [...plan.placements,...summons.map(m=>m.summon.placement)]) {
     const mob = mobs.get(p.placementId); requireMob(mob, "missing snapshot placement");
     record(mob, ["instanceId", "placementId", "templateId", "motion", "action", "actionElapsedMs", "combat",
@@ -160,7 +178,7 @@ function createPlacedMob(plan,generation,p) {
     motion = { kind: "free", worldX: p.worldX, worldY: p.worldY, velocityX: 0, velocityY: 0,
       goalX: p.worldX, goalY: p.worldY, goalRemainingMs: 0, rngState: p.seed32, facing: p.facing }; action = "fly";
   } else if (p.kind === "ground") {
-    const route = plan.routes.find(route=>route.routeId===p.routeId), part = route.segments.find((s) => p.worldX >= s.left && p.worldX <= s.right);
+    const route = mapLookups(plan).routes.get(p.routeId), part = route.segments.find((s) => p.worldX >= s.left && p.worldX <= s.right);
     const distancePx = part.startDistancePx + p.worldX - part.left;
     motion = { kind: "ground", routeId: route.routeId, distancePx,
       direction: distancePx === 0 ? 1 : distancePx === route.lengthPx ? -1 : p.facing === "left" ? -1 : 1 };
@@ -177,7 +195,7 @@ function createPlacedMob(plan,generation,p) {
 export function spawnSkillMobs(runtime,parent,binding) {
   const {plan}=runtime, position=mobPosition(plan,parent);
   const hit=findLandingSegment(position.worldX,position.worldY-1,plan.worldBounds.bottom,plan.footholdCollisionPlan.segments);
-  const route=plan.routes.find(r=>r.routeId===parent.motion.routeId);
+  const route=mapLookups(plan).routes.get(parent.motion.routeId);
   if (!hit || !route?.segments.some(s=>s.supportId===hit.footholdId && position.worldX>=s.left && position.worldX<=s.right)) return;
   const support=plan.footholdCollisionPlan.segments.find(s=>s.id===hit.footholdId);
   const live=runtime.mobs.filter(m=>m.combat.life==='alive');
@@ -293,14 +311,14 @@ export function mobPosition(plan, mob) {
   const p = mobPlacement(plan,mob);
   requireMob(p, "missing placement");
   if (mob.motion.kind === "ground") return groundPosition(plan,
-    plan.routes.find((r) => r.routeId === mob.motion.routeId), mob.motion.distancePx);
+    mapLookups(plan).routes.get(mob.motion.routeId), mob.motion.distancePx);
   return mob.motion.kind === "free" ? { worldX: mob.motion.worldX, worldY: mob.motion.worldY }
     : { worldX: p.worldX + mob.motion.offsetX, worldY: p.worldY };
 }
 
 export function mobActionFrame(plan, mob) {
   if (mob.combat.life === "retired") return null;
-  const action = plan.templates.find((t) => t.templateId === mob.templateId).actions[mob.action];
+  const action = mapLookups(plan).templates.get(mob.templateId).actions[mob.action];
   if (action.playback.mode === "freeze-first") return { frameIndex: 0, elapsedMs: 0 };
   let phase = action.playback.mode === "once" ? mob.actionElapsedMs : mob.actionElapsedMs % mobActionDuration(action);
   requireMob(phase >= 0 && phase < mobActionDuration(action), "action frame outside duration");
@@ -311,10 +329,9 @@ export function mobActionFrame(plan, mob) {
 }
 
 /** Source alpha is sampled at the business frame age, never a renderer clock. */
-export function mobOpacity(plan, mob) {
-  const timing = mobActionFrame(plan, mob);
+export function mobOpacity(plan, mob, timing = mobActionFrame(plan, mob)) {
   if (!timing) return 0;
-  const template = plan.templates.find(t => t.templateId === mob.templateId), action = template.actions[mob.action];
+  const template = mapLookups(plan).templates.get(mob.templateId), action = template.actions[mob.action];
   const alpha = template.attack.alpha[mob.action][timing.frameIndex];
   if (!alpha) return 255;
   const phase = action.playback.mode === "freeze-first" ? 0 : action.playback.mode === "loop"

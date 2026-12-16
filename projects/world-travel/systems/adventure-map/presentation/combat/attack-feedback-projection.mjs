@@ -1,3 +1,4 @@
+import { mapLookups } from '../../map/map-simulation-plan.mjs';
 import { mobPlacement } from "../../combat/mob/mob-placement.mjs";
 /** Shared attack projection/publication boundary, consumed by the formal scene owner. */
 import { createDamageNumberProjection } from "./damage-number-projection.mjs";
@@ -25,6 +26,10 @@ export function withAttackResources(manifest, inputContent, skillResources=[]) {
   return freezeDeep(structuredClone({ ...manifest, data: { resources } }));
 }
 
+// Player and monster casts have independent serial counters. On a shared
+// monster owner, 0..4 belong to the monster's attacks, caster and buffs,
+// and 10+ to area effects. Keep the target tracks together in 5..8.
+const targetComponentBase = 5;
 export function createAttackFeedbackProjection(inputContent) {
   const content = validatePlayerAttackContentPlan(inputContent), numberProjection = createDamageNumberProjection(content.glyphs,{stackTargets:Boolean(content.basePolicy)});
   let effectData = new Map();
@@ -42,7 +47,7 @@ export function createAttackFeedbackProjection(inputContent) {
       const clip = track.clip, key = componentIndex < 2 ? record.key : record.key + ':' + type;
       const placement = mobPlacement(runtime.plan,mob);
       const anchor = mob.motion.kind === "ground"
-        ? runtime.plan.footholdCollisionPlan.segments.find(s => s.id === mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
+        ? mapLookups(runtime.plan).supports.get(mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
       const owner = mobWorldOrderKey(placement, anchor);
       const cached = effectData.get(key), data = cached?.clip === clip ? cached : Object.freeze({ clip,
         presentation: Object.freeze({ sceneEpoch: state.sceneEpoch, effectKey: key }) });
@@ -51,7 +56,7 @@ export function createAttackFeedbackProjection(inputContent) {
         rank: 1, facing: record.facing, timing: presentationTimingAttrs(clip, record.ageMs), clip, presentation: data.presentation });
       projected.nodes.push(Object.freeze({ ...node, data }));
       projected.dynamics.push({ key, orderKey: attachedEffectOrderKey(owner,
-        { relation: "after", castSerial: record.castSerial, componentIndex }) });
+        { relation: "after", castSerial: record.castSerial, componentIndex: targetComponentBase + componentIndex }) });
     }
     return {output:projected,commit(){numbers.commit();effectData=next;}};
   }

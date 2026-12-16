@@ -11,11 +11,34 @@ import {
   placeAnchoredLayers,
   rotatePoint,
 } from "../../cms-actor/src/avatar-model.mjs";
-import { validateAvatarRenderData } from "./avatar-render-data.mjs";
-import { composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal-plan.mjs";
+import { validateAvatarRenderData, validateMsActionData } from "./avatar-render-data.mjs";
+import { composeCatalogPaintPlan, composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal-plan.mjs";
 import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "../../../resources/decoded-resource-owner.mjs";
 import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
 import { publishBodyReady } from "./body-presentation.mjs";
+
+// Immutable catalog identity scopes validation to one appearance and scene.
+// Expired catalogs are collectible even when the next scene uses the same keys.
+const validatedCatalogs = new WeakSet();
+function resolveCatalog(element, binding) {
+  const host = element.parentElement?._data;
+  const catalog = host?.avatarCatalog;
+  if (!catalog || !binding || host.presentation?.bodyKey !== binding.bodyKey ||
+      host.presentation?.sceneEpoch !== binding.sceneEpoch) throw new TypeError("Missing avatar catalog binding");
+  const {data, actions} = catalog;
+  if (!validatedCatalogs.has(catalog)) {
+    validateAvatarRenderData(data);
+    for (const action of Object.values(actions)) validateMsActionData(action, data.appearance.zOrder, data.sprites.items);
+    validatedCatalogs.add(catalog);
+  }
+  for (const child of element.children) {
+    const name = child.getAttribute("name");
+    if (!Object.hasOwn(actions, name)) throw new TypeError("Missing catalog action " + name);
+    child.installCatalogClip(actions[name].clip);
+  }
+  element._catalog = catalog;
+  return {...data, presentation: binding};
+}
 
 function actionSignature(action) {
   if (!action) return "";
@@ -172,7 +195,11 @@ export class MsAvatar extends HTMLElementBase {
 
   getRenderPreparation() {
     // Avatar catalogs describe occupied atlas extents; physical PNGs can include padding.
-    const resources = collectRenderResources(this._parentData).map((declared) => ({ ...declared, exactSize: false, minSize: true }));
+    // The world item already declares every page, even while morphed.
+    const covered = this._catalog && this.parentElement?._data?.avatarCatalog === this._catalog &&
+      typeof this.parentElement.getRenderPreparation === "function";
+    const resources = covered ? [] : collectRenderResources(this._parentData).map(
+      declared => ({ ...declared, exactSize: false, minSize: true }));
     // A retained valid frame stays usable during a warm attribute repaint.
     // New resource identities are independently gated by the scene's leases.
     const state = this.getAttribute("data-render-state");
@@ -274,14 +301,29 @@ export class MsAvatar extends HTMLElementBase {
 
   /** Receives the full retained RenderNode.data object. */
   receiveRenderData(data) {
+    this._pendingCatalog = null;
+    if (data?.fromHost !== true) return this._installAvatarData(data);
+    // LoomRealm delivers children before their parent in one synchronous batch.
+    this._pendingCatalog = data;
+    queueMicrotask(() => {
+      if (this._pendingCatalog !== data || !this._connected) return;
+      this._pendingCatalog = null;
+      this._installAvatarData(data);
+    });
+  }
+
+  _installAvatarData(data) {
+    this._catalog = null;
     try {
-      this._parentData = validateAvatarRenderData(data);
+      this._parentData = data?.fromHost === true ?
+        resolveCatalog(this, data.presentation) : validateAvatarRenderData(data);
       this._recomposePlanFromDom(false);
     } catch (error) {
       this._paintCoordinator.invalidate();
       this._paintPending = false;
       this._plan = null;
       this._parentData = null;
+      this._catalog = null;
       this._clearCanvas();
       this.setAttribute("data-render-error", error instanceof Error ? error.message : "Invalid avatar data");
       this.setAttribute("data-render-state", "invalid");
@@ -318,7 +360,9 @@ export class MsAvatar extends HTMLElementBase {
     }
     const clips = this._collectActionClips();
     const previous = this._plan;
-    const composed = composeInternalPaintPlan(this._parentData, clips);
+    const composed = this._catalog
+      ? composeCatalogPaintPlan(this._catalog.data, clips)
+      : composeInternalPaintPlan(this._parentData, clips);
     const expression = this._activeExpressionDef();
     composed.expression = { name: expression.name, frames: expression.frames.map((frame) => ({
       ...(frame.durationMs > 0 ? { delay: frame.durationMs } : {}),
@@ -342,7 +386,7 @@ export class MsAvatar extends HTMLElementBase {
       }).filter(Boolean),
     })) };
     this._plan = composed;
-    this._pruneResourceCache(composed);
+    this._pruneResourceCache();
     this.removeAttribute("data-render-error");
     if (!clipOnly) this._adoptPlan(previous);
     const signature = expressionSignature(composed.expression);
@@ -687,16 +731,9 @@ export class MsAvatar extends HTMLElementBase {
     return this._owner.acquire(layer);
   }
 
-  _pruneResourceCache(plan) {
+  _pruneResourceCache() {
     const used = new Set();
-    const collect = (frames) => {
-      for (const frame of frames ?? []) {
-        for (const layer of frame.layers ?? []) used.add(this._owner.resourceKey(layer.resource));
-      }
-    };
-    for (const action of Object.values(plan.actions)) collect(action.frames);
-    collect(plan.expression?.frames);
-    // Keep all declared expressions warm across hit/default attribute changes.
+    // Every resolved action and expression layer is backed by a sprite page.
     for (const page of Object.values(this._parentData?.sprites.pages ?? {})) used.add(this._owner.resourceKey(page.resource));
     this._owner.retain(used);
   }

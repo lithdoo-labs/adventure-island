@@ -83,7 +83,22 @@ node --test --test-concurrency=2 --test-reporter=tap `
 | 两项目技能、入口、布局、转场、传送、接触和投影 | 286 | 0 | 0 | 0 |
 | 合计 | 376 | 0 | 0 | 0 |
 
-这两组检查未覆盖旧版完整打包和 staging 流程。
+## 旧版安装包与 staging 补验
+
+此前的 376 项不含以下两份旧版测试。补验使用 [安装包测试](../../projects/world-travel/test/pwa-bundle.test.mjs) 和 [staging 测试](../../projects/world-travel/test/pwa-staging.test.mjs)，前提是已检出固定版本的 LoomRealm，且已构建 SDK 和浏览器脚本。在仓库根目录运行以下命令。
+
+```powershell
+node --max-old-space-size=6144 --test --test-concurrency=1 --test-reporter=tap `
+  projects/world-travel/test/pwa-bundle.test.mjs `
+  projects/world-travel/test/pwa-staging.test.mjs
+```
+
+本轮两份完整日志分别记录打包 18 项通过、2 项因权限跳过，staging 7 项通过、1 项因权限跳过。引入 Windows 联接支持后，以 `--test-name-pattern="symlink"` 补跑 4 项，全部通过，其中 1 项是 FSDB 重复帧与目录检查的复验。按用例名称去重，打包 20 项、staging 8 项共 **28 项通过**，无失败、取消或未覆盖用例。旧版安装包包含 5,089 条内容记录和 2 个可执行模块。
+
+- 此前中断时，套件反复读取并生成 122 张地图的内容。现在仍通过三次独立 CLI 构建检查首次生成、换路径和原地覆盖的字节一致性。只读断言分别重新解析同一份 CLI 产物。需要改写输入的 FSDB 测试仍使用私有副本。
+- 旧版构建器在读取地图前拒绝越界路径、已跟踪文件和直接指向链接或目录的输出目标，发布时再次检查，并保留原子写入。路径测试结束后清理两份先前会遗留的临时安装包。
+- 测试用的 staging 构建器只用于模拟编排和故障。真实集成测试使用固定版本的通用构建器，输出到独立目录，核对安装包、基础路径、运行脚本和安装界面，再写入并只读复核来源记录。该目录在测试结束时清理，不覆盖正式输出。
+- 此 Windows 环境创建普通符号链接返回 `EPERM`。测试使用 NTFS 目录联接覆盖文件系统重定向和悬空目标。有普通符号链接权限的平台仍直接验证文件与目录符号链接。
 
 ## 技能对照口径
 

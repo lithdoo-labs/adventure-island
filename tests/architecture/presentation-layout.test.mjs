@@ -18,6 +18,12 @@ test('isolated product view preserves classic bytes and a single ESM implementat
   const files = new Map();
   await collectSharedSources(join(root, 'projects/world-travel'), files);
   const scripts = new Set();
+  // These two entries are read or bundled from Boss Battle's own presentation directory.
+  const battleEntries = new Map([
+    ['boss-hud/boss-hud.browser.js', 'boss-hud.browser.js'],
+    ['core-preload/core-preload.browser.js', 'core-preload.browser.mjs'],
+  ]);
+  const localScripts = new Set();
   for (const product of ['world-travel', 'boss-battle']) {
     const manifest = JSON.parse(await readFile(join(root, 'projects', product, 'presentation.json')));
     for (const {key} of manifest.scripts) {
@@ -25,6 +31,15 @@ test('isolated product view preserves classic bytes and a single ESM implementat
       const [name, script] = key.split('/');
       const path = `components/${name}/browser/${script}`;
       const canonical = files.get('../../src/presentation/' + path);
+      if (battleEntries.has(key)) {
+        assert.equal(product, 'boss-battle', key);
+        assert.equal(canonical, undefined, key);
+        assert.equal(files.has('../../msc/' + path), false, key);
+        const source = join(root, 'projects', product, 'presentation', battleEntries.get(key));
+        assert.ok((await readFile(source)).length, key);
+        localScripts.add(key);
+        continue;
+      }
       assert.ok(canonical?.length, product + ': ' + key);
       assert.equal(files.has('../../msc/' + path), false);
       const checkedIn = await readFile(join(root, 'src/presentation', path), 'utf8');
@@ -32,6 +47,7 @@ test('isolated product view preserves classic bytes and a single ESM implementat
       scripts.add(key);
     }
   }
+  assert.deepEqual(localScripts, new Set(battleEntries.keys()));
   assert.equal(scripts.size, 8);
   assert.ok(files.has('../../src/simulation/index.mjs'));
   assert.ok(files.has('../../src/content/index.mjs'));

@@ -1,5 +1,5 @@
 import {playerDefinitions} from '../../hosts/logical-definitions.mjs';
-import { resolveAttackNode, resolveAttackTermination } from './player-attack-resolver.mjs';
+import { selectAttack, resolveAttackNode, resolveAttackTermination } from './player-attack-resolver.mjs';
 import { executionNodeDue,advanceExecution } from '../../../../../../src/simulation/skills/skill-execution.mjs';
 /** Pure DR-02 transactions. No Movement, MapSession, DOM, clocks or scheduler imports.
  * The owner must commit state + map + shared eventSequence + outcomes together.
@@ -81,8 +81,14 @@ export function rejectPlayerAttackTick(state, atMs, eventSequence, error) {
     error: Object.freeze({ code: "ATTACK_SETTLEMENT_INVALID", message: String(error.message) }) }, context), "error");
 }
 
+export function planPlayerAttack(state,map,admission,player,targets) {
+  const context = contextOf(state);
+  requireMob(map.plan === context.mapPlan && map.instanceGeneration === state.mapGeneration,'foreign attack map');
+  return selectAttack(context,map,admission.skillId,admission.facing,player,targets);
+}
+
 /** Register a NEW existing activeCast, after M8.1 admission. No independent key/reuse/body gate. */
-export function beginPlayerAttack(state, activeCast, { ready, crossMapPreparing }) {
+export function beginPlayerAttack(state, activeCast, { ready, crossMapPreparing, selection = null }) {
   const context = contextOf(state);
   oneOf(ready, [true, false]); oneOf(crossMapPreparing, [true, false]);
   requireMob(activeCast && activeCast.sceneEpoch === state.sceneEpoch, "foreign activeCast scene");
@@ -94,7 +100,7 @@ export function beginPlayerAttack(state, activeCast, { ready, crossMapPreparing 
   if (!ready || crossMapPreparing || state.error || state.cast) return Object.freeze({ accepted: false, state: registered, reason: "closed-or-busy" });
   const cast = freezeDeep({ sceneEpoch: state.sceneEpoch, mapGeneration: state.mapGeneration,
     castSerial: activeCast.serial, skillId: activeCast.skillId, startedAtMs: activeCast.startedAtMs,
-    elapsedMs: 0, facing: activeCast.facing, nextNodeIndex: 0, selection: null, targetSummaries: [] });
+    elapsedMs: 0, facing: activeCast.facing, nextNodeIndex: 0, selection, targetSummaries: [] });
   return Object.freeze({ accepted: true, reason: "registered", state: ownState({ ...state, lastCastSerial: activeCast.serial, cast }, context) });
 }
 

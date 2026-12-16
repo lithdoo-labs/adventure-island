@@ -4,7 +4,7 @@ import { hasOrdinaryCombat } from "./mob/mob-skill-content.mjs";
 import { requireMob } from "./mob/mob-contract.mjs";
 import { validateMapRuntime, mobPosition, mobActionFrame, mobFacing } from "../map/map-runtime-state.mjs";
 import { applyMobCombatReaction, sameMobTargetContext } from './mob/mob-combat-state.mjs';
-import { createAttackMapState, createPlayerAttackState, synchronizePlayerAttackMap, stepPlayerAttackTick, rejectPlayerAttackTick, finishPlayerAttack } from "./player/player-attack-state.mjs";
+import { planPlayerAttack, createAttackMapState, createPlayerAttackState, synchronizePlayerAttackMap, stepPlayerAttackTick, rejectPlayerAttackTick, finishPlayerAttack } from "./player/player-attack-state.mjs";
 
 import { mapRuntimeFor } from '../map/lrss-map-runtime.mjs';
 
@@ -29,6 +29,10 @@ export function createMapAttackState(runtime, { contentPlan, sceneEpoch, atMs = 
   mapRuntimeFor(runtime).executionOwner = { sceneEpoch, atMs, simulationTimeMs: runtime.simulationTimeMs,
     ...(hasOrdinaryCombat(runtime.plan) ? { combatContext: { ...context } } : {}) };
   return state;
+}
+
+export function planMapAttack(runtime,state,admission,player) {
+  return planPlayerAttack(state,readMap(runtime),admission,player,mapAttackTargetViews(runtime));
 }
 
 export function mapAttackTargetViews(runtime) {

@@ -1,5 +1,5 @@
 import { layoutDamageGlyphs } from '../../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
-import { validateDamageNumberAttrs } from '../../../../../../src/presentation/components/ms-skill-visual/src/damage-number-contract.mjs';
+import { damageNumberMotion, validateDamageNumberAttrs } from '../../../../../../src/presentation/components/ms-skill-visual/src/damage-number-contract.mjs';
 import { damageNumberWorldOrderKey } from '../../../../../../src/content/map/world-order.mjs';
 import { freezeDeep } from '../../combat/mob/mob-contract.mjs';
 import { mobDecimalAttr } from '../field/mob-render-projection.mjs';
@@ -10,12 +10,15 @@ export function layoutDamageNumber(outcome, glyphPlan) {
   return freezeDeep(layoutDamageGlyphs(outcome, glyphPlan));
 }
 /** Projection cache preserves each event's frozen layout; no lifetime clock here. */
-export function createDamageNumberProjection(glyphPlan) {
+export function createDamageNumberProjection(glyphPlan, {stackTargets=false}={}) {
   let cache = new Map();
   function prepare(records) {
     if (!Array.isArray(records) || records.length > 8) throw new TypeError('damage number capacity exceeded');
     const next = new Map(), nodes = [], dynamics = [];
-    for (const {outcome,ageMs} of records) {
+    // Place the newest line against the target. Older lines clear the actual glyph
+    // rectangle including its rise, without changing the immutable hit anchors.
+    const tops = new Map();
+    for (const {outcome,ageMs} of stackTargets ? [...records].reverse() : records) {
       if (!Number.isSafeInteger(ageMs) || ageMs < 0) throw new TypeError('invalid damage age');
       if (ageMs >= 1000) continue;
       const key = `damage:${outcome.sceneEpoch}:${outcome.eventId}`;
@@ -24,10 +27,19 @@ export function createDamageNumberProjection(glyphPlan) {
       if (entry && entry.outcome !== outcome) throw new TypeError('damage event identity reused');
       entry ??= {outcome,data:layoutDamageNumber(outcome,glyphPlan)}; next.set(key,entry);
       const anchor = outcome.numberAnchor;
-      const attrs = validateDamageNumberAttrs({'world-x':mobDecimalAttr(anchor.worldX),'world-y':mobDecimalAttr(anchor.worldY),'stack-rank':'1',visible:'true','elapsed-ms':String(ageMs)});
+      let y = anchor.worldY;
+      if (stackTargets && outcome.targetInstanceId) {
+        const {top,height} = entry.data.bounds;
+        const rise = damageNumberMotion(ageMs).offsetY;
+        const below = tops.get(outcome.targetInstanceId);
+        if (below !== undefined) y = Math.min(y,below-3-top-height-rise);
+        tops.set(outcome.targetInstanceId,y+top+rise);
+      }
+      const attrs = validateDamageNumberAttrs({'world-x':mobDecimalAttr(anchor.worldX),'world-y':mobDecimalAttr(y),'stack-rank':'1',visible:'true','elapsed-ms':String(ageMs)});
       nodes.push(Object.freeze({key,tag:'ms-damage-number',attrs:Object.freeze(attrs),data:entry.data,children:Object.freeze([])}));
       dynamics.push({key,orderKey:damageNumberWorldOrderKey(outcome)});
     }
+    if (stackTargets) { nodes.reverse(); dynamics.reverse(); }
     return {output:{nodes,dynamics},commit(){cache=next;}};
   }
   return {

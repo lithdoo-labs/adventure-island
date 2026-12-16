@@ -99,8 +99,8 @@ export function projectBoss(state, field, nodes, add, previous) {
   });
   numbers.forEach((key, i) => {
     const row = state.numbers[i];
-    if (!row || state.time - row.at >= 1000) { attrs(key, {visible: 'false'}); return; }
+    if (!row || state.time >= row.at + 1000 || state.time < row.at) { attrs(key, {visible: 'false'}); return; }
     attrs(key, {...position(row.x, row.y), visible: 'true', 'elapsed-ms': String(state.time - row.at)});
-    if (row !== previous.numbers[i]) add({key, data: {set: row.data}});
+    if (row !== previous.numbers[i] || previous.time < row.at) add({key, data: {set: row.data}});
   });
 }

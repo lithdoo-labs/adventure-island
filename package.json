@@ -27,6 +27,7 @@
     "test:mob-pwa": "npm run test:mob-pwa --workspace adventure-island --",
     "test:mob-release": "npm run test:mob-release --workspace adventure-island --",
     "test:render-resources": "npm run test:render-resources --workspace adventure-island --",
+    "test:skills": "node --max-old-space-size=4096 tools/verification/verify-skill-feel.mjs",
     "test:skill-pwa": "npm run test:skill-pwa --workspace adventure-island --",
     "test:release-chromium": "npm run test:release-chromium --workspace adventure-island --",
     "test:release-soak": "npm run test:release-soak --workspace adventure-island --",

@@ -283,3 +283,33 @@ test("X and V share per-target skill counts; a full-MISS cast preserves two prio
   until(w,3080);start(w);until(w,4880);assert.equal(w.map.mobs[0].skillHitCount,2);assert.equal(w.map.mobs[0].life,"alive");
   start(w);until(w,6680);assert.equal(w.map.mobs[0].skillHitCount,3);assert.equal(w.map.mobs[0].life,"dying");
 });
+
+test('darkness applies to each node without advancing the cast hit count for all MISS', () => {
+  for (const darkness of [true,false]) {
+    const w = fixture({ words: Array(8).fill(200) });
+    start(w);
+    for(let tick=0;tick<90;tick++){
+      const r=stepPlayerAttackTick(w.state,w.map,inputFor(w),darkness);
+      assert.equal(r.kind,'stepped');
+      w.state=r.state;w.map=r.map;w.sequence=r.eventSequence;
+      w.outcomes.push(...r.outcomes);
+    }
+    assert.equal(w.outcomes.length,8);
+    assert.ok(w.outcomes.every(hit=>hit.amount===(darkness?0:200)));
+    assert.equal(w.map.mobs[0].skillHitCount,darkness?0:1);
+    assert.equal(w.map.attackRngState.cursor,8);
+  }
+});
+
+test('darkness uses one result per target and replays an uncommitted six-target node',()=>{
+  const w=fixture({count:6,words:[0,600,599,799,400,700]});
+  start(w,'5121005');
+  until(w,260);
+  const run=()=>stepPlayerAttackTick(w.state,w.map,inputFor(w),true);
+  const first=run(),retry=run();
+  assert.deepEqual(first.outcomes,retry.outcomes);
+  assert.deepEqual(first.outcomes.map(hit=>hit.amount),[0,1,0,200,0,101]);
+  assert.equal(w.map.attackRngState.cursor,0);
+  assert.equal(retry.map.attackRngState.cursor,6);
+  assert.deepEqual(retry.map.mobs.map(m=>m.skillHitCount),[0,1,0,1,0,1]);
+});

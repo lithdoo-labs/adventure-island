@@ -25,7 +25,8 @@ export function wordAt(seed, cursor) {
 }
 
 export function validateSkillRandom(state) {
-  record(state, ['algorithm', 'seed', 'wordState', 'cursor'],['tileCursor']);
+  record(state, ['algorithm', 'seed', 'wordState', 'cursor'],['tileCursor','areaCursor']);
+  if (state.areaCursor!==undefined) number(state.areaCursor,0,Number.MAX_SAFE_INTEGER,true);
   if (state.tileCursor!==undefined) number(state.tileCursor,0,Number.MAX_SAFE_INTEGER,true);
   number(state.seed, 0, 0xffffffff, true);
   number(state.cursor, 0, Number.MAX_SAFE_INTEGER, true);
@@ -49,4 +50,22 @@ export function drawTileWord(runtime) {
   const prior=wordAt((state.seed ^ 0xb16c285f) >>> 0,cursor);
   runtime.skillRandom=Object.freeze({...state,tileCursor:cursor+1});
   return nextLcgWord(prior).word;
+}
+
+// Separate rollback cursor for the no-replacement draw. Never advance the
+// skill probability, player damage or mist streams when choosing columns.
+export function drawAreaIndex(runtime, count) {
+  const state = runtime.skillRandom;
+  number(count, 1, 9, true);
+  let cursor = state.areaCursor ?? 0;
+  const limit = Math.floor(0x100000000 / count) * count;
+  for (let attempt = 0; attempt < 32; attempt++) {
+    requireMob(Number.isSafeInteger(cursor + 1), 'area stream exhausted');
+    const {word} = nextLcgWord(wordAt((state.seed ^ 0xac37152b) >>> 0, cursor++));
+    if (word < limit) {
+      runtime.skillRandom = Object.freeze({...state, areaCursor:cursor});
+      return word % count;
+    }
+  }
+  throw new RangeError('ground area draw limit');
 }

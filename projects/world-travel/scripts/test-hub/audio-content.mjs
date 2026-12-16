@@ -21,7 +21,7 @@ function select(fields, mode, skills) {
       names.add('CharDam' + action.slice(6));
     }
     for (const {action} of t.skillBindings) {
-      assert.match(action, /^skill[12]$/);
+      assert.match(action, /^skill[1-4]$/);
       names.add('Skill' + action.slice(5));
     }
     templates.set(t.templateId, names);

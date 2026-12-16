@@ -108,3 +108,14 @@ test('eight actual snapshots equal single ticks; errors never mutate the source 
   const badJitter=state([200],{jitterRandom:createContactRandomSequence({id:'jitter',words:[]})});assert.throws(()=>stepIncomingHitTick(badJitter,input(badJitter)),/EXHAUSTED/);assert.equal(badJitter.resultRandom.cursor,0);
   const noWords=state([]);assert.throws(()=>stepIncomingHitTick(noWords,input(noWords)),/EXHAUSTED/);assert.equal(noWords.nextTick,0);
 });
+
+test('Type 3 retains ground-area provenance and beats contact with one settlement',()=>{
+  const s=state([200]),tick=input(s);
+  const candidate=tick.ordinaryCandidates[0];
+  candidate.sourceType=3;
+  candidate.intersection={kind:'ordinary-ground-areas'};
+  const {outcome}=stepIncomingHitTick(s,tick);
+  assert.equal(outcome.sourceKind,'ordinary');
+  assert.equal(outcome.sourceType,3);
+  assert.equal(outcome.amount,200);
+});

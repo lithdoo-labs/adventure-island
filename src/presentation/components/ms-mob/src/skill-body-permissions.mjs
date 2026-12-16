@@ -1,7 +1,9 @@
+import { deepBodies } from './deep-skill.mjs';
 import { factoryBodies } from './factory-skill.mjs';
 import { prairieBodies } from './prairie-skill.mjs';
 // Generated from verified M8.6 bindings by scripts/m86/render-permissions.mjs.
 const skillBodies = new Map([
+  ...deepBodies,
   ...factoryBodies,
   ...prairieBodies,
   ["3000001/skill1", [["mob/3000001/skill1/0","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/1","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/2","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/3","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/4","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/5","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/6","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60],["mob/3000001/skill1/7","sha256:db5a26975878044a2bd4baf88113260680fc0f44d1c181284dcc03c3980290b4",52,54],["mob/3000001/skill1/8","sha256:70a6e1044ba88ccedcd3a56897a25276be3fa67c4f4d10632fd8f4f88f8bf2d7",49,60]]],

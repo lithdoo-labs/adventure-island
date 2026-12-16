@@ -88,10 +88,12 @@ export function createMapCombatRuntime(session,runtime,{contentPlan,incomingStat
       };
       // Cross-map publication replaces the active session before source normalization installs.
       const candidate=kind==='scene'?prepareMapBusinessCandidate(runtime,work):session.prepareBusiness(work);
+      const playerEffects=kind==='scene' ? [] : state.current.playerEffects.filter(s=>
+        ['poison','curse','darkness'].includes(s.family));
       const ticket=Object.freeze({kind,context:Object.freeze({...context}),state:nextIncoming,runtime:candidate.runtime,
-        attack:candidate.result.attack,ordinary:candidate.result.ordinary,
+        attack:candidate.result.attack,ordinary:candidate.result.ordinary,playerEffects,
         controls:Object.freeze({seal,stun,slow,applicationSequence})});
-      const nextState=state.preparePatch({state:nextIncoming,attack:ticket.attack,ordinary:ticket.ordinary,pursuitIntents:[],playerEffects:[]});
+      const nextState=state.preparePatch({state:nextIncoming,attack:ticket.attack,ordinary:ticket.ordinary,pursuitIntents:[],playerEffects});
       transitions.set(ticket,{candidate,stamp,nextState});return ticket;
     },
     assertTransition(ticket){active();const value=transitions.get(ticket);requireMob(value?.stamp===driver.revision,'stale combat transition');value.candidate.assertCurrent();},
@@ -100,7 +102,7 @@ export function createMapCombatRuntime(session,runtime,{contentPlan,incomingStat
       candidate.publish(()=>publish(ticket.state));state.install(nextState);driver.invalidate();transitions.delete(ticket);if(ticket.kind==='scene')driver.close();
     },
     close(){
-      if(driver.closed)return;const controlsCleared=state.preparePatch({slow:null,stun:null,seal:null});driver.close();state.install(controlsCleared);
+      if(driver.closed)return;const controlsCleared=state.preparePatch({slow:null,stun:null,seal:null,playerEffects:[]});driver.close();state.install(controlsCleared);
       for(const mob of runtime.mobs)disengageMobCombat(runtime.plan,mob);
       runtime.combatContext=null;state.install(state.preparePatch({ordinary:clearMobOrdinaryFeedback(state.current.ordinary),state:null,attack:null,pursuitIntents:[]}));
     },

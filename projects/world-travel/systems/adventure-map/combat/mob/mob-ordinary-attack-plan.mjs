@@ -21,9 +21,19 @@ export const ordinaryBodyAppearance = clip => ({ sourceFacing: clip.sourceFacing
 export function validateOrdinaryAttack(attack, template) {
   record(attack, ['action', 'sourceType', 'geometry', 'attackAfterMs', 'releaseAgeMs', 'bodyDurationMs', 'bodyExitAgeMs',
     'effectStartAgeMs', 'recoveryMs', 'projectile', 'body', 'clips', 'sourceStamp', 'adoptionStamp']);
-  actionName(attack.action); oneOf(attack.sourceType, [0, 1, 2]); stamp(attack.sourceStamp); stamp(attack.adoptionStamp);
+  actionName(attack.action); oneOf(attack.sourceType, [0, 1, 2, 3]); stamp(attack.sourceStamp); stamp(attack.adoptionStamp);
   const g = attack.geometry;
-  if (attack.sourceType === 0) {
+  if (attack.sourceType === 3) {
+    record(g, ['kind', 'lt', 'rb', 'start', 'areaCount', 'attackCount']);
+    pair(g.lt); pair(g.rb); contactRectFromPoints(g.lt, g.rb);
+    const timing = {'8143000':[3,520,780,null], '8170000':[5,1080,720,720]}[template.templateId];
+    requireMob(timing && attack.action === 'attack1' && g.kind === 'ground-areas' &&
+      g.start === -5 && g.areaCount === 9 && g.attackCount === timing[0] &&
+      g.lt[0] === -33 && g.lt[1] === -109 && g.rb[0] === 44 && g.rb[1] === 4 &&
+      attack.attackAfterMs === timing[1] && attack.clips.areaWarning?.durationMs === timing[2] &&
+      attack.effectStartAgeMs === timing[3] && attack.bodyExitAgeMs > Math.max(timing[1], timing[2]),
+      'invalid deep attack geometry or timing');
+  } else if (attack.sourceType === 0) {
     record(g, ['kind', 'lt', 'rb']); oneOf(g.kind, ['rectangle']); pair(g.lt); pair(g.rb); contactRectFromPoints(g.lt, g.rb);
   } else {
     record(g, ['kind', 'sp', 'radius']); oneOf(g.kind, ['circle-admission']); pair(g.sp); number(g.radius, 1, 1_000_000, true);
@@ -31,7 +41,7 @@ export function validateOrdinaryAttack(attack, template) {
   number(attack.attackAfterMs, 0, 60000, true);
   requireMob(attack.releaseAgeMs === Math.max(20, ordinaryTickCeil(attack.attackAfterMs)), 'ordinary release age mismatch');
   requireMob(attack.recoveryMs === MOB_ORDINARY_POLICY.recoveryAfterBodyMs, 'ordinary recovery mismatch');
-  record(attack.clips, [], ['hit', 'effect', 'ball']);
+  record(attack.clips, [], ['hit', 'effect', 'ball', ...(attack.sourceType === 3 ? ['areaWarning'] : [])]);
   for (const [kind, clip] of [['body', attack.body], ...Object.entries(attack.clips)]) {
     record(clip, ['sourceFacing', 'playback', 'durationMs', 'properties', 'frames']);
     oneOf(clip.sourceFacing, ['left']); record(clip.playback, ['mode']);
@@ -48,7 +58,7 @@ export function validateOrdinaryAttack(attack, template) {
       requireMob(frame.source === prefix + frame.sourceFrame, 'ordinary frame source mismatch');
       if (kind === 'body') requireMob(frame.resolvedSource === null, 'legacy body source has no resolved UOL field');
       else requireMob(typeof frame.resolvedSource === 'string'
-        && new RegExp(`^Mob\\.wz/${template.artworkId}\\.img/attack[1-9][0-9]*/info/(hit|effect|ball)/(0|[1-9][0-9]*)$`, 'u').test(frame.resolvedSource), 'ordinary resolved source escapes whitelist');
+        && new RegExp(`^Mob\\.wz/${template.artworkId}\\.img/attack[1-9][0-9]*/info/(hit|effect|ball|areaWarning)/(0|[1-9][0-9]*)$`, 'u').test(frame.resolvedSource), 'ordinary resolved source escapes whitelist');
       number(frame.durationMs, 1, 60000, true); number(frame.width, 1, 4096, true); number(frame.height, 1, 4096, true); pair(frame.origin);
       if (frame.sourceDelay === null) {
         oneOf(frame.delayBasis, ['PRODUCT-DECISION']); requireMob(frame.durationMs === MOB_ORDINARY_POLICY.missingDelayOverrideMs, 'ordinary adopted delay mismatch');

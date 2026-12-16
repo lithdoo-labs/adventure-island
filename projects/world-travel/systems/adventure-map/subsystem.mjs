@@ -803,7 +803,7 @@ export default defineSubsystem((scope) => ({
         const nextAttack=combat?ticket.attack:writes.write('cancel');
         const staged=stagePresentation(commit.fieldState,ticket.state,commit.camera,
           combat?ticket.attack.feedback:nextAttack?.feedback,combat?ticket.runtime:nextAttack?.ticket.runtime,
-          combat?ticket.ordinary:undefined,combat?{playerEffects:[]}:undefined);
+          combat?ticket.ordinary:undefined,combat?{playerEffects:ticket.playerEffects}:undefined);
         if(combat){
           try{combat.publishTransition(ticket,()=>{
             applyCrossMapPortalRenderReplace({renderRoot:staged.root,sound},domain,sceneGate.binding);staged.commit();

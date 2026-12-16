@@ -85,7 +85,7 @@ export function resolveAttackTermination(state,map) {
   requireMob(!replacements.size || map.revision < Number.MAX_SAFE_INTEGER, "attack map revision exhausted");
   return {replacements,settlements,reactions};
 }
-export function resolveAttackNode(context,map,input,state,cast,nextCast,nextAtMs) {
+export function resolveAttackNode(context,map,input,state,cast,nextCast,nextAtMs,darkness=false) {
   const skill=context.content.skills[cast.skillId];
     validateContactPoint(input.player);
     const views = targetViews(context, map, input.targets);
@@ -109,7 +109,7 @@ export function resolveAttackNode(context,map,input,state,cast,nextCast,nextAtMs
     let random = map.attackRngState, sequence = input.eventSequence;
     const outcomes = [], reactions = [];
     for (const view of selected) {
-      const drawn = drawOutcome201(random); random = drawn.source;
+      const drawn = drawOutcome201(random,darkness); random = drawn.source;
       const amount = drawn.amount, eventId = `${state.sceneEpoch}:${++sequence}`;
       outcomes.push(freezeDeep({ eventId, sceneEpoch: state.sceneEpoch, mapGeneration: state.mapGeneration,
         castSerial: cast.castSerial, nodeIndex: cast.nextNodeIndex, targetInstanceId: view.mob.instanceId, skillId: cast.skillId,

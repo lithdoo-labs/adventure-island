@@ -45,3 +45,20 @@ test("serialized attack state replays exactly, independently of incoming and cos
   assert.equal(attackNumberJitter("1:1", 100).length, 3);
   assert.ok(attackNumberJitter("1:2", 100).every(n => n === 0 || n === 1));
 });
+
+test('darkness uses one final 75% MISS table with all 200 amounts, rejection and rollback', () => {
+  const words=Array.from({length:800},(_,i)=>i);
+  const start=createAttackRandomSequence(words);
+  let stream=start;
+  for (const i of words) {
+    const {amount,source}=drawOutcome201(stream,true);
+    assert.equal(amount,i<600 ? 0 : i-599);
+    stream=source;
+  }
+  assert.equal(stream.cursor,800);
+  assert.equal(start.cursor,0);
+  const replay=createAttackRandomSequence([0xffffffff,600]);
+  assert.equal(drawOutcome201(replay,true).source.cursor,2);
+  assert.equal(drawOutcome201(replay,true).amount,1);
+  assert.equal(drawOutcome201(createAttackRandomSequence([200])).amount,200);
+});

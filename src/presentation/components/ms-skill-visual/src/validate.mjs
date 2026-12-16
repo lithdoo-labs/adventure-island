@@ -6,7 +6,7 @@ const ACTION_NAME = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
 
 /** Effect-only Mob capability. Body/skill/regen paths never enter the skill cache. */
 export const isMobOrdinaryAuxResource = ref => ref?.namespace === 'resource.Mob'
-  && typeof ref.key === 'string' && /^mob\/[0-9]+\/attack[1-9][0-9]*\/(hit|effect|ball)\/[0-9]+$/u.test(ref.key);
+  && typeof ref.key === 'string' && /^mob\/[0-9]+\/attack[1-9][0-9]*\/(hit|effect|ball|areaWarning)\/[0-9]+$/u.test(ref.key);
 
 function fail(message) {
   const error = new TypeError(message);

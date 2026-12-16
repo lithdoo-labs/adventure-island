@@ -1,7 +1,9 @@
+import { deepEffects } from './deep-skill.mjs';
 import { factoryEffects } from './factory-skill.mjs';
 import { prairieEffects } from './prairie-skill.mjs';
 // Generated from verified M8.6 bindings by scripts/m86/render-permissions.mjs.
 const skillImages = new Map([
+  ...deepEffects,
   ...factoryEffects,
   ...prairieEffects,
   ["mobSkill/120/1/affected/0", ["sha256:e412df43bd8a1fd4af253a047050caf34404a232aca36349377d57acfca73fa7",47,42]],

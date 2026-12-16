@@ -36,10 +36,23 @@ function nextWord(source) {
   return { word, source: own({ ...source, wordState, cursor: source.cursor + 1 }) };
 }
 
-export function drawOutcome201(input) {
+// 75% final MISS while dark, including the normal miss chance. One unbiased
+// sample per target per node; the other 200 outcomes remain equiprobable.
+// Set to false to retain the visual status without changing normal accuracy.
+const DARKNESS_PENALTY_ENABLED = true;
+const DARK_MISSES = 600;
+const DARK_BUCKETS = DARK_MISSES + 200;
+const DARK_LIMIT = Math.floor(0x100000000 / DARK_BUCKETS) * DARK_BUCKETS;
+export function drawOutcome201(input, darkness = false) {
   let source = restoreAttackRandom(input);
   for (let i = 0; i < ATTACK_RANDOM_MAX_DRAWS; i++) {
     const next = nextWord(source); source = next.source;
+    if (darkness && DARKNESS_PENALTY_ENABLED) {
+      if (next.word < DARK_LIMIT) return Object.freeze({
+        amount: Math.max(0,next.word % DARK_BUCKETS - DARK_MISSES + 1), source,
+      });
+      continue;
+    }
     if (next.word < ATTACK_RANDOM_LIMIT) return Object.freeze({ amount: next.word % 201, source });
   }
   throw new TypeError("attack random rejection limit exceeded");

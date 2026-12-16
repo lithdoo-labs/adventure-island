@@ -1051,3 +1051,38 @@ test('delivery public host: original input acquires targets and executes adopted
   const directory=new URL('../../../../../.work/delivery/',import.meta.url);await mkdir(directory,{recursive:true});
   await writeFile(new URL('natural-public-host.json',directory),JSON.stringify(rows,null,2)+'\n');
 });
+
+test('visual poison leaves player movement, incoming outcomes and random streams unchanged across a body change',()=>{
+  const poison={family:'poison',remainingMs:60000,elapsedMs:0,applicationSequence:1};
+  const w=setup({controls:{arrivalEffects:[poison],applicationSequence:1}}),baseline=setup();
+  for (const world of [w,baseline]) engage(world);
+  for(let i=0;i<65;i++) {
+    if(i===25) for (const world of [w,baseline]) {
+      applyAdmission(world.presentation,admitSkill(world.presentation,{button:'west',locomotion:'stand',plan:skillPlan,facing:'left'}),skillPlan);
+      world.owner.bodyChanged();
+    }
+    const active=tick(w),plain=tick(baseline);
+    assert.deepEqual(active.movement,plain.movement);
+    assert.deepEqual(active.outcome,plain.outcome);
+    assert.deepEqual(active.state,plain.state);
+    assert.deepEqual(w.runtime.attackRngState,baseline.runtime.attackRngState);
+    assert.equal(w.owner.playerEffects[0].remainingMs,60000-20*(i+1));
+  }
+  for (const world of [w,baseline]) {world.owner.close();world.session.close(0);}
+  assert.deepEqual(w.owner.playerEffects,[]);
+});
+
+test('visual statuses survive teleport and failed travel, then clear on scene commit',()=>{
+  const slots=['poison','curse','darkness'].map((family,i)=>({family,elapsedMs:500,remainingMs:29500,applicationSequence:i+1}));
+  const w=setup({controls:{arrivalEffects:slots,applicationSequence:3}});
+  const same=w.owner.prepareTransition({kind:'teleport'});
+  w.owner.publishTransition(same,()=>{});
+  assert.deepEqual(w.owner.playerEffects,slots);
+  const ticket=w.owner.prepareTransition({kind:'scene',context:nextCombatContext(w.owner.context,2)});
+  const next=w.session.prepare(plans[1],applySceneEpochToRenderRoot(plans[1].root,2),plans[1].fieldState.player,2,100,ticket.runtime,ticket.context);
+  assert.throws(()=>w.owner.publishTransition(ticket,()=>{throw Error('rejected');}),/rejected/);
+  assert.deepEqual(w.owner.playerEffects,slots);
+  w.owner.publishTransition(ticket,()=>w.session.publish(next,()=>{}));
+  assert.deepEqual(w.owner.playerEffects,[]);
+  w.session.close(100);
+});

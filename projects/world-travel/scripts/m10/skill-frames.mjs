@@ -1,3 +1,4 @@
+import {renderActions} from '../../systems/adventure-map/presentation/mob-images.mjs';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { contentVersionOf } from '../../../../src/content/identity/hash.mjs';
@@ -6,10 +7,11 @@ export async function skillFrames(read, frames, kind, prefix, delay, count) {
   assert.equal(frames.length, count);
   return Promise.all(
     frames.map(async ({ frame, width, height, properties, resource: key }, i) => {
+      const frameDelay = Array.isArray(delay) ? delay[i] : delay;
       const png = await read('[resource]' + kind + '/' + key + '.png');
       assert.deepEqual(
         [frame, properties.delay ?? null, png.readUInt32BE(16), png.readUInt32BE(20)],
-        [String(i), delay, width, height],
+        [String(i), frameDelay, width, height],
       );
       return {
         sourceFrame: frame,
@@ -17,8 +19,8 @@ export async function skillFrames(read, frames, kind, prefix, delay, count) {
         width,
         height,
         origin: properties.origin,
-        sourceDelay: delay,
-        durationMs: delay ?? 0,
+        sourceDelay: frameDelay,
+        durationMs: frameDelay ?? 0,
         resource: { namespace: 'resource.' + kind, key, contentVersion: contentVersionOf(png) },
       };
     }),
@@ -34,13 +36,17 @@ export async function verifyRegionArtifacts(region, maps, catalog, write) {
     if (write) await writeFile(target, source);
     assert.equal((await readFile(target, 'utf8')).replace(/\r\n/gu, '\n'), source);
   }
+  const render = new Map();
+  for (const map of maps.values()) for (const t of map.templates) {
+    if (t.shareBodies && !render.has(t.templateId)) render.set(t.templateId,renderActions(t));
+  }
   const bodies = [],
     effects = [];
   const tuple = (f) => [f.resource.key, f.resource.contentVersion, f.width, f.height];
   for (const t of catalog.templates)
     for (const b of t.bindings) {
       const { body, ...other } = b.clips;
-      bodies.push([t.templateId + '/' + b.action, body.frames.map(tuple)]);
+      bodies.push([t.templateId + '/' + b.action, (render.get(t.templateId)?.[b.action] ?? body).frames.map(tuple)]);
       for (const clip of Object.values(other))
         for (const f of clip.frames) effects.push([f.resource.key, tuple(f).slice(1)]);
     }

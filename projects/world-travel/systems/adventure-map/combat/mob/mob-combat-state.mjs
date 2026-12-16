@@ -70,7 +70,7 @@ export function finishMobOrdinaryOccupancy(plan, mob) {
   leaveMobOrdinaryOccupancy(plan, mob); return true;
 }
 /** State acceptance only; DR-04 owns ready/travel/geometry admission and actual release. */
-export function beginMobOrdinaryOccupancy(plan, mob, actionIndex, facing) {
+export function beginMobOrdinaryOccupancy(plan, mob, actionIndex, facing, areas) {
   requireMob(hasOrdinaryCombat(plan), 'ordinary state requires a combat-enabled map');
   const template = plan.templates.find(t => t.templateId === mob.templateId);
   number(actionIndex, 0, template.ordinaryAttacks.length - 1, true); oneOf(facing, ['left', 'right']);
@@ -80,7 +80,10 @@ export function beginMobOrdinaryOccupancy(plan, mob, actionIndex, facing) {
     && !mob.ordinaryAttack && !mob.projectile, 'ordinary occupancy is closed');
   requireMob(ai.nextAttackSerial < Number.MAX_SAFE_INTEGER, 'ordinary cast serial exhausted');
   validateMobTargetContext(ai.target);
-  mob.ordinaryAttack = { serial: ai.nextAttackSerial++, actionIndex, target: { ...ai.target }, facing,
+  if (template.ordinaryAttacks[actionIndex].sourceType === 3) {
+    requireMob(Array.isArray(areas) && areas.length>0, 'ground attacks require locked areas');
+  } else requireMob(areas === undefined, 'unexpected ground areas');
+  mob.ordinaryAttack = { ...(areas && {areas}), serial: ai.nextAttackSerial++, actionIndex, target: { ...ai.target }, facing,
     ageMs: 0, releaseResolved: false, effectResolved: false };
   ai.attackCursor = (actionIndex + 1) % template.ordinaryAttacks.length;
   mob.combat.pose = 'attack'; mob.action = template.ordinaryAttacks[actionIndex].action; mob.actionElapsedMs = 0;
@@ -232,11 +235,15 @@ export function validateMobCombatState(plan, mob, template, placement, { snapsho
     const a = mob.ordinaryAttack;
     requireMob((c.pose === 'attack') === (a !== null), 'ordinary occupancy/pose mismatch');
     if (a) {
-      record(a, ['serial', 'actionIndex', 'target', 'facing', 'ageMs', 'releaseResolved', 'effectResolved']);
+      record(a, ['serial', 'actionIndex', 'target', 'facing', 'ageMs', 'releaseResolved', 'effectResolved'], ['areas']);
       number(a.serial, 1, mob.ai.nextAttackSerial - 1, true); number(a.actionIndex, 0, template.ordinaryAttacks.length - 1, true);
       validateMobTargetContext(a.target); requireMob(sameMobTargetContext(a.target, mob.ai.target), 'ordinary target mismatch');
       oneOf(a.facing, ['left', 'right']); oneOf(a.releaseResolved, [true, false]); oneOf(a.effectResolved, [true, false]);
       const definition = template.ordinaryAttacks[a.actionIndex]; tickValue(a.ageMs, definition.bodyExitAgeMs);
+      if (definition.sourceType === 3) {
+        requireMob(Array.isArray(a.areas) && a.areas.length > 0 && a.areas.length <= definition.geometry.attackCount, 'invalid ground attack');
+        for (const area of a.areas) point(area);
+      } else requireMob(!Object.hasOwn(a,'areas'), 'unexpected ground attack');
       requireMob(mob.action === definition.action && mob.actionElapsedMs === Math.min(a.ageMs, definition.bodyDurationMs - 1), 'ordinary body phase mismatch');
       requireMob(!a.releaseResolved || a.ageMs >= definition.releaseAgeMs, 'ordinary release resolved early');
       requireMob(!a.effectResolved || (definition.effectStartAgeMs !== null && a.ageMs >= definition.effectStartAgeMs), 'ordinary effect resolved early');
@@ -280,6 +287,13 @@ export function mobSkillGeometryReaches(binding,source,facing,playerRect) {
 export function mobOrdinaryGeometryReaches(definition, source, facing, playerWorldRect) {
   if (playerWorldRect === null) return false;
   const g = definition.geometry;
+  if (g.kind === 'ground-areas') {
+    const width = g.rb[0] - g.lt[0];
+    const first = width * (g.start + 0.5), last = first + (g.areaCount-1)*width;
+    return contactRectsIntersect(contactWorldRect({
+      left:first+g.lt[0],right:last+g.rb[0],top:g.lt[1]-100,bottom:g.rb[1]+100
+    },facing,source),playerWorldRect);
+  }
   if (g.kind === 'rectangle') return contactRectsIntersect(contactWorldRect({ left: g.lt[0], top: g.lt[1], right: g.rb[0], bottom: g.rb[1] }, facing, source), playerWorldRect);
   const x = source.worldX + g.sp[0] * (facing === 'right' ? -1 : 1), y = source.worldY + g.sp[1];
   const dx = x - Math.max(playerWorldRect.left, Math.min(playerWorldRect.right, x));

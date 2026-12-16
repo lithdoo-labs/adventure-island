@@ -15,6 +15,9 @@ const controlLayout = {
   seal: { offsetX: -16, componentIndex: 0 },
   stun: { offsetX: 0, componentIndex: 1 },
   slow: { offsetX: 16, componentIndex: 2 },
+  poison: { offsetX: -32, componentIndex: 7 },
+  curse: { offsetX: 32, componentIndex: 8 },
+  darkness: { offsetX: 48, componentIndex: 9 },
   mist: { offsetX: 0, componentIndex: 6 },
   banish: { offsetX: 0, componentIndex: 5 },
   dispel: { offsetX: 0, componentIndex: 4 },
@@ -66,6 +69,24 @@ export function projectCasterEffects(runtime) {
   if (runtime?.plan.formatVersion !== 5) return effects;
   const { sceneEpoch } = runtime.combatContext;
   for (const mob of runtime.mobs) {
+    const attack = mob.ordinaryAttack;
+    if (attack?.areas && mob.combat.life === 'alive') {
+      const source = runtime.plan.templates.find(t => t.templateId === mob.templateId);
+      const def = source.ordinaryAttacks[attack.actionIndex];
+      for (const kind of ['areaWarning','effect']) {
+        const clip = def.clips[kind];
+        const age = attack.ageMs - (kind === 'areaWarning' ? 0 : def.effectStartAgeMs);
+        if (!clip || age < 0 || age >= clip.durationMs) continue;
+        for (const [index,point] of attack.areas.entries()) {
+          const key = ['m104',sceneEpoch,mob.instanceId,attack.serial,kind,index].join(':');
+          effects.push({
+            node: effectNode(key,sceneEpoch,preparedClip(clip,'hold'),age,attack.facing,point.worldX,point.worldY),
+            effect: { key,relation:'after',orderSerial:attack.serial,
+              componentIndex:(kind==='areaWarning'?20:30)+index,owner:{kind:'mob',instanceId:mob.instanceId} },
+          });
+        }
+      }
+    }
     const cast = mob.skill?.cast;
     if (!cast && !mob.skill?.selfBuffMs && !mob.skill?.immunityMs && !mob.skill?.mist && !mob.summon) continue;
     const template = runtime.plan.templates.find(t => t.templateId === mob.templateId);

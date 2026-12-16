@@ -91,7 +91,7 @@ export function prepareMapAttackCancellation(runtime, state, prepareFeedback = n
 /** Call after exactly one motion tick. Returned state/sequence/feedback must be retained by the caller.
  * The transient DR-02 map is only a read/compute view: all persistent fields commit here together.
  */
-export function stepMapAttackTick(runtime, state, input, prepareFeedback = null) {
+export function stepMapAttackTick(runtime, state, input, prepareFeedback = null, darkness = false) {
   const owner = mapRuntimeFor(runtime).executionOwner;
   const stale = () => Object.freeze({ kind: "stale", state, eventSequence: state.eventSequenceFloor,
     outcomes: Object.freeze([]), reactions: Object.freeze([]) });
@@ -100,7 +100,7 @@ export function stepMapAttackTick(runtime, state, input, prepareFeedback = null)
     || input.sceneEpoch !== owner.sceneEpoch || input.mapGeneration !== runtime.instanceGeneration
     || input.atMs <= state.atMs || runtime.simulationTimeMs !== owner.simulationTimeMs + 20) return stale();
   const map = readMap(runtime), rebased = synchronizePlayerAttackMap(state, map);
-  let result = stepPlayerAttackTick(rebased, map, { ...input, targets: mapAttackTargetViews(runtime) });
+  let result = stepPlayerAttackTick(rebased, map, { ...input, targets: mapAttackTargetViews(runtime) }, darkness);
   if (result.kind === "stale") return stale();
   const resolved=prepareExecutionResult(result,
     outcome=>prepareResult(runtime,outcome,prepareFeedback),

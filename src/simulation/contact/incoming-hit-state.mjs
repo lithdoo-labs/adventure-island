@@ -26,7 +26,8 @@ export function resetIncomingHitContext(state, { kind, context = contextOf(state
 export const incomingHitFeedback = (state, input) => { contextOf(state); return contactFeedback(state, input); };
 
 function validateIntersection(value, type) {
-  if (type < 2) { record(value, ['kind']); oneOf(value.kind, [type === 0 ? 'ordinary-rectangle' : 'ordinary-circle']); }
+  if (type === 3) { record(value, ['kind']); oneOf(value.kind, ['ordinary-ground-areas']); }
+  else if (type < 2) { record(value, ['kind']); oneOf(value.kind, [type === 0 ? 'ordinary-rectangle' : 'ordinary-circle']); }
   else {
     record(value, ['kind', 'enter', 'exit', 'point']); oneOf(value.kind, ['ordinary-projectile', 'ordinary-projectile-birth']);
     number(value.enter, 0, 1); number(value.exit, value.enter, 1); validateContactPoint(value.point);
@@ -56,7 +57,7 @@ export function selectIncomingHit(state, input, context) {
       'sourcePlacementId', 'sourceOrder', 'castSerial', 'action', 'sourceType', 'intersection', 'sourcePoint', 'numberAnchor']);
     oneOf(c.kind, ['ordinary']); id(c.sourceInstanceId); id(c.sourcePlacementId); number(c.sourceOrder, 0, 1_000_000, true);
     number(c.castSerial, 1, Number.MAX_SAFE_INTEGER, true); requireMob(/^attack[1-9][0-9]*$/u.test(c.action), 'invalid incoming ordinary action');
-    oneOf(c.sourceType, [0, 1, 2]); validateIntersection(c.intersection, c.sourceType); validateContactPoint(c.sourcePoint);
+    oneOf(c.sourceType, [0, 1, 2, 3]); validateIntersection(c.intersection, c.sourceType); validateContactPoint(c.sourcePoint);
     if (c.numberAnchor !== null) validateContactPoint(c.numberAnchor);
     number(c.tick, 0, Number.MAX_SAFE_INTEGER, true); number(c.geometryRevision, 0, Number.MAX_SAFE_INTEGER, true);
     number(c.sceneEpoch, 0, Number.MAX_SAFE_INTEGER, true); number(c.contextRevision, 0, Number.MAX_SAFE_INTEGER, true); id(c.targetSessionToken);

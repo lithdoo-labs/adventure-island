@@ -131,7 +131,7 @@ export function finishPlayerAttack(state, kind = "stepped") {
 }
 
 /** One synchronous node transaction. A malformed current tick cancels the queue; prior commits survive. */
-export function stepPlayerAttackTick(state, map, input) {
+export function stepPlayerAttackTick(state, map, input, darkness = false) {
   const context = contextOf(state);
   requireMob(maps.has(map), "expected owned attack map");
   return advanceExecution(state,map,input,{context,own:ownState,result,finish:finishPlayerAttack,
@@ -149,7 +149,7 @@ export function stepPlayerAttackTick(state, map, input) {
     resolve({base,cast,nextCast,age,atMs,definition}){
       const schedule=definition.get(cast.skillId).nodes.map(n=>n.atMs);
       if (!executionNodeDue(cast,schedule,age,requireMob)) return result("stepped", ownState({ ...base, cast: freezeDeep(nextCast) }, context), map, input.eventSequence);
-      const resolved=resolveAttackNode(context,map,input,state,cast,nextCast,atMs);
+      const resolved=resolveAttackNode(context,map,input,state,cast,nextCast,atMs,darkness);
       nextCast=resolved.nextCast;
       const {selected,random,sequence,outcomes,reactions}=resolved;
       const nextMap = selected.length ? ownMap({ ...map, revision: map.revision + 1, attackRngState: random, mobs: map.mobs }) : map;

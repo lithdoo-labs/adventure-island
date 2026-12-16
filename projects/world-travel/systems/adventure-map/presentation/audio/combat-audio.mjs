@@ -28,7 +28,7 @@ export function collectSounds(cues, sound, runtime, listener, {outgoing, incomin
     for (const start of starts) add(start.sourceInstanceId, 'Attack' + start.action.slice(6), start.castSerial);
     if (skills) for (const mob of runtime.mobs) {
       const cast = mob.skill?.cast;
-      if (cast?.ageMs === 0 && /^skill[12]$/.test(mob.action))
+      if (cast?.ageMs === 0 && /^skill[1-4]$/.test(mob.action))
         add(mob.instanceId, 'Skill' + mob.action.slice(5), cast.serial);
     }
     if (incoming?.kind === 'damage' && incoming.amount > 0 && incoming.sourceKind === 'ordinary')

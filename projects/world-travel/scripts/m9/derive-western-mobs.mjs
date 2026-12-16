@@ -1,3 +1,4 @@
+import {renderActions} from '../../systems/adventure-map/presentation/mob-images.mjs';
 /** Compile western v5 maps without mutating the accepted M8 skill and combat catalogs. */
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -43,11 +44,12 @@ async function deriveAttack(read, rows, tid = '3230103', prairieSource) {
     attackAfter: 1080,
     magic: 1,
   });
+  const action = source.action ?? 'attack1';
   async function clip(kind, sourceRows) {
     const frames = await Promise.all(
       sourceRows.map(async (row) => {
         const path =
-          'Mob.wz/'+tid+'.img/attack1/' + (kind === 'body' ? '' : 'info/' + kind + '/') + row.frame;
+          'Mob.wz/'+tid+'.img/'+action+'/' + (kind === 'body' ? '' : 'info/' + kind + '/') + row.frame;
         const { delay, origin, a0, a1 } = row.properties;
         const png = await read('[resource]Mob/' + row.resource + '.png');
         assert.equal(png.readUInt32BE(16), row.width);
@@ -77,10 +79,10 @@ async function deriveAttack(read, rows, tid = '3230103', prairieSource) {
   }
   const body = await clip(
     'body',
-    rows.filter((f) => f.action === 'attack1'),
+    rows.filter((f) => f.action === action),
   );
   const clips = {};
-  for (const kind of ['ball','hit','effect']) if (source.clips[kind]) clips[kind] = await clip(kind, source.clips[kind]);
+  for (const kind of ['ball','hit','effect','areaWarning']) if (source.clips[kind]) clips[kind] = await clip(kind, source.clips[kind]);
   if (!prairieSource) assert.deepEqual(
     [body.frames.length, body.durationMs, clips.ball.durationMs, clips.hit.durationMs],
     [10, 1400, 300, 330],
@@ -88,9 +90,9 @@ async function deriveAttack(read, rows, tid = '3230103', prairieSource) {
   const releaseAgeMs = ordinaryTickCeil(p.attackAfter),
     speed = policy.projectileDefaultSpeedPxPerSec;
   return {
-    action: 'attack1',
+    action,
     sourceType: p.type,
-    geometry: p.type === 0 ? {kind:'rectangle', lt:p.range.lt, rb:p.range.rb} : { kind: 'circle-admission', sp: p.range.sp, radius: p.range.r },
+    geometry: p.type === 3 ? { kind:'ground-areas', ...p.range } : p.type === 0 ? {kind:'rectangle', lt:p.range.lt, rb:p.range.rb} : { kind: 'circle-admission', sp: p.range.sp, radius: p.range.r },
     attackAfterMs: p.attackAfter,
     releaseAgeMs,
     bodyDurationMs: body.durationMs,
@@ -134,21 +136,31 @@ async function compileTemplate(read, base, region, makeBinding) {
     skillResources: [],
   };
   if (tid === '3230103' || region?.attacks?.[tid]) {
-    const attack = await deriveAttack(read, rows, tid, region?.attacks?.[tid]);
-    validateOrdinaryAttack(attack, t);
-    t.ordinaryAttacks.push(attack);
-    t.actions.attack1 = ordinaryBodyAppearance(attack.body);
-    t.auxiliaryResources = images(Object.values(attack.clips).flatMap((c) => c.frames.map(descriptor)));
+    const attacks = region?.attacks?.[tid];
+    for (const entry of Array.isArray(attacks) ? attacks : [attacks]) {
+      const attack = await deriveAttack(read, rows, tid, entry);
+      validateOrdinaryAttack(attack, t);
+      t.ordinaryAttacks.push(attack);
+      t.actions[attack.action] = ordinaryBodyAppearance(attack.body);
+    }
+    t.auxiliaryResources = images(t.ordinaryAttacks.flatMap(attack =>
+      Object.values(attack.clips).flatMap(c => c.frames.map(descriptor))));
   }
   assert.equal(Boolean(source.info.skill), Boolean(makeBinding), 'unreviewed binding '+tid);
   if (makeBinding) {
-    const b = await makeBinding(rows);
-    assert.deepEqual(source.info.skill, {'0':{skill:b.skillId,action:1,level:b.level,effectAfter:0}});
-    t.skillBindings = [b];
-    t.actions[b.action] = ordinaryBodyAppearance(b.clips.body);
-    t.skillResources = Object.entries(b.clips).filter(([key])=>key!=='body')
-      .flatMap(([,clip])=>clip.frames.map(descriptor));
+    const result = await makeBinding(rows);
+    t.skillBindings = Array.isArray(result) ? result : [result];
+    const expected = {};
+    for (const [index,b] of t.skillBindings.entries()) {
+      assert.equal(b.action, 'skill'+(index+1));
+      expected[index] = {skill:b.skillId,action:index+1,level:b.level,effectAfter:0};
+      t.actions[b.action] = ordinaryBodyAppearance(b.clips.body);
+      t.skillResources.push(...Object.entries(b.clips).filter(([key])=>key!=='body')
+        .flatMap(([,clip])=>clip.frames.map(descriptor)));
+    }
+    assert.deepEqual(source.info.skill, expected);
   }
+  if (region?.shareBodies) t.shareBodies = true;
   if (makeBinding || t.ordinaryAttacks.length) {
     t.contact = deriveMobContact(source, rows, t.actions);
     t.attack = deriveMobAttack(source, rows, t.actions);
@@ -218,13 +230,13 @@ export async function compileRegion(gameRoot, fields, ids, expected, region, bin
       ...next.templates.flatMap((t) => [
         ...t.auxiliaryResources,
         ...t.skillResources,
-        ...Object.values(t.actions).flatMap((a) => a.frames.map(descriptor)),
+        ...Object.values(renderActions(t)).flatMap((a) => a.frames.map(descriptor)),
       ]),
     ]);
     assert.ok(
       next.preparedImages.length <= 256 &&
         next.preparedImages.reduce((sum, f) => sum + 4 * f.width * f.height, 0) <= 16 * 1024 * 1024,
-      mapId,
+      mapId + " decoded: " + next.preparedImages.reduce((n,f)=>n+4*f.width*f.height,0),
     );
   }
   assert.equal(dependencies, expected.dependencies);

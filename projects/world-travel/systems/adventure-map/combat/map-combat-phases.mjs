@@ -25,7 +25,7 @@ function tickSlot(slot) {
   return Object.freeze({ ...slot, remainingMs: slot.remainingMs - 20, elapsedMs: slot.elapsedMs + 20 });
 }
 
-function advanceControls(prior, releases, runtime) {
+export function advanceControls(prior, releases, runtime) {
   const next = { seal: tickSlot(prior.seal), slow: tickSlot(prior.slow), stun: tickSlot(prior.stun), applicationSequence: prior.applicationSequence };
   const facts=[];controlBusiness.set(next,facts);
   next.playerEffects = prior.playerEffects.map(tickSlot).filter(Boolean);
@@ -34,6 +34,16 @@ function advanceControls(prior, releases, runtime) {
     const { family, skillId, level, durationMs, activeMotionScale, probabilityPercent } = binding;
     const record=status=>facts.push({id:`control:${runtime.plan.mapId}:${runtime.instanceGeneration}:${instanceId}:${serial}:${family}`,
       status,family,skill:{id:skillId,level},source:{mapId:runtime.plan.mapId,generation:runtime.instanceGeneration,templateId,instanceId,serial}});
+    if (family === 'poison' || family === 'curse' || family === 'darkness') {
+      // Presentation slots, scoped to this scene. No periodic hit, HP or EXP event.
+      if (next.playerEffects.some(slot => slot.family === family)) { record('noop'); continue; }
+      if (!rollSkillProbability(runtime, probabilityPercent)) { record('miss'); continue; }
+      requireMob(Number.isSafeInteger(next.applicationSequence + 1), 'status sequence exhausted');
+      next.playerEffects.push(Object.freeze({family,affected:binding.clips.affected,
+        applicationSequence:++next.applicationSequence,elapsedMs:0,remainingMs:durationMs}));
+      record('applied');
+      continue;
+    }
     if (family === 'banish') {
       if (next.banish) record('noop');
       else if (rollSkillProbability(runtime, probabilityPercent)) {next.banish=binding;record('applied');}
@@ -123,7 +133,8 @@ export function reduceMapCombatTick(draft,prior,args,map) {
   let outgoing;
   const writes=createActorWrites(map,{
     attack:(input,morphExpired)=>outgoing=stepPlayerAttackRuntime({active:{runtime:draft},
-      settleAttack:(state,input,feedback)=>stepMapAttackTick(draft,state,input,feedback)},prior.attack,
+      settleAttack:(state,input,feedback)=>stepMapAttackTick(draft,state,input,feedback,
+        prior.playerEffects.some(slot=>slot.family==='darkness'))},prior.attack,
       {...input,eventSequence:prior.eventSequence,atMs:prior.attack.state.atMs+20,morphExpired}),
     dispel:()=>outgoing.owner.state.cast ? {...outgoing.owner,dispelledCast:true} : outgoing.owner,
   },()=>queries.assertBinding(map));

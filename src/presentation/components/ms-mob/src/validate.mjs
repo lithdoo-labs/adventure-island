@@ -36,7 +36,7 @@ export function validateMobAppearance(data, { ordinary = false, skillTemplate } 
     || (typeof skillTemplate === 'string' && permittedSkillBody(skillTemplate, name, data.actions[name]?.frames))), "unsupported Mob action");
   const resources = new Map();
   for (const [name, action] of Object.entries(data.actions)) {
-    const reaction = ["hit1", "die1", "skill1", "skill2"].includes(name) || (ordinary && /^attack[1-9][0-9]*$/u.test(name));
+    const reaction = ["hit1", "die1", "skill1", "skill2", "skill3", "skill4"].includes(name) || (ordinary && /^attack[1-9][0-9]*$/u.test(name));
     mobExact(action, ["sourceFacing", "playback", "frames"]); mobFacing(action.sourceFacing);
     mobExact(action.playback, ["mode"]);
     mobCheck(["loop", "freeze-first", "once"].includes(action.playback.mode), "invalid Mob playback");
@@ -72,7 +72,7 @@ export function validateMobData(data) {
   mobExact(data.presentation, ["sceneEpoch", "bodyKey"]);
   mobInteger(data.presentation.sceneEpoch, 0, Number.MAX_SAFE_INTEGER); mobIdentifier(data.presentation.bodyKey);
   if (Object.hasOwn(data, 'skillTemplate')) {
-    mobCheck(typeof data.skillTemplate === 'string' && ['skill1','skill2'].some(name =>
+    mobCheck(typeof data.skillTemplate === 'string' && ['skill1','skill2','skill3','skill4'].some(name =>
       permittedSkillBody(data.skillTemplate,name,data.actions?.[name]?.frames)), 'unknown Mob skill template');
   }
   validateMobAppearance({ mirroring: data.mirroring, actions: data.actions },
@@ -103,7 +103,7 @@ export function collectMobRenderResources(data) {
     const keys = new Set();
     for (const entry of data.auxiliaryResources) {
       mobExact(entry, ["namespace", "key", "contentVersion", "width", "height"]);
-      const match = typeof entry.key === 'string' && /^mob\/([0-9]+)\/(attack[1-9][0-9]*)\/(hit|effect|ball)\/[0-9]+$/u.exec(entry.key);
+      const match = typeof entry.key === 'string' && /^mob\/([0-9]+)\/(attack[1-9][0-9]*)\/(hit|effect|ball|areaWarning)\/[0-9]+$/u.exec(entry.key);
       mobCheck(entry.namespace === 'resource.Mob' && match && artwork.has(match[1])
         && !keys.has(entry.key), "invalid Mob auxiliary identity");
       mobCheck(/^sha256:[0-9a-f]{64}$/u.test(entry.contentVersion), "invalid Mob auxiliary version");

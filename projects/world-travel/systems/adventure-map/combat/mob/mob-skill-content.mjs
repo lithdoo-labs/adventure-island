@@ -1,3 +1,4 @@
+import { deepMapStamps, deepCatalogStamp } from './deep-map-stamps.mjs';
 /** Verify the reviewed skill maps before allocating their population or using player v3. */
 import { canonicalJson } from '../../../../../../src/content/identity/canonical-json.mjs';
 import { freezeDeep, requireMob } from './mob-contract.mjs';
@@ -12,6 +13,7 @@ const mapStamps = new Map([
   ...Object.entries(westMapStamps),
   ...Object.entries(prairieMapStamps),
   ...Object.entries(factoryMapStamps),
+  ...Object.entries(deepMapStamps),
   ...Object.entries(townMapStamps),
   ['910000000', FREE_MARKET_MOB_STAMP],
   ['222020110', 'sha256:ad7a61fe005c18334166db8ef98559a90fe9148ea2410f3282291c77d8ff7846'],
@@ -172,25 +174,30 @@ export async function prepareSkillMap(plan) {
   return verified;
 }
 
+const regionalCatalogs = [
+  { maps:deepMapStamps, key:'m10.deep-combat', stamp:deepCatalogStamp },
+  { maps:factoryMapStamps, key:'m10.factory-combat', stamp:factoryCatalogStamp },
+  { maps:prairieMapStamps, key:'m10.prairie-combat', stamp:prairieCatalogStamp },
+  { maps:westMapStamps, key:'m9.west-combat', stamp:westCatalogStamp },
+];
+
 export async function prepareSkillField(field, content, signal) {
   if (field?.mobPlan?.formatVersion !== 5) return field;
   const mobPlan = await prepareSkillMap(field.mobPlan);
   requireMob(field.movementConfig?.source?.contentVersion === mobPlan.motionConfig.physicsVersion, 'v5 physics source mismatch');
-  const western = Object.hasOwn(westMapStamps, mobPlan.mapId);
-  const prairie = Object.hasOwn(prairieMapStamps, mobPlan.mapId);
-  const factory = Object.hasOwn(factoryMapStamps, mobPlan.mapId);
-  const key = factory ? 'm10.factory-combat' : prairie ? 'm10.prairie-combat' : western ? 'm9.west-combat' : 'm86.mob-skill.v2';
+  const region = regionalCatalogs.find(row => Object.hasOwn(row.maps, mobPlan.mapId));
+  const key = region?.key ?? 'm86.mob-skill.v2';
   const { value } = await content.record('adventure', 'struct.AdventureMobSkillPlan', key, { signal });
   const skill = await verifiedRecord(value, mobPlan.skillContentStamp);
-  if (western || prairie || factory) {
-    requireMob(skill.compatibilityStamp === (factory ? factoryCatalogStamp : prairie ? prairieCatalogStamp : westCatalogStamp) &&
+  if (region) {
+    requireMob(skill.compatibilityStamp === region.stamp &&
       skill.ordinaryContentStamp === mobPlan.ordinaryContentStamp, 'foreign regional combat catalog');
   }
   for (const template of mobPlan.templates) {
     const source = skill.templates.find(row => row.templateId === template.templateId);
     requireMob(source && canonicalJson(source.bindings) === canonicalJson(template.skillBindings),
       'map bindings differ from skill content');
-    if (western || prairie || factory) {
+    if (region) {
       requireMob(source.contentStamp === template.contentStamp &&
         canonicalJson(source.ordinaryAttacks) === canonicalJson(template.ordinaryAttacks),
         'regional attack differs from catalog');

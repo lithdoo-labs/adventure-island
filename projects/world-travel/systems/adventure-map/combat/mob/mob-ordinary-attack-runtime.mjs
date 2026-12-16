@@ -1,3 +1,4 @@
+import {groundColumns, drawGroundAreas, intersectsGroundAreas, groundAreaStep} from '../../../../../../src/simulation/contact/ground-areas.mjs';
 import {mobDefinition} from '../../hosts/logical-definitions.mjs';
 /** Resolve monster actions, projectile geometry and incoming candidates after player motion. */
 import { admittedSkillBinding, isImmunity, hasOrdinaryCombat } from './mob-skill-content.mjs';
@@ -11,7 +12,7 @@ import { incomingHitContext, incomingMobSources, stepIncomingHitTick, synchroniz
 import { applyContactOutcomeToMovement } from '../contact/contact-impulse.mjs';
 import { selectMobContactFrame } from '../contact/contact-frame-selection.mjs';
 
-import { drawTileWord, rollSkillProbability } from './mob-skill-random.mjs';
+import { drawAreaIndex, drawTileWord, rollSkillProbability } from './mob-skill-random.mjs';
 
 function createMist(runtime, binding, index, cast, point) {
   const {lt,rb,time}=binding.sourceFields, right=cast.facing==='right';
@@ -118,7 +119,15 @@ export function stepMobOrdinaryAttacks(runtime,input) {
       for (let offset=0;input.ordinaryPrepared && offset<template.ordinaryAttacks.length;offset++) {
         const index=(ai.attackCursor+offset)%template.ordinaryAttacks.length, definition=template.ordinaryAttacks[index];
         if (!mobOrdinaryGeometryReaches(definition,source,facing,worldRect)) continue;
-        const a=beginMobOrdinaryOccupancy(plan,mob,index,facing);
+        let areas;
+        if (definition.sourceType===3) {
+          const grid=definition.geometry;
+          const columns=groundColumns(plan.footholdCollisionPlan.segments,source.worldX,source.worldY,grid,facing==='left'?1:-1);
+          areas=drawGroundAreas(columns,grid.attackCount,n=>drawAreaIndex(runtime,n));
+          // A draw containing only holes consumes this decision, without a phantom cast.
+          if (!areas.length) break;
+        }
+        const a=beginMobOrdinaryOccupancy(plan,mob,index,facing,areas);
         if(mob.skill)mob.skill.ordinaryFirst=false;
         starts.push({sourceInstanceId:mob.instanceId,castSerial:a.serial,action:definition.action,facing,ageMs:0});break;
       }
@@ -126,6 +135,21 @@ export function stepMobOrdinaryAttacks(runtime,input) {
     const a=mob.ordinaryAttack;
     if (a) {
       const definition=template.ordinaryAttacks[a.actionIndex];
+      if (definition.sourceType===3) {
+        // Both authored bodies cover their entire warning and impact windows.
+        // Presentation uses the same frozen points even if recoil moves the caster.
+        const step=groundAreaStep(a.ageMs,plan.ordinaryPolicy.tickMs,definition.releaseAgeMs,
+          definition.clips.areaWarning.durationMs);
+        if (definition.effectStartAgeMs!==null && a.ageMs>=definition.effectStartAgeMs) a.effectResolved=true;
+        if (step.release && !a.releaseResolved) {
+          a.releaseResolved=true;
+          if (input.ready && !input.travelPending && worldRect &&
+              intersectsGroundAreas(a.areas,definition.geometry,a.facing,worldRect)) {
+            candidate(mob,definition,a.serial,{kind:'ordinary-ground-areas'},source);
+          }
+        }
+        continue;
+      }
       if (!a.effectResolved && definition.effectStartAgeMs!==null && a.ageMs>=definition.effectStartAgeMs) {
         a.effectResolved=true;sourceEffects.push({sourceInstanceId:mob.instanceId,castSerial:a.serial,action:definition.action,
           facing:a.facing,sourcePoint:{...source},ageMs:0});

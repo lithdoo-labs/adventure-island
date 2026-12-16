@@ -1,8 +1,9 @@
-/** Three-map combat slice, deliberately separate from the public travel graph. */
+/** Compile the complete fourth batch from the same reviewed manifest as the travel graph. */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import batches from './maps.json' with {type:'json'};
 import { skillFrames, verifyRegionArtifacts } from './skill-frames.mjs';
 import { readReviewedBaseline } from '../test-hub/reviewed-baseline.mjs';
 import { compileRegion } from '../m9/derive-western-mobs.mjs';
@@ -17,6 +18,8 @@ const specs = {
 
 export async function deepMobs(root, fields) {
   const data = JSON.parse(await readFile(join(root,'deep.json')));
+  assert.deepEqual(Object.values(data.gateProperties).map(p=>[p.z,p.a0??255,p.a1??255]),
+    [[-2,255,255],[-1,255,255],[0,255,255]]);
   const read = path => readFile(join(root,'content/[FSDB]adventure',path));
   const bindings = ids => rows => Promise.all(ids.map(async (skillId,sourceIndex) => {
     const {props,clips} = data.skills[skillId];
@@ -39,9 +42,12 @@ export async function deepMobs(root, fields) {
         ...(effectCount && {effect:await clip('effect',effectCount,effectDelay)}),
       }};
   }));
-  return compileRegion(root,fields,['220060400','220070301','220070400'],
-    {placements:18,templates:3,dependencies:0},{...data,shareBodies:true},
+  const result = await compileRegion(root,fields,batches[4],
+    {placements:619,templates:23,dependencies:0},{...data,shareBodies:true},
     {8160000:bindings([123]),8170000:bindings([125,124,120,121])});
+  const attacks = result.catalog.templates.flatMap(t => t.ordinaryAttacks);
+  assert.deepEqual([0,1,2,3].map(type=>attacks.filter(a=>a.sourceType===type).length),[4,10,5,2]);
+  return {...result,reactors:data.reactors};
 }
 
 export async function deepFixture(root,write=false) {

@@ -238,6 +238,11 @@ def build(out, fields, wz_root=WZ, game=GAME, west=False, m10=0):
                 factory = list(map(int, batches["3"]))
                 require(len(factory) == len(set(factory)) == 25, "M10.3 map count")
                 corridor.extend(factory)
+            if m10 >= 4:
+                from import_deep import DEEP, export_region
+                require(len(DEEP) == len(set(DEEP)) == 24, "M10.4 map count")
+                corridor.extend(map(int, DEEP))
+                export_region(wz_root, dest, dict(wz.root.walk_images()))
         ids = {str(mid) for mid in corridor}
         export_life(out, wz_root, dest, dict(wz.root.walk_images()), corridor, towns=towns, prairie=prairie, factory=factory)
         if fields is None:
@@ -263,7 +268,7 @@ if __name__ == "__main__":
     parser.add_argument("--west", "--west-preview", action="store_true", help="Include the complete western corridor")
     parser.add_argument("--wz-root", type=Path, default=WZ)
     parser.add_argument("--game-root", type=Path, default=GAME)
-    parser.add_argument("--m10", type=int, choices=(0, 1, 2, 3), default=0)
+    parser.add_argument("--m10", type=int, choices=(0, 1, 2, 3, 4), default=0)
     args = parser.parse_args()
     cms.load_dependencies(args.parser_root)
     build(args.out, args.converted_maps, args.wz_root, args.game_root, args.west, args.m10)

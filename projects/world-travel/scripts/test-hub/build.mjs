@@ -58,10 +58,11 @@ export async function buildTestHubPayload({m10=0,outputFile='dist/adventure-isla
   const put=e=>content.set(e.namespace+'/'+e.key,e);
   const corridorIds = new Set();
   if(heliosRoot){
-    const {fields:corridor,catalog,prairieCatalog,factoryCatalog}=await buildCorridor(heliosRoot,fields,m10);
+    const {fields:corridor,catalog,prairieCatalog,factoryCatalog,deepCatalog}=await buildCorridor(heliosRoot,fields,m10);
     put(record('struct.AdventureMobSkillPlan','m9.west-combat',catalog));
     if(m10>=2) put(record('struct.AdventureMobSkillPlan','m10.prairie-combat',prairieCatalog));
     if(m10>=3) put(record('struct.AdventureMobSkillPlan','m10.factory-combat',factoryCatalog));
+    if(m10>=4) put(record('struct.AdventureMobSkillPlan','m10.deep-combat',deepCatalog));
     await verifyCorridorPermissions(corridor,m10);
     for(const field of corridor){
       const id=field.mapId;

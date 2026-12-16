@@ -3,6 +3,8 @@ import {ordinaryMaps} from '../m10/scope.mjs';
 import {verifyFormSkills} from './verify-form-skills.mjs';
 import {decodeEntry as decode} from './field-codec.mjs';
 import assert from 'node:assert/strict';
+import {deepMapStamps} from '../../systems/adventure-map/combat/mob/deep-map-stamps.mjs';
+import {renderActions} from '../../systems/adventure-map/presentation/mob-images.mjs';
 import {factoryMapStamps} from '../../systems/adventure-map/combat/mob/factory-map-stamps.mjs';
 import {prairieMapStamps} from '../../systems/adventure-map/combat/mob/prairie-map-stamps.mjs';
 import {westMapStamps} from '../../systems/adventure-map/combat/mob/west-map-stamps.mjs';
@@ -29,7 +31,7 @@ export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,
   if (m10) assert.ok(helios);
   const added = ordinaryMaps(m10);
   const regionalSkills = new Map();
-  const regionStamps = {...(m10>=2 && prairieMapStamps), ...(m10>=3 && factoryMapStamps)};
+  const regionStamps = {...(m10>=2 && prairieMapStamps), ...(m10>=3 && factoryMapStamps), ...(m10>=4 && deepMapStamps)};
   const regionIds = Object.keys(regionStamps);
   for (const id of ordinaryMaps(Math.min(m10,1))) equivalent.set(id, '222000000');
   if(helios){
@@ -60,7 +62,7 @@ export async function auditHubCosts({payload,fileSha256,fileBytes,skillEnvelope,
     for(const k of ['skillPreparationResources','playerStatusResources','ordinaryPolicy','attackPolicy'])assert.deepEqual(m[k],base[k]);
     const resources=new Set(m.templates.flatMap(t=>[
       ...t.auxiliaryResources, ...t.skillResources,
-      ...t.skillBindings.flatMap(b=>b.clips.body.frames.map(f=>f.resource)),
+      ...t.skillBindings.flatMap(b=>renderActions(t)[b.action].frames.map(f=>f.resource)),
     ]).map(id));
     const prepared=new Set(m.preparedImages.map(id));
     for(const key of resources) assert.ok(prepared.has(key),key);

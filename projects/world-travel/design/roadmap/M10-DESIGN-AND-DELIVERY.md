@@ -1,6 +1,6 @@
 # M10 · 玩具城与地球防御本部普通地图设计和交付计划
 
-> 2026-12-16 进度见[城区](M10-TOWN-IMPLEMENTATION.md)、[草原与隐藏的塔](M10-PRAIRIE-IMPLEMENTATION.md)、[露台与工厂](M10-FACTORY-IMPLEMENTATION.md)、[时间深层战斗验证](M10-DEEP-COMBAT-IMPLEMENTATION.md)。下文保留立项时的方案和基线。
+> 2026-12-16 进度见[城区](M10-TOWN-IMPLEMENTATION.md)、[草原与隐藏的塔](M10-PRAIRIE-IMPLEMENTATION.md)、[露台与工厂](M10-FACTORY-IMPLEMENTATION.md)、[时间深层战斗验证](M10-DEEP-COMBAT-IMPLEMENTATION.md)、[第四批地图](M10-DEEP-MAPS-IMPLEMENTATION.md)。下文保留立项时的方案和基线。
 
 2026-12-15 · 设计稿 · 基线 `main@40001a513`，参考 `codex/bb4-boss-runtime@75565eaa1` 及其当时的本地工作区。正式包仍为 180 张。文中的新构建选项、模块边界和验收目标均为拟议设计。
 

@@ -152,8 +152,9 @@ export async function verifyInstalledFactory(payload, sourceFile) {
       .filter((e) => e.namespace === 'struct.AdventureFieldPlan' && batches[3].includes(e.key.slice(3)))
       .map((e) => [e.key.slice(3), decodeEntry(e)]),
   );
-  const closed = fields.get('220030200').portalLogicalIndex.entries.find((p) => p.name === 'under00');
-  assert.ok(closed && !closed.enabled && String(closed.targetMap) === '220040200');
+  const connected = payload.content.some(e=>e.namespace==='struct.AdventureFieldPlan' && e.key==='map220040200');
+  const tunnel = fields.get('220030200').portalLogicalIndex.entries.find((p) => p.name === 'under00');
+  assert.ok(tunnel && tunnel.enabled===connected && String(tunnel.targetMap) === '220040200');
   let count = 0,
     npcs = 0;
   const machines = new Map();

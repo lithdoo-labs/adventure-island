@@ -19,6 +19,11 @@ const routes = {
   machines: ['220020300', -149, 95, 1, 9, '220030200', 1],
   knight: ['220010000', -937, -108, 4, 16],
   sealed: ['220030200', 135, 14, 3, 15],
+  tunnel: ['220030200', 135, 14, 3, 15, '220040200', 0, -96, 132],
+  peak: ['220060300', 849, 3638, 3, 0, '220060400', 0, -16, -1962],
+  gatekeeper: ['220080000', -2107, -332, 5, 0, '220060400', 0, -16, 586],
+  phantom: ['220070300', 15, 1180, 3, 28, '220070301', 0, -734, -266],
+  clocktower: ['220070400', -1970, -16, 3, 1, '220080000', 1, -332, 1590],
   meadow: ['221040000', -2313, 806, 3, 0],
   native: ['221040200', -1395, 866, 3, 0, '221040201', 0],
   summon: ['221040301', -4390, 416, 0, 5],
@@ -48,14 +53,15 @@ const routes = {
 };
 const mode = process.argv[2]?.slice(2) ?? 'elevator';
 assert.ok(mode === 'elevator' || Object.hasOwn(routes, mode));
-const [startId, worldX, worldY, layer, zM, targetId, npcCount, landingY] = routes[mode] ?? [
+const [startId, worldX, worldY, layer, zM, targetId, npcCount, landingY, returnX] = routes[mode] ?? [
   '222020100',
   -139,
   290,
   3,
   24,
 ];
-const name = ['terrace','clouds','sky','factory','machines','knight','sealed'].includes(mode)
+const deepTrip=returnX!==undefined;
+const name = mode==='peak' ? 'm10-peak-test' : deepTrip || ['terrace','clouds','sky','factory','machines','knight','sealed'].includes(mode)
   ? 'm10-factory-test' : 'm9-' + mode + '-test';
 const stagingDir = resolve('dist/staging', name);
 const payloadOutputFile = resolve('dist', name + '.json');
@@ -108,6 +114,19 @@ try {
         preparation: document.querySelector('ms-viewport-frame')?.diagnostics?.().preparation?.error,
       };
     });
+  if (deepTrip) await page.addInitScript(()=>{
+    // Diagnostics report decoded renderer bytes, not the process or GPU RSS.
+    window.travelSamples={peak:0,frames:0};
+    function observe(){
+      const resources=document.querySelector('ms-viewport-frame')?.diagnostics?.({includeResources:true})?.resources;
+      if (resources) {
+        window.travelSamples.peak=Math.max(window.travelSamples.peak,resources.bytes);
+        window.travelSamples.frames++;
+      }
+      requestAnimationFrame(observe);
+    }
+    requestAnimationFrame(observe);
+  });
   await page.goto('http://127.0.0.1:' + server.address().port + '/pwa/world-travel/');
   let booting = true;
   const wait = async (map) => {
@@ -119,7 +138,7 @@ try {
             diagnostics?.preparation?.state === 'error') return 'error';
           return document.querySelector('ms-scene-view')?._data?.mapId === id &&
             diagnostics?.presentation?.state === 'ready' && diagnostics.transition.phase === 'idle' && 'ready';
-        }, map, { timeout: booting ? Number(process.env.GAME_INSTALL_TIMEOUT_MS ?? 120000) : 65000 });
+        }, map, { timeout: booting ? Number(process.env.GAME_INSTALL_TIMEOUT_MS ?? (deepTrip ? 240000 : 120000)) : 65000 });
         if (await status.jsonValue() === 'ready') break;
         if (!busy || attempt > 0) throw new Error('map preparation failed');
         busy = false;
@@ -244,7 +263,7 @@ try {
       await page.waitForFunction(() => document.querySelector('ms-audio[group=bgm]')?.music?.currentTime > 0);
       music = await page.evaluateHandle(() => document.querySelector('ms-audio[group=bgm]').music);
     }
-    if (mode==='clouds' || mode==='sky') await enterGate(startId,worldX,worldY);
+    if (deepTrip || mode==='clouds' || mode==='sky') await enterGate(startId,worldX,worldY);
     else await up();
     await wait(targetId);
     if (music) assert.ok(await page.evaluate(original =>
@@ -262,9 +281,29 @@ try {
     if (mode === 'bunker' || mode === 'base')
       assert.equal(await page.locator('ms-reactor').count(),mode === 'base' ? 1 : 8);
     if (['combat','tower','commander','hidden'].includes(mode)) assert.ok((await page.locator('ms-mob').count()) > 0);
-    if(mode==='sky') await enterGate(targetId,-977,132);
+    if (deepTrip) {
+      if (mode==='clocktower') assert.equal(await page.locator('ms-reactor').count(),3);
+      if (mode==='phantom' || mode==='gatekeeper' || mode==='peak')
+        assert.equal(await page.locator('ms-mob').count(),mode==='phantom'?14:2);
+      await enterGate(targetId,returnX,landingY);
+    } else if(mode==='sky') await enterGate(targetId,-977,132);
     else await up();
     await wait(startId);
+    if (deepTrip) {
+      const resources=()=>page.evaluate(()=>{
+        const {bytes,refs,decodes,evictions}=document.querySelector('ms-viewport-frame')
+          .diagnostics({includeResources:true}).resources;
+        return {...window.travelSamples,bytes,refs,decodes,evictions};
+      });
+      const cold=await resources();
+      await enterGate(startId,worldX,worldY);
+      await wait(targetId);
+      await enterGate(targetId,returnX,landingY);
+      await wait(startId);
+      const warm=await resources();
+      assert.ok(cold.frames>0 && cold.peak>0 && warm.peak<=256*1024*1024);
+      console.log('Decoded cache',JSON.stringify({mode,cold,warm}));
+    }
     if (music) assert.ok(await page.evaluate(original =>
       document.querySelector('ms-audio[group=bgm]')?.music === original && !original.paused, music));
   } else {

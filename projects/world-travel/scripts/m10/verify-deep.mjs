@@ -1,4 +1,4 @@
-/** Exercise real WZ templates without registering routes in the 247-map package. */
+/** Exercise the highest-risk combat encounters within the fourth batch. */
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { deepFixture } from './deep-mobs.mjs';
@@ -196,6 +196,7 @@ const browserPlans=[];
 for(const [id,raw] of maps) {
   const {mobPlan:plan}=await prepareSkillField({mobPlan:raw,movementConfig:{source:{contentVersion:raw.motionConfig.physicsVersion}}},
     {async record(db,ns,key){assert.equal(key,'m10.deep-combat');return {value:catalog};}});
+  if (!['220060400','220070301','220070400'].includes(id)) continue;
   const r=fresh(plan);
   const nodes=project(r);
   const resources=collectMobRenderResources(nodes[0].children[0].data);

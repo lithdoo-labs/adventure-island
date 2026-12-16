@@ -1,6 +1,7 @@
 import {NPC_RENDER_CATALOG as base} from './permissions.mjs';
 import {NPC_RENDER_CATALOG as east} from './east-permissions.mjs';
 import {NPC_RENDER_CATALOG as town} from './town-permissions.mjs';
+import {NPC_RENDER_CATALOG as deep} from './deep-permissions.mjs';
 import {NPC_RENDER_CATALOG as factory} from './factory-permissions.mjs';
 import {NPC_RENDER_CATALOG as prairie} from './prairie-permissions.mjs';
 import {NPC_RENDER_CATALOG as boss} from './boss-permissions.mjs';
@@ -12,8 +13,11 @@ function combine(original, extension) {
   return Object.freeze({...original,...extension});
 }
 
+const regions = [base, east, town, prairie, factory, deep, boss];
+const merge = key => regions.map(region => region[key]).reduce(combine);
+
 export const NPC_RENDER_CATALOG = Object.freeze({
-  templates:combine(combine(base.templates,east.templates),combine(combine(town.templates,prairie.templates),combine(factory.templates,boss.templates))),
-  plans:combine(combine(base.plans,east.plans),combine(combine(town.plans,prairie.plans),combine(factory.plans,boss.plans))),
+  templates:merge('templates'),
+  plans:merge('plans'),
   markerClips:base.markerClips,
 });

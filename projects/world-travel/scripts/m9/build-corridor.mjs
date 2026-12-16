@@ -5,9 +5,10 @@ import { join } from 'node:path';
 import { readReactorTemplate } from '../../../../src/content/map/reactor.mjs';
 import { validateFieldTree } from '../../../../src/presentation/components/ms-field/src/validate.mjs';
 import { ordinaryMaps } from '../m10/scope.mjs';
+import { deepMobs } from '../m10/deep-mobs.mjs';
 import { factoryMobs } from '../m10/factory-mobs.mjs';
 import { prairieMobs } from '../m10/prairie-mobs.mjs';
-import { hangarDrawables, staticDrawables } from '../m10/hangar.mjs';
+import { gateDrawables, hangarDrawables, staticDrawables } from '../m10/hangar.mjs';
 import { westernMobs } from './derive-western-mobs.mjs';
 import { easternMobs } from './derive-eastern-mobs.mjs';
 import { projectionHash as hash } from '../../../../src/content/identity/hash.mjs';
@@ -120,6 +121,24 @@ export function buildNpc(field, source, reference, oldTemplates, policy = 'm9-ea
   return npc;
 }
 
+// JS remainder yields -0 for negative multiples of the tile width/height.
+// Use the JSON wire value in generated plans so strict source replay also
+// compares equal before serialization. Preserve nonzero signed offsets.
+export function normalizeBackdropOrigins(field) {
+  let changed=false;
+  const children=field.root.children.map(node=>{
+    if (node.tag!=='ms-map-back' || !node.data?.layout) return node;
+    const layout=node.data.layout;
+    const axes=['tileOriginX','tileOriginY'].filter(key=>Object.is(layout[key],-0));
+    if (!axes.length) return node;
+    changed=true;
+    const next={...layout};
+    for(const key of axes) next[key]=0;
+    return {...node,data:{...node.data,layout:next}};
+  });
+  return changed ? {...field,root:{...field.root,children}} : field;
+}
+
 export async function buildCorridor(gameRoot, fields, m10 = 0) {
   const extra = ordinaryMaps(Math.min(1, m10));
   const read = async (file) => JSON.parse(await readFile(join(gameRoot, file)));
@@ -129,7 +148,8 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
   const { maps: west, catalog } = await westernMobs(gameRoot, fields);
   const prairie = m10 >= 2 ? await prairieMobs(gameRoot, fields) : {maps:new Map(), reactors:{}};
   const factory = m10 >= 3 ? await factoryMobs(gameRoot, fields) : {maps:new Map(), reactors:{}};
-  const mobs = new Map([...(await easternMobs(gameRoot, fields, extra)), ...west, ...prairie.maps, ...factory.maps]);
+  const deep = m10 >= 4 ? await deepMobs(gameRoot, fields) : {maps:new Map(), reactors:{}};
+  const mobs = new Map([...(await easternMobs(gameRoot, fields, extra)), ...west, ...prairie.maps, ...factory.maps, ...deep.maps]);
   const publishedMapIds = [...new Set([...fields.map((f) => f.mapId), ...mobs.keys()])];
   const prior = fields.find((f) => f.mapId === '222020100');
   const reference = fields.find((f) => f.mapId === '222000000').npcPlan;
@@ -148,6 +168,7 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
       staticReactors: mapId === '221000200'
         ? hangarDrawables(readReactorTemplate(await read(dir + '[struct]map.Reactor/reactor.2212004.json')),
           mobPlan.footholdCollisionPlan.segments)
+        : deep.reactors[mapId] ? gateDrawables(deep.reactors[mapId].map(r=>readReactorTemplate(r)), mobPlan.footholdCollisionPlan.segments)
         : factory.reactors[mapId] ? factory.reactors[mapId].flatMap((record, index) =>
           staticDrawables(readReactorTemplate(record), mobPlan.footholdCollisionPlan.segments, mapId, index))
         : prairie.reactors[mapId] ? staticDrawables(readReactorTemplate(prairie.reactors[mapId]),
@@ -162,9 +183,9 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
         { mapId, ...actors[mapId] },
         reference,
         oldTemplates,
-        factory.maps.has(mapId) ? 'm10-factory-v1' : prairie.maps.has(mapId) ? 'm10-prairie-v1' : extra.includes(mapId) ? 'm10-town-v1' : west.has(mapId) ? 'm9-west-v1' : 'm9-east-v1',
+        deep.maps.has(mapId) ? 'm10-deep-v1' : factory.maps.has(mapId) ? 'm10-factory-v1' : prairie.maps.has(mapId) ? 'm10-prairie-v1' : extra.includes(mapId) ? 'm10-town-v1' : west.has(mapId) ? 'm9-west-v1' : 'm9-east-v1',
       );
-    const field = upgradeNpcField(plan, npc).field;
+    const field = normalizeBackdropOrigins(upgradeNpcField(plan, npc).field);
     assert.ok(validateFieldTree(field.root).ok, mapId);
     if (previous) {
       assert.deepEqual(field.mobPlan, previous.mobPlan);
@@ -172,5 +193,5 @@ export async function buildCorridor(gameRoot, fields, m10 = 0) {
     }
     added.push(field);
   }
-  return { fields: added, catalog, prairieCatalog: prairie.catalog, factoryCatalog: factory.catalog };
+  return { fields: added, catalog, prairieCatalog: prairie.catalog, factoryCatalog: factory.catalog, deepCatalog: deep.catalog };
 }

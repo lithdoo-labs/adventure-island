@@ -20,9 +20,15 @@ function attrs(data,patch={}) {return {'visual-state':JSON.stringify({sequence:0
 function host(data=dataFor()) {return {key:'npc:e1:v1:host',tag:'ms-world-item',attrs:{'world-x':'0','world-y':'0','stack-rank':'2',visible:'true'},
   data:{actorVisualId:'npc:e1:v1',anchor:'origin',presentation:data.presentation},children:[{key:data.presentation.bodyKey,tag:'ms-npc',attrs:attrs(data),data,children:[]}]};}
 
-test('all reviewed M87, Free Market, both tower corridors and Boss Battle NPCs validate; source-only/default/hidden are not render permissions',()=>{
+test('all reviewed World Travel and Boss Battle NPCs validate with restricted render permissions',()=>{
   for(const tid of Object.keys(catalog.templates)){const d=dataFor(tid);validateNpcData(d);validateNpcAttrs(attrs(d),d);assert.ok(collectNpcResources(d).length<=256);}
-  assert.equal(Object.keys(catalog.templates).length,184);
+  // M8.7 and market, tower corridors, four M10 batches, Boss Battle.
+  assert.equal(Object.keys(catalog.templates).length,142+40+28+7+6+6+2);
+  assert.equal(Object.keys(catalog.plans).length,271+2);
+  for(const [tid,mapId] of Object.entries({
+    2040029:'220050000',2040051:'220050300',2041021:'220050300',
+    2041023:'220050300',2041024:'220080000',2041026:'220070000',
+  })) assert.equal(npcMapTask(dataFor(tid)).mapId,mapId);
   assert.equal(npcMapTask(dataFor('2030010')).mapId,'280030000');
   assert.equal(npcMapTask(dataFor('2041025')).mapId,'220080001');
   assert.equal(catalog.templates['2012023'],undefined);

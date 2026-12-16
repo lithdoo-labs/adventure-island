@@ -22,3 +22,20 @@ export function staticDrawables(template, segments, mapId, offset = 0) {
     });
   });
 }
+
+// Three pieces of the closed clocktower gate are anchored to the wall, not
+// individual footholds. Keep their WZ z order behind the player on the lower floor.
+export function gateDrawables(templates,segments) {
+  assert.deepEqual(templates.map(t=>t.templateId),['2208001','2208002','2208003']);
+  const floor = segments.filter(s=>s.x1<=-289 && s.x2>-289 && s.y1>=-735)
+    .sort((a,b)=>a.y1-b.y1)[0];
+  assert.ok(floor,'missing clocktower gate floor');
+  const base = avatarSortKey(floor.layer, floor.platform)-1;
+  return templates.map((template,index)=>{
+    const [placement]=template.instances;
+    assert.equal(template.instances.length,1);
+    assert.equal(placement.mapId,'220080000');
+    assert.deepEqual(template.graph[0].transitions,[]);
+    return reactorDrawable(template,placement,{state:0,sourceOrder:index,sortKey:base-2+index});
+  });
+}

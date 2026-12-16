@@ -22,9 +22,10 @@ export async function verifyFlowFields(payload,{m10=0,base,gameRoot=process.cwd(
   const root=resolve(gameRoot),old=new Map(base.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const fields=new Map(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>{const f=decode(e);return [f.mapId,f];}));
   const route=JSON.parse(await readFile(resolve(root,'content/test-hub/routes.json'),'utf8')),ids=new Set(fields.keys()),maps=[];let legacyFlow1=0;
-  const {fields:corridor,catalog,prairieCatalog,factoryCatalog}=heliosRoot ? await buildCorridor(heliosRoot,[...old.values(),fields.get('910000000')],m10) : {fields:[]};
+  const {fields:corridor,catalog,prairieCatalog,factoryCatalog,deepCatalog}=heliosRoot ? await buildCorridor(heliosRoot,[...old.values(),fields.get('910000000')],m10) : {fields:[]};
   if(m10>=2)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m10.prairie-combat')),prairieCatalog);
   if(m10>=3)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m10.factory-combat')),factoryCatalog);
+  if(m10>=4)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m10.deep-combat')),deepCatalog);
   if(heliosRoot)assert.deepEqual(decode(payload.content.find(e=>e.namespace==='struct.AdventureMobSkillPlan'&&e.key==='m9.west-combat')),catalog);
   if (heliosRoot) checkScope([...fields.values()],m10);
   else assert.equal(fields.size,123);

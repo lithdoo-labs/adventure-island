@@ -15,8 +15,8 @@ test('all installed audio decodes in Chromium and every scene uses only its own 
   const payload = JSON.parse(await readFile(path));
   const stats = await verifyAudio(payload, fileURLToPath(new URL('../', import.meta.url)));
   const stage = installedStage(payload.content.filter(e => e.namespace === 'struct.AdventureFieldPlan').map(e => e.key));
-  assert.equal(stats.maps, [180,201,222,247][stage]);
-  assert.equal(stats.tracks, [16,17,19,20][stage]);
+  assert.equal(stats.maps, [180,201,222,247,271][stage]);
+  assert.equal(stats.tracks, [16,17,19,20,27][stage]);
   assert.ok(stats.clips > 0);
   const catalog = decodeEntry(payload.content.find(e => e.namespace === 'struct.AdventureAudioPlan'));
   if (payload.content.some(e => e.namespace === 'struct.AdventurePlayerSkillPlan')) {

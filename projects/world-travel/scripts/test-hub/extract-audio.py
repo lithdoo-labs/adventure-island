@@ -41,7 +41,8 @@ def extract(selection, parser, root, out):
         if cms.is_uol(node):
             row['link'] = node.value
         source, status = cms.resolve_uol(node)
-        if status == 'dangling' and path.startswith('Mob/9410051/') and key in DANGLING:
+        if status == 'dangling' and (path == 'Mob/6230300/CharDam1' or
+                                     (path.startswith('Mob/9410051/') and key in DANGLING)):
             row['silent'] = status
             return
         if status != 'ok' or not isinstance(source, cms.WzSoundProperty):
@@ -49,7 +50,7 @@ def extract(selection, parser, root, out):
         data = codec.sound_bytes(source)
         digest = sha256(data).hexdigest()
         row.update(sha256=digest, bytes=len(data), durationMs=source.length_ms)
-        if path == 'Mob/8141300/Die' and codec.sound_ext(data) == 'bin':
+        if path in ('Mob/8141300/Die', 'Mob/6130200/CharDam1') and codec.sound_ext(data) == 'bin':
             row['silent'] = 'unsupported-format'
             return
         if codec.sound_ext(data) != 'mp3' or len(data) != source.value:

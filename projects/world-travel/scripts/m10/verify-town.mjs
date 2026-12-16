@@ -22,6 +22,22 @@ const fields = new Map(records.filter(e => e.key !== 'bootstrap').map(e => {
 }));
 checkScope([...fields.values()],stage);
 const installed = new Set(ordinaryMaps(stage));
+// A locally reversible door does not prove the component connects to the market.
+function reachable(reverse) {
+  const adjacent=new Map();
+  for (const [id,f] of fields) for (const p of f.portalLogicalIndex.entries) {
+    const target=String(p.targetMap);
+    if (!p.enabled || !fields.has(target)) continue;
+    const [from,to]=reverse?[target,id]:[id,target];
+    if (!adjacent.has(from)) adjacent.set(from,new Set());
+    adjacent.get(from).add(to);
+  }
+  const seen=new Set(['910000000']);
+  for (const id of seen) for (const to of adjacent.get(id)??[]) seen.add(to);
+  return seen;
+}
+const outbound=reachable(false), inbound=reachable(true);
+for (const id of installed) assert.ok(outbound.has(id)&&inbound.has(id),'missing market round trip '+id);
 const regional = new Set(ordinaryMaps(stage).slice(21));
 const added = new Set(ordinaryMaps(stage).slice(ordinaryMaps(stage-1).length));
 const tick = (f,state,input={}) => stepMovementForMap(state,input,f.footholdCollisionPlan,
@@ -87,7 +103,7 @@ for (const [id,f] of fields) {
         assert.equal(cancel.code,'PORTAL_PREPARE_CANCELLED');
         const corrupt=await prepareCrossMapPortalCommit({...request,scope:{record:async (...args)=>{
           const response=await content.record(...args);
-          if(['m10.prairie-combat','m10.factory-combat'].includes(args[2])) response.value.templates[0].contentStamp='foreign';
+          if(['m10.prairie-combat','m10.factory-combat','m10.deep-combat'].includes(args[2])) response.value.templates[0].contentStamp='foreign';
           return response;
         }}});
         assert.equal(corrupt.code,'PORTAL_TARGET_PLAN_INVALID');
@@ -116,17 +132,27 @@ for (const [id,f] of fields) {
 }
 assert.deepEqual(arrivals.sort(),[['in01','out00',-3342],['in02','out01',-1361],['in03','out02',643]]);
 assert.deepEqual(failures,regional);
-assert.equal(doors.length,[0,51,125,180][stage]);
+assert.equal(doors.length,[0,51,125,180,230][stage]);
 const probes = await readFile(new URL('../../design/references/M10-PORTAL-PROBES.csv',import.meta.url),'utf8');
 const expected = probes.trim().split(/\r?\n/u).slice(1).map(row => row.split(','))
   .filter(cols => fields.has(cols[0]) && fields.has(cols[6]) && (installed.has(cols[0]) || installed.has(cols[6])))
   .map(cols => [cols[0],cols[2],cols[6],cols[8]]);
-assert.equal(expected.length,[0,48,90,144][stage]);
+assert.equal(expected.length,[0,48,90,144,194][stage]);
 if(stage>=2) {
   const paths=await readFile(new URL('../../design/references/M10-PLAYTEST-ROUTES.csv',import.meta.url),'utf8');
   const routeDoors = paths.split(/\r?\n/u).filter(row=>row.startsWith('M10.'+stage+',')).map(row=>row.split(','));
   assert.deepEqual(routeDoors.map(c=>[c[3],c[5],c[9],c[11]]).sort(),
     doors.filter(([a,,b])=>a!==b && (added.has(a)||added.has(b))).sort());
+  if(stage===4){
+    const gate=fields.get('220080000').portalLogicalIndex.entries.find(p=>p.name==='in00');
+    assert.ok(gate && gate.type===8 && !gate.enabled,'clocktower boss script must stay closed');
+    assert.equal(routeDoors.length,50);
+    for(const [i,row] of routeDoors.entries()) {
+      assert.equal(row[1],'R41');
+      assert.equal(Number(row[2]),i+1);
+      assert.equal(row[9],routeDoors[(i+1)%routeDoors.length][3]);
+    }
+  }
   const ropes=fields.get('221040000').ropeCollisionPlan.segments;
   assert.deepEqual(ropes.map(s=>s.id),[1,3,4,5,6,7,8,9,10,11]);
   assert.equal(ropes.find(s=>s.id===10).x,-2313);
@@ -188,7 +214,7 @@ if (process.argv[3]) {
     });
     assert.deepEqual(current.portalLogicalIndex.entries,entries,'unexpected door change '+before.mapId);
   }
-  assert.deepEqual(changed,stage===3?{220000000:1}:stage===2?{221000000:1,221020700:1}:{'220000000':7,'220000300':7,'221000000':2,'221024400':1,'222020300':1});
+  assert.deepEqual(changed,stage===4?{220030200:1}:stage===3?{220000000:1}:stage===2?{221000000:1,221020700:1}:{'220000000':7,'220000300':7,'221000000':2,'221024400':1,'222020300':1});
   console.log('Verified previous stage comparison',changed);
 }
 console.log(JSON.stringify({bundleId:payload.bundleId, maps:fields.size, doors:doors.length, faultRetries:failures.size, arrivals, ladder:'passed'}));

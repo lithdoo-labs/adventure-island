@@ -88,7 +88,7 @@ async function deriveAttack(read, rows, tid = '3230103', prairieSource) {
     [10, 1400, 300, 330],
   );
   const releaseAgeMs = ordinaryTickCeil(p.attackAfter),
-    speed = policy.projectileDefaultSpeedPxPerSec;
+    speed = p.bulletSpeed ?? policy.projectileDefaultSpeedPxPerSec;
   return {
     action,
     sourceType: p.type,

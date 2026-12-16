@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
+import {normalizeBackdropOrigins} from '../scripts/m9/build-corridor.mjs';
 import {ordinaryMaps,installedStage} from '../scripts/m10/scope.mjs';
 import {townMapStamps} from '../systems/adventure-map/combat/mob/town-map-stamps.mjs';
 import {buildRopeCollisionPlan} from '../systems/adventure-map/content-build/rope-collision-plan-build.mjs';
@@ -9,16 +10,19 @@ import {groundColumns,drawGroundAreas,groundAreaStep,intersectsGroundAreas} from
 import {assertInstallationBudget} from '../scripts/pwa/assert-installation-budget.mjs';
 
 import {summonTemplates} from '../systems/adventure-map/combat/mob/summon-templates.mjs';
+import {verifyInstalledDeep} from '../scripts/m10/verify-deep-installed.mjs';
 import {verifyInstalledFactory} from '../scripts/m10/verify-factory.mjs';
+import {deepMapStamps} from '../systems/adventure-map/combat/mob/deep-map-stamps.mjs';
 import {factoryMapStamps} from '../systems/adventure-map/combat/mob/factory-map-stamps.mjs';
 import {prairieMapStamps} from '../systems/adventure-map/combat/mob/prairie-map-stamps.mjs';
 
-test('M10.3 installed factory machinery, self-only casts, expiry and return',async t=>{
+test('installed factory machinery, self-only casts and deep encounters when present',async t=>{
   if (!process.env.TEST_HUB_BUNDLE) return t.skip('requires installed hub');
   const payload=JSON.parse(await readFile(process.env.TEST_HUB_BUNDLE));
   const keys=payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>e.key);
   if (keys.length===124 || installedStage(keys)<3) return t.skip('requires factory batch');
   await verifyInstalledFactory(payload);
+  if (installedStage(keys)===4) await verifyInstalledDeep(payload);
 });
 
 test('M10.2 preserves duplicate summon slots and rejects ambiguous numeric keys',()=>{
@@ -39,7 +43,7 @@ test('M10.2 excludes only the exact reversed rung, leaving adjacent climbable ge
   assert.throws(()=>build({...reversed,x:-2313}),/y1/);
 });
 
-test('M10.1–3 match each reviewed map batch and preserve stage zero',async () => {
+test('M10.1–4 match each reviewed map batch and preserve stage zero',async () => {
   const reference = await readFile(new URL('../design/references/M10-ORDINARY-MAPS.csv',import.meta.url),'utf8');
   const town = reference.split(/\r?\n/u).filter(r => r.startsWith('1,')).map(r => r.split(',')[1]);
   assert.equal(town.length,21);
@@ -54,7 +58,11 @@ test('M10.1–3 match each reviewed map batch and preserve stage zero',async () 
   assert.equal(factory.length,25);
   assert.deepEqual(ordinaryMaps(3),[...town,...prairie,...factory]);
   assert.deepEqual(Object.keys(factoryMapStamps),factory.toSorted());
-  assert.throws(() => ordinaryMaps(4));
+  const deep=reference.split(/\r?\n/u).filter(r=>r.startsWith('4,')).map(r=>r.split(',')[1]);
+  assert.equal(deep.length,24);
+  assert.deepEqual(ordinaryMaps(4),[...town,...prairie,...factory,...deep]);
+  assert.deepEqual(Object.keys(deepMapStamps),deep.toSorted());
+  assert.throws(() => ordinaryMaps(5));
   const route = JSON.parse(await readFile(new URL('../design/references/M9-HELIOS-ROUTE.json',import.meta.url)));
   const legacy = await readFile(new URL('../scripts/wz_fsdb/village-walk-map-ids.txt',import.meta.url),'utf8');
   const base = ['bootstrap','map910000000',...[...legacy.trim().split(/\s+/u),...route.east,...route.west].map(id => 'map'+id)];
@@ -65,6 +73,11 @@ test('M10.1–3 match each reviewed map batch and preserve stage zero',async () 
   assert.equal(installedStage(expanded),2);
   const full=[...expanded,...factory.map(id=>'map'+id)];
   assert.equal(installedStage(full),3);
+  const complete=[...full,...deep.map(id=>'map'+id)];
+  assert.equal(installedStage(complete),4);
+  assert.throws(()=>installedStage(complete.slice(0,-1)));
+  assert.throws(()=>installedStage(complete.with(-1,'map220080001')));
+  assert.throws(()=>installedStage([...complete,'map220000111']));
   assert.throws(()=>installedStage(full.slice(0,-1)));
   assert.throws(()=>installedStage(full.with(-1,'map220040000')));
   assert.throws(()=>installedStage(full.with(-1,'map922000020')));
@@ -131,4 +144,15 @@ test('product budget accepts exact limits and rejects a one-byte or one-entry ex
   assert.throws(() => assertInstallationBudget(input),/installation exceeds/);
   input.executables = [{source:source+'x'}];
   assert.throws(() => assertInstallationBudget(input),/object exceeds/);
+});
+
+test('backdrop origins on exact negative tile multiples survive strict JSON replay',()=>{
+  const back = (x,y)=>({tag:'ms-map-back',data:{layout:{tileOriginX:x,tileOriginY:y}}});
+  const source={root:{children:[back(-800%400,-301),back(17,-160%80),back(-17,5)]}};
+  const result=normalizeBackdropOrigins(source);
+  assert.ok(Object.is(source.root.children[0].data.layout.tileOriginX,-0));
+  assert.deepEqual(result,JSON.parse(JSON.stringify(source)));
+  assert.equal(JSON.stringify(result),JSON.stringify(source));
+  assert.equal(result.root.children[2],source.root.children[2]);
+  assert.equal(normalizeBackdropOrigins(result),result);
 });

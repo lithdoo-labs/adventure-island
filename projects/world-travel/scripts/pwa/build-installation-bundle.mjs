@@ -812,50 +812,9 @@ async function assertChainStillTrusted(anchorReal, segments, destination) {
   return current;
 }
 
-/**
- * Validates the output location and publishes the artifact atomically.
- *
- * Threat model (see docs/game-entry.md §5): the builder defends against
- * filesystem entries it did not create — a destination that is (or becomes) a
- * symlink, and symlinked parents that redirect the write out of the allowed
- * roots (<repo>/dist/ or the system temp directory) into protected trees
- * (research/**, glm-work/**, task/**, frameworks/**, .github/**, …) or onto
- * Git-tracked files. Rejections must happen BEFORE any filesystem mutation:
- *
- *   1. Lexical gate (zero fs access): inside <repo>/dist/ or the system temp
- *      directory; not in a protected tree; not Git-tracked.
- *   2. The destination entry itself must be a regular file or absent —
- *      symlinks (including dangling) and directories are rejected (lstat,
- *      no following).
- *   3. The destination is rebased onto a realpath'd anchor and the parent
- *      chain is walked segment by segment: existing segments must be real
- *      directories (ANY symlink parent is rejected — including a symlinked
- *      dist root — before a deeper directory could be created through it);
- *      missing segments are created one level at a time with non-recursive
- *      mkdir, re-validating each level. A missing dist/ is created on demand
- *      in a clean checkout; temp targets never require dist/ to exist.
- *   4. The resolved parent must satisfy realpath identity (proving no
- *      hidden symlinks), stay within the lexically chosen allowed root, out
- *      of protected trees, and off Git-tracked files.
- *   5. Publication writes an exclusive temporary file (flag "wx" =
- *      O_CREAT|O_EXCL — the temp entry itself can never be a followed
- *      symlink) in the validated real directory, re-walks the chain in
- *      verify-only mode, re-checks the destination entry, then rename(2)s
- *      into place. rename replaces the destination directory entry itself
- *      and never follows symlinks, so a symlink swapped in after the final
- *      check is replaced, not written through. Rebuilding an existing
- *      regular artifact stays legal and byte-deterministic.
- *
- * Residual limitation, stated honestly: Node offers no renameat/dirfd
- * primitives, so a concurrent attacker that swaps an already-validated
- * directory for a symlink between validation and the rename can still
- * redirect the write. The pre-mkdir parent re-check and the verify-only
- * re-walk narrow the windows and every observable anomaly fails closed, but
- * this tool does not claim to defeat a racing writer with the same
- * filesystem permissions — that is out of scope for a build tool and matches
- * the upstream PokeMan/LoomRealm builders' guarantees.
- */
-async function writeBundleSafely(destination, gameRoot, data) {
+// Reject invalid destinations before reading every map. Repeat the checks at
+// publication time because the filesystem may change while building the payload.
+async function inspectOutputPath(destination, gameRoot) {
   // Phase A — pure lexical validation, zero filesystem mutation.
   const gameReal = await realpath(gameRoot);
   const distRootLexical = join(gameRoot, "dist");
@@ -902,6 +861,55 @@ async function writeBundleSafely(destination, gameRoot, data) {
       throw new Error(`output path is a directory: ${destination}`);
     }
   }
+  return { gameReal, canonicalTmp, lexicallyInDist, anchorReal, rebased, parentSegments };
+}
+
+/**
+ * Validates the output location and publishes the artifact atomically.
+ *
+ * Threat model (see docs/game-entry.md §5): the builder defends against
+ * filesystem entries it did not create — a destination that is (or becomes) a
+ * symlink, and symlinked parents that redirect the write out of the allowed
+ * roots (<repo>/dist/ or the system temp directory) into protected trees
+ * (research/**, glm-work/**, task/**, frameworks/**, .github/**, …) or onto
+ * Git-tracked files. Rejections must happen BEFORE any filesystem mutation:
+ *
+ *   1. Lexical gate (zero fs access): inside <repo>/dist/ or the system temp
+ *      directory; not in a protected tree; not Git-tracked.
+ *   2. The destination entry itself must be a regular file or absent —
+ *      symlinks (including dangling) and directories are rejected (lstat,
+ *      no following).
+ *   3. The destination is rebased onto a realpath'd anchor and the parent
+ *      chain is walked segment by segment: existing segments must be real
+ *      directories (ANY symlink parent is rejected — including a symlinked
+ *      dist root — before a deeper directory could be created through it);
+ *      missing segments are created one level at a time with non-recursive
+ *      mkdir, re-validating each level. A missing dist/ is created on demand
+ *      in a clean checkout; temp targets never require dist/ to exist.
+ *   4. The resolved parent must satisfy realpath identity (proving no
+ *      hidden symlinks), stay within the lexically chosen allowed root, out
+ *      of protected trees, and off Git-tracked files.
+ *   5. Publication writes an exclusive temporary file (flag "wx" =
+ *      O_CREAT|O_EXCL — the temp entry itself can never be a followed
+ *      symlink) in the validated real directory, re-walks the chain in
+ *      verify-only mode, re-checks the destination entry, then rename(2)s
+ *      into place. rename replaces the destination directory entry itself
+ *      and never follows symlinks, so a symlink swapped in after the final
+ *      check is replaced, not written through. Rebuilding an existing
+ *      regular artifact stays legal and byte-deterministic.
+ *
+ * Residual limitation, stated honestly: Node offers no renameat/dirfd
+ * primitives, so a concurrent attacker that swaps an already-validated
+ * directory for a symlink between validation and the rename can still
+ * redirect the write. The pre-mkdir parent re-check and the verify-only
+ * re-walk narrow the windows and every observable anomaly fails closed, but
+ * this tool does not claim to defeat a racing writer with the same
+ * filesystem permissions — that is out of scope for a build tool and matches
+ * the upstream PokeMan/LoomRealm builders' guarantees.
+ */
+async function writeBundleSafely(destination, gameRoot, data) {
+  const { gameReal, canonicalTmp, lexicallyInDist, anchorReal, rebased, parentSegments } =
+    await inspectOutputPath(destination, gameRoot);
 
   // Phase C — segment-wise parent validation and creation; rejections
   // happen before any directory is created.
@@ -1051,6 +1059,8 @@ export async function buildAdventureIslandInstallationBundle({
     : null;
   const gameSha = verifyGitlink ? git(game, "rev-parse", "HEAD") : null;
 
+  const destination = resolve(outputFile);
+  await inspectOutputPath(destination, game);
   const gameEntryText = await readFile(join(game, INPUT_PATHS.gameEntry), "utf8");
   const launchManifestText = await readFile(join(game, INPUT_PATHS.pwaLaunchManifest), "utf8");
   const gameEntry = validateGameEntry(gameEntryText, `${INPUT_PATHS.gameEntry} (root)`);
@@ -1151,7 +1161,6 @@ export async function buildAdventureIslandInstallationBundle({
     content,
   });
 
-  const destination = resolve(outputFile);
   // Reject installer-incompatible publication before atomically replacing output.
   assertInstallationBudget(payload);
   const canonical = await writeBundleSafely(destination, game, `${JSON.stringify(payload)}\n`);

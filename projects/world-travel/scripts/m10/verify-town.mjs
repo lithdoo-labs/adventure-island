@@ -65,7 +65,7 @@ const content = {record:async (_,namespace,key) => {
   assert.ok(entry,namespace+'/'+key);
   return {value:JSON.parse(Buffer.from(entry.body,'base64'))};
 }};
-const doors = [], arrivals = [], failures = new Set();
+const doors = [], arrivals = [], failures = new Set(), landings = new Map();
 for (const [id,f] of fields) {
   for (const p of f.portalLogicalIndex.entries) {
     const to = String(p.targetMap);
@@ -126,6 +126,7 @@ for (const [id,f] of fields) {
     }
     assert.ok(state.grounded);
     doors.push([id,p.name,to,portal.name]);
+    landings.set(id + '/' + p.name, [state.worldX, state.worldY, landing]);
     if (id === '221000100' && to === '221000200') arrivals.push([p.name,portal.name,state.worldY]);
     if (id !== to) assert.ok(landing >= 4 && landing <= 7);
   }
@@ -151,7 +152,17 @@ if(stage>=2) {
       assert.equal(row[1],'R41');
       assert.equal(Number(row[2]),i+1);
       assert.equal(row[9],routeDoors[(i+1)%routeDoors.length][3]);
+      const source=fields.get(row[3]);
+      const start=at(source,Number(row[7]),Number(row[8]));
+      const label='R41 step '+row[2]+' '+source.mapId+'/'+row[5];
+      assert.ok(start.grounded,label);
+      const portal=selectPortalTriggerCandidate(source.portalLogicalIndex,start,true);
+      assert.equal(portal?.name,row[5],label);
+      assert.equal(portal.type,Number(row[6]),label);
+      assert.deepEqual([String(portal.targetMap),portal.targetName],[row[9],row[11]],label);
+      assert.deepEqual(landings.get(source.mapId+'/'+portal.name),row.slice(12,15).map(Number),label);
     }
+    console.log('R41: 50 trigger positions, destinations and landings verified');
   }
   const ropes=fields.get('221040000').ropeCollisionPlan.segments;
   assert.deepEqual(ropes.map(s=>s.id),[1,3,4,5,6,7,8,9,10,11]);

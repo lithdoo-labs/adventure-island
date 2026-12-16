@@ -1783,12 +1783,12 @@ test('a real core hit applies its own seal level and mixed summon waves survive 
   } finally { host.close(); }
 });
 
-test('arm status icons follow each recipient after travel, survive caster death and clear on expiry', () => {
+test('arm buffs share the locked forehead after travel, survive caster death and clear on expiry', () => {
   const altar = ordinaryAltar(bindScene(records.get('map280030000'), 9));
   const host = armHost(altar), plan = altar.boss;
   const tick = () => host.publish({ticks: 1, viewport}, () => {});
-  const icons = () => host.state.root.children.filter(n => /^altar:spell:11[0-3]\/3:mob:/.test(n.key) &&
-    n.attrs.visible === 'true');
+  const tracks = () => host.state.root.children.filter(n => /^altar:spell:11[0-3]\/3:mob:/.test(n.key));
+  const icons = () => tracks().filter(n => n.attrs.visible === 'true');
   try {
     const s = tick().boss, caster = s.mobs[5];
     for (const id of [110, 111, 112, 113, 110]) {
@@ -1796,22 +1796,40 @@ test('arm status icons follow each recipient after travel, survive caster death 
       finishSpells(s, altar, caster);
     }
     const live = tick();
-    assert.equal(icons().length, 32);
+    assert.equal(tracks().length, 4);
+    assert.equal(icons().length, 4);
     assert.ok(validateFieldTree(live.root).ok);
-    for (const [index, m] of live.boss.mobs.slice(0, 8).entries()) {
-      const row = icons().filter(n => n.key.endsWith(':mob:' + index + ':e9'));
-      const [x, y] = plan.templates[m.templateId].geometry[m.action][m.frameIndex].head;
-      assert.deepEqual(row.map(n => Number(n.attrs['world-x'])).sort((a,b) => a-b),
-        [-36, -12, 12, 36].map(dx => m.worldX + x + dx));
-      assert.ok(row.every(n => Number(n.attrs['world-y']) === m.worldY + y));
-    }
+    const core = live.boss.mobs[8];
+    assert.ok(core.locked && !core.buffs);
+    assert.ok(live.boss.mobs.slice(0, 8).every(m => Object.keys(m.buffs).length === 4));
+    const [x, y] = plan.templates[core.templateId].geometry[core.action][core.frameIndex].head;
+    assert.deepEqual(icons().map(n => Number(n.attrs['world-x'])).sort((a,b) => a-b),
+      [-36, -12, 12, 36].map(dx => core.worldX + x + 6 + dx));
+    assert.ok(icons().every(n => Number(n.attrs['world-y']) === core.worldY + y + 10));
     settle(live.boss, {serial: 1, targets: [{key: caster.key, damage: [caster.hp], hit: true}]}, altar);
     const after = tick();
-    assert.equal(icons().length, 28);
-    assert.ok(icons().every(n => !n.key.endsWith(':mob:5:e9')));
+    assert.equal(icons().length, 4);
     after.boss.time = s.time + 30000;
     tick();
     assert.equal(icons().length, 0);
+  } finally { host.close(); }
+});
+
+test('a single arm buff centers on the forehead and disappears as the first core unlocks', () => {
+  const altar = ordinaryAltar(), plan = altar.boss, host = armHost(altar);
+  const tick = () => host.publish({ticks: 1, viewport}, () => {});
+  const icon = () => host.state.root.children.find(n => n.key === plan.tracks['113/3:mob:arms']);
+  try {
+    const s = tick().boss;
+    queueSpell(s, plan, s.mobs[5], {key: '113/3', after: 0});
+    finishSpells(s, altar, s.mobs[5]);
+    const live = tick().boss, core = live.mobs[8];
+    assert.equal(icon().attrs.visible, 'true');
+    assert.equal(Number(icon().attrs['world-x']), core.worldX - 6);
+    assert.equal(Number(icon().attrs['world-y']), core.worldY - 285);
+    settle(live, {serial: 1, targets: live.mobs.slice(0, 8).map(m => ({key: m.key, damage: [m.hp], hit: true}))}, altar);
+    assert.equal(tick().boss.phase, 'core');
+    assert.equal(icon().attrs.visible, 'false');
   } finally { host.close(); }
 });
 

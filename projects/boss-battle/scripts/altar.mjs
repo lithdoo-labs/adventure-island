@@ -46,11 +46,12 @@ function compileSpells(field, levels) {
         field.root.children.push(effect(key, clip, loop));
       };
       if (kind === 'mob' && id >= 110 && id <= 113) {
-        // Arms retire before the summons appear. Only reserve recipients in the caster's phase.
+        // Arm buffs share one forehead icon per skill. Summons keep individual icons.
         const arms = altarParts.some(p => p.part === 'arm' && field.boss.templates[p.templateId].info.skills
           .some(s => s.skill === id && s.level === level));
-        field.boss.slots.forEach((slot, index) => {
-          if ((slot.part === 'arm') === arms) register(tag + ':' + index);
+        if (arms) register(tag + ':arms');
+        else field.boss.slots.forEach((slot, index) => {
+          if (slot.part !== 'arm') register(tag + ':' + index);
         });
       } else register(tag);
     }

@@ -160,20 +160,30 @@ export function walkSummon(m, field, player) {
 export function projectSpells(state, plan, nodes, add, movement) {
   if (!plan.tracks) return;
   const active = new Map(state.visuals?.map(v => [v.tag, v]));
-  state.mobs.forEach((m, index) => {
-    if (!m.buffs || !m.hp || m.hidden || m.retired) return;
+  function showBuffs(m, slot, buffs) {
     const template = plan.templates[m.templateId];
     const frame = template.geometry[m.action][m.frameIndex];
     const [hx, hy] = frame.head ?? template.geometry[template.idle][0].head;
-    const x = m.worldX + (m.facing === 'left' ? hx : -hx);
-    const y = m.worldY + hy;
-    // WZ mob icons are single frames. Keep their own origins and center the row on the recipient.
-    const buffs = Object.values(m.buffs);
+    // The arm row sits inside the crown, just above the brow (see the README reference).
+    const x = m.worldX + (m.facing === 'left' ? hx : -hx) + (slot === 'arms' ? 6 : 0);
+    const y = m.worldY + hy + (slot === 'arms' ? 10 : 0);
+    // Keep each WZ icon's own origin and center the row on the head anchor.
     buffs.forEach(({binding}, column) => {
-      const tag = plan.spells[binding].tracks.mob.tag + ':' + index;
+      const tag = plan.spells[binding].tracks.mob.tag + ':' + slot;
       active.set(tag, {at: state.time, x: x + (column - (buffs.length - 1) / 2) * 24, y});
     });
+  }
+  // The locked body supplies only the anchor. Surviving arms own the timers.
+  const armBuffs = {};
+  state.mobs.forEach((m, index) => {
+    if (!m.buffs || !m.hp || vacant(m)) return;
+    if (m.part === 'arm') Object.assign(armBuffs, m.buffs);
+    else showBuffs(m, index, Object.values(m.buffs));
   });
+  if (state.phase === 'arms') {
+    const core = state.mobs.find(m => m.part === 'core' && !vacant(m));
+    if (core) showBuffs(core, 'arms', Object.values(armBuffs));
+  }
   for (const row of state.ailments) {
     const tag = plan.spells[row.binding].tracks.affected.tag;
     active.set(tag, {at: row.since, x: movement.worldX, y: movement.worldY - 65});

@@ -1,3 +1,4 @@
+import {createSessionEventHarness, openContactGate} from './scene-presentation-harness.mjs';
 import {contactContent} from "./contact-content-harness.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -82,10 +83,11 @@ test("subsystem projects world position and camera on simulation tick without sc
     abort: () => controller.abort(),
     call: async () => { throw new Error("no nested call"); },
   };
+  const sessionHarness = createSessionEventHarness();
   const scope = Object.freeze({
     signal: frame.signal,
     state: Object.freeze({ read() { throw new Error("no state"); }, subscribe() { throw new Error("no state"); } }),
-    events: Object.freeze({ publish() {}, subscribe() { return {close(){},closed:new Promise(()=>{})}; } }),
+    events: sessionHarness.client,
     content: createContentHarness(),
     viewport: Object.freeze({
       current: { width: 800, height: 600 },
@@ -98,30 +100,33 @@ test("subsystem projects world position and camera on simulation tick without sc
   const outcome = mapSubsystem(scope).frame(frame);
   t.after(() => { if (!controller.signal.aborted) controller.abort(); });
 
-  for(let i=0;i<100 && !domainHarness.domains.some(d=>d.initialState.roots[0].tag==="ms-viewport-frame");i++)await new Promise(resolve=>setTimeout(resolve,10));
+  const scene = () => domainHarness.domains.find(d => d.initialState.roots[0].tag === "ms-viewport-frame");
+  const sceneDeadline = Date.now() + 2_000;
+  while (!scene() && Date.now() < sceneDeadline) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  const domain = scene();
+  assert.ok(domain);
+  openContactGate({domain:()=>domain, sessionHarness});
+  const firstMovementUpdate = domain.updates.length;
+  const movementUpdates = () => domain.updates.slice(firstMovementUpdate);
   eventsHarness.dispatch("controls.state", "input.state", { down: ["right"] });
   eventsHarness.dispatch("controls.event", "input.event", { action: "down", button: "right", repeat: false });
   // Camera follow holds until the player leaves a 28px dead zone, so a single
   // 40ms slice can move the avatar without changing camera-x/camera-y.
   const deadline = Date.now() + 1_000;
-  let domain = domainHarness.domains.find(d=>d.initialState.roots[0].tag==="ms-viewport-frame");
   while (Date.now() < deadline) {
-    domain = domainHarness.domains.find(d=>d.initialState.roots[0].tag==="ms-viewport-frame");
-    if (domain?.updates.some((u) => u.nodes?.some((n) => n.key === FIELD_SCENE_ROOT_KEY))) break;
+    if (movementUpdates().some((u) => u.nodes?.some((n) => n.key === FIELD_SCENE_ROOT_KEY))) break;
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 
-  assert.ok(domain.updates.length > 0);
-  const keys = new Set(domain.updates.flatMap((u) => (u.nodes ?? []).map((n) => n.key)));
-  assert.ok(keys.has(PLAYER_WORLD_ITEM_KEY) || domain.updates.some((u) => u.nodes?.some((n) => n.key === PLAYER_WORLD_ITEM_KEY)));
-  assert.ok(domain.updates.some((u) => u.nodes?.some((n) => n.key === FIELD_SCENE_ROOT_KEY)));
-  assert.ok(domain.updates.some((u) => u.nodes?.some((n) => n.key === PLAYER_AVATAR_KEY)));
-  assert.ok(domain.updates.some((update) => {
+  const updates = movementUpdates();
+  assert.ok(updates.some((update) => {
     const sampleKeys = new Set(update.nodes.map((node) => node.key));
     return sampleKeys.has(PLAYER_WORLD_ITEM_KEY) && sampleKeys.has(FIELD_SCENE_ROOT_KEY)
       && sampleKeys.has(PLAYER_AVATAR_KEY);
   }), "moving body and camera must be submitted in one presentation sample");
-  for (const update of domain.updates) {
+  for (const update of updates) {
     assert.equal(new Set(update.nodes.map((node) => node.key)).size, update.nodes.length, "merged samples contain each node only once");
     for (const node of update.nodes ?? []) {
       assert.equal(node.data, undefined, "movement updates must not resend retained scene data");

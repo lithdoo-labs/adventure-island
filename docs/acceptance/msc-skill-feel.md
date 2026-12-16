@@ -40,6 +40,10 @@
 
 保留两边独立的伤害模型。Battle 继续简化 HP/MP，祭台进场不需要献祭。Travel 两种变形均持续 120 秒，未启用原始 WZ 中的 360/430 秒长冷却。未调整右上臂或性能议题 #93。
 
+## 后续核对
+
+[技能对照资料与旧测试失败分析](msc-skill-follow-up.md)记录可采信的跨版本参考、保留的项目取值，以及场景就绪和转场计时对旧测试的影响。
+
 ## 复现与证据边界
 
 先按 [Boss Battle](../../projects/boss-battle/README.md) 和 [World Travel](../../projects/world-travel/README.md) 构建两个产品。在仓库根目录运行 [联合验收脚本](../../tools/verification/verify-skill-feel.mjs)。

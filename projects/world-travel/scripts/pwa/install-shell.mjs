@@ -14,7 +14,7 @@
 import { decodePng, encodePng, paintIcon as paintProductIcon } from "../../../../tools/pwa/product-icon.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { startupStatusHtml } from "./startup-status.mjs";
+import { startupStatusHtml } from "../../../../tools/pwa/startup-status.mjs";
 
 export const INSTALL_BASE_PATH = "/pwa/world-travel/";
 export const INSTALL_NAME = "Adventure Island";

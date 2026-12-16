@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 // LoomRealm writes content in order to content-addressed files. Only sample
@@ -69,8 +70,8 @@ async function monitorFiles(markers, report, signal) {
   await sample();
 }
 
-export function observeStartupStatus({ markers, total }, monitor) {
-  const byId = (name) => document.getElementById('adventure-startup' + name);
+export function observeStartupStatus({ markers, total, id, name }, monitor) {
+  const byId = (suffix) => document.getElementById(id + suffix);
   const panel = byId(''),
     title = byId('-title'),
     detail = byId('-detail'),
@@ -88,6 +89,8 @@ export function observeStartupStatus({ markers, total }, monitor) {
   panel.lang = zh ? 'zh-CN' : 'en';
   stages.forEach((item, index) => (item.textContent = labels[index]));
   retry.textContent = text('Retry', '重试');
+  const summary = panel.querySelector('summary');
+  if (summary) summary.textContent = text('Error details', '错误详情');
   let finished = false,
     lastChange = start,
     stage = -1,
@@ -127,12 +130,19 @@ export function observeStartupStatus({ markers, total }, monitor) {
     if (finished) return;
     cleanup();
     panel.dataset.state = 'failed';
-    title.textContent = text('Adventure Island could not start', '冒险岛启动失败');
+    title.textContent = text(name + ' could not start', name + ' 启动失败');
     detail.textContent = text(
       'Check your connection and available storage, then retry.',
       '请检查网络和可用存储空间，然后重试。',
     );
     retry.hidden = false;
+    const failure = window.__loomrealmPwa?.failure;
+    const details = panel.querySelector('details');
+    if (details && failure) {
+      details.hidden = false;
+      details.dataset.controller = navigator.serviceWorker?.controller?.scriptURL ?? '';
+      details.querySelector('p').textContent = failure;
+    }
     byId('-slow').hidden = meter.hidden = percent.hidden = true;
   };
   const update = () => {
@@ -142,7 +152,7 @@ export function observeStartupStatus({ markers, total }, monitor) {
       loomrealmPresentation: presentation,
       loomrealmRenderer: renderer,
     } = root.dataset;
-    if ([product, presentation, renderer].includes('failed')) return failed();
+    if ([product, presentation, renderer].some(state => state === 'failed' || state === 'error')) return failed();
     if (product !== 'starting' && product !== 'ready') return;
     files.abort();
     resources?.disconnect();
@@ -151,7 +161,7 @@ export function observeStartupStatus({ markers, total }, monitor) {
       2,
       product === 'ready'
         ? text('Loading the map', '正在载入地图')
-        : text('Starting Adventure Island', '正在启动游戏'),
+        : text('Starting ' + name, '正在启动游戏'),
       text('Preparing your character and the scene.', '正在准备角色和场景。'),
     );
     if (product !== 'ready' || presentation !== 'ready' || renderer !== 'installed' || sceneTimer) return;
@@ -193,7 +203,7 @@ export function observeStartupStatus({ markers, total }, monitor) {
     text('Checking game resources', '正在检查游戏资源'),
     text(
       'The first install may take several minutes. Keep this page open.',
-      '首次安装可能需要几分钟，请保持页面打开。',
+      '首次安装需几分钟，请勿关闭页面。',
     ),
   );
   tick();
@@ -245,57 +255,57 @@ export function observeStartupStatus({ markers, total }, monitor) {
 }
 
 // The launch screen is self-contained so it can render before the first game request.
-export function startupStatusHtml(bundle) {
-  const plan = installationCheckpoints(bundle);
-  return `<aside id="adventure-startup" data-map-startup data-state="preparing" aria-labelledby="adventure-startup-title">
+export function startupStatusHtml(bundle, product = 'world-travel') {
+  if (!['world-travel', 'boss-battle'].includes(product)) throw new TypeError('Unknown startup product');
+  const boss = product === 'boss-battle';
+  const id = boss ? 'startup' : 'adventure-startup';
+  const name = boss ? 'Boss Battle' : 'World Travel';
+  const plan = { ...installationCheckpoints(bundle), id, name };
+  const file = boss ? 'hard-cave.webp' : 'orbis.webp';
+  const screenshot = readFileSync(new URL('./screens/' + file, import.meta.url)).toString('base64');
+  return `<aside id="${id}" data-map-startup data-product="${product}" data-state="preparing" aria-labelledby="${id}-title">
 <style>
-#adventure-startup{position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;overflow:auto;display:grid;place-items:center;padding:22px;background:linear-gradient(#96d7fa,#d6f5fd 58%,#eefbff);color:#14375b;font:15px/1.5 system-ui,sans-serif}
-#adventure-startup .launch{width:min(100%,450px);border-radius:22px;background:#fff;box-shadow:0 18px 55px #215e8b28,0 4px 0 #aacfe0;overflow:hidden}
-#adventure-startup .landscape{display:block;width:100%;height:auto}
-#adventure-startup .body{padding:24px clamp(18px,5vw,32px) 28px}
-#adventure-startup header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-#adventure-startup h1{margin:0;font-size:clamp(18px,4vw,22px);letter-spacing:-.02em;line-height:1.35}
-#adventure-startup strong{font-size:22px;color:#08775d}
-#adventure-startup progress{appearance:none;border:0;width:100%;height:14px;overflow:hidden;border-radius:7px;background:#e1eef6;margin:15px 0 8px}
-#adventure-startup progress::-webkit-progress-bar{background:transparent}
-#adventure-startup progress::-webkit-progress-value{background:linear-gradient(#51d99f,#12aa83);border-radius:7px;transition:width .35s}
-#adventure-startup progress::-moz-progress-bar{background:#12aa83}
-#adventure-startup progress:indeterminate{background:linear-gradient(90deg,#deedf5 30%,#80c9ee 50%,#deedf5 70%) 0 0/220% 100%;animation:adventure-wait 2.2s linear infinite}
+#${id}{--page:linear-gradient(155deg,#92d3f9,#d6f5fd 57%,#eefbff);--card:#fff;--ink:#14375b;--sub:#415f77;--muted:#566f85;--line:#dfebf4;--track:#e5f0f7;--shine:#80c9ee;--bar:#12aa83;--light:#51d99f;--percent:#08775d;--active:#1368af;--badge:#126fb8;--badge-ink:white;--done:#d1f6ea;--notice:#7c5313;--shade:#113773;--shadow:#215e8b28;--edge:#aacfe0}
+#${id}[data-product=boss-battle]{--page:radial-gradient(ellipse at 50% 12%,#56273b,#291b31 54%,#15131f);--card:#2b202f;--ink:#fff7ec;--sub:#e6cddd;--muted:#c6acbc;--line:#52394b;--track:#4e3648;--shine:#c76a50;--bar:#ff733b;--light:#ffd06a;--percent:#ffbd65;--active:#ffc070;--badge:#ffb354;--badge-ink:#391b13;--done:#5d392c;--notice:#ffcc86;--shade:#200e22;--shadow:#0c041a88;--edge:#623c4b}
+#${id}{position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:clamp(12px,4vmin,24px);background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+#${id} .launch{width:min(100%,450px);border-radius:22px;background:var(--card);box-shadow:0 18px 55px var(--shadow),0 3px 0 var(--edge);overflow:hidden}
+#${id} .landscape{display:flex;align-items:center;box-sizing:border-box;aspect-ratio:25/9;padding-left:7%;background:linear-gradient(90deg,var(--shade),transparent 61%),url(data:image/webp;base64,${screenshot}) center/cover var(--shade)}
+#${id} .name{color:white;font:italic 900 clamp(25px,8vw,38px)/.93 system-ui,sans-serif;letter-spacing:-.04em;text-shadow:0 3px 1px var(--shade),0 1px 12px var(--shade)}
+#${id} .body{padding:24px clamp(18px,5vw,32px) 26px}
+#${id} header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#${id} h1{margin:0;font-size:clamp(18px,4vw,22px);letter-spacing:-.02em;line-height:1.35}
+#${id} strong{font-size:22px;color:var(--percent)}
+#${id} progress{appearance:none;border:0;width:100%;height:14px;overflow:hidden;border-radius:7px;background:var(--track);margin:15px 0 8px}
+#${id} progress::-webkit-progress-bar{background:transparent}
+#${id} progress::-webkit-progress-value{background:linear-gradient(90deg,var(--bar),var(--light));border-radius:7px;transition:width .35s}
+#${id} progress::-moz-progress-bar{background:var(--bar)}
+#${id} progress:indeterminate{background:linear-gradient(90deg,var(--track) 30%,var(--shine) 50%,var(--track) 70%) 0 0/220% 100%;animation:adventure-wait 2.2s linear infinite}
 @keyframes adventure-wait{to{background-position:-220% 0}}
-@media(prefers-reduced-motion:reduce){#adventure-startup progress:indeterminate{animation:none;background-position:50% 0}}
-#adventure-startup .meta{display:flex;gap:14px;justify-content:space-between;color:#415f77;font-size:14px;font-variant-numeric:tabular-nums}
-#adventure-startup p{margin:0}
-#adventure-startup ol{display:flex;justify-content:space-between;margin:22px 0 0;border-top:1px solid #e0edf4;padding:17px 0 0;list-style:none;counter-reset:stage;font-size:13px;font-weight:650}
-#adventure-startup li{display:flex;align-items:center;gap:5px;counter-increment:stage;color:#64778a}
-#adventure-startup li:before{content:counter(stage);display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#eaf1f6;font-size:12px}
-#adventure-startup li[data-step=current]{color:#1368af}
-#adventure-startup li[data-step=current]:before{background:#126fb8;color:white}
-#adventure-startup li[data-step=done]:before{content:"✓";background:#d1f6ea;color:#07614f}
-#adventure-startup #adventure-startup-slow{margin-top:12px;color:#7c5313;font-size:13px}
-#adventure-startup button{margin-top:16px;border:0;border-radius:10px;padding:10px 24px;color:white;background:#126fb8;cursor:pointer;font:inherit}
-#adventure-startup[data-state=failed] .meta{margin-top:14px}
+@media(prefers-reduced-motion:reduce){#${id} progress:indeterminate{animation:none;background-position:50% 0}}
+#${id} .meta{display:flex;gap:14px;justify-content:space-between;color:var(--sub);font-size:14px;text-wrap:pretty;font-variant-numeric:tabular-nums}
+#${id} p{margin:0}
+#${id} ol{display:flex;justify-content:space-between;margin:22px 0 0;border-top:1px solid var(--line);padding:17px 0 0;list-style:none;counter-reset:stage;font-size:13px;font-weight:650}
+#${id} li{display:flex;align-items:center;gap:5px;counter-increment:stage;color:var(--muted)}
+#${id} li:before{content:counter(stage);display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--track);font-size:12px}
+#${id} li[data-step=current]{color:var(--active)}
+#${id} li[data-step=current]:before{background:var(--badge);color:var(--badge-ink)}
+#${id} li[data-step=done]:before{content:"✓";background:var(--done);color:var(--percent)}
+#${id} #${id}-slow,#${id} details{margin-top:12px;color:var(--notice);font-size:13px;overflow-wrap:anywhere}
+#${id} button{margin-top:16px;border:0;border-radius:10px;padding:10px 24px;color:var(--badge-ink);background:var(--badge);cursor:pointer;font:inherit}
+#${id}[data-state=failed] .meta{margin-top:14px}
+@media(max-height:455px){#${id}{padding-block:10px}#${id} .landscape{aspect-ratio:auto;height:clamp(80px,34vh,150px);background-position:center 62%}#${id} .name{font-size:30px}#${id} .body{padding-block:14px}#${id} ol{margin-top:12px;padding-top:12px}#${id} progress{margin:9px 0 5px}}
 </style>
 <div class="launch">
-<svg class="landscape" viewBox="0 0 450 142" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<rect width="450" height="142" fill="#489dda"/>
-<circle cx="372" cy="57" r="32" fill="#ffe38c"/>
-<path fill="#e4f7ff" d="M-8 27h16v-8h23v8h14v7H-8zM257 43h16V32h12V22h23v10h13v11h12v7h-76zM385 68h18v-8h10v-8h24v8h18v16h-70z"/>
-<path fill="#86cfe6" d="M0 120l55-40 44 33 44-31 31 28 68-28 20 14 63-43 53 55 37-24 35 22v36H0z"/>
-<path fill="#4887bb" d="M0 108l31-13 54 27 38-8 55 10 79-23 26 8 40-25 55 26 34-15 38 13v34H0z"/>
-<path fill="#226491" d="M0 109h25v5h33v6h31v6h85v-6h97v-5h23v-7h43v5h32v-5h38v-7h43v41H0z"/>
-<path fill="#153d62" d="M0 114h30v6h30v6h34v5h112v-5h53v-6h41v-6h100v7h50v21H0z"/>
-<path fill="#83de9c" d="M0 114h30v6h30v6h34v5h112v-5h53v-6h41v-6h100v7h50v5h-55v-7h-90v6h-41v6h-53v5H89v-5H55v-6H25v-6H0z"/>
-<path stroke="#183d60" stroke-width="4" d="M347 114V65"/><path fill="#ff785d" d="M349 66h38l-9 9 9 10h-38z"/>
-<g fill="#fff" font-family="system-ui,sans-serif" font-size="31" font-weight="900" letter-spacing="-1" stroke="#215780" stroke-width="5" paint-order="stroke"><text x="28" y="70">Adventure Island</text></g>
-</svg>
+<div class="landscape"><div class="name">${name.replace(' ', '<br>')}</div></div>
 <div class="body">
-<header><h1 id="adventure-startup-title" role="status" aria-live="polite">Adventure Island</h1><strong id="adventure-startup-percent"></strong></header>
-<progress id="adventure-startup-meter" max="100" aria-labelledby="adventure-startup-title" aria-describedby="adventure-startup-detail"></progress>
-<div class="meta"><p id="adventure-startup-detail"></p><time id="adventure-startup-elapsed">0:00</time></div>
+<header><h1 id="${id}-title" role="status" aria-live="polite">${name}</h1><strong id="${id}-percent"></strong></header>
+<progress id="${id}-meter" max="100" aria-labelledby="${id}-title" aria-describedby="${id}-detail"></progress>
+<div class="meta"><p id="${id}-detail"></p><time id="${id}-elapsed">0:00</time></div>
 <ol><li></li><li></li><li></li></ol>
-<p id="adventure-startup-slow" hidden></p>
-<button id="adventure-startup-retry" type="button" hidden>Retry</button>
-<noscript>JavaScript is required to start Adventure Island.</noscript>
+<p id="${id}-slow" hidden></p>
+<button id="${id}-retry" type="button" hidden>Retry</button>
+<details id="failure" hidden><summary>Error details</summary><p id="failure-detail"></p></details>
+<noscript>JavaScript is required to start ${name}.</noscript>
 </div></div></aside>
 <script>(${observeStartupStatus.toString()})(${JSON.stringify(plan)}, ${monitorFiles.toString()});</script>`;
 }

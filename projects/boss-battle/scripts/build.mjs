@@ -103,7 +103,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   const bundlePath = resolve(dist, 'installation-bundle.json');
   await writeFile(bundlePath, JSON.stringify(payload));
   const product = await buildPwaBundle({bundlePath, outputDir, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
-  await writeShell(outputDir);
+  await writeShell(outputDir, payload);
   const report = {mapIds, maps, skillCache, initialAvatar, skillLevels, playerSkills: Object.keys(skillLevels).length, mapMonsters: maps.reduce((n, m) => n + m.bosses.length, 0),
     npcCount: maps.reduce((n, map) => n + map.npcs, 0),
     sourceSha256: field.sourceSha256, source: {archives, route: source.route, payloadSha256: source.steps.product.payloadSha256,

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { installIndexHtml } from '../scripts/pwa/install-shell.mjs';
-import { installationCheckpoints } from '../scripts/pwa/startup-status.mjs';
+import { installationCheckpoints } from '../../../tools/pwa/startup-status.mjs';
 
 const { chromium } = createRequire(
   new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url),
@@ -53,6 +53,9 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
         });
         await page.goto(url, { waitUntil: 'commit' });
         await page.locator('#adventure-startup').waitFor({ state: 'visible' });
+        const banner = page.locator('#adventure-startup .landscape');
+        assert.match(await banner.innerText(), /World\s+Travel/);
+        assert.match(await banner.evaluate(el => getComputedStyle(el).backgroundImage), /data:image\/webp;base64,/);
         assert.match(await page.locator('#adventure-startup-detail').innerText(), /Keep this page open/);
         assert.equal(await page.locator('#adventure-startup-retry').isVisible(), false);
         release();
@@ -68,6 +71,8 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
         });
         assert.equal(await page.locator('#adventure-startup').isVisible(), true);
         await page.evaluate(() => {
+          const frame = document.body.appendChild(document.createElement('ms-viewport-frame'));
+          frame.diagnostics = () => ({ transition: { phase: 'hold' } });
           document.documentElement.dataset.loomrealmRenderer = 'installed';
         });
         await page.locator('#adventure-startup').waitFor({ state: 'detached' });
@@ -79,6 +84,20 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
         await page.close();
       },
     );
+    await t.test('a missing viewport cannot keep a ready game covered indefinitely', async () => {
+      const page = await browser.newPage();
+      await page.clock.install();
+      await page.route('**/bootstrap.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: 'Object.assign(document.documentElement.dataset,{loomrealmProduct:"ready",loomrealmPresentation:"ready",loomrealmRenderer:"installed"});',
+      }));
+      await page.goto(url);
+      const panel = page.locator('#adventure-startup');
+      assert.equal(await panel.isVisible(), true);
+      await page.clock.fastForward(31000);
+      assert.equal(await panel.count(), 0);
+      await page.close();
+    });
     await t.test('Chinese progress follows committed files and skips stale installs', async () => {
       const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 320, height: 520 } });
       await page.route('**/bootstrap.js', (route) =>
@@ -155,7 +174,9 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
             if (requests === 1 && failure === 'module-fetch') return route.abort();
             const body =
               requests > 1
-                ? 'Object.assign(document.documentElement.dataset,{loomrealmProduct:"ready",loomrealmPresentation:"ready",loomrealmRenderer:"installed"});'
+                ? `const frame = document.body.appendChild(document.createElement('ms-viewport-frame'));
+                   frame.diagnostics = () => ({ transition: { phase: 'hold' } });
+                   Object.assign(document.documentElement.dataset,{loomrealmProduct:"ready",loomrealmPresentation:"ready",loomrealmRenderer:"installed"});`
                 : failure === 'module-execution'
                   ? 'throw new Error("fixture bootstrap failure");'
                   : `document.documentElement.dataset.loomrealm${failure[0].toUpperCase() + failure.slice(1)}="failed";`;

@@ -17,6 +17,8 @@ import {requestedAction} from '../systems/boss-map/boss/core-action.mjs';
 import {collectRenderResources} from '../../../src/presentation/rendering/render-preparation.mjs';
 import {bossHudRoot, bossHudPatch} from '../presentation/boss-hud.mjs';
 import {altarStatus} from '../systems/boss-map/boss/status.mjs';
+import {admitSkill, initialSkills, stepSkills} from '../systems/boss-map/skill/skill-runtime.mjs';
+import {advanceSummonPush} from '../systems/boss-map/boss/motion.mjs';
 import {resolveTargets} from '../systems/boss-map/skill/attack-targets.mjs';
 import {bodyElapsed, createMonster, stepMonster, receivers, settle} from '../systems/boss-map/boss/combat.mjs';
 import {receive} from '../systems/boss-map/boss/incoming.mjs';
@@ -162,7 +164,7 @@ test('held buttons inherited without a press in this scene do not start casting'
 
 test('held skills repeat only after admission, once per body even across batched ticks and retries', () => {
   for (const [button, duration, release] of [['leftTrigger', 860, 477], ['rightTrigger', 1120, 636],
-    ['north', 1600, 1062], ['east', 640, 0]]) {
+    ['north', 2000, 1062], ['east', 640, 0]]) {
     const host = createMapHost(field), requests = [], sounds = [];
     const run = (ticks, presses = [], held = [button]) => {
       const s = host.publish({viewport, ticks, presses, held}, () => {}, cue => sounds.push(cue.data.clip));
@@ -508,7 +510,8 @@ test('two live receivers take independent damage, counterattack, die and stay de
     assert.ok(host.state.boss.hits > 0);
     assert.ok(seen.has('attack1') && seen.has('projectile') && seen.has('attack2'));
     for (let i = 0; i < 55 && host.state.boss.mobs.some(m => m.hp); i++) {
-      const [request] = advance(80, ['north']);
+      for (let wait=0; !host.state.movement.grounded && wait<150; wait++) advance(1);
+      const [request] = advance(100, ['north']);
       assert.ok(request.targets.every(t => t.damage.length === 1));
     }
     assert.ok(seen.has('die1'));
@@ -964,17 +967,25 @@ test('live arms deal contact damage until the lethal tick, and only living arms 
     assert.equal(state.incoming.numbers[0].outcome.sourceInstanceId, altar.boss.slots[6].key);
   } finally { touched.close(); }
 
-  // Use a release on the first tick to prove same-tick contact suppression.
+  // Arm contact only after spawn and landing, then release on the first eligible tick.
   altar.skillSet.definitions['1311006'].nodes[0].atMs = 20;
   altar.boss.templates['8800009'].info.maxHP = 1;
+  const source = altar.boss.templates['8800009'].info;
+  source.bodyAttack = 0;
   const host = create(-174);
   try {
+    let elapsed = 0;
+    do {
+      host.publish({viewport,ticks:1},()=>{});
+      elapsed++;
+    } while (!host.state.movement.grounded && elapsed<50);
+    source.bodyAttack = 1;
     const first = host.publish({viewport, ticks: 1, presses: ['north']}, () => {});
     assert.equal(first.boss.hits, 0);
     assert.equal(first.boss.mobs[6].hp, 0);
     assert.equal(first.boss.mobs[6].action, 'die1');
     assert.equal(first.boss.mobs[0].action, stats[0].hp - first.boss.mobs[0].hp >= threshold ? 'hit1' : 'stand');
-    for (let i = 0; i < 31; i++) host.publish({viewport, ticks: 8}, () => {});
+    for (let i = 0; i < 248-elapsed; i++) host.publish({viewport,ticks:1},()=>{});
     const before = host.publish({viewport, ticks: 1}, () => {}).boss;
     assert.equal(before.mobs[0].hp, first.boss.mobs[0].hp);
     const after = host.publish({viewport, ticks: 1}, () => {}).boss;
@@ -1234,7 +1245,7 @@ test('three health bars switch only after retirement and victory commits once, i
     advance(25);
     assert.equal(advance(54, ['north']).phase, 'arms-cleared');
     rejected('core');
-    advance(30);
+    advance(46); // Roar unlocks at 2000 ms.
     for (let i = 0; i < 3; i++) {
       const current = host.state.boss;
       assert.deepEqual(altarStatus(plan, current), {phase: 'core', stage: i + 1, hp: hp[i], maxHP: hp[i]});
@@ -1344,6 +1355,11 @@ test('level 30 attacks commit a single request on the reference clock with no HP
         const result = send(8, step === 0 ? ['north'] : []);
         requests.push(...result.requests);
         assert.ok(validateFieldTree(result.root).ok);
+      }
+      if (button === 'north') {
+        assert.equal(host.state.skills.selfStunMs,220);
+        assert.equal(send(8,['west','north']).skills.serial,round);
+        assert.equal(send(3).skills.selfStunMs,0);
       }
       assert.deepEqual(cues, Array(round).fill(String(id)));
       assert.equal(requests.length, round);
@@ -1513,6 +1529,8 @@ test('a mixed formation keeps independent clips, damage, attacks and slot identi
       ['stand', 0, 1, -288], ['stand', 1, 9000, -223], ['stand', 0, 1, -188],
     ]);
     assert.ok(validateFieldTree(host.state.root).ok);
+    let landing = 0;
+    while (!host.state.movement.grounded && landing < 40) { advance(1); landing++; }
     advance(53, ['north']);
     const snapshot = structuredClone(host.state.boss);
     assert.throws(() => host.publish({ticks: 1, viewport}, () => { throw new Error('retry'); }), /retry/);
@@ -1530,7 +1548,7 @@ test('a mixed formation keeps independent clips, damage, attacks and slot identi
       const right = prior.x + prior.data.bounds.left + prior.data.bounds.width;
       assert.ok(right + 4 <= row.x + row.data.bounds.left);
     }
-    const cast = advance(64);
+    const cast = advance(64-landing);
     assert.deepEqual(cast.mobs.map(m => !!m.retired), [true, false, true]);
     assert.equal(cast.mobs[1].action, 'attack3');
     assert.equal(cast.mobs[1].mp, 7);
@@ -1566,11 +1584,19 @@ test('nine fixed slots settle in one tick and reuse at most seven outgoing numbe
       return host.state.boss;
     }
     try {
+      // Targets must already exist at admission, and Roar needs ground contact.
+      advance(1);
+      for (let n=0; n<40 && !host.state.movement.grounded; n++) advance(1);
       const struck = advance(tick, [button]);
       assert.deepEqual(struck.mobs.map(m => m.hp), slots.map((_, i) => i < count ? 12000 - 2000 * lines : 12000));
       assert.equal(struck.numbers.length, lines === 1 ? 7 : 6);
       const displayed = new Set(struck.numbers.map(r => r.data.presentation.eventId));
-      const before = advance(24);
+      const delay = lines === 1 ? 500 : 380;
+      if (lines === 3) {
+        assert.deepEqual(struck.numbers.map(row=>row.at-struck.time),[0,120,240,70,190,310]);
+        assert.deepEqual(struck.numbers.slice(0,3).map(row=>row.next.at-struck.time),[140,260,380]);
+      }
+      const before = advance(delay/20-1);
       assert.throws(() => host.publish({ticks: 1, viewport}, () => { throw Error('retry'); }), /retry/);
       assert.equal(host.state.boss, before);
       const after = advance(1);
@@ -1895,4 +1921,42 @@ test('victory clears active summons and ailments, with a playable route over the
     for (let i = 0; i < 25; i++) tick();
     assert.equal(entrance(altar, host.state.movement, {action: 'down', button: 'up'})?.targetName, 'in02');
   } finally { host.close(); }
+});
+
+test('admission orders tied part boxes vertically, then refuses replacements on release',()=>{
+  const skill = field.skillSet.definitions['1311001'];
+  const actor = {worldX:0,worldY:50,simulationTimeMs:0,grounded:false,facing:'left'};
+  const part = (key,y) => ({key,active:true,alive:true,spawnedAt:1,
+    hitBoxes:[{left:-30,right:-20,top:y-5,bottom:y+5}]});
+  const roster = [part('higher',10),part('lower',45),part('middle',30),part('last',0)];
+  const state = admitSkill(initialSkills(),skill,actor,0,roster);
+  assert.deepEqual(state.activeCast.locked.map(t=>t.key),['lower','middle','higher']);
+  roster[0].alive=false;
+  roster[1].spawnedAt=2;
+  roster[2].hitBoxes[0].right=-800;
+  roster[2].hitBoxes[0].left=-850;
+  const requests=[];
+  stepSkills(state,{...actor,worldY:0},1,640,requests,{receivers:roster,evaluate:()=>1});
+  assert.equal(requests[0].originY,50);
+  assert.deepEqual(requests[0].targets.map(t=>t.key),['middle']);
+  for (const id of ['1311006','1321003']) {
+    const current=initialSkills();
+    assert.equal(admitSkill(current,field.skillSet.definitions[id],actor,0,roster),current);
+  }
+  const empty = admitSkill(initialSkills(),skill,actor,0,[]);
+  stepSkills(empty,actor,1,640,requests,{receivers:roster,evaluate:()=>1});
+  assert.equal(requests[1].targets.length,0);
+});
+
+test('Rush moves living summons only and stops on unsupported ground',()=>{
+  const area={footholdCollisionPlan:{segments:[{id:1,layer:1,platform:0,x1:0,x2:130,y1:0,y2:0}]}};
+  const mob={worldX:50,worldY:0,layer:1,push:{remaining:120,age:0}};
+  for(let n=0;n<14 && mob.push;n++) advanceSummonPush(mob,area,'stand');
+  assert.ok(mob.worldX>50 && mob.worldX<=130);
+  assert.equal(mob.push,null);
+  const body={left:5,right:15,top:0,bottom:10};
+  const target={worldX:10,active:true,alive:true,body};
+  const result=resolveTargets({id:'1321003',originX:0,facing:'right',rect:body,range:120,maxTargets:3,lines:1},
+    [{...target,key:'a',boss:true},{...target,key:'b',stationary:true},{...target,key:'c'}],()=>1);
+  assert.deepEqual(result.map(t=>t.pushX),[0,0,110]);
 });

@@ -335,3 +335,36 @@ test('all 122 actual maps initialize, tick and round-trip complete v4 snapshots 
   }
   assert.ok(total>2000);
 });
+
+test('Snatch pulls on low damage, stops short, and blocks pursuit for 50 ticks',()=>{
+  for (const kind of ['ground','free','stationary']) {
+    const runtime=fixture({kind}), mob=first(runtime);
+    const pos=()=>mobPosition(runtime.plan,mob);
+    const start=pos();
+    applyMobCombatReaction(runtime.plan,mob,{eventId:'1:1',targetInstanceId:mob.instanceId,action:'hit1',
+      restart:true,direction:1,recoil:'preserve',terminal:false,clearTargetEffects:false,
+      motion:{kind:'pull',x:110,y:50,stop:50},stunMs:1000},1,ctx());
+    for (let n=1;n<=49;n++) {
+      stepMobSimulation(runtime);
+      assert.equal(mob.combat.pose,'hit');
+      assert.equal(mob.combat.stunMs,1000-20*n);
+    }
+    near(pos().worldX,kind==='stationary'?start.worldX:60);
+    assert.equal(mob.combat.recoil,null);
+    stepMobSimulation(runtime);
+    assert.equal(mob.combat.stunMs,undefined);
+    assert.equal(mob.combat.pose,'patrol');
+    validateMapRuntime(runtime);
+  }
+});
+
+test('fist displacements stay on the supported route and clear after one step',()=>{
+  const runtime=fixture(),mob=first(runtime);
+  applyMobCombatReaction(runtime.plan,mob,{eventId:'1:1',targetInstanceId:mob.instanceId,action:'hit1',
+    restart:true,direction:-1,recoil:'replace',terminal:false,clearTargetEffects:false,
+    motion:{kind:'punch',dx:-27}},1,ctx());
+  stepMobSimulation(runtime);
+  near(mobPosition(runtime.plan,mob).worldX,10);
+  assert.equal(mob.combat.recoil,null);
+  assert.equal(mob.combat.stunMs,undefined);
+});

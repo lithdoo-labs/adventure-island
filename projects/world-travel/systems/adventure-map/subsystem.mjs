@@ -1,6 +1,7 @@
 import {loadFormPlan} from './presentation/combat/form-plan.mjs';
 import {withFormAttacks} from './combat/player/player-attack-content-plan.mjs';
-import {activeForm} from './avatar/form-skills.mjs';
+import {repeatAttack} from '../../../../src/simulation/skills/skill-timing.mjs';
+import {activeForm,resolveSkillCommand} from './avatar/form-skills.mjs';
 import {prepareAudio, readAudioPlan, sceneRoots, emitSounds} from './presentation/audio/scene-audio.mjs';
 import {collectSounds} from './presentation/audio/combat-audio.mjs';
 import {combatBusiness} from './combat/map-combat-phases.mjs';
@@ -223,6 +224,8 @@ export default defineSubsystem((scope) => ({
     let sceneEpoch = 0;
     let sceneRootKey = FIELD_SCENE_ROOT_KEY;
     let heldButtons = [];
+    let repeatButton = null;
+    let repeatBody = null;
     let activeRenderChildren = null;
     let projection = null;
     let fieldState = null;
@@ -527,7 +530,8 @@ export default defineSubsystem((scope) => ({
         const player = {...placed,attrs:{...placed.attrs,...hostAttrs},
           data:{...placed.data,presentation:{sceneEpoch,bodyKey:body.key}},children:[body]};
         const effects = phase.effects.map(effect=>effectRenderNode({key:effect.key,
-          worldX:nextField.player.worldX,worldY:nextField.player.worldY,rank:'1',
+          worldX:effect.origin?.worldX ?? nextField.player.worldX,
+          worldY:effect.origin?.worldY ?? nextField.player.worldY,rank:'1',
           facing:effect.facing ?? bodyAttrs.facing,timing:effect.timing,clip:effect.clip,
           presentation:effect.presentation ?? {sceneEpoch,effectKey:effect.key},visible:effect.visible ?? true}));
         const skillEffects = projectCasterEffects(attackRuntime);
@@ -622,7 +626,7 @@ export default defineSubsystem((scope) => ({
         const gate=automaticPortalGate.fork();
         let clock=transportMs;
         let {ticket,field:nextField,movement:nextMovement,body:nextPresentation,jump}=prepareActorTicks({
-          handler:lrss,combat:lrss.combat,count,body:presentation,field:fieldState,movement:lrss.movement,jump:jumpLatch,intent:movementIntent,
+          handler:lrss,combat:lrss.combat,count,segments:footholdCollisionPlan.segments,body:presentation,field:fieldState,movement:lrss.movement,jump:jumpLatch,intent:movementIntent,
           stepMovement:stepAvatarMovement,writes:body=>avatarExecutionWrites(body,skillPlan),ready:sceneGate.ready,
           ordinaryPrepared:sceneGate.ready&&ordinaryPlan!==null,travelPending:field=>field.portalTravel?.phase==='preparing',
           avatar:avatarTemplate,skillPlan,visuals:contactVisuals,
@@ -689,7 +693,21 @@ export default defineSubsystem((scope) => ({
       };
 
       const runSimulationTicks = (count) => {
-        if(lrss.combat){runCombatTicks(count);return;}
+        if (lrss.combat) {
+          // Retry on a simulation boundary, never via browser key-repeat or a recursive wall clock.
+          while (count > 0) {
+            if (repeatBody !== presentation.activeBody.key || !heldButtons.includes(repeatButton)) repeatButton = null;
+            if (!repeatButton) return runCombatTicks(count);
+            if (!presentation.activeCast) admitAvatarSkill({action:'down',button:repeatButton},true);
+            runCombatTicks(1);
+            count--;
+            if (retryingCombatPublication || !transition.playable || fieldState.portalTravel?.phase === 'preparing') {
+              simAccumulatorMs += count*BUSINESS_TICK_MS;
+              break;
+            }
+          }
+          return;
+        }
         const cues = [];
         let poseAction = avatarAction;
         for (let index = 0; index < count; index += 1) {
@@ -774,7 +792,11 @@ export default defineSubsystem((scope) => ({
 
       const viewportSize = () => logicalViewport;
 
-      const applySameMapPortalCommit = (commit) => lrss.withAvatarWrites(
+      const applySameMapPortalCommit = commit => {
+        repeatButton = null;
+        return commitSameMap(commit);
+      };
+      const commitSameMap = (commit) => lrss.withAvatarWrites(
         portalExecutionWrites(contactRuntime,attackOwner,()=>lrss.maps.active.runtime),writes=>{
         const combat=lrss.combat;
         const ticket=writes.write('transition',combat?{kind:'teleport',context:nextCombatContext(combat.context)}:{kind:'teleport'});
@@ -888,7 +910,11 @@ export default defineSubsystem((scope) => ({
         handoff.commit();
       };
 
-      const startCrossMapPortalPrepare = createPortalPreparation({
+      const startCrossMapPortalPrepare = decision => {
+        repeatButton = null;
+        return prepareCrossMap(decision);
+      };
+      const prepareCrossMap = createPortalPreparation({
         lifetime: lrss.transfers, scope, domain, transition, signal: frame.signal, bootstrapMapId: bootstrap.value.mapId,
         get transportMs() { return transportMs; },
         get fieldState() { return fieldState; }, set fieldState(value) { fieldState = value; },
@@ -984,6 +1010,7 @@ export default defineSubsystem((scope) => ({
         get presentation(){return presentation;},get skillPlan(){return skillPlan;},
         get fieldState(){return fieldState;},get activePlan(){return activePlan;},
         get sceneGate(){return sceneGate;},get combat(){return lrss.combat;},
+        get runtime(){return lrss.maps?.active.runtime;},
         get contactRuntime(){return contactRuntime;},
         get attackOwner(){return attackOwner;},set attackOwner(value){attackOwner=value;},
         withWrites(work){
@@ -997,6 +1024,7 @@ export default defineSubsystem((scope) => ({
           applySafely(() => {
             const down = Array.isArray(state?.down) ? state.down : [];
             heldButtons = [...down];
+            if (!heldButtons.includes(repeatButton)) repeatButton = null;
             const nextIntent = movementIntentFromHeldForState(down);
             if (transition.playable && nextIntent.jump && !movementIntent.jump && !lrss.combat?.stun) jumpLatch = true;
             movementIntent = nextIntent;
@@ -1006,7 +1034,15 @@ export default defineSubsystem((scope) => ({
           applySafely(() => {
             if (skillPlan?.forms && (event.button === 'east' || event.button === 'north')
               && heldButtons.includes('east') && heldButtons.includes('north')) return;
-            if (!transition.playable || admitAvatarSkill(event)) return;
+            if (!transition.playable) return;
+            if (admitAvatarSkill(event)) {
+              if (skillPlan?.forms && event.action === 'down' && !event.repeat && sceneGate.ready && transition.playable) {
+                repeatBody = presentation.activeBody.key;
+                repeatButton = repeatAttack(null,[event.button],heldButtons,
+                  key => resolveSkillCommand(skillPlan,presentation.activeBody,key)?.kind === 'attack');
+              }
+              return;
+            }
             if (presentation.activeCast) return;
             const upEdge = controlsUpEdgeFromEvent(event);
             const portalConsumed = tryPortalTravel(upEdge);

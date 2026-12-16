@@ -58,7 +58,13 @@ export async function loadFormPlan(content,signal,stamp,avatar,base) {
     attacks[id] = {level:config.levels[id],sourceFacing:'left',range,maxTargets,body};
     if (spec.form !== 'super') {
       use[id] = effect(effects[id].use);
+      if (id === '5111006' && effects[id].effect0) {
+        use[id].columns = [0,1,2,3].map(i=>effect(effects[id]['effect'+i]));
+      }
       attacks[id].effects = {hit:effect(effects[id].hit)};
+      if (id === '5121007') {
+        for (const track of ['hit0','hit1']) attacks[id].effects[track] = effect(effects[id][track]);
+      }
     }
   }
   const result = freezeDeep({forms,attacks,baseStamp,stamp,effects:use,transformEffects:base.transformEffects,

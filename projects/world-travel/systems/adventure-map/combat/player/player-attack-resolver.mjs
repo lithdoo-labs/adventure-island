@@ -2,6 +2,8 @@
  * positive-summary settlement. It returns facts; it never writes a live Map.
  * All original rules stay in World Travel, separate from execution scheduling.
  */
+import { FORM_ATTACKS, waveDeadlines } from '../../avatar/form-skills.mjs';
+import { footholdYAtX } from '../../../../../../src/simulation/movement/foothold-collision-plan.mjs';
 import { hasOrdinaryCombat } from '../mob/mob-skill-content.mjs';
 import { freezeDeep, list, number, oneOf, record, requireMob } from '../mob/mob-contract.mjs';
 import { contactWorldRect, contactRectsIntersect, validateContactPoint } from '../contact/contact-geometry.mjs';
@@ -22,17 +24,57 @@ function targetViews(context, map, rows) {
     const frames = template.contact.actions[row.action]; number(row.frameIndex, 0, frames.length - 1, true);
     const facing = template.mirroring === "fixed" ? "left" : row.facing;
     const bounds = contactWorldRect(frames[row.frameIndex].mainRect, facing, row);
-    views.set(row.instanceId, { mob, placement, worldX: row.worldX, bounds, eligible: template.attack.eligible });
+    const frameOriginX = template.actions[row.action].frames[row.frameIndex].origin?.[0];
+    views.set(row.instanceId, { mob, placement, frameOriginX, worldX: row.worldX, bounds, eligible: template.attack.eligible });
   }
   requireMob(map.mobs.every(m => m.life !== "alive" || views.has(m.instanceId)), "missing alive target view; no viewport filtering");
   return views;
+}
+
+// A level probe checks support at both ends of each propagation step.
+export function waveReach(segments, x, y, direction) {
+  const supported = (at,sign) => segments.some(segment => {
+    if (segment.x1 >= segment.x2) return false;
+    const height = footholdYAtX(segment,at);
+    const distance = (height-y)*sign;
+    return height !== null && distance >= 0 && distance < 30;
+  });
+  let steps = 0;
+  for (;steps < 5;steps++) {
+    const next = x + direction*55;
+    if (!supported(next,1) && !supported(x,-1)) break;
+    x = next;
+  }
+  return steps ? steps*55+30 : 0;
+}
+
+export function selectAttack(context,map,skillId,facing,player,targets) {
+  const {worldX,worldY} = player;
+  const skill = context.content.skills[skillId], range = contactWorldRect(skill.range,facing,player);
+  const wave = skillId === '5111006', direction = facing === 'left' ? -1 : 1;
+  let waveSteps;
+  if (wave) {
+    const reach = waveReach(context.mapPlan.footholdCollisionPlan.segments,worldX,worldY,direction);
+    if (!reach) return null;
+    waveSteps = (reach-30)/55;
+    if (direction > 0) range.right = Math.min(range.right,worldX+reach);
+    else range.left = Math.max(range.left,worldX-reach);
+  }
+  const distance = v => wave ? direction * (Math.max(range.left,v.bounds.left) + Math.min(range.right,v.bounds.right))/2
+    : Math.abs(v.worldX-worldX);
+  const selected = [...targetViews(context,map,targets).values()]
+    .filter(v => v.eligible && contactRectsIntersect(range,v.bounds))
+    .sort((a,b) => distance(a)-distance(b) || a.placement.sourceOrder-b.placement.sourceOrder)
+    .slice(0,skill.maxTargets);
+  if (skillId === '5121007' && !selected.length) return null;
+  return freezeDeep({originX:worldX,originY:worldY,...(wave && {waveSteps}),targets:selected.map(v=>v.mob.instanceId)});
 }
 
 export function resolveAttackTermination(state,map) {
   const replacements=new Map(),settlements=[],reactions=[];
   for (const summary of state.cast?.targetSummaries ?? []) {
     const mob = map.mobs.find(m => m.instanceId === summary.targetInstanceId);
-    requireMob(mob?.life === "alive", "invalid cast settlement target");
+    if (!mob || mob.life !== "alive") continue;
     const countBefore = mob.skillHitCount, countAfter = countBefore + 1, lethal = countAfter === 3;
     settlements.push(freezeDeep({ ...summary, castSerial: state.cast.castSerial, countBefore, countAfter, lethal }));
     replacements.set(mob.instanceId, Object.freeze({ ...mob, skillHitCount: countAfter, life: lethal ? "dying" : "alive" }));
@@ -49,15 +91,19 @@ export function resolveAttackNode(context,map,input,state,cast,nextCast,nextAtMs
     const views = targetViews(context, map, input.targets);
     const origin = cast.selection ? { worldX: cast.selection.originX, worldY: cast.selection.originY } : input.player;
     const range = contactWorldRect(skill.range, cast.facing, origin);
-    const eligible = view => view && view.mob.life === "alive" && view.eligible && contactRectsIntersect(range, view.bounds);
+    const forms = Boolean(context.content.basePolicy);
+    const eligible = view => view && view.mob.life === "alive" && view.eligible && view.bounds && (forms || contactRectsIntersect(range, view.bounds));
+    const wave = cast.skillId === '5111006';
     if (cast.selection === null) {
-      const selected = [...views.values()].filter(eligible).sort((a, b) => Math.abs(a.worldX - origin.worldX) - Math.abs(b.worldX - origin.worldX)
+      const selected = [...views.values()].filter(view => eligible(view) && contactRectsIntersect(range,view.bounds)).sort((a, b) => Math.abs(a.worldX - origin.worldX) - Math.abs(b.worldX - origin.worldX)
         || a.placement.sourceOrder - b.placement.sourceOrder
         || (a.mob.placementId < b.mob.placementId ? -1 : a.mob.placementId > b.mob.placementId ? 1 : 0)).slice(0, skill.maxTargets);
       nextCast.selection = freezeDeep({ originX: origin.worldX, originY: origin.worldY, targets: selected.map(v => v.mob.instanceId) });
     }
-    const selected = nextCast.selection.targets.map(id => views.get(id)).filter(eligible);
-    requireMob(input.numberSlots >= selected.length, "attack number capacity exceeded");
+    const deadline = context.content.policy.skills[cast.skillId].nodeTimesMs[cast.nextNodeIndex];
+    const selected = nextCast.selection.targets.filter((_,rank)=>!wave || waveDeadlines[rank] === deadline)
+      .map(id => views.get(id)).filter(eligible);
+    if (!forms) requireMob(input.numberSlots >= selected.length, "attack number capacity exceeded");
     requireMob(input.eventSequence <= Number.MAX_SAFE_INTEGER - selected.length, "attack event sequence exhausted");
     requireMob(selected.length === 0 || map.revision < Number.MAX_SAFE_INTEGER, "attack map revision exhausted");
     let random = map.attackRngState, sequence = input.eventSequence;
@@ -69,13 +115,23 @@ export function resolveAttackNode(context,map,input,state,cast,nextCast,nextAtMs
         castSerial: cast.castSerial, nodeIndex: cast.nextNodeIndex, targetInstanceId: view.mob.instanceId, skillId: cast.skillId,
         kind: amount === 0 ? "miss" : "damage", amount, committedAtMs: nextAtMs,
         numberAnchor: { worldX: (view.bounds.left + view.bounds.right) / 2,
-          worldY: view.bounds.top - 15 - (context.content.policy.skills[cast.skillId].nodeTimesMs.length > 1 ? 15 * cast.nextNodeIndex : 0) },
+          worldY: view.bounds.top - 15 - (!forms && context.content.policy.skills[cast.skillId].nodeTimesMs.length > 1 ? 15 * cast.nextNodeIndex : 0) },
         jitter: attackNumberJitter(eventId, amount) }));
       if (amount !== 0) {
+        const first = !nextCast.targetSummaries.some(s => s.targetInstanceId === view.mob.instanceId);
+        const control = {};
+        if (forms && first && ['5121004','5121005'].includes(cast.skillId)) control.stunMs = 1000;
+        if (forms && cast.skillId === '5121005') {
+          const {left,right} = view.bounds;
+          const offset = view.frameOriginX ?? Math.round((right-left)/2);
+          control.motion = {kind:'pull',x:origin.worldX,y:origin.worldY,stop:45+Math.max(0,offset)};
+        }
+        if (forms && cast.skillId === '5121007') control.motion = {
+          kind:'punch',dx:FORM_ATTACKS[cast.skillId].offsets[cast.nextNodeIndex]*(cast.facing==='left'?-1:1)};
         nextCast.targetSummaries = nextCast.targetSummaries.filter(s => s.targetInstanceId !== view.mob.instanceId);
         nextCast.targetSummaries.push({ targetInstanceId: view.mob.instanceId, hasPositive: true, eventId, amount, direction: cast.facing === "left" ? -1 : 1 });
         reactions.push(freezeDeep({ eventId, targetInstanceId: view.mob.instanceId, action: "hit1",
-          restart: true, direction: cast.facing === "left" ? -1 : 1,
+          ...control, restart: true, direction: cast.facing === "left" ? -1 : 1,
           recoil: amount > 100 ? "replace" : "preserve", terminal: false, clearTargetEffects: false }));
       }
     }

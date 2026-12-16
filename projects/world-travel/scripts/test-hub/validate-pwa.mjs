@@ -90,11 +90,28 @@ try{
    await attack(0,'jump');
    await attack(6,'somersault');
    await attack(7,'straight');
+   if (audio?.skills['5001001']) {
+    const skill = page.locator('ms-audio[group=skill]');
+    const before = Number(await skill.getAttribute('data-plays'));
+    await page.keyboard.down('ControlLeft');
+    try {
+     await page.waitForFunction(count=>Number(document.querySelector('ms-audio[group=skill]').dataset.plays)>=count+2,before,{timeout:5000});
+    } finally {await page.keyboard.up('ControlLeft');}
+    await page.waitForFunction(()=>document.querySelector('ms-avatar').getAttribute('action')!=='straight');
+    await page.waitForTimeout(250);
+    assert.equal(Number(await skill.getAttribute('data-plays')),before+2);
+   }
    await padPress(1);await expectBody('1100');
    await padPress(3);await expectBody('1100');
    await attack(6,'shockwave');
-   await attack(7,'fist');
-   console.log('standard gamepad jump, normal attacks, transform, blocked switch and transformed attacks passed');
+   // Free Market has no receivers. A failed Fist cannot consume an action or play Use.
+   const plays = () => page.locator('ms-audio[group=skill]').getAttribute('data-plays');
+   const before = audio ? await plays() : null;
+   await padPress(7);
+   await page.waitForTimeout(200);
+   assert.notEqual((await snapshot()).action,'fist');
+   if (audio) assert.equal(await plays(),before);
+   console.log('gamepad jump, normal attacks, transform, blocked switch, wave and empty Fist passed');
   } finally {await page.evaluate(()=>{delete navigator.getGamepads;});}
  }
  for(const link of route.links)await step(link.label+' real keyboard round trip',async()=>{

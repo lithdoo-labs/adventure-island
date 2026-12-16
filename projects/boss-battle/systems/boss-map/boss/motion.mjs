@@ -1,3 +1,4 @@
+import {advanceOnGround} from '../../../../../src/simulation/skills/ground-motion.mjs';
 // The transaction owns its random state: retrying a failed publication replays the same draws.
 export function roll(state, count) {
   state.seed = (Math.imul(state.seed, 1664525) + 1013904223) >>> 0;
@@ -29,4 +30,22 @@ export function fly(m, state, field, player, info) {
   m.vx = vx;
   m.vy = vy;
   if (horizontal) m.facing = horizontal < 0 ? 'left' : 'right';
+}
+
+// Rush is bounded by the remaining reach, not by the HP damage threshold.
+export function advanceSummonPush(m,field,idle) {
+  const {remaining,age} = m.push;
+  const dx = Math.sign(remaining)*Math.min(Math.abs(remaining),Math.ceil(Math.abs(remaining)*20/(270-age)));
+  if (idle === 'fly') {
+    const {left,right} = field.root.data.bounds.sourceBounds;
+    m.worldX = bound(m.worldX+dx,left,right);
+    m.vx = 0;
+  } else {
+    const next = advanceOnGround({...m,grounded:true},field.footholdCollisionPlan.segments,dx,8);
+    if (!next) { m.push = null; return; }
+    m.worldX = next.worldX;
+    m.worldY = next.worldY;
+    m.layer = next.layer;
+  }
+  m.push = dx === remaining || age+20 >= 270 ? null : {remaining:remaining-dx,age:age+20};
 }

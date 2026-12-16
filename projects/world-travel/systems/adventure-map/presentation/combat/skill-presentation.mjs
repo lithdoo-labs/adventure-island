@@ -65,9 +65,15 @@ export function markTransformEffectReady(state, binding, failed = false) {
 export function endMorph(state,context) { return endBodyMorph(state,context,bodyChanged); }
 export function tickMorph(state,deltaMs,context) { return tickBodyMorph(state,deltaMs,context,bodyChanged); }
 function attackStarted(state,admission,plan) {
-    state.effects.push({ ...plan.effects[admission.skillId], skillId: admission.skillId,
+  const {columns=[],...primary} = plan.effects[admission.skillId];
+  const {wave} = admission;
+  const tracks = wave ? [primary,...columns.slice(0,wave.waveSteps-1)] : [primary];
+  for (const track of tracks) {
+    state.effects.push({ ...track, skillId: admission.skillId,
+      ...(wave && {origin:{worldX:wave.originX,worldY:wave.originY}}),
       elapsedMs: 0, facing: admission.facing,
       key: `player:adventure:skill:e${state.sceneEpoch}:fx${++state.effectSerial}`, orderSerial: state.effectSerial });
+  }
 }
 export function applyAdmission(state,admission,plan,context) {
   return applyBodyAdmission(state,admission,plan,context,bodyChanged,attackStarted);
@@ -313,7 +319,7 @@ export function skillResourcesRenderNode(plan) {
   const clips = [actions.stand, actions.walk, actions.jump,
     ...Object.values(plan.transformEffects).map((effect) => effect.clip),
     actions.snatch, actions.demolition,
-    ...Object.values(plan.effects).map((effect) => effect.clip), ...Object.values(actions),
+    ...Object.values(plan.effects).flatMap(effect=>[effect.clip,...(effect.columns??[]).map(c=>c.clip)]), ...Object.values(actions),
     ...Object.values(plan.forms?.transform.actions ?? {})];
   for (const clip of clips) for (const frame of clip?.frames ?? []) {
     const {resource,width,height} = skillImage(frame);

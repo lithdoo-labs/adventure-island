@@ -11,7 +11,7 @@ export const PLAYER_ATTACK_PLAN_NAMESPACE = "struct.AdventurePlayerAttackPlan";
 export const PLAYER_ATTACK_PLAN_KEY = "m84.player-attack";
 export const M85_PLAYER_ATTACK_PLAN_KEY = "m85.player-attack";
 import {isFormPlan} from '../../presentation/combat/form-plan.mjs';
-import {FORM_ATTACKS} from '../../avatar/form-skills.mjs';
+import {FORM_ATTACKS,waveDeadlines} from '../../avatar/form-skills.mjs';
 
 const validated = new WeakSet();
 export function withFormAttacks(base,plan) {
@@ -21,8 +21,12 @@ export function withFormAttacks(base,plan) {
   const skills = {}, policies = {};
   for (const [id,attack] of Object.entries(plan.attacks)) {
     const {range,maxTargets} = attack;
-    policies[id] = {range,maxTargets,nodeTimesMs:FORM_ATTACKS[id].nodes};
-    if (base.skills[id]) assertAdoptedValue(policies[id],base.policy.skills[id]);
+    policies[id] = {range,maxTargets,nodeTimesMs:id === "5111006" ? [...new Set(waveDeadlines)] : FORM_ATTACKS[id].nodes};
+    // The historical replay policy still owns the range and target limit.
+    if (base.skills[id]) {
+      const original = base.policy.skills[id];
+      assertAdoptedValue({range,maxTargets,nodeTimesMs:original.nodeTimesMs},original);
+    }
     skills[id] = {...base.skills[id],...attack};
   }
   const extended = freezeDeep({...base,skills,basePolicy:base.policy,compatibilityStamp:plan.stamp,

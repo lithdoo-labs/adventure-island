@@ -4,7 +4,9 @@
  */
 export function executionNodeDue(execution,schedule,age,assert) {
   if (schedule[execution.nextNodeIndex]>age) return false;
-  assert(schedule[execution.nextNodeIndex]>execution.elapsedMs,'attack node cursor inconsistent with clock');
+  // A birth event belongs to the first transaction. Its cursor advances exactly once.
+  const birth=execution.nextNodeIndex===0 && execution.elapsedMs===0 && schedule[0]===0;
+  assert(birth || schedule[execution.nextNodeIndex]>execution.elapsedMs,'attack node cursor inconsistent with clock');
   return true;
 }
 /** Prepare a business response before installation. Failure discards this new

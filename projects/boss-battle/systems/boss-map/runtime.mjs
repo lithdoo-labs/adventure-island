@@ -1,3 +1,4 @@
+import {repeatAttack} from '../../../../src/simulation/skills/skill-timing.mjs';
 import {finishSpells, inflict, projectSpells} from './boss/spells.mjs';
 import {ailmentIntent, ailmentPolicy, stepAilments} from '../../../../src/simulation/actor/ailments.mjs';
 import {skillSound, attackSounds, damageSounds, incomingSound} from './audio.mjs';
@@ -130,23 +131,23 @@ export function createMapHost(field, arrival, priorIncoming) {
     const rawIntent = movementIntentFromHeldForState(held);
     // Only a fresh skill press in this map can start repeating. Never inherit a held key on entry.
     if (set && ticks) {
-      if (!held.includes(repeatButton)) repeatButton = null;
-      for (const button of presses) {
-        if (set.buttons[button] && held.includes(button)) repeatButton = button;
-      }
+      repeatButton = repeatAttack(repeatButton, presses, held, key => Boolean(set.buttons[key]));
     }
     for (let i = 0; i < ticks; i++) {
       const previous = movement;
       if (boss?.ailments) boss = {...boss, ailments: stepAilments(boss.ailments, boss.time + 20,
         i === 0 && presses.includes('west'))};
-      const policy = ailmentPolicy(boss?.ailments ?? [], (boss?.time ?? 0) + 20);
+      const external = ailmentPolicy(boss?.ailments ?? [], (boss?.time ?? 0) + 20);
+      const policy = skills?.selfStunMs > 0
+        ? {...external, stunned: true, canCast: false, canJump: false} : external;
       const intent = ailmentIntent(policy, rawIntent);
       if (set && policy.canCast && !skills.activeCast) {
         const buttons = i === 0 ? presses : [];
         for (const button of repeatButton ? [...buttons, repeatButton] : buttons) {
           const id = set.buttons[button];
           if (!registry.has(id)) continue;
-          const next = admitSkill(skills, registry.get(id), movement, skillLimit(field, id));
+          const next = admitSkill(skills, registry.get(id), movement, skillLimit(field, id),
+            fighting ? receivers(boss, field.boss).receivers : combat?.receivers);
           if (next === skills) continue;
           if (set.sounds) sounds.push(skillSound(field, next));
           skills = next;

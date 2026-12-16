@@ -5,11 +5,42 @@ import { admittedSkillBinding, hasOrdinaryCombat } from "./mob-skill-content.mjs
 import { mobSpeed, resolveMobMedium } from "../../map/map-simulation-plan.mjs";
 import { mobActionDuration, validateMapRuntime } from "../../map/map-runtime-state.mjs";
 import { number, oneOf, record, requireMob, list, uniqueBy } from './mob-contract.mjs';
-import { sameMobTargetContext, validateMobTargetContext, decideMobCombat, validateMobCombatDecisionInput, finishMobOrdinaryOccupancy } from './mob-combat-state.mjs';
+import { combatMobPosition, sameMobTargetContext, validateMobTargetContext, decideMobCombat, validateMobCombatDecisionInput, finishMobOrdinaryOccupancy } from './mob-combat-state.mjs';
+
+// Candidate mode 3. Ground distance runs left to right on a single continuous route.
+function stepSpecialMotion(plan,mob,placement,routes,control,deltaMs) {
+  const m = mob.motion, position = combatMobPosition(plan,mob);
+  let distance = control.dx, finished = true;
+  if (control.kind === 'pull') {
+    const dx = control.x-position.worldX, remaining = Math.max(0,Math.abs(dx)-control.stop);
+    const speed = remaining < 40 ? 1/3 : 1;
+    distance = Math.sign(dx)*Math.min(remaining,deltaMs*speed);
+    finished = Math.abs(distance) >= remaining;
+    if (m.kind === 'free') {
+      const {top,bottom} = placement.roamingBounds;
+      const dy = Math.max(-deltaMs/10,Math.min(deltaMs/10,control.y-m.worldY));
+      m.worldY = Math.max(top,Math.min(bottom,m.worldY+dy));
+    }
+  }
+  if (m.kind === 'ground') {
+    const length = routes.get(m.routeId).lengthPx;
+    m.distancePx = Math.max(0,Math.min(length,m.distancePx+distance));
+    if (m.distancePx === 0 || m.distancePx === length) {
+      m.direction = m.distancePx === 0 ? 1 : -1;
+      finished = true;
+    }
+  } else if (m.kind === 'free') {
+    const {left,right} = placement.roamingBounds;
+    m.worldX = Math.max(left,Math.min(right,m.worldX+distance));
+    if (m.worldX === left || m.worldX === right) finished = true;
+  } else finished = true;
+  if (finished) mob.combat.recoil = null;
+}
 
 function stepRecoil(plan, mob, placement, routes, deltaMs) {
   const recoil = mob.combat.recoil;
   if (!recoil) return;
+  if (recoil.kind) return stepSpecialMotion(plan,mob,placement,routes,recoil,deltaMs);
   const end = Math.min(325, recoil.elapsedMs + deltaMs);
   const distance = (130 - 400 * recoil.elapsedMs / 1000 + 130 - 400 * end / 1000) / 2
     * (end - recoil.elapsedMs) / 1000 * recoil.direction;
@@ -107,6 +138,11 @@ function stepV4(runtime, intents) {
     mob.ai.cooldownRemainingMs = Math.max(0, mob.ai.cooldownRemainingMs - 20);
     if (c.life === 'dying') { stepReaction(plan, mob, t, idx, 20); continue; }
     const wasHit = c.pose === 'hit'; c.reactionRemainingMs = Math.max(0, c.reactionRemainingMs - 20);
+    if (c.stunMs) {
+      c.stunMs -= 20;
+      if (!c.stunMs) delete c.stunMs;
+      else c.reactionRemainingMs = Math.max(c.reactionRemainingMs,Math.min(c.stunMs,mobActionDuration(t.actions.hit1)));
+    }
     const intent = byId.get(mob.instanceId), currentIntent = intent && sameMobTargetContext(intent.target, mob.ai.target) ? intent : null;
     if (c.recoil) {
       stepRecoil(plan, mob, p, idx.routes, 20);

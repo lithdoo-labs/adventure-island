@@ -1,12 +1,18 @@
+import {impactOffset} from '../../../../../src/simulation/skills/skill-timing.mjs';
+
+// GMS062 receiver timing candidates at speed 6. A wave has one line per target.
+export const waveDeadlines = Array.from({length:6}, (_,i) =>
+  1380 + impactOffset(i,0,{targetStepMs:70,targetCapMs:280,lineStepMs:0}));
+
 /** Product-level bindings. An action can only be used by its owning body. */
 export const FORM_ATTACKS = Object.freeze({
   '5001002': {form:'normal', action:'somersault', nodes:[360], extraReuseMs:160},
   '5001001': {form:'normal', action:'straight', nodes:[240], extraReuseMs:0},
-  '5111006': {form:'transform', action:'shockwave', nodes:[630], extraReuseMs:0},
+  '5111006': {form:'transform', action:'shockwave', nodes:[waveDeadlines[0]], extraReuseMs:0},
   // Product timings at authored strike poses, after the 270 ms wind-up.
-  '5121007': {form:'transform', action:'fist', nodes:[450,720,990,1260,1620,2070], extraReuseMs:0},
+  '5121007': {form:'transform', action:'fist', nodes:[450,720,990,1260,1620,2070], extraReuseMs:800, offsets:[17,6,6,6,6,27]},
   '5121005': {form:'super', action:'snatch', nodes:[270], extraReuseMs:500},
-  '5121004': {form:'super', action:'demolition', nodes:[540,720,900,1080,1260,1440,1620,1800], extraReuseMs:900},
+  '5121004': {form:'super', action:'demolition', nodes:[0,300,690,1080,1380,1590,1800,2010], extraReuseMs:900},
 });
 export const FORM_BUTTONS = ['east','north','leftTrigger','rightTrigger'];
 export const FORM_NAMESPACE = 'struct.AdventurePlayerSkillPlan';
@@ -46,19 +52,12 @@ export function activeForm(plan, body) {
     Object.values(plan.forms).find(form => form.morphId === body.morphId);
 }
 
-// Reserve room for the first hit before starting an action. Previous damage
-// numbers live for one second, including when the player changes forms.
 export function canUseFormCommand(command, {ready,travelPending,combat,attack}) {
   if (!ready || travelPending || !command || command.kind === 'blocked') return false;
   if (command.kind === 'cancel') return true;
   if (combat?.stun || combat?.seal) return false;
   if (command.kind !== 'attack') return true;
-  if (attack?.state.error || attack?.dispelledCast) return false;
-  if (!attack?.feedback) return true;
-  const {contentPlan,numbers} = attack.feedback;
-  const skill = contentPlan.policy.skills[command.skillId];
-  const remaining = numbers.filter(n => n.ageMs + skill.nodeTimesMs[0] < 1000);
-  return remaining.length + skill.maxTargets <= 8;
+  return !attack?.state.error && !attack?.dispelledCast && !attack?.state.cast;
 }
 
 export function resolveSkillCommand(plan, body, button) {

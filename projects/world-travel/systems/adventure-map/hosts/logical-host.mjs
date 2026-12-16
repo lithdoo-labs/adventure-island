@@ -1,3 +1,4 @@
+import {planMapAttack} from '../combat/map-attack-runtime.mjs';
 import {combatBusiness} from '../combat/map-combat-phases.mjs';
 import {passengerTransfer,tripStillValid} from '../transport/helios-elevator.mjs';
 import {prepareActorTicks} from '../avatar/actor-tick.mjs';
@@ -71,9 +72,11 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
       if(!command&&attacking&&(!ready||travelPending||combat.attack.state.error||combat.attack.dispelledCast))return false;
       const admission=admitSkill(body,{...request,...bodyContext(field),plan:skillPlan,fieldLimit:fieldPlan.mapEnvironment?.fieldLimit??0});
       if(!admission.accepted)return false;
+      const selection=command && attacking ? planMapAttack(runtime,combat.attack.state,admission,field.player) : undefined;
+      if(selection===null)return false;
       const old=body.activeBody.key;
       use(body,w=>w.write('admit',admission));
-      if(attacking)combat.admit(body.activeCast,{ready,crossMapPreparing:travelPending});
+      if(attacking)combat.admit(body.activeCast,{selection,ready,crossMapPreparing:travelPending});
       if(old!==body.activeBody.key)combat.bodyChanged();
       revision++;return true;
     },
@@ -82,7 +85,7 @@ export function createWorldTravelLogicalHost({runtime,fieldPlan,movement,skillPl
       const gate=portalGate.fork();
       let clock=transportMs;
       const {ticket,body:next,field:nextField,movement:nextMovement}=prepareActorTicks({
-        handler,combat,count,body,field,movement:handler.movement,jump:jumpPressed,intent,contactView,
+        handler,combat,count,body,field,segments:fieldPlan.footholdCollisionPlan.segments,movement:handler.movement,jump:jumpPressed,intent,contactView,
         ready,ordinaryPrepared:ready,travelPending:()=>travelPending,avatar,skillPlan,visuals,
         writes:state=>({
           advance(previous,current){const climbing=current.mode==='climb'&&state.activeCast==null;

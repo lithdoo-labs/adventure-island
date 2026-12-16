@@ -91,3 +91,21 @@ test('number leases cannot self-authorize; manifest checks exact version and dim
   assert.throws(()=>number.assertDamageManifest([{...glyphPlan[0],resource:{...glyphPlan[0].resource,contentVersion:`sha256:${'f'.repeat(64)}`}}]),/outside/);
   manifest.close();assert.throws(()=>number.assertDamageManifest(glyphPlan),/21/);number.close();assert.equal(cache.leases.size,0);
 });
+
+test('rapid hits clear the rising glyphs without shifting another target or modifying hit anchors',()=>{
+  const records=[174,0,2,99,85].map((amount,i)=>({
+    outcome:{...numberOutcome(amount,i+1),targetInstanceId:i===2?'other':'first'},ageMs:800-i*200,
+  }));
+  const project=createDamageNumberProjection(glyphPlan,{stackTargets:true});
+  const {nodes}=project.project(records);
+  assert.deepEqual(nodes.map(n=>n.key),records.map(r=>'damage:0:'+r.outcome.eventId));
+  const boxes=nodes.map((n,i)=>{
+    const top=Number(n.attrs['world-y'])+n.data.bounds.top+damageNumberMotion(records[i].ageMs).offsetY;
+    return {top,bottom:top+n.data.bounds.height};
+  });
+  assert.equal(nodes[2].attrs['world-y'],'180');
+  assert.equal(nodes[4].attrs['world-y'],'180');
+  for (const [a,b] of [[0,1],[1,3],[3,4]]) assert.ok(boxes[b].top-boxes[a].bottom>=2.99);
+  assert.ok(records.every(r=>r.outcome.numberAnchor.worldY===180));
+  assert.deepEqual(project.project(records).nodes,nodes);
+});

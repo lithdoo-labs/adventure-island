@@ -199,6 +199,7 @@
     voices = /* @__PURE__ */ new Map();
     seen = /* @__PURE__ */ new Set();
     clips = /* @__PURE__ */ new Map();
+    sceneGain = 1;
     static observedAttributes = ["volume", "group", "loop"];
     receiveRenderContext(context) {
       if (context !== this.context) this.dispose();
@@ -222,10 +223,42 @@
     }
     attributeChangedCallback() {
       if (!this.output) return;
-      this.output.gain.value = level(Number(this.getAttribute("volume") ?? 1));
+      this.updateGain();
       this.output.disconnect();
       this.output.connect(this.mixer.group(this.getAttribute("group") ?? "default"));
       if (this.music) this.music.loop = this.getAttribute("loop") === "true";
+    }
+    updateGain() {
+      const gain = this.output.gain;
+      const value = level(Number(this.getAttribute("volume") ?? 1)) * this.sceneGain;
+      if (!this.sceneListener) {
+        gain.value = value;
+        return;
+      }
+      const now = this.mixer.audio.currentTime;
+      gain.cancelScheduledValues(now);
+      if (!value) gain.setValueAtTime(0, now);
+      else {
+        gain.setValueAtTime(gain.value, now);
+        gain.linearRampToValueAtTime(value, now + 8e-3);
+      }
+    }
+    followScene(root) {
+      this.sceneListener = new AbortController();
+      root.addEventListener("ms-scene-visibility", (event) => {
+        if (event.target.parentElement !== root || event.target.localName !== "ms-viewport-frame") return;
+        this.setSceneGain(event.detail);
+      }, { signal: this.sceneListener.signal });
+      this.setSceneGain(root.querySelector(":scope > ms-viewport-frame")?.sceneVisibility ?? 0);
+    }
+    setSceneGain(value) {
+      const previous = this.sceneGain;
+      this.sceneGain = level(value);
+      this.updateGain();
+      if (!this.sceneGain) {
+        this.music?.pause();
+        if (this.music) this.dataset.state = "paused";
+      } else if (!previous) this.playMusic();
     }
     mount() {
       if (!this.isConnected || !this.context || !this.data) return;
@@ -240,6 +273,7 @@
       this.dataset.state = "loading";
       const output = this.output;
       if (this.data.track) {
+        if (this.data.followScene) this.followScene(mixer.parentElement);
         this.loadMusic(this.data.track, output);
         return;
       }
@@ -267,20 +301,21 @@
         audio.src = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
         this.stream = this.mixer.audio.createMediaElementSource(audio);
         this.stream.connect(output);
-        this.playMusic();
+        if (this.sceneGain) this.playMusic();
+        else this.dataset.state = "paused";
       } catch {
         if (output === this.output) this.fail("error", ref.key);
       }
     }
     async playMusic() {
       const audio = this.music;
-      if (!audio || this.paused || this.ownerDocument.hidden || !audio.paused) return;
+      if (!audio || !this.sceneGain || this.paused || this.ownerDocument.hidden || !audio.paused) return;
       try {
         this.mixer.resume();
         await audio.play();
         if (this.music === audio && !audio.paused) this.dataset.state = "playing";
       } catch (err) {
-        if (audio === this.music && audio.paused && !this.paused && !this.ownerDocument.hidden)
+        if (audio === this.music && audio.paused && this.sceneGain && !this.paused && !this.ownerDocument.hidden)
           this.fail(err.name === "NotAllowedError" ? "blocked" : "error", this.dataset.track);
       }
     }
@@ -388,6 +423,9 @@
       for (const id of this.voices.keys()) this.stop(id);
     }
     dispose() {
+      this.sceneListener?.abort();
+      this.sceneListener = null;
+      this.sceneGain = 1;
       this.suspend();
       this.stream?.disconnect();
       if (this.music) {

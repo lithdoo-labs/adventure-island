@@ -100,6 +100,10 @@ export class MsViewportFrame extends HTMLElement {
     });
   }
 
+  get sceneVisibility() {
+    return this._preparation.state === 'ready' ? 1 - this._overlay.alpha : 0;
+  }
+
   sceneTime(now) { return this._overlay.sceneTime(now); }
 
   getRenderResourceService() { return getRenderResourceService(this._context.resources); }

@@ -27,7 +27,11 @@ const play = (player, eventId) => player.receiveRenderEvent({name: 'play', data:
 function fixture(t, read = async () => entry) {
   const reports = [], starts = [];
   const doc = Object.assign(new EventTarget(), {defaultView: new EventTarget(), hidden: false});
-  const node = () => ({connect() {}, disconnect() {}, gain: {}});
+  const node = () => ({connect() {}, disconnect() {}, gain: {
+    cancelScheduledValues() {},
+    setValueAtTime(value) { this.value = value; },
+    linearRampToValueAtTime(value, end) { this.value = value; this.end = end; },
+  }});
   globalThis.AudioContext = class extends EventTarget {
     state = 'running';
     currentTime = 0;
@@ -153,6 +157,62 @@ test('music retries on a gesture, survives reordering and retires on scene chang
   remove(p);
   await flush();
   assert.ok(audio.paused && !audio.src);
+});
+
+test('scene music follows the curtain, holds its position and cannot restart behind loading', async t => {
+  const {doc, mixer, player, remove, reports} = fixture(t);
+  const root = mixer.parentElement = new EventTarget();
+  root.querySelector = () => null; // the viewport is inserted after the mixer
+  const frame = {parentElement: root, localName: 'ms-viewport-frame'};
+  const visibility = detail => {
+    const event = new CustomEvent('ms-scene-visibility', {detail});
+    Object.defineProperty(event, 'target', {value: frame});
+    root.dispatchEvent(event);
+  };
+  doc.activated = true;
+  const p = player({track: ref('town'), followScene: true});
+  const fx = player();
+  await flush();
+  const audio = p.music;
+  assert.equal(audio.paused, true);
+  assert.equal(p.output.gain.value, 0);
+  visibility(0.25);
+  await flush();
+  assert.equal(audio.paused, false);
+  assert.equal(p.output.gain.value, 0.25);
+  assert.equal(p.output.gain.end, 0.008);
+  assert.equal(fx.output.gain.value, 1);
+  visibility(1);
+  audio.currentTime = 17;
+  visibility(0.5);
+  assert.equal(p.output.gain.value, 0.5);
+  visibility(0);
+  doc.defaultView.dispatchEvent(new Event('keydown'));
+  doc.dispatchEvent(new Event('visibilitychange'));
+  await flush();
+  assert.equal(audio.paused, true);
+  assert.equal(p.dataset.state, 'paused');
+  p.receiveRenderData({track: ref('town'), followScene: true});
+  visibility(0.4);
+  await flush();
+  assert.equal(p.music, audio);
+  assert.equal(audio.currentTime, 17);
+  assert.equal(audio.paused, false);
+  visibility(0);
+  p.receiveRenderData({track: ref('factory'), followScene: true});
+  await flush();
+  assert.notEqual(p.music, audio);
+  assert.equal(p.music.paused, true);
+  p.receiveRenderEvent({name: 'pause'});
+  visibility(1);
+  assert.equal(p.music.paused, true);
+  p.receiveRenderEvent({name: 'resume'});
+  await flush();
+  assert.equal(p.music.paused, false);
+  assert.deepEqual(reports, []);
+  remove(p);
+  await flush();
+  visibility(0);
 });
 
 test('departed players drop pending loads and failed resource reads stay local', async t => {

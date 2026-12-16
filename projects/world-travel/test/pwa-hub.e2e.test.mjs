@@ -125,6 +125,28 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     }
   }
 
+  // Sample real player gain against the curtain, including first load and both directions.
+  await page.addInitScript(() => {
+    const result = window.musicSamples = { cover: 0, hold: 0, reveal: 0, mismatch: null };
+    function sample() {
+      const frame = document.querySelector("ms-viewport-frame");
+      const player = document.querySelector("ms-audio[group=bgm]");
+      if (frame?.diagnostics && player?.music && player.output) {
+        const { phase, alpha } = frame.diagnostics().transition;
+        const gain = player.output.gain.value;
+        const paused = player.music.paused;
+        if (alpha === 1) result.hold++;
+        if (alpha > 0 && alpha < 1 && gain > 0 && gain < 1 &&
+            (phase === "cover" || phase === "reveal")) result[phase]++;
+        // The Web Audio clock smooths each target over 8 ms. Check the target exactly,
+        // sample actual intermediate gains above, and require immediate pause at black.
+        if (player.sceneGain !== 1 - alpha || (alpha === 1 && !paused))
+          result.mismatch ??= { phase, alpha, gain, target: player.sceneGain, paused, track: player.dataset.track };
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
   const response = await page.goto(url, { waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, `index.html response: ${response?.status()}`);
   await waitForPwaInstallation(page, t);
@@ -148,7 +170,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     await page.waitForFunction(key => {
       const el = document.querySelector("ms-audio[group=bgm]");
       return el?.dataset.track === key && el.music?.currentTime > 0 && el.dataset.state === "playing"
-        && el.mixer.audio.state === "running";
+        && el.mixer.audio.state === "running" && el.output.gain.value === 1;
     }, track);
     assert.equal(await page.locator("ms-audio-mixer").count(), 1);
     musicUrls.add(await page.locator("ms-audio[group=bgm]").evaluate(el => el.music.src));
@@ -208,9 +230,20 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     return previous;
   });
   await page.waitForFunction(() => document.querySelector("ms-viewport-frame")?.diagnostics().preparation.state === "error", null, { timeout: 20_000 });
+  if (record.audio) {
+    assert.equal(await page.locator("ms-audio[group=bgm]").evaluate(el => el.music.paused), true);
+  }
   await page.evaluate((previous) => document.querySelector("ms-viewport-frame").getRenderResourceService().configure({ maxDecodedBytes: previous }), limit);
   await page.getByRole("button", { name: "Retry", exact: true }).click();
   await ready("retry recovery", { allowTransientError: true });
+
+  if (record.audio) {
+    await music("Bgm00/FloralLife");
+    const samples = await page.evaluate(() => window.musicSamples);
+    t.diagnostic(JSON.stringify(samples));
+    assert.equal(samples.mismatch, null);
+    assert.ok(samples.cover && samples.hold && samples.reveal, "missing music transition samples");
+  }
 
   // Removed left exit (`out00`) cannot leave the hub.
   await moveX(-950);

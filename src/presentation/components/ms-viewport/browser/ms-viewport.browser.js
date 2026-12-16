@@ -1151,6 +1151,12 @@ class TransitionOverlay {
     this.alpha = alpha;
     this.layer.style.opacity = String(alpha);
     this.layer.hidden = alpha === 0;
+    // Publish the exact rendered fraction to other roots of this scene.
+    const visible = this.host.sceneVisibility;
+    if (this.host.isConnected && visible !== this.publishedVisibility) {
+      this.publishedVisibility = visible;
+      this.host.dispatchEvent(new CustomEvent('ms-scene-visibility', {bubbles: true, detail: visible}));
+    }
   }
 
   set(data) {
@@ -1298,6 +1304,10 @@ class MsViewportFrame extends HTMLElement {
       if (state === "ready") this.firstElementChild?.refreshPaints?.();
       this._reportPresentation(details);
     });
+  }
+
+  get sceneVisibility() {
+    return this._preparation.state === 'ready' ? 1 - this._overlay.alpha : 0;
   }
 
   sceneTime(now) { return this._overlay.sceneTime(now); }

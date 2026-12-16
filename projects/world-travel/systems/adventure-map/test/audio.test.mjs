@@ -14,6 +14,8 @@ test('music survives same-track transitions, while player and monster sounds cha
   const next = prepareAudio(plan,field(2),8);
   const changed = prepareAudio(plan,field(3),9);
   assert.equal(scene.mixer.key, next.mixer.key);
+  assert.equal(scene.mixer.children[0].data.followScene,true);
+  assert.ok(scene.mixer.children.slice(1).every(child => !child.data.followScene));
   assert.deepEqual(scene.mixer.children[0],next.mixer.children[0]);
   assert.notDeepEqual(next.mixer.children[0].data,changed.mixer.children[0].data);
   assert.equal(scene.mixer.children.length,4);

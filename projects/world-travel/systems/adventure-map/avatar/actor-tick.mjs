@@ -1,10 +1,11 @@
 /** Original 20ms body/movement/combat ordering, shared by the PWA and render-free host. */
+import {advanceOnGround} from '../../../../../src/simulation/skills/ground-motion.mjs';
 import {movementIntentDuringSkillBody} from '../../../../../src/simulation/movement/movement-intent.mjs';
 import {applyMovementToFieldState} from './movement-field-projection.mjs';
 import {projectAvatarLocomotionAttrs} from './avatar-locomotion.mjs';
 import {avatarCombatQueries} from './avatar-combat-queries.mjs';
 
-export function prepareActorTicks({handler,combat,count,body,field,movement,jump,intent,stepMovement,writes,
+export function prepareActorTicks({handler,combat,count,body,field,segments,movement,jump,intent,stepMovement,writes,
   contactView=value=>value,ready,ordinaryPrepared,travelPending,avatar,skillPlan,visuals,afterTick}) {
   let stunned=false;
   const use=(state,work)=>handler.withAvatarWrites(writes(state),work);
@@ -16,7 +17,11 @@ export function prepareActorTicks({handler,combat,count,body,field,movement,jump
       stunned=Boolean(prior.stun);
       const locked=body.activeCast!=null||stunned,pressed=!locked&&jump;
       const input=locked?movementIntentDuringSkillBody(intent,body.activeCast?.facing??movement.facing):intent;
-      const moved=stepMovement(movement,input,body,pressed,prior.slow?.activeMotionScale??1);
+      let moved=stepMovement(movement,input,body,pressed,prior.slow?.activeMotionScale??1);
+      const cast=body.activeCast;
+      if (cast?.skillId==='5121007' && cast.elapsedMs<750 && cast.elapsedMs+20>=750) {
+        moved=advanceOnGround(moved,segments,cast.facing==='left'?-14:14,14) ?? moved;
+      }
       const before=projectAvatarLocomotionAttrs(field).action;
       field=applyMovementToFieldState(field,moved);
       if(!body.activeCast&&before!==projectAvatarLocomotionAttrs(field).action)body.locomotionElapsedMs=0;

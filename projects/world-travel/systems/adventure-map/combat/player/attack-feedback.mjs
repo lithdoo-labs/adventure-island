@@ -39,7 +39,8 @@ export function advanceAttackFeedback(state, runtime, atMs) {
   const update = (records, type) => records.flatMap(record => {
     const mob = mobs.get(record.targetInstanceId), ageMs = record.ageMs + 20;
     if (!mob || mob.combat.life !== "alive" || (type === "mob" ? !attackFeedbackReactionActive(state.contentPlan, mob)
-      : ageMs >= state.contentPlan.skills[record.skillId].effects.hit.durationMs)) return [];
+      : ageMs >= Math.max(...Object.entries(state.contentPlan.skills[record.skillId].effects)
+        .filter(([name])=>name.startsWith('hit')).map(([,effect])=>effect.durationMs)))) return [];
     return [{ ...record, ageMs, anchor: anchor(runtime, mob, type, record.anchor) }];
   });
   return own({ ...state, atMs, numbers: state.numbers.filter(n => n.ageMs + 20 < 1000).map(n => ({ ...n, ageMs: n.ageMs + 20 })),
@@ -79,7 +80,8 @@ export function commitAttackFeedback(state, runtime, { outcomes, reactions, sett
     const facing = request.direction === -1 ? "left" : "right", targetInstanceId = mob.instanceId;
     const base = { castSerial: outcome.castSerial, skillId: outcome.skillId, targetInstanceId, facing, ageMs: 0 };
     const key = `attack:e${state.sceneEpoch}:c${outcome.castSerial}:${targetInstanceId}:hit`;
-    if (!hits.some(e => e.key === key)) {
+    const openingOnly = state.contentPlan.basePolicy && ['5121004','5121007'].includes(outcome.skillId);
+    if ((!openingOnly || outcome.nodeIndex === 0) && !hits.some(e => e.key === key)) {
       const point = anchor(runtime, mob, "hit", null); requireMob(point, "missing initial hit anchor");
       hits.push({ ...base, key, anchor: point });
     }
@@ -109,6 +111,10 @@ export function commitAttackFeedback(state, runtime, { outcomes, reactions, sett
   requireMob(reactions.filter(r => r.terminal).every(r => settlements.some(s => s.lethal && s.targetInstanceId === r.targetInstanceId)),
     "unmatched terminal reaction");
   requireMob(requests.size === 0, "unmatched reaction");
+  if (state.contentPlan.basePolicy) {
+    // Keep the newest eight visuals without dropping any committed business events.
+    for (const queue of [numbers,hits,markers]) if (queue.length > 8) queue.splice(0,queue.length-8);
+  }
   requireMob(numbers.length <= 8 && hits.length <= 8 && markers.length <= 8, "attack feedback capacity exceeded");
   return own({ ...state, lastEventSequence: sequence, lastSettledCastSerial: settledSerial, numbers, hits, markers });
 }

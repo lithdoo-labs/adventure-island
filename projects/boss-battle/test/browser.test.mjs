@@ -118,6 +118,9 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
     await cast('ShiftLeft', 'swingP1');
     await cast('ControlLeft', 'burster2');
     await cast('KeyV', 'alert3');
+    // The self-stun outlasts the 1593 ms body. W must not shorten it.
+    await press('KeyC');
+    await page.waitForTimeout(500);
     await cast('KeyX', 'rush');
     // Hold a single physical input across a whole action, without OS repeat events.
     const skillAudio = page.locator('ms-audio[group=skill]');
@@ -421,24 +424,26 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       } else if (id === '220080001') await cast('KeyX', 'rush');
       else await cast('ShiftLeft', 'swingP1');
       if (id === '200090010') {
-        // Rush and incoming impulses both move the avatar away from the exit.
-        for (let attempt = 0; attempt < 8; attempt++) {
-          const {x: from} = await snapshot('exit approach');
-          const key = from < -2 ? 'ArrowRight' : 'ArrowLeft';
-          if (Math.abs(from + 2) > 13) {
-            await page.keyboard.down(key);
-            try {
-              await page.waitForFunction(right => {
-                const x = Number(document.querySelector('ms-avatar').parentElement.getAttribute('world-x'));
-                return right ? x >= -14 : x <= 10;
-              }, key === 'ArrowRight', {timeout: 8000});
-            } finally { await page.keyboard.up(key); }
+        // Rush, recoil and Roar recovery can all overlap the exit approach.
+        // Press Up while grounded inside the portal instead of waiting through the next contact.
+        const deadline = performance.now()+15000;
+        let held = null;
+        try {
+          while (performance.now()<deadline) {
+            const {map,x,y,action} = await snapshot('exit approach');
+            if (map === '910000000') break;
+            const steer = Math.abs(x+2)<=12 ? null : x < -2 ? 'ArrowRight' : 'ArrowLeft';
+            if (held !== steer) {
+              if (held) await page.keyboard.up(held);
+              held = steer;
+              if (held) await page.keyboard.down(held);
+            }
+            if (!held && action !== 'jump' && Math.abs(y-floorY)<2) {
+              await page.keyboard.press('ArrowUp',{delay:35});
+              await page.waitForTimeout(350);
+            } else await page.waitForTimeout(35);
           }
-          await page.waitForTimeout(230);
-          await page.keyboard.press('ArrowUp');
-          await page.waitForTimeout(500);
-          if ((await snapshot('exit')).map === '910000000') break;
-        }
+        } finally { if (held) await page.keyboard.up(held); }
       } else await page.keyboard.press('ArrowUp');
       await settled('910000000');
       await ready();

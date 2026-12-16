@@ -20,7 +20,7 @@ function closestHit(request, boxes) {
   return nearest;
 }
 
-export function resolveTargets(request, receivers, evaluate) {
+export function lockTargets(request, receivers) {
   const seen = new Set();
   const selected = [];
   for (const target of receivers) {
@@ -34,12 +34,20 @@ export function resolveTargets(request, receivers, evaluate) {
   }
   // Stable sort keeps authored slot order when both distances tie.
   selected.sort((a, b) => a.distance - b.distance || a.vertical - b.vertical);
-  return selected.slice(0, request.maxTargets).map(({target, distance}) => {
+  return selected.slice(0, request.maxTargets).map(({target, distance}) => ({key: target.key, distance, spawnedAt:target.spawnedAt}));
+}
+
+export function resolveTargets(request, receivers, evaluate, locked = lockTargets(request, receivers)) {
+  const current = new Map(receivers.map(t => [t.key,t]));
+  return locked.flatMap(({key,distance,spawnedAt},targetIndex) => {
+    const target = current.get(key);
+    if (!target?.active || target.spawnedAt !== spawnedAt || !target.alive || target.invincible || target.fault ||
+        (target.allowedSkills?.length && !target.allowedSkills.includes(request.id))) return [];
     const damage = Array.from({length: request.lines}, (_, line) => evaluate(request, target, line));
     if (!damage.every(value => Number.isSafeInteger(value) && value >= 0)) throw new TypeError('Invalid damage line');
     const hit = damage.some(value => value > 0);
     const canPush = request.id === '1321003' && hit && !target.boss && !target.stationary;
     const pushX = canPush ? (request.facing === 'left' ? -1 : 1) * Math.max(0, request.range - distance) : 0;
-    return {key: target.key, damage, hit, pushX};
+    return [{key: target.key, damage, hit, pushX, targetIndex}];
   });
 }

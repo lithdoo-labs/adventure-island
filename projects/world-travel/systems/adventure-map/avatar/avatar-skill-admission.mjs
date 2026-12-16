@@ -1,3 +1,4 @@
+import {planMapAttack} from '../combat/map-attack-runtime.mjs';
 import { FORM_BUTTONS, resolveSkillCommand, canUseFormCommand } from './form-skills.mjs';
 import { avatarBodyContext } from './avatar-execution-writes.mjs';
 import { admitSkill, applyAdmission, SKILL_BY_BUTTON } from '../presentation/combat/skill-presentation.mjs';
@@ -9,10 +10,10 @@ export function avatarSkillWrites(host) {
     applyAdmission(admission) {
       applyAdmission(host.presentation, admission, host.skillPlan, avatarBodyContext(host.fieldState));
     },
-    admitAttack() {
+    admitAttack(selection) {
       const {attackOwner,combat,presentation,sceneGate,fieldState}=host;
       if (!attackOwner) return;
-      const admission={ready:sceneGate.ready,crossMapPreparing:fieldState.portalTravel?.phase==='preparing'};
+      const admission={selection,ready:sceneGate.ready,crossMapPreparing:fieldState.portalTravel?.phase==='preparing'};
       host.attackOwner=combat ? combat.admit(presentation.activeCast,admission)
         : admitPlayerAttack(attackOwner,presentation.activeCast,admission);
     },
@@ -27,13 +28,14 @@ export function avatarSkillWrites(host) {
 
 /** True consumes this control event; false preserves the original portal fallthrough. */
 export function createAvatarSkillAdmission(host) {
-  return event => {
+  return (event, repeating=false) => {
     if (event?.action !== 'down' || event.repeat === true || !(host.skillPlan?.forms ? FORM_BUTTONS.includes(event.button) : SKILL_BY_BUTTON[event.button])) return false;
     // Settle elapsed ticks before reading readiness, controls, body or admission.
-    host.onWallClock();
+    if (!repeating) host.onWallClock();
     if (host.closed || host.fatalCode !== null || host.transition?.playable === false) return true;
     const {presentation,fieldState,skillPlan,activePlan}=host;
     const command = skillPlan.forms && resolveSkillCommand(skillPlan,presentation.activeBody,event.button);
+    if (repeating && command?.kind !== "attack") return true;
     if (command && !canUseFormCommand(command,{ready:host.sceneGate.ready,
       travelPending:fieldState.portalTravel?.phase === 'preparing',combat:host.combat,attack:host.attackOwner})) return true;
     const attacking = command ? command.kind === 'attack' : SKILL_BY_BUTTON[event.button] !== '5121003';
@@ -44,10 +46,13 @@ export function createAvatarSkillAdmission(host) {
       fieldLimit:activePlan.mapEnvironment?.fieldLimit ?? 0,
     });
     if (!admission.accepted) return Boolean(command);
+    const selection = command && attacking && host.attackOwner
+      ? planMapAttack(host.runtime,host.attackOwner.state,admission,fieldState.player) : undefined;
+    if (selection === null) return true;
     host.withWrites(writes => {
       const previousBodyKey=presentation.activeBody.key;
-      writes.write('applyAdmission',admission);
-      if (attacking && host.attackOwner) writes.write('admitAttack');
+      writes.write('applyAdmission',selection?.waveSteps ? {...admission,wave:selection} : admission);
+      if (attacking && host.attackOwner) writes.write('admitAttack',selection);
       if (previousBodyKey !== presentation.activeBody.key) writes.write('bodyChanged');
       writes.write('publish');
     });

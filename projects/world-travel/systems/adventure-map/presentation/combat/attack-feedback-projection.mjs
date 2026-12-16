@@ -26,17 +26,20 @@ export function withAttackResources(manifest, inputContent, skillResources=[]) {
 }
 
 export function createAttackFeedbackProjection(inputContent) {
-  const content = validatePlayerAttackContentPlan(inputContent), numberProjection = createDamageNumberProjection(content.glyphs);
+  const content = validatePlayerAttackContentPlan(inputContent), numberProjection = createDamageNumberProjection(content.glyphs,{stackTargets:Boolean(content.basePolicy)});
   let effectData = new Map();
   function prepare(state, runtime) {
     requireMob(state.contentPlan.compatibilityStamp === content.compatibilityStamp && state.mapId === runtime.plan.mapId
       && state.mapGeneration === runtime.instanceGeneration, "foreign feedback projection");
     const numbers = numberProjection.prepare(state.numbers), projected = numbers.output, next = new Map();
     const mobs = new Map(runtime.mobs.map(m => [m.instanceId, m]));
-    for (const [type, records] of [["hit", state.hits], ["mob", state.markers]]) for (const record of records) {
+    const tracks = [['hit',state.hits],['mob',state.markers],['hit0',state.hits],['hit1',state.hits]];
+    for (const [componentIndex,[type,records]] of tracks.entries()) for (const record of records) {
       const mob = mobs.get(record.targetInstanceId);
       if (!mob || mob.combat.life !== "alive" || type === "mob" && !attackFeedbackReactionActive(content, mob)) continue;
-      const clip = content.skills[record.skillId].effects[type].clip, key = record.key;
+      const track = content.skills[record.skillId].effects[type];
+      if (!track || (type !== 'mob' && record.ageMs >= track.durationMs)) continue;
+      const clip = track.clip, key = componentIndex < 2 ? record.key : record.key + ':' + type;
       const placement = mobPlacement(runtime.plan,mob);
       const anchor = mob.motion.kind === "ground"
         ? runtime.plan.footholdCollisionPlan.segments.find(s => s.id === mobPosition(runtime.plan, mob).supportId) : placement.depthAnchor;
@@ -48,7 +51,7 @@ export function createAttackFeedbackProjection(inputContent) {
         rank: 1, facing: record.facing, timing: presentationTimingAttrs(clip, record.ageMs), clip, presentation: data.presentation });
       projected.nodes.push(Object.freeze({ ...node, data }));
       projected.dynamics.push({ key, orderKey: attachedEffectOrderKey(owner,
-        { relation: "after", castSerial: record.castSerial, componentIndex: type === "hit" ? 0 : 1 }) });
+        { relation: "after", castSerial: record.castSerial, componentIndex }) });
     }
     return {output:projected,commit(){numbers.commit();effectData=next;}};
   }

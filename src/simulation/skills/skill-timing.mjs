@@ -1,0 +1,11 @@
+// Each target has its own sequence. Targets at the cap share one deadline.
+export function impactOffset(targetIndex, lineIndex, {targetStepMs, targetCapMs, lineStepMs}) {
+  return Math.min(targetIndex * targetStepMs, targetCapMs) + lineIndex * lineStepMs;
+}
+
+// A held key alone cannot arm repetition on arrival or after a control reset.
+export function repeatAttack(previous, pressed, held, eligible) {
+  let button = held.includes(previous) && eligible(previous) ? previous : null;
+  for (const key of pressed) if (held.includes(key) && eligible(key)) button = key;
+  return button;
+}

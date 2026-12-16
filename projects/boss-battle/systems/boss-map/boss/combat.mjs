@@ -1,10 +1,11 @@
+import {impactOffset} from '../../../../../src/simulation/skills/skill-timing.mjs';
 import {availableSpells, queueSpell, spawnBatch, walkSummon} from './spells.mjs';
 import {ailmentPolicy, missesInDarkness} from '../../../../../src/simulation/actor/ailments.mjs';
 import {ordinaryPlayerWorldRect, ordinaryPointInside, ordinaryRelativeSegmentIntersection} from '../../../../../src/simulation/contact/contact-geometry.mjs';
 import {seekClipPresentation} from '../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs';
 import {layoutDamageGlyphs} from '../../../../../src/presentation/components/ms-skill-visual/src/damage-number-layout.mjs';
 import {encounterFor} from './encounter.mjs';
-import {fly, roll} from './motion.mjs';
+import {advanceSummonPush, fly, roll} from './motion.mjs';
 
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 const duration = clip => clip.frames.reduce((sum, frame) => sum + frame.durationMs, 0);
@@ -163,7 +164,13 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
       m.elapsedMs >= attack.attackAfter) release(m, attack, player);
   if (m.action !== idle && m.elapsedMs >= duration(clip()) &&
       (!attack || attack.type === 3 || m.elapsedMs >= attack.attackAfter)) setAction(m, idle);
-  if (m.action === idle || m.action === 'move') {
+  if (m.hitTimes?.[0] <= state.time) {
+    m.hitTimes = m.hitTimes.slice(1);
+    if (!m.part || !/^(attack|skill)/.test(m.action)) setAction(m,'hit1');
+  }
+  const pushing = m.push && m.part === 'summon';
+  if (pushing) advanceSummonPush(m,field,idle);
+  if (!pushing && (m.action === idle || m.action === 'move')) {
     if (idle === 'fly') fly(m, state, field, movement, info);
     if (m.part === 'summon' && idle === 'stand') {
       const old = m.worldX;
@@ -238,11 +245,12 @@ export function bodyElapsed(m, clip) {
   return clip.playback.mode === 'once' ? Math.min(m.elapsedMs, duration(clip) - 1) : m.elapsedMs;
 }
 
+const crusherTiming = {targetStepMs:70,targetCapMs:280,lineStepMs:120};
 export function receivers(state, plan) {
   const {min, max} = plan.damage;
   const policy = ailmentPolicy(state.ailments ?? [], state.time);
   return {receivers: state.mobs.filter(m => m.hp > 0 && m.body).map(m => {
-    const target = {...m, active: true, alive: true, boss: true};
+    const target = {...m, active: true, alive: true, boss: m.part !== "summon"};
     if (m.part === 'arm' || m.part === 'core') {
       // Each altar part is stationary. Test its current main and extra rectangles separately.
       const frame = plan.templates[m.templateId].geometry[m.action][m.frameIndex];
@@ -272,10 +280,13 @@ export function settle(state, request, field) {
       const jitter = amount ? Array.from(String(amount), () => roll(state, 2)) : [];
       const data = layoutDamageGlyphs({kind: amount ? 'damage' : 'miss', amount, jitter, sceneEpoch: field.sceneEpoch,
         eventId: m.key + ':' + request.serial + ':' + line}, plan.glyphs);
-      stack.push({x, y: y - 40 * line, at: state.time, data});
+      // HP remains atomic. Number and nonlethal hit clocks follow the receiver.
+      const delay = request.id === '1311001' ? impactOffset(result.targetIndex ?? 0,line,crusherTiming) : 0;
+      stack.push({x, y: y - 40 * line, at: state.time + delay, data});
       m.hp = Math.max(0, m.hp - amount);
     });
     stacks.push(stack);
+    if (m.hp && result.pushX && m.part === 'summon') m.push = {remaining:result.pushX,age:0};
     if (!m.hp) {
       setAction(m, 'die1');
       m.ball = null;
@@ -283,7 +294,11 @@ export function settle(state, request, field) {
         m.impact = null;
         m.hit = null;
       }
-    } else if ((!m.part || !/^(attack|skill)/.test(m.action)) && result.damage.some(amount => amount >= template.info.pushed && template.geometry.hit1)) setAction(m, 'hit1');
+    } else if (template.geometry.hit1) {
+      const impacts = stack.filter((_,line) => result.damage[line] > 0 && result.damage[line] >= template.info.pushed);
+      if (impacts[0]?.at === state.time && (!m.part || !/^(attack|skill)/.test(m.action))) setAction(m,'hit1');
+      if (request.id === '1311001') m.hitTimes = impacts.map(row=>row.at).filter(at=>at>state.time);
+    }
   }
   encounterFor(plan.event).afterDamage?.(state);
   displayDamage(state, plan, stacks);
@@ -317,7 +332,7 @@ function separateStacks(stacks) {
 }
 
 // Only presentation is staggered. All damage lines have already settled in the same tick.
-// Keep each target's lines together, including the third target of a three-line attack.
+// Allocate lanes per target, then stagger each line inside its wave.
 function displayDamage(state, plan, stacks) {
   if (!stacks.length) return;
   const lines = stacks[0].length;
@@ -332,7 +347,8 @@ function displayDamage(state, plan, stacks) {
     const wave = Math.floor(i / capacity);
     for (const [line, row] of stack.entries()) {
       const lane = free[(i % capacity) * lines + line];
-      row.at += wave * interval;
+      // Multiline attacks already have one deadline per lane. Rotate on that deadline.
+      if (lines === 1) row.at += wave * interval;
       if (wave) tails[lane].next = row;
       else state.numbers[lane] = row;
       tails[lane] = row;

@@ -93,9 +93,14 @@ with ExitStack() as stack:
         levels[skill] = props
         if 'morph' in props or skill in ('5121004', '5121005'):
             continue
-        # The base branches play once per cast/target. Numbered variants are alternative art.
+        tracks = [('use', 'effect'), ('hit', 'hit/0')]
+        if skill == '5111006':
+            # Successive ground columns have authored origins and leading blank delays.
+            tracks.extend((f'effect{i}', f'effect{i}') for i in range(4))
+        if skill == '5121007':
+            tracks.extend([('hit0', 'hit0/0'), ('hit1', 'hit1/0')])
         effects[skill] = {key: [r['visual'] for r in frames(node.get(path), images)]
-                          for key, path in [('use', 'effect'), ('hit', 'hit/0')]}
+                          for key, path in tracks}
     pack('attacks', images)
     for form in config['forms'].values():
         if 'morphId' not in form:

@@ -186,8 +186,8 @@ export function admitSkill(state, request) {
   }
   if (!command && (state.activeBody.kind !== "morph" || state.activeBody.morphId !== "1001")) return reject("requires-super-transform");
   if (climbing) return reject("climb");
-  // PRODUCT-DECISION: conservative ground-only presentation admission.
-  if (!["stand", "walk", "prone"].includes(request.locomotion)) return reject("ground-only");
+  const airborne = command && FORM_ATTACKS[skillId].form === 'normal' && ['jump','fall'].includes(request.locomotion);
+  if (!airborne && !["stand", "walk", "prone"].includes(request.locomotion)) return reject("ground-only");
   if (skillId === "5121005" && (request.fieldLimit & 2)) return reject("field-limit");
   const spec = (command ? FORM_ATTACKS : ATTACK_PRESENTATIONS)[skillId];
   const clip = activeForm(request.plan,state.activeBody)?.actions?.[spec.action];

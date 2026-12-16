@@ -92,7 +92,7 @@ export function beginMobOrdinaryOccupancy(plan, mob, actionIndex, facing) {
 export function applyMobCombatReaction(plan, mob, reaction, count, context) {
   validateMobTargetContext(context);
   requireMob(hasOrdinaryCombat(plan) && mob?.combat.life === 'alive', 'reaction requires a living source on a combat-enabled map');
-  record(reaction, ['eventId', 'targetInstanceId', 'action', 'restart', 'direction', 'recoil', 'terminal', 'clearTargetEffects']);
+  record(reaction, ['eventId', 'targetInstanceId', 'action', 'restart', 'direction', 'recoil', 'terminal', 'clearTargetEffects'], ['stunMs','motion']);
   id(reaction.eventId); oneOf(reaction.restart, [true]); oneOf(reaction.terminal, [true, false]);
   oneOf(reaction.direction, [-1, 1]); oneOf(reaction.recoil, ['replace', 'preserve', 'clear']);
   oneOf(reaction.clearTargetEffects, [reaction.terminal]);
@@ -103,7 +103,16 @@ export function applyMobCombatReaction(plan, mob, reaction, count, context) {
   c.skillHitCount = count;
   c.recoil = reaction.recoil === 'replace' ? { direction: reaction.direction, elapsedMs: 0 } : reaction.recoil === 'clear' ? null : c.recoil;
   if (mob.motion.kind === 'free') mob.motion.velocityX = mob.motion.velocityY = 0;
+  if (reaction.motion) c.recoil = ['ground','free'].includes(mob.motion.kind) ? {...reaction.motion} : null;
+  if (reaction.stunMs) {
+    tickValue(reaction.stunMs,1000);
+    c.stunMs = reaction.stunMs;
+    mob.ordinaryAttack = null;
+    if (mob.skill) mob.skill.cast = null;
+  }
   if (reaction.terminal) {
+    delete c.stunMs;
+    if (c.recoil?.kind) c.recoil = null;
     if(mob.skill)mob.skill.cast=null;
     if (mob.skill?.immunityMs) mob.skill.immunityMs=0;
     if (mob.skill?.mist) delete mob.skill.mist;
@@ -130,12 +139,22 @@ export function validateMobAiState(ai, template, { snapshot = false } = {}) {
 
 export function validateMobCombatState(plan, mob, template, placement, { snapshot = false, context } = {}) {
   const c = mob.combat;
-  record(c, ['life', 'skillHitCount', 'pose', 'reactionFacing', 'recoil', 'reactionRemainingMs']);
+  record(c, ['life', 'skillHitCount', 'pose', 'reactionFacing', 'recoil', 'reactionRemainingMs'], ['stunMs']);
   validateMobAiState(mob.ai, template, { snapshot });
   oneOf(c.life, ['alive', 'dying', 'retired']); number(c.skillHitCount, 0, 3, true);
   requireMob(c.life === 'alive' ? c.skillHitCount < 3 : c.skillHitCount === 3, 'inconsistent life/count');
   number(c.reactionRemainingMs, 0, duration(template.actions.hit1), true);
-  if (c.recoil !== null) { record(c.recoil, ['direction', 'elapsedMs']); oneOf(c.recoil.direction, [-1, 1]); tickValue(c.recoil.elapsedMs, 320); }
+  if (c.stunMs !== undefined) {
+    tickValue(c.stunMs,1000);
+    requireMob(c.stunMs > 0 && c.life === 'alive' && c.pose === 'hit','invalid stun occupancy');
+  }
+  if (c.recoil?.kind === 'pull') {
+    record(c.recoil,['kind','x','y','stop']);
+    point({worldX:c.recoil.x,worldY:c.recoil.y});
+    number(c.recoil.stop,45,2000000);
+  } else if (c.recoil?.kind === 'punch') {
+    record(c.recoil,['kind','dx']); number(c.recoil.dx,-27,27,true);
+  } else if (c.recoil !== null) { record(c.recoil, ['direction', 'elapsedMs']); oneOf(c.recoil.direction, [-1, 1]); tickValue(c.recoil.elapsedMs, 320); }
   number(mob.actionElapsedMs, 0, Number.MAX_SAFE_INTEGER, true);
   if (snapshot) requireMob(c.pose !== 'attack', 'snapshot retains ordinary occupancy');
   else {

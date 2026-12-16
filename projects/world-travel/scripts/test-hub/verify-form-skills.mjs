@@ -6,12 +6,17 @@ import {loadSkillPresentationPlan,skillResourcesRenderNode} from '../../systems/
 import {loadFormPlan} from '../../systems/adventure-map/presentation/combat/form-plan.mjs';
 import {prepareSkillMap,loadSkillPlayer} from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 import {withFormAttacks} from '../../systems/adventure-map/combat/player/player-attack-content-plan.mjs';
-import {withAttackResources} from '../../systems/adventure-map/presentation/combat/attack-feedback-projection.mjs';
+import {createAttackFeedbackProjection,withAttackResources} from '../../systems/adventure-map/presentation/combat/attack-feedback-projection.mjs';
 import {createAttackRandomSequence} from '../../systems/adventure-map/combat/player/player-attack-random.mjs';
-import {createAttackMapState,createPlayerAttackState,beginPlayerAttack,stepPlayerAttackTick} from '../../systems/adventure-map/combat/player/player-attack-state.mjs';
+import {createAttackMapState,createPlayerAttackState,planPlayerAttack,beginPlayerAttack,stepPlayerAttackTick} from '../../systems/adventure-map/combat/player/player-attack-state.mjs';
 import {prepareContactVisuals} from '../../systems/adventure-map/combat/contact/contact-runtime.mjs';
 import {playerBodies} from '../../systems/adventure-map/hosts/logical-definitions.mjs';
 import {createBodyActionState,admitSkill,applyAdmission} from '../../systems/adventure-map/avatar/avatar-body-action.mjs';
+
+import {createMapRuntime,createMapInstanceAllocator} from '../../systems/adventure-map/map/map-runtime-state.mjs';
+import {createWorldTravelLogicalHost} from '../../systems/adventure-map/hosts/logical-host.mjs';
+import {createMovementState} from '../../../../src/simulation/movement/movement-sim.mjs';
+import {createContactRandom,createContactRandomSequence} from '../../systems/adventure-map/combat/contact/contact-random.mjs';
 
 export async function verifyFormSkills(payload) {
   const entries = new Map(payload.content.map(e=>[e.namespace+'/'+e.key,e]));
@@ -33,7 +38,39 @@ export async function verifyFormSkills(payload) {
   const base = await loadSkillPlayer(content,null,map);
   const plan = await loadFormPlan(content,null,stamp,avatar,legacy);
   const attacks = withFormAttacks(base,plan);
-  prepareContactVisuals(avatar,plan);
+  const visuals = prepareContactVisuals(avatar,plan);
+  const combatContext = {playerId:'player:adventure',playerSessionToken:'skills',sceneEpoch:1,contextRevision:0};
+  const runtime = createMapRuntime(map,createMapInstanceAllocator(),{skillSeed:1,combatContext,
+    attackRngState:createAttackRandomSequence(Array(64).fill(42))});
+  const placement = map.placements[0];
+  const movement = createMovementState({worldX:placement.worldX-50,worldY:placement.worldY+1,
+    facing:'right',segments:field.footholdCollisionPlan.segments});
+  const host = createWorldTravelLogicalHost({runtime,fieldPlan:{...field,mobPlan:map},movement,skillPlan:plan,
+    avatar,visuals,contentPlan:attacks,resultRandom:createContactRandomSequence({id:'result',words:Array(1000).fill(200)}),
+    jitterRandom:createContactRandom({id:'jitter',seed:7})});
+  try {
+    const key = (form,id) => Object.keys(plan.forms[form].bindings).find(k=>plan.forms[form].bindings[k]===id);
+    assert.equal(host.admit({button:key('normal','5111005')}),true);
+    assert.equal(host.admit({button:key('transform','5121007')}),true);
+    const advance = count => {
+      while (count>0) {
+        const n=Math.min(count,8);
+        host.prepareTicks(n).commit();
+        count-=n;
+      }
+    };
+    advance(23);
+    const {attack} = host.inspect();
+    assert.equal(attack.state.error,null);
+    assert.equal(attack.feedback.hits.length,1);
+    const projected = createAttackFeedbackProjection(attacks).project(attack.feedback,runtime);
+    assert.equal(projected.nodes.filter(n=>n.tag==='ms-effect').length,3);
+    advance(81);
+    const finished = host.inspect().attack;
+    assert.equal(finished.state.error,null);
+    assert.equal(finished.state.cast,null);
+    assert.equal(runtime.attackRngState.cursor,6);
+  } finally { host.close(0); }
   playerBodies(plan,avatar,stamp);
   for (const [name,form] of Object.entries(plan.forms)) {
     const attackButtons = Object.keys(form.bindings).filter(key=>Object.hasOwn(attacks.skills,form.bindings[key]));
@@ -51,22 +88,42 @@ export async function verifyFormSkills(payload) {
       assert.equal(skill,form.bindings[button]);
       let view = createAttackMapState({plan:map,instanceGeneration:1,attackRngState:createAttackRandomSequence(Array(64).fill(42))});
       const start = createPlayerAttackState({map:view,contentPlan:attacks,sceneEpoch:1});
-      let {state} = beginPlayerAttack(start,body.activeCast,{ready:true,crossMapPreparing:false});
       const targets = view.mobs.map((mob,i)=>({instanceId:mob.instanceId,worldX:(facing==='left'?-1:1)*60,
         worldY:0,facing:'left',action:map.placements[i].kind==='free'?'fly':'stand',frameIndex:0}));
+      const floor = map.footholdCollisionPlan.segments.find(s=>s.x1<s.x2);
+      const player = {worldX:floor.x1,worldY:floor.y1};
+      for (const row of targets) { row.worldX+=player.worldX; row.worldY+=player.worldY; }
+      const selection = planPlayerAttack(start,view,body.activeCast,player,targets);
+      assert.ok(selection?.targets.length,skill);
+      for (const row of targets) row.worldX += 1000; // No re-query or backfill after birth.
+      if (skill==='5121007') assert.equal(planPlayerAttack(start,view,body.activeCast,player,targets),null);
+      let {state} = beginPlayerAttack(start,body.activeCast,{ready:true,crossMapPreparing:false,selection});
+      const seen=[],stuns=[];
       let sequence = 0, nodes = new Set();
       while (state.cast && state.atMs < 4000) {
         const step = stepPlayerAttackTick(state,view,{sceneEpoch:1,mapGeneration:1,atMs:state.atMs+20,
-          player:{worldX:0,worldY:0},targets,cancel:null,eventSequence:sequence,numberSlots:8});
+          player,targets,cancel:null,eventSequence:sequence,numberSlots:0});
         assert.equal(step.kind,'stepped',JSON.stringify(step.state.error));
         state=step.state; view=step.map; sequence=step.eventSequence;
         assert.ok(step.outcomes.length<=attacks.skills[skill].maxTargets);
+        for (const reaction of step.reactions) if (reaction.stunMs) stuns.push(reaction.stunMs);
         for (const hit of step.outcomes) {
+          assert.ok(selection.targets.includes(hit.targetInstanceId));
+          seen.push(hit.committedAtMs);
           assert.equal(hit.kind,'damage');
           nodes.add(hit.nodeIndex);
         }
       }
       assert.equal(state.cast,null);
+      const expected = {
+        '5111006':[1380,1460,1520,1600,1660,1660],
+        '5121007':[460,720,1000,1260,1620,2080],
+        '5121004':[20,300,700,1080,1380,1600,1800,2020],
+      };
+      if (expected[skill]) assert.deepEqual(seen,expected[skill],skill);
+      const stunned = ['5121004','5121005'].includes(skill);
+      assert.deepEqual(stuns,stunned ? selection.targets.map(()=>1000) : []);
+      assert.equal(view.mobs.filter(m=>m.skillHitCount===1).length,selection.targets.length);
       assert.equal(nodes.size,attacks.policy.skills[skill].nodeTimesMs.length,skill+' '+facing);
     }
   }

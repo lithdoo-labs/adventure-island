@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {FORM_ATTACKS,validateFormConfig,resolveSkillCommand,canUseFormCommand} from '../avatar/form-skills.mjs';
 import {createBodyActionState,prepareBodyArrival,advanceBodyAction,admitSkill,applyAdmission,tickMorph,endMorph} from '../avatar/avatar-body-action.mjs';
-import {createPresentationState,presentationPhase} from '../presentation/combat/skill-presentation.mjs';
+import {createPresentationState,presentationPhase,applyAdmission as applyPresentation,advancePresentation} from '../presentation/combat/skill-presentation.mjs';
 
 const config = JSON.parse(await readFile(new URL('../../../content/skills.json',import.meta.url)));
 function fixture() {
@@ -105,7 +105,7 @@ test('cross-map arrivals preserve remaining simulation time and cooldown, never 
   }
 });
 
-test('travel gates respect controls, cancellation and number capacity across fast combos',()=>{
+test('travel gates respect controls and cancellation even when the number lanes are busy',()=>{
   const input = {ready:true,combat:{stun:true}};
   assert.equal(canUseFormCommand({kind:'enter'},input),false);
   assert.equal(canUseFormCommand({kind:'cancel'},input),true);
@@ -113,7 +113,74 @@ test('travel gates respect controls, cancellation and number capacity across fas
   const skill = {maxTargets:6,nodeTimesMs:[360]};
   const attack = {state:{},feedback:{numbers:Array(6).fill({ageMs:300}),contentPlan:{policy:{skills:{5001002:skill}}}}};
   const command = {kind:'attack',skillId:'5001002'};
-  assert.equal(canUseFormCommand(command,{ready:true,attack}),false);
+  assert.equal(canUseFormCommand(command,{ready:true,attack}),true);
   attack.feedback.numbers = Array(6).fill({ageMs:650});
   assert.equal(canUseFormCommand(command,{ready:true,attack}),true);
+});
+
+test('only normal attacks can start in a jump, none can start on a rope',()=>{
+  for (const key of [null,'east','north']) for (const button of ['leftTrigger','rightTrigger']) {
+    const {press}=fixture(), state=createBodyActionState();
+    if (key) press(state,key);
+    assert.equal(press(state,button,{locomotion:'climb'}).accepted,false);
+    assert.equal(press(state,button,{locomotion:'jump'}).accepted,!key);
+  }
+});
+
+test('fist recovery survives a body switch and remains separate from its action',()=>{
+  const {press}=fixture(),state=createBodyActionState();
+  press(state,'east'); press(state,'rightTrigger');
+  assert.equal(state.reuseDeadlineBySkill['5121007'],1400);
+  advanceBodyAction(state,{deltaMs:600});
+  press(state,'east'); press(state,'east');
+  assert.equal(press(state,'rightTrigger').code,'reuse');
+  advanceBodyAction(state,{deltaMs:800});
+  assert.equal(press(state,'rightTrigger').accepted,true);
+});
+
+test('rock columns stop at the terrain limit, share a frozen facing and outlast the body',()=>{
+  for (const waveSteps of [1,3,5]) {
+    const {plan,press}=fixture(), state=createPresentationState(7);
+    press(state,'east');
+    const columns=Array.from({length:5},(_,i)=>({
+      durationMs:2430+i*150,clip:{playback:{mode:'hold'},frames:[{durationMs:1380+i*150},{durationMs:1050}]}
+    }));
+    plan.effects['5111006']={...columns[0],columns:columns.slice(1)};
+    const attack=admitSkill(state,{plan,button:'leftTrigger',locomotion:'stand',facing:'left'});
+    const wave={originX:12,originY:23,waveSteps};
+    applyPresentation(state,{...attack,wave},plan);
+    assert.equal(state.effects.length,waveSteps);
+    assert.equal(new Set(state.effects.map(e=>e.key)).size,waveSteps);
+    for (const effect of state.effects) {
+      assert.deepEqual(effect.origin,{worldX:12,worldY:23});
+      assert.equal(effect.facing,'left');
+    }
+    advancePresentation(state,{deltaMs:1540});
+    const phase=presentationPhase(state,{locomotion:'stand',plan});
+    assert.deepEqual(phase.effects.map(e=>Number(e.timing['frame-index'])),[1,1,0,0,0].slice(0,waveSteps));
+    advancePresentation(state,{deltaMs:1500});
+    assert.equal(state.effects.length,0);
+  }
+});
+
+test('each attack rejects the last locked step and accepts its own reuse boundary',()=>{
+  // These fixture clips all last 600 ms. A rejected press must not move the deadline.
+  for (const [form,button,id,extra] of [
+    [null,'leftTrigger','5001002',160], [null,'rightTrigger','5001001',0],
+    ['east','leftTrigger','5111006',0], ['east','rightTrigger','5121007',800],
+    ['north','leftTrigger','5121005',500], ['north','rightTrigger','5121004',900],
+  ]) {
+    const {press}=fixture(), state=createBodyActionState();
+    if (form) press(state,form);
+    assert.equal(press(state,button).skillId,id);
+    advanceBodyAction(state,{deltaMs:580});
+    assert.equal(press(state,button).code,'busy',id);
+    if (extra) {
+      advanceBodyAction(state,{deltaMs:extra});
+      assert.equal(press(state,button).code,'reuse',id);
+    }
+    assert.equal(state.reuseDeadlineBySkill[id],600+extra);
+    advanceBodyAction(state,{deltaMs:20});
+    assert.equal(press(state,button).accepted,true,id);
+  }
 });

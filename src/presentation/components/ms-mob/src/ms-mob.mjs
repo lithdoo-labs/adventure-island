@@ -33,7 +33,10 @@ export class MsMob extends MobHTMLElement {
       const signature = JSON.stringify(data);
       if (signature === this._signature) return;
       this.cancelRenderPreparation(); this._clear();
-      this._data = structuredClone(data); this._preparationResources = collectMobRenderResources(this._data).map(d => ({ ...d, mime: 'image/png' }));
+      this._data = structuredClone(data);
+      // Scene preparation can retain this list across effect-only mutations.
+      this._preparationResources = Object.freeze(collectMobRenderResources(this._data).map(d =>
+        Object.freeze({...d, resource: Object.freeze(d.resource), mime: 'image/png'})));
       this._signature = signature; this._error = null;
       this.removeAttribute("data-render-error"); this.setAttribute("data-render-state", "loading"); this._schedule();
     } catch (error) {

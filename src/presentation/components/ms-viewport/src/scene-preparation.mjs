@@ -1,5 +1,36 @@
 import { preflightRenderResources } from "../../../rendering/render-preparation.mjs";
 import { reserveNpcTasks,releaseNpcTasks } from '../../ms-npc/src/admission.mjs';
+// Participants may return fresh declarations, or reuse a declaration whose
+// dimensions changed. Cache the string only while every contract field agrees.
+const contractKeys = new WeakMap();
+function contractKey(declared) {
+  const ref = declared.resource, cached = contractKeys.get(declared);
+  if (cached && ref && cached.namespace === ref.namespace && cached.name === ref.key &&
+      cached.version === ref.contentVersion && cached.width === declared.width &&
+      cached.height === declared.height && cached.exact === declared.exactSize &&
+      cached.min === declared.minSize && cached.mime === declared.mime) return cached.key;
+  if (!ref || !Number.isSafeInteger(declared.width) || declared.width < 1 ||
+      !Number.isSafeInteger(declared.height) || declared.height < 1) throw new TypeError("invalid scene image declaration");
+  const key = `${ref.namespace}\0${ref.key}\0${ref.contentVersion}\0${declared.width}\0${declared.height}\0${declared.exactSize !== false}\0${declared.minSize === true}\0${declared.mime ?? ""}`;
+  contractKeys.set(declared, {key, namespace: ref.namespace, name: ref.key, version: ref.contentVersion,
+    width: declared.width, height: declared.height, exact: declared.exactSize, min: declared.minSize, mime: declared.mime});
+  return key;
+}
+
+// A frozen list alone does not guarantee that the dimensions and resource
+// references inside it are immutable. Mutable declarations stay on the live path.
+const stableLists = new WeakSet();
+function stableResources(list) {
+  if (stableLists.has(list)) return true;
+  if (!Object.isFrozen(list) || !list.every(d => Object.isFrozen(d) && Object.isFrozen(d.resource))) return false;
+  stableLists.add(list);
+  return true;
+}
+
+function addContracts(target, list) {
+  for (const declared of list) target.set(contractKey(declared), declared);
+}
+
 /** Renderer-local barrier. The projector inserts a complete domain synchronously.
  * MutationObserver sees that final tree before paint; it is not a network-idle heuristic.
  * Independent preparation domains must be published before their consuming scene.
@@ -60,6 +91,8 @@ export class ScenePreparation {
     for (const { lease } of this.leases.values()) lease.release();
     this.leases.clear();
     this.root = root;
+    this.staticContracts = null;
+    this.admission = null;
     this.state = "loading";
     this.error = null;
     this.pending = 0;
@@ -97,6 +130,29 @@ export class ScenePreparation {
     return [...new Set(nodes)].filter((node) => typeof node.getRenderPreparation === "function");
   }
 
+  collectContracts(snapshots) {
+    const lists = new Set(), live = [];
+    for (const {resources} of snapshots) {
+      if (!resources.length) continue;
+      if (stableResources(resources)) lists.add(resources);
+      else live.push(resources);
+    }
+    const prior = this.staticContracts;
+    if (!prior || prior.lists.size !== lists.size || [...lists].some(list => !prior.lists.has(list))) {
+      const entries = new Map();
+      for (const list of lists) addContracts(entries, list);
+      this.staticContracts = {lists, entries};
+    }
+    const wanted = new Map(this.staticContracts.entries);
+    for (const list of live) addContracts(wanted, list);
+    // A PNG lease covers the same crop/size declaration without a MIME
+    // constraint. Keep the stricter lease, regardless of insertion order.
+    for (const [key, declared] of wanted) {
+      if (declared.mime === 'image/png') wanted.delete(key.slice(0, -declared.mime.length));
+    }
+    return wanted;
+  }
+
   check() {
     const root = this.host.firstElementChild;
     if (root !== this.root) this.reset(root);
@@ -112,33 +168,40 @@ export class ScenePreparation {
     this.npcClient=service.client;
     this.npcTask=reserveNpcTasks(service.client,this,npcTasks,root._data?.mapId);
     snapshots.push({state:'ready',resources:this.npcTask.resources});
-    this.admission = preflightRenderResources(snapshots.flatMap((s) => s.resources), service.config.maxDecodedBytes);
+    const budget = service.config.maxDecodedBytes;
+    // Effects and damage numbers often refer only to pages already held by
+    // the scene. Reuse admission only for the exact same set of contracts.
+    const wanted = this.collectContracts(snapshots);
+    let unchanged = this.admission && this.admittedBudget === budget && wanted.size === this.leases.size;
+    if (unchanged) for (const key of wanted.keys()) {
+      if (!this.leases.has(key)) { unchanged = false; break; }
+    }
+    if (!unchanged) {
+      this.admission = preflightRenderResources(wanted.values(), budget);
+      this.admittedBudget = budget;
+    }
     let ready = true;
-    const wanted = new Set();
     for (const snapshot of snapshots) {
       if (["invalid", "failed", "error", "stale"].includes(snapshot.state)) { this.fail(snapshot.error ?? "Scene resource failed"); return; }
       if (snapshot.state !== "ready") ready = false;
-      for (const declared of snapshot.resources) {
-        const ref = declared.resource;
-        // The physical image is shared, but each distinct size/crop contract must be checked.
-        const key = `${ref.namespace}\0${ref.key}\0${ref.contentVersion}\0${declared.width}\0${declared.height}\0${declared.exactSize !== false}\0${declared.minSize === true}\0${declared.mime ?? ""}`;
-        wanted.add(key);
-        if (this.leases.has(key)) continue;
-        const lease = service.acquire(ref, { width: declared.width, height: declared.height,
-          exactSize: declared.exactSize !== false, minSize: declared.minSize === true, mime: declared.mime });
-        const record = { lease, ready: false };
-        this.leases.set(key, record);
-        lease.ready.then(() => {
-          if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
-          // Structural changes and failures still invalidate immediately. The last
-          // success re-reads all participant states and declarations before reveal.
-          record.ready = true;
-          if (--this.pending === 0) this.schedule();
-        }, (error) => {
-          if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
-          record.error = error.message; this.schedule();
-        });
-      }
+    }
+    for (const [key, declared] of wanted) {
+      if (this.leases.has(key)) continue;
+      const ref = declared.resource;
+      const lease = service.acquire(ref, { width: declared.width, height: declared.height,
+        exactSize: declared.exactSize !== false, minSize: declared.minSize === true, mime: declared.mime });
+      const record = { lease, ready: false };
+      this.leases.set(key, record);
+      lease.ready.then(() => {
+        if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
+        // Structural changes and failures still invalidate immediately. The last
+        // success re-reads all participant states and declarations before reveal.
+        record.ready = true;
+        if (--this.pending === 0) this.schedule();
+      }, (error) => {
+        if (this.generation !== generation || this.leases.get(key) !== record || this.host.firstElementChild !== root) return;
+        record.error = error.message; this.schedule();
+      });
     }
     for (const [key, record] of this.leases) if (!wanted.has(key)) {
       record.lease.release(); this.leases.delete(key);

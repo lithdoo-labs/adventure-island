@@ -1813,6 +1813,28 @@ class SkillResourceCache {
     return all;
   }
 
+  // When a prepared manifest owns both the old and new pages, a transient
+  // sprite cannot change the union, its byte budget or the decode owner's pins.
+  // Always use the full transaction for concurrent map manifests.
+  _coveredByManifest(lease, next) {
+    if (lease.manifest) return false;
+    let manifest;
+    for (const candidate of this.leases) {
+      if (!candidate.manifest) continue;
+      if (manifest) return false;
+      manifest = candidate;
+    }
+    if (!manifest || (manifest.mapId !== undefined && manifest.epoch !== lease.epoch)) return false;
+    const covers = frames => {
+      for (const [key, frame] of frames) {
+        const page = manifest.frames.get(key);
+        if (!page || page.width !== frame.width || page.height !== frame.height) return false;
+      }
+      return true;
+    };
+    return covers(lease.frames) && (!next || covers(next));
+  }
+
   createLease({ manifest = false } = {}) {
     const cache = this;
     const lease = {
@@ -1820,10 +1842,10 @@ class SkillResourceCache {
       retain(frames) {
         if (this.closed) throw new Error("skill resource lease closed");
         const next = validateSkillResources({ resources: frames.map(skillImage) });
-        const retained = cache._retained(this, next);
+        const retained = cache._coveredByManifest(this, next) ? null : cache._retained(this, next);
         this.frames = next;
         this.generation += 1;
-        cache.owner.retain(new Set(retained.keys()));
+        if (retained) cache.owner.retain(new Set(retained.keys()));
       },
       assertDamageManifest(glyphs) {
         const family = damageGlyphFamily(glyphs[0]?.resource);
@@ -1866,10 +1888,11 @@ class SkillResourceCache {
         if (this.closed) return;
         this.closed = true;
         this.generation += 1;
+        const covered = cache._coveredByManifest(this);
         cache.leases.delete(this);
         this.frames.clear();
         if (cache.leases.size === 0) cache.owner.dispose();
-        else cache.owner.retain(new Set(cache._retained(null, null).keys()));
+        else if (!covered) cache.owner.retain(new Set(cache._retained(null, null).keys()));
       },
       diagnostics() {
         return { ...cache.owner.stats(), reads: cache.reads, decodes: cache.decodes, leases: cache.leases.size };

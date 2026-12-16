@@ -134,3 +134,31 @@ test("separate resource clients never share bitmaps; Avatar retains its 64-entry
   const avatar = new DecodedResourceOwner({ isConnected: () => true, readResource: async () => resolved(), covers: () => true });
   assert.equal(avatar.stats().maxEntries, 64);
 });
+
+test('transient effects reuse admitted pages without rescanning the manifest, but keep full conflict and eviction checks', async () => {
+  const {cache} = fixture();
+  const manifest = cache.createLease({manifest: true});
+  manifest.retain([resource(1), resource(2)]);
+  await manifest.prepare();
+  let scans = 0;
+  const retained = cache._retained.bind(cache);
+  cache._retained = (...args) => { scans++; return retained(...args); };
+  const effect = cache.createLease();
+  effect.retain([resource(1)]);
+  effect.retain([resource(2)]);
+  effect.close();
+  assert.equal(scans, 0);
+  assert.equal(cache.owner.stats().entries, 2);
+  const another = cache.createLease();
+  assert.throws(() => another.retain([resource(1, 4)]), /conflicting/);
+  assert.equal(another.frames.size, 0);
+  another.retain([resource(3)]);
+  await another.prepare();
+  assert.equal(cache.owner.stats().entries, 3);
+  another.retain([resource(2)]);
+  assert.equal(cache.owner.stats().entries, 2);
+  manifest.close();
+  assert.equal(cache.owner.stats().entries, 1);
+  another.close();
+  assert.equal(cache.owner.stats().entries, 0);
+});

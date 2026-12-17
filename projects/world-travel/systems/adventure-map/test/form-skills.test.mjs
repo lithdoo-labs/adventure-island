@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {FORM_ATTACKS,validateFormConfig,resolveSkillCommand,canUseFormCommand} from '../avatar/form-skills.mjs';
 import {createBodyActionState,prepareBodyArrival,advanceBodyAction,admitSkill,applyAdmission,tickMorph,endMorph} from '../avatar/avatar-body-action.mjs';
-import {createPresentationState,presentationPhase,applyAdmission as applyPresentation,advancePresentation} from '../presentation/combat/skill-presentation.mjs';
+import {freezeDeep} from '../combat/mob/mob-contract.mjs';
+import {createSceneProjection} from '../../../../../src/presentation/projection/scene-projection.mjs';
+import {effectRenderNode,forkPresentation,createPresentationState,presentationPhase,applyAdmission as applyPresentation,advancePresentation} from '../presentation/combat/skill-presentation.mjs';
 
 const config = JSON.parse(await readFile(new URL('../../../content/skills.json',import.meta.url)));
 function fixture() {
@@ -183,4 +185,41 @@ test('each attack rejects the last locked step and accepts its own reuse boundar
     advanceBodyAction(state,{deltaMs:20});
     assert.equal(press(state,button).accepted,true,id);
   }
+});
+
+test('speculative wave ticks reuse only deeply frozen clips and isolate mutable playback',()=>{
+  const {plan,press}=fixture(), state=createPresentationState(7);
+  press(state,'east');
+  const first=plan.effects['5111006'];
+  first.columns=Array.from({length:4},()=>structuredClone(first));
+  freezeDeep(plan);
+  const attack=admitSkill(state,{plan,button:'leftTrigger',locomotion:'stand',facing:'left'});
+  applyPresentation(state,{...attack,wave:{originX:12,originY:23,waveSteps:5}},plan);
+  state.transformEffect={key:'transform',facing:'left',clip:first.clip,ready:true,elapsedMs:0,durationMs:500};
+  const before=structuredClone(state),next=forkPresentation(state);
+  advancePresentation(next,{deltaMs:20});
+  const children=sample=>presentationPhase(sample,{locomotion:'stand',plan}).effects
+    .map((e,i)=>effectRenderNode({...e,worldX:12,worldY:23,rank:i+1}));
+  const scene=createSceneProjection({key:'root',attrs:{},data:{},children:children(state)});
+  const patch=scene.prepare({children:children(next)});
+  assert.equal(patch.nodes.length,6);
+  for(const node of patch.nodes){
+    assert.deepEqual(node.attrs.set,{'elapsed-ms':'20'});
+    assert.equal(node.data,undefined);
+  }
+  assert.equal(next.activeCast.body.clip,state.activeCast.body.clip);
+  assert.equal(next.transformEffect.clip,state.transformEffect.clip);
+  assert.equal(next.effects.length,5);
+  for(const [i,track] of next.effects.entries()){
+    assert.equal(track.clip,state.effects[i].clip);
+    assert.equal(track.elapsedMs,20);
+    track.origin.worldX++;
+  }
+  next.reuseDeadlineBySkill['5111006']++;
+  assert.deepEqual(state,before);
+  const restored=structuredClone(state);
+  Object.freeze(restored.effects[0].clip);
+  const retry=forkPresentation(restored);
+  retry.effects[0].clip.frames[0].durationMs++;
+  assert.deepEqual(restored,before);
 });

@@ -5,6 +5,7 @@
 import { nextClipBoundaryMs, seekClipPresentation } from "../../../../../../src/presentation/components/ms-avatar/src/presentation-timing.mjs";
 import { presentationTimingAttrs } from "../../../../../../src/presentation/components/ms-avatar/src/presentation-attrs.mjs";
 
+import { isDeeplyFrozen } from "../../combat/mob/mob-contract.mjs";
 import { buildPlayerContactPlan } from "../../combat/contact/contact-plan.mjs";
 import { loadDamageGlyphPlan } from "./damage-glyph-plan.mjs";
 
@@ -24,6 +25,24 @@ export function createPresentationState(sceneEpoch=0) {
   return {...createBodyActionState(sceneEpoch),effectSerial:0,bodyOpacity:255,
     bodyFade:null,transformEffect:null,effects:[]};
 }
+// Keep plan clips stable across speculative ticks so projection only sends timing
+// updates. Restored or caller-owned mutable clips still need an isolated copy.
+function forkTrack(track) {
+  if (!track || !isDeeplyFrozen(track.clip)) return structuredClone(track);
+  const {clip, ...live} = track;
+  return {...structuredClone(live), clip};
+}
+export function forkPresentation({activeCast, effects, transformEffect, ...state}) {
+  const next = structuredClone(state);
+  if (activeCast) {
+    const {body, ...cast} = activeCast;
+    next.activeCast = {...structuredClone(cast), body:forkTrack(body)};
+  } else next.activeCast = activeCast;
+  next.effects = effects.map(forkTrack);
+  next.transformEffect = forkTrack(transformEffect);
+  return next;
+}
+
 export function displayedBodyOpacity(state) {
   const fade = state.bodyFade;
   return fade ? Math.round(fade.targetOpacity * fade.elapsedMs / fade.durationMs) : state.bodyOpacity;

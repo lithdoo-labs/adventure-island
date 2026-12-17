@@ -71,7 +71,7 @@ import {
   withLiveWorldPlacement,
 } from "./avatar/avatar-locomotion.mjs";
 import {
-  createPresentationState,
+  createPresentationState, forkPresentation,
   displayedBodyAction,
   effectRenderNode,
   loadSkillPresentationPlan,
@@ -515,7 +515,7 @@ export default defineSubsystem((scope) => ({
         let clock=transportMs;
         let {ticket,field:nextField,movement:nextMovement,body:nextPresentation,jump}=prepareActorTicks({
           handler:lrss,combat:lrss.combat,count,segments:footholdCollisionPlan.segments,body:presentation,field:fieldState,movement:lrss.movement,jump:jumpLatch,intent:movementIntent,
-          stepMovement:stepAvatarMovement,writes:body=>avatarExecutionWrites(body,skillPlan),ready:sceneGate.ready,
+          forkBody:forkPresentation,stepMovement:stepAvatarMovement,writes:body=>avatarExecutionWrites(body,skillPlan),ready:sceneGate.ready,
           ordinaryPrepared:sceneGate.ready&&ordinaryPlan!==null,travelPending:field=>field.portalTravel?.phase==='preparing',
           avatar:avatarTemplate,skillPlan,visuals:contactVisuals,
           afterTick(result,{body,field,movement,stunned,runtime}){

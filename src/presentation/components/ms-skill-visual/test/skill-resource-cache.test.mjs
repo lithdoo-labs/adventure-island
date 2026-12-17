@@ -162,3 +162,30 @@ test('transient effects reuse admitted pages without rescanning the manifest, bu
   another.close();
   assert.equal(cache.owner.stats().entries, 0);
 });
+
+test('damage families follow manifest replacement and handoff while every glyph still matches its version and size',()=>{
+  const {cache}=fixture();
+  const owner=cache.createLease({manifest:true}), sprite=cache.createLease();
+  const glyphs=Array.from({length:21},(_,i)=>({
+    ...resource(i), resource:{namespace:'resource.Effect',contentVersion:version,
+      key:'basic/NoRed'+(i===20?'0/Miss':Math.floor(i/10)+'/'+i%10)},
+  }));
+  const [first]=glyphs;
+  owner.retain(glyphs);
+  sprite.assertDamageManifest([first]);
+  sprite.retain([first]);
+  sprite.assertDamageManifest([first]);
+  assert.throws(()=>sprite.assertDamageManifest([{...first,width:3}]),/outside/);
+  const changed={...first,resource:{...first.resource,contentVersion:'sha256:'+'b'.repeat(64)}};
+  assert.throws(()=>sprite.assertDamageManifest([changed]),/outside/);
+  owner.retain(glyphs.slice(1));
+  assert.throws(()=>sprite.assertDamageManifest([first]),/21 glyphs/);
+  const handoff=cache.createLease({manifest:true});
+  handoff.retain([changed]);
+  sprite.assertDamageManifest([changed]);
+  assert.throws(()=>sprite.assertDamageManifest([first]),/outside/);
+  handoff.close();
+  assert.throws(()=>sprite.assertDamageManifest([first]),/21 glyphs/);
+  owner.close();
+  sprite.close();
+});

@@ -6,11 +6,11 @@ import {projectAvatarLocomotionAttrs} from './avatar-locomotion.mjs';
 import {avatarCombatQueries} from './avatar-combat-queries.mjs';
 
 export function prepareActorTicks({handler,combat,count,body,field,segments,movement,jump,intent,stepMovement,writes,
-  contactView=value=>value,ready,ordinaryPrepared,travelPending,avatar,skillPlan,visuals,afterTick}) {
+  forkBody=structuredClone,contactView=value=>value,ready,ordinaryPrepared,travelPending,avatar,skillPlan,visuals,afterTick}) {
   let stunned=false;
   const use=(state,work)=>handler.withAvatarWrites(writes(state),work);
   const ticket=combat.prepareTicks(count,prior=>{
-    const previousBodyKey=body.activeBody.key;body=structuredClone(body);
+    const previousBodyKey=body.activeBody.key;body=forkBody(body);
     const expired=body.activeBody.kind==='morph'&&body.morphRemainingMs<=20;
     return use(body,write=>{
       if(expired)write.write('morph',field);
@@ -35,7 +35,7 @@ export function prepareActorTicks({handler,combat,count,body,field,segments,move
   },(result,runtime)=>{
     const before=projectAvatarLocomotionAttrs(field).action;
     movement=result.movement;field=applyMovementToFieldState(field,movement);
-    if(result.dispelMorph){body=structuredClone(body);use(body,write=>write.write('dispel',field));}
+    if(result.dispelMorph){body=forkBody(body);use(body,write=>write.write('dispel',field));}
     if(!body.activeCast&&before!==projectAvatarLocomotionAttrs(field).action)body={...body,locomotionElapsedMs:0};
     return afterTick?.(result,{body,field,movement,stunned,runtime});
   });

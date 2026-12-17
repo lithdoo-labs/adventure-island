@@ -58,6 +58,9 @@ export function uniqueBy(values, key) {
 // Only remember graphs we have walked to completion. A caller may have
 // shallow-frozen a record that still contains mutable children.
 const deeplyFrozen = new WeakSet();
+export function isDeeplyFrozen(value) {
+  return deeplyFrozen.has(value);
+}
 export function freezeDeep(value) {
   if (value && typeof value === "object" && !deeplyFrozen.has(value)) {
     for (const child of Object.values(value)) freezeDeep(child);

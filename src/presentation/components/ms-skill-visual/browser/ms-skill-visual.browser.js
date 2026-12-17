@@ -1776,6 +1776,7 @@ function validateSkillResources(data) {
 class SkillResourceCache {
   constructor(client, { decodeBitmap = (blob) => createImageBitmap(blob) } = {}) {
     this.leases = new Set();
+    this.damageManifest = null;
     this.service = getRenderResourceService(client);
     this.priorities = new Map();
     this.owner = new DecodedResourceOwner({
@@ -1835,6 +1836,16 @@ class SkillResourceCache {
     return covers(lease.frames) && (!next || covers(next));
   }
 
+  // Transient sprites cannot change the declared glyphs. Map handoffs can.
+  _damageManifest() {
+    if (!this.damageManifest) {
+      const manifests = [...this.leases].filter(l => l.manifest && !l.closed);
+      const declared = manifests.length === 1 ? manifests[0].frames : new Map(manifests.flatMap(l => [...l.frames]));
+      this.damageManifest = {declared, complete: new Set()};
+    }
+    return this.damageManifest;
+  }
+
   createLease({ manifest = false } = {}) {
     const cache = this;
     const lease = {
@@ -1844,17 +1855,23 @@ class SkillResourceCache {
         const next = validateSkillResources({ resources: frames.map(skillImage) });
         const retained = cache._coveredByManifest(this, next) ? null : cache._retained(this, next);
         this.frames = next;
+        if (manifest) cache.damageManifest = null;
         this.generation += 1;
         if (retained) cache.owner.retain(new Set(retained.keys()));
       },
       assertDamageManifest(glyphs) {
         const family = damageGlyphFamily(glyphs[0]?.resource);
         if (glyphs.some(g => damageGlyphFamily(g.resource) !== family)) throw new TypeError('mixed damage glyph families');
-        const manifests = [...cache.leases].filter(l => l.manifest && !l.closed);
-        const declared = new Map(manifests.flatMap(l => [...l.frames]));
-        const names = new Set([...declared.values()].filter(f => f.resource.namespace === 'resource.Effect'
-          && new RegExp(`^basic/${family}(?:[01]/[0-9]|0/Miss)$`).test(f.resource.key)).map(f => f.resource.key));
-        if (names.size !== 21) throw new Error('damage glyph manifest must declare all 21 glyphs');
+        const {declared, complete} = cache._damageManifest();
+        if (!complete.has(family)) {
+          const pattern = new RegExp(`^basic/${family}(?:[01]/[0-9]|0/Miss)$`);
+          const names = new Set();
+          for (const {resource} of declared.values()) {
+            if (resource.namespace === 'resource.Effect' && pattern.test(resource.key)) names.add(resource.key);
+          }
+          if (names.size !== 21) throw new Error('damage glyph manifest must declare all 21 glyphs');
+          complete.add(family);
+        }
         for (const g of glyphs) {
           const d = declared.get(skillResourceKey(g));
           if (!d || d.width !== g.width || d.height !== g.height) throw new Error('damage glyph is outside the prepared manifest');
@@ -1890,6 +1907,7 @@ class SkillResourceCache {
         this.generation += 1;
         const covered = cache._coveredByManifest(this);
         cache.leases.delete(this);
+        if (manifest) cache.damageManifest = null;
         this.frames.clear();
         if (cache.leases.size === 0) cache.owner.dispose();
         else if (!covered) cache.owner.retain(new Set(cache._retained(null, null).keys()));
@@ -2462,6 +2480,7 @@ class MsDamageNumber extends DamageNumberHTMLElement {
   receiveRenderData(data) {
     try {
       validateDamageNumberData(data);
+      this._identity = JSON.stringify(data.presentation);
       if (data !== this._data) { this.cancelRenderPreparation(); this._data = data; }
       this._update();
     } catch (error) { this._data = null; this._fail(error); }
@@ -2487,10 +2506,14 @@ class MsDamageNumber extends DamageNumberHTMLElement {
     try {
       const attrs = validateDamageNumberAttrs(Object.fromEntries(DAMAGE_NUMBER_ATTRS.map(name=>[name,this.getAttribute(name)])));
       const motion = damageNumberMotion(Number(attrs['elapsed-ms']));
-      const rule = this._style.sheet.cssRules[0];
-      rule.style.left = `${attrs['world-x']}px`; rule.style.top = `${Number(attrs['world-y'])+motion.offsetY}px`; rule.style.zIndex = attrs['stack-rank'];
-      this._canvas.style.opacity = String(motion.alpha);
-      const identity = JSON.stringify(this._data.presentation);
+      const style = this._style.sheet.cssRules[0].style;
+      const left = `${attrs['world-x']}px`, top = `${Number(attrs['world-y'])+motion.offsetY}px`;
+      if (style.left !== left) style.left = left;
+      if (style.top !== top) style.top = top;
+      if (style.zIndex !== attrs['stack-rank']) style.zIndex = attrs['stack-rank'];
+      const opacity = String(motion.alpha);
+      if (this._canvas.style.opacity !== opacity) this._canvas.style.opacity = opacity;
+      const identity = this._identity;
       if (motion.expired || identity === this._retiredIdentity) {
         this._retiredIdentity = identity;
         this.cancelRenderPreparation(); this.setAttribute('data-render-state','ready'); return;

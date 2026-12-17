@@ -29,6 +29,7 @@ export class MsDamageNumber extends DamageNumberHTMLElement {
   receiveRenderData(data) {
     try {
       validateDamageNumberData(data);
+      this._identity = JSON.stringify(data.presentation);
       if (data !== this._data) { this.cancelRenderPreparation(); this._data = data; }
       this._update();
     } catch (error) { this._data = null; this._fail(error); }
@@ -54,10 +55,14 @@ export class MsDamageNumber extends DamageNumberHTMLElement {
     try {
       const attrs = validateDamageNumberAttrs(Object.fromEntries(DAMAGE_NUMBER_ATTRS.map(name=>[name,this.getAttribute(name)])));
       const motion = damageNumberMotion(Number(attrs['elapsed-ms']));
-      const rule = this._style.sheet.cssRules[0];
-      rule.style.left = `${attrs['world-x']}px`; rule.style.top = `${Number(attrs['world-y'])+motion.offsetY}px`; rule.style.zIndex = attrs['stack-rank'];
-      this._canvas.style.opacity = String(motion.alpha);
-      const identity = JSON.stringify(this._data.presentation);
+      const style = this._style.sheet.cssRules[0].style;
+      const left = `${attrs['world-x']}px`, top = `${Number(attrs['world-y'])+motion.offsetY}px`;
+      if (style.left !== left) style.left = left;
+      if (style.top !== top) style.top = top;
+      if (style.zIndex !== attrs['stack-rank']) style.zIndex = attrs['stack-rank'];
+      const opacity = String(motion.alpha);
+      if (this._canvas.style.opacity !== opacity) this._canvas.style.opacity = opacity;
+      const identity = this._identity;
       if (motion.expired || identity === this._retiredIdentity) {
         this._retiredIdentity = identity;
         this.cancelRenderPreparation(); this.setAttribute('data-render-state','ready'); return;

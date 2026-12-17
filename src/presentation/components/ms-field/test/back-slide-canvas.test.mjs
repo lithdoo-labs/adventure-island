@@ -1,7 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BACK_PHASE_MARGIN_PX, chooseBackCanvas } from "../src/elements.mjs";
+import { BACK_PHASE_MARGIN_PX, chooseBackCanvas, chooseFieldCanvas } from "../src/elements.mjs";
 import { FIELD_CANVAS_LIMITS } from "../src/limits.mjs";
+
+test("only oversized device surfaces fall back to logical pixels at DPR 1–4", () => {
+  for (const ratio of [1, 2, 3, 4]) {
+    const edge = Math.floor(FIELD_CANVAS_LIMITS.maxCanvasWidth / ratio);
+    assert.equal(chooseFieldCanvas(edge, edge, ratio).ratio, ratio);
+    for (const [w, h] of [[1247, 340], [372, 1249], [1280, 720]]) {
+      const surface = chooseBackCanvas({ canvasWidth: w, canvasHeight: h }, 1, 1, ratio);
+      assert.equal(surface.ratio, 1);
+      assert.deepEqual([surface.w, surface.h, surface.deviceW, surface.deviceH], [w, h, w, h]);
+    }
+    assert.equal(chooseFieldCanvas(315, 268, ratio).ratio, ratio);
+  }
+  for (const ratio of [NaN, Infinity, 0, -1, 5]) assert.equal(chooseFieldCanvas(800, 600, ratio), null);
+  assert.equal(chooseBackCanvas(null, 2049, 340, 2), null);
+  assert.equal(chooseBackCanvas(null, 800, 2049, 1), null);
+});
+
+test("scroll margins use the selected surface ratio, including after fallback", () => {
+  const surface = chooseBackCanvas({
+    canvasWidth: 1280, canvasHeight: 480, tileHorizontal: true, parallaxRx: -20,
+  }, 1, 1, 2);
+  assert.equal(surface.externalPhase, true);
+  assert.equal(surface.ratio, 1);
+  assert.equal(surface.deviceW, 1280 + 2 * BACK_PHASE_MARGIN_PX);
+  assert.equal(surface.deviceH, 480);
+});
 
 test("large repeat spacing does not enlarge the backing canvas", () => {
   const layout = { canvasWidth: 800, canvasHeight: 600, tileHorizontal: true, tileVertical: true,

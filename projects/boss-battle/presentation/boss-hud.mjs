@@ -3,6 +3,11 @@ import {altarStatus} from '../systems/boss-map/boss/status.mjs';
 // Product-side adapter. Only scalar snapshots cross the boundary to the browser.
 const key = field => 'boss-hud:e' + field.sceneEpoch;
 
+export function bossHudTransition(field, departing) {
+  return field.boss?.event.kind === 'altar'
+    ? {key: key(field), attrs: {set: {departing: String(departing)}}} : null;
+}
+
 export function bossHudRoot(field, boss) {
   const status = altarStatus(field.boss, boss);
   return status && {key: key(field), tag: 'bb-altar-status', attrs: {}, data: {status}, children: []};

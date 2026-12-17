@@ -7,6 +7,12 @@
 
 资源读取由 Renderer resource client 作用域内的共享池负责：同一 `namespace/key/contentVersion` 只读取一次，并以 8 路并发向 LoomRealm Content 请求。每个 Paint Unit 仍独立解码和绘制自己的有限 Canvas；组件断开只取消自身等待，不会中断其他组件共享的 immutable Content 读取。
 
+## 高分辨率画布
+
+`ms-map-back`、`ms-map-object` 和 `ms-reactor` 按图层选择实际绘制倍率。首选倍率由视口缩放和设备像素比决定。放大后超过单边 2048 或总计 4,194,304 像素时，该图层回退到 1 倍，由视口完成缩放。逻辑尺寸、相机坐标和重复间距保持不变。仅滚动缓冲区超限时，优先取消额外边距，保留基础画布倍率。
+
+分配画布和绘制变换必须使用同一倍率，包括动画换帧和重新布局。逻辑画布本身超限、设备倍率无效或资源加载失败时，仍由场景准备流程报告错误。`ms-map-batch` 继续使用分片绘制。
+
 ## M4 Avatar 接入路径
 
 - 玩家宿主：`ms-world-item`（世界坐标 + `stack-rank` + 可选`body-tint`）。
@@ -34,6 +40,7 @@ M8.3 DR-05的`body-tint`仅允许在`ms-world-item`，省略为`#ffffff`，显�
 
 ```powershell
 node src/presentation/components/ms-field/scripts/build.mjs --check
+node --test src/presentation/components/ms-field/test/back-slide-canvas.test.mjs
 node --test src/presentation/components/ms-field/test/field-project.test.mjs src/presentation/components/ms-field/test/map-222-field.test.mjs src/presentation/components/ms-field/test/map-222-canonical.test.mjs src/presentation/components/ms-field/test/validate.test.mjs src/presentation/components/ms-field/test/snapshot.test.mjs src/presentation/components/ms-field/test/store-bridge.test.mjs src/presentation/components/ms-field/test/performance-baseline.test.mjs src/presentation/components/ms-field/test/carrier-lifecycle.test.mjs
 node --test src/presentation/components/ms-field/test/chromium.test.mjs src/presentation/components/ms-field/test/map-222-chromium-canonical.test.mjs
 node --test projects/world-travel/test/adventure-map-field-bridge.test.mjs

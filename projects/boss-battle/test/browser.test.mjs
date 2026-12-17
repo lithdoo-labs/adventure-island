@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createServer} from 'node:http';
 import {createGameServer, prefix} from '../scripts/serve.mjs';
+import {assertFirstFieldFrame} from '../../../tests/helpers/field-first-frame.mjs';
 import {stats, project, threshold} from './altar-config.mjs';
 import {projectRoot} from '../scripts/content.mjs';
 const {chromium} = createRequire(new URL('../../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
@@ -18,7 +19,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
     return serve(req, res);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch(), page = await browser.newPage({viewport: {width: 1000, height: 700}});
+  const browser = await chromium.launch(), page = await browser.newPage({viewport: {width: 1000, height: 700}, deviceScaleFactor: 2});
   const errors = [], snapshots = [], output = resolve(projectRoot, process.env.BB_BROWSER_OUTPUT || '.work/browser');
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error' || message.text().includes('Boss Battle portal failed')) errors.push(message.text()); });
@@ -161,6 +162,12 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       document.querySelector('ms-viewport-frame')?.diagnostics().presentation?.state === 'ready' &&
       document.querySelector('ms-viewport-frame').diagnostics().transition.phase === 'idle' &&
       ['stand2', 'alert'].includes(document.querySelector('ms-avatar')?.getAttribute('action')), mapId, {timeout: mapId === '280030000' ? 30000 : 12000});
+    const coveredAltar = () => page.waitForFunction(() => {
+      const hud = document.querySelector('bb-altar-status');
+      if (!hud || document.querySelector('ms-viewport-frame').diagnostics().transition.alpha !== 1) return false;
+      if (hud.shadowRoot.querySelector('section').getClientRects().length) throw Error('altar HUD over black frame');
+      return true;
+    }, null, {timeout: 6000});
     // Recovery from a contact hit can interrupt the next key press in a long fight.
     // Count only confirmed casts, and require an actual pose before the release checks.
     async function castInFight(id, key, action) {
@@ -188,7 +195,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       snapshots.push(approach);
       assert.ok(Math.abs(approach.x - x) <= 20, JSON.stringify([id, approach.x]));
       const started = performance.now();
-      await page.keyboard.down('ArrowUp');
+      await Promise.all([assertFirstFieldFrame(page, id), page.keyboard.down('ArrowUp')]);
       await settled(id);
       const entryMs = Math.round(performance.now() - started);
       await page.waitForTimeout(350);
@@ -206,6 +213,13 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       assert.equal(boss.skills, 0);
       assert.equal(boss.mobs, 0);
       if (id === '280030000') {
+        await page.waitForFunction(() => {
+          const opening = [...document.querySelectorAll('ms-effect[visible=true]')].filter(n =>
+            n._data.clip.frames[0].resource.key.includes('/regen/'));
+          return opening.length === 9 && opening.every(n => n.dataset.renderState === 'ready' &&
+            Number(n.getAttribute('frame-index')) > 0) && !document.querySelector('ms-world-item[visible=true] > ms-mob');
+        }, null, {timeout: 5000});
+        await page.screenshot({path: resolve(output, 'altar-regen.png')});
         await page.waitForFunction(() => {
           const parts = [...document.querySelectorAll('ms-world-item[visible=true] > ms-mob')];
           return parts.length === 9 && parts.every(n => {
@@ -423,7 +437,8 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         }
       } else if (id === '220080001') await cast('KeyX', 'rush');
       else await cast('ShiftLeft', 'swingP1');
-      if (id === '200090010') {
+      const returnToMarket = async () => {
+        if (id !== '200090010') return page.keyboard.press('ArrowUp');
         // Rush, recoil and Roar recovery can all overlap the exit approach.
         // Press Up while grounded inside the portal instead of waiting through the next contact.
         const deadline = performance.now()+15000;
@@ -444,7 +459,8 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
             } else await page.waitForTimeout(35);
           }
         } finally { if (held) await page.keyboard.up(held); }
-      } else await page.keyboard.press('ArrowUp');
+      };
+      await Promise.all([assertFirstFieldFrame(page, '910000000'), id === '280030000' && coveredAltar(), returnToMarket()]);
       await settled('910000000');
       await ready();
       const back = await snapshot('return ' + id);
@@ -482,7 +498,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         assert.equal(revisit.diagnostics.presentation.binding.sceneEpoch, back.diagnostics.presentation.binding.sceneEpoch + 1);
         // Leave during the new wind-up. No pending arm hit can follow the player into the market.
         await page.waitForFunction(() => document.querySelector('ms-mob[action^=attack]'), null, {timeout: 5000});
-        await page.keyboard.press('ArrowUp');
+        await Promise.all([coveredAltar(), page.keyboard.press('ArrowUp')]);
         await settled('910000000');
         await ready();
         const returned = await snapshot('return from second altar visit');

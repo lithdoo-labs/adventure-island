@@ -92,8 +92,8 @@ test("enforces bounded actions, frames and layers", () => {
   assert.throws(() => validateAvatarPlan(tooManyLayers), /at most 32 entries/);
 });
 
-test("rejects a plan whose serialized AvatarPlanV1 data exceeds its 262,144-byte application cap", () => {
-  const candidate = plan();
+test("accepts equipped plans above 256 KiB and enforces the 512 KiB AvatarPlanV1 cap", () => {
+  assert.equal(AVATAR_PLAN_LIMITS.maxDataBytes, 512 * 1024);
   const wide = {
     formatVersion: 1,
     zOrder: ["body"],
@@ -115,8 +115,12 @@ test("rejects a plan whose serialized AvatarPlanV1 data exceeds its 262,144-byte
       })),
     });
   }
+  const bulk = wide.actions.bulk;
+  const equipped = { ...wide, actions: { bulk: { ...bulk, frames: bulk.frames.slice(0, 50) } } };
+  assert.ok(measureAvatarPlanDataBytes(equipped) > 256 * 1024);
+  assert.equal(validateAvatarPlan(equipped), equipped);
   assert.throws(() => measureAvatarPlanDataBytes(wide), RangeError, "bounded measurer aborts at the budget");
-  assert.throws(() => validateAvatarPlan(wide), /exceeds the AvatarPlanV1 application-level cap of 262144/);
+  assert.throws(() => validateAvatarPlan(wide), /exceeds the AvatarPlanV1 application-level cap of 524288/);
 });
 
 test("accepts a sprite and frame whose estimated pixels exceed the obsolete 12 MiB limit", () => {

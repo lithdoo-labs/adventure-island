@@ -2,6 +2,8 @@ import {decimalAttr} from '../render-attribute.mjs';
 /** Pure Movement -> RenderNode projection helpers (no simulation or DOM). */
 import { staticWorldOrderKey, playerWorldOrderKey, attachedEffectOrderKey } from "../../../../../../src/content/map/world-order.mjs";
 import { planWorldRanks } from "./world-rank-plan.mjs";
+import { applyProjectionPatches } from "../render-node-patches.mjs";
+import { projectFieldViewUpdates } from "../../../../../../src/presentation/projection/field-view.mjs";
 import { playerSortKey } from "../../../../../../src/presentation/components/ms-field/src/player-node.mjs";
 import {
   PLAYER_AVATAR_KEY,
@@ -56,8 +58,9 @@ export function playerStackRankPlan(children, player, effect = null, minimumCapa
 
 /** Build the first authoritative snapshot before the Domain becomes visible. */
 export function projectInitialMovementRoot(root, fieldState, camera) {
-  const rankPlan = playerStackRankPlan(root.children, fieldState.player, fieldState.effectRank ?? null);
-  const byKey = new Map(root.children.map((child) => [child.key, child]));
+  const positioned = applyProjectionPatches(root.children, projectFieldViewUpdates(root.children, camera));
+  const rankPlan = playerStackRankPlan(positioned, fieldState.player, fieldState.effectRank ?? null);
+  const byKey = new Map(positioned.map((child) => [child.key, child]));
   const worldAttrs = projectPlayerWorldAttrs(fieldState.player);
   const avatarAttrs = projectAvatarLocomotionAttrs(fieldState);
 

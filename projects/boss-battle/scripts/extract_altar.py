@@ -123,6 +123,8 @@ def extract(parser, out):
             artwork, info, audio = {}, {}, {}
             actions = {name: checked_clip(source, reviewed, tid, name, dest, artwork)
                        for name in ("stand", "fly", "move", "hit1", "die1") if name in reviewed}
+            if not summon and "regen" in reviewed:
+                actions["regen"] = checked_clip(source, reviewed, tid, "regen", dest.with_name("[resource]Effect"), warnings)
             info["skills"] = list(reviewed["info"].get("skill", {}).values())
             for name in reviewed:
                 if not name.startswith("skill"):

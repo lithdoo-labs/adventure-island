@@ -10,7 +10,7 @@ from audit_helios import require
 CONFIG = Path(__file__).resolve().parents[1] / "content/initial-avatar.json"
 FOLDERS = {
     "head": "", "body": "", "hair": "Hair/", "face": "Face/",
-    "weapon": "Weapon/", "cap": "Cap/", "coat": "Coat/", "glove": "Glove/",
+    "weapon": "Weapon/", "cap": "Cap/", "cape": "Cape/", "coat": "Coat/", "glove": "Glove/",
     "pants": "Pants/", "shoes": "Shoes/", "eyeAcc": "Accessory/", "earAcc": "Accessory/",
 }
 

@@ -18,7 +18,7 @@ const CONTENT_VERSION_PATTERN = /^sha256:[0-9a-f]{64}$/;
 /**
  * Hard bounds for AvatarPlanV1.
  *
- * AvatarPlanV1 applies an Adventure Island component-level cap of 262,144
+ * AvatarPlanV1 applies an Adventure Island component-level cap of 524,288
  * compact UTF-8 bytes to this actor's RenderNode.data. Render Update v1 does
  * not impose a generic RenderNode.data byte limit. The plan is one actor's
  * currently needed actions only — never a catalogue of every character,
@@ -27,7 +27,7 @@ const CONTENT_VERSION_PATTERN = /^sha256:[0-9a-f]{64}$/;
  */
 const AVATAR_PLAN_LIMITS = Object.freeze({
   /** AvatarPlanV1 application-level compact RenderNode.data byte cap. */
-  maxDataBytes: 262_144,
+  maxDataBytes: 512 * 1024,
   maxZOrderEntries: 64,
   maxActions: 32,
   maxActionNameBytes: 64,

@@ -1154,6 +1154,42 @@ test("M7.7 failed animated Back replacement retains last-good pixels", { timeout
   assert.deepEqual(page.__pageErrors, []);
 });
 
+test("DPR 4 animation preserves the last source pixel when switching between native and fallback canvases", async t => {
+  const page = await chromium.newPage({ deviceScaleFactor: 4 });
+  t.after(() => page.close());
+  await page.addScriptTag({ content: scriptBytes.toString("utf8") });
+  for (const tag of ["ms-map-back", "ms-map-object", "ms-reactor"]) {
+    const samples = await page.evaluate(tag => {
+      const host = document.createElement(tag);
+      host._box = { worldX: 0, worldY: 0 };
+      const frames = [480, 575].map(w => ({
+        image: { pageWidth: w, pageHeight: 32, source: { x: 0, y: 0, w, h: 32 } },
+      }));
+      host._validated = { mode: "local-animation", frames };
+      host._frameBitmaps = frames.map(({ image }) => {
+        const bitmap = document.createElement("canvas");
+        bitmap.width = image.pageWidth;
+        bitmap.height = image.pageHeight;
+        const ctx = bitmap.getContext("2d");
+        ctx.fillStyle = "#ff0000";
+        ctx.fillRect(bitmap.width - 1, bitmap.height - 1, 1, 1);
+        return bitmap;
+      });
+      const canvas = host.shadowRoot.querySelector("canvas");
+      return [0, 1, 0].map(index => {
+        host._displayFrame = index;
+        if (tag === "ms-map-back") host._redrawBack();
+        else host._redrawFrame();
+        const ctx = canvas.getContext("2d");
+        const edge = ctx.getImageData(canvas.width - 1, canvas.height - 1, 1, 1).data;
+        return [canvas.style.width, canvas.width, canvas.height, ctx.getTransform().a, ...edge];
+      });
+    }, tag);
+    const small = ["480px", 1920, 128, 4, 255, 0, 0, 255];
+    assert.deepEqual(samples, [small, ["575px", 575, 32, 1, 255, 0, 0, 255], small], tag);
+  }
+});
+
 test('world movement keeps the admitted placement until rank, visibility, data or the attribute set changes', async t => {
   const page = await chromium.newPage();
   t.after(() => page.close());

@@ -69,6 +69,26 @@ test("initial snapshot uses snapped authority coordinates, camera, and Foothold 
   assert.equal(fieldState.camera.cameraY, camera.cameraY);
 });
 
+test("arrival snapshot aligns pinned backgrounds and flow objects without a movement tick", async () => {
+  const { plan } = await buildCanonicalAdventureFieldPlanContent({ gameRoot: repoRoot });
+  const player = plan.root.children.find(child => child.key === "player:adventure");
+  const back = {
+    key: "back", tag: "ms-map-back", attrs: { "view-x": "-452", "view-y": "-10" },
+    data: { layout: { pinToViewportX: true, pinToViewportY: true }, provenance: { sortKey: 1 } },
+  };
+  const flow = {
+    key: "flow", tag: "ms-map-object", attrs: { "world-x": "75", "world-y": "-10" },
+    data: { layout: { worldLeft: 75, pinToViewportY: true }, provenance: { sortKey: 2 } },
+  };
+  const root = { ...plan.root, children: [back, flow, player] };
+  const arrival = projectInitialMovementRoot(root, plan.fieldState, { cameraX: 2860, cameraY: -444 });
+  const attrs = key => arrival.children.find(child => child.key === key).attrs;
+  assert.deepEqual([attrs("back")["view-x"], attrs("back")["view-y"]], ["2860", "-444"]);
+  assert.deepEqual([attrs("flow")["world-x"], attrs("flow")["world-y"]], ["75", "-444"]);
+  assert.equal(back.attrs["view-x"], "-452");
+  assert.equal(flow.attrs["world-y"], "-10");
+});
+
 test("a foothold change on map 222000000 patches only the player", async () => {
   const { plan } = await buildCanonicalAdventureFieldPlanContent({ gameRoot: repoRoot });
   const movement = createMovementState({

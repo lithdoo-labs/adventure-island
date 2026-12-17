@@ -11,7 +11,7 @@ import {DEFAULT_VIEWPORT_RANGE, resolveViewportFrame} from '../../../../src/pres
 import {entrance, prepareTravel} from './travel.mjs';
 import {sceneAudio} from './audio.mjs';
 import {preloadRoot, preloadPatch, matchesPreload, PRELOAD_CHANNEL} from '../../presentation/core-preload.mjs';
-import {bossHudRoot, bossHudPatch} from '../../presentation/boss-hud.mjs';
+import {bossHudRoot, bossHudPatch, bossHudTransition} from '../../presentation/boss-hud.mjs';
 import {createMapHost} from './runtime.mjs';
 
 // Keep short arenas inside their source VR even on large displays.
@@ -63,7 +63,12 @@ export default defineSubsystem(scope => ({
       publishSceneChanges(domain, {nodes, edits});
     }, sound => domain.emit(sound));
     let field;
-    const transition = createMapTransition(gate, patch => domain.update(patch), () => {
+    const transition = createMapTransition(gate, patch => {
+      // The HUD is a sibling of the viewport. Cover it in the same publication
+      // and restore it on reveal, including a failed portal preparation.
+      const hud = bossHudTransition(field, patch.nodes[0].data.set.transition !== null);
+      domain.update(hud ? {...patch, nodes: [...patch.nodes, hud]} : patch);
+    }, () => {
       last = performance.now();
       accumulator = 0;
       presses.length = 0;

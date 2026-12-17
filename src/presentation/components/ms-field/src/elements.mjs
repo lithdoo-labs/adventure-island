@@ -176,6 +176,17 @@ function deviceCanvasFitsBudget(width, height) {
     && width * height <= FIELD_CANVAS_LIMITS.maxCanvasPixels;
 }
 
+// A whole-device-pixel scale is an optimization. Preserve the logical surface
+// and let the viewport scale the original pixels if the enlarged canvas won't fit.
+export function chooseFieldCanvas(w, h, ratio) {
+  if (!Number.isFinite(ratio) || ratio <= 0 || ratio > FIELD_CANVAS_LIMITS.maxDevicePixelRatio
+    || !deviceCanvasFitsBudget(w, h)) return null;
+  const deviceW = Math.round(w * ratio);
+  const deviceH = Math.round(h * ratio);
+  if (deviceCanvasFitsBudget(deviceW, deviceH)) return { w, h, deviceW, deviceH, ratio };
+  return ratio > 1 ? { w, h, deviceW: w, deviceH: h, ratio: 1 } : null;
+}
+
 /**
  * Split a batch's CSS bounds into abutting slices whose device canvases fit
  * the field budget. Placement coordinates stay in batch space; each slice
@@ -774,39 +785,18 @@ function backAxisSlides(layout, axis) {
 export function chooseBackCanvas(layout, fallbackW, fallbackH, ratio) {
   const baseW = layout?.canvasWidth ?? fallbackW;
   const baseH = layout?.canvasHeight ?? fallbackH;
-  if (!Number.isFinite(baseW) || !Number.isFinite(baseH) || baseW <= 0 || baseH <= 0) return null;
-  const baseDeviceW = Math.round(baseW * ratio);
-  const baseDeviceH = Math.round(baseH * ratio);
-  if (!deviceCanvasFitsBudget(baseDeviceW, baseDeviceH)) return null;
+  const base = chooseFieldCanvas(baseW, baseH, ratio);
+  if (!base) return null;
   const marginX = backAxisSlides(layout, "x") ? BACK_PHASE_MARGIN_PX : 0;
   const marginY = backAxisSlides(layout, "y") ? BACK_PHASE_MARGIN_PX : 0;
-  if (marginX === 0 && marginY === 0) {
-    return {
-      w: baseW,
-      h: baseH,
-      deviceW: baseDeviceW,
-      deviceH: baseDeviceH,
-      externalPhase: false,
-      marginX: 0,
-      marginY: 0,
-    };
-  }
   const w = baseW + marginX * 2;
   const h = baseH + marginY * 2;
-  const deviceW = Math.round(w * ratio);
-  const deviceH = Math.round(h * ratio);
-  if (w * h > BACK_SLIDE_MAX_LOCAL_PIXELS || !deviceCanvasFitsBudget(deviceW, deviceH)) {
-    return {
-      w: baseW,
-      h: baseH,
-      deviceW: baseDeviceW,
-      deviceH: baseDeviceH,
-      externalPhase: false,
-      marginX: 0,
-      marginY: 0,
-    };
+  // Never reduce the base resolution just to keep optional scroll margins.
+  if ((marginX || marginY) && w * h <= BACK_SLIDE_MAX_LOCAL_PIXELS) {
+    const padded = chooseFieldCanvas(w, h, base.ratio);
+    if (padded?.ratio === base.ratio) return { ...padded, externalPhase: true, marginX, marginY };
   }
-  return { w, h, deviceW, deviceH, externalPhase: true, marginX, marginY };
+  return { ...base, externalPhase: false, marginX: 0, marginY: 0 };
 }
 
 export function paintBackTiles(context, bitmap, image, layout, draw, offset = [0, 0], scrollOffsetX = 0, screenAnchorX = null, surface = null, screenAnchorY = null, slide = null) {
@@ -1353,14 +1343,13 @@ export class MsMapBack extends SpikeElement {
     const pageH = frame.image?.pageHeight ?? frame.image?.source?.h ?? 0;
     const chosen = chooseBackCanvas(layout, pageW, pageH, ratio);
     if (!chosen) return;
-    this._externalPhase = chosen.externalPhase;
-    this._marginX = chosen.marginX;
-    this._marginY = chosen.marginY;
-    if (this._canvas.width !== chosen.deviceW || this._canvas.height !== chosen.deviceH) {
+    if (this._canvas.width !== chosen.deviceW || this._canvas.height !== chosen.deviceH
+      || this._canvasCssW !== chosen.w || this._canvasCssH !== chosen.h
+      || this._marginX !== chosen.marginX || this._marginY !== chosen.marginY) {
       this._sizeBackCanvas(layout, pageW, pageH, ratio);
     }
     const context = this._canvas.getContext("2d");
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.setTransform(chosen.ratio, 0, 0, chosen.ratio, 0, 0);
     context.imageSmoothingEnabled = false;
     const anchor = this._horizontalAnchor();
     const anchorY = this._verticalAnchor();
@@ -1906,8 +1895,7 @@ export class MsMapObject extends SpikeElement {
     if (hasLastGood && contentSignature === this._paintedSignature && this._state === "ready") {
       if (selected !== this._displayFrame) {
         this._displayFrame = selected;
-        this._fitUnlaidFrameCanvas(validated.frames[selected]);
-        this._redrawFrame();
+        if (!this._redrawFrame()) return;
       }
       if (layoutSignature !== this._layoutSignature) {
         this._relayoutViewportSurface(attrs.value.visible, box, validated);
@@ -1948,48 +1936,19 @@ export class MsMapObject extends SpikeElement {
 
   _relayoutViewportSurface(visible, box, validated) {
     if (!this._canvas || this._frameBitmaps.length === 0) return;
-    const layout = validated.layout;
-    const frame = validated.frames[this._displayFrame] ?? validated.frames[0];
-    const ratio = viewportPaintRatio(this);
-    if (ratio === null) {
-      this._failInput({ code: "RESOURCE_LIMIT", path: "canvas", detail: "device pixel ratio is outside the field budget" });
-      return;
-    }
-    const canvasW = layout?.canvasWidth ?? frame.image.source.w;
-    const canvasH = layout?.canvasHeight ?? frame.image.source.h;
-    const deviceW = Math.round(canvasW * ratio);
-    const deviceH = Math.round(canvasH * ratio);
-    if (!deviceCanvasFitsBudget(deviceW, deviceH)) {
-      this._failInput({ code: "RESOURCE_LIMIT", path: "canvas", detail: "map object canvas budget exceeded" });
-      return;
-    }
     // Animation callbacks capture the prior scroll/layout values.
     this._stopAnim();
-    this._canvas.width = deviceW;
-    this._canvas.height = deviceH;
-    this._canvas.style.width = cssPx(canvasW);
-    this._canvas.style.height = cssPx(canvasH);
     this._validated = validated;
     this._box = box;
-    this._redrawFrame();
+    if (!this._redrawFrame()) return;
     this._writeHost(visible, box);
     this._syncAnimLoop();
   }
 
-  _fitUnlaidFrameCanvas(frame) {
-    if (!this._canvas || !frame || this._validated?.layout) return;
-    const canvasW = frame.image.source.w;
-    const canvasH = frame.image.source.h;
-    if (this._canvas.style.width === cssPx(canvasW) && this._canvas.style.height === cssPx(canvasH)) return;
-    const ratio = viewportPaintRatio(this);
-    if (ratio === null) return;
-    const deviceW = Math.round(canvasW * ratio);
-    const deviceH = Math.round(canvasH * ratio);
-    if (!deviceCanvasFitsBudget(deviceW, deviceH)) return;
-    this._canvas.width = deviceW;
-    this._canvas.height = deviceH;
-    this._canvas.style.width = cssPx(canvasW);
-    this._canvas.style.height = cssPx(canvasH);
+  _objectSurface(validated, index) {
+    const { layout, frames } = validated;
+    const { w, h } = frames[index].image.source;
+    return chooseFieldCanvas(layout?.canvasWidth ?? w, layout?.canvasHeight ?? h, viewportPaintRatio(this));
   }
 
   _syncAnimLoop() {
@@ -2059,21 +2018,28 @@ export class MsMapObject extends SpikeElement {
     }, () => this._paintAnimation()) ?? false;
     if (this._animationDirty) return;
     if (previous !== box) this._writeHost(this._desiredVisible, box);
-    this._fitUnlaidFrameCanvas(this._validated.frames[this._displayFrame]);
     this._redrawFrame(false);
     this._animationPaints += 1;
   }
 
-  _redrawFrame(countCommit = true) {
+  _redrawFrame(countCommit = true, surface = null) {
     this._animationDirty = false;
     this._paintScene?.forgetPaint?.(this);
     if (!this._canvas || !this._validated) return;
     const bitmap = this._frameBitmaps[this._displayFrame];
     if (!bitmap) return;
     const frame = this._validated.frames[this._displayFrame];
+    surface ??= this._objectSurface(this._validated, this._displayFrame);
+    if (!surface) {
+      this._failInput({ code: "RESOURCE_LIMIT", path: "canvas", detail: "map object canvas budget exceeded" });
+      return false;
+    }
+    const { w, h, deviceW, deviceH, ratio } = surface;
+    if (this._canvas.width !== deviceW) this._canvas.width = deviceW;
+    if (this._canvas.height !== deviceH) this._canvas.height = deviceH;
+    if (this._canvas.style.width !== cssPx(w)) this._canvas.style.width = cssPx(w);
+    if (this._canvas.style.height !== cssPx(h)) this._canvas.style.height = cssPx(h);
     const context = this._canvas.getContext("2d");
-    const ratio = viewportPaintRatio(this);
-    if (ratio === null) return;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.imageSmoothingEnabled = false;
     paintMapObjectFrame(
@@ -2087,6 +2053,7 @@ export class MsMapObject extends SpikeElement {
       this._flowElapsedMs,
     );
     if (countCommit) this._paintCommits += 1;
+    return true;
   }
 
   async _loadFrames(validated, signature, epoch, controller, visible, box) {
@@ -2129,22 +2096,8 @@ export class MsMapObject extends SpikeElement {
       visible = attrs.value.visible;
       const initialFrame = validated.frameIndex ?? 0;
       box = this._hostBox(attrs.value, validated, initialFrame);
-      const layout = validated.layout;
-      const frame = validated.frames[initialFrame];
-      const canvasW = layout?.canvasWidth ?? frame.image.source.w;
-      const canvasH = layout?.canvasHeight ?? frame.image.source.h;
-      const deviceW = Math.round(canvasW * ratio);
-      const deviceH = Math.round(canvasH * ratio);
-      if (!deviceCanvasFitsBudget(deviceW, deviceH)) {
-        throw Object.assign(new Error("map object canvas budget exceeded"), { code: "RESOURCE_LIMIT" });
-      }
-      this._canvas.width = deviceW;
-      this._canvas.height = deviceH;
-      this._canvas.style.width = cssPx(canvasW);
-      this._canvas.style.height = cssPx(canvasH);
-      const context = this._canvas.getContext("2d");
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.imageSmoothingEnabled = false;
+      const surface = this._objectSurface(validated, initialFrame);
+      if (!surface) throw Object.assign(new Error("map object canvas budget exceeded"), { code: "RESOURCE_LIMIT" });
       this._releaseBitmaps();
       this._frameBitmaps = bitmaps;
       adopted = true;
@@ -2155,7 +2108,7 @@ export class MsMapObject extends SpikeElement {
       this._box = box;
       this._scrollOffsetX = 0;
       this._scrollPixel = 0;
-      this._redrawFrame();
+      this._redrawFrame(true, surface);
       this._paintedSignature = signature;
       this._contentSignature = mapObjectContentSignature(validated);
       this._layoutSignature = mapObjectLayoutSignature(validated);

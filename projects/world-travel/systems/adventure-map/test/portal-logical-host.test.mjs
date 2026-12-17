@@ -19,15 +19,15 @@ const records=JSON.parse(gunzipSync(await readFile(resolve(root,'tests/fixtures/
 const rawPlans=records.m87.entries.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>JSON.parse(Buffer.from(e.body,'base64')));
 const plain=v=>JSON.parse(JSON.stringify(v));
 const logicalField=({camera,...field})=>plain(field);
-const reference=await loadBaselineMapRuntime({outputDirectory:directory,extraModules:['portal-transaction','portal-trigger','portal-automatic','portal-target-resolve','mob-skill-content','movement-render-projection','portal-scene-epoch']});
+const reference=await loadBaselineMapRuntime({outputDirectory:directory,extraModules:['portal-transaction','portal-trigger','portal-automatic','portal-target-resolve','mob-skill-content','movement-render-projection','portal-scene-epoch',
+  'back-view-projection','obj-flow-view-projection','render-node-patches']});
 const source=execFileSync('git',['show',`${baselineCommit}:projects/world-travel/systems/adventure-map/portal-runtime-bridge.mjs`],{cwd:root,encoding:'utf8'});
 const evaluation=source.slice(source.indexOf('export function evaluatePortalOnUpEdge'),source.indexOf('export async function prepareCrossMapPortalCommit')).replaceAll('export function','function');
 const original=runInNewContext(evaluation+'\n({evaluatePortalOnUpEdge,evaluatePortalCandidate})',{
   ...reference,mapEnvironmentIsSwim,
 });
 
-// Only the local controller and uncontacted water plane differ from the pinned
-// client. Use its own renderer to check the complete resulting scene and ranks.
+// Keep the pinned renderer as the oracle for local depth and the complete scene.
 function expectedLocalArrival(commit) {
   const movementState=commit.movementState.medium==='water'
     ? {...commit.movementState,layer:7,platform:0} : commit.movementState;
@@ -36,12 +36,17 @@ function expectedLocalArrival(commit) {
   const expected={...commit,movementState,fieldState};
   if(commit.crossMap){
     const root=reference.applySceneEpochToRenderRoot(commit.projection.root,commit.sceneEpoch);
-    expected.renderRoot=reference.projectInitialMovementRoot(root,fieldState,commit.camera);
+    const initial=reference.projectInitialMovementRoot(root,fieldState,commit.camera);
+    // The pinned client deferred these offsets until the camera moved.
+    expected.renderRoot={...initial,children:reference.applyProjectionPatches(initial.children,[
+      ...reference.projectBackCameraUpdates(initial.children,commit.camera),
+      ...reference.projectObjFlowCameraUpdates(initial.children,commit.camera),
+    ])};
   }
   return expected;
 }
 
-test('logical Portal planning matches pinned behavior with corrected local depth on 122 original maps',async()=>{
+test('logical Portal planning matches pinned behavior with corrected local depth and arrival camera on 122 original maps',async()=>{
   let commits=0,decisions=0;const trace=createHash('sha256');
   for(const raw of rawPlans){
     const old=structuredClone(raw),current=structuredClone(raw);

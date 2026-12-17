@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildAdventureAvatarPlan } from "../src/adventure-adapter.mjs";
-import { layoutFrame, measureAvatarPlanDataBytes, occludedLayers } from "../src/avatar-model.mjs";
+import { AVATAR_PLAN_LIMITS, layoutFrame, measureAvatarPlanDataBytes, occludedLayers } from "../src/avatar-model.mjs";
 
 const repoRoot = worldTravelRoot;
 const libraryRoot = path.join(repoRoot, "content", "[FSDB]adventure");
@@ -171,7 +171,7 @@ test("projects the one-hand set onto stand1/walk1 and crops the body atlas", asy
   assert.ok(plan.expression.frames.length > 1);
   assert.equal(plan.expression.frames[0].layers[0].id, "face");
   assert.ok(plan.expression.frames[0].delay > 0);
-  assert.ok(measureAvatarPlanDataBytes(plan) <= 262_144);
+  assert.ok(measureAvatarPlanDataBytes(plan) <= AVATAR_PLAN_LIMITS.maxDataBytes);
 });
 
 test("projects the two-hand set onto stand2/walk2 and can carry swingO1 or eburster", async () => {
@@ -191,9 +191,9 @@ test("projects the two-hand set onto stand2/walk2 and can carry swingO1 or eburs
   const tripleFrame = triple.actions.fullSwingTriple.frames[0];
   assert.equal(tripleFrame.rotate, 90);
   assert.deepEqual(tripleFrame.move, [-84, -85]);
-  assert.ok(measureAvatarPlanDataBytes(swing) <= 262_144);
-  assert.ok(measureAvatarPlanDataBytes(burst) <= 262_144);
-  assert.ok(measureAvatarPlanDataBytes(triple) <= 262_144);
+  assert.ok(measureAvatarPlanDataBytes(swing) <= AVATAR_PLAN_LIMITS.maxDataBytes);
+  assert.ok(measureAvatarPlanDataBytes(burst) <= AVATAR_PLAN_LIMITS.maxDataBytes);
+  assert.ok(measureAvatarPlanDataBytes(triple) <= AVATAR_PLAN_LIMITS.maxDataBytes);
 });
 
 test("omits a missing action, rejects two stances, a skin mismatch, and defaults to stand1", async () => {

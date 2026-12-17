@@ -26,6 +26,12 @@ test('standalone HUD fits portrait, landscape and desktop screens without captur
           host.receiveRenderData({status});
           const panel = host.shadowRoot.querySelector('section');
           const box = panel.getBoundingClientRect();
+          if (status.phase === 'victory' && (Math.abs(box.left + box.width / 2 - innerWidth / 2) > 1 ||
+              Math.abs(box.top + box.height / 2 - innerHeight * .32) > 1)) throw Error('victory position');
+          host.setAttribute('departing', 'true');
+          if (panel.getClientRects().length) throw Error('HUD visible during cover');
+          host.setAttribute('departing', 'false');
+          if (!panel.getClientRects().length) throw Error('HUD missing after cancelled departure');
           const hint = panel.querySelector('.cleanse');
           const rect = hint.getBoundingClientRect();
           if (hint.hidden === !!status.cleanse || hint.textContent !== '按 W 键解除异常' ||

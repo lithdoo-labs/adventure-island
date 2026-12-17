@@ -26,7 +26,7 @@
  */
 import { createHash } from "node:crypto";
 
-import { validateAvatarPlan, measureAvatarPlanDataBytes } from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
+import { AVATAR_PLAN_LIMITS, validateAvatarPlan, measureAvatarPlanDataBytes } from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
 import { paintCanvas } from "../../../../src/presentation/components/cms-actor/test/png.mjs";
 import {
   CANVAS_SPECS,
@@ -263,7 +263,7 @@ export function contentEntriesToParts(entries) {
 export function deriveCanonicalAvatarPlan(parts) {
   const plan = validateAvatarPlan(buildAvatarPlan(parts.looks, parts.zOrder, parts.imageIndex));
   const bytes = measureAvatarPlanDataBytes(plan);
-  if (bytes > 262_144) {
+  if (bytes > AVATAR_PLAN_LIMITS.maxDataBytes) {
     throw new TypeError(`derived AvatarPlanV1 is ${bytes} bytes, exceeding the frozen RenderNode.data cap`);
   }
   return plan;

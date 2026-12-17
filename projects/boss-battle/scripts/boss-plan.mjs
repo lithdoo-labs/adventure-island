@@ -106,7 +106,7 @@ async function compileTemplate({source, root, idle}, include, soundBank) {
   }
   const poses = {};
   for (const key of Object.keys(actions)) {
-    if (!key.startsWith('skill')) continue;
+    if (key !== 'regen' && !key.startsWith('skill')) continue;
     const frames = actions[key].frames.map(f => ({...f, resource: {...f.resource, namespace: 'resource.Effect'}}));
     poses[key] = {...actions[key], playback: {mode: 'hold'}, frames};
     delete actions[key];
@@ -161,8 +161,10 @@ export async function addEncounter(field, event, inputs, spawns, damage, resourc
       const id = name + ':pose';
       effects[id] = key + ':' + id;
       validateEffectData({clip: pose});
-      if (deferred) (onDemand[templateId] ??= {})[name] = {body: pose};
-      field.root.children.push(effect(effects[id], deferred ? pose.frames.slice(0, 1) : pose.frames));
+      // All nine opening poses start on the same tick. Prepare them with the scene.
+      const deferPose = deferred && name !== 'regen';
+      if (deferPose) (onDemand[templateId] ??= {})[name] = {body: pose};
+      field.root.children.push(effect(effects[id], deferPose ? pose.frames.slice(0, 1) : pose.frames));
     }
     for (const [name, attack] of Object.entries(attacks)) {
       if (warnings[name]) {

@@ -57,7 +57,7 @@ const TARGET_KEY = "player-1";
 
 const { generateSyntheticFsdb, COLORS, FRAME_MARKERS } = await import("./synthetic-fsdb.mjs");
 const { buildAvatarPlan, withResourceVersion } = await import("./look-adapter.mjs");
-const { validateAvatarPlan, measureAvatarPlanDataBytes } = await import("../src/avatar-model.mjs");
+const { AVATAR_PLAN_LIMITS, validateAvatarPlan, measureAvatarPlanDataBytes } = await import("../src/avatar-model.mjs");
 
 // ---------------------------------------------------------------------------
 // Shared fixture state
@@ -416,7 +416,7 @@ test("decoded-bitmap cache keeps its documented capacity bound across many frame
 
 test("avatarPlan built from the synthetic FSDB respects the frozen RenderNode.data byte cap", () => {
   const bytes = measureAvatarPlanDataBytes(avatarPlan);
-  assert.ok(bytes > 0 && bytes <= 262_144, `plan must fit the frozen cap (got ${bytes} bytes)`);
+  assert.ok(bytes > 0 && bytes <= AVATAR_PLAN_LIMITS.maxDataBytes, `plan must fit the frozen cap (got ${bytes} bytes)`);
   const distinctResources = new Set();
   for (const action of Object.values(avatarPlan.actions)) {
     for (const frame of action.frames) {

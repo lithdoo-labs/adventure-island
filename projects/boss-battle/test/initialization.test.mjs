@@ -15,7 +15,7 @@ import {installationSize} from '../scripts/installation-size.mjs';
 import {preloadRoot, preloadPatch, matchesPreload, PRELOAD_CHANNEL} from '../presentation/core-preload.mjs';
 import {requestedAction} from '../systems/boss-map/boss/core-action.mjs';
 import {collectRenderResources} from '../../../src/presentation/rendering/render-preparation.mjs';
-import {bossHudRoot, bossHudPatch} from '../presentation/boss-hud.mjs';
+import {bossHudRoot, bossHudPatch, bossHudTransition} from '../presentation/boss-hud.mjs';
 import {altarStatus} from '../systems/boss-map/boss/status.mjs';
 import {admitSkill, initialSkills, stepSkills} from '../systems/boss-map/skill/skill-runtime.mjs';
 import {advanceSummonPush} from '../systems/boss-map/boss/motion.mjs';
@@ -29,6 +29,12 @@ import {startRush, stepRush} from '../systems/boss-map/skill/rush-motion.mjs';
 import {addEncounter} from '../scripts/boss-plan.mjs';
 import {bindScene, entrance, prepareTravel} from '../systems/boss-map/travel.mjs';
 import {validateFieldTree} from '../../../src/presentation/components/ms-field/src/validate.mjs';
+import {createFieldView} from '../../../src/presentation/projection/field-view.mjs';
+import {createSceneProjection} from '../../../src/presentation/projection/scene-projection.mjs';
+import {cameraForViewport, stepCameraFollow} from '../../../src/presentation/components/ms-field/src/camera.mjs';
+import {projectBackCameraUpdates} from '../../../src/presentation/components/ms-field/src/back-view-projection.mjs';
+import {projectObjFlowCameraUpdates} from '../../../src/presentation/components/ms-field/src/obj-flow-view-projection.mjs';
+import {DEFAULT_VIEWPORT_RANGE, resolveViewportFrame} from '../../../src/presentation/components/ms-viewport/src/layout.mjs';
 import {sha256} from '../scripts/content.mjs';
 import {createMapHost, ambientNpcState, worldRanks} from '../systems/boss-map/runtime.mjs';
 import {freeMarketFrames, freeMarketRanks} from '../../../tests/helpers/free-market-reference.mjs';
@@ -211,7 +217,7 @@ const up = {action: 'down', button: 'up'};
 const signal = new AbortController().signal;
 
 test('all five scenes use the selected CMS079 parts, equipment and locomotion', async () => {
-  const parts = {head: 12000, body: 2000, hair: 38330, face: 21001, weapon: 1432010, cap: 1002502,
+  const parts = {head: 12000, body: 2000, hair: 38330, face: 21001, weapon: 1432010, cap: 1002502, cape: 1102073,
     coat: 1042001, glove: 1082002, pants: 1061129, shoes: 1072234, eyeAcc: 1022044, earAcc: 1032001};
   const report = JSON.parse(await readFile(resolve(projectRoot, 'dist/build-report.json')));
   assert.deepEqual(report.initialAvatar.parts, parts);
@@ -224,6 +230,18 @@ test('all five scenes use the selected CMS079 parts, equipment and locomotion', 
   assert.deepEqual(avatar.children.map(n => n.attrs.name), ['stand2', 'walk2', 'jump', 'fly', 'rope', 'ladder', 'prone', 'sit',
     'alert', 'alert3', 'burster1', 'burster2', 'rush', 'swingP1', 'swingP2']);
   assert.ok(avatar.data.expressions.hit);
+  const {pages: atlas, items} = avatar.data.sprites;
+  for (const action of avatar.children) {
+    for (const frame of action.data.clip.frames) {
+      const cape = frame.layers.filter(layer => layer.id.split(':')[0] === 'cape');
+      assert.ok(cape.length, 'missing cape in ' + action.attrs.name);
+      for (const layer of cape) {
+        const {page, source} = items[layer.sprite];
+        assert.equal(atlas[page].resource.key, 'equip/cape/01102073/0');
+        assert.ok(source.x + source.w <= atlas[page].width && source.y + source.h <= atlas[page].height);
+      }
+    }
+  }
   for (const clip of avatar.children.slice(0, 2)) {
     for (const frame of clip.data.clip.frames) {
       const slots = new Set(frame.layers.map(l => l.id.split(':')[0]));
@@ -235,6 +253,60 @@ test('all five scenes use the selected CMS079 parts, equipment and locomotion', 
     assert.deepEqual(avatarOf(scene), avatar);
     assert.deepEqual(scene.locomotionActions, {stand: 'stand2', walk: 'walk2', jump: 'jump',
       swim: 'fly', climb: 'rope', prone: 'prone', sit: 'sit'});
+  }
+});
+
+test('bootstrap and four round trips align the field before the first simulation tick', async () => {
+  function checkArrival(map, movement) {
+    const {bounds} = map.root.data;
+    const {left, right, top, bottom} = bounds.sourceBounds;
+    const range = {...DEFAULT_VIEWPORT_RANGE, maxWidth: Math.min(DEFAULT_VIEWPORT_RANGE.maxWidth, right - left),
+      maxHeight: Math.min(DEFAULT_VIEWPORT_RANGE.maxHeight, bottom - top)};
+    const follow = stepCameraFollow(null, movement, movement.simulationTimeMs);
+    const cameraAt = size => cameraForViewport({worldX: follow.x, worldY: follow.y}, size, bounds);
+    function aligned(children, camera, size) {
+      const label = map.mapId + ' at ' + size.width + 'x' + size.height;
+      assert.deepEqual(projectBackCameraUpdates(children, camera), [], label + ' backgrounds');
+      assert.deepEqual(projectObjFlowCameraUpdates(children, camera), [], label + ' flow');
+    }
+    // Each screen starts with a fresh host. In particular the altar clamps 1000x700 to 857x600.
+    for (const [w, h] of [[720,480], [996,719], [1000,700], [640,371], [960,557], [1920,1080], [640,900]]) {
+      const viewport = resolveViewportFrame(w, h, range);
+      const host = createMapHost(map, movement);
+      try {
+        host.publish({viewport}, (_, root) => {
+          const camera = cameraAt(viewport);
+          assert.equal(Number(root.attrs['camera-x']), camera.cameraX);
+          assert.equal(Number(root.attrs['camera-y']), camera.cameraY);
+          aligned(root.children, camera, viewport);
+        });
+      } finally { host.close(); }
+    }
+    // Sweep each axis independently from the same authored layout, without advancing combat.
+    const children = map.root.children.filter(n => n.tag === 'ms-map-back' || n.tag === 'ms-map-object');
+    assert.ok(children.some(n => n.tag === 'ms-map-back'));
+    const scene = createSceneProjection({...map.root, children});
+    const view = createFieldView(scene);
+    function resize(size) {
+      const camera = cameraAt(size);
+      const candidate = scene.prepare({updates: view(camera, size, true)});
+      aligned(candidate.root.children, camera, size);
+    }
+    for (let height = range.minHeight; height <= range.maxHeight; height++) resize({width: 900, height});
+    for (let width = range.minWidth; width <= range.maxWidth; width++) resize({width, height: 565});
+  }
+  const initial = createMapHost(field);
+  try { checkArrival(field, initial.state.movement); } finally { initial.close(); }
+  let current = field;
+  for (const gate of field.portals) {
+    for (const returning of [false, true]) {
+      const start = returning ? current.portals[0] : gate;
+      const next = await prepareTravel(content, current, start, 'right', signal);
+      try {
+        checkArrival(next.field, next.host.state.movement);
+        current = next.field;
+      } finally { next.host.close(); }
+    }
   }
 });
 
@@ -586,6 +658,10 @@ test('HUD adapter publishes detached snapshots only for the altar and only when 
   assert.equal(bossHudRoot(field, null), null);
   assert.equal(bossHudPatch(records.get('map200090010'), before, after), null);
   const root = bossHudRoot(arena, before);
+  assert.equal(bossHudTransition(field, true), null);
+  for (const departing of [true, false]) {
+    assert.deepEqual(bossHudTransition(arena, departing), {key: root.key, attrs: {set: {departing: String(departing)}}});
+  }
   assert.equal(root.data.status.count, 8);
   assert.equal(bossHudPatch(arena, before, before), null);
   const patch = bossHudPatch(arena, before, after);
@@ -654,14 +730,14 @@ test('altar keeps five depth bands, three distinct cores and reviewed arm clips'
   }
 });
 
-test('altar load retry and idle rollback preserve eight eligible arms and a protected core', async () => {
+test('altar opening uses the nine CMS079 regen poses once, with rollback and no early hit boxes', async () => {
   const bad = {...content, async resource(db, ns, key) {
     if (key === 'mob/8800003/die1/19') return {contentVersion: 'changed'};
     return content.resource(db, ns, key);
   }};
   const portal = field.portals[1];
   await assert.rejects(prepareTravel(bad, field, portal, 'right', signal), /Changed scene resource mob/);
-  const {host} = await prepareTravel(content, field, portal, 'right', signal);
+  const {host, field: arena} = await prepareTravel(content, field, portal, 'right', signal);
   try {
     const advance = (ticks, presses = []) => host.publish({viewport, ticks, presses}, () => {});
     for (let i = 0; i < 12; i++) advance(8);
@@ -676,25 +752,69 @@ test('altar load retry and idle rollback preserve eight eligible arms and a prot
     assert.deepEqual(altarStatus(records.get('map280030000').boss, initial.boss),
       {phase: 'arms', stage: 0, count: 8, total: 8});
     assert.ok(initial.boss.mobs.every(m => m.frameIndex === 0));
+    const plan = arena.boss;
+    const opening = initial.boss.mobs.filter(m => !m.hidden);
+    assert.equal(receivers(initial.boss, plan).receivers.length, 0);
+    for (const mob of opening) {
+      assert.equal(mob.action, 'regen');
+      const poseKey = plan.slots.find(s => s.key === mob.key).effects['regen:pose'];
+      const node = initial.root.children.find(n => n.key === poseKey);
+      assert.equal(node.attrs.visible, 'true');
+      assert.equal(initial.root.children.find(n => n.key === mob.key).attrs.visible, 'false');
+      const frames = node.data.clip.frames;
+      const {regen} = JSON.parse(await readFile(resolve(projectRoot, 'research/bosses/zakum', mob.templateId + '.json'))).mob;
+      assert.deepEqual(frames.map(f => [f.durationMs, f.origin]), Object.values(regen).map(f => [f.delay, f.origin]));
+    }
     assert.throws(() => host.publish({viewport, ticks: 5}, () => { throw Error('retry'); }), /retry/);
     assert.equal(host.state, initial);
     assert.deepEqual(advance(5).boss.mobs.filter(m => !m.hidden).map(m => m.frameIndex), [0, 0, 0, 0, 0, 0, 0, 0, 1]);
     assert.ok(advance(2).boss.mobs.every(m => m.hidden ? m.frameIndex === 0 : m.frameIndex === 1));
+    for (let i = 0; i < 5; i++) advance(8);
+    assert.equal(receivers(advance(6).boss, plan).receivers.length, 0);
+    const arms = advance(1);
+    assert.equal(arms.boss.time, 3080);
+    assert.equal(receivers(arms.boss, plan).receivers.length, 8);
+    assert.ok(arms.boss.mobs.slice(0, 8).every(m => m.action === 'stand'));
+    assert.ok(arms.boss.mobs.slice(0, 8).every(m => m.readyAt === arms.boss.time + plan.event.attackIntervalMs));
+    assert.equal(arms.boss.mobs[8].action, 'regen');
+    for (let i = 0; i < 3; i++) advance(8);
+    assert.equal(advance(7).boss.mobs[8].frameIndex, 18);
+    const standing = advance(1);
+    assert.equal(standing.boss.mobs[8].action, 'stand');
+    assert.ok(standing.boss.mobs[8].locked);
+    assert.ok(standing.boss.mobs.slice(0, 11).every(m => m.action === 'stand' && m.worldX === -10 && m.worldY === -216));
+    for (const slot of plan.slots.slice(0, 9)) {
+      assert.equal(standing.root.children.find(n => n.key === slot.effects['regen:pose']).attrs.visible, 'false');
+    }
+    assert.ok(validateFieldTree(standing.root).ok);
+  } finally { host.close(); }
+});
+
+test('the first attack after the opening targets four arms and leaves the core protected', async () => {
+  const {host} = await prepareTravel(content, field, field.portals[1], 'right', signal);
+  try {
+    const advance = (ticks, presses = []) => host.publish({viewport, ticks, presses}, () => {});
+    for (let i = 0; i < 19; i++) advance(8);
     const requests = [];
-    for (let i = 0; i < 13; i++) requests.push(...advance(8, i === 1 ? ['north'] : []).requests);
+    for (let i = 0; i < 8; i++) requests.push(...advance(8, i === 1 ? ['north'] : []).requests);
     assert.equal(requests.length, 1);
     assert.deepEqual(requests[0].targets.map(t => t.key.split(':')[1]).sort(), ['8800003','8800005','8800007','8800009']);
     assert.equal(host.state.boss.mobs[8].hp, undefined);
     assert.equal(host.state.boss.hits, 0);
-    assert.ok(host.state.boss.mobs.slice(0, 11).every(m => m.action === 'stand' && m.worldX === -10 && m.worldY === -216));
     assert.ok(validateFieldTree(host.state.root).ok);
   } finally { host.close(); }
 });
 
-// Isolate ordinary attacks in timing tests. The live two-second gate is covered above.
-function ordinaryAltar(source = records.get('map280030000')) {
+// Start isolated combat tests at the first standing frame.
+function combatAltar(source = records.get('map280030000')) {
   const altar = structuredClone(source);
   altar.boss.event.spawnMs = 20;
+  for (const t of Object.values(altar.boss.templates)) delete t.poseTiming.regen;
+  return altar;
+}
+
+function ordinaryAltar(source) {
+  const altar = combatAltar(source);
   for (const t of Object.values(altar.boss.templates)) t.info.skills = [];
   return altar;
 }
@@ -1299,7 +1419,9 @@ test('three health bars switch only after retirement and victory commits once, i
         const restarted = again.host.publish({viewport, ticks: 1}, () => {}).boss;
         assert.equal(restarted.phase, 'arms');
         assert.equal(restarted.victoryAt, undefined);
-        assert.equal(receivers(restarted, again.field.boss).receivers.length, 8);
+        assert.equal(receivers(restarted, again.field.boss).receivers.length, 0);
+        for (const ticks of [8,8,8,8,8,8,6]) again.host.publish({viewport,ticks},()=>{});
+        assert.equal(receivers(again.host.state.boss, again.field.boss).receivers.length, 8);
       } finally { again.host.close(); }
     } finally { back.host.close(); }
   } finally { host.close(); }
@@ -1702,8 +1824,7 @@ test('darkness rolls per line, displays outgoing MISS, and immunity blocks physi
 });
 
 test('mob spells use level, HP, MP, cooldown, authored pose, healing, and five summons split into ten', () => {
-  const altar = structuredClone(records.get('map280030000'));
-  altar.boss.event.spawnMs = 20;
+  const altar = combatAltar();
   const host = armHost(altar);
   const tick = (ticks=1,readyAction) => host.publish({ticks,readyAction,viewport},()=>{});
   try {
@@ -1749,9 +1870,8 @@ test('mob spells use level, HP, MP, cooldown, authored pose, healing, and five s
 });
 
 test('a real core hit applies its own seal level and mixed summon waves survive extended simulation', () => {
-  const altar = structuredClone(records.get('map280030000'));
+  const altar = combatAltar();
   const plan = altar.boss;
-  plan.event.spawnMs = 20;
   const host = armHost(altar);
   const tick = (ticks = 1, presses = []) => host.publish({ticks, presses, viewport,
     readyAction: requestedAction(plan, host.state.boss)?.token}, () => {});
@@ -1864,9 +1984,8 @@ test('ground summons turn toward the player and keep separate mirrored head anch
 });
 
 test('all altar spell levels have verified actions, timed buffs and mist expire, and refresh keeps cleanse eligibility', () => {
-  const altar = structuredClone(records.get('map280030000'));
+  const altar = combatAltar();
   const plan = altar.boss;
-  plan.event.spawnMs = 20;
   plan.event.cleanseDelayMs = 440;
   const bindings = new Set();
   for (const t of Object.values(plan.templates)) {
@@ -1913,8 +2032,7 @@ test('all altar spell levels have verified actions, timed buffs and mist expire,
 });
 
 test('victory clears active summons and ailments, with a playable route over the centre step from the right', () => {
-  const altar = structuredClone(records.get('map280030000'));
-  altar.boss.event.spawnMs = 20;
+  const altar = combatAltar();
   const host = armHost(altar, 130);
   const tick = (held = [], jumpPressed = false) => host.publish({ticks: 1, viewport, held, jumpPressed}, () => {});
   try {

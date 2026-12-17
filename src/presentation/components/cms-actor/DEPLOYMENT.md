@@ -55,7 +55,7 @@
 
 - 从 `struct.Look` / `struct.ZMap` 读取记录，解析 UOL、武器后缀、帧号钳制、部件缺动作不画；
 - 以可信 Content API 获取每张画布的 `contentVersion`；
-- 产出有界 `avatarPlan`（≤ 262,144 compact 字节，其余边界见 [IMPLEMENTATION.md](./IMPLEMENTATION.md) §3.1）投影到 `RenderNode.data`；
+- 产出有界 `avatarPlan`（≤ 524,288 compact 字节，其余边界见 [IMPLEMENTATION.md](./IMPLEMENTATION.md) §3.1）投影到 `RenderNode.data`；
 - 一次性动作（`brandish1` 等）按需包含在计划中，通过 `RenderDomain.emit` 的 `action` 事件触发，不写进 retained data。
 
 ## 6. 合成验证与真实素材的边界

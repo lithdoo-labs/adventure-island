@@ -54,7 +54,7 @@ export function projectBoss(state, field, nodes, add, previous) {
       for (const id of Object.values(effects)) attrs(id, {visible: 'false'});
       return;
     }
-    const posing = m.action.startsWith('skill');
+    const posing = Object.hasOwn(effects, m.action + ':pose');
     attrs(key, {...position(m.worldX, m.worldY), visible: String(!posing)});
     const base = nodes.get(bodyKey).data.actions;
     const deferred = field.boss.onDemand?.[m.templateId];

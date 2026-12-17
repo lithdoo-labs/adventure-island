@@ -115,7 +115,7 @@ expression: { name: "blink", frames: [{ delay: 60, layers: [/* 脸，以及跟�
 
 | 项 | 上界 |
 |---|---|
-| 序列化 `RenderNode.data` 中 `avatarPlan` 的 compact JSON UTF-8 | **262,144 字节**（AvatarPlanV1 组件级上限） |
+| 序列化 `RenderNode.data` 中 `avatarPlan` 的 compact JSON UTF-8 | **524,288 字节**（AvatarPlanV1 组件级上限） |
 | 图集解码字节 | **无固定上限**；`width/height` 是小图尺寸，不能代表整页 `ImageBitmap` 的内存 |
 | `zOrder` 条目 | 64 |
 | `actions` 条数 | 32 |

@@ -31,7 +31,7 @@ import {
   componentRoot,
 } from "./harness.mjs";
 import { buildRealAvatarPlan, readRealRecords } from "./real-look-adapter.mjs";
-import { measureAvatarPlanDataBytes } from "../src/avatar-model.mjs";
+import { AVATAR_PLAN_LIMITS, measureAvatarPlanDataBytes } from "../src/avatar-model.mjs";
 
 const IMAGE_NAMESPACE = "resource.图";
 const PRESENTATION_NAMESPACE = "resource.Presentation";
@@ -145,7 +145,7 @@ test("converted real records match the independently reverse-engineered 079 geom
 
 test("real avatarPlan is bounded and renderable", { skip: skipReason }, () => {
   const bytes = measureAvatarPlanDataBytes(plan);
-  assert.ok(bytes > 0 && bytes <= 262_144, `real plan must fit the frozen byte cap (got ${bytes})`);
+  assert.ok(bytes > 0 && bytes <= AVATAR_PLAN_LIMITS.maxDataBytes, `real plan must fit the frozen byte cap (got ${bytes})`);
   assert.deepEqual(Object.keys(plan.actions), ["stand1", "walk1", "jump", "brandish1"]);
   assert.deepEqual(plan.locomotionActions, { stand: "stand1", walk: "walk1", jump: "jump" });
   const distinct = new Set();

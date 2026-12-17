@@ -35,7 +35,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildAdventureAvatarPlan } from "../../../../src/presentation/components/cms-actor/src/adventure-adapter.mjs";
-import { measureAvatarPlanDataBytes, validateAvatarPlan } from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
+import { AVATAR_PLAN_LIMITS, measureAvatarPlanDataBytes, validateAvatarPlan } from "../../../../src/presentation/components/cms-actor/src/avatar-model.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -62,7 +62,7 @@ export const ADVENTURE_EXPRESSION = "default";
 export const AVATAR_PLAN_NAMESPACE = "struct.AdventureAvatarPlan";
 export const AVATAR_PLAN_KEY = "bootstrap";
 
-export const AVATAR_PLAN_DATA_BYTE_LIMIT = 262_144;
+export const AVATAR_PLAN_DATA_BYTE_LIMIT = AVATAR_PLAN_LIMITS.maxDataBytes;
 
 const RECORD_MIME = "application/json; charset=utf-8";
 const GROUP_MIME = "application/x-ndjson; charset=utf-8";

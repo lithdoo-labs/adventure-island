@@ -12,6 +12,7 @@ import {unpackField} from "../systems/adventure-map/map/field-record.mjs";
 import { installedStage } from "../scripts/m10/scope.mjs";
 import { waitForPwaInstallation } from "./pwa-installation.mjs";
 import { trackInstallationTransfer } from "../scripts/test-hub/installation-transfer.mjs";
+import { assertFirstFieldFrame } from "../../../tests/helpers/field-first-frame.mjs";
 
 const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
@@ -31,6 +32,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   const context = await browser.newContext({
     serviceWorkers: "allow",
     viewport: { width: 1000, height: 700 },
+    deviceScaleFactor: 2,
   });
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
@@ -206,19 +208,19 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   await music("Bgm00/FloralLife");
   const songs = {"200000000": "Bgm04/Shinin'Harbor", "211000100": "Bgm03/SnowyVillage", "230000000": "Bgm11/Aquarium",
     "220000000": "Bgm06/FantasticThinking", "221000000": "Bgm08/LetsMarch"};
+  async function enterPortal(mapId) {
+    await Promise.all([assertFirstFieldFrame(page, mapId), page.keyboard.press("ArrowUp", { delay: 30 })]);
+    await ready();
+  }
   for (const link of routes.links) {
     const entry = bootstrap.portalLogicalIndex.entries.find((portal) => portal.name === link.hubPortal);
     assert.ok(entry, `missing hub portal ${link.hubPortal}`);
     await moveX(entry.x);
-    await page.keyboard.press("ArrowUp", { delay: 30 });
-    await page.waitForFunction((id) => document.querySelector("ms-scene-view")?._data?.mapId === id, link.mapId, { timeout: 45_000 });
-    await ready();
+    await enterPortal(link.mapId);
     await music(songs[link.mapId]);
     const city = await snapshot();
     assert.equal(city.map, link.mapId, `expected arrival at ${link.label} (${link.mapId})`);
-    await page.keyboard.press("ArrowUp", { delay: 30 });
-    await page.waitForFunction(() => document.querySelector("ms-scene-view")?._data?.mapId === "910000000", null, { timeout: 45_000 });
-    await ready();
+    await enterPortal("910000000");
     await music("Bgm00/FloralLife");
     const back = await snapshot();
     assert.equal(back.map, "910000000");

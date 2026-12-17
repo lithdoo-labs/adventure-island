@@ -6,6 +6,7 @@
       :host{display:block;position:fixed;z-index:6;pointer-events:none;user-select:none;
         inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
         color:#fff3cd;font:700 clamp(14px,1.6vmin,24px)/1.2 "Microsoft YaHei",system-ui,sans-serif;text-shadow:0 1px 2px #100500}
+      :host([departing="true"]){display:none}
       section{box-sizing:border-box;position:absolute;left:50%;top:clamp(6px,1.45vh,24px);
         transform:translateX(-50%);width:min(31.5em,100% - 28px);padding:.5em 1.14em .64em;border-radius:5px;
         border:1px solid #f1b256;box-shadow:0 0 0 2px #35180b,0 3px 10px #150000b0,inset 0 0 0 2px #613115;
@@ -23,14 +24,14 @@
       .stage1 i{background:linear-gradient(#fff694,#ffb015 35%,#e76b06)}
       .stage2 i{background:linear-gradient(#ffd498,#ff6845 35%,#dd3116)}
       .stage3 i{background:linear-gradient(#ffb9ae,#f64355 35%,#b51431)}
-      .won{top:34%;text-align:center;width:min(24.3em,100% - 28px);padding:1.35em .85em}
+      .won{top:max(32%,4.6em);transform:translate(-50%,-50%);text-align:center;width:min(24.3em,100% - 28px);padding:1.35em .85em}
       .won strong{display:block;color:#ffd379;font-size:1.86em;letter-spacing:4px;margin:7px auto 10px}
       .won span{font-weight:500;font-size:.93em}
       .cleanse{position:absolute;top:calc(100% + .55em);left:0;width:100%;text-align:center;color:#fff6bd;text-shadow:0 1px 3px #000,0 0 5px #000}
       [hidden]{display:none}
       @media(max-width:420px),(max-height:420px){
         :host{font-size:13px}section{padding:4px 9px 5px}header{column-gap:6px;margin-bottom:3px}
-        .track{height:6px}.won{top:50%;transform:translate(-50%,-50%);padding:10px}
+        .track{height:6px}.won{padding:10px}
       }
     </style>
     <section>

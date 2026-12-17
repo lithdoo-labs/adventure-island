@@ -31,7 +31,9 @@ export function createMonster(slot, template, time, event) {
     mob.hp = info.maxHP;
     mob.mp = info.maxMP;
   }
-  mob.body = box(mob, geometry[idle][0]);
+  // The altar's regen frames carry no contact or damage rectangles.
+  if (!mob.hidden && template.poseTiming?.regen) mob.action = 'regen';
+  mob.body = mob.action === 'regen' ? null : box(mob, geometry[idle][0]);
   return mob;
 }
 
@@ -134,6 +136,16 @@ export function stepMonster(state, m, field, actions, movement, target, canCast 
     field.boss.onDemand[m.templateId][m.action].body;
   const before = m.elapsedMs;
   m.elapsedMs += 20;
+  if (m.action === 'regen') {
+    if (m.elapsedMs < duration(clip())) {
+      m.frameIndex = seekClipPresentation(clip(), m.elapsedMs).frameIndex;
+      return;
+    }
+    setAction(m, idle);
+    m.body = box(m, geometry[idle][0]);
+    // Keep the full opening attack interval available after the arm becomes targetable.
+    if (!m.locked) m.readyAt = state.time + field.boss.event.attackIntervalMs;
+  }
   if (m.locked) {
     m.frameIndex = seekClipPresentation(actions[idle], m.elapsedMs).frameIndex;
     return;

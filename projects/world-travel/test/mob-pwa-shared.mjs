@@ -59,10 +59,10 @@ export async function setup(t, { ids = ["222010000", "230040410"], cache = { max
     e => e.namespace === FIELD_PLAN_NAMESPACE && e.key === "bootstrap").body, "base64"));
   const bundleId = pwaBundleId(generation.generation, payload);
   const overrides = new Map([
-    ["installation-bundle.json", JSON.stringify({ bundleId, ...payload })],
-    ["installation-launch.json", JSON.stringify({ bundleId, presentation: payload.presentation })],
+    ["installation-bundle.json", JSON.stringify({ bundleId, ...payload }) + "\n"],
+    ["installation-launch.json", JSON.stringify({ bundleId, presentation: payload.presentation }) + "\n"],
   ]);
-  const files = new Set(["index.html", "generation.json", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js",
+  const files = new Set(["index.html", "bootstrap.js", "generation.json", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js",
     "installation-bundle.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"]);
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1"), name = url.pathname.slice(basePath.length) || "index.html";
@@ -70,7 +70,7 @@ export async function setup(t, { ids = ["222010000", "230040410"], cache = { max
     try {
       const bytes = overrides.get(name) ?? await readFile(new URL(name, staging));
       const mime = name.endsWith(".js") ? "text/javascript" : name.endsWith(".html") ? "text/html" : name.endsWith(".png") ? "image/png" : "application/json";
-      res.writeHead(200, { "Content-Type": mime, "Cache-Control": "no-store", "Service-Worker-Allowed": "/" }); res.end(bytes);
+      res.writeHead(200, { "Content-Type": mime, "Cache-Control": name === "installation-launch.json" ? "no-cache" : "no-store", "Service-Worker-Allowed": "/" }); res.end(bytes);
     } catch { res.writeHead(404).end(); }
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));

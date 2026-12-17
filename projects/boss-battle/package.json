@@ -18,7 +18,7 @@
     "test:browser": "node --test test/browser.test.mjs test/hud.browser.test.mjs test/core-preload.browser.test.mjs test/startup.browser.test.mjs"
   },
   "dependencies": {
-    "@loomrealm-game/common-controls": "0.1.0-beta.3",
+    "@loomrealm-game/common-controls": "0.1.0-beta.4",
     "@loomrealm/subsystem": "file:../../frameworks/loom-realm/packages/subsystem"
   },
   "devDependencies": {

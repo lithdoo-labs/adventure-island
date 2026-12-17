@@ -15,7 +15,9 @@ return createServer(async(req,res)=>{
   const inside=relative(root,path);
   if(!url.pathname.startsWith(prefix)||!inside||inside.startsWith('..')||isAbsolute(inside)||!(await stat(path)).isFile()){res.writeHead(404).end();return;}
   const type=/\.m?js$/.test(name)?'text/javascript':name.endsWith('.html')?'text/html':name.endsWith('.png')?'image/png':'application/json';
-  res.writeHead(200,{'content-type':type,'cache-control':'no-store'});createReadStream(path).on('error',()=>res.destroy()).pipe(res);
+  // LoomRealm validates the launch and shell as public assets, even in local previews.
+  const cache = ['service-worker.js','installation-bundle.json'].includes(name) ? 'no-store' : 'no-cache';
+  res.writeHead(200,{'content-type':type,'cache-control':cache});createReadStream(path).on('error',()=>res.destroy()).pipe(res);
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });
 }

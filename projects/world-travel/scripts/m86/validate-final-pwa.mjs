@@ -45,7 +45,7 @@ const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   const name=path.slice(prefix.length)||'index.html';
   if(!path.startsWith(prefix)||!(files.has(name)||['icons/icon-192.png','icons/icon-512.png'].includes(name))){res.writeHead(404).end();return;}
-  res.writeHead(200,{'Content-Type':name.endsWith('.js')?'text/javascript':name.endsWith('.html')?'text/html':name.endsWith('.png')?'image/png':'application/json','Cache-Control':'no-store','Service-Worker-Allowed':'/'});
+  res.writeHead(200,{'Content-Type':name.endsWith('.js')?'text/javascript':name.endsWith('.html')?'text/html':name.endsWith('.png')?'image/png':'application/json','Cache-Control':name==='installation-launch.json'?'no-cache':'no-store','Service-Worker-Allowed':'/'});
   if(fixture.map&&name==='worker-runner.js'){res.end(fixtureRunner.replace('__M86_FIXTURE__',()=>JSON.stringify(fixture)));return;}
   createReadStream(join(staging,name)).on('error',()=>res.destroy()).pipe(res);
 });

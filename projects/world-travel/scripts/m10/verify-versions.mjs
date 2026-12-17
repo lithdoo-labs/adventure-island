@@ -29,8 +29,8 @@ let active,interrupt,downloads;
 const server=createServer((req,res)=>{
   const route=new URL(req.url,'http://localhost').pathname;
   if (route===prefix+'installation-launch.json') {
-    res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});
-    res.end(JSON.stringify(active.launch));
+    res.writeHead(200,{'content-type':'application/json','cache-control':'no-cache'});
+    res.end(JSON.stringify(active.launch)+'\n');
   } else if (route===prefix+'installation-bundle.json') {
     downloads++;
     res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});

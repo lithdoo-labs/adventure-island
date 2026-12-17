@@ -8,7 +8,8 @@ import {
   occludedLayers,
   placeAnchoredLayers,
   resolveActionName,
-  rotatePoint,
+  avatarFrameTransform,
+  avatarLayerRects,
   validateAvatarPlan,
 } from "./avatar-model.mjs";
 
@@ -811,8 +812,6 @@ export class CmsActor extends HTMLElementBase {
     const canvas = this._canvas;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas 2D context is unavailable for cms-actor");
-    const mirror = (this.getAttribute("facing") === "right") !== Boolean(frame.flip);
-    const mirrorPivotX = frame.move?.[0] ?? 0;
     const layout = layoutFrame(frame, this._plan.zOrder, 0, 0);
     const base = { x: frame.move?.[0] ?? 0, y: frame.move?.[1] ?? 0 };
     const placedExpression = expressionLayers.length
@@ -838,30 +837,8 @@ export class CmsActor extends HTMLElementBase {
       return;
     }
 
-    const bodyItem = layout.positioned.find((item) => item.layer.id === "body") ?? layout.positioned[0];
-    const originX = bodyItem?.originX ?? mirrorPivotX;
-    const originY = bodyItem?.originY ?? (frame.move?.[1] ?? 0);
-    const rotate = frame.rotate;
-    const rects = drawItems.map((item) => {
-      const corners = [
-        [item.left, item.top],
-        [item.left + item.width, item.top],
-        [item.left + item.width, item.top + item.height],
-        [item.left, item.top + item.height],
-      ].map(([x, y]) => rotate ? rotatePoint(x, y, originX, originY, rotate) : [x, y]);
-      let left = Infinity;
-      let right = -Infinity;
-      let top = Infinity;
-      let bottom = -Infinity;
-      for (const [x, y] of corners) {
-        const mirroredX = mirror ? (2 * mirrorPivotX - x) : x;
-        if (mirroredX < left) left = mirroredX;
-        if (mirroredX > right) right = mirroredX;
-        if (y < top) top = y;
-        if (y > bottom) bottom = y;
-      }
-      return { left, right, top, bottom };
-    });
+    const transform = avatarFrameTransform(frame, layout, this.getAttribute("facing"));
+    const rects = avatarLayerRects(drawItems, transform);
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -920,20 +897,8 @@ export class CmsActor extends HTMLElementBase {
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, deviceWidth, deviceHeight);
     }
-    const translateX = mirror ? (2 * mirrorPivotX - minX) * dpr : -minX * dpr;
-    context.setTransform(dpr, 0, 0, dpr, translateX, -minY * dpr);
-    if (mirror) {
-      context.scale(-1, 1);
-      // Chromium/Skia rasterizes a negative-scale drawImage one device pixel
-      // below the analytic mirror (destination rect rounds toward lower X).
-      // Compensate so flipped texels land exactly on 2*pivot - x.
-      context.translate(-1, 0);
-    }
-    if (rotate) {
-      context.translate(originX, originY);
-      context.rotate(rotate * Math.PI / 180);
-      context.translate(-originX, -originY);
-    }
+    const { a, b, c, d, e, f } = transform;
+    context.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, (e - minX) * dpr, (f - minY) * dpr);
 
     for (const item of drawItems) {
       const source = item.layer.source;

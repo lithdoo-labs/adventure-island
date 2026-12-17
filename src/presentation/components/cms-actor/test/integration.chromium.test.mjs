@@ -12,8 +12,8 @@ import {worldTravelRoot} from "../../../../../tests/helpers/world-travel-fixture
  *    logical identity + expectedContentVersion for every painted canvas;
  *  - Canvas pixels: body/head/face/hair anchor alignment, front/back
  *    z-order (incl. alpha), left/right mirroring around the body origin —
- *    pixel-exact at deviceScaleFactor 1 AND 2, including a frame `move`
- *    mirror pivot. Source art faces left, so facing=left is the unmirrored
+ *    pixel-exact at deviceScaleFactor 1 AND 2, including the frame's
+ *    horizontal displacement. Source art faces left, so facing=left is the unmirrored
  *    pose and facing=right mirrors it;
  *  - stand1 / walk1 / jump frame advancement per WZ delay;
  *  - one-shot `action` events play once and return to the CURRENT
@@ -602,15 +602,13 @@ test("a 32-resource concurrent burst respects the LRU entry-count policy", { tim
   }
 });
 
-test("left/right mirroring is pixel-exact at deviceScaleFactor 1 and 2, including a frame move pivot", { timeout: 90_000 }, async (t) => {
+test("left/right mirroring is pixel-exact at deviceScaleFactor 1 and 2, including horizontal frame movement", { timeout: 90_000 }, async (t) => {
   for (const deviceScaleFactor of [1, 2]) {
     const page = await openBootstrappedPage(t, { deviceScaleFactor });
-    // Give the still jump frame an x-pivot so the mirror axis is provably
-    // derived from the frame `move`, not hardcoded at zero.
-    const pivot = 3;
-    const pivotPlan = clonePlan();
-    pivotPlan.actions.jump.frames[0].move = [pivot, -5];
-    await page.evaluate((view) => window.__applyView(view), actorView({ attrs: { locomotion: "jump" }, plan: pivotPlan }));
+    const moveX = 3;
+    const movedPlan = clonePlan();
+    movedPlan.actions.jump.frames[0].move = [moveX, -5];
+    await page.evaluate((view) => window.__applyView(view), actorView({ attrs: { locomotion: "jump" }, plan: movedPlan }));
     await waitAction(page, "jump", `jump active at dsf ${deviceScaleFactor}`);
     await waitFor(page, () => window.__actor()?.getAttribute("data-render-state") === "ready", `ready at dsf ${deviceScaleFactor}`);
     await waitFor(page, () => window.__actor().diagnostics().paintPending === false, `paint settled at dsf ${deviceScaleFactor}`);
@@ -620,11 +618,11 @@ test("left/right mirroring is pixel-exact at deviceScaleFactor 1 and 2, includin
     assert.equal(snapshot.width, Math.round(snapshot.cssWidth * deviceScaleFactor), "canvas backing store must scale with dpr");
 
     // Anchors stay aligned under the shifted composite at both DPRs.
-    // The mutated frame move [pivot, -5] shifts every rect by (3, -5).
-    await waitPixel(page, [POINTS.headOverBody[0] + pivot, POINTS.headOverBody[1] - 5], COLORS.head, `head anchored at dsf ${deviceScaleFactor}`);
-    await waitPixel(page, [POINTS.faceThroughHairHole[0] + pivot, POINTS.faceThroughHairHole[1] - 5], COLORS.face, `face visible at dsf ${deviceScaleFactor}`);
+    // The mutated frame move [moveX, -5] shifts every rect by (3, -5).
+    await waitPixel(page, [POINTS.headOverBody[0] + moveX, POINTS.headOverBody[1] - 5], COLORS.head, `head anchored at dsf ${deviceScaleFactor}`);
+    await waitPixel(page, [POINTS.faceThroughHairHole[0] + moveX, POINTS.faceThroughHairHole[1] - 5], COLORS.face, `face visible at dsf ${deviceScaleFactor}`);
 
-    const mirrored = await page.evaluate(async ({ pivotX }) => {
+    const mirrored = await page.evaluate(async () => {
       const capture = async (facing) => {
         window.__actor().setAttribute("facing", facing);
         await new Promise((resolve) => setTimeout(resolve, 200));
@@ -637,33 +635,25 @@ test("left/right mirroring is pixel-exact at deviceScaleFactor 1 and 2, includin
       };
       const right = await capture("right");
       const leftView = await capture("left");
-      const at = (snap, x, y) => {
-        const px = Math.round((x - snap.left) * snap.dpr);
-        const py = Math.round((y - snap.top) * snap.dpr);
-        if (px < 0 || py < 0 || px >= snap.width || py >= snap.height) return null;
-        const offset = (py * snap.width + px) * 4;
-        return [snap.data[offset], snap.data[offset + 1], snap.data[offset + 2], snap.data[offset + 3]];
-      };
-      let compared = 0;
-      let mismatches = 0;
-      let opaqueCompared = 0;
-      for (let x = -60 + 2 * pivotX; x <= 60 + 2 * pivotX; x += 2) {
-        for (let y = -70; y <= 5; y += 2) {
-          const r = at(right, x, y);
-          const l = at(leftView, 2 * pivotX - x, y);
-          if (r === null || l === null) continue;
-          compared += 1;
-          const same = r[3] === l[3] && (r[3] === 0 || (r[0] === l[0] && r[1] === l[1] && r[2] === l[2]));
-          if (!same) mismatches += 1;
-          if (r[3] > 0) opaqueCompared += 1;
+      const aligned = right.left + leftView.left === -right.width / right.dpr
+        && right.top === leftView.top && right.width === leftView.width && right.height === leftView.height;
+      const pixels = new Uint32Array(right.data.buffer);
+      const original = new Uint32Array(leftView.data.buffer);
+      let mismatches = 0, opaqueCompared = 0;
+      for (let y = 0; y < right.height; y++) {
+        for (let x = 0; x < right.width; x++) {
+          const i = y * right.width + x;
+          if (pixels[i] !== original[y * right.width + right.width - 1 - x]) mismatches++;
+          if (right.data[4 * i + 3]) opaqueCompared++;
         }
       }
-      return { compared, mismatches, opaqueCompared };
-    }, { pivotX: pivot });
+      return { aligned, compared: pixels.length, mismatches, opaqueCompared };
+    });
+    assert.ok(mirrored.aligned, "canvas edges must mirror around the actor's feet");
     assert.ok(mirrored.compared > 300, `mirror comparison must cover the composite at dsf ${deviceScaleFactor} (got ${mirrored.compared})`);
     assert.ok(mirrored.opaqueCompared > 80, `mirror comparison must include opaque pixels at dsf ${deviceScaleFactor} (got ${mirrored.opaqueCompared})`);
     assert.equal(mirrored.mismatches, 0,
-      `facing left must mirror facing right around the frame-move pivot at dsf ${deviceScaleFactor} (${mirrored.mismatches}/${mirrored.compared})`);
+      `facing left must mirror facing right around the actor origin at dsf ${deviceScaleFactor} (${mirrored.mismatches}/${mirrored.compared})`);
     assert.deepEqual(await page.evaluate(() => window.__pageErrors ?? []), [], `no unhandled page errors at dsf ${deviceScaleFactor}`);
   }
 });

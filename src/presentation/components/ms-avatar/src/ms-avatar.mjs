@@ -1,18 +1,15 @@
-import { avatarVisualItems, avatarVisualRects } from "./visual-geometry.mjs";
+import { avatarVisualItems } from "./visual-geometry.mjs";
 import { collectRenderResources, renderPreparationSuspended } from "../../../rendering/render-preparation.mjs";
 import { getRenderResourceService } from "../../../resources/render-resource-service.mjs";
 import {
   formatSkippedLayers,
   frameDuration,
   frameHolds,
-  compareDrawOrder,
-  layoutFrame,
-  occludedLayers,
-  placeAnchoredLayers,
-  rotatePoint,
+  avatarFrameTransform,
+  avatarLayerRects,
 } from "../../cms-actor/src/avatar-model.mjs";
 import { validateAvatarRenderData } from "./avatar-render-data.mjs";
-import { composeCatalogPaintPlan, composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal-plan.mjs";
+import { composeCatalogPaintPlan, composeInternalPaintPlan } from "./compose-internal-plan.mjs";
 import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "../../../resources/decoded-resource-owner.mjs";
 import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
 import { publishBodyReady } from "./body-presentation.mjs";
@@ -748,8 +745,6 @@ export class MsAvatar extends HTMLElementBase {
     const canvas = this._canvas;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas 2D context is unavailable for ms-avatar");
-    const mirror = shouldMirrorAvatar(this.getAttribute("facing"), frame.flip);
-    const mirrorPivotX = frame.move?.[0] ?? 0;
     const {layout, positioned, skipped} = avatarVisualItems(frame, this._plan.zOrder, expressionLayers);
     const drawItems = positioned
       .map((item) => {
@@ -765,11 +760,8 @@ export class MsAvatar extends HTMLElementBase {
       return;
     }
 
-    const bodyItem = layout.positioned.find((item) => item.layer.id === "body") ?? layout.positioned[0];
-    const originX = bodyItem?.originX ?? mirrorPivotX;
-    const originY = bodyItem?.originY ?? (frame.move?.[1] ?? 0);
-    const rotate = frame.rotate;
-    const rects = avatarVisualRects(frame, layout, drawItems, this.getAttribute("facing"));
+    const transform = avatarFrameTransform(frame, layout, this.getAttribute("facing"));
+    const rects = avatarLayerRects(drawItems, transform);
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -827,20 +819,8 @@ export class MsAvatar extends HTMLElementBase {
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, deviceWidth, deviceHeight);
     }
-    const translateX = mirror ? (2 * mirrorPivotX - minX) * ratio : -minX * ratio;
-    context.setTransform(ratio, 0, 0, ratio, translateX, -minY * ratio);
-    if (mirror) {
-      context.scale(-1, 1);
-      // Chromium/Skia rasterizes a negative-scale drawImage one device pixel
-      // below the analytic mirror (destination rect rounds toward lower X).
-      // Compensate so flipped texels land exactly on 2*pivot - x.
-      context.translate(-1, 0);
-    }
-    if (rotate) {
-      context.translate(originX, originY);
-      context.rotate(rotate * Math.PI / 180);
-      context.translate(-originX, -originY);
-    }
+    const { a, b, c, d, e, f } = transform;
+    context.setTransform(a * ratio, b * ratio, c * ratio, d * ratio, (e - minX) * ratio, (f - minY) * ratio);
 
     for (const item of drawItems) {
       const source = item.layer.source;

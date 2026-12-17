@@ -269,7 +269,8 @@ test("real 079 paper doll renders through the formal LoomRealm Chromium loop", {
     for (let x = -60; x <= 60; x += 2) {
       for (let y = -70; y <= 5; y += 2) {
         const r = at(right, x, y);
-        const l = at(leftView, -x, y);
+        // A pixel covers [x, x+1). Its reflected pixel starts at -x-1.
+        const l = at(leftView, -x - 1, y);
         if (r === null || l === null) continue;
         compared += 1;
         // Semi-transparent stacked layers can differ by 1/255 per channel in

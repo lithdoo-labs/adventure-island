@@ -8,8 +8,8 @@
     },
     {
       "path": "projects/world-travel/components/cms-actor/src/avatar-model.mjs",
-      "gitBlobSha": "041082c056f70e56ae0c2793baff798757868ed2",
-      "contentSha256": "e7d588eb9dd02f91b8f405c90f7f36f74b2a344317484ef69e82939d00325348"
+      "gitBlobSha": "b332f03c281daa28a757717aac90752a83c41a3d",
+      "contentSha256": "824ba06b1efbaffe6623fbd0e2f69786c7405d7e98e096f9928b72188f68ad71"
     },
     {
       "path": "projects/world-travel/content/[FSDB]adventure/[group]avatar.PartFrame/avatar.equip.cap.01000000.jsonl",
@@ -393,8 +393,8 @@
     },
     {
       "path": "projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs",
-      "gitBlobSha": "2897cbda8b4dcda2b8f322b5e557ffcd28c4d441",
-      "contentSha256": "547d7eef804fbe090cc39b06f97d30df3d056cd6e787990412ec5d5743b2f9d1"
+      "gitBlobSha": "beac9e2ddf6177cae2f253b1f078ee4b275a3f92",
+      "contentSha256": "54947ba373fd815c0fef331233f0d1f2cfc6949f4a628ee3e10f9f13a7fb28b0"
     },
     {
       "path": "projects/world-travel/systems/adventure-map/content-database.mjs",

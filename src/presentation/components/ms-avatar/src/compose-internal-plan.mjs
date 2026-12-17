@@ -2,7 +2,7 @@
  * Compose a transient internal paint plan from ms-avatar render-ready data.
  * Not wire ABI — used only inside the Renderer.
  */
-import { frameHolds } from "../../cms-actor/src/avatar-model.mjs";
+import { frameHolds, shouldMirrorAvatar } from "../../cms-actor/src/avatar-model.mjs";
 
 function resolveSprite(spriteId, sprites) {
   const item = sprites.items[spriteId];
@@ -99,7 +99,4 @@ export function frameDurationFromClip(frame) {
   return frame.delay ?? 0;
 }
 
-/** Body sheets face left. Mirror when facing right; a frame flip XOR-inverts that. */
-export function shouldMirrorAvatar(facing, frameFlip = false) {
-  return (facing === "right") !== Boolean(frameFlip);
-}
+export { shouldMirrorAvatar };

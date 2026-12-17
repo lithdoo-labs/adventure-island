@@ -85,6 +85,38 @@ export function frameHolds(frame) {
   return frame?.delay === undefined;
 }
 
+/** Body sheets face left. A frame flip reverses the artwork orientation. */
+export function shouldMirrorAvatar(facing, frameFlip = false) {
+  return (facing === "right") !== Boolean(frameFlip);
+}
+
+/** Canvas matrix shared by the renderer and its logical bounds.
+ * Layout already includes move. Rotate around the positioned body, then
+ * reflect the whole pose (including move) around the actor's feet at x=0.
+ * An unrotated alias flip alone keeps the authored horizontal move.
+ */
+export function avatarFrameTransform(frame, layout, facing) {
+  const body = layout.positioned.find(item => item.layer.id === "body") ?? layout.positioned[0];
+  const moveX = frame.move?.[0] ?? 0;
+  const x = body?.originX ?? moveX;
+  const y = body?.originY ?? frame.move?.[1] ?? 0;
+  const [cos, sin] = rotatePoint(1, 0, 0, 0, frame.rotate ?? 0);
+  const sign = shouldMirrorAvatar(facing, frame.flip) ? -1 : 1;
+  const a = sign * cos, b = sin, c = -sign * sin, d = cos;
+  const flipOffset = frame.flip && !frame.rotate ? 2 * moveX : 0;
+  const targetX = sign * x + (facing === "right" ? -flipOffset : flipOffset);
+  return { a, b, c, d, e: targetX - a * x - c * y, f: y - b * x - d * y };
+}
+
+export function avatarLayerRects(items, { a, b, c, d, e, f }) {
+  // Quarter-turns and reflections keep opposite corners opposite on each axis.
+  return items.map(({ left, top, width, height }) => {
+    const x = a * left + c * top + e, y = b * left + d * top + f;
+    const x2 = x + a * width + c * height, y2 = y + b * width + d * height;
+    return { left: Math.min(x, x2), right: Math.max(x, x2), top: Math.min(y, y2), bottom: Math.max(y, y2) };
+  });
+}
+
 /** Clockwise quarter-turns around a point. Canvas +Y is down, so +90° is clockwise. */
 export function rotatePoint(x, y, originX, originY, degrees) {
   const dx = x - originX;

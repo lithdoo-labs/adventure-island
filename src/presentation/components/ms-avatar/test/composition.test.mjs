@@ -4,6 +4,7 @@ import { layoutFrame, occludedLayers } from "../../cms-actor/src/avatar-model.mj
 import { composeCatalogPaintPlan, composeInternalPaintPlan, shouldMirrorAvatar } from "../src/compose-internal-plan.mjs";
 import { validateAvatarRenderData, validateMsActionData } from "../src/avatar-render-data.mjs";
 import { stagePaintRatio } from "../src/ms-avatar.mjs";
+import { avatarVisualItems, avatarVisualRects } from "../src/visual-geometry.mjs";
 
 const version = `sha256:${"1".repeat(64)}`;
 const zOrder = ["hair", "face", "head", "body"];
@@ -75,6 +76,29 @@ test("slot priority and facing/frame flip retain CMS079 composition semantics", 
   assert.equal(shouldMirrorAvatar("left", false), false);
   assert.equal(shouldMirrorAvatar("right", true), false);
   assert.equal(shouldMirrorAvatar("left", true), true);
+});
+
+test("each moved pose mirrors around the feet, including rotations and frame flips", () => {
+  // An asymmetric body spans [-1,3] x [-3,0] before the authored transform.
+  const body = { id: "body", z: "body", width: 4, height: 3, origin: [1, 3] };
+  for (const [name, move, rotate, flip, left, top, right, bottom] of [
+    ["somersault/1", [35, 0], 0, false, 34, -3, 38, 0],
+    ["somersault/2", [-10, -8], 0, false, -11, -11, -7, -8],
+    ["somersault/3", [-30, -112], 180, false, -33, -112, -29, -109],
+    ["somersault/4", [-13, -115], 180, false, -16, -115, -12, -112],
+    ["somersault/5", [-7, -111], 180, false, -10, -111, -6, -108],
+    ["somersault/6", [35, -84], 270, false, 32, -87, 35, -83],
+    ["somersault/7", [35, 0], 0, false, 34, -3, 38, 0],
+    ["dragonstrike/3", [-7, -35], 0, true, -10, -38, -6, -35],
+    ["tripleSwing/2", [31, -45], 90, true, -34, -46, -31, -42],
+  ]) {
+    const frame = { layers: [body], move, rotate, flip };
+    const { layout, positioned } = avatarVisualItems(frame, ["body"]);
+    assert.deepEqual(avatarVisualRects(frame, layout, positioned, "left"),
+      [{ left, top, right, bottom }], name + " left");
+    assert.deepEqual(avatarVisualRects(frame, layout, positioned, "right"),
+      [{ left: -right, top, right: -left, bottom }], name + " right");
+  }
 });
 
 test("the avatar backing follows the logical grid when the stage scale is fractional", () => {

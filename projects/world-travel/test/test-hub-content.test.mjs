@@ -14,6 +14,8 @@ import {compareWorldOrder} from '../../../src/content/map/world-order.mjs';
 import {npcBodyData} from '../systems/adventure-map/npc/npc-projection.mjs';
 import {validateNpcData} from '../../../src/presentation/components/ms-npc/src/validate.mjs';
 import {collectRenderResources} from '../../../src/presentation/components/ms-field/src/render-preparation.mjs';
+import {avatarVisualItems,avatarVisualRects} from '../../../src/presentation/components/ms-avatar/src/visual-geometry.mjs';
+import {composeInternalPaintPlan} from '../../../src/presentation/components/ms-avatar/src/compose-internal-plan.mjs';
 import {connectHubField} from '../scripts/test-hub/build.mjs';
 import {prepareCrossMapPortalCommit} from '../systems/adventure-map/portal/host/portal-runtime-bridge.mjs';
 import {execFile} from 'node:child_process';
@@ -93,6 +95,31 @@ test('all adopted Free Market inputs match the recorded admission bytes',async()
  const a=await json('content/test-hub/admission.json');for(const [file,key] of [['free-market-source.json','sourceSha256'],['free-market-plan.json','npcPlanSha256'],
   ['free-market-mob-plan.json','mobPlanSha256'],['free-market-field.json','fieldSha256'],['back-layout.json','backLayoutSha256'],['routes.json','routesSha256']])
   assert.equal(sha(reviewedBytes(await readFile('content/test-hub/'+file),a[key],'content/test-hub/'+file)),a[key]);
+});
+test('installed avatar mirrors every moved action frame and equipment layer at the actor origin',{
+ skip:!process.env.TEST_HUB_BUNDLE&&'set TEST_HUB_BUNDLE to the built hub installation'
+},async()=>{
+ const payload=await json(process.env.TEST_HUB_BUNDLE);
+ const entry=payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap');
+ const hub=await unpackField(JSON.parse(Buffer.from(entry.body,'base64')));
+ const player=hub.root.children.find(n=>n.key===hub.fieldState.player.nodeKey);
+ const avatar=player.children.find(n=>n.tag==='ms-avatar');
+ const clips=Object.fromEntries(avatar.children.map(n=>[n.attrs.name,n.data.clip]));
+ const plan=composeInternalPaintPlan(avatar.data,clips);
+ const moved={};
+ for(const [name,action] of Object.entries(plan.actions)){
+  for(const [i,frame] of action.frames.entries()){
+   if(frame.move?.[0]) (moved[name]??=[]).push(i);
+   const face=frame.showFace===false?[]:plan.expression?.frames[0].layers;
+   const {layout,positioned}=avatarVisualItems(frame,plan.zOrder,face);
+   const left=avatarVisualRects(frame,layout,positioned,'left');
+   const right=avatarVisualRects(frame,layout,positioned,'right');
+   assert.ok(left.length>0,name+'/'+i);
+   assert.deepEqual(right,left.map(r=>({left:-r.right||0,right:-r.left||0,top:r.top,bottom:r.bottom})),name+'/'+i);
+  }
+ }
+ assert.deepEqual(moved.somersault,[1,2,3,4,5,6,7]);
+ assert.deepEqual(moved.dragonstrike,Array.from({length:12},(_,i)=>i));
 });
 test('the actual target reader reaches the published village record when Free Market owns bootstrap',{
  skip:!process.env.TEST_HUB_BUNDLE&&'set TEST_HUB_BUNDLE to the built hub installation'

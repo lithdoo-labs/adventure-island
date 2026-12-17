@@ -9,7 +9,11 @@
 
 ## 源构建与准入
 
-LoomRealm beta.4 的[安装与启动适配评估](pwa-installation-beta4.md)记录两款产品的启动实测、离线封版接入步骤和回滚约束。两个产品在写完最终外壳后封版。
+两个产品在写完最终外壳后封版。常规封版和同一安装库内的回滚步骤见 [beta.4 安装与启动适配评估](pwa-installation-beta4.md)。
+
+**从 beta.4 升级到 beta.5** 时，两个产品都要连同 Service Worker 重新构建，递增发布序号。[新版安装库](../frameworks/loom-realm/apps/pwa/README.md#installation-storage-change)不复用旧快照。旧窗口提示更新下载完成后，关闭该产品的所有窗口，保持联网重开。新版首次启动仍需下载并安装完整内容。分别等两个产品确认安装后再断网。
+
+旧安装不会自动清除，需为新旧安装共存预留空间。跨安装库无法离线回退到旧快照，最高发布序号仍然有效。需要恢复旧内容时，用新版框架和更高序号重新构建发布。
 
 `source-assets/cms079/manifest.json` 固定 WZ 大小与 SHA-256，`.gitattributes` 将原始 WZ 存入 Git LFS。CI 拉取当前生成器使用的 11 个归档，锁定 wz-python 提交、Python 依赖与 PNG 压缩器，从空生成缓存构建。WZ 不进入 Pages 目录。
 

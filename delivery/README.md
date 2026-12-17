@@ -9,6 +9,8 @@
 
 ## 源构建与准入
 
+LoomRealm beta.4 的[安装与启动适配评估](pwa-installation-beta4.md)记录两款产品的启动实测、离线封版接入步骤和回滚约束。当前生产构建仍采用普通交付。
+
 `source-assets/cms079/manifest.json` 固定 WZ 大小与 SHA-256，`.gitattributes` 将原始 WZ 存入 Git LFS。CI 拉取当前生成器使用的 11 个归档，锁定 wz-python 提交、Python 依赖与 PNG 压缩器，从空生成缓存构建。WZ 不进入 Pages 目录。
 
 World Travel 在独立源目录生成内容并逐项比对已审核内容；人工维护项与已审核保留项有明确清单。源构建继续执行原快照、技能时序、提交/回滚与体积预算检查。Boss Battle 消费同一次已准入的源内容，只采用自由市场、基础 Avatar 和 NPC；不采用人物技能及地图怪物，也不导入 World Travel 的运行时产品子系统。

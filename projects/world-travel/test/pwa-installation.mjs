@@ -6,7 +6,8 @@ export async function waitForPwaInstallation(page, t) {
   const start = Date.now();
   await page.waitForFunction(() => {
     const state = document.documentElement.dataset.loomrealmProduct;
-    return state === "starting" || state === "ready" || state === "failed"
+    return (state === "starting" && document.documentElement.dataset.loomrealmPresentation === "ready")
+      || state === "ready" || state === "failed"
       || document.getElementById("adventure-startup")?.dataset.state === "failed";
   }, null, { timeout: 120_000 });
   const status = await page.evaluate(() => ({

@@ -8,6 +8,7 @@ import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {createGameServer} from './serve.mjs';
+import {trackInstallationTransfer} from './installation-transfer.mjs';
 const staging=resolve(process.env.GAME_STAGING_DIR??'dist/staging/adventure-island'),out=process.env.GAME_BROWSER_OUTPUT??'.work/test-hub/pwa',prefix='/pwa/world-travel/';await mkdir(out,{recursive:true});
 const bytes=await readFile(join(staging,'installation-bundle.json')),payload=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
 const route=JSON.parse(await readFile('content/test-hub/routes.json')),errors=[];
@@ -17,7 +18,9 @@ assert.equal(route.links.length,installed.size===124?3:5);
 const server=createGameServer(staging);
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=createRequire(resolve('../../frameworks/loom-realm/apps/pwa/package.json'))('playwright'),browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});const musicUrls=new Set();
+const transfer=trackInstallationTransfer(page,'http://127.0.0.1:'+server.address().port+prefix);
 page.on('requestfailed',r=>{
+ if(transfer.defer(r))return;
  if(musicUrls.has(r.url()) && r.failure()?.errorText==='net::ERR_ABORTED')return;
  errors.push(r.url()+': '+r.failure()?.errorText);
 });page.setDefaultTimeout(15000);
@@ -73,6 +76,7 @@ async function step(name,fn){const row={name};report.steps.push(row);try{row.evi
 try{
  const origin='http://127.0.0.1:'+server.address().port;
  const response=await page.goto(origin+'/');assert.equal(response.status(),200);assert.equal(new URL(page.url()).pathname,prefix);await ready(180000);
+ await transfer.verify();
  await step('fresh install starts in Free Market with eleven ready NPCs and its TV',async()=>{
   if(audio){await page.keyboard.press('KeyC');await checkMusic('910000000');}
   const s=await snapshot();assert.equal(s.map,'910000000');assert.equal(s.npcs.length,11);assert.ok(s.npcs.every(n=>n.ready==='ready'));assert.ok(s.npcs.some(n=>n.id==='9250025'));

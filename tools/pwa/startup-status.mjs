@@ -153,7 +153,9 @@ export function observeStartupStatus({ markers, total, id, name }, monitor) {
       loomrealmRenderer: renderer,
     } = root.dataset;
     if ([product, presentation, renderer].some(state => state === 'failed' || state === 'error')) return failed();
-    if (product !== 'starting' && product !== 'ready') return;
+    // Since beta.4, "starting" also spans the SW handshake, download and OPFS
+    // installation. The presentation is created only after installation selection.
+    if (product !== 'ready' && !(product === 'starting' && presentation === 'ready')) return;
     files.abort();
     resources?.disconnect();
     panel.dataset.state = 'starting';

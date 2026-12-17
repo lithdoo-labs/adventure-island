@@ -13,7 +13,9 @@ test('Boss Battle shows actual install progress and keeps the retry path before 
   const url = 'http://127.0.0.1/pwa/boss-battle/';
   const content = ['rock', 'lava'].map(name => ({body: Buffer.from(name).toString('base64')}));
   await page.route(url, route => route.fulfill({contentType: 'text/html', body: indexHtml({content})}));
-  await page.route(url + 'bootstrap.js', route => route.fulfill({contentType: 'text/javascript', body: ''}));
+  await page.route(url + 'bootstrap.js', route => route.fulfill({
+    contentType: 'text/javascript', body: 'document.documentElement.dataset.loomrealmProduct = "starting";',
+  }));
   await page.goto(url);
   const panel = page.locator('#startup');
   assert.equal(await panel.getAttribute('data-product'), 'boss-battle');

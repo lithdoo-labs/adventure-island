@@ -59,9 +59,8 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
         assert.match(await page.locator('#adventure-startup-detail').innerText(), /Keep this page open/);
         assert.equal(await page.locator('#adventure-startup-retry').isVisible(), false);
         release();
-        await page.waitForFunction(
-          () => document.querySelector('#adventure-startup')?.dataset.state === 'starting',
-        );
+        await page.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'starting');
+        assert.equal(await page.locator('#adventure-startup').getAttribute('data-state'), 'preparing');
         await page.evaluate(() => {
           document.documentElement.dataset.loomrealmProduct = 'ready';
         });
@@ -127,6 +126,10 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
       await write('old', 'one');
       await write('old', 'two');
       await page.reload();
+      // beta.4 starts preparing the installation after publishing "starting".
+      await page.evaluate(() => {
+        document.documentElement.dataset.loomrealmProduct = 'starting';
+      });
       const meter = page.locator('#adventure-startup-meter');
       assert.equal(await meter.getAttribute('value'), null);
       await page
@@ -141,7 +144,7 @@ test('startup shell covers pending bootstrap, readiness, failure and same-origin
       assert.equal(await page.locator('#adventure-startup-percent').innerText(), '50%');
       assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
       await page.evaluate(() => {
-        document.documentElement.dataset.loomrealmProduct = 'starting';
+        document.documentElement.dataset.loomrealmPresentation = 'ready';
       });
       await page.locator('#adventure-startup[data-state="starting"]').waitFor();
       assert.equal(await meter.getAttribute('value'), null);

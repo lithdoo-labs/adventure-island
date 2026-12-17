@@ -11,6 +11,7 @@ import test from "node:test";
 import {unpackField} from "../systems/adventure-map/map/field-record.mjs";
 import { installedStage } from "../scripts/m10/scope.mjs";
 import { waitForPwaInstallation } from "./pwa-installation.mjs";
+import { trackInstallationTransfer } from "../scripts/test-hub/installation-transfer.mjs";
 
 const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
 const { chromium } = requireFromFramework("playwright");
@@ -38,7 +39,9 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     diagnostics.push(`pageerror:${error.stack ?? error.message}`);
   });
   const musicUrls = new Set();
+  const transfer = trackInstallationTransfer(page, url);
   page.on("requestfailed", (request) => {
+    if (transfer.defer(request)) return;
     // Revoking the previous song may cancel a pending Chromium media range read.
     if (request.failure()?.errorText === "net::ERR_ABORTED" && musicUrls.has(request.url())) return;
     diagnostics.push(`requestfailed:${request.url()}:${request.failure()?.errorText}`);
@@ -151,6 +154,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   assert.equal(response?.status(), 200, `index.html response: ${response?.status()}`);
   await waitForPwaInstallation(page, t);
   await ready();
+  await transfer.verify();
 
   const bundle = await page.evaluate(async () => {
     const data = await (await fetch("installation-bundle.json")).json();

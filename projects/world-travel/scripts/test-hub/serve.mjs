@@ -13,11 +13,13 @@ return createServer(async(req,res)=>{
  if(route==='/lrss'||route.startsWith('/lrss/')||route==='/play'||route.startsWith('/play/')){res.writeHead(410,{'content-type':'text/plain; charset=utf-8'}).end('Retired prototype. Open / for the original game.');return;}
  try{const url=new URL(req.url,'http://localhost'),name=decodeURIComponent(url.pathname.slice(prefix.length))||'index.html',path=resolve(root,name);
   const inside=relative(root,path);
-  if(!url.pathname.startsWith(prefix)||!inside||inside.startsWith('..')||isAbsolute(inside)||!(await stat(path)).isFile()){res.writeHead(404).end();return;}
+  if(!url.pathname.startsWith(prefix)||!inside||inside.startsWith('..')||isAbsolute(inside)){res.writeHead(404).end();return;}
+  const file = await stat(path);
+  if(!file.isFile()){res.writeHead(404).end();return;}
   const type=/\.m?js$/.test(name)?'text/javascript':name.endsWith('.html')?'text/html':name.endsWith('.png')?'image/png':'application/json';
   // LoomRealm validates the launch and shell as public assets, even in local previews.
   const cache = ['service-worker.js','installation-bundle.json'].includes(name) ? 'no-store' : 'no-cache';
-  res.writeHead(200,{'content-type':type,'cache-control':cache});createReadStream(path).on('error',()=>res.destroy()).pipe(res);
+  res.writeHead(200,{'content-type':type,'content-length':file.size,'cache-control':cache});createReadStream(path).on('error',()=>res.destroy()).pipe(res);
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });
 }

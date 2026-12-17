@@ -83,7 +83,8 @@ test('interned NPC catalog is exactly the pinned original catalog, including res
   const {NPC_RENDER_CATALOG:current}=await import('../../src/presentation/components/ms-npc/src/permissions.mjs');
   assert.deepEqual(current,original.NPC_RENDER_CATALOG);
   const {catalogSource}=await import('../../src/presentation/components/ms-npc/scripts/catalog-source.mjs');
-  assert.equal(await readFile(new URL('../../src/presentation/components/ms-npc/src/permissions.mjs',import.meta.url),'utf8'),catalogSource(current));
+  const catalogText=(await readFile(new URL('../../src/presentation/components/ms-npc/src/permissions.mjs',import.meta.url),'utf8')).replace(/\r\n/gu,'\n');
+  assert.equal(catalogText,catalogSource(current,{compact:true}));
   assert.ok(Object.isFrozen(Object.values(current.plans)[0].resources));
 });
 

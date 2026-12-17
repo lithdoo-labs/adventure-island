@@ -12,6 +12,10 @@ test('site assembly admits exactly both qualified scopes, APKs and root associat
     versionCode: 1000000001, certificateSha256: config.certificateSha256})});
   assert.deepEqual(report.products.map(p => p.id), ['world-travel', 'boss-battle']);
   assert.ok(report.totalBytes < 1000000000);
+  const travel = JSON.parse(await readFile(resolve(output, 'pwa/world-travel/installation-bundle.json')));
+  const maps = travel.content.filter(e => e.namespace === 'struct.AdventureFieldPlan' && e.key !== 'bootstrap');
+  assert.equal(maps.length, 271);
+  assert.ok(maps.some(e => e.key === 'map221030000'));
   const links = JSON.parse(await readFile(resolve(output, '.well-known/assetlinks.json')));
   assert.deepEqual(links.map(l => l.target.package_name), config.products.map(p => p.packageId));
   assert.ok(Object.keys(report.files).every(name => !/\.(wz|keystore|p12)$/.test(name) && !name.includes('source-assets')));

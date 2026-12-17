@@ -4,6 +4,7 @@ import {resolve, dirname, relative, isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {installedStage} from '../../projects/world-travel/scripts/m10/scope.mjs';
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 export const config = JSON.parse(await readFile(resolve(root, 'delivery/products.json'), 'utf8'));
@@ -50,6 +51,10 @@ export async function assembleSite({output = resolve(root, 'dist/pages'), apkDir
     assert.equal(generation.basePath, product.basePath);
     const bundle = JSON.parse(files.get(prefix + 'installation-bundle.json'));
     assert.match(bundle.bundleId, /^loomrealm-pwa-sha256-[0-9a-f]{64}$/);
+    if (product.id === 'world-travel') {
+      const fields = bundle.content.filter(e => e.namespace === 'struct.AdventureFieldPlan');
+      assert.equal(installedStage(fields.map(e => e.key)), 4, 'Pages requires the complete 271-map World Travel release');
+    }
     const apkPath = resolve(apkDirectory, product.id + '.apk');
     const apk = await verify(apkPath, product);
     const bytes = await admit(product.apkPath.slice(1), apkPath);
@@ -65,6 +70,9 @@ export async function assembleSite({output = resolve(root, 'dist/pages'), apkDir
   assert.ok(totalBytes < 1000000000, 'Pages site exceeds the 1 GB site budget');
   const source = JSON.parse(await readFile(resolve(root, 'projects/world-travel/.work/source-build/out/source-build.json')));
   assert.equal(source.steps.product.deterministic, true);
+  const travel = products.find(p => p.id === 'world-travel');
+  assert.equal(source.steps.product.installation.sha256, sha(files.get(travel.basePath.slice(1) + 'installation-bundle.json')));
+  assert.equal(source.steps.product.costs.maps, 271);
   assert.deepEqual(source.admission.differences, []);
   const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
   const release = {formatVersion: 1, sourceRepository: config.sourceRepository, sourceSha, origin: config.origin,

@@ -1,6 +1,6 @@
 # World Travel（原 Adventure Island 游戏目录）
 
-正式 source-build 包含 180 张地图、16 首离线 BGM 和 175 个短音效。历史 classic 路线保留 123 图。路线与音频分别见 [M9 计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)和[音频改造记录](../../docs/architecture/world-travel-audio-plan.md)。
+正式 source-build 与 Pages 发布采用 M10.4，包含 271 张地图（180 张基础地图和 91 张扩展地图）。本地复核历史版本时，构建和验证都可显式传入 `--m10 0` 选择 180 张基础地图。历史 classic 路线保留 123 图。路线与音频分别见 [M9 计划](design/roadmap/M9-HELIOS-ELEVATOR-PLAN.md)和[音频改造记录](../../docs/architecture/world-travel-audio-plan.md)。
 
 ### 操作与变形
 

@@ -75,7 +75,7 @@ const run = promisify(execFile);
 function parseArguments(argv) {
   const options = { out: join(ROOT, ".work/source-build/out"), cache: join(ROOT, ".work/source-build/cache"),
     wzRoot: resolve(ROOT, "../../source-assets/cms079"), parserCheckout: process.env.WZ_PYTHON_CHECKOUT,
-    m10: 0, payloadOnly: false, verify: false, noCache: false };
+    m10: 4, payloadOnly: false, verify: false, noCache: false };
   for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index];
     if (name === "--m10" && ["0","1","2","3","4"].includes(argv[index+1])) options.m10 = Number(argv[++index]);

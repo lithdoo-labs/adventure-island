@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {resolve,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {decodeEntry} from '../../projects/world-travel/scripts/test-hub/field-codec.mjs';
+import {installedStage} from '../../projects/world-travel/scripts/m10/scope.mjs';
 import {verifyAudio} from '../../projects/world-travel/scripts/test-hub/audio-content.mjs';
 import {writeInstallShell} from '../../projects/world-travel/scripts/pwa/install-shell.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url)),game=resolve(root,'projects/world-travel');
@@ -17,6 +18,8 @@ const manifest=JSON.parse(await readFile(resolve(root,'tests/fixtures/original-p
 assert.equal(sha(raw),manifest.snapshotSha256);const original=JSON.parse(gunzipSync(raw));
 const currentPath=resolve(game,'dist/staging/adventure-island/installation-bundle.json');
 const current=JSON.parse(await readFile(currentPath));
+const fields=current.content.filter(e=>e.namespace==='struct.AdventureFieldPlan');
+assert.equal(installedStage(fields.map(e=>e.key)),4);
 const {bundleId,...reference}=structuredClone(current);reference.executables=original.executables;
 const scripts=new Map(original.scripts.map(e=>[e.namespace+'/'+e.key,e]));
 // The frozen Worker consumes raw JSON and has no audio adapter. Restore the exact
@@ -34,7 +37,15 @@ reference.content=reference.content.filter(e=>!isAudio(e)).map(e=>{
   assert.equal(sha(bytes),stored.sha256);
   return {...e,body:bytes.toString('base64')};
 });
-await writeFile(resolve(out,'original-payload.json'),JSON.stringify(reference));
+// The frozen Worker predates Helios and M10. Compare every decoded record
+// below, but only install its original 123 maps in the legacy browser. The
+// expanded raw JSON for all 271 maps also exceeds V8's string length limit.
+const villages=await readFile(resolve(game,'scripts/wz_fsdb/village-walk-map-ids.txt'),'utf8');
+const legacyKeys=new Set(['bootstrap','map910000000',...villages.trim().split(/\s+/u).map(id=>'map'+id)]);
+assert.equal(legacyKeys.size,124);
+const legacyContent=reference.content.filter(e=>e.namespace!=='struct.AdventureFieldPlan'||legacyKeys.has(e.key));
+assert.equal(legacyContent.filter(e=>e.namespace==='struct.AdventureFieldPlan').length,legacyKeys.size);
+await writeFile(resolve(out,'original-payload.json'),JSON.stringify({...reference,content:legacyContent}));
 const staging=resolve(out,'original-staging');assert.equal(relative(out,staging),'original-staging');
 for(const dir of [root,resolve(root,'.work'),out])assert.ok(!(await lstat(dir)).isSymbolicLink());
 try{assert.ok(!(await lstat(staging)).isSymbolicLink());}catch(e){if(e.code!=='ENOENT')throw e;}
@@ -50,7 +61,15 @@ for(const [name,dir] of [['original',staging],['current',resolve(game,'dist/stag
   reports[name]=JSON.parse(await readFile(resolve(browserOut,'run.json')));
 }
 const project=r=>r.steps.map(s=>({name:s.name,status:s.status,map:s.evidence?.map,npcs:s.evidence?.npcs?.map(n=>n.id),city:s.evidence?.city?.map,back:s.evidence?.back?.map}));
-assert.deepEqual(project(reports.current),project(reports.original));
+const baseline=project(reports.original), published=project(reports.current);
+const cities=steps=>steps.flatMap(step=>step.city?[step.city]:[]);
+assert.deepEqual(cities(baseline),['200000000','211000100','230000000']);
+assert.deepEqual(cities(published),[...cities(baseline),'220000000','221000000']);
+for(const step of published){
+  assert.equal(step.status,'passed');
+  if(step.city) assert.equal(step.back,'910000000');
+}
+assert.deepEqual(published.filter(step=>!step.city||legacyKeys.has('map'+step.city)),baseline);
 const data=reference.content.filter(e=>!scripts.has(e.namespace+'/'+e.key));
 const shipped=current.content.filter(e=>!isAudio(e)&&!scripts.has(e.namespace+'/'+e.key));
 assert.equal(data.length,shipped.length);
@@ -61,5 +80,5 @@ for (const [i,entry] of data.entries()) {
     assert.deepEqual(decodeEntry(installed), decodeEntry(entry));
   } else assert.deepEqual(entry,installed);
 }
-const result={status:'passed',audio,scope:'Same decoded 180-map gameplay content, audio validated separately. Frozen pre-extraction original worker and MSC artifacts versus current worker and MSC artifacts. Real keyboard, clocks and resources; no runtime relocation hook.',originalBundle:reports.original.bundleId,currentBundle:reports.current.bundleId,unchangedContentEntries:data.length,steps:project(reports.current),browser:reports.current.browser};
+const result={status:'passed',audio,scope:'All 271 map records checked after decoding, audio verified separately. Chromium checks the three shared hub routes on both builds and both additional routes on the published build.',originalBundle:reports.original.bundleId,currentBundle:reports.current.bundleId,unchangedContentEntries:data.length,steps:project(reports.current),browser:reports.current.browser};
 await writeFile(resolve(out,'comparison.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

@@ -146,17 +146,18 @@ jobs:
       - name: Build shared MSC
         run: npm run build:components
 
-      - name: Regenerate from WZ source, admit, build 180-map hub staging, verify and audit budgets
+      - name: Regenerate from WZ source, admit, build 271-map hub staging, verify and audit budgets
         working-directory: projects/world-travel
         shell: bash
         run: |
           set -euo pipefail
           test ! -d .work
-          LD_PRELOAD="$ZLIB_NG_LIB" node --max-old-space-size=6144 scripts/source-build/build.mjs --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
+          LD_PRELOAD="$ZLIB_NG_LIB" node --max-old-space-size=6144 scripts/source-build/build.mjs --m10 4 --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
           node scripts/source-build/test-env.mjs --check
           npm run pwa:verify
           node scripts/pwa/verify-staging.mjs
           node scripts/pwa/verify-helios-trip.mjs --installed
+          node scripts/m10/verify-town.mjs
 
       - name: Build Boss Battle from the same admitted source payload
         run: LD_PRELOAD="$ZLIB_NG_LIB" node projects/boss-battle/scripts/build.mjs

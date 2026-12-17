@@ -8,6 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { assertInstallShell } from "./install-shell.mjs";
+import { verifyOfflineRelease } from "../../../../tools/pwa/offline-release.mjs";
 
 const FRAMEWORK_PIN = "85bf67f3896884a0cb5caa383d14d044a0eb0eed";
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -59,6 +60,8 @@ export async function verifyStaging({
     assert.ok((await readFile(join(dir, name))).length > 0, name);
   }
   await assertInstallShell(dir, bundle);
+  const offline = await verifyOfflineRelease({read: name => readFile(join(dir, name)),
+    basePath: generation.basePath, appId: generation.appId, bundle});
 
   const gameSha = git(game, ["rev-parse", "HEAD"]);
   const frameworkSha = git(game, ["rev-parse", "HEAD:frameworks/loom-realm"]);
@@ -69,6 +72,7 @@ export async function verifyStaging({
     repository: "lithdoo-labs/lrss-msc",
     gameCommit: gameSha,
     frameworkCommit: frameworkSha,
+    offline,
     gameSha256: sha256(gitBlob(game, "HEAD:./game.json")),
     launchSha256: sha256(gitBlob(game, "HEAD:./launch.pwa.json")),
     presentationSha256: sha256(gitBlob(game, "HEAD:./presentation.json")),

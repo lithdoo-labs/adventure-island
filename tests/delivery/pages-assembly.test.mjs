@@ -3,15 +3,32 @@ import test from 'node:test';
 import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {assembleSite, config, root, sha} from '../../tools/pages/assemble.mjs';
+import {releaseNumber, verifyOfflineRelease} from '../../tools/pwa/offline-release.mjs';
+
+test('release sequences are canonical positive safe integers', () => {
+  for (const invalid of ['0', '-1', '01', '1.1', '1e2', ' 7', '', '9007199254740992']) {
+    assert.throws(() => releaseNumber(invalid), /PWA_RELEASE_SEQUENCE/);
+  }
+  assert.equal(releaseNumber('123'), 123);
+});
 
 test('site assembly admits exactly both qualified scopes, APKs and root association files', async () => {
   const apks = resolve(root, '.work/pages/fixture-apks'); await mkdir(apks, {recursive: true});
   for (const product of config.products) await writeFile(resolve(apks, product.id + '.apk'), 'fixture APK for assembly only');
   const output = resolve(root, 'dist/pages-assembly-test');
   const report = await assembleSite({output, apkDirectory: apks, verify: async (_, product) => ({packageId: product.packageId,
-    versionCode: 1000000001, certificateSha256: config.certificateSha256})});
+    versionCode: 1000000000 + releaseNumber(process.env.PWA_RELEASE_SEQUENCE ?? '1'), certificateSha256: config.certificateSha256})});
   assert.deepEqual(report.products.map(p => p.id), ['world-travel', 'boss-battle']);
   assert.ok(report.totalBytes < 1000000000);
+  for (const product of report.products) {
+    const read = name => readFile(resolve(output, product.basePath.slice(1), name));
+    const raw = await read('installation-launch.json');
+    const launch = JSON.parse(raw);
+    assert.deepEqual(product.offline, {release: launch.offlineRelease.release, launchSha256: sha(raw)});
+    const inputs = {basePath: product.basePath, appId: launch.offlineRelease.appId, bundle: launch, read};
+    await assert.rejects(verifyOfflineRelease({...inputs, expected: product.offline.release + 1}), /Unexpected release/);
+    await assert.rejects(verifyOfflineRelease({...inputs, read: name => name === 'bootstrap.js' ? Buffer.from('changed') : read(name)}), /bootstrap.js/);
+  }
   const travel = JSON.parse(await readFile(resolve(output, 'pwa/world-travel/installation-bundle.json')));
   const maps = travel.content.filter(e => e.namespace === 'struct.AdventureFieldPlan' && e.key !== 'bootstrap');
   assert.equal(maps.length, 271);

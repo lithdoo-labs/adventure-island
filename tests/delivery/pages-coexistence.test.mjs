@@ -9,9 +9,11 @@ import {createGameServer as worldServer} from '../../projects/world-travel/scrip
 import {createGameServer as bossServer} from '../../projects/boss-battle/scripts/serve.mjs';
 import {buildPwaBundle} from '../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
 import {writeShell} from '../../projects/boss-battle/scripts/shell.mjs';
+import {sealProduct} from '../../tools/pwa/offline-release.mjs';
 const {chromium} = createRequire(new URL('../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 const output = resolve('.work/pages');
 const ready = page => page.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'ready'
+  && document.documentElement.dataset.loomrealmOffline === 'confirmed'
   && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready'
   && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11, null, {timeout: 180000});
 const id = page => page.evaluate(() => window.__loomrealmPwa.installationId);
@@ -44,8 +46,10 @@ test('same-origin products retain active installations across refresh, update, i
   payload.executables[0].contentVersion = 'sha256:' + createHash('sha256').update(payload.executables[0].source).digest('hex');
   const updatePayload = resolve(output, 'boss-update.json');
   await writeFile(updatePayload, JSON.stringify(payload));
-  await buildPwaBundle({bundlePath: updatePayload, outputDir: updateRoot, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
-  await writeShell(updateRoot);
+  const current = JSON.parse(await readFile('projects/boss-battle/dist/staging/boss-battle/installation-launch.json'));
+  const candidate = await buildPwaBundle({bundlePath: updatePayload, outputDir: updateRoot, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
+  await writeShell(updateRoot, payload);
+  await sealProduct(candidate, current.offlineRelease.release + 1);
   const world = worldServer().listeners('request')[0], boss = bossServer().listeners('request')[0], nextBoss = bossServer(updateRoot).listeners('request')[0];
   let update = false, rejectBundle = false;
   const server = createServer((req, res) => {

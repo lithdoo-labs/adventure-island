@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Optional full source main SHA for an explicit rollback
+        description: Optional full main SHA of a newer sealed release or an identical retry
         required: false
         type: string
   schedule:

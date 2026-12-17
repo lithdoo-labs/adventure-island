@@ -9,7 +9,7 @@
 
 ## 源构建与准入
 
-LoomRealm beta.4 的[安装与启动适配评估](pwa-installation-beta4.md)记录两款产品的启动实测、离线封版接入步骤和回滚约束。当前生产构建仍采用普通交付。
+LoomRealm beta.4 的[安装与启动适配评估](pwa-installation-beta4.md)记录两款产品的启动实测、离线封版接入步骤和回滚约束。两个产品在写完最终外壳后封版。
 
 `source-assets/cms079/manifest.json` 固定 WZ 大小与 SHA-256，`.gitattributes` 将原始 WZ 存入 Git LFS。CI 拉取当前生成器使用的 11 个归档，锁定 wz-python 提交、Python 依赖与 PNG 压缩器，从空生成缓存构建。WZ 不进入 Pages 目录。
 
@@ -18,6 +18,7 @@ World Travel 在独立源目录生成内容并逐项比对已审核内容；人�
 构建前需要根目录和固定 LoomRealm 的 npm 依赖、框架/MSC 构建，以及锁定的 Python/解析器环境。完整环境安装顺序见 `.github/workflows/pwa-ci.yml`，不要以平台默认 Pillow/zlib 代替其字节一致性配置。
 
 ```sh
+export PWA_RELEASE_SEQUENCE=1001  # 本地同一轮构建共用，下一轮递增
 npm run build:components
 node projects/world-travel/scripts/source-build/build.mjs --no-cache --parser-checkout /absolute/path/to/wz-python
 node projects/boss-battle/scripts/build.mjs
@@ -27,6 +28,7 @@ node tools/testing/test-source.mjs --milestones
 node tools/verification/compare-original-game.mjs
 npm run test:products
 node tools/testing/test-pwa.mjs
+node --max-old-space-size=4096 --test tests/delivery/offline-products.test.mjs
 ```
 
 来源与验收记录输出到 World Travel 的 `.work/source-build/out/source-build.json`、Boss Battle 的 `dist/build-report.json` 和根目录 `.work/pages/`。真实 Avatar 测试夹具从 WZ 生成，不进入发布包。冻结原实现仅用于差分测试。
@@ -37,7 +39,7 @@ node tools/testing/test-pwa.mjs
 
 PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构建。受信集成分支和 main 额外使用现有签名身份构建两个 release APK；World Travel 保持原包名，Boss Battle 使用独立包名。versionCode 为 `1000000000 + github.run_number`。
 
-`tools/pages/assemble.mjs` 在 Android SDK 36 工具下检查实际 APK 签名、包名、版本及启动 URL，再按白名单装配完整站点。`release.json` 记录 source SHA、WZ 清单摘要、框架 SHA、两产品 bundleId、APK 身份及每个发布文件的大小和 SHA-256。站点不得超过原定 1 GB 限制。
+`tools/pages/assemble.mjs` 在 Android SDK 36 工具下检查实际 APK 签名、包名、版本及启动 URL，再按白名单装配完整站点。`release.json` 记录 source SHA、WZ 清单摘要、框架 SHA、两产品 bundleId、离线序号、启动文件摘要、APK 身份及每个发布文件的大小和 SHA-256。站点不得超过原定 1 GB 限制。
 
 main 成功后生成 `pages-<完整 main SHA>` prerelease，包含 `pages-site.tgz` 与校验文件。站点仓库的发布器只接受 main 历史中具有成功发布 CI 的对应 SHA，验证整个产物后原子部署两应用。它使用本站点的 GitHub token，不持有源仓库写令牌或 APK 签名密钥。站点工作流每 15 分钟检查一次；手动立即发布：
 
@@ -65,12 +67,6 @@ gh workflow run android.yml --repo lithdoo-labs/lithdoo-labs.github.io -f previo
 
 旧 Docker/Caddy 服务没有随新 Pages 发布下线。迁移到不同域名后，浏览器安装数据不会自动跨域迁移。原 Android 包升级保留原签名和包名，但新 HTTPS 源需要首次下载资源。
 
-源码仓库已由 `lithdoo-labs/adventure-island` 更名为 `lithdoo-labs/lrss-msc`。更名前发布的 Release 在 `release.json` 中仍记录原名称；发布器只对这一个原名称保持兼容，因此按完整 SHA 回滚到这些历史版本不受影响，其他仓库的产物一律拒绝。
+两产品使用同一次 `pwa-ci.yml` 的 `github.run_number`。站点记录已部署的序号、源码 SHA 和归档摘要。手动指定 `source_sha` 也只接受更高序号的合格产物或当前归档的原样重发。更名前的未封版归档无法直接部署。
 
-站点回滚必须选取已通过 main CI 的完整 SHA：
-
-```sh
-gh workflow run pages.yml --repo lithdoo-labs/lithdoo-labs.github.io -f source_sha=<完整历史 main SHA>
-```
-
-发布器保留手动回滚，直到出现新的源发布。已打开的页面仍需验证刷新及更新交接；不以清空用户存储处理回滚。Android 拒绝低 versionCode 的覆盖安装，回退壳行为必须保留签名并生成更高版本。代码回退采用明确的 revert 提交，不强推 main。
+需要恢复旧内容时，在源码 main 上通过新提交撤销有问题的游戏改动，保留支持封版的框架、两产品构建、工作流和 APK 签名。让新的 main push 产生更高序号及更大的 Android versionCode，再发布该次 CI 的完整归档。不要重跑旧工作流、篡改归档中的启动文件或清空用户存储。

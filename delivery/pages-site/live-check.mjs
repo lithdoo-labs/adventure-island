@@ -11,6 +11,9 @@ const release = await (await get('/release.json')).json();
 assert.equal(release.sourceSha, process.env.EXPECTED_SOURCE_SHA);
 const links = await (await get('/.well-known/assetlinks.json')).json();
 for (const product of release.products) {
+  const launch = Buffer.from(await (await get(product.basePath + 'installation-launch.json')).arrayBuffer());
+  assert.equal(createHash('sha256').update(launch).digest('hex'), product.offline.launchSha256);
+  assert.equal(JSON.parse(launch).offlineRelease.release, product.offline.release);
   const manifest = await (await get(product.basePath + 'manifest.json')).json();
   for (const key of ['id','scope','start_url']) assert.equal(manifest[key], product.basePath);
   assert.ok(links.some(link => link.target.package_name === product.apk.packageId && link.target.sha256_cert_fingerprints.includes(product.apk.certificateSha256)));
@@ -20,13 +23,15 @@ for (const product of release.products) {
 const browser = await chromium.launch();
 const context = await browser.newContext({viewport:{width:1100,height:720}});
 const errors = [], snapshots = [], pages = new Map();
-const ready = page => page.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'ready'
+const ready = (page, mode = 'confirmed') => page.waitForFunction(mode => document.documentElement.dataset.loomrealmProduct === 'ready'
+  && document.documentElement.dataset.loomrealmOffline === mode
   && document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready'
   && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready'
-  && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11, null, {timeout:180000});
+  && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11, mode, {timeout:180000});
 const snapshot = async (page, label) => page.evaluate(label => {
   const frame = document.querySelector('ms-viewport-frame');
   return {label,url:location.href,
+    offline:document.documentElement.dataset.loomrealmOffline,
     controller:navigator.serviceWorker.controller?.scriptURL, installationId:window.__loomrealmPwa?.installationId,
     map:document.querySelector('ms-scene-view')?._data?.mapId,
     scene:frame?.diagnostics?.().presentation?.state ?? null,
@@ -68,6 +73,11 @@ try {
     assert.equal(warm.installationId,initial.installationId); assert.equal(warm.sentinel,'retained');
     assert.equal(warm.scene,'ready'); assert.ok(warm.fontFace);
     await page.screenshot({path:new URL(product.id + '.png',output).pathname.replace(/^\/([A-Za-z]:)/,'$1')});
+    await page.goto(origin + product.basePath + '?lr-local=1', {waitUntil:'domcontentloaded'});
+    await ready(page, 'local');
+    const local = await snapshot(page, product.id + ' verified local'); snapshots.push(local);
+    assert.equal(local.installationId, initial.installationId);
+    assert.equal(local.map, '910000000');
   }
   const registrations = await pages.get('world-travel').evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map(r => r.scope));
   for (const product of release.products) assert.ok(registrations.includes(origin + product.basePath));

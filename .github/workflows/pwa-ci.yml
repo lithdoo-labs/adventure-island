@@ -9,6 +9,8 @@ on:
 permissions:
   contents: read
   actions: read
+env:
+  PWA_RELEASE_SEQUENCE: ${{ github.run_number }}
 concurrency:
   group: wz-delivery-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -210,6 +212,7 @@ jobs:
           node tools/verification/compare-original-game.mjs
           npm run test:skills:browser --workspace boss-battle
           node --test projects/boss-battle/test/browser.test.mjs tests/delivery/pages-coexistence.test.mjs
+          node --max-old-space-size=4096 --test tests/delivery/offline-products.test.mjs
           npm run test:release-chromium
           node tools/testing/test-pwa.mjs
       - name: Reverify the exact staging artifacts
@@ -318,6 +321,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          submodules: true
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -349,7 +353,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Publish immutable main-commit site artifact
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

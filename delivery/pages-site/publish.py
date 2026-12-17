@@ -1,10 +1,12 @@
 """Fetch one successful main release; validate every file before Pages upload."""
-import hashlib, io, json, os, pathlib, re, tarfile, urllib.request, urllib.error
+import hashlib, io, json, os, pathlib, re, tarfile, urllib.request, urllib.error, uuid
 ROOT = pathlib.Path(__file__).resolve().parent
 REPOSITORY = "lithdoo-labs/lrss-msc"
 # Releases published before the repository was renamed record its previous name.
 LEGACY_REPOSITORY = "lithdoo-labs/adventure-island"
 ORIGIN = "https://lithdoo-labs.github.io"
+# Only this deployment predates the counter. A damaged marker must not reset it.
+LAST_UNSEALED = "90b48699d8f7e588dacb2fcd047864534c5b7557"
 
 def request(url, binary=False):
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
@@ -24,13 +26,23 @@ if wanted and not re.fullmatch("[0-9a-f]{40}", wanted):
 latest = next((r for r in api("releases?per_page=100") if not r["draft"] and re.fullmatch("pages-[0-9a-f]{40}", r["tag_name"])), None)
 assert latest is not None, "No qualified release exists yet"
 try:
-    live = request(ORIGIN + "/.deployment.json")
+    # Avoid reading a previous deployment from the Pages HTTP cache.
+    live = request(ORIGIN + "/.deployment.json?check=" + uuid.uuid4().hex)
 except urllib.error.HTTPError as error:
     if error.code != 404: raise
-    live = {}
+    # A missing marker on an established site cannot prove an empty history.
+    raise RuntimeError("Cannot determine current deployment sequence") from error
+if live == {"sourceSha": LAST_UNSEALED, "latestSeenRelease": "pages-" + LAST_UNSEALED}:
+    previous = 0
+else:
+    previous = live.get("offlineRelease")
+    if (type(previous) is not int or not 0 < previous < 2**53
+            or not re.fullmatch("[0-9a-f]{64}", live.get("archiveSha256", ""))
+            or not re.fullmatch("[0-9a-f]{40}", live.get("sourceSha", ""))):
+        raise ValueError("Invalid deployment history")
 if not wanted and live.get("latestSeenRelease") == latest["tag_name"]:
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out: out.write("changed=false\n")
-    print("Already processed this release; preserve the active deployment, including explicit rollback.")
+    print("Already processed this release; preserve the active deployment.")
     raise SystemExit(0)
 releases = [api("releases/tags/pages-" + wanted)] if wanted else [latest]
 release = next((r for r in releases if not r["draft"] and re.fullmatch("pages-[0-9a-f]{40}", r["tag_name"])), None)
@@ -64,19 +76,52 @@ assert set(files) == set(manifest["files"]) | {"release.json"}
 allowed_root = {"index.html", ".nojekyll", ".well-known/assetlinks.json", "pwa/adventure-island/index.html"}
 allowed_product = {"index.html", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js", "generation.json", "installation-bundle.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"}
 allowed = set(allowed_root)
-for product, bootstrap in [("world-travel", "bootstrap.js"), ("boss-battle", "bootstrap.js")]:
-    allowed |= {"pwa/" + product + "/" + n for n in allowed_product | {bootstrap}}
+products = {"world-travel": "adventure-island", "boss-battle": "boss-battle"}
+for product in products:
+    allowed |= {"pwa/" + product + "/" + n for n in allowed_product | {"bootstrap.js"}}
     allowed.add("twa/" + product + ".apk")
 assert set(manifest["files"]) == allowed, "Unexpected or missing publishable files"
 for name, identity in manifest["files"].items():
     assert len(files[name]) == identity["bytes"] and hashlib.sha256(files[name]).hexdigest() == identity["sha256"], name
+
+# Archives are immutable. Recovery publishes the desired content from a newer
+# main build, keeping both launch digests and the signed APK version coherent.
+entries = manifest.get("products", [])
+if len(entries) != len(products) or {p["id"] for p in entries} != set(products):
+    raise ValueError("Expected both qualified products")
+sequences = set()
+for entry in entries:
+    prefix = "/pwa/" + entry["id"] + "/"
+    path = prefix[1:] + "installation-launch.json"
+    launch = json.loads(files[path])
+    meta = launch.get("offlineRelease", {})
+    number = meta.get("release")
+    if type(number) is not int or not 0 < number < 2**53:
+        raise ValueError("Unsealed archive. Rebuild the desired content on main with offline support.")
+    if (entry.get("offline") != {"release": number, "launchSha256": manifest["files"][path]["sha256"]}
+            or meta.get("appId") != products[entry["id"]] or meta.get("basePath") != prefix
+            or entry["basePath"] != prefix or launch["bundleId"] != entry["bundleId"]
+            or entry.get("apk", {}).get("versionCode") != 1000000000 + number):
+        raise ValueError("Inconsistent offline launch identity")
+    sequences.add(number)
+if len(sequences) != 1:
+    raise ValueError("Mixed product release sequences")
+sequence = sequences.pop()
+if not any(run.get("run_number") == sequence and run["head_branch"] == "main"
+           and run["status"] == "completed" and run["conclusion"] == "success" for run in runs):
+    raise ValueError("Release sequence does not belong to a successful source build")
+archive_hash = hashlib.sha256(archive).hexdigest()
+if sequence < previous or (sequence == previous and
+        (live.get("sourceSha") != sha or live.get("archiveSha256") != archive_hash)):
+    raise ValueError("Stale or conflicting archive. Restore content in a new main build with a higher sequence.")
 output = ROOT / "site"
 assert not output.exists(), "Publisher requires a fresh output directory"
 for name, body in files.items():
     target = output / name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(body)
-(output / ".deployment.json").write_text(json.dumps({"sourceSha": sha, "latestSeenRelease": latest["tag_name"]}) + "\n", encoding="utf-8")
+(output / ".deployment.json").write_text(json.dumps({"sourceSha": sha, "latestSeenRelease": release["tag_name"],
+    "offlineRelease": sequence, "archiveSha256": archive_hash}) + "\n", encoding="utf-8")
 with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
     out.write("source_sha=" + sha + "\nchanged=true\n")
 print(json.dumps({"sourceSha": sha, "files": len(files), "bytes": sum(map(len, files.values()))}))

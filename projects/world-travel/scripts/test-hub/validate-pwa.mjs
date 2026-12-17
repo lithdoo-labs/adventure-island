@@ -80,7 +80,8 @@ try{
  await step('fresh install starts in Free Market with eleven ready NPCs and its TV',async()=>{
   if(audio){await page.keyboard.press('KeyC');await checkMusic('910000000');}
   const s=await snapshot();assert.equal(s.map,'910000000');assert.equal(s.npcs.length,11);assert.ok(s.npcs.every(n=>n.ready==='ready'));assert.ok(s.npcs.some(n=>n.id==='9250025'));
-  assert.ok(await page.evaluate(id=>navigator.serviceWorker.controller&&Object.keys(localStorage).some(k=>k.endsWith(id)),payload.bundleId));
+  await page.waitForFunction(()=>document.documentElement.dataset.loomrealmOffline==='confirmed');
+  assert.equal(await page.evaluate(async()=> (await (await fetch('./installation-launch.json')).json()).bundleId),payload.bundleId);
   await page.screenshot({path:join(out,'startup.png')});return s;
  });
  if(forms) {

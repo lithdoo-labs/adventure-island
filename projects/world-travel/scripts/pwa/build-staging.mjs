@@ -2,19 +2,15 @@
 /**
  * Adventure Island PWA staging orchestration — Stage 4B-0 (product side).
  *
- * Fail-closed orchestration around LoomRealm's GENERIC PWA bundle builder
- * (upstream apps/pwa/scripts/build-bundle.mjs, verified read-only at
- * 93648192323bf5f57996b7b54cbae641d8a53fdb):
+ * Fail-closed orchestration around the pinned LoomRealm builder and offline finalizer.
  *
  *   1. Preconditions are verified BEFORE anything is written: the checked-out
  *      LoomRealm HEAD must equal the repository Gitlink (the only trusted
- *      pin; never auto-updated, never downloaaded here), the generic builder
+ *      pin; never auto-updated or downloaded here), the generic builder
  *      script plus its helpers must actually exist in the submodule, and the
  *      builder's required build artifacts (game-common-controls browser
  *      bundle, esbuild toolchain) must be present. Any missing precondition
- *      exits non-zero with upgrade/build guidance — on the currently pinned
- *      c5217e47 (which has no generic build-bundle.mjs) this ALWAYS fails
- *      and never fabricates a PWA directory.
+ *      exits non-zero with upgrade/build guidance.
  *   2. The payload is produced by scripts/pwa/build-installation-bundle.mjs
  *      (deterministic, path-safe, validated against the upstream schema).
  *   3. The REAL generic builder CLI is invoked with pinned arguments
@@ -27,9 +23,9 @@
  *      itself never deletes anything.
  *   4. The builder's real outputs are verified: generation.json
  *      (appId/basePath), installation-bundle.json (bundleId + the exact
- *      product payload), index.html and the four runtime scripts. A local
- *      staging build is NOT a Chromium installation or Service-Worker E2E
- *      — those are separate acceptances (Stage 4B proper, maintainer-owned).
+ *      product payload), index.html and the four runtime scripts.
+ *   5. The builder receipt binds these outputs to the final product shell.
+ *      Chromium installation and offline restarts run separately in CI.
  *
  * No production ports, Docker, reverse proxy, or deployment is touched.
  */
@@ -43,6 +39,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { assertRepositoryFrameworkPin, buildAdventureIslandInstallationBundle } from "./build-installation-bundle.mjs";
 import { INSTALL_BASE_PATH, assertInstallShell, writeInstallShell } from "./install-shell.mjs";
 import { assertInstallationBudget } from './assert-installation-budget.mjs';
+import { releaseNumber, sealProduct } from '../../../../tools/pwa/offline-release.mjs';
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -228,7 +225,7 @@ function defaultRunGenericBuilder({ builderScript, payloadPath, stagingDir }) {
     const details = `${result.stderr}\n${result.stdout}`.trim();
     throw new Error(`the generic PWA builder failed (exit ${result.status}): ${details.slice(-2000)}`);
   }
-  return result;
+  return JSON.parse(result.stdout.trimEnd().split("\n").at(-1));
 }
 
 /** Verifies the generic builder's REAL outputs against the product inputs. */
@@ -272,6 +269,7 @@ export async function buildAdventureIslandPwaStaging({
   builderScript,
   runPayloadBuilder = defaultRunPayloadBuilder,
   runGenericBuilder = defaultRunGenericBuilder,
+  release = releaseNumber(),
   stagingDir: isolatedStagingDir,
 } = {}) {
   const game = resolveGameRoot(gameRoot);
@@ -298,12 +296,17 @@ export async function buildAdventureIslandPwaStaging({
   // Real generic builder with pinned arguments and the fixed staging target.
   // The builder deletes the output directory, so the install shell is written
   // after it and is part of the verified product.
-  await runGenericBuilder({ builderScript: builder, payloadPath: payloadSummary.outputFile ?? payloadPath, stagingDir });
+  const product = await runGenericBuilder({ builderScript: builder, payloadPath: payloadSummary.outputFile ?? payloadPath, stagingDir });
   await writeInstallShell(stagingDir, payload);
 
   // Verify the builder's real outputs.
   const verified = await verifyStagingOutput(stagingDir, payload, payloadPath);
+  if (product?.outputDir !== stagingDir || product.bundleId !== verified.bundle.bundleId ||
+      product.generation !== verified.generation.generation || product.appId !== STAGING_APP_ID ||
+      product.basePath !== STAGING_BASE_PATH) throw new Error("Unexpected LoomRealm CLI build receipt");
+  await sealProduct(product, release);
   return Object.freeze({
+    release,
     appId: STAGING_APP_ID,
     basePath: STAGING_BASE_PATH,
     stagingDir,

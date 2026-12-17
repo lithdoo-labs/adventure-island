@@ -5,6 +5,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {installedStage} from '../../projects/world-travel/scripts/m10/scope.mjs';
+import {verifyOfflineRelease} from '../pwa/offline-release.mjs';
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 export const config = JSON.parse(await readFile(resolve(root, 'delivery/products.json'), 'utf8'));
@@ -44,21 +45,27 @@ export async function assembleSite({output = resolve(root, 'dist/pages'), apkDir
   };
   for (const product of config.products) {
     const prefix = product.basePath.slice(1), staging = resolve(root, product.staging);
-    for (const name of [...common, product.id === 'world-travel' ? 'bootstrap.js' : 'bootstrap.js']) await admit(prefix + name, resolve(staging, name));
+    for (const name of [...common, 'bootstrap.js']) await admit(prefix + name, resolve(staging, name));
     const manifest = JSON.parse(files.get(prefix + 'manifest.json'));
     for (const key of ['id', 'scope', 'start_url']) assert.equal(manifest[key], product.basePath, product.id + ':' + key);
     const generation = JSON.parse(files.get(prefix + 'generation.json'));
     assert.equal(generation.basePath, product.basePath);
     const bundle = JSON.parse(files.get(prefix + 'installation-bundle.json'));
     assert.match(bundle.bundleId, /^loomrealm-pwa-sha256-[0-9a-f]{64}$/);
+    const offline = await verifyOfflineRelease({read: name => files.get(prefix + name), basePath: product.basePath,
+      appId: product.id === 'world-travel' ? 'adventure-island' : product.id, bundle});
     if (product.id === 'world-travel') {
       const fields = bundle.content.filter(e => e.namespace === 'struct.AdventureFieldPlan');
       assert.equal(installedStage(fields.map(e => e.key)), 4, 'Pages requires the complete 271-map World Travel release');
     }
     const apkPath = resolve(apkDirectory, product.id + '.apk');
     const apk = await verify(apkPath, product);
+    if (verify === verifyApk || process.env.PWA_RELEASE_SEQUENCE !== undefined) {
+      assert.equal(apk.versionCode, 1000000000 + offline.release, 'APK and PWA must belong to the same release');
+      if (products.length) assert.equal(offline.release, products[0].offline.release, 'Mixed product release sequences');
+    }
     const bytes = await admit(product.apkPath.slice(1), apkPath);
-    products.push({id: product.id, bundleId: bundle.bundleId, basePath: product.basePath, apk: {...apk, path: product.apkPath, sha256: sha(bytes)}});
+    products.push({id: product.id, bundleId: bundle.bundleId, basePath: product.basePath, offline, apk: {...apk, path: product.apkPath, sha256: sha(bytes)}});
   }
   const assetlinks = products.map(({apk}) => ({relation: ['delegate_permission/common.handle_all_urls'],
     target: {namespace: 'android_app', package_name: apk.packageId, sha256_cert_fingerprints: [apk.certificateSha256]}}));

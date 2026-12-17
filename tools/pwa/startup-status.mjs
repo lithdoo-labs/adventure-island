@@ -137,6 +137,17 @@ export function observeStartupStatus({ markers, total, id, name }, monitor) {
     );
     retry.hidden = false;
     const failure = window.__loomrealmPwa?.failure;
+    // Framework recovery links are appended beneath this fullscreen panel.
+    const local = document.querySelector('body > a[href$="?lr-local=1"]');
+    if (local && local.href === new URL('./?lr-local=1', location.href).href) {
+      local.textContent = text('Use the verified version', '使用已验证版本');
+      local.style.cssText = 'display:block;margin-top:12px;color:var(--active)';
+      retry.after(local);
+    }
+    if (failure?.includes('Close all windows') || failure?.includes('Reopen this product')) {
+      detail.textContent = text('Close all game windows and reopen online to finish updating.',
+        '请关闭此游戏的所有窗口，联网重开以完成更新。');
+    }
     const details = panel.querySelector('details');
     if (details && failure) {
       details.hidden = false;

@@ -10,6 +10,7 @@ import {decodeEntry} from '../../projects/world-travel/scripts/test-hub/field-co
 import {installedStage} from '../../projects/world-travel/scripts/m10/scope.mjs';
 import {verifyAudio} from '../../projects/world-travel/scripts/test-hub/audio-content.mjs';
 import {writeInstallShell} from '../../projects/world-travel/scripts/pwa/install-shell.mjs';
+import {sealProduct} from '../pwa/offline-release.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url)),game=resolve(root,'projects/world-travel');
 const out=resolve(root,'.work/original-new-comparison');await mkdir(out,{recursive:true});
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -51,6 +52,8 @@ for(const dir of [root,resolve(root,'.work'),out])assert.ok(!(await lstat(dir)).
 try{assert.ok(!(await lstat(staging)).isSymbolicLink());}catch(e){if(e.code!=='ENOENT')throw e;}
 const build=spawnSync(process.execPath,[resolve(root,'frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs'),'--bundle',resolve(out,'original-payload.json'),'--app-id','adventure-island','--base-path','/pwa/world-travel/','--output-dir',staging],{cwd:game,encoding:'utf8',maxBuffer:4*1024*1024});
 assert.equal(build.status,0,build.stderr);await writeInstallShell(staging);
+// The frozen comparison runs on its own loopback origin, before the current build.
+await sealProduct(JSON.parse(build.stdout.trimEnd().split('\n').at(-1)), 1);
 const reports={};
 for(const [name,dir] of [['original',staging],['current',resolve(game,'dist/staging/adventure-island')]]){
   console.log(`Checking ${name} game in Chromium`);

@@ -1,4 +1,4 @@
-"""Publisher rejects changed artifact bytes and preserves an explicit rollback."""
+"""Publisher accepts forward recovery or an identical retry."""
 import hashlib
 import io
 import json
@@ -14,6 +14,7 @@ from unittest.mock import patch
 SCRIPT = pathlib.Path(__file__).with_name("publish.py").read_text(encoding="utf-8")
 SHA = "a" * 40
 TAG = "pages-" + SHA
+LAST_UNSEALED = "90b48699d8f7e588dacb2fcd047864534c5b7557"
 REPOSITORY = "lithdoo-labs/lrss-msc"
 LEGACY_REPOSITORY = "lithdoo-labs/adventure-island"
 ORIGIN = "https://lithdoo-labs.github.io"
@@ -22,13 +23,24 @@ RELEASE = {"draft": False, "tag_name": TAG, "assets": [
     for name in ["pages-site.tgz", "pages-site.tgz.sha256"]]}
 
 
-def archive(tamper=False, repository=REPOSITORY):
+def archive(tamper=False, repository=REPOSITORY, numbers=(42, 42)):
     files = {name: b"fixture" for name in ["index.html", ".nojekyll", ".well-known/assetlinks.json", "pwa/adventure-island/index.html"]}
-    for product in ["world-travel", "boss-battle"]:
+    entries = []
+    for product, number in zip(["world-travel", "boss-battle"], numbers):
         files["twa/" + product + ".apk"] = b"fixture"
         for name in ["index.html", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js", "generation.json", "installation-bundle.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "bootstrap.js"]:
             files["pwa/" + product + "/" + name] = b"fixture"
-    manifest = {"sourceSha": SHA, "sourceRepository": repository, "origin": ORIGIN,
+        base = "/pwa/" + product + "/"
+        launch = {"bundleId": product}
+        if number is not None:
+            launch["offlineRelease"] = {"appId": "adventure-island" if product == "world-travel" else product,
+                                        "basePath": base, "release": number}
+        data = json.dumps(launch).encode()
+        files[base[1:] + "installation-launch.json"] = data
+        entries.append({"id": product, "basePath": base, "bundleId": product,
+                        "apk": {"versionCode": 1000000000 + (number or 0)},
+                        "offline": {"release": number, "launchSha256": hashlib.sha256(data).hexdigest()}})
+    manifest = {"products": entries, "sourceSha": SHA, "sourceRepository": repository, "origin": ORIGIN,
                 "files": {name: {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()} for name, data in files.items()}}
     files["release.json"] = json.dumps(manifest).encode()
     if tamper:
@@ -43,14 +55,20 @@ def archive(tamper=False, repository=REPOSITORY):
 
 
 class PublisherTest(unittest.TestCase):
-    def execute(self, folder, *, tamper=False, already=False, wanted="", repository=REPOSITORY):
-        content = archive(tamper, repository)
+    def execute(self, folder, *, tamper=False, already=False, wanted="", repository=REPOSITORY,
+                numbers=(42, 42), previous=0, retry=False, missing=False):
+        content = archive(tamper, repository, numbers)
         def respond(request, **kwargs):
             url = request.full_url
-            if url == ORIGIN + "/.deployment.json":
-                if not already:
+            if url.startswith(ORIGIN + "/.deployment.json?check="):
+                if missing:
                     raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
-                value = {"latestSeenRelease": TAG, "sourceSha": "b" * 40}
+                value = {"latestSeenRelease": "pages-" + LAST_UNSEALED, "sourceSha": LAST_UNSEALED}
+                if previous or already:
+                    value = {"latestSeenRelease": TAG if already else "old", "sourceSha": "b" * 40,
+                             "archiveSha256": "c" * 64, "offlineRelease": previous or 42}
+                if retry:
+                    value.update(sourceSha=SHA, archiveSha256=hashlib.sha256(content).hexdigest())
             elif url.endswith("releases?per_page=100"):
                 value = [RELEASE]
             elif url.endswith("releases/tags/" + TAG):
@@ -58,7 +76,7 @@ class PublisherTest(unittest.TestCase):
             elif "/compare/" in url:
                 value = {"status": "identical"}
             elif "/actions/" in url:
-                value = {"workflow_runs": [{"head_branch": "main", "status": "completed", "conclusion": "success"}]}
+                value = {"workflow_runs": [{"head_branch": "main", "status": "completed", "conclusion": "success", "run_number": 42}]}
             elif url.endswith(".sha256"):
                 return io.BytesIO((hashlib.sha256(content).hexdigest() + "  pages-site.tgz\n").encode())
             elif url.endswith(".tgz"):
@@ -85,7 +103,7 @@ class PublisherTest(unittest.TestCase):
                 self.execute(root, tamper=True)
             self.assertFalse((root / "site").exists())
 
-    def test_scheduled_check_preserves_rollback(self):
+    def test_scheduled_check_preserves_active_release(self):
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)
             with self.assertRaises(SystemExit) as exit:
@@ -97,14 +115,24 @@ class PublisherTest(unittest.TestCase):
     def test_explicit_selection_republishes(self):
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)
-            self.execute(root, already=True, wanted=SHA)
+            self.execute(root, already=True, wanted=SHA, previous=42, retry=True)
             self.assertTrue((root / "site/release.json").exists())
 
-    def test_release_recorded_before_repository_rename_still_republishes(self):
+    def test_newer_sequence_allows_restored_content(self):
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)
-            self.execute(root, already=True, wanted=SHA, repository=LEGACY_REPOSITORY)
-            self.assertTrue((root / "site/release.json").exists())
+            self.execute(root, wanted=SHA, previous=41)
+            self.assertEqual(json.loads((root / "site/.deployment.json").read_text())["offlineRelease"], 42)
+
+    def test_reject_unsafe_candidates_before_writing(self):
+        for options in [dict(previous=43), dict(previous=42), dict(previous=-1), dict(numbers=(42, 43)),
+                        dict(numbers=(None, None), repository=LEGACY_REPOSITORY), dict(numbers=(45, 45)),
+                        dict(numbers=(0, 0)), dict(numbers=(True, True)), dict(missing=True)]:
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as temp:
+                root = pathlib.Path(temp)
+                with self.assertRaises((ValueError, RuntimeError)):
+                    self.execute(root, wanted=SHA, **options)
+                self.assertFalse((root / "site").exists())
 
     def test_other_source_repository_rejected_before_writing(self):
         with tempfile.TemporaryDirectory() as temp:

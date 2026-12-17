@@ -1,33 +1,20 @@
-# LoomRealm beta.4 安装与启动适配评估
+# LoomRealm beta.4 安装与离线启动
 
-2026-12-17，框架 `85bf67f3`。本次升级保留产品普通构建。离线封版已在临时目录验证，尚未接入生产发布。建议把框架升级和首次封版放在同一次正式发布里，避免用户连续安装两次。
+框架 `85bf67f3`。两款产品均在构建末尾调用[公共封版逻辑](../tools/pwa/offline-release.mjs)。World Travel 保留通用 CLI 的构建回执，Boss Battle 直接使用构建器返回值。写完产品外壳后，框架核对回执并原子更新 `installation-launch.json`。首页、窗口脚本、两级 Worker 加上 bootstrap、manifest 和带查询串的两个图标共 8 项。全包按摘要验证并安装，外壳缓存不再保存一份全包。
 
-## 实测
+## 发布与恢复
 
-复用本机两款产品的打包输入，用新版通用构建器和产品外壳重新构建。Chromium 153 使用本地回环服务，两个产品共用一个浏览器上下文，各自独立注册。首装和在线再开均等待框架确认、地图 `910000000`、角色和 11 个 NPC 就绪。随后关闭页面、清 HTTP 缓存、停止源站并设置浏览器断网，重新打开相同 URL。两款产品都保留各自的 installationId，创建新 sessionEpoch，离线未请求源站或全包。
+- World Travel 的 appId 为 `adventure-island`，scope 为 `/pwa/world-travel/`。Boss Battle 使用 `boss-battle` 和 `/pwa/boss-battle/`。两者共享站点，各自确认安装和版本。
+- CI 通过 `PWA_RELEASE_SEQUENCE` 传入同一次 `pwa-ci.yml` 的 run_number，APK versionCode 加 1000000000。保留该工作流的计数历史。若迁移工作流，先确保新计数超过已部署序号。独立本地预览默认使用毫秒时间，复用同一测试源时两产品应显式传入递增的相同正整数。不要在生产源上试跑本地序号。
+- [装配](../tools/pages/assemble.mjs) 复核 scope、appId、generation、bundleId、外壳路径、长度和 SHA-256，并记录两个启动文件摘要。[发布器](pages-site/publish.py) 核对 main 推送的成功记录、双产品序号、APK 版本与线上部署标记。缺失标记时停止发布。首次迁移仅认可已知的最后一个普通版本。
+- 直接部署历史归档会触发降级保护。用新提交恢复目标内容，保留封版能力，再由新的 main 推送重新构建两产品。相同序号只可重发同一 SHA 的同一归档。旧安装仍在、代际及内容身份相符时可以复用。已被回收的版本需要重新下载。
+- 首次从 beta.3 更新，先联网打开。遇到旧控制器时关闭该游戏所有窗口并联网重开，等待新安装确认。下载中断时可选择“使用已验证版本”。HTTP 错误、摘要不符或旧发布会明确失败，网络不可达时可自动离线启动。
 
-| 产品 | 封版全包 | 8 个外壳文件合计 | 首装至场景就绪 | 在线再开 | 离线再开 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| World Travel | 439,326,763 B | 1,008,908 B | 30.5 s | 5.9 s | 7.1 s |
-| Boss Battle | 95,075,502 B | 1,028,852 B | 6.5 s | 1.3 s | 1.6 s |
+## 本地验收
 
-每列为一次观察。大小为未压缩文件字节。普通构建也通过在线首次启动和再次打开。两种模式各自首次只取一次全包，再次打开均为零次。未重跑 WZ 转换、生产 CI、Android 真机及弱网测试。该实验仅重建页面，浏览器进程重启由框架自己的通用 E2E 覆盖。
+按[构建说明](README.md)完成两产品构建后运行 `node --max-old-space-size=4096 --test tests/delivery/offline-products.test.mjs`。测试在同一回环源使用独立的 Chromium 持久化配置。每次断网前清 HTTP 缓存、退出浏览器并停止服务器，重新启动后检查 `local`、安装身份、新会话、地图 910000000、角色、11 个 NPC 及图标。包含在线首装与再开、仅外壳更新、截断升级、原版本离线恢复、内容升级、拒绝旧版本及同号冲突、更高序号恢复原内容。测试变体写入临时目录。
 
-## 发布前的接入顺序
-
-1. **先定义发布序号和回滚方式。** 每个产品 scope 使用独立的单调正整数 `release`。可以由同一条发布流水线给两个产品分配同一个递增值，保存至发布记录，发布前检查高水位。相同序号只能重发字节完全相同的 launch。当前 [Pages 发布器](pages-site/publish.py) 支持直接重放历史归档，客户端会拒绝低序号、同序号不同摘要或已封版后降级为普通目录。回滚应在源码仓库用目标内容重新构建、以更高序号封版并重新验证，沿用已签发产物的摘要校验，避免站点侧临时改 JSON。首次封版前要准备可由新版框架构建的回退基线。
-2. **在最终外壳完成后封版。** 在 [World Travel](../projects/world-travel/scripts/pwa/build-staging.mjs) 保留通用 CLI 输出末行的完整 JSON，包括 receipt。若使用注入的测试构建器，应提供对应回执或显式走普通构建。在 [Boss Battle](../projects/boss-battle/scripts/build.mjs) 直接使用已有 product。写完各自的 HTML、bootstrap、manifest、图标后，原目录内调用 [finalizeOfflineRelease](../frameworks/loom-realm/apps/pwa/scripts/finalize-offline-release.mjs)。从最终 manifest 读取图标 URL，保留查询串。框架自动覆盖首页、Window 和两级 Worker，原子替换启动 JSON。无需给站点白名单加文件，无需再缓存全包。
-
-   ```js
-   await finalizeOfflineRelease({
-     product,
-     release,
-     assets: ['bootstrap.js', 'manifest.json', ...manifest.icons.map(icon => icon.src)],
-   });
-   ```
-
-3. **验证最终产物。** [站点装配](../tools/pages/assemble.mjs) 检查两个 launch 的 offlineRelease、scope、appId、generation、release、bundleId、文件长度及 SHA-256。禁止重新序列化 launch 和全包。World Travel 的 appId 是 `adventure-island`，scope 是 `/pwa/world-travel/`。两产品可拥有相同框架代际，不能按 generation 合并安装。检查 HTTPS 静态响应无跳转、MIME 正确，launch 和外壳无 private 或 no-store，Vary 只允许 Accept-Encoding。
-4. **同步验收。** [hub 测试](../projects/world-travel/test/pwa-hub.e2e.test.mjs) 和 [原版对照](../projects/world-travel/scripts/test-hub/validate-pwa.mjs) 目前检查普通安装的 localStorage 键。封版后应检查 `data-loomrealm-offline="confirmed"`、再次启动的安装身份、新会话与实际场景。离线再开检查 `local`。更新 [双产品测试](../tests/delivery/pages-coexistence.test.mjs) 的候选版本生成逻辑，覆盖同代仅外壳更新、内容更新中断、重复安装、缓存缺失、503、旧根注册、两款产品互不影响。保留明确 HTTP 错误和断网的区别。用真实发布的旧 SW 验证首次迁移；换代更新需等待新控制器生效，不能强制接管。Android 另测 Chrome 与 TWA，含飞行模式、关进程、设备重启、空间不足与重试。
+`tests/delivery/pages-coexistence.test.mjs` 另测两产品同时安装、写入中断、垃圾回收和 HTTP 503。站点 `live-check.mjs` 用 `?lr-local=1` 显式验证本地版本。Android TWA 飞行模式、设备重启及空间不足需要另做真机验收。
 
 ## 优化优先级
 
@@ -37,4 +24,4 @@
 
 **单独优化再次启动。** World Travel 在线再开约 0.4 秒时已收到框架 ready，场景与角色全部就绪约 5.9 秒。应分段测量首图资源读取、解码、首帧呈现和 NPC 就绪。先统计 [Content 路由](../frameworks/loom-realm/apps/pwa/src/service-worker-content.ts) 读取大安装索引的次数与耗时，再决定是否按安装代际建立索引。产品侧优先加载首图当前可见资源，推迟无关地图和音效的预热，保留 271 张地图的离线完整性。
 
-**保持进度可信。** beta.4 的 starting 包括选择安装、下载和写入。启动页观察到 presentation ready 或产品 ready 后才停止安装进度。框架 confirmed 代表已通过首投影确认，游戏可操作仍需场景信号。建议将可离线、正在使用本地版本、需要关闭旧窗口及联网修复分别提示。失败覆盖层应保留框架提供的使用已验证版本入口。
+**保持进度可信。** beta.4 的 starting 包括选择安装、下载和写入。启动页观察到 presentation ready 或产品 ready 后才停止安装进度。框架 confirmed 代表已通过首投影确认，游戏可操作仍需场景信号。失败覆盖层保留框架提供的使用已验证版本入口，并对需切换控制器的用户提示关闭窗口后重开。

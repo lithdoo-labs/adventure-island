@@ -22,7 +22,10 @@ async function release(path,maps) {
 }
 const old=await release(previous,247);
 const current=await release(join(root,'installation-bundle.json'),271);
-assert.deepEqual(current.launch,JSON.parse(await readFile(join(root,'installation-launch.json'),'utf8')));
+// This fixture exercises the original unsealed 247/271-map installation protocol.
+// Sealed releases and forward recovery are covered by tests/delivery/offline-products.test.mjs.
+const {offlineRelease,...core}=JSON.parse(await readFile(join(root,'installation-launch.json'),'utf8'));
+assert.deepEqual(current.launch,core);
 const shell=createGameServer(root);
 const prefix='/pwa/world-travel/';
 let active,interrupt,downloads;

@@ -199,7 +199,8 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
     npc: "function",
     controls: "function",
   });
-  assert.ok(await page.evaluate((id) => Object.keys(localStorage).some((key) => key.endsWith(id)), bundle.bundleId));
+  await page.waitForFunction(() => document.documentElement.dataset.loomrealmOffline === 'confirmed');
+  assert.equal(await page.evaluate(async () => (await (await fetch('./installation-launch.json')).json()).bundleId), bundle.bundleId);
 
   await page.keyboard.press("Shift");
   await music("Bgm00/FloralLife");

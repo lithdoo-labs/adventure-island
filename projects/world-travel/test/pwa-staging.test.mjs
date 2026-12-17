@@ -171,6 +171,7 @@ function fixturePayloadBuilder({ gameRoot, frameworkRoot, outputFile }) {
 // writes the documented artifact set. `stub-mode` selects verification
 // negatives. Test double only — never counts as a real staging build.
 const STUB_BUILDER_SOURCE = `
+import { buildReceipt } from "${new URL('../../../frameworks/loom-realm/apps/pwa/scripts/finalize-offline-release.mjs',import.meta.url).href}";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -198,12 +199,16 @@ const bundle = { bundleId: "loomrealm-pwa-sha256-" + "a".repeat(64), ...payload 
 if (mode === "no-bundleid") delete bundle.bundleId;
 
 await writeFile(join(out, "installation-bundle.json"), JSON.stringify(bundle) + "\\n");
+await writeFile(join(out, "installation-launch.json"), JSON.stringify({bundleId:bundle.bundleId,presentation:payload.presentation}) + "\\n");
 await writeFile(join(out, "index.html"), "<!doctype html>\\n");
 await writeFile(join(out, "generation.json"), JSON.stringify(generation) + "\\n");
 for (const artifact of ["window.js", "session-worker.js", "worker-runner.js", "service-worker.js"]) {
   if (mode === "missing-script" && artifact === "window.js") continue;
   await writeFile(join(out, artifact), "// stub artifact\\n");
 }
+const product = {appId:generation.appId, basePath:generation.basePath, generation:generation.generation, bundleId:bundle.bundleId, outputDir:out};
+if (mode === 'ok') product.receipt = await buildReceipt(product);
+console.log(JSON.stringify(product));
 `.trimStart();
 
 async function installStubBuilder(framework) {

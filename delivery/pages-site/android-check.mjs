@@ -80,6 +80,8 @@ async function inspect(product, phase) {
         return JSON.stringify({
           url: location.href,
           product: document.documentElement.dataset.loomrealmProduct,
+          offline: document.documentElement.dataset.loomrealmOffline,
+          installationId: window.__loomrealmPwa?.installationId,
           map: document.querySelector('ms-scene-view')?._data?.mapId,
           scene: diag?.presentation?.state,
           preparationError: diag?.preparation?.error ?? null,
@@ -96,10 +98,11 @@ async function inspect(product, phase) {
       state = JSON.parse(result.result.value);
       if (attempt === 0 || attempt % 15 === 0) console.log(product.id,phase,JSON.stringify(state));
       if (state.product === 'failed' || state.scene === 'error') throw new Error(JSON.stringify(state));
-      if (state.product === 'ready' && state.scene === 'ready' && state.readyNpcs === 11 && state.avatarReady) break;
+      if (state.product === 'ready' && state.offline === 'confirmed' && state.scene === 'ready' && state.readyNpcs === 11 && state.avatarReady) break;
       await pause(1000);
     }
     assert.equal(state.product, 'ready'); assert.equal(state.scene, 'ready');
+    assert.equal(state.offline, 'confirmed'); assert.ok(state.installationId);
     assert.equal(state.map, '910000000'); assert.equal(state.npcs, 11); assert.equal(state.readyNpcs, 11);
     assert.equal(state.avatar, true); assert.equal(state.avatarReady, true);
     assert.ok(['Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'NotoSansCJKsc-Regular'].includes(state.fontFace), 'unexpected font face: ' + state.fontFace);
@@ -137,6 +140,7 @@ try {
     assert.equal(Number(after.match(/versionCode=(\d+)/)?.[1]), product.apk.versionCode);
     assert.equal(after.match(/firstInstallTime=([^\n]+)/)?.[1], before.match(/firstInstallTime=([^\n]+)/)?.[1]);
     const upgraded = await inspect(product, 'after-upgrade');
+    assert.equal(upgraded.installationId, initial.installationId);
     evidence.products.push({id: product.id, oldVersion, versionCode:product.apk.versionCode, initial, upgraded});
   }
   for (const product of release.products) assert.ok(adb('shell', 'pm', 'path', product.apk.packageId));

@@ -774,6 +774,12 @@ function createPaintCoordinator() {
   let revision = 0;
   let requests = 0;
   let pending = null;
+  function flush() {
+    scheduled = false;
+    const execute = pending;
+    pending = null;
+    if (execute !== null) execute(revision);
+  }
   return {
     get revision() {
       return revision;
@@ -791,13 +797,7 @@ function createPaintCoordinator() {
       pending = run;
       if (scheduled) return revision;
       scheduled = true;
-      queueMicrotask(() => {
-        scheduled = false;
-        const execute = pending;
-        const epoch = revision;
-        if (execute === null) return;
-        execute(epoch);
-      });
+      queueMicrotask(flush);
       return revision;
     },
     matches(epoch) {
@@ -2125,6 +2125,21 @@ function placement(frame, facing, sourceFacing) {
   return { left, top: -originY, width: frame.width, height: frame.height, mirror };
 }
 
+// Resizing resets both the backing store and transform. Reused surfaces
+// instead need an explicit reset, including after a mirrored atlas frame.
+function prepareSurface(canvas, width, height) {
+  const reuse = canvas.width === width && canvas.height === height;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (reuse) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+  }
+  ctx.imageSmoothingEnabled = false;
+  return ctx;
+}
+
 class SkillSprite extends HTMLElementBase {
   constructor(kind) {
     super();
@@ -2245,7 +2260,7 @@ class SkillSprite extends HTMLElementBase {
       return;
     }
     if (name === "world-x" || name === "world-y" || name === "stack-rank" || name === "visible") {
-      this._placeHost();
+      this._placeHost(name);
       return;
     }
     this._coordinator.invalidate();
@@ -2260,19 +2275,26 @@ class SkillSprite extends HTMLElementBase {
     });
   }
 
-  _placeHost() {
-    if (!this._canvas || this._kind !== "effect") return;
-    const visible = this.getAttribute("visible") !== "false";
-    const display = visible ? "block" : "none";
-    if (this._canvas.style.display !== display) this._canvas.style.display = display;
-    // Keep layout in the shadow stylesheet: Render owns the host attribute set.
-    const rule = Array.from(this._style?.sheet?.cssRules ?? []).find((item) => item.selectorText === ":host");
-    if (!rule) return;
-    for (const [attribute, property, suffix] of [["world-x", "left", "px"], ["world-y", "top", "px"], ["stack-rank", "z-index", ""]]) {
-      const value = Number(this.getAttribute(attribute));
-      const cssValue = `${value}${suffix}`;
-      if (Number.isFinite(value) && rule.style.getPropertyValue(property) !== cssValue) rule.style.setProperty(property, cssValue);
+  _placeHost(changed) {
+    if (!this._connected || !this._canvas || this._kind !== "effect") return;
+    if (!changed || changed === "visible") {
+      const display = this.getAttribute("visible") === "false" ? "none" : "block";
+      if (this._canvas.style.display !== display) this._canvas.style.display = display;
+      if (changed) return;
     }
+    // Private stylesheet starts with :host. Render owns the host attribute set.
+    const style = this._style.sheet?.cssRules[0]?.style;
+    if (!style) return;
+    if (!changed || changed === "world-x") this._placeValue(style, "world-x", "left", "px");
+    if (!changed || changed === "world-y") this._placeValue(style, "world-y", "top", "px");
+    if (!changed || changed === "stack-rank") this._placeValue(style, "stack-rank", "zIndex", "");
+  }
+
+  _placeValue(style, attribute, property, suffix) {
+    const value = Number(this.getAttribute(attribute));
+    if (!Number.isFinite(value)) return;
+    const css = value + suffix;
+    if (style[property] !== css) style[property] = css;
   }
 
   _prepareEffect() {
@@ -2303,7 +2325,7 @@ class SkillSprite extends HTMLElementBase {
   _schedule() {
     if (renderPreparationSuspended(this)) return;
     if (!this._connected) return;
-    this._coordinator.request((epoch) => this._paint(epoch));
+    this._coordinator.request(this._paintFrame ??= (epoch) => this._paint(epoch));
   }
 
   _selection() {
@@ -2353,7 +2375,7 @@ class SkillSprite extends HTMLElementBase {
       if (!this._coordinator.matches(epoch) || !this._connected) return;
       this._draw(selection, bitmap);
       this._hasPaint = true;
-      this.setAttribute("data-render-state", "ready");
+      if (this.getAttribute("data-render-state") !== "ready") this.setAttribute("data-render-state", "ready");
       if (this._kind === "morph") publishBodyReady(this, this._data?.presentation);
       else publishEffectState(this, this._data?.presentation);
       this.removeAttribute("data-render-error");
@@ -2391,11 +2413,7 @@ class SkillSprite extends HTMLElementBase {
   _draw(selection, bitmap) {
     const box = placement(selection.frame, selection.facing, selection.sourceFacing);
     const stage = this._stage;
-    stage.width = box.width;
-    stage.height = box.height;
-    const staging = stage.getContext("2d");
-    staging.imageSmoothingEnabled = false;
-    staging.clearRect(0, 0, box.width, box.height);
+    const staging = prepareSurface(stage, box.width, box.height);
     if (box.mirror) {
       staging.translate(box.width, 0);
       staging.scale(-1, 1);
@@ -2404,15 +2422,13 @@ class SkillSprite extends HTMLElementBase {
     if (sourceX === undefined) staging.drawImage(bitmap, 0, 0);
     else staging.drawImage(bitmap, sourceX, sourceY, width, height, 0, 0, width, height);
     const canvas = this._canvas;
-    canvas.width = box.width;
-    canvas.height = box.height;
-    canvas.style.left = `${box.left}px`;
-    canvas.style.top = `${box.top}px`;
-    canvas.style.width = `${box.width}px`;
-    canvas.style.height = `${box.height}px`;
-    const context = canvas.getContext("2d");
-    context.imageSmoothingEnabled = false;
-    context.clearRect(0, 0, box.width, box.height);
+    const context = prepareSurface(canvas, box.width, box.height);
+    const last = this._paintBox;
+    if (last?.left !== box.left) canvas.style.left = `${box.left}px`;
+    if (last?.top !== box.top) canvas.style.top = `${box.top}px`;
+    if (last?.width !== box.width) canvas.style.width = `${box.width}px`;
+    if (last?.height !== box.height) canvas.style.height = `${box.height}px`;
+    this._paintBox = box;
     context.drawImage(stage, 0, 0);
   }
 
@@ -2518,7 +2534,11 @@ class MsDamageNumber extends DamageNumberHTMLElement {
         this._retiredIdentity = identity;
         this.cancelRenderPreparation(); this.setAttribute('data-render-state','ready'); return;
       }
-      if (this._painted === this._data) { this._canvas.hidden = attrs.visible === 'false'; return; }
+      if (this._painted === this._data) {
+        const hidden = attrs.visible === 'false';
+        if (this._canvas.hidden !== hidden) this._canvas.hidden = hidden;
+        return;
+      }
       if (this._pending === this._data) return;
       this._lease = acquireSprite(this._context.resources, this._lease, this._data.presentation.sceneEpoch);
       this._lease.assertDamageManifest(this._data.glyphs);

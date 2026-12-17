@@ -134,6 +134,9 @@ export function createSceneProjection(initial) {
       let next;
       if (!old) {
         if (index.has(key) || writes.has(key)) throw new Error('duplicate scene key ' + key);
+        // Reserve before descending. Children must not reuse a new ancestor's key.
+        // This map belongs to the candidate and is discarded on any failure.
+        writes.set(key, null);
         const nested = node.children.map(child => visit(child, key, undefined));
         next = {...node, attrs, data, children: nested};
       } else {

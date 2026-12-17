@@ -2258,6 +2258,12 @@ function createPaintCoordinator() {
   let revision = 0;
   let requests = 0;
   let pending = null;
+  function flush() {
+    scheduled = false;
+    const execute = pending;
+    pending = null;
+    if (execute !== null) execute(revision);
+  }
   return {
     get revision() {
       return revision;
@@ -2275,13 +2281,7 @@ function createPaintCoordinator() {
       pending = run;
       if (scheduled) return revision;
       scheduled = true;
-      queueMicrotask(() => {
-        scheduled = false;
-        const execute = pending;
-        const epoch = revision;
-        if (execute === null) return;
-        execute(epoch);
-      });
+      queueMicrotask(flush);
       return revision;
     },
     matches(epoch) {
@@ -2319,20 +2319,12 @@ function publishBodyReady(host, binding) {
   host._readySceneEpoch = binding.sceneEpoch;
 }
 
-// Immutable catalog identity scopes validation to one appearance and scene.
-// Expired catalogs are collectible even when the next scene uses the same keys.
-const validatedCatalogs = new WeakSet();
+// The world item validates and retains the full catalog, including while
+// morphed. An avatar only resolves its current binding and action references.
 function resolveCatalog(element, binding) {
-  const host = element.parentElement?._data;
-  const catalog = host?.avatarCatalog;
-  if (!catalog || !binding || host.presentation?.bodyKey !== binding.bodyKey ||
-      host.presentation?.sceneEpoch !== binding.sceneEpoch) throw new TypeError("Missing avatar catalog binding");
+  const catalog = element.parentElement?.getAvatarCatalog?.(binding);
+  if (!catalog) throw new TypeError("Missing avatar catalog binding");
   const {data, actions} = catalog;
-  if (!validatedCatalogs.has(catalog)) {
-    validateAvatarRenderData(data);
-    for (const action of Object.values(actions)) validateMsActionData(action, data.appearance.zOrder, data.sprites.items);
-    validatedCatalogs.add(catalog);
-  }
   for (const child of element.children) {
     const name = child.getAttribute("name");
     if (!Object.hasOwn(actions, name)) throw new TypeError("Missing catalog action " + name);
@@ -2498,7 +2490,7 @@ class MsAvatar extends HTMLElementBase {
   getRenderPreparation() {
     // Avatar catalogs describe occupied atlas extents; physical PNGs can include padding.
     // The world item already declares every page, even while morphed.
-    const covered = this._catalog && this.parentElement?._data?.avatarCatalog === this._catalog &&
+    const covered = this._catalog && this.parentElement?.getAvatarCatalog?.(this._parentData.presentation) === this._catalog &&
       typeof this.parentElement.getRenderPreparation === "function";
     const resources = covered ? [] : collectRenderResources(this._parentData).map(
       declared => ({ ...declared, exactSize: false, minSize: true }));
@@ -4524,12 +4516,16 @@ function idString(value, path) {
   return valid(value);
 }
 
+function coordinateInRange(number) {
+  return Number.isFinite(number) && !Object.is(number, -0) && Math.abs(number) <= FIELD_INPUT_LIMITS.maxCoordinate;
+}
+
 function finiteDecimal(value, path) {
   if (typeof value !== "string" || !DECIMAL.test(value)) {
     return invalid("INPUT_INVALID", path, "must be a non-exponent finite decimal string");
   }
   const number = Number(value);
-  if (!Number.isFinite(number) || Object.is(number, -0) || Math.abs(number) > FIELD_INPUT_LIMITS.maxCoordinate) {
+  if (!coordinateInRange(number)) {
     return invalid("INPUT_INVALID", path, "must be a finite coordinate inside the spike range");
   }
   return valid(number);
@@ -4835,6 +4831,15 @@ function validateBatchData(data) {
   return valid({ batchId: batchId.value, bounds, pages, items, placements });
 }
 
+// Coordinates from DOM getAttribute are strings or null. On failure let the
+// full validator report the precise path and reason.
+function validateWorldPosition(x, y, previous) {
+  if (typeof x !== "string" || typeof y !== "string" || !DECIMAL.test(x) || !DECIMAL.test(y)) return null;
+  const worldX = Number(x), worldY = Number(y);
+  if (!coordinateInRange(worldX) || !coordinateInRange(worldY)) return null;
+  return {worldX, worldY, stackRank: previous.stackRank, visible: previous.visible, bodyTint: previous.bodyTint};
+}
+
 function validateWorldAttrs(attrs) {
   const exact = exactAttrs(attrs, WORLD_ATTRS);
   if (!exact.ok) return exact;
@@ -4872,6 +4877,34 @@ function validatePresentation(value, path) {
   return valid({ bodyKey: value.bodyKey, sceneEpoch: value.sceneEpoch });
 }
 
+// The renderer delivers deeply frozen JSON. Mutable importer/test inputs must
+// be checked again, even if only the outer catalog object has been frozen.
+const admittedAvatarCatalogs = new WeakSet();
+function frozenCatalogTree(value) {
+  return value === null || typeof value !== "object" ||
+    (Object.isFrozen(value) && Object.values(value).every(frozenCatalogTree));
+}
+
+function validateAvatarCatalog(catalog) {
+  if (admittedAvatarCatalogs.has(catalog)) return;
+  if (!plainObject(catalog) || !sameKeys(catalog, ["data", "actions"]) ||
+      !plainObject(catalog.data) || Object.hasOwn(catalog.data, "presentation") || !plainObject(catalog.actions)) {
+    throw new TypeError("expected an unbound avatar template and actions");
+  }
+  const names = Object.keys(catalog.actions);
+  if (!names.length || names.length > AVATAR_RENDER_LIMITS.maxActionChildren) {
+    throw new TypeError("avatar catalog action count outside budget");
+  }
+  const data = validateAvatarRenderData(catalog.data);
+  for (const name of names) {
+    if (!name.length || name.length > AVATAR_RENDER_LIMITS.maxIdentifierLength) {
+      throw new TypeError("invalid avatar catalog action name");
+    }
+    validateMsActionData(catalog.actions[name], data.appearance.zOrder, data.sprites.items);
+  }
+  if (frozenCatalogTree(catalog)) admittedAvatarCatalogs.add(catalog);
+}
+
 function validateWorldData(data) {
   if (!plainObject(data) || typeof data.actorVisualId !== "string" || !["feet", "origin"].includes(data.anchor)) {
     return invalid("INPUT_INVALID", "data", "world item data must contain actorVisualId and anchor");
@@ -4886,6 +4919,11 @@ function validateWorldData(data) {
   }
   if (data.anchor === "origin" && (!presentation || !sameKeys(data, ["actorVisualId", "anchor", "presentation"]))) {
     return invalid("INPUT_INVALID", "data", "origin host requires exactly actorVisualId, anchor and presentation");
+  }
+  if (Object.hasOwn(data, "avatarCatalog")) {
+    if (!presentation) return invalid("INPUT_INVALID", "data.presentation", "avatar catalog requires a body binding");
+    try { validateAvatarCatalog(data.avatarCatalog); }
+    catch (error) { return invalid("INPUT_INVALID", "data.avatarCatalog", error.message); }
   }
   return valid({ actorVisualId: actorVisualId.value, anchor: data.anchor, presentation });
 }
@@ -5585,21 +5623,14 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
       }
       return valid(null);
     }
-    let avatar = body;
-    if (body.data.fromHost === true) {
-      const catalog = child.data.avatarCatalog;
-      if (!catalog?.data || !catalog.actions || !hostBinding ||
-          !sameKeys(body.data, ["fromHost", "presentation"]) ||
-          body.children.some(n => !sameKeys(n.data, ["fromHost"]) || n.data.fromHost !== true ||
-            !Object.hasOwn(catalog.actions, n.attrs.name))) {
-        return invalid("INPUT_INVALID", "data.avatarCatalog", "missing avatar template");
-      }
-      avatar = {...body, data: {...catalog.data, presentation: bodyBinding},
-        children: body.children.map(n => ({...n, data: catalog.actions[n.attrs.name]}))};
+    const avatar = body;
+    const catalog = body.data?.fromHost === true ? child.data.avatarCatalog : null;
+    if (body.data?.fromHost === true && (!catalog || !hostBinding || !sameKeys(body.data, ["fromHost", "presentation"]))) {
+      return invalid("INPUT_INVALID", "data.avatarCatalog", "missing avatar template or binding");
     }
     const avatarAttrs = validateAvatarAttrs(avatar.attrs);
     if (!avatarAttrs.ok) return avatarAttrs;
-    const avatarData = validateAvatarData(avatar.data);
+    const avatarData = catalog ? valid(catalog.data) : validateAvatarData(avatar.data);
     if (!avatarData.ok) return avatarData;
     if (!Object.hasOwn(avatarData.value.expressions, avatar.attrs.expression)) {
       return invalid("INPUT_INVALID", "attrs.expression", "expression is absent from the declared catalog");
@@ -5608,31 +5639,41 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
       return invalid("RESOURCE_LIMIT", "children", "ms-avatar action child count is outside the budget");
     }
     const actionNames = new Set();
+    let activeClip;
     for (const actionNode of avatar.children) {
       const actionShape = nodeShape(actionNode);
       if (!actionShape.ok) return actionShape;
       if (actionNode.tag !== MS_ACTION_TAG) return invalid("INPUT_INVALID", "tag", "ms-avatar children must be ms-action");
       if (keys.has(actionNode.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
       keys.add(actionNode.key);
-      if (!sameKeys(actionNode.attrs, ACTION_ATTRS)) return invalid("INPUT_INVALID", "attrs", "ms-action attrs must contain name");
+      if (!plainObject(actionNode.attrs) || !sameKeys(actionNode.attrs, ACTION_ATTRS)) return invalid("INPUT_INVALID", "attrs", "ms-action attrs must contain name");
       if (typeof actionNode.attrs.name !== "string" || actionNode.attrs.name.length === 0
         || actionNode.attrs.name.length > AVATAR_RENDER_LIMITS.maxIdentifierLength) {
         return invalid("INPUT_INVALID", "attrs.name", "ms-action name must be a bounded non-empty string");
       }
       if (actionNames.has(actionNode.attrs.name)) return invalid("DUPLICATE_ACTION", "attrs.name", "duplicate action name");
       actionNames.add(actionNode.attrs.name);
-      try {
-        validateMsActionData(actionNode.data, avatarData.value.appearance.zOrder, avatarData.value.sprites.items);
-      } catch (cause) {
-        return invalid("ACTION_INVALID", "data.clip", cause instanceof Error ? cause.message : String(cause));
+      if (catalog) {
+        if (!plainObject(actionNode.data) || !sameKeys(actionNode.data, ["fromHost"]) ||
+            actionNode.data.fromHost !== true || !Object.hasOwn(catalog.actions, actionNode.attrs.name)) {
+          return invalid("INPUT_INVALID", "data.avatarCatalog", "invalid avatar action reference");
+        }
+      } else {
+        try {
+          validateMsActionData(actionNode.data, avatarData.value.appearance.zOrder, avatarData.value.sprites.items);
+        } catch (cause) {
+          return invalid("ACTION_INVALID", "data.clip", cause instanceof Error ? cause.message : String(cause));
+        }
+      }
+      if (actionNode.attrs.name === avatarAttrs.value.action) {
+        activeClip = (catalog ? catalog.actions[actionNode.attrs.name] : actionNode.data).clip;
       }
       if (actionNode.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-action children must be empty");
     }
     if (!actionNames.has(avatarAttrs.value.action)) {
       return invalid("ACTION_MISSING", "attrs.action", "retained action must name a child clip");
     }
-    const activeAction = avatar.children.find((node) => node.attrs.name === avatarAttrs.value.action);
-    if (avatarAttrs.value["frame-index"] >= activeAction.data.clip.frames.length) {
+    if (avatarAttrs.value["frame-index"] >= activeClip.frames.length) {
       return invalid("INPUT_INVALID", "attrs.frame-index", "frame-index exceeds the retained action clip");
     }
     return valid(null);
@@ -6238,17 +6279,23 @@ function assignStyleProperty(style, name, value) {
   else style.setProperty(name, value);
 }
 
+// Stylesheets can be replaced on reconnection. Never cache a detached rule.
+const hostRules = new WeakMap();
 function hostStyleRule(styleElement) {
   const sheet = styleElement?.sheet;
   if (!sheet) return null;
+  const cached = hostRules.get(sheet);
+  if (cached) return cached;
   for (const rule of sheet.cssRules) {
-    if (rule.selectorText === ":host") return rule;
+    if (rule.selectorText === ":host") {
+      hostRules.set(sheet, rule);
+      return rule;
+    }
   }
   return null;
 }
 
-// Each private :host rule belongs to a single placement type. Keep the last
-// applied box on the rule's lifetime, so reconnecting a new sheet starts fresh.
+// Each private :host rule belongs to a single placement type.
 const placements = new WeakMap();
 function writeHostPlacement(styleElement, shown, box, leftKey, topKey, sized) {
   const rule = hostStyleRule(styleElement);
@@ -6264,7 +6311,8 @@ function writeHostPlacement(styleElement, shown, box, leftKey, topKey, sized) {
   }
   if (previous?.stackRank !== box.stackRank) style.zIndex = String(box.stackRank);
   if (last?.shown !== shown) style.visibility = shown ? "" : "hidden";
-  placements.set(rule, { box, shown });
+  if (last) { last.box = box; last.shown = shown; }
+  else placements.set(rule, { box, shown });
 }
 
 const HOST_STATIC_BATCH = `
@@ -6593,11 +6641,12 @@ class SpikeElement extends SpikeHTMLElement {
   _scheduleApply() {
     if (this._scheduled) return;
     this._scheduled = true;
-    queueMicrotask(() => {
+    this._flushInput ??= () => {
       this._scheduled = false;
       if (!this.isConnected) return;
       this._applyInput();
-    });
+    };
+    queueMicrotask(this._flushInput);
   }
 
   _failInput(result) {
@@ -8876,8 +8925,27 @@ class MsWorldItem extends SpikeElement {
   }
   static get optionalAttributes() { return ["body-tint"]; }
 
+  attributeChangedCallback(name, oldValue, value) {
+    if (name !== "world-x" && name !== "world-y") this._placementValid = false;
+    super.attributeChangedCallback(name, oldValue, value);
+  }
+
+  receiveRenderData(data) {
+    this._placementValid = false;
+    super.receiveRenderData(data);
+  }
+
+  // Only the current body in this scene may resolve the host's admitted pages.
+  getAvatarCatalog(binding) {
+    const current = this._data?.presentation;
+    if (this._state !== "ready" || !binding || !current ||
+        binding.bodyKey !== current.bodyKey || binding.sceneEpoch !== current.sceneEpoch) return null;
+    return this._data.avatarCatalog ?? null;
+  }
+
   getRenderPreparation() {
     const catalog = this._data?.avatarCatalog;
+    if (this._state === "invalid") return {state: this._state, resources: [], error: this._detail};
     if (!catalog) return super.getRenderPreparation();
     // Keep the normal body warm while morphed. As in ms-avatar, sprite
     // extents describe occupied pixels, not the padded PNG dimensions.
@@ -8976,6 +9044,7 @@ class MsWorldItem extends SpikeElement {
   }
 
   disconnectedCallback() {
+    this._placementValid = false;
     if (this._leaseTimer) clearTimeout(this._leaseTimer);
     this._leaseTimer = 0;
     this._bodyLease?.clearScene();
@@ -8988,7 +9057,7 @@ class MsWorldItem extends SpikeElement {
   }
 
   _hideHandoff() {
-    if (this._handoff) this._handoff.hidden = true;
+    if (this._handoff && !this._handoff.hidden) this._handoff.hidden = true;
   }
 
   _writeHost(shown, box = this._box) {
@@ -9021,8 +9090,20 @@ class MsWorldItem extends SpikeElement {
 
   _applyInput() {
     if (renderPreparationSuspended(this)) return;
-    this._syncBodyLease();
     if (!this._style || !this._attrsSeen) return;
+    // A child may have released its display lease without changing host data.
+    this._syncBodyLease();
+    // Observed non-position attributes and new data invalidate this path.
+    // An undeclared attribute changes the count and must fail full validation.
+    if (this._placementValid && this._state === "ready" && this.attributes.length === this._attributeCount) {
+      const box = validateWorldPosition(this.getAttribute("world-x"), this.getAttribute("world-y"), this._box);
+      if (box) {
+        this._writeHost(box.visible, box);
+        this.parentElement?.refreshPaint?.(this.firstElementChild);
+        return;
+      }
+    }
+    this._placementValid = false;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
     const attrs = validateWorldItemAttrs(declared.value);
@@ -9040,6 +9121,8 @@ class MsWorldItem extends SpikeElement {
     this._state = "ready";
     this._code = null;
     this._detail = "";
+    this._attributeCount = this.attributes?.length;
+    this._placementValid = this.isConnected && this._attributeCount !== undefined;
     this._writeHost(attrs.value.visible, attrs.value);
     this.parentElement?.refreshPaint?.(this.firstElementChild);
   }

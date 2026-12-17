@@ -109,8 +109,12 @@ export class MsViewportFrame extends HTMLElement {
   getRenderResourceService() { return getRenderResourceService(this._context.resources); }
 
   getScenePreparationStatus(root) {
-    return root && root === this.firstElementChild && root === this._preparation.root
-      ? { state: this._preparation.state, token: this._preparation.token } : null;
+    if (!root || root !== this.firstElementChild || root !== this._preparation.root) return null;
+    const {state, token} = this._preparation;
+    if (!this._sceneStatus || this._sceneStatus.state !== state || this._sceneStatus.token !== token) {
+      this._sceneStatus = Object.freeze({state, token});
+    }
+    return this._sceneStatus;
   }
 
   configureResources(options) { this.getRenderResourceService().configure(options); }

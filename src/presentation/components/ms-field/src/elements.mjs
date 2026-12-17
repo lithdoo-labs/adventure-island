@@ -17,6 +17,7 @@ import {
   validateSceneAttrs,
   validateSceneData,
   validateWorldAttrs,
+  validateWorldPosition,
   validateWorldItemAttrs,
   validateWorldData,
 } from "./validate.mjs";
@@ -35,17 +36,23 @@ function assignStyleProperty(style, name, value) {
   else style.setProperty(name, value);
 }
 
+// Stylesheets can be replaced on reconnection. Never cache a detached rule.
+const hostRules = new WeakMap();
 function hostStyleRule(styleElement) {
   const sheet = styleElement?.sheet;
   if (!sheet) return null;
+  const cached = hostRules.get(sheet);
+  if (cached) return cached;
   for (const rule of sheet.cssRules) {
-    if (rule.selectorText === ":host") return rule;
+    if (rule.selectorText === ":host") {
+      hostRules.set(sheet, rule);
+      return rule;
+    }
   }
   return null;
 }
 
-// Each private :host rule belongs to a single placement type. Keep the last
-// applied box on the rule's lifetime, so reconnecting a new sheet starts fresh.
+// Each private :host rule belongs to a single placement type.
 const placements = new WeakMap();
 function writeHostPlacement(styleElement, shown, box, leftKey, topKey, sized) {
   const rule = hostStyleRule(styleElement);
@@ -61,7 +68,8 @@ function writeHostPlacement(styleElement, shown, box, leftKey, topKey, sized) {
   }
   if (previous?.stackRank !== box.stackRank) style.zIndex = String(box.stackRank);
   if (last?.shown !== shown) style.visibility = shown ? "" : "hidden";
-  placements.set(rule, { box, shown });
+  if (last) { last.box = box; last.shown = shown; }
+  else placements.set(rule, { box, shown });
 }
 
 const HOST_STATIC_BATCH = `
@@ -390,11 +398,12 @@ class SpikeElement extends SpikeHTMLElement {
   _scheduleApply() {
     if (this._scheduled) return;
     this._scheduled = true;
-    queueMicrotask(() => {
+    this._flushInput ??= () => {
       this._scheduled = false;
       if (!this.isConnected) return;
       this._applyInput();
-    });
+    };
+    queueMicrotask(this._flushInput);
   }
 
   _failInput(result) {
@@ -2673,8 +2682,27 @@ export class MsWorldItem extends SpikeElement {
   }
   static get optionalAttributes() { return ["body-tint"]; }
 
+  attributeChangedCallback(name, oldValue, value) {
+    if (name !== "world-x" && name !== "world-y") this._placementValid = false;
+    super.attributeChangedCallback(name, oldValue, value);
+  }
+
+  receiveRenderData(data) {
+    this._placementValid = false;
+    super.receiveRenderData(data);
+  }
+
+  // Only the current body in this scene may resolve the host's admitted pages.
+  getAvatarCatalog(binding) {
+    const current = this._data?.presentation;
+    if (this._state !== "ready" || !binding || !current ||
+        binding.bodyKey !== current.bodyKey || binding.sceneEpoch !== current.sceneEpoch) return null;
+    return this._data.avatarCatalog ?? null;
+  }
+
   getRenderPreparation() {
     const catalog = this._data?.avatarCatalog;
+    if (this._state === "invalid") return {state: this._state, resources: [], error: this._detail};
     if (!catalog) return super.getRenderPreparation();
     // Keep the normal body warm while morphed. As in ms-avatar, sprite
     // extents describe occupied pixels, not the padded PNG dimensions.
@@ -2773,6 +2801,7 @@ export class MsWorldItem extends SpikeElement {
   }
 
   disconnectedCallback() {
+    this._placementValid = false;
     if (this._leaseTimer) clearTimeout(this._leaseTimer);
     this._leaseTimer = 0;
     this._bodyLease?.clearScene();
@@ -2785,7 +2814,7 @@ export class MsWorldItem extends SpikeElement {
   }
 
   _hideHandoff() {
-    if (this._handoff) this._handoff.hidden = true;
+    if (this._handoff && !this._handoff.hidden) this._handoff.hidden = true;
   }
 
   _writeHost(shown, box = this._box) {
@@ -2818,8 +2847,20 @@ export class MsWorldItem extends SpikeElement {
 
   _applyInput() {
     if (renderPreparationSuspended(this)) return;
-    this._syncBodyLease();
     if (!this._style || !this._attrsSeen) return;
+    // A child may have released its display lease without changing host data.
+    this._syncBodyLease();
+    // Observed non-position attributes and new data invalidate this path.
+    // An undeclared attribute changes the count and must fail full validation.
+    if (this._placementValid && this._state === "ready" && this.attributes.length === this._attributeCount) {
+      const box = validateWorldPosition(this.getAttribute("world-x"), this.getAttribute("world-y"), this._box);
+      if (box) {
+        this._writeHost(box.visible, box);
+        this.parentElement?.refreshPaint?.(this.firstElementChild);
+        return;
+      }
+    }
+    this._placementValid = false;
     const declared = readDeclaredAttrs(this);
     if (!declared.ok) return this._failInput(declared);
     const attrs = validateWorldItemAttrs(declared.value);
@@ -2837,6 +2878,8 @@ export class MsWorldItem extends SpikeElement {
     this._state = "ready";
     this._code = null;
     this._detail = "";
+    this._attributeCount = this.attributes?.length;
+    this._placementValid = this.isConnected && this._attributeCount !== undefined;
     this._writeHost(attrs.value.visible, attrs.value);
     this.parentElement?.refreshPaint?.(this.firstElementChild);
   }

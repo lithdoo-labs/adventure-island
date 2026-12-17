@@ -28,7 +28,7 @@ export class TransitionOverlay {
   paint(alpha) {
     this.alpha = alpha;
     this.layer.style.opacity = String(alpha);
-    this.layer.hidden = alpha === 0;
+    if (this.layer.hidden !== (alpha === 0)) this.layer.hidden = alpha === 0;
     // Publish the exact rendered fraction to other roots of this scene.
     const visible = this.host.sceneVisibility;
     if (this.host.isConnected && visible !== this.publishedVisibility) {
@@ -77,7 +77,7 @@ export class TransitionOverlay {
     host._stage.style.opacity = state === 'ready' ? '1' : '0';
     const text = error ? 'Unable to load this scene.' : 'Loading';
     if (host._loadingText.data !== text) host._loadingText.data = text;
-    host._retry.hidden = !error;
+    if (host._retry.hidden !== !error) host._retry.hidden = !error;
     if (error || (!this.data && state !== 'ready')) {
       this.cancel();
       this.paint(1);

@@ -480,6 +480,12 @@
     let revision = 0;
     let requests = 0;
     let pending = null;
+    function flush() {
+      scheduled = false;
+      const execute = pending;
+      pending = null;
+      if (execute !== null) execute(revision);
+    }
     return {
       get revision() {
         return revision;
@@ -497,13 +503,7 @@
         pending = run;
         if (scheduled) return revision;
         scheduled = true;
-        queueMicrotask(() => {
-          scheduled = false;
-          const execute = pending;
-          const epoch = revision;
-          if (execute === null) return;
-          execute(epoch);
-        });
+        queueMicrotask(flush);
         return revision;
       },
       matches(epoch) {
@@ -1045,7 +1045,7 @@
   // msc/components/ms-mob/src/ms-mob.mjs
   var MobHTMLElement = globalThis.HTMLElement ?? class {
   };
-  var MsMob = class _MsMob extends MobHTMLElement {
+  var MsMob = class extends MobHTMLElement {
     static get observedAttributes() {
       return ["action", "facing", "frame-index", "elapsed-ms", "opacity"];
     }
@@ -1111,7 +1111,7 @@
         if (name === "opacity") this._opacityDirty = true;
         if (!this._attrsQueued) {
           this._attrsQueued = true;
-          queueMicrotask(() => {
+          this._flushAttrs ??= () => {
             this._attrsQueued = false;
             if (!this._data || !this._connected || renderPreparationSuspended(this) || this._error) return;
             const opacityDirty = this._opacityDirty;
@@ -1126,7 +1126,8 @@
             } catch (error) {
               this._fail(error, "invalid");
             }
-          });
+          };
+          queueMicrotask(this._flushAttrs);
         }
         return;
       }
@@ -1163,7 +1164,14 @@
       if (this._canvas) this._canvas.width = this._canvas.height = 0;
     }
     _selection() {
-      const attrs = Object.fromEntries(_MsMob.observedAttributes.filter((name) => this.hasAttribute(name)).map((name) => [name, this.getAttribute(name)]));
+      const attrs = {
+        action: this.getAttribute("action"),
+        facing: this.getAttribute("facing"),
+        "frame-index": this.getAttribute("frame-index"),
+        "elapsed-ms": this.getAttribute("elapsed-ms")
+      };
+      const opacity = this.getAttribute("opacity");
+      if (opacity !== null) attrs.opacity = opacity;
       const parsed = validateMobAttrs(attrs, this._data), action = this._data.actions[parsed.action];
       return {
         attrs: parsed,
@@ -1183,7 +1191,7 @@
         this.setAttribute("data-render-state", "loading");
         return;
       }
-      this._coordinator.request((epoch) => this._paint(epoch));
+      this._coordinator.request(this._paintFrame ??= (epoch) => this._paint(epoch));
     }
     _paint(epoch) {
       if (!this._connected || renderPreparationSuspended(this) || this._error) return;
@@ -1222,8 +1230,8 @@
           const sameSize = canvas.width === frame.width && canvas.height === frame.height;
           if (canvas.width !== frame.width) canvas.width = frame.width;
           if (canvas.height !== frame.height) canvas.height = frame.height;
-          canvas.style.left = left + "px";
-          canvas.style.top = top + "px";
+          if (previous?.left !== left) canvas.style.left = left + "px";
+          if (previous?.top !== top) canvas.style.top = top + "px";
           const ctx = canvas.getContext("2d");
           if (sameSize) {
             ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -49,7 +49,7 @@ export class MsMob extends MobHTMLElement {
       if (name === "opacity") this._opacityDirty = true;
       if (!this._attrsQueued) {
         this._attrsQueued = true;
-        queueMicrotask(() => {
+        this._flushAttrs ??= () => {
           this._attrsQueued = false;
           if (!this._data || !this._connected || renderPreparationSuspended(this) || this._error) return;
           const opacityDirty = this._opacityDirty;
@@ -65,7 +65,8 @@ export class MsMob extends MobHTMLElement {
             this._canvas.style.opacity = String(this._selection().attrs.opacity / 255);
           }
           catch (error) { this._fail(error, "invalid"); }
-        });
+        };
+        queueMicrotask(this._flushAttrs);
       }
       return;
     }
@@ -87,7 +88,12 @@ export class MsMob extends MobHTMLElement {
   diagnostics() { return { state: this.getAttribute("data-render-state"), paints: this._paints, requests: this._coordinator.requests }; }
   _clear() { if (this._canvas) this._canvas.width = this._canvas.height = 0; }
   _selection() {
-    const attrs = Object.fromEntries(MsMob.observedAttributes.filter((name) => this.hasAttribute(name)).map((name) => [name, this.getAttribute(name)]));
+    const attrs = {
+      action: this.getAttribute("action"), facing: this.getAttribute("facing"),
+      "frame-index": this.getAttribute("frame-index"), "elapsed-ms": this.getAttribute("elapsed-ms"),
+    };
+    const opacity = this.getAttribute("opacity");
+    if (opacity !== null) attrs.opacity = opacity;
     const parsed = validateMobAttrs(attrs, this._data), action = this._data.actions[parsed.action];
     return { attrs: parsed, frame: action.frames[parsed.frameIndex],
       mirror: this._data.mirroring === "directional" && parsed.facing !== action.sourceFacing };
@@ -99,7 +105,7 @@ export class MsMob extends MobHTMLElement {
   _schedule() {
     if (!this._connected || renderPreparationSuspended(this) || this._error) return;
     if (!this._data || !this._context) { this.setAttribute("data-render-state", "loading"); return; }
-    this._coordinator.request((epoch) => this._paint(epoch));
+    this._coordinator.request(this._paintFrame ??= (epoch) => this._paint(epoch));
   }
   _paint(epoch) {
     if (!this._connected || renderPreparationSuspended(this) || this._error) return;
@@ -136,8 +142,8 @@ export class MsMob extends MobHTMLElement {
         const sameSize = canvas.width === frame.width && canvas.height === frame.height;
         if (canvas.width !== frame.width) canvas.width = frame.width;
         if (canvas.height !== frame.height) canvas.height = frame.height;
-        canvas.style.left = left + "px";
-        canvas.style.top = top + "px";
+        if (previous?.left !== left) canvas.style.left = left + "px";
+        if (previous?.top !== top) canvas.style.top = top + "px";
         const ctx = canvas.getContext("2d");
         if (sameSize) {
           ctx.setTransform(1, 0, 0, 1, 0, 0);

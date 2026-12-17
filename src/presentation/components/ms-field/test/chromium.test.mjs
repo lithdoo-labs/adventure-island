@@ -1,3 +1,4 @@
+import {bindAvatarCatalog} from "../../../projection/avatar-catalog.mjs";
 import {worldTravelRoot} from "../../../../../tests/helpers/world-travel-fixture.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -1151,4 +1152,112 @@ test("M7.7 failed animated Back replacement retains last-good pixels", { timeout
   );
   assert.ok(afterFailure.width > 0 && afterFailure.height > 0);
   assert.deepEqual(page.__pageErrors, []);
+});
+
+test('world movement keeps the admitted placement until rank, visibility, data or the attribute set changes', async t => {
+  const page = await chromium.newPage();
+  t.after(() => page.close());
+  // World item tint filters use crypto.randomUUID in a secure context.
+  await page.route('http://localhost/', route => route.fulfill({contentType:'text/html', body:'<!doctype html><body></body>'}));
+  await page.goto('http://localhost/');
+  await page.addScriptTag({content: scriptBytes.toString('utf8')});
+  const result = await page.evaluate(async () => {
+    const item = document.createElement('ms-world-item');
+    const presentation = {sceneEpoch:1,bodyKey:'hero'};
+    const data = {actorVisualId:'actor', anchor:'feet', presentation};
+    for (const [name, value] of Object.entries({'world-x':'4','world-y':'5','stack-rank':'6',visible:'true'})) {
+      item.setAttribute(name, value);
+    }
+    item.receiveRenderData(data);
+    document.body.append(item);
+    const sample = async () => {
+      await Promise.resolve();
+      const style = getComputedStyle(item);
+      return [item.diagnostics().state, style.left, style.top, style.zIndex, style.visibility];
+    };
+    const first = await sample();
+    const token = item.acquireBodyVisualLease(null, presentation);
+    item.commitBodyVisualLease(token);
+    item.releaseBodyVisualLease(token, {canvas: document.createElement('canvas')});
+    const handoff = item.shadowRoot.querySelector('canvas');
+    const held = !handoff.hidden;
+    const attrs = item.getAttributeNames.bind(item);
+    let scans = 0;
+    item.getAttributeNames = () => { scans++; return attrs(); };
+    item.setAttribute('world-x','-1.5');
+    item.setAttribute('world-y','9');
+    const moved = await sample(), motionScans = scans, cleared = handoff.hidden;
+    item.setAttribute('world-x','10');
+    item.setAttribute('stack-rank','8');
+    item.setAttribute('visible','false');
+    const hidden = await sample();
+    item.setAttribute('world-y','-0');
+    const badPosition = await sample();
+    item.setAttribute('world-y','12');
+    item.setAttribute('visible','true');
+    const restored = await sample();
+    item.setAttribute('unknown','x');
+    item.setAttribute('world-x','13');
+    const badAttrs = await sample();
+    item.removeAttribute('unknown');
+    item.receiveRenderData(data);
+    item.setAttribute('world-x','14');
+    item.receiveRenderData({...data, anchor:'unknown'});
+    const badData = await sample();
+    item.receiveRenderData(data);
+    item.remove();
+    document.body.append(item);
+    return {first, moved, motionScans, held, cleared, hidden, badPosition, restored, badAttrs, badData, reconnected:await sample()};
+  });
+  assert.deepEqual(result.first, ['ready','4px','5px','6','visible']);
+  assert.deepEqual(result.moved, ['ready','-1.5px','9px','6','visible']);
+  assert.equal(result.held, true);
+  assert.equal(result.cleared, true);
+  assert.equal(result.motionScans, 0);
+  assert.deepEqual(result.hidden, ['ready','10px','9px','8','hidden']);
+  for (const invalid of [result.badPosition, result.badAttrs, result.badData]) {
+    assert.equal(invalid[0], 'invalid');
+    assert.equal(invalid[4], 'hidden');
+  }
+  assert.deepEqual(result.restored, ['ready','10px','12px','8','visible']);
+  assert.deepEqual(result.reconnected, ['ready','14px','12px','8','visible']);
+});
+
+test('catalog binding is scoped to the current body and scene, even while morphed', async t => {
+  const {plan: avatarPlan} = await buildCanonicalAdventureAvatarContent({gameRoot:repoRoot});
+  const {root} = await buildFieldProjection({
+    gameRoot:repoRoot, paintUnitCap:20, viewport:{width:96,height:96}, avatarPlan,
+  });
+  const player = root.children.find(n => n.children[0]?.tag === 'ms-avatar');
+  const bound = bindAvatarCatalog(root, player.key, player.children[0]);
+  const {avatarCatalog} = bound.children.find(n => n.key === player.key).data;
+  const page = await chromium.newPage();
+  t.after(() => page.close());
+  await page.route('http://localhost/', route => route.fulfill({contentType:'text/html', body:'<!doctype html><body></body>'}));
+  await page.goto('http://localhost/');
+  await page.addScriptTag({content:scriptBytes.toString('utf8')});
+  const result = await page.evaluate(catalog => {
+    const host = document.createElement('ms-world-item');
+    for (const [k,v] of Object.entries({'world-x':'5','world-y':'7','stack-rank':'2',visible:'true'})) host.setAttribute(k,v);
+    document.body.append(host);
+    const binding = {bodyKey:'avatar',sceneEpoch:8};
+    const morph = {...binding,bodyKey:'morph'};
+    const install = presentation => host.receiveRenderData({presentation,avatarCatalog:catalog,anchor:'feet',actorVisualId:'player'});
+    // A shallow freeze alone cannot make future visits skip nested validation.
+    Object.freeze(catalog);
+    install(binding);
+    const current = host.getAvatarCatalog(binding) === catalog;
+    const staleScene = host.getAvatarCatalog({...binding,sceneEpoch:7});
+    const pages = host.getRenderPreparation().resources;
+    install(morph);
+    const staleBody = host.getAvatarCatalog(binding);
+    const retained = host.getRenderPreparation().resources === pages && pages.length > 0;
+    catalog.actions.bad = {clip:null};
+    install(binding);
+    const invalid = host.getRenderPreparation();
+    return {current, staleScene, staleBody, retained, state:invalid.state,
+      invalidCatalog:host.getAvatarCatalog(binding),invalidPages:invalid.resources.length};
+  }, avatarCatalog);
+  assert.deepEqual(result, {current:true, staleScene:null, staleBody:null, retained:true,
+    state:'invalid',invalidCatalog:null,invalidPages:0});
 });

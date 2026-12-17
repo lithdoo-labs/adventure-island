@@ -27,8 +27,18 @@ function stableResources(list) {
   return true;
 }
 
-function addContracts(target, list) {
-  for (const declared of list) target.set(contractKey(declared), declared);
+// Keep the stricter PNG contract in either insertion order. Transient
+// effects covered by the static manifest need no new copy of its map.
+function addContracts(target, list, shared) {
+  for (const declared of list) {
+    const key = contractKey(declared);
+    if (target.has(key)) continue;
+    if (!declared.mime && target.has(key + 'image/png')) continue;
+    if (target === shared) target = new Map(shared);
+    if (declared.mime === 'image/png') target.delete(key.slice(0, -declared.mime.length));
+    target.set(key, declared);
+  }
+  return target;
 }
 
 /** Renderer-local barrier. The projector inserts a complete domain synchronously.
@@ -117,17 +127,23 @@ export class ScenePreparation {
   }
 
   ownedParticipants() {
-    const nodes = this.root ? [this.root, ...this.root.querySelectorAll("*")] : [];
-    return nodes.filter((node) => typeof node.getRenderPreparation === "function");
+    const nodes = [];
+    if (!this.root) return nodes;
+    if (typeof this.root.getRenderPreparation === "function") nodes.push(this.root);
+    for (const node of this.root.querySelectorAll("*")) {
+      if (typeof node.getRenderPreparation === "function") nodes.push(node);
+    }
+    return nodes;
   }
 
   participants() {
     const nodes = this.ownedParticipants();
     // Same client is the capability boundary, not a page-wide singleton.
     for (const node of this.host.ownerDocument.querySelectorAll("ms-skill-resources")) {
-      if (node._context?.resources === this.host._context.resources) nodes.push(node);
+      if (node._context?.resources === this.host._context.resources &&
+          typeof node.getRenderPreparation === "function" && !nodes.includes(node)) nodes.push(node);
     }
-    return [...new Set(nodes)].filter((node) => typeof node.getRenderPreparation === "function");
+    return nodes;
   }
 
   collectContracts(snapshots) {
@@ -143,13 +159,9 @@ export class ScenePreparation {
       for (const list of lists) addContracts(entries, list);
       this.staticContracts = {lists, entries};
     }
-    const wanted = new Map(this.staticContracts.entries);
-    for (const list of live) addContracts(wanted, list);
-    // A PNG lease covers the same crop/size declaration without a MIME
-    // constraint. Keep the stricter lease, regardless of insertion order.
-    for (const [key, declared] of wanted) {
-      if (declared.mime === 'image/png') wanted.delete(key.slice(0, -declared.mime.length));
-    }
+    const shared = this.staticContracts.entries;
+    let wanted = shared;
+    for (const list of live) wanted = addContracts(wanted, list, shared);
     return wanted;
   }
 
@@ -164,7 +176,9 @@ export class ScenePreparation {
     const participants = this.participants();
     if (!participants.length) return;
     const snapshots = participants.map((node) => node.getRenderPreparation());
-    const npcTasks=[...snapshots.flatMap(s=>s.tasks??[]),...(this.host.getNpcSourceTask?.()??[])];
+    const npcTasks = [];
+    for (const snapshot of snapshots) if (snapshot.tasks) npcTasks.push(...snapshot.tasks);
+    npcTasks.push(...(this.host.getNpcSourceTask?.() ?? []));
     this.npcClient=service.client;
     this.npcTask=reserveNpcTasks(service.client,this,npcTasks,root._data?.mapId);
     snapshots.push({state:'ready',resources:this.npcTask.resources});
@@ -206,9 +220,12 @@ export class ScenePreparation {
     for (const [key, record] of this.leases) if (!wanted.has(key)) {
       record.lease.release(); this.leases.delete(key);
     }
-    const failed = [...this.leases.values()].find(record => record.error);
-    if (failed) { this.fail(failed.error); return; }
-    this.pending = [...this.leases.values()].filter((record) => !record.ready).length;
+    let pending = 0;
+    for (const record of this.leases.values()) {
+      if (record.error) { this.fail(record.error); return; }
+      if (!record.ready) pending++;
+    }
+    this.pending = pending;
     if (ready && this.pending === 0) {
       clearTimeout(this.timer); this.timer = null; this.waitSerial++;
       this.state = "ready";

@@ -67,7 +67,11 @@ export class MsDamageNumber extends DamageNumberHTMLElement {
         this._retiredIdentity = identity;
         this.cancelRenderPreparation(); this.setAttribute('data-render-state','ready'); return;
       }
-      if (this._painted === this._data) { this._canvas.hidden = attrs.visible === 'false'; return; }
+      if (this._painted === this._data) {
+        const hidden = attrs.visible === 'false';
+        if (this._canvas.hidden !== hidden) this._canvas.hidden = hidden;
+        return;
+      }
       if (this._pending === this._data) return;
       this._lease = acquireSprite(this._context.resources, this._lease, this._data.presentation.sceneEpoch);
       this._lease.assertDamageManifest(this._data.glyphs);

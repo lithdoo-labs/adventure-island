@@ -67,12 +67,16 @@ function idString(value, path) {
   return valid(value);
 }
 
+function coordinateInRange(number) {
+  return Number.isFinite(number) && !Object.is(number, -0) && Math.abs(number) <= FIELD_INPUT_LIMITS.maxCoordinate;
+}
+
 function finiteDecimal(value, path) {
   if (typeof value !== "string" || !DECIMAL.test(value)) {
     return invalid("INPUT_INVALID", path, "must be a non-exponent finite decimal string");
   }
   const number = Number(value);
-  if (!Number.isFinite(number) || Object.is(number, -0) || Math.abs(number) > FIELD_INPUT_LIMITS.maxCoordinate) {
+  if (!coordinateInRange(number)) {
     return invalid("INPUT_INVALID", path, "must be a finite coordinate inside the spike range");
   }
   return valid(number);
@@ -378,6 +382,15 @@ export function validateBatchData(data) {
   return valid({ batchId: batchId.value, bounds, pages, items, placements });
 }
 
+// Coordinates from DOM getAttribute are strings or null. On failure let the
+// full validator report the precise path and reason.
+export function validateWorldPosition(x, y, previous) {
+  if (typeof x !== "string" || typeof y !== "string" || !DECIMAL.test(x) || !DECIMAL.test(y)) return null;
+  const worldX = Number(x), worldY = Number(y);
+  if (!coordinateInRange(worldX) || !coordinateInRange(worldY)) return null;
+  return {worldX, worldY, stackRank: previous.stackRank, visible: previous.visible, bodyTint: previous.bodyTint};
+}
+
 export function validateWorldAttrs(attrs) {
   const exact = exactAttrs(attrs, WORLD_ATTRS);
   if (!exact.ok) return exact;
@@ -415,6 +428,34 @@ function validatePresentation(value, path) {
   return valid({ bodyKey: value.bodyKey, sceneEpoch: value.sceneEpoch });
 }
 
+// The renderer delivers deeply frozen JSON. Mutable importer/test inputs must
+// be checked again, even if only the outer catalog object has been frozen.
+const admittedAvatarCatalogs = new WeakSet();
+function frozenCatalogTree(value) {
+  return value === null || typeof value !== "object" ||
+    (Object.isFrozen(value) && Object.values(value).every(frozenCatalogTree));
+}
+
+function validateAvatarCatalog(catalog) {
+  if (admittedAvatarCatalogs.has(catalog)) return;
+  if (!plainObject(catalog) || !sameKeys(catalog, ["data", "actions"]) ||
+      !plainObject(catalog.data) || Object.hasOwn(catalog.data, "presentation") || !plainObject(catalog.actions)) {
+    throw new TypeError("expected an unbound avatar template and actions");
+  }
+  const names = Object.keys(catalog.actions);
+  if (!names.length || names.length > AVATAR_RENDER_LIMITS.maxActionChildren) {
+    throw new TypeError("avatar catalog action count outside budget");
+  }
+  const data = validateAvatarRenderData(catalog.data);
+  for (const name of names) {
+    if (!name.length || name.length > AVATAR_RENDER_LIMITS.maxIdentifierLength) {
+      throw new TypeError("invalid avatar catalog action name");
+    }
+    validateMsActionData(catalog.actions[name], data.appearance.zOrder, data.sprites.items);
+  }
+  if (frozenCatalogTree(catalog)) admittedAvatarCatalogs.add(catalog);
+}
+
 export function validateWorldData(data) {
   if (!plainObject(data) || typeof data.actorVisualId !== "string" || !["feet", "origin"].includes(data.anchor)) {
     return invalid("INPUT_INVALID", "data", "world item data must contain actorVisualId and anchor");
@@ -429,6 +470,11 @@ export function validateWorldData(data) {
   }
   if (data.anchor === "origin" && (!presentation || !sameKeys(data, ["actorVisualId", "anchor", "presentation"]))) {
     return invalid("INPUT_INVALID", "data", "origin host requires exactly actorVisualId, anchor and presentation");
+  }
+  if (Object.hasOwn(data, "avatarCatalog")) {
+    if (!presentation) return invalid("INPUT_INVALID", "data.presentation", "avatar catalog requires a body binding");
+    try { validateAvatarCatalog(data.avatarCatalog); }
+    catch (error) { return invalid("INPUT_INVALID", "data.avatarCatalog", error.message); }
   }
   return valid({ actorVisualId: actorVisualId.value, anchor: data.anchor, presentation });
 }
@@ -1128,21 +1174,14 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
       }
       return valid(null);
     }
-    let avatar = body;
-    if (body.data.fromHost === true) {
-      const catalog = child.data.avatarCatalog;
-      if (!catalog?.data || !catalog.actions || !hostBinding ||
-          !sameKeys(body.data, ["fromHost", "presentation"]) ||
-          body.children.some(n => !sameKeys(n.data, ["fromHost"]) || n.data.fromHost !== true ||
-            !Object.hasOwn(catalog.actions, n.attrs.name))) {
-        return invalid("INPUT_INVALID", "data.avatarCatalog", "missing avatar template");
-      }
-      avatar = {...body, data: {...catalog.data, presentation: bodyBinding},
-        children: body.children.map(n => ({...n, data: catalog.actions[n.attrs.name]}))};
+    const avatar = body;
+    const catalog = body.data?.fromHost === true ? child.data.avatarCatalog : null;
+    if (body.data?.fromHost === true && (!catalog || !hostBinding || !sameKeys(body.data, ["fromHost", "presentation"]))) {
+      return invalid("INPUT_INVALID", "data.avatarCatalog", "missing avatar template or binding");
     }
     const avatarAttrs = validateAvatarAttrs(avatar.attrs);
     if (!avatarAttrs.ok) return avatarAttrs;
-    const avatarData = validateAvatarData(avatar.data);
+    const avatarData = catalog ? valid(catalog.data) : validateAvatarData(avatar.data);
     if (!avatarData.ok) return avatarData;
     if (!Object.hasOwn(avatarData.value.expressions, avatar.attrs.expression)) {
       return invalid("INPUT_INVALID", "attrs.expression", "expression is absent from the declared catalog");
@@ -1151,31 +1190,41 @@ function validatePaintUnitChild(child, { keys, ranks, placements, actors }) {
       return invalid("RESOURCE_LIMIT", "children", "ms-avatar action child count is outside the budget");
     }
     const actionNames = new Set();
+    let activeClip;
     for (const actionNode of avatar.children) {
       const actionShape = nodeShape(actionNode);
       if (!actionShape.ok) return actionShape;
       if (actionNode.tag !== MS_ACTION_TAG) return invalid("INPUT_INVALID", "tag", "ms-avatar children must be ms-action");
       if (keys.has(actionNode.key)) return invalid("INPUT_INVALID", "key", "duplicate render key");
       keys.add(actionNode.key);
-      if (!sameKeys(actionNode.attrs, ACTION_ATTRS)) return invalid("INPUT_INVALID", "attrs", "ms-action attrs must contain name");
+      if (!plainObject(actionNode.attrs) || !sameKeys(actionNode.attrs, ACTION_ATTRS)) return invalid("INPUT_INVALID", "attrs", "ms-action attrs must contain name");
       if (typeof actionNode.attrs.name !== "string" || actionNode.attrs.name.length === 0
         || actionNode.attrs.name.length > AVATAR_RENDER_LIMITS.maxIdentifierLength) {
         return invalid("INPUT_INVALID", "attrs.name", "ms-action name must be a bounded non-empty string");
       }
       if (actionNames.has(actionNode.attrs.name)) return invalid("DUPLICATE_ACTION", "attrs.name", "duplicate action name");
       actionNames.add(actionNode.attrs.name);
-      try {
-        validateMsActionData(actionNode.data, avatarData.value.appearance.zOrder, avatarData.value.sprites.items);
-      } catch (cause) {
-        return invalid("ACTION_INVALID", "data.clip", cause instanceof Error ? cause.message : String(cause));
+      if (catalog) {
+        if (!plainObject(actionNode.data) || !sameKeys(actionNode.data, ["fromHost"]) ||
+            actionNode.data.fromHost !== true || !Object.hasOwn(catalog.actions, actionNode.attrs.name)) {
+          return invalid("INPUT_INVALID", "data.avatarCatalog", "invalid avatar action reference");
+        }
+      } else {
+        try {
+          validateMsActionData(actionNode.data, avatarData.value.appearance.zOrder, avatarData.value.sprites.items);
+        } catch (cause) {
+          return invalid("ACTION_INVALID", "data.clip", cause instanceof Error ? cause.message : String(cause));
+        }
+      }
+      if (actionNode.attrs.name === avatarAttrs.value.action) {
+        activeClip = (catalog ? catalog.actions[actionNode.attrs.name] : actionNode.data).clip;
       }
       if (actionNode.children.length !== 0) return invalid("INPUT_INVALID", "children", "ms-action children must be empty");
     }
     if (!actionNames.has(avatarAttrs.value.action)) {
       return invalid("ACTION_MISSING", "attrs.action", "retained action must name a child clip");
     }
-    const activeAction = avatar.children.find((node) => node.attrs.name === avatarAttrs.value.action);
-    if (avatarAttrs.value["frame-index"] >= activeAction.data.clip.frames.length) {
+    if (avatarAttrs.value["frame-index"] >= activeClip.frames.length) {
       return invalid("INPUT_INVALID", "attrs.frame-index", "frame-index exceeds the retained action clip");
     }
     return valid(null);

@@ -11,26 +11,18 @@ import {
   placeAnchoredLayers,
   rotatePoint,
 } from "../../cms-actor/src/avatar-model.mjs";
-import { validateAvatarRenderData, validateMsActionData } from "./avatar-render-data.mjs";
+import { validateAvatarRenderData } from "./avatar-render-data.mjs";
 import { composeCatalogPaintPlan, composeInternalPaintPlan, shouldMirrorAvatar } from "./compose-internal-plan.mjs";
 import { BITMAP_CACHE_LIMITS, DecodedResourceOwner, MAX_CONCURRENT_DECODES } from "../../../resources/decoded-resource-owner.mjs";
 import { createPaintCoordinator } from "../../../rendering/paint-coordinator.mjs";
 import { publishBodyReady } from "./body-presentation.mjs";
 
-// Immutable catalog identity scopes validation to one appearance and scene.
-// Expired catalogs are collectible even when the next scene uses the same keys.
-const validatedCatalogs = new WeakSet();
+// The world item validates and retains the full catalog, including while
+// morphed. An avatar only resolves its current binding and action references.
 function resolveCatalog(element, binding) {
-  const host = element.parentElement?._data;
-  const catalog = host?.avatarCatalog;
-  if (!catalog || !binding || host.presentation?.bodyKey !== binding.bodyKey ||
-      host.presentation?.sceneEpoch !== binding.sceneEpoch) throw new TypeError("Missing avatar catalog binding");
+  const catalog = element.parentElement?.getAvatarCatalog?.(binding);
+  if (!catalog) throw new TypeError("Missing avatar catalog binding");
   const {data, actions} = catalog;
-  if (!validatedCatalogs.has(catalog)) {
-    validateAvatarRenderData(data);
-    for (const action of Object.values(actions)) validateMsActionData(action, data.appearance.zOrder, data.sprites.items);
-    validatedCatalogs.add(catalog);
-  }
   for (const child of element.children) {
     const name = child.getAttribute("name");
     if (!Object.hasOwn(actions, name)) throw new TypeError("Missing catalog action " + name);
@@ -196,7 +188,7 @@ export class MsAvatar extends HTMLElementBase {
   getRenderPreparation() {
     // Avatar catalogs describe occupied atlas extents; physical PNGs can include padding.
     // The world item already declares every page, even while morphed.
-    const covered = this._catalog && this.parentElement?._data?.avatarCatalog === this._catalog &&
+    const covered = this._catalog && this.parentElement?.getAvatarCatalog?.(this._parentData.presentation) === this._catalog &&
       typeof this.parentElement.getRenderPreparation === "function";
     const resources = covered ? [] : collectRenderResources(this._parentData).map(
       declared => ({ ...declared, exactSize: false, minSize: true }));

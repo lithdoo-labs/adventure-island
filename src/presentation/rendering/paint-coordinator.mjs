@@ -7,6 +7,12 @@ export function createPaintCoordinator() {
   let revision = 0;
   let requests = 0;
   let pending = null;
+  function flush() {
+    scheduled = false;
+    const execute = pending;
+    pending = null;
+    if (execute !== null) execute(revision);
+  }
   return {
     get revision() {
       return revision;
@@ -24,13 +30,7 @@ export function createPaintCoordinator() {
       pending = run;
       if (scheduled) return revision;
       scheduled = true;
-      queueMicrotask(() => {
-        scheduled = false;
-        const execute = pending;
-        const epoch = revision;
-        if (execute === null) return;
-        execute(epoch);
-      });
+      queueMicrotask(flush);
       return revision;
     },
     matches(epoch) {

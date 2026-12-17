@@ -86,3 +86,36 @@ test('Chromium paints six complete digits with repeated PNGs in red and violet',
     assert.deepEqual(result, { width: 145, visible: true, painted: Array(6).fill(true) });
   }
 });
+
+test('effect surface reuse resets mirrors and transparency, retaining the visible frame on staging failure', async t => {
+  const browser = await launchChromium();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.addScriptTag({content: await readFile(new URL('../browser/ms-skill-visual.browser.js', import.meta.url), 'utf8')});
+  const actual = await page.evaluate(() => {
+    const effect = document.createElement('ms-effect');
+    const image = document.createElement('canvas');
+    image.width = 4; image.height = 1;
+    const src = image.getContext('2d');
+    src.fillStyle = 'red';
+    src.fillRect(1, 0, 1, 1);
+    const frame = {sourceX:1, sourceY:0, width:3, height:1, origin:[1,0]};
+    const draw = (facing, source = image) => effect._draw({frame, facing, sourceFacing:'left'}, source);
+    const pixels = () => [...effect._canvas.getContext('2d').getImageData(0,0,3,1).data].filter((_,i) => i%4 === 3);
+    draw('right');
+    const mirrored = pixels();
+    const observer = new MutationObserver(() => {});
+    for (const canvas of [effect._canvas, effect._stage]) {
+      observer.observe(canvas, {attributes:true, attributeFilter:['width','height']});
+    }
+    draw('left');
+    const plain = pixels(), resized = observer.takeRecords().length;
+    let failed = false;
+    try { draw('right', null); } catch { failed = true; }
+    const retained = pixels();
+    draw('right');
+    return {mirrored, plain, resized, failed, retained, again:pixels(), left:effect._canvas.style.left};
+  });
+  assert.deepEqual(actual, {mirrored:[0,0,255], plain:[255,0,0], resized:0, failed:true,
+    retained:[255,0,0], again:[0,0,255], left:'-2px'});
+});

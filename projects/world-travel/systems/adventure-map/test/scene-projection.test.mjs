@@ -54,3 +54,15 @@ test('attribute-only frames share cached payloads and suppress no-ops across ind
   publishSceneChanges({}, idle);
   assert.equal(idle.root, scene.root);
 });
+
+test('new subtree reserves ancestor keys before visiting descendants, without poisoning retries', () => {
+  const root = node('scene', [node('existing')]);
+  const scene = createSceneProjection(root);
+  const add = branch => scene.prepare({children: [...root.children, branch]});
+  assert.throws(() => add(node('born', [node('middle', [node('born')])])), /duplicate scene key/);
+  assert.equal(scene.root, root);
+  assert.equal(scene.get('born'), undefined);
+  const retry = add(node('born', [node('middle')]));
+  retry.commit();
+  assert.equal(scene.get('born').children[0], scene.get('middle'));
+});

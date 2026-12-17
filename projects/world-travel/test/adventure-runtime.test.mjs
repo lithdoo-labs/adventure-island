@@ -824,6 +824,30 @@ test('a scene snapshot owns one normal avatar template and accepts padded atlas 
   for (const child of player.children[0].children) assert.deepEqual(child.data, {fromHost: true});
   const {resources} = MsWorldItem.prototype.getRenderPreparation.call({_data: player.data});
   assert.ok(resources.length > 0 && resources.every(r => r.minSize && !r.exactSize));
+  const catalog = player.data.avatarCatalog, actions = player.children[0].children;
+  const first = actions[0];
+  actions[0] = null;
+  assert.equal(validateFieldTree(snapshot).ok, false);
+  actions[0] = {...first, data:null};
+  assert.equal(validateFieldTree(snapshot).ok, false);
+  actions[0] = first;
+  catalog.actions.unused = {clip:null};
+  assert.equal(validateFieldTree(snapshot).ok, false);
+  delete catalog.actions.unused;
+  assert.equal(validateFieldTree(snapshot).ok, true);
+
+  const normal = player.children[0];
+  player.children[0] = {key:normal.key, tag:'ms-morph', children:[],
+    attrs:{action:'stand',facing:'left','frame-index':'0','elapsed-ms':'0'},
+    data:{presentation,actions:{stand:{sourceFacing:'left',playback:{mode:'loop'},frames:[{
+      durationMs:120,width:1,height:1,origin:[0,0],
+      resource:{namespace:'resource.Skill',key:'morph/1001/stand/0',contentVersion:'sha256:'+'a'.repeat(64)},
+    }]}}}};
+  assert.equal(validateFieldTree(snapshot).ok, true);
+  player.data.avatarCatalog = {data:{},actions:{}};
+  assert.equal(validateFieldTree(snapshot).ok, false);
+  player.data.avatarCatalog = catalog;
+  player.children[0] = normal;
   delete player.data.avatarCatalog;
   assert.equal(validateFieldTree(snapshot).ok, false);
 });

@@ -140,3 +140,18 @@ test('immutable monster pages cover generic effect requests, preserving dimensio
   assert.equal(f.reads[1].lease.released, true);
   assert.equal(f.prep.admission.images, 0);
 });
+
+test('transient PNG upgrades never modify the shared static contracts', t => {
+  const {prep} = setup();
+  t.after(() => prep.disconnect());
+  const stable = Object.freeze([Object.freeze({...frame, resource:Object.freeze({...frame.resource})})]);
+  const png = {...frame, mime:'image/png'};
+  const collect = resources => prep.collectContracts([{resources:stable},{resources}]);
+  const baseline = collect([]);
+  assert.equal(collect([frame]), baseline);
+  const overlay = collect([png, frame]);
+  assert.notEqual(overlay, baseline);
+  assert.deepEqual([...overlay.values()], [png]);
+  assert.equal(collect([]), baseline);
+  assert.deepEqual([...baseline.values()], [...stable]);
+});

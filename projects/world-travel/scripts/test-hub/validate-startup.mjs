@@ -79,7 +79,7 @@ try{
     assert.equal(await page.locator('#adventure-startup').isVisible(),true);
     const state=await ready();currentInstallation=state.installationId;
     await page.locator('#adventure-startup').waitFor({state:'detached'});
-    assert.equal(state.map,'910000000');assert.equal(state.npcs.length,11);assert.ok(state.npcs.every(n=>n==='ready'));
+    assert.equal(state.map,'910000000');assert.equal(state.npcs.length,6);assert.ok(state.npcs.every(n=>n==='ready'));
     assert.notEqual(currentInstallation,originalInstallation);assert.notEqual(currentInstallation,interruptedInstallation);
     const records=await page.evaluate(()=>new Promise((resolve,reject)=>{
       const open=indexedDB.open('loomrealm-pwa-installations-v1',1);open.onerror=()=>reject(open.error);

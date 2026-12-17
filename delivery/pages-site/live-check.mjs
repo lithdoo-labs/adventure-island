@@ -27,7 +27,7 @@ const ready = (page, mode = 'confirmed') => page.waitForFunction(mode => documen
   && document.documentElement.dataset.loomrealmOffline === mode
   && document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready'
   && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready'
-  && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11, mode, {timeout:180000});
+  && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 6, mode, {timeout:180000});
 const snapshot = async (page, label) => page.evaluate(label => {
   const frame = document.querySelector('ms-viewport-frame');
   return {label,url:location.href,
@@ -55,7 +55,7 @@ try {
     await page.goto(origin + product.basePath,{waitUntil:'domcontentloaded'}); await ready(page);
     const cold = await snapshot(page, product.id + ' cold'); snapshots.push(cold);
     assert.equal(cold.controller,origin + product.basePath + 'service-worker.js');
-    assert.equal(cold.map,'910000000'); assert.equal(cold.npcs,11);
+    assert.equal(cold.map,'910000000'); assert.equal(cold.npcs,6);
     if (product.id === 'boss-battle') {assert.equal(cold.mobs,0); assert.equal(cold.skills,0);}
   }));
   assert.notEqual(snapshots[0].installationId,snapshots[1].installationId);

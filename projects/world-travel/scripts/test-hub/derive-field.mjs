@@ -8,12 +8,11 @@ import {buildCanonicalAdventureFieldPlanContent} from '../pwa/read-adventure-fie
 import {prepareSkillMap} from '../../systems/adventure-map/combat/mob/mob-skill-content.mjs';
 import {npcClipBounds,npcResourceId,validateNpcMapPlan} from '../../systems/adventure-map/npc/npc-plan.mjs';
 import {upgradeNpcField} from '../m87/derive-content.mjs';
+import {readReviewedBaseline} from './reviewed-baseline.mjs';
 import {createStaticFieldState} from '../../../../src/presentation/components/ms-field/src/field-state.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const sourceBytes=await readFile('content/test-hub/free-market-source.json'),source=JSON.parse(sourceBytes);
-const baseBytes=await readFile('.work/m87-dr07/final-v2/staging/installation-bundle.json');
-assert.equal(sha(baseBytes),'0e01d7899b1f0e016ae00c40e509090b25803a241fc35a152f5561d933ede8b3');
-const base=JSON.parse(baseBytes),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
+const base=await readReviewedBaseline(),decode=e=>JSON.parse(Buffer.from(e.body,'base64'));
 const old=base.content.filter(e=>e.namespace==='struct.AdventureNpcMapPlan').map(decode),reference=old.find(p=>p.mapId==='222000000');
 const oldTemplates=new Map(old.flatMap(p=>p.templates.map(t=>[t.templateId,t])));
 const mobPlan=await prepareSkillMap(JSON.parse(await readFile('content/test-hub/free-market-mob-plan.json')));
@@ -36,7 +35,12 @@ await writeFile(join(gameRoot,objectPath),objects.filter((_,i)=>!route.removedEn
 const built=await buildCanonicalAdventureFieldPlanContent({gameRoot,repoRoot:gameRoot,mapId:source.mapId,mobPlan,fieldState:state});
 const field=structuredClone(built.plan),clip=frames=>({frames,durationMs:frames.reduce((s,f)=>s+f.delayMs,0),bounds:npcClipBounds(frames)});
 field.mobPlan=mobPlan;
-const templates=source.templates.map(t=>{
+// The five left-hand portraits are NPCs, including their frames and nameplates.
+// Keep the original life indices for the remaining NPCs in both products.
+const portraits=new Set(['9310070','9310071','9310072','9310073','9310074']);
+const retained=source.placements.filter(p=>!portraits.has(p.fields.id));
+const retainedIds=new Set(retained.map(p=>p.fields.id));
+const templates=source.templates.filter(t=>retainedIds.has(t.templateId)).map(t=>{
  if(oldTemplates.has(t.templateId))return oldTemplates.get(t.templateId);
  const frames=t.stand.map(({rgbaSha256,...f})=>({...f,delayMs:f.sourceDelay===null?180:Number(f.sourceDelay),
   delayProvenance:f.sourceDelay===null?'PRODUCT-DECISION:180':typeof f.sourceDelay==='string'?'SOURCE_DECIMAL_STRING':'SOURCE_INTEGER'}));
@@ -46,7 +50,7 @@ const templates=source.templates.map(t=>{
   namePlan:{sourceName:t.name?.name||null,sourceFunc:t.name?.func||null,hideName:info.hideName===1,fontPolicy:'m87-local-cjk-v1',sizePx:12,color:'#ffff00',backgroundAlpha:160,maxCanvas:{width:512,height:64}},
   screenPlan:screen,floatPolicy:info.float?'NO_PROCEDURAL_FLOAT':'GIVEN_FLOOR'};
 });
-const placements=source.placements.map(p=>{const f=p.fields,fh=field.footholdCollisionPlan.segments.find(s=>s.id===f.fh);assert.ok(fh&&fh.x2>fh.x1);
+const placements=retained.map(p=>{const f=p.fields,fh=field.footholdCollisionPlan.segments.find(s=>s.id===f.fh);assert.ok(fh&&fh.x2>fh.x1);
  const x=Math.max(fh.x1,Math.min(fh.x2,f.x));return {placementId:`npc:${source.mapId}:life:${p.sourceIndex}`,templateId:f.id,
   sourceIndex:p.sourceIndex,sourceOrder:p.sourceOrder,hidden:f.hide===1,hiddenReason:f.hide===1?'SOURCE_HIDE_1':null,
   worldX:Math.trunc(x)||0,worldY:Math.trunc(fh.y1+(x-fh.x1)*(fh.y2-fh.y1)/(fh.x2-fh.x1))||0,

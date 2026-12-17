@@ -51,9 +51,15 @@ test('five exact links are reciprocal; the Aquarium market00 route is preserved'
  for(const name of ['in04','in05'])assert.deepEqual(legacy.portalLogicalIndex.entries.find(p=>p.name===name),
    field.portalLogicalIndex.entries.find(p=>p.name===name));
 });
-test('new field retains eleven source NPCs, fieldLimit, ropes and accepted v5 combat while out00 is absent',async()=>{
+test('Free Market removes only the five framed portraits and out00, preserving physics and combat',async()=>{
  const prepared={...field,mobPlan:await prepareSkillMap(field.mobPlan),npcPlan:await prepareNpcMapPlan(field.npcPlan)};validateFieldPlan(prepared);
- assert.equal(prepared.npcPlan.placements.length,11);assert.equal(raw.placements.length,11);assert.equal(raw.sourcePortalCount,46);
+ const portraits=new Set(['9310070','9310071','9310072','9310073','9310074']);
+ const retained=raw.placements.filter(p=>!portraits.has(p.fields.id));
+ assert.equal(retained.length,6);
+ assert.deepEqual(prepared.npcPlan.placements.map(p=>[p.sourceIndex,p.templateId]),retained.map(p=>[p.sourceIndex,p.fields.id]));
+ assert.deepEqual(Object.keys(prepared.worldDepthPlan.npcOrderKeys),retained.map(p=>'npc:910000000:life:'+p.sourceIndex));
+ assert.ok(!prepared.npcPlan.resourceManifest.some(r=>portraits.has(r.key.split('/')[1])));
+ assert.equal(raw.placements.length,11);assert.equal(raw.sourcePortalCount,46);
  assert.equal(prepared.mapEnvironment.fieldLimit,232);assert.equal(prepared.ropeCollisionPlan.segments.length,2);assert.equal(prepared.mobPlan.templates.length,0);
  assert.equal(prepared.mobPlan.formatVersion,5);assert.ok(!prepared.portalLogicalIndex.entries.some(p=>p.name==='out00'));
  assert.ok(!prepared.root.children.some(n=>n.tag==='ms-portal-visual'&&n.data.provenance.sourceOrder===37));

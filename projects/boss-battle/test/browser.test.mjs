@@ -38,7 +38,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
   const ready = () => page.waitForFunction(() => {
     const frame = document.querySelector('ms-viewport-frame');
     return frame?.diagnostics().presentation?.state === 'ready' && frame.diagnostics().transition.phase === 'idle'
-      && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11
+      && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 6
       && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready';
   }, null, {timeout: 60000});
   try {
@@ -471,7 +471,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       assert.equal(await page.locator('ms-mob,ms-damage-number,bb-altar-status').count(), 0);
       await music('Bgm00/FloralLife');
       assert.equal(await page.locator('ms-audio[group=mob],ms-audio[group=character]').count(), 0);
-      assert.equal(back.npcs.length, 11);
+      assert.equal(back.npcs.length, 6);
       assert.equal(back.diagnostics.preparation.retained, snapshots[0].diagnostics.preparation.retained);
       assert.equal(back.diagnostics.presentation.binding.sceneEpoch, boss.diagnostics.presentation.binding.sceneEpoch + 1);
       if (id === '200090010') {

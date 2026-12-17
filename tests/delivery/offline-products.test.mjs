@@ -106,7 +106,7 @@ test('both installed games survive outages, interrupted upgrades and forward-num
         return ds.loomrealmProduct === 'failed' || ds.loomrealmOffline === mode &&
           ds.loomrealmProduct === 'ready' && document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready' &&
           document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready' &&
-          document.querySelectorAll('ms-npc[data-render-state=ready]').length === 11;
+          document.querySelectorAll('ms-npc[data-render-state=ready]').length === 6;
       }, mode, {timeout:300000});
       assert.equal(downloads, expectedDownloads);
       if (!expectedDownloads) assert.equal(attempts, 0);

@@ -51,7 +51,7 @@ const viewport = {width: 1000, height: 700};
 test('original hub physics and four level 30 skills on five maps with a dual ship invasion', async () => {
   for (const key of ['footholdCollisionPlan', 'ropeCollisionPlan', 'movementConfig', 'mapEnvironment']) assert.deepEqual(field[key], original[key]);
   assert.equal(field.mapId, '910000000');
-  assert.equal(field.npcOrderKeys.length, 11);
+  assert.equal(field.npcOrderKeys.length, 6);
   assert.ok(!('mobPlan' in field) && !('portalLogicalIndex' in field));
   assert.equal(payload.content.filter(e => e.kind === 'record').length, 5);
   const mob = payload.content.filter(e => e.namespace === 'resource.Mob');
@@ -158,7 +158,7 @@ test('movement and depth match original Free Market rules; denied publication co
 
 test('ambient NPC body and TV timing match original for 24 seconds', () => {
   const nodes = field.root.children.flatMap(n => n.children).filter(n => n.tag === 'ms-npc');
-  assert.equal(nodes.length, 11);
+  assert.deepEqual(nodes.map(n => n.data.templateId), ['9030000', '9030100', '9250025', '9310082', '9310059', '9310022']);
   for (const {tick, frames} of freeMarketFrames(original.npcPlan, nodes, 1200)) {
     nodes.forEach((node, i) => {
       assert.deepEqual(ambientNpcState(node.data, tick * 20, tick), frames[i], `NPC ${i} tick ${tick}`);

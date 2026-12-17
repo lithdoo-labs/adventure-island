@@ -15,7 +15,7 @@ const output = resolve('.work/pages');
 const ready = page => page.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'ready'
   && document.documentElement.dataset.loomrealmOffline === 'confirmed'
   && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready'
-  && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 11, null, {timeout: 180000});
+  && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 6, null, {timeout: 180000});
 const id = page => page.evaluate(() => window.__loomrealmPwa.installationId);
 const records = async page => page.evaluate(async () => {
   const db = await new Promise((resolve, reject) => {const r = indexedDB.open('loomrealm-pwa-installations-v1', 1); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);});

@@ -18,7 +18,7 @@ const requireFromFramework = createRequire(new URL("../../../frameworks/loom-rea
 const { chromium } = requireFromFramework("playwright");
 const routes = JSON.parse(await readFile(new URL("../content/test-hub/routes.json", import.meta.url), "utf8"));
 
-test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, and completes all 5 city round trips", { timeout: 300_000 }, async (t) => {
+test("Free Market hub PWA installs under its Service Worker, renders 6 NPCs, and completes all 5 city round trips", { timeout: 300_000 }, async (t) => {
   const url = process.env.LOOMREALM_PWA_URL;
   assert.ok(url?.endsWith("/pwa/world-travel/"), "LOOMREALM_PWA_URL staging scope is required");
 
@@ -190,7 +190,7 @@ test("Free Market hub PWA installs under its Service Worker, renders 11 NPCs, an
   assert.match(startup.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
   assert.equal(startup.failure, null);
   assert.equal(startup.map, "910000000");
-  assert.equal(startup.npcs.length, 11);
+  assert.equal(startup.npcs.length, 6);
   assert.ok(startup.npcs.every((npc) => npc.ready === "ready"), JSON.stringify(startup.npcs));
   assert.ok(startup.npcs.some((npc) => npc.id === "9250025" && npc.name?.sourceName === null));
   assert.deepEqual(startup.customElements, {

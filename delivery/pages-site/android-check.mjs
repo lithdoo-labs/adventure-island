@@ -98,12 +98,12 @@ async function inspect(product, phase) {
       state = JSON.parse(result.result.value);
       if (attempt === 0 || attempt % 15 === 0) console.log(product.id,phase,JSON.stringify(state));
       if (state.product === 'failed' || state.scene === 'error') throw new Error(JSON.stringify(state));
-      if (state.product === 'ready' && state.offline === 'confirmed' && state.scene === 'ready' && state.readyNpcs === 11 && state.avatarReady) break;
+      if (state.product === 'ready' && state.offline === 'confirmed' && state.scene === 'ready' && state.readyNpcs === 6 && state.avatarReady) break;
       await pause(1000);
     }
     assert.equal(state.product, 'ready'); assert.equal(state.scene, 'ready');
     assert.equal(state.offline, 'confirmed'); assert.ok(state.installationId);
-    assert.equal(state.map, '910000000'); assert.equal(state.npcs, 11); assert.equal(state.readyNpcs, 11);
+    assert.equal(state.map, '910000000'); assert.equal(state.npcs, 6); assert.equal(state.readyNpcs, 6);
     assert.equal(state.avatar, true); assert.equal(state.avatarReady, true);
     assert.ok(['Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'NotoSansCJKsc-Regular'].includes(state.fontFace), 'unexpected font face: ' + state.fontFace);
     if (product.id === 'boss-battle') {assert.equal(state.mobs, 0); assert.equal(state.skills, 0);}

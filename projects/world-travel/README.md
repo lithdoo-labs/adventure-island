@@ -42,7 +42,7 @@
 
 ### 运行入口
 
-原游戏现在是默认入口：从仓库根执行 `npm run build`、`npm run dev`，打开 `http://127.0.0.1:4173/`。初始自由市场、11 个 NPC 和原规则保留；没有增加 HP、固定伤害、替代怪物或自动复活玩法。
+原游戏现在是默认入口：从仓库根执行 `npm run build`、`npm run dev`，打开 `http://127.0.0.1:4173/`。初始自由市场移除了左侧五幅相框，保留其余 6 个 NPC 和原规则；没有增加 HP、固定伤害、替代怪物或自动复活玩法。
 
 组件源码、测试与 classic 产物位于 `src/presentation/components/`。原主循环接入 `src/simulation/` 的 Handler，复用原地面、水域和绳梯算法。新旧代码共用原内容的对照脚本为根目录 `tools/verification/compare-original-game.mjs`。详见 [修复与验证记录](../../lrss-msc/REPAIR-20261212.md) 和 [组件归属](../../msc/README.md)。
 

@@ -77,9 +77,9 @@ try{
  const origin='http://127.0.0.1:'+server.address().port;
  const response=await page.goto(origin+'/');assert.equal(response.status(),200);assert.equal(new URL(page.url()).pathname,prefix);await ready(180000);
  await transfer.verify();
- await step('fresh install starts in Free Market with eleven ready NPCs and its TV',async()=>{
+ await step('fresh install starts in Free Market with six ready NPCs and its TV',async()=>{
   if(audio){await page.keyboard.press('KeyC');await checkMusic('910000000');}
-  const s=await snapshot();assert.equal(s.map,'910000000');assert.equal(s.npcs.length,11);assert.ok(s.npcs.every(n=>n.ready==='ready'));assert.ok(s.npcs.some(n=>n.id==='9250025'));
+  const s=await snapshot();assert.equal(s.map,'910000000');assert.equal(s.npcs.length,6);assert.ok(s.npcs.every(n=>n.ready==='ready'));assert.ok(s.npcs.some(n=>n.id==='9250025'));
   await page.waitForFunction(()=>document.documentElement.dataset.loomrealmOffline==='confirmed');
   assert.equal(await page.evaluate(async()=> (await (await fetch('./installation-launch.json')).json()).bundleId),payload.bundleId);
   await page.screenshot({path:join(out,'startup.png')});return s;

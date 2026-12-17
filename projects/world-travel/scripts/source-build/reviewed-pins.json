@@ -8,7 +8,7 @@
       "provenance": "Free Market test-hub admission: content/test-hub/admission.json backLayoutSha256"
     },
     "content/test-hub/free-market-field.json": {
-      "sha256": "23c5b13b56d4e1cc9c13bff35f18cfa5768046e6f72512e10fb3a17cf64637c3",
+      "sha256": "c36a349d9ecf55880b89481330e42942beddbe345f83eb5578083f0c1f80710d",
       "reviewedEol": "as-committed",
       "provenance": "Free Market test-hub admission: content/test-hub/admission.json fieldSha256"
     },
@@ -18,7 +18,7 @@
       "provenance": "Free Market test-hub admission: content/test-hub/admission.json mobPlanSha256"
     },
     "content/test-hub/free-market-plan.json": {
-      "sha256": "9334c7413c5da51f7deaffb350846fd886de1b4767771739cd872f5dd208c7de",
+      "sha256": "026e4188be03bebea09169883d50ca811f5eb4f06dff2b2eb44ee2db11e40a4d",
       "reviewedEol": "as-committed",
       "provenance": "Free Market test-hub admission: content/test-hub/admission.json npcPlanSha256"
     },

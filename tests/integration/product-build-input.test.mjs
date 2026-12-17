@@ -46,9 +46,9 @@ test('declared inputs reproduce the reviewed Boss Battle field without staging o
   assert.deepEqual(payload, {content: []});
   const field = await adoptField(fieldInput);
   assert.equal(field.mapId, '910000000');
-  assert.equal(field.npcOrderKeys.length, 11);
-  // SHA-256 of JSON.stringify(await adoptField()) before M5.5 (35e06b18).
-  assert.equal(sha256Hex(JSON.stringify(field)), 'd59b248d90b3b68f23a72d8ec117a254ca0b1d5ba6678a680a929fb73d8d7427');
+  assert.equal(field.npcOrderKeys.length, 6);
+  // SHA-256 of JSON.stringify(await adoptField()) with the five Free Market portraits removed.
+  assert.equal(sha256Hex(JSON.stringify(field)), 'c9d878d4114a7cb3b06d117abad3fd6961558935b580d362c16173906c4f592b');
 });
 
 test('rejects unadmitted, incomplete or ambiguously located inputs', async t => {

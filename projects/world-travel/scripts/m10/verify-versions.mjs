@@ -76,7 +76,7 @@ try {
         return status==='failed'||window.__loomrealmPwa?.failure||
           status==='ready'&&d?.presentation?.state==='ready'&&d.transition?.phase==='idle'&&
           document.querySelector('ms-avatar')?.getAttribute('data-render-state')==='ready'&&
-          document.querySelectorAll('ms-npc[data-render-state=ready]').length===11;
+          document.querySelectorAll('ms-npc[data-render-state=ready]').length===6;
       },null,{timeout:360000});
       const state=await page.evaluate(async()=>{
         const app=window.__loomrealmPwa;

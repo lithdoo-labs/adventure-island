@@ -3,6 +3,7 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {normalizeBackdropOrigins} from '../scripts/m9/build-corridor.mjs';
 import {ordinaryMaps,installedStage} from '../scripts/m10/scope.mjs';
+import {decodeEntry} from '../scripts/test-hub/field-codec.mjs';
 import {townMapStamps} from '../systems/adventure-map/combat/mob/town-map-stamps.mjs';
 import {buildRopeCollisionPlan} from '../systems/adventure-map/content-build/rope-collision-plan-build.mjs';
 import {SOURCE_PRESENT} from '../../../src/content/map/status.mjs';
@@ -16,13 +17,19 @@ import {deepMapStamps} from '../systems/adventure-map/combat/mob/deep-map-stamps
 import {factoryMapStamps} from '../systems/adventure-map/combat/mob/factory-map-stamps.mjs';
 import {prairieMapStamps} from '../systems/adventure-map/combat/mob/prairie-map-stamps.mjs';
 
-test('installed factory machinery, self-only casts and deep encounters when present',async t=>{
+test('installed hub has the reviewed map set and runs the encounters for its stage',async t=>{
   if (!process.env.TEST_HUB_BUNDLE) return t.skip('requires installed hub');
   const payload=JSON.parse(await readFile(process.env.TEST_HUB_BUNDLE));
-  const keys=payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>e.key);
-  if (keys.length===124 || installedStage(keys)<3) return t.skip('requires factory batch');
-  await verifyInstalledFactory(payload);
-  if (installedStage(keys)===4) await verifyInstalledDeep(payload);
+  const fields=payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan');
+  if (fields.length===124) return t.skip('classic package predates the Helios hub');
+  const stage=installedStage(fields.map(e=>e.key));
+  for (const field of fields) {
+    const {mapId}=decodeEntry(field);
+    if (field.key==='bootstrap') assert.equal(mapId,'910000000');
+    else assert.equal(field.key,'map'+mapId);
+  }
+  if (stage>=3) await verifyInstalledFactory(payload);
+  if (stage===4) await verifyInstalledDeep(payload);
 });
 
 test('M10.2 preserves duplicate summon slots and rejects ambiguous numeric keys',()=>{

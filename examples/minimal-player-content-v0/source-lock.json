@@ -3,8 +3,8 @@
   "records": [
     {
       "path": "projects/world-travel/components/cms-actor/src/adventure-adapter.mjs",
-      "gitBlobSha": "86724b1fbd948e2267996f554ea80ad9a38ca752",
-      "contentSha256": "7e483a38cfc7f32c968355fe1f6c5dd2daf5e830a09ffa6aa82db814e2343445"
+      "gitBlobSha": "417fc8781d1b976fa22211c78c73338aa1c2c0ad",
+      "contentSha256": "877e8a7bd0ab4eeb86e024eb22217854b82e2e573374c9b357aba706b2919503"
     },
     {
       "path": "projects/world-travel/components/cms-actor/src/avatar-model.mjs",
@@ -393,8 +393,8 @@
     },
     {
       "path": "projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs",
-      "gitBlobSha": "2520468d7a96a92ffd1d4a9a05d1f7bfe2b8735d",
-      "contentSha256": "81a063648aed9906a61a3b977afd3d2358ab67a3adaa0b0cadb1c3450470ab2d"
+      "gitBlobSha": "2897cbda8b4dcda2b8f322b5e557ffcd28c4d441",
+      "contentSha256": "547d7eef804fbe090cc39b06f97d30df3d056cd6e787990412ec5d5743b2f9d1"
     },
     {
       "path": "projects/world-travel/systems/adventure-map/content-database.mjs",

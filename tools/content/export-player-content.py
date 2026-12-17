@@ -67,15 +67,6 @@ def export(output):
         if sha(raw) != item['contentSha256']:
             raise ValueError('Locked source digest mismatch')
         local = p.read_bytes()
-        if item['path'] == 'projects/world-travel/components/cms-actor/src/adventure-adapter.mjs':
-            # Compare the recorded implementation exactly, allowing only the
-            # reviewed dependency relocation; retain original bytes as evidence.
-            local = local.replace(b'from "../../../../../msc/compat/content-database.mjs"',
-                                  b'from "../../../systems/adventure-map/content-database.mjs"')
-        if item['path'] == 'projects/world-travel/scripts/pwa/read-adventure-fsdb.mjs':
-            for name in (b'adventure-adapter.mjs', b'avatar-model.mjs'):
-                local = local.replace(b'from "../../../../src/presentation/components/cms-actor/src/' + name + b'"',
-                                      b'from "../../components/cms-actor/src/' + name + b'"')
         if (local != raw if p.suffix == '.png' else local.replace(b'\r\n', b'\n') != raw.replace(b'\r\n', b'\n')):
             raise ValueError('Source drift: '+item['path'])
         relative = recorded.relative_to(GAME).as_posix()

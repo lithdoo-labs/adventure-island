@@ -14,7 +14,7 @@ export const FORM_ATTACKS = Object.freeze({
   '5121005': {form:'super', action:'snatch', nodes:[270], extraReuseMs:500},
   '5121004': {form:'super', action:'demolition', nodes:[0,300,690,1080,1380,1590,1800,2010], extraReuseMs:900},
 });
-export const FORM_BUTTONS = ['east','north','leftTrigger','rightTrigger'];
+export const FORM_BUTTONS = ['east','north','leftBumper','rightBumper'];
 export const FORM_NAMESPACE = 'struct.AdventurePlayerSkillPlan';
 export const FORM_KEY = 'travel.v1';
 

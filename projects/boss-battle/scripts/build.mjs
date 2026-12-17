@@ -16,26 +16,6 @@ import {sealProduct} from '../../../tools/pwa/offline-release.mjs';
 import {buildMapContent} from './map-input.mjs';
 import {readProductInput} from './product-input.mjs';
 
-async function buildControls(framework) {
-  const root = resolve(framework, 'game-libs/game-common-controls');
-  const layout = resolve(projectRoot, 'scripts/gamepad-layout.mjs');
-  const result = await build({
-    absWorkingDir: root, entryPoints: ['browser/device-input.browser.ts'], bundle: true,
-    format: 'iife', platform: 'browser', target: 'es2022', write: false, metafile: true,
-    banner: {js: 'for (const tag of ["game-keyboard-input", "game-pointer-input", "game-gamepad-input", "game-controls-input"]) { if (customElements.get(tag) !== undefined) throw new TypeError("Game Common Controls element collision: " + tag); }'},
-    plugins: [{
-      name: 'boss-battle-gamepad',
-      setup(builder) {
-        builder.onResolve({filter: /^\.\.\/src\/controls-machine\.js$/}, ({importer}) => {
-          if (importer === resolve(root, 'browser/controls-source.ts')) return {path: layout};
-        });
-      },
-    }],
-  });
-  assert.ok(Object.keys(result.metafile.inputs).some(file => resolve(root, file) === layout), 'Missing Boss Battle gamepad layout');
-  return Buffer.from(result.outputFiles[0].contents);
-}
-
 // Scope the effect cache to this product's largest scene, including glyphs and the
 // two clips that can coexist during an action change. The shared decoded pool still applies.
 export function skillBudget(content) {
@@ -65,7 +45,7 @@ export async function buildProject({sourceReport = resolve(sourceRoot, ".work/so
   const presentation = JSON.parse(await readFile(resolve(projectRoot, 'presentation.json')));
   for (const ref of presentation.scripts) {
     let script;
-    if (ref.key.startsWith('controls/')) script = await buildControls(framework);
+    if (ref.key.startsWith('controls/')) script = await readFile(resolve(framework, 'game-libs/game-common-controls/dist/browser/device-input.browser.js'));
     else if (ref.key.startsWith('ms-skill-visual/')) script = Buffer.from(skillBrowser(skillCache));
     else if (ref.key === 'boss-hud/boss-hud.browser.js') script = await readFile(resolve(projectRoot, 'presentation/boss-hud.browser.js'));
     else if (ref.key === 'core-preload/core-preload.browser.js') {

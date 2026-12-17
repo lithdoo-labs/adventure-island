@@ -192,7 +192,7 @@
   },
   "skills": {
     "1311001": {
-      "button": "rightTrigger",
+      "button": "rightBumper",
       "source": "131.img/skill/1311001",
       "text": {
         "name": "枪连击",
@@ -904,7 +904,7 @@
       }
     },
     "1311003": {
-      "button": "leftTrigger",
+      "button": "leftBumper",
       "source": "131.img/skill/1311003",
       "text": {
         "name": "无双枪",

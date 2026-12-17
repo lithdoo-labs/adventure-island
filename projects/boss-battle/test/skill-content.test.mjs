@@ -13,7 +13,7 @@ const index = new Map(resources.map(r => [r.namespace + '/' + r.key, Buffer.from
 test('the reviewed four skills preserve all source levels and missing fields', async () => {
   await verifySkills(evidence);
   assert.deepEqual(Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, v.button])),
-    {1311003: 'leftTrigger', 1311001: 'rightTrigger', 1311006: 'north', 1321003: 'east'});
+    {1311003: 'leftBumper', 1311001: 'rightBumper', 1311006: 'north', 1321003: 'east'});
   for (const {data, text} of Object.values(skills)) {
     assert.equal(Object.keys(data.level).length, 30);
     for (const level of Object.values(data.level)) assert.ok(text[level.hs]);

@@ -145,21 +145,21 @@ async function run(label,server,path,work) {
 
 async function travel({page,wait,press,action,idle,cast,snap,load}) {
   await press('KeyX');await action('stand');await wait(300);await snap('1100');
-  await cast('ControlLeft','fist',900);
+  await cast('KeyE','fist',900);
   await load();
   await press('KeyX');await action('stand');await wait(250);
-  await cast('ShiftLeft','shockwave',1750);
+  await cast('KeyQ','shockwave',1750);
   await wait(240);
   await snap('wave-tail');
   await press('KeyX');await idle();await wait(480);
   await load();
   await press('KeyV');await action('stand');await wait(160);await snap('1101');
-  await cast('ShiftLeft','snatch',430);
-  await cast('ControlLeft','demolition',1860);
+  await cast('KeyQ','snatch',430);
+  await cast('KeyE','demolition',1860);
   await press('KeyV');await idle();await wait(500);
   // Do not let a prior contact launch, interrupt or reposition the next jump.
   for (const jumping of [false,true]) {
-    for (const [key,pose,delay] of [['ControlLeft','straight',265],['ShiftLeft','somersault',385]]) {
+    for (const [key,pose,delay] of [['KeyE','straight',265],['KeyQ','somersault',385]]) {
       await load();
       if (jumping) {
         await press('KeyZ');
@@ -177,15 +177,15 @@ async function travel({page,wait,press,action,idle,cast,snap,load}) {
     }
   }
 
-  // Check both triggers in the same jump, with no held input remaining on landing.
+  // Check both bumpers in the same jump, with no held input remaining on landing.
   for(const [key,id] of [['KeyX','1100'],['KeyV','1101']]) {
     await load();
     await press(key);await action('stand');
     assert.equal(await page.locator('ms-morph').evaluate(el=>el._data.actions.stand.frames[0].resource.key),'travel/'+id);
     await press('KeyZ');await action('jump');
-    for(const trigger of ['ShiftLeft','ControlLeft']) {
+    for(const bumper of ['KeyQ','KeyE']) {
       assert.equal(await page.evaluate(()=>window.trace.at(-1).a),'jump');
-      await press(trigger);
+      await press(bumper);
     }
     await idle();await wait(150);
     assert.ok(await page.evaluate(()=>window.trace.every(f=>!['shockwave','fist','snatch','demolition'].includes(f.a))));
@@ -195,9 +195,9 @@ async function travel({page,wait,press,action,idle,cast,snap,load}) {
 async function battle({page,press,wait,action,idle,cast,snap,ready}) {
   await press('KeyZ');await action('jump');
   await press('KeyV');await press('KeyX');
-  await cast('ShiftLeft','swingP1',500);
+  await cast('KeyQ','swingP1',500);
   await press('KeyZ');await action('jump');
-  await cast('ControlLeft','burster2',620);
+  await cast('KeyE','burster2',620);
   await page.keyboard.down('KeyV');await action('alert3');
   // Press cleanse during the self-stun tail, after the Roar body has released.
   await page.waitForFunction(()=>{
@@ -214,7 +214,7 @@ async function battle({page,press,wait,action,idle,cast,snap,ready}) {
   await page.waitForFunction(()=>[...document.querySelectorAll('ms-world-item[visible=true] > ms-mob')]
     .some(m=>Number(m.parentElement.getAttribute('world-x'))<200));
   await cast('KeyX','rush',225);
-  for (const [key,pose,delay] of [['ControlLeft','burster2',830],['ShiftLeft','swingP1',510]]) {
+  for (const [key,pose,delay] of [['KeyE','burster2',830],['KeyQ','swingP1',510]]) {
     // The two Balrogs can cross behind the player during recoil. Turn before the next cast.
     for (let attempt=0;attempt<3;attempt++) {
       const direction=await page.evaluate(()=>{

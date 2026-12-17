@@ -178,7 +178,7 @@ test('held buttons inherited without a press in this scene do not start casting'
 });
 
 test('held skills repeat only after admission, once per body even across batched ticks and retries', () => {
-  for (const [button, duration, release] of [['leftTrigger', 860, 477], ['rightTrigger', 1120, 636],
+  for (const [button, duration, release] of [['leftBumper', 860, 477], ['rightBumper', 1120, 636],
     ['north', 2000, 1062], ['east', 640, 0]]) {
     const host = createMapHost(field), requests = [], sounds = [];
     const run = (ticks, presses = [], held = [button]) => {
@@ -568,7 +568,7 @@ test('two live receivers take independent damage, counterattack, die and stay de
     const original = host.state.boss;
     advance(30);
     assert.ok(host.state.boss.mobs.every(m => m.worldX < ship.boss.slots[0].x));
-    advance(31, ['rightTrigger']);
+    advance(31, ['rightBumper']);
     const active = host.state;
     const reject = () => { throw Error('rollback'); };
     assert.throws(() => host.publish({ticks: 1, viewport}, reject, emit), /rollback/);
@@ -1381,7 +1381,7 @@ test('three health bars switch only after retirement and victory commits once, i
       const active = receivers(current, plan).receivers;
       assert.deepEqual(active.map(m => m.templateId), [plan.event.cores[i]]);
       assert.ok(current.mobs.filter(m => m.part === 'core' && !m.retired && !m.hidden).length === 1);
-      advance(31, ['rightTrigger']);
+      advance(31, ['rightBumper']);
       rejected('core-dying');
       const {boss, requests} = publish(1);
       assert.equal(requests[0].targets.length, 1);
@@ -1456,8 +1456,8 @@ test('Pianus rope climbs to the exit without consuming a held Up as a new press'
 
 test('level 30 attacks commit a single request on the reference clock with no HP or MP gate', () => {
   const casts = [
-    ['leftTrigger', 'swingP1', 1311003, 477, 250, 6, 1],
-    ['rightTrigger', 'burster2', 1311001, 636, 170, 3, 3],
+    ['leftBumper', 'swingP1', 1311003, 477, 250, 6, 1],
+    ['rightBumper', 'burster2', 1311001, 636, 170, 3, 3],
     ['north', 'alert3', 1311006, 1062, 240, 15, 1],
     ['east', 'rush', 1321003, 0, 130, 15, 1],
   ];
@@ -1512,7 +1512,7 @@ test('attack range mirrors around the caster and airborne Rush is rejected', () 
   step({held: ['left']});
   for (let i = 0; i < 10; i++) step({});
   const {worldX, worldY} = host.state.movement;
-  step({presses: ['rightTrigger']});
+  step({presses: ['rightBumper']});
   for (let i = 0; i < 3; i++) step({ticks: 8, held: ['right']});
   const attack = step({ticks: 7}).requests[0];
   assert.deepEqual(attack.rect, {left: worldX - 150, top: worldY - 70, right: worldX - 16, bottom: worldY});
@@ -1537,7 +1537,7 @@ test('Crusher selects three nearest unique receivers and requests three lines pe
     dummy('moving', 200, {previousBody: dummy('prev', 130).body})],
     evaluate: (request, target, line) => request.damagePercent + line};
   const step = presses => host.publish({ticks: 8, viewport, presses, combat}, () => {});
-  step(['rightTrigger']); step(); step();
+  step(['rightBumper']); step(); step();
   const {targets} = step().requests[0];
   assert.deepEqual(targets.map(t => t.key), ['a', 'b', 'far']);
   for (const {damage} of targets) assert.deepEqual(damage, [170, 171, 172]);
@@ -1701,7 +1701,7 @@ test('nine fixed slots settle in one tick and reuse at most seven outgoing numbe
   const slots = Array.from({length: 9}, (_, i) => ({templateId: template.source.templateId,
     x: -355 + i * 12, y: -213, depthAnchor: {layer: 5, platform: 0}}));
   await addEncounter(arena, {kind: 'formation'}, [template], slots, {min: 2000, max: 2000});
-  for (const [button, tick, count, lines] of [['north', 54, 9, 1], ['rightTrigger', 32, 3, 3]]) {
+  for (const [button, tick, count, lines] of [['north', 54, 9, 1], ['rightBumper', 32, 3, 3]]) {
     const entry = buildArrivalMovementState(arena.portals[0], arena.footholdCollisionPlan,
       {mapEnvironment: arena.mapEnvironment, facing: 'right'});
     const host = createMapHost(arena, entry);
@@ -1785,7 +1785,7 @@ test('five WZ ailments render together, block skills, and require a fresh west e
 
 test('a held skill waits through seal and stun without treating a held west button as a new cleanse', () => {
   const altar = ordinaryAltar(), host = armHost(altar);
-  const held = ['west', 'rightTrigger'];
+  const held = ['west', 'rightBumper'];
   const send = (ticks, presses = []) => host.publish({ticks, presses, held, viewport}, () => {});
   try {
     const s = send(1).boss;

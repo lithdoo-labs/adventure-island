@@ -181,7 +181,7 @@ try {
       el._data?.presentation?.effectKey?.startsWith('m10:selfBuff:')));
     assert.ok(!(await icon()));
     for (let i=0;i<5 && !(await icon());i++) {
-      await page.keyboard.press('ControlLeft',{delay:60});
+      await page.keyboard.press('KeyE',{delay:60});
       await page.waitForTimeout(1500);
     }
     assert.ok(await icon(), 'missing knight status after hit');
@@ -213,7 +213,7 @@ try {
     await page.keyboard.press('KeyC');
     const birth=page.waitForFunction(()=>[...document.querySelectorAll('ms-effect')].some(el=>
       el._data?.presentation?.effectKey?.startsWith('m86:summon:')),null,{timeout:20000});
-    await page.keyboard.press('ControlLeft',{delay:60});
+    await page.keyboard.press('KeyE',{delay:60});
     await birth;
     const count=await page.locator('ms-mob').count();
     assert.ok(count>9 && count<=11);
@@ -225,7 +225,7 @@ try {
     await wait(startId);
     await page.keyboard.press('KeyC');
     await page.waitForFunction(() => document.querySelector('ms-audio[group=skill]')?.dataset.state === 'ready');
-    for (const [key,skill] of [['ShiftLeft','5001002'],['ControlLeft','5001001']]) {
+    for (const [key,skill] of [['KeyQ','5001002'],['KeyE','5001001']]) {
       const hit = () => page.evaluate(id => [...document.querySelector('ms-audio[group=skill]').seen]
         .some(event => event.includes(':hit'+id+':')),skill);
       for (let i = 0; i < 3 && !await hit(); i++) {
@@ -244,7 +244,7 @@ try {
     await page.keyboard.press('KeyV', {delay: 60});
     await page.waitForFunction(() => document.querySelector('ms-audio[group=skill]')?.dataset.lastClip === '5121003');
     for (let i = 0; i < 8; i++) {
-      await page.keyboard.press(i % 2 ? 'ShiftLeft' : 'ControlLeft', {delay: 70});
+      await page.keyboard.press(i % 2 ? 'KeyQ' : 'KeyE', {delay: 70});
       await page.waitForTimeout(800);
       if (await page.evaluate(() => Array.from(document.querySelector('ms-audio[group=mob]').seen)
         .some(key => key.includes(':Damage:')))) break;

@@ -5,8 +5,8 @@
       "bindings": {
         "east": "5111005",
         "north": "5121003",
-        "leftTrigger": "5001002",
-        "rightTrigger": "5001001"
+        "leftBumper": "5001002",
+        "rightBumper": "5001001"
       }
     },
     "transform": {
@@ -15,8 +15,8 @@
       "bindings": {
         "east": "cancel",
         "north": null,
-        "leftTrigger": "5111006",
-        "rightTrigger": "5121007"
+        "leftBumper": "5111006",
+        "rightBumper": "5121007"
       }
     },
     "super": {
@@ -25,8 +25,8 @@
       "bindings": {
         "east": null,
         "north": "cancel",
-        "leftTrigger": "5121005",
-        "rightTrigger": "5121004"
+        "leftBumper": "5121005",
+        "rightBumper": "5121004"
       }
     }
   },

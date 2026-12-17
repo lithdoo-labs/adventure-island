@@ -12,19 +12,19 @@
 
 ## 1. 玩家操作
 
-South 固定跳跃，East、North、LT、RT 按当前形态查询。这里的 E、N 表示手柄右、上面键。键盘 E 是 rightBumper。下表使用未互换的标准布局，键盘写的是浏览器实际读取的键。
+South 固定跳跃，East、North、LB、RB 按当前形态查询。这里的 E、N 表示手柄右、上面键。键盘 E 是 rightBumper。下表使用未互换的标准布局，键盘写的是浏览器实际读取的键。
 
 | 逻辑按钮 | 标准手柄 / 键盘 | 普通 | 超人变形 | 超级变身 |
 |---|---|---|---|---|
 | south | A / Z | 跳跃 | 跳跃 | 跳跃 |
 | east | B / X | 超人变形 | 取消，回普通 | 忽略 |
 | north | Y / V | 超级变身 | 忽略 | 取消，回普通 |
-| leftTrigger | LT / 左 Shift | 半月踢 | 碎石乱击 | 索命 |
-| rightTrigger | RT / 左 Ctrl | 百裂拳 | 光速拳 | 金手指 |
+| leftBumper | LB / Q | 半月踢 | 碎石乱击 | 索命 |
+| rightBumper | RB / E | 百裂拳 | 光速拳 | 金手指 |
 
 采用“原键取消、另一变形键无效”。按另一形态键既不退出当前形态，也不排队。切换必须先取消、松开目标键、再按一次。West / C 不再绑定技能。South 恒为跳跃意图，是否真的起跳仍按当前物理、攀爬、动作锁和地图规则判断。
 
-**Battle 保持原行为。** 保留[四个技能绑定](../../projects/boss-battle/content/skills.json)、[现有手柄映射](../../projects/boss-battle/scripts/gamepad-layout.mjs)及浏览器测试，不为任何设备新增识别分支。Battle 的逻辑 LT/RT 目前仍由标准手柄 LB/RB 触发。将 Battle 的物理肩键统一到 LT/RT 会改变现有操作，需要另行决定。
+两个产品直接使用 LoomRealm 的标准手柄映射。[Battle 技能配置](../../projects/boss-battle/content/skills.json)和 Travel 的三种形态都绑定 leftBumper、rightBumper。LT、RT 和键盘左 Shift、左 Ctrl 预留。
 
 若今后统一公共输入组件，Travel 要固定物理 South 时，应关闭该产品的 S/E 面键互换或给 South 单独保留位置。仅禁止技能占用逻辑 south，挡不住输入合并后的面键互换。此次不改 Battle 已有的玩家偏好。
 
@@ -40,8 +40,8 @@ South 固定跳跃，East、North、LT、RT 按当前形态查询。这里的 E�
       "bindings": {
         "east": "5111005",
         "north": "5121003",
-        "leftTrigger": "5001002",
-        "rightTrigger": "5001001"
+        "leftBumper": "5001002",
+        "rightBumper": "5001001"
       }
     },
     "transform": {
@@ -50,8 +50,8 @@ South 固定跳跃，East、North、LT、RT 按当前形态查询。这里的 E�
       "bindings": {
         "east": "cancel",
         "north": null,
-        "leftTrigger": "5111006",
-        "rightTrigger": "5121007"
+        "leftBumper": "5111006",
+        "rightBumper": "5121007"
       }
     },
     "super": {
@@ -60,8 +60,8 @@ South 固定跳跃，East、North、LT、RT 按当前形态查询。这里的 E�
       "bindings": {
         "east": null,
         "north": "cancel",
-        "leftTrigger": "5121005",
-        "rightTrigger": "5121004"
+        "leftBumper": "5121005",
+        "rightBumper": "5121004"
       }
     }
   },
@@ -75,7 +75,7 @@ South 固定跳跃，East、North、LT、RT 按当前形态查询。这里的 E�
 
 - 配置只写玩家可选内容。资源路径、动作、前置、时长、攻击范围和合法等级由构建器读取 CMS079 并校验。逻辑形态取自当前身体，禁止另建一个可独立修改的“当前技能页”。
 - 构建时校验键集合、已知技能、等级、每个形态的攻击与动作匹配、入口和取消键一致。显式禁用的面键仍要消费输入。即使配置出错，运行时也要拒绝从一种变形直接进入另一种。
-- 仅按下边沿施放，忽略 repeat。先结算已经过去的模拟时间，再读形态和控制状态。同一次输入批次用同一形态快照，最多受理一次技能或取消。建议双变形键同按时保持现状，按住 LT 跨形态或跨图不自动释放新技能。
+- 仅按下边沿施放，忽略 repeat。先结算已经过去的模拟时间，再读形态和控制状态。同一次输入批次用同一形态快照，最多受理一次技能或取消。建议双变形键同按时保持现状，按住 LB 跨形态或跨图不自动释放新技能。
 - 本轮保留现有的技能动作锁、攀爬、过图、眩晕、封印和地图限制。取消和攻击分别判断，允许现有规则下的主动解除。保留当前变形持续时间 120 秒、到期和怪物驱散逻辑。WZ 带有额外冷却与消耗字段，本轮建议沿用 Travel 玩法，不新增数分钟的变身冷却、MP 门槛或新的伤害公式。
 
 ## 3. 原始资源和验证结果
@@ -140,7 +140,7 @@ South 固定跳跃，East、North、LT、RT 按当前形态查询。这里的 E�
 
 1. 调整 [crossMapBodyRoot](../../projects/world-travel/systems/adventure-map/presentation/combat/skill-presentation.mjs#L214) 和 [mob-render-projection.mjs](../../projects/world-travel/systems/adventure-map/presentation/field/mob-render-projection.mjs#L84)，让目标渲染树的第一次发布就带正确身体和键值。检查 [subsystem.mjs 的安装逻辑](../../projects/world-travel/systems/adventure-map/subsystem.mjs#L876)，避免把目标树的首个 morph 子节点当作普通模板。
 2. 目标地图、战斗、接触、声音和资源都准备成功后原子发布。准备和发布失败，释放候选资源，原图继续使用最新状态。异步等待后重验场景和身体版本，不能用传送开始时的旧快照复活形态。
-3. 验收例为超人形态剩 73 秒，加载期间实际推进 2 秒模拟时间，落地剩 71 秒。第一帧是 1100，LT 为碎石乱击，按 E 后恢复原装。暂停期间不额外扣墙钟时间。跨图不续时、不重放进入效果、不继承旧地图攻击。这里不引入刷新网页后保存人物状态的功能。
+3. 验收例为超人形态剩 73 秒，加载期间实际推进 2 秒模拟时间，落地剩 71 秒。第一帧是 1100，LB 为碎石乱击，按 East（键盘 X） 后恢复原装。暂停期间不额外扣墙钟时间。跨图不续时、不重放进入效果、不继承旧地图攻击。这里不引入刷新网页后保存人物状态的功能。
 
 ## 6. 资源预算和切换失败
 
@@ -162,4 +162,4 @@ South 固定跳跃，East、North、LT、RT 按当前形态查询。这里的 E�
 | 4. 换图 | 两形态覆盖同图传送、往返跨图、自动传送、电梯、怪物放逐、加载时到期或驱散、切图失败。检查第一帧、首次受击、第一次攻击、冷却剩余和取消后的 12 项装备 |
 | 5. 发布回归 | 正式 PWA 重建，执行全量预算和离线流程。标准手柄与键盘实测。Battle 原四键、肩键映射、South 跳跃及现有用例保持通过 |
 
-优先扩展 [技能准入测试](../../tests/regression/avatar-skill-admission.test.mjs)、[动作测试](../../projects/world-travel/systems/adventure-map/test/skill-presentation.test.mjs)、[跨图交接](../../tests/regression/portal-handoff.test.mjs) 和 [跨图取消](../../tests/regression/portal-cancellation.test.mjs)。同步迁移 [PWA 验证](../../projects/world-travel/scripts/test-hub/validate-pwa.mjs) 与 [浏览器验证](../../projects/world-travel/scripts/m9/verify-browser.mjs) 里旧 C/X/V 的操作序列。[历史对比工具](../../tools/verification/compare-original-game.mjs) 保留旧版本按键，以等价操作对照新版 N → RT → LT，单独记录预期变化的女版资源和跨图状态，不重写历史基线。
+优先扩展 [技能准入测试](../../tests/regression/avatar-skill-admission.test.mjs)、[动作测试](../../projects/world-travel/systems/adventure-map/test/skill-presentation.test.mjs)、[跨图交接](../../tests/regression/portal-handoff.test.mjs) 和 [跨图取消](../../tests/regression/portal-cancellation.test.mjs)。同步迁移 [PWA 验证](../../projects/world-travel/scripts/test-hub/validate-pwa.mjs) 与 [浏览器验证](../../projects/world-travel/scripts/m9/verify-browser.mjs) 里旧 C/X/V 的操作序列。[历史对比工具](../../tools/verification/compare-original-game.mjs) 保留旧版本按键，以等价操作对照新版 North → RB → LB，单独记录预期变化的女版资源和跨图状态，不重写历史基线。

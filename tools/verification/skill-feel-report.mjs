@@ -6,18 +6,18 @@ import {resolve} from 'node:path';
 
 // Product IDs are deliberately pinned. A remapped input must not pass just because another skill played.
 const skills = [
-  ['battle', '1311003', 'swingP1', '无双枪', '左 Shift'],
-  ['battle', '1311001', 'burster2', '枪连击', '左 Ctrl'],
+  ['battle', '1311003', 'swingP1', '无双枪', 'Q'],
+  ['battle', '1311001', 'burster2', '枪连击', 'E'],
   ['battle', '1321003', 'rush', '突进', 'X'],
   ['battle', '1311006', 'alert3', '龙咆哮', 'V'],
-  ['travel', '5001002', 'somersault', '半月踢', '左 Shift'],
-  ['travel', '5001001', 'straight', '百裂拳', '左 Ctrl'],
+  ['travel', '5001002', 'somersault', '半月踢', 'Q'],
+  ['travel', '5001001', 'straight', '百裂拳', 'E'],
   ['travel', '5111005', '1100', '超人变形', 'X'],
-  ['travel', '5111006', 'shockwave', '碎石乱击', '左 Shift'],
-  ['travel', '5121007', 'fist', '光速拳', '左 Ctrl'],
+  ['travel', '5111006', 'shockwave', '碎石乱击', 'Q'],
+  ['travel', '5121007', 'fist', '光速拳', 'E'],
   ['travel', '5121003', '1101', '超级变身', 'V'],
-  ['travel', '5121005', 'snatch', '索命', '左 Shift'],
-  ['travel', '5121004', 'demolition', '金手指', '左 Ctrl'],
+  ['travel', '5121005', 'snatch', '索命', 'Q'],
+  ['travel', '5121004', 'demolition', '金手指', 'E'],
 ];
 
 export async function bundleHash(path) {

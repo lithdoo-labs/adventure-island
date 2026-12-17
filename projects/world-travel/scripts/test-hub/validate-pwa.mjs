@@ -93,26 +93,32 @@ try{
   await page.waitForTimeout(250);
   try {
    await attack(0,'jump');
-   await attack(6,'somersault');
-   await attack(7,'straight');
+   for (const key of [6,7,'ShiftLeft','ControlLeft']) {
+    if (typeof key === 'number') await padPress(key);
+    else await page.keyboard.press(key,{delay:35});
+    await page.waitForTimeout(100);
+    assert.equal((await snapshot()).action,'stand1','reserved input '+key);
+   }
+   await attack(4,'somersault');
+   await attack(5,'straight');
    if (audio?.skills['5001001']) {
     const skill = page.locator('ms-audio[group=skill]');
     const before = Number(await skill.getAttribute('data-plays'));
-    await page.keyboard.down('ControlLeft');
+    await page.keyboard.down('KeyE');
     try {
      await page.waitForFunction(count=>Number(document.querySelector('ms-audio[group=skill]').dataset.plays)>=count+2,before,{timeout:5000});
-    } finally {await page.keyboard.up('ControlLeft');}
+    } finally {await page.keyboard.up('KeyE');}
     await page.waitForFunction(()=>document.querySelector('ms-avatar').getAttribute('action')!=='straight');
     await page.waitForTimeout(250);
     assert.equal(Number(await skill.getAttribute('data-plays')),before+2);
    }
    await padPress(1);await expectBody('1100');
    await padPress(3);await expectBody('1100');
-   await attack(6,'shockwave');
+   await attack(4,'shockwave');
    // Free Market has no receivers. A failed Fist cannot consume an action or play Use.
    const plays = () => page.locator('ms-audio[group=skill]').getAttribute('data-plays');
    const before = audio ? await plays() : null;
-   await padPress(7);
+   await padPress(5);
    await page.waitForTimeout(200);
    assert.notEqual((await snapshot()).action,'fist');
    if (audio) assert.equal(await plays(),before);
@@ -130,7 +136,7 @@ try{
   if(forms) {
    await expectBody(link===route.links[0]?'1100':'1101');
    if(link===route.links[0]){
-    await attack('ShiftLeft','shockwave');
+    await attack('KeyQ','shockwave');
     await page.keyboard.press('KeyX',{delay:40});await expectBody(null);
     await page.keyboard.press('KeyV',{delay:40});await expectBody('1101');
     await page.keyboard.press('KeyX',{delay:40});await expectBody('1101');
@@ -148,10 +154,10 @@ try{
   await moveX(-950);await page.keyboard.press('ArrowUp',{delay:30});await page.waitForTimeout(300);const s=await snapshot();assert.equal(s.map,'910000000');
   await page.screenshot({path:join(out,'removed-exit.png')});return s;
  });
- await step('held direction resumes after super transform and both trigger skills',async()=>{
+ await step('held direction resumes after super transform and both bumper skills',async()=>{
   const samples=[];await page.keyboard.down('ArrowRight');
   try{
-   const keys=forms?['KeyV','ControlLeft','ShiftLeft']:['KeyC','KeyX','KeyV'];
+   const keys=forms?['KeyV','KeyE','KeyQ']:['KeyC','KeyX','KeyV'];
    for(const [index,key] of keys.entries()){
     const skill=['5121003','5121004','5121005'][index];
     const player=page.locator('ms-audio[group=skill]');

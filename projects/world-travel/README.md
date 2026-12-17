@@ -4,9 +4,9 @@
 
 ### 操作与变形
 
-正式包从 [skills.json](content/skills.json) 读取三种形态的技能，修改后需要重新构建。South（键盘 Z）固定跳跃，West（C）预留。标准手柄使用物理扳机键。
+正式包从 [skills.json](content/skills.json) 读取三种形态的技能，修改后需要重新构建。South（键盘 Z）固定跳跃，West（C）预留。标准手柄使用 LB、RB 肩键攻击，LT、RT 和键盘左 Shift、左 Ctrl 预留。
 
-| 当前形态 | East / X | North / V | LT / 左 Shift | RT / 左 Ctrl |
+| 当前形态 | East / X | North / V | LB / Q | RB / E |
 |---|---|---|---|---|
 | 普通 | 超人变形 | 超级变身 | 半月踢 | 百裂拳 |
 | 超人变形 | 取消 | 无效 | 碎石乱击 | 光速拳 |

@@ -34,7 +34,7 @@ test('Travel validates four configurable slots, rejects invalid bodies and reser
     c=>{c.forms.normal.bindings.south='5001002';},
     c=>{c.forms.transform.bindings.north='5121003';},
     c=>{c.forms.super.morphId='1001';},
-    c=>{c.forms.normal.bindings.rightTrigger='5121004';},
+    c=>{c.forms.normal.bindings.rightBumper='5121004';},
     c=>{c.levels['5001002']=21;},
   ]) {
     const c=structuredClone(config);
@@ -42,17 +42,17 @@ test('Travel validates four configurable slots, rejects invalid bodies and reser
     assert.throws(()=>validateFormConfig(c));
   }
   const swapped=structuredClone(config);
-  Object.assign(swapped.forms.normal.bindings,{leftTrigger:'5001001',rightTrigger:'5001002'});
-  assert.equal(resolveSkillCommand(validateFormConfig(swapped),{kind:'avatar'},'leftTrigger').skillId,'5001001');
+  Object.assign(swapped.forms.normal.bindings,{leftBumper:'5001001',rightBumper:'5001002'});
+  assert.equal(resolveSkillCommand(validateFormConfig(swapped),{kind:'avatar'},'leftBumper').skillId,'5001001');
 });
 
-test('all three forms resolve triggers, consume forbidden swaps and only cancel on the original button',()=>{
+test('all three forms resolve bumpers, consume forbidden swaps and only cancel on the original button',()=>{
   for (const [key,other,id,left,right] of [
     [null,null,null,'5001002','5001001'],
     ['east','north','1100','5111006','5121007'],
     ['north','east','1101','5121005','5121004'],
   ]) {
-    for (const [button,expected] of [['leftTrigger',left],['rightTrigger',right]]) {
+    for (const [button,expected] of [['leftBumper',left],['rightBumper',right]]) {
       const {press}=fixture(), state=createBodyActionState();
       if (key) {
         assert.equal(press(state,key).kind,'enter');
@@ -61,7 +61,7 @@ test('all three forms resolve triggers, consume forbidden swaps and only cancel 
         assert.deepEqual(state,before);
       }
       assert.equal(state.activeBody.morphId,id);
-      for (const b of ['south','west']) assert.equal(press(state,b).accepted,false);
+      for (const b of ['south','west','leftTrigger','rightTrigger']) assert.equal(press(state,b).accepted,false);
       assert.equal(press(state,button,{repeat:true}).accepted,false);
       assert.equal(press(state,button).skillId,expected);
       assert.equal(state.activeCast.body.action,FORM_ATTACKS[expected].action);
@@ -83,7 +83,7 @@ test('cross-map arrivals preserve remaining simulation time and cooldown, never 
     press(old,key);
     tickMorph(old,49000,{plan});
     advanceBodyAction(old,{deltaMs:49000});
-    const {skillId}=press(old,'leftTrigger');
+    const {skillId}=press(old,'leftBumper');
     const copy=structuredClone(old);
     const next=prepareBodyArrival(old,createPresentationState(3));
     assert.deepEqual(old,copy);
@@ -97,8 +97,8 @@ test('cross-map arrivals preserve remaining simulation time and cooldown, never 
     assert.equal(next.bodyFade,null);
     assert.equal(next.transformEffect,null);
     assert.equal(presentationPhase(next,{locomotion:'stand',plan}).bodyKind,'morph');
-    assert.equal(press(next,'leftTrigger').code,'reuse');
-    assert.equal(press(next,'rightTrigger').accepted,true);
+    assert.equal(press(next,'leftBumper').code,'reuse');
+    assert.equal(press(next,'rightBumper').accepted,true);
     tickMorph(next,71000,{plan});
     assert.equal(next.activeBody.kind,'avatar');
     assert.equal(next.activeCast,null);
@@ -121,7 +121,7 @@ test('travel gates respect controls and cancellation even when the number lanes 
 });
 
 test('only normal attacks can start in a jump, none can start on a rope',()=>{
-  for (const key of [null,'east','north']) for (const button of ['leftTrigger','rightTrigger']) {
+  for (const key of [null,'east','north']) for (const button of ['leftBumper','rightBumper']) {
     const {press}=fixture(), state=createBodyActionState();
     if (key) press(state,key);
     assert.equal(press(state,button,{locomotion:'climb'}).accepted,false);
@@ -131,13 +131,13 @@ test('only normal attacks can start in a jump, none can start on a rope',()=>{
 
 test('fist recovery survives a body switch and remains separate from its action',()=>{
   const {press}=fixture(),state=createBodyActionState();
-  press(state,'east'); press(state,'rightTrigger');
+  press(state,'east'); press(state,'rightBumper');
   assert.equal(state.reuseDeadlineBySkill['5121007'],1400);
   advanceBodyAction(state,{deltaMs:600});
   press(state,'east'); press(state,'east');
-  assert.equal(press(state,'rightTrigger').code,'reuse');
+  assert.equal(press(state,'rightBumper').code,'reuse');
   advanceBodyAction(state,{deltaMs:800});
-  assert.equal(press(state,'rightTrigger').accepted,true);
+  assert.equal(press(state,'rightBumper').accepted,true);
 });
 
 test('rock columns stop at the terrain limit, share a frozen facing and outlast the body',()=>{
@@ -148,7 +148,7 @@ test('rock columns stop at the terrain limit, share a frozen facing and outlast 
       durationMs:2430+i*150,clip:{playback:{mode:'hold'},frames:[{durationMs:1380+i*150},{durationMs:1050}]}
     }));
     plan.effects['5111006']={...columns[0],columns:columns.slice(1)};
-    const attack=admitSkill(state,{plan,button:'leftTrigger',locomotion:'stand',facing:'left'});
+    const attack=admitSkill(state,{plan,button:'leftBumper',locomotion:'stand',facing:'left'});
     const wave={originX:12,originY:23,waveSteps};
     applyPresentation(state,{...attack,wave},plan);
     assert.equal(state.effects.length,waveSteps);
@@ -168,9 +168,9 @@ test('rock columns stop at the terrain limit, share a frozen facing and outlast 
 test('each attack rejects the last locked step and accepts its own reuse boundary',()=>{
   // These fixture clips all last 600 ms. A rejected press must not move the deadline.
   for (const [form,button,id,extra] of [
-    [null,'leftTrigger','5001002',160], [null,'rightTrigger','5001001',0],
-    ['east','leftTrigger','5111006',0], ['east','rightTrigger','5121007',800],
-    ['north','leftTrigger','5121005',500], ['north','rightTrigger','5121004',900],
+    [null,'leftBumper','5001002',160], [null,'rightBumper','5001001',0],
+    ['east','leftBumper','5111006',0], ['east','rightBumper','5121007',800],
+    ['north','leftBumper','5121005',500], ['north','rightBumper','5121004',900],
   ]) {
     const {press}=fixture(), state=createBodyActionState();
     if (form) press(state,form);
@@ -193,7 +193,7 @@ test('speculative wave ticks reuse only deeply frozen clips and isolate mutable 
   const first=plan.effects['5111006'];
   first.columns=Array.from({length:4},()=>structuredClone(first));
   freezeDeep(plan);
-  const attack=admitSkill(state,{plan,button:'leftTrigger',locomotion:'stand',facing:'left'});
+  const attack=admitSkill(state,{plan,button:'leftBumper',locomotion:'stand',facing:'left'});
   applyPresentation(state,{...attack,wave:{originX:12,originY:23,waveSteps:5}},plan);
   state.transformEffect={key:'transform',facing:'left',clip:first.clip,ready:true,elapsedMs:0,durationMs:500};
   const before=structuredClone(state),next=forkPresentation(state);

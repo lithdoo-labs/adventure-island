@@ -116,8 +116,8 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
     };
     await cast(4, 'swingP1');
     await cast(5, 'burster2');
-    await cast('ShiftLeft', 'swingP1');
-    await cast('ControlLeft', 'burster2');
+    await cast('KeyQ', 'swingP1');
+    await cast('KeyE', 'burster2');
     await cast('KeyV', 'alert3');
     // The self-stun outlasts the 1593 ms body. W must not shorten it.
     await press('KeyC');
@@ -125,7 +125,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
     await cast('KeyX', 'rush');
     // Hold a single physical input across a whole action, without OS repeat events.
     const skillAudio = page.locator('ms-audio[group=skill]');
-    for (const input of ['ControlLeft', 4]) {
+    for (const input of ['KeyE', 4]) {
       const count = Number(await skillAudio.getAttribute('data-plays'));
       const hold = down => typeof input === 'string' ? page.keyboard[down ? 'down' : 'up'](input)
         : page.evaluate(({input, down}) => {
@@ -140,7 +140,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       await page.waitForTimeout(100);
       assert.equal(Number(await skillAudio.getAttribute('data-plays')), count + 2);
     }
-    for (const key of [6, 7, 'KeyQ', 'KeyE', 'KeyC', 'KeyA', 'KeyS', 'KeyD']) {
+    for (const key of [6, 7, 'ShiftLeft', 'ControlLeft', 'KeyC', 'KeyA', 'KeyS', 'KeyD']) {
       await press(key); await page.waitForTimeout(100);
       assert.equal((await snapshot(key)).action, 'stand2', 'unexpected action for ' + key);
     }
@@ -267,7 +267,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       await page.keyboard.up('ArrowUp');
       if (id === '200090010') {
         await castInFight(id, 'KeyX', 'rush');
-        await castInFight(id, 'ControlLeft', 'burster2');
+        await castInFight(id, 'KeyE', 'burster2');
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'burster2');
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('expression') === 'hit'
           && [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
@@ -406,7 +406,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
             for (let cast = 0; cast < Math.ceil(maximum / (3 * project.playerDamage.min)) + 100; cast++) {
               await faceCore();
               const [before] = await hp();
-              await castInFight(id, 'ControlLeft', 'burster2');
+              await castInFight(id, 'KeyE', 'burster2');
               await settled(id);
               if (await status.getAttribute('data-phase') !== 'core' || await status.getAttribute('data-stage') !== stage) break;
               const [after] = await hp();
@@ -436,7 +436,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           await walkTo(-399);
         }
       } else if (id === '220080001') await cast('KeyX', 'rush');
-      else await cast('ShiftLeft', 'swingP1');
+      else await cast('KeyQ', 'swingP1');
       const returnToMarket = async () => {
         if (id !== '200090010') return page.keyboard.press('ArrowUp');
         // Rush, recoil and Roar recovery can all overlap the exit approach.

@@ -8,6 +8,8 @@ import {createHash} from 'node:crypto';
 import {createGameServer as worldServer} from '../../projects/world-travel/scripts/test-hub/serve.mjs';
 import {createGameServer as bossServer} from '../../projects/boss-battle/scripts/serve.mjs';
 import {buildPwaBundle} from '../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
+import {INSTALLATION_DATABASE} from '../../frameworks/loom-realm/apps/pwa/dist/types/installation-store.js';
+import {maintenance} from '../../frameworks/loom-realm/apps/pwa/dist/types/offline-store.js';
 import {writeShell} from '../../projects/boss-battle/scripts/shell.mjs';
 import {sealProduct} from '../../tools/pwa/offline-release.mjs';
 const {chromium} = createRequire(new URL('../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
@@ -17,11 +19,34 @@ const ready = page => page.waitForFunction(() => document.documentElement.datase
   && document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready'
   && document.querySelectorAll('ms-npc[data-render-state="ready"]').length === 6, null, {timeout: 180000});
 const id = page => page.evaluate(() => window.__loomrealmPwa.installationId);
-const records = async page => page.evaluate(async () => {
-  const db = await new Promise((resolve, reject) => {const r = indexedDB.open('loomrealm-pwa-installations-v1', 1); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);});
-  const values = await new Promise((resolve, reject) => {const r = db.transaction('installations').objectStore('installations').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);});
-  db.close(); return values.map(({installationId, state}) => ({installationId, state}));
-});
+const records = page => page.evaluate(async name => {
+  const db = await new Promise((resolve, reject) => {
+    const open = indexedDB.open(name);
+    // Inspection must never create an empty database on a name mismatch.
+    open.onupgradeneeded = () => {
+      open.transaction.abort();
+      reject(new Error('Missing installation database: ' + name));
+    };
+    open.onsuccess = () => resolve(open.result);
+    open.onerror = () => reject(open.error);
+  });
+  try {
+    const values = await new Promise((resolve, reject) => {
+      const request = db.transaction('installations', 'readonly').objectStore('installations').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return values.map(({installationId, state}) => ({installationId, state}));
+  } finally { db.close(); }
+}, INSTALLATION_DATABASE);
+
+async function activeRecords(page, worldId, bossId) {
+  const rows = await records(page);
+  for (const installationId of [worldId, bossId]) {
+    assert.equal(rows.find(row => row.installationId === installationId)?.state, 'complete', installationId);
+  }
+  return rows;
+}
 const pauseWrites = page => page.addInitScript(() => {
   const original = FileSystemDirectoryHandle.prototype.getFileHandle;
   let first = true;
@@ -34,8 +59,8 @@ const pauseWrites = page => page.addInitScript(() => {
 // navigation before intentionally interrupting the installation with another reload.
 const bossBoot = page => page.waitForFunction(() => window.__loomrealmPwa &&
   navigator.serviceWorker.controller?.scriptURL === location.origin + '/pwa/boss-battle/service-worker.js');
-const pendingGc = page => page.waitForFunction(async () => (await navigator.locks.query()).pending.some(
-  lock => lock.name === 'loomrealm-pwa-installations-v1:maintenance' && lock.mode === 'exclusive'), null, {timeout: 180000});
+const pendingGc = page => page.waitForFunction(async name => (await navigator.locks.query()).pending.some(
+  lock => lock.name === name && lock.mode === 'exclusive'), maintenance, {timeout: 180000});
 
 test('same-origin products retain active installations across refresh, update, interrupted install and retry', {timeout: 540000}, async () => {
   await mkdir(output, {recursive: true});
@@ -83,7 +108,7 @@ test('same-origin products retain active installations across refresh, update, i
     await Promise.all([ready(a), ready(b)]);
     const worldId = await id(a), bossId = await id(b);
     assert.notEqual(worldId, bossId);
-    evidence.push({step: 'concurrent cold installation and refresh during install', worldId, bossId, records: await records(a)});
+    evidence.push({step: 'concurrent cold installation and refresh during install', worldId, bossId, records: await activeRecords(a, worldId, bossId)});
     await b.close();
     update = true;
     const interrupted = await context.newPage(); await pauseWrites(interrupted);
@@ -115,7 +140,7 @@ test('same-origin products retain active installations across refresh, update, i
     }
     await a.screenshot({path: resolve(output, 'world-travel.png')});
     await c.screenshot({path: resolve(output, 'boss-battle.png')});
-    evidence.push({step: 'failed download retry, original root registration and both controls preserved', records: await records(a)});
+    evidence.push({step: 'failed download retry, original root registration and both controls preserved', records: await activeRecords(a, worldId, updatedId)});
     await writeFile(resolve(output, 'coexistence.json'), JSON.stringify({status: 'passed', evidence}, null, 2));
   } finally {await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve));}
 });

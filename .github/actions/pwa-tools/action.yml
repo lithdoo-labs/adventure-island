@@ -1,0 +1,38 @@
+name: pwa-tools
+description: Install dependencies and build the pinned LoomRealm packages
+runs:
+  using: composite
+  steps:
+    - name: Install product dependencies when root lockfile exists
+      if: ${{ hashFiles('package-lock.json') != '' }}
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    - name: Install pinned framework toolchain
+      shell: bash
+      run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
+
+    - name: Build pinned LoomRealm packages, Controls, PWA runtime and Hostra
+      working-directory: projects/world-travel
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm run build --prefix ../../frameworks/loom-realm \
+          -w @loomrealm/fsdb \
+          -w @loomrealm/foundation \
+          -w @loomrealm/wire \
+          -w @loomrealm/shared-state \
+          -w @loomrealm/session-events \
+          -w @loomrealm/game-package \
+          -w @loomrealm/platform-ports \
+          -w @loomrealm/runtime-control \
+          -w @loomrealm/renderer-control \
+          -w @loomrealm/data \
+          -w @loomrealm/subsystem \
+          -w @loomrealm/renderer \
+          -w @loomrealm/main \
+          -w @loomrealm-game/common-controls \
+          -w @loomrealm/game-launcher-pwa
+        (cd ../../frameworks/loom-realm/apps/pwa && npx tsc -p tsconfig.json)
+        npm run build --prefix ../../frameworks/loom-realm --workspace @loomrealm/game-launcher-hostra
+        test -s ../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js

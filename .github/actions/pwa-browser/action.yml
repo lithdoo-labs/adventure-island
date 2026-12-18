@@ -1,0 +1,11 @@
+name: pwa-browser
+description: Install Chromium and CJK fonts
+runs:
+  using: composite
+  steps:
+    - name: Install Chromium and CJK fonts
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+        node frameworks/loom-realm/node_modules/playwright/cli.js install --with-deps chromium

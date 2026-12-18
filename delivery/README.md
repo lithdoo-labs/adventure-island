@@ -15,7 +15,25 @@
 
 旧安装不会自动清除，需为新旧安装共存预留空间。跨安装库无法离线回退到旧快照，最高发布序号仍然有效。需要恢复旧内容时，用新版框架和更高序号重新构建发布。
 
-`source-assets/cms079/manifest.json` 固定 WZ 大小与 SHA-256，`.gitattributes` 将原始 WZ 存入 Git LFS。CI 拉取当前生成器使用的 11 个归档，锁定 wz-python 提交、Python 依赖与 PNG 压缩器，从空生成缓存构建。WZ 不进入 Pages 目录。
+`source-assets/cms079/manifest.json` 固定 WZ 大小与 SHA-256，`.gitattributes` 将原始 WZ 存入 Git LFS。CI 拉取当前生成器使用的归档，锁定 wz-python 提交、Python 依赖与 PNG 压缩器。WZ 不进入 Pages 目录。
+
+### 发布验证范围
+
+| 触发方式 | 构建与验证 |
+| --- | --- |
+| 推送到 main | 使用两级缓存，执行日常发布检查，成功后生成 Pages 预发布包 |
+| 手动运行 `pwa-ci.yml` 并选中 `fast` | 使用日常发布检查，不创建 Pages 预发布包 |
+| PR、集成分支、手动默认运行及原有调用入口 | 从空生成缓存构建，执行完整回归 |
+
+日常检查保留组件一致性、交付契约、Battle 初始化、271 张地图及路线校验、Pages 组装和 APK 身份验证。浏览器任务并行读取同一份构建产物。一组验证九条路线、双产品共存和 Travel 连续运行，另一组验证断网冷启动、升级中断重试、序号冲突和回滚。两组和 Android 构建都必须成功才能打包发布。PR 使用 debug 壳，跳过签名和发布。
+
+完整回归另含源码与历史夹具、逻辑宿主、呈现与运行时、技能、音频、原实现对照及重复预算审核。修改资源生成器或共享运行时后，可手动运行默认完整检查。
+
+### 缓存与版本
+
+- Git 输入一致时，复用 World Travel 未封版内容、自由市场输入和准入报告。重新验证内容摘要、框架版本、地图数量和构建结果，重建解析器目录、外壳及离线封版。校验失败则回到源码构建。
+- 共享 MSC 或框架发生变化时重建 Travel，仍可复用同一 WZ 与导入器生成的资源、技能、NPC 和 Helios 地图。地图缓存只在显式启用 `--cache-helios` 时生效。`--no-cache` 禁止复用。
+- Boss Battle 和两个 APK 每次重新构建。缓存不保存已封版的启动文件、APK 或签名密钥。两个 PWA 和两个 APK 继续使用同一轮工作流序号。
 
 World Travel 在独立源目录生成内容并逐项比对已审核内容；人工维护项与已审核保留项有明确清单。源构建继续执行原快照、技能时序、提交/回滚与体积预算检查。Boss Battle 消费同一次已准入的源内容，只采用自由市场、基础 Avatar 和 NPC；不采用人物技能及地图怪物，也不导入 World Travel 的运行时产品子系统。
 
@@ -47,7 +65,7 @@ PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构�
 
 main 成功后生成 `pages-<完整 main SHA>` prerelease，包含 `pages-site.tgz` 与校验文件。站点仓库的发布器只接受 main 历史中具有成功发布 CI 的对应 SHA，验证整个产物后原子部署两应用。它使用本站点的 GitHub token，不持有源仓库写令牌或 APK 签名密钥。站点工作流每 15 分钟检查一次；手动立即发布：
 
-合并后可复用候选的完整源测试结果，但仅接受受信集成分支上成功的 push CI，且合并父提交、Git 树、Node/runner 镜像、全部源夹具的逐字节摘要和零跳过 TAP 摘要均一致。证据缺失、变化或下载失败时执行完整测试；main 的 WZ 无缓存构建、预算、MSC、原实现断言、历史夹具和浏览器验证始终重新执行。证据保存在 `source-tests.proof.json`，复用时明确记录原 run，不将其伪报为本轮执行。
+完整回归的源码测试证据保存在 `product-evidence`。浏览器路线截图、双产品共存记录及 Travel 连续运行报告保存在 `browser-evidence`。日常发布不会把跳过的完整回归标记为本轮已执行。
 
 发布器直接归档已验证目录，并在上传前确认 `.well-known/assetlinks.json`、`.deployment.json` 和 `.nojekyll` 在 tar 内。固定的 `upload-pages-artifact@v4` 会排除隐藏文件，不能向它传入不支持的 `include-hidden-files` 参数。
 

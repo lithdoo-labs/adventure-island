@@ -11,12 +11,12 @@
  * source view. The build also emits the fixtures the env-gated tests need.
  *
  *   node --max-old-space-size=6144 scripts/source-build/build.mjs
- *     [--m10 0|1|2|3|4] [--out DIR] [--cache DIR] [--wz-root DIR] [--parser-checkout DIR] [--payload-only]
+ *     [--m10 0|1|2|3|4] [--out DIR] [--cache DIR] [--wz-root DIR] [--parser-checkout DIR] [--payload-only] [--cache-helios]
  */
 
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -82,6 +82,7 @@ function parseArguments(argv) {
     else if (name === "--payload-only") options.payloadOnly = true;
     else if (name === "--verify") options.verify = true;
     else if (name === "--no-cache") options.noCache = true;
+    else if (name === "--cache-helios") options.cacheHelios = true;
     else if (OPTIONS[name] !== undefined && argv[index + 1] !== undefined) options[OPTIONS[name]] = resolve(argv[++index]);
     else throw new Error(`unknown or incomplete argument: ${name}`);
   }
@@ -215,6 +216,30 @@ async function auditNpcCosts(payload, envelopes) {
 
 const writeJson = async (path, value) => writeFile(path, JSON.stringify(value, null, 2) + "\n");
 
+// Map generation is independent of MSC. Only retain a completed map tree.
+// All fixtures, admission and budget reports must be generated afresh.
+export async function prepareSourceOutput({out, cacheHelios, noCache}) {
+  const root = join(out, "helios");
+  const marker = join(root, "cache-key.txt");
+  const enabled = cacheHelios && !noCache;
+  const restored = enabled && await exists(marker);
+  if (restored) {
+    for (const name of await readdir(out)) {
+      if (name !== "helios") await rm(join(out, name), {recursive: true, force: true});
+    }
+  } else await rm(out, {recursive: true, force: true});
+  return {
+    root,
+    async generate(key, build) {
+      if (restored && await readFile(marker, "utf8") === key && await exists(join(root, "corridor.txt"))) return true;
+      if (restored) await rm(root, {recursive: true, force: true});
+      await build();
+      if (enabled) await writeFile(marker, key);
+      return false;
+    },
+  };
+}
+
 async function main() {
   const options = parseArguments(process.argv.slice(2));
   if (options.verify) return verifyOnly(options);
@@ -229,7 +254,7 @@ async function main() {
   const workRoot = resolve(options.cache, "..");
   const out = options.out;
   const fixtures = join(out, "fixtures");
-  await rm(out, { recursive: true, force: true });
+  const helios = await prepareSourceOutput(options);
   await mkdir(fixtures, { recursive: true });
 
   let frameworkSha;
@@ -268,12 +293,16 @@ async function main() {
   await step("stages", async () => ({ cached: stages.cached, skillFiles: stageReport.skillFiles, npcFiles: stageReport.npcFiles,
     skillContentIdentity: stageReport.skill.contentIdentity, npcCounts: stageReport.npc.counts }));
 
-  const heliosRoot = join(out, "helios");
+  const heliosRoot = helios.root;
   await step("helios", async () => {
-    await run(PYTHON, ["-B", "-X", "utf8", join(ROOT, "scripts/wz_fsdb/build_helios_slice.py"),
-      "--parser-root", parser.directory, "--wz-root", options.wzRoot, "--game-root", seed.directory,
-      "--out", heliosRoot, "--west", "--m10", String(options.m10)], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
-    return { m10: options.m10, maps: (await readFile(join(heliosRoot, "corridor.txt"), "utf8")).trim().split(/\s+/u) };
+    const key = options.cacheHelios && !options.noCache && sha(generatorKey + parser.stamp + toolsStamp + seed.stampOf("content/") + options.m10
+      + sha(await readFile(join(ROOT, "scripts/m10/maps.json")))
+      + sha(await readFile(join(ROOT, "design/references/M9-HELIOS-ROUTE.json"))));
+    const cached = await helios.generate(key, () =>
+      run(PYTHON, ["-B", "-X", "utf8", join(ROOT, "scripts/wz_fsdb/build_helios_slice.py"),
+        "--parser-root", parser.directory, "--wz-root", options.wzRoot, "--game-root", seed.directory,
+        "--out", heliosRoot, "--west", "--m10", String(options.m10)], {cwd: ROOT, encoding: "utf8", maxBuffer: 2 * 1024 * 1024}));
+    return { cached, m10: options.m10, maps: (await readFile(join(heliosRoot, "corridor.txt"), "utf8")).trim().split(/\s+/u) };
   });
 
   await step("real-actor-fixture", async () => {

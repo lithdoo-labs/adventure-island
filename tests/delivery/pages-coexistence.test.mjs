@@ -65,13 +65,15 @@ const pendingGc = page => page.waitForFunction(async name => (await navigator.lo
 test('same-origin products retain active installations across refresh, update, interrupted install and retry', {timeout: 540000}, async () => {
   await mkdir(output, {recursive: true});
   const updateRoot = resolve('projects/boss-battle/dist/coexistence-update');
-  const payload = JSON.parse(await readFile('projects/boss-battle/dist/installation-bundle.json'));
+  const staged = resolve('projects/boss-battle/dist/staging/boss-battle');
+  const {bundleId, ...payload} = JSON.parse(await readFile(resolve(staged, 'installation-bundle.json')));
+  const current = JSON.parse(await readFile(resolve(staged, 'installation-launch.json')));
+  assert.equal(bundleId, current.bundleId);
   // A build identity change only: no gameplay or resource mutation.
   payload.executables[0].source += '\n// coexistence update qualification\n';
   payload.executables[0].contentVersion = 'sha256:' + createHash('sha256').update(payload.executables[0].source).digest('hex');
   const updatePayload = resolve(output, 'boss-update.json');
   await writeFile(updatePayload, JSON.stringify(payload));
-  const current = JSON.parse(await readFile('projects/boss-battle/dist/staging/boss-battle/installation-launch.json'));
   const candidate = await buildPwaBundle({bundlePath: updatePayload, outputDir: updateRoot, appId: 'boss-battle', basePath: '/pwa/boss-battle/'});
   await writeShell(updateRoot, payload);
   await sealProduct(candidate, current.offlineRelease.release + 1);

@@ -5,11 +5,17 @@ on:
   push:
     branches: [main, codex/wz-pages-delivery]
   workflow_dispatch:
+    inputs:
+      fast:
+        description: Use the main release checks and build caches
+        type: boolean
+        default: false
   workflow_call:
 permissions:
   contents: read
   actions: read
 env:
+  FAST_DELIVERY: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.fast) }}
   PWA_RELEASE_SEQUENCE: ${{ github.run_number }}
 concurrency:
   group: wz-delivery-${{ github.ref }}
@@ -113,119 +119,135 @@ jobs:
           test "$(git -C "$parser_dir" rev-parse HEAD)" = "79344c95774a911adf93a4d43c67e5fc51fa6e76"
           echo "WZ_PYTHON_CHECKOUT=$parser_dir" >> "$GITHUB_ENV"
 
-      - name: Install product dependencies when root lockfile exists
-        if: ${{ hashFiles('package-lock.json') != '' }}
-        run: npm ci --no-audit --no-fund
-
-      - name: Install pinned framework toolchain
-        run: npm ci --prefix frameworks/loom-realm --no-audit --no-fund
-
-      - name: Build pinned LoomRealm packages, Controls, PWA runtime and Hostra
-        working-directory: projects/world-travel
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run build --prefix ../../frameworks/loom-realm \
-            -w @loomrealm/fsdb \
-            -w @loomrealm/foundation \
-            -w @loomrealm/wire \
-            -w @loomrealm/shared-state \
-            -w @loomrealm/session-events \
-            -w @loomrealm/game-package \
-            -w @loomrealm/platform-ports \
-            -w @loomrealm/runtime-control \
-            -w @loomrealm/renderer-control \
-            -w @loomrealm/data \
-            -w @loomrealm/subsystem \
-            -w @loomrealm/renderer \
-            -w @loomrealm/main \
-            -w @loomrealm-game/common-controls \
-            -w @loomrealm/game-launcher-pwa
-          (cd ../../frameworks/loom-realm/apps/pwa && npx tsc -p tsconfig.json)
-          npm run build --prefix ../../frameworks/loom-realm --workspace @loomrealm/game-launcher-hostra
-          test -s ../../frameworks/loom-realm/game-libs/game-common-controls/dist/browser/device-input.browser.js
-
+      - uses: ./.github/actions/pwa-tools
       - name: Build shared MSC
         run: npm run build:components
 
-      - name: Regenerate from WZ source, admit, build 271-map hub staging, verify and audit budgets
+      - name: Compute Travel and WZ input identities
+        if: env.FAST_DELIVERY == 'true'
+        id: keys
+        run: node tools/pwa/travel-cache.mjs keys >> "$GITHUB_OUTPUT"
+      - name: Reuse admitted Travel inputs without any published shell or release number
+        if: env.FAST_DELIVERY == 'true'
+        id: travel
+        uses: actions/cache@v4
+        with:
+          key: travel-payload-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.payload }}
+          path: |
+            projects/world-travel/dist/adventure-island-installation-bundle.json
+            projects/world-travel/dist/free-market-input.json
+            projects/world-travel/.work/source-build/out/source-build.json
+      - name: Validate cached content and seal Travel for this release
+        if: steps.travel.outputs.cache-hit == 'true'
+        id: restage
+        run: |
+          if node --max-old-space-size=4096 tools/pwa/travel-cache.mjs restage; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Rejected Travel cache. Rebuilding from source."
+          fi
+      - name: Reuse generated WZ content, skill and NPC stages, and Helios maps
+        if: env.FAST_DELIVERY == 'true' && steps.restage.outputs.ready != 'true'
+        uses: actions/cache@v4
+        with:
+          key: travel-wz-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.resources }}
+          path: |
+            projects/world-travel/.work/source-build/cache/content-*
+            projects/world-travel/.work/source-build/cache/stages-*
+            projects/world-travel/.work/source-build/out/helios
+      - name: Build and admit the 271-map hub and audit budgets
+        if: steps.restage.outputs.ready != 'true'
         working-directory: projects/world-travel
         shell: bash
         run: |
           set -euo pipefail
-          test ! -d .work
-          LD_PRELOAD="$ZLIB_NG_LIB" node --max-old-space-size=6144 scripts/source-build/build.mjs --m10 4 --no-cache --parser-checkout "$WZ_PYTHON_CHECKOUT"
+          options=()
+          if [[ "$FAST_DELIVERY" != true ]]; then
+            test ! -d .work
+            options+=(--no-cache)
+          else
+            options+=(--cache-helios)
+          fi
+          LD_PRELOAD="$ZLIB_NG_LIB" node --max-old-space-size=6144 scripts/source-build/build.mjs --m10 4 "${options[@]}" --parser-checkout "$WZ_PYTHON_CHECKOUT"
           node scripts/source-build/test-env.mjs --check
-          npm run pwa:verify
+      - name: Verify current Travel staging and routes
+        working-directory: projects/world-travel
+        run: |
+          if [[ "$FAST_DELIVERY" != true ]]; then npm run pwa:verify; fi
           node scripts/pwa/verify-staging.mjs
           node scripts/pwa/verify-helios-trip.mjs --installed
           node scripts/m10/verify-town.mjs
 
       - name: Build Boss Battle from the same admitted source payload
         run: LD_PRELOAD="$ZLIB_NG_LIB" node projects/boss-battle/scripts/build.mjs
-      - name: Install Chromium and CJK fonts
+      - uses: ./.github/actions/pwa-browser
+        if: env.FAST_DELIVERY != 'true'
+      - name: Product integrity, storage and release contracts
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-          node frameworks/loom-realm/node_modules/playwright/cli.js install --with-deps chromium
+          npm run check:components
+          node --test tests/delivery/travel-cache.test.mjs tests/delivery/delivery-contracts.test.mjs
+          node --test projects/boss-battle/test/initialization.test.mjs tests/delivery/pages-assembly.test.mjs tests/delivery/source-test-proof.test.mjs
       - name: Shared structure, build inputs and public contracts
+        if: env.FAST_DELIVERY != 'true'
         id: contracts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          npm run check:components
           LD_PRELOAD="$ZLIB_NG_LIB" npm run test:skills --workspace boss-battle
           npm run test:content
           npm run test:migration
           npm run test:entrypoints:types
-          node --test projects/boss-battle/test/initialization.test.mjs tests/delivery/pages-assembly.test.mjs tests/delivery/source-test-proof.test.mjs
           echo "actor_fsdb=$(node -p "JSON.parse(require('fs').readFileSync('projects/world-travel/.work/source-build/out/source-build.json')).fixtures.CMS_ACTOR_REAL_FSDB")" >> "$GITHUB_OUTPUT"
       - name: Public v1 and logical host regression
+        if: env.FAST_DELIVERY != 'true'
         run: |
-          node --test tests/delivery/delivery-contracts.test.mjs
           npm run test:host
           npm run test:host:traces
       - name: Full presentation suite with real actor fixtures
+        if: env.FAST_DELIVERY != 'true'
         env:
           CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
           GH_TOKEN: ${{ github.token }}
         run: |
           npm run test:presentation
       - name: Runtime regression
+        if: env.FAST_DELIVERY != 'true'
         env:
           CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
           GH_TOKEN: ${{ github.token }}
         run: |
           npm run test:runtime
       - name: Source-built regression with WZ fixtures
+        if: env.FAST_DELIVERY != 'true'
         env:
           CMS_ACTOR_REAL_FSDB: ${{ steps.contracts.outputs.actor_fsdb }}
           GH_TOKEN: ${{ github.token }}
         run: |
           node --max-old-space-size=4096 tools/testing/test-source.mjs
       - name: Source-built historical skill, NPC and hub fixtures with zero skips
+        if: env.FAST_DELIVERY != 'true'
         run: node tools/testing/test-source.mjs --milestones
-      - name: Real Chromium, original implementation comparison and dual-product isolation
+      - name: Audio, skills and original implementation comparison
+        if: env.FAST_DELIVERY != 'true'
         run: |
           node --test projects/world-travel/systems/adventure-map/test/audio.test.mjs projects/world-travel/test/audio-assets.e2e.test.mjs
           (cd projects/world-travel && node scripts/m9/verify-browser.mjs --audio)
           node tools/verification/compare-original-game.mjs
           npm run test:skills:browser --workspace boss-battle
-          node --test projects/boss-battle/test/browser.test.mjs tests/delivery/pages-coexistence.test.mjs
-          node --max-old-space-size=4096 --test tests/delivery/offline-products.test.mjs
           npm run test:release-chromium
-          node tools/testing/test-pwa.mjs
       - name: Reverify the exact staging artifacts
+        if: env.FAST_DELIVERY != 'true'
         run: |
           npm run pwa:verify
-      - name: Archive qualified products with repository-relative paths
+      - name: Archive the staging directories for browser tests and release
         run: |
           mkdir -p dist
-          tar -czf dist/qualified-products.tgz projects/world-travel/dist/staging/adventure-island projects/world-travel/.work/source-build/out/source-build.json projects/boss-battle/dist/staging/boss-battle projects/boss-battle/dist/build-report.json
+          tar -I 'gzip -1' -cf dist/qualified-products.tgz projects/world-travel/dist/staging/adventure-island projects/world-travel/.work/source-build/out/source-build.json projects/boss-battle/dist/staging/boss-battle projects/boss-battle/dist/build-report.json
       - uses: actions/upload-artifact@v4
         with:
           name: qualified-products
           path: dist/qualified-products.tgz
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
@@ -247,6 +269,49 @@ jobs:
             projects/world-travel/.work/source-build/out/audio-coverage.json
             projects/world-travel/.work/source-build/out/audio-budget.json
             projects/world-travel/.work/source-build/out/field-codec-audit.json
+          retention-days: 7
+
+  browser:
+    needs: products
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [routes, offline]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/pwa-tools
+      - uses: ./.github/actions/pwa-browser
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-products
+          path: dist
+      - name: Extract the exact staging directories used by release
+        run: tar -xzf dist/qualified-products.tgz
+      - name: Nine round trips, dual-product isolation and Travel soak
+        if: matrix.suite == 'routes'
+        run: |
+          node --test projects/boss-battle/test/browser.test.mjs tests/delivery/pages-coexistence.test.mjs
+          node tools/testing/test-pwa.mjs
+      - name: Offline startup, interrupted upgrades and forward-numbered rollback
+        if: matrix.suite == 'offline'
+        run: node --max-old-space-size=4096 --test tests/delivery/offline-products.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'routes'
+        with:
+          name: browser-evidence
+          include-hidden-files: true
+          path: |
+            .work/pages/coexistence.json
+            .work/pages/*.png
+            .work/pages/hub-soak.tap
             projects/boss-battle/.work/browser/
           retention-days: 7
 
@@ -313,7 +378,7 @@ jobs:
 
   release-candidate:
     if: github.event_name != 'pull_request'
-    needs: [products, android]
+    needs: [products, browser, android]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

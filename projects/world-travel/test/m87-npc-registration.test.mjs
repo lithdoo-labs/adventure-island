@@ -11,10 +11,13 @@ test('canonical presentation declares one NPC classic artifact with exact builde
   assert.equal((await lstat(NPC_SCRIPT_PATH)).isFile(),true);
   const bytes=await readFile(NPC_SCRIPT_PATH,'utf8');assert.doesNotMatch(bytes,/(^|\n)\s*(import|export)\s/u);assert.match(bytes,/customElements\.define\("ms-npc"/u);
 });
-test('render permission catalog exactly covers DR02 plans, templates and canonical adopted resource triples',async()=>{
+test('render permission catalog exactly covers DR02 and the adopted Free Market plan',async()=>{
   const proof=JSON.parse(await readFile('design/references/M8.7-DR02-ISOLATED-CONTENT-VERIFICATION.json','utf8'));
   const plans=JSON.parse(await readFile(process.env.M87_NPC_PLANS??proof.plans.path,'utf8'));
-  assert.equal(Object.keys(NPC_RENDER_CATALOG.templates).length,142);assert.equal(Object.keys(NPC_RENDER_CATALOG.plans).length,123);
+  plans.push(JSON.parse(await readFile('content/test-hub/free-market-plan.json','utf8')));
+  const templates=new Set(plans.flatMap(plan=>plan.templates.map(t=>t.templateId)));
+  assert.deepEqual(Object.keys(NPC_RENDER_CATALOG.templates).sort(),[...templates].sort());
+  assert.equal(Object.keys(NPC_RENDER_CATALOG.plans).length,123);
   for(const plan of plans){const p=NPC_RENDER_CATALOG.plans[plan.compatibilityStamp];assert.ok(p);assert.equal(p.mapId,plan.mapId);
     assert.deepEqual(p.resources,plan.resourceManifest);assert.deepEqual(p.templates,plan.templates.map(t=>t.templateId));}
 });

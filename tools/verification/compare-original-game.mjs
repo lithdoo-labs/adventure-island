@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {resolve,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {transformSync} from 'esbuild';
+import {freeMarketCatalogs} from '../../tests/helpers/free-market-catalog.mjs';
 import {decodeEntry} from '../../projects/world-travel/scripts/test-hub/field-codec.mjs';
 import {installedStage} from '../../projects/world-travel/scripts/m10/scope.mjs';
 import {verifyAudio} from '../../projects/world-travel/scripts/test-hub/audio-content.mjs';
@@ -17,7 +19,30 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const raw=await readFile(resolve(root,'tests/fixtures/original-presentation.json.gz'));
 const manifest=JSON.parse(await readFile(resolve(root,'tests/fixtures/original-presentation.manifest.json')));
 assert.equal(sha(raw),manifest.snapshotSha256);const original=JSON.parse(gunzipSync(raw));
-const currentPath=resolve(game,'dist/staging/adventure-island/installation-bundle.json');
+// The original build embedded NPC permissions as data in four scripts.
+// Match the complete old literal exactly before substituting the reviewed
+// catalog in memory. Both runtimes must see the same six-NPC hub.
+const catalogs=await freeMarketCatalogs();
+const frozenCatalog=JSON.stringify(catalogs.original);
+const reviewedCatalog=JSON.stringify(catalogs.expected);
+function bindCatalog(source,name,format) {
+  // Field and viewport inline JSON. The NPC script and Worker went through esbuild.
+  const literal=format==='json'?frozenCatalog:
+    transformSync('catalog('+frozenCatalog+')',{minify:format==='minified'}).code.trim().slice('catalog('.length,-2);
+  const parts=source.split(literal);
+  assert.equal(parts.length,2,'expected one original NPC catalog in '+name);
+  return parts.join(reviewedCatalog);
+}
+for(const name of ['ms-npc','ms-field','ms-viewport']) {
+  const entry=original.scripts.find(e=>e.key===name+'/'+name+'.browser.js');
+  const source=Buffer.from(entry.body,'base64').toString();
+  entry.body=Buffer.from(bindCatalog(source,name,name==='ms-npc'?'esbuild':'json')).toString('base64');
+}
+const worker=original.executables.find(e=>e.logicalModule==='subsystems/adventure-map.mjs');
+worker.source=bindCatalog(worker.source,worker.logicalModule,'minified');
+worker.contentVersion='sha256:'+sha(worker.source);
+const currentDir=resolve(game,process.env.GAME_STAGING_DIR??'dist/staging/adventure-island');
+const currentPath=resolve(currentDir,'installation-bundle.json');
 const current=JSON.parse(await readFile(currentPath));
 const fields=current.content.filter(e=>e.namespace==='struct.AdventureFieldPlan');
 assert.equal(installedStage(fields.map(e=>e.key)),4);
@@ -55,7 +80,7 @@ assert.equal(build.status,0,build.stderr);await writeInstallShell(staging);
 // The frozen comparison runs on its own loopback origin, before the current build.
 await sealProduct(JSON.parse(build.stdout.trimEnd().split('\n').at(-1)), 1);
 const reports={};
-for(const [name,dir] of [['original',staging],['current',resolve(game,'dist/staging/adventure-island')]]){
+for(const [name,dir] of [['original',staging],['current',currentDir]]){
   console.log(`Checking ${name} game in Chromium`);
   const browserOut=resolve(out,name);
   const run=spawnSync(process.execPath,['scripts/test-hub/validate-pwa.mjs'],{cwd:game,env:{...process.env,GAME_STAGING_DIR:dir,GAME_BROWSER_OUTPUT:browserOut,GAME_FROZEN_PRESENTATION:name==='original'?'1':'0'},encoding:'utf8',maxBuffer:4*1024*1024});

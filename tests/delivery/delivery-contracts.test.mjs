@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {execFileSync} from 'node:child_process';
+import {freeMarketCatalogs} from '../helpers/free-market-catalog.mjs';
 import {gunzipSync} from 'node:zlib';
 import {defineMap,defineAction,Population,PlayerSkillRegistry,MobSkillRegistry,createHost} from '../../src/simulation/index.mjs';
 import {mapDefinitions} from '../../projects/world-travel/systems/adventure-map/hosts/logical-definitions.mjs';
@@ -77,11 +77,10 @@ test('all 122 frozen original maps normalize without render resources or changed
   assert.throws(()=>defineAction({version:1,id:'x',revision:'x',playback:'once',frames:[{durationMs:null}]}),/INVALID_TIME/);
 });
 
-test('interned NPC catalog is exactly the pinned original catalog, including resource permissions',async()=>{
-  const source=execFileSync('git',['show','84d6b873cb6504afe65f15163bbeb595d68fb889:msc/components/ms-npc/src/permissions.mjs'],{encoding:'utf8',maxBuffer:8*1024*1024});
-  const original=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+test('NPC catalog preserves every pinned permission except the five retired Free Market portraits',async()=>{
+  const {expected}=await freeMarketCatalogs();
   const {NPC_RENDER_CATALOG:current}=await import('../../src/presentation/components/ms-npc/src/permissions.mjs');
-  assert.deepEqual(current,original.NPC_RENDER_CATALOG);
+  assert.deepEqual(current,expected);
   const {catalogSource}=await import('../../src/presentation/components/ms-npc/scripts/catalog-source.mjs');
   const catalogText=(await readFile(new URL('../../src/presentation/components/ms-npc/src/permissions.mjs',import.meta.url),'utf8')).replace(/\r\n/gu,'\n');
   assert.equal(catalogText,catalogSource(current,{compact:true}));

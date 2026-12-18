@@ -23,7 +23,8 @@ function host(data=dataFor()) {return {key:'npc:e1:v1:host',tag:'ms-world-item',
 test('all reviewed World Travel and Boss Battle NPCs validate with restricted render permissions',()=>{
   for(const tid of Object.keys(catalog.templates)){const d=dataFor(tid);validateNpcData(d);validateNpcAttrs(attrs(d),d);assert.ok(collectNpcResources(d).length<=256);}
   // M8.7 and market, tower corridors, four M10 batches, Boss Battle.
-  assert.equal(Object.keys(catalog.templates).length,142+40+28+7+6+6+2);
+  assert.equal(Object.keys(catalog.templates).length,137+40+28+7+6+6+2);
+  for(const id of ['9310070','9310071','9310072','9310073','9310074']) assert.equal(catalog.templates[id],undefined);
   assert.equal(Object.keys(catalog.plans).length,271+2);
   for(const [tid,mapId] of Object.entries({
     2040029:'220050000',2040051:'220050300',2041021:'220050300',

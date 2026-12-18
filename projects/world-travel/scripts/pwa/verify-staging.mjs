@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { assertInstallShell } from "./install-shell.mjs";
 import { verifyOfflineRelease } from "../../../../tools/pwa/offline-release.mjs";
 
-const FRAMEWORK_PIN = "db6cbe6ca0d33d235a895c1bb1d3d5fe52ca2979";
+const FRAMEWORK_PIN = "4d96e4658c51f88c496714b208f669ba8bedc24e";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 function sha256(data) {

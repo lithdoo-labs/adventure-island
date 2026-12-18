@@ -63,30 +63,31 @@ async function variants(product, root) {
   assert.equal(original, bundleId);
   const bundlePath = join(root, id + '.json');
   await writeFile(bundlePath, JSON.stringify(payload));
-  const copy = await buildPwaBundle({appId, basePath, bundlePath, outputDir: join(root, id + '-copy')});
-  assert.equal(copy.bundleId, original);
-  await (world ? writeInstallShell : writeShell)(copy.outputDir, payload);
+  // Match production: every release is built into a fresh directory. Sealing
+  // consumes the whole bundle, so never publish another sequence over it.
+  async function publish(name, offset, updatedShell = false) {
+    const build = await buildPwaBundle({appId, basePath, bundlePath, outputDir: join(root, id + '-' + name)});
+    assert.equal(build.generation, generation);
+    if (name === 'next') assert.notEqual(build.bundleId, original);
+    else assert.equal(build.bundleId, original);
+    await (world ? writeInstallShell : writeShell)(build.outputDir, payload);
+    if (updatedShell) {
+      const index = join(build.outputDir, 'index.html');
+      await writeFile(index, await readFile(index, 'utf8') + '\n<!-- updated shell -->\n');
+    }
+    await sealProduct(build, release + offset);
+    return build.outputDir;
+  }
+  const shell = await publish('shell', 1, true);
+  const conflict = await publish('conflict', 2, true);
+  const rollback = await publish('rollback', 3);
   const entry = payload.executables[0];
   entry.source += '\n// Upgrade qualification\n';
   entry.contentVersion = 'sha256:' + createHash('sha256').update(entry.source).digest('hex');
   await writeFile(bundlePath, JSON.stringify(payload));
-  const next = await buildPwaBundle({appId, basePath, bundlePath, outputDir: join(root, id + '-next')});
-  assert.equal(next.generation, generation);
-  assert.notEqual(next.bundleId, bundleId);
-  await (world ? writeInstallShell : writeShell)(next.outputDir, payload);
-  await sealProduct(next, release + 2);
-  // An HTML-only change must reuse the installation, including on rollback.
-  const index = join(copy.outputDir, 'index.html');
-  const html = await readFile(index, 'utf8');
-  await writeFile(index, html + '\n<!-- updated shell -->\n');
-  await sealProduct(copy, release + 1);
-  const shell = serve(copy.outputDir);
-  return {id, basePath, release, counts: {initial: await parts(initial), next: await parts(next.outputDir)}, initial: serve(initial), shell, next: serve(next.outputDir), conflict: shell, rollback: shell,
-    async conflictSeal() { await sealProduct(copy, release + 2); },
-    async rollbackSeal() {
-      await writeFile(index, html);
-      await sealProduct(copy, release + 3);
-    }};
+  const next = await publish('next', 2);
+  return {id, basePath, release, counts: {initial: await parts(initial), next: await parts(next)},
+    initial: serve(initial), shell: serve(shell), next: serve(next), conflict: serve(conflict), rollback: serve(rollback)};
 }
 
 test('both installed games survive outages, interrupted upgrades and forward-numbered content rollback', {timeout: 1500000}, async t => {
@@ -215,12 +216,10 @@ test('both installed games survive outages, interrupted upgrades and forward-num
   for (const game of games) await open(game, 'failed', 0, 0);
   version = 'conflict';
   for (const game of games) {
-    await game.conflictSeal();
     await open(game, 'failed', 2, 0);
   }
   version = 'rollback';
   for (const game of games) {
-    await game.rollbackSeal();
     assert.equal(await open(game, 'confirmed', 3, 0), game.original);
   }
   await restart(true);

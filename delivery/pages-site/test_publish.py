@@ -105,6 +105,21 @@ class PublisherTest(unittest.TestCase):
             self.assertEqual(json.loads((root / "site/.deployment.json").read_text())["sourceSha"], SHA)
             self.assertIn("changed=true", (root / "output").read_text())
 
+    def test_source_ci_checks_candidate_without_contacting_pages(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            script = root / "publish.py"
+            script.write_text(SCRIPT, encoding="utf-8")
+            candidate = root / "pages-site.tgz"
+            candidate.write_bytes(archive(parts=True))
+            args = [str(script), "--check-archive", str(candidate), SHA, "42"]
+            with patch("sys.argv", args), patch("urllib.request.urlopen", side_effect=AssertionError("network")):
+                runpy.run_path(str(script), run_name="__main__")
+                args[-1] = "43"
+                with self.assertRaisesRegex(ValueError, "Unexpected candidate release sequence"):
+                    runpy.run_path(str(script), run_name="__main__")
+            self.assertFalse((root / "site").exists())
+
     def test_changed_bytes_rejected_before_writing(self):
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)

@@ -412,6 +412,8 @@ jobs:
           tar -czf dist/pages-site.tgz -C dist/pages .
           cd dist
           sha256sum pages-site.tgz > pages-site.tgz.sha256
+      - name: Check the final archive with the Pages publisher before release
+        run: python3 delivery/pages-site/publish.py --check-archive dist/pages-site.tgz "$GITHUB_SHA" "$PWA_RELEASE_SEQUENCE"
       - uses: actions/upload-artifact@v4
         with:
           name: verified-pages-candidate

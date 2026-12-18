@@ -15,6 +15,8 @@
 
 上线前先将 `delivery/pages-site/publish.py` 同步至站点仓库。仅支持单文件的旧运行时不能直接下载分片版，验证同一分片运行时内的内容升级不能替代旧客户端迁移验证。
 
+每个发布序号都从未封版的输入生成独立目录，包括回滚到旧内容的版本。创建 GitHub Release 前，CI 对最终压缩包执行 `python3 delivery/pages-site/publish.py --check-archive dist/pages-site.tgz "$GITHUB_SHA" "$PWA_RELEASE_SEQUENCE"`。此命令只检查归档内容、提交和序号，不联网也不写入站点。站点发布时还会独立核对源 CI 的成功状态和线上部署历史。
+
 **从 beta.4 升级到 beta.5** 时，两个产品都要连同 Service Worker 重新构建，递增发布序号。[新版安装库](../frameworks/loom-realm/apps/pwa/README.md#installation-storage-change)不复用旧快照。旧窗口提示更新下载完成后，关闭该产品的所有窗口，保持联网重开。新版首次启动仍需下载并安装完整内容。分别等两个产品确认安装后再断网。
 
 旧安装不会自动清除，需为新旧安装共存预留空间。跨安装库无法离线回退到旧快照，最高发布序号仍然有效。需要恢复旧内容时，用新版框架和更高序号重新构建发布。

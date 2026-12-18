@@ -278,7 +278,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [routes, offline]
+        suite: [routes, coexistence, offline]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -295,18 +295,21 @@ jobs:
           path: dist
       - name: Extract the exact staging directories used by release
         run: tar -xzf dist/qualified-products.tgz
-      - name: Nine round trips, dual-product isolation and Travel soak
+      - name: Nine round trips and Travel soak
         if: matrix.suite == 'routes'
         run: |
-          node --test projects/boss-battle/test/browser.test.mjs tests/delivery/pages-coexistence.test.mjs
+          node --test projects/boss-battle/test/browser.test.mjs
           node tools/testing/test-pwa.mjs
+      - name: Dual-product isolation and installation retry
+        if: matrix.suite == 'coexistence'
+        run: node --test tests/delivery/pages-coexistence.test.mjs
       - name: Offline startup, interrupted upgrades and forward-numbered rollback
         if: matrix.suite == 'offline'
         run: node --max-old-space-size=4096 --test tests/delivery/offline-products.test.mjs
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.suite == 'routes'
+        if: always() && matrix.suite != 'offline'
         with:
-          name: browser-evidence
+          name: browser-evidence-${{ matrix.suite }}
           include-hidden-files: true
           path: |
             .work/pages/coexistence.json

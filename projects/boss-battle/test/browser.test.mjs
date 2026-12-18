@@ -185,12 +185,42 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
         }
       }
     }
+    // Attack cues can replace lastClip before the damage glyphs are painted.
+    // Count distinct voices that actually played Damage during this cast.
+    const damageCues = expected => page.evaluate(expected => new Promise((resolve, reject) => {
+      const voices = [...document.querySelectorAll('ms-audio[group=mob]')];
+      const heard = new Set();
+      const observer = new MutationObserver(records => {
+        for (const {target} of records) if (target.dataset.lastClip === 'Damage') heard.add(target);
+        if (heard.size >= expected) {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(heard.size);
+        }
+      });
+      const timer = setTimeout(() => {
+        observer.disconnect();
+        reject(new Error('Expected ' + expected + ' damage cues, heard ' + heard.size));
+      }, 5000);
+      for (const voice of voices) observer.observe(voice, {attributes: true, attributeFilter: ['data-plays']});
+    }), expected);
     for (const [x, id, npcCount, floorY] of [[520, '200090010', 0, 166], [673, '280030000', 1, -213],
       [827, '220080001', 1, -386], [1025, '230040420', 0, 18]]) {
-      await page.keyboard.down('ArrowRight');
-      await page.waitForFunction(x => Number(document.querySelector('ms-avatar')?.parentElement.getAttribute('world-x')) >= x - 13, x);
-      await page.keyboard.up('ArrowRight');
-      await settled('910000000');
+      // Key-up can land a frame late under load. Re-approach from either
+      // side with real input, keeping the original portal tolerance.
+      for (let turn = 0; turn < 3; turn++) {
+        const delta = x - await page.locator('ms-avatar').evaluate(n => Number(n.parentElement.getAttribute('world-x')));
+        if (Math.abs(delta) <= 20) break;
+        const direction = Math.sign(delta);
+        const key = direction > 0 ? 'ArrowRight' : 'ArrowLeft';
+        await page.keyboard.down(key);
+        try {
+          await page.waitForFunction(({x, direction}) =>
+            (x - Number(document.querySelector('ms-avatar')?.parentElement.getAttribute('world-x'))) * direction <= 13,
+          {x, direction}, {timeout: 5000});
+        } finally { await page.keyboard.up(key); }
+        await settled('910000000');
+      }
       const approach = await snapshot('approach ' + id);
       snapshots.push(approach);
       assert.ok(Math.abs(approach.x - x) <= 20, JSON.stringify([id, approach.x]));
@@ -263,7 +293,9 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       }
       assert.equal(await page.locator('ms-portal-visual').count(), 1);
       assert.equal(await page.locator('ms-reactor').count(), npcCount);
-      await page.screenshot({path: resolve(output, id + '.png')});
+      // The altar arms can start a non-interruptible attack 2400 ms after
+      // spawning. Don't spend that window encoding another full-size PNG.
+      if (id !== '280030000') await page.screenshot({path: resolve(output, id + '.png')});
       await page.keyboard.up('ArrowUp');
       if (id === '200090010') {
         await castInFight(id, 'KeyX', 'rush');
@@ -273,16 +305,20 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           && [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
             .some(n => n._data.glyphs[0].resource.key.startsWith('basic/NoViolet')), null, {timeout: 12000});
         await page.screenshot({path: resolve(output, 'player-hit.png')});
-        await castInFight(id, 'KeyV', 'alert3');
-        await page.waitForFunction(() => [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
-          .filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed')).length === 2, null, {timeout: 5000});
-        const damage = await page.locator('ms-damage-number[visible=true]').evaluateAll(nodes =>
-          nodes.filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed'))
-            .map(n => Number(n._data.glyphs.map(g => g.resource.key.at(-1)).join(''))));
+        const [cues, numbers] = await Promise.all([
+          damageCues(2),
+          page.waitForFunction(() => {
+            const hits = [...document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]')]
+              .filter(n => n._data.glyphs[0].resource.key.startsWith('basic/NoRed'));
+            return hits.length === 2 && hits.map(n => Number(n._data.glyphs.map(g => g.resource.key.at(-1)).join('')));
+          }, null, {timeout: 5000}),
+          castInFight(id, 'KeyV', 'alert3'),
+        ]);
+        assert.equal(cues, 2);
+        const damage = await numbers.jsonValue();
+        await numbers.dispose();
         assert.equal(damage.length, 2);
         assert.ok(damage.every(amount => amount >= 2000 && amount <= 4000));
-        await page.waitForFunction(() => [...document.querySelectorAll('ms-audio[group=mob]')]
-          .every(n => n.dataset.lastClip === 'Damage' && Number(n.dataset.plays) >= 2), null, {timeout: 2000});
         await page.screenshot({path: resolve(output, 'invasion-hit.png')});
         await page.waitForFunction(() => document.querySelector('ms-avatar').getAttribute('action') !== 'alert3');
         if (fullFight) {
@@ -296,16 +332,22 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           await page.screenshot({path: resolve(output, 'deck-cleared.png')});
         }
       } else if (id === '280030000') {
-        await castInFight(id, 'KeyV', 'alert3');
         const alwaysReact = threshold <= project.playerDamage.min;
-        await page.waitForFunction(react => (!react || document.querySelectorAll('ms-mob[action=hit1]').length >= 4) &&
-          document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]').length >= 4,
-          alwaysReact, {timeout: 5000});
+        // Arm the checks before the key press. The pose, glyphs and audio
+        // arrive independently and can expire while Playwright takes a screenshot.
+        const [cues] = await Promise.all([
+          damageCues(4),
+          page.waitForFunction(() => document.querySelectorAll('ms-damage-number[visible=true][data-render-state=ready]').length >= 4,
+            null, {timeout: 5000}),
+          alwaysReact && page.waitForFunction(() => document.querySelectorAll('ms-mob[action=hit1]').length >= 4,
+            null, {timeout: 5000}),
+          castInFight(id, 'KeyV', 'alert3'),
+        ]);
+        assert.equal(cues, 4);
         await page.screenshot({path: resolve(output, 'altar-hit.png')});
-        const voices = page.locator('ms-audio[group=mob]');
-        assert.equal(await voices.evaluateAll(ns => ns.filter(n => n.dataset.lastClip === 'Damage').length), 4);
         await settled(id);
         if (fullFight) {
+          const voices = page.locator('ms-audio[group=mob]');
           const visible = page.locator('ms-world-item[visible=true] > ms-mob');
           await page.waitForFunction(() => document.querySelector('ms-mob[action^=attack][data-render-state=ready]') &&
             [...document.querySelectorAll('ms-audio[group=mob]')].some(n => n.dataset.lastClip?.startsWith('Attack')), null, {timeout: 6000});
@@ -438,7 +480,8 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
       } else if (id === '220080001') await cast('KeyX', 'rush');
       else await cast('KeyQ', 'swingP1');
       const returnToMarket = async () => {
-        if (id !== '200090010') return page.keyboard.press('ArrowUp');
+        if (id !== '200090010' && id !== '280030000') return page.keyboard.press('ArrowUp');
+        const exitX = id === '280030000' ? -399 : -2;
         // Rush, recoil and Roar recovery can all overlap the exit approach.
         // Press Up while grounded inside the portal instead of waiting through the next contact.
         const deadline = performance.now()+15000;
@@ -447,7 +490,7 @@ test('PWA install, skills, four portal trips, ship invasion and all altar stages
           while (performance.now()<deadline) {
             const {map,x,y,action} = await snapshot('exit approach');
             if (map === '910000000') break;
-            const steer = Math.abs(x+2)<=12 ? null : x < -2 ? 'ArrowRight' : 'ArrowLeft';
+            const steer = Math.abs(x-exitX)<=12 ? null : x < exitX ? 'ArrowRight' : 'ArrowLeft';
             if (held !== steer) {
               if (held) await page.keyboard.up(held);
               held = steer;

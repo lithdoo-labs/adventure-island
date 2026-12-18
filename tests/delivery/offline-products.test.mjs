@@ -16,6 +16,40 @@ import {writeShell} from '../../projects/boss-battle/scripts/shell.mjs';
 const {chromium} = createRequire(new URL('../../frameworks/loom-realm/package.json', import.meta.url))('playwright');
 const {products} = JSON.parse(await readFile('delivery/products.json'));
 
+// An on-disk Chromium profile flushes thousands of OPFS objects during a
+// full install. Observe only successful closes, never skip a write or readback.
+function observeInstallationWrites() {
+  const close = FileSystemWritableFileStream.prototype.close;
+  let count = 0;
+  FileSystemWritableFileStream.prototype.close = async function(...args) {
+    const result = await close.apply(this, args);
+    count++;
+    return result;
+  };
+  Object.defineProperty(window, '__deliveryWrites', {get: () => count});
+}
+
+async function waitForGame(page, mode, label, start) {
+  let writes = 0;
+  for (;;) {
+    // A completed batch earns a fresh wait. A stalled batch, shell-only
+    // update, failed install or stuck render still has a five-minute limit.
+    const handle = await page.waitForFunction(({mode, checkpoint}) => {
+      const ds = document.documentElement.dataset;
+      if (ds.loomrealmProduct === 'failed' || ds.loomrealmOffline === mode &&
+          ds.loomrealmProduct === 'ready' && document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready' &&
+          document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready' &&
+          document.querySelectorAll('ms-npc[data-render-state=ready]').length === 6) return 'settled';
+      return window.__deliveryWrites >= checkpoint && window.__deliveryWrites;
+    }, {mode, checkpoint: writes + 1024}, {timeout: 300000, polling: 250});
+    const result = await handle.jsonValue();
+    await handle.dispose();
+    if (result === 'settled') return;
+    writes = result;
+    console.log(JSON.stringify({...label, writes, ms: Date.now() - start}));
+  }
+}
+
 // All variants are scratch builds. Never reseal a published staging directory.
 async function variants(product, root) {
   const {id, basePath} = product;
@@ -97,17 +131,19 @@ test('both installed games survive outages, interrupted upgrades and forward-num
   async function open(game, mode, offset, expectedDownloads) {
     const page = await context.newPage();
     const url = origin + game.basePath;
+    const label = {id: game.id, version, mode};
+    if (expectedDownloads && mode === 'confirmed') await page.addInitScript(observeInstallationWrites);
     attempts = downloads = 0;
     const start = Date.now();
     try {
       const response = await page.goto(url, {waitUntil:'domcontentloaded', timeout:45000});
-      await page.waitForFunction(mode => {
-        const ds = document.documentElement.dataset;
-        return ds.loomrealmProduct === 'failed' || ds.loomrealmOffline === mode &&
-          ds.loomrealmProduct === 'ready' && document.querySelector('ms-viewport-frame')?.diagnostics?.().presentation?.state === 'ready' &&
-          document.querySelector('ms-avatar')?.getAttribute('data-render-state') === 'ready' &&
-          document.querySelectorAll('ms-npc[data-render-state=ready]').length === 6;
-      }, mode, {timeout:300000});
+      try {
+        await waitForGame(page, mode, label, start);
+      } catch (error) {
+        const state = await page.evaluate(() => ({writes: window.__deliveryWrites, ...document.documentElement.dataset}))
+          .catch(() => null);
+        throw new Error('Offline product wait failed ' + JSON.stringify({...label, downloads, attempts, state}), {cause: error});
+      }
       assert.equal(downloads, expectedDownloads);
       if (!expectedDownloads) assert.equal(attempts, 0);
       const state = await page.evaluate(() => ({id: window.__loomrealmPwa?.installationId,

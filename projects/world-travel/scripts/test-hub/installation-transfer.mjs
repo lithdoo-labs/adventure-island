@@ -1,5 +1,20 @@
 import assert from 'node:assert/strict';
 
+import {loadRelease} from '../../../../tools/pwa/offline-release.mjs';
+
+// Inspect the served package without issuing an extra download in the game.
+export async function readServedInstallation(url) {
+  const {bytes} = await loadRelease({
+    appId: 'adventure-island', basePath: new URL(url).pathname,
+    read: async name => {
+      const response = await fetch(new URL(name, url));
+      assert.equal(response.status, 200, name);
+      return Buffer.from(await response.arrayBuffer());
+    },
+  });
+  return JSON.parse(bytes);
+}
+
 // Chromium can report ERR_ABORTED after the installer has consumed a full
 // streamed response. Reconcile just that first GET against the uncompressed
 // loopback response and the running installation. Never exempt a retry.

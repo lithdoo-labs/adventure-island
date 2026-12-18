@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../tools/pwa/offline-release.mjs';
 // Headless validation for the Stage 4B staging orchestration
 // (scripts/pwa/build-staging.mjs).
 //
@@ -344,7 +345,7 @@ test("staging orchestrates payload and generic builder with pinned arguments", a
     const generation = JSON.parse(await readText(path.join(stagingDir, "generation.json")));
     assert.equal(generation.appId, STAGING_APP_ID);
     assert.equal(generation.basePath, STAGING_BASE_PATH);
-    const bundle = JSON.parse(await readText(path.join(stagingDir, "installation-bundle.json")));
+    const bundle = JSON.parse(await readInstallation(stagingDir));
     assert.match(bundle.bundleId, /^loomrealm-pwa-sha256-[0-9a-f]{64}$/u);
     const { bundleId, ...payloadEcho } = bundle;
     assert.deepEqual(payloadEcho, payload);

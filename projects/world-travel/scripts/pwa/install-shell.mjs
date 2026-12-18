@@ -14,6 +14,7 @@
 import { decodePng, encodePng, paintIcon as paintProductIcon } from "../../../../tools/pwa/product-icon.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { readInstallation } from "../../../../tools/pwa/offline-release.mjs";
 import { startupStatusHtml } from "../../../../tools/pwa/startup-status.mjs";
 
 export const INSTALL_BASE_PATH = "/pwa/world-travel/";
@@ -80,6 +81,10 @@ async function stagedBundle(stagingDir) {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
+  const launch = await readFile(join(stagingDir, "installation-launch.json"), "utf8").catch(error => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  if (launch && JSON.parse(launch).offlineRelease) return JSON.parse(await readInstallation(stagingDir));
 }
 
 /** Write manifest.json, both icons, and the page that links them. */

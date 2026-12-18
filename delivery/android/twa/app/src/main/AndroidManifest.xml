@@ -23,8 +23,8 @@
             android:resource="@string/assetStatements" />
 
         <activity
-            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
-            android:exported="true"
+            android:name="ltd.lithd.adventureisland.GameLauncherActivity"
+            android:exported="false"
             android:theme="@style/Theme.AdventureTwa">
 
             <meta-data
@@ -48,7 +48,13 @@
             <meta-data
                 android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY"
                 android:value="@string/providerAuthority" />
+        </activity>
 
+        <!-- Keep existing home-screen shortcuts and explicit launch intents valid on upgrade. -->
+        <activity-alias
+            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetActivity="ltd.lithd.adventureisland.GameLauncherActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -63,7 +69,7 @@
                     android:pathPrefix="${productPath}"
                     android:scheme="https" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <provider
             android:name="androidx.core.content.FileProvider"

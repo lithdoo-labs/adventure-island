@@ -1,3 +1,4 @@
+import { readServedInstallation } from "../scripts/test-hub/installation-transfer.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -97,7 +98,6 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
 
     const evidence = await page.evaluate(async () => {
       const generation = await (await fetch("./generation.json", { cache: "no-store" })).json();
-      const bundle = await (await fetch("./installation-bundle.json", { cache: "no-store" })).json();
       return {
         pathname: location.pathname,
         productState: document.documentElement.dataset.loomrealmProduct,
@@ -112,9 +112,6 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
         controlled: navigator.serviceWorker.controller !== null,
         controllerScript: navigator.serviceWorker.controller?.scriptURL ?? null,
         generation,
-        executableModules: bundle.executables.map(({ logicalModule }) => logicalModule),
-        contentCount: bundle.content.length,
-        presentationScripts: bundle.presentation.scripts,
         failure: window.__loomrealmPwa?.failure ?? null,
         statuses: window.__loomrealmPwa?.statuses ?? [],
       };
@@ -133,9 +130,10 @@ test("Adventure Island Base → Adventure Map PWA runs active under its isolated
     assert.match(evidence.controllerScript, /\/pwa\/world-travel\/service-worker\.js$/);
     assert.equal(evidence.generation.appId, "adventure-island");
     assert.equal(evidence.generation.basePath, "/pwa/world-travel/");
-    assert.deepEqual(evidence.executableModules, ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
-    assert.equal(evidence.contentCount, CANONICAL_CONTENT_COUNT);
-    assert.deepEqual(evidence.presentationScripts, [
+    const bundle = await readServedInstallation(url);
+    assert.deepEqual(bundle.executables.map(({ logicalModule }) => logicalModule), ["subsystems/base.mjs", "subsystems/adventure-map.mjs"]);
+    assert.equal(bundle.content.length, CANONICAL_CONTENT_COUNT);
+    assert.deepEqual(bundle.presentation.scripts, [
       { databasePath: "adventure", namespace: "Presentation", key: CONTROLS_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: VIEWPORT_SCRIPT_KEY },
       { databasePath: "adventure", namespace: "Presentation", key: AVATAR_SCRIPT_KEY },

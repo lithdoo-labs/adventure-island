@@ -1,3 +1,4 @@
+import {readInstallation} from './offline-release.mjs';
 // Only unsealed World Travel inputs cross runs. Always build the current shell,
 // offline release and source provenance, even for a test-only commit.
 import assert from 'node:assert/strict';
@@ -66,7 +67,7 @@ export async function restage({stagingDir, release, checkout = process.env.WZ_PY
     stagingDir, release, runPayloadBuilder: async ({outputFile}) => ({outputFile}),
   });
   assert.equal(staged.bundleId, report.steps.product.bundleId);
-  assert.equal(await digest(resolve(staged.stagingDir, 'installation-bundle.json')), report.steps.product.installation.sha256);
+  assert.equal(createHash('sha256').update(await readInstallation(staged.stagingDir)).digest('hex'), report.steps.product.installation.sha256);
   return staged;
 }
 

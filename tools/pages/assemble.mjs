@@ -5,12 +5,12 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {installedStage} from '../../projects/world-travel/scripts/m10/scope.mjs';
-import {verifyOfflineRelease} from '../pwa/offline-release.mjs';
+import {loadRelease, verifyIdentity} from '../pwa/offline-release.mjs';
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 export const config = JSON.parse(await readFile(resolve(root, 'delivery/products.json'), 'utf8'));
 const common = ['index.html', 'window.js', 'session-worker.js', 'worker-runner.js', 'service-worker.js', 'generation.json',
-  'installation-bundle.json', 'installation-launch.json', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'installation-launch.json', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 export async function verifyApk(file, product) {
   const sdk = process.env.ANDROID_SDK_ROOT ?? process.env.ANDROID_HOME;
@@ -50,10 +50,14 @@ export async function assembleSite({output = resolve(root, 'dist/pages'), apkDir
     for (const key of ['id', 'scope', 'start_url']) assert.equal(manifest[key], product.basePath, product.id + ':' + key);
     const generation = JSON.parse(files.get(prefix + 'generation.json'));
     assert.equal(generation.basePath, product.basePath);
-    const bundle = JSON.parse(files.get(prefix + 'installation-bundle.json'));
+    // Only names validated by the sealed index can extend the fixed asset list.
+    const {launch, bytes: installation, offline} = await loadRelease({
+      read: name => files.get(prefix + name) ?? admit(prefix + name, resolve(staging, name)),
+      basePath: product.basePath, appId: product.id === 'world-travel' ? 'adventure-island' : product.id,
+    });
+    const bundle = JSON.parse(installation);
+    verifyIdentity(launch, bundle);
     assert.match(bundle.bundleId, /^loomrealm-pwa-sha256-[0-9a-f]{64}$/);
-    const offline = await verifyOfflineRelease({read: name => files.get(prefix + name), basePath: product.basePath,
-      appId: product.id === 'world-travel' ? 'adventure-island' : product.id, bundle});
     if (product.id === 'world-travel') {
       const fields = bundle.content.filter(e => e.namespace === 'struct.AdventureFieldPlan');
       assert.equal(installedStage(fields.map(e => e.key)), 4, 'Pages requires the complete 271-map World Travel release');
@@ -78,7 +82,7 @@ export async function assembleSite({output = resolve(root, 'dist/pages'), apkDir
   const source = JSON.parse(await readFile(resolve(root, 'projects/world-travel/.work/source-build/out/source-build.json')));
   assert.equal(source.steps.product.deterministic, true);
   const travel = products.find(p => p.id === 'world-travel');
-  assert.equal(source.steps.product.installation.sha256, sha(files.get(travel.basePath.slice(1) + 'installation-bundle.json')));
+  assert.equal(source.steps.product.installation.sha256, JSON.parse(files.get(travel.basePath.slice(1) + 'installation-launch.json')).offlineRelease.bundle.sha256);
   assert.equal(source.steps.product.costs.maps, 271);
   assert.deepEqual(source.admission.differences, []);
   const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();

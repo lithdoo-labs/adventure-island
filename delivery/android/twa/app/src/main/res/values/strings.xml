@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="browser_timeout">浏览器连接超时</string>
+    <string name="browser_help">请先打开 %1$s，然后返回游戏。返回后会自动重试。</string>
+    <string name="browser_missing">请确认已安装并启用支持此游戏的浏览器，然后重试。</string>
+    <string name="open_browser">打开浏览器</string>
+    <string name="retry">重试</string>
+    <string name="exit_game">退出</string>
     <string name="assetStatements" translatable="false">
         [{
             \"relation\": [\"delegate_permission/common.handle_all_urls\"],

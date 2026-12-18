@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { assertInstallShell } from "./install-shell.mjs";
-import { verifyOfflineRelease } from "../../../../tools/pwa/offline-release.mjs";
+import { readInstallation, verifyOfflineRelease } from "../../../../tools/pwa/offline-release.mjs";
 
 const FRAMEWORK_PIN = "4d96e4658c51f88c496714b208f669ba8bedc24e";
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -34,7 +34,7 @@ export async function verifyStaging({
   const game = resolve(gameRoot);
   const dir = stagingDir ?? join(game, "dist", "staging", "adventure-island");
   const [bundle, generation, serviceWorker] = await Promise.all([
-    readFile(join(dir, "installation-bundle.json"), "utf8").then(JSON.parse),
+    readInstallation(dir).then(JSON.parse),
     readFile(join(dir, "generation.json"), "utf8").then(JSON.parse),
     readFile(join(dir, "service-worker.js"), "utf8"),
   ]);

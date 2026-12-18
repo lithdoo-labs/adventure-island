@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../../tools/pwa/offline-release.mjs';
 /**
  * From-source build: the WZ originals are the build input.
  *
@@ -99,7 +100,7 @@ async function verifyOnly(options) {
   const stagingDir = join(ROOT, "dist/staging/adventure-island");
   const verified = await verifyInstalledHub({ m10:options.m10, stagingDir, gameRoot: view.directory, base: payload, heliosRoot: join(options.out, "helios") });
   const envelopes = await readReviewedEnvelopes(M86_BUDGET);
-  const installed = await readFile(join(stagingDir, "installation-bundle.json"));
+  const installed = await readInstallation(stagingDir);
   const costs = await auditHubCosts({ helios: true, m10:options.m10, payload: JSON.parse(installed.toString("utf8")), fileSha256: sha(installed), fileBytes: installed.length,
     skillEnvelope: envelopes.skillEnvelope, m86Map: envelopes.m86Map });
   console.log(JSON.stringify({ installation: verified.report, flow: { regeneratedMaps: verified.flow.maps.length, legacyFlow1: verified.flow.legacyFlow1 },
@@ -386,7 +387,7 @@ async function main() {
     const staging = await buildAdventureIslandPwaStaging({ gameRoot: ROOT, frameworkRoot: join(ROOT, "../../frameworks/loom-realm"),
       runPayloadBuilder: ({ outputFile }) => buildTestHubPayload({ ...hubOptions, outputFile }) });
     const payloadPath = staging.payloadOutputFile;
-    const installed = await readFile(join(staging.stagingDir, "installation-bundle.json"));
+    const installed = await readInstallation(staging.stagingDir);
     // Composing the hub payload again from the same package must reproduce the published bytes.
     const again = join(out, "hub-payload-again.json");
     await buildTestHubPayload({ ...hubOptions, outputFile: again });
@@ -413,7 +414,7 @@ async function main() {
     CMS_ACTOR_REAL_FSDB: join(out, "real-actor"),
     M86_SKILL_STAGE: join(stages.directory, "skill/[FSDB]adventure"),
     M87_NPC_STAGE: join(stages.directory, "npc/[FSDB]adventure"),
-    ...(options.payloadOnly ? {} : { TEST_HUB_BUNDLE: join(ROOT, "dist/staging/adventure-island/installation-bundle.json") }),
+    ...(options.payloadOnly ? {} : { TEST_HUB_BUNDLE: join(ROOT, "dist/adventure-island-installation-bundle.json") }),
   };
   await writeJson(join(out, "source-build.json"), report);
   console.log(`[source-build] done in ${report.seconds}s: ${join(out, "source-build.json")}`);

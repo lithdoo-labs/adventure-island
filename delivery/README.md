@@ -11,6 +11,10 @@
 
 两个产品在写完最终外壳后封版。常规封版和同一安装库内的回滚步骤见 [beta.4 安装与启动适配评估](pwa-installation-beta4.md)。
 
+**从 beta.6 起**，两个产品都在封版时启用 `bundleParts`。构建器仍以完整 JSON 为输入，发布目录只分发 `lr-bundle-parts-v1.json` 和按 SHA-256 命名的 `lr-part-*.bin`。每片最多 4 MiB。下载失败由框架重试，重新启动时复用已经校验并持久化的分片，中断的那一片会重新下载。发布检查会按索引顺序复原并校验完整字节。
+
+上线前先将 `delivery/pages-site/publish.py` 同步至站点仓库。仅支持单文件的旧运行时不能直接下载分片版，验证同一分片运行时内的内容升级不能替代旧客户端迁移验证。
+
 **从 beta.4 升级到 beta.5** 时，两个产品都要连同 Service Worker 重新构建，递增发布序号。[新版安装库](../frameworks/loom-realm/apps/pwa/README.md#installation-storage-change)不复用旧快照。旧窗口提示更新下载完成后，关闭该产品的所有窗口，保持联网重开。新版首次启动仍需下载并安装完整内容。分别等两个产品确认安装后再断网。
 
 旧安装不会自动清除，需为新旧安装共存预留空间。跨安装库无法离线回退到旧快照，最高发布序号仍然有效。需要恢复旧内容时，用新版框架和更高序号重新构建发布。
@@ -61,7 +65,11 @@ node --max-old-space-size=4096 --test tests/delivery/offline-products.test.mjs
 
 两个产品共用 [Android 工程](android/twa/app/build.gradle)。从仓库根目录执行 `node tools/pwa/write-twa-icons.mjs` 按产品生成五档密度的桌面图标和自适应图层。World Travel 使用回城卷轴（2030000），Boss Battle 使用扎昆头盔（1002357），各自与 PWA 共享[原始素材](../tools/pwa/icons/README.md)。随后在 `delivery/android/twa/` 下运行 `gradle :app:assembleDebug -Pproduct=world-travel` 或 `gradle :app:assembleDebug -Pproduct=boss-battle`。包名和启动路径来自 [产品清单](products.json)。
 
-PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构建。受信集成分支和 main 额外使用现有签名身份构建两个 release APK；World Travel 保持原包名，Boss Battle 使用独立包名。versionCode 为 `1000000000 + github.run_number`。
+两个产品通过同一 [GameLauncherActivity](android/twa/app/src/main/java/ltd/lithd/adventureisland/GameLauncherActivity.java) 连接浏览器。原有的 LauncherActivity 入口通过 Android activity-alias 保留。连接超过 5 秒仍未完成时，启动器释放连接并显示恢复选项。选择「打开浏览器」后，返回游戏时会重新连接。计时在浏览器接手时结束，游戏资源下载和离线安装不受此时限影响。
+
+在已安装两个测试 APK 且强停 Chrome 能复现连接挂起的专用 Android 设备上，运行 `node tools/pwa/verify-twa-recovery.mjs --force-stop-chrome`。此检查会强行停止 Chrome，分别验证超时、重试、退出、打开浏览器后返回及正常接手。并行安装的调试包可通过 `TWA_TEST_SUFFIX` 指定包名后缀。正式签名和全屏可信来源验证仍由 Pages 真机验收覆盖。
+
+PR 执行无签名密钥的源码/浏览器回归与两个 Android debug 壳构建。受信集成分支和 main 额外使用现有签名身份构建两个 release APK。World Travel 保持原包名，Boss Battle 使用独立包名。versionCode 为 `1000000000 + github.run_number`。
 
 `tools/pages/assemble.mjs` 在 Android SDK 36 工具下检查实际 APK 签名、包名、版本及启动 URL，再按白名单装配完整站点。`release.json` 记录 source SHA、WZ 清单摘要、框架 SHA、两产品 bundleId、离线序号、启动文件摘要、APK 身份及每个发布文件的大小和 SHA-256。站点不得超过原定 1 GB 限制。
 

@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../../tools/pwa/offline-release.mjs';
 /** Exercise real FSDB plans and portal commits, with no wall-clock waits. */
 import {decodeEntry} from '../test-hub/field-codec.mjs';
 import assert from 'node:assert/strict';
@@ -34,7 +35,7 @@ const route = JSON.parse(
 );
 if (installed) {
   const { content } = JSON.parse(
-    await readFile(gameRoot ?? 'dist/staging/adventure-island/installation-bundle.json'),
+    gameRoot ? await readFile(gameRoot) : await readInstallation('dist/staging/adventure-island'),
   );
   const reader = {
     record: async (_, ns, key) => {

@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {CONTENT_SCRIPT_SOURCE_BINDINGS,bundleExecutableSource} from '../pwa/build-installation-bundle.mjs';
 import {assertInstallShell} from '../pwa/install-shell.mjs';
-import {verifyOfflineRelease} from '../../../../tools/pwa/offline-release.mjs';
+import {readInstallation,verifyOfflineRelease} from '../../../../tools/pwa/offline-release.mjs';
 import {assertInstallationBudget} from '../pwa/assert-installation-budget.mjs';
 import {verifyFlowFields} from './verify-flow-fields.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -19,7 +19,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
  * or the package the from-source pipeline assembled in the same run).
  */
 export async function verifyInstalledHub({m10=0,stagingDir='dist/staging/adventure-island',gameRoot=process.cwd(),heliosRoot,base}={}){
-  const root=resolve(gameRoot),installed=join(stagingDir,'installation-bundle.json'),bytes=await readFile(installed),payload=JSON.parse(bytes);
+  const root=resolve(gameRoot),bytes=await readInstallation(stagingDir),payload=JSON.parse(bytes);
   for(const [id,file] of Object.entries(CONTENT_SCRIPT_SOURCE_BINDINGS)){
     const [,ns,key]=id.split('\0'),e=payload.content.find(e=>e.namespace===ns&&e.key===key);assert.equal(e.body,(await readFile(resolve(root,file))).toString('base64'),'stale classic '+file);
   }
@@ -28,7 +28,7 @@ export async function verifyInstalledHub({m10=0,stagingDir='dist/staging/adventu
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='bootstrap')).mapId,'910000000');
   assert.equal(decode(payload.content.find(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key==='map222000000')).mapId,'222000000');
   await assertInstallShell(stagingDir,payload);
-  await verifyOfflineRelease({read: name => name === 'installation-bundle.json' ? bytes : readFile(join(stagingDir,name)),
+  await verifyOfflineRelease({read: name => readFile(join(stagingDir,name)),
     basePath:'/pwa/world-travel/',appId:'adventure-island',bundle:payload});
   const audio = await verifyAudio(payload, root);
   const report={audio,bundleId:payload.bundleId,sha256:sha(bytes),fileBytes:bytes.length,initialMapId:'910000000',classicArtifacts:payload.presentation.scripts.length,

@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../../tools/pwa/offline-release.mjs';
 /** Exercise the admitted v5 plans, with real simulation ticks and snapshot restoration. */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -197,6 +198,6 @@ export async function verifyInstalledFactory(payload, sourceFile) {
 }
 
 if (process.argv[1]?.endsWith('verify-factory.mjs')) {
-  const path = process.argv[2] ?? 'dist/staging/adventure-island/installation-bundle.json';
-  await verifyInstalledFactory(JSON.parse(await readFile(path)), process.argv[3]);
+  const bytes = process.argv[2] ? await readFile(process.argv[2]) : await readInstallation('dist/staging/adventure-island');
+  await verifyInstalledFactory(JSON.parse(bytes), process.argv[3]);
 }

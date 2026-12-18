@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../tools/pwa/offline-release.mjs';
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile, mkdir } from "node:fs/promises";
@@ -10,7 +11,9 @@ import { fieldPlanContentKey } from "../systems/adventure-map/map/field-plan-key
 const { chromium } = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url))("playwright");
 // Explicit alternate staging for versioned acceptance runs; default remains unchanged.
 const staging = new URL(process.env.M84_PWA_STAGING ?? "../dist/staging/adventure-island/", import.meta.url);
-export const canonical = JSON.parse(await readFile(new URL("installation-bundle.json", staging)));
+export const canonical = JSON.parse(process.env.M84_PWA_STAGING
+  ? await readFile(new URL("installation-bundle.json", staging))
+  : await readInstallation(fileURLToPath(staging)));
 const generation = JSON.parse(await readFile(new URL("generation.json", staging)));
 const basePath = "/pwa/world-travel/";
 export const evidenceDir = new URL("../dist/m82-evidence/", import.meta.url);

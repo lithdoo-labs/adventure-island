@@ -26,7 +26,7 @@ const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1000,height:700}});
 const errors=[],requests=[];
 page.on('pageerror',error=>errors.push(error.message));
-page.on('request',request=>{if(request.url().endsWith('/installation-bundle.json'))requests.push(request.url());});
+page.on('request',request=>{if(/\/lr-part-[0-9a-f]{64}\.bin$/.test(request.url()))requests.push(request.url());});
 const report={status:'running',url,browser:browser.version(),originalBundle:before.bundleId,currentBundle:after.bundleId,steps:[]};
 const save=()=>writeFile(resolve(out,'run.json'),JSON.stringify(report,null,2)+'\n');
 async function step(name,run){

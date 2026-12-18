@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../../tools/pwa/offline-release.mjs';
 /** Unmodified shipped worker, actual install, actual Controls: all installed hub round trips. */
 import {decodeEntry} from './field-codec.mjs';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ import {createRequire} from 'node:module';
 import {createGameServer} from './serve.mjs';
 import {trackInstallationTransfer} from './installation-transfer.mjs';
 const staging=resolve(process.env.GAME_STAGING_DIR??'dist/staging/adventure-island'),out=process.env.GAME_BROWSER_OUTPUT??'.work/test-hub/pwa',prefix='/pwa/world-travel/';await mkdir(out,{recursive:true});
-const bytes=await readFile(join(staging,'installation-bundle.json')),payload=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
+const bytes=await readInstallation(staging),payload=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
 const route=JSON.parse(await readFile('content/test-hub/routes.json')),errors=[];
 const installed=new Set(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan').map(e=>e.key));
 if(installed.size===124)route.links=route.links.filter(link=>installed.has('map'+link.mapId));

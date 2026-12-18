@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import test from 'node:test';
 import {buildPwaBundle} from '../../frameworks/loom-realm/apps/pwa/scripts/build-bundle.mjs';
-import {sealProduct} from '../../tools/pwa/offline-release.mjs';
+import {readInstallation, sealProduct} from '../../tools/pwa/offline-release.mjs';
 import {createGameServer as worldServer} from '../../projects/world-travel/scripts/test-hub/serve.mjs';
 import {createGameServer as bossServer} from '../../projects/boss-battle/scripts/serve.mjs';
 import {writeInstallShell} from '../../projects/world-travel/scripts/pwa/install-shell.mjs';
@@ -58,7 +58,8 @@ async function variants(product, root) {
   const read = async (dir, name) => JSON.parse(await readFile(join(dir, name)));
   const {offlineRelease: {release, appId, generation}, bundleId} = await read(initial, 'installation-launch.json');
   const serve = dir => (world ? worldServer : bossServer)(dir).listeners('request')[0];
-  const {bundleId: original, ...payload} = await read(initial, 'installation-bundle.json');
+  const {bundleId: original, ...payload} = JSON.parse(await readInstallation(initial));
+  const parts = dir => read(dir, 'lr-bundle-parts-v1.json').then(index => index.hashes.length);
   assert.equal(original, bundleId);
   const bundlePath = join(root, id + '.json');
   await writeFile(bundlePath, JSON.stringify(payload));
@@ -80,7 +81,7 @@ async function variants(product, root) {
   await writeFile(index, html + '\n<!-- updated shell -->\n');
   await sealProduct(copy, release + 1);
   const shell = serve(copy.outputDir);
-  return {id, basePath, release, initial: serve(initial), shell, next: serve(next.outputDir), conflict: shell, rollback: shell,
+  return {id, basePath, release, counts: {initial: await parts(initial), next: await parts(next.outputDir)}, initial: serve(initial), shell, next: serve(next.outputDir), conflict: shell, rollback: shell,
     async conflictSeal() { await sealProduct(copy, release + 2); },
     async rollbackSeal() {
       await writeFile(index, html);
@@ -93,12 +94,13 @@ test('both installed games survive outages, interrupted upgrades and forward-num
   const profile = join(root, 'profile');
   let context, version = 'initial', interrupt = false, downloads = 0, attempts = 0;
   const games = [];
+  const isPart = url => /\/lr-part-[0-9a-f]{64}\.bin$/.test(url);
   const server = createServer((req, res) => {
     const game = games.find(g => req.url.startsWith(g.basePath));
     if (!game) return res.writeHead(404).end();
-    if (req.url.endsWith('/installation-bundle.json')) {
+    if (isPart(req.url)) {
       downloads++;
-      if (interrupt) return res.writeHead(200, {'Content-Type':'application/json'}).end('{"bundleId":');
+      if (interrupt) return res.writeHead(200, {'Content-Type':'application/octet-stream'}).end('cut');
     }
     game[version](req, res);
   });
@@ -126,7 +128,7 @@ test('both installed games survive outages, interrupted upgrades and forward-num
     if (offline) await stop();
     else if (!server.listening) await listen(port);
     context = await chromium.launchPersistentContext(profile, {headless:true, offline});
-    context.on('request', req => { if (req.url().endsWith('/installation-bundle.json')) attempts++; });
+    context.on('request', req => { if (isPart(req.url()) || req.url().endsWith('/installation-bundle.json')) attempts++; });
   }
   async function open(game, mode, offset, expectedDownloads) {
     const page = await context.newPage();
@@ -144,8 +146,9 @@ test('both installed games survive outages, interrupted upgrades and forward-num
           .catch(() => null);
         throw new Error('Offline product wait failed ' + JSON.stringify({...label, downloads, attempts, state}), {cause: error});
       }
-      assert.equal(downloads, expectedDownloads);
-      if (!expectedDownloads) assert.equal(attempts, 0);
+      const expected = interrupt ? 4 : expectedDownloads ? game.counts[version] : 0;
+      assert.equal(downloads, expected);
+      assert.equal(attempts, expected);
       const state = await page.evaluate(() => ({id: window.__loomrealmPwa?.installationId,
         epoch: window.__loomrealmPwa?.sessionEpoch, status: document.documentElement.dataset.loomrealmProduct,
         mode: document.documentElement.dataset.loomrealmOffline, failure: window.__loomrealmPwa?.failure,
@@ -155,7 +158,7 @@ test('both installed games survive outages, interrupted upgrades and forward-num
         assert.equal(state.status, 'failed');
         assert.ok(!state.epoch);
         if (interrupt) {
-          assert.match(state.failure, /Incomplete PWA bundle/);
+          assert.match(state.failure, /PWA bundle retries exhausted/);
           assert.ok(await page.locator('[data-map-startup] a[href$="?lr-local=1"]').isVisible());
         } else {
           assert.equal(response.status(), 503);

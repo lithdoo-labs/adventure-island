@@ -23,7 +23,7 @@ RELEASE = {"draft": False, "tag_name": TAG, "assets": [
     for name in ["pages-site.tgz", "pages-site.tgz.sha256"]]}
 
 
-def archive(tamper=False, repository=REPOSITORY, numbers=(42, 42)):
+def archive(tamper=False, repository=REPOSITORY, numbers=(42, 42), parts=False):
     files = {name: b"fixture" for name in ["index.html", ".nojekyll", ".well-known/assetlinks.json", "pwa/adventure-island/index.html"]}
     entries = []
     for product, number in zip(["world-travel", "boss-battle"], numbers):
@@ -35,6 +35,15 @@ def archive(tamper=False, repository=REPOSITORY, numbers=(42, 42)):
         if number is not None:
             launch["offlineRelease"] = {"appId": "adventure-island" if product == "world-travel" else product,
                                         "basePath": base, "release": number}
+        if parts:
+            raw = files.pop(base[1:] + "installation-bundle.json")
+            digest = hashlib.sha256(raw).hexdigest()
+            files[base[1:] + "lr-part-" + digest + ".bin"] = raw if parts != "corrupt" else b"changed"
+            index = "lr-bundle-parts-v1.json"
+            data = json.dumps({"version": 1, "bundleHash": digest, "hashes": [digest]}).encode()
+            files[base[1:] + index] = data
+            launch["offlineRelease"].update(bundle={"bytes": len(raw), "sha256": digest},
+                required=[{"path": index, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}])
         data = json.dumps(launch).encode()
         files[base[1:] + "installation-launch.json"] = data
         entries.append({"id": product, "basePath": base, "bundleId": product,
@@ -56,8 +65,8 @@ def archive(tamper=False, repository=REPOSITORY, numbers=(42, 42)):
 
 class PublisherTest(unittest.TestCase):
     def execute(self, folder, *, tamper=False, already=False, wanted="", repository=REPOSITORY,
-                numbers=(42, 42), previous=0, retry=False, missing=False):
-        content = archive(tamper, repository, numbers)
+                numbers=(42, 42), previous=0, retry=False, missing=False, parts=False):
+        content = archive(tamper, repository, numbers, parts)
         def respond(request, **kwargs):
             url = request.full_url
             if url.startswith(ORIGIN + "/.deployment.json?check="):
@@ -102,6 +111,15 @@ class PublisherTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 self.execute(root, tamper=True)
             self.assertFalse((root / "site").exists())
+
+    def test_publish_parts_and_reject_rehashed_corruption(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            self.execute(root, wanted=SHA, parts=True)
+            self.assertEqual(len(list((root / "site/pwa").glob("*/lr-part-*.bin"))), 2)
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(AssertionError):
+                self.execute(pathlib.Path(temp), wanted=SHA, parts="corrupt")
 
     def test_scheduled_check_preserves_active_release(self):
         with tempfile.TemporaryDirectory() as temp:

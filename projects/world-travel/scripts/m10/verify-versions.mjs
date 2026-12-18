@@ -1,3 +1,5 @@
+import {readInstallation} from '../../../../tools/pwa/offline-release.mjs';
+import {Readable} from 'node:stream';
 /** Exercise the real installer with two content releases on one origin and shell. */
 import assert from 'node:assert/strict';
 import {createReadStream} from 'node:fs';
@@ -15,13 +17,13 @@ const [, ,previous,root='dist/staging/adventure-island']=process.argv;
 assert.ok(previous,'Usage: node scripts/m10/verify-versions.mjs previous247.json [staging]');
 const {generation}=JSON.parse(await readFile(join(root,'generation.json'),'utf8'));
 async function release(path,maps) {
-  const {bundleId,...payload}=JSON.parse(await readFile(path,'utf8'));
+  const {bundleId,...payload}=JSON.parse(Buffer.isBuffer(path) ? path : await readFile(path,'utf8'));
   assert.equal(pwaBundleId(generation,payload),bundleId);
   assert.equal(payload.content.filter(e=>e.namespace==='struct.AdventureFieldPlan'&&e.key!=='bootstrap').length,maps);
   return {path,maps,launch:{bundleId,presentation:payload.presentation}};
 }
 const old=await release(previous,247);
-const current=await release(join(root,'installation-bundle.json'),271);
+const current=await release(await readInstallation(root),271);
 // This fixture exercises the original unsealed 247/271-map installation protocol.
 // Sealed releases and forward recovery are covered by tests/delivery/offline-products.test.mjs.
 const {offlineRelease,...core}=JSON.parse(await readFile(join(root,'installation-launch.json'),'utf8'));
@@ -38,7 +40,7 @@ const server=createServer((req,res)=>{
     downloads++;
     res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});
     // Simulate a response truncated before the browser receives a complete JSON document.
-    const stream=createReadStream(active.path,interrupt?{end:65535}:undefined);
+    const stream=Buffer.isBuffer(active.path) ? Readable.from(interrupt ? active.path.subarray(0,65536) : active.path) : createReadStream(active.path,interrupt?{end:65535}:undefined);
     pipeline(stream,res).catch(error=>res.destroy(error));
   } else shell.emit('request',req,res);
 });

@@ -223,6 +223,8 @@ export function observeStartupStatus({ markers, total, id, name }, monitor) {
   if (typeof PerformanceObserver === 'function') {
     const launch = new URL('installation-launch.json', document.baseURI).href;
     const bundle = new URL('installation-bundle.json', document.baseURI).href;
+    const prefix = new URL('lr-part-', document.baseURI).href;
+    const received = new Set();
     resources = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         if (entry.name === launch)
@@ -231,6 +233,12 @@ export function observeStartupStatus({ markers, total, id, name }, monitor) {
             text('Preparing game resources', '正在准备游戏资源'),
             text('Checking for updates and downloading any new resources.', '正在检查更新并下载所需资源。'),
           );
+        if (stage === 0 && entry.name.startsWith(prefix) && /^[a-f0-9]{64}\.bin$/.test(entry.name.slice(prefix.length))
+            && entry.responseStatus === 200 && entry.decodedBodySize > 0) {
+          received.add(entry.name);
+          show(0, text('Downloading resources', '正在下载资源'),
+            text('Parts received this session: ', '本次已接收分片数为 ') + received.size);
+        }
         if (entry.name === bundle && stage === 0)
           show(
             1,

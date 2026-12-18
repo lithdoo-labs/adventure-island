@@ -1,3 +1,4 @@
+import {readInstallation} from '../pwa/offline-release.mjs';
 /** Same accepted Content, frozen original code versus current LRSS/MSC code. */
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir,lstat} from 'node:fs/promises';
@@ -42,8 +43,7 @@ const worker=original.executables.find(e=>e.logicalModule==='subsystems/adventur
 worker.source=bindCatalog(worker.source,worker.logicalModule,'minified');
 worker.contentVersion='sha256:'+sha(worker.source);
 const currentDir=resolve(game,process.env.GAME_STAGING_DIR??'dist/staging/adventure-island');
-const currentPath=resolve(currentDir,'installation-bundle.json');
-const current=JSON.parse(await readFile(currentPath));
+const current=JSON.parse(await readInstallation(currentDir));
 const fields=current.content.filter(e=>e.namespace==='struct.AdventureFieldPlan');
 assert.equal(installedStage(fields.map(e=>e.key)),4);
 const {bundleId,...reference}=structuredClone(current);reference.executables=original.executables;

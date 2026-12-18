@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../../tools/pwa/offline-release.mjs';
 /** Simulate R31 with directional input and jump/drop edges. Collision and
  * portal plans come from staging. This is a movement test, without combat. */
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const rows = (
   .map((r) => r.split(','));
 const ids = new Set(['910000000', ...rows.map((r) => r[3])]);
 const payload = JSON.parse(
-  await readFile(process.argv[2] ?? 'dist/staging/adventure-island/installation-bundle.json'),
+  process.argv[2] ? await readFile(process.argv[2]) : await readInstallation('dist/staging/adventure-island'),
 );
 const maps = new Map(
   payload.content

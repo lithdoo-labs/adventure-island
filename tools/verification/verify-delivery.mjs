@@ -1,3 +1,4 @@
+import {readInstallation} from '../pwa/offline-release.mjs';
 /** Reproducible local delivery gate. No network publication, fixture updates or budget changes. */
 import {gameTests} from '../../projects/world-travel/scripts/test-suites.mjs';
 import assert from 'node:assert/strict';
@@ -92,9 +93,9 @@ try{
   run('types',['node_modules/typescript/bin/tsc','--noEmit','--strict','--skipLibCheck','false','--target','ES2022','--module','NodeNext','--moduleResolution','NodeNext','tests/delivery/delivery-types.mts']);
   script('migration','test:migration');script('content','test:content');
   script('build');script('msc-reproducibility','check:components');script('installation','pwa:verify');
-  const bundlePath=resolve(game,'dist/staging/adventure-island/installation-bundle.json');
-  if(existsSync(bundlePath)){
-    const bytes=readFileSync(bundlePath),bundle=JSON.parse(bytes);
+  const stagingDir=resolve(game,'dist/staging/adventure-island');
+  if(existsSync(resolve(stagingDir,'installation-launch.json'))){
+    const bytes=await readInstallation(stagingDir),bundle=JSON.parse(bytes);
     const original=JSON.parse(gunzipSync(readFileSync(resolve(root,'tests/fixtures/original-presentation.json.gz'))));
     const size=payload=>Buffer.byteLength(payload.executables.find(e=>e.logicalModule==='subsystems/adventure-map.mjs').source);
     report.build={bundleId:bundle.bundleId,sha256:sha(bytes),originalWorkerBytes:size(original),workerBytes:size(bundle),growth:size(bundle)-size(original),limit:16384};
@@ -117,7 +118,7 @@ try{
   // The historical real-builder test intentionally writes its legacy staging product.
   // Restore the canonical 123-map product and prove its bytes still match the initial build.
   script('product-restaging','pwa:staging');
-  if(!selection||selection.includes('product-restaging'))assert.equal(sha(readFileSync(bundlePath)),report.build.sha256,'canonical rebuild changed');
+  if(!selection||selection.includes('product-restaging'))assert.equal(sha(await readInstallation(stagingDir)),report.build.sha256,'canonical rebuild changed');
   const included=new Set(gameTests.flatMap(p=>expand(p,game)));
   const remaining=[...expand('src/presentation/components/*/test/*.test.mjs'),
     ...expand('msc/components/ms-map-adapter/test/*.test.mjs')].filter(p=>!included.has(p));

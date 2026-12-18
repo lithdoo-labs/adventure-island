@@ -11,7 +11,7 @@ import {buildPwaBundle} from '../../frameworks/loom-realm/apps/pwa/scripts/build
 import {INSTALLATION_DATABASE} from '../../frameworks/loom-realm/apps/pwa/dist/types/installation-store.js';
 import {maintenance} from '../../frameworks/loom-realm/apps/pwa/dist/types/offline-store.js';
 import {writeShell} from '../../projects/boss-battle/scripts/shell.mjs';
-import {sealProduct} from '../../tools/pwa/offline-release.mjs';
+import {readInstallation, sealProduct} from '../../tools/pwa/offline-release.mjs';
 const {chromium} = createRequire(new URL('../../frameworks/loom-realm/apps/pwa/package.json', import.meta.url))('playwright');
 const output = resolve('.work/pages');
 const ready = page => page.waitForFunction(() => document.documentElement.dataset.loomrealmProduct === 'ready'
@@ -66,7 +66,7 @@ test('same-origin products retain active installations across refresh, update, i
   await mkdir(output, {recursive: true});
   const updateRoot = resolve('projects/boss-battle/dist/coexistence-update');
   const staged = resolve('projects/boss-battle/dist/staging/boss-battle');
-  const {bundleId, ...payload} = JSON.parse(await readFile(resolve(staged, 'installation-bundle.json')));
+  const {bundleId, ...payload} = JSON.parse(await readInstallation(staged));
   const current = JSON.parse(await readFile(resolve(staged, 'installation-launch.json')));
   assert.equal(bundleId, current.bundleId);
   // A build identity change only: no gameplay or resource mutation.
@@ -83,7 +83,7 @@ test('same-origin products retain active installations across refresh, update, i
     if (req.url === '/legacy.html') return res.writeHead(200, {'content-type': 'text/html'}).end('<!doctype html><title>Legacy root worker</title>');
     if (req.url === '/service-worker.js') return res.writeHead(200, {'content-type': 'text/javascript'}).end('self.addEventListener("fetch",()=>{});');
     if (req.url.startsWith('/pwa/boss-battle/')) {
-      if (rejectBundle && /installation-(launch|bundle)\.json/.test(req.url)) return res.writeHead(503).end('qualification retry');
+      if (rejectBundle && /installation-launch\.json|lr-part-[0-9a-f]{64}\.bin/.test(req.url)) return res.writeHead(503).end('qualification retry');
       return (update ? nextBoss : boss)(req, res);
     }
     return world(req, res);

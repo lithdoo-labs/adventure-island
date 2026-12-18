@@ -74,11 +74,37 @@ manifest = json.loads(files["release.json"])
 assert manifest["sourceSha"] == sha and manifest["sourceRepository"] in (REPOSITORY, LEGACY_REPOSITORY) and manifest["origin"] == ORIGIN
 assert set(files) == set(manifest["files"]) | {"release.json"}
 allowed_root = {"index.html", ".nojekyll", ".well-known/assetlinks.json", "pwa/adventure-island/index.html"}
-allowed_product = {"index.html", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js", "generation.json", "installation-bundle.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"}
+allowed_product = {"index.html", "window.js", "session-worker.js", "worker-runner.js", "service-worker.js", "generation.json", "installation-launch.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"}
 allowed = set(allowed_root)
 products = {"world-travel": "adventure-island", "boss-battle": "boss-battle"}
 for product in products:
-    allowed |= {"pwa/" + product + "/" + n for n in allowed_product | {"bootstrap.js"}}
+    prefix = "pwa/" + product + "/"
+    allowed |= {prefix + n for n in allowed_product | {"bootstrap.js"}}
+    index = "lr-bundle-parts-v1.json"
+    if prefix + index in files:
+        allowed.add(prefix + index)
+        meta = json.loads(files[prefix + "installation-launch.json"])["offlineRelease"]
+        data = files[prefix + index]
+        parts = json.loads(data)
+        descriptor, = [f for f in meta["required"] if f["path"] == index]
+        assert descriptor["bytes"] == len(data) and descriptor["sha256"] == hashlib.sha256(data).hexdigest()
+        bundle = meta["bundle"]
+        assert parts["version"] == 1 and parts["bundleHash"] == bundle["sha256"]
+        size, block = bundle["bytes"], 4 * 1024 * 1024
+        assert type(size) is int and 0 < size <= 768 * 1024 * 1024
+        assert len(parts["hashes"]) == (size + block - 1) // block
+        digest = hashlib.sha256()
+        for i, h in enumerate(parts["hashes"]):
+            assert re.fullmatch("[0-9a-f]{64}", h)
+            name = prefix + "lr-part-" + h + ".bin"
+            allowed.add(name)
+            piece = files[name]
+            assert len(piece) == min(block, size - i * block) and hashlib.sha256(piece).hexdigest() == h
+            digest.update(piece)
+        assert digest.hexdigest() == bundle["sha256"]
+    else:
+        # Existing single-file releases still support idempotent publication.
+        allowed.add(prefix + "installation-bundle.json")
     allowed.add("twa/" + product + ".apk")
 assert set(manifest["files"]) == allowed, "Unexpected or missing publishable files"
 for name, identity in manifest["files"].items():

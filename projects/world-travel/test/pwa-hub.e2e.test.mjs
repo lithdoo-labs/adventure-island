@@ -11,7 +11,7 @@ import test from "node:test";
 import {unpackField} from "../systems/adventure-map/map/field-record.mjs";
 import { installedStage } from "../scripts/m10/scope.mjs";
 import { waitForPwaInstallation } from "./pwa-installation.mjs";
-import { trackInstallationTransfer } from "../scripts/test-hub/installation-transfer.mjs";
+import { readServedInstallation, trackInstallationTransfer } from "../scripts/test-hub/installation-transfer.mjs";
 import { assertFirstFieldFrame } from "../../../tests/helpers/field-first-frame.mjs";
 
 const requireFromFramework = createRequire(new URL("../../../frameworks/loom-realm/apps/pwa/package.json", import.meta.url));
@@ -158,15 +158,15 @@ test("Free Market hub PWA installs under its Service Worker, renders 6 NPCs, and
   await ready();
   await transfer.verify();
 
-  const bundle = await page.evaluate(async () => {
-    const data = await (await fetch("installation-bundle.json")).json();
+  const bundle = await (async () => {
+    const data = await readServedInstallation(url);
     const fieldPlans = data.content.filter((entry) => entry.namespace === "struct.AdventureFieldPlan");
     return {
       bundleId: data.bundleId,
       fieldKeys: fieldPlans.map(entry => entry.key),
       bootstrapBody: fieldPlans.find((entry) => entry.key === "bootstrap")?.body ?? null,
     };
-  });
+  })();
   installedStage(bundle.fieldKeys);
   assert.ok(bundle.bootstrapBody, "missing bootstrap FieldPlan entry");
   const record = JSON.parse(Buffer.from(bundle.bootstrapBody, "base64").toString("utf8"));

@@ -15,7 +15,7 @@ export function createGameServer(directory = resolve(projectRoot, 'dist/staging/
       if (!pathname.startsWith(prefix) || !inside || inside.startsWith('..') || isAbsolute(inside) || !(await stat(file)).isFile()) {
         res.writeHead(404).end(); return;
       }
-      const type = name.endsWith('.js') ? 'text/javascript' : name.endsWith('.html') ? 'text/html' : name.endsWith('.png') ? 'image/png' : 'application/json';
+      const type = name.endsWith('.bin') ? 'application/octet-stream' : name.endsWith('.js') ? 'text/javascript' : name.endsWith('.html') ? 'text/html' : name.endsWith('.png') ? 'image/png' : 'application/json';
       // LoomRealm validates the launch and shell as public assets, even in local previews.
       const cache = ['service-worker.js', 'installation-bundle.json'].includes(name) ? 'no-store' : 'no-cache';
       res.writeHead(200, {'content-type': type, 'cache-control': cache});

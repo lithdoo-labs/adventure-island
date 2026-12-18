@@ -3,7 +3,7 @@ import test from 'node:test';
 import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {assembleSite, config, root, sha} from '../../tools/pages/assemble.mjs';
-import {releaseNumber, verifyOfflineRelease} from '../../tools/pwa/offline-release.mjs';
+import {readInstallation, releaseNumber, verifyOfflineRelease} from '../../tools/pwa/offline-release.mjs';
 
 test('release sequences are canonical positive safe integers', () => {
   for (const invalid of ['0', '-1', '01', '1.1', '1e2', ' 7', '', '9007199254740992']) {
@@ -25,11 +25,15 @@ test('site assembly admits exactly both qualified scopes, APKs and root associat
     const raw = await read('installation-launch.json');
     const launch = JSON.parse(raw);
     assert.deepEqual(product.offline, {release: launch.offlineRelease.release, launchSha256: sha(raw)});
+    assert.ok(!report.files[product.basePath.slice(1) + 'installation-bundle.json']);
+    const index = JSON.parse(await read('lr-bundle-parts-v1.json'));
+    assert.equal(index.hashes.length, Math.ceil(launch.offlineRelease.bundle.bytes / 4194304));
     const inputs = {basePath: product.basePath, appId: launch.offlineRelease.appId, bundle: launch, read};
+    await assert.rejects(verifyOfflineRelease({...inputs, read: name => name.endsWith('.bin') ? Buffer.from('bad') : read(name)}), /lr-part-/);
     await assert.rejects(verifyOfflineRelease({...inputs, expected: product.offline.release + 1}), /Unexpected release/);
     await assert.rejects(verifyOfflineRelease({...inputs, read: name => name === 'bootstrap.js' ? Buffer.from('changed') : read(name)}), /bootstrap.js/);
   }
-  const travel = JSON.parse(await readFile(resolve(output, 'pwa/world-travel/installation-bundle.json')));
+  const travel = JSON.parse(await readInstallation(resolve(output, 'pwa/world-travel')));
   const maps = travel.content.filter(e => e.namespace === 'struct.AdventureFieldPlan' && e.key !== 'bootstrap');
   assert.equal(maps.length, 271);
   assert.ok(maps.some(e => e.key === 'map221030000'));

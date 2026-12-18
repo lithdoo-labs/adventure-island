@@ -1,3 +1,4 @@
+import {readInstallation} from '../../../../tools/pwa/offline-release.mjs';
 import {ordinaryMaps} from '../m10/scope.mjs';
 /** All map pairs from the final serialized hub installation. */
 import {verifyFormSkills} from './verify-form-skills.mjs';
@@ -130,7 +131,7 @@ export async function readReviewedEnvelopes(path='design/references/M8.6-DR07-FI
   return {skillEnvelope:key=>skill.get(key),scenePair:(a,b)=>scene.get([a,b].sort().join('/')),m86Map:mapId=>maps.get(mapId)};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  const path='dist/staging/adventure-island/installation-bundle.json',bytes=await readFile(path),p=JSON.parse(bytes);
+  const bytes=await readInstallation('dist/staging/adventure-island'),p=JSON.parse(bytes);
   const oldRecord=JSON.parse(await readFile('design/references/M8.7-DR07-PUBLICATION-COSTS-VERIFICATION.json'));
   const oldCostPath='.work/m87-dr07/final-v2/costs.json',oldCostBytes=await readFile(oldCostPath);assert.equal(sha(oldCostBytes),oldRecord.artifacts[oldCostPath].sha256);
   const previous=JSON.parse(oldCostBytes),oldPair=new Map(previous.pairs.map(r=>[[r.a,r.b].sort().join('/'),r]));
